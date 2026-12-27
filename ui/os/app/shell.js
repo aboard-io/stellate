@@ -121,8 +121,10 @@ C.defs('global', [
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
   { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
   { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
+    next: c => (M.transport.rec ? [] : [...(A.takes?.of(c.t, c.p) || []).map((_, i) => ({ command: 'take.use', args: { i }, why: 'Keep this time round alone' })), { command: 'sel.all', args: {}, why: 'Then Quantise puts them on the grid' }]),
     tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
+      if (!M.transport.rec) A.takes?.began();
       A.transport('REC');
     } },
   // by the bar, for a page with a playhead of its own: play from one, go to one, or play some bars over and over
@@ -366,7 +368,7 @@ M.onEngineOps = (ops, label) => {
   }
   return ops.length > 0 && Doc.fromEngine(/** @type {Op[]} */ (ops), label);
 };
-M.onEngineSong = (song, label) => Doc.engineSong(song, label);
+M.onEngineSong = (song, label) => Doc.engineSong(song, label, !label || label === 'RECORDED' ? A.takes?.id() : 0);
 M.onHostSong = song => { C.exec('song.load', { song, fresh: true }); };
 M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;

@@ -103,7 +103,7 @@ C.defs('files', [
   { id: 'library.point', args: { on: 'bool?' }, label: 'AUTO-PREVIEW', icon: 'speaker', screen: 'It is how the page behaves', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off', gen: () => ({}),
     run: (c, a) => { const s = shelves(); s.auto = a.on ?? !s.auto; Host.say(s.auto ? 'Auto-preview is on' : 'Auto-preview is off'); } },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
-  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
     run: async (c, a) => {
       // Register a click on an already listed entry before the library can close.
       const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id, a.clip == null && a.pad == null);
@@ -135,6 +135,11 @@ C.defs('files', [
   { id: 'library.forget', args: { id: 'str' }, label: 'THROW IT AWAY', icon: 'trash', danger: true, screen: 'It is the page that keeps them', writes: [], when: (c, a) => !!(A.shelves && A.shelves.get(a.id) && A.shelves.get(a.id).del), whyNot: 'Only what you have kept can be thrown away', tip: 'Throw away a sound, a kit, a song or a script that you have kept',
     confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + ((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
 ]);
+// An empty song has nothing to go on from. A beat with its bass line is the shortest way to something that plays
+C.hints('library', c => {
+  const s = c.s, t = s.tracks.findIndex(tr => tr.mode === 3), has = s.tracks.some(tr => tr.clips?.length || tr.patterns.some(p => p.notes.length));
+  return t < 0 || has ? [] : [{ command: 'library.use', args: { id: 'grooves:four-on-the-floor', t }, why: 'A beat and its bass line' }];
+});
 C.defs('ui', [
   go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => A.nav.view(true)),
   go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),

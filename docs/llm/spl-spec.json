@@ -2889,6 +2889,9 @@
       "layer",
       "value"
     ],
+    "band.sliderPick": [
+      "value"
+    ],
     "band.sliderReset": [
       "value"
     ],
@@ -2899,6 +2902,10 @@
       "genre",
       "blend",
       "mix",
+      "value"
+    ],
+    "band.sliderTune": [
+      "on",
       "value"
     ],
     "band.undo": [
@@ -4661,6 +4668,11 @@
       "v",
       "value"
     ],
+    "drum.fillIn": [
+      "pad",
+      "beats",
+      "value"
+    ],
     "drum.hit": [
       "a",
       "f",
@@ -4674,10 +4686,19 @@
       "pad",
       "value"
     ],
+    "drum.other": [
+      "pad",
+      "by",
+      "value"
+    ],
     "drum.pad": [
       "pad",
       "tap",
       "vel",
+      "value"
+    ],
+    "drum.pulse": [
+      "pad",
       "value"
     ],
     "drum.shift": [
@@ -5940,6 +5961,18 @@
       "id",
       "value"
     ],
+    "live.clip": [
+      "t",
+      "i",
+      "value"
+    ],
+    "live.end": [
+      "value"
+    ],
+    "live.scene": [
+      "i",
+      "value"
+    ],
     "loop.bar": [
       "value"
     ],
@@ -7194,6 +7227,7 @@
       "value"
     ],
     "pattern.double": [
+      "to",
       "value"
     ],
     "pattern.dup": [
@@ -7653,8 +7687,12 @@
       "value"
     ],
     "rack.module": [
+      "name",
       "def",
       "effect",
+      "from",
+      "to",
+      "instead",
       "row",
       "before",
       "spot",
@@ -7683,6 +7721,10 @@
       "id",
       "value"
     ],
+    "rack.read": [
+      "name",
+      "value"
+    ],
     "rack.remove": [
       "name",
       "value"
@@ -7707,10 +7749,14 @@
     ],
     "rack.unwire": [
       "cords",
+      "at",
       "value"
     ],
     "rack.vary": [
       "amount",
+      "value"
+    ],
+    "rack.why": [
       "value"
     ],
     "rack.wire": [
@@ -8384,6 +8430,8 @@
       "value"
     ],
     "sel.quantize": [
+      "grid",
+      "amount",
       "value"
     ],
     "sel.repeat": [
@@ -9039,6 +9087,9 @@
     "table.use": [
       "value"
     ],
+    "tabletop.inTime": [
+      "value"
+    ],
     "tabletop.learn": [
       "track",
       "bar",
@@ -9063,10 +9114,18 @@
       "t",
       "value"
     ],
+    "tabletop.read": [
+      "slot",
+      "value"
+    ],
     "tabletop.use": [
       "t",
       "preset",
       "notes",
+      "value"
+    ],
+    "take.use": [
+      "i",
       "value"
     ],
     "tape.cut": [
@@ -10267,7 +10326,19 @@
       "syl",
       "value"
     ],
+    "words.shift": [
+      "by",
+      "i",
+      "value"
+    ],
     "words.track": [
+      "value"
+    ],
+    "words.tune": [
+      "k",
+      "seed",
+      "syl",
+      "text",
       "value"
     ],
     "words.unpron": [
@@ -10279,6 +10350,7 @@
       "beats",
       "apart",
       "hum",
+      "third",
       "value"
     ],
     "zone.add": [

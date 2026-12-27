@@ -3139,12 +3139,59 @@
   ]
  },
  {
+  "name": "one-line",
+  "title": "A song in one line",
+  "about": "At the prompt a whole song fits in one line. This one is an acid track of a minute: a bass line, drums, a break, and a filter that opens.",
+  "part": "spl",
+  "group": "Learning SPL",
+  "number": "6.3",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "the-words-of-the-song",
+    "text": "The words of the song"
+   },
+   {
+    "id": "notes",
+    "text": "Notes"
+   },
+   {
+    "id": "rhythm",
+    "text": "Rhythm"
+   },
+   {
+    "id": "drums",
+    "text": "Drums"
+   },
+   {
+    "id": "the-same-again",
+    "text": "The same again"
+   },
+   {
+    "id": "sections",
+    "text": "Sections"
+   },
+   {
+    "id": "settings",
+    "text": "Settings"
+   },
+   {
+    "id": "arithmetic",
+    "text": "Arithmetic"
+   },
+   {
+    "id": "sounds",
+    "text": "Sounds"
+   }
+  ]
+ },
+ {
   "name": "commands",
   "title": "Commands and the console",
   "about": "A command is an instruction that changes the song or the program, such as song.bpm. The console is a line in which one command or one line of SPL is typed and run at once. This chapter shows how to find the command for a task, how to run it, and what to do when it is refused.",
   "part": "spl",
   "group": "Learning SPL",
-  "number": "6.3",
+  "number": "6.4",
   "cells": 8,
   "heads": [
    {
@@ -3206,7 +3253,7 @@
   "about": "A document is a page of this manual whose examples can be run. An example is called a cell: a box of SPL, or of commands for the console, with a button that runs it. This chapter describes cells for a person who reads them and for a person who writes them.",
   "part": "spl",
   "group": "Learning SPL",
-  "number": "6.4",
+  "number": "6.5",
   "cells": 4,
   "heads": [
    {
@@ -3245,7 +3292,7 @@
   "about": "A recipe is a short script for one task. Each stands under the kind of work it does, with the problem first, then a cell that runs, then a note on how to change it. Every cell begins a song of its own, so each can be used alone.",
   "part": "spl",
   "group": "Learning SPL",
-  "number": "6.5",
+  "number": "6.6",
   "cells": 40,
   "heads": [
    {
@@ -3467,7 +3514,7 @@
   "about": "An acid line is a bass line of sixteen steps in which some notes slide into the next one and a low-pass filter opens and closes. This tutorial builds one in six stages, with one change of the sound in each.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.6",
+  "number": "6.7",
   "cells": 7,
   "heads": [
    {
@@ -3510,7 +3557,7 @@
   "about": "The clock shop is a piece of sixteen bars for eight clocks, a music box, bells and a cuckoo. You choose the hour that the clocks strike and how far they disagree, and the sound and the picture follow. This tutorial builds the piece one part at a time.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.7",
+  "number": "6.8",
   "cells": 8,
   "heads": [
    {
@@ -3557,7 +3604,7 @@
   "about": "Night train is a song of sixteen bars with a picture of the view from a carriage window. You set the speed, the name of the town, and whether there is a tunnel and snow. This tutorial builds the parts and then joins them.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.8",
+  "number": "6.9",
   "cells": 7,
   "heads": [
    {
@@ -3608,7 +3655,7 @@
   "about": "A tree in four seasons is a piece in which one rule makes both the music and the picture. The rule grows a tree, and every branch is also a note: the higher its tip, the higher the note. The piece has sixteen bars, four for each season.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.9",
+  "number": "6.10",
   "cells": 9,
   "heads": [
    {
@@ -3663,7 +3710,7 @@
   "about": "RIVER is the song that opens when STELLATE starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.10",
+  "number": "6.11",
   "cells": 6,
   "heads": [
    {
@@ -3710,7 +3757,7 @@
   "about": "This page makes an acid house loop with scripts. Each cell makes one stage of the song and plays it.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.11",
+  "number": "6.12",
   "cells": 5,
   "heads": [
    {
@@ -3745,7 +3792,7 @@
   "about": "This page makes a minuet with scripts. A minuet is a court dance with three beats in a bar. The page shows how a pattern of three beats fits a song whose ruler counts four.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.12",
+  "number": "6.13",
   "cells": 4,
   "heads": [
    {
@@ -3784,7 +3831,7 @@
   "about": "This page makes a picture with scripts. A mark appears on the left, and its reflection appears later on the right.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.13",
+  "number": "6.14",
   "cells": 4,
   "heads": [
    {
@@ -3819,7 +3866,7 @@
   "about": "This page makes a short song with scripts. The song has three sections made from two notes. One voice is silent in the middle section and comes back in the last one with a new ending.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.14",
+  "number": "6.15",
   "cells": 4,
   "heads": [
    {
@@ -3854,7 +3901,7 @@
   "about": "This page makes a rock song with scripts. The song has a drum beat, a bass and a guitar that enters after eight bars.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.15",
+  "number": "6.16",
   "cells": 5,
   "heads": [
    {
@@ -3893,7 +3940,7 @@
   "about": "A course is a set of short lessons on one subject, and each lesson asks you to write something and checks it. There are six courses, a page that trains the ear and a page on the circle of fifths.",
   "part": "spl",
   "group": "Tutorials",
-  "number": "6.16",
+  "number": "6.17",
   "cells": 2,
   "heads": [
    {
@@ -3936,7 +3983,7 @@
   "about": "The lexical structure of SPL is the set of rules by which the characters of a script become words: names, numbers, text and signs. The other chapters of this reference start from those words. A script is read whole before any of it runs, so a mistake described here stops a script before it changes the song.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.17",
+  "number": "6.18",
   "cells": 9,
   "heads": [
    {
@@ -3995,7 +4042,7 @@
   "about": "A type is a kind of value: what it can hold and what can be done with it. SPL has six types: number, string, boolean, list, map and none. A name has no type of its own, so the same name can hold a number now and a list later.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.18",
+  "number": "6.19",
   "cells": 17,
   "heads": [
    {
@@ -4066,7 +4113,7 @@
   "about": "An expression is a part of a script that has a value. A literal, a name, a call and two values joined by an operator are expressions. An expression stands after =, after say, in the brackets of a call, in an argument of a command, and wherever a statement needs a value.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.19",
+  "number": "6.20",
   "cells": 17,
   "heads": [
    {
@@ -4133,7 +4180,7 @@
   "about": "A statement is one instruction of a script. It makes a name, changes a value, chooses, repeats, prints, stops, or gives a command to the program. A script runs its statements in order from the first line to the last.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.20",
+  "number": "6.21",
   "cells": 16,
   "heads": [
    {
@@ -4204,7 +4251,7 @@
   "about": "A function is a named piece of a script that takes values and can return one. SPL has 52 built-in functions, the functions of its libraries, and those that a script makes with def. This chapter describes the last kind, and how any function is called.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.21",
+  "number": "6.22",
   "cells": 17,
   "heads": [
    {
@@ -4251,7 +4298,7 @@
   "about": "A run is one pass through a script, from reading its text to its last statement. This chapter states the order in which things happen, where names exist, what limits a run has, and what becomes of the song when a run stops early.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.22",
+  "number": "6.23",
   "cells": 4,
   "heads": [
    {
@@ -4306,7 +4353,7 @@
   "about": "A module of SPL is a library: a file of functions that a script loads with use. The program comes with libraries for pitch, scales, rhythm, lists, songs, controls and more. The library reference describes the functions of each.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.23",
+  "number": "6.24",
   "cells": 4,
   "heads": [
    {
@@ -4353,7 +4400,7 @@
   "about": "song is the open song as a map, and here is a map of what is selected in the program. A script reads both and assigns neither: it changes the song by commands. This chapter describes how to find a track, a pattern or a section in them.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.24",
+  "number": "6.25",
   "cells": 11,
   "heads": [
    {
@@ -4404,7 +4451,7 @@
   "about": "A command is an instruction to the program, such as to set the tempo, add notes or load a sound. A script can give more than a thousand of them. This chapter gives the rules that all commands share.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.25",
+  "number": "6.26",
   "cells": 7,
   "heads": [
    {
@@ -4463,7 +4510,7 @@
   "about": "Time in SPL is counted in steps. A step is a sixteenth note, and a bar has 16 of them. Notes, patterns, lanes and sections all take their lengths from it.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.26",
+  "number": "6.27",
   "cells": 10,
   "heads": [
    {
@@ -4518,7 +4565,7 @@
   "about": "SPL has no literals for music. Notes, chords, rhythms and words to be sung are written in strings, and each function or command reads its own form. This chapter gives the grammar of every form, with the library, command or console word that reads it.",
   "part": "spl",
   "group": "The Language",
-  "number": "6.27",
+  "number": "6.28",
   "cells": 14,
   "heads": [
    {
@@ -4589,7 +4636,7 @@
   "about": "A block is a part of a script that is written for another reader than the script itself. It begins with a word such as effect, mangle or game and a name, and ends with end. This chapter gives the form that all blocks share, and the kinds of SPL file that are built in other ways.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.28",
+  "number": "6.29",
   "cells": 3,
   "heads": [
    {
@@ -4636,7 +4683,7 @@
   "about": "An effect block is a program that changes the sound of a track. The engine runs it once for each sample of the sound, on the left and the right side. The block is compiled when the script runs, and the song keeps the result as a design.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.29",
+  "number": "6.30",
   "cells": 29,
   "heads": [
    {
@@ -4783,7 +4830,7 @@
   "about": "A mangle block is a program that changes the notes of a pattern while they play, or makes new ones. The notes that you wrote stay as they are. This chapter gives every word of the block; Mangles says how to put a ready-made mangle on a track.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.30",
+  "number": "6.31",
   "cells": 10,
   "heads": [
    {
@@ -4856,7 +4903,7 @@
   "about": "A game block says who walks, what they meet, and what comes of it. The room that plays the game draws it and keeps the time.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.31",
+  "number": "6.32",
   "cells": 1,
   "heads": [
    {
@@ -4883,7 +4930,7 @@
   "about": "A control is a slider, a switch, a menu or another object that a script puts on the screen and reads. A panel is a list of controls. This chapter covers controls in a document cell, controls on a picture, and labels on a design.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.32",
+  "number": "6.33",
   "cells": 13,
   "heads": [
    {
@@ -4945,7 +4992,7 @@
   "about": "A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its colour. The picture runs from the clock of the song, thirty frames a second.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.33",
+  "number": "6.34",
   "cells": 11,
   "heads": [
    {
@@ -5018,7 +5065,7 @@
   "about": "A library is a file of functions that other scripts can use. A script gets the functions with one line, such as use \"euclid\". This chapter gives the rules for a library, builds one, and says how a script is added to STELLATE.",
   "part": "spl",
   "group": "Blocks and Programs",
-  "number": "6.34",
+  "number": "6.35",
   "cells": 12,
   "heads": [
    {
@@ -5106,7 +5153,7 @@
   "about": "An error message names the line at which a script stopped and the reason. This chapter lists the messages of the language, in the order in which a run can meet them. Each has a script that causes it, the message, and what to change.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.35",
+  "number": "6.36",
   "cells": 0,
   "heads": [
    {
@@ -5665,7 +5712,7 @@
   "about": "The grammar states which texts are scripts of SPL. It is written in EBNF, a notation in which each rule names a part and gives its form. A text that follows it can still fail when it runs, because a name has no value or a command refuses.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.36",
+  "number": "6.37",
   "cells": 2,
   "heads": [
    {
@@ -5708,7 +5755,7 @@
   "about": "Style is the set of choices that the language leaves open: names, spaces, comments and the division of a script into functions. This chapter describes the style of the scripts that come with the program. A script in another style runs in the same way.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.37",
+  "number": "6.38",
   "cells": 6,
   "heads": [
    {
@@ -5763,7 +5810,7 @@
   "about": "A test is a few lines of SPL that say what must hold. It has a name, stands beside what it tests, and runs only when it is asked to. The libraries, effects, genres and instruments of the program are tested in this way.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.38",
+  "number": "6.39",
   "cells": 8,
   "heads": [
    {
@@ -5837,7 +5884,7 @@
   "about": "The tools for SPL are the Script room, and two programs that are run from a terminal. The Script room has an editor that writes and runs a script, and a line that runs one command at a time. There is no formatter: the layout of a script is a matter of style.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.39",
+  "number": "6.40",
   "cells": 0,
   "heads": [
    {
@@ -5900,7 +5947,7 @@
   "about": "Stability is the degree to which a script gives the same result after the program is updated. SPL can change with any update, and a script does not state which version of the language it was written for. This page says which parts are watched by tests, and how to check your own scripts.",
   "part": "spl",
   "group": "Rules and Tools",
-  "number": "6.40",
+  "number": "6.41",
   "cells": 1,
   "heads": [
    {
@@ -15204,7 +15251,7 @@
   "group": "Commands",
   "number": "7.111",
   "path": "ref/cmd-drum",
-  "cells": 27,
+  "cells": 30,
   "heads": [
    {
     "id": "dnb-block",
@@ -15247,6 +15294,10 @@
     "text": "drum.fill"
    },
    {
+    "id": "drum-fillin",
+    "text": "drum.fillIn"
+   },
+   {
     "id": "drum-hit",
     "text": "drum.hit"
    },
@@ -15255,8 +15306,16 @@
     "text": "drum.length"
    },
    {
+    "id": "drum-other",
+    "text": "drum.other"
+   },
+   {
     "id": "drum-pad",
     "text": "drum.pad"
+   },
+   {
+    "id": "drum-pulse",
+    "text": "drum.pulse"
    },
    {
     "id": "drum-shift",

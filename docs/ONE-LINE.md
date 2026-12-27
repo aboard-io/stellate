@@ -5,7 +5,7 @@ How it is written is in the manual (ui/docs/one-line.md). This page says why it 
 
 ## Before
 
-In the language as it was, the acid track took 320 characters and the minuet 516, both with everything a song needs. Where they went:
+In the language as it was, the acid track took 327 characters and the minuet 516, both with everything a song needs. Where they went:
 
 - **Setting up a sound**: `preset Acid bass; mono; unit 1/16; gate 50; oct -2`. Now a part's name brings its sound, octave, length and echo (`SOUNDS`, ui/os/app/one-line.js).
 - **Going there first**: `in 2`, `in d s 2`. Now a part says its own name.

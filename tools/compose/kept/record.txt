@@ -1,0 +1,7 @@
+RECORD
+job                                          motions keys switches refused scrolls travel no-help about
+a part played in, then played again                5    1        0       0       0      0       1    6s  done
+three times round, the best one kept               4    0        0       0       0    199       0    5s  done
+its timing mended, but not all the way             6    0        0       0       0   1124       3    9s  done
+kept though nobody pressed Record                  6    0        0       0       0    734       3    8s  done
+all: 4 of 4 done                                  21    1        0       0       0   2057       7   28s

@@ -134,6 +134,11 @@ const COURSES = {
     blank: () => [-1, -1, -1, -1], empty: d => d.every(x => x < 0), answer(i) { const w = this.want(i); return [0, 1, 2, 3].map(k => (k < w.length ? w[k] : -1)); },
     check(i, d) { const x = L().CHORDS_STUDIO_STEPS[i], R = L().ROMAN_NUMS, bad = x.want.findIndex((w, k) => d[k] >= 0 && w && R[d[k]] !== w), ok = x.want.every((w, k) => (w ? R[d[k]] === w : d[k] >= 0)) && (!x.ends.length || x.ends.includes(R[d[3]])); return { ok, say: ok ? x.recap : bad >= 0 ? 'Chord ' + (bad + 1) + ' is ' + R[d[bad]] + '. It wants ' + x.want[bad] + '.' : d.every(q => q >= 0) && x.ends.length ? 'End on ' + x.ends.join(' or ') + '.' : '', bad: bad >= 0 ? [bad + 1] : [] }; },
     sound(i, d, which) { const list = (which === 'example' ? this.want(i) : d).map((x, k) => [x, k]).filter(x => x[0] >= 0); return list.length ? { bpm: 100, end: (list[list.length - 1][1] + 1) * 4, play: host => list.map(([x, k]) => ({ at: k * 4, fn: () => this.strike(x, host) })) } : null; },
+    load(i, d) { // (a bar to each, in the key of the song, and the song has the chords too)
+      const key = root.S88.song.key || 0, R = L().ROMAN_NUMS;
+      return [[{ name: 'CHORDS', chords: true, len: 64, notes: d.flatMap((x, k) => (x < 0 ? [] : L().diatonicChordMidis(x, key).map(n => ({ s: k * 16, n, l: 16, v: 86 })))) }], 'CHORDS',
+        d.filter(x => x >= 0).map(x => ({ deg: R[x], q: ['MAJ', 'MIN', 'MIN', 'MAJ', 'MAJ', 'MIN', 'DIM'][x], inv: 0, beats: 4 }))];
+    },
     strike(x, host) { const s = host.getSong && host.getSong(); for (const n of L().diatonicChordMidis(x, s ? s.key || 0 : 0)) host.playNote(host.melodicTrack(0), n, 560, 86); },
   },
 

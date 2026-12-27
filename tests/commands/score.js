@@ -16,6 +16,15 @@ module.exports = (H, assert) => {
     for (const [meter, n] of [['4/4', 8], ['6/8', 8], ['5/4', 8], ['7/8', 16]]) { await begin({ meter }); assert.strictEqual(Q.bars(M.song) % Q.unit(M.song), 0, meter); assert(Q.bars(M.song) >= Math.min(8, n), meter); }
     await no('score.begin', { meter: '3/5' }, /time signature such as/); await no('score.begin', { key: 'H' }, /a key such as/); await no('score.begin', { sound: 'no such thing at all' }, /Could not find an instrument/);
   };
+  T['score: the chords offered to begin over, and those found under a tune, are chords in every scale'] = async () => {
+    const Acc = window.S88Accompany, tune = [60, 64, 67, 72, 71, 67, 65, 62].map((n, i) => ({ s: i * 8, n, l: 8 }));
+    for (const { steps } of window.S88Scale.all()) {
+      const scale = window.S88Scale.kept(steps.every(v => v % 1 === 0) ? steps : [...new Set(steps.map(v => Math.floor(v + 0.5)))].filter(v => v < 12));
+      for (const c of Acc.harmonise(tune, { from: 0, bars: 4, bar: 16, beat: 4, key: 0, scale }).flat()) assert(!Acc.chords(c.name).error, scale + ': ' + c.name);
+    }
+    await begin({ key: 'C' }); await run('song.scale', { value: 'PHRYGIAN' });
+    const [offer] = C.get('score.begin').next(C.ctx()); assert.strictEqual(offer.args.chords, 'Cm Ab Fm Db Cm Ab Fm Db'); await run(offer.command, offer.args);
+  };
   T['score: lines for both hands go where they are said, past the end too, and are read back the same'] = async () => {
     await begin();
     const right = 'd5 [g5 f#5] [g5 a5] | [g5 e5] c5@2', left = 'g3 [b3 d4] b3 | c4 e4 g4';

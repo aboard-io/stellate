@@ -554,7 +554,7 @@ function create(options) {
     for (const n of children(top)) {
       if (words.every(w => n.name.toLowerCase().includes(w))) add(n);
     }
-    for (const e of browse.search(q)) add(byEntry.get(e.id));
+    for (const e of browse.search(q, '', false)) add(byEntry.get(e.id));
     if (song) {
       if (options.song().name?.toLowerCase().includes(q.toLowerCase())) add(find('song'));
       for (const h of await song.search(q, limit)) {
@@ -565,6 +565,8 @@ function create(options) {
       if (n.doc && searchDocs) continue;
       if (words.every(w => text.includes(w))) add(n);
     }
+    // (what has only some of the words, after all that has every one)
+    for (const e of browse.search(q)) add(byEntry.get(e.id));
     // Chapter.search also searches body text and corrects a one-letter error.
     if (searchDocs && hits.size < limit) {
       for (const h of await searchDocs(q, options.docs)) {
