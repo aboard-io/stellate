@@ -305,22 +305,22 @@ An instrument made of a patch, such as the DX7, can be opened into its modules. 
 
 ## Sending parts of a rack to the mixer
 
-The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [group](tracks.md#sending-tracks-through-a-group) of its own in the mixer, where it has a level, an equaliser, effects and sends.
+The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equaliser, effects and sends.
 
-To give each drum of a rack its own group:
+To give each drum of a rack its own bus:
 
 1. Open the rack **Buttons apart** in **Eurorack**.
    Its kick, snare and hats have a cable to outputs 1, 2 and 3.
-2. Choose **New group** beside **Out 1** in the bar of the rack.
-3. Choose **New group** beside **Out 2**.
-4. Choose **New group** beside **Out 3**.
+2. Choose **New bus** beside **Out 1** in the bar of the rack.
+3. Choose **New bus** beside **Out 2**.
+4. Choose **New bus** beside **Out 3**.
 5. Click the cross at the top right.
 6. Press X to open the mixer.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
 
-The effects, the equaliser and the level of the track do not change an output that goes to a group. **M** and **S** on the track do. A song has up to four groups.
+The effects, the equaliser and the level of the track do not change an output that goes to a bus. **M** and **S** on the track do. A song has up to sixteen buses.
 
 ## Effects in a rack
 
@@ -372,10 +372,10 @@ phrase.put t=1 bar=1 bars=1 text="a1@4 a1@2 a2@2 c2@4 g1@4"
 
 Listen for the filter, which opens at the start of each note and closes again.
 
-`track.auxOut` sends an output of a rack to a group. `k` is the output, from 0 to 3, and `value` is the group. Zero is the main output of the rack.
+`track.auxOut` sends an output of a rack to a bus. `k` is the output, from 0 to 3, and `value` is the bus, counted from 1. Zero is the main output of the rack.
 
 ```spl
-group.add
+bus.add
 track.auxOut t=1 k=0 value=1
 say song.tracks[1].auxOut
 ```
@@ -385,7 +385,7 @@ say song.tracks[1].auxOut
 ## Related topics
 
 - [The sound of a track](sound.md): sounds made from four operators.
-- [Mixing](mixing.md): the groups.
+- [Mixing](mixing.md): the buses.
 - [The rack library](ref/lib-racks.md): the functions that make modules and cables.
 - [Filters](filters.md): the filter that every track has.
 - [Modulation](modulation.md): LFOs and envelopes outside a rack.

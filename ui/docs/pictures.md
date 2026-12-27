@@ -94,6 +94,7 @@ song.init
 song.name value="COMET"
 song.bpm value=96
 song.key value=2
+usual()
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Long hall"
 setup(2, 0, "BELL", 66, [30, 0, 40])

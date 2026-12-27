@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mixer** has a strip for each channel, and the **Console** in its menu holds the desk, the groups and the last stage of the song.
+Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mixer** has a strip for each track, for each bus and for the whole song. The **Console** in its menu holds the desk and the last stage.
 
 ## Purpose
 
@@ -14,32 +14,31 @@ To choose effects for one track, see [the effects of a track](effects-rack.md). 
 
 The sound of a track goes through these stages in this order:
 
-- Its effects, up to three, one after another.
+- Its effects, one after another.
 - Its equaliser.
 - Its level, its place and its width.
-- Its sends, which copy the sound to the shared effects.
-- Its output: a group, or the whole song.
+- Its sends, which copy the sound to buses.
+- Its output: a bus, or the master.
 
-The whole song adds the groups and the shared effects. Then it goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
+A bus is a channel that adds up what is sent to it. It has the same stages as a track, and it can go to another bus. The master adds the tracks and the buses that come to it. Then the song goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
 
-The mixer follows that path from left to right: the tracks, the groups, the shared effects and the master. The effects and the equaliser of one track are in the tab **Devices**: see [The effects rack](effects-rack.md).
+The mixer follows that path from left to right: the tracks, the buses and the master. The effects and the equaliser of one channel are in the tab **Devices**: see [The effects rack](effects-rack.md).
 
 ## The mixer
 
-To open the mixer, click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Sends** at the top adds how much goes to each shared effect. The groups, the shared effects and the master stand at the right. A double-click on the name of a strip opens its **Devices**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
+To open the mixer, click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the master is always at the right. A double-click on the name of a strip opens its **Devices**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
 
 The strip of a drum track has an arrow, which opens the kit. Each drum then has a strip of its own beside it, with its output into the kit, one effect, its sends, its place, **M** and **S**, and its level. The strip of the track is still the whole kit. On a phone, press **Each drum** under the kit.
 
-For the desk, the groups and the last stage, click the three dots at the right of the mixer's head and choose **Console**. On a phone, **Console** is under the last strip.
+For the desk and the last stage, click the three dots at the right of the mixer's head and choose **Console**. On a phone, **Console** is under the last strip.
 
-![The mixer: 1 where a track goes, 2 its effects, 3 its place, 4 mute and solo, 5 its level, 6 a group, 7 a shared effect, 8 the master, 9 the menu with the console](img/mixing-final.png)
+![The mixer: 1 where a track goes, 2 its effects, 3 its place, 4 mute and solo, 5 its level, 6 its sends, 7 a bus, 8 the master, 9 adds a bus](img/mixing-final.png)
 
 The console has these boxes, and it scrolls to the side:
 
 - **Console** holds the sound of a mixing desk for every channel.
+- **Where it goes** shows which tracks play into which bus. You can drag a track to another one.
 - **Master** holds the last stage.
-- **Groups and buses** lets the level of a track follow a group, and sets which sends leave the track before its level.
-- **Where it goes** shows which tracks play into a group.
 
 Press **Console** at the top again to go back to the strips.
 
@@ -112,49 +111,58 @@ To make room for the bass in another track:
 
 Double-click a point or a setting to put it back.
 
+## Adding a bus
+
+A bus has a name, a colour, effects of its own, a place, **M**, **S** and a level. Use one for a room or an echo that several tracks share, or for tracks that you turn up and down together. A new song has none, and a song can have sixteen.
+
+To add a bus:
+
+1. Press X to open the mixer.
+2. Click **+ Bus** after the last strip.
+   A strip appears, named **Bus 1**.
+3. Click the **+** at the top of the strip, and choose an effect.
+
+A right-click on the name of the bus opens its menu, with its colour, its name, its place among the buses and **Remove**. On a phone, hold the name. What played into a removed bus goes to the master.
+
 ## Sharing an effect between tracks
 
-The song has three shared effects that every track can use. A send is a copy of a track that goes to one of them. Use a send for a room or an echo, so that several tracks share one space.
+A send is a copy of a track that goes to a bus. The track itself still goes to its output. Use sends for a room or an echo, so that several tracks share one space.
 
 To put two tracks in one room:
 
 1. Press X to open the mixer.
-2. Double-click the name of the third shared effect, near the right end.
-   Its settings open in the tab **Devices**.
-3. Click the arrow at the right of its name, and choose **Hall**.
-4. Click the name of the first track.
-5. Open the tab **Devices**.
-6. Drag the send named after the **Hall** to the right in the box **Channel**, after the equaliser.
-7. Do the same for the second track.
+2. Click **Send** in the strip of the first track.
+   If you do not see it, click **Sends** at the top.
+3. Choose **New bus with an effect**, and then **Hall**.
+   A bus with the hall appears, and the track has a slider with its name.
+4. Drag the slider to the right.
+5. Click **Send** in the strip of the second track, and choose the bus.
    Both tracks sound in the same room.
 
-**Level** in the box of the shared effect sets how much of it is in the mix. Beside it stands [a picture](effects-rack.md#reading-the-picture) of what the effect does. For an echo, **In time** chooses a length of the song, or **Free**. [The shared effects](ref/ref-effects.md) lists the settings of each type.
+The level of the bus sets how much of the room is in the mix. A double-click on its name opens its effects, each with [a picture](effects-rack.md#reading-the-picture) of what it does. Leave **Amount** of a hall at 100, since the tracks are heard without it already. For an echo, **In time** chooses a length of the song, or **Free**.
 
-One shared effect can go on into the next. Open **More** in the box **Where it goes** of the **Console** to see their order. Drag one to another place to change it. The controls beside the order set how much of an effect goes on into the next.
+A right-click on a send opens its menu. **Before the fader** keeps the send as it is when you turn the track down, and **Remove send** takes it away. A bus has sends too, so an echo can go into a hall.
 
-## Grouping tracks on a bus
+## Playing tracks through a bus
 
-A group, which other programs call a bus, adds several tracks together. It gives them one level, one place, one equaliser, its own sends and up to three effects.
+A track can go through a bus on its way to the master. One level, one place, one equaliser and one row of effects then work on all the tracks that go there.
 
-To group two tracks:
+To send two tracks through a bus:
 
-1. Press X to open the mixer, click the three dots at the right of its head, and choose **Add group**.
-   A strip for the group appears after the tracks.
+1. Press X to open the mixer.
 2. Click **Master** at the top of the first track's strip.
    A menu shows where the track can go.
-3. Choose the group in the menu.
-   The top of the strip now has the name of the group.
+3. Choose a bus, or **New bus**.
+   The top of the strip now has the name of the bus.
 4. Do the same for the second track.
-5. Move the level of the group.
+5. Move the level of the bus.
    Both tracks become softer or louder together.
 
-The box **Where it goes** of the **Console** shows the same thing as a drawing, with a line from each track to its place. You can drag the name of a track onto a group, or onto **New group**. A click on the name of a group there opens a menu to rename it or to remove it. When it is removed, its tracks go to the song again.
-
-A double-click on the name of a group opens its **Devices**: its effects, its equaliser and its sends. A song has up to four groups.
+The box **Where it goes** of the **Console** shows the same thing as a drawing, with a line from each track to its place. You can drag the name of a track onto a bus, or onto **New bus**.
 
 ### Giving a part of a rack its own bus
 
-A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a group each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equaliser, effects and sends of its group.
+A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a bus each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equaliser, effects and sends of its bus.
 
 ## Playing one instrument from several tracks
 
@@ -274,12 +282,10 @@ track.pan t=2 value=0 - wide.value
 track.pan t=5 value=round(wide.value / 2)
 ```
 
-The next controls set three sends. The cell after them loads the shared effects. Listen for the echo on the lead and the hall on everything but the bass.
+The next controls set three sends. The first line of the cell makes a bus for each effect. Listen for the echo on the lead and the hall on everything but the bass.
 
 ```spl
-preset.load for="fx" slot=0 name="Eighth ping-pong"
-preset.load for="fx" slot=1 name="Ensemble chorus"
-preset.load for="fx" slot=2 name="Big hall"
+buses(["Eighth ping-pong", "Ensemble chorus", "Big hall"])
 let echo_ = slider("echo", "Lead to the echo", 0, 100, 40)
 let wash = slider("wash", "Pad to the ensemble", 0, 100, 55)
 let hall_ = slider("hall", "Everything to the hall", 0, 100, 24)
@@ -331,18 +337,18 @@ track.eq t=2 band="mid" value=mud.value
 track.eq t=0 band="high" value=air.value
 ```
 
-This cell groups the keys and the pad, and puts a tape effect on it.
+This cell sends the keys and the pad through a bus of their own, with a tape effect on it.
 
 ```spl
 let glue_ = slider("glue", "Level of the bus", 0, 100, 80)
-group.add
-group.rename g=0 value="MUSIC"
-track.out t=2 value=1
-track.out t=3 value=1
-insert.add g=0 type="TAPE"
-insert.param g=0 slot=0 k=0 value=55
-group.level g=0 value=glue_.value
-say song.groups[0].name + " has " + len(song.groups[0].inserts) + " insert"
+let music = len(song.buses)
+bus.add name="MUSIC"
+track.out t=2 value=music + 1
+track.out t=3 value=music + 1
+insert.add g=music type="TAPE"
+insert.param g=music slot=0 k=0 value=55
+bus.level g=music value=glue_.value
+say song.buses[music].name + " has " + len(song.buses[music].inserts) + " insert"
 ```
 
 The master comes last. Raise the first control and listen to the attack of the kick drum.
@@ -372,15 +378,16 @@ end
 
 ## Notes
 
-- A track that plays to a group keeps its own sends to the shared effects.
-- A song has up to thirty-two tracks and four groups. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
-- In a script, a track whose output is a group that does not exist plays to the whole song. Add the group before you choose it.
+- A track that plays into a bus keeps its own sends.
+- **S** on a bus plays only what goes into it. **S** on a track plays the track with its sends.
+- A song has up to thirty-two tracks and sixteen buses. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
+- In a script, a track whose output is a bus that does not exist plays to the master. Add the bus before you choose it.
 - [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts only.
 
 ## Related topics
 
-- [The effects of a track](effects-rack.md) describes the effects that a track or a group can have.
+- [The effects of a track](effects-rack.md) describes the effects that a track or a bus can have.
 - [Automation](automation.md) moves the controls of the mix while the song plays.
 - [Export](exporting.md) writes the finished mix to a file.
-- [The effect types](ref/ref-inserts.md) and [the shared effects](ref/ref-effects.md) list every setting.
-- [Commands for the mix](ref/cmd-mix.md) has the commands of the whole song and the shared effects.
+- [The effect types](ref/ref-inserts.md) lists every setting.
+- [Commands for tracks](ref/cmd-track.md) has the commands of the buses, and [commands for the mix](ref/cmd-mix.md) those of the master.
