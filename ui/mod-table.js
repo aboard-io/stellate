@@ -48,6 +48,8 @@ W.S88Movers = {
   LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first, uses,
   at: (place, page) => A().destAt(place, page.pad, page.t),
   wire: (to, src, o = {}) => run(to, 'mod.wire', { src: M().MOD_SRCS[src], dst: to.id, amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) }, o.merge),
+  /** the length of the song that an LFO goes round in, by its number in the list. 0: at its own rate */
+  sync: (to, k, value) => run(to, 'lfo.sync', { k, value }),
   amount: (to, k, value, merge) => run(to, 'mod.amt', { k, value }, merge),
   off: (to, k, merge) => run(to, 'mod.remove', { k }, merge),
 };

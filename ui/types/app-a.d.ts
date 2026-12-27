@@ -843,6 +843,10 @@ interface S88AppApi {
   leadVoice(s: Song): number;
   /** what makes room in the band for that voice; roles: each track's part in the mix */
   voiceRoomOps(s: Song, roles?: string[]): Op[];
+  /** the kick of a song: the first drum track that has one, and which of its drums it is (os/app/mix.js) */
+  kickOf(s: Song, but?: number): { key: number, keyPad: number } | null;
+  /** the mix as it is now is A, unless two are being compared already (os/app/desk.js) */
+  mixBegins(): void;
   redo(): string | null;
   undo(): string | null;
 }

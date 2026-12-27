@@ -28,8 +28,8 @@ function start(c) {
   D.load(JSON.parse(song));
   const past = history(M, D, () => C.exec('insert.add', { t, type: 'PHASER' }));
   const calls = [], act = (id, ...a) => { calls.push(id); return C.exec(id, ...a); };
-  const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/mod-table.js', 'ui/mod-drag.js', 'ui/daw-devices.js'], {
-    S88: M, S88App: window.S88App, S88Doc: D, S88L10n: window.S88L10n, S88C: { exec: act },
+  const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/lfo-shape.js', 'ui/mod-table.js', 'ui/mod-drag.js', 'ui/daw-devices.js'], {
+    S88: M, S88App: window.S88App, S88D: window.S88D, S88Units: { number: String }, S88Doc: D, S88L10n: window.S88L10n, S88C: { exec: act },
     innerWidth: 800, innerHeight: 600, MutationObserver: class { observe() {} disconnect() {} },
     S88DawRecord: { cards: () => [] }, S88DawTracks: { toUp: x => x }, S88SynthIcons: { of: () => ({}) }, S88DawMixing: () => ({ goesTo() {} }),
   });

@@ -55,14 +55,21 @@ const plain = {
 };
 const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind], open: false, item: i });
 const shelves = () => A.shelves || plain;
-/** what an id, or a name in any case, is: null, said, when it is nothing, or when several share the name */
-const known = async (/** @type {any} */ w) => {
+/** which of several of one name is meant for a track: what plays notes and not a recording, and the app's own first. Undefined: that is not clear */
+const forTrack = (/** @type {any[]} */ l) => {
+  const kind = (/** @type {any} */ x) => ['patches', 'kits', 'gm'].indexOf(x.id.split(':')[0]), rest = l.filter(x => x.use && !/^recordings:/.test(x.id));
+  return rest.length && rest.every(x => kind(x) >= 0) ? rest.sort((a, b) => kind(a) - kind(b))[0] : undefined;
+};
+/** what an id, or a name in any case, is: null, said, when it is nothing, or when several share the name. onTrack: it is to be put on one */
+const known = async (/** @type {any} */ w, onTrack = false) => {
   const s = shelves(); await s.ready(); const e = s.get(String(w)); if (e) return e;
-  const l = s.search(String(w)).filter((/** @type {any} */ x) => fold(x.name) === fold(w)); if (l.length === 1) return l[0];
+  const near = s.search(String(w)), l = near.filter((/** @type {any} */ x) => fold(x.name) === fold(w)); if (l.length === 1) return l[0];
   // A factory sound can be added after a personal instrument was saved.
   const mine = l.find((/** @type {any} */ x) => x.saved);
   if (mine) return mine;
-  Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
+  const fits = onTrack && forTrack(l);
+  if (fits) return fits;
+  Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w + (near.length ? '. Like it: ' + near.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : '')); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */
 const list = (/** @type {any[]} */ l, /** @type {number} */ max) => {
@@ -99,7 +106,7 @@ C.defs('files', [
   { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
     run: async (c, a) => {
       // Register a click on an already listed entry before the library can close.
-      const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id);
+      const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id, a.clip == null && a.pad == null);
       if (!e) return false;
       if (!e.use) {
         Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in'

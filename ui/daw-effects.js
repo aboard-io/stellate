@@ -3,7 +3,7 @@
 // so that all of them are seen at once; on a phone it is a sheet from the foot of the window. What was used lately comes first.
 //   window.S88DawEffects.open(el, o)     o: { g: the page's helpers, label, names: [...], now: the one that is there, add(name, kind),
 //                                        heard(name, kind): { song, bar }, a song to hear it in, circuits: search in those too,
-//                                        more: [{ kind, icon, name, about, go }], library(): opens the shelf }
+//                                        more: [{ id, kind, icon, name, about, words, go }], library(): opens the shelf }
 // What is typed is searched for. The arrows go in all four directions, Return takes one, and Space plays it: on an engine of its
 // own, so the song stays as it was. A press on the ear, the right button, or a finger that rests on one, does the same.
 (function () {
@@ -62,10 +62,10 @@ function open(el, o) {
     go: () => { used(name); o.add(name, kind); } });
   const rank = Object.fromEntries(KINDS.flatMap(k => k[3].split('|').map((n, i) => [n, i])));
   const all = o.names.map(n => at(n)).sort((a, b) => (rank[a.name] ?? 99) - (rank[b.name] ?? 99));
-  for (const m of o.more || []) all.push({ ...m, text: m.name, name: '' });
+  for (const m of o.more || []) all.push({ ...m, text: m.name, name: '', go: () => { used(m.id); m.go(); } });
   const extra = o.circuits ? Object.keys(W.S88Micro?.OWN || {}).filter(n => !o.names.includes(n)).map(n => at(n, CIRCUITS)) : [];
   const kinds = [...KINDS.map(([id, name, fam]) => ({ id, name: name(), fam })), { id: CIRCUITS, name: msg('folder-effect-circuits'), fam: 'measure' }];
-  const recent = lately().map(n => all.find(x => x.name === n)).filter(Boolean);
+  const recent = lately().map(n => all.find(x => (x.id || x.name) === n)).filter(Boolean);
 
   // ---- hearing one: what is heard is a song of its own
   let turn = 0, on = '', quiet = 0;
@@ -107,7 +107,7 @@ function open(el, o) {
 
   const words = x => { const k = kinds.find(q => q.id === x.kind); return [flat(x.text), flat(k?.name) + ' ' + flat(ALSO[x.kind] && msg(ALSO[x.kind])), flat(x.about)]; };
   /** how well it is meant by what is typed: 0 is not at all */
-  const fit = (x, q) => { const [name, kind, more] = words(x); return name.startsWith(q) ? 4 : name.includes(q) ? 3 : kind.includes(q) ? 2 : q.length > 2 && more.includes(q) ? 1 : 0; };
+  const fit = (x, q) => { const [name, kind, more] = words(x); return x.words && flat(x.words).includes(q) && q.length > 2 ? 5 : name.startsWith(q) ? 4 : name.includes(q) ? 3 : kind.includes(q) ? 2 : q.length > 2 && more.includes(q) ? 1 : 0; };
   const LINE = finger ? 45 : 36, HEAD = 36, LEAST = small ? 150 : 176;
   const room = Math.min(innerWidth - (small ? 0 : 16), 1200) - 24, most = Math.max(1, Math.floor((room + 12) / (LEAST + 12)));
   const tall = Math.min(innerHeight - (small ? 210 : 150), 630);

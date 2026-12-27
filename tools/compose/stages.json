@@ -21,12 +21,22 @@
       "play": ["tools/compose/automation.cjs"],
       "guest": "tools/compose/song-guest.cjs",
       "ask": "You are a producer at a new music program. Make its loop three parts of eight bars. Open the filter of the keys over the second one, and dip the drums in its last bar. Then change your mind: the filter stays shut for six bars and opens fast, and the same comes again before one more chorus at the end. Use the hand first, as at the screen, and commands where it can't."
+    },
+    "mix": {
+      "jobs": "A rough mix, the bass and the pad out of the way of the kick, a voice in a space, and the mix as it was before",
+      "play": ["tools/compose/mixing.cjs"],
+      "guest": "tools/compose/band-guest.cjs",
+      "ask": "Mix this song: a rough balance, the bass out of the way of the kick, the voice in a space, a little movement across the stereo field. Then change your mind about one thing, and compare with the mix as it was."
+    },
+    "sound": {
+      "jobs": "Find a sound and make it fit, set it moving with an LFO, keep it and come back to it",
+      "play": ["tools/compose/sounding.cjs"],
+      "guest": "tools/compose/band-guest.cjs",
+      "ask": "Find a warm sound for the PAD in the library, change it to fit under the voice, make its filter move slowly with an LFO in time with the song, then less far, and keep it as your own."
     }
   },
   "wanted": {
     "drums": "Program a beat, vary bar four, add a fill, make it swing",
-    "mix": "Get a rough mix, duck the bass under the kick, put a voice in a space",
-    "sound": "Find a sound, change it to fit the song, make it move with an LFO",
     "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
     "words": "Write a verse, set it to a tune, change a line",
     "record": "Play a part in, keep the best take, mend its timing",

@@ -777,7 +777,7 @@ try {
     const left = await f.locator('.mxone :is(.mxr.out em, .mxs .rg > b, .panr .rg > b)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
     assert.equal(left.length, 1, 'names that begin at ' + left);
     await f.locator('.mxwrap button').first().tap();
-    await k(f, 'mx.console').tap();
+    await k(f, 'mx.menu').tap(); await f.getByRole('menuitem', { name: 'Console', exact: true }).tap();
     await f.locator('.g-mod').first().waitFor();
     assert.deepEqual(await crosses('.g-mod', all), []);
     await f.locator('.mxwrap button').first().tap();

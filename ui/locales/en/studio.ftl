@@ -768,6 +768,8 @@ effects-library = Open the library
 effects-search = Find an effect
 effects-words-drive = distortion overdrive saturation
 effects-words-dynamics = compression sidechain level loudness
+# What a person types who wants one sound to dip under another
+effects-words-room = duck ducking sidechain kick
 effects-words-echo = delay repeat
 effects-words-filter = EQ equaliser equalizer tone
 effects-words-modulation = chorus vibrato movement
@@ -6791,6 +6793,13 @@ dock-whole = Fill the window
 mixer-add-group = Add group
 mixer-add-shared = Add shared effect
 mixer-all-channels = All channels
+# How much of an effect is heard: a bar with the effect's name in it. $track is the channel
+mixer-effect-of = { $effect } on { $track }
+# Two mixes, A and B: the one there was when the mixer was opened, and the one that is made since
+mixer-compare = Compare mixes
+mixer-compare-a = Mix A, as it was
+mixer-compare-b = Mix B, as you change it
+mixer-compare-here = Compare from here
 mixer-more = More for the mixer
 mixer-output = Output
 mixer-open-channel = { $name }, open its channel
