@@ -36,12 +36,11 @@ struct Arm {
     }
     void strike(bool zero) { filt.at = loud.at = Contour::Up; if (zero) filt.v = loud.v = 0; }
     void letGo(bool whole) { for (Contour* c : { &filt, &loud }) if (!whole || c->at != Contour::Up) c->at = Contour::Rest; }
-    static double gOf(double oct, double sr) { return tanPi(std::min(.42, pow2(std::clamp(oct, 3., 14.4)) / (2 * sr))); }
     bool quiet() const { return loud.v < 2e-4 && loud.at == Contour::Rest; }
 
     // N samples of it, added to OUT; LFO as it is at the start and what it moves by in a sample
     void run(const Now& n, double to, const double* lean, double arm, double lfo, double lfoStep, double sr, int count, float* out, float* third) {
-        const double u = n.unwell; if (first) pitch = to;
+        const double u = n.unwell, tick = .5 / sr; if (first) pitch = to;
         const double quick = n.follow ? pow2(-.5 * (to - C4)) : 1;
         for (int c = 0; c < 2; ++c) { const double t = quick * (1 + .2 * u * tol[8 + c]); (c ? loud : filt).set(n.A[c] * t, n.D[c] * t, n.release ? n.R[c] * t : .012, n.S[c], sr); }
         // where its candles are: each its own way off, wandering, and leant by hand; the LFO; the key
@@ -64,13 +63,16 @@ struct Arm {
         const double amp = 1.6 * n.drive * (1 + .08 * u * tol[10]) * n.vel; double step[3], ks = (kTo - k) / count, mixs[3];
         for (int i = 0; i < 3; ++i) { step[i] = (want[i] - inc[i]) / count; mixs[i] = (n.mix[i] - mix[i]) * .2 / count; if (!bent) osc.inc[i] = Lanes::step(want[i]); }
         const bool still = std::fabs(step[0]) + std::fabs(step[1]) + std::fabs(step[2]) < 1e-12; double gs = 0; ladder.sane(); half.calm();
+        // When oscillator 3 bends only the filter, the oscillators go first, then every corner side by side, and then the ladder. Otherwise
+        // a sample at a time: the ladder waits on itself, and the oscillators cost little meanwhile.
+        const bool ahead = fast && !bent; double in[2 * BLOCK], bends[2 * BLOCK], loudness[BLOCK], ring[BLOCK];
         for (int i = 0; i < count; ++i) {
             const double ef = filt.run(), el = loud.run(), white = draw(); if (n.whole) for (Contour* c : { &filt, &loud }) if (c->at == Contour::Down) c->at = Contour::Rest;
             const double push = n.way * (n.v3 * (n.shaped ? ef : 1)), sweep = n.way * 5 * n.vEnv * ef, tuned = base + 10 * n.env * ef;
             for (int j = 0; j < 3; ++j) { inc[j] += step[j]; mix[j] += mixs[j]; } k += ks;
             if (!still && !bent) for (int j = 0; j < 3; ++j) osc.inc[j] = Lanes::step(inc[j]);
-            if (!fast && (i & 3) == 0) { const double to_ = gOf(tuned + (sung ? sweep : 0), sr); if (first) g = to_; gs = (to_ - g) / 4; }
-            double y[2]; const double loudly = el * amp, hiss = (n.noise + 2e-5) * white; first = false;
+            if (!fast && (i & 3) == 0) { const double to_ = cornerOf(tuned + (sung ? sweep : 0), tick); if (first) g = to_; gs = (to_ - g) / 4; }
+            double y[2] = {}; const double loudly = el * amp, hiss = (n.noise + 2e-5) * white; first = false;
             for (int h = 0; h < 2; ++h) {
                 const double m = voiced ? sweep + 3 * push * osc.plain(2) : 0;
                 if (bent) {
@@ -79,10 +81,18 @@ struct Arm {
                 }
                 osc.run(n.sync);
                 const double x = mix[0] * osc.y[0] + mix[1] * osc.y[1] + mix[2] * osc.y[2] + hiss;
-                y[h] = soft(ladder.run(x, fast ? gOf(tuned + m, sr) : g, k) * loudly);
+                if (ahead) { in[2 * i + h] = x; bends[2 * i + h] = tuned + m; }
+                else y[h] = soft(ladder.run(x, fast ? cornerOf(tuned + m, tick) : g, k) * loudly);
             }
-            g += gs; third[i] = osc.plain(2);
-            out[i] = float(dc.run(half.down(y[0], y[1])));
+            g += gs; third[i] = osc.plain(2); loudness[i] = loudly; ring[i] = k;
+            if (!ahead) out[i] = float(dc.run(half.down(y[0], y[1])));
+        }
+        if (ahead) {
+            for (int i = 0; i < 2 * count; ++i) bends[i] = cornerOf(bends[i], tick);
+            for (int i = 0; i < count; ++i) {
+                double y[2]; for (int h = 0; h < 2; ++h) y[h] = soft(ladder.run(in[2 * i + h], bends[2 * i + h], ring[i]) * loudness[i]);
+                out[i] = float(dc.run(half.down(y[0], y[1])));
+            }
         }
         for (int i = 0; i < 3; ++i) inc[i] = want[i];
     }

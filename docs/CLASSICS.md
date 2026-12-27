@@ -348,6 +348,12 @@ answer, each two band-passes a little apart, and a high band for the consonants.
 **What they cost**, in wasm, six keys held, track and master and all, the best of forty quarter seconds, three times over: CHANDELIER 12.6 to 13.2 % of one core, 15.6 to 17.9 with
 the third oscillator bending the filter at audio rate, 6.5 with all eighteen on one key. QUINTET is 12.0 to 14.5 on the same machine. Each sounding voice of any rack costs more than 1 % before its circuit does anything.
 
+Those are from before the ladder was made cheaper. It now has one division a stage, and when oscillator 3 bends only the filter, a block's corners are worked out side by side.
+Measured since on a native build of the same C++, the same keys and the same way, three times over: with the bend 12.0 % where it was 13.0 to 13.8, without it 11.5 to 11.8 where it was 12.1 to 12.3, with the
+bend also on a pitch 13.5 to 14.6 where it was 14.3 to 14.5. So the bend itself costs a third of what it did. In wasm it has not been measured again: from those, some 13 to 14 % is to be expected.
+Six voices of ten seconds, in six settings, are the same as before to the last bit of a 32-bit sample, but for 0.001 % of the samples where the filter sings, which are off by 152 dB under the peak at most.
+TURNSTILE has the same ladder, and is a fifth cheaper by itself.
+
 No service manual was read for these four: the pages that have them could not be opened from where they were made. The published behaviour is from extracts of
 reviews and manuals, listed in [CLONES.md](CLONES.md). How far the arms differ, the drive, the vowels, the delays and every loudness were chosen, and nobody has listened.
 

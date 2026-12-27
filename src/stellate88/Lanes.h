@@ -5,16 +5,26 @@
 // A phase is a whole number of 32 bits: it comes round by itself and never wears.
 #pragma once
 #include "Analog.h"
+#include "Simd.h"
 #include <cstdint>
+#include <cstring>
 
 namespace s88 {
 namespace analog {
 
 // 2^x, within a millionth of itself, by sums and products alone
 inline double pow2(double x) {
-    const double w = std::floor(x), f = x - w; const int e = int(w);
+    const int near = int(x), e = near - (x < near); const double f = x - e; // (e: x rounded down)
     const double p = 1 + f * (.6931471806 + f * (.2402264791 + f * (.0555041087 + f * (.0096181291 + f * (.0013333558 + f * .000154035 + f * f * .0000152)))));
-    return e >= 0 ? p * double(1u << std::min(e, 30)) : p / double(1u << std::min(-e, 30));
+    const uint64_t bits = uint64_t(1023 + std::clamp(e, -30, 30)) << 52; double whole; std::memcpy(&whole, &bits, 8); return p * whole; // (2^e, written straight into its exponent)
+}
+// what a filter's corner OCT octaves over 1 Hz is to its integrators, tan(pi f / rate); HALF is 1 / (2 rate). This is unit::tanPi's series
+// to within a rounding, with its divisions by constants made products: it may be asked for twice a sample
+inline double cornerOf(double oct, double half) {
+    const double x = 1.57079632679489661923 * std::min(.42, pow2(std::clamp(oct, 3., 14.4)) * half), y = x * x;
+    const double s = x * (1 - y * (1 / 6.) * (1 - y * (1 / 20.) * (1 - y * (1 / 42.) * (1 - y * (1 / 72.) * (1 - y * (1 / 110.))))));
+    const double k = 1 - y * .5 * (1 - y * (1 / 12.) * (1 - y * (1 / 30.) * (1 - y * (1 / 56.) * (1 - y * (1 / 90.) * (1 - y * (1 / 132.))))));
+    return 2 * s * k / (k * k - s * s);
 }
 
 struct Lanes {
@@ -83,16 +93,17 @@ struct FastLadder {
     void into(double ohms, double farads, double sr) { leak = 1 / (4 * ohms * farads * sr); }
     void reset() { for (int i = 0; i < 4; ++i) s[i] = v[i] = 0; u = 0; fb.s = 0; }
     static double over(double x) { const double a = x * x, r = (945 + a * (105 + a)) / (945 + a * (420 + 15 * a)); return a > 20 ? std::min(r, 1 / std::fabs(x)) : r; }
+    // Each stage's curve is N / M (Pade's), and it would divide by 1 + g N / M: with the M's cancelled there is one division a stage, two
+    // at a time. The four are a straight line in u, so u is solved for at once, and what comes out is only the last of them.
     double run(double x, double g, double k) {
-        double t[4]; for (int i = 0; i < 4; ++i) { const double w = v[i] * v[i]; t[i] = (945 + w * (105 + w)) / (945 + w * (420 + 15 * w)); }
-        const double A = fb.through(), B = fb.rest(), t0 = over(u); x += lean;
-        double d[4]; for (int i = 0; i < 4; ++i) d[i] = 1 / (1 + g * t[i] + (i == 3 ? leak : 0));
-        const double a0 = s[0] * d[0], c0 = g * t0 * d[0], a1 = (s[1] + g * t[0] * a0) * d[1], c1 = g * t[0] * c0 * d[1];
-        const double a2 = (s[2] + g * t[1] * a1) * d[2], c2 = g * t[1] * c1 * d[2], a3 = (s[3] + g * t[2] * a2) * d[3], c3 = g * t[2] * c2 * d[3];
-        const double y = (a3 + c3 * (x - k * B)) / (1 + c3 * k * A); u = x - k * fb.run(y);
-        v[0] = a0 + c0 * u; v[1] = a1 + c1 * u; v[2] = a2 + c2 * u; v[3] = a3 + c3 * u;
-        for (int i = 0; i < 4; ++i) s[i] = 2 * v[i] - s[i];
-        return v[3];
+        using simd::d4; const d4 V = { v[0], v[1], v[2], v[3] }, S = { s[0], s[1], s[2], s[3] }, more = { 1, 1, 1, 1 + leak }, w = V * V, ww = w * w;
+        const d4 W = g * (945 + 105 * w + ww), M = 945 + 420 * w + 15 * ww, e = 1 / (M * more + W), r = W * e, m = M * e;
+        const double c0 = g * over(u), c1 = r[0] * c0, c2 = r[1] * c1, both = r[1] * r[2], c3 = both * c1;
+        const double a1 = S[1] + r[0] * S[0], a2 = S[2] + r[1] * a1, a3 = S[3] + r[2] * S[2] + both * a1, K = k * fb.through() * m[3];
+        u = (x + lean - k * fb.rest() - K * a3) / (1 + K * c3);
+        const d4 A = { S[0], a1, a2, a3 }, C = { c0, c1, c2, c3 }, to = (A + C * u) * m, on = 2 * to - S;
+        for (int i = 0; i < 4; ++i) { v[i] = to[i]; s[i] = on[i]; }
+        fb.run(v[3]); return v[3];
     }
     bool sane() { for (int i = 0; i < 4; ++i) { if (!(std::fabs(s[i]) < 1e4)) { reset(); return false; } if (std::fabs(s[i]) < 1e-18) s[i] = 0; } if (std::fabs(fb.s) < 1e-18) fb.s = 0; return true; }
 };
