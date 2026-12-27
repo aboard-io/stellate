@@ -154,13 +154,13 @@ C.defs('tabletop', [
         let s = c.s, to = a.t ?? c.t; const ops = []; for (const k of gone) { const l = E.removeTrack(s, k); s = O.applyAll(s, l); ops.push(...l); if (k < to) --to; }
         return [...ops, ...C.get('tabletop.use').run({ ...c, s, t: to }, { ...a, t: to })];
       }
-      const t = a.t ?? c.t, p = T.START.find((/** @type {any} */ x) => x.id === (a.preset || 'first')), state = T.state(p, loop(c.s, p.things.some((/** @type {any} */ x) => x.kind === 'tape')));
+      const t = a.t ?? c.t, p = T.START.find((/** @type {any} */ x) => x.id === (a.preset || 'first')), laid_out = p.tape ? C.get('tapeTable.use').run(c, { value: p.tape }) : [], S = laid_out.length ? O.applyAll(c.s, laid_out) : c.s, state = T.state(p, loop(S, p.things.some((/** @type {any} */ x) => x.kind === 'tape')));
       if (a.notes) state.from = 'KEYS';
       // (some tables bring something to play. A track that has notes of its own keeps them)
       const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
       // (and the time and the key it is made for, to a song in which nothing plays yet)
       const empty = p.brings && c.s.tracks.every((/** @type {any} */ x) => !x.patterns?.some((/** @type {any} */ q) => q.notes?.length)), brings = empty ? Object.entries(p.brings).map(([k, v]) => (k === 'patch' ? O.set(['tracks', t, 'patch'], M.patch(v)) : O.set(k === 'bars' ? ['sections', 0, 'bars'] : [k], v))) : []; // (bars: how long its first section is; patch: what the track plays into it)
-      const crowd = p.players?.length || 0, ops = [...strung(c, state), ...riff, ...brings, hosted(t, state)];
+      const crowd = p.players?.length || 0, ops = [...laid_out, ...strung({ ...c, s: S }, state), ...riff, ...brings, hosted(t, state)];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
       ops.unshift(...T.stands.left(c.s, null)); // (who stood at the old one plays its own sound again)
@@ -314,6 +314,14 @@ A.tabletopTape = (/** @type {any} */ s) => {
   const t = s?.things.find((/** @type {any} */ x) => x.kind === 'tape'), tape = M.song.tapeTable, loop = t && loopOf(tape); if (!loop) return null;
   const x = t.x - loop.box[0], y = t.y - loop.box[1]; if (tapes.of === tape && tapes.x === x && tapes.y === y) return tapes.is;
   Object.assign(tapes, { of: tape, x, y, is: { slot: t.slot, x, y, tape: { ...tape, things: tape.things.map((/** @type {any} */ q) => ({ ...q, x: (q.x || 0) + x, y: (q.y || 0) + y })) } } }); return tapes.is;
+};
+/** the tape strung another way stays where it is in the room: its place is told from the machine's, so the machine goes to where
+ *  there is room beside it now (a rule of S88Doc, ui/os/app/wakes.js). Another tape laid out is laid out afresh */
+A.tabletopRule = (/** @type {any} */ was, /** @type {any} */ is) => {
+  const a = was?.tapeTable, b = is.tapeTable; if (!a || !b || a === b || a.name !== b.name || (a.things === b.things && a.way === b.way)) return null;
+  const t = trackOf(is), raw = t < 0 ? null : is.tracks[t].host.state, i = raw ? raw.things.findIndex((/** @type {any} */ x) => x.kind === 'tape') : -1; if (i < 0 || was.tracks[t]?.host?.state !== raw) return null;
+  const from = loopOf(a)?.box, to = loopOf(b)?.box, x = raw.things[i]; if (!from || !to || (Math.abs(from[0] - to[0]) < 0.01 && Math.abs(from[1] - to[1]) < 0.01)) return null;
+  return [O.set(['tracks', t, 'host', 'state', 'things', i], { ...x, x: Math.round((x.x + to[0] - from[0]) * 10) / 10, y: Math.round((x.y + to[1] - from[1]) * 10) / 10 })];
 };
 A.tabletop = now;
 A.tabletopTrack = (/** @type {any} */ t) => trackOf(M.song, t);

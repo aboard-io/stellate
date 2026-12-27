@@ -104,3 +104,5 @@
 /* an empty room has nothing under its picture; and its folders are all seen, over what is in the one that is open */
 .tb.bare .tb-stage { height: max(300px, calc(100vh - 24px)); height: max(300px, calc(100dvh - 24px)); }
 .tb-ask .tb-start:not(.tb-those) { flex: none; overflow: visible; gap: 2px 8px; }
+.tb-panel .tb-time { flex: 1 1 100%; } .tb-time > div { padding-bottom: 10px; } .tb-time .tt-lane { flex: 1 1 100%; margin: 0 12px 10px; }
+.tb-facts { flex: 1 1 100%; margin: 0; font-variant-numeric: tabular-nums; }

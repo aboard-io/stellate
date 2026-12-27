@@ -77,17 +77,17 @@ function mount(el, host) {
   const box = h('div', { class: 'pl tt tb' }, P.defs(), top, stage, keys, panel); let tray = null;
   el.replaceChildren(box);
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)'), room = root.S88TapeRoom.make(canvas), stand = room && root.S88TableStand.make(room, T);
-  const tape = room && root.S88TapeRoom.feed(room, root), taped = () => A.tabletopTape(table()); let barked = false;
+  const tape = room && root.S88TapeRoom.feed(room, root), taped = () => A.tabletopTape(table()); let barked = false, parts = /** @type {any} */ (null); // (parts: the tape's heads, posts and logs, ui/table/tape.js)
   let sel = '', plain = !room, live = true, frameAsked = 0, wants = 0, was = null, keeps = false, stamp = '', trail = [], shown = '';
   views.hidden = !room;
 
   // ------------------------------------------------------------------ what is chosen: '' the table, g3 a thing, m0 a microphone, s2 a string
   const slot = () => (sel[0] === 'g' ? +sel.slice(1) : -1), chosen = () => { const s = table(); return s && sel[0] === 'g' ? T.at(s, slot()) : null; };
   const name = t => T.called(table(), t);
-  const called = id => { const s = table(); if (!s) return ''; const k = +id.slice(1); if (id[0] === 'g') { const t = T.at(s, k); return t ? name(t) : ''; } if (id[0] === 'm') return msg('tabletop-microphone', { index: k + 1 }); const q = s.strings[k]; return q ? msg(q[5] ? 'tabletop-belt-between' : 'tabletop-string-between', { from: name(T.at(s, q[0])), to: name(T.at(s, q[2])) }) : ''; };
-  const all = () => { const s = table(); return s ? ['', ...s.things.map(t => 'g' + t.slot), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : ['']; };
+  const called = id => { const s = table(); if (!s) return ''; if (parts.mine(id)) return parts.called(id); const k = +id.slice(1); if (id[0] === 'g') { const t = T.at(s, k); return t ? name(t) : ''; } if (id[0] === 'm') return msg('tabletop-microphone', { index: k + 1 }); const q = s.strings[k]; return q ? msg(q[5] ? 'tabletop-belt-between' : 'tabletop-string-between', { from: name(T.at(s, q[0])), to: name(T.at(s, q[2])) }) : ''; };
+  const all = () => { const s = table(); return s ? ['', ...s.things.map(t => 'g' + t.slot), ...parts.ids(), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : ['']; };
   const choose = (id, quiet, merge) => {
-    if (id === sel) return; sel = id; if (room) { room.select(id[0] === 's' ? '' : id); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
+    if (id === sel) return; sel = id; if (room) { room.select(id[0] === 's' ? '' : parts.at(id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
     const t = chosen(), s = table(); if (t && s.chosen !== t.slot && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
     if (!quiet && id) say(called(id)); paint();
   };
@@ -100,7 +100,7 @@ function mount(el, host) {
   const nearer = (slot, slowly) => { if (!room || !stand.hasNear(slot)) return false; if (nearTo !== slot) { inner = [null]; nearTo = slot; } else inner.length = 1; nearAt = sized(); stand.goNear(slot, slowly); nearD = room.state.goal.d; soon(); return true; };
   const deeper = () => { if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
   const outer = () => { const v = inner.pop(); if (v) { room.state.follow = false; room.state.quick = true; room.state.goal = v; return; } if (nearTo < 0) return; nearTo = -1; inner = []; room.all(true); soon(); };
-  const whole = () => { kept(); nearTo = -1; inner = []; room.all(true); soon(); }, goTo = id => { if (!room || !id || id[0] === 's') return; if (id[0] === 'g' && stand.hasNear(+id.slice(1))) { kept(); nearer(+id.slice(1)); return; } kept(); const t = taped(); room.go(t && id === 'g' + t.slot ? [id, ...t.tape.things.map((_, i) => 't' + i), ...t.tape.heads.map((_, i) => 'h' + i)] : [id]); };
+  const whole = () => { kept(); nearTo = -1; inner = []; room.all(true); soon(); }, goTo = id => { if (!room || !id || id[0] === 's') return; if (id[0] === 'g' && stand.hasNear(+id.slice(1))) { kept(); nearer(+id.slice(1)); return; } kept(); if (parts.mine(id)) { room.go([parts.at(id)]); return; } const t = taped(); room.go(t && id === 'g' + t.slot ? [id, ...t.tape.things.map((_, i) => 't' + i), ...t.tape.heads.map((_, i) => 'h' + i)] : [id]); };
   const back = () => { if (nearTo >= 0) { outer(); return; } const v = trail.pop(); if (v) { room.state.follow = false; room.state.quick = false; room.state.goal = v; } else room.all(true); };
 
   // ------------------------------------------------------------------ the controls
@@ -125,6 +125,7 @@ function mount(el, host) {
     instruments: at => crew.kinds(at), // (each with a player, who has a track; and the same without one)
     machines: () => { const l = MACHINES.filter(id => C.when('tabletop.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('tabletop.bring', { preset: id }); if (room) whole(); } })); return l.length ? [{ head: msg('tabletop-machines') }, ...l, { head: msg('room-one-by-one') }] : []; },
     rooms: () => crew.rooms(),
+    tape: () => parts.shelf(), // (what stands by the tape, once there is one)
   };
   const kindMenu = (at, k) => {
     const first = (addTo[k]?.(at) || []).filter(Boolean), things = T.THINGS.filter(q => (q.shelf || 'machines') === k && C.when('tabletop.add', { kind: q.id })).map(q => ({ label: q.title, go: () => add(q.id) }));
@@ -204,8 +205,8 @@ function mount(el, host) {
   const crew = root.S88TablePlayers.make({ btn, set, byDrag, run, say, choose });
   /** all there is to one thing */
   const thingSets = (s, t) => {
-    const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]];
-    return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), h('div', null, crew.at(t),
+    const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]], lone = t.kind === 'tape'; // (the tape's own controls come before what is done with any thing)
+    const acts = h('div', null, crew.at(t),
       k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at,
         k.presets.map(([name, , label]) => ({
           label, go: () => run('tabletop.preset', { slot: t.slot, name }),
@@ -213,22 +214,14 @@ function mount(el, host) {
       btn(msg('tabletop-pour'), null,
         () => run('tabletop.pour', { x: t.x, y: t.y, grams: 20 }),
         { tip: msg('tabletop-pour-tip'), k: 'pour' }),
-      btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('tabletop.take', { slot: id }); }, { k: 'take' }))),
+      btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('tabletop.take', { slot: id }); }, { k: 'take' }));
+    return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), lone ? null : acts), lone ? parts.sets('') : null,
     k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null,
     ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
-    t.kind === 'tape' ? tapeSet() : null, (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
+    (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
+    lone ? set('', acts) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('tabletop.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('tabletop.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('tabletop.turn', { slot: t.slot, value }, g))) : null,
     h('dl', { class: 'tb-five' }, ...['knocked', 'blown', 'wet', 'tied', 'alone'].map(w => [h('dt', null, msg('tabletop-when-' + w)), h('dd', null, k.when[w])]))].flat().filter(Boolean);
-  };
-  /** the tape itself: recorded here, and set out on its own page */
-  const tapeSet = () => {
-    const state = A.tapeNow()?.state, rec = state === 'REC' || state === 'ARMED';
-    const t = M.song.tapeTable, secs = v => root.S88Units.seconds(v, { upTo: 1 }), n = A.tapeSteps();
-    return set(msg('tabletop-tape'), h('div', { class: 'tt-lab' }, msg('tape-table-clock'), P.choice(msg('tape-table-clock'), [['BARS', msg('tape-table-the-songs')], ['FREE', msg('tape-table-its-own')]], t?.lock === 'FREE' ? 'FREE' : 'BARS', value => run('tapeTable.lock', { value }))),
-      h('label', { class: 'tt-lab' }, msg('tape-table-loop'), btn(n ? root.S88TapeTime.say(n) : secs(A.tapeSecs()), 'down', at => P.menu(at, A.tapeLoops().map(q => (q === '-' ? q : { ...q, label: q.label || secs(q.secs), go: () => run(...q.run) })), { label: msg('tape-table-how-long-the-loop-is') }), { menu: true, k: 'loop' })),
-      btn(msg(rec ? 'tabletop-tape-recording' : 'tabletop-tape-record'), null, () => run('tapeTable.record'), { cls: 'tt-rec', on: rec, tip: msg('tabletop-tape-record-tip'), k: 'record' }),
-      btn(msg('tabletop-tape-lay'), 'down', at => P.menu(at, A.tapeTables.map(q => ({ label: q.name, go: () => run('tapeTable.use', { value: q.id }) })), { label: msg('tabletop-tape-lay') }), { menu: true, k: 'lay' }),
-      btn(msg('tabletop-tape-open'), null, () => { root.location.hash = '#/open/lab/tape-table'; }, { tip: msg('tabletop-tape-open-tip'), k: 'open' }));
   };
   const stringSet = (s, i) => { const q = s.strings[i];
     /** its other end: what else could be led there */
@@ -256,15 +249,15 @@ function mount(el, host) {
     keys.hidden = !s || s.things.every(t => T.kind(t.kind).gear || T.plain(t.kind)); views.hidden = !room || !s; tray?.paint(s, plain); panel.hidden = !s;
     if (s) {
       const t = chosen(), i = +sel.slice(1);
-      panel.replaceChildren(...(plain ? [...tableSets(s), ...s.things.map(x => h('section', { class: 'tb-one', 'aria-label': name(x) }, thingSets(s, x))), ...s.strings.map((_, k) => stringSet(s, k)), micSet(s, 0), micSet(s, 1)] : t ? thingSets(s, t) : sel[0] === 's' ? [stringSet(s, i)] : sel[0] === 'm' ? [micSet(s, i)] : tableSets(s)));
+      panel.replaceChildren(...(plain ? [...tableSets(s), ...s.things.map(x => h('section', { class: 'tb-one', 'aria-label': name(x) }, thingSets(s, x))), ...parts.ids().map(id => h('section', { class: 'tb-one', 'aria-label': parts.called(id) }, parts.sets(id, true))), ...s.strings.map((_, k) => stringSet(s, k)), micSet(s, 0), micSet(s, 1)] : t ? thingSets(s, t) : sel[0] === 's' ? [stringSet(s, i)] : sel[0] === 'm' ? [micSet(s, i)] : parts.mine(sel) ? parts.sets(sel) : tableSets(s)));
     }
-    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 66 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); }
+    if (room) { const small = canvas.clientWidth < 600; room.pads(small ? 14 : 24, small ? 66 : 64, small ? 14 : 66, s ? (small ? 66 : 28) : small ? 190 : 170); room.table(bare(s)); stand.table(s || PREVIEW); room.select(sel[0] === 's' ? '' : parts.at(sel)); }
     paintHandles(); paintKeys(); was = M.song; stamp = key(); if (focus) { const l = [...box.querySelectorAll('[data-k]')].filter(x => x.dataset.k === focus), e = l[nth] || l[0]; if (e) e.focus({ preventScroll: true }); }
   }
   /** begin with a whole table, and look at it */
-  const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = true; } paint(); };
+  const begin_ = preset => { sel = ''; run('tabletop.use', { t: here(), preset }); laid(); if (room) { follow(); /* (what is seen from its best side is the new room, not the one before) */ room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = true; } paint(); };
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
-  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, A.tapeNow()?.state]);
+  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   /** while something is held only the picture follows; the controls are made again after */
   const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
@@ -333,10 +326,11 @@ function mount(el, host) {
   const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
   const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
+  parts = root.S88TableTape.make({ run, btn, set, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: () => { kept_moves(); soon(); }, canvas, stage, hush: () => { long.hidden = true; } });
   const begin = ev => {
     { const p = partAt(at(ev)); if (p?.one != null) barAt = { slot: p.t.slot, one: p.one }; }
     if (!room || !table()) return; canvas.focus({ preventScroll: true }); if (tray.begin(ev, at(ev), canvas)) return; const xy = at(ev), touch = ev.pointerType === 'touch'; canvas.setPointerCapture(ev.pointerId); if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return; fingers.set(ev.pointerId, xy);
-    if (fingers.size === 2) { if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
+    if (fingers.size === 2) { if (hand?.part) parts.end(hand.part, ev, hand.id); if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
     // (near a thing, what is seen beside its waist is not it)
     const s = table(), past = nearTo >= 0 && !stand.sees(nearTo, ...xy), near_ = room.pick(xy[0], xy[1], touch ? 22 : 10), got = past && near_?.id === 'g' + nearTo ? null : near_, id = 'tb' + (++drags); hand = { what: 'pan', from: xy, last: xy, id };
@@ -344,8 +338,8 @@ function mount(el, host) {
       const f = room.floor(xy[0], xy[1]), best = wheels(s).map(x => holeOf(x, xy, f, id, touch)).filter(q => q && (!got || q.hand.pick === got.id || q.d < (touch ? 9 : 5))).sort((a, b) => a.d - b.d)[0]; // (a hole of another wheel than the one that is under the finger: only right on it)
       if (best) { hand = best.hand; ev.preventDefault(); return; }
     }
+    const part = !got || parts.mine(got.id) || parts.mine(sel) ? stand.near(xy[0], xy[1], touch ? 22 : 12) >= 0 && !got ? null : parts.begin(xy, touch, got) : null; if (part) { hand = { what: 'part', from: xy, id, pick: part.pick, part }; ev.preventDefault(); return; }
     if (got) {
-      if (got.id[0] === 't' || got.id[0] === 'h') got.id = 'g' + taped().slot; // (its posts, its heads: all of it is the one thing)
       const k = +got.id.slice(1), f = room.floor(xy[0], xy[1]), foot = room.at(got.id[0] === 'g' ? [T.at(s, k).x, 0, T.at(s, k).y] : [s.mics[k][0], 0, s.mics[k][1]]), up = room.middle(got.id), head = room.at([up[0], up[1] * 1.8, up[2]]), high = (foot[1] - xy[1]) / Math.max(20, foot[1] - head[1]);
       const x = got.id[0] === 'g' ? T.at(s, k) : { x: s.mics[k][0], y: s.mics[k][1] }, flat = f && got.id[0] === 'g' && T.kind(x.kind).gear && room.state.view.pitch > 0.6 && Math.hypot(f[0] - x.x, f[1] - x.y) > T.rim(x) * 0.6 && Math.hypot(f[0] - x.x, f[1] - x.y) < T.rim(x) + 1, hs = got.id[0] === 'g' ? T.kind(x.kind).handles : [];
       // (seen from above, a wheel's far rim is higher on the picture and no higher on the table: by its rim it is moved)
@@ -356,13 +350,14 @@ function mount(el, host) {
   };
   const move = ev => {
     if (!room || !table() || tray.move(ev)) return; const xy = at(ev), s = table(); if (held_.some(q => q.move(ev, xy))) return;
-    if (!fingers.has(ev.pointerId)) { const got = room.pick(xy[0], xy[1], 10); if (got && (got.id[0] === 't' || got.id[0] === 'h')) got.id = 'g' + taped().slot; room.hover(got && got.id !== sel ? got.id : ''); canvas.style.cursor = held_.some(q => q.over(xy)) ? 'pointer' : got || stand.near(xy[0], xy[1], 10) >= 0 ? 'grab' : ''; return; }
+    if (!fingers.has(ev.pointerId)) { const got = room.pick(xy[0], xy[1], 10); room.hover(got && got.id !== parts.at(sel) ? got.id : ''); canvas.style.cursor = held_.some(q => q.over(xy)) ? 'pointer' : got || stand.near(xy[0], xy[1], 10) >= 0 ? 'grab' : ''; return; }
     fingers.set(ev.pointerId, xy); if (!hand) return; const far = hand.from ? Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) : 9;
     if (hand.what === 'pinch') { if (fingers.size < 2) return; const [a, b] = [...fingers.values()], [c, d] = hand.was, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], l0 = Math.max(12, Math.hypot(c[0] - d[0], c[1] - d[1])), l1 = Math.max(12, Math.hypot(a[0] - b[0], a[1] - b[1])), m = mid(a, b); let w = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(d[1] - c[1], d[0] - c[0]); w -= Math.round(w / 6.2832) * 6.2832; hand.was = [a, b]; room.pan(mid(c, d), m); room.pinch(m[0], m[1], l1 / l0, l0 > 60 ? w : 0); return; }
     if (hand.what === 'view') { room.turn(hand.yaw - (xy[0] - hand.from[0]) * 0.006, hand.pitch + (xy[1] - hand.from[1]) * 0.005); return; }
     if (!hand.moved && far < 5) return;
     if (!hand.moved) { hand.moved = true; if (hand.pick) choose(hand.pick, true, hand.id); if (hand.what === 'move' && drivesAll(hand.slot)) hand.what = 'shift'; if (hand.what !== 'pan') { P.dragging = true; room.held(true); } if (hand.what === 'move' || hand.what === 'turn') hand.gripped = hold(hand.pick || 'g' + hand.slot, hand.id); else settle(); canvas.style.cursor = hand.what === 'pan' ? 'move' : 'grabbing'; }
     if (hand.what === 'pan') { room.pan(hand.last, xy); hand.last = xy; return; }
+    if (hand.what === 'part') { parts.move(hand.part, xy, ev, hand.id); return; }
     const f = room.floor(xy[0], xy[1]);
     if (hand.what === 'move') { if (!f) return; const x = f[0] + hand.dx, y = f[1] + hand.dy; if (hand.gripped) { if (grip) grip.to(x, y); const p = grip && grip.pose(hand.pick); says(xy, p && hand.pick[0] === 'g' ? msg('tabletop-at', { x: Math.round(p.x), y: Math.round(p.y) }) : called(hand.pick)); return; } if (hand.pick[0] === 'g') { run('tabletop.move', { slot: hand.slot, x, y }, hand.id); const t = T.at(table(), hand.slot); says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); } else { run('tabletop.mic', { k: hand.k, x, y }, hand.id); says(xy, called(hand.pick)); } return; }
     if (hand.what === 'shift') { if (!f) return; run('tabletop.shift', { slot: hand.slot, x: f[0] + hand.dx, y: f[1] + hand.dy }, hand.id); const t = T.at(table(), hand.slot); says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); return; }
@@ -389,7 +384,7 @@ function mount(el, host) {
   };
   const let_go = () => { if (grip) grip.let_go(); if (calm.matches) settle(); P.dragging = false; long.hidden = true; room.held(false); kept_moves(); soon(); };
   const end = ev => {
-    if (tray && tray.end(ev)) return; if (room && held_.some(q => q.end(ev))) return; fingers.delete(ev.pointerId); const g = hand; if (g && g.what === 'pinch' && fingers.size) return; hand = null; canvas.style.cursor = ''; if (!g) return;
+    if (tray && tray.end(ev)) return; if (room && held_.some(q => q.end(ev))) return; fingers.delete(ev.pointerId); const g = hand; if (g && g.what === 'pinch' && fingers.size) return; hand = null; canvas.style.cursor = ''; if (!g) return; if (g.part) { parts.end(g.part, ev, g.id); if (!g.moved && g.part.held) return; }
     if (g.what === 'string') { stand.draft(null); box.classList.remove('tying'); if (g.to >= 0 && ev.type === 'pointerup') { if (tie({ from: g.slot, fromEnd: g.end, to: g.to, toEnd: 0 }) !== false) say(msg('tabletop-string-between', { from: name(T.at(table(), g.slot)), to: name(T.at(table(), g.to)) })); } let_go(); return; }
     if (g.moved) { if (g.what !== 'pan' && g.what !== 'view') let_go(); return; }
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view' || g.what === 'turn') return;
@@ -403,7 +398,7 @@ function mount(el, host) {
   // (what a comment is about: ui/feedback-names.js)
   canvas.feedbackAt = (x, y) => {
     const got = room && table() && room.pick(x, y, 10);
-    return got ? called(/^[th]/.test(got.id) ? 'g' + taped().slot : got.id) : '';
+    return got ? called(parts.named(got.id)) : '';
   };
   canvas.addEventListener('pointerdown', begin); canvas.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, end);
   canvas.addEventListener('webglcontextrestored', () => { last = ''; });
@@ -413,7 +408,7 @@ function mount(el, host) {
   });
   canvas.addEventListener('wheel', ev => { if (!room || !table()) return; ev.preventDefault(); const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1); room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9))); }, { passive: false });
   canvas.addEventListener('keydown', ev => {
-    const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return; const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; let did = true;
+    const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return; const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; let did = true; if (parts.key(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     const nudge = by => { const k = T.kind(t.kind); if (!k.main) return; run('tabletop.set', { slot: t.slot, key: k.main, value: clamp(T.value(t, k.main) + by, 0, 100) }, 'key' + sel); say(T.dial(k, k.main).name + ' ' + T.shown(T.dial(k, k.main), T.value(chosen(), k.main))); };
     if (ev.key === '0' || ev.key === 'Home') whole(); else if (ev.key === 'Escape' && sel) choose(''); else if (ev.key === 'b') back();
     else if (ev.key === '+' || ev.key === '=' || ev.key === '-') room.zoom(room.state.w / 2, room.state.h / 2, ev.key === '-' ? 1 / 1.4 : 1.4);
@@ -498,18 +493,18 @@ function mount(el, host) {
     // (a thing that stands alone is opened near: a moment after all of it was seen. And the size of the picture may change under it)
     if (opens && room.state.shown && s && stand.hasNear(onlyOne())) { opens = false; nearer(onlyOne(), true); } else if (opens && s && onlyOne() < 0) opens = false; else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized()) nearer(nearTo, true);
     if (nearTo >= 0 && !room.state.goal && room.state.view.d > nearD * 2.6) { nearTo = -1; inner = []; soon(); } // (gone away from it by hand)
-    shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s);
+    shove(dt); tapeNow(ms); breaks(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches); pins(s); parts.frame(ms);
     if (!stirs(n, ms)) return; room.draw(secs);
     lightSteps(s); if (piano) piano.follow();
     const place = targets(canvas.clientWidth, canvas.clientHeight, views, tray?.box, pin);
     holdHandles(place);
     mark(s, place);
   };
-  page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
+  page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); if (room) held_.forEach(q => q.off()); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; parts.off(); if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   opens = !!room && !!table(); paint(); wants = root.requestAnimationFrame(frame); void shown;
   // (an address says which table to begin with, #room/piano-prepared. A song that has the same things keeps its own; one
   // that has others, or more, gives way, or the address would show what it does not say. Undo brings that back)
-  const kinds = q => q.things.map(t => t.kind).sort().join(), like = p => kinds(p) === kinds(table());
+  const kinds = q => q.things.map(t => t.kind).sort().join(), like = p => kinds(p) === kinds(table()) && (!p.tape || M.song.tapeTable?.name === p.tape); // (and the same tape: they stand alike, but for it)
   root.S88Rooms?.stand({ view: () => (table() && T.START.find(p => p.id === begun && like(p))?.id) || '', go: v => {
     const start = T.START.find(p => p.id === v), other = table();
     if (!start) return;

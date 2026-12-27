@@ -25,9 +25,9 @@ const one = async () => {
     if (p) await p.page.close(); p = await room(ctx, x[1]); const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await BEFORE[x[0]]?.(p); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
     // (a room to begin with: only its picture, with nothing that is pressed on it)
     const preset = x[0].startsWith('preset-'); if (preset) await p.addStyleTag({ content: '.tb-stage > :not(canvas), .tb > .tt-bar { visibility: hidden !important }' });
-    const png = await (is ? whole : preset ? p.locator('.tb-stage') : p.page.locator('.room')).screenshot(); // (a whole instrument: its face, all of it)
+    const png = await (is ? whole : preset ? p.locator('.tb-stage') : p.page.locator('.room')).screenshot({ timeout: 60000 }); // (a whole instrument: its face, all of it)
     const url = await first.page.evaluate(async ([src, W, H, is]) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const k = Math[is ? 'min' : 'max'](W / i.width, H / i.height), c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; if (is) { q.fillStyle = '#23262b'; q.fillRect(0, 0, W, H); } q.drawImage(i, (W - i.width * k) / 2, is ? (H - i.height * k) / 2 : 0, i.width * k, i.height * k); return c.toDataURL('image/webp', 0.72); }, [png.toString('base64'), W, H, !!is]);
     const d = Buffer.from(url.split(',')[1], 'base64'); bytes += d.length; writeFileSync(out + x[0] + '.webp', d); console.log(x[0]);
   } catch (e) { p = null; console.log(x[0] + ' was not photographed: ' + String(e.message).split('\n')[0]); }
 };
-await Promise.all([one(), one(), one()]); await b.close(); console.log(n + ' rooms, ' + Math.round(bytes / 1024) + ' KB'); process.exit(0);
+await Promise.all(Array.from({ length: +process.env.AT_ONCE || 3 }, one)); await b.close(); console.log(n + ' rooms, ' + Math.round(bytes / 1024) + ' KB'); process.exit(0);

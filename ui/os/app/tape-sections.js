@@ -53,13 +53,15 @@ A.tapeLoops = () => {
   return [...[3, 4, 5, 7, 8, 12, 13, 16, 24, 32, 64, 128].map(b => ({ label: Time.say(b * 4), on: b * 4 === n, secs: b * 60 / M.song.bpm, run: bars(b / 4) })), '-',
     { label: msg('tape-table-a-beat-more'), run: bars((n + 4) / 16) }, { label: msg('tape-table-a-beat-less'), off: n <= 4, run: bars((n - 4) / 16) }, { label: msg('tape-table-whole-bars'), off: !C.when('tapeTable.even', {}), run: ['tapeTable.even', {}] }];
 };
+/** told by numbers, as places @param {CommandCtx} c @param {any} a */
+const placed = (c, a) => (table(c.s) ? { ...a, from: Kit.placeOf(table(c.s), a.from), to: Kit.placeOf(table(c.s), a.to) } : a);
 C.defs('tapeTable', [
   { id: 'tapeTable.section', args: { from: 'str', to: 'str', value: 'num' }, label: 'SO LONG', noIcon: 'a choice', tip: 'How long the tape runs from one head or thing to another, in sixteenths of the song: 4 is a beat, 16 a bar, 1.5 or 7 as good as any. The head goes along the tape to there and is kept there. Between two posts the second is moved until the tape is that long. 0 lets it go',
-    writes: ['tapeTable'], when: (c, a) => inTime(c) && a.from !== a.to && on(table(c.s), a.from) && on(table(c.s), a.to), whyNot: (c, _a) => (!table(c.s) ? Kit.NONE : inTime(c) ? 'Name two that stand on the tape: h0 is the first head, t0 the first thing' : FREE),
-    opts: () => [{ label: 'LET IT GO', value: 0 }, ...Time.LENGTHS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value }))], get: (c, a) => { const x = Time.item(table(c.s), a.to), y = Time.item(table(c.s), a.from); return x?.after === a.from ? x.gap : y?.after === a.to ? -y.gap : 0; },
-    gen: (c, r) => { const l = inTime(c) ? Time.stops(table(c.s)) : []; return l.length > 1 ? { from: l[0], to: l[1], value: 1 + Math.floor(r() * 12) } : null; },
+    writes: ['tapeTable'], when: (c, a) => { a = placed(c, a); return inTime(c) && a.from !== a.to && on(table(c.s), a.from) && on(table(c.s), a.to); }, whyNot: (c, _a) => (!table(c.s) ? Kit.NONE : inTime(c) ? 'Name two that stand on the tape: h0 is the first head, t0 the first thing' : FREE),
+    opts: () => [{ label: 'LET IT GO', value: 0 }, ...Time.LENGTHS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value }))], get: (c, a) => { a = placed(c, a); const x = Time.item(table(c.s), a.to), y = Time.item(table(c.s), a.from); return x?.after === a.from ? x.gap : y?.after === a.to ? -y.gap : 0; },
+    gen: (c, r) => { const l = inTime(c) ? Time.stops(table(c.s)) : []; return l.length > 1 ? { from: Kit.nameOf(table(c.s), l[0]), to: Kit.nameOf(table(c.s), l[1]), value: 1 + Math.floor(r() * 12) } : null; },
     run: (c, a) => {
-      const t = table(c.s), n = Kit.stepsOf(t, c.s.bpm), to = Time.item(t, a.to), v = +a.value || 0, moves = Time.placed(to) ? a.to : Time.placed(Time.item(t, a.from)) ? a.from : '';
+      a = placed(c, a); const t = table(c.s), n = Kit.stepsOf(t, c.s.bpm), to = Time.item(t, a.to), v = +a.value || 0, moves = Time.placed(to) ? a.to : Time.placed(Time.item(t, a.from)) ? a.from : '';
       const set = (/** @type {any} */ is) => ['heads', 'things'].filter(k => is[k].some((/** @type {any} */ x, /** @type {number} */ i) => x !== t[k][i])).map(k => O.set(['tapeTable', k], is[k]));
       if (v <= 0) { let is = t; for (const [p, q] of [[a.to, a.from], [a.from, a.to]]) if (Time.item(is, p).after === q) is = tied(is, p, '', 0); return is === t ? null : set(is); }
       if (v >= n - 1e-6) return said('The whole loop is ' + Time.say(n) + '. Make it longer first');

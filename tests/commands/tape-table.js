@@ -6,6 +6,14 @@ module.exports = (H, assert) => {
   const { M } = H, C = window.S88C, A = window.S88App, P = window.S88TapePath, T = {};
   const run = async (id, args) => { const r = await C.exec(id, args || {}); await H.tick(3); H.frames(2); await H.tick(2); return r; };
   const t = () => M.song.tapeTable, now = () => M.tapeTable;
+  T['tape table: a part keeps its number when another is taken away, and the loop stays where it is in the room when one is moved'] = async () => {
+    await run('tabletop.use', { preset: 'tape' }); await run('tapeTable.add', { kind: 'OAK' }); await run('tapeTable.add', { kind: 'HAMMER' }); const kit = A.tapeKit, kind = n => t().things[kit.numbers(t()).indexOf(n)]?.kind, n = kit.numbers(t()), oak = n.at(-2), hammer = n.at(-1);
+    await run('tapeTable.section', { from: 'h0', to: 't' + hammer, value: 8 }); assert.strictEqual(C.get('tapeTable.section').get(C.ctx(), { from: 'h0', to: 't' + hammer }), 8); const pine = n[t().things.findIndex(x => x.kind === 'PINE')];
+    await run('tapeTable.take', { k: pine }); assert.strictEqual(kind(oak), 'OAK'); assert.strictEqual(kind(hammer), 'HAMMER'); assert(!C.when('tapeTable.press', { k: pine, value: 1 }), 'the one that went is not another now');
+    await run('tapeTable.press', { k: oak, value: 33 }); assert.strictEqual(t().things.find(x => x.kind === 'OAK').press, 33); assert.strictEqual(C.get('tapeTable.section').get(C.ctx(), { from: 'h0', to: 't' + hammer }), 8, 'kept by its own number');
+    await run('tapeTable.take', { k: hammer }); await run('tapeTable.add', { kind: 'PINCH' }); assert(!n.includes(kit.numbers(t()).at(-1)), 'a number is not given twice');
+    const at = () => { const q = A.tabletopTape(A.tabletop()); return [q.x, q.y]; }, was = at(), post = kit.numbers(t())[0]; for (const [x, y] of [[-20, 5], [0, 0], [30, 10], [-58, -28]]) { await run('tapeTable.move', { k: post, x, y }); at().forEach((v, i) => assert(Math.abs(v - was[i]) < 0.2, 'the loop jumped: ' + was + ' to ' + at())); }
+  };
   T['tape table: every starting table is a song the schema knows, its tape pulled round what stands there'] = async () => {
     for (const x of A.tapeTables) {
       await run('tapeTable.use', { value: x.id }); assert.deepStrictEqual(window.S88Schema.validate(M.song), [], x.id);
@@ -22,7 +30,7 @@ module.exports = (H, assert) => {
     await run('tapeTable.move', { k: pine, x: was.x, y: was.y + 20 }); assert.strictEqual(t().things[pine].side, was.side, 'pushed in, it takes the tape with it, and never goes through'); H.undo(); assert.deepStrictEqual(t().things[pine], was);
     await run('tapeTable.move', { k: 4, x: -900, y: 40 }); near(spot(1), a1, 3); assert(t().cm > 1700, 'a post far off is a long loop: ' + t().cm); H.undo();
     await run('tapeTable.add', { kind: 'BIRCH', x: 0, y: -60 }); assert.strictEqual(t().things.length, 6); await run('tapeTable.add', { kind: 'MAGNET', at: 0.5 }); assert.strictEqual(t().things[6].kind, 'MAGNET'); assert.strictEqual(C.exec('tapeTable.press', { k: 6, value: 10 }), false);
-    while (t().things.filter(P.wraps).length > 2) await run('tapeTable.take', { k: t().things.findIndex(P.wraps) }); assert(!C.can('tapeTable.take', { k: t().things.findIndex(P.wraps) }));
+    const first = () => A.tapeKit.numbers(t())[t().things.findIndex(P.wraps)]; while (t().things.filter(P.wraps).length > 2) await run('tapeTable.take', { k: first() }); assert(!C.can('tapeTable.take', { k: first() }));
   };
   T['tape table: nothing stands in anything else, and the tape goes round it all, whatever is moved, typed, added or loaded'] = async () => {
     let seed = 7; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, apart = why => { const c = P.clashes(t()); assert.strictEqual(c.length, 0, why + ': ' + JSON.stringify(c)); assert(Math.abs(P.solve(t()).length - t().cm) < 0.02, why + ': the length'); };
@@ -58,7 +66,7 @@ module.exports = (H, assert) => {
     await run('tapeTable.use', { value: 'BARK' }); assert(!C.when('tapeTable.add', { kind: 'WEIGHT' }), 'a weight wants tape that hangs'); const long = t().cm; await run('tapeTable.add', { kind: 'PULLEY', z: 100 }); const k = t().things.length - 1, up = t().cm;
     assert.strictEqual(t().things[k].z, 100); assert(up > long + 60, long + ' to ' + up); let p = P.solve(t()), top = Math.max(...Array.from({ length: 400 }, (_, i) => P.point(p, i / 400).z)); assert(top > 95 && top <= 100.01, 'to the pulley: ' + top); assert(p.parts.some(q => q.hung && q.sag > 0), 'and it sags');
     await run('tapeTable.height', { k, value: 150 }); assert(t().cm > up + 60); await run('tapeTable.add', { kind: 'WEIGHT' }); const w = k + 1, z = t().things[w].z; p = P.solve(t()); assert(p.pull > P.PULL, 'it pulls the tape tight'); await run('tapeTable.height', { k: w, value: 215 }); assert(t().things[w].z < 150 && t().things[w].z >= z, 'and hangs in it, no higher: ' + t().things[w].z); assert.deepStrictEqual(P.clashes(t()), []); assert.deepStrictEqual(window.S88Schema.validate(M.song), []);
-    await run('tapeTable.headAt', { k: 0, value: P.solve(t()).at[k] + 0.06 }); assert.deepStrictEqual(P.clashes(t()), [], 'a head stands up there'); await run('tapeTable.take', { k }); await run('tapeTable.take', { k: k }); assert(t().cm < up);
+    await run('tapeTable.headAt', { k: 0, value: P.solve(t()).at[k] + 0.06 }); assert.deepStrictEqual(P.clashes(t()), [], 'a head stands up there'); await run('tapeTable.take', { k }); await run('tapeTable.take', { k: k + 1 }); assert(t().cm < up);
     await run('tapeTable.height', { k: 0, value: 60 }); assert.strictEqual(t().things[0].z, 60, 'a taller post'); assert(P.point(P.solve(t()), P.solve(t()).at[0]).z > 59);
   };
   T['tape table: it runs backwards and forwards, and a hand pulls it'] = async () => {
@@ -88,7 +96,7 @@ module.exports = (H, assert) => {
     // from a thing, between two posts, a mark, one that holds the other; one taken away
     await run('tapeTable.grid', { value: 4 }); await run('tapeTable.use', { value: 'BARK' }); await run('tapeTable.bars', { value: 8 }); await run('tapeTable.section', { from: 't3', to: 'h2', value: 14 }); is('t3', 'h2', 14); await run('tapeTable.section', { from: 't0', to: 't1', value: 40 }); is('t0', 't1', 40, 'a post is moved'); is('t3', 'h2', 14); ok('posts');
     await run('tapeTable.section', { from: 'h2', to: 'h0', value: 24 }); is('h2', 'h0', 24); await run('tapeTable.add', { kind: 'MARK', at: 0.8 }); const k = t().things.length - 1; await run('tapeTable.section', { from: 'h0', to: 't' + k, value: 6 }); is('h0', 't' + k, 6); await run('tapeTable.section', { from: 't' + k, to: 'h0', value: 100 }); is('t' + k, 'h0', 100, 'the other way about'); ok('a mark');
-    await run('tapeTable.take', { k: 1 }); assert.strictEqual(t().heads[2].after, 't2'); is('t2', 'h2', 14); await run('tapeTable.take', { k: 2 }); assert(!t().heads[2].after); ok('taken');
+    await run('tapeTable.take', { k: 1 }); assert.strictEqual(t().heads[2].after, 't2'); is('t2', 'h2', 14); await run('tapeTable.take', { k: 3 }); assert(!t().heads[2].after); ok('taken');
     // by its own clock nothing is kept in beats, and it is again when it goes by the song's
     await run('tapeTable.lock', { value: 'FREE' }); assert(!C.can('tapeTable.section', { from: 'h0', to: 'h1' })); assert.strictEqual(A.tapeSteps(), 0); await run('tapeTable.lock', { value: 'BARS' }); ok('locked again');
     // another tempo: the motor gives way, and a length in beats stays that
