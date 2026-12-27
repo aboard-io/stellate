@@ -63,14 +63,15 @@ D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', 
 // ---- alternate tunings (2b.4): a Scala scale laid on the keys (src/stellate88/Model.h's tuningTable). Twelve-note ones
 // sit on the song's key (keyed); the equal divisions run a step a key up from middle C; the gamelan scales on the keys
 // nearest (slendro's five) or the white keys (pelog's seven).
-const Line = window.S88TuningLine;
+/** N equal steps up to TURN, in cents, as the tuning line writes them (ui/os/music/tuning-line.js, which reads what is typed and need not run for this list) @param {number} n @param {number} turn */
+const equal = (n, turn) => Array.from({ length: n }, (_, i) => Math.round(turn * (i + 1) / n * 1e5) / 1e5);
 /** @type {TuningPreset[]} */
 const BUILT = (() => {
   const OLD = 'HISTORICAL / JUST', XEN = 'EDO / XEN', MAQAM = 'MAQAM / DASTGAH', GAMELAN = 'GAMELAN';
   /** @param {string} name @param {number[]} c @param {string} tip @returns {TuningPreset} */
   const twelve = (name, c, tip) => ({ name, tip, group: /^(JUST|PYTH|MEAN)/.test(name) ? OLD : MAQAM, t: { name, scale: c.slice(1).concat(1200), keyed: 1 } });
   /** @param {number} n @param {string} tip @returns {TuningPreset} */
-  const edo = (n, tip) => ({ name: n + ' EQUAL', tip, group: XEN, t: { name: n + ' EQUAL', scale: Line.equal(n, 1200), root: 60 } });
+  const edo = (n, tip) => ({ name: n + ' EQUAL', tip, group: XEN, t: { name: n + ' EQUAL', scale: equal(n, 1200), root: 60 } });
   return [
     { name: 'EQUAL', group: OLD, tip: 'Twelve equal steps, as every keyboard', t: null },
     twelve('JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], 'Five-limit just intonation on the key: pure thirds and fifths'),
@@ -79,7 +80,7 @@ const BUILT = (() => {
     edo(19, '19 equal steps an octave, a step a key from middle C'),
     edo(24, 'Quarter tones: 24 equal steps an octave, a step a key'),
     edo(31, '31 equal steps an octave, near meantone, a step a key'),
-    { name: 'BOHLEN-PIERCE', group: XEN, tip: 'Thirteen equal steps in an octave and a fifth, a step a key', t: { name: 'BOHLEN-PIERCE', scale: Line.equal(13, 1200 * Math.log2(3)), root: 60 } },
+    { name: 'BOHLEN-PIERCE', group: XEN, tip: 'Thirteen equal steps in an octave and a fifth, a step a key', t: { name: 'BOHLEN-PIERCE', scale: equal(13, 1200 * Math.log2(3)), root: 60 } },
     twelve('RAST', [0, 100, 200, 300, 350, 500, 600, 700, 800, 900, 1000, 1050], 'Maqam Rast on the key: its third and seventh three quarters of a tone'),
     twelve('BAYATI', [0, 100, 150, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Maqam Bayati on the key: its second three quarters of a tone above it'),
     // the Persian dastgahs, on the key: the koron (three quarters of a tone) where the mode has it (SHUR, HOMAYUN and
@@ -102,14 +103,13 @@ D.TUNINGS = (() => {
     if (W.sort(x) !== kind || !x.steps) continue; const t = W.tuning(x); if (!t) { if (x.id === 'tuning/europe/equal') list[0].also.push('TWELVE EQUAL'); continue; }
     const name = String(x.name).toUpperCase(), even = !t.keyed && t.scale.at(-1) === 1200 && t.scale.every((/** @type {number} */ c, /** @type {number} */ i) => Math.abs(c - 1200 * (i + 1) / t.scale.length) < 0.06), same = list.find(b => near(b.t, t));
     if (same) { if (!list.some(b => b.name === name)) same.also.push(name); continue; }
-    if (even) { const n = t.scale.length, eq = n + ' EQUAL'; list.push({ name: eq, also: [name], group: 'EDO / XEN', tip: '', t: { name: eq, scale: Line.equal(n, 1200), root: 60 }, id: x.id }); continue; }
+    if (even) { const n = t.scale.length, eq = n + ' EQUAL'; list.push({ name: eq, also: [name], group: 'EDO / XEN', tip: '', t: { name: eq, scale: equal(n, 1200), root: 60 }, id: x.id }); continue; }
     const taken = list.some(b => b.name === name), place = x.id.split('/')[1].toUpperCase().replace(/-/g, ' '); list.push({ name: taken ? (name + ', ' + place).slice(0, 24) : name, also: taken ? [name] : [], group: group(x, t), tip: '', t: { ...t, name: taken ? (x.name + ', ' + place[0] + place.slice(1).toLowerCase()).slice(0, 24) : t.name }, id: x.id });
   }
   return list;
 })();
-Line.library = () => D.TUNINGS;
 /** a tuning by its name, or as it is typed on the tuning line: undefined where it cannot be read, null for equal twelve */
-D.tuningNamed = name => { const r = Line.read(String(name || '')); return r.error ? undefined : r.t; };
+D.tuningNamed = name => { const r = window.S88TuningLine.read(String(name || '')); return r.error ? undefined : r.t; };
 // which built-in a tuning is, -1: an imported one, 0: none (equal). By its name; or by the notes, where the theory shelf
 // writes the name in its own way (its Shur is SHUR, but its Slendro is another measured gamelan)
 const sameNotes = (/** @type {any} */ a, /** @type {any} */ b) =>

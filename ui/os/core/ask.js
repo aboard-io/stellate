@@ -64,7 +64,7 @@ function can(id, args = {}) {
   return why || `${C.labelOf(id, args)} cannot be done with this`;
 }
 /** @type {Map<string, (ctx: CommandCtx) => any[]>} */ const hints = new Map();
-const source = { registry: { commands }, can, context: () => C.ctx(), heard: (/** @type {(q: any) => void} */ f) => C.heard(f), get parts() { return [...hints].map(([name, h]) => ({ name, hints: h })); } };
+const source = { registry: { commands }, can, context: () => C.ctx(), heard: (/** @type {(q: any) => void} */ f) => { hears = f; return C.heard(f); }, get parts() { return [...hints].map(([name, h]) => ({ name, hints: h })); } };
 
 // Everything that is run goes through C.exec, by whatever way it came. What a command runs of others is its own affair
 const exec = C.exec, say = Host.say;
@@ -90,9 +90,22 @@ C.exec = (id, args = {}, o = {}) => {
   return r && typeof r.then === 'function' ? r.then(end, (/** @type {any} */ e) => { hearing.delete(said); throw e; }) : end(r);
 };
 C.heard = f => { ears.add(f); return () => { ears.delete(f); }; };
-C.hand = G.createHand({ heard: /** @type {any} */ (C.heard), goes: id => !!commands.get(id)?.command.goes });
+// (the hand is made at the first press, and the help at the first question: a song opens without either. The help is told then of
+// all that was asked for before)
+/** @type {(q: any) => void} */ let hears = () => {};
+/** @type {any[]} */ const before = [], early = C.heard(q => { before.push(q); if (before.length > 500) before.shift(); });
+const first = (/** @type {'hand' | 'help'} */ k, /** @type {() => any} */ make) => {
+  const put = (/** @type {any} */ value) => { Object.defineProperty(C, k, { value, writable: true, enumerable: true, configurable: true }); return value; };
+  Object.defineProperty(C, k, { get: () => put(make()), set: put, enumerable: true, configurable: true });
+};
+first('hand', () => G.createHand({ heard: /** @type {any} */ (C.heard), goes: id => !!commands.get(id)?.command.goes }));
 C.hints = (family, f) => { hints.set(family, f); };
-C.help = G.createHelp(/** @type {any} */ (source), { start: () => [{ command: 'score.begin', args: {}, ask: ['meter', 'key'], why: 'An empty piece for two hands, in the metre and key you say' }] });
+first('help', () => {
+  const help = G.createHelp(/** @type {any} */ (source), { start: () => [{ command: 'score.begin', args: {}, ask: ['meter', 'key'], why: 'An empty piece for two hands, in the metre and key you say' }] });
+  early();
+  for (const q of before.splice(0)) hears(q);
+  return help;
+});
 
 /** no, why, and what to try in its place @param {string} id @param {any} args @param {string} why */
 function no(id, args, why) {

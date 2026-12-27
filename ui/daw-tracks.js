@@ -590,7 +590,7 @@ function arrange(box) {
     left.append(x.head);
     right.append(x.row);
     // (the right button on a lane's name opens what its three dots open, or else the list of the lanes)
-    const own = x.head.querySelector('.pl-b:last-child');
+    const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
   g.X.top(wide, ppb).forEach(put);

@@ -67,7 +67,7 @@ function draw() {
     !small && !its && g.tempoNumber(h('b', null, g.tempoText()), h('small', null, msg('bar-bpm'))),
     !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title') + ', ' + (metre.num || 4) + '/' + (metre.den || 4), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
     wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale') + ', ' + Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), onclick: e => g.keyMenu(e.currentTarget) },
-      Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), h('small', null, W.S88TuningUi.short(s))),
+      Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), h('small', null, s.tuning || s.ref ? W.S88TuningUi.short(s) : Labels.noteName(9) + ' 440')),
     // (over what the display says of the song, which is not what is heard now: nothing else in the bar moves or gets narrower)
     !small && mine);
   const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },

@@ -13,8 +13,9 @@ const W = A.W = /** @type {WordsApi} */ ({});
 W.editing = () => false; W.openLyric = () => {}; W.startEdit = () => false; // (an editor's: a page that shows the words fills them in)
 const clamp = Host.clamp, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const PH = () => /** @type {any} */ (window).S88PhonemesI18n;
-W.LANGS = (PH() && PH().LANGS) || ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'];
-W.LANG_NAMES = (PH() && PH().LANG_NAMES) || ['ENGLISH', 'CHURCH LATIN', 'JAPANESE', 'SPANISH', 'KOREAN', 'FRENCH', 'GERMAN', 'ITALIAN', 'PORTUGUESE', 'IPA'];
+// (as os/core/phonemes-i18n.js has them, which waits until something is sung in one that the engine does not know)
+W.LANGS = ['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'];
+W.LANG_NAMES = ['ENGLISH', 'CHURCH LATIN', 'JAPANESE', 'SPANISH', 'KOREAN', 'FRENCH', 'GERMAN', 'ITALIAN', 'PORTUGUESE', 'IPA'];
 // ======================================================================= what the engine says (asked once a version)
 let ver = 0;
 Doc.listeners.push(() => { ver++; });

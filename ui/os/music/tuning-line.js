@@ -320,8 +320,8 @@ function facts(t) {
 }
 
 const api = { read, write, facts, named, likely, ratioOf, keyPitch, keyNear, shift, moved, pitchOf, placeOf, reference, noteOf, hzOf, noteName, equal,
-  /** the tunings that have names: [{ name, t, tip, also? }], t null for twelve equal (ui/os/core/defs.js fills it) */
-  library: () => /** @type {any[]} */ ([]) };
+  /** the tunings that have names: [{ name, t, tip, also? }], t null for twelve equal (ui/os/core/defs.js has the list) */
+  library: () => /** @type {any[]} */ (/** @type {any} */ (root).S88D?.TUNINGS || []) };
 root.S88TuningLine = /** @type {any} */ (api);
 if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

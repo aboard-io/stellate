@@ -47,7 +47,7 @@ const members = (ch, s) => {
 const name = (ch, s) => {
   const keys = members(ch, s), pcs = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs || !keys.length) return ch.deg || ch.root || '';
   const far = /[\^v]/.test(ch.bass || ''), under = pcs.bass === pcs.root && !far ? '' : '/' + (far ? H.rootShown(ch.bass, s) : keys.find(k => k.pc === pcs.bass)?.name ?? ch.bass ?? M.NOTE_NAMES[pcs.bass]);
-  return keys[0].name + H.suffix(pcs.q) + under;
+  return keys[0].name + (M.CHORD_QUALITY_NAMES[pcs.q] ?? H.suffix(pcs.q)) + under; // (the usual kinds have their names by them)
 };
 /** so many semitones over home, as this key writes a chord @param {any} s @param {number} r @param {string} q @param {string} [as] its degree, when it is known */
 const chord = (s, r, q, as) => {
