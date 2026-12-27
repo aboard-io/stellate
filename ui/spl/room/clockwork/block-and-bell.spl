@@ -1,0 +1,21 @@
+# @title Block and bell
+# @about Two pendulums swing in three steps and in four, and strike together at every twelfth.
+# @first Turn Late on one of them, until they are friends again.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=112
+tabletop.add kind="pendulum" x=0 y=60
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+tabletop.move slot="Pendulum" x=-30 y=0
+tabletop.set slot="Pendulum" key="KEEPS" value=50
+tabletop.add kind="pendulum" x=30 y=0
+tabletop.set slot="Pendulum 2" key="KEEPS" value=37.5
+tabletop.set slot="Pendulum 2" key="STRIKES" value=69.2
+tabletop.set slot="Pendulum 2" key="OTHER" value=38.5
+tabletop.set slot="Pendulum 2" key="TUNE" value=66
+tabletop.bars value=4

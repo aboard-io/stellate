@@ -167,8 +167,64 @@ but a script or an agent that asks what to do first gets no answer:
 - it dies away when all is still
 - played to bar 9 and jumped to bar 9 it is the same
 - something is heard
+- no two presets are nearly alike
 - what a thing says of itself is what the commands allow
 - a command is reached by what it says it needs
+
+## The proof proved
+
+A fault put in on purpose, on a copy, one at a time (`node tools/room-proof.mjs faults`, over three minutes), and the parts of the quick form that caught it:
+
+- a belt is laid though something stands in its way: walks
+- things may stand in each other as long as one is not 20 cm higher: commands, edges, settings, walks
+- what a tape machine needs is laid in a step of its own: edges, walks, settings
+- the microphones creep a millimetre every time the song is read: commands, edges, settings, walks
+- a refusal has a text that was never written: walks
+- who stood at a thing that is taken away goes on standing there: edges, walks
+- a small wheel in the teeth of a large one is told to turn as fast: edges
+- no command of the Table says that it needs a Table: commands
+- a belt goes round anything: map
+- a copy of the room’s track is a second room: walks
+- the notes do not reach the instrument they go to: kinds
+
+## The presets
+
+Each is run from an empty song, holds all of the above, is played for eight bars and heard in the first, stays under the limit and dies away when it is stopped
+(`node tools/room-proof.mjs presets`, half a minute). Then what its sentence is about is taken away, and the sound must change by at least what tests/room/claims.json
+asks. No two are nearly alike. **All this is measured. Nobody has listened to them.**
+
+| preset | in a sentence | touch first |
+|---|---|---|
+| `bands/duet-in-stone` | A trombone and a cello answer each other across a hall of stone. | Move the trombone away from the cello, and hear the hall come between them. |
+| `bands/lid-off` | An electric clavichord with a drummer who has only one foot and one stick. | Turn Both on the clavichord, and then Half muted. |
+| `bands/night-shift` | Wood, metal and steel tongues share one pattern between them, a note each in turn. | Mute one of the three, and hear the holes it leaves. |
+| `bands/three-on-the-floor` | Guitar, kick and snare in a small wooden room, near enough to rattle each other. | Turn the wires of the snare off, and hear what the guitar did to them. |
+| `bands/three-reeds` | Saxophone, clarinet and trombone play one slow chorale, close together. | Pull the trombone apart (Parts) in the middle of a phrase. |
+| `clockwork/a-genre-on-wheels` | Wheels are pegged from the beat of a funk drummer. | Move one peg of the snare a step later. |
+| `clockwork/block-and-bell` | Two pendulums swing in three steps and in four, and strike together at every twelfth. | Turn Late on one of them, until they are friends again. |
+| `clockwork/down-the-stairs` | Marbles fall down wooden steps, now left, now right, and never spill. | Turn Hops up, and count again. |
+| `clockwork/sticks-learn-to-march` | Two sticks and a foot read their own parts, with nobody in the room. | Choose another tune for the sticks. |
+| `clockwork/the-wheel-that-leans` | A snail of a cam opens and shuts a tremolo wheel, once in every two bars. | Change the shape of the cam to four lobes. |
+| `clockwork/two-hammerers` | Two machines share a marimba: one has twelve steps to a turn, the other sixteen. | Change the heads of one from felt to brass. |
+| `disasters/it-lands-on-three` | A piano hangs over a music box, on a rope, until bar three. | Undo, and have it land on another bar. |
+| `disasters/piano-against-boot` | A boot kicks the piano once a bar, and the piano remembers. | Give the boot more force, or save the piano. |
+| `disasters/the-water-rises` | A clarinet plays its tune while the jar it stands in fills to the third hole, and drains. | Fill the jar yourself (Water). |
+| `disasters/worn-to-nothing` | Ten rods break the chords of a piano whose hammers have lost their felt, and wear out as they go. | Mend it (Mend), and hear what it was. |
+| `first-steps/a-hand-in-the-works` | The clock goes round by your hand as well as by the song. | Turn Hand on the mainspring slowly, forwards and back. |
+| `first-steps/one-player-four-walls` | A clarinet alone in a hall of stone: the hall plays the ends of its notes. | Change the walls from stone to curtain. |
+| `first-steps/one-wheel` | A clock turns one wheel, and its pegs beat a drum. | Take a peg out of the wheel, and put it back somewhere else. |
+| `first-steps/something-to-throw-at` | A marimba plays by itself and waits for what you throw. | Throw a ball at the bars. Then a brick. |
+| `first-steps/water-in-the-gong` | A gong hangs over a bowl, and its note bends when it goes under. | Turn Out of the water down while it rings. |
+| `how-it-works/a-card-in-the-bell` | The same four notes pass through nothing, and then through a sheet of paper that slaps its comb. | Move the paper away from the comb (Gap). |
+| `how-it-works/four-to-one` | One clock, two wheels and a set of step gears: the bell goes round once while the hat goes round four times. | Put the bell wheel at another step of the gears. |
+| `how-it-works/what-makes-the-rattle` | A trombone is led by a string through a snare drum that nobody touches, and the wires answer. | Turn the wires of the snare off. Then pull them tight (Wires). |
+| `quiet-rooms/a-window-open` | Chimes and a harp hang in one draught, and nobody plays. | Let the fan look about less. |
+| `quiet-rooms/five-in-the-morning` | An airbed sags through two chords, and one push of the foot in each bar is not quite enough. | Plug the leak. |
+| `quiet-rooms/flames-for-the-dark` | Four tubes sing over their flames, one after the other, in a hall where you cannot see the end. | Turn the heat down until the last of them goes out. |
+| `quiet-rooms/rosin` | Four wheels of leather stroke glasses, bars, strings and bowls, slower than you breathe. | Press harder on one of them (Press). |
+| `tape-loops/blades-in-the-loop` | A saxophone plays with what it played a bar or two ago, which comes back through the blades of a fan. | Slow the fan until you can count its blades. |
+| `tape-loops/music-box-on-tape` | A comb is led into the tape machine, and comes back as late as the loop is long. | Record a turn of it, and let the clock run down. |
+| `tape-loops/two-clocks-one-loop` | The tape goes by the song, and the bells beside it by a pendulum that does not. | Give the pendulum a length that agrees with the loop. |
 
 ## Known, and not mended
 

@@ -1,0 +1,29 @@
+# @title A piano and a boot
+# @about A boot kicks the piano once a bar, and the piano remembers.
+# @first Give the boot more force, or save the piano.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=96
+song.key value=0
+song.scale value="MINOR"
+tabletop.add kind="piano" x=0 y=0 turn=270
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+tabletop.move slot="Prepared Piano" x=0 y=0
+tabletop.set slot="Prepared Piano" key="WEAR" value=80
+tabletop.add kind="boot" x=-19 y=-125 turn=90
+tabletop.set slot="Boot" key="EVERY" value=0
+tabletop.set slot="Boot" key="FORCE" value=100
+tabletop.set slot="Boot" key="REACH" value=100
+tabletop.add kind="axe" x=-94 y=-60
+tabletop.set slot="Axe" key="EVERY" value=66.7
+tabletop.set slot="Axe" key="REACH" value=48.7
+tabletop.choose slot="Prepared Piano"
+track.select track=0
+tabletop.bars value=16
+pattern.length value=64
+note.add notes=[[0, "C2", 6, 90], [2, "G3", 2, 72], [4, "Eb4", 2, 76], [6, "C4", 2, 70], [8, "Ab1", 6, 88], [10, "Eb3", 2, 72], [12, "C4", 2, 76], [14, "Ab3", 2, 70], [16, "F2", 6, 90], [18, "C4", 2, 74], [20, "Ab4", 2, 80], [22, "F4", 2, 72], [24, "G2", 6, 90], [26, "D4", 2, 74], [28, "B3", 2, 78], [30, "G3", 2, 72], [32, "C2", 6, 92], [34, "Eb4", 2, 76], [36, "G4", 2, 82], [38, "C5", 2, 86], [40, "Bb1", 6, 90], [42, "D4", 2, 74], [44, "F4", 2, 78], [46, "Bb3", 2, 70], [48, "Ab1", 6, 92], [50, "C4", 2, 74], [52, "Eb4", 2, 78], [54, "Ab4", 2, 82], [56, "G1", 7, 96], [58, "B3", 2, 76], [60, "D4", 2, 80], [62, "F4", 2, 84]]

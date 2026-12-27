@@ -1,0 +1,23 @@
+# @title Worn to nothing
+# @about Ten rods break the chords of a piano whose hammers have lost their felt, and wear out as they go.
+# @first Mend it (Mend), and hear what it was.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=88
+tabletop.add kind="piano" x=0 y=0 turn=270
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+tabletop.move slot="Prepared Piano" x=0 y=0
+tabletop.preset slot="Prepared Piano" name="Hammers without felt"
+tabletop.add kind="fingers" x=0 y=172 turn=270
+tabletop.preset slot="Fingers" name="Broken chords"
+tabletop.set slot="Fingers" key="WORN" value=45
+tabletop.set slot="Fingers" key="WEAR" value=90
+tabletop.wear slot="Prepared Piano" what="tune" which=60 how=-45
+tabletop.wear slot="Prepared Piano" what="tune" which=64 how=38
+tabletop.wear slot="Prepared Piano" what="string" which=67 how=1
+tabletop.bars value=8

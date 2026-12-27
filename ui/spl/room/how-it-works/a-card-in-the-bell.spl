@@ -1,0 +1,22 @@
+# @title A card in the bell
+# @about The same four notes pass through nothing, and then through a sheet of paper that slaps its comb.
+# @first Move the paper away from the comb (Gap).
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=84
+song.key value=3
+stand.add kind="saxophone" x=-60 y=0
+tabletop.add kind="paper" x=40 y=10
+tabletop.preset slot="Paper" name="A card in the bell"
+tabletop.tie from="Saxophone" to="Paper"
+tabletop.add kind="out" x=130 y=20
+tabletop.tie from="Paper" to="Way out"
+tabletop.gesture slot="Paper" key="GAP" list=[0, 100, 30, 100, 32, 10, 62, 10, 63, 100, 64, 100, 94, 100, 96, 10, 126, 10, 127, 100]
+tabletop.bars value=4
+track.remove track=0
+track.select track=1
+pattern.length value=32
+note.add notes=[[0, "Eb3", 6, 96], [8, "G3", 6, 92], [16, "Bb3", 6, 98], [24, "F3", 7, 94]]
+tabletop.level value=65

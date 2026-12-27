@@ -3,6 +3,7 @@
 //   node tools/room-proof.mjs                 the quick form, under 20 seconds: the map, each relation once, every setting, every kind heard, some walks
 //   node tools/room-proof.mjs long [SEED] [SECONDS]   walks from a seed for so long (60), and every start played to bar 9 and jumped to
 //   node tools/room-proof.mjs map             the map as a table a person can read: docs/ROOM-PROOF.md is written
+//   node tools/room-proof.mjs presets [PART OF A NAME]   the scripts of ui/spl/room: each run, played for eight bars, stopped; and no two nearly alike
 //   node tools/room-proof.mjs run FILE.spl …  scripts, line by line, each held to the rules (what a walk left in tests/room/found/)
 //   node tools/room-proof.mjs faults          ten faults put in on purpose, one at a time, on a copy: which part catches each
 // It says what failed, the shortest script that still does, and what was walked. It ends with 1 when something new is wrong. What is known is in
@@ -19,7 +20,7 @@ let RULES = {};
 const NAMES = { map: 'the map', edges: 'each relation once', settings: 'every setting', commands: 'every command from nothing', kinds: 'every kind heard', starts: 'every start heard', walks: 'walks', scripts: 'presets', known: 'what is known' };
 
 // ---------------------------------------------------------------- one worker: its share of each part
-async function work({ part, of, parts, seed, long, secs, count }) {
+async function work({ part, of, parts, seed, long, secs, count, only }) {
   const [{ room }, map, edges, plays, walks] = await Promise.all(['machine', 'map', 'edges', 'plays', 'walks'].map(f => import(new URL(`tests/room/${f}.mjs`, ROOT)))), t0 = performance.now(), late = setTimeout(() => { process.stderr.write('the song’s commands were not ready in 40 s'); process.exit(3); }, 40000), m = await room(), out = { boot: performance.now() - t0, parts: {}, faults: [], known: {} };
   clearTimeout(late); const words = steps => steps.map(m.line), told = (name, of_, wrong, steps) => { for (const e of wrong) { const at = e.at?.[0] || steps[(e.step || steps.length) - 1]?.[0], k = isKnown(e, at); if (k) out.known[k.id] = (out.known[k.id] || 0) + 1; else out.faults.push({ part: name, of: of_, rule: e.rule, says: e.says, script: words(e.step ? steps.slice(0, e.step) : steps) }); } };
   const mine = l => l.filter((_, i) => i % of === part);
@@ -39,6 +40,7 @@ async function work({ part, of, parts, seed, long, secs, count }) {
       }
       return { n, steps, tries, been: [...been] };
     },
+    async scripts() { const { list, play } = await import(new URL('tests/room/scripts.mjs', ROOT)), l = mine(list().filter(p => p.id.includes(only || ''))), got = []; for (const p of l) { const r = await play(m, p); got.push(r); for (const e of r.wrong) { const k = isKnown(e, ''); if (k) out.known[k.id] = (out.known[k.id] || 0) + 1; else out.faults.push({ part: 'scripts', of: p.id, rule: e.rule, says: e.says, script: [] }); } } return { n: l.length, got }; },
     async known() { if (part) return { n: 0 }; const mended = []; for (const k of KNOWN) if (!(await runScript(m, k.script)).some(e => isKnown(e, k.script[(e.step || k.script.length) - 1].split(' ')[0])?.id === k.id)) mended.push(k.id); return { n: KNOWN.length, mended }; },
   };
   for (const p of parts) { const t = performance.now(); let r; try { r = await does[p](); } catch (e) { r = { n: 0 }; out.faults.push({ part: p, of: `worker ${part}`, rule: 'throws', says: String(e?.stack || e).slice(0, 400), script: [] }); } out.parts[p] = { ...r, ms: performance.now() - t }; }
@@ -61,7 +63,7 @@ async function all(job, workers = Math.min(4, cpus().length), file = fileURLToPa
     const p = fork(file, [], { env: { ...process.env, ROOM_WORKER: '1' }, stdio: ['ignore', 'ignore', 'pipe', 'ipc'] }); let err = '', done = false; p.stderr.on('data', d => { err += d; });
     p.on('message', r => { done = true; ok(r); }); p.on('exit', c => { if (!done) no(new Error(`worker ${part} ended with ${c}: ${err.slice(-600)}`)); }); p.send({ ...job, part, of: workers });
   })));
-  const parts = {}; for (const r of got) for (const [id, p] of Object.entries(r.parts)) { const q = (parts[id] ||= { n: 0, steps: 0, tries: 0, ms: 0, met: [], stuck: [], been: new Map(), mended: [] }); q.n += p.n; q.steps += p.steps || 0; q.tries += p.tries || 0; q.ms = Math.max(q.ms, p.ms); q.met.push(...p.met || []); q.stuck.push(...p.stuck || []); q.mended.push(...p.mended || []); for (const [k, v] of p.been || []) q.been.set(k, (q.been.get(k) || 0) + v); if (p.rows) Object.assign(q, { rows: p.rows, differ: p.differ }); }
+  const parts = {}; for (const r of got) for (const [id, p] of Object.entries(r.parts)) { const q = (parts[id] ||= { n: 0, steps: 0, tries: 0, ms: 0, met: [], stuck: [], been: new Map(), mended: [] }); q.n += p.n; q.steps += p.steps || 0; q.tries += p.tries || 0; q.ms = Math.max(q.ms, p.ms); q.met.push(...p.met || []); q.stuck.push(...p.stuck || []); q.mended.push(...p.mended || []); for (const [k, v] of p.been || []) q.been.set(k, (q.been.get(k) || 0) + v); if (p.got) q.got = [...(q.got || []), ...p.got]; if (p.rows) Object.assign(q, { rows: p.rows, differ: p.differ }); }
   const known = {}; for (const r of got) for (const [k, n] of Object.entries(r.known)) known[k] = (known[k] || 0) + n;
   return { parts, known, faults: got.flatMap(r => r.faults), boot: Math.max(...got.map(r => r.boot)), ms: performance.now() - t };
 }
@@ -90,13 +92,19 @@ async function main([form = 'quick', ...rest]) {
     const seed = +(rest[0] ?? 1), secs = +(rest[1] ?? 60), r = await all({ parts: ['walks', 'starts'], seed, secs, long: true }); r.cover = await cover(r); say(r); const dir = here('tests/room/found/'); mkdirSync(dir, { recursive: true });
     for (const f of r.faults) { if (!f.script.length) continue; const name = `${f.rule}-${f.of.replace(/\W+/g, '-')}.spl`; writeFileSync(dir + name, `-- ${RULES[f.rule]}. ${f.says.replace(/\s+/g, ' ').slice(0, 200)}\n-- found by: ${NAMES[f.part]}, ${f.of}\n${f.script.join('\n')}\n`); console.log('kept: tests/room/found/' + name); } process.exitCode = r.faults.length ? 1 : 0; return;
   }
+  if (form === 'presets') {
+    const r = await all({ parts: ['scripts'], only: rest[0] }), { alike } = await import(new URL('tests/room/scripts.mjs', ROOT)), l = r.parts.scripts.got.sort((a, b) => (a.id < b.id ? -1 : 1));
+    for (const { a, b, by } of alike(l)) r.faults.push({ part: 'scripts', of: a, rule: 'alike', says: `${a} is nearly ${b} (${by.toFixed(2)} of 1)`, script: [] });
+    console.log('first heard, the loudest moment, each bar in dB, right over left, what it costs of a core, two seconds after the stop, and what taking its idea away changes, in dB'); for (const p of l) if (p.print) console.log(`${p.id.padEnd(40)}${p.first.toFixed(2).padStart(6)} s${p.peak.toFixed(0).padStart(5)}  ${p.bars.map(x => String(Math.max(-99, x)).padStart(4)).join('')}${String(p.side).padStart(5)}${p.core.toFixed(0).padStart(5)} %${Math.max(-99, p.after).toFixed(0).padStart(5)}${(p.took == null ? '-' : p.took.toFixed(0)).padStart(5)}`);
+    for (const f of r.faults) console.log(`WRONG  ${f.of}: ${RULES[f.rule] || f.rule}. ${f.says}`); console.log(`\n${l.length} presets, ${r.faults.length ? r.faults.length + ' wrong' : 'nothing is wrong'}, in ${s1(r.ms)}`); process.exitCode = r.faults.length ? 1 : 0; return;
+  }
   if (form === 'run') {
     const { room } = await import(new URL('tests/room/machine.mjs', ROOT)), m = await room(); let bad = 0;
     for (const f of rest) { const w = await runScript(m, readFileSync(f, 'utf8').split('\n').filter(l => l.trim() && !/^\s*(--|#)/.test(l))); bad += w.length; console.log(`${w.length ? 'WRONG' : 'ok   '} ${f}`); for (const e of w) console.log(`        line ${e.step || 'end'}: ${e.rule}, ${e.says}`); } process.exit(bad ? 1 : 0);
   }
   if (form === 'map') { const r = await all({ parts: ['map', 'commands', 'edges', 'known'] }); r.cover = await cover(r); const { page } = await import(new URL('tests/room/page.mjs', ROOT)); writeFileSync(here('docs/ROOM-PROOF.md'), await page(r, KNOWN)); console.log('docs/ROOM-PROOF.md'); return; }
   if (form === 'faults') { const { faults } = await import(new URL('tests/room/faults.mjs', ROOT)); await faults(here('.'), rest); return; }
-  console.error('quick, long, map, run or faults'); process.exitCode = 2;
+  console.error('quick, long, map, presets, run or faults'); process.exitCode = 2;
 }
 
 if (process.env.ROOM_WORKER) { process.on('message', async job => { const say = console.error; console.error = () => {}; const r = await work(job); console.error = say; process.send(r, () => process.exit(0)); }); }

@@ -1,0 +1,15 @@
+# @title A genre on wheels
+# @about Wheels are pegged from the beat of a funk drummer.
+# @first Move one peg of the snare a step later.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+tabletop.use preset="drums"
+tabletop.pattern name="DEEP FUNK"
+song.bpm value=102
+song.key value=4
+tabletop.add kind="geneva" x=70 y=40
+tabletop.preset slot="Geneva wheel" name="Six bars of bass"
+tabletop.add kind="mainspring" x=84.9 y=40

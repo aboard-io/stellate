@@ -1,0 +1,21 @@
+# @title Learn to march
+# @about Two sticks and a foot read their own parts, with nobody in the room.
+# @first Choose another tune for the sticks.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=120
+tabletop.add kind="snare" x=0 y=80
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+tabletop.move slot="Snare drum" x=60 y=0
+tabletop.add kind="sticks" x=18 y=-6
+tabletop.preset slot="Sticks" name="Drum corps"
+tabletop.add kind="kick" x=-80 y=0
+tabletop.add kind="foot" x=-90 y=57 turn=270
+tabletop.preset slot="Foot" name="Four on the floor"
+tabletop.bars value=8
+tabletop.room width=700 by=520 height=300 walls="PLASTER" mix=60

@@ -1,0 +1,25 @@
+# @title Three winds breathe
+# @about Saxophone, clarinet and trombone play one slow chorale, close together.
+# @first Pull the trombone apart (Parts) in the middle of a phrase.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=70
+song.key value=5
+song.scale value="MAJOR"
+stand.add kind="clarinet" x=-110 y=60
+stand.add kind="saxophone" x=0 y=-10
+stand.add kind="trombone" x=120 y=60
+tabletop.room width=800 by=600 height=360 walls="PLASTER" mix=50
+track.remove track=0
+track.select track=1
+pattern.length value=64
+note.add notes=[[0, "A4", 8, 74], [8, "Bb4", 8, 76], [16, "C5", 12, 82], [32, "Bb4", 8, 78], [40, "G4", 8, 72], [48, "A4", 14, 76]]
+track.select track=2
+pattern.length value=64
+note.add notes=[[0, "C4", 8, 70], [8, "D4", 8, 72], [16, "F4", 12, 76], [32, "D4", 8, 74], [40, "E4", 8, 72], [48, "F4", 14, 72]]
+track.select track=3
+pattern.length value=64
+note.add notes=[[0, "F2", 8, 76], [8, "Bb2", 8, 78], [16, "A2", 12, 80], [32, "G2", 8, 78], [40, "C3", 8, 80], [48, "F2", 14, 78]]
+tabletop.level value=55

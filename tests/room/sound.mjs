@@ -16,6 +16,7 @@ export async function engine() {
   const render = (secs, keep = false) => {
     const n = Math.round(secs * SR / N), L = keep ? new Float32Array(n * N) : null, R = keep ? new Float32Array(n * N) : null; let peak = 0, sum = 0, first = -1, bad = false; const t = process.hrtime.bigint();
     for (let k = 0; k < n; ++k) {
+      if (k % 40 === 39) e._s88_status(0); // (as the page does, ten times a second. The engine's housekeeping is done when it is asked: a tape that nobody asks after is never heard)
       e._s88_process(N); const l = e._s88_out_left() >> 2, r = e._s88_out_right() >> 2, h = e.HEAPF32;
       for (let i = 0; i < N; ++i) { const a = h[l + i], b = h[r + i], v = Math.max(Math.abs(a), Math.abs(b)); if (!(v < 1e9)) bad = true; if (v > peak) peak = v; if (first < 0 && v > 1e-3) first = (k * N + i) / SR; sum += a * a + b * b; }
       if (keep) { L.set(h.subarray(l, l + N), k * N); R.set(h.subarray(r, r + N), k * N); }

@@ -9,7 +9,7 @@ export const RULES = {
   again: 'saved and read again it is the same', apart: 'nothing stands in another', belt: 'nothing is in the way of a belt', floor: 'nothing floats or sinks', walls: 'nothing lies outside the walls', ends: 'nothing leads to what is gone',
   chosen: 'the notes go to an instrument', one: 'there is one room, and one of what there is one of', told: 'the engine is told numbers', price: 'it costs no more than the prices added up',
   script: 'run as a script it is the same', done: 'what was asked for came about', finite: 'the sound is finite', limit: 'and under its limit', dies: 'it dies away when all is still', jump: 'played to bar 9 and jumped to bar 9 it is the same', heard: 'something is heard',
-  map: 'what a thing says of itself is what the commands allow', led: 'a command is reached by what it says it needs',
+  alike: 'no two presets are nearly alike', map: 'what a thing says of itself is what the commands allow', led: 'a command is reached by what it says it needs',
 };
 import { readFileSync, readdirSync } from 'node:fs';
 import { into } from './shapes.mjs';

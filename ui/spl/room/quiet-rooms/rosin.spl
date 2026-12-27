@@ -1,0 +1,30 @@
+# @title Rosin
+# @about Four wheels of leather stroke glasses, bars, strings and bowls, slower than you breathe.
+# @first Press harder on one of them (Press).
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+tabletop.add kind="mainspring" x=0 y=0
+tabletop.take slot="Way in"
+tabletop.take slot="Way out"
+tabletop.from value="KEYS"
+song.bpm value=54
+song.key value=4
+tabletop.set slot="Spring drive" key="TICK" value=0
+tabletop.add kind="singwheel" x=11 y=0
+tabletop.preset slot="Singing wheel" name="Bowls"
+tabletop.set slot="Singing wheel" key="DEGREE" value=0
+tabletop.add kind="singwheel" x=-11 y=0 turn=180
+tabletop.preset slot="Singing wheel 2" name="Two strings"
+tabletop.set slot="Singing wheel 2" key="DEGREE" value=66.7
+tabletop.add kind="singwheel" x=0 y=-11 turn=270
+tabletop.preset slot="Singing wheel 3" name="Two glasses"
+tabletop.set slot="Singing wheel 3" key="DEGREE" value=33.3
+tabletop.set slot="Singing wheel 3" key="OCTAVE" value=75
+tabletop.add kind="singwheel" x=0 y=11 turn=90
+tabletop.preset slot="Singing wheel 4" name="Bronze bars"
+tabletop.set slot="Singing wheel 4" key="DEGREE" value=83.3
+tabletop.bars value=64
+tabletop.room width=1400 by=1100 height=800 walls="STONE" mix=75

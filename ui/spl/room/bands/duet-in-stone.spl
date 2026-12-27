@@ -1,0 +1,23 @@
+# @title Duet in stone
+# @about A trombone and a cello answer each other across a hall of stone.
+# @first Move the trombone away from the cello, and hear the hall come between them.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=60
+song.key value=2
+song.scale value="MINOR"
+stand.add kind="cello" x=-160 y=20
+stand.add kind="trombone" x=150 y=-10 turn=180
+tabletop.room width=1200 by=900 height=600 walls="STONE" mix=100
+tabletop.mic mic=0 x=-250 y=250 z=200
+tabletop.mic mic=1 x=250 y=250 z=200
+track.remove track=0
+track.select track=1
+pattern.length value=64
+note.add notes=[[0, "D2", 12, 86], [12, "A2", 4, 70], [16, "Bb2", 12, 88], [32, "G2", 12, 84], [44, "F2", 4, 72], [48, "A2", 14, 90]]
+track.select track=2
+pattern.length value=64
+note.add notes=[[8, "F3", 6, 80], [14, "E3", 2, 66], [24, "D3", 8, 84], [40, "Bb2", 6, 78], [46, "C3", 2, 68], [56, "C#3", 7, 88]]
+tabletop.level value=180

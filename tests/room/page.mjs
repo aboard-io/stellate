@@ -1,6 +1,9 @@
 // docs/ROOM-PROOF.md, made from the map (node tools/room-proof.mjs map)
 import { RELATIONS, TO_COME, KINDS } from './map.mjs';
 import { RULES } from './holds.mjs';
+import { list } from './scripts.mjs';
+import { readFileSync } from 'node:fs';
+const here = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')); // (caught.json: what `faults` said last)
 
 const SORTS = ['struck', 'blown', 'bowed', 'electric', 'tape', 'machine', 'loose', 'end'];
 export async function page(r, known) {
@@ -44,6 +47,22 @@ ${[...why].map(([w, l]) => `- It ${w}: ${l.join(', ')}`).join('\n')}
 ## What must hold after every step
 
 ${Object.entries(RULES).map(([, v]) => `- ${v}`).join('\n')}
+
+## The proof proved
+
+A fault put in on purpose, on a copy, one at a time (\`node tools/room-proof.mjs faults\`, over three minutes), and the parts of the quick form that caught it:
+
+${here('caught.json').map(([w, by]) => `- ${w}: ${by}`).join('\n')}
+
+## The presets
+
+Each is run from an empty song, holds all of the above, is played for eight bars and heard in the first, stays under the limit and dies away when it is stopped
+(\`node tools/room-proof.mjs presets\`, half a minute). Then what its sentence is about is taken away, and the sound must change by at least what tests/room/claims.json
+asks. No two are nearly alike. **All this is measured. Nobody has listened to them.**
+
+| preset | in a sentence | touch first |
+|---|---|---|
+${list().map(p => `| \`${p.id}\` | ${p.about} | ${p.first} |`).join('\n')}
 
 ## Known, and not mended
 

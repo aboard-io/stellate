@@ -1,0 +1,19 @@
+# @title One player, four walls
+# @about A clarinet alone in a hall of stone: the hall plays the ends of its notes.
+# @first Change the walls from stone to curtain.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=72
+song.key value=9
+song.scale value="MINOR"
+stand.add kind="clarinet" x=60 y=40
+tabletop.room width=1400 by=1000 height=700 walls="STONE" mix=100
+tabletop.mic mic=0 x=-250 y=250 z=200
+tabletop.mic mic=1 x=250 y=250 z=200
+tabletop.level value=200
+track.remove track=0
+track.select track=1
+pattern.length value=64
+note.add notes=[[0, "A3", 5, 88], [6, "C4", 2, 70], [8, "E4", 8, 96], [18, "D4", 2, 74], [20, "C4", 2, 70], [22, "B3", 8, 80], [32, "A3", 3, 78], [36, "E3", 10, 92], [48, "G3", 3, 76], [52, "A3", 9, 84]]
