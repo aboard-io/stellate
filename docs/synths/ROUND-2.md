@@ -123,6 +123,7 @@ no fault. That was only an experiment: the file is as it was. Until it is mended
 
 **Doubts**
 
+- Sideboard's puck stands on the name of the rhythm it plays. The name is over the map too.
 - Sideboard shows no puck until a rhythm is chosen, so at first nothing on the map is blue. A tap on any field puts it there.
 - Handles that would lie on one another are moved apart, so one may stand a little off the value it shows.
 - Brigade's bow and air have a short way to go on a phone.
@@ -133,3 +134,17 @@ no fault. That was only an experiment: the file is as it was. Until it is mended
   Bellwether and Looking Glass, and takes 50 px of the picture.
 - The caps of the drum machines' knobs may come a second or more after the panel on a slow machine. They did before, too.
 - No finger has touched any of this: a phone here is a browser of that size.
+
+**The second reader's leads (ROUND-2-SECOND.md, parts 4 and 5), for these faces**
+
+Most describe the faces as they were before this branch: the sentences, the handles that were not blue, the small targets, Jacquard's second grid, LEVEL seventeen
+times, the lettering, Sextant's two discs of six, Mayfly's silver and Cascade's four colours. They were true then and are mended. Still true when it came, and mended since:
+
+- Sideboard was walnut and brass. It is marquetry in dyed veneers now, in a case of ochre.
+- Proof said on every line what its rule does. The line that is open says it; the others only name the rule.
+
+Not so: Bellwether's FREE and LOCKED are the names of its two groups of knobs, and each is there once.
+
+What pulls in `ui/sextant.js`, `ui/unruly.js`, `ui/kit/drum-bench.js` and `ui/kit/classics/pictured.js` is held by `S88Hold`, so Escape or a second finger puts the
+song back; `tests/browser/odd-hold.mjs` tries it. The six places in `tools/pointer-places.json` are the presses that begin a hold. Three files of `ui/table` still fail
+`tests/gestures/places.test.mjs`; they are not of this branch.

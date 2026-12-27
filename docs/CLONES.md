@@ -172,7 +172,7 @@ with a jack for each drum, and an example to listen to (`ui/spl/examples/drums-N
 | Machine | Its circuits | Its one idea |
 | --- | --- | --- |
 | MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A pond. A drum is a ring on the water, as wide as it is long; the six squares are six mayflies, and pulled apart they detune |
-| SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
+| SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry in dyed veneers. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
 | JACQUARD | A coil and a capacitor for each drum. COIL is how full the core is driven, and a full core rings sharp | The card is the pattern. Flip it, turn it, shift it, or stack two and see which holes the light still gets through |
 | LOOKING GLASS | The drums are worked out by us, kept in 8 bits by a μ-law, read by a clock that TUNE turns, and held between readings. The hat's memory loops all the time | The spectrum with a mirror in it, at half the clock. Turn TUNE and the mirror moves, and the drum's reflection with it |
 | CASCADE | A triangle that falls, noise through a four-pole filter that falls with it, the click of the stick | Each drum is a fall: the lip is where the pitch starts, the pool is where it lands, the spray is the noise. Drag either end |

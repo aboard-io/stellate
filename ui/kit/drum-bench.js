@@ -117,9 +117,10 @@ function make(id, q) {
     });
     book.addEventListener('keydown', ev => { const l = [...book.children], i = l.indexOf(document.activeElement); if (ev.key === 'Escape') { book.hidden = true; box.querySelector('[data-db="book"]').focus({ preventScroll: true }); } else { const by = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 10, ArrowLeft: -10 }[ev.key]; if (!by) return; const e = l[clamp(i + by, 0, l.length - 1)]; e.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
     if (cv) cv.addEventListener('pointerdown', ev => {
-      if (ev.button) return; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; }; c.grip = Date.now(); const took = P0.grab && P0.grab(c, ...at(ev)); c.dirty = true; if (!took) return; ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true;
-      const move = e => { if (e.pointerId !== ev.pointerId || !took.move) return; took.move(...at(e)); c.dirty = true; }, up = e => { if (e.pointerId !== ev.pointerId) return; for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.removeEventListener(t, up); cv.removeEventListener('pointermove', move); drag = false; if (took.up) took.up(); c.dirty = true; };
-      cv.addEventListener('pointermove', move); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, up);
+      if (ev.button) return; const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * pic.w, (e.clientY - r.top) / r.height * pic.h]; }; let took = null; const over = () => { drag = false; c.dirty = true; };
+      // (held before it changes anything: Escape or a second finger, and none of it has been)
+      if (!root.S88Hold.start(ev, { move: e => { if (!took?.move) return; took.move(...at(e)); c.dirty = true; }, end: () => { took?.up?.(); over(); }, cancel: over })) return;
+      c.grip = Date.now(); took = P0.grab && P0.grab(c, ...at(ev)); c.dirty = true; if (!took) return; ev.preventDefault(); cv.setPointerCapture(ev.pointerId); drag = true;
     });
     return () => {
       const now = c.now = performance.now(), { tr, pat } = D().pattern(o); c.playing = D().playing(); c.pat = pat;

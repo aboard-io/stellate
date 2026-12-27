@@ -1,9 +1,9 @@
-// SIDEBOARD's panel (ui/kit/drum-bench.js): a walnut cabinet whose lid is a map in marquetry of its twenty rhythms, each a piece of
-// another wood, with a brass puck on it. Where the puck stands is what plays. Between two rhythms it is both: what they share is
+// SIDEBOARD's panel (ui/kit/drum-bench.js): a map in marquetry of its twenty rhythms, each a piece of veneer dyed another
+// colour, in a case of ochre, with a puck on it. Where the puck stands is what plays. Between two rhythms it is both: what they share is
 // certain, and what only one has is as likely as it is near. After the preset boxes of the seventies (docs/CLONES.md).
 (function (root) {
 'use strict';
-const TAU = Math.PI * 2, WOODS = ['#8a4f26', '#c08a4a', '#5e2f17', '#d9b173', '#74401f', '#a9713a', '#3f2112', '#e3c48d', '#93562c', '#b67b3d'], B = () => root.S88DrumBeats.of('sideboard'), places = new Map();
+const TAU = Math.PI * 2, WOODS = ['#a83f2b', '#f0e2c4', '#4f6136', '#e8bd6c', '#2f3b33', '#c9cfae', '#7a3b4a', '#eaae8c', '#8a4a1f', '#dcc6d1'] /* dark, light, by turns: for their names */, B = () => root.S88DrumBeats.of('sideboard'), places = new Map();
 /** where each rhythm lies: where its book has it, moved off its neighbours until every name can be read */
 const pos = (c, b) => {
   const key = c.w + ' ' + c.h; let l = places.get(key); if (!l) { l = B().map(b => [(.1 + b.at[0] / 100 * .8) * c.w, (.07 + b.at[1] / 100 * .86) * c.h]); const X = c.w < 400 ? 84 : 96, Y = 33;
@@ -22,7 +22,7 @@ function inlay(c) {
   }
   g.putImageData(im, 0, 0); g.setTransform(z, 0, 0, z, 0, 0); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 1.25;
   B().forEach((b, i) => { // (its name, let into the wood)
-    const [x, y] = pos(c, b), l = b.name.toUpperCase().split(' '), cut = l.map((_, j) => [l.slice(0, j).join(' '), l.slice(j).join(' ')]).slice(1).sort((a, b) => Math.max(...a.map(q => q.length)) - Math.max(...b.map(q => q.length)))[0], t = cut || l, size = 9.2, lead = 12.6; g.strokeStyle = i % 2 ? '#2b1409' : '#f7e6c0';
+    const [x, y] = pos(c, b), l = b.name.toUpperCase().split(' '), cut = l.map((_, j) => [l.slice(0, j).join(' '), l.slice(j).join(' ')]).slice(1).sort((a, b) => Math.max(...a.map(q => q.length)) - Math.max(...b.map(q => q.length)))[0], t = cut || l, size = 9.2, lead = 12.6; g.strokeStyle = (i % WOODS.length) % 2 ? '#2b1409' : '#fbf1da';
     t.forEach((q, j) => { const d = / d="([^"]*)"/.exec(root.S88ClassicLine.word(q, x, y + 4.6 + (j - (t.length - 1) / 2) * lead, { size, track: .08, wide: .84 })); if (d) g.stroke(new Path2D(d[1])); });
   });
   wood = { key, cv }; return cv;
@@ -39,12 +39,12 @@ function mixed(c, list) {
   return { hits: [...at.values()].filter(o => o.p > .12).map(o => [o.k, o.s, { v: Math.round(o.v / o.n), ...(o.a / o.n > .5 ? { a: 1 } : {}), ...(o.p < .88 ? { p: Math.round(o.p * 20) * 5 } : {}), ...(o.r > 1 ? { r: o.r } : {}) }]), len: first.len, shuffle: Math.round(shuffle) };
 }
 const puck = c => { const i = c.beat(); return i >= 0 ? pos(c, B()[i]) : spots.get(c.state) && spots.get(c.state).pat === c.pat ? [spots.get(c.state).x * c.w, spots.get(c.state).y * c.h] : null; };
-root.S88DrumBench.make('sideboard', { face: 'engraved', case: '#5a2f18', finish: 'satin', ink: '#f2dfb4', level: '#c79a3e', knob: '#e8d9b4', point: '#3b1e0f', on: '#f0b64a', keys: '#d8b871', colours: ['#e9dcbc', '#d3b47f', '#e9dcbc', '#d3b47f'], model: 'dome',
+root.S88DrumBench.make('sideboard', { face: 'engraved', case: '#c9973a', finish: 'satin', ink: '#2a1c10', level: '#a83f2b', knob: '#2f3b33', point: '#f7efdc', on: '#e2694a', keys: '#f4ead2', colours: ['#f7efdc', '#dfe0c4', '#f7efdc', '#dfe0c4'], model: 'dome',
   picture: { h: 360, small: 380,
     draw(g, c) {
       g.drawImage(inlay(c), 0, 0, c.w, c.h); const at = puck(c); if (!at) { g.fillStyle = 'rgba(20,8,2,.18)'; g.fillRect(0, 0, c.w, c.h); return; }
       const [x, y] = at, l = c.beat() >= 0 ? [[1, c.beat()]] : shares(c, x, y); g.lineCap = 'round';
-      for (const [w, i] of l) { const [u, v] = pos(c, B()[i]); g.strokeStyle = `rgba(255,218,130,${(.25 + .7 * w).toFixed(2)})`; g.lineWidth = 1 + 5 * w; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); g.beginPath(); g.arc(u, v, 5 + 13 * w, 0, TAU); g.lineWidth = 1.6; g.stroke(); }
+      for (const [w, i] of l) { const [u, v] = pos(c, B()[i]); for (const [ink, more] of [[`rgba(32,24,16,${(.3 + .5 * w).toFixed(2)})`, 2.4], [`rgba(255,248,224,${(.35 + .65 * w).toFixed(2)})`, 0]]) { g.strokeStyle = ink; g.lineWidth = 1 + 5 * w + more; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); g.beginPath(); g.arc(u, v, 5 + 13 * w, 0, TAU); g.lineWidth = 1.6 + more; g.stroke(); } }
       const beat = c.step >= 0 ? c.step / c.pat.len * TAU : -1, r = 11.5; root.S88DrumBench.hand(g, x, y, 'both', true);
       if (beat >= 0) { g.strokeStyle = '#fff8dc'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 6, -Math.PI / 2, -Math.PI / 2 + beat + .02); g.stroke(); }
     },
