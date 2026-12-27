@@ -12,7 +12,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 page.on('pageerror', e => errors.push(e.message));
 const wait = ms => page.waitForTimeout(ms);
 /** each is tried, and all that is wrong is told at once */
-const check = async (what, go) => { try { await go(); console.log('ok  ', what); } catch (e) { bad.push(what); console.log('FAIL', what + ':', e.message.split('\n')[0]); } };
+const check = async (what, go) => { try { await go(); console.log('ok  ', what); } catch (e) { bad.push(what); console.log('FAIL', what + ':', e.message.replace(/\s+/g, ' ').slice(0, 300)); } };
 try {
   await silent(page);
   // (the page's timers, frames and reads of a size are counted; and each frame can be made late)
@@ -69,6 +69,20 @@ try {
       g.U.zoom = 1; g.paint(); return { within, wrong };
     });
     assert.deepEqual(got.wrong, []); assert.ok(got.within <= 1, got.within + ' reads in 20 steps');
+  });
+
+  await check('the pictures of the tracks go along with a scroll a few each frame, and are what they would be made anew', async () => {
+    const got = await page.evaluate(async () => {
+      const { g } = S88Surface.page, v = document.querySelector('.surface'), next = () => new Promise(requestAnimationFrame), all = () => [...v.querySelectorAll('.track > canvas')], wrong = [];
+      // (what is seen of each, wherever its picture begins: an edge between two dots can be rounded the other way)
+      const seen = () => all().map(c => { const from = Math.round(v.scrollLeft - parseFloat(c.style.left)); return [...c.getContext('2d').getImageData(from, 0, 700, c.height).data].join(); });
+      g.U.shut = true; g.U.zoom = 6; g.paint(); await next(); await next(); v.scrollLeft = 0; await next(); await next(); let most = 0, was = all().map(c => c.style.left);
+      const step = async x => { v.scrollLeft = x; await next(); const now = all().map(c => c.style.left); most = Math.max(most, now.filter((l, i) => l !== was[i]).length); was = now; };
+      const right = async at => { const is = seen(); g.U.from = v.scrollLeft / g.barWide(v.parentElement); g.U.zoom = 5; g.paint(); await next(); await next(); g.U.zoom = 6; g.paint(); await next(); await next(); const fresh = seen(); is.forEach((x, i) => { const a = x.split(','), b = fresh[i].split(','), off = a.map((q, k) => Math.abs(q - b[k])).filter(Boolean); if (off.length > 40 || Math.max(0, ...off) > 40) wrong.push(`${at}, the track ${i}: ${off.length} are others, by ${Math.max(...off.slice(0, 999))}`); }); was = all().map(c => c.style.left); };
+      let x = 0; for (const [n, by] of [[70, 40], [30, -40], [9, 40], [40, -25], [60, 40]]) { for (let i = 0; i < 12; ++i) await step(x = Math.max(0, x + Math.sign(by))); for (let i = 0; i < n; ++i) await step(x = Math.max(0, x + by)); await right(x); x = v.scrollLeft; }
+      g.U.zoom = 1; g.paint(); return { most, wrong, of: all().length };
+    });
+    assert.deepEqual(got.wrong, []); assert.ok(got.most > 0 && got.most <= Math.ceil(got.of / 4), got.most + ' of ' + got.of + ' in one frame');
   });
 
   await page.evaluate(() => { const t = S88Surface.page.g.U.t = 2; S88C.exec('mod.add', { t }); S88Doc.dispatch([S88Ops.set(['tracks', t, 'patch', 'mod'], [{ src: S88Movers.LFOS[0], dst: 'CUTOFF', amt: 60 }]), S88Ops.set(['tracks', t, 'patch', 'lfo', 0], S88.lfo({ rate: 60, depth: 100 }))], { label: 'WAVE' }); S88Surface.visit('t2.sound'); }); await wait(1500);

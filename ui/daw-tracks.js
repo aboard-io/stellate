@@ -575,6 +575,8 @@ const touch = () => matchMedia('(pointer: coarse)').matches;
 // ======================================================================= all of it
 const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-rack', 5], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
 /** px: what is drawn at each side of what is seen, which a phone has less memory for. There are a dozen of these pictures or more */
+/** in how many frames the pictures go along with a scroll, begun before they are needed: all of them in one was 250 ms on a large screen */
+const STEPS = 8;
 const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 // ---- what is kept from one time to the next. An edit changes a track or two, so the rows of the others stay as they are, with their
 // pictures. The song's parts are never written in: one that is the same thing says the same (ui/os/doc/ops.js)
@@ -603,8 +605,8 @@ function kept(rows, id, from, make) {
 }
 function newView() {
   const left = h('div', { class: 'left' }), right = h('div', { class: 'lane' }), arr = h('div', { class: 'arr' }, left, right);
-  const v = { left, right, arr, rows: new Map(), show() {}, covers: () => true, line: W.S88Frames.alone(h('div', { class: 'head2' })) };
-  v.surface = h('div', { class: 'surface', 'data-bars': '', onscroll: () => { g.holdName(v.surface); if (!v.covers(v.surface.scrollLeft)) v.show(v.surface.scrollLeft); } }, arr);
+  const v = { left, right, arr, rows: new Map(), along() {}, at: 0, next: null, line: W.S88Frames.alone(h('div', { class: 'head2' })) };
+  v.surface = h('div', { class: 'surface', 'data-bars': '', onscroll: () => { g.holdName(v.surface); v.along(v.surface.scrollLeft); } }, arr);
   return v;
 }
 /** what a track's head shows that its track does not say. (While it plays, a line moves the values in the track itself) */
@@ -653,14 +655,36 @@ function arrange(box) {
   const pictures = new Map(), hits = over.filter(x => x.draw).map(x => x.draw);
   const covers = x => x >= view.from && (x + room <= view.to || view.to >= wide);
   const windowAt = (x, more) => wide <= room + 2 * more ? [0, wide] : [Math.round(clamp(x - more, 0, wide - room)), Math.round(Math.min(wide, x + room + more))];
+  const picture = (id, a, b) => { const { cv, of, draw } = pictures.get(id); kept(rows, id, [cv, a, b, ppb, rh, dense, ...of], () => { draw(a, b - a); return cv; }); };
+  /** the scroll has come near an end of what is drawn: the pictures go on ahead of it, some each frame. What is there is still right */
+  const along = x => {
+    const back = x < view.at; view.at = x;
+    if (view.next) { if (x >= view.next.from && covers(x)) return; if (x >= view.next.from && (x + room <= view.next.to || view.next.to >= wide)) return view.next.rest(); return show(x); }
+    if (!covers(x)) return show(x);
+    // (just after a zoom both ends are near: it is the way that the scroll goes that counts)
+    const on = !back && view.to < wide && view.to - x - room < more / 2;
+    if (!on && !(back && view.from > 0 && x - view.from < more / 2)) return;
+    const long = Math.min(wide, room + 2 * more), a = Math.round(clamp(x - more * (on ? 1 : 5) / 3, 0, wide - long)), b = Math.round(a + long), left = [...pictures.keys()], also = [...hits];
+    if (a === view.from && b === view.to) return;
+    const go = n => {
+      const now = left.splice(0, n);
+      for (const id of now) seat(pictures.get(id).cv, a, b - a, rh, pictures.get(id).plain);
+      for (const id of now) picture(id, a, b);
+      for (const draw of also.splice(0, n - now.length)) draw(a, b - a);
+      if (left.length || also.length) view.next.due = requestAnimationFrame(() => go(each)); else { view.next = null; [view.from, view.to] = [a, b]; }
+    }, each = Math.ceil((left.length + also.length) / STEPS);
+    view.next = { from: a, to: b, due: 0, rest() { cancelAnimationFrame(this.due); go(Infinity); } };
+    view.next.due = requestAnimationFrame(() => go(each));
+  };
   const show = x => {
+    if (view.next) { cancelAnimationFrame(view.next.due); if (view.ppb === ppb && view.wide === wide) [view.from, view.to] = [view.next.from, view.next.to]; view.next = null; }
     // (while a hand zooms, each picture is seen for one frame: less of it is drawn beside what is seen)
     if (!(view.ppb === ppb && view.wide === wide && view.room === room)) [view.from, view.to] = windowAt(x, Math.min(more, 200));
     else if (!covers(x)) [view.from, view.to] = windowAt(x, more);
     Object.assign(view, { ppb, wide, room });
     // (all have their size before the first is drawn: a word on a picture has the browser lay the page out, if anything on it is another size)
     for (const { cv, plain } of pictures.values()) seat(cv, view.from, view.to - view.from, rh, plain);
-    for (const [id, { cv, of, draw }] of pictures) kept(rows, id, [cv, view.from, view.to, ppb, rh, dense, ...of], () => { draw(view.from, view.to - view.from); return cv; });
+    for (const id of pictures.keys()) picture(id, view.from, view.to);
     hits.forEach(draw => draw(view.from, view.to - view.from));
   };
   s.tracks.forEach((tr, t) => {
@@ -687,7 +711,7 @@ function arrange(box) {
   P.fill(view.right, [...lanes, view.line]);
   // (what is no longer there gives its picture back at once)
   for (const [id, { it }] of rows) if (/^row/.test(id) && !it.row.isConnected && !view.right.contains(it.row)) { it.cv.width = it.cv.height = 0; for (const k of ['row', 'cells', 'marks', 'head', 'picture']) rows.delete(k + id.slice(3)); }
-  Object.assign(view, { show, covers });
+  Object.assign(view, { along, at });
   show(at);
   return [surface];
 }
