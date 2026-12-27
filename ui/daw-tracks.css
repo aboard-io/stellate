@@ -31,7 +31,7 @@
 .tempo-line { margin: 6px 12px; max-width: 330px; font-size: 14px; line-height: 1.35; color: var(--pl-soft) }
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }
 .bar .lr { display: grid; gap: 3px; width: 150px; margin: 0 6px }
-.pl .bar .lr .rg { width: 100%; min-width: 0; height: 30px; min-height: 30px } .loud { display: grid; gap: 6px; min-width: 240px; padding: 6px 12px 12px } .loud .lvl { height: 6px; --flat: 1 }
+.pl .bar .lr .rg { width: 100%; min-width: 0; height: 30px; min-height: 30px } .loud { display: grid; gap: 6px; min-width: 240px; padding: 6px 12px 12px } .loud .lvl { height: 6px }
 .bar .lr .lvl { height: 3px }
 /* (a tablet: the same things, closer together) */
 #daw .bar.mid { gap: 3px } .bar.mid > div { gap: 1px } .bar.mid .lcd { margin-inline-start: 3px } .bar.mid .lcd > * { padding: 0 6px !important }
@@ -61,8 +61,7 @@
 /* (as large as the meter, and cut to its line: nothing is laid out again) */
 .lvl-top { position: absolute; inset: 0; background: #3c4348; opacity: 0 }
 .lvl.over .lvl-top { clip-path: inset(0 0 calc(100% - 3px)) !important; background: var(--pl-hot); opacity: 1 !important }
-/* (one that lies down) */
-:is(.lr, .loud, .mxln, .near-card.strip) .lvl { --flat: 1 }
+/* (one that lies down: parted, in ui/daw-tracks.js, has the same list) */
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl-up { background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 :is(.lr, .loud, .mxln, .near-card.strip) .lvl.over .lvl-top { clip-path: inset(0 0 0 calc(100% - 3px)) !important }
 

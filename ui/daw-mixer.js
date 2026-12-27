@@ -142,8 +142,19 @@ function drum(t, pad) {
     at: M.padStripPass(tr.kit[pad].strip) ? null : 'pad' + t + '.' + pad,
     put: (level, drag) => act('pad.level', { ...at, value: Math.round(level) }, drag) };
 }
-/** every track, and after a kit that is open its drums */
-const channels = () => S().tracks.flatMap((_, t) => [track(t), ...(TR.isKit(t) && TR.kits.has(t) ? TR.drumsOf(t).map(pad => drum(t, pad)) : [])]);
+/** where a channel goes and what it sends to, as its strip shows it. (A send that was just added stands there at nothing) */
+const waysOf = at => R.goesTo(at) + '|' + R.sentTo(at);
+/** every track, and after a kit that is open its drums: { id, on, from: all that its strip is made from, make } */
+function channels() {
+  const rest = TR.restOf(S());
+  return S().tracks.flatMap((tr, t) => {
+    const from = [...TR.headFrom(t, false, rest), TR.midiInto(t) >= 0 && S().tracks], kit = TR.isKit(t) && TR.kits.has(t);
+    return [{ id: 't' + t, from: [...from, waysOf({ t })], make: () => track(t) }, ...(kit ? TR.drumsOf(t).map(pad => {
+      const on = U.t === t && !U.bus && U.pad === pad;
+      return { id: idOf({ t, pad }), on, from: [...from, on, R.sentTo({ t, pad }).join()], make: () => drum(t, pad) };
+    }) : [])];
+  });
+}
 /** a bus or the master, which stay chosen by their own name (U.bus) */
 const through = (id, o) => ({ id, on: U.bus === id, choose: () => { U.bus = id; paint(); }, open: () => TR.openBus(id), ...o });
 /** the buses: what the tracks play into, and send to */
@@ -154,12 +165,17 @@ const buses = () => (S().buses || []).map((q, i) => {
     path: ['buses', i, 'level'], value: q.level, def: 100, at: id });
 });
 const master = () => through('master', { name: msg('daw-master'), c: INK, sign: 'audio', out: h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
+/** the same of the buses and the master, for the strips that are kept */
+const keptBuses = () => buses().map((o, i) => ({ id: o.id, from: [TR.restOf(S()), TR.moved(), o.on, waysOf({ g: i })], make: () => o }));
+const keptMaster = () => ({ id: 'master', from: [TR.restOf(S()), TR.moved(), U.bus === 'master'], make: master });
 /** a bus more, after the last. It is chosen, and its strip comes into view */
 const addBus = () => R.newBus({}, () => { U.bus = 'bus' + (S().buses.length - 1); });
 const plusBus = () => (S().buses || []).length < M.MAX_BUSES && h('button', { type: 'button', class: 'pl-b pl-q mxbus', 'data-k': 'mx.addbus', title: msg('mixer-add-bus'), onclick: addBus }, icon('plus', 16), h('span', null, msg('mixer-bus')));
 
 /** a row of every strip, shown or put away */
 const turn = (k, on) => { rows[k] = !on; try { localStorage.setItem(KEPT, JSON.stringify(rows)); } catch { /* (not kept) */ } paint(); };
+/** the mixer, by the box it is in: its parts, and its strips as they were made @type {WeakMap<Element, any>} */
+const views = new WeakMap();
 function draw(box) {
   A.mixBegins?.();
   const small = box.clientWidth < 640, high = box.clientHeight - 14, s = S(), had = s.buses || [];
@@ -181,20 +197,29 @@ function draw(box) {
   }
   // (one strip alone has the room that its own things take)
   if (small && U.strip) { const [q, at] = strips.find(([, at]) => idOf(at || { g: -1 }) === U.strip) || [{}, null]; deep = (1 + (q.inserts || []).filter(busy).length) * row; wayDeep = (at ? R.sentTo(at).length : 0) * tall() + row + 2; }
-  const list = channels(), over = buses(), last = master();
+  const list = channels(), over = keptBuses(), last = keptMaster();
   // (the channel that is chosen is one that can be seen, when it is chosen: afterwards a hand may scroll away from it)
-  const id = U.bus || (list.find(o => o.cls && o.on) || { id: 't' + U.t }).id;
+  const id = U.bus || (list.find(q => q.on) || { id: 't' + U.t }).id;
   const see = () => { if (id !== at) requestAnimationFrame(() => box.querySelector(`[data-strip="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); at = id; };
+  if (!views.has(box)) views.set(box, { wrap: h('div', { class: 'mxwrap' }), all: h('div', { class: 'mxall', 'data-scroll': 'mixer' }), over: h('div', { class: 'mxbuses', 'data-scroll': 'buses' }), last: h('div', { class: 'mxlast' }), strips: new Map() });
+  const view = views.get(box), sizes = [small, show.ins, show.snd, deep, wayDeep, row, high], there = new Set([...list, ...over, last].map(q => q.id));
+  for (const id of view.strips.keys()) if (!there.has(id)) view.strips.delete(id);
+  /** what is made of each: the same as it was, where all it is made from is */
+  const each = (list, make) => list.map(q => TR.kept(view.strips, q.id, [...sizes, ...q.from], () => make(q.make())));
   if (small) {
-    const open = [...list, ...over, last].find(o => o.id === U.strip);
+    const every = U.strip ? [...list, ...over, last].map(q => q.make()) : [], open = every.find(o => o.id === U.strip);
     if (!open) see();
     return box.replaceChildren(h('div', { class: 'mxwrap small' },
-      open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others([...list, ...over, last], open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
+      open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others(every, open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
         : h('div', { class: 'mxall lines', 'data-scroll': 'mixer' },
           h('div', { class: 'mxtop' }, compare(), more()),
-          list.map(o => [line(o), o.kit && eachDrum(o)]), h('hr'), over.map(line), plusBus(), h('hr'), line(last))));
+          each(list, o => [line(o), o.kit && eachDrum(o)]), h('hr'), each(over, line), plusBus(), h('hr'), each([last], line))));
   }
-  box.replaceChildren(h('div', { class: 'mxwrap' }, h('div', { class: 'mxall', 'data-scroll': 'mixer' }, list.map(o => strip(o, show))), h('div', { class: 'mxbuses', 'data-scroll': 'buses' }, over.map(o => strip(o, show)), plusBus()), h('div', { class: 'mxlast' }, strip(last, show))));
+  P.fill(view.all, each(list, o => strip(o, show)));
+  P.fill(view.over, [...each(over, o => strip(o, show)), plusBus()].filter(Boolean));
+  P.fill(view.last, each([last], o => strip(o, show)));
+  P.fill(view.wrap, [view.all, view.over, view.last]);
+  P.fill(box, [view.wrap]);
   see();
 }
 const back = (name, go) => h('button', { type: 'button', class: 'pl-b pl-q mxback', 'data-k': 'mx.back', onclick: go }, icon('back1', 16), name);

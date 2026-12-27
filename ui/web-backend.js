@@ -111,6 +111,7 @@ function send(msg, transfer) {
   if (Carry.changes(msg)) { ++told; toldAt = performance.now(); }
   if (msg.type === 'midi' || HANDS.test(msg.cmd)) { handAt = performance.now(); keepReady(); }
   journal.note(msg);
+  resting = false;
   /** @type {AudioWorkletNode} */ (node).port.postMessage(msg, transfer || []);
 }
 /** one node asked, and its answer (its JSON, as EngineCall's)
@@ -159,7 +160,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=116', 'clockin.js?2', 'worklet.js?23'];
+const ENGINE = ['s88engine.js?v=119', 'clockin.js?2', 'worklet.js?24'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -220,9 +221,16 @@ function restartMeter() {
   window.S88Glitches?.reset();
 }
 let statusAt = -Infinity;
+/** an engine with nothing to do says how it stands once a second, not thirty times. Anything it is told ends that (ui/worklet.js) */
+let resting = false;
 /** whether the engine could be taken away now, with nobody the wiser */
 const atRest = () => !!ctx && ctx.state === 'running' && !mic && !place && !comparison && !reviving && !unplugged && !guests.size
-  && performance.now() - statusAt < 300 && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
+  && performance.now() - statusAt < (resting ? 2500 : 300) && performance.now() - toldAt > QUIET && !Carry.atWork(M.status);
+function rest() {
+  if (resting === atRest()) return;
+  resting = !resting;
+  node?.port.postMessage({ type: resting ? 'rest' : 'awake' });
+}
 const within = (/** @type {number} */ ms, /** @type {Promise<any>} */ p, why = 'It took too long') => {
   /** @type {any} */ let timer;
   return Promise.race([p, new Promise((_, no) => { timer = setTimeout(() => no(new Error(why)), ms); })]).finally(() => clearTimeout(timer));
@@ -287,6 +295,7 @@ function drop(n) {
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
 function renewed() {
+  resting = false;
   tapLater.length = 0;
   tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
   for (const fn of listeners.s88renewed || []) fn('');
@@ -550,6 +559,7 @@ function plug(ac) {
         const st = M.status;
         window.S88Glitches?.status(statusAt, d, st?.transport.bar);
         if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, dry: d.dry, heard: st.voices > 0 || playing(), rest: atRest() });
+        rest();
       } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {
@@ -920,7 +930,7 @@ async function exportRoms() {
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=116'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=119'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));

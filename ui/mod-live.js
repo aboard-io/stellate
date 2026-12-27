@@ -219,11 +219,13 @@ function scan() {
 }
 
 // ======================================================================= the one loop
+/** the next, a beat after the last: by a timer, for a frame that is asked for is put on the screen whatever is in it */
+const later = () => { waits = W.setTimeout(() => { waits = 0; due ||= requestAnimationFrame(frame); }, BEAT - 4); };
+let waits = 0;
 const each = new Map(), spent = { ms: 0, n: 0 };
 const sounding = now => tells(now) && (M.status.transport?.playing || M.status.pool?.some(n => n > 0));
 function frame(now) {
   due = 0;
-  if (now - last < BEAT && now >= last && !dirty) { due = requestAnimationFrame(frame); return; }
   const from = performance.now();
   if (dirty) scan();
   hear(now);
@@ -234,11 +236,11 @@ function frame(now) {
   for (const m of marks) if (m.e.isConnected && seen.get(m.e)) { visible = true; m.draw(now); }
   spent.ms += performance.now() - from; spent.n++;
   // (a look over the page may have asked for the next one already)
-  if (!due && !still.matches && !document.hidden && now - hand < REST && visible) due = requestAnimationFrame(frame);
+  if (!due && !still.matches && !document.hidden && now - hand < REST && visible) later();
 }
 /** there is something to see: a hand, a sound, another page */
 function wake() {
-  if (due || document.hidden || !dirty && !each.size && !marks.length) return;
+  if (due || waits && !dirty || document.hidden || !dirty && !each.size && !marks.length) return;
   if (still.matches) { if (dirty) { dirty = false; scan(); } for (const [, go] of each) go(null); return; }
   due = requestAnimationFrame(frame);
 }
@@ -262,7 +264,8 @@ function start(page) {
     stir();
   });
   // (what the engine plays by itself wakes it too: a clip that is started from a controller)
-  W.setInterval(() => { const now = performance.now(); if (!due) hear(now); if (!due && sounding(now)) stir(); }, 200);
+  const told = () => { if (due || waits) return; const now = performance.now(); hear(now); if (sounding(now)) stir(); };
+  M.statusTo.add(told); W.addEventListener('pagehide', () => M.statusTo.delete(told));
   stir();
 }
 /** the page is asked for less movement, or rests */
@@ -285,7 +288,7 @@ W.S88ModLive = {
     const [, t, of, what, k] = at, voice = of === 'patch' && tells(performance.now()) && alive(M.status, t) && (what === 'lfo' ? M.status.lfoPos : M.cubePos)?.[t]?.[k];
     const own = KEYS.map(q => O.get(M.song, [...at, q]) ?? 0), m = KEYS.map(q => moved([...at, q].join('.')));
     if (!voice && (rests() || !m.some(Boolean))) return null;
-    const now = due ? last : performance.now();
+    const now = due || waits ? last : performance.now();
     // (a set that stands still on one of its frames is played as a plain oscillator, and then the engine says only where it was set)
     return m.map((q, i) => (voice && !(q && Math.abs(voice[i] - own[i]) < 0.01) ? voice[i] : clamp(q?.now(now) ?? own[i], 0, 127)));
   },
