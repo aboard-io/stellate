@@ -79,10 +79,19 @@
       "play": ["tools/compose/learning.cjs"],
       "guest": "tools/compose/newcomer.cjs",
       "ask": "You know nothing about making music. Do one lesson of the program to its end, then get what you learned into a song of your own and hear it with something else."
+    },
+    "table": {
+      "jobs": "Lay a tape loop on the table, set a clockwork to it, get both in time with the song",
+      "play": ["tools/compose/table.cjs"],
+      "guest": "tools/compose/table-guest.cjs",
+      "ask": "On an empty table of sounding things, lay a loop of tape, set a clockwork beside it or build one thing by thing, lead one of its drums onto the tape, and get it all in time with the song. Work the way you really would: look at the table (tabletop.read) when unsure, and change your mind about at least three things (another layout, another drum, another length of loop)."
+    },
+    "patching": {
+      "jobs": "Patch a voice from an empty rack; find why it is silent; make it move by itself",
+      "play": ["tools/compose/patching.cjs"],
+      "guest": "tools/compose/patching-guest.cjs",
+      "ask": "You sit at a modular synthesiser: an empty case with an oscillator, a VCA and a way out. Build a bass voice whose tone moves by itself, the way you would really work: patch, listen (rack.why), find out why when it is silent, and change your mind about at least three things (another filter, another way of moving, another source). End with a patch that sounds and moves."
     }
   },
-  "wanted": {
-    "patching": "Patch a voice from an empty rack; find why it is silent",
-    "table": "Lay a tape loop on the table, set a clockwork to it, get it in time"
-  }
+  "wanted": {}
 }

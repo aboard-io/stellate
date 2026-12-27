@@ -7687,8 +7687,12 @@
       "value"
     ],
     "rack.module": [
+      "name",
       "def",
       "effect",
+      "from",
+      "to",
+      "instead",
       "row",
       "before",
       "spot",
@@ -7717,6 +7721,10 @@
       "id",
       "value"
     ],
+    "rack.read": [
+      "name",
+      "value"
+    ],
     "rack.remove": [
       "name",
       "value"
@@ -7741,10 +7749,14 @@
     ],
     "rack.unwire": [
       "cords",
+      "at",
       "value"
     ],
     "rack.vary": [
       "amount",
+      "value"
+    ],
+    "rack.why": [
       "value"
     ],
     "rack.wire": [
@@ -9075,6 +9087,9 @@
     "table.use": [
       "value"
     ],
+    "tabletop.inTime": [
+      "value"
+    ],
     "tabletop.learn": [
       "track",
       "bar",
@@ -9097,6 +9112,10 @@
     ],
     "tabletop.printAll": [
       "t",
+      "value"
+    ],
+    "tabletop.read": [
+      "slot",
       "value"
     ],
     "tabletop.use": [
