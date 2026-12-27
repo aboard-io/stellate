@@ -69,7 +69,7 @@ interface S88DefsApi {
   /** the filter library (section 50): [name, group, slots, shape label, tip]; its types as grouped options; a type's SHAPE label ('' for none) */
   FILTER_LIB: [string, string, number, string, string][]; filterOpts(): { label: string; group: string; tip: string }[]; filterShape(f: number): string;
   /** (filter-curves.js) */
-  ENV_KINDS: string[]; envKind(env: any): string; envAs(env: any, kind: string): any; envPoints(env: any): [number, number, number][]; envGate(env: any): number;
+  ENV_KINDS: string[]; envKind(env: any, op?: any): string; envKinds(op?: any): string[]; envOwn(op: any): boolean; envShown(env: any, op?: any): any; envTouch(op: any, env: any, change: any): any; envAs(env: any, kind: string, op?: any): any; envPoints(env: any): [number, number, number][]; envGate(env: any): number;
   envBend(x: number, bend: number): number; envMs(env: any, bpm: number): any; envInBeats(env: any, on: boolean, bpm: number): any; envPlayed(song: any): any;
   FILTER_FAMILIES: [string, string[]][]; filterFamily(type: number): string | null; filterStart(type: number): { cut: number; shape: number; res: number };
   filterGain(type: number, cut?: number, res?: number, shape?: number): (hz: number) => number;

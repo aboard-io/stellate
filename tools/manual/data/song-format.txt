@@ -605,6 +605,8 @@ le = The last point of the loop. -1 is none
 loop = How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point
 inv = Turns the envelope upside down
 beats = Makes the times of the points thousandths of a beat instead of milliseconds
+over = Lays the envelope over an instrument that shapes its own notes, such as a piano. Without it and without points, that instrument plays as it does
+ring = The instrument plays on under the release after the key goes up, and does not stop by itself
 @@end
 
 ### LFO

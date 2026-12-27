@@ -519,6 +519,10 @@ bool ownsEnvelope(int opType) {
     const Def* d = defOf(opType);
     return d != nullptr && d->nModels > 0 && d->models[0].done != nullptr;
 }
+Breath breathOf(const Ctl& c) {
+    const Env& e = c.op->env;
+    return c.wide ? Breath { 5, 1, 100, e.r } : Breath { e.a, e.d, e.s, e.r };
+}
 bool finished(Play& s, float* buf, int opType) {
     const Def* d = defOf(opType);
     if (d == nullptr || s.opType != opType || s.tick == nullptr || s.model < 0 || s.model >= d->nModels || d->models[s.model].done == nullptr) return true;

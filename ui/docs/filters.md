@@ -45,7 +45,7 @@ Table: The controls of a filter
 | --- | --- | --- | --- |
 | **Cutoff** | 0 to 127 | 110 | Sets the pitch at which the filter works. |
 | **Resonance** | 0 to 127 | 10 | Raises the sound at the cutoff. Near the top, many types ring or whistle. |
-| **Sweep** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
+| **Sweep** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. When the filter is **Off**, Sweep turns on Low 24 with a cutoff of 64. |
 | **Follow** | 0 to 100% | 30% | Makes the cutoff rise with the key, so that high notes keep their brightness. |
 
 Many types have one more setting, with a name that says what it does there: **Steepness**, **Vowel**, **Morph**, **Damping** and others. In a script it has one name for all of them, SHAPE: its key is `fshape`, and it goes from 0 to 127. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).

@@ -159,11 +159,14 @@ function gather(list, id, opened, flip) {
     const env = /^[adsr]$/.test(k), eq = /^eq\w/.test(k); if (!env && !eq) { out.push(e); continue; }
     const mine = list.filter(q => !used.has(q) && whose(q) === whose(e) && (env ? /^[adsr]$/ : /^eq\w/).test(key(q))), parts = Object.fromEntries(mine.map(q => [key(q), q]));
     const Env = root.S88EnvelopeBox, place = env && Env?.ready ? Env.at(whose(e)) : null;
-    // (one that is made of points: they are its settings)
-    if (place && Env.drawn(place)) { mine.forEach(q => used.add(q)); out.push(Env.strip(place)); continue; }
+    // (one that is made of points: they are its settings. Of one that is not, its four are kept in it, and laid out under it)
+    if (place) {
+      const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), points = Env.drawn(place); mine.forEach(q => { used.add(q); q.stand(false); });
+      out.push(points ? Env.strip(place) : Env.strip(place, { parts, read: e.reads, open, flip: () => flip(at) })); if (open && !points) out.push(...mine); continue;
+    }
     if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
     mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
-    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; if (place) root.S88ShapeBox.headed(shape, Env.kind(place)); out.push(shape); if (open) out.push(...mine);
+    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
   }
   return out;
 }
