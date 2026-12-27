@@ -17,7 +17,7 @@
 //   P.jack(kind, colour)            the class and the style of an element that is a jack: quarter, small, hex, banana (of any colour),
 //     joint. P.plug(el, kind, colour) puts a plug in it, its cord's colour; without a KIND it is pulled out
 //   P.lamp(colour)                  the style of a lamp (class pt-lamp): dark glass, lit as far as its --v
-//   P.metal(finish)                 the class of a surface of any colour: brushed, satin (anodised), wrinkle (paint), cloth, wood, paint (sprayed enamel), moulded (plastic), walnut (oiled)
+//   P.metal(finish)                 the class of a surface of any colour: brushed, satin (anodised), wrinkle (paint), cloth, wood, paint (sprayed enamel), moulded (plastic), hammered (enamel in small pools), walnut (oiled)
 //   P.add(kind, name)           another dyed picture, kit/parts/NAME.webp; P.ink(kind, colour) is it in a colour, for a style
 //   P.show(el)                      EL has parts in it: their pictures come when it is on the screen, once for the page
 //   P.near(el, on)                  EL is looked at closely (more than LO pixels a unit): the finer pictures, made when first asked for
@@ -43,7 +43,7 @@ const enc = Uint8ClampedArray.from({ length: 4097 }, (_, i) => { const v = i / 4
 const rgb = hex => [1, 3, 5].map(i => lin[parseInt(hex.slice(i, i + 2), 16)]), light = hex => { const l = rgb(hex); return l[0] * 0.21 + l[1] * 0.72 + l[2] * 0.07; };
 // a knob's model: its pictures and the degrees they cover (tools/blender/parts.py has the same table), and where its line runs
 const MODELS = { tall: { n: 3, period: 30, line: [9.5, 6.1] }, selector: { n: 27, period: 270 }, dial: { n: 1, line: [9.6, 5.4] }, ring: { n: 1, line: [7.5, 1.2], ink: '#16181c' }, knurl: { n: 1, period: 9, line: [9.4, 2.2], cap: 7.3 }, ribs: { n: 2, period: 20, line: [9, 2.6], cap: 10 }, dome: { n: 2, period: 15, line: [9.7, 3.2] }, bell: { n: 1, period: 7.5, line: [9.7, 2.6] }, lobes: { n: 4, period: 45, line: [9.6, 3.4], cap: 10 } };
-const WIDE = { grain: 0, field: 0, satin: 4, wrinkle: 4, cloth: 4, wood: 2.5, paint: 4, moulded: 4, walnut: 2, rail: 0, 'knob-selector': 12 }, fine = n => WIDE[n] ?? (/^knob/.test(n) ? 18 : 12); // (a file's pixels a unit; 0: used as it is)
+const WIDE = { grain: 0, field: 0, satin: 4, wrinkle: 4, cloth: 4, wood: 2.5, paint: 4, moulded: 4, hammered: 4, walnut: 2, rail: 0, 'knob-selector': 12 }, fine = n => WIDE[n] ?? (/^knob/.test(n) ? 18 : 12); // (a file's pixels a unit; 0: used as it is)
 const state = { on: false, failed: false, ms: 0, bytes: 0, near: false }, pics = {}, asked = new Map(), files = new Set(), made = new Set(), got = new Map(), keep = [];
 let coming = null, css = null;
 const canvas = (w, h) => Object.assign(doc.createElement('canvas'), { width: Math.round(w), height: Math.round(h) });

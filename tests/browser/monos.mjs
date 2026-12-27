@@ -9,7 +9,7 @@ import {room} from './room.mjs';
 const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 // what is pulled, by how much in the drawing's own measure, and which of the unit's values it moves; what is only pressed
 const PULLS={
-  snapper:[['lp',-90,0,'lp_cutoff'],['hp',0,-24,'hp_peak']], basement:[['sub',0,-10,'sub'],['noise',0,-14,'noise'],['width',-6,0,'width']], cricket:[['s1',-60,0,'vol1'],['s2',0,-52,'foot2'],['battery',0,70,'battery']],
+  snapper:[['lp',-90,0,'lp_cutoff'],['hp',0,-24,'hp_peak']], basement:[['sub',-14,0,'sub'],['noise',20,0,'noise'],['width',-12,0,'width']], cricket:[['s1',-60,0,'vol1'],['s2',0,-52,'foot2'],['battery',0,70,'battery']],
   tandem:[['freq2',0,-12,'freq2'],['road',-80,0,'cutoff']], taproot:[['root1',0,12,'root2'],['tree0',0,12,'vol1'],['a2',0,14,'a2']], triphammer:[['cam0',0,20,'force1'],['bar0',0,-21,'pitch1']] };
 const PRESS={basement:['down','sub_shape'], tandem:['ring2','version'], taproot:['to2-1','to3'], triphammer:['cam1','force2']};
 try {
@@ -24,8 +24,8 @@ try {
     snapper: async()=>{ await put({hp_env:0,lp_env:0,hp_lfo:0,lp_lfo:0,keys:0}); await p.waitForTimeout(150); const hz=()=>p.evaluate(()=>document.querySelector('[data-sn-hz]').dataset.snHz.split(' ').map(Number)), set=await hz(), off=(await sung([57],hz)).map((v,i)=>Math.abs(v/set[i]-1)); assert(Math.max(...off)<0.03,'the edges of the sound are off by '+off); await undo(); await p.waitForTimeout(150); },
     // with the pulse shut, a pull of its width opens it, or nobody would hear the pull
     basement: async()=>{ await put({pulse:0}); await p.waitForTimeout(150); const b=await grip('width').locator('.sc-hit').boundingBox(), x=b.x+b.width/2, y=b.y+b.height/2; await p.mouse.move(x,y); await p.mouse.down(); await p.mouse.move(x-8,y,{steps:4}); await p.mouse.up(); await p.waitForTimeout(80); assert(await val('pulse')>0.5,'the pulse is heard'); await undo(); await undo(); await p.waitForTimeout(150); },
-    // over each rider the note its oscillator has, as the unit says
-    tandem: async()=>{ const said=await sung([57],()=>p.evaluate(()=>[...document.querySelectorAll('.sc-live path[data-t]')].map(e=>e.dataset.t))); assert.deepEqual(said,['A3','A3']); } };
+    // under the figure is the note that each oscillator has, as the unit says
+    tandem: async()=>{ const said=await sung([57],()=>p.evaluate(()=>document.querySelector('[data-tm-keys]').dataset.tmKeys.split(' '))); assert.deepEqual(said,['A3','A3']); } };
   for (const id of list) {
     if (id!==list[0]) await p.enter('rack:'+id); await p.waitForSelector('.sc-scene'); await p.waitForFunction(()=>!S88RackStudio.state.busy); await p.waitForTimeout(400);
     // the hand (the measure is the drawing's own: it is shown at the page's size)

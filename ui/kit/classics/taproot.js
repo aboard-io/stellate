@@ -40,9 +40,8 @@ function scene(G) {
     };
     each.pause = () => { field.pause(); divide.pause(); }; return each;
   } };
-  const slot = k => `<path d="M${f(x8(k))},${D.STEP - TALL}V${D.STEP + TALL}" stroke="#0d0907" stroke-width="9" stroke-linecap="round"/><path d="M${f(x8(k) + 1.6)},${D.STEP - TALL}V${D.STEP + TALL}" stroke="#7b6a5b" stroke-opacity="0.5" stroke-width="0.8"/><path d="M${f(x8(k) - 14)},${D.STEP}h6M${f(x8(k) + 8)},${D.STEP}h6M${f(x8(k) - 12)},${D.STEP - TALL}h4M${f(x8(k) + 8)},${D.STEP - TALL}h4M${f(x8(k) - 12)},${D.STEP + TALL}h4M${f(x8(k) + 8)},${D.STEP + TALL}h4" stroke="${PALE}" stroke-opacity="0.8" stroke-width="1.2"/>`;
   return S.make({ box: G.box, least: G.Z.finger / 2, edge: 13, eyes: ['step_a', 'step_b', 'beat1', 'beat2', 'beat3', 'beat4', 'loud'], light,
-    art: V => [0, 1].map(o => S.word(`ROW ${o + 1}`, x8(4 * o + 1.5), D.STEP + TALL + 27, PALE, 9.4)).join('') + Array.from({ length: 8 }, (_, k) => slot(k)).join(''),
+    art: V => [0, 1].map(o => S.word(`ROW ${o + 1}`, x8(4 * o + 1.5), D.STEP + TALL + 27, PALE, 9.4)).join('') + Array.from({ length: 8 }, (_, k) => DP().slot(x8(k), D.STEP, TALL, PALE)).join(''),
     // (under the rings, clear of them: an oscillator's level, and for each of its tones a tab that says what it is divided by, down for more, and to the right for its level)
     grips: [...SRC.map((_, o) => ({ id: 'tree' + o, say: 'Oscillator ' + (o + 1), y: 'vol' + (o + 1), hit: [22, 22], at: V => [half(2 * o) + D.OSC, high(V.raw('vol' + (o + 1)))], art: () => DP().ring('v'), to: (px, py) => ({ ['vol' + (o + 1)]: (HAND + GO - py) / (2 * GO) }) })),
       ...[0, 1, 2, 3].map(i => ({ id: 'root' + i, say: `Divided tone ${(i & 1) + 1} of oscillator ${(i >> 1) + 1}`, y: 'root' + (i + 1), x: `root${i + 1}_vol`, step: { ['root' + (i + 1)]: 1 }, words: { ['root' + (i + 1)]: DIV }, hit: 22, at: V => root_(V, i),
@@ -50,13 +49,9 @@ function scene(G) {
       // (a divider's handle is under its second mark: as many beats from the first as it takes to come round)
       ...[0, 1, 2, 3].map(i => ({ id: 'ring' + i, say: 'Divider ' + (i + 1), x: 'ring' + (i + 1), step: { ['ring' + (i + 1)]: 1 }, words: { ['ring' + (i + 1)]: DIV.map((_, k) => 'once in ' + (k + 1)) }, hit: [18, 18], at: V => [DX + D.FROM + D.BY * beats(V, i), line(i) + 9], art: V => DP().ring(String(beats(V, i)), 9.5), to: px => ({ ['ring' + (i + 1)]: (Math.round(clamp((px - DX - D.FROM) / D.BY, 1, 16)) - 1) / 15 }) })),
       ...[0, 1, 2, 3].flatMap(i => [1, 2].map(r => { const on = V => !!(Math.round(V.raw('to' + (i + 1))) & r), k = 'to' + (i + 1); return { id: `to${i}-${r}`, say: `Divider ${i + 1} moves row ${r} on`, pressed: on, hit: [20, 20], at: () => [TO[r - 1], line(i)],
-        art: V => cap(G.phone ? 42 : 36, G.phone ? 42 : 36, String(r), on(V), ROW[r - 1]), press: V => ({ [k]: (Math.round(V.raw(k)) ^ r) / 3 }) }; })),
-      ...[0, 1].flatMap(r => [0, 1, 2, 3].map(i => ({ id: KEY(r, i), say: `${r ? 'Second' : 'First'} row, step ${i + 1}`, y: KEY(r, i), hit: [22, 22], at: V => [x8(4 * r + i), D.STEP - TALL * V.raw(KEY(r, i))], art: () => TAB, to: (px, py) => ({ [KEY(r, i)]: ((D.STEP - py) / TALL + 1) / 2 }) })))] });
+        art: V => DP().cap(G.phone ? 42 : 36, G.phone ? 42 : 36, String(r), on(V), ROW[r - 1], PALE, INK), press: V => ({ [k]: (Math.round(V.raw(k)) ^ r) / 3 }) }; })),
+      ...[0, 1].flatMap(r => [0, 1, 2, 3].map(i => ({ id: KEY(r, i), say: `${r ? 'Second' : 'First'} row, step ${i + 1}`, y: KEY(r, i), hit: [22, 22], at: V => [x8(4 * r + i), D.STEP - TALL * V.raw(KEY(r, i))], art: () => DP().slide(INK), to: (px, py) => ({ [KEY(r, i)]: ((D.STEP - py) / TALL + 1) / 2 }) })))] });
 }
-/** a fader's cap, which a hand moves */
-const TAB = `<rect x="-15" y="-6.5" width="33" height="18" rx="4" fill="#000" fill-opacity="0.38"/><rect class="sc-bead dp-tab" x="-16" y="-9" width="32" height="18" rx="3.4"/><path d="M-15,-6.2V-6Q-15,-8.2 -12.6,-8.2H12.6Q15,-8.2 15,-6" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="1.3"/><path d="M-15,-5.2H15V-2.2H-15zM-15,2.2H15V5.4H-15z" fill="#fff" fill-opacity="0.14"/><path d="M-15.4,6.4H15.4V7Q15,8.6 12.6,8.6H-12.6Q-15,8.6 -15.4,7z" fill="#000" fill-opacity="0.32"/><path d="M-13,0H13" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`;
-/** a moulded key in the drawing, W by H about its middle */
-const cap = (w, h, word, on, lit) => `<rect class="sc-key" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5.4" style="fill:${on ? lit : PALE};stroke:none"/><foreignObject x="${-w / 2 - 8}" y="${-h / 2 - 8}" width="${w + 16}" height="${h + 16}"><i class="dp-cap${on ? ' is-in' : ''}"></i></foreignObject>${S.word(word, 0, 5, on ? INK : '#5d5140', 9.8, { pen: 1.8 })}`;
 const WAVE = { names: ['SAW', 'SQUARE', 'NARROW'] }, INTO = { names: ['OSC', 'SUBS', 'BOTH'] };
 root.S88ClassicLay.define('taproot', { name: 'TAPROOT', face: 'geo', ink: PALE, knob: BRASS, point: INK, wheel: PALE, key: PALE, keyInk: INK, lit: LAMP, litInk: INK, made: true, scene, eyes: ['step_a', 'step_b', 'beat1', 'beat2', 'beat3', 'beat4', 'loud'],
   list: 'taproot taproot-oak taproot-willow taproot-moss taproot-monk taproot-ivy taproot-fern taproot-burr taproot-clock taproot-well taproot-seedling taproot-axe'.split(' '),

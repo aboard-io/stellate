@@ -1,6 +1,6 @@
 """What a display stands in, and what the panels round it are made of, on the bench of parts.py (its light, camera and materials).
 
-  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut   (none: all of them)
+  zsh tools/blender/display.sh OUT [part ...]      parts: tube scope window lens glass bulb edge well cap paint moulded walnut hammered   (none: all of them)
 
 A housing is one square picture that is cut in nine (CSS border-image): its corners stay, its sides are drawn out, so a desk and a phone
 share it. Its middle is the glass, black, and what is seen in the glass near the frame is in it: what is light there is laid over the
@@ -215,6 +215,17 @@ def make_moulded():
     write_tile('moulded', lambda n: noise(n, n, 60, 60) + 0.8 * noise(n, n, 110, 110), (64, 64), 4, 0.20, 0.46, 0.024)
 
 
+def make_hammered():
+    """Hammer finish: an enamel that drew itself into small shallow pools as it dried, each with a bright rim."""
+    def pools(n):
+        k = 15; rng = np.random.default_rng(7); at = (np.stack(np.meshgrid(np.arange(k), np.arange(k)), -1).reshape(-1, 2) + 0.5 + rng.uniform(-0.42, 0.42, (k * k, 2))) * n / k
+        y, x = np.mgrid[0:n, 0:n]; one = np.full((n, n), 1e9); two = one.copy()
+        for px, py in at:
+            dx = np.abs(x - px); dy = np.abs(y - py); d = np.hypot(np.minimum(dx, n - dx), np.minimum(dy, n - dy)); two = np.minimum(two, np.maximum(one, d)); one = np.minimum(one, d)
+        rim = np.clip((two - one) / (n / k * 0.55), 0, 1); return -(rim * rim * (3 - 2 * rim)) + 0.05 * noise(n, n, 30, 30)
+    write_tile('hammered', pools, (64, 64), 4, 0.42, 0.30, 0.030)
+
+
 def write_tile(name, height, size, px, depth, rough, contrast):
     n = 512; a = height(n); a = a / a.std() * 0.15 + 0.5; tile('dp-' + name, a, size, px, depth, rough, contrast)
 
@@ -228,5 +239,5 @@ def make_walnut():
     tile('dp-walnut', height, (384, 192), 1024 / 384, 0.30, 0.36, 0.085, np.clip(colour, 0.05, 1), coat=0.25)
 
 
-DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut)
+DP = dict(tube=make_tube, scope=make_scope, window=make_window, lens=make_lens, glass=make_glass, bulb=make_bulb, edge=make_edge, well=make_well, cap=make_cap, paint=make_paint, moulded=make_moulded, walnut=make_walnut, hammered=make_hammered)
 for k in WANT or DP: DP[k]()

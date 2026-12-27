@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 /** the synths whose picture is a display, and the drum machines */
-const SYNTHS = ['chandelier', 'snapper', 'taproot'], DRUMS = ['mayfly'];
+const SYNTHS = ['chandelier', 'snapper', 'taproot', 'basement', 'cricket', 'tandem', 'triphammer'], DRUMS = ['mayfly'];
 const asked = process.argv.slice(2).filter(a => !/^http/.test(a)), ids = [...SYNTHS, ...DRUMS].filter(id => !asked.length || asked.includes(id)), only = process.env.ONLY;
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=metal', '--enable-gpu'] }), faults = [];
 const SIZES = { desk: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } };

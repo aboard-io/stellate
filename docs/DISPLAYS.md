@@ -2,7 +2,8 @@
 
 A synth's picture is light on display hardware: abstract, true to what sounds, in a housing that is a render. The kit is
 `ui/kit/display.js` (`S88Display`) with `display.css`; the housings, the glass and the panels' surfaces come from
-`tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT and MAYFLY have one. Pictures: `docs/synths/displays/`.
+`tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM and
+TRIPHAMMER have one. Pictures: `docs/synths/displays/`.
 
 ## The five kinds
 
@@ -14,7 +15,7 @@ A synth's picture is light on display hardware: abstract, true to what sounds, i
 | `grid` | Blue-green and orange phosphor behind a fine mesh, dots and fixed shapes | a level for each dot and each shape | Drums, meters, names that light |
 | `bulbs` | Small filament lamps, quick to warm and slower to cool | a level for each lamp | Steps, gates, what is on |
 
-The kit knows nothing of a synth. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
+The kit knows nothing of a synth. A tube's colour is `tint` and `hot`: BASEMENT's is white and TANDEM's a yellow green. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
 
 ## How a panel uses one
 
@@ -45,8 +46,8 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 - One hand plays while the other turns: a finger on a key takes nothing back, and is no pinch with another (`ui/kit/hold.js`).
 - A slider on the panel's metal is a cap like the panel's others, not blue.
 - On a phone the glass is no more than about 45% of the height above the keys, so that the first controls are in view.
-- `made: true` in a panel's definition gives it the rendered edges and keys. Its surfaces are `paint`, `wrinkle`, `moulded`, `satin` and
-  `walnut` (`ui/kit/parts.js`).
+- `made: true` in a panel's definition gives it the rendered edges and keys. Its surfaces are `paint`, `wrinkle`, `moulded`, `satin`, `walnut` and
+  `hammered` (`ui/kit/parts.js`). `D.slot`, `D.slide` and `D.cap` are a fader and a key on it, in a drawing.
 
 ## What the light means
 
@@ -63,8 +64,17 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
   over the step that is heard.
 - **MAYFLY, phosphor grid.** A drum is rings, as wide as it is long and as close as it is high, and a front runs out when it is struck. Over them run the
   six square waves of the metal voice that is heard, a hat or the cymbal, each with its own period.
+- **BASEMENT, raster, white.** A line each for the noise, the saw, the pulse and the sub, over the same four turns, as high as its level: the sub turns twice in them, or
+  once. The fifth line is what comes out: the four added up and put through four stages where the filter is now, with the moments before behind it.
+- **CRICKET, LEDs.** Two counters, red and green. Each row is half as fast as the one over it, and the one an oscillator listens to is bright. Under them is its
+  wave: the four rows over its own added up are a saw of sixteen steps. A second counter out of tune drifts past the first. A flat battery dims it all.
+- **TANDEM, vector.** The first oscillator moves the beam across and the second up and down, through the filter as it is now. In a whole ratio, or in SYNC, the figure
+  stands still; out of tune it turns at the beat. Beside it is what the filter lets through, bright as it is now and faint as it is set.
+- **TRIPHAMMER, LEDs and bulbs.** Each step is a mark as high as its pitch and as bright as its force. The one that is struck throws out a front as it dies away, and the green
+  over it is how far the pitch envelope still bends it. A bulb burns over the step
+  that has come round, though it is left out; the faders are the force.
 
-CHANDELIER's figures and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
+CHANDELIER's and TANDEM's figures, BASEMENT's lines, CRICKET's rows and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
 sound itself: a figure turns at the beat's rate but never faster than six turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
 are the unit's own.
 
@@ -95,17 +105,13 @@ measured, and the same reading differs by a tenth or two from one run to the nex
 A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 158 KB in all, each loaded when a panel first
 needs it; `display.js` is 39 KB, 14 KB packed.
 
-## The other sixteen
+## The other twelve
 
 | Synth | Kind | What it would show |
 | --- | --- | --- |
 | TURNSTILE | `vector` | Four beams at the pitch of their keys, bent through one opening as wide as the filter is |
 | PROMENADE | `vector` | One wave and its late copies, each as far behind as it is late, crossing as the chorus sweeps |
 | VESPERS | `grid` | Ten columns, a band each: the outline is how far it is let out, the light how loud it is |
-| BASEMENT | `raster` | The wave of each source on its own line, the sub's an octave longer, and their sum under them |
-| CRICKET | `leds` | Five rows that count, each half as fast as the one over it; the battery dims the whole field |
-| TANDEM | `vector` | One oscillator against the other: a figure that stands still when they are in sync; the filter's edge as a line across it |
-| TRIPHAMMER | `bulbs`, `leds` | Eight lamps for the eight steps, and a field that is struck and dies away as the sound does |
 | BELLWETHER | `vector` | The phase itself: two arrows end to end, and the path their end draws |
 | ROUNDELAY | `vector` | Three closed waves, and between them beams that shake with what one voice does to the next |
 | BRIGADE | `leds` | A row for each moment and a die for each bucket: the last period handed along |

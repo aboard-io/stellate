@@ -16,6 +16,7 @@
 //   S88Display.bulbs(canvas, { w, h, at: [[x, y], …], size })    small lamps with a thread that warms and cools: { show(levels, secs) }
 //   S88Display.house(kind, [x, y, w, h])     the housing round a display that is seen at X, Y, W by H: 'tube', 'scope', 'window', 'lens'
 //   S88Display.dots(text)                    [[col, row], …] of a word in the 5 by 7 letters, and its width as .wide
+//   S88Display.slide(ink), .slot(x, y, tall, ink), .cap(w, h, word, on, lit)     a fader and a key on the panel's metal, in a drawing
 //   S88Display.ring(way, r), .tab(word, w, h), .hand(g, x, y, way, lit)     what a hand can take, as light on the glass: for an svg, and on a canvas.
 //     One rule for them all: at rest a thin open ring or tab in the one blue, which hides nothing; full light only under the finger, the pointer or the
 //     keyboard's focus. It stands beside what it moves, never over it, a finger's room (44 px) from the next and from the glass's edge
@@ -113,7 +114,7 @@ function tube(cv, kind, o) {
     cut(/** @type {ArrayLike<number>} */ p, /** @type {number} */ foot, left = 1) { const from = m; cuts = roomy(cuts, 2 * m + 2 * p.length); for (let i = 0, j = 2 * m; i < p.length; i += 2, m += 2) { cuts[j++] = p[i]; cuts[j++] = p[i + 1]; cuts[j++] = p[i]; cuts[j++] = foot; } ops.push({ from, n: m - from, left }); },
     word(/** @type {string} */ text, /** @type {number} */ x, /** @type {number} */ y, level = 1, /** @type {any} */ q = {}) {
       if (raster) { const l = dots(text), d = dot, x0 = Math.round((x - (q.at === 'middle' ? l.wide / 2 : q.at === 'end' ? l.wide : 0) * d) / d) * d, y0 = Math.round(y / d) * d; for (const [c, r] of l) pen.dot_(x0 + (c + 0.5) * d, y0 + (r - 6.5) * d, level * 1.05, d * 0.52); return; }
-      const s = W(q.wide || 0.5); for (const l of written(text, q.size || 10, q.at || 'start')) for (let i = 0; i + 3 < l.length; i += 2) seg(x + l[i], y + l[i + 1], x + l[i + 2], y + l[i + 3], level * Math.max(0.01, Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1])) * s * ROOT, s);
+      const s = W(q.wide || 0.5); for (const l of written(text, q.size || 10, q.at || 'start')) if (l.length === 4 && Math.hypot(l[2] - l[0], l[3] - l[1]) < 1) seg(x + l[0], y + l[1], x + l[0], y + l[1], level * 3 * s * s * ROOT * ROOT, s); /* (a full stop: the beam stays) */ else for (let i = 0; i + 3 < l.length; i += 2) seg(x + l[i], y + l[i + 1], x + l[i + 2], y + l[i + 3], level * Math.max(0.01, Math.hypot(l[i + 2] - l[i], l[i + 3] - l[i + 1])) * s * ROOT, s);
     },
   };
   /** @type {any} */ (pen).point = pen.dot_;
@@ -234,11 +235,16 @@ const inside = (/** @type {string} */ way) => (WAYS[way] ? `<path class="dp-way"
 const ring = (/** @type {string} */ way, r = 10, cls = 'sc-bead') => `<circle class="dp-halo" r="${f(r * 1.95)}"/><circle class="dp-halo" r="${f(r * 1.45)}"/><circle class="${cls} dp-ring" r="${r}"/>${inside(way)}`;
 /** a tab W by H, with a word on it or the way it goes; GOES 'x': and round it, that it goes both up and across */
 const tab = (/** @type {string} */ way, w = 30, h = 20, cls = 'sc-bead', goes = '') => { const box = (/** @type {number} */ m) => `x="${f(-w / 2 - m)}" y="${f(-h / 2 - m)}" width="${f(w + 2 * m)}" height="${f(h + 2 * m)}" rx="${f(h / 2 + m)}"`; return `<rect class="dp-halo" ${box(8)}/><rect class="dp-halo" ${box(4)}/><rect class="${cls} dp-ring" ${box(0)}/>${inside(way)}${goes === 'x' ? `<path class="dp-way" d="M-3,${f(-h / 2 - 3.4)}l3,-3l3,3M-3,${f(h / 2 + 3.4)}l3,3l3,-3M${f(-w / 2 - 3.4)},-3l-3,3l3,3M${f(w / 2 + 3.4)},-3l3,3l-3,3"/>` : ''}`; };
+/** a fader's cap, which a hand moves, and the slot it goes in: TALL to each side of Y */
+const slide = (/** @type {string} */ ink) => `<rect x="-15" y="-6.5" width="33" height="18" rx="4" fill="#000" fill-opacity="0.38"/><rect class="sc-bead dp-tab" x="-16" y="-9" width="32" height="18" rx="3.4"/><path d="M-15,-6.2V-6Q-15,-8.2 -12.6,-8.2H12.6Q15,-8.2 15,-6" fill="none" stroke="#fff" stroke-opacity="0.75" stroke-width="1.3"/><path d="M-15,-5.2H15V-2.2H-15zM-15,2.2H15V5.4H-15z" fill="#fff" fill-opacity="0.14"/><path d="M-15.4,6.4H15.4V7Q15,8.6 12.6,8.6H-12.6Q-15,8.6 -15.4,7z" fill="#000" fill-opacity="0.32"/><path d="M-13,0H13" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`;
+const slot = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ tall, /** @type {string} */ ink) => `<path d="M${f(x)},${y - tall}V${y + tall}" stroke="#0d0907" stroke-width="9" stroke-linecap="round"/><path d="M${f(x + 1.6)},${y - tall}V${y + tall}" stroke="#7b6a5b" stroke-opacity="0.5" stroke-width="0.8"/><path d="M${f(x - 14)},${y}h6M${f(x + 8)},${y}h6M${f(x - 12)},${y - tall}h4M${f(x + 8)},${y - tall}h4M${f(x - 12)},${y + tall}h4M${f(x + 8)},${y + tall}h4" stroke="${ink}" stroke-opacity="0.8" stroke-width="1.2"/>`;
+/** a moulded key in a drawing, W by H about its middle */
+const cap = (/** @type {number} */ w, /** @type {number} */ h, /** @type {string} */ word, /** @type {boolean} */ on, lit = '#ffc857', plain = '#efe5cf', ink = '#2a1d14') => `<rect class="sc-key" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5.4" style="fill:${on ? lit : plain};stroke:none"/><foreignObject x="${-w / 2 - 8}" y="${-h / 2 - 8}" width="${w + 16}" height="${h + 16}"><i class="dp-cap${on ? ' is-in' : ''}"></i></foreignObject>${root.S88Scene.word(word, 0, 5, ink, 9.8, { pen: 1.8 })}`;
 let blue = '';
 function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} */ y, way = 'both', lit = false) {
   blue = blue || root.getComputedStyle(doc.documentElement).getPropertyValue('--blue').trim() || '#1d5bff'; const r = 10, w = { up: 'v', across: 'h', both: 'x' }[way] || 'x', round = (/** @type {number} */ k) => { g.beginPath(); g.arc(0, 0, r * k, 0, 7); }; g.save(); g.translate(x, y); g.fillStyle = g.strokeStyle = blue; g.lineCap = g.lineJoin = 'round';
   if (lit) { for (const [k, a] of [[1.95, 0.16], [1.45, 0.26], [1, 1]]) { g.globalAlpha = a; round(k); g.fill(); } g.strokeStyle = '#fff'; }
   g.lineWidth = lit ? 2 : 1.8; round(1); g.stroke(); g.lineWidth = lit ? 1.9 : 1.6; g.stroke(new root.Path2D(WAYS[w])); g.restore();
 }
-root.S88Display = { make, view, bulbs, house, screen, shine, dots, ring, tab, hand, strokes, FRAME, WAYS };
+root.S88Display = { make, view, bulbs, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
 })(typeof window !== 'undefined' ? window : globalThis);
