@@ -1,5 +1,6 @@
 #include "Insert.h"
 #include "Furnace.h"
+#include "Mortar.h"
 #include "Taps.h"
 #include "PostOffice.h"
 #include "Net.h"
@@ -352,6 +353,7 @@ static int bendLatency(const InsertSlot& s, double sr) {
     if (s.mix <= 0) return 0;
     const int one = sr > 50000 ? 2 : 4;
     if (s.type == INS_FURNACE) return furnace::late(sr);
+    if (s.type == INS_MORTAR) return mortar::late(sr);
     return s.type == INS_DRIVE || s.type == INS_EXCITER || s.type == INS_DIODE || s.type == INS_AMP || (s.type == INS_MULTIMODE && s.p[3] > 0) ? one : s.type == INS_FUZZ ? 2 * one - (sr > 50000 ? 0 : 1) : 0;
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
@@ -947,7 +949,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 static bool rampsItself(int type) {
     switch (type) {
     case INS_USER: // (its own way: user())
-    case INS_FURNACE:
+    case INS_FURNACE: case INS_MORTAR:
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
     case INS_HARMONIZER: case INS_VOCODER: case INS_SPRING: case INS_ROTARY: case INS_SPACE: case INS_RESONATOR: case INS_AUTOTALENT: return true;
     default: return false;
@@ -987,7 +989,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: lib(s, L, R, n, c, target, wk, tapSink); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_POST: case INS_FURNACE: case INS_MORTAR: lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
         return;

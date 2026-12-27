@@ -107,6 +107,7 @@ struct Fx final : Unit {
     bool hisses() const {
         switch (slot.type) {
         case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
+        case INS_MORTAR: return false;
         case INS_FURNACE: return false; // (its noise follows the sound)
         default: return slot.type > INS_POST;
         }

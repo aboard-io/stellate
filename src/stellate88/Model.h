@@ -153,6 +153,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_NOTICE, INS_SURGICAL,
                   // FURNACE (docs/FURNACE.md, Furnace.cpp): three stages of saturation and a loop round them
                   INS_FURNACE,
+                  // MORTAR (docs/MORTAR.md, Mortar.cpp): drive, punch, crunch, a tone under the kick and glue, for a whole kit
+                  INS_MORTAR,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -541,8 +543,10 @@ private:
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 namespace furnace { float unset(int q); }
+namespace mortar { float unset(int q); }
 inline float insertUnset(int type, int q) {
     if (type == INS_FURNACE) return furnace::unset(q);
+    if (type == INS_MORTAR) return mortar::unset(q);
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
     if (type == INS_SURGICAL && q >= 0 && q < insertCapacity) {
@@ -565,7 +569,7 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return insertWide(type) ? insertCapacity : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return insertWide(type) ? insertCapacity : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,
