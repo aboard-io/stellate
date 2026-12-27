@@ -57,7 +57,7 @@ Table: Arguments of mangle.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 | `type` | string | Yes |  |  | The kind of mangle, in capitals, such as `"ARP"` or `"EUCLID"`. |
 
 Errors: `mangle.add REFUSED` when there is no such kind, when it does not work on this kind of track, or when the chain is full.
@@ -86,8 +86,8 @@ Table: Arguments of mangle.bypass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `operator` | whole number | No |  |  |  |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 ```spl alone
 track.select track=0
@@ -113,8 +113,8 @@ Table: Arguments of mangle.left
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `operator` | whole number | No |  |  |  |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 Needs: a mangle before it, so `i` is 1 or more.
 
@@ -144,9 +144,9 @@ Table: Arguments of mangle.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `setting` | string | Yes |  |  |  |
-| `operator` | whole number | No |  |  |  |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `setting` | string | Yes |  |  | The name of the setting, as the mangle stores it, such as `"density"`. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 | `value` | whole number or string | Yes |  |  | The new value. A number out of range becomes the nearest end of the range. For a list of choices, give the place in the list, counted from 0. |
 
 > **Note:** To see the names, `say` the mangle: `say song.tracks[1].patterns[0].mangles[0]`. A name that the mangle does not have is stored and does nothing.
@@ -176,8 +176,8 @@ Table: Arguments of mangle.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `operator` | whole number | No |  |  |  |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 ```spl alone
 track.select track=0
@@ -203,8 +203,8 @@ Table: Arguments of mangle.right
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `operator` | whole number | No |  |  |  |
+| `slot` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `operator` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
 Needs: a mangle after it.
 
@@ -343,7 +343,7 @@ Table: Arguments of sdk.builder.codeApply
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` | string | No |  |  |  |
+| `source` | string | No |  |  | The SPL script to run. Without it, the script in the builder. |
 
 ```spl alone
 sdk.builder mode="code"
@@ -468,7 +468,7 @@ Table: Arguments of sdk.builder.paste
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` | string | No |  |  |  |
+| `source` | string | No |  |  | The SPL script to use. Without it, the text on the clipboard. |
 
 This command has no example here. It needs the script of a whole studio on the clipboard. `sdk.builder.openSpl` shows such a script.
 

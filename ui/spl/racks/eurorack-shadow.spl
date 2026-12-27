@@ -27,5 +27,5 @@ turn("LADDER", "c2a", "b", 3)
 play(r, 900)
 patch.value key="gain" value=2.10
 pattern.length value=32
-note.add notes=[{s: 0, n: 45, l: 30, v: 92}, {s: 0, n: 57, l: 30, v: 88}, {s: 0, n: 60, l: 30, v: 88}, {s: 0, n: 64, l: 30, v: 88}]
-say f"SHADOW: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 30, 92], [0, "A3", 30, 88], [0, "C4", 30, 88], [0, "E4", 30, 88]]
+say f"SHADOW: {song.micro[-1].cost} cycles"

@@ -19,5 +19,5 @@ design.wire from=c.touch.pressure.id out=0 to=c.mod.by2.id in=c.mod.by2.port add
 play(r, 900)
 patch.value key="gain" value=12
 pattern.length value=16
-note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
-say f"HUNDRED: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "C3", 16, 90]]
+say f"HUNDRED: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles"

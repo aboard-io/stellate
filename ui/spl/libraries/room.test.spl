@@ -26,3 +26,9 @@ test "a control for a part"
   expect onpart(2, bigknob("LADDER", "CUTOFF", "Cutoff")) is {module: "LADDER", knob: "CUTOFF",
     label: "Cutoff", track: 2}
 end
+
+test "a step says why it is asked"
+  let one = because("Low notes blur.", step("Goal", [], "Ask", none, "Recap"))
+  expect one.why is "Low notes blur."
+  expect one.goal is "Goal"
+end

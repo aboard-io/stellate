@@ -76,6 +76,26 @@ Table: Parts of a note
 
 A part that has its usual value may be missing. Read it with [`??`](spl-expressions.md#a-value-in-place-of-none), as in `x.p ?? 100`.
 
+### Writing notes
+
+A script writes a note as a row: `[step, pitch, length, velocity]`. The pitch is a name or a number, and on a drum track the name of a pad. The length is 1 and the velocity 100 when they are left off. A map at the end gives any of the other parts.
+
+```spl alone
+track.select track="KEYS"
+note.add notes=[[0, "C4", 4], [4, "Eb4", 2, 80], [8, "G4", 4, 100, {p: 50}]]
+track.select track="DRUMS"
+note.add notes=[[0, "KICK"], [4, "SNARE"], [8, "KICK"], [12, "SNARE", 1, 110]]
+say song.tracks["KEYS"].patterns[0].notes[2].p
+say [x.n for x in song.tracks["DRUMS"].patterns[0].notes]
+```
+
+```result
+50
+[0, 1, 0, 1]
+```
+
+What the song gives back is always the map. A command takes that too, so notes can be read, changed and written.
+
 ## What is a copy
 
 `song` gives a copy of the song as it is at that moment. A change to the copy does not reach the song, and the copy does not follow the song.
@@ -92,7 +112,7 @@ say len(song.tracks[2].patterns[0].notes)
 0
 ```
 
-The usual way to change notes has three parts: read them, make a new list, and write it with a command. To replace notes and not add to them, clear the pattern first.
+The usual way to change notes has three parts: read them, make a new list, and write it with a command. `notes.put` writes them in place of all that the pattern has, and `note.add` beside them.
 
 ```spl alone
 track.select track=2
@@ -101,9 +121,7 @@ def up_a_step(note)
   note.n = note.n + 2
   return note
 end
-let notes = map(song.tracks[2].patterns[0].notes, up_a_step)
-pattern.clear
-note.add notes=notes
+notes.put notes=map(song.tracks[2].patterns[0].notes, up_a_step)
 for x in song.tracks[2].patterns[0].notes
   say f"{x.s}: {x.n}"
 end

@@ -28,5 +28,5 @@ shape("1003 ENVELOPES", 1, 10, 500, 0.85, 500)
 play(r, 600)
 patch.value key="gain" value=2.00
 pattern.length value=32
-note.add notes=[{s: 0, n: 45, l: 16, v: 104}, {s: 16, n: 41, l: 16, v: 104}]
-say f"MATRIX RANDOM: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 16, 104], [16, "F2", 16, 104]]
+say f"MATRIX RANDOM: {song.micro[-1].cost} cycles"

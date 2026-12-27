@@ -81,9 +81,9 @@ Table: Arguments of design.add
 | `x` | whole number | No | 0 to 2000 |  | The place from the left edge of the board. Left out, near the middle. |
 | `y` | whole number | No | 0 to 2000 |  | The place from the top edge of the board. Left out, near the middle. |
 | `id` | string | No |  |  | A name for the node, up to 24 letters, digits, dots and underscores. Left out, a name made from its type. |
-| `module` | string | No |  |  |  |
-| `inputs` | map or string | No |  |  |  |
-| `outputs` | map or string | No |  |  |  |
+| `module` | string | No |  |  | The module of the rack that the node belongs to. Up to 16 characters. Left out, a module of its own. |
+| `inputs` | map or string | No |  |  | The inputs that show as jacks on the module, a map from each input to the name on its jack, such as `{in: "AUDIO"}`. Left out, none. |
+| `outputs` | map or string | No |  |  | The outputs that show as jacks on the module, as a map of the same kind. Left out, none. |
 | `knobs` | map or string | No |  |  | The settings that show as knobs on the module, as a map of the same kind. Left out, none. |
 | `face` | string | No |  |  | The style in which the rack draws the module, such as "east". Left out, a plain face. |
 | `row` | whole number | No |  |  | The row of the rack that the module stands in, up to 32. Left out, the first row. |
@@ -206,7 +206,7 @@ Table: Arguments of design.case
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `rows` | whole number | No | 1 to 6 |  | How many rows the case has. Left out, 2. |
-| `width` | whole number | No |  |  |  |
+| `width` | whole number | No | 20 to 208 |  | How wide each row is, in HP. Left out, 84. |
 | `depth` | whole number | No | 20 to 120 |  | How deep the case is, in millimeters. Left out, 45. |
 | `plus` | whole number | No | 0 to 5000 |  | The current that +12 V gives, in milliamperes for each row. Left out, 600. |
 | `minus` | whole number | No | 0 to 5000 |  | The current that -12 V gives, in milliamperes for each row. Left out, 600. |
@@ -239,7 +239,7 @@ Table: Arguments of design.control
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `knob` | whole number | Yes |  |  |  |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `start` | whole number | No | 0 to 255 |  | Where the knob of a picture design starts. Left out, it stays. Other designs refuse it. |
 | `label` | string | Yes |  |  | The label, up to 16 characters. |
 | `group` | string | No |  |  | The name of the group the knob stands in. Up to 16 characters. Left out, none. |
@@ -472,8 +472,8 @@ Table: Arguments of design.instrument
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `instrument` | map | Yes |  |  |  |
-| `voice` | whole number | No |  |  |  |
+| `instrument` | map | Yes |  |  | The instrument, a map made with the `instrument` or the `parts` library. |
+| `voice` | whole number | No | 0 to 3 |  | The operator, counted from 0. Left out, the selected operator. |
 
 Needs: a selected synth track.
 
@@ -536,7 +536,7 @@ Table: Arguments of design.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `knob` | whole number | Yes |  |  |  |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `start` | whole number | No | 0 to 127 |  | Where the knob starts in a mangler. Left out, it stays. Other designs leave it unused. |
 | `value` | string | Yes |  |  | The name, up to 10 characters. It turns into capitals. |
 
@@ -653,7 +653,7 @@ Table: Arguments of design.model
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". An effect is `fx:` and its name, as in "fx:HALL". |
-| `module` | string | Yes |  |  |  |
+| `module` | string | Yes |  |  | The name on the faceplate. |
 | `id` | string | Yes |  |  | What the names of its nodes start with. Up to 16 letters, digits and underscores. |
 | `patch` | whole number | No |  |  | For the unit "nest": which NEURON sound of the library it is, counted from 0. For an effect with modes: which mode. |
 | `config` | map | No |  |  | The settings of the model that no knob holds, as a map. |
@@ -692,8 +692,8 @@ Table: Arguments of design.module
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `library` | string | Yes |  |  |  |
-| `function` | string | Yes |  |  |  |
+| `library` | string | Yes |  |  | The library, such as "east". |
+| `function` | string | Yes |  |  | The function of that library that makes the module, such as "oscillator". |
 
 Needs: an open voice design.
 
@@ -754,7 +754,7 @@ Table: Arguments of design.net
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `net` | map | Yes |  |  | The patch, a map with the lists `slots`, `cables` and `joints`. |
-| `voice` | whole number | No |  |  |  |
+| `voice` | whole number | No |  |  | The operator, counted from 0. Without it, the selected operator. |
 
 > **Note:** For a patch to start from, use `net={v: 2, slots: [{unit: "shout"}, {unit: "string"}], joints: [["shout.mouth", "string.contact", "turn"]]}`.
 
@@ -947,7 +947,7 @@ Table: Arguments of design.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `module` | string | Yes |  |  |  |
+| `module` | string | Yes |  |  | The module, by the name on its faceplate. |
 | `row` | whole number | No |  |  | The row, counted from 0 at the top. |
 | `x` | whole number | No |  |  | How far it is from the left edge of the case, in HP. |
 | `depth` | whole number | No |  |  | How deep the module is, in millimeters. |
@@ -989,7 +989,7 @@ Table: Arguments of design.preview
 | `value` | whole number | No | 0 to 100 |  | Where to turn the knob. |
 | `hit` | true or false | No |  |  | `true` sends one short hit. `false` sends a sound that lasts. Left out, the one that suits the effect. |
 | `side` | true or false | No |  |  | `true` also feeds the side input of the effect. Left out, as before. |
-| `pitch` | whole number | No |  |  |  |
+| `pitch` | whole number | No | 0 to 127 |  | The note of the test sound. Left out, as before. |
 | `hold` | whole number | No | 0 to 100 |  | How long the note is held, in percent of the test sound. Left out, as before. |
 | `velocity` | whole number | No | 1 to 127 |  | How hard the note is struck. Left out, as before. |
 | `dry` | true or false | No |  |  | `true` plays the test sound without the effect, to compare. |
@@ -1039,7 +1039,7 @@ Table: Arguments of design.program
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | map | Yes |  |  |  |
+| `progression` | map | Yes |  |  | The program, a map with `name`, `knobs`, `defaults`, `lines`, `init` and `code`. |
 
 Errors: Refused with the reason when the program does not pass the check of the chip.
 
@@ -1222,7 +1222,7 @@ Table: Arguments of design.setting
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `setting` | whole number | Yes |  |  |  |
+| `setting` | whole number | Yes | 0 to 3 |  | The knob, counted from 0. |
 | `value` | whole number | Yes |  |  | The place of the knob. |
 
 Needs: an open voice design.
@@ -1253,7 +1253,7 @@ Table: Arguments of design.side
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The node, by its name. |
-| `way` | string | Yes |  |  |  |
+| `way` | string | Yes |  |  | "in" for an input or "out" for an output. |
 | `port` | whole number | Yes |  |  | Which input or output of the node, counted from 0. |
 | `side` | string | Yes |  |  | "above" for the lines that carry sound, "below" for the lines that carry control, or "both". |
 
@@ -1285,7 +1285,7 @@ Table: Arguments of design.signal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `signal` | whole number | No |  |  |  |
+| `signal` | whole number | No | 0 to 127 |  | The note to play. Left out, the test sound as it is. |
 | `sweep` | true or false | No |  |  | `true` slides the pitch from low to high. Left out, one pitch. |
 
 Needs: a test sound open on the design page.
@@ -1307,7 +1307,7 @@ Table: Arguments of design.slider
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The node, by its name. |
-| `way` | string | Yes |  |  |  |
+| `way` | string | Yes |  |  | "in" for an input or "out" for an output. |
 | `port` | whole number | Yes |  |  | Which input or output of the node, counted from 0. |
 | `side` | string | Yes |  |  | "above" or "below". |
 | `line` | whole number | Yes |  |  | The line, counted from 1. 0 is off. |
@@ -1397,7 +1397,7 @@ Table: Arguments of design.studioPiece
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `card` | whole number | Yes |  |  | The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. |
-| `piece` | whole number | Yes |  |  |  |
+| `piece` | whole number | Yes |  |  | The piece of that studio, counted from 0. |
 
 ```spl alone
 design.studioPiece card=0 piece=0

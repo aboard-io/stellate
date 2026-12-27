@@ -437,7 +437,7 @@
    },
    "needs": "a Table with a peg wheel, and a drum track with notes",
    "changes": "the wheels",
-   "example": "track.select track=0\nfor s in [0, 7, 10]\n  drum.hit pad=0 step=s\nend\ntabletop.use track=1 preset=\"drums\"\ntabletop.learn track=0",
+   "example": "track.select track=0\nfor s in [0, 7, 10]\n  drum.hit pad=0 step=s\nend\ntabletop.use track=1 preset=\"drums\"\ntabletop.learn from=0",
    "see": [
     "tabletop.pattern",
     "tabletop.printAll"

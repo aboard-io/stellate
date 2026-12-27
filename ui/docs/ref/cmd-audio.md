@@ -185,7 +185,7 @@ Table: Arguments of audio.clip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | Yes |  |  |  |
+| `clip` | whole number | Yes |  |  | The clip, counted from 0. |
 
 Needs: an AUDIO track with a clip.
 
@@ -241,7 +241,7 @@ Table: Arguments of audio.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `what` | string | Yes |  |  |  |
+| `what` | string | Yes |  |  | `"CUT"`, `"COPY"`, `"PASTE"`, `"SILENCE"`, `"REVERSE"`, `"NORMALISE"`, `"FADE IN"`, `"FADE OUT"`, `"GAIN"`, `"CROP"` or `"STRETCH"`. |
 
 Needs: an AUDIO track with a clip. `"CUT"` and `"CROP"` need a selection.
 
@@ -272,6 +272,19 @@ audio.effect
 Writes the chosen effect into the selected part of the take, or into the whole take.
 
 Needs: an AUDIO track with a clip. For an insert, the insert has to hold an effect.
+
+```spl alone
+track.select track=7
+track.mode mode=3
+audio.sample group="GRAND PIANO"
+insert.add track=7 type="ECHO"
+audio.fx value=0
+audio.effect
+```
+
+```result
+song.tracks[7].clips[0].media: changed
+```
 
 See also: [`audio.fx`](cmd-audio.md#audio-fx), [`audio.edit`](cmd-audio.md#audio-edit).
 
@@ -373,8 +386,8 @@ Table: Arguments of audio.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
-| `next` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The earlier clip, counted from 0. Without it, the chosen one. |
+| `next` | whole number | No |  |  | The later clip, counted from 0. Without it, the next one in the song. |
 | `back` | whole number | No |  |  | 1 moves the earlier clip toward the later one. Without it, the later clip moves. |
 
 Needs: two clips on the track.
@@ -667,7 +680,7 @@ Table: Arguments of audio.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `at` | whole number | No |  |  | The frame of the take where the cut goes. Without it, the start of the selection. |
 
 Needs: an AUDIO track with a clip that plays once.
@@ -870,8 +883,8 @@ Table: Arguments of clip.crossfade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
-| `length` | number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `length` | number | No | 1 to 5000 |  | How long the fade is, in milliseconds. The default is 20. |
 
 Needs: two clips that meet or overlap, with more sound past the join. Changes: the fades of the two clips.
 
@@ -908,7 +921,7 @@ Table: Arguments of clip.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `grid` | number | No | 0 to 64 |  | The grid in sixteenths: the copy starts on the next line of it after the clip ends. |
 
 Needs: a clip. Changes: the clips of the track.
@@ -939,7 +952,7 @@ Table: Arguments of clip.fit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `bpm` | number | Yes | 1 to 1000 |  | The tempo of the recording, in beats per minute. |
 | `down` | number | No |  |  | The frame of its first downbeat. Without it, the clip is locked to the song at that tempo and has no markers. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. They are kept for `clip.straighten`. |
@@ -974,7 +987,7 @@ Table: Arguments of clip.mark
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `frame` | number | No |  |  | The frame of the recording to pin. |
 | `at` | number | No |  |  | Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`. |
 
@@ -1008,8 +1021,8 @@ Table: Arguments of clip.markMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
-| `marker` | whole number | Yes |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `marker` | whole number | Yes |  |  | The marker, counted from 0. |
 | `at` | number | Yes |  |  | Where it goes, in sixteenths from the start of the song. |
 | `was` | map | No |  |  | The clip as it was when a drag began, so that going in and out again loses nothing. A script leaves it out. |
 
@@ -1044,7 +1057,7 @@ Table: Arguments of clip.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. |
 | `at` | number | Yes |  |  | The step where the clip starts, counted from 0. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
 
@@ -1076,7 +1089,7 @@ Table: Arguments of clip.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: a clip. Changes: the clip.
 
@@ -1106,7 +1119,7 @@ Table: Arguments of clip.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: an AUDIO track with a clip.
 
@@ -1136,7 +1149,7 @@ Table: Arguments of clip.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: a clip. Changes: the clip.
 
@@ -1166,7 +1179,7 @@ Table: Arguments of clip.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`. |
 
 Needs: a clip that is not a part of a comp. Changes: the clip.
@@ -1199,7 +1212,7 @@ Table: Arguments of clip.slip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `by` | number | Yes |  |  | How far the recording moves, in frames. A negative number moves it the other way. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
 
@@ -1231,7 +1244,7 @@ Table: Arguments of clip.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `at` | number | Yes |  |  | The place, in sixteenths from the start of the song. It is inside the clip. |
 
 Needs: a clip whose recording is here. Changes: the clips of the track.
@@ -1264,7 +1277,7 @@ Table: Arguments of clip.straighten
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `grid` | number | No | 0 to 64 |  | The grid in sixteenths. The default is 2. |
 | `amount` | number | No | 0 to 100 |  | How much of the way to the grid each attack goes, in percent. The default is 100. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. Without it, the ones the clip has. |
@@ -1299,7 +1312,7 @@ Table: Arguments of clip.trim
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `start` | number | No |  |  | Where the clip starts, in sixteenths from the start of the song. |
 | `end` | number | No |  |  | Where the clip ends, in sixteenths. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
@@ -1332,8 +1345,8 @@ Table: Arguments of clip.unmark
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
-| `marker` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `marker` | whole number | No |  |  | The marker, counted from 0. Without it, every marker goes. |
 
 Needs: a clip with a marker. Changes: the markers of the clip.
 
@@ -1467,8 +1480,8 @@ Table: Arguments of comp.make
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `clip` | whole number | No |  |  |  |
-| `length` | number | No |  |  |  |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `length` | number | No |  |  | How long the comp is, in sixteenths. Without it, the length of the loop. |
 | `name` | string | No |  |  | Its name. Without it, Comp and a number. |
 
 Needs: a clip with the passes of a loop. Changes: the clips and the comps of the track.
@@ -1539,7 +1552,7 @@ Table: Arguments of comp.set
 | `fade` | number | No | 0 to 500 |  | How long one take fades into the next, in milliseconds. |
 | `lane` | whole number | No |  |  | The lane to rename or colour, counted from 0. |
 | `laneName` | string | No |  |  | What to call the lane. |
-| `laneColour` | whole number | No |  |  |  |
+| `laneColour` | whole number | No | 0 to 7 |  | The colour of the lane. |
 
 Needs: a comp. Changes: the comp, and the clips it plays.
 
@@ -1571,7 +1584,7 @@ Table: Arguments of free.clipAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
 | `clip` | map | Yes |  |  | The clip. `start` and `dur` are its place and length, in the time of the track. `notes` holds its notes, and `media` a recording. |
 
 Needs: a free track, from `track.addFree`.
@@ -1600,8 +1613,8 @@ Table: Arguments of free.clipMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `start` | number | Yes |  |  | The new start, in the time of the track. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
@@ -1633,8 +1646,8 @@ Table: Arguments of free.clipRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 
 Needs: a free track with a clip.
@@ -1663,11 +1676,11 @@ Table: Arguments of free.clipResize
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `start` | number | No |  |  | The new start. |
-| `length` | number | No |  |  |  |
+| `length` | number | No |  |  | The new length. |
 | `offset` | number | No |  |  | How far into its sound or notes the clip begins. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
 
@@ -1698,8 +1711,8 @@ Table: Arguments of free.clipSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `set` | map | Yes |  |  | The settings to change: `gainDb`, `fadeIn`, `fadeOut`, `fadeCurve`, `rate`, `pitchSemi`, `loop`, `mute`, `name`, `color` and `media`. |
 
@@ -1731,8 +1744,8 @@ Table: Arguments of free.clipSplit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `at` | number | Yes |  |  | The time of the cut. It is inside the clip. |
 
@@ -1762,10 +1775,10 @@ Table: Arguments of free.clipWarp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
-| `warpPoints` | list | Yes |  |  |  |
+| `warpPoints` | list | Yes |  |  | The pins, in order. Each is a pair: the place in the sound, then the place in the clip. An empty list takes them all off. |
 
 Needs: a free track with a clip.
 
@@ -1794,8 +1807,8 @@ Table: Arguments of free.noteAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `note` | map | Yes |  |  | The note. `t` is its time from the start of the clip, `dur` its length, `pitch` its MIDI note and `vel` its velocity. `chan` and `bend` are its channel and pitch bend. |
 
@@ -1826,11 +1839,11 @@ Table: Arguments of free.noteEdit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
 | `note` | whole number | Yes |  |  | What to change, as in `free.noteAdd`. |
-| `settings` | map | Yes |  |  |  |
+| `settings` | map | Yes |  |  | What to change, as in `free.noteAdd`. |
 
 Needs: a free track with a note in a clip.
 
@@ -1860,10 +1873,10 @@ Table: Arguments of free.noteRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0 in the order they start. Left out, it is the clip chosen last. |
 | `id` | string | No |  |  | The clip by its id, in place of `k`. |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0. |
 
 Needs: a free track with a note in a clip.
 

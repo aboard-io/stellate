@@ -11,7 +11,7 @@ song.bpm value=78
 track.select track=2
 track.rename track=2 value="STRING"
 preset.load for="patch" name="Plucked string, synth" track=2
-note.add notes=[{s: 0, n: 52, l: 16, v: 94}]
+note.add notes=[[0, "E3", 16, 94]]
 say "Listen past the attack. Does the string lose its brightness before it falls silent?"
 
 step("Damping")
@@ -25,13 +25,13 @@ say "Compare the sound after two beats with the first instant of the pluck."
 # @try op.value operator=0 key="damp" value=50
 
 step("Overlapping strings")
-note.add notes=[{s: 4, n: 59, l: 12, v: 72}, {s: 8, n: 66, l: 8, v: 68}]
+note.add notes=[[4, "B3", 12, 72], [8, "F#4", 8, 68]]
 say "Three strings ring together. Which notes linger under the last?"
 say "Try a different final pitch in Notes, or shorten the low E to make space."
 
 step("Two plucks")
 pattern.clear
-note.add notes=[{s: 0, n: 57, l: 4, v: 94}, {s: 8, n: 64, l: 4, v: 94}]
+note.add notes=[[0, "A3", 4, 94], [8, "E4", 4, 94]]
 say "Sing the lower note, A, through the higher E. Both plucks have the same strength."
 
 step("A string that listens")

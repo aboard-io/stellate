@@ -198,16 +198,6 @@
    ]
   },
   {
-   "id": "00d3750e85",
-   "text": "MATRIX DUET: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-duet:37 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "00d802ff9d",
    "text": "A strong wow from a bent record.",
    "at": [
@@ -829,6 +819,16 @@
    ]
   },
   {
+   "id": "035c67c74e",
+   "text": "MATRIX WIND: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-wind:30 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "03609d53f3",
    "text": "Use the bass to find the start of each group of five. Which changes in the higher sound repeat at the same point?",
    "at": [
@@ -1088,16 +1088,6 @@
    ]
   },
   {
-   "id": "045ada415b",
-   "text": "EIGHT CORNERS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-corners:40 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "04656cea1d",
    "text": "Listen for the first E chord. Can you still pick out the bass an octave below it?",
    "at": [
@@ -1199,16 +1189,6 @@
     "wipes/11-clock:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "04fcb0e305",
-   "text": "MATRIX CABINET: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet:29 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
   },
   {
    "id": "050ac389c8",
@@ -1427,16 +1407,6 @@
    ]
   },
   {
-   "id": "0621588b85",
-   "text": "EMPTY CASE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-empty:20 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "0621c54145",
    "text": "Choose who plays, and give the tune another sound.",
    "at": [
@@ -1580,16 +1550,6 @@
    "text": "Most people stop near 10 dB, as S. S. Stevens found. For that an amplifier needs ten times the power.",
    "at": [
     "studios/sound-near:11 setting(recap)"
-   ]
-  },
-  {
-   "id": "068000ab07",
-   "text": "WEST SUITCASE BONGOS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-suitcase-bongos:40 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -2091,18 +2051,6 @@
    ]
   },
   {
-   "id": "086ad290bb",
-   "text": "CABINET 35: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[1].name}",
-   "at": [
-    "racks/cabinet-35:43 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[1].name"
-   ]
-  },
-  {
    "id": "086bfb42cb",
    "text": "ENV",
    "at": [
@@ -2158,6 +2106,17 @@
    "text": "In as the key goes down, out as it comes up. The mod wheel draws the lips round until the air sings the note.",
    "at": [
     "presets/wild:296 effect(about)"
+   ]
+  },
+  {
+   "id": "08e9d385e7",
+   "text": "WEST CABINET VOCODER: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-cabinet-vocoder:47 say"
+   ],
+   "vars": [
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -4000,6 +3959,16 @@
    ]
   },
   {
+   "id": "0fa17dbd7c",
+   "text": "CABINET 55 SEQUENCE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-sequence:49 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "0fa3c5d9d6",
    "text": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle.",
    "at": [
@@ -4047,16 +4016,6 @@
    "text": "Tap two to four notes into bar 1.",
    "at": [
     "studios/melody:18 tunestep(ask)"
-   ]
-  },
-  {
-   "id": "0fb80893a2",
-   "text": "TWO SEMIS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-semis:30 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -5085,16 +5044,6 @@
    ]
   },
   {
-   "id": "139f7c3730",
-   "text": "CABINET 55 BURBLE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-burble:37 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "13a7864d62",
    "text": "Minuet",
    "at": [
@@ -5701,6 +5650,16 @@
    "max": 180
   },
   {
+   "id": "161e2dc06e",
+   "text": "CABINET 55 BELL: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-bell:38 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "1621f4b8d1",
    "text": "Count four kicks at a time until you can keep tapping without looking. When you add the clap, you’ll be able to tell whether it lands with a kick or slips in between.",
    "at": [
@@ -5813,6 +5772,16 @@
    "text": "Layered vowel wavetable and warm sine choir swell for GM 55.",
    "at": [
     "presets/gm-synth:89 map:about"
+   ]
+  },
+  {
+   "id": "16960c03be",
+   "text": "CABINET 35 CHOIR: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-35-choir:40 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -6375,6 +6344,16 @@
    "max": 140
   },
   {
+   "id": "18ff9ef949",
+   "text": "SWARM CASE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-swarm:31 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "190c731ffd",
    "text": "EURO DIRECTOR",
    "at": [
@@ -6566,6 +6545,16 @@
    "text": "Follow each part with one hand. When they move apart, that is contrary motion.",
    "at": [
     "courses/counterpoint:85 card(text)"
+   ]
+  },
+  {
+   "id": "19baca6a84",
+   "text": "MATRIX DUET: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-duet:37 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -7127,16 +7116,6 @@
    ]
   },
   {
-   "id": "1bc97219ab",
-   "text": "MATRIX BRASS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-brass:42 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "1bca3d70d6",
    "text": "Tap along with the drum hit you picked. The time between repeats has doubled too.",
    "at": [
@@ -7158,6 +7137,16 @@
     "theory/mahur:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1bd7affe68",
+   "text": "WOOD AND WATER: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-plucks:37 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
   },
   {
    "id": "1be94758a5",
@@ -7187,6 +7176,16 @@
     "theory/carlos-alpha:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1c0e0cbaaa",
+   "text": "MATRIX SEQUENCE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-sequence:36 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
   },
   {
    "id": "1c10a00a3d",
@@ -7260,6 +7259,17 @@
    "text": "Jo, ha, kyū: beginning, break, rapid. Players of court music and of noh theatre in Japan think of a piece like this.",
    "at": [
     "studios/form-alap:15 tapping_starts(recap)"
+   ]
+  },
+  {
+   "id": "1c30a7603d",
+   "text": "WEST CABINET DRIFT: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-cabinet-drift:51 say"
+   ],
+   "vars": [
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -8246,16 +8256,6 @@
    "max": 40
   },
   {
-   "id": "1fdb0a8c96",
-   "text": "CABINET 35 BRASS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-35-brass:38 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "1fe14b6623",
    "text": "De-esser",
    "at": [
@@ -8472,6 +8472,16 @@
    "max": 12
   },
   {
+   "id": "20ac667fb2",
+   "text": "MOUTHS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-choir:42 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "20acd5eea4",
    "text": "Patch LFO TRI into OSC 1 PITCH, then LFO TRI into OSC 2 PITCH. Listen to the long C.",
    "at": [
@@ -8671,16 +8681,6 @@
     "studios/chance-bells:12 counting(play)",
     "studios/chance-bells:15 reaching(play)",
     "studios/chance-bells:17 counting(play)"
-   ]
-  },
-  {
-   "id": "21598cf24e",
-   "text": "CABINET 55 DUET: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-duet:48 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -8984,6 +8984,16 @@
    "text": "Change five notes. Keep a strong one at the end of each four.",
    "at": [
     "studios/writing-skeleton:18 ownpage(ask)"
+   ]
+  },
+  {
+   "id": "22504a40fb",
+   "text": "BOWED WOOD: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-bowed-wood:35 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -10225,6 +10235,16 @@
    ]
   },
   {
+   "id": "26ad4f75b1",
+   "text": "WEST SUITCASE TIDES: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-suitcase-tides:37 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "26af2b10a1",
    "text": "Now it stands a fifth above bassu. The two low voices are the floor of the song.",
    "at": [
@@ -11273,18 +11293,6 @@
    ]
   },
   {
-   "id": "2a8ba0a57d",
-   "text": "WEST COAST: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}",
-   "at": [
-    "racks/west-coast:34 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[2].name"
-   ]
-  },
-  {
    "id": "2a8c1f587c",
    "text": "Find the bell",
    "at": [
@@ -12211,6 +12219,16 @@
    ]
   },
   {
+   "id": "2e10ae71e4",
+   "text": "MATRIX SIREN: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-siren:45 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "2e142ec09e",
    "text": "The drive turned nearly all the way up.",
    "at": [
@@ -12393,16 +12411,6 @@
    ]
   },
   {
-   "id": "2ec26223d0",
-   "text": "BOWED WOOD: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-bowed-wood:35 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "2ec99f95fc",
    "text": "Now let the second player take twice as long over each note.",
    "at": [
@@ -12479,6 +12487,17 @@
    "text": "Round off the peaks at twice the sample rate. Bias changes which half of the wave clips first.",
    "at": [
     "effects/fuzz-2x:6 about"
+   ]
+  },
+  {
+   "id": "2f17101f7d",
+   "text": "HUNDRED: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/hundred:23 say"
+   ],
+   "vars": [
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -12742,16 +12761,6 @@
    "max": 180
   },
   {
-   "id": "2ff2517517",
-   "text": "CABINET 55 SYNC: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-sync:45 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "2ff2945281",
    "text": "Semi +1",
    "at": [
@@ -12763,6 +12772,18 @@
    "text": "FINE",
    "at": [
     "libraries/euro-sources:29 pot(label)"
+   ]
+  },
+  {
+   "id": "2ff5f35982",
+   "text": "WEST 200: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[2].name}",
+   "at": [
+    "racks/west-200:85 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[2].name"
    ]
   },
   {
@@ -13130,16 +13151,6 @@
    "max": 180
   },
   {
-   "id": "31089260bf",
-   "text": "WIDE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-wide:35 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "310936de93",
    "text": "A quieter copy an octave above.",
    "at": [
@@ -13225,22 +13236,22 @@
    ]
   },
   {
-   "id": "3150ee6471",
-   "text": "ACID BOX: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[1].name}",
-   "at": [
-    "racks/acid-box:33 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[1].name"
-   ]
-  },
-  {
    "id": "3152d244b8",
    "text": "A low-pass filter that opens and shuts slowly.",
    "at": [
     "presets/inserts:489 map:about"
+   ]
+  },
+  {
+   "id": "3159fcebc7",
+   "text": "CABINET 15: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[1].name}",
+   "at": [
+    "racks/cabinet-15:34 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[1].name"
    ]
   },
   {
@@ -13507,16 +13518,6 @@
     "racks/west-208:8 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "325fd6b18a",
-   "text": "MATRIX WIDE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-wide:41 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
   },
   {
    "id": "32608e1e84",
@@ -13894,18 +13895,6 @@
    "max": 40
   },
   {
-   "id": "33d38d8588",
-   "text": "EAST COAST: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[1].name}",
-   "at": [
-    "racks/east-coast:47 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[1].name"
-   ]
-  },
-  {
    "id": "33e1156e68",
    "text": "It is still the same row. Twelve starts and four ways make 48 forms.",
    "at": [
@@ -14034,16 +14023,6 @@
    "text": "Rough or smooth is a choice. The choirs that toured the world sing longer arrangements of songs like these.",
    "at": [
     "studios/voices-bulgaria:17 taking(recap)"
-   ]
-  },
-  {
-   "id": "345365e2f9",
-   "text": "MATRIX WIND: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-wind:30 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -14287,16 +14266,6 @@
    ]
   },
   {
-   "id": "3535bb70dc",
-   "text": "CABINET 55 SEQUENCE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-sequence:49 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "353afd144a",
    "text": "The mixer combines the signals at its inputs. The 904A low-pass filter reduces high frequencies above a point called the cutoff.",
    "at": [
@@ -14352,16 +14321,6 @@
    "text": "Every",
    "at": [
     "panels/accent:6 slider(label)"
-   ]
-  },
-  {
-   "id": "357063da75",
-   "text": "EURORACK: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack:34 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -15258,6 +15217,16 @@
    ]
   },
   {
+   "id": "3887505597",
+   "text": "EMPTY CASE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-empty:20 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "388a7fd49b",
    "text": "Four notes, each a third over the last. F and B are the restless pair in it.",
    "at": [
@@ -15707,6 +15676,16 @@
    ]
   },
   {
+   "id": "39c6da3e57",
+   "text": "EIGHT CORNERS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-corners:40 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "39cf2f8944",
    "text": "Orrery Porcelain",
    "at": [
@@ -15822,6 +15801,16 @@
    "max": 40
   },
   {
+   "id": "3a2a30893b",
+   "text": "CABINET 15 BASS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-15-bass:32 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "3a314f634b",
    "text": "Watch for each 2, and listen to it.",
    "at": [
@@ -15904,6 +15893,17 @@
    "text": "Move mostly by step. After a leap larger than a fourth, step back. Approach the end by step in opposite directions.",
    "at": [
     "courses/counterpoint:68 card(text)"
+   ]
+  },
+  {
+   "id": "3a754f3313",
+   "text": "WEST CABINET BONGOS: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-cabinet-bongos:50 say"
+   ],
+   "vars": [
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -18800,6 +18800,16 @@
    "max": 40
   },
   {
+   "id": "45434b8553",
+   "text": "MATRIX CABINET: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet:29 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "454b279d0d",
    "text": "D Bm7 D Bm A A G Em7",
    "at": [
@@ -19171,16 +19181,6 @@
    ]
   },
   {
-   "id": "46bf591e96",
-   "text": "BUTTONS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-drums:39 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "46c3db48fe",
    "text": "The note jumped up an octave. All that is left are multiples of 220 Hz, so your ear says 220.",
    "at": [
@@ -19253,6 +19253,17 @@
    "at": [
     "studios/sound-partials:15 choosing(goal)",
     "studios/words-overtone:12 comparing(goal)"
+   ]
+  },
+  {
+   "id": "4709a2bb58",
+   "text": "WEST CABINET BELL: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-cabinet-bell:42 say"
+   ],
+   "vars": [
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -19407,6 +19418,16 @@
    "max": 180
   },
   {
+   "id": "47b17e9b38",
+   "text": "STAIRCASE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-endless:26 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "47b2151f70",
    "text": "A pipe with three strings at its mouth.",
    "at": [
@@ -19485,6 +19506,16 @@
    ]
   },
   {
+   "id": "47fa1c8c0a",
+   "text": "TEMPLE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-bells:33 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "48133b2a09",
    "text": "High and quick, a bell on a pole.",
    "at": [
@@ -19551,16 +19582,6 @@
    ]
   },
   {
-   "id": "4845c9f797",
-   "text": "CANON: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-canon:42 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "484c946f2a",
    "text": "A bell on the key, a bar finding its own notes in the scale, a skin beneath.",
    "at": [
@@ -19620,16 +19641,6 @@
    "text": "Two plucked strings an octave apart into an echo.",
    "at": [
     "presets/synth:528 map:about"
-   ]
-  },
-  {
-   "id": "488e2d430f",
-   "text": "UNDERTONES: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-undertones:21 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -20781,16 +20792,6 @@
    "text": "Another take",
    "at": [
     "libraries/step-compose:357 map:label"
-   ]
-  },
-  {
-   "id": "4d31752925",
-   "text": "NINE IN A CASE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-nine-in-a-case:27 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -22553,6 +22554,16 @@
    "text": "Make a variation",
    "at": [
     "libraries/studio:58 map:title"
+   ]
+  },
+  {
+   "id": "53aa272f57",
+   "text": "SCRAPYARD: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-scrapyard:33 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -24360,6 +24371,16 @@
    ]
   },
   {
+   "id": "5a3708ffb5",
+   "text": "TWO THROATS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-two-throats:32 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "5a3c287f1e",
    "text": "Go higher",
    "at": [
@@ -25816,6 +25837,16 @@
    "max": 40
   },
   {
+   "id": "5f392c0ef0",
+   "text": "TWO SEMIS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-semis:30 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "5f395127ce",
    "text": "Soft resonant pad pulsed gently by a slow echo-like LFO for GM 103.",
    "at": [
@@ -25871,6 +25902,19 @@
    "text": "Choose Jhaptal. Watch the four parts.",
    "at": [
     "studios/rhythm-tintal:16 changing(ask)"
+   ]
+  },
+  {
+   "id": "5f7e8cfc84",
+   "text": "WEST SUITCASE: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles on {song.tracks[2].name}",
+   "at": [
+    "racks/west-suitcase:57 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost",
+    "song.tracks[2].name"
    ]
   },
   {
@@ -27586,6 +27630,16 @@
    ]
   },
   {
+   "id": "655f5508e1",
+   "text": "PIPES AND SKINS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-pipes:38 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "6573ae1090",
    "text": "Nothing marks the start but your counting. Tap as bar 1 comes round.",
    "at": [
@@ -27813,6 +27867,16 @@
    ]
   },
   {
+   "id": "661118e49a",
+   "text": "MATRIX RANDOM: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-random:32 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "661f5d67ec",
    "text": "A bass lute in gut.",
    "at": [
@@ -27824,16 +27888,6 @@
    "text": "Add your mbira to your song.",
    "at": [
     "studios/colour-buzz:18 keeping_piece(ask)"
-   ]
-  },
-  {
-   "id": "662af94d0f",
-   "text": "MATRIX STEPPER: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-stepper:40 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -28169,6 +28223,16 @@
    "max": 180
   },
   {
+   "id": "6754ac2f16",
+   "text": "SYMPATHY: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-sympathy:24 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "6761aa5d5b",
    "text": "Hear all three directions or isolate one pair of surfaces",
    "at": [
@@ -28461,16 +28525,6 @@
    "text": "A tape echo whose speed will not hold still.",
    "at": [
     "presets/fx:117 map:about"
-   ]
-  },
-  {
-   "id": "689ad30998",
-   "text": "STAIRCASE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-endless:26 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -29202,18 +29256,6 @@
    "text": "String resonance decay",
    "at": [
     "instruments/supersaw-board:17 control(tip)"
-   ]
-  },
-  {
-   "id": "6b072c2464",
-   "text": "WEST 208: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}",
-   "at": [
-    "racks/west-208:55 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[2].name"
    ]
   },
   {
@@ -31843,16 +31885,6 @@
    ]
   },
   {
-   "id": "7497b9b0b1",
-   "text": "CABINET 55 BELL: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-bell:38 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "74adc5789c",
    "text": "Mirror",
    "at": [
@@ -32085,16 +32117,6 @@
    "max": 180
   },
   {
-   "id": "755aa96738",
-   "text": "CABINET 35 CHOIR: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-35-choir:40 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "757a32aefa",
    "text": "One arrow out of each note, so nothing is left to chance. It can only repeat you.",
    "at": [
@@ -32150,17 +32172,6 @@
    "text": "One set of keys, two homes",
    "at": [
     "studios/chords-minor:16 choosing(goal)"
-   ]
-  },
-  {
-   "id": "75a69b3d3c",
-   "text": "WEST CABINET DRIFT: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-cabinet-drift:51 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -32450,6 +32461,16 @@
    "text": "Loops of equal length keep the same timing relative to each other. Make one slightly longer so its first sound comes a little later each time.",
    "at": [
     "studios/tape:53 because(why)"
+   ]
+  },
+  {
+   "id": "769523780e",
+   "text": "MATRIX STRINGS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-strings:33 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -34267,6 +34288,16 @@
    ]
   },
   {
+   "id": "7d81f7c67d",
+   "text": "UNDERTONES: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-undertones:21 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "7d82af0710",
    "text": "Two oscillators, each with two more under it that run a whole number of times slower. Every chord is a set of",
    "at": [
@@ -34726,17 +34757,6 @@
    "text": "Out: OUT. Knobs: LEVEL 1 to LEVEL 4, OFFSET.",
    "at": [
     "libraries/west200-control:329 @module about"
-   ]
-  },
-  {
-   "id": "7f3382dff5",
-   "text": "WEST: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes on {song.tracks[2].name}",
-   "at": [
-    "racks/west:41 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.tracks[2].name"
    ]
   },
   {
@@ -36895,6 +36915,16 @@
    ]
   },
   {
+   "id": "876186b366",
+   "text": "CABINET 55 BURBLE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-burble:37 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "876d7d89a6",
    "text": "Slendro",
    "at": [
@@ -37605,16 +37635,6 @@
    "text": "VCA",
    "at": [
     "libraries/east:166 @module"
-   ]
-  },
-  {
-   "id": "8a23e9e572",
-   "text": "MATRIX SIREN: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-siren:45 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -38433,6 +38453,16 @@
    ]
   },
   {
+   "id": "8cced40901",
+   "text": "BUTTONS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-drums:39 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "8ce23913c4",
    "text": "Field Case Reed",
    "at": [
@@ -38445,18 +38475,6 @@
    "text": "At each pulse the 266 chooses from a fixed set of levels. Listen for the same pitch twice in a row, which can happen by chance.",
    "at": [
     "studios/west-200:59 step(recap)"
-   ]
-  },
-  {
-   "id": "8cec1ca9f7",
-   "text": "WEST 200: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}",
-   "at": [
-    "racks/west-200:85 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[2].name"
    ]
   },
   {
@@ -38596,6 +38614,16 @@
     "racks/west-cabinet-drift:9 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "8d5f31538e",
+   "text": "CABINET 15 WIND: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-15-wind:37 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
   },
   {
    "id": "8d5fb8c861",
@@ -39518,17 +39546,6 @@
    ]
   },
   {
-   "id": "907d58ade0",
-   "text": "HUNDRED: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/hundred:23 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "90812974b2",
    "text": "Widen the slit to soften edges. Add dust and compare the same mark on successive prints.",
    "at": [
@@ -39549,6 +39566,16 @@
    "text": "A point drawn over ridges.",
    "at": [
     "presets/kinds:897 wild_op(about)"
+   ]
+  },
+  {
+   "id": "909fad373a",
+   "text": "CABINET 35 BRASS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-35-brass:38 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -39657,13 +39684,15 @@
    ]
   },
   {
-   "id": "90f1c62052",
-   "text": "ACID CASE: {song.micro[len(song.micro) - 1].cost} cycles",
+   "id": "90f3272d32",
+   "text": "WEST COAST: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[2].name}",
    "at": [
-    "racks/eurorack-acid:27 say"
+    "racks/west-coast:34 say"
    ],
    "vars": [
-    "song.micro[len(song.micro) - 1].cost"
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[2].name"
    ]
   },
   {
@@ -40415,16 +40444,6 @@
    ]
   },
   {
-   "id": "93a305d6d9",
-   "text": "MATRIX STRINGS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-strings:33 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "93ac17c4ed",
    "text": "The oboe climbs one more step. Now the two notes are a sixth apart.",
    "at": [
@@ -40684,6 +40703,16 @@
    "max": 180
   },
   {
+   "id": "94a18b8b9c",
+   "text": "WEST SUITCASE BONGOS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-suitcase-bongos:40 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "94a6ebd36f",
    "text": "Each drum has a place of its own against the beat, and keeps it. That is what makes it a feel and not a mess.",
    "at": [
@@ -40709,16 +40738,6 @@
    "text": "Guitar",
    "at": [
     "studios/writing-chart:17 choice(label)"
-   ]
-  },
-  {
-   "id": "94b1e972ba",
-   "text": "MATRIX BASS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-bass:25 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -41451,17 +41470,6 @@
     "theory/hijaz:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "97273baa53",
-   "text": "WEST CABINET BELL: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-cabinet-bell:42 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost"
-   ]
   },
   {
    "id": "973aa56fd5",
@@ -42414,6 +42422,16 @@
    "max": 40
   },
   {
+   "id": "9ab4745166",
+   "text": "SHADOW: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-shadow:31 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "9abaa9c9ea",
    "text": "The lower voice stands still. Give it five moves the other way: up where the upper one goes down.",
    "at": [
@@ -42481,6 +42499,17 @@
    ],
    "vars": [
     "len(song.sections)"
+   ]
+  },
+  {
+   "id": "9ae64b6d71",
+   "text": "EAST: {len(song.micro[-1].graph.nodes)} nodes on {song.tracks[1].name}",
+   "at": [
+    "racks/east:48 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.tracks[1].name"
    ]
   },
   {
@@ -42965,16 +42994,6 @@
    "text": "One rule for the hand and one for the ear: move one place, repeat nothing.",
    "at": [
     "studios/chance-bells:12 counting(recap)"
-   ]
-  },
-  {
-   "id": "9d3fe0806f",
-   "text": "WEST CABINET ARCS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-cabinet-arcs:50 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -43707,16 +43726,6 @@
    ]
   },
   {
-   "id": "9ffde5e874",
-   "text": "WEST SUITCASE TIDES: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-suitcase-tides:37 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "a001081eb8",
    "text": "For a change from the regular vibrato, try an irregular pattern of bright and dull notes. The pitches can keep repeating.",
    "at": [
@@ -44047,6 +44056,17 @@
    ]
   },
   {
+   "id": "a11072ded2",
+   "text": "WEST: {len(song.micro[-1].graph.nodes)} nodes on {song.tracks[2].name}",
+   "at": [
+    "racks/west:41 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.tracks[2].name"
+   ]
+  },
+  {
    "id": "a11313d371",
    "text": "Twice as fast",
    "at": [
@@ -44324,16 +44344,6 @@
    "max": 180
   },
   {
-   "id": "a21603cd9f",
-   "text": "SHADOW: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-shadow:31 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "a21ef7b2e0",
    "text": "Plucked acoustic double bass, box.",
    "at": [
@@ -44376,19 +44386,6 @@
     "theory/kopanitsa:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "a23e870e6a",
-   "text": "WEST CABINET: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}",
-   "at": [
-    "racks/west-cabinet:69 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[2].name"
-   ]
   },
   {
    "id": "a240597753",
@@ -44519,16 +44516,6 @@
     "theory/bohlen-pierce:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a2a6a9e840",
-   "text": "CABINET 55 DRONE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-drone:43 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
   },
   {
    "id": "a2a836d265",
@@ -44890,19 +44877,6 @@
    ],
    "vars": [
     "at"
-   ]
-  },
-  {
-   "id": "a448eb23e8",
-   "text": "WEST SUITCASE: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}",
-   "at": [
-    "racks/west-suitcase:57 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[2].name"
    ]
   },
   {
@@ -45641,6 +45615,18 @@
    ]
   },
   {
+   "id": "a6cba6b132",
+   "text": "CABINET 55: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[1].name}",
+   "at": [
+    "racks/cabinet-55:48 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[1].name"
+   ]
+  },
+  {
    "id": "a6d293bd0a",
    "text": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet,",
    "at": [
@@ -45769,6 +45755,16 @@
    "text": "Thin steel on a long neck.",
    "at": [
     "presets/kinds:776 map:about"
+   ]
+  },
+  {
+   "id": "a7712d2d64",
+   "text": "CABINET 55 DRONE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-drone:43 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -47520,6 +47516,16 @@
    ]
   },
   {
+   "id": "ae0bd4d5a3",
+   "text": "MATRIX BELL: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-bell:30 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "ae0ccbfd97",
    "text": "The modelled electric bass, picked.",
    "at": [
@@ -48638,16 +48644,6 @@
    "max": 40
   },
   {
-   "id": "b2430e1394",
-   "text": "MATRIX RANDOM: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-random:32 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "b2464742da",
    "text": "Gap",
    "at": [
@@ -48931,17 +48927,6 @@
    "max": 40
   },
   {
-   "id": "b35cdf8460",
-   "text": "EAST: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes on {song.tracks[1].name}",
-   "at": [
-    "racks/east:48 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.tracks[1].name"
-   ]
-  },
-  {
    "id": "b363515753",
    "text": "Follow the whistle",
    "at": [
@@ -49015,6 +49000,16 @@
    "text": "Dm A/D D Bb Dm Bb A Bb7 A",
    "at": [
     "scores/tchaikovsky-mazurka-in-d-minor:17 map:text"
+   ]
+  },
+  {
+   "id": "b3ab9ccc76",
+   "text": "CANON: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-canon:42 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -50044,6 +50039,16 @@
    "max": 40
   },
   {
+   "id": "b712813241",
+   "text": "CABINET 55 SYNC: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-sync:45 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "b7152342a2",
    "text": "Size",
    "at": [
@@ -50086,6 +50091,16 @@
    "text": "Dm Gm Dm A7 C G7 Bb7 Dm A7 Dm E A7 Dm",
    "at": [
     "scores/mozart-k421-minuet:18 map:text"
+   ]
+  },
+  {
+   "id": "b746f11cbf",
+   "text": "MATRIX WIDE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-wide:41 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -50195,17 +50210,6 @@
     "racks/eurorack-choir:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "b7c9923423",
-   "text": "WEST CABINET VOCODER: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-cabinet-vocoder:47 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost"
-   ]
   },
   {
    "id": "b7cf2ed89a",
@@ -50357,6 +50361,16 @@
    "text": "Change the spelling of a note and watch what happens to the interval.",
    "at": [
     "panels/interval:1 header"
+   ]
+  },
+  {
+   "id": "b8538bfa02",
+   "text": "CABINET 55 DUET: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-duet:48 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -50975,6 +50989,16 @@
    ]
   },
   {
+   "id": "ba596ba978",
+   "text": "WIDE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-wide:35 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "ba656168f9",
    "text": "The same in numbers",
    "at": [
@@ -51163,6 +51187,16 @@
    "text": "Lip tension and focus",
    "at": [
     "libraries/gm-bank:846 control(tip)"
+   ]
+  },
+  {
+   "id": "bb5ff6cb83",
+   "text": "MATRIX STEPPER: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-stepper:40 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -51505,16 +51539,6 @@
    "max": 40
   },
   {
-   "id": "bc6406d95c",
-   "text": "MOUTHS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-choir:42 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "bc64e96e85",
    "text": "Sing the B in G major up to C as the bar repeats. Can you hear home?",
    "at": [
@@ -51745,6 +51769,16 @@
    "text": "Vowels held and slowly changed.",
    "at": [
     "presets/drones:19 map:about"
+   ]
+  },
+  {
+   "id": "bd2e9d8ad8",
+   "text": "MATRIX BRASS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-brass:42 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -52398,18 +52432,6 @@
    "text": "Listen for the first kick after those four quick hits. A quiet final ghost leaves that kick easy to pick out.",
    "at": [
     "studios/drum-and-bass:159 step(recap)"
-   ]
-  },
-  {
-   "id": "bfafaf530e",
-   "text": "CABINET 55: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[1].name}",
-   "at": [
-    "racks/cabinet-55:48 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[1].name"
    ]
   },
   {
@@ -53410,6 +53432,18 @@
    ]
   },
   {
+   "id": "c348863413",
+   "text": "EAST COAST: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[1].name}",
+   "at": [
+    "racks/east-coast:47 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[1].name"
+   ]
+  },
+  {
    "id": "c35e6020d5",
    "text": "A long narrow bore with the hand a little way into the bell.",
    "at": [
@@ -53734,6 +53768,19 @@
    "text": "WEST 208 COMPLEX",
    "at": [
     "libraries/west200:138 @module"
+   ]
+  },
+  {
+   "id": "c49fd40f7f",
+   "text": "WEST CABINET: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles on {song.tracks[2].name}",
+   "at": [
+    "racks/west-cabinet:69 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].wave.code.length",
+    "song.micro[-1].cost",
+    "song.tracks[2].name"
    ]
   },
   {
@@ -54324,6 +54371,16 @@
    ]
   },
   {
+   "id": "c6a2851d00",
+   "text": "EURORACK: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack:34 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "c6a8da8dcb",
    "text": "EURO CRUSHER",
    "at": [
@@ -54692,6 +54749,16 @@
    "max": 180
   },
   {
+   "id": "c81770ae9d",
+   "text": "BUTTONS APART: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-drums-apart:44 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "c8201ee7b8",
    "text": "frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section:",
    "at": [
@@ -54832,6 +54899,16 @@
    ]
   },
   {
+   "id": "c89b01c48e",
+   "text": "MATRIX BASS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-bass:25 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "c8a1f63839",
    "text": "One key runs through a minor seventh chord too fast to count.",
    "at": [
@@ -54899,16 +54976,6 @@
    ],
    "vars": [
     "track"
-   ]
-  },
-  {
-   "id": "c8f40bbc38",
-   "text": "WOOD AND WATER: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-plucks:37 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -55066,6 +55133,16 @@
    ]
   },
   {
+   "id": "c95d2d1601",
+   "text": "NINE IN A CASE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-nine-in-a-case:27 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
+   ]
+  },
+  {
    "id": "c9643b1b8a",
    "text": "Quintet Strings",
    "at": [
@@ -55173,16 +55250,6 @@
    "text": "The bass gives the chord its ground. The tenor is high and light, and keeps close to the lead.",
    "at": [
     "studios/voices-close:31 leaving_only(recap)"
-   ]
-  },
-  {
-   "id": "c9b4cd5203",
-   "text": "MATRIX BELL: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-bell:30 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -55693,16 +55760,6 @@
    ]
   },
   {
-   "id": "cbbcd12966",
-   "text": "CABINET 15 BASS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-15-bass:32 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "cbc054d05c",
    "text": "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^",
    "at": [
@@ -55830,6 +55887,16 @@
    "text": "Rush",
    "at": [
     "libraries/transform-lanes:52 map:title"
+   ]
+  },
+  {
+   "id": "cc507a29ee",
+   "text": "MATRIX PING: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/matrix-cabinet-ping:36 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -56987,6 +57054,18 @@
    ]
   },
   {
+   "id": "d0508c07db",
+   "text": "CABINET 35: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[1].name}",
+   "at": [
+    "racks/cabinet-35:43 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[1].name"
+   ]
+  },
+  {
    "id": "d055ec8988",
    "text": "Two rectangles meet in the middle. Raise both 3s to narrow their arms.",
    "at": [
@@ -57276,16 +57355,6 @@
    "text": "Eighth-note pulses with rounded edges and some swing.",
    "at": [
     "presets/inserts:759 map:about"
-   ]
-  },
-  {
-   "id": "d14eb1c4b1",
-   "text": "CABINET 55 BASS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-55-bass:35 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -59835,6 +59904,18 @@
    ]
   },
   {
+   "id": "daad80db5e",
+   "text": "WEST 208: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[2].name}",
+   "at": [
+    "racks/west-208:55 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[2].name"
+   ]
+  },
+  {
    "id": "daaf7355c9",
    "text": "Fifty-three equal: so many small steps that fifths and thirds both come out nearly pure.",
    "at": [
@@ -60117,16 +60198,6 @@
    "max": 40
   },
   {
-   "id": "dba62ce955",
-   "text": "TWO THROATS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-two-throats:32 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "dbc6f18641",
    "text": "Too many notes. Take them away until every syllable has one.",
    "at": [
@@ -60207,17 +60278,6 @@
    "text": "Bb Dm Gm Cm F Bb Gm A7 F# Gm F G7 F",
    "at": [
     "scores/schubert-ave-maria:19 map:text"
-   ]
-  },
-  {
-   "id": "dbf4c20389",
-   "text": "WEST CABINET BONGOS: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/west-cabinet-bongos:50 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].wave.code.length",
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -61475,6 +61535,16 @@
    "text": "Make three syllables short or long.",
    "at": [
     "studios/words-aruz:17 writing(ask)"
+   ]
+  },
+  {
+   "id": "e09324de23",
+   "text": "CABINET 55 BASS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/cabinet-55-bass:35 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -63367,16 +63437,6 @@
    "max": 24
   },
   {
-   "id": "e75b868511",
-   "text": "CABINET 15 WIND: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/cabinet-15-wind:37 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "e76160eab9",
    "text": "Listen for the basses, who are the drum, the guitar and the floor, and for the leader far above who comes in when he pleases",
    "at": [
@@ -63445,16 +63505,6 @@
    "text": "Blue notes",
    "at": [
     "studios/chords-twelve:17 playing(goal)"
-   ]
-  },
-  {
-   "id": "e79f013c95",
-   "text": "PIPES AND SKINS: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-pipes:38 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -63702,6 +63752,16 @@
    "text": "Five against four: 386 cents, a pure major third. The one you began with was a comma wider.",
    "at": [
     "studios/pitch-third:11 sliding(recap)"
+   ]
+  },
+  {
+   "id": "e86f32868b",
+   "text": "WEST CABINET ARCS: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/west-cabinet-arcs:50 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -66205,16 +66265,6 @@
    ]
   },
   {
-   "id": "f15a398a81",
-   "text": "SCRAPYARD: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-scrapyard:33 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "f1682f365c",
    "text": "HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING",
    "at": [
@@ -66278,16 +66328,6 @@
    "text": "Add the seventh",
    "at": [
     "studios/chords-sevenths:12 growing(goal)"
-   ]
-  },
-  {
-   "id": "f19522d216",
-   "text": "MATRIX PING: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-ping:36 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -66907,16 +66947,6 @@
    "text": "Reach",
    "at": [
     "pictures/80-rally:8 slider(label)"
-   ]
-  },
-  {
-   "id": "f39d595adc",
-   "text": "TEMPLE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-bells:33 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -67707,16 +67737,6 @@
    ]
   },
   {
-   "id": "f6d5e9a337",
-   "text": "SWARM CASE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-swarm:31 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
-   ]
-  },
-  {
    "id": "f6d628013f",
    "text": "Four-burst BP noise hand clap, tail.",
    "at": [
@@ -67867,6 +67887,18 @@
    "text": "Arpeggiate",
    "at": [
     "libraries/transform-lanes:108 map:title"
+   ]
+  },
+  {
+   "id": "f785c19c6d",
+   "text": "ACID BOX: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[1].name}",
+   "at": [
+    "racks/acid-box:33 say"
+   ],
+   "vars": [
+    "len(song.micro[-1].graph.nodes)",
+    "song.micro[-1].cost",
+    "song.tracks[1].name"
    ]
   },
   {
@@ -68183,16 +68215,6 @@
    "text": "Find the size at which twelve fifths meet the first note.",
    "at": [
     "studios/pitch-comma:16 sizing(ask)"
-   ]
-  },
-  {
-   "id": "f8befc1c89",
-   "text": "BUTTONS APART: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-drums-apart:44 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -68566,6 +68588,16 @@
    "text": "Octave ↓",
    "at": [
     "libraries/transform-lanes:62 map:title"
+   ]
+  },
+  {
+   "id": "fa130ab0c7",
+   "text": "ACID CASE: {song.micro[-1].cost} cycles",
+   "at": [
+    "racks/eurorack-acid:27 say"
+   ],
+   "vars": [
+    "song.micro[-1].cost"
    ]
   },
   {
@@ -68953,18 +68985,6 @@
     "racks/quintet-drawbar:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "fb5a912e86",
-   "text": "CABINET 15: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[1].name}",
-   "at": [
-    "racks/cabinet-15:34 say"
-   ],
-   "vars": [
-    "len(song.micro[len(song.micro) - 1].graph.nodes)",
-    "song.micro[len(song.micro) - 1].cost",
-    "song.tracks[1].name"
-   ]
   },
   {
    "id": "fb609038c3",
@@ -69369,16 +69389,6 @@
    "text": "Plucked classical nylon strings, body.",
    "at": [
     "presets/recipes:9 map:about"
-   ]
-  },
-  {
-   "id": "fcbf8da726",
-   "text": "MATRIX SEQUENCE: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/matrix-cabinet-sequence:36 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {
@@ -70009,16 +70019,6 @@
    "text": "A modelled vibraphone.",
    "at": [
     "presets/programs:171 map:about"
-   ]
-  },
-  {
-   "id": "ff3d062afe",
-   "text": "SYMPATHY: {song.micro[len(song.micro) - 1].cost} cycles",
-   "at": [
-    "racks/eurorack-sympathy:24 say"
-   ],
-   "vars": [
-    "song.micro[len(song.micro) - 1].cost"
    ]
   },
   {

@@ -188,7 +188,7 @@ pattern.length value=32
 note.add notes=tune_notes
 setup(1, 1, "DRONE", 46, [0, 0, 0])
 pattern.length value=32
-note.add notes=[{s: 0, n: 38, l: 32, v: 80}]
+note.add notes=[[0, "D2", 32, 80]]
 say f"{s}: {scale(s)}"
 ```
 

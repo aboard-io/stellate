@@ -88,8 +88,9 @@ export async function pages() {
       body.push('```text', c.id + c.args.map(([k, t]) => (/\?$/.test(t) ? ' [' + k + '=' + short(t) + ']' : ' ' + k + '=' + short(t))).join(''), '```', '');
       body.push(need('command', c.id, w.about, c.tip || c.label), '');
       if (c.args.length) body.push(...rows('Arguments of ' + c.id, ['Argument', 'Type', 'Needed', 'Range', 'Default', 'Description'], c.args.map(([k, t]) => {
-        const a = (w.args || {})[k] || (W.args || {})[k] || words.args[k], q = k === 'value' && c.range ? c.range : null, unit = (w.units || {})[k];
-        return ['`' + k + '`', q && q.opts && q.min == null && t !== 'str' ? 'string' : typeOf(t), /\?$/.test(t) ? 'No' : 'Yes', (w.ranges || {})[k] || (q ? choicesOr(q, unit) : ''), q && q.def != null && given ? q.def : '', need('argument', c.id + ' ' + k, a, '')]; })));
+        // (the sentences are kept by the name the program has for an argument, or by the word a script says)
+        const own = c.names?.[k] ?? k, by = (/** @type {any} */ o) => (o || {})[k] ?? (o || {})[own], a = by(w.args) || by(W.args) || by(words.args) || (typeof c.tips?.[k] === 'string' && c.tips[k] ? c.tips[k].replace(/\.?$/, '.') : ''), q = k === 'value' && c.range ? c.range : null, unit = by(w.units);
+        return ['`' + k + '`', q && q.opts && q.min == null && t !== 'str' ? 'string' : typeOf(t), /\?$/.test(t) ? 'No' : 'Yes', by(w.ranges) || (q ? choicesOr(q, unit) : ''), q && q.def != null && given ? q.def : '', need('argument', c.id + ' ' + k, a, '')]; })));
       if (w.needs || w.changes) body.push([w.needs && 'Needs: ' + stop(w.needs), w.changes && 'Changes: ' + stop(w.changes)].filter(Boolean).join(' '), '');
       if (c.confirm) body.push('> **Note:** On the screen this command asks before it acts. In a script it acts at once.', '');
       if (w.errors) body.push('Errors: ' + stop(w.errors), '');

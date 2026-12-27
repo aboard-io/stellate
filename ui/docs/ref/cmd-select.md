@@ -107,7 +107,7 @@ Table: Arguments of sel.arp
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]
+note.add notes=[[0, "C4", 8], [0, "E4", 8], [0, "G4", 8]]
 sel.all
 sel.arp every=1 way="UP DOWN"
 ```
@@ -134,7 +134,7 @@ Table: Arguments of sel.chord
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 8}]
+note.add notes=[[0, "C4", 8]]
 sel.all
 sel.chord shape="TRIAD"
 ```
@@ -176,8 +176,8 @@ Table: Arguments of sel.copyTo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `up` | whole number | Yes |  |  |  |
-| `later` | number | Yes |  |  |  |
+| `up` | whole number | Yes |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
+| `later` | number | Yes |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
 | `exact` | true or false | No |  |  | `true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale. |
 
 Needs: selected notes. Changes: the notes of the pattern; the copies are selected.
@@ -188,7 +188,7 @@ Errors: `sel.copyTo REFUSED` when no note is selected.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]
+note.add notes=[[0, "C4", 2], [4, "D#4", 2], [8, "G4", 2]]
 sel.all
 sel.copyTo later=16 up=0
 say len(song.tracks[2].patterns[0].notes)
@@ -231,7 +231,7 @@ Repeats the selected notes after themselves and selects the copies. Copies that 
 
 ```spl alone
 track.select track=1
-note.add notes=[{s: 0, n: 36, l: 2}, {s: 2, n: 48, l: 2}]
+note.add notes=[[0, "C2", 2], [2, "C3", 2]]
 sel.all
 sel.duplicate
 ```
@@ -254,7 +254,7 @@ Table: Arguments of sel.field
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `field` | string | Yes |  |  |  |
+| `field` | string | Yes | v, p, c, r, g, a, rv, f |  | The field: `"v"` velocity, `"p"` chance, `"c"` condition, `"r"` number of strikes, `"g"` slide, `"a"` accent, `"rv"` release velocity, or `"f"` a flam. |
 | `value` | whole number | Yes |  |  | The value: `v` 1 to 127, `p` 0 to 100, `r` 1 to 8, `g` and `a` 0 or 1, `rv` 0 to 127, `f` 0 to 60 milliseconds between the two strokes. For `c`, 0 always plays, 1 to 3 play one time in 2, 3 or 4, 4 plays in a fill and 5 outside a fill. |
 
 > **Note:** A value out of range changes nothing, except for `rv` and `f`, which stop at the end of their range.
@@ -318,7 +318,7 @@ Errors: `sel.humanize REFUSED` when no note is selected.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]
+note.add notes=[[0, "C4", 2], [4, "D#4", 2], [8, "G4", 2]]
 sel.all
 sel.humanize amount=20 seed=7
 say song.tracks[2].patterns[0].notes[1].o
@@ -367,7 +367,7 @@ Errors: `sel.legato REFUSED` on a drum track, or when no note is selected.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]
+note.add notes=[[0, "C4", 2], [4, "D#4", 2], [8, "G4", 2]]
 sel.all
 sel.legato
 say song.tracks[2].patterns[0].notes[0].l
@@ -391,7 +391,7 @@ Table: Arguments of sel.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `longer` | whole number | Yes |  |  |  |
+| `longer` | whole number | Yes |  |  | The number of steps to add. A negative number makes the notes shorter, down to 1 step. |
 
 Errors: `DRUM HITS HAVE NO LENGTH` on a drum track.
 
@@ -427,7 +427,7 @@ Table: Arguments of sel.louder
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 8}]
+note.add notes=[[0, "C4", 8]]
 sel.all
 sel.louder by=-20
 ```
@@ -450,14 +450,14 @@ Table: Arguments of sel.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `up` | whole number | Yes |  |  |  |
-| `later` | number | Yes |  |  |  |
+| `up` | whole number | Yes |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
+| `later` | number | Yes |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
 | `exact` | true or false | No |  |  | `true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale. |
 | `wrap` | true or false | No |  |  | `true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends. |
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 63, l: 2}]
+note.add notes=[[0, "C4", 2], [4, "D#4", 2]]
 sel.all
 sel.move later=2 up=12
 ```
@@ -504,8 +504,8 @@ Table: Arguments of sel.nudge
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `up` | whole number | No |  |  |  |
-| `later` | number | No |  |  |  |
+| `up` | whole number | No |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
+| `later` | number | No |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
 | `exact` | true or false | No |  |  | `true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale. |
 | `wrap` | true or false | No |  |  | `true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends. |
 
@@ -565,7 +565,7 @@ Changes: the fields `o` and `l` of the notes.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 3.6, o: 20}, {s: 8, n: 63, l: 4.2, o: -12}]
+note.add notes=[[0, "C4", 3.6, {o: 20}], [8, "D#4", 4.2, {o: -12}]]
 sel.all
 sel.quantize
 ```
@@ -618,7 +618,7 @@ Table: Arguments of sel.repeat
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 8}]
+note.add notes=[[0, "C4", 8]]
 sel.all
 sel.repeat every=2 to="NOTE" shape="RISING"
 ```
@@ -666,7 +666,7 @@ Table: Arguments of sel.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `add` | true or false | No |  |  | `true` keeps the notes that were selected and adds these. Without it, only these are selected. |
-| `notes` | list | Yes |  |  |  |
+| `notes` | list | Yes |  |  | The notes: a list of numbers, counted from 0. An empty list clears the selection, and a number with no note is left out. |
 
 ```spl alone
 track.select track=2
@@ -692,7 +692,7 @@ Holds each selected note until the next one starts, and glides into it. Run it a
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 67, l: 4}]
+note.add notes=[[0, "C4", 2], [4, "G4", 4]]
 sel.all
 sel.slide
 ```
@@ -739,7 +739,7 @@ Table: Arguments of sel.stretch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `longer` | number | Yes |  |  |  |
+| `longer` | number | Yes |  |  | How much longer, in steps. A negative number makes them shorter. A note stays 0.1 step long at least. |
 
 Needs: selected notes, on a track that is not DRUMS. Changes: the lengths of the selected notes.
 
@@ -747,7 +747,7 @@ Errors: `sel.stretch REFUSED` on a drum track, or when no note is selected.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]
+note.add notes=[[0, "C4", 2], [4, "D#4", 2], [8, "G4", 2]]
 sel.all
 sel.stretch longer=0.5
 say song.tracks[2].patterns[0].notes[0].l
@@ -775,7 +775,7 @@ Table: Arguments of sel.strum
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]
+note.add notes=[[0, "C4", 8], [0, "E4", 8], [0, "G4", 8]]
 sel.all
 sel.strum by=15
 ```
@@ -812,7 +812,7 @@ Errors: `sel.time REFUSED` when no note is selected, or `by` is 0 or more than 8
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]
+note.add notes=[[0, "C4", 2], [4, "D#4", 2], [8, "G4", 2]]
 sel.all
 sel.time by=2
 say song.tracks[2].patterns[0].notes[2].s
@@ -836,7 +836,7 @@ Table: Arguments of sel.toggle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 
 ```spl alone
 track.select track=2
@@ -864,7 +864,7 @@ Table: Arguments of sel.velocity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `velocity` | whole number | Yes |  |  |  |
+| `velocity` | whole number | Yes | 1 to 127 |  | The velocity. A number out of range becomes the nearest end of the range. |
 
 ```spl alone
 track.select track=2
@@ -892,10 +892,10 @@ Table: Arguments of sub.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `high` | whole number | Yes |  |  |  |
-| `length` | whole number | Yes |  |  |  |
-| `low` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `high` | whole number | Yes |  |  | The highest row of the box, which is inside it. Use 0 and 127 for every row. |
+| `length` | whole number | Yes |  |  | The width of the box in steps, 1 or more. It ends inside the pattern. |
+| `low` | whole number | Yes |  |  | The lowest row of the box: a key, or a pad on a drum track. |
+| `step` | whole number | Yes |  |  | The first step of the box, counted from 0. |
 
 Errors: `sub.add REFUSED` when the box goes past the pattern, covers part of another SUB, or the pattern has 8 of them.
 
@@ -923,7 +923,7 @@ Table: Arguments of sub.addVar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
 
 Needs: fewer than 16 versions in the SUB.
 
@@ -932,7 +932,7 @@ track.select track=2
 phrase.put text="c4 eb g bb"
 sub.add step=12 length=4 low=0 high=127
 sub.addVar sub=0
-note.add notes=[{s: 12, n: 72, l: 2}, {s: 14, n: 74, l: 2}]
+note.add notes=[[12, "C5", 2], [14, "D5", 2]]
 say song.tracks[2].patterns[0].notes[4].n
 ```
 
@@ -954,8 +954,8 @@ Table: Arguments of sub.dissolve
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
-| `group` | whole number | No |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `group` | whole number | No |  |  | The picture of a LIFE SUB to keep, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -982,7 +982,7 @@ Table: Arguments of sub.duplicateVar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
 
 Needs: fewer than 16 versions in the SUB.
 
@@ -1012,17 +1012,17 @@ Table: Arguments of sub.group
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
 | `notes` | list | No |  |  | The notes in their order, each as `[step, key]`. Without it, the group keeps its notes. |
-| `group` | whole number | No |  |  |  |
+| `group` | whole number | No |  |  | The group, from 1. Without it, a free one. |
 | `how` | string | No |  |  | RANDOM picks any of them, IN TURN one after another, SHUFFLE each once in a new order. |
-| `count` | whole number | No |  |  |  |
+| `count` | whole number | No |  |  | How many notes play each time. |
 
 > **Note:** A note is in one group at most. With RANDOM, the chance of a note is its weight.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60}, {s: 4, n: 64}, {s: 8, n: 67}]
+note.add notes=[[0, "C4"], [4, "E4"], [8, "G4"]]
 sub.add step=0 length=16 low=60 high=72
 sub.group sub=0 notes=[[0, 60], [4, 64], [8, 67]] how="IN TURN"
 ```
@@ -1049,7 +1049,7 @@ Table: Arguments of sub.life
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
 | `rule` | string | No |  |  | A rule by its name, as `CONWAY`, or as text, as `B3/S23` or `W30`. |
 | `shape` | string | No |  |  | A first picture by its name, as `glider`. |
 | `cells` | list | No |  |  | The first picture: each cell is its column + 256 times its row, from the lowest. |
@@ -1062,7 +1062,7 @@ Table: Arguments of sub.life
 | `keys` | string | No |  |  | SCALE, FIVE for five notes of it, or ALL. |
 | `most` | whole number | No |  |  | The most notes at once, 1 to 16. |
 | `join` | whole number | No |  |  | 1 makes one long note of cells side by side. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | The velocity, 1 to 127. |
 | `flat` | whole number | No |  |  | 1 makes older cells as loud as new ones. |
 | `fresh` | whole number | No |  |  | 1 plays only the cells that are new in this picture. |
 
@@ -1095,7 +1095,7 @@ Table: Arguments of sub.line
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
 | `from` | list | Yes |  |  | The note that decides, as `[step, key]`. |
 | `to` | list | Yes |  |  | The note it decides, as `[step, key]`. |
 | `when` | string | No |  |  | PLAYS acts when the first note plays, RESTS when it does not. |
@@ -1109,7 +1109,7 @@ Errors: `sub.line REFUSED` when a note is not in the variant, or both are the sa
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]
+note.add notes=[[0, "C4", {p: 50}], [4, "E4"]]
 sub.add step=0 length=16 low=60 high=72
 sub.line sub=0 from=[0, 60] to=[4, 64]
 ```
@@ -1135,9 +1135,9 @@ Table: Arguments of sub.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
-| `low` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `low` | whole number | Yes |  |  | The new lowest row. The box keeps its height. |
+| `step` | whole number | Yes |  |  | The new first step, counted from 0. |
 
 Errors: `sub.move REFUSED` when the box goes past the pattern or covers part of another SUB.
 
@@ -1166,9 +1166,9 @@ Table: Arguments of sub.moveVar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
 | `to` | whole number | Yes |  |  | Its new place, counted from 0. |
-| `variation` | whole number | Yes |  |  |  |
+| `variation` | whole number | Yes |  |  | The version to move, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -1198,7 +1198,7 @@ Table: Arguments of sub.mutate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
 | `seed` | whole number | No |  |  | A number that decides the outcome: the same number gives the same result. The default is 1. |
 
 Needs: a SUB whose notes are written. Changes: the notes of the SUB.
@@ -1231,7 +1231,7 @@ Table: Arguments of sub.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
 
 ```spl alone
 track.select track=2
@@ -1256,8 +1256,8 @@ Table: Arguments of sub.removeVar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `variation` | whole number | Yes |  |  | The version, counted from 0: 0 is A and 1 is B. |
 
 Needs: two or more versions, because a SUB keeps at least one.
 
@@ -1289,8 +1289,8 @@ Table: Arguments of sub.rep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `variation` | whole number | Yes |  |  | The version, counted from 0: 0 is A and 1 is B. |
 | `value` | number | Yes | 1 to 16 |  | The number of times. With 3 on version A and 1 on B, B plays every fourth time. |
 
 ```spl alone
@@ -1319,12 +1319,12 @@ Table: Arguments of sub.resize
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `high` | whole number | Yes |  |  |  |
+| `high` | whole number | Yes |  |  | The highest row of the box, which is inside it. Use 0 and 127 for every row. |
 | `how` | string | No | crop, tile, stretch |  | What becomes of the notes: `"crop"` leaves them as they are, `"tile"` repeats them to fill the new box, and `"stretch"` spreads them over it. The default is `"crop"`. |
-| `sub` | whole number | Yes |  |  |  |
-| `length` | whole number | Yes |  |  |  |
-| `low` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `length` | whole number | Yes |  |  | The width of the box in steps, 1 or more. It ends inside the pattern. |
+| `low` | whole number | Yes |  |  | The lowest row of the box: a key, or a pad on a drum track. |
+| `step` | whole number | Yes |  |  | The first step of the box, counted from 0. |
 
 Errors: `sub.resize REFUSED` when the box goes past the pattern or covers part of another SUB.
 
@@ -1354,8 +1354,8 @@ Table: Arguments of sub.show
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0 in the pattern. |
+| `variation` | whole number | Yes |  |  | The version, counted from 0: 0 is A and 1 is B. |
 
 ```spl alone
 track.select track=2
@@ -1385,7 +1385,7 @@ Table: Arguments of sub.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
 | `type` | string | Yes |  |  | NOTES, LINKS or LIFE. |
 
 Errors: `sub.type REFUSED` when there is no such type or no such SUB.
@@ -1394,7 +1394,7 @@ Errors: `sub.type REFUSED` when there is no such type or no such SUB.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]
+note.add notes=[[0, "C4"], [4, "E4"]]
 sub.add step=0 length=16 low=60 high=72
 sub.type sub=0 type="LIFE"
 ```
@@ -1420,12 +1420,12 @@ Table: Arguments of sub.ungroup
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
-| `group` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `group` | whole number | Yes |  |  | The group, from 1. |
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]
+note.add notes=[[0, "C4"], [4, "E4"]]
 sub.add step=0 length=16 low=60 high=72
 sub.group sub=0 group=1 notes=[[0, 60], [4, 64]]
 sub.ungroup sub=0 group=1
@@ -1452,13 +1452,13 @@ Table: Arguments of sub.unline
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sub` | whole number | Yes |  |  |  |
+| `sub` | whole number | Yes |  |  | The SUB, counted from 0. |
 | `to` | list | No |  |  | The note the line ends on, as `[step, key]`. |
 | `from` | list | No |  |  | The note the line starts on, as `[step, key]`. Without it, every line to the second note goes. |
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]
+note.add notes=[[0, "C4", {p: 50}], [4, "E4"]]
 sub.add step=0 length=16 low=60 high=72
 sub.line sub=0 from=[0, 60] to=[4, 64]
 sub.unline sub=0 to=[4, 64]

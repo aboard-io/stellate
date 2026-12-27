@@ -33,5 +33,5 @@ patch(c.mix.out, r.out)
 play(r, 2500)
 patch.value key="gain" value=-9.00
 pattern.length value=32
-note.add notes=[{s: 0, n: 38, l: 32, v: 110}]
-say f"WEST SUITCASE TIDES: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "D2", 32, 110]]
+say f"WEST SUITCASE TIDES: {song.micro[-1].cost} cycles"

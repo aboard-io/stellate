@@ -67,9 +67,9 @@ A long command is continued by a bracket in one of its values.
 ```spl alone
 track.select track=2
 note.add notes=[
-  {s: 0, n: 60, l: 4},
-  {s: 4, n: 64, l: 4},
-  {s: 8, n: 67, l: 8},
+  [0, "C4", 4],
+  [4, "E4", 4],
+  [8, "G4", 8],
 ]
 say len(song.tracks[2].patterns[0].notes)
 ```

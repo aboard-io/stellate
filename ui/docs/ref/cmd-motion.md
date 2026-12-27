@@ -54,10 +54,10 @@ Table: Arguments of motion.add
 | `text` | string | No |  |  | The words of a TEXT shape, up to 24 characters. |
 | `x` | whole number | No | -999 to 999 |  | The middle of the shape in pixels from the left edge. Left out, the middle of the stage. |
 | `y` | whole number | No | -999 to 999 |  | The middle of the shape in pixels from the top edge. Left out, the middle of the stage. |
-| `width` | whole number | No |  |  |  |
-| `height` | whole number | No |  |  |  |
-| `colour` | whole number | No |  |  |  |
-| `count` | whole number | No |  |  |  |
+| `width` | whole number | No | 1 to 640 |  | The width in pixels. |
+| `height` | whole number | No | 1 to 400 |  | The height in pixels. |
+| `colour` | whole number | No | 0 to 255 |  | The color. |
+| `count` | whole number | No | 3 to 24 |  | The number of sides of a POLY. |
 | `font` | string | No |  |  | The typeface of a TEXT shape, by name. |
 | `fit` | whole number | No |  |  | The width in pixels, from 1 to 320, that a TEXT shape is sized to fill. |
 
@@ -88,7 +88,7 @@ Table: Arguments of motion.air
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 | `key` | true or false | No |  |  | `true` also sets the layer to blend by KEY, so the scene's color 0 is clear. Left out, the blend stays as it is. |
 
 Needs: a selected scene whose slot no other scene uses. Changes: the layer's generator becomes CLIP, its slot becomes the scene's slot, and its fader goes to 255.
@@ -235,7 +235,7 @@ Table: Arguments of motion.home
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 
 Changes: the layer's x and y become 0, its zoom 256, its three turns 0 and its eye 256.
 
@@ -269,12 +269,12 @@ Table: Arguments of motion.key
 | `x` | number | No | -999 to 999 |  | The place from the left edge in pixels. |
 | `y` | number | No | -999 to 999 |  | The place from the top edge in pixels. |
 | `z` | number | No | -999 to 999 |  | The depth of a solid. |
-| `size` | number | No |  |  |  |
-| `turn` | number | No |  |  |  |
-| `turnX` | number | No |  |  |  |
-| `turnY` | number | No |  |  |  |
-| `along` | number | No |  |  |  |
-| `grow` | number | No |  |  |  |
+| `size` | number | No | 1 to 1600 |  | The size in percent. |
+| `turn` | number | No |  |  | The turn in degrees, from -3600 to 3600, so a shape can turn ten times. |
+| `turnX` | number | No | -3600 to 3600 |  | The tilt of a solid in degrees. |
+| `turnY` | number | No | -3600 to 3600 |  | The swing of a solid in degrees. |
+| `along` | number | No |  |  | The place along the path from `motion.path`, from 0 at its start to 1000 at its end. |
+| `grow` | number | No | 0 to 1000 |  | How much of a CHART is drawn. |
 
 Needs: a selected shape with fewer than 32 keys, or with a key at the cursor.
 
@@ -305,7 +305,7 @@ Table: Arguments of motion.keyGo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | Below 0 goes to the key before the cursor. 0 or more goes to the next key. |
 
 Needs: a selected shape.
 
@@ -359,7 +359,7 @@ Table: Arguments of motion.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 
 ```spl alone
 motion.layer layer=1
@@ -458,7 +458,7 @@ Table: Arguments of motion.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  |  |
+| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels. Up to 128 points are kept, and an empty list removes the path. |
 
 Needs: a selected shape.
 
@@ -514,7 +514,7 @@ Table: Arguments of motion.points
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  |  |
+| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels from the middle of the shape. A POLY takes 3 to 64 corners and a LATHE takes 2 to 16. An empty list goes back to the regular shape. |
 
 Needs: a selected POLY shape or LATHE solid.
 
@@ -574,7 +574,7 @@ Table: Arguments of motion.raise
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | Below 0 moves the shape back one place. 0 or more moves it forward one place. |
 
 Needs: a scene with two shapes or more.
 

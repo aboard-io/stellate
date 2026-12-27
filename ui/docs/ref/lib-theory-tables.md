@@ -57,6 +57,19 @@ Returns: a list of 18 strings.
 
 > **Note:** The place in this list is the value of the command `chord.q`.
 
+```spl alone
+prog.write text="C Am F G"
+use "theory-tables"
+say chord_qualities()
+chord.q chord=0 progression=0 value=index(chord_qualities(), "MAJ7")
+say song.progs[0].chords[0].q
+```
+
+```result
+["MAJ", "MIN", "7", "MAJ7", "M7", "DIM", "M7B5", "AUG", "SUS2", "SUS4", "6", "M6", "9", "ADD9", "MIN9", "11", "13", "5"]
+MAJ7
+```
+
 See also: [`chord_table`](lib-theory-tables.md#chord-table), [`chord.q`](cmd-chord.md#chord-q), [`chord_tones`](lib-theory.md#chord-tones).
 
 ## chord_table

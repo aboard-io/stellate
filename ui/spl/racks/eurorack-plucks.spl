@@ -33,5 +33,5 @@ turn("MIXER", "g2", "amt", 0.9)
 play(r, 900)
 patch.value key="gain" value=-4.70
 pattern.length value=32
-note.add notes=[{s: 0, n: 57, l: 16, v: 104}, {s: 16, n: 52, l: 16, v: 104}]
-say f"WOOD AND WATER: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A3", 16, 104], [16, "E3", 16, 104]]
+say f"WOOD AND WATER: {song.micro[-1].cost} cycles"

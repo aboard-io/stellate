@@ -55,7 +55,7 @@
   },
   "sel.duplicate": {
    "about": "Repeats the selected notes after themselves and selects the copies. Copies that start past the end of the pattern are left out.",
-   "example": "track.select track=1\nnote.add notes=[{s: 0, n: 36, l: 2}, {s: 2, n: 48, l: 2}]\nsel.all\nsel.duplicate",
+   "example": "track.select track=1\nnote.add notes=[[0, \"C2\", 2], [2, \"C3\", 2]]\nsel.all\nsel.duplicate",
    "see": [
     "sel.copy",
     "sel.paste",
@@ -115,7 +115,7 @@
     "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale.",
     "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends."
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 63, l: 2}]\nsel.all\nsel.move later=2 up=12",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2]]\nsel.all\nsel.move later=2 up=12",
    "see": [
     "sel.nudge",
     "note.edit",
@@ -159,7 +159,7 @@
   "sel.quantize": {
    "about": "Puts each selected note exactly on its step, and makes its length a whole number of steps.",
    "changes": "the fields `o` and `l` of the notes",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 3.6, o: 20}, {s: 8, n: 63, l: 4.2, o: -12}]\nsel.all\nsel.quantize",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 3.6, {o: 20}], [8, \"D#4\", 4.2, {o: -12}]]\nsel.all\nsel.quantize",
    "see": [
     "rhythm.feel",
     "track.human"
@@ -228,7 +228,7 @@
    },
    "notes": "A SUB that goes back to an earlier type has its variants and its rule again. Going to NOTES takes the lines and groups away.",
    "errors": "`sub.type REFUSED` when there is no such type or no such SUB",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]\nsub.add step=0 length=16 low=60 high=72\nsub.type sub=0 type=\"LIFE\"",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\"], [4, \"E4\"]]\nsub.add step=0 length=16 low=60 high=72\nsub.type sub=0 type=\"LIFE\"",
    "see": [
     "sub.life",
     "sub.line",
@@ -277,7 +277,7 @@
    "changes": "the second note's `lines`. A note that always played gets a chance of 0 with its first PLAY line, and waits for the line",
    "errors": "`sub.line REFUSED` when a note is not in the variant, or both are the same note",
    "notes": "A STOP line wins over every PLAY line. A line from a later note acts on the next time round.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]\nsub.add step=0 length=16 low=60 high=72\nsub.line sub=0 from=[0, 60] to=[4, 64]",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", {p: 50}], [4, \"E4\"]]\nsub.add step=0 length=16 low=60 high=72\nsub.line sub=0 from=[0, 60] to=[4, 64]",
    "see": [
     "sub.unline",
     "sub.group",
@@ -292,7 +292,7 @@
     "from": "The note the line starts on, as `[step, key]`. Without it, every line to the second note goes",
     "to": "The note the line ends on, as `[step, key]`"
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]\nsub.add step=0 length=16 low=60 high=72\nsub.line sub=0 from=[0, 60] to=[4, 64]\nsub.unline sub=0 to=[4, 64]",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", {p: 50}], [4, \"E4\"]]\nsub.add step=0 length=16 low=60 high=72\nsub.line sub=0 from=[0, 60] to=[4, 64]\nsub.unline sub=0 to=[4, 64]",
    "see": [
     "sub.line"
    ]
@@ -308,7 +308,7 @@
     "n": "How many notes play each time"
    },
    "notes": "A note is in one group at most. With RANDOM, the chance of a note is its weight.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}, {s: 8, n: 67}]\nsub.add step=0 length=16 low=60 high=72\nsub.group sub=0 notes=[[0, 60], [4, 64], [8, 67]] how=\"IN TURN\"",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\"], [4, \"E4\"], [8, \"G4\"]]\nsub.add step=0 length=16 low=60 high=72\nsub.group sub=0 notes=[[0, 60], [4, 64], [8, 67]] how=\"IN TURN\"",
    "see": [
     "sub.ungroup",
     "sub.line",
@@ -322,7 +322,7 @@
     "v": "The variant, counted from 0. Without it, the one in the grid",
     "g": "The group, from 1"
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]\nsub.add step=0 length=16 low=60 high=72\nsub.group sub=0 group=1 notes=[[0, 60], [4, 64]]\nsub.ungroup sub=0 group=1",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\"], [4, \"E4\"]]\nsub.add step=0 length=16 low=60 high=72\nsub.group sub=0 group=1 notes=[[0, 60], [4, 64]]\nsub.ungroup sub=0 group=1",
    "see": [
     "sub.group"
    ]
@@ -340,7 +340,7 @@
   "sub.addVar": {
    "about": "Adds an empty version after the one that is shown, and shows it. The notes that you add inside the box then belong to it.",
    "needs": "fewer than 16 versions in the SUB",
-   "example": "track.select track=2\nphrase.put text=\"c4 eb g bb\"\nsub.add step=12 length=4 low=0 high=127\nsub.addVar sub=0\nnote.add notes=[{s: 12, n: 72, l: 2}, {s: 14, n: 74, l: 2}]\nsay song.tracks[2].patterns[0].notes[4].n",
+   "example": "track.select track=2\nphrase.put text=\"c4 eb g bb\"\nsub.add step=12 length=4 low=0 high=127\nsub.addVar sub=0\nnote.add notes=[[12, \"C5\", 2], [14, \"D5\", 2]]\nsay song.tracks[2].patterns[0].notes[4].n",
    "see": [
     "sub.duplicateVar",
     "sub.show",
@@ -455,7 +455,7 @@
    "changes": "the notes of the pattern; the copies are selected",
    "errors": "`sel.copyTo REFUSED` when no note is selected.",
    "notes": "A copy that would start past the end of the pattern is not made.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.copyTo later=16 up=0\nsay len(song.tracks[2].patterns[0].notes)",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2], [8, \"G4\", 2]]\nsel.all\nsel.copyTo later=16 up=0\nsay len(song.tracks[2].patterns[0].notes)",
    "see": [
     "sel.move",
     "sel.duplicate"
@@ -473,7 +473,7 @@
    "needs": "selected notes",
    "changes": "the offset and velocity of the selected notes",
    "errors": "`sel.humanize REFUSED` when no note is selected.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.humanize amount=20 seed=7\nsay song.tracks[2].patterns[0].notes[1].o",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2], [8, \"G4\", 2]]\nsel.all\nsel.humanize amount=20 seed=7\nsay song.tracks[2].patterns[0].notes[1].o",
    "see": [
     "sel.quantize",
     "sel.velocity"
@@ -484,7 +484,7 @@
    "needs": "selected notes, on a track that is not DRUMS",
    "changes": "the lengths of the selected notes",
    "errors": "`sel.legato REFUSED` on a drum track, or when no note is selected.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.legato\nsay song.tracks[2].patterns[0].notes[0].l",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2], [8, \"G4\", 2]]\nsel.all\nsel.legato\nsay song.tracks[2].patterns[0].notes[0].l",
    "see": [
     "sel.length",
     "sel.stretch"
@@ -498,7 +498,7 @@
    "needs": "selected notes, on a track that is not DRUMS",
    "changes": "the lengths of the selected notes",
    "errors": "`sel.stretch REFUSED` on a drum track, or when no note is selected.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.stretch longer=0.5\nsay song.tracks[2].patterns[0].notes[0].l",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2], [8, \"G4\", 2]]\nsel.all\nsel.stretch longer=0.5\nsay song.tracks[2].patterns[0].notes[0].l",
    "see": [
     "sel.length",
     "sel.legato"
@@ -517,7 +517,7 @@
    "changes": "the steps and lengths of the selected notes",
    "errors": "`sel.time REFUSED` when no note is selected, or `by` is 0 or more than 8.",
    "notes": "Steps are rounded to whole ones, and a note stays inside the pattern.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 63, l: 2, v: 100}, {s: 8, n: 67, l: 2, v: 100}]\nsel.all\nsel.time by=2\nsay song.tracks[2].patterns[0].notes[2].s",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2], [8, \"G4\", 2]]\nsel.all\nsel.time by=2\nsay song.tracks[2].patterns[0].notes[2].s",
    "see": [
     "sel.move",
     "sel.stretch"
@@ -544,7 +544,7 @@
     "to": "How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern.",
     "shape": "The velocity from the first to the last: `LEVEL`, `RISING` or `FALLING`."
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nsel.all\nsel.repeat every=2 to=\"NOTE\" shape=\"RISING\"",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8]]\nsel.all\nsel.repeat every=2 to=\"NOTE\" shape=\"RISING\"",
    "see": [
     "sel.arp",
     "note.edit",
@@ -560,7 +560,7 @@
     "to": "How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern.",
     "seed": "A whole number that decides a random order. The same number gives the same order."
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]\nsel.all\nsel.arp every=1 way=\"UP DOWN\"",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8], [0, \"E4\", 8], [0, \"G4\", 8]]\nsel.all\nsel.arp every=1 way=\"UP DOWN\"",
    "see": [
     "note.arp",
     "sel.repeat",
@@ -572,7 +572,7 @@
    "args": {
     "shape": "The kind of chord, as in `roll.chord`."
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nsel.all\nsel.chord shape=\"TRIAD\"",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8]]\nsel.all\nsel.chord shape=\"TRIAD\"",
    "see": [
     "note.chord",
     "sel.strum"
@@ -583,7 +583,7 @@
    "args": {
     "by": "The time between two notes, in hundredths of a step. Above 0 the lowest note is first, and below 0 the highest."
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]\nsel.all\nsel.strum by=15",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8], [0, \"E4\", 8], [0, \"G4\", 8]]\nsel.all\nsel.strum by=15",
    "see": [
     "sel.chord",
     "sel.nudge"
@@ -594,14 +594,14 @@
    "args": {
     "by": "What is added to the velocity. A negative number makes the notes softer."
    },
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nsel.all\nsel.louder by=-20",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8]]\nsel.all\nsel.louder by=-20",
    "see": [
     "sel.velocity"
    ]
   },
   "sel.slide": {
    "about": "Holds each selected note until the next one starts, and glides into it. Run it again to take the slide off.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 67, l: 4}]\nsel.all\nsel.slide",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"G4\", 4]]\nsel.all\nsel.slide",
    "see": [
     "step.slide",
     "sel.legato"

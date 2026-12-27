@@ -30,5 +30,5 @@ turn("OSCILLATOR 2", "fine", "v", 0.004)
 play(r, 300)
 patch.value key="gain" value=-1.40
 pattern.length value=16
-note.add notes=[{s: 0, n: 45, l: 3, v: 104}, {s: 4, n: 57, l: 2, v: 88}, {s: 6, n: 52, l: 2, v: 96}, {s: 8, n: 48, l: 3, v: 104}, {s: 12, n: 55, l: 4, v: 92}]
-say f"EURORACK: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 3, 104], [4, "A3", 2, 88], [6, "E3", 2, 96], [8, "C3", 3, 104], [12, "G3", 4, 92]]
+say f"EURORACK: {song.micro[-1].cost} cycles"

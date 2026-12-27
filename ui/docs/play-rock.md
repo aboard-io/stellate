@@ -48,7 +48,7 @@ track.level track=2 value=52
 let riff = [[0, 40, 6], [6, 43, 2], [8, 45, 6], [14, 43, 2]]
 note.add notes=line(riff, 100)
 for x in riff
-  note.add notes=[{s: x[0], n: x[1] + gap.value, l: x[2], v: 100}]
+  note.add notes=[[x[0], x[1] + gap.value, x[2]]]
 end
 ```
 

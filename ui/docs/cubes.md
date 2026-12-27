@@ -179,7 +179,7 @@ play_on(c, "A")
 mark(c, "low", [0, 0, 0])
 mark(c, "bite", [127, 90, 0])
 mark(c, "dirt", [64, 127, 127])
-note.add notes=[{s: 0, n: 33, l: 16, v: 100}]
+note.add notes=[[0, "A1", 16]]
 ```
 
 The next two cells show the waves at two of the marks. The first is a sine, and the second is a folded saw.

@@ -325,7 +325,7 @@ Returns: a map with `at`, the place, and `miss`, how many hits of the place fall
 ```spl alone
 use "cube-rhythm"
 track.select track=0
-note.add notes=[{s: 0, n: 0}, {s: 6, n: 0}, {s: 10, n: 0}]
+note.add notes=[[0, 0], [6, 0], [10, 0]]
 say bar_place(0, here.pattern, 0)
 ```
 

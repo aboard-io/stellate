@@ -85,7 +85,7 @@ Table: Arguments of follow.adopt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, every melodic track that does not follow. |
 
 Needs: a track that does not follow the chords.
 
@@ -161,6 +161,14 @@ Table: Arguments of groove.save
 | `value` | string | Yes |  |  | The name of the groove. A groove of yours with the same name is replaced. |
 
 Changes: the presets of this browser, not the song.
+
+```spl alone
+track.select track=0
+note.add notes=[[0, "KICK"], [4, "SNARE"], [8, "KICK"], [12, "SNARE"]]
+groove.save value="PLAIN BEAT"
+```
+
+The song does not change.
 
 See also: [`library.keep`](cmd-view.md#library-keep), [`preset.load`](cmd-sound.md#preset-load).
 
@@ -319,9 +327,9 @@ Table: Arguments of keys.hear
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. |
-| `track` | whole number | No |  |  |  |
-| `length` | number | No |  |  |  |
-| `velocity` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track. Without it, the selected track. |
+| `length` | number | No | 1 or more |  | How long they sound, in milliseconds. The default is 260. |
+| `velocity` | whole number | No | 1 to 127 |  | How hard, 1 to 127. The default is 100. |
 
 Errors: `keys.hear REFUSED` when there are no notes or the track does not exist.
 
@@ -371,7 +379,7 @@ Table: Arguments of keys.note
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | No |  |  | The key that was pressed, which the keyboard on the screen shows as down. |
-| `pitch` | whole number | Yes |  |  |  |
+| `pitch` | whole number | Yes |  |  | The note as a MIDI number: 60 is middle C. |
 | `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
 | `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
 
@@ -432,10 +440,10 @@ Table: Arguments of keys.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pitch` | whole number | Yes |  |  |  |
+| `pitch` | whole number | Yes |  |  | The note as a MIDI number: 60 is middle C. |
 | `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
 | `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No | 1 to 127 |  | The velocity. Without it, 100. |
 | `own` | true or false | No |  |  | `true` plays the selected track alone and passes over the key zones. |
 
 ```spl alone
@@ -520,7 +528,7 @@ Table: Arguments of play.duetNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `degree` | whole number | Yes |  |  |  |
+| `degree` | whole number | Yes | 0 to 12 |  | The note, counted in steps of the scale from the key: 0 is the key and 7 the octave in a scale of seven notes. |
 
 ```spl alone
 track.select track=2
@@ -677,7 +685,7 @@ Table: Arguments of play.pocketOct
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes | -1 or 1 |  | 1 goes up an octave and -1 goes down. |
 
 ```spl alone
 play.pocketOct by=1
@@ -743,7 +751,7 @@ Table: Arguments of play.solarChord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `way` | whole number | No |  |  |  |
+| `way` | whole number | No | -1 or 1 |  | 1 is the next chord and -1 the one before. Without it, the next. |
 
 ```spl alone
 play.solarChord way=1
@@ -792,7 +800,7 @@ Table: Arguments of play.solarOrbit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `radius` | number | No | 0.22 to 0.94 |  | The size of the orbit. Under 0.4 the notes go up an octave, and over 0.72 they go down one. Without it, the size stays. |
 | `steps` | whole number | No | 1 to 12 |  | The number of notes in one turn. Without it, the size decides: a small orbit has more. |
 
@@ -851,7 +859,7 @@ Table: Arguments of play.stageEnergy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Changes: the mute and the level of the track.
 
@@ -878,7 +886,7 @@ Table: Arguments of play.stagePos
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `x` | number | Yes | -1 to 1 |  | The place from left to right: -1 is the left, 0 the middle and 1 the right. |
 | `y` | number | Yes | 0.04 to 0.96 |  | The distance: 0.04 is the front of the stage and 0.96 the back. |
 
@@ -908,7 +916,7 @@ Table: Arguments of play.storyCaption
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. |
 | `text` | string | No |  |  | The text, up to 64 characters. Without it, a window asks for it. |
 
 ```spl alone
@@ -953,7 +961,7 @@ Table: Arguments of play.storyMood
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. It has the chord at that place in the first sequence. |
 | `mood` | string | Yes | BRIGHTER, DARKER, TWIST |  | `"BRIGHTER"` makes the chord major, or adds a note to a major one. `"DARKER"` makes it minor, and `"TWIST"` replaces it with a chord from outside the usual ones. |
 
 Changes: one chord of the first chord sequence of the song.
@@ -980,7 +988,7 @@ Table: Arguments of play.storySelect
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. |
 
 ```spl alone
 play.storySelect scene=2
@@ -1065,7 +1073,7 @@ Table: Arguments of play.subwayStop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `stop` | whole number | Yes |  |  |  |
+| `stop` | whole number | Yes | 0 to 9 |  | The station, counted from 0. In order, their chords stand on steps 1, 6, 4, 5, 2 and 3 of the scale. Then come a flat 6, a flat 7, a minor 4, and the first chord again with an added ninth. |
 
 ```spl alone
 play.subwayClear
@@ -1181,7 +1189,7 @@ Table: Arguments of transport.loopBars
 | `to` | number | Yes |  |  | The bar it turns back at. It is after `from`. |
 | `label` | string | No |  |  | What to call the loop. |
 | `kind` | string | No |  |  | What is looped, such as a section or a chord. |
-| `section` | whole number | No |  |  |  |
+| `section` | whole number | No |  |  | The section it stands for, counted from 0. |
 | `bar` | whole number | No |  |  | The bar it stands for, counted from 0. |
 | `chord` | whole number | No |  |  | The chord it stands for, counted from 0. |
 

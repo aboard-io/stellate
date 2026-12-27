@@ -19,7 +19,7 @@ track.rename track=2 value="CUBE"
 sound.init
 let c = cube_as("LESSON", "wave", [4, 4, 1], corner)
 play_on(c, "A")
-note.add notes=[{s: 0, n: 48, l: 16, v: 96}]
+note.add notes=[[0, "C3", 16, 96]]
 say "Sixteen waves, worked out by one function, sit at the corners of a square. Operator A reads the one at 0, 0: a sine."
 say "Listen to the plain hum. Every other corner is a step away from it."
 

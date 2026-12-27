@@ -15,7 +15,7 @@ test "its gaps are as even as they can be: two lengths, a step apart" for steps 
   let hits = onsets(steps, min(n, steps), 0)
   let gaps = map(0..len(hits), i => (hits + [hits[0] + steps])[i + 1] - hits[i])
   let sizes = sort(gaps)
-  expect sizes[len(sizes) - 1] - sizes[0] <= 1
+  expect sizes[-1] - sizes[0] <= 1
 end
 
 test "a whole turn is no turn" for n in any_int(0, 12)

@@ -179,7 +179,7 @@ def play_on_track(t, what, bar_, bars_)
     preset.load for="patch" name="Fat saw bass" track=t
     pattern.length value=bars_ * 16
     for n in [48, 48, 60, 55, 51, 55, 58, 60] as i
-      note.add notes=[{s: bar_ * 16 + i * 2, n: n, l: 2, v: 100}]
+      note.add notes=[[bar_ * 16 + i * 2, n, 2]]
     end
   end
   if what == "chords"
@@ -187,7 +187,7 @@ def play_on_track(t, what, bar_, bars_)
     preset.load for="patch" name="Poly synth" track=t
     pattern.length value=bars_ * 16
     for n in [48, 60, 63, 67, 70]
-      note.add notes=[{s: bar_ * 16, n: n, l: 15, v: 88}]
+      note.add notes=[[bar_ * 16, n, 15, 88]]
     end
   end
   if what == "stab"
@@ -195,7 +195,7 @@ def play_on_track(t, what, bar_, bars_)
     preset.load for="patch" name="Synth pluck" track=t
     pattern.length value=bars_ * 16
     for n in [60, 63, 67, 72]
-      note.add notes=[{s: bar_ * 16, n: n, l: 1, v: 112}]
+      note.add notes=[[bar_ * 16, n, 1, 112]]
     end
   end
 end
@@ -663,7 +663,7 @@ end
 setup(3, 0, "CHORDS", 84, [0, 0, 30])
 preset.load for="patch" name="Poly synth" track=3
 pattern.length value=32
-note.add notes=[{s: 0, n: 48, l: 16, v: 100}, {s: 0, n: 60, l: 16, v: 90}, {s: 0, n: 63, l: 16, v: 90}, {s: 0, n: 67, l: 16, v: 90}, {s: 0, n: 72, l: 16, v: 90}, {s: 16, n: 44, l: 16, v: 100}, {s: 16, n: 56, l: 16, v: 90}, {s: 16, n: 60, l: 16, v: 90}, {s: 16, n: 63, l: 16, v: 90}, {s: 16, n: 68, l: 16, v: 90}]
+note.add notes=[[0, "C3", 16], [0, "C4", 16, 90], [0, "D#4", 16, 90], [0, "G4", 16, 90], [0, "C5", 16, 90], [16, "G#2", 16], [16, "G#3", 16, 90], [16, "C4", 16, 90], [16, "D#4", 16, 90], [16, "G#4", 16, 90]]
 insert.add track=3 type="VOCODER"
 insert.key track=3 slot=0 value=mouth.value == 0 ? 1 : 7
 insert.param track=3 slot=0 setting=0 value=hold_.value

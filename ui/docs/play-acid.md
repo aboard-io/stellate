@@ -49,7 +49,7 @@ preset.load for="patch" name="Acid bass" track=1
 let ups = [0, 0, 0, 12, 7, 0, 0, 0, 0, 0, 3, 0, 5, 0, 10, 0]
 for on in gates.value as s
   if on
-    note.add notes=[{s: s, n: 33 + ups[s], l: slides.value[s] ? 2 : 1, v: accents.value[s] ? 122 : 92, g: slides.value[s], a: accents.value[s]}]
+    note.add notes=[[s, 33 + ups[s], slides.value[s] ? 2 : 1, accents.value[s] ? 122 : 92, {g: slides.value[s], a: accents.value[s]}]]
   end
 end
 ```

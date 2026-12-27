@@ -362,7 +362,7 @@ Table: Arguments of library.alike
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | No |  |  | The sound to compare with: its id or its name in the library. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | Compare with the sound of this track, counted from 0. Without it, and without `id`, the selected track. |
 | `pad` | whole number | No |  |  | Compare with this pad of the drum track, counted from 0. |
 | `clip` | whole number | No |  |  | Compare with this clip of the audio track, counted from 0. |
 | `toward` | string | No |  |  | Look further in one direction: `brighter`, `darker`, `shorter`, `longer`, `rougher`, `smoother`, `higher` or `lower`. |
@@ -501,7 +501,7 @@ Table: Arguments of library.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | true or false | No |  |  |  |
+| `on` | true or false | No |  |  | On or off. |
 
 See also: [`library.hush`](cmd-view.md#library-hush), [`library.keep`](cmd-view.md#library-keep), [`library.use`](cmd-view.md#library-use).
 
@@ -518,7 +518,7 @@ Table: Arguments of library.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id, as `library.find` gives it, or its name when only one thing has that name. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `pad` | whole number | No |  |  | Put the sound on this pad of a drum track, counted from 0. |
 | `clip` | whole number | No |  |  | Put a recording in the place of this clip of an audio track, counted from 0. |
 | `add` | true or false | No |  |  |  |

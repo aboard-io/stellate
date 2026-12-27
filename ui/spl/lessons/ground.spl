@@ -21,13 +21,13 @@ step("Hold still")
 track.select track=3
 preset.load for="patch" name="Tonewheel organ, model" track=3
 track.rename track=3 value="MELODY"
-note.add notes=[{s: 0, n: 65, l: 16, v: 80}]
+note.add notes=[[0, "F4", 16, 80]]
 say "In Purcell's Dido's Lament the bass falls by half steps. Hear wider gaps here."
 say "The organ holds F. Which bass note makes that F feel most at rest?"
 
 step("Lean into the last beat")
 note.edit note=0 length=12
-note.add notes=[{s: 12, n: 64, l: 4, v: 76}]
+note.add notes=[[12, "E4", 4, 76]]
 say "F falls to E over the A. Try BACK and then NEXT to compare the two endings."
 
 step("Your melody")

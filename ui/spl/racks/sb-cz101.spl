@@ -116,4 +116,4 @@ design.whole id="cz101"
 play(r, 2000)
 patch.value key="gain" value=0.00
 pattern.length value=16
-note.add notes=[{s: 0, n: 52, l: 4, v: 100}, {s: 4, n: 55, l: 4, v: 100}, {s: 8, n: 59, l: 4, v: 100}, {s: 12, n: 64, l: 4, v: 100}]
+note.add notes=[[0, "E3", 4], [4, "G3", 4], [8, "B3", 4], [12, "E4", 4]]

@@ -69,7 +69,7 @@ Table: Arguments of changes.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, from 0 to 31. |
 
 Needs: an open chord lesson.
 
@@ -125,7 +125,7 @@ Table: Arguments of changes.move
 | --- | --- | --- | --- | --- | --- |
 | `voice` | whole number | No |  |  | The note to move, counting from zero. Omit it to move the chord. |
 | `by` | whole number | Yes |  |  | How far to move, up to 12 semitones in either direction. Negative numbers move down. |
-| `place` | whole number | No |  |  |  |
+| `place` | whole number | No |  |  | The chord position, counting from zero. Leave it out to use the selection. |
 | `scale` | true or false | No |  |  | Set to true to move a whole chord in scale steps. |
 
 Needs: an open chord lesson.
@@ -167,7 +167,7 @@ Table: Arguments of changes.partial
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `partial` | whole number | Yes |  |  |  |
+| `partial` | whole number | Yes |  |  | The partial number, from 1 to 16. |
 
 Needs: an open chord lesson.
 
@@ -188,7 +188,7 @@ Table: Arguments of changes.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `word` | string | Yes |  |  | A Roman numeral such as IV or V7. |
-| `place` | whole number | No |  |  |  |
+| `place` | whole number | No |  |  | The chord position, counting from zero. Leave it out to use the selection. |
 
 Needs: an open chord lesson.
 
@@ -208,7 +208,7 @@ Table: Arguments of changes.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `place` | whole number | Yes |  |  |  |
+| `place` | whole number | Yes |  |  | The chord position, counting from zero. |
 
 Needs: an open chord lesson.
 
@@ -248,7 +248,7 @@ Table: Arguments of changes.version
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `version` | whole number | Yes |  |  |  |
+| `version` | whole number | Yes |  |  | The version to hear, counting from zero. |
 
 Needs: an open chord lesson.
 

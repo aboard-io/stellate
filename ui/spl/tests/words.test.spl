@@ -12,7 +12,7 @@ end
 def worked_out()
   return ["passage", "chordstep", "onpart", "earstep", "mixstep", "named", "drums", "pitched", "slider",
     "steps", "choice", "field",
-    "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube"]
+    "setting", "knob", "toggle", "xypad", "stepgrid", "wavecube", "because"]
 end
 
 def words()

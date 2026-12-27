@@ -57,7 +57,7 @@ Table: Arguments of fourth.add
 | `x` | number | No |  |  | Millimetres from the left of the plate, to lay it down with nothing to turn it. |
 | `y` | number | No |  |  | Millimetres from the top. |
 | `to` | number | No |  |  | For a hammer, the direction its drum or bell lies in, in degrees. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 > **Note:** A plate holds 16 parts. Of these, 4 can be discs, 4 hammers, 2 step wheels, 2 adders and 1 a chord cam.
 
@@ -87,7 +87,7 @@ Table: Arguments of fourth.bare
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | No |  |  | The disc, by its number. Leave it out for all. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="lullaby"
@@ -115,7 +115,7 @@ Table: Arguments of fourth.chain
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The adder, by its number. |
 | `from` | whole number | No |  |  | The part the chain comes from. Leave it out to take the chain off. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="apart"
@@ -142,7 +142,7 @@ Table: Arguments of fourth.choose
 | --- | --- | --- | --- | --- | --- |
 | `control` | string | Yes |  |  | `scale`. |
 | `value` | string | No |  |  | A scale's name, such as `MINOR`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="lullaby"
@@ -216,7 +216,7 @@ Table: Arguments of fourth.move
 | `turn` | number | No |  |  | Where on the turn, from 0 to 1. |
 | `tongue` | whole number | No |  |  | The tine. The lowest is 0 and the highest 24, a step of the scale apart. |
 | `high` | number | No |  |  | How high it stands, 0.04 to 0.4 mm. A higher pin plays louder, and lifts the comb more. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -246,7 +246,7 @@ Table: Arguments of fourth.pin
 | `turn` | number | Yes |  |  | Where on the turn, from 0 to 1. |
 | `tongue` | whole number | No |  |  | The tine. The lowest is 0 and the highest 24, a step of the scale apart. |
 | `high` | number | No |  |  | How high it stands, 0.04 to 0.4 mm. A higher pin plays louder, and lifts the comb more. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -280,7 +280,7 @@ Table: Arguments of fourth.place
 | `x` | number | No |  |  | Millimetres from the left of the plate, to lay it down with nothing to turn it. |
 | `y` | number | No |  |  | Millimetres from the top. |
 | `to` | number | No |  |  | For a hammer, the direction its drum or bell lies in, in degrees. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -320,7 +320,7 @@ Table: Arguments of fourth.print
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 Needs: a pin that is heard, and room for two tracks.
 
@@ -341,7 +341,7 @@ Table: Arguments of fourth.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | map | Yes |  |  | The whole state, as `song.labs.fourth` holds it. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.put value={ scale: "MINOR", parts: [{ id: 2, kind: "pins", teeth: 15, by: 1, at: 45, low: 48, pins: [{ id: 1, turn: 0, tongue: 7, high: 0.3 }] }] }
@@ -369,7 +369,7 @@ Table: Arguments of fourth.restep
 | `step` | whole number | Yes |  |  | The step, by its number, which it keeps while it is in the cam. |
 | `turn` | number | No |  |  | Where on the turn, from 0 to 1. |
 | `high` | number | No |  |  | How far the hammer falls, 0.04 to 0.4 mm. A longer fall hits harder and is heavier to lift. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -396,7 +396,7 @@ Table: Arguments of fourth.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `control` | string | Yes |  |  | The control, by its name. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 | `value` | number | Yes |  |  | A number in that control's own unit. 1 is on and 0 is off. |
 
 ```spl alone
@@ -424,7 +424,7 @@ Table: Arguments of fourth.sound
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The hammer, by its number. |
 | `value` | string | No |  |  | `drum`, `bell` or `block`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -453,7 +453,7 @@ Table: Arguments of fourth.stairs
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The chord cam, by its number. |
 | `value` | string | Yes |  |  | 2 to 8 numbers from -12 to 12, each a move in steps of the scale. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -484,7 +484,7 @@ Table: Arguments of fourth.step
 | `part` | whole number | Yes |  |  | The hammer, by its number. |
 | `turn` | number | Yes |  |  | Where on the turn, from 0 to 1. |
 | `high` | number | No |  |  | How far the hammer falls, 0.04 to 0.4 mm. A longer fall hits harder and is heavier to lift. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -526,7 +526,7 @@ Table: Arguments of fourth.take
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The part, by its number. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="lullaby"
@@ -553,7 +553,7 @@ Table: Arguments of fourth.unpin
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The disc, by its number. |
 | `pin` | whole number | Yes |  |  | The pin, by its number, which it keeps while it is in the disc. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -581,7 +581,7 @@ Table: Arguments of fourth.unstep
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The hammer, by its number. |
 | `step` | whole number | Yes |  |  | The step, by its number, which it keeps while it is in the cam. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="empty"
@@ -608,7 +608,7 @@ Table: Arguments of fourth.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | `lullaby`, `tune`, `beat`, `three`, `apart`, `five` or `empty`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
 fourth.use value="beat"

@@ -51,7 +51,7 @@ Table: Commands on this page
 | [`voice.own.hi`](#voice-own-hi) | Sets the highest note of the voice's range. |
 | [`voice.own.jitter`](#voice-own-jitter) | Sets how much the pitch shakes from one vibration to the next, as in a rough or tired voice. |
 | [`voice.own.keep`](#voice-own-keep) | Chooses what happens to a note outside the voice's range. |
-| [`voice.own.len`](#voice-own-len) | The voice's own throat, in cm. Shorter sounds smaller and higher. |
+| [`voice.own.length`](#voice-own-length) | Sets the length of the voice's own throat. |
 | [`voice.own.lo`](#voice-own-lo) | Sets the lowest note of the voice's range. |
 | [`voice.own.nasal`](#voice-own-nasal) | Gives the voice a nasal sound of its own, which adds to `voice.nasal`. |
 | [`voice.own.press`](#voice-own-press) | Pushes the voice as in a belt, a shout or a scream. |
@@ -332,7 +332,7 @@ Table: Arguments of voice.engine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 0 to 6 |  | 0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. 6 SINGER, one woman or one man, learned from recordings. The voice type says which. |
 
 Needs: a VOICE operator.
@@ -566,6 +566,15 @@ Table: Arguments of voice.keep
 
 Needs: a VOICE operator.
 
+```spl alone
+track.select track=6
+op.kind operator=0 type="VOICE"
+voice.own.length value=13
+voice.keep value="SMALL TENOR"
+```
+
+The song does not change.
+
 See also: [`preset.load`](cmd-sound.md#preset-load), [`voice.type`](cmd-voice.md#voice-type), [`sound.keep`](cmd-sound.md#sound-keep).
 
 ## voice.leg
@@ -580,7 +589,7 @@ Table: Arguments of voice.leg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg, counted from 0. |
 | `steps` | whole number | Yes |  |  | The number of steps, each 6 percent of the time. Less than 0 makes the leg shorter. |
 
 Needs: a VOICE operator with a path.
@@ -652,7 +661,7 @@ voice.length value=14.5
 song.tracks[6].patch.ops[0].len: was 0, now 14.5
 ```
 
-See also: [`voice.type`](cmd-voice.md#voice-type).
+See also: [`voice.own.length`](cmd-voice.md#voice-own-length), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.mixed
 
@@ -936,7 +945,7 @@ voice.own.cubeReg value=7
 song.tracks[6].patch.ops[0].voice: added a map
 ```
 
-See also: [`voice.engine`](cmd-voice.md#voice-engine).
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.own.length`](cmd-voice.md#voice-own-length).
 
 ## voice.own.fewest
 
@@ -1134,21 +1143,33 @@ song.tracks[6].patch.ops[0].voice: added a map
 
 See also: [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.hi`](cmd-voice.md#voice-own-hi).
 
-## voice.own.len
+## voice.own.length
 
 ```text
-voice.own.len value=NUMBER
+voice.own.length value=NUMBER
 ```
 
-The voice's own throat, in cm. Shorter sounds smaller and higher.
+Sets the length of the voice's own throat. It reaches further than `voice.length`, down to a small animal and up to a giant.
 
-Table: Arguments of voice.own.len
+Table: Arguments of voice.own.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 8 to 30 | 17.5 |  |
+| `value` | number | Yes | 8 to 30 cm | 17.5 | The length. |
 
-See also: [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.nasal`](cmd-voice.md#voice-own-nasal).
+Needs: a VOICE operator.
+
+```spl alone
+track.select track=6
+op.kind operator=0 type="VOICE"
+voice.own.length value=13
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.length`](cmd-voice.md#voice-length), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.own.lo
 
@@ -1826,7 +1847,7 @@ Speaks the words of the selected track's pattern once, aloud.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D4", 4]]
 words.set notes=[0, 1] syllables=[{w: "hel-"}, {w: "lo"}]
 voice.say
 ```
@@ -1932,7 +1953,7 @@ Table: Arguments of voice.singerEngine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `singer` | whole number | Yes |  |  |  |
+| `singer` | whole number | Yes | 0 to 3 |  | The singer, counted from 0. |
 | `value` | whole number | Yes | 0 to 5 |  | The engine, 0 to 5, as in `voice.engine`. The number of the whole choir's engine makes the singer follow it again. |
 
 Needs: a VOICE operator.
@@ -1962,7 +1983,7 @@ Table: Arguments of voice.singers
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 1 to 8 |  | The number of singers. |
 
 Needs: a VOICE operator.
@@ -2083,7 +2104,7 @@ Table: Arguments of voice.style
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 0 to 9 |  | 0 CLASSICAL, 1 POP, 2 INTIMATE, 3 BELT, 4 SOUL, 5 ROCK, 6 TUNED, 7 COUNTRY, 8 FLAT, 9 SPOKEN. FLAT and SPOKEN speak the words. |
 
 Needs: a VOICE operator.
@@ -2112,7 +2133,7 @@ Table: Arguments of voice.sung
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, from 0. |
 | `as` | string | No |  |  | The way she phrases: SONG, FOLK, PATTER or POPULAR. Without it, FOLK. |
 | `most` | whole number | No |  |  | The highest note that she sings. The notes over it go down an octave. Without it, every note stays. |
 
@@ -2173,7 +2194,7 @@ Table: Arguments of voice.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 | `value` | number | Yes | 0 to 38 |  | The voice, by its number, counted from 0: 0 BASS, 1 TENOR, 2 ALTO, 3 SOPRANO, 4 ROBOT, 5 WHISPER, and so on. |
 
 Needs: a VOICE operator. Changes: the voice type, the length of the throat, and every value that the `voice.own` commands set.
@@ -2186,7 +2207,7 @@ voice.type value=2
 
 The song does not change.
 
-See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`preset.load`](cmd-sound.md#preset-load).
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`voice.own.length`](cmd-voice.md#voice-own-length), [`preset.load`](cmd-sound.md#preset-load).
 
 ## voice.vib
 

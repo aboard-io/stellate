@@ -70,14 +70,14 @@ setup(4, 0, "RISER", 34.1, [20, 0, 40])
 preset.load for="patch" name="Riser" track=4
 pattern.name value="RISE"
 pattern.length value=64
-note.add notes=[{s: 0, n: 57, l: 64, v: 90}]
+note.add notes=[[0, "A3", 64, 90]]
 
 # ---- the choir: ooh, ah, a note a bar
 setup(5, 0, "CHOIR", 17.6, [20, 20, 60])
 preset.load for="patch" name="Chorus of women, sung" track=5
 pattern.name value="AAH"
 pattern.length value=64
-note.add notes=[{s: 0, n: 81, l: 15, v: 80}, {s: 16, n: 84, l: 15, v: 80}, {s: 32, n: 76, l: 15, v: 80}, {s: 48, n: 81, l: 15, v: 80}]
+note.add notes=[[0, "A5", 15, 80], [16, "C6", 15, 80], [32, "E5", 15, 80], [48, "A5", 15, 80]]
 for w in ["ooh", "ah", "ooh", "ah"] as i
   note.word note=i value=w
 end

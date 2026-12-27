@@ -272,7 +272,7 @@ Line 1: Here a : is wanted
 
 ## Reading a part
 
-Square brackets read a part by its place or its name. A dot reads a part of a map by its name.
+Square brackets read a part by its place or its name. A dot reads a part by its name.
 
 Table: Reading a part
 
@@ -280,9 +280,20 @@ Table: Reading a part
 | --- | --- | --- | --- |
 | `x[2]` | The third item | The part with the name `2` | The third character |
 | `x[-1]` | The last item | The part with the name `-1` | `none` |
-| `x["name"]` | `none` | The part with that name | `none` |
-| `x.name` | `none` | The part with that name | `none` |
+| `x["BASS"]`, `x.BASS` | The first item that is a map with the `name` `"BASS"` | The part with that name | `none` |
 | `x.length` | The number of items | The part with the name `length` | `none` |
+
+Tracks, scenes, patterns and presets are maps with a `name`, so each is found by it. Small and capital letters are the same here.
+
+```spl alone
+say song.tracks["BASS"].mode
+say song.tracks["bass"].patterns[0].len
+```
+
+```result
+1
+16
+```
 
 Use [`len`](ref/functions.md#len) for a length. It works on all three.
 

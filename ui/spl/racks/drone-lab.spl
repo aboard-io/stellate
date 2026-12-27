@@ -8,4 +8,4 @@ use "classics"
 track.select track=1
 drone_lab(rack("DRONE LAB"), "cab55", {})
 pattern.length value=64
-note.add notes=[{s: 0, n: 45, l: 62, v: 96}]
+note.add notes=[[0, "A2", 62, 96]]

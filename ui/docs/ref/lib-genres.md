@@ -1911,7 +1911,7 @@ Returns: `none`.
 ```spl alone
 use "genres"
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 96}, {s: 8, n: 67, l: 4, v: 96}]
+note.add notes=[[0, "C4", 4, 96], [8, "G4", 4, 96]]
 fromsong()
 tempo(140, 0)
 design.genre.make

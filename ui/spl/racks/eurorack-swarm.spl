@@ -27,5 +27,5 @@ turn("STATE FILTER", "c1a", "b", 3)
 play(r, 1100)
 patch.value key="gain" value=-5.70
 pattern.length value=32
-note.add notes=[{s: 0, n: 45, l: 14, v: 92}, {s: 0, n: 57, l: 14, v: 88}, {s: 0, n: 60, l: 14, v: 88}, {s: 0, n: 64, l: 14, v: 88}, {s: 16, n: 41, l: 14, v: 92}, {s: 16, n: 57, l: 14, v: 88}, {s: 16, n: 60, l: 14, v: 88}, {s: 16, n: 65, l: 14, v: 88}]
-say f"SWARM CASE: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 14, 92], [0, "A3", 14, 88], [0, "C4", 14, 88], [0, "E4", 14, 88], [16, "F2", 14, 92], [16, "A3", 14, 88], [16, "C4", 14, 88], [16, "F4", 14, 88]]
+say f"SWARM CASE: {song.micro[-1].cost} cycles"

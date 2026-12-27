@@ -49,7 +49,7 @@
     "value": "The name of the groove. A groove of yours with the same name is replaced."
    },
    "changes": "the presets of this browser, not the song",
-   "example": "track.select track=0\nnote.add notes=[{s: 0, n: 36}, {s: 4, n: 38}, {s: 8, n: 36}, {s: 12, n: 38}]\ngroove.save value=\"PLAIN BEAT\"",
+   "example": "track.select track=0\nnote.add notes=[[0, \"KICK\"], [4, \"SNARE\"], [8, \"KICK\"], [12, \"SNARE\"]]\ngroove.save value=\"PLAIN BEAT\"",
    "see": [
     "library.keep",
     "preset.load"

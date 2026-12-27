@@ -86,7 +86,7 @@ def and_list(words)
   if len(words) < 2
     return join(words, "")
   end
-  return join(slice(words, 0, len(words) - 1), ", ") + f" and {words[len(words) - 1]}"
+  return join(slice(words, 0, len(words) - 1), ", ") + f" and {words[-1]}"
 end
 
 def counts(g, steps)

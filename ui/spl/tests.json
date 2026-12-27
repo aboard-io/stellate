@@ -378,7 +378,7 @@
  ],
  "tests/commands.test": [
   "a tempo is the tempo, and nothing else",
-  "a tempo out of reach goes to the nearest there is",
+  "a tempo out of reach is refused, with how far it goes",
   "a command that cannot run says so",
   "any tempo from 1 to 1000 is kept"
  ],
@@ -415,6 +415,11 @@
   "a function kept in a loop's variable can be called",
   "a loop's variable that holds no function hides no function of that name",
   "a library's functions are used by name, or under a name of their own",
+  "a note is written as a row: its step, its pitch, its length, its velocity, and what else",
+  "a drum is written by its pad's name",
+  "notes that were read are written back as they are",
+  "a thing in a list is found by its name",
+  "a note that is no note is refused, by its number",
   "what a thing cannot do is said, with what it was given",
   "a..b wants numbers wherever it stands",
   "changing one list leaves its copy alone",

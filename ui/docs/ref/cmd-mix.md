@@ -108,7 +108,7 @@ Table: Arguments of fx.boost
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 | `value` | number | Yes | 0 to 24 |  | The boost in dB. 0 is none. |
 
 Changes: the field `boost` of the effect.
@@ -136,7 +136,7 @@ Table: Arguments of fx.div
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 | `value` | number | Yes | a name in the list |  | The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32. |
 
 Needs: an effect with sync on. Turn it on with `fx.sync`.
@@ -164,7 +164,7 @@ Table: Arguments of fx.feed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 | `value` | number | Yes | 0 to 100 |  | The amount in percent. |
 
 Needs: another effect after this one. `fx.order` sets the order.
@@ -191,7 +191,7 @@ Table: Arguments of fx.init
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 
 ```spl alone
 fx.init effect=1
@@ -245,8 +245,8 @@ Table: Arguments of fx.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `setting` | whole number | Yes |  |  |  |
-| `effect` | whole number | Yes |  |  |  |
+| `setting` | whole number | Yes |  |  | The setting, counted from 0. There are 4, and SPACE has 3. |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 | `value` | number | Yes | 0 to 100 |  | The value, from 0 to 100. |
 
 > **Note:** For HALL and SHIMMER, the first setting is the size. HALL then has PRE-DELAY, DAMPING and WIDTH.
@@ -278,7 +278,7 @@ Table: Arguments of fx.ret
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 | `value` | number | Yes | 0 to 100 |  | The level in percent. |
 
 ```spl alone
@@ -324,7 +324,7 @@ Table: Arguments of fx.sync
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 
 Needs: an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER or PHASER.
 
@@ -351,7 +351,7 @@ Table: Arguments of fx.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
+| `effect` | whole number | Yes |  |  | The shared effect: 0 is A, 1 is B and 2 is C. |
 | `value` | whole number or string | Yes |  |  | The effect, by name or by its place in the list, counted from 0. |
 
 ```spl alone
@@ -377,7 +377,7 @@ Table: Arguments of mix.ab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mix` | whole number | Yes |  |  |  |
+| `mix` | whole number | Yes |  |  | The mix to hear: 0 is A and 1 is B. |
 
 > **Note:** The mix that you leave is kept as you left it.
 
@@ -427,7 +427,7 @@ Table: Arguments of mix.aging
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes | tape, film, disc, digital, machines, motion, room |  | The kind of gear: `"tape"`, `"film"`, `"disc"`, `"digital"`, `"machines"`, `"motion"` or `"room"`. With no track, `"room"` makes a room, and any other makes a tape echo. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track. Without it, the first send effect is changed. |
 
 Needs: a track with a free insert, when `t` is given. Changes: the inserts of the track, or the first send effect.
 
@@ -1294,7 +1294,7 @@ Needs: a track that sings words.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 8}] words="stay"
+note.add notes=[[0, "C4", 8]] words="stay"
 op.kind operator=0 type="VOICE"
 mix.voiceRoom
 ```

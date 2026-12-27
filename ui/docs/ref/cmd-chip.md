@@ -79,8 +79,8 @@ Table: Arguments of chip.bar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `macro` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `macro` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `step` | whole number | Yes |  |  | The tick, counted from 0. |
 | `value` | number | Yes | as in `chip.set` |  | The new value, in the range of the macro. |
 
 Needs: a macro that has the tick.
@@ -131,7 +131,7 @@ Table: Arguments of chip.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `macro` | whole number | Yes |  |  |  |
+| `macro` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
 
 Needs: a macro with a tick.
 
@@ -161,7 +161,7 @@ Table: Arguments of chip.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `macro` | whole number | Yes |  |  |  |
+| `macro` | whole number | Yes |  |  | 0 ARP or 1 PITCH. |
 | `value` | number | Yes | 0 REL, 1 FIXED |  | For ARP, 0 counts semitones over the note and 1 plays fixed keys. For PITCH, 0 adds the cents on each tick and 1 sets them. |
 
 Needs: a chip on the sound.
@@ -196,7 +196,7 @@ Table: Arguments of chip.op
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | No | 1 to 5 |  | The voice: 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ. Without it, 1. |
 
 ```spl alone
@@ -224,7 +224,7 @@ Table: Arguments of chip.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `place` | whole number | Yes |  |  |  |
+| `place` | whole number | Yes |  |  | The tick, counted from 0. |
 | `x` | number | Yes |  |  | The place along X, 0 to 127. |
 | `y` | number | Yes |  |  | The place along Y, 0 to 127. |
 | `z` | number | Yes |  |  | The place along Z, 0 to 127. |
@@ -259,7 +259,7 @@ Table: Arguments of chip.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `macro` | whole number | Yes |  |  |  |
+| `macro` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
 | `key` | string | Yes |  |  | `"loop"` for the tick that the macro goes back to at its end. `"rel"` for the tick where it waits while the key is down. |
 | `value` | number | Yes | -1 to the last tick |  | The tick, counted from 0. -1 turns the point off. |
 
@@ -373,10 +373,10 @@ Table: Arguments of chip.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `macro` | whole number | Yes |  |  |  |
-| `values` | list | Yes |  |  |  |
+| `macro` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `values` | list | Yes |  |  | The values, one for each tick, up to 64. |
 | `loop` | whole number | No |  |  | The tick that the macro goes back to at its end, counted from 0. Without it, the macro stops on the last value. |
-| `release` | whole number | No |  |  |  |
+| `release` | whole number | No |  |  | The tick where it waits while the key is down. Without it, there is no wait. |
 | `mode` | whole number | No | 0 or 1 |  | The mode of ARP or PITCH, as in `chip.mode`. Without it, 0. |
 
 Needs: a chip on the sound.
@@ -439,8 +439,8 @@ Table: Arguments of chip.tick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `macro` | whole number | Yes |  |  |  |
-| `by` | whole number | Yes |  |  |  |
+| `macro` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `by` | whole number | Yes |  |  | 1 adds a tick, -1 removes one. |
 
 Needs: a chip on the sound. A macro has up to 64 ticks.
 
@@ -470,7 +470,7 @@ Table: Arguments of chip.unplace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `place` | whole number | Yes |  |  |  |
+| `place` | whole number | Yes |  |  | The tick, counted from 0. |
 
 Needs: two ticks or more in the CUBE macros.
 
@@ -543,7 +543,7 @@ Table: Arguments of chip.voice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | number | Yes | 0 OFF, 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ |  | 0 OFF, 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ. |
 
 Needs: a chip on the sound.
@@ -606,7 +606,7 @@ Table: Arguments of chip.wave
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `wave` | whole number | Yes |  |  |  |
+| `wave` | whole number | Yes | 0 to 7 |  | The wave, counted from 0. One past the last adds a wave. |
 
 Needs: a chip on the sound.
 
@@ -634,7 +634,7 @@ Table: Arguments of chip.wram
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes | 0 to 31 |  | The step of the wave, counted from 0. |
 | `value` | number | Yes | 0 to 15 |  | The height. |
 
 Needs: a chip on the sound. It is heard with a WAVE voice.
@@ -715,7 +715,7 @@ Table: Arguments of drv.ops
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes | 0 to 4 |  | The operator: 0 for A to 3 for D, or 4 for every one that the table can change. |
 | `tab` | whole number | Yes | 1 or 2 |  | The table: 1 WAVE or 2 PULSE. |
 
 Needs: an operator that plays a plain chip wave, as `chip.op` makes it.
@@ -791,7 +791,7 @@ Table: Arguments of drv.row.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `kind` | whole number | Yes |  |  |  |
+| `kind` | whole number | Yes | 0 to 2 |  | 0 adds a row like the one before it. 1 adds a loop back to the first row. 2 adds an end, which holds the last row. |
 | `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
 Needs: fewer than 32 rows in the table.
@@ -822,8 +822,8 @@ Table: Arguments of drv.row.flag
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `flag` | whole number | Yes |  |  |  |
-| `row` | whole number | Yes |  |  |  |
+| `flag` | whole number | Yes | 1, 2, 4 or 8 |  | 1 syncs the wave to the operator before. 2 is ring modulation with the operator before. 4 holds the wave at zero. 8 mutes the row while the wave runs on. |
+| `row` | whole number | Yes |  |  | The row, counted from 0. |
 
 Needs: a row in the WAVE table.
 
@@ -881,7 +881,7 @@ Table: Arguments of drv.row.sel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `row` | whole number | Yes |  |  |  |
+| `row` | whole number | Yes |  |  | The row, counted from 0. |
 | `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
 Needs: a row in the table.
@@ -908,7 +908,7 @@ Table: Arguments of drv.row.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `row` | whole number | Yes |  |  |  |
+| `row` | whole number | Yes |  |  | The row, counted from 0. |
 | `key` | string | Yes |  |  | `"v"` for the value, `"t"` for the number of ticks, `"m"` for the mode, or `"r"` for the resonance in the FILTER table. |
 | `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 | `value` | number | Yes | depends on the key |  | The new value. |

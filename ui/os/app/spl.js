@@ -9,10 +9,34 @@ const A = window.S88App;
 const U = window.S88State.U;
 const P = window.S88Spl;
 
+// What a person calls a thing that a command calls by another word. (one that no word leads to is left without a guess)
+const MEANS = /** @type {Record<string, string>} */ (Object.assign(Object.create(null), { tempo: 'song.bpm', speed: 'song.bpm', volume: 'track.level', loudness: 'track.level', fader: 'track.level', gain: 'track.level',
+  metre: 'song.meter', meter: 'song.meter', signature: 'song.meter', panning: 'track.pan', instrument: 'preset.load', preset: 'preset.load', patch: 'preset.load', synth: 'preset.load',
+  notes: 'note.add', melody: 'phrase.put', phrase: 'phrase.put', chord: 'chord.add', chords: 'chord.add', reverb: 'insert.add', effect: 'insert.add', delay: 'insert.add', echo: 'insert.add', verse: 'section.add', chorus: 'section.add', bars: 'section.bars', record: 'transport.rec', drum: 'track.drums', drums: 'track.drums' }));
+const VERBS = /^(set|get|put|add|new|make|create|change|do|to)$/;
+/** the command one word is for: one that ends in it (level: track.level), the song's before a track's and so on */
+const forWord = (/** @type {string} */ w) => {
+  if (VERBS.test(w)) return '';
+  for (const family of ['song', 'track', 'transport', 'pattern', 'section', 'note', 'phrase', 'chord']) if (host.has(family + '.' + w)) return family + '.' + w;
+  return MEANS[w] && host.has(MEANS[w]) ? MEANS[w] : '';
+};
+/** the command that some words are for (tempo: song.bpm), or '' @param {string[]} words */
+const meant = words => words.map(w => forWord(w.toLowerCase())).reverse().find(Boolean) || '';
+/** a command for one there is not: its family's with nearly that name, what its words are for, or the nearest in letters @param {string} id */
+const instead = id => {
+  const all = C.all().map(c => c.id).filter(host.has), [family, ...rest] = id.split('.'), last = rest.join('.');
+  const ours = all.filter(x => x.startsWith(family + '.')).map(x => x.slice(family.length + 1));
+  const near = last && (ours.find(x => last.length > 2 && (x.startsWith(last) || last.startsWith(x))) || P.nearby(last, ours));
+  if (near) return family + '.' + near;
+  const put = VERBS.test(last) && ['add', 'put'].find(x => ours.includes(x)); if (put) return family + '.' + put;
+  const by = meant([family, last]); if (by) return by;
+  return ours.length ? '' : P.nearby(id, all);
+};
 // a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check
 /** @param {string} id @param {Record<string, any>} a */
 const named = (id, a) => {
+  if ((id === 'note.add' || id === 'notes.put') && Array.isArray(a.notes)) { const t = M.song.tracks[U.track]; return { ...a, notes: P.notesOf(a.notes, t?.mode === 3 ? (t.kit || []).map(p => p.name) : null) }; }
   if (typeof a.value !== 'string') return a;
   const times=A.durationWords.get(id);
   if (times) {
@@ -41,7 +65,13 @@ const notNumber = (id, a) => {
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
   song: () => M.song,
-  suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
+  meant,
+  /** what a command is given with no name before it, and how to write it @param {string} id @param {string} said */
+  unnamed: (id, said) => {
+    const args = A.splArgs(id), one = args.find(([k]) => k === 'value') || args.find(([, type]) => !type.endsWith('?')) || args[0];
+    return one ? id + ' is given its ' + one[0] + ' by name: ' + id + ' ' + one[0] + '=' + said : id + ' takes nothing';
+  },
+  suggest: instead,
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
   inspect: (id, keys) => (checked ||= P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([word]) => word) : null, () => A.splCommands()))(id, keys),
   args: C.given,
@@ -50,7 +80,7 @@ const host = {
       const error=A.lossIssue(args.key,args.value);
       if (error) return [error];
     }
-    const values=named(id,args);
+    /** @type {any} */ let values; try { values=named(id,args); } catch (e) { return [/** @type {Error} */ (e).message]; }
     if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
     const bad=C.sayArgs(id,values);
     if (bad.length) return bad;

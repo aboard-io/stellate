@@ -75,7 +75,8 @@ async function collect() {
   // ---- commands
   F.commands = C.all().filter(c => !leaving(c.id)).map(c => { const spl = A.splHost.has(c.id), ctx = C.ctx(); let label = '', tip = ''; try { label = C.labelOf(c.id, {}); tip = C.tipOf(c.id, {}); } catch (e) { /* it needs its arguments */ }
     const range = (() => { try { return c.value ? C.range(c.id, {}) : null; } catch (e) { return null; } })(); void ctx;
-    return { id: c.id, page: pageOfCommand(c.id), spl, label: /undefined|NaN/.test(label) ? '' : label, tip: /undefined|NaN/.test(tip) ? '' : tip, args: spl ? A.splArgs(c.id) : Object.entries(c.args || {}), scope: c.scope || '', keys: c.keys || null, range, value: c.value || null, confirm: !!c.confirm, needs: !!c.needs }; });
+    return { id: c.id, page: pageOfCommand(c.id), spl, label: /undefined|NaN/.test(label) ? '' : label, tip: /undefined|NaN/.test(tip) ? '' : tip, args: spl ? A.splArgs(c.id) : Object.entries(c.args || {}), names: Object.fromEntries(Object.keys(c.args || {}).map(k => [w.S88C.wordOf(c.id, k), k])),
+      tips: Object.fromEntries(Object.keys(c.args || {}).map(k => [w.S88C.wordOf(c.id, k), w.S88C.aboutArg(c.id, k)?.tip])), scope: c.scope || '', keys: c.keys || null, range, value: c.value || null, confirm: !!c.confirm, needs: !!c.needs }; });
   // ---- the language
   F.keywords = Spl.KEYWORDS; F.functions = Spl.FUNCS;
   // ---- the libraries: each function with its inputs and the comment above it

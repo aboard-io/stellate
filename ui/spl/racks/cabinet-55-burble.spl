@@ -33,5 +33,5 @@ patch(c.rev.out, r.out)
 play(r, 900)
 patch.value key="gain" value=7.00
 pattern.length value=16
-note.add notes=[{s: 0, n: 40, l: 16, v: 110}]
-say f"CABINET 55 BURBLE: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "E2", 16, 110]]
+say f"CABINET 55 BURBLE: {song.micro[-1].cost} cycles"

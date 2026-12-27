@@ -154,7 +154,7 @@ def op_stacc(ns, v, ctx)
     onsets = ctx.onsets
   else
     for nt in s
-      if len(onsets) == 0 or nt.t > onsets[len(onsets) - 1] + 0.000001
+      if len(onsets) == 0 or nt.t > onsets[-1] + 0.000001
         push(onsets, nt.t)
       end
     end

@@ -160,7 +160,7 @@ Table: Arguments of group.drums
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | One drum track to send to the bus. Without it, every drum track that has no bus. |
 
 Needs: a drum track that goes to the master, and room for a group when the song has no drum bus. Changes: the groups, and the output of the drum tracks.
 
@@ -192,7 +192,7 @@ Table: Arguments of group.eq
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes | low, mid, midF, high, cut |  | `"low"`, `"mid"` and `"high"` are the gains of the three bands. `"midF"` is the frequency of the middle band, and `"cut"` is the low cut, which removes what is below it. |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For `"midF"`, 0 is 200 Hz and 127 is 8 kHz. For `"cut"`, 0 is off and 127 is 500 Hz. |
 
 ```spl alone
@@ -218,7 +218,7 @@ Table: Arguments of group.eqOn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 
 ```spl alone
 group.add
@@ -244,7 +244,7 @@ Table: Arguments of group.fbLoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | How much, in percent. 0 is none. |
 
 Needs: a group. Changes: the field `fbLoop` of the group.
@@ -273,7 +273,7 @@ Table: Arguments of group.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
@@ -299,7 +299,7 @@ Table: Arguments of group.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 
 ```spl alone
 group.add
@@ -324,7 +324,7 @@ Table: Arguments of group.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | whole number | Yes | 0, or a group after this one |  | 0 is the master. 1 is the first group, 2 the second, and so on. It is a group after this one. |
 
 Needs: a group. Changes: the field `out` of the group.
@@ -356,7 +356,7 @@ Table: Arguments of group.pan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
 
 ```spl alone
@@ -382,7 +382,7 @@ Table: Arguments of group.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 
 ```spl alone
 group.add
@@ -409,7 +409,7 @@ Table: Arguments of group.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | string | Yes |  |  | The new name. Only the first 16 characters are kept, and an empty name becomes GROUP. |
 
 ```spl alone
@@ -435,7 +435,7 @@ Table: Arguments of group.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 
 ```spl alone
 group.add
@@ -458,8 +458,8 @@ Table: Arguments of group.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
-| `send` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
+| `send` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
@@ -485,8 +485,8 @@ Table: Arguments of group.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
-| `send` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
+| `send` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
 
 ```spl alone
 group.add
@@ -511,7 +511,7 @@ Table: Arguments of group.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 
 ```spl alone
 group.add
@@ -559,7 +559,7 @@ Table: Arguments of group.vca
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  |  |
+| `bus` | whole number | Yes |  |  | The group, counted from 0. |
 | `value` | number | Yes | 0 to 200 |  | The level in percent. 100 leaves the tracks as they are. |
 
 Needs: a group, from `group.add`.
@@ -588,7 +588,7 @@ Table: Arguments of midi.clock
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `port` | whole number | Yes |  |  |  |
+| `port` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
 
 Changes: the setup of this computer, not the song.
 
@@ -635,7 +635,7 @@ Table: Arguments of midi.learn
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `at` | string | Yes |  |  | The place of the setting in the song, such as `"tracks.2.level"`. A knob of a studio or a rack on a track is written `"tracks.2.host:NAME"`. |
-| `controller` | whole number | Yes |  |  |  |
+| `controller` | whole number | Yes | −1 to 127 |  | The number of the controller. Below 0, the setting follows none. |
 
 ```spl alone
 midi.learn at="tracks.2.level" controller=20
@@ -661,8 +661,8 @@ Table: Arguments of midi.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `controller` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `controller` | whole number | Yes | 0 to 127 |  | The number of the controller. |
+| `value` | number | Yes | 0 to 127 |  | Where the controller is. |
 
 Needs: a setting that follows the controller.
 
@@ -742,7 +742,7 @@ Table: Arguments of midi.offset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `port` | whole number | Yes |  |  |  |
+| `port` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
 | `value` | number | No | -100 to 200 ms |  | The time in milliseconds. A negative number is earlier. Without it, 0. |
 
 Changes: the setup of this computer, not the song.
@@ -767,7 +767,7 @@ Table: Arguments of midi.port
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `port` | whole number | Yes |  |  |  |
+| `port` | whole number | Yes |  |  | The MIDI port, counted from 0: 0 is A, 1 is B, 2 is C and 3 is D. |
 | `value` | whole number | No |  |  | 0 is none, and the outputs of the computer follow from 1. A name works too. Without it, 0. |
 
 Changes: the setup of this computer, not the song.
@@ -828,7 +828,7 @@ Table: Arguments of plugin.bypass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 
 Needs: a plug-in, from `plugin.load`.
@@ -856,7 +856,7 @@ Table: Arguments of plugin.freeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
 | `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
@@ -887,7 +887,7 @@ Table: Arguments of plugin.load
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | No |  |  | The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place. |
 | `plugin` | map | Yes |  |  | The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`. |
 
@@ -914,7 +914,7 @@ Table: Arguments of plugin.macro
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `index` | whole number | Yes |  |  | The macro, from 0 to 7. |
 | `value` | number | Yes |  |  | The position of the knob, from 0 to 1. |
@@ -944,7 +944,7 @@ Table: Arguments of plugin.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 
 Needs: a plug-in, from `plugin.load`.
@@ -972,7 +972,7 @@ Table: Arguments of plugin.state
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
 | `state` | string | Yes |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
 
@@ -992,7 +992,7 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## track.add
 
 ```text
-track.add [mode=WHOLE] [kind=TEXT] [apart=TRUE]
+track.add [mode=WHOLE] [kind=TEXT] [apart=TRUE] [name=TEXT]
 ```
 
 Adds a track at the end of the song and selects it. Its name is its kind and its number, such as `POLY 8`.
@@ -1004,6 +1004,7 @@ Table: Arguments of track.add
 | `mode` | whole number | No | 0, 1, 3, 4 |  | The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, 3 is a drum track with eight pads, and 4 is an AUDIO track for recordings. |
 | `kind` | string | No | KEYS, DRUMS, VOICE |  | A track with a sound of its own ready: `"KEYS"` is a grand piano, `"DRUMS"` the drum kit the song has or eight pads, and `"VOICE"` a singer with words. It is used in place of `mode`. |
 | `apart` | true or false | No |  |  | `true` leaves the new track out of every scene, so no section plays it yet. |
+| `name` | string | No |  |  | What to call it. |
 
 Needs: fewer than 32 tracks in the song.
 
@@ -1034,7 +1035,7 @@ Table: Arguments of track.addFree
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `kind` | string | No |  |  |  |
+| `kind` | string | No |  |  | What its clips hold: `"MIDI"` for notes, `"AUDIO"` for recordings. |
 | `timeBase` | string | No |  |  | What its times are counted in: `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
 | `fps` | number | No |  |  | The frames in a second, for SMPTE. |
 | `name` | string | No |  |  | The name of the track. |
@@ -1098,8 +1099,8 @@ Table: Arguments of track.autoMode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `mode` | string | Yes |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
+| `mode` | string | Yes |  |  | `"READ"`, `"TOUCH"`, `"LATCH"` or `"WRITE"`. |
 
 ```spl alone
 track.autoMode track=0 mode="READ"
@@ -1123,8 +1124,8 @@ Table: Arguments of track.auxOut
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `output` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `output` | whole number | Yes |  |  | The output, 0 to 3: AUX OUT 1 to 4 in the rack. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 4 |  | 0 is the main output of the rack, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the output to it. |
 
 ```spl alone
@@ -1150,7 +1151,7 @@ Table: Arguments of track.bounceInPlace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `from` | whole number | No |  |  | First bar, counting from 1. |
 | `to` | whole number | No |  |  | Last bar to include, counting from 1. |
 
@@ -1170,7 +1171,7 @@ Table: Arguments of track.capture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `tempo` | string | No |  |  | Use "use", "half" or "double" for the suggested tempo, or "keep" to stay at the song tempo. |
 | `bar` | whole number | No |  |  | Where to start when stopped, counting from 0. Without it, the chosen part. |
 
@@ -1268,7 +1269,7 @@ Table: Arguments of track.drums
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `on` | true or false | No |  |  | `true` shows the rows and `false` hides them. Without it, the command changes from one to the other. |
 
 Needs: a track in DRUMS.
@@ -1291,7 +1292,7 @@ Table: Arguments of track.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track to copy. Without it, the selected one. |
 
 Needs: fewer than 32 tracks in the song.
 
@@ -1350,7 +1351,7 @@ Table: Arguments of track.eq
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes | low, lowF, mid, midF, midQ, high, highF, mid2, mid2F, mid2Q, top |  | `"low"`, `"mid"`, `"mid2"` and `"high"` are the gains of the four bands. `"lowF"`, `"midF"`, `"mid2F"` and `"highF"` are their frequencies. `"midQ"` and `"mid2Q"` are how narrow the two middle bands are. `"top"` is a high cut. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 127 |  | For a gain, 64 is 0 dB, 0 is -15 dB and 127 is +15 dB. For a frequency, 0 to 127 is 20 to 500 Hz for the low band, 200 Hz to 8 kHz for the middle ones and 1.5 to 16 kHz for the high one. For the high cut, 0 is off and 127 is 2 kHz. |
 
 Errors: `track.eq REFUSED` when `band` is not one of the names.
@@ -1378,7 +1379,7 @@ Table: Arguments of track.eqCut
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | 0 is off, 64 is 100 Hz and 127 is 500 Hz. |
 
 ```spl alone
@@ -1403,7 +1404,7 @@ Table: Arguments of track.eqOn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 track.eq track=2 band="low" value=50
@@ -1428,7 +1429,7 @@ Table: Arguments of track.follow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to 3: OFF, DEGREE, SEMITONE, CHORD TONES |  | 0 plays the notes as they are written. 1 moves them with the chord inside the scale. 2 transposes them by the root of the chord, and 3 moves each one to the nearest tone of the chord. |
 
 Errors: `A DRUM TRACK FOLLOWS NOTHING: ITS FOLLOW IS OFF` when a drum track is given 1 to 3.
@@ -1455,7 +1456,7 @@ Table: Arguments of track.freeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 
 This command has no example here. Rendering needs the open song and its recordings.
 
@@ -1539,7 +1540,7 @@ Table: Arguments of track.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `key` | string | Yes |  |  | The knob. In the Drone Lab, `v1.level` is the level of voice 1. `weight` is how long a change takes. `travel.store` keeps the sound as A to D. `travel.to` starts a move to one of them. |
 | `value` | number | Yes |  |  | The value, in the units of the knob. For `travel.store` and `travel.to`, 1 to 4 is A to D. |
 
@@ -1571,7 +1572,7 @@ Table: Arguments of track.knobs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `set` | map | Yes |  |  | The knobs, a map from the name of each to its value, as `track.knob` takes them. |
 
 Needs: a track whose instrument is a studio, with those knobs. Changes: the settings of the instrument.
@@ -1629,7 +1630,7 @@ Table: Arguments of track.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
@@ -1658,7 +1659,7 @@ Table: Arguments of track.lock
 | `pull` | number | No |  |  | How strongly pitch goes to the lines, 0 to 100. |
 | `grid` | number | No |  |  | The grid for time, in sixteenths, 0.25 to 16. |
 | `time` | number | No |  |  | How strongly the starts of marks go to the grid, 0 to 100. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -1713,7 +1714,7 @@ Table: Arguments of track.mic
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | Yes |  |  | The name of the microphone: `"Ribbon"`, `"Large condenser"`, `"Small omni"`, `"Stage dynamic"`, `"Carbon"` or `"Direct"`. `"OFF"` leaves the track to the console. |
 | `near` | number | No |  |  | How near the microphone is, 0 to 30. Without it, the distance the microphone is made for. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track. Without it, the selected track. |
 
 Changes: the field `mic` of the track, and the mix that follows from it.
 
@@ -1742,7 +1743,7 @@ Table: Arguments of track.midiCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 16 |  | The channel. 0 is off. |
 
 ```spl alone
@@ -1767,7 +1768,7 @@ Table: Arguments of track.midiLocal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Changes: the field `midiLocal` of the track, where 0 leaves the notes to the equipment.
 
@@ -1794,7 +1795,7 @@ Table: Arguments of track.midiOutCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 1 to 16 |  | The channel. |
 
 ```spl alone
@@ -1820,7 +1821,7 @@ Table: Arguments of track.midiPort
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | OFF, A, B, C, D |  | The port. `"OFF"` sends nothing. |
 
 ```spl alone
@@ -1845,7 +1846,7 @@ Table: Arguments of track.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | whole number | Yes |  |  |  |
+| `mode` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
 
 > **Note:** The numbers are not those of `track.add`, where a drum track is 3. The song keeps them as in `track.add`, with 4 for audio.
 
@@ -1898,7 +1899,7 @@ Table: Arguments of track.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 track.mute track=4
@@ -1922,7 +1923,7 @@ Table: Arguments of track.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 4 |  | 0 is the master, 1 is the first group, 2 the second, and so on. The number after the last group adds a group and sends the track to it. |
 
 ```spl alone
@@ -1948,7 +1949,7 @@ Table: Arguments of track.pan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | -100 to 100 |  | -100 is full left, 0 is the center and 100 is full right. |
 
 ```spl alone
@@ -2028,7 +2029,7 @@ Table: Arguments of track.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 track.phase track=1
@@ -2052,7 +2053,7 @@ Table: Arguments of track.playsInto
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track. The selected one when it is left out. |
 | `value` | number | Yes | 0 to 8 |  | 0 gives the track its own instrument again. 1 is the first track, 2 the second, and so on: one more than the number in `t`. The name of a track works too. |
 
 Needs: two melodic tracks or two drum tracks, and a track that plays its own instrument to play into.
@@ -2080,7 +2081,7 @@ Table: Arguments of track.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track to remove. Without it, the selected one. |
 
 Needs: two tracks or more, because a song keeps at least one.
 
@@ -2108,7 +2109,7 @@ Table: Arguments of track.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | string | Yes |  |  | The new name. Only the first 24 characters are kept. |
 
 ```spl alone
@@ -2133,7 +2134,7 @@ Table: Arguments of track.role
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | string | Yes | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER |  | The part. `"AUTO"` lets the mixer work it out. |
 
 ```spl alone
@@ -2158,7 +2159,7 @@ Table: Arguments of track.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Errors: `track.select REFUSED` when the song has no track `t`.
 
@@ -2185,8 +2186,8 @@ Table: Arguments of track.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `send` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `send` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
@@ -2211,8 +2212,8 @@ Table: Arguments of track.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `send` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `send` | whole number | Yes |  |  | The send effect: 0 is A, 1 is B and 2 is C. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 track.send track=2 send=0 value=40
@@ -2237,7 +2238,7 @@ Table: Arguments of track.setTimeBase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Left out, it is the selected track. |
 | `timeBase` | string | Yes |  |  | `"SECONDS"`, `"BEATS"` or `"SMPTE"`. |
 | `fps` | number | No |  |  | The frames in a second, for SMPTE. |
 | `convert` | true or false | No |  |  | `true` keeps every clip where it sounds now. |
@@ -2313,7 +2314,7 @@ Table: Arguments of track.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 track.solo track=1
@@ -2337,7 +2338,7 @@ Table: Arguments of track.studio
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `id` | string | Yes |  |  | The studio: `"drone"` for the Drone Lab, or `"s85"` for Stellate 85. |
 | `preset` | string | No |  |  | One of the ready sounds of the studio, in capitals. Without it, the studio starts with its first sound. |
 | `state` | map | No |  |  | Everything the studio is set to, as it keeps it. It is used in place of `preset`. |
@@ -2393,7 +2394,7 @@ Table: Arguments of track.unfreeze
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 
 This command has no example here. It needs a frozen track.
 
@@ -2411,7 +2412,7 @@ Table: Arguments of track.vca
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. Left out, it is the selected track. |
 | `value` | whole number | Yes |  |  | The group, counted from 1. 0 is none. |
 
 Needs: a group, from `group.add`.
@@ -2439,7 +2440,7 @@ Table: Arguments of track.width
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes | 0 to 200 |  | 0 is mono, 100 leaves the sound as it is and 200 is twice as wide. |
 
 ```spl alone
@@ -2522,7 +2523,7 @@ Table: Arguments of tuning.carry
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `back` | true or false | No |  |  | Moves them the other way, to the nearest key of twelve. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, every track with notes. |
 
 Needs: a tuning whose octave is not twelve keys. Changes: the notes of the patterns.
 
@@ -2610,7 +2611,7 @@ Table: Arguments of tuning.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tuning` | map | No |  |  |  |
+| `tuning` | map | No |  |  | The tuning: a map with `name`, a string, `scale`, the steps above the root in cents with the octave as the last one, and `root`, the key that the scale starts on. |
 | `where` | string | Yes | song, track |  | `"track"` for the selected track, or `"song"` for the whole song. |
 
 > **Note:** The map is not checked. Give `scale` its full list, or the tuning has no effect.
@@ -2688,7 +2689,7 @@ Table: Arguments of zone.ch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 16 |  | The channel. 0 is every channel. |
 
 ```spl alone
@@ -2735,7 +2736,7 @@ Table: Arguments of zone.hi
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 127 |  | The key. 60 is middle C. |
 
 ```spl alone
@@ -2761,7 +2762,7 @@ Table: Arguments of zone.learn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `end` | string | Yes | lo, hi |  | `"lo"` for the lowest key, or `"hi"` for the highest. |
 
 ```spl alone
@@ -2785,7 +2786,7 @@ Table: Arguments of zone.lo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 127 |  | The key. 60 is middle C. |
 
 ```spl alone
@@ -2811,7 +2812,7 @@ Table: Arguments of zone.pedal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 
 ```spl alone
 zone.add
@@ -2836,7 +2837,7 @@ Table: Arguments of zone.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 
 ```spl alone
 zone.add
@@ -2861,7 +2862,7 @@ Table: Arguments of zone.thru
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | OFF, A, B, C, D |  | The port: `"OFF"`, `"A"`, `"B"`, `"C"` or `"D"`. The channel is the output channel of the zone's track. |
 
 ```spl alone
@@ -2887,7 +2888,7 @@ Table: Arguments of zone.tr
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | -48 to 48 |  | The number of semitones. A negative number is lower. |
 
 > **Note:** In a zone that plays a drum track, the lowest key plays the first pad.
@@ -2915,7 +2916,7 @@ Table: Arguments of zone.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 0 to 8 |  | The track, counted from 0. |
 
 ```spl alone
@@ -2941,7 +2942,7 @@ Table: Arguments of zone.vhi
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 1 to 127 |  | The velocity. If the softest one is above it, the softest one moves down to it. |
 
 ```spl alone
@@ -2967,7 +2968,7 @@ Table: Arguments of zone.vlo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `zone` | whole number | Yes |  |  |  |
+| `zone` | whole number | Yes |  |  | The zone, counted from 0. |
 | `value` | number | Yes | 1 to 127 |  | The velocity. If the hardest one is below it, the hardest one moves up to it. |
 
 ```spl alone

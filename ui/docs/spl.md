@@ -58,7 +58,7 @@ A list holds values in order. Its places are counted from 0.
 let tones = [60, 63, 67]
 push(tones, 70)
 say tones[0]
-say tones[len(tones) - 1]
+say tones[-1]
 say slice(tones, 1, 3)
 say sort([5, 1, 4])
 say sum(tones) / len(tones)
@@ -346,7 +346,7 @@ A command does what a control of the program does. Unlike a function it has no b
 song.init
 song.bpm value=96
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4]]
 say song.tracks[2].patterns[0].notes
 ```
 

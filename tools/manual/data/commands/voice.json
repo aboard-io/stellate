@@ -1142,7 +1142,7 @@
   },
   "voice.say": {
    "about": "Speaks the words of the selected track's pattern once, aloud.",
-   "example": "track.select track=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.set notes=[0, 1] syllables=[{w: \"hel-\"}, {w: \"lo\"}]\nvoice.say",
+   "example": "track.select track=6\nnote.add notes=[[0, \"C4\", 4], [4, \"D4\", 4]]\nwords.set notes=[0, 1] syllables=[{w: \"hel-\"}, {w: \"lo\"}]\nvoice.say",
    "see": [
     "words.set",
     "voice.style",

@@ -46,7 +46,17 @@ song.bpm 120
 ```
 
 ```result
-Line 1: What a command is given has a name: track.level track=0 value=70
+Line 1: song.bpm is given its value by name: song.bpm value=120
+```
+
+A name that is no command is answered with the one that was probably meant, when there is one.
+
+```text wrong
+song.tempo value=120
+```
+
+```result
+Line 1: There is no command song.tempo. Did you mean song.bpm?
 ```
 
 A command name is not a value. It cannot be kept in a variable, and it cannot be built from a string.
@@ -89,7 +99,7 @@ note.add
 ```
 
 ```result
-Line 1: note.add needs notes=: the notes: each {s, n, l, v}: step, MIDI note, length in steps, velocity 1 to 127
+Line 1: note.add needs notes=: the notes: each {s, n, l, v}: step, MIDI note, length in steps, velocity 1 to 127. In a script, a row: [0, "C4", 4, 100]
 ```
 
 ```text wrong

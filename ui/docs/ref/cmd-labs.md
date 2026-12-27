@@ -226,8 +226,8 @@ Table: Arguments of ants.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `pattern` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 | `seed` | whole number | No |  |  | The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the plan of the song. |
 | `preset` | string | No |  |  | How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests. |
 
@@ -237,7 +237,7 @@ Errors: Refused for drums, recordings, empty patterns, and patterns with a mangl
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+note.add notes=[[0, "C4", 4], [4, "G4", 4]]
 ants.keep track=2 seed=7 preset="short"
 ```
 
@@ -291,7 +291,7 @@ Table: Arguments of chalk.change
 | `flip` | true or false | No |  |  | `true` turns them upside down. |
 | `back` | true or false | No |  |  | `true` plays them from the end. |
 | `copy` | true or false | No |  |  | `true` leaves the marks and changes a copy. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -319,7 +319,7 @@ Table: Arguments of chalk.draw
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `strokes` | list | Yes |  |  | A list of marks. In each, `k` is 0 for a line, 1 for dots, 2 for shade and 3 for a scribble, and `m` is a flat list, three numbers for a point: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (6000 is C4, and on drums 100 is one line of the kit), and how hard, 1 to 127. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Changes: the drawing of the track.
 
@@ -375,7 +375,7 @@ Table: Arguments of chalk.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -405,7 +405,7 @@ Table: Arguments of chalk.rub
 | `path` | list | Yes |  |  | A list of points, each `[sixteenth, cents]`. |
 | `wide` | number | Yes |  |  | How far it reaches to each side, in sixteenths. |
 | `high` | number | Yes |  |  | How far it reaches up and down, in cents. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -432,7 +432,7 @@ Table: Arguments of chalk.save
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, every track with a drawing. |
 
 Needs: a drawing that is not saved yet. Changes: the clips of the track.
 
@@ -464,7 +464,7 @@ Table: Arguments of chalk.set
 | --- | --- | --- | --- | --- | --- |
 | `how` | string | No |  |  | `slide` bends one note along the line, as on a violin. `keys` strikes a note for each line of the paper it crosses, as on a piano. |
 | `hide` | true or false | No |  |  | `true` hides the sheet. The track is still heard. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Changes: the drawing of the track.
 
@@ -492,7 +492,7 @@ Table: Arguments of chalk.straighten
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | How far, 0 to 100. |
 | `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
 Needs: a drawing on the track. Changes: the drawing of the track.
 
@@ -588,7 +588,7 @@ Table: Arguments of chordHarp.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 
 Needs: a note in the take. Changes: the patterns of the track.
 
@@ -862,10 +862,10 @@ Table: Arguments of controls.pad
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pad` | whole number | Yes |  |  |  |
+| `pad` | whole number | Yes |  |  | The pad, counted from 0 at the bottom left. |
 | `on` | true or false | No |  |  | `false` lets go of the pad. |
 | `tap` | true or false | No |  |  | `true` lets the pad go at once. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | How hard the pad is hit, 1 to 127. |
 
 ```spl alone
 controls.pad pad=0 tap=true
@@ -931,7 +931,7 @@ Table: Arguments of controls.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `knob` | whole number | Yes |  |  |  |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `to` | number | Yes |  |  | The place, where 0 is one end and 1 is the other. |
 
 ```spl alone
@@ -956,7 +956,7 @@ Table: Arguments of controls.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 ```spl alone
 controls.track track=0
@@ -981,7 +981,7 @@ Table: Arguments of controls.touch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `knob` | whole number | Yes |  |  |  |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `on` | true or false | Yes |  |  | `true` touches the knob. `false` lets go of it. |
 
 ```spl alone
@@ -1006,7 +1006,7 @@ Table: Arguments of controls.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 controls.track track=2
@@ -1028,7 +1028,7 @@ Table: Arguments of controls.turn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `knob` | whole number | Yes |  |  |  |
+| `knob` | whole number | Yes |  |  | The knob, counted from 0. |
 | `by` | number | Yes |  |  | How many clicks. Less than 0 is down. |
 
 ```spl alone
@@ -1135,7 +1135,7 @@ Table: Arguments of copier.glass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `bar` | whole number | No |  |  | The first bar of the song to take, counted from 1. Leave it out for bar 1. |
 | `bars` | whole number | No |  |  | How many bars, 1 to 4. Leave it out for one. |
 
@@ -1178,7 +1178,7 @@ Table: Arguments of copier.keep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `sheet` | whole number | No |  |  | The number of the sheet. Leave it out for the one on the glass. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | An audio track for the clip, counted from 0. Leave it out for a new track. |
 | `bar` | whole number | No |  |  | The bar where the clip begins, counted from 1. Leave it out for the bar the original came from. |
 
 Needs: a sheet on the glass. Changes: the tracks of the song.
@@ -1309,7 +1309,7 @@ Table: Arguments of drone.back
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
 
@@ -1329,9 +1329,9 @@ Table: Arguments of drone.carry
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
-| `voice` | whole number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `effect` | whole number | Yes |  |  | The effect, 1 to 16. |
+| `voice` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
@@ -1361,7 +1361,7 @@ Table: Arguments of drone.choose
 | --- | --- | --- | --- | --- | --- |
 | `control` | string | Yes |  |  | The control by name, such as `"v1.cube"`, `"f3.kind"`, `"lfo2.shape"` or `"delay.div"`. |
 | `value` | string | No |  |  | The name of the kind. Without it, the command shows the list. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1410,8 +1410,8 @@ Table: Arguments of drone.connect
 | --- | --- | --- | --- | --- | --- |
 | `lfo` | whole number | Yes |  |  | The LFO, 1 to 12. |
 | `to` | string | Yes |  |  | The control, by the name that `drone.set` uses. |
-| `amount` | number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `amount` | number | No |  |  | How much, -100 to 100, as a share of the range of the control. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1439,7 +1439,7 @@ Table: Arguments of drone.disconnect
 | --- | --- | --- | --- | --- | --- |
 | `lfo` | whole number | Yes |  |  | The LFO, 1 to 12. |
 | `to` | string | Yes |  |  | The control that it moves. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: an LFO on that control. Changes: the song's drone, or the one on track `t`.
 
@@ -1467,7 +1467,7 @@ Table: Arguments of drone.example
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string or whole number | No |  |  | The example, by its name or its number, counted from 1. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1519,7 +1519,7 @@ Table: Arguments of drone.go
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The place that has the sound: `"A"`, `"B"`, `"C"` or `"D"`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a sound stored there. Changes: the song's drone, or the one on track `t`.
 
@@ -1554,7 +1554,7 @@ Table: Arguments of drone.hold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
 
@@ -1584,8 +1584,8 @@ Table: Arguments of drone.insert
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `type` | string | Yes |  |  | The effect, such as `"ENSEMBLE"` or `"PHASER"`. |
-| `voice` | whole number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `voice` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1657,8 +1657,8 @@ Table: Arguments of drone.out
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | A voice, the feedback, an effect, a place or the bank. |
-| `amount` | number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `amount` | number | Yes |  |  | How much, 0 to 100. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1684,10 +1684,10 @@ Table: Arguments of drone.peg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `voice` | whole number | Yes |  |  |  |
+| `voice` | whole number | Yes |  |  | The voice, 1 to 4. |
 | `hole` | whole number | Yes |  |  | The hole, counted from 1. |
 | `high` | number | No |  |  | The height of the peg, 0 to 100. With damper weight at 0 this sets how far the voice opens. Without it, the peg goes in or comes out. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1729,7 +1729,7 @@ Table: Arguments of drone.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | map | Yes |  |  | The state, as a map. What is not in it starts at its usual value. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1755,8 +1755,8 @@ Table: Arguments of drone.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `effect` | whole number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `effect` | whole number | Yes |  |  | The effect: 1 to 8 belong to the voices, and 9 to 16 are for all. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
@@ -1805,7 +1805,7 @@ Table: Arguments of drone.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `control` | string | Yes |  |  | The control by name, such as `"v1.level"`, `"f3.tune"`, `"lfo2.rate"`, `"space"` or `"travel.time"`. A feedback line is `"v1>f3"`, and a cord is `"v1:i9"`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 | `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
 
 Changes: the song's drone, or the one on track `t`.
@@ -1855,7 +1855,7 @@ Table: Arguments of drone.stay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a move that is going on. Changes: the song's drone, or the one on track `t`.
 
@@ -1903,7 +1903,7 @@ Table: Arguments of drone.store
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The place: `"A"`, `"B"`, `"C"` or `"D"`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1931,8 +1931,8 @@ Table: Arguments of drone.tie
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | Where the sound comes from: `"v1"` to `"v4"` or `"f1"` to `"f8"`. |
 | `to` | string | Yes |  |  | Where the sound goes. It can be the same one. |
-| `amount` | number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `amount` | number | No |  |  | How much, 0 to 100. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1959,7 +1959,7 @@ Table: Arguments of drone.tuning
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The tuning, such as `"just"`, `"et12"`, `"slendro"` or `"welltuned"`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -1987,7 +1987,7 @@ Table: Arguments of drone.untie
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | Where the line starts. |
 | `to` | string | Yes |  |  | Where the line ends. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a line between the two. Changes: the song's drone, or the one on track `t`.
 
@@ -2016,7 +2016,7 @@ Table: Arguments of drone.unwire
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | Where the cord starts. |
 | `to` | string | Yes |  |  | Where the cord ends. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Needs: a cord between the two. Changes: the song's drone, or the one on track `t`.
 
@@ -2044,7 +2044,7 @@ Table: Arguments of drone.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | No |  |  | The name of the drone, such as `"tanpura"`, `"glass"` or `"hurdy"`. Without it, the command shows the list. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -2072,8 +2072,8 @@ Table: Arguments of drone.wire
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | Yes |  |  | A voice (`"v1"`), the feedback (`"fb"`), an effect (`"i9"`), a voice in its place (`"p1"`) or `"bank"`. |
 | `to` | string | Yes |  |  | An effect, a place, `"bank"` or `"out"`. |
-| `amount` | number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `amount` | number | No |  |  | How much, 0 to 100. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
 
@@ -2348,7 +2348,7 @@ Table: Arguments of fork.chord
 | --- | --- | --- | --- | --- | --- |
 | `cents` | list | Yes |  |  | The notes, in cents above middle C. 0 is middle C itself. |
 | `to` | list | No |  |  | A list of tracks, counted from 0. Without it, the selected one. |
-| `length` | number | No |  |  |  |
+| `length` | number | No |  |  | How long the notes are, in steps. Without it, the whole pattern. |
 
 Needs: a track with pitched notes. Changes: the notes at the pattern's first step.
 
@@ -2377,7 +2377,7 @@ Table: Arguments of fork.scale
 | `cents` | list | No |  |  | Rising distances from the first note, in cents. The first note, 0, is left out. |
 | `period` | number | No |  |  | Where the scale begins again, in cents. Without it, 1200. |
 | `where` | string | No |  |  | `song` or `track`. Without it, the song. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track to tune, counted from 0. Without it, the selected one. With no `cents`, also the fork that is measured. |
 | `part` | string | No |  |  | `tap` or `ring`: which part of a fork's sound the notes suit. Without it, the ring. |
 | `weak` | true or false | No |  |  | `true` takes a fork's weak notes too. |
 | `name` | string | No |  |  | A word for the tuning's name, after FORK. |
@@ -2408,7 +2408,7 @@ Table: Arguments of fork.set
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | Yes |  |  | `tine1` to `tine4` (millimetres, 36 to 70), `ring` (seconds, 0.2 to 8) or `hard` (percent). |
 | `value` | number | Yes |  |  | The value, in the setting's own unit. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
 
 Needs: a fork. Changes: the fork's sound and the tuning of its track.
 
@@ -2439,7 +2439,7 @@ Table: Arguments of fork.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `preset` | string | No |  |  | `dinner`, `salad`, `carving`, `bent` or `toy`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
 | `fresh` | true or false | No |  |  | `true` adds another fork. |
 
 Needs: room for a track, for a new fork. Changes: the fork's sound and the tuning of its track.
@@ -2770,7 +2770,7 @@ Table: Arguments of graphical.discs
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `to` | whole number | No |  |  | The scene that gets the clip, counted from 1. 1 if left out. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track whose notes make the discs glow, counted from 0. |
 
 Needs: a browser. Changes: the film.
 
@@ -2790,7 +2790,7 @@ Table: Arguments of graphical.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 
 Needs: a mark on the picture. Changes: the patterns of the track.
 
@@ -2913,11 +2913,11 @@ Table: Arguments of hand.lane
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `target` | string | No |  |  |  |
+| `target` | string | No |  |  | What the lane moves, such as `CUTOFF` or `LEVEL`. Without it, `CUTOFF`. |
 | `what` | string | No |  |  | `height`, `press`, `speed` or `place`. Without it, `height`. |
 | `to` | whole number | No |  |  | The track that gets the lane, counted from 0. Without it, the selected one. |
-| `pattern` | whole number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board with something on it. Changes: one lane of the pattern.
 
@@ -2946,8 +2946,8 @@ Table: Arguments of hand.notes
 | --- | --- | --- | --- | --- | --- |
 | `to` | whole number | No |  |  | The drum track, counted from 0. Without it, the selected track if it is one, else the first. |
 | `pad` | whole number | No |  |  | The pad, counted from 0. Without it, the first hat or shaker. |
-| `pattern` | whole number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board with something on it, and a drum track. Changes: the pad's notes in the pattern. A pattern shorter than the writing is repeated until it is as long.
 
@@ -2976,7 +2976,7 @@ Table: Arguments of hand.set
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | Yes |  |  | `tool` (0 chalk, 1 pencil, 2 marker), `board` (0 slate, 1 paper, 2 glass), `angle` (degrees), `weight`, `squeal`, `taps` and `ruler` (percent), `size` (times), `level` (dB), `dots` (0 by hand, then 1 to 5 for more in a beat) or `beats`. |
 | `value` | number | Yes |  |  | The value, in the setting's own unit. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board. Changes: the settings of the board's insert.
 
@@ -3004,7 +3004,7 @@ Table: Arguments of hand.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `preset` | string | No |  |  | `chalk`, `shaker`, `tops`, `dotted` or `bird`. What is written stays. An empty board gets an example. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 | `fresh` | true or false | No |  |  | `true` puts up another board. |
 
 Needs: room for a track, for a new board. Changes: the tracks, and the board's program and settings.
@@ -3033,7 +3033,7 @@ Table: Arguments of hand.wipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: a board with something on it. Changes: the board's drawing.
 
@@ -3065,7 +3065,7 @@ Table: Arguments of hand.write
 | `strokes` | list | Yes |  |  | A list of strokes. Each is a flat list of whole numbers, four for a point: across (0 to 1000), down (0 to 1600), pressure (0 to 100) and time in milliseconds. |
 | `beats` | whole number | No |  |  | How many beats it takes to go round, 1 to 32. Without it, the nearest of 1, 2, 4, 8, 16 and 32. |
 | `fresh` | true or false | No |  |  | `true` writes on another board. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
 
 Needs: room for a track, for a new board. Changes: the board's drawing and its length.
 
@@ -3218,7 +3218,7 @@ Table: Arguments of life.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 | `as` | string | No |  |  | `"SUB"` for a LIFE Sub that goes on growing as the song plays, or `"NOTES"` for this picture as notes. `"SUB"` if left out. |
 
 Needs: a track that can have an instrument. Changes: the patterns of the track.
@@ -3247,7 +3247,7 @@ Table: Arguments of life.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the track in hand. |
 
 Needs: a track that can have an instrument.
 
@@ -3451,8 +3451,8 @@ Table: Arguments of mishear.keep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `who` | string | Yes |  |  | The player: `pell`, `moss`, `abbott`, `fitch` or `colin`. They have to be in the line. |
-| `track` | whole number | No |  |  |  |
-| `pattern` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 | `line` | string | No |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song. |
 | `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song. |
 
@@ -3462,7 +3462,7 @@ Errors: Refused for drums, recordings, empty patterns, and patterns with a mangl
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+note.add notes=[[0, "C4", 4], [4, "G4", 4]]
 mishear.keep track=2 who="pell" line="usual" seed=7
 ```
 
@@ -3484,8 +3484,8 @@ Table: Arguments of mishear.keepAll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `pattern` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 | `line` | string | No |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song. |
 | `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song. |
 
@@ -3495,7 +3495,7 @@ Errors: Refused for drums, recordings, empty patterns, and patterns with a mangl
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+note.add notes=[[0, "C4", 4], [4, "G4", 4]]
 mishear.keepAll track=2 line="word" seed=7
 ```
 
@@ -3570,9 +3570,9 @@ Table: Arguments of newSchool.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
-| `cable` | whole number | Yes |  |  |  |
+| `cable` | whole number | Yes |  |  | The cable, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `signal` | string | No |  |  | `"GATE"`, `"PITCH"`, `"VELOCITY"`, `"FALL"` (the decay of a note) or `"LFO"` (a sine on the beat). |
 | `port` | string | No |  |  | `"GATE"`, `"SCALE"`, `"TURN"`, `"GLOW"`, `"SCAN"`, or `"RATE"` for the frame of a clip. |
@@ -3605,7 +3605,7 @@ Table: Arguments of newSchool.plug
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `signal` | string | Yes |  |  | `"GATE"`, `"PITCH"`, `"VELOCITY"`, `"FALL"` (the decay of a note) or `"LFO"` (a sine on the beat). |
@@ -3638,9 +3638,9 @@ Table: Arguments of newSchool.unplug
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, or its place from the back, counted from 0. |
-| `cable` | whole number | No |  |  |  |
+| `cable` | whole number | No |  |  | The cable, counted from 0. Without it, all of them. |
 
 Needs: a cable on the thing. Changes: the film.
 
@@ -3902,8 +3902,8 @@ Table: Arguments of stoats.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `cells` | list | Yes |  |  | The changes: a list of `[pad, step, mark]`. The marks are those of [a path](../spl-games.md#paths): `"x"`, `"X"`, `"o"`, `"x3"`, `"x?50"`, `"."` for nothing and `"/"` to end the path there. |
-| `track` | whole number | No |  |  |  |
-| `pattern` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 
 Needs: a drum track. Changes: the notes of the pattern and the lengths of its pads.
 
@@ -3934,8 +3934,8 @@ Table: Arguments of stoats.row
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, counted from 0. |
 | `row` | string | Yes |  |  | The path, such as `"x...x..."`. A `/` at the end makes the path that long. |
-| `track` | whole number | No |  |  |  |
-| `pattern` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pattern` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
 
 Needs: a drum track. Changes: the notes of the pad and its length.
 
@@ -3964,7 +3964,7 @@ Table: Arguments of stoats.shuffle
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | 0 to 100 |  | The shuffle. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a drum track. Changes: the track's shuffle.
 
@@ -4065,7 +4065,7 @@ Table: Arguments of synthbook.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the rack takes the place of the last page, or goes on the second track. |
 | `riff` | true or false | No |  |  | `true`: the riff of the page, or its steps, as a new pattern. |
 
 Needs: a track that can have an instrument. Changes: the instrument of the track, and its patterns.
@@ -4098,7 +4098,7 @@ Table: Arguments of synthbook.note
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | The note, 0 to 127. 60 is middle C. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | How hard, 1 to 127. |
 
 Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
 
@@ -4455,7 +4455,7 @@ Table: Arguments of west.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the rack stays on the track that it has, or goes on the third one. |
 
 Needs: a track that can have an instrument. Changes: the instrument of the track.
 
@@ -4514,7 +4514,7 @@ Table: Arguments of west.note
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | The note, 24 to 96. 60 is middle C. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | How hard, 1 to 127. |
 
 Needs: a track that can have an instrument. Changes: the instrument of a track, when the rack is on none.
 

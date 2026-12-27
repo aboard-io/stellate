@@ -38,5 +38,5 @@ patch(c.mix.out, r.out)
 play(r, 1500)
 patch.value key="gain" value=-8.00
 pattern.length value=16
-note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say f"WEST CABINET BELL: {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 16, 110]]
+say f"WEST CABINET BELL: {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles"

@@ -132,7 +132,7 @@ Table: Arguments of design.genre.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
 | `value` | whole number | Yes |  |  | 0 for 2 bars, 1 for 4 bars or 2 for 8 bars. |
 
 ```spl alone
@@ -159,7 +159,7 @@ Table: Arguments of design.genre.beat.add
 | `from` | whole number | No |  |  | The bar to copy, counted from 0. Left out, the one the selected section plays. |
 | `name` | string | No |  |  | The name, up to 16 characters. Left out, the next free letter. |
 | `value` | string | No |  |  | The drums as text, as in `design.genre.drums`. Left out, a copy of `from`. |
-| `section` | whole number | No |  |  |  |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 ```spl alone
 design.genre.blank
@@ -182,7 +182,7 @@ Table: Arguments of design.genre.beat.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `beat` | whole number | Yes |  |  |  |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. |
 | `lane` | string | Yes |  |  | The drum: "K" kick, "S" snare, "C" clap, "H" hat, "O" open hat, "T" tom, "R" rim or "B" bell. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | "x" for a hit, "X" for an accent or "." for a rest. |
@@ -209,7 +209,7 @@ Table: Arguments of design.genre.beat.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `beat` | whole number | Yes |  |  |  |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. |
 
 Needs: a genre with two bars of drums or more.
 
@@ -235,7 +235,7 @@ Table: Arguments of design.genre.beat.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `beat` | whole number | Yes |  |  |  |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 16 characters. A number is added when another bar has the name. |
 
 ```spl alone
@@ -259,7 +259,7 @@ Table: Arguments of design.genre.beat.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `beat` | whole number | Yes |  |  |  |
+| `beat` | whole number | Yes |  |  | The bar, counted from 0. One place past the last adds a new one. |
 | `value` | string | Yes |  |  | The letter of each drum followed by its steps. |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
 
@@ -300,8 +300,8 @@ Table: Arguments of design.genre.cell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `variation` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | A degree from "1" to "9", "a", "b" or "c", or "." for a rest or "-" to hold. |
 
@@ -328,7 +328,7 @@ Table: Arguments of design.genre.chords
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
 | `value` | string | Yes |  |  | From 1 to 16 chords as numerals of the scale, such as "II V I VI". |
 | `name` | string | No |  |  | A name for the chords. Left out, none. |
 
@@ -399,7 +399,7 @@ Table: Arguments of design.genre.colour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `member` | whole number | Yes |  |  |  |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `insert` | string | Yes |  |  | "OFF", "SOFT", "HARD", "FUZZ", "CRUSH", "CHOR", "PHASR" or "FLANG". |
 | `amount` | whole number | Yes | 0 to 100 |  | The strength of that effect. |
 | `mix` | whole number | Yes | 0 to 100 |  | How much of that effect is heard. |
@@ -455,7 +455,7 @@ Table: Arguments of design.genre.cycle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section: 0 verse, 1 chorus or 2 bridge. |
 | `bar` | whole number | Yes |  |  | The bar of the chords, counted from 0. |
 | `value` | whole number | Yes | 0 to 6 |  | The degree of the scale that the chord stands on, counted from 0: 0 is `I`, 3 is `IV` and 4 is `V`. |
 
@@ -694,7 +694,7 @@ Table: Arguments of design.genre.hear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | No |  |  |  |
+| `section` | whole number | No |  |  | The section, counted from 0. Left out, the whole song. |
 
 ```spl alone
 design.genre.open name="HOUSE"
@@ -750,7 +750,7 @@ Table: Arguments of design.genre.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `variation` | whole number | Yes |  |  |  |
+| `variation` | whole number | Yes |  |  | 0 for the drums themselves, 1 for their first variation, 2 for the second, and so on. |
 | `lane` | string | Yes |  |  | The drum: "K" kick, "S" snare, "C" clap, "H" hat, "O" open hat, "T" tom, "R" rim or "B" bell. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | "x" for a hit, "X" for an accent or "." for a rest. |
@@ -846,7 +846,7 @@ Table: Arguments of design.genre.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 
 ```spl alone
 design.genre.open name="HOUSE"
@@ -892,8 +892,8 @@ Table: Arguments of design.genre.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
 
 ```spl alone
 design.genre.open name="HOUSE"
@@ -969,7 +969,7 @@ Table: Arguments of design.genre.member
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `member` | whole number | Yes |  |  |  |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `sound` | string | No |  |  | The sound, as an engine and a preset such as "FM6:ORGAN", or as "PATCH:" and the name of a patch. Left out, it stays. |
 | `who` | string | No |  |  | The name of the part, such as "BASS". The drummer has none. Left out, it stays. |
 | `look` | string | No |  |  | The instrument the player is drawn with, for the keys and the lead. Left out, it stays. |
@@ -997,7 +997,7 @@ Table: Arguments of design.genre.motion
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `member` | whole number | Yes |  |  |  |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `type` | string | Yes |  |  | The effect by name, such as "BBD". "OFF" removes it. |
 | `low` | whole number | Yes | 0 to 100 |  | How much of the effect is mixed in when the part is at its lowest. |
 | `high` | whole number | Yes | 0 to 100 |  | How much of the effect is mixed in when the part is at its highest. |
@@ -1094,7 +1094,7 @@ Table: Arguments of design.genre.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | A degree from "1" to "9", "a", "b" or "c", or "." for a rest or "-" to hold. |
 
@@ -1142,7 +1142,7 @@ Table: Arguments of design.genre.num
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `field` | string | Yes |  |  |  |
+| `field` | string | Yes |  |  | "bpm" for the tempo or "swing". |
 | `value` | number | Yes |  |  | Beats a minute from 40 to 240, or the swing from 0 to 90, where 0 is even. |
 
 ```spl alone
@@ -1213,7 +1213,7 @@ Table: Arguments of design.genre.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `field` | string | Yes |  |  |  |
+| `field` | string | Yes |  |  | The choice: "meter", "key", "mode" the scale of the chords, "subj" the scale of the themes, "follow", "chord", "plan" the form, "secbars", "keys", "sent" the phrasing of the lead, "kit" or "amp". |
 | `value` | whole number | Yes |  |  | The place in the list of that choice, counted from 0. |
 
 > **Note:** "meter" counts through 4/4, 3/4, 12/8, 2/4, 6/8, 5/4, 5/8, 7/8, 9/8 and 3/8 from 0. "key" counts semitones from C.
@@ -1292,7 +1292,7 @@ Table: Arguments of design.genre.prog.add
 | `from` | whole number | No |  |  | The progression to copy, counted from 0. Left out, the one the selected section plays. |
 | `name` | string | No |  |  | The name, up to 16 characters. Left out, one is made up. |
 | `value` | string | No |  |  | The chords as text, as in `design.genre.prog.set`. Left out, a copy of the chords of `from`. |
-| `section` | whole number | No |  |  |  |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 ```spl alone
 design.genre.blank
@@ -1315,10 +1315,10 @@ Table: Arguments of design.genre.prog.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
-| `chord` | whole number | Yes |  |  |  |
-| `degree` | whole number | No |  |  |  |
-| `kind` | string | No |  |  |  |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `chord` | whole number | Yes |  |  | The chord, counted from 0. |
+| `degree` | whole number | No | 0 to 6 |  | The degree of the scale, counted from 0: 0 is `I`, 3 is `IV` and 4 is `V`. Left out, it stays. |
+| `kind` | string | No |  |  | The kind of chord, such as "MIN" or "MAJ7". An empty string is the kind that the genre uses. Left out, it stays. |
 | `beats` | number | No |  |  | The length in beats, up to 64. Left out, it stays. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
@@ -1343,9 +1343,9 @@ Table: Arguments of design.genre.prog.chordAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 | `at` | whole number | No |  |  | The place of the new chord, counted from 0. Left out, the end. |
-| `degree` | whole number | No |  |  |  |
+| `degree` | whole number | No | 0 to 6 |  | The degree of the scale, counted from 0. Left out, that of the chord before it. |
 
 Needs: a progression of fewer than 32 chords.
 
@@ -1370,8 +1370,8 @@ Table: Arguments of design.genre.prog.chordRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
-| `chord` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `chord` | whole number | Yes |  |  | The chord, counted from 0. |
 
 Needs: a progression of two chords or more.
 
@@ -1396,7 +1396,7 @@ Table: Arguments of design.genre.prog.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 
 Needs: a genre with two progressions or more.
 
@@ -1421,7 +1421,7 @@ Table: Arguments of design.genre.prog.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 | `value` | string | Yes |  |  | The name, up to 16 characters. A number is added when another progression has the name. |
 
 ```spl alone
@@ -1445,7 +1445,7 @@ Table: Arguments of design.genre.prog.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
 | `value` | string | Yes |  |  | Up to 32 chords as numerals from "I" to "VII". A kind of chord can follow after a colon and a length in beats after a star, as in "II:M7 V:7*2 I". |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
 
@@ -1474,7 +1474,7 @@ Table: Arguments of design.genre.range
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `field` | string | Yes |  |  |  |
+| `field` | string | Yes |  |  | "lo" for the slowest or "hi" for the fastest. |
 | `value` | whole number | Yes | 40 to 240 |  | Beats a minute. 0 removes both limits. |
 
 ```spl alone
@@ -1624,7 +1624,7 @@ Table: Arguments of design.genre.rule
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `field` | string | Yes |  |  |  |
+| `field` | string | Yes |  |  | "hold" keeps each chord two bars. "anchor" moves long notes onto the chord. "walk" lets the bass walk during solos. "glue" presses the band together. |
 | `value` | whole number | Yes |  |  | 0 or 1, or from 0 to 9 for "glue". |
 
 ```spl alone
@@ -1735,7 +1735,7 @@ Table: Arguments of design.genre.sec.add
 | --- | --- | --- | --- | --- | --- |
 | `role` | string | No |  |  | "INTRO", "VERSE", "CHORUS", "BRIDGE", "BUILD", "DROP", "BREAK", "HEAD", "SOLO", "TAG" or "OUTRO". Left out, the role of the section before it. |
 | `bars` | whole number | No | 0 to 64 |  | The length in bars. 0 or left out, the length the genre gives a section. |
-| `repeats` | whole number | No |  |  |  |
+| `repeats` | whole number | No | 1 to 8 |  | How many times it plays in a row. Left out, once. |
 | `keep` | whole number | No |  |  | The chance that it plays, in percent. Left out, 100. |
 | `bass` | whole number | No |  |  | What the bass plays: -1 the choice of the band, 0 the theme, 1 its first variation, and so on. Left out, -1. |
 | `keys` | whole number | No |  |  | What the keys play, counted in the same way. Left out, -1. |
@@ -1766,7 +1766,7 @@ Table: Arguments of design.genre.sec.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 the length the genre gives, 1 for 1 bar, 2 for 2, 3 for 4, 4 for 8, 5 for 12, 6 for 16, 7 for 24 or 8 for 32 bars. |
 
 ```spl alone
@@ -1791,7 +1791,7 @@ Table: Arguments of design.genre.sec.beat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | The bar, counted from 0. -1 is the first bar, and -2 lets chance decide. |
 
 ```spl alone
@@ -1837,7 +1837,7 @@ Table: Arguments of design.genre.sec.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 
 Needs: fewer than 24 sections.
 
@@ -1880,7 +1880,7 @@ Table: Arguments of design.genre.sec.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 always, 1 for 75 percent, 2 for 50 or 3 for 25. |
 
 ```spl alone
@@ -1905,7 +1905,7 @@ Table: Arguments of design.genre.sec.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `by` | whole number | Yes |  |  | -1 for earlier or 1 for later. |
 
 Errors: Refused when the section is at that end already.
@@ -1932,8 +1932,8 @@ Table: Arguments of design.genre.sec.parts
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | No |  |  |  |
-| `progression` | string | No |  |  |  |
+| `section` | whole number | No |  |  | The section, counted from 0. Left out, the last one. |
+| `progression` | string | No |  |  | The name of a chord progression. Left out, it stays. |
 | `bass` | string | No |  |  | The name of a bass theme. Left out, it stays. |
 | `keys` | string | No |  |  | The name of a keys theme. Left out, it stays. |
 | `lead` | string | No |  |  | The name of a lead theme. Left out, it stays. |
@@ -1966,7 +1966,7 @@ Table: Arguments of design.genre.sec.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. -1 selects none. |
 
 ```spl alone
 design.genre.blank
@@ -1990,7 +1990,7 @@ Table: Arguments of design.genre.sec.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | The progression, counted from 0. -1 is the one for the role of the section, and -2 lets chance decide. |
 
 ```spl alone
@@ -2015,7 +2015,7 @@ Table: Arguments of design.genre.sec.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 
 ```spl alone
 design.genre.blank
@@ -2039,7 +2039,7 @@ Table: Arguments of design.genre.sec.reps
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 once, 1 twice, 2 three times or 3 four times. |
 
 ```spl alone
@@ -2064,7 +2064,7 @@ Table: Arguments of design.genre.sec.role
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 INTRO, 1 VERSE, 2 CHORUS, 3 BRIDGE, 4 BUILD, 5 DROP, 6 BREAK, 7 HEAD, 8 SOLO, 9 TAG or 10 OUTRO. |
 
 ```spl alone
@@ -2089,7 +2089,7 @@ Table: Arguments of design.genre.sec.size
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `bars` | whole number | Yes | 0 to 64 |  | The length. 0 is the length that the genre gives a section. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
@@ -2115,7 +2115,7 @@ Table: Arguments of design.genre.sec.to
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
 
@@ -2141,8 +2141,8 @@ Table: Arguments of design.genre.sec.tune
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
-| `part` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `value` | whole number | Yes |  |  | The theme, counted from 0. -1 is the first theme, and -2 lets chance decide. |
 
 ```spl alone
@@ -2168,8 +2168,8 @@ Table: Arguments of design.genre.sec.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
 | `value` | whole number | Yes |  |  | 0 lets the band choose, 1 is the theme, 2 the first variation, 3 the second, and so on. |
 
 ```spl alone
@@ -2218,8 +2218,8 @@ Table: Arguments of design.genre.seq
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
 
 ```spl alone
 design.genre.blank
@@ -2242,7 +2242,7 @@ Table: Arguments of design.genre.sound
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `member` | whole number | Yes |  |  |  |
+| `member` | whole number | Yes |  |  | The player: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `value` | whole number | Yes |  |  | The place in the list of sounds, counted from 0. |
 
 ```spl alone
@@ -2266,7 +2266,7 @@ Table: Arguments of design.genre.span
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `field` | string | Yes |  |  |  |
+| `field` | string | Yes |  |  | "lo" for the shortest or "hi" for the longest. |
 | `value` | whole number | Yes | 0 to 512 |  | The length in bars. 0 removes the limit. |
 
 > **Note:** When the shortest passes the longest, the other one moves with it.
@@ -2315,7 +2315,7 @@ Table: Arguments of design.genre.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 drums, 1 bass, 2 keys or 3 lead. |
 | `name` | string | Yes |  |  | The name of the pattern in the library. |
 
 Errors: Refused when the library has no pattern of that name for the part.
@@ -2364,11 +2364,11 @@ Table: Arguments of design.genre.tune.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `from` | whole number | No |  |  | The theme to copy, counted from 0. Left out, the one the selected section plays. |
 | `name` | string | No |  |  | The name, up to 16 characters. Left out, the next free letter. |
 | `value` | string | No |  |  | The steps as text. Left out, a copy of `from`. |
-| `section` | whole number | No |  |  |  |
+| `section` | whole number | No |  |  | The section that plays it from now on, counted from 0. Left out, none. |
 
 ```spl alone
 design.genre.blank
@@ -2391,8 +2391,8 @@ Table: Arguments of design.genre.tune.cell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
-| `theme` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 | `step` | whole number | Yes |  |  | The step, counted from 0 at the start of the bar. |
 | `value` | string | Yes |  |  | A degree from "1" to "9", "a", "b" or "c", or "." for a rest or "-" to hold. |
 | `drag` | string | No |  |  | A name for one movement of the mouse. Changes with the same name are undone together. Left out, each change is undone alone. |
@@ -2418,8 +2418,8 @@ Table: Arguments of design.genre.tune.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
-| `theme` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 
 ```spl alone
 design.genre.blank
@@ -2442,8 +2442,8 @@ Table: Arguments of design.genre.tune.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
-| `theme` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 
 Needs: a part with two themes or more.
 
@@ -2469,8 +2469,8 @@ Table: Arguments of design.genre.tune.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
-| `theme` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 16 characters. A number is added when another theme of the part has the name. |
 
 ```spl alone
@@ -2494,8 +2494,8 @@ Table: Arguments of design.genre.tune.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
-| `theme` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
+| `theme` | whole number | Yes |  |  | The theme, counted from 0. One place past the last adds a new one. |
 | `value` | string | Yes |  |  | One character for each step, for one bar or two. |
 | `name` | string | No |  |  | A new name, up to 16 characters. Left out, the name stays. |
 
@@ -2543,7 +2543,7 @@ Table: Arguments of design.genre.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys or 2 lead. |
 | `value` | string | Yes |  |  | One character for each step, for one bar or two. Characters that mean nothing in a theme are left out. |
 
 ```spl alone
@@ -2587,10 +2587,10 @@ Table: Arguments of design.genre.var.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
 | `kind` | string | Yes |  |  | "UP" moves it by degrees, "SHIFT" plays it later, "THIN" removes notes, "ORN" adds ornaments, "FILL" adds a fill, "REV" plays it backward, and "EDIT" is a copy to change by hand. "UP" and "ORN" are for themes and "FILL" is for drums. |
-| `amount` | whole number | No |  |  |  |
-| `weight` | whole number | No |  |  |  |
+| `amount` | whole number | No |  |  | The amount: degrees for "UP", steps for "SHIFT", from 1 to 4 for the others. Left out, 2 for "UP", "SHIFT" and "THIN", and 1 for the rest. |
+| `weight` | whole number | No |  |  | How often it is chosen beside the others, from 0 for never to 9. Left out, 1. |
 | `text` | string | No |  |  | The steps of an "EDIT". Left out, a copy of the open pattern. |
 | `name` | string | No |  |  | The name of an "EDIT", up to 12 characters. Left out, "EDIT". |
 
@@ -2617,8 +2617,8 @@ Table: Arguments of design.genre.var.kind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 | `value` | whole number | Yes |  |  | For a theme: 0 UP, 1 SHIFT, 2 THIN, 3 ORN, 4 REV or 5 EDIT. For the drums: 0 SHIFT, 1 THIN, 2 FILL, 3 REV or 4 EDIT. |
 
 ```spl alone
@@ -2643,8 +2643,8 @@ Table: Arguments of design.genre.var.n
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 | `value` | whole number | Yes |  |  | Degrees from -7 to 7 for "UP", steps from 0 to 31 for "SHIFT", or from 1 to 4 for "THIN", "ORN" and "FILL". |
 
 Needs: a variation that has an amount. "REV" and "EDIT" have none.
@@ -2671,8 +2671,8 @@ Table: Arguments of design.genre.var.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 
 ```spl alone
 design.genre.blank
@@ -2696,8 +2696,8 @@ Table: Arguments of design.genre.var.w
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
-| `variation` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The part: 0 bass, 1 keys, 2 lead or 3 drums. |
+| `variation` | whole number | Yes |  |  | The variation, counted from 1. |
 | `value` | whole number | Yes | 0 to 9 |  | 0 is never. A variation at 6 is chosen twice as often as one at 3. |
 
 ```spl alone

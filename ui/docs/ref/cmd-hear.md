@@ -63,7 +63,7 @@ Table: Arguments of hear.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The tone, 1 to 8. |
 | `on` | true or false | No |  |  | With `true` it is heard, with `false` it is not. Without it, the tone changes over. |
 
 Needs: an open sound lesson.
@@ -84,7 +84,7 @@ Table: Arguments of hear.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `choice` | whole number | Yes |  |  |  |
+| `choice` | whole number | Yes |  |  | The place of the way in the row, from 0. |
 
 Needs: an open sound lesson.
 
@@ -104,7 +104,7 @@ Table: Arguments of hear.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `setting` | string | Yes |  |  |  |
+| `setting` | string | Yes |  |  | The short name of the setting, such as `b` for the second tone. |
 | `value` | number | Yes |  |  | The new value, in the unit of the setting. |
 
 Needs: an open sound lesson.

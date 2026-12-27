@@ -472,7 +472,7 @@ C.defs('notes', [
   // words.set does, one an onset, so a sung line is one command)
   { id: 'note.add', args: { mono: 'bool?', notes: 'list', words: 'str|list?' }, label: 'DRAW A NOTE', icon: 'pencil', tip: 'Draw a note (or a chord)',
     when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && a.notes.every(n => n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= (c.drum ? M.padsOf(c.tr) - 1 : 127)) && !(a.words != null && c.drum),
-    whyNot: (c, a) => a.words != null && c.drum ? 'Drum hits sing no words' : !Array.isArray(a.notes) || !a.notes.length ? 'Give it a note: { s: 0, n: 60, l: 4 }, a step, a MIDI note and how many steps long' : c.drum ? `On drums a note is a pad, 0 to ${M.padsOf(c.tr) - 1}` : 'A note is on a step from 0 to 255, and from 0 to 127 high',
+    whyNot: (c, a) => a.words != null && c.drum ? 'Drum hits sing no words' : !Array.isArray(a.notes) || !a.notes.length ? 'Give it a note: [0, "C4", 4], its step, its pitch and how many steps long' : c.drum ? `On drums a note is a pad, 0 to ${M.padsOf(c.tr) - 1}` : 'A note is on a step from 0 to 255, and from 0 to 127 high',
     spares: ['note.edit'], examples: [{ say: 'one note', args: { notes: [{ s: 0, n: 60, l: 4 }] } }],
     gen: (c, r) => { const s = rnd(r, c.pat.len), n = c.drum ? rnd(r, M.padsOf(c.tr)) : 36 + rnd(r, 48); return { notes: [{ s, n, l: 1 + rnd(r, 4) }], mono: c.mono }; },
     run: (c, a) => { const ops = a.mono ? E.removeNotes(c.s, c.t, c.p, c.pat.notes.map((q, i) => q.s === a.notes[0].s ? i : -1).filter(i => i >= 0)) : []; const d0 = ops.length ? O.applyAll(c.s, ops) : c.s;

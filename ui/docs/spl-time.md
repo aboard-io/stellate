@@ -102,7 +102,7 @@ To write in another meter, choose the length of the patterns. A pattern in 3/4 h
 song.init
 track.select track=0
 pattern.length value=12
-note.add notes=[{s: 0, n: 0, v: 110}, {s: 4, n: 3, v: 80}, {s: 8, n: 3, v: 80}]
+note.add notes=[[0, 0, 1, 110], [4, 3, 1, 80], [8, 3, 1, 80]]
 say song.tracks[0].patterns[0].len
 ```
 
@@ -144,11 +144,11 @@ let steps_ = slider("steps_", "Length of the second pattern", 3, 16, 7)
 song.init
 song.bpm value=110
 track.select track=0
-note.add notes=[{s: 0, n: 0}, {s: 8, n: 0}]
+note.add notes=[[0, 0], [8, 0]]
 preset.load for="patch" name="Synth pluck" track=2
 track.select track=2
 pattern.length value=steps_.value
-note.add notes=[{s: 0, n: 72, l: 1, v: 110}, {s: 2, n: 67, l: 1, v: 80}]
+note.add notes=[[0, "C5", 1, 110], [2, "G4", 1, 80]]
 ```
 
 ## Lanes
@@ -195,7 +195,7 @@ Table: What moves a note in time
 
 ```spl alone
 track.select track=0
-note.add notes=[{s: 4, n: 1, v: 110, o: 12}]
+note.add notes=[[4, 1, 1, 110, {o: 12}]]
 song.swing value=58
 track.groove value=-10
 say song.tracks[0].patterns[0].notes[0].o

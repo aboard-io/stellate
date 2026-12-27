@@ -38,7 +38,7 @@ Table: Arguments of tune.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The chord, counted from 0. |
 
 Needs: an open pitch lesson.
 
@@ -92,7 +92,7 @@ Table: Arguments of tune.hear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `choice` | whole number | Yes |  |  |  |
+| `choice` | whole number | Yes |  |  | 0 for the first, 1 for the second. |
 
 Needs: an open pitch lesson.
 
@@ -112,7 +112,7 @@ Table: Arguments of tune.home
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0. |
 
 Needs: an open pitch lesson.
 
@@ -180,7 +180,7 @@ Table: Arguments of tune.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0. A number below 0 is under the first note. |
 
 Needs: an open pitch lesson.
 
@@ -240,7 +240,7 @@ Table: Arguments of tune.tell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `choice` | whole number | Yes |  |  |  |
+| `choice` | whole number | Yes |  |  | 0 for the first, 1 for the second. |
 
 Needs: an open pitch lesson.
 

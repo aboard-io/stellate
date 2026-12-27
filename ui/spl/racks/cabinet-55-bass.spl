@@ -31,5 +31,5 @@ patch(c.vca1.out, r.out)
 play(r, 250)
 patch.value key="gain" value=6.50
 pattern.length value=16
-note.add notes=[{s: 0, n: 33, l: 2, v: 120}, {s: 3, n: 33, l: 1, v: 100}, {s: 6, n: 45, l: 1, v: 110}, {s: 8, n: 31, l: 2, v: 120}, {s: 11, n: 31, l: 1, v: 100}, {s: 12, n: 36, l: 2, v: 110}, {s: 14, n: 38, l: 2, v: 100}]
-say f"CABINET 55 BASS: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A1", 2, 120], [3, "A1"], [6, "A2", 1, 110], [8, "G1", 2, 120], [11, "G1"], [12, "C2", 2, 110], [14, "D2", 2]]
+say f"CABINET 55 BASS: {song.micro[-1].cost} cycles"

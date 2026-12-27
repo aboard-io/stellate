@@ -218,7 +218,7 @@
   "audio.effect": {
    "about": "Writes the chosen effect into the selected part of the take, or into the whole take.",
    "needs": "an AUDIO track with a clip. For an insert, the insert has to hold an effect",
-   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\naudio.fx value=3\naudio.effect",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\ninsert.add track=7 type=\"ECHO\"\naudio.fx value=0\naudio.effect",
    "see": [
     "audio.fx",
     "audio.edit"

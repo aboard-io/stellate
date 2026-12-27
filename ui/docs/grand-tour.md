@@ -70,7 +70,7 @@ env.value where="amp" operator=0 key="a" value=300
 pattern.length value=64
 for c in chords_ as bar
   for n in c
-    note.add notes=[{s: bar * 16, n: n, l: 16, v: 82}]
+    note.add notes=[[bar * 16, n, 16, 82]]
   end
 end
 ```

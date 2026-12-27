@@ -75,7 +75,7 @@ Returns: `none`.
 use "lesson"
 step("PUT A CLAP ON 2 AND 4")
 track.select track=0
-note.add notes=[{s: 4, n: 2, l: 1, v: 100}, {s: 12, n: 2, l: 1, v: 100}]
+note.add notes=[[4, 2], [12, 2]]
 ```
 
 ```result
@@ -132,7 +132,7 @@ Returns: a list of notes, or `none` when there is no such track.
 ```spl alone
 use "lesson"
 track.select track=1
-note.add notes=[{s: 0, n: 36, l: 2, v: 100}]
+note.add notes=[[0, "C2", 2]]
 for note in notesof(1)
   say note.n
 end

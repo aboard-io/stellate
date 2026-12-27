@@ -324,12 +324,12 @@ setup(2, 0, "KEYS", 70, [0, 0, 22])
 preset.load for="patch" name="Felt piano, sampled" track=2
 pattern.length value=32
 note.add notes=[
-  {s: 0, n: 67, l: 4, v: 90},
-  {s: 4, n: 71, l: 4, v: 80},
-  {s: 8, n: 74, l: 8, v: 100},
-  {s: 16, n: 72, l: 4, v: 84},
-  {s: 20, n: 69, l: 4, v: 76},
-  {s: 24, n: 67, l: 8, v: 88}
+  [0, "G4", 4, 90],
+  [4, "B4", 4, 80],
+  [8, "D5", 8],
+  [16, "C5", 4, 84],
+  [20, "A4", 4, 76],
+  [24, "G4", 8, 88]
 ]
 ```
 
@@ -372,7 +372,7 @@ end
 pattern.clear
 note.add notes=out
 let keys_ = sort(map(out, key_of))
-say f"{len(out)} notes, from {notename(keys_[0])} to {notename(keys_[len(keys_) - 1])}"
+say f"{len(out)} notes, from {notename(keys_[0])} to {notename(keys_[-1])}"
 def key_of(x)
   return x.n
 end
@@ -400,7 +400,7 @@ let k = 0
 for hit in on.value as s
   if hit == 1 or hit == true
     let strong = s % 4 == 0
-    note.add notes=[{s: s, n: line_[k % len(line_)], l: strong ? 3 : 1, v: strong ? 112 : 84, a: strong ? 1 : 0, g: k % 4 == 3 ? 1 : 0, p: strong ? 100 : chance.value, o: strong ? 0 : late.value, r: s == 14 ? 2 : 1}]
+    note.add notes=[[s, line_[k % len(line_)], strong ? 3 : 1, strong ? 112 : 84, {a: strong ? 1 : 0, g: k % 4 == 3 ? 1 : 0, p: strong ? 100 : chance.value, o: strong ? 0 : late.value, r: s == 14 ? 2 : 1}]]
     k = k + 1
   end
 end

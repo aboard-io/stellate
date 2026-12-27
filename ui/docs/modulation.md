@@ -329,7 +329,7 @@ lfo.sync lfo=0 value=0
 lfo.rate lfo=0 value=76
 mod.wire source="LFO 1" target="PITCH" amount=6
 mod.via route=0 value=5
-note.add notes=[{s: 0, n: 67, l: 6, v: 24}, {s: 6, n: 70, l: 2, v: 40}, {s: 8, n: 72, l: 8, v: 127}]
+note.add notes=[[0, "G4", 6, 24], [6, "A#4", 2, 40], [8, "C5", 8, 127]]
 for r in song.tracks[5].patch.mod
   if r.src > 0
     say r

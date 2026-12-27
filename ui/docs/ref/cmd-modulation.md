@@ -82,7 +82,7 @@ Table: Arguments of env.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 Needs: an envelope that `env.mseg` turned into points, with fewer than 16 of them.
 
@@ -113,7 +113,7 @@ Table: Arguments of env.beats
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
 
 Needs: an envelope with points. Changes: the envelope.
 
@@ -147,7 +147,7 @@ Table: Arguments of env.invert
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
@@ -176,7 +176,7 @@ Table: Arguments of env.kind
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, layers |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"layers"` the envelope of every operator that sounds. |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
 | `kind` | string | Yes | ADSR, DAHDSR, AD, CURVE, LOOP, DRAWN |  | The kind: four stages, with a delay and a hold, a hit, bent, going round, or drawn. |
 
 Needs: a sound with that envelope. Changes: the envelope.
@@ -211,7 +211,7 @@ Table: Arguments of env.le
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
@@ -241,7 +241,7 @@ Table: Arguments of env.loop
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 | `value` | string | Yes | NONE, REPEAT, ALTERNATE, HOLD |  | `"NONE"` plays it once. `"REPEAT"` goes from the end to the start again. `"ALTERNATE"` goes back and forth. `"HOLD"` waits at the last point. |
 
 Needs: an envelope that `env.mseg` turned into points.
@@ -271,7 +271,7 @@ Table: Arguments of env.ls
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
@@ -301,7 +301,7 @@ Table: Arguments of env.mseg
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 ```spl alone
 track.select track=2
@@ -328,8 +328,8 @@ Table: Arguments of env.pick
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
-| `point` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `point` | whole number | Yes |  |  | The point, counted from 0. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
@@ -356,8 +356,8 @@ Table: Arguments of env.point
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
-| `point` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `point` | whole number | Yes |  |  | The point, counted from 0. |
 | `key` | string | Yes |  |  | `"t"` for the time to reach the point, `"l"` for its level, `"c"` for the curve on the way to it. |
 | `value` | number | Yes | 0 to 30000 for `"t"`, 0 to 100 for `"l"`, -100 to 100 for `"c"` |  | The time in milliseconds, or the level or the curve in percent. A curve of 0 is a straight line. |
 
@@ -388,8 +388,8 @@ Table: Arguments of env.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
-| `operator` | whole number | Yes |  |  |  |
-| `envelope` | map | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `envelope` | map | Yes |  |  | The envelope: a map with `a`, `d`, `s` and `r`, the times in milliseconds, or its points. What it does not give stays. |
 
 Needs: a sound with that envelope. Changes: the envelope.
 
@@ -420,7 +420,7 @@ Table: Arguments of env.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 Needs: an envelope that `env.mseg` turned into points, with 2 of them or more.
 
@@ -451,7 +451,7 @@ Table: Arguments of env.shape
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
 | `shape` | string | No | pluck, swell, tail30, pulse, bounce, clap, reverse, sway, duck, stair |  | A ready shape: `"pluck"`, `"swell"`, `"tail30"`, `"pulse"`, `"bounce"`, `"clap"`, `"reverse"`, `"sway"`, `"duck"` or `"stair"`. |
 
 Needs: a sound with that envelope. Changes: the envelope.
@@ -486,7 +486,7 @@ Table: Arguments of env.sus
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
@@ -515,7 +515,7 @@ Table: Arguments of env.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator for `"op"` and `"morph"`: 0 for A to 3 for D. With `"menv"`, give 0. |
 | `key` | string | Yes |  |  | `"a"` for the attack, `"d"` for the decay, `"s"` for the sustain level, `"r"` for the release. |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, `"menv"` for the MOD ENV, or `"morph"` for the envelope that moves a TABLE operator through its set. |
 | `value` | number | Yes | 0 to 10000 for `"a"`, 1 to 10000 for `"d"` and `"r"`, 0 to 100 for `"s"` |  | The time in milliseconds, or the level in percent for `"s"`. |
@@ -543,7 +543,7 @@ Table: Arguments of filter.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the library, counted from 0. |
 
 Needs: a path in the library, and fewer than 4 paths on the sound.
 
@@ -609,8 +609,8 @@ Table: Arguments of filter.type
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | 0 to 40 |  | The type, by its number in the list of filters. 0 is OFF. |
 | `which` | whole number | No | 1, 2 |  | 1 is the filter of the sound, and 2 its second filter. Without it, 1. |
-| `cutoff` | number | No |  |  |  |
-| `resonance` | number | No |  |  |  |
+| `cutoff` | number | No | 0 to 127 |  | The cutoff to give it. |
+| `resonance` | number | No | 0 to 127 |  | The resonance to give it. |
 | `shape` | number | No | 0 to 127 |  | The SHAPE to give it. |
 
 Needs: a track that is not AUDIO. Changes: the filter of the sound.
@@ -673,7 +673,7 @@ Table: Arguments of lfo.delay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | 0 to 5000 ms |  | The time until the LFO is at its full depth. |
 
 ```spl alone
@@ -700,7 +700,7 @@ Table: Arguments of lfo.depth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | 0 to 100 % |  | The amount. 100 is all of it. |
 
 ```spl alone
@@ -727,7 +727,7 @@ Table: Arguments of lfo.glide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | 0 to 100 % |  | The part of the step. 0 jumps, and 100 glides for the whole step. |
 
 Needs: an LFO on DRAWN (11) or GLIDE S&H (12).
@@ -756,7 +756,7 @@ Table: Arguments of lfo.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
 | `value` | number | Yes | 0 to 360 |  |  |
 
 See also: [`lfo.depth`](cmd-modulation.md#lfo-depth), [`lfo.glide`](cmd-modulation.md#lfo-glide), [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd).
@@ -773,8 +773,8 @@ Table: Arguments of lfo.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
+| `step` | whole number | Yes |  |  | The step, from 0. |
 | `at` | number | No |  |  |  |
 | `level` | number | No |  |  |  |
 | `bend` | number | No |  |  |  |
@@ -793,7 +793,7 @@ Table: Arguments of lfo.pointAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
 | `at` | number | Yes |  |  |  |
 | `level` | number | No |  |  |  |
 
@@ -811,8 +811,8 @@ Table: Arguments of lfo.pointRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
+| `step` | whole number | Yes |  |  | The step, from 0. |
 
 See also: [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd), [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy).
 
@@ -828,7 +828,7 @@ Table: Arguments of lfo.pos
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | 0 to 127 |  | The place in the set, where 0 is the first shape. |
 
 Needs: an LFO on a set of shapes. DRAWN and the random shapes have no place in one.
@@ -857,7 +857,7 @@ Table: Arguments of lfo.posY
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | 0 to 127 |  | The place along the Y axis. |
 
 Needs: an LFO on a set that has a second side, such as a cube.
@@ -886,7 +886,7 @@ Table: Arguments of lfo.posZ
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
 | `value` | number | Yes | 0 to 127 |  |  |
 
 See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy), [`lfo.put`](cmd-modulation.md#lfo-put), [`lfo.rate`](cmd-modulation.md#lfo-rate).
@@ -903,8 +903,8 @@ Table: Arguments of lfo.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  | The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others. |
-| `settings` | map | Yes |  |  |  |
+| `lfo` | whole number | Yes | 0 to 3 |  | The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others. |
+| `settings` | map | Yes |  |  | The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others. |
 
 Needs: a track that is not AUDIO. Changes: the LFO of the sound.
 
@@ -936,7 +936,7 @@ Table: Arguments of lfo.rate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | -64 to 127 |  | The speed on a scale from about 0.02 Hz at the bottom to about 80 Hz at the top. |
 
 > **Note:** It has no effect while `lfo.sync` gives the LFO a note length.
@@ -965,7 +965,7 @@ Table: Arguments of lfo.record
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `places` | list | Yes |  |  | The movement: a list of 2 or more maps with `x`, `y` and `z` from 0 to 127, and `t`, the time in milliseconds. |
 | `name` | string | No |  |  | The name of the new path in the song's library. Without it, the program chooses one. |
 
@@ -998,7 +998,7 @@ Table: Arguments of lfo.retrig
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 
 ```spl alone
 track.select track=2
@@ -1023,7 +1023,7 @@ Table: Arguments of lfo.runs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
 | `how` | string | Yes |  |  |  |
 
 See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`lfo.retrig`](cmd-modulation.md#lfo-retrig), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.skew`](cmd-modulation.md#lfo-skew).
@@ -1040,7 +1040,7 @@ Table: Arguments of lfo.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. 0 is LFO 1. |
 | `value` | number | Yes | 0 to 13 |  | 0 SINE, 1 TRIANGLE, 2 SAW UP, 3 SAW DOWN, 4 SQUARE, 5 PULSE, 6 SAMPLE & HOLD, 7 SMOOTH RANDOM, 8 STEPS, 9 BOUNCE, 10 EXPO RISE, 11 DRAWN, 12 GLIDE S&H, 13 CUBE. |
 
 ```spl alone
@@ -1068,7 +1068,7 @@ Table: Arguments of lfo.skew
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
 | `value` | number | Yes | -100 to 100 |  |  |
 
 See also: [`lfo.runs`](cmd-modulation.md#lfo-runs), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.steps`](cmd-modulation.md#lfo-steps).
@@ -1085,8 +1085,8 @@ Table: Arguments of lfo.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
-| `lfo` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes | 0 to 15, or to 31 with 32 steps |  | The step, counted from 0. |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | whole number | Yes | -100 to 100 |  | The level. |
 
 ```spl alone
@@ -1113,8 +1113,8 @@ Table: Arguments of lfo.steps
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
-| `steps` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `steps` | whole number | Yes | 16 or 32 |  | 16 or 32. |
 
 ```spl alone
 track.select track=2
@@ -1140,7 +1140,7 @@ Table: Arguments of lfo.sync
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | 0 to 20 |  | 0 FREE. From 1 the lengths grow: 1 is 1/32, 3 is 1/16, 6 is 1/8, 9 is 1/4, 12 is 1/2 and 14 is a bar. 15 to 20 are 2, 3, 4, 8, 16 and 32 bars. |
 
 > **Note:** The numbers between are the triplets and the dotted notes. The triplets are 2 for 1/16T, 5 for 1/8T, 8 for 1/4T and 11 for 1/2T.
@@ -1171,7 +1171,7 @@ Table: Arguments of lfo.table
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `value` | number | Yes | a set in the list |  | The place of the set in the list of [wavetable sets](ref-wavetables.md), counted from 0, or its name in quotes. |
 
 ```spl alone
@@ -1198,7 +1198,7 @@ Table: Arguments of lfo.uni
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 
 ```spl alone
 track.select track=2
@@ -1223,7 +1223,7 @@ Table: Arguments of lfo.wait
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, from 0. |
 | `value` | number | Yes | 0 to 5000 |  |  |
 
 See also: [`lfo.table`](cmd-modulation.md#lfo-table), [`lfo.uni`](cmd-modulation.md#lfo-uni), [`lfo.wander`](cmd-modulation.md#lfo-wander).
@@ -1240,7 +1240,7 @@ Table: Arguments of lfo.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lfo` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  | The LFO, 0 to 3. |
 | `seed` | whole number | No |  |  | A number that chooses the path. The same number gives the same path. Without it, the time chooses. |
 
 Needs: fewer than 4 paths on the sound. Changes: the paths of the sound, the song's library of paths, and one or more routes.
@@ -1272,7 +1272,7 @@ Table: Arguments of mod.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `group` | whole number | Yes |  |  |  |
+| `group` | whole number | Yes |  |  | The group of destinations, counted from 0, in the order of [the list of destinations](ref-destinations.md). |
 
 Needs: a free route.
 
@@ -1300,7 +1300,7 @@ Table: Arguments of mod.amt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `route` | whole number | Yes |  |  |  |
+| `route` | whole number | Yes |  |  | The route, counted from 0. |
 | `value` | number | Yes | -100 to 100 |  | The amount. Less than 0 moves the destination the other way. |
 
 ```spl alone
@@ -1327,7 +1327,7 @@ Table: Arguments of mod.dst
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `route` | whole number | Yes |  |  |  |
+| `route` | whole number | Yes |  |  | The route, counted from 0. |
 | `value` | string | Yes |  |  | The name of the destination, such as `"RESONANCE"`. [Modulation destinations](ref-destinations.md) lists them. |
 
 ```spl alone
@@ -1354,7 +1354,7 @@ Table: Arguments of mod.group
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `route` | whole number | Yes |  |  |  |
+| `route` | whole number | Yes |  |  | The route, counted from 0. |
 | `value` | whole number | Yes | a group in the list |  | The group, counted from 0, in the order of [the list of destinations](ref-destinations.md). |
 
 ```spl alone
@@ -1403,9 +1403,9 @@ Table: Arguments of mod.modulate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `target` | string | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
-| `source` | whole number | No |  |  |  |
+| `target` | string | Yes |  |  | The destination, by its name, such as `"CUTOFF"`. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. The command selects it. |
+| `source` | whole number | No |  |  | The source, by its number. Without it, the first LFO that no route uses. |
 | `stay` | true or false | No |  |  | `true` stays on the page shown. |
 
 Needs: a free route.
@@ -1434,7 +1434,7 @@ Table: Arguments of mod.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `route` | whole number | Yes |  |  |  |
+| `route` | whole number | Yes |  |  | The route, counted from 0. |
 
 Needs: a route that has a destination.
 
@@ -1464,7 +1464,7 @@ Table: Arguments of mod.src
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `route` | whole number | Yes |  |  |  |
+| `route` | whole number | Yes |  |  | The route, counted from 0. |
 | `value` | number | Yes | 0 to 29 |  | 0 OFF, 1 MOD ENV, 2 LFO 1, 3 LFO 2, 4 GLOBAL LFO, 5 VELOCITY, 6 KEY, 7 MOD WHEEL, 8 RANDOM, 9 AMP ENV, 10 LANE, 11 SINGER, 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE. 16 to 27 are the X, Y and Z of paths 1 to 4. 28 is SLIDE, where a finger is along its key. |
 
 ```spl alone
@@ -1491,7 +1491,7 @@ Table: Arguments of mod.sweep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. |
 
 Needs: an operator. Changes: the LFOs and the routes of the sound.
 
@@ -1521,7 +1521,7 @@ Table: Arguments of mod.via
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `route` | whole number | Yes |  |  |  |
+| `route` | whole number | Yes |  |  | The route, counted from 0. |
 | `value` | number | Yes | 0 to 29 |  | The second source, by its number, as in `mod.src`. 0 is none, and 7 is the mod wheel. |
 
 ```spl alone
@@ -1548,9 +1548,9 @@ Table: Arguments of mod.wire
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `source` | whole number or string | Yes |  |  |  |
-| `target` | string | Yes |  |  |  |
-| `amount` | number | Yes |  |  |  |
+| `source` | whole number or string | Yes |  |  | The source, by its name, such as `"LFO 1"`, `"VELOCITY"` or `"MOD WHEEL"`, or by its number. |
+| `target` | string | Yes |  |  | The destination, by its name, such as `"CUTOFF"`, `"PITCH"` or `"PAN"`. |
+| `amount` | number | Yes | -100 to 100 |  | The amount. Less than 0 turns the movement upside down. |
 | `one` | true or false | No |  |  | `true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes. |
 | `lfo` | map | No |  |  | Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO. |
 

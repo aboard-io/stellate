@@ -143,7 +143,7 @@ Table: Arguments of line.low
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `degree` | whole number | Yes |  |  |  |
+| `degree` | whole number | Yes |  |  | The note, counted from 1. 0 holds none. |
 
 Needs: an open melody lesson.
 
@@ -168,8 +168,8 @@ Table: Arguments of line.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
-| `by` | whole number | No |  |  |  |
+| `note` | whole number | Yes |  |  | The place of the note in the line, counted from 1. |
+| `by` | whole number | No |  |  | The note of the scale, counted from 1. |
 | `on` | true or false | No |  |  | `false` leaves the note out. |
 | `long` | true or false | No |  |  | `true` makes the note wait. |
 | `from` | whole number | No |  |  | The note of the scale that it slides from. |
@@ -225,7 +225,7 @@ Table: Arguments of line.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `degree` | whole number | Yes |  |  |  |
+| `degree` | whole number | Yes |  |  | The note, counted from 1. 0 is the last note below the first. |
 
 Needs: an open melody lesson.
 
@@ -252,7 +252,7 @@ Table: Arguments of line.set
 | --- | --- | --- | --- | --- | --- |
 | `what` | string | Yes |  |  | `"slide"` in milliseconds, `"rate"` in times a second, `"behind"` in milliseconds, or `"pitch"` in cents above the first note. |
 | `value` | number | Yes |  |  | The value. |
-| `by` | whole number | No |  |  |  |
+| `by` | whole number | No |  |  | For `"pitch"`, the note of the scale. |
 
 Needs: an open melody lesson.
 

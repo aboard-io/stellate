@@ -222,7 +222,7 @@ play("once")
 
 ## SPL v2 Quick Reference
 
-Full specification and post-merge migration checklist: [SPL-V2.md](../SPL-V2.md).
+What the language is and why: [SPL.md](../SPL.md).
 
 - **Pipe operator \`|\`:** \`xs | map(n => n + 12) | filter(n => n < 72)\` and \`x | mod.f(a)\` or explicit placeholder \`x | map(_, n => n + 1)\`. Also works inside \`effect ... end\`.
 - **Namespaced modules & explicit exports:** \`use "euclid" as eu\`, nested paths \`use "modular/ladder" as ladder\`, and \`export def\` / \`export dsp\` (when any \`export\` exists, only exported items are visible outside).

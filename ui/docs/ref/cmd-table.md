@@ -92,7 +92,7 @@ Table: Arguments of table.aimAt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `frame` | whole number | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -167,7 +167,7 @@ Table: Arguments of table.draw
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `data` | string | Yes |  |  | The 256 numbers in base64, each one a byte from -127 to 127. |
-| `frame` | whole number | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
 
 > **Note:** From a script, `table.put` is simpler to use: it takes numbers.
 
@@ -196,7 +196,7 @@ Table: Arguments of table.drawFrame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `frame` | whole number | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 table.set value=30
@@ -240,7 +240,7 @@ Table: Arguments of table.frame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `frame` | whole number | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 table.set value=30
@@ -289,8 +289,8 @@ Table: Arguments of table.harmonics
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `frame` | whole number | Yes |  |  |  |
-| `levels` | list | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
+| `levels` | list | Yes |  |  | The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on. |
 
 ```spl alone
 table.new
@@ -315,7 +315,7 @@ Table: Arguments of table.morphTo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `frame` | whole number | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -416,7 +416,7 @@ Table: Arguments of table.open
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Needs: a track with a TABLE operator that is not in DRUMS.
 
@@ -467,7 +467,7 @@ Table: Arguments of table.playFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `frame` | whole number | Yes |  |  |  |
+| `frame` | whole number | Yes |  |  | The frame, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -497,7 +497,7 @@ Table: Arguments of table.put
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The name of the set, 1 to 10 characters. It cannot be the name of a set of the program. |
 | `frames` | list | Yes |  |  | The frames, 1 to 64 of them. Each is a list of 256 numbers from -1 to 1. |
-| `sides` | list | No |  |  |  |
+| `sides` | list | No |  |  | The sides of a cube, as `[x, y, z]`, with at most 4 frames a side. Without it, the frames are a row. |
 
 ```spl alone
 def saw(i)

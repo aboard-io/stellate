@@ -9191,7 +9191,8 @@
     "track.add": [
       "mode",
       "kind",
-      "apart"
+      "apart",
+      "name"
     ],
     "track.addFree": [
       "kind",

@@ -53,5 +53,5 @@ patch(c.mix.out, r.out)
 play(r, 900)
 patch.value key="gain" value=-4.80
 pattern.length value=16
-note.add notes=[{s: 0, n: 57, l: 3, v: 110}, {s: 4, n: 64, l: 2, v: 96}, {s: 6, n: 62, l: 2, v: 100}, {s: 8, n: 60, l: 6, v: 110}, {s: 14, n: 55, l: 2, v: 90}]
-say f"WEST SUITCASE: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].wave.code.length} instructions, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}"
+note.add notes=[[0, "A3", 3, 110], [4, "E4", 2, 96], [6, "D4", 2], [8, "C4", 6, 110], [14, "G3", 2, 90]]
+say f"WEST SUITCASE: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].wave.code.length} instructions, {song.micro[-1].cost} cycles on {song.tracks[2].name}"

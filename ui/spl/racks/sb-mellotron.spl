@@ -129,4 +129,4 @@ design.whole id="mellotron"
 play(r, 600)
 patch.value key="gain" value=0.00
 pattern.length value=16
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 59, l: 4, v: 100}, {s: 8, n: 57, l: 4, v: 100}, {s: 12, n: 64, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "B3", 4], [8, "A3", 4], [12, "E4", 4]]

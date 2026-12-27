@@ -22,7 +22,7 @@ end
 
 test "the mangle {name} is a design that compiles" for name in scripts("mangles")
   run_script(f"mangles/{name}")
-  let design = song.micro[len(song.micro) - 1]
+  let design = song.micro[-1]
   expect design.error is none
   expect len(design.nm) > 0
 end

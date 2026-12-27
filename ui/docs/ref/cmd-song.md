@@ -202,7 +202,7 @@ Table: Arguments of init.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes | 0 to 13 |  | The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wavetables. |
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
@@ -232,10 +232,10 @@ Table: Arguments of io.bus.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `way` | string | Yes |  |  |  |
+| `way` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
 | `name` | string | Yes |  |  | Its name. |
 | `width` | whole number | No |  |  | 1 for mono, 2 for stereo. |
-| `firstChannel` | whole number | No |  |  |  |
+| `firstChannel` | whole number | No |  |  | Its first channel, counted from 0. Left out, it is after the last one in use. |
 
 ```spl alone
 io.bus.add way="in" name="VOICE" width=1
@@ -260,7 +260,7 @@ Table: Arguments of io.bus.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `way` | string | Yes |  |  |  |
+| `way` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
 | `index` | whole number | Yes |  |  | Its place in the list, counted from 0. |
 
 ```spl alone
@@ -286,7 +286,7 @@ Table: Arguments of io.bus.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `way` | string | Yes |  |  |  |
+| `way` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
 | `index` | whole number | Yes |  |  | Its place in the list, counted from 0. |
 | `name` | string | Yes |  |  | The new name. |
 
@@ -371,7 +371,7 @@ Table: Arguments of io.midi.set
 | `enabled` | true or false or whole number | No |  |  | 1 when it is in use. |
 | `clock` | true or false or whole number | No |  |  | 1 for MIDI clock on it. |
 | `sync` | true or false or whole number | No |  |  | 1 for start, stop and place on it. |
-| `expression` | true or false or whole number | No |  |  |  |
+| `expression` | true or false or whole number | No |  |  | 1 for MPE on it. |
 | `channel` | whole number | No |  |  | The channel. 0 is every one. |
 | `offsetMs` | whole number | No |  |  | How early or late it is, in milliseconds. |
 
@@ -397,7 +397,7 @@ Table: Arguments of io.track.arm
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | true or false or whole number | No |  |  | 1 arms it and 0 does not. Left out, it changes over. |
 
 ```spl alone
@@ -423,7 +423,7 @@ Table: Arguments of io.track.cueSend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `cue` | whole number | Yes |  |  | 0 is Cue A and 1 is Cue B. |
 | `value` | number | Yes |  |  | The amount, from 0 to 1. |
 
@@ -449,7 +449,7 @@ Table: Arguments of io.track.inputBus
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The input in the list, counted from 0. -1 is none. |
 
 ```spl alone
@@ -474,7 +474,7 @@ Table: Arguments of io.track.monitor
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | string | Yes |  |  | `"OFF"`, `"AUTO"` or `"IN"`. |
 
 ```spl alone
@@ -499,7 +499,7 @@ Table: Arguments of io.track.outputBus
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The output in the list, counted from 0. |
 
 ```spl alone
@@ -729,7 +729,7 @@ Table: Arguments of song.export
 | `mix` | true or false | No |  |  | Make the mix as one file. It is made when nothing else is asked for. |
 | `stems` | true or false | No |  |  | Make a file of each track. |
 | `stemsThroughMaster` | true or false | No |  |  | With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix. |
-| `broadcast` | true or false | No |  |  |  |
+| `broadcast` | true or false | No |  |  | Write Broadcast WAV files, with the name and the date in them. |
 | `als` | true or false | No |  |  | Make an Ableton Live 12 set. Tracks of recordings are left out. |
 | `abl` | true or false | No |  |  | Make a set for Ableton Move. |
 | `dawproject` | true or false | No |  |  | Make a DAWproject, an open format that other programs read. The page opens one as well. |
@@ -929,8 +929,8 @@ Table: Arguments of song.meter
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `unit` | whole number | No |  |  |  |
-| `beats` | whole number | No |  |  |  |
+| `unit` | whole number | No | 1, 2, 4, 8 or 16 |  | The note that is one beat: 1 is a whole note, 4 a quarter and 8 an eighth. |
+| `beats` | whole number | No | 1 to 32 |  | The beats in a bar. |
 | `groups` | list | No |  |  | How the beats are grouped, as in `[3, 2, 2]`. They must add up to `num`, or give `num` when it is left out. `[]` takes the groups away. Another number of beats takes them away too. |
 | `unmetered` | whole number | No |  |  | 1 is no meter: the notes have no strong and weak beats. 0 counts them. |
 | `cycleName` | string | No |  |  | A name for the cycle, such as `"Rupak"`, up to 24 characters. |
@@ -1102,8 +1102,8 @@ Table: Arguments of song.ref
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | No |  |  |  |
-| `frequency` | number | No |  |  |  |
+| `note` | whole number | No |  |  | The note that has the pitch. 69 is the A above middle C. |
+| `frequency` | number | No |  |  | Its pitch in hertz. Without it, A is 440 again. |
 
 ```spl alone
 song.ref note=69 frequency=415
@@ -1287,8 +1287,8 @@ Table: Arguments of tempo.here
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
-| `bar` | number | No |  |  |  |
+| `value` | number | Yes |  |  | The value to set. |
+| `bar` | number | No |  |  | The bar, from 0. |
 
 See also: [`tempo.clear`](cmd-song.md#tempo-clear), [`tempo.point`](cmd-song.md#tempo-point), [`tempo.pointRemove`](cmd-song.md#tempo-pointremove).
 

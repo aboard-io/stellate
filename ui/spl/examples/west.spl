@@ -14,7 +14,7 @@ west.set control="mix1.2" value=0.7
 # its rack, on track 3, under one long note
 west.keep track=2
 track.select track=2
-note.add notes=[{s: 0, n: 45, l: 64, v: 110}]
+note.add notes=[[0, "A2", 64, 110]]
 section.bars section=0 bars=16
 # the rack is on its track: a knob of the lab turns it
 west.set control="master" value=0.8

@@ -126,7 +126,7 @@ track.select track=2
 sound.init
 env.kind where="op" operator=0 kind="LOOP"
 env.put where="op" operator=0 envelope={pts: [[250, 100, 0], [250, 20, 40], [250, 100, -40]], ls: 0, le: 2, loop: "REPEAT", beats: 1, r: 300}
-note.add notes=[{s: 0, n: 48, l: 14, v: 100}, {s: 0, n: 55, l: 14, v: 90}]
+note.add notes=[[0, "C3", 14], [0, "G3", 14, 90]]
 ```
 
 Each time of a point is in thousandths of a beat here, for `beats` is 1. Listen for two pulses in each beat.
@@ -141,7 +141,7 @@ patch.value key="cut" value=30
 patch.value key="res" value=60
 patch.value key="fenv" value=70
 env.put where="menv" operator=0 envelope={pts: [[5, 30, 0], [200, 30, 0], [5, 60, 0], [200, 60, 0], [5, 100, 0], [600, 0, 60]], sus: -1}
-note.add notes=[{s: 0, n: 36, l: 8, v: 100}, {s: 8, n: 39, l: 8, v: 100}]
+note.add notes=[[0, "C2", 8], [8, "D#2", 8]]
 ```
 
 [The commands of modulation](ref/cmd-modulation.md) list the arguments, and [the song format](song-format.md#envelope) lists the fields.

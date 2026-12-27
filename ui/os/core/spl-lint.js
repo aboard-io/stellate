@@ -127,6 +127,9 @@
       if (!host.command || meant) return;
       const spec = host.command(c.id);
       if (!spec) { say(c.line, 'command', 'There is no command ' + c.id + near(c.id, host.commands?.() || []), true); return; }
+      // (the map is how a note is read; it is written one way)
+      if (/^(note\.add|notes\.put)$/.test(c.id) && c.args.notes?.k === 'list' && c.args.notes.items.length && c.args.notes.items.every((/** @type {any} */ x) => x.k === 'map' && ['s', 'n'].every(k => x.kv?.some((/** @type {any} */ kv) => kv[0] === k))))
+        say(c.line, 'command', 'A note is written as a row: [step, pitch, length, velocity], as in [0, "C4", 4, 100]');
       const args = spec.args || [], words = args.map((/** @type {any} */ a) => a.word || a.name);
       for (const [k, v] of Object.entries(c.args)) {
         const a = args.find((/** @type {any} */ x) => (x.word || x.name) === k);
@@ -138,7 +141,7 @@
         const lit = v.k === 'lit' ? v.v : v.k === 'neg' && v.a.k === 'lit' ? -v.a.v : undefined;
         if (lit === undefined || lit === null || k === 'value') continue; // (a value is read as a person writes it: "70%", "1.5 s")
         const types = String(a.type || '').split('|');
-        if (typeof lit === 'string' && types.every(t => /^(int|num|bool|list|map)$/.test(t))) say(c.line, 'command', c.id + ' ' + k + '= wants ' + (types[0] === 'int' ? 'a whole number' : types[0] === 'num' ? 'a number' : types[0] === 'bool' ? 'true or false' : 'a ' + types[0]) + ', not ' + JSON.stringify(lit), true);
+        if (typeof lit === 'string' && !/^(tracks|scenes|progs|sections|groups|patterns|pads|operators)$/.test(a.of) && types.every(t => /^(int|num|bool|list|map)$/.test(t))) say(c.line, 'command', c.id + ' ' + k + '= wants ' + (types[0] === 'int' ? 'a whole number' : types[0] === 'num' ? 'a number' : types[0] === 'bool' ? 'true or false' : 'a ' + types[0]) + ', not ' + JSON.stringify(lit), true);
         else if (typeof lit === 'string' && a.choices?.length && a.choices.every((/** @type {any} */ x) => typeof x === 'string') && !a.choices.some((/** @type {string} */ x) => x.toLowerCase() === lit.toLowerCase())) say(c.line, 'command', c.id + ' has no ' + k + ' ' + JSON.stringify(lit) + near(lit, a.choices), true);
         else if (typeof lit === 'number' && types.every(t => t === 'str')) say(c.line, 'command', c.id + ' ' + k + '= wants text, not ' + lit, true);
       }

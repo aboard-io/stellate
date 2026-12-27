@@ -26,16 +26,14 @@ A bar line begins a bar, and the words of a bar share its length. The sign `~` i
 Place notes where a phrase would be hard to write.
 
 ```spl
-use "notes"
 song.init
 song.bpm value=100
 preset.load for="patch" name="Fat saw bass" track=1
 track.select track=1
-let rows = [[0, 36, 3], [3, 36, 1], [6, 39, 2], [10, 43, 2], [14, 34, 2]]
-note.add notes=note_rows(rows, 100)
+note.add notes=[[0, "C2", 3], [3, "C2"], [6, "Eb2", 2, 90], [10, "G2", 2], [14, "Bb1", 2, 110]]
 ```
 
-Each row is a step, a pitch and a length. The second value of [`note_rows`](ref/lib-notes.md#note-rows) is the velocity of all of them.
+Each row is a step, a pitch, a length and a velocity. The length is 1 and the velocity 100 when they are left off.
 
 ### A pattern longer than one bar
 
@@ -299,10 +297,10 @@ preset.load for="patch" name="Synth pluck" track=2
 preset.load for="patch" name="Kalimba, sampled" track=3
 track.select track=2
 pattern.length value=12
-note.add notes=[{s: 0, n: 57, l: 2, v: 100}, {s: 4, n: 60, l: 2, v: 80}, {s: 8, n: 64, l: 2, v: 80}]
+note.add notes=[[0, "A3", 2], [4, "C4", 2, 80], [8, "E4", 2, 80]]
 track.select track=3
 pattern.length value=16
-note.add notes=[{s: 0, n: 69, l: 2, v: 100}, {s: 6, n: 72, l: 2, v: 80}, {s: 12, n: 67, l: 2, v: 80}]
+note.add notes=[[0, "A4", 2], [6, "C5", 2, 80], [12, "G4", 2, 80]]
 ```
 
 The patterns start together again after 48 steps, which is three bars. [Patterns of different lengths](spl-time.md#patterns-of-different-lengths) shows how to work out this number.
@@ -590,7 +588,7 @@ for t in voices_ as i
   preset.load for="patch" name="Kalimba, sampled" track=t
   track.pan track=t value=pans[i]
   track.select track=t
-  note.add notes=[{s: i * 4, n: 60 + i * 5, l: 4, v: 100}]
+  note.add notes=[[i * 4, 60 + i * 5, 4]]
 end
 say pans
 ```
@@ -640,7 +638,7 @@ def pitch_of(x)
   return x.n
 end
 let pitches_ = sort(map(song.tracks[2].patterns[0].notes, pitch_of))
-say f"{notename(pitches_[0])} to {notename(pitches_[len(pitches_) - 1])}"
+say f"{notename(pitches_[0])} to {notename(pitches_[-1])}"
 ```
 
 ```result
@@ -686,7 +684,7 @@ Keep the notes that are louder than a limit.
 ```spl
 song.init
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 2, v: 100}, {s: 4, n: 62, l: 2, v: 40}, {s: 8, n: 64, l: 2, v: 90}]
+note.add notes=[[0, "C4", 2], [4, "D4", 2, 40], [8, "E4", 2, 90]]
 def loud(x)
   return x.v >= 60
 end

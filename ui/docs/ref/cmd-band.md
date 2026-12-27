@@ -208,7 +208,7 @@ Table: Arguments of band.member
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `member` | whole number | Yes |  |  |  |
+| `member` | whole number | Yes |  |  | The player: 0 is DRUMS, 1 is BASS, 2 is KEYS and 3 is LEAD. |
 
 Changes: the band, not the song.
 

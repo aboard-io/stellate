@@ -26,5 +26,5 @@ shape("1003 ENVELOPES", 1, 900, 500, 1, 1500)
 play(r, 1700)
 patch.value key="gain" value=13.20
 pattern.length value=32
-note.add notes=[{s: 0, n: 57, l: 32, v: 100}]
-say f"MATRIX WIND: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A3", 32]]
+say f"MATRIX WIND: {song.micro[-1].cost} cycles"

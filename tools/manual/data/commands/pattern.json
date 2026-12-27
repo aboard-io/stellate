@@ -247,7 +247,7 @@
    "changes": "the pattern's list of notes",
    "errors": "`note.add REFUSED` when the list is empty or a step or key is out of range. `DRUM HITS SING NO WORDS` when `words` is given on a drum track",
    "notes": "A note past the end of the pattern is kept, and it plays only when the pattern is made longer.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 63, l: 4}, {s: 8, n: 67, l: 8, v: 80}]",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"D#4\", 4], [8, \"G4\", 8, 80]]",
    "see": [
     "note.edit",
     "note.remove",
@@ -290,7 +290,7 @@
     "o": "-50 to 50"
    },
    "errors": "`note.edit REFUSED` when the pattern has no note `i`",
-   "example": "track.select track=1\nnote.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]\nnote.edit note=1 step=10 length=2",
+   "example": "track.select track=1\nnote.add notes=[[0, \"C2\", 4], [8, \"G2\", 4]]\nnote.edit note=1 step=10 length=2",
    "see": [
     "note.add",
     "note.remove",
@@ -302,7 +302,7 @@
    "needs": "a note that has a later note at the same pitch",
    "changes": "the notes of the pattern",
    "errors": "`note.join REFUSED` on a drum track, or when no later note has this pitch.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 60, l: 4}]\nnote.join note=0\nsay song.tracks[2].patterns[0].notes[0].l",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"C4\", 4]]\nnote.join note=0\nsay song.tracks[2].patterns[0].notes[0].l",
    "see": [
     "note.split"
    ]
@@ -317,7 +317,7 @@
    },
    "changes": "the field `cl` of the note",
    "needs": "a melodic track",
-   "example": "track.select track=6\nnote.add notes=[{s: 0, n: 60, l: 8}] words=\"stay\"\nnote.lead note=0 value=80",
+   "example": "track.select track=6\nnote.add notes=[[0, \"C4\", 8]] words=\"stay\"\nnote.lead note=0 value=80",
    "see": [
     "note.word",
     "note.add",
@@ -327,7 +327,7 @@
   "note.remove": {
    "about": "Removes one note from the pattern shown now, and clears the selection of notes. The notes after it in the list move down by one place.",
    "errors": "`note.remove REFUSED` when the pattern has no note `i`",
-   "example": "track.select track=1\nnote.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]\nnote.remove note=1",
+   "example": "track.select track=1\nnote.add notes=[[0, \"C2\", 4], [8, \"G2\", 4]]\nnote.remove note=1",
    "see": [
     "note.add",
     "note.edit",
@@ -342,7 +342,7 @@
    "needs": "a note that is long enough to cut",
    "changes": "the notes of the pattern",
    "errors": "`note.split REFUSED` on a drum track, or when `at` is not inside the note.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nnote.split note=0 at=4\nsay len(song.tracks[2].patterns[0].notes)",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8]]\nnote.split note=0 at=4\nsay len(song.tracks[2].patterns[0].notes)",
    "see": [
     "note.join"
    ]
@@ -354,7 +354,7 @@
    },
    "changes": "the field `w` of the note, or `ph` for sounds",
    "needs": "a melodic track",
-   "example": "track.select track=6\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}]\nnote.word note=0 value=\"hel-\"\nnote.word note=1 value=\"lo\"",
+   "example": "track.select track=6\nnote.add notes=[[0, \"C4\", 4], [4, \"D4\", 4]]\nnote.word note=0 value=\"hel-\"\nnote.word note=1 value=\"lo\"",
    "see": [
     "note.add",
     "note.lead",
@@ -377,7 +377,7 @@
    },
    "changes": "the notes of the pattern",
    "errors": "`notes.erase REFUSED` when the list is empty or names a note that is not there.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]\nnotes.erase notes=[0, 2]\nsay len(song.tracks[2].patterns[0].notes)",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"D#4\", 4], [8, \"G4\", 4]]\nnotes.erase notes=[0, 2]\nsay len(song.tracks[2].patterns[0].notes)",
    "see": [
     "note.remove",
     "sel.remove"
@@ -390,7 +390,7 @@
    },
    "changes": "the notes of the pattern; nothing is selected after it",
    "errors": "`notes.put REFUSED` when a note has a step under 0 or past 255, or a key outside 0 to 127.",
-   "example": "track.select track=2\nnotes.put notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 90}]\nsay len(song.tracks[2].patterns[0].notes)",
+   "example": "track.select track=2\nnotes.put notes=[[0, \"C4\", 4], [8, \"G4\", 4, 90]]\nsay len(song.tracks[2].patterns[0].notes)",
    "see": [
     "note.add",
     "pattern.put"
@@ -403,7 +403,7 @@
    },
    "changes": "the notes of the pattern",
    "errors": "`notes.set REFUSED` when a pair names a note that is not there.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]\nnotes.set to=[[0, {v: 60}], [2, {v: 127, o: 20}]]\nsay song.tracks[2].patterns[0].notes[2].v",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"D#4\", 4], [8, \"G4\", 4]]\nnotes.set to=[[0, {v: 60}], [2, {v: 127, o: 20}]]\nsay song.tracks[2].patterns[0].notes[2].v",
    "see": [
     "note.edit",
     "sel.velocity"
@@ -453,7 +453,7 @@
    "needs": "a pattern of 128 steps or less",
    "changes": "the length and the notes of the pattern",
    "errors": "`pattern.double REFUSED` when the pattern would be longer than 256 steps.",
-   "example": "track.select track=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]\npattern.double\nsay song.tracks[2].patterns[0].len",
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"D#4\", 4], [8, \"G4\", 4]]\npattern.double\nsay song.tracks[2].patterns[0].len",
    "see": [
     "pattern.duplicate",
     "pattern.new"

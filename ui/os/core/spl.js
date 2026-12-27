@@ -1035,7 +1035,7 @@
           // a command: its id, then name=value pairs
           /** @type {Record<string, any>} */ const args = {}; let r = tk.slice(1);
           while (r.length) {
-            if (r[0].t !== 'id' || !r[1] || r[1].v !== '=') throw spErr(line, 'What a command is given has a name: track.level track=0 value=70');
+            if (r[0].t !== 'id' || !r[1] || r[1].v !== '=') throw Object.assign(spErr(line, 'What a command is given has a name: track.level track=0 value=70'), { bare: { id: w.v, said: r[0].t === 'str' ? JSON.stringify(r[0].v) : String(r[0].v) } });
             const nm = r[0].v; if (BAD_KEYS.has(nm)) throw spErr(line, 'There is no argument ' + nm);
             const { e, rest: rr } = ex(r.slice(2)); args[nm] = e; r = rr;
           }
@@ -1050,7 +1050,7 @@
       if (raw) throw spErr(raw.line, 'This ' + raw.word + ' has no end');
       if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, 'This ' + s.what + ' has no end'); }
       check(root, defs, known);
-    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0 }; }
+    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0, ...(x.bare ? { bare: x.bare } : {}) }; }
     return { ok: true, prog: root, defs, dsps, uses, imports, hasExport, tests };
   }
 
@@ -1267,7 +1267,11 @@
     if (typeof k === 'number' && isList(v)) { if (k < 0) k = v.length + k; if (k >= 0 && k < v.length && isInt(k)) { const x = v[k]; return x === undefined ? null : x; } return null; } // (a list's place: the common case)
     if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(line, 'There is no part called ' + k);
     if (v == null || typeof v !== 'object') { if (typeof v === 'string' && isNum(k)) return k >= 0 && k < v.length ? v[k] : null; return null; }
-    if (isList(v) && k === 'length') return v.length;
+    if (isList(v) && typeof k === 'string') { // (a list of things with names: song.tracks["BASS"])
+      if (k === 'length') return v.length;
+      const it = v.find(x => isMap(x) && x.name === k); if (it) return it;
+      const up = k.toUpperCase(); return v.find(x => isMap(x) && typeof x.name === 'string' && x.name.toUpperCase() === up) ?? (hasOwn.call(v, k) ? v[k] : null);
+    }
     if (isList(v) && isNum(k) && k < 0) k = v.length + k;
     return hasOwn.call(v, k) ? v[k] : null;
   };
@@ -2183,6 +2187,12 @@
     let pr = typeof from === 'string' ? PARSED.get(src) : from; if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     const file = host.file || '<script>';
+    if (!pr.ok) {
+      // (what the reader cannot know, the program does: what this command is given, and which command a word is for)
+      const what = /^What is ([A-Za-z]\w*)\?$/.exec(pr.error), { bare } = pr;
+      const more = bare ? host.has(bare.id) && host.unnamed?.(bare.id, bare.said) : what && host.meant?.([what[1]]);
+      if (more) pr = { ...pr, error: bare ? more : pr.error + ' The command is ' + more };
+    }
     if (!pr.ok) return { ok: false, error: pr.error, line: pr.line, out, cmds: 0, steps: 0, stack: '  at <top> (' + file + ':' + (pr.line || 0) + ')', frames: [{ fn: '<top>', file, line: pr.line || 0 }] };
     /** @type {Record<string, any>} */ const defs = sess ? sess.defs : Object.create(null);
     /** @type {Record<string, any>} */ const libInfo = Object.create(null); // lib -> { env, ns, exports, flatExports, hasExport }
@@ -2357,6 +2367,30 @@
     const test = async (/** @type {string} */ words) => window.S88SplTest
       ? window.S88SplTest.again(words, host, sess) : { count: 0, bad: 0, out: [] };
     return { run: line, test, sess: () => sess, names: () => [...sess.vars.keys()], funcs: () => Object.keys(sess.defs) }; };
+
+  // ---------------------------------------------------------------- a note as it is written
+  // [step, pitch, length, velocity, {more}]: "C4" or a number, on a kit a pad by name. The length is 1 and the velocity 100
+  // where they are left off. (what the song holds, and a script reads, is a map: {s, n, l, v ...})
+  const LETTER = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }), PADS = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN HAT', 'TOM', 'RIM', 'BELL'];
+  /** @param {any} w @param {any[] | null} pads the names of the kit's pads, null where it is no kit @param {string} where @returns {number} */
+  const pitchOf = (w, pads, where) => {
+    if (typeof w === 'number') return w;
+    const t = String(w).trim();
+    if (pads) { const k = [PADS, pads.map(p => String(p).toUpperCase())].map(l => l.indexOf(t.toUpperCase())).find(i => i >= 0); if (k !== undefined) return k; throw new Error(where + ': no pad called "' + t + '". Use ' + PADS.join(', ') + ' or its number'); }
+    const m = /^([A-Ga-g])([#sb]?)(-?\d+)$/.exec(t), n = m ? LETTER[m[1].toUpperCase()] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 : -1;
+    if (n < 0 || n > 127) throw new Error(where + ': "' + t + '" is not a pitch. Write one like "D2" or "F#3"');
+    return n;
+  };
+  /** the notes a command is given, as maps: only what was said. A map with its pitch as a number is left as it is @param {any[]} notes @param {any[] | null} pads @returns {any[]} */
+  const notesOf = (notes, pads) => notes.map((x, i) => {
+    const where = 'Note ' + (i + 1), wrong = () => new Error(where + ': write a note as [step, pitch, length, velocity]: ' + (pads ? '[0, "KICK"]' : '[0, "C4", 4]'));
+    if (isMap(x) && typeof x.n !== 'string') return x;
+    if (isMap(x)) return { ...x, n: pitchOf(x.n, pads, where) };
+    if (!isList(x)) throw wrong();
+    const last = x[x.length - 1], more = isMap(last) ? last : {}, a = isMap(last) ? x.slice(0, -1) : x;
+    if (a.length < 2 || a.length > 4 || !a.every((v, k) => typeof v === 'number' || (k === 1 && typeof v === 'string'))) throw wrong();
+    return { s: a[0], n: pitchOf(a[1], pads, where), ...(a.length > 2 ? { l: a[2] } : {}), ...(a.length > 3 ? { v: a[3] } : {}), ...more };
+  });
 
   // ---------------------------------------------------------------- the editor's colours
   // A kind for each character of a script, for the editor to colour (never an error: a broken line is coloured as far
@@ -2693,5 +2727,5 @@
   };
   /** a function's value called, by a function the host adds @param {any} R @param {number} line @param {any} f @param {any[]} args */
   const callValue = (R, line, f, args) => H.dc(R, line, f, args, null);
-  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();

@@ -74,7 +74,7 @@ Table: Arguments of path.addPlace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
 | `x` | number | No |  |  | The place along X, 0 to 127. |
 | `y` | number | No |  |  | The place along Y, 0 to 127. |
 | `z` | number | No |  |  | The place along Z, 0 to 127. |
@@ -107,8 +107,8 @@ Table: Arguments of path.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
-| `place` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
+| `place` | whole number | Yes |  |  | The place, counted from 0. |
 | `key` | string | Yes |  |  | `"x"`, `"y"` or `"z"` for the point, `"time"` for the time to reach it, `"sync"` for a note length, or `"smooth"` for a rounded movement. |
 | `value` | number | Yes | 0 to 127 for a point, 0 to 600000 for `"time"`, 0 to 12 for `"sync"`, 0 or 1 for `"smooth"` |  | The new value. A `"sync"` of 0 uses the time, 3 is a bar, 5 is 1/4 and 6 is 1/8. A `"smooth"` of 1 eases in and out. |
 
@@ -138,7 +138,7 @@ Table: Arguments of path.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
 | `key` | string | Yes |  |  | `"loop"` for the place that the path goes back to at its end. `"rel"` for the place where it waits while the key is down. |
 | `value` | number | Yes | -1 to the last place |  | The place, counted from 0. -1 turns the point off. |
 
@@ -168,7 +168,7 @@ Table: Arguments of path.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
 
 Needs: a path on the sound.
 
@@ -196,8 +196,8 @@ Table: Arguments of path.removePlace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
-| `place` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
+| `place` | whole number | Yes |  |  | The place, counted from 0. |
 
 Needs: a path with 2 places or more.
 
@@ -225,10 +225,10 @@ Table: Arguments of path.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes | 0 to 3 |  | The path, counted from 0. It can be the first number that is not used yet. |
 | `places` | list | Yes |  |  | The places: a list of maps with `x`, `y`, `z`, `time` in milliseconds, `sync` and `smooth`. What you leave out is 0 for the point. |
 | `loop` | whole number | No |  |  | The place that the path goes back to at its end, counted from 0. Without it, the path stops at the last place. |
-| `release` | whole number | No |  |  |  |
+| `release` | whole number | No |  |  | The place where the path waits while the key is down, counted from 0. Without it, there is no wait. |
 
 ```spl alone
 track.select track=2
@@ -253,7 +253,7 @@ Table: Arguments of path.tool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
 | `how` | string | Yes |  |  | `"slower"` doubles the times, and `"faster"` halves them. `"smooth"` rounds the movement, or makes it straight again. `"simpler"` removes a third of the places. `"even"` gives each leg the same time and keeps the length of the whole. |
 
 Needs: a path on the sound. `"simpler"` and `"even"` need 3 places or more.
@@ -283,9 +283,9 @@ Table: Arguments of paths.addPlace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `at` | whole number | Yes |  |  | Where the new place goes, counted from 0. It is 1 or more, because the first place stays the first. |
-| `along` | number | No |  |  |  |
+| `along` | number | No |  |  | How far along the way between the two places it goes, from 0.02 to 0.98. Without it, 0.5. |
 | `x` | number | No |  |  | The place along X, 0 to 127. |
 | `y` | number | No |  |  | The place along Y, 0 to 127. |
 | `z` | number | No |  |  | The place along Z, 0 to 127. |
@@ -317,7 +317,7 @@ Table: Arguments of paths.clock
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `key` | string | Yes |  |  | `"bars"` for the length of one round, or `"ratio"` for the speed. |
 | `value` | number | Yes | 0 to 64 for `"bars"`, 0.125 to 8 for `"ratio"` |  | The number of bars, where 0 keeps the times of the places. For `"ratio"`, 2 is twice as fast. |
 
@@ -346,7 +346,7 @@ Table: Arguments of paths.colour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `value` | number | Yes | 0 to 7 |  | One of eight colors, counted from 0. |
 
 Needs: a path in the library.
@@ -374,7 +374,7 @@ Table: Arguments of paths.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 
 Needs: a path in the library, and fewer than 32 of them.
 
@@ -401,13 +401,13 @@ Table: Arguments of paths.derive
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `how` | string | Yes |  |  | `"mirror"`, `"reverse"`, `"slide"`, `"stretch"`, `"delay"` or `"quantise"`, which moves each place to an even grid. |
 | `axes` | string | No |  |  | The axes to turn over for `"mirror"`, such as `"x"` or `"xy"`. Without it, `"y"`. |
 | `by` | list | No |  |  | How far to move for `"slide"`, as `[x, y, z]`. Without it, `[16, 0, 0]`. |
-| `times` | number | No |  |  |  |
-| `late` | number | No |  |  |  |
-| `steps` | whole number | No |  |  |  |
+| `times` | number | No | 0.0625 to 16 |  | How many times longer for `"stretch"`. Less than 1 makes it shorter. Without it, 2. |
+| `late` | number | No |  |  | The rest at the start for `"delay"`. Without it, a bar. |
+| `steps` | whole number | No | 2 to 16 |  | The number of grid places on each side for `"quantise"`. Without it, 4. |
 
 Needs: a path in the library, and fewer than 32 of them.
 
@@ -434,7 +434,7 @@ Table: Arguments of paths.free
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 
 Needs: a path in the library.
 
@@ -461,7 +461,7 @@ Table: Arguments of paths.fromMorph
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A to 3 for D. |
 
 Needs: an operator whose AUTOMORPH has a leg.
 
@@ -493,7 +493,7 @@ Table: Arguments of paths.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path of the sound, counted from 0. 0 is PATH 1. |
 
 Needs: a path on the sound that did not come from the library, and fewer than 32 in the library.
 
@@ -523,8 +523,8 @@ Table: Arguments of paths.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
-| `place` | whole number | No |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
+| `place` | whole number | No |  |  | The operator that the path moves through its cube: 0 for A to 3 for D. Without it, the path is a source and moves nothing yet. |
 
 Needs: a path in the library, and fewer than 4 paths on the sound.
 
@@ -553,7 +553,7 @@ Table: Arguments of paths.name
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `value` | string | Yes |  |  | The new name, up to 16 characters. A name that another path has changes nothing. |
 
 Needs: a path in the library.
@@ -607,8 +607,8 @@ Table: Arguments of paths.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
-| `place` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
+| `place` | whole number | Yes |  |  | The place, counted from 0. |
 | `x` | number | No |  |  | The place along X, 0 to 127. |
 | `y` | number | No |  |  | The place along Y, 0 to 127. |
 | `z` | number | No |  |  | The place along Z, 0 to 127. |
@@ -641,9 +641,9 @@ Table: Arguments of paths.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `key` | string | Yes |  |  | `"loop"` for the place that the path goes back to at its end. `"rel"` for the place where it waits while the key is down. |
-| `place` | whole number | Yes |  |  |  |
+| `place` | whole number | Yes |  |  | The place, counted from 0. -1 turns the point off, and so does the place that has it already. |
 
 Needs: a path in the library.
 
@@ -670,7 +670,7 @@ Table: Arguments of paths.record
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A to 3 for D. |
 | `places` | list | Yes |  |  | The movement: a list of 2 or more maps with `x`, `y`, `z` and `t`, the time in milliseconds. |
 | `name` | string | No |  |  | The name of the path. Without it, the program chooses one. |
 
@@ -701,7 +701,7 @@ Table: Arguments of paths.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 
 Needs: a path in the library.
 
@@ -728,8 +728,8 @@ Table: Arguments of paths.removePlace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
-| `place` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
+| `place` | whole number | Yes |  |  | The place, counted from 0. |
 
 Needs: a path with 3 places or more.
 
@@ -759,7 +759,7 @@ Table: Arguments of paths.save
 | `name` | string | Yes |  |  | The name, up to 16 characters. |
 | `places` | list | Yes |  |  | The places: a list of maps with `x`, `y`, `z`, `time` in milliseconds, `sync` and `smooth`. |
 | `loop` | whole number | No |  |  | The place that the path goes back to at its end, counted from 0. Without it, the path stops at the last place. |
-| `release` | whole number | No |  |  |  |
+| `release` | whole number | No |  |  | The place where the path waits while the key is down, counted from 0. Without it, there is no wait. |
 
 ```spl alone
 paths.save name="WALK" places=[{x: 0}, {x: 64, y: 30, time: 500}, {x: 127, time: 500}] loop=0
@@ -783,7 +783,7 @@ Table: Arguments of paths.tool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
 | `how` | string | Yes |  |  | `"slower"` doubles the times, and `"faster"` halves them. `"smooth"` rounds the movement, or makes it straight again. `"simpler"` removes a third of the places. `"even"` gives each leg the same time and keeps the length of the whole. |
 
 Needs: a path in the library. `"simpler"` and `"even"` need 3 places or more.

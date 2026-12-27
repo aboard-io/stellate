@@ -85,9 +85,19 @@ Table: Arguments of chord.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `after` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `after` | whole number | Yes |  |  | The chord to add after, counted from 0. The value -1 adds at the start. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `chord` | map | No |  |  | The chord to add, as a map with the keys in the table above. Without it, the command adds a chord that suits this place. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.add progression=0 after=3 chord={deg: "V", q: "7", beats: 4}
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Am F G V7"
+song.progs[0].chords length: was 4, now 5
+```
 
 See also: [`chord.suggest`](cmd-chord.md#chord-suggest), [`chord.duplicate`](cmd-chord.md#chord-duplicate), [`chord.remove`](cmd-chord.md#chord-remove), [`prog.chords`](cmd-chord.md#prog-chords).
 
@@ -103,9 +113,18 @@ Table: Arguments of chord.addBass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `on` | true or false | No |  |  | Whether the chord has the bass note. Without it, the command changes from one to the other. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.addBass progression=0 chord=0 on=true
+```
+
+```result
+song.progs[0].chords[0].addBass: added 1
+```
 
 See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.pedal`](cmd-chord.md#chord-pedal).
 
@@ -121,9 +140,19 @@ Table: Arguments of chord.bass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | whole number | Yes |  |  | The bass note in semitones above C, or -1 for no separate bass note. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.bass progression=0 chord=1 value=7
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Am/G F G"
+song.progs[0].chords[1].bass: added "G"
+```
 
 See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.inv`](cmd-chord.md#chord-inv).
 
@@ -140,9 +169,17 @@ Table: Arguments of chord.beats
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `beats` | number | No |  |  | The length in beats, from 1 to 64. Use this or `value`. |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | number | No |  |  | The same length in beats. If both are given, `value` is used. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.beats progression=0 chord=0 beats=4
+chord.beats progression=0 chord=1 beats=4
+```
+
+The song does not change.
 
 See also: [`prog.time`](cmd-chord.md#prog-time), [`chord.add`](cmd-chord.md#chord-add).
 
@@ -158,9 +195,19 @@ Table: Arguments of chord.deg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | whole number | Yes |  |  | The step: 0 is `I` and 6 is `VII`. The value 7 is ROOT, which keeps the root as it sounds now and stops it following the key. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.deg progression=0 chord=1 value=3
+say song.progs[0].chords[1].deg
+```
+
+```result
+IV
+```
 
 See also: [`chord.root`](cmd-chord.md#chord-root), [`chord.q`](cmd-chord.md#chord-q), [`prog.transpose`](cmd-chord.md#prog-transpose).
 
@@ -176,8 +223,18 @@ Table: Arguments of chord.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.duplicate progression=0 chord=0
+```
+
+```result
+song.prog.text: was "C Am F G", now "C C Am F G"
+song.progs[0].chords length: was 4, now 5
+```
 
 See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.move`](cmd-chord.md#chord-move), [`prog.duplicate`](cmd-chord.md#prog-duplicate).
 
@@ -193,9 +250,19 @@ Table: Arguments of chord.fifth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: a negative number is down a fifth, and any other is up a fifth. |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.fifth progression=0 chord=2 by=1
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Am C G"
+song.progs[0].chords[2].root: was "F", now "C"
+```
 
 See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.walk`](cmd-chord.md#chord-walk).
 
@@ -211,9 +278,18 @@ Table: Arguments of chord.inv
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | whole number | Yes |  |  | The inversion. 0 has the root at the bottom, 1 the third, 2 the fifth and 3 the seventh. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.inv progression=0 chord=1 value=1
+```
+
+```result
+song.progs[0].chords[1].inv: was 0, now 1
+```
 
 See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.voicing`](cmd-chord.md#chord-voicing), [`chord.q`](cmd-chord.md#chord-q).
 
@@ -229,9 +305,19 @@ Table: Arguments of chord.invert
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | 1 is up and -1 is down. |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.inv progression=0 chord=1 value=0
+chord.invert progression=0 chord=1 by=1
+```
+
+```result
+song.progs[0].chords[1].inv: was 0, now 1
+```
 
 See also: [`chord.inv`](cmd-chord.md#chord-inv), [`prog.smooth`](cmd-chord.md#prog-smooth).
 
@@ -247,8 +333,8 @@ Table: Arguments of chord.kind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `kind` | string | Yes |  |  |  |
 
 See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.invert`](cmd-chord.md#chord-invert), [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#chord-pedal).
@@ -265,9 +351,22 @@ Table: Arguments of chord.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. It must not be the place the chord is in now. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.move progression=0 chord=3 to=1
+```
+
+```result
+song.prog.text: was "C Am F G", now "C G Am F"
+song.progs[0].chords[1].root: was "A", now "G"
+song.progs[0].chords[1].q: was "MIN", now "MAJ"
+song.progs[0].chords[2].root: was "F", now "A"
+and 2 more changes
+```
 
 See also: [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord.md#prog-rotate), [`chord.duplicate`](cmd-chord.md#chord-duplicate).
 
@@ -283,10 +382,19 @@ Table: Arguments of chord.pedal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `note` | string or whole number or `none` | Yes |  |  | The note, by name such as `"C"` or in semitones above C from 0 to 11. The value `none` takes the pedal out. |
 | `span` | whole number | No |  |  | The number of chords that the note lasts for. Without it, a pedal that is already there keeps its length, and a new one lasts 1 chord. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.pedal progression=0 chord=0 note="C" span=4
+```
+
+```result
+song.progs[0].chords[0].pedal: added {"note":"C","span":4}
+```
 
 See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.addBass`](cmd-chord.md#chord-addbass).
 
@@ -302,9 +410,20 @@ Table: Arguments of chord.q
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | whole number | Yes |  |  | The quality, by name or by its place in the list. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.q progression=0 chord=0 value="MIN9"
+chord.q progression=0 chord=1 value="MAJ7"
+```
+
+```result
+song.prog.text: was "Cm9 Am F G", now "Cm9 Amaj7 F G"
+song.progs[0].chords[1].q: was "MIN", now "MAJ7"
+```
 
 See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.inv`](cmd-chord.md#chord-inv), [`chords`](lib-classics.md#chords).
 
@@ -320,8 +439,18 @@ Table: Arguments of chord.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.remove progression=0 chord=3
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Am F"
+song.progs[0].chords length: was 4, now 3
+```
 
 See also: [`chord.add`](cmd-chord.md#chord-add), [`prog.remove`](cmd-chord.md#prog-remove).
 
@@ -337,9 +466,19 @@ Table: Arguments of chord.root
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | whole number | Yes |  |  | The note, in semitones above C or by name, such as `"F"`. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.root progression=0 chord=3 value="F"
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Am F F"
+song.progs[0].chords[3].root: was "G", now "F"
+```
 
 See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.semitone`](cmd-chord.md#chord-semitone).
 
@@ -355,9 +494,19 @@ Table: Arguments of chord.semitone
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: a negative number is down, and any other is up. The chord moves 1 semitone each time. |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.semitone progression=0 chord=1 by=1
+```
+
+```result
+song.prog.text: was "C Am F G", now "C Bbm F G"
+song.progs[0].chords[1].root: was "A", now "Bb"
+```
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.root`](cmd-chord.md#chord-root).
 
@@ -374,8 +523,18 @@ Table: Arguments of chord.suggest
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `chord` | map | Yes |  |  | The chord to add, as a map with the keys in the table above. |
-| `after` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `after` | whole number | Yes |  |  | The chord to add after, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.suggest progression=0 after=0 chord={deg: "IV", q: "MIN", beats: 4}
+```
+
+```result
+song.prog.text: was "C Am F G", now "C iv Am F G"
+song.progs[0].chords length: was 4, now 5
+```
 
 See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.walk`](cmd-chord.md#chord-walk).
 
@@ -391,16 +550,26 @@ Table: Arguments of chord.triad
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
 | `minor` | true or false | No |  |  | `true` makes a minor triad. Without it, a major one. |
-| `progression` | whole number | Yes |  |  |  |
-| `root` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `root` | whole number | Yes | 0 to 11 |  | The root, in semitones above C: 0 is C and 11 is B. |
 
 Needs: a chord of a sequence. Changes: the chord in the sequence.
 
 Errors: `chord.triad REFUSED` when `pc` is not 0 to 11.
 
 > **Note:** The chord is set against the key of the song, so it follows when the key changes. A pedal and an added bass that the chord had stay.
+
+```spl alone
+prog.write text="C Am F G"
+chord.triad progression=0 chord=0 root=3 minor=true
+say song.progs[0].chords[0]
+```
+
+```result
+{deg: "III", q: "MIN", inv: 0, beats: 4}
+```
 
 See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.deg`](cmd-chord.md#chord-deg).
 
@@ -416,9 +585,18 @@ Table: Arguments of chord.voicing
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `notes` | list or `none` | Yes |  |  | A list of 1 to 8 key numbers from 0 to 127, where 60 is middle C. The value `none` goes back to the usual notes of the chord. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.voicing progression=0 chord=0 notes=[48, 55, 63, 70]
+```
+
+```result
+song.progs[0].chords[0].voicing: added [-12,-5,3,10]
+```
 
 See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.q`](cmd-chord.md#chord-q).
 
@@ -434,9 +612,20 @@ Table: Arguments of chord.walk
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The chord to start from, counted from 0. The new chord goes after it. |
 | `move` | string | Yes |  |  | The change: `"P"`, `"L"` and `"R"` keep two notes, and `"UP"` and `"DOWN"` move by a fifth and keep one. P changes major to minor on the same root, L goes to the chord a major third away, and R goes to the relative chord. |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+chord.walk progression=0 chord=3 move="R"
+chord.walk progression=0 chord=4 move="L"
+```
+
+```result
+song.prog.text: was "C Am F G Em", now "C Am F G Em C"
+song.progs[0].chords length: was 5, now 6
+```
 
 See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
 
@@ -452,7 +641,7 @@ Table: Arguments of prog.chords
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `chords` | list | Yes |  |  | A list of chords, each a map with the keys in the table above. |
 
 ```spl alone
@@ -479,7 +668,21 @@ Table: Arguments of prog.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.duplicate progression=0
+prog.reverse progression=1
+```
+
+```result
+song.progs[1].chords[0].root: was "C", now "G"
+song.progs[1].chords[1].root: was "A", now "F"
+song.progs[1].chords[1].q: was "MIN", now "MAJ"
+song.progs[1].chords[2].root: was "F", now "A"
+and 2 more changes
+```
 
 See also: [`prog.new`](cmd-chord.md#prog-new), [`prog.remove`](cmd-chord.md#prog-remove), [`chord.duplicate`](cmd-chord.md#chord-duplicate).
 
@@ -495,8 +698,21 @@ Table: Arguments of prog.fifth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: a negative number is down a fifth, and any other is up a fifth. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.fifth progression=0 by=-1
+```
+
+```result
+song.prog.text: was "C Am F G", now "F Dm Bb C"
+song.progs[0].chords[0].root: was "C", now "F"
+song.progs[0].chords[1].root: was "A", now "D"
+song.progs[0].chords[2].root: was "F", now "Bb"
+and 1 more changes
+```
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
 
@@ -528,11 +744,21 @@ Table: Arguments of prog.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 
 Changes: the song's list of paths.
 
 Errors: The song has 32 paths, which is the most it holds.
+
+```spl alone
+prog.write text="C Am F G"
+prog.keep progression=0
+say song.paths[0].name
+```
+
+```result
+CHORDS
+```
 
 See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [Cubes](../cubes.md).
 
@@ -548,10 +774,24 @@ Table: Arguments of prog.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
-| `path` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `path` | whole number | Yes |  |  | The path in the song's list, counted from 0. |
 
 Needs: a path in the song. Save one with `prog.keep`.
+
+```spl alone
+prog.write text="C Am F G"
+prog.keep progression=0
+prog.new
+prog.lay progression=1 path=0
+```
+
+```result
+song.progs[1].chords[1].deg: was "IV", now "bVII"
+song.progs[1].chords[1].q: was "MAJ", now "MIN"
+song.progs[1].chords[2].deg: was "V", now "IV"
+song.progs[1].chords[3].deg: was "I", now "V"
+```
 
 See also: [`prog.keep`](cmd-chord.md#prog-keep), [`prog.path`](cmd-chord.md#prog-path).
 
@@ -567,7 +807,7 @@ Table: Arguments of prog.library
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sequence` | whole number | Yes |  |  |  |
+| `sequence` | whole number | Yes |  |  | The place in the list, counted from 0. In a new song, 2 is `ii V I`. |
 
 ```spl alone
 prog.library sequence=2
@@ -592,7 +832,14 @@ Table: Arguments of prog.loop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.loop progression=0
+```
+
+The song does not change.
 
 See also: [`transport.play`](cmd-transport.md#transport-play).
 
@@ -629,7 +876,20 @@ Table: Arguments of prog.parallel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.parallel progression=0
+```
+
+```result
+song.prog.text: was "C Am F G", now "Cm A Fm Gm"
+song.progs[0].chords[0].q: was "MAJ", now "MIN"
+song.progs[0].chords[1].q: was "MIN", now "MAJ"
+song.progs[0].chords[2].q: was "MAJ", now "MIN"
+and 1 more changes
+```
 
 See also: [`prog.relative`](cmd-chord.md#prog-relative), [`chord.q`](cmd-chord.md#chord-q).
 
@@ -645,7 +905,7 @@ Table: Arguments of prog.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `path` | list | Yes |  |  | A list of 1 to 512 places. A place is `{at: [x, y, z], beats: 4}` or `[x, y, z]`, which lasts 4 beats. The `x` is 0 to 2, `y` is 0 to 3, and `z` is 0 for major or 1 for minor. |
 
 Changes: all the chords of the sequence.
@@ -674,7 +934,7 @@ Table: Arguments of prog.record
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` are 0 to 127, and `t` is the time in milliseconds. |
 
 Changes: all the chords of the sequence.
@@ -705,7 +965,20 @@ Table: Arguments of prog.relative
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.relative progression=0
+```
+
+```result
+song.prog.text: was "C Am F G", now "Am C Dm Em"
+song.progs[0].chords[0].root: was "C", now "A"
+song.progs[0].chords[0].q: was "MAJ", now "MIN"
+song.progs[0].chords[1].root: was "A", now "C"
+and 5 more changes
+```
 
 See also: [`prog.parallel`](cmd-chord.md#prog-parallel), [`chord.walk`](cmd-chord.md#chord-walk).
 
@@ -721,7 +994,7 @@ Table: Arguments of prog.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 
 Needs: at least 2 sequences. The last one cannot be deleted.
 
@@ -748,7 +1021,7 @@ Table: Arguments of prog.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 24 characters. |
 
 ```spl alone
@@ -773,7 +1046,20 @@ Table: Arguments of prog.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.reverse progression=0
+```
+
+```result
+song.prog.text: was "C Am F G", now "G F Am C"
+song.progs[0].chords[0].root: was "C", now "G"
+song.progs[0].chords[1].root: was "A", now "F"
+song.progs[0].chords[1].q: was "MIN", now "MAJ"
+and 3 more changes
+```
 
 See also: [`prog.rotate`](cmd-chord.md#prog-rotate), [`chord.move`](cmd-chord.md#chord-move).
 
@@ -789,8 +1075,21 @@ Table: Arguments of prog.rotate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: a positive number moves the first chord to the end, and a negative one moves the last chord to the start. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.rotate progression=0 by=1
+```
+
+```result
+song.prog.text: was "C Am F G", now "Am F G C"
+song.progs[0].chords[0].root: was "C", now "A"
+song.progs[0].chords[0].q: was "MAJ", now "MIN"
+song.progs[0].chords[1].root: was "A", now "F"
+and 3 more changes
+```
 
 See also: [`prog.reverse`](cmd-chord.md#prog-reverse), [`chord.move`](cmd-chord.md#chord-move).
 
@@ -806,8 +1105,21 @@ Table: Arguments of prog.semitone
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: a negative number is down, and any other is up. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.semitone progression=0 by=1
+```
+
+```result
+song.prog.text: was "C Am F G", now "C# Bbm F# Ab"
+song.progs[0].chords[0].root: was "C", now "C#"
+song.progs[0].chords[1].root: was "A", now "Bb"
+song.progs[0].chords[2].root: was "F", now "F#"
+and 1 more changes
+```
 
 See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.transpose`](cmd-chord.md#prog-transpose), [`chord.semitone`](cmd-chord.md#chord-semitone).
 
@@ -823,7 +1135,7 @@ Table: Arguments of prog.set.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sequence` | whole number | Yes |  |  |  |
+| `sequence` | whole number | Yes |  |  | The sequence in the set, counted from 0. |
 | `set` | string | Yes |  |  | The name of the set, such as `"GENERAL"`. |
 | `scene` | whole number | No |  |  | A scene to play the new sequence, counted from 0. Without it, no scene changes. |
 
@@ -850,10 +1162,18 @@ Table: Arguments of prog.set.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `set` | string | No |  |  | The name of the set, which is stored in capitals. A new name makes a new set. Without it, the screen asks for one. |
 
 Changes: the sets on this computer, not the song.
+
+```spl alone
+prog.write text="C Am F G"
+prog.rename progression=0 value="VERSE"
+prog.set.keep progression=0 set="MY SONGS"
+```
+
+The song does not change.
 
 See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.remove`](cmd-chord.md#prog-set-remove), [`prog.set.rename`](cmd-chord.md#prog-set-rename).
 
@@ -869,12 +1189,20 @@ Table: Arguments of prog.set.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sequence` | whole number | No |  |  |  |
+| `sequence` | whole number | No |  |  | The sequence in the set, counted from 0. Without it, the whole set is deleted. |
 | `set` | string | Yes |  |  | The name of the set. |
 
 Needs: a set that you made. The other sets cannot change. Changes: the sets on this computer, not the song.
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+```spl alone
+prog.write text="C Am F G"
+prog.set.keep progression=0 set="MY SONGS"
+prog.set.remove set="MY SONGS" sequence=0
+```
+
+The song does not change.
 
 See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.rename`](cmd-chord.md#prog-set-rename).
 
@@ -890,11 +1218,19 @@ Table: Arguments of prog.set.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sequence` | whole number | No |  |  |  |
+| `sequence` | whole number | No |  |  | The sequence in the set, counted from 0. Without it, the set gets the new name. |
 | `set` | string | Yes |  |  | The name of the set now. |
 | `value` | string | Yes |  |  | The new name. |
 
 Needs: a set that you made. The other sets cannot change. Changes: the sets on this computer, not the song.
+
+```spl alone
+prog.write text="C Am F G"
+prog.set.keep progression=0 set="MY SONGS"
+prog.set.rename set="MY SONGS" sequence=0 value="SLOW ONE"
+```
+
+The song does not change.
 
 See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd-chord.md#prog-set-remove).
 
@@ -910,7 +1246,16 @@ Table: Arguments of prog.smooth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.smooth progression=0
+```
+
+```result
+song.progs[0].chords[2].inv: was 0, now 1
+```
 
 See also: [`chord.invert`](cmd-chord.md#chord-invert), [`chord.inv`](cmd-chord.md#chord-inv).
 
@@ -927,7 +1272,19 @@ Table: Arguments of prog.time
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `how` | string | Yes |  |  | The change of speed: `"double"` halves the lengths, and `"half"` doubles them. |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.time progression=0 how="double"
+```
+
+```result
+song.progs[0].chords[0].beats: was 4, now 2
+song.progs[0].chords[1].beats: was 4, now 2
+song.progs[0].chords[2].beats: was 4, now 2
+song.progs[0].chords[3].beats: was 4, now 2
+```
 
 See also: [`chord.beats`](cmd-chord.md#chord-beats), [`song.bpm`](cmd-song.md#song-bpm).
 
@@ -943,8 +1300,8 @@ Table: Arguments of prog.toArrange
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. The value -1 is every scene. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 
 ```spl alone
 prog.new
@@ -969,8 +1326,21 @@ Table: Arguments of prog.transpose
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The number of steps. A negative number is down. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+
+```spl alone
+prog.write text="C Am F G"
+prog.transpose progression=0 by=2
+```
+
+```result
+song.prog.text: was "C Am F G", now "D Bm G A"
+song.progs[0].chords[0].root: was "C", now "D"
+song.progs[0].chords[1].root: was "A", now "B"
+song.progs[0].chords[2].root: was "F", now "G"
+and 1 more changes
+```
 
 See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`prog.fifth`](cmd-chord.md#prog-fifth), [`chord.deg`](cmd-chord.md#chord-deg).
 
@@ -986,7 +1356,7 @@ Table: Arguments of prog.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `progression` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 | `seed` | whole number | No |  |  | A number that chooses the walk. The same seed gives the same chords, and without it each call gives a new walk. |
 
 Changes: all the chords of the sequence.
@@ -1015,8 +1385,8 @@ Table: Arguments of prog.write
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `text` | string | Yes |  |  |  |
-| `progression` | whole number | No |  |  |  |
+| `text` | string | Yes |  |  | The chords, for example C Am F G, C / Am F / G or ii7 V7 I. @ gives a chord more of its bar, * repeats it, % repeats the bar before, and / names the lowest note. |
+| `progression` | whole number | No |  |  | The sequence, counted from 0. |
 
 See also: [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.wander`](cmd-chord.md#prog-wander).
 

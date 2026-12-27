@@ -51,5 +51,5 @@ patch(mix.out, r.out)
 play(r, 900)
 patch.value key="gain" value=-4.40
 pattern.length value=16
-note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
-say f"WEST 208: {len(song.micro[len(song.micro) - 1].graph.nodes)} nodes, {song.micro[len(song.micro) - 1].cost} cycles on {song.tracks[2].name}"
+note.add notes=[[0, "A2", 16, 110]]
+say f"WEST 208: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[2].name}"

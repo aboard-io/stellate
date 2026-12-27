@@ -60,4 +60,4 @@ design.whole id="solina" fx=["ENSEMBLE"]
 play(r, 5000)
 patch.value key="gain" value=-1.00
 pattern.length value=32
-note.add notes=[{s: 0, n: 57, l: 14, v: 100}, {s: 0, n: 60, l: 14, v: 100}, {s: 0, n: 64, l: 14, v: 100}, {s: 16, n: 53, l: 14, v: 100}, {s: 16, n: 57, l: 14, v: 100}, {s: 16, n: 60, l: 14, v: 100}]
+note.add notes=[[0, "A3", 14], [0, "C4", 14], [0, "E4", 14], [16, "F3", 14], [16, "A3", 14], [16, "C4", 14]]

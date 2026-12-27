@@ -131,7 +131,7 @@ Table: Arguments of form.go
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 
 ```spl alone
 form.go scene=0
@@ -502,7 +502,7 @@ Table: Arguments of remix.hold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `hold` | whole number | Yes |  |  |  |
+| `hold` | whole number | Yes |  |  | The way: 1 is HOLD and 0 is LATCH. |
 
 Changes: the pads, not the song.
 
@@ -644,7 +644,7 @@ Table: Arguments of scene.launch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 | `light` | true or false | No |  |  | `true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is. |
 
 ```spl alone
@@ -667,7 +667,7 @@ Table: Arguments of scene.newProg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 | `open` | true or false | No |  |  | `true`, or leaving it out, opens the new sequence on the CHORDS page. `false` makes it and leaves the page as it is. |
 
 ```spl alone
@@ -693,7 +693,7 @@ Table: Arguments of scene.now
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 
 Needs: a scene. Changes: the pattern each track has in front.
 
@@ -722,8 +722,8 @@ Table: Arguments of scene.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
-| `progression` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
+| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
 
 ```spl alone
 prog.library sequence=2
@@ -748,7 +748,7 @@ Table: Arguments of scene.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 
 Needs: at least 2 scenes. The last one cannot be deleted.
 
@@ -776,7 +776,7 @@ Table: Arguments of scene.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 24 characters. |
 
 ```spl alone
@@ -827,7 +827,7 @@ Table: Arguments of section.append
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 
 ```spl alone
 section.append scene=0
@@ -879,7 +879,7 @@ Table: Arguments of section.bars
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bars` | whole number | Yes |  |  | The length in bars, from 1 to 256. |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 
 ```spl alone
 section.bars section=0 bars=16
@@ -903,7 +903,7 @@ Table: Arguments of section.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `vary` | whole number | No |  |  | A track, counted from 0, whose pattern is copied too. Without it, both scenes use the same patterns. |
 
 ```spl alone
@@ -929,7 +929,7 @@ Table: Arguments of section.fitMeter
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 
 Needs: a section. Changes: the lengths of the patterns of the scene.
 
@@ -959,7 +959,7 @@ Table: Arguments of section.ghost
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 
 ```spl alone
 section.ghost section=0
@@ -983,7 +983,7 @@ Table: Arguments of section.launch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 
 ```spl alone
 section.append scene=0
@@ -1006,7 +1006,7 @@ Table: Arguments of section.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
 | `copy` | true or false | No |  |  |  |
 
@@ -1036,7 +1036,7 @@ Table: Arguments of section.own
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `tracks` | list | No |  |  | The tracks that get patterns of their own, counted from 0. Without it, the tracks that play a pattern in the section. |
 | `patterns` | list | No |  |  | The pattern for each of those tracks, as a map with its `notes`. Without it, copies of the section's patterns. |
 | `here` | true or false | No |  |  | `true` makes this section itself the one with patterns of its own, in place of a new section after it. |
@@ -1070,9 +1070,9 @@ Table: Arguments of section.pc
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
-| `sound` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
+| `sound` | whole number | Yes |  |  | The sound: 0 is the sound of the track, and 1 and up are the other sounds that it keeps. The value -1 makes no change here. |
 
 Needs: a track that keeps more than one sound, for a value above 0. Add one with `sound.add`.
 
@@ -1101,7 +1101,7 @@ Table: Arguments of section.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `own` | true or false | No |  |  | `true` takes the scene and the patterns that nothing else plays away too. |
 
 ```spl alone
@@ -1127,8 +1127,8 @@ Table: Arguments of section.scene
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
-| `scene` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
+| `scene` | whole number | Yes |  |  | The scene, counted from 0. |
 | `add` | true or false | No |  |  | Whether to add a new section at the place `k` and move the later ones along. Without it, section `k` changes its scene. |
 
 > **Note:** A new section is as long as the last use of the scene. If no section uses the scene, it is 4 bars.
@@ -1156,7 +1156,7 @@ Table: Arguments of section.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `show` | true or false | No |  |  | Whether to show the section. Without it, the page stays as it is. |
 
 Changes: the screen, not the song.
@@ -1182,7 +1182,7 @@ Table: Arguments of section.transition
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `mode` | string | Yes |  |  | The kind of transition, from the list below, or `""` for none. With `steps`, it is a name of your own in capitals, up to 15 characters. |
 | `steps` | list | No |  |  | A list of 1 to 16 parts, each `{op, parts}`. The `op` is an operation from the second list, and `parts` is its share of the length, from 1 to 16. |
 | `source` | string | No |  |  | The text of a script to keep with the transition, so that you can edit it later. |
@@ -1216,7 +1216,7 @@ Table: Arguments of section.txAmount
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The strength, in percent. |
 
 Needs: a section with a transition. Changes: the transition of the section.
@@ -1247,7 +1247,7 @@ Table: Arguments of section.txLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `value` | whole number | No |  |  | The length: 0 is 1/4 bar, 1 is 1/2 bar, 2 is 1 bar, 3 is 2 bars, 4 is 4 bars and 5 is 8 bars. |
 | `beat` | whole number | No |  |  | The beat of the section where the transition starts, counted from 0. A negative number puts it at the end again. Without it, the start does not change. |
 | `beats` | whole number | No |  |  | The length in beats. Use this in place of `value` for other lengths. |
@@ -1279,7 +1279,7 @@ Table: Arguments of section.txMix
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The share, in percent. |
 
 Needs: a section with a transition. Changes: the transition of the section.
@@ -1310,7 +1310,7 @@ Table: Arguments of section.unlink
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 
 Needs: a scene that at least 2 sections play.
 

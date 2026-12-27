@@ -415,7 +415,7 @@ Table: Arguments of course.mend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mistake` | whole number | No |  |  |  |
+| `mistake` | whole number | No |  |  | The suggestion to use, counted from 0. Without it, the command uses the one that the card shows. |
 
 Needs: a check that found a note it knows how to move.
 
@@ -487,8 +487,8 @@ Table: Arguments of course.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
-| `pitch` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It must be one that the exercise uses, such as the start of a bar. |
+| `pitch` | whole number | Yes |  |  | The key number, from 0 to 127, where 60 is middle C. |
 
 Needs: the counterpoint studio, from `room.open name="fux"`.
 

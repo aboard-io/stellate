@@ -22,5 +22,5 @@ turn("PHASER", "fb", "v", 0.6)
 play(r, 1200)
 patch.value key="gain" value=10.90
 pattern.length value=32
-note.add notes=[{s: 0, n: 45, l: 32, v: 104}]
-say f"STAIRCASE: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 32, 104]]
+say f"STAIRCASE: {song.micro[-1].cost} cycles"

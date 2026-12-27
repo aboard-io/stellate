@@ -11,20 +11,20 @@ song.bpm value=72
 track.select track=2
 track.rename track=2 value="PIANO"
 preset.load for="patch" name="Grand piano, model" track=2
-note.add notes=[{s: 0, n: 48, l: 7, v: 82}, {s: 0, n: 64, l: 7, v: 75}, {s: 0, n: 67, l: 7, v: 76}]
+note.add notes=[[0, "C3", 7, 82], [0, "E4", 7, 75], [0, "G4", 7, 76]]
 say "Hum C over this C major chord. Keep humming through the silence."
 
 step("Away")
-note.add notes=[{s: 8, n: 43, l: 7, v: 80}, {s: 8, n: 62, l: 7, v: 75}, {s: 8, n: 59, l: 7, v: 76}]
+note.add notes=[[8, "G2", 7, 80], [8, "D4", 7, 75], [8, "B3", 7, 76]]
 say "Sing the B in G major up to C as the bar repeats. Can you hear home?"
 
 step("A stronger pull")
-note.add notes=[{s: 8, n: 65, l: 7, v: 74}]
+note.add notes=[[8, "F4", 7, 74]]
 say "F turns the G chord into G7. Follow that F down to E at the start of the next bar."
 say "Play it again. This time follow B up to C. Two half steps lead home."
 
 step("A different arrival")
 note.edit note=0 pitch=45
-note.add notes=[{s: 0, n: 60, l: 7, v: 76}]
+note.add notes=[[0, "C4", 7, 76]]
 say "The bass starts on A. Hear G7 lead to A minor seventh instead of C major."
 say "Choose BACK to compare these cadences. Which would you put at the end of a verse?"

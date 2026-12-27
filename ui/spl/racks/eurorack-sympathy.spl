@@ -21,4 +21,4 @@ turn("MIXER", "g2", "amt", 0.35)
 turn("OUTPUT", "i", "amt1", 1)
 
 play(r, 900)
-say f"SYMPATHY: {song.micro[len(song.micro) - 1].cost} cycles"
+say f"SYMPATHY: {song.micro[-1].cost} cycles"

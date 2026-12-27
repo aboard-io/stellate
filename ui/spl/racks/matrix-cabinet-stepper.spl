@@ -36,5 +36,5 @@ shape("1003 ENVELOPES", 2, 900, 900, 0.6, 200)
 play(r, 300)
 patch.value key="gain" value=-0.20
 pattern.length value=32
-note.add notes=[{s: 0, n: 45, l: 16, v: 106}, {s: 16, n: 48, l: 16, v: 106}]
-say f"MATRIX STEPPER: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 16, 106], [16, "C3", 16, 106]]
+say f"MATRIX STEPPER: {song.micro[-1].cost} cycles"

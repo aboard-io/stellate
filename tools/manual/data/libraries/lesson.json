@@ -25,7 +25,7 @@
    },
    "returns": "`none`",
    "notes": "The lines up to the next `step` belong to this one.",
-   "example": "use \"lesson\"\nstep(\"PUT A CLAP ON 2 AND 4\")\ntrack.select track=0\nnote.add notes=[{s: 4, n: 2, l: 1, v: 100}, {s: 12, n: 2, l: 1, v: 100}]",
+   "example": "use \"lesson\"\nstep(\"PUT A CLAP ON 2 AND 4\")\ntrack.select track=0\nnote.add notes=[[4, 2], [12, 2]]",
    "see": [
     "lesson",
     "play"
@@ -49,7 +49,7 @@
     "t": "(number) The track, counted from 0."
    },
    "returns": "a list of notes, or `none` when there is no such track",
-   "example": "use \"lesson\"\ntrack.select track=1\nnote.add notes=[{s: 0, n: 36, l: 2, v: 100}]\nfor note in notesof(1)\n  say note.n\nend\nsay notesof(99)",
+   "example": "use \"lesson\"\ntrack.select track=1\nnote.add notes=[[0, \"C2\", 2]]\nfor note in notesof(1)\n  say note.n\nend\nsay notesof(99)",
    "see": [
     "step",
     "note.add"

@@ -23,5 +23,5 @@ turn("ECHO", "g", "amt", 0.7)
 play(r, 120)
 patch.value key="gain" value=-0.50
 pattern.length value=32
-note.add notes=[{s: 0, n: 33, l: 16, v: 104}, {s: 16, n: 36, l: 16, v: 104}]
-say f"ACID CASE: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A1", 16, 104], [16, "C2", 16, 104]]
+say f"ACID CASE: {song.micro[-1].cost} cycles"

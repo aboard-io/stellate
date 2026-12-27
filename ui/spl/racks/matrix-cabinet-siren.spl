@@ -41,5 +41,5 @@ turn("1006 FILTAMP", "ladder", "res", 0.1)
 play(r, 1100)
 patch.value key="gain" value=-2.30
 pattern.length value=32
-note.add notes=[{s: 0, n: 57, l: 32, v: 100}]
-say f"MATRIX SIREN: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A3", 32]]
+say f"MATRIX SIREN: {song.micro[-1].cost} cycles"

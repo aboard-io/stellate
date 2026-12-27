@@ -12,7 +12,7 @@ def mangle_new(name, makes, about)
   else
     design.new factory=0
   end
-  for n in song.micro[len(song.micro) - 1].graph.nodes
+  for n in song.micro[-1].graph.nodes
     if n.type != "OUT" and n.type != "MAKE"
       design.removeNode id=n.id
     end
@@ -53,7 +53,7 @@ end
 # a cable from a node into an input of another: "a", "b", "if"; into "out": "note", "vel", "shift", "len", "copies"
 def mangle_wire(from, to, input)
   let kind = ""
-  for n in song.micro[len(song.micro) - 1].graph.nodes
+  for n in song.micro[-1].graph.nodes
     if n.id == to
       kind = n.type
     end

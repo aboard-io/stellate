@@ -13,4 +13,4 @@ mark(c, "round", [0, 0, 0])
 mark(c, "thin", [127, 0, 0])
 mark(c, "wide", [127, 127, 0])
 drive(c, steps_path(euclid_walk(["round", "thin", "wide"], 16, 5, 0), "1/16"))
-note.add notes=[{s: 0, n: 40, l: 16, v: 100}]
+note.add notes=[[0, "E2", 16]]

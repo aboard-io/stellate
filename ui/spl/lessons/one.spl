@@ -19,7 +19,7 @@ say "Tap along with the pluck. Count four beats before it comes back."
 step("Short and long")
 let home = clamp(firstpitch(notesof(2), 60), 24, 108)
 pattern.clear
-note.add notes=[{s: 0, n: home, l: 1, v: 90}, {s: 4, n: home, l: 8, v: 90}]
+note.add notes=[[0, home, 1, 90], [4, home, 8, 90]]
 say "The second note lasts longer. Which beat is silent?"
 
 step("Leave a space")
@@ -28,7 +28,7 @@ note.add notes=pulse([home, home, home], 0, 4, 2, 88)
 say "Clap on the missing fourth beat. Keep clapping as the pattern repeats."
 
 step("Surprise")
-note.add notes=[{s: 14, n: home, l: 1, v: 64}]
+note.add notes=[[14, home, 1, 64]]
 say "Keep your clap in the same place. A quiet note now slips in just after it."
 
 step("A fifth")
@@ -57,7 +57,7 @@ say "An organ answers between the plucks. Try following just the lower voice."
 
 step("An ending")
 # @explore pitch last 1
-note.add notes=[{s: 12, n: home - 12, l: 4, v: 80}]
+note.add notes=[[12, home - 12, 4, 80]]
 play("loop")
 say "Which ending feels settled?"
 say "Choose FINISH, then SAVE AS. Give your piece a name you will recognise in Files."

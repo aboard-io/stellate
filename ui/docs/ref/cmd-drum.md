@@ -54,7 +54,7 @@ Table: Arguments of dnb.block
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `block` | whole number | Yes |  |  |  |
+| `block` | whole number | Yes | 0 to 7 |  | The block, counted from 0. There are eight. |
 
 Needs: the DRUM AND BASS room, on a step of the lesson that shows the switch.
 
@@ -82,9 +82,9 @@ Table: Arguments of dnb.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
-| `pitch` | whole number | Yes |  |  |  |
-| `length` | whole number | No |  |  |  |
+| `step` | whole number | Yes |  |  | The step, 0 to 31. |
+| `pitch` | whole number | Yes |  |  | The key, where 60 is middle C. |
+| `length` | whole number | No |  |  | The length in steps. Without it, 2. |
 
 Needs: the DRUM AND BASS room, on a step of the lesson that shows a bass or a stab.
 
@@ -143,7 +143,7 @@ Table: Arguments of dnb.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 Needs: the DRUM AND BASS room.
 
@@ -172,7 +172,7 @@ Table: Arguments of dnb.slice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slice` | whole number | Yes |  |  |  |
+| `slice` | whole number | Yes |  |  | The slice, counted from 0. |
 
 Needs: the DRUM AND BASS room.
 
@@ -198,7 +198,7 @@ Table: Arguments of drum.accent
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 Needs: a hit of the pad on that step.
 
@@ -227,7 +227,7 @@ Table: Arguments of drum.accentStep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `on` | true or false | No |  |  | `true` accents, and `false` takes the accent off. Without it, the hits are accented, or, when all are, the accent is taken off. |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 Needs: a hit on that step.
 
@@ -325,7 +325,7 @@ Table: Arguments of drum.fill
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `every` | whole number | Yes | 1 or more |  | The distance between hits, in steps. |
 | `from` | whole number | No |  |  | The step of the first hit. The default is 0. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | The velocity of every hit, 1 to 127. Without it, the hits on the beat are the loudest. |
 
 Needs: a drum track. Changes: the hits of the pad.
 
@@ -355,12 +355,12 @@ Table: Arguments of drum.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `accent` | whole number | No |  |  |  |
-| `flam` | whole number | No |  |  |  |
+| `accent` | whole number | No | 0 or 1 |  | 1 accents the hit, 0 takes the accent off. |
+| `flam` | whole number | No | 0 to 60 |  | A flam: a light stroke on the step, and the hit this many milliseconds after it. 0 is none. |
 | `on` | true or false | No |  |  | `true` puts a hit there, `false` takes it away. Without it, the step changes: a hit goes if there is one, and comes if there is none. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `step` | whole number | Yes |  |  |  |
-| `velocity` | whole number | No |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
+| `velocity` | whole number | No |  |  | The velocity, 1 to 127. A new hit has 100. |
 
 Needs: a selected track in DRUMS, and a step inside the pad's length.
 
@@ -419,7 +419,7 @@ Table: Arguments of drum.pad
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `tap` | true or false | Yes |  |  | `true` lets the pad go at once. `false` leaves it held, as a finger on the pad does. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | How hard the pad is hit, 1 to 127. Without it, a firm hit. |
 
 Needs: a selected track in DRUMS.
 
@@ -501,8 +501,8 @@ Table: Arguments of drum.velocity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
-| `velocity` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The hit, counted from 0 in the pattern's list of notes. |
+| `velocity` | whole number | Yes | 1 to 127 |  | The velocity. A new hit has 100. |
 
 Needs: a selected track in DRUMS, with a hit in the pattern.
 
@@ -532,7 +532,7 @@ Table: Arguments of pad.eq
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes |  |  | `"low"`, `"mid"` or `"high"` for the gain of a band, `"midF"` for the frequency of the middle one, or `"cut"` for the low cut. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | The new value. For a gain, 64 changes nothing, 0 is -15 dB and 127 is 15 dB. A `"cut"` of 0 is off. |
 
 Needs: a track in DRUMS.
@@ -560,7 +560,7 @@ Table: Arguments of pad.eqOn
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
@@ -588,7 +588,7 @@ Table: Arguments of pad.level
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | The level. 100 plays the pad as it is. |
 
 Needs: a track in DRUMS.
@@ -616,7 +616,7 @@ Table: Arguments of pad.mute
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
@@ -643,7 +643,7 @@ Table: Arguments of pad.pan
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | -100 to 100 |  | -100 is left, 0 is the center and 100 is right. |
 
 Needs: a track in DRUMS.
@@ -671,7 +671,7 @@ Table: Arguments of pad.reset
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a pad whose strip has a change.
 
@@ -699,7 +699,7 @@ Table: Arguments of pad.select
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
@@ -723,9 +723,9 @@ Table: Arguments of pad.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `send` | whole number | Yes |  |  |  |
+| `send` | whole number | Yes | 0 to 2 |  | The effect: 0 for A, 1 for B, 2 for C. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 100 |  | The amount. |
 
 Needs: a track in DRUMS.
@@ -752,9 +752,9 @@ Table: Arguments of pad.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `send` | whole number | Yes |  |  |  |
+| `send` | whole number | Yes | 0 to 2 |  | The effect: 0 for A, 1 for B, 2 for C. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
@@ -781,7 +781,7 @@ Table: Arguments of pad.solo
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 

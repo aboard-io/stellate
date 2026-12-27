@@ -120,55 +120,55 @@
   "src": "chip.add\nchip.wave wave=1"
  },
  "chord.add": {
-  "src": "chord.add progression=0 after=3"
+  "src": "prog.write text=\"C Am F G\"\nchord.add progression=0 after=3"
  },
  "chord.addBass": {
-  "src": "chord.addBass progression=0 chord=2 on=true"
+  "src": "prog.write text=\"C Am F G\"\nchord.addBass progression=0 chord=2 on=true"
  },
  "chord.bass": {
-  "src": "chord.bass progression=0 chord=2 value=4"
+  "src": "prog.write text=\"C Am F G\"\nchord.bass progression=0 chord=2 value=4"
  },
  "chord.beats": {
-  "src": "chord.beats progression=0 chord=2 beats=7"
+  "src": "prog.write text=\"C Am F G\"\nchord.beats progression=0 chord=2 beats=7"
  },
  "chord.deg": {
-  "src": "chord.deg progression=0 chord=2 value=3"
+  "src": "prog.write text=\"C Am F G\"\nchord.deg progression=0 chord=2 value=3"
  },
  "chord.duplicate": {
-  "src": "chord.duplicate progression=0 chord=2"
+  "src": "prog.write text=\"C Am F G\"\nchord.duplicate progression=0 chord=2"
  },
  "chord.fifth": {
-  "src": "chord.fifth progression=0 chord=2 by=-1"
+  "src": "prog.write text=\"C Am F G\"\nchord.fifth progression=0 chord=2 by=-1"
  },
  "chord.inv": {
-  "src": "chord.inv progression=0 chord=2 value=1"
+  "src": "prog.write text=\"C Am F G\"\nchord.inv progression=0 chord=2 value=1"
  },
  "chord.move": {
-  "src": "chord.move progression=0 chord=2 to=1"
+  "src": "prog.write text=\"C Am F G\"\nchord.move progression=0 chord=2 to=1"
  },
  "chord.pedal": {
-  "src": "chord.pedal progression=0 chord=2 note=4 span=2"
+  "src": "prog.write text=\"C Am F G\"\nchord.pedal progression=0 chord=2 note=4 span=2"
  },
  "chord.q": {
-  "src": "chord.q progression=0 chord=2 value=7"
+  "src": "prog.write text=\"C Am F G\"\nchord.q progression=0 chord=2 value=7"
  },
  "chord.remove": {
-  "src": "chord.remove progression=0 chord=2"
+  "src": "prog.write text=\"C Am F G\"\nchord.remove progression=0 chord=2"
  },
  "chord.root": {
-  "src": "chord.root progression=0 chord=2 value=4"
+  "src": "prog.write text=\"C Am F G\"\nchord.root progression=0 chord=2 value=4"
  },
  "chord.semitone": {
-  "src": "chord.semitone progression=0 chord=2 by=-1"
+  "src": "prog.write text=\"C Am F G\"\nchord.semitone progression=0 chord=2 by=-1"
  },
  "chord.suggest": {
-  "src": "chord.suggest progression=0 after=2 chord={deg: \"i\", q: \"MIN\", inv: 0, beats: 8}"
+  "src": "prog.write text=\"C Am F G\"\nchord.suggest progression=0 after=2 chord={deg: \"i\", q: \"MIN\", inv: 0, beats: 8}"
  },
  "chord.voicing": {
-  "src": "chord.voicing progression=0 chord=2 notes=[52, 64, 66]"
+  "src": "prog.write text=\"C Am F G\"\nchord.voicing progression=0 chord=2 notes=[52, 64, 66]"
  },
  "chord.walk": {
-  "src": "chord.walk progression=0 chord=2 move=\"L\""
+  "src": "prog.write text=\"C Am F G\"\nchord.walk progression=0 chord=2 move=\"L\""
  },
  "course.map": {
   "src": "course.open name=\"counterpoint\"\ncourse.map"
@@ -798,19 +798,19 @@
   "src": "motion.new\nmotion.add kind=\"BOX\"\nmotion.wait"
  },
  "note.add": {
-  "src": "note.add notes=[{s: 13, n: 5, l: 2}] mono=false"
+  "src": "note.add notes=[[13, 5, 2]] mono=false"
  },
  "note.edit": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.edit note=1 step=10 length=2"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nnote.edit note=1 step=10 length=2"
  },
  "note.lead": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.lead note=1 value=99"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nnote.lead note=1 value=99"
  },
  "note.remove": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.remove note=1"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nnote.remove note=1"
  },
  "note.word": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nnote.word note=1 value=\"/HH AY1/\""
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nnote.word note=1 value=\"/HH AY1/\""
  },
  "notes.abc": {
   "src": "track.select track=7\ntrack.remove\nnotes.abc"
@@ -1110,10 +1110,10 @@
   "src": "pattern.queue track=6 value=0"
  },
  "phrase.fugue": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.fugue voices=4 stage=5"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nphrase.fugue voices=4 stage=5"
  },
  "phrase.move": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nphrase.move how=\"harm\" by=3"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nphrase.move how=\"harm\" by=3"
  },
  "place.air": {
   "src": "place.air"
@@ -1200,22 +1200,22 @@
   "src": "prog.duplicate progression=0"
  },
  "prog.fifth": {
-  "src": "prog.fifth progression=0 by=1"
+  "src": "prog.write text=\"C Am F G\"\nprog.fifth progression=0 by=1"
  },
  "prog.keep": {
-  "src": "prog.keep progression=0"
+  "src": "prog.write text=\"C Am F G\"\nprog.keep progression=0"
  },
  "prog.library": {
   "src": "prog.library sequence=12"
  },
  "prog.loop": {
-  "src": "prog.loop progression=0"
+  "src": "prog.write text=\"C Am F G\"\nprog.loop progression=0"
  },
  "prog.new": {
   "src": "prog.new"
  },
  "prog.parallel": {
-  "src": "prog.parallel progression=0"
+  "src": "prog.write text=\"C Am F G\"\nprog.parallel progression=0"
  },
  "prog.path": {
   "src": "prog.path progression=0 path=[{at: [1, 1, 0], beats: 4}, {at: [0, 2, 0], beats: 4}, {at: [0, 1, 0], beats: 4}, {at: [2, 1, 0], beats: 4}, {at: [2, 2, 0], beats: 4}]"
@@ -1224,40 +1224,40 @@
   "src": "prog.record progression=0 places=[{x: 50, y: 47, z: 47, t: 0}, {x: 23, y: 66, z: 46, t: 500}, {x: 28, y: 36, z: 14, t: 1000}, {x: 121, y: 51, z: 56, t: 1500}, {x: 96, y: 79, z: 60, t: 2000}]"
  },
  "prog.relative": {
-  "src": "prog.relative progression=0"
+  "src": "prog.write text=\"C Am F G\"\nprog.relative progression=0"
  },
  "prog.rename": {
   "src": "prog.rename progression=0 value=\"SEQ 67\""
  },
  "prog.reverse": {
-  "src": "prog.reverse progression=0"
+  "src": "prog.write text=\"C Am F G\"\nprog.reverse progression=0"
  },
  "prog.rotate": {
-  "src": "prog.rotate progression=0 by=1"
+  "src": "prog.write text=\"C Am F G\"\nprog.rotate progression=0 by=1"
  },
  "prog.semitone": {
-  "src": "prog.semitone progression=0 by=1"
+  "src": "prog.write text=\"C Am F G\"\nprog.semitone progression=0 by=1"
  },
  "prog.set.add": {
   "src": "prog.set.add set=\"GENERAL\" sequence=10"
  },
  "prog.set.keep": {
-  "src": "prog.set.keep progression=0 set=\"SET 2\""
+  "src": "prog.write text=\"C Am F G\"\nprog.set.keep progression=0 set=\"SET 2\""
  },
  "prog.set.remove": {
-  "src": "prog.set.keep progression=0 set=\"MY SEQUENCES\"\nprog.set.remove set=\"MY SEQUENCES\" sequence=0"
+  "src": "prog.write text=\"C Am F G\"\nprog.set.keep progression=0 set=\"MY SEQUENCES\"\nprog.set.remove set=\"MY SEQUENCES\" sequence=0"
  },
  "prog.set.rename": {
-  "src": "prog.set.keep progression=0 set=\"MY SEQUENCES\"\nprog.set.rename set=\"MY SEQUENCES\" value=\"SET 6\""
+  "src": "prog.write text=\"C Am F G\"\nprog.set.keep progression=0 set=\"MY SEQUENCES\"\nprog.set.rename set=\"MY SEQUENCES\" value=\"SET 6\""
  },
  "prog.time": {
-  "src": "prog.time progression=0 how=\"half\""
+  "src": "prog.write text=\"C Am F G\"\nprog.time progression=0 how=\"half\""
  },
  "prog.toArrange": {
   "src": "prog.toArrange progression=0 scene=0"
  },
  "prog.transpose": {
-  "src": "prog.transpose progression=0 by=1"
+  "src": "prog.write text=\"C Am F G\"\nprog.transpose progression=0 by=1"
  },
  "prog.wander": {
   "src": "prog.wander progression=0 seed=6859"
@@ -1392,40 +1392,40 @@
   "src": "sel.all"
  },
  "sel.copy": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.copy"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.copy"
  },
  "sel.cut": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.cut"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.cut"
  },
  "sel.flip": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.flip"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.flip"
  },
  "sel.join": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.join"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.join"
  },
  "sel.length": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.length longer=-1"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.length longer=-1"
  },
  "sel.move": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.move later=2 up=-2"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.move later=2 up=-2"
  },
  "sel.none": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.none"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.none"
  },
  "sel.paste": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.copy\nsel.paste"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.copy\nsel.paste"
  },
  "sel.quantize": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.quantize"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.quantize"
  },
  "sel.reverse": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.reverse"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.reverse"
  },
  "sel.toggle": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.toggle note=1"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.toggle note=1"
  },
  "sel.velocity": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsel.all\nsel.velocity velocity=51"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsel.all\nsel.velocity velocity=51"
  },
  "solid.add": {
   "src": "motion.new\nsolid.add item=\"FOOD/CANDY\""
@@ -1455,7 +1455,7 @@
   "src": "song.bpm value=207"
  },
  "song.init": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nsong.init"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nsong.init"
  },
  "song.key": {
   "src": "song.key value=10"
@@ -1521,7 +1521,7 @@
   "src": "track.select track=1\nstep.slide step=13"
  },
  "step.velocity": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nstep.velocity step=8 velocity=88"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nstep.velocity step=8 velocity=88"
  },
  "studio.keys": {
   "src": "studio.keys card=2 keyboard=0"
@@ -2259,10 +2259,10 @@
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.whistle value=40"
  },
  "words.open": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.open"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nwords.open"
  },
  "words.set": {
-  "src": "track.select track=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.set notes=[1, 0] syllables=[{w: \"lu-\"}, {w: \"ly\"}, {w: \"-\"}, {w: \"_\"}, {w: \"oh\"}]"
+  "src": "track.select track=1\nnote.add notes=[[0, \"C3\", 4], [8, \"G3\", 4, 90]]\nwords.set notes=[1, 0] syllables=[{w: \"lu-\"}, {w: \"ly\"}, {w: \"-\"}, {w: \"_\"}, {w: \"oh\"}]"
  },
  "words.unpron": {
   "src": "words.pron word=\"read\" value=\"R IY1 D\"\nwords.unpron word=\"read\""

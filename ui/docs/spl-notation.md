@@ -25,6 +25,8 @@ Table: Forms of musical text
 | [Words to sing](#words-to-sing) | `"wea- ther"` | `note.add words=`, `note.word` |
 | [Duration](spl-time.md#durations-written-as-text) | `"1/8"` | `loop.length` and a few others |
 
+A single note can also be a row of values and no string, `[0, "C4", 4, 100]`. [Writing notes](spl-song.md#writing-notes) describes it.
+
 ## Note names
 
 ```text
@@ -438,7 +440,7 @@ A string of syllables is given to a singing track with `words`, one syllable for
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}, {s: 8, n: 64, l: 8}] words="hel- lo there"
+note.add notes=[[0, "C4", 4], [4, "D4", 4], [8, "E4", 8]] words="hel- lo there"
 for x in song.tracks[2].patterns[0].notes
   say f"{x.s} " + (x.w ?? "none")
 end

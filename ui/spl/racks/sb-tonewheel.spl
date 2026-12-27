@@ -87,4 +87,4 @@ design.whole id="tonewheel" fx=["ROTARY"]
 play(r, 400)
 patch.value key="gain" value=-2.00
 pattern.length value=16
-note.add notes=[{s: 0, n: 48, l: 7, v: 100}, {s: 0, n: 55, l: 7, v: 100}, {s: 0, n: 64, l: 7, v: 100}, {s: 8, n: 53, l: 7, v: 100}, {s: 8, n: 57, l: 7, v: 100}, {s: 8, n: 63, l: 7, v: 100}]
+note.add notes=[[0, "C3", 7], [0, "G3", 7], [0, "E4", 7], [8, "F3", 7], [8, "A3", 7], [8, "D#4", 7]]

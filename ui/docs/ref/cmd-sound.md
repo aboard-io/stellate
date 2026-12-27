@@ -160,7 +160,7 @@ Table: Arguments of morph.leg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `steps` | whole number | Yes |  |  | The number of steps. In milliseconds each step is 6 percent of the time, and in note lengths each step is one place in the list. More than 0 makes it longer. |
 
 Needs: a leg, which `morph.aimPoint` adds.
@@ -217,7 +217,7 @@ Table: Arguments of morph.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `x` | whole number | Yes |  |  | The place along the X axis of the cube, 0 to 127. |
 | `y` | whole number | Yes |  |  | The place along the Y axis of the cube, 0 to 127. |
 | `z` | whole number | Yes |  |  | The place along the Z axis of the cube, 0 to 127. |
@@ -274,7 +274,7 @@ Table: Arguments of morph.point
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `axis` | whole number | Yes |  |  | The axis of the cube: 0 for X, 1 for Y, 2 for Z. |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `value` | whole number | Yes |  |  | The place along the axis, 0 to 127. |
 
 Needs: a leg that ends at a point, which `morph.aimPoint` adds.
@@ -306,7 +306,7 @@ Table: Arguments of morph.removeLeg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 
 Needs: a leg, which `morph.aimPoint` adds.
 
@@ -335,7 +335,7 @@ Table: Arguments of morph.sync
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 
 Needs: a leg, which `morph.aimPoint` adds.
 
@@ -363,7 +363,7 @@ Table: Arguments of morph.time
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `leg` | whole number | Yes |  |  |  |
+| `leg` | whole number | Yes |  |  | The leg of the path, counted from 0. |
 | `sync` | whole number | No | 1 to 12 |  | The note length: 1 is 4 bars, 2 is 2 bars, 3 a bar, 4 is 1/2, 5 is 1/4, 6 is 1/8, 7 is 1/16, 8 is 1/32, 9 is 1/4T, 10 is 1/8T, 11 is 1/16T and 12 is 1/8 dotted. |
 | `time` | whole number | No | 10 to 20000 |  | The time in milliseconds. It is not used when `sync` is given. |
 
@@ -397,8 +397,8 @@ Table: Arguments of preset.load
 | `name` | string | Yes |  |  | The name of the preset, as the list shows it. |
 | `pad` | whole number | No |  |  | The pad for `"pad"`, 0 to 7. Without it, the selected pad. |
 | `slot` | whole number | No |  |  | The insert slot, or the effect slot A to C, counted from 0. Without it, 0. |
-| `track` | whole number | No |  |  |  |
-| `operator` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `operator` | whole number | No |  |  | The operator for `"op"`: 0 for A to 3 for D. Without it, the selected operator. |
 
 Needs: a preset of that kind and name. `"pad"` needs a track in DRUMS, and `"voice"` a VOICE operator.
 
@@ -496,7 +496,7 @@ Table: Arguments of rack.module
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `module` | map | No |  |  |  |
+| `module` | map | No |  |  | A module of a library instead: a map with `lib`, `fn`, `title` and `args`. |
 | `effect` | string | No |  |  | The name of an effect to add as a module, such as "HALL". |
 | `row` | whole number | No |  |  | The row of the rack, counted from 0. |
 | `before` | string | No |  |  | The module to put it in front of, by its panel name. |
@@ -537,10 +537,10 @@ Table: Arguments of solid.add
 | `text` | string | No |  |  | The letters of a `"LETTER"` solid. |
 | `x` | whole number | No |  |  | The center of the solid, from the left of a picture that is 320 wide. Without it, 160. |
 | `y` | whole number | No |  |  | The center of the solid, from the top of a picture that is 200 high. Without it, 100. |
-| `width` | whole number | No |  |  |  |
-| `height` | whole number | No |  |  |  |
-| `colour` | whole number | No |  |  |  |
-| `count` | whole number | No |  |  |  |
+| `width` | whole number | No | 1 to 640 |  | The width. Without it, 80. |
+| `height` | whole number | No | 1 to 400 |  | The height. Without it, 60. |
+| `colour` | whole number | No | 0 to 255 |  | The color, as its number in the palette. |
+| `count` | whole number | No | 3 to 24 |  | The number of sides of a round shape. Without it, 12. |
 | `item` | string | No |  |  | A model of the library, as `"FOLDER/NAME"`. It is used in place of `kind`. |
 | `mesh` | string | No |  |  | The points and faces of an imported model, as text. Use it with `item="IMPORT"`. |
 | `data` | map or string | No |  |  | The numbers of a chart, as `solid.data` takes them. |
@@ -767,7 +767,7 @@ Table: Arguments of solid.light
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `light` | whole number | Yes |  |  |  |
+| `light` | whole number | Yes | 0 to 1 |  | The light: 0 or 1. |
 | `key` | string | Yes |  |  | `"az"` is the direction around the scene, where 0 is the front. `"el"` is the height, and `"level"` the brightness. |
 | `value` | whole number | Yes | -360 to 360 for `"az"`, -90 to 90 for `"el"`, 0 to 100 for `"level"` |  | The new value: degrees for `"az"` and `"el"`, and percent for `"level"`. |
 
@@ -1009,7 +1009,7 @@ Table: Arguments of sound.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sound` | whole number | Yes |  |  |  |
+| `sound` | whole number | Yes |  |  | The sound, counted from 1 among the added ones. The sound that is at the front now takes its place in the list. |
 
 Needs: a sound that `sound.add` made.
 
@@ -1044,7 +1044,7 @@ Table: Arguments of sound.feed
 | `from` | whole number | Yes |  |  | The track that does the work, from 0. |
 | `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
 | `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
-| `amount` | number | Yes |  |  |  |
+| `amount` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
 
 Needs: two tracks.
 
@@ -1120,7 +1120,7 @@ Table: Arguments of sound.join
 | `from` | whole number | Yes | 0 to 3 |  | The voice that does the work, from 0. |
 | `to` | whole number | Yes | 0 to 3 |  | The voice that is changed, from 0. |
 | `mode` | whole number | Yes | 0 to 6 |  | How the first works on the second: 0 not at all, 1 bends its phase, 2 ring, 3 takes away, 4 sets it going, 5 folds, 6 its loudness follows. |
-| `amount` | number | Yes |  |  |  |
+| `amount` | number | Yes | −100 to 100 |  | How strongly. Below 0 it works the other way round. |
 
 Needs: two voices in the sound.
 
@@ -1259,7 +1259,7 @@ Table: Arguments of sound.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sound` | whole number | Yes |  |  |  |
+| `sound` | whole number | Yes |  |  | The sound to remove, counted from 1. The sound at the front cannot be removed. |
 
 Needs: a sound that `sound.add` made.
 
@@ -1313,8 +1313,8 @@ Table: Arguments of sound.voice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `voice` | whole number | Yes |  |  |  |
-| `settings` | map | No |  |  |  |
+| `voice` | whole number | Yes |  |  | The leg of the path, counted from 0. |
+| `settings` | map | No |  |  | The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others. |
 
 Needs: a melodic track.
 

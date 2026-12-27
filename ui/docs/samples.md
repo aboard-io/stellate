@@ -141,7 +141,7 @@ seed(8)
 let last = 0
 for s in 0..32 by 2
   last = (last + pick([1, 1, 3, 5, pieces.value - 1])) % pieces.value
-  note.add notes=[{s: s, n: 60 + last, l: 2, v: 90 + randint(0, 30)}]
+  note.add notes=[[s, 60 + last, 2, 90 + randint(0, 30)]]
 end
 ```
 
@@ -170,7 +170,7 @@ insert.add track=0 type="COMPRESSOR"
 let wanted = split(trim(order_.value), " ")
 for w in wanted as i
   if i < 16
-    note.add notes=[{s: i * 2 % 16, n: 60 + clamp(num(w), 0, 7), l: 2, v: i % 4 == 0 ? 120 : 92}]
+    note.add notes=[[i * 2 % 16, 60 + clamp(num(w), 0, 7), 2, i % 4 == 0 ? 120 : 92]]
   end
 end
 setup(1, 1, "SUB", 78, [0, 0, 0])

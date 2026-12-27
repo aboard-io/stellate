@@ -164,14 +164,15 @@ Table: Limits of a run
 | Commands | 5,000 |
 | Times round a `repeat` | 1,048,576 |
 | Items in a list | 65,536 |
-| Characters in a string made with `+` | 65,536 |
+| Characters in a string made with `+`, `f""` or `join` | 65,536 |
 | Calls inside one another | 256 |
 | Libraries | 128 |
 | Depth of `copy` | 32 |
 | Depth of `fill` | 32 |
+| Depth of a value that is shown as text | 100 |
 | Lines kept from `say` | 2,000 |
 
-A step is one statement, or one time that a `while` works out its test. An expression has no steps of its own, but a statement inside a function that it calls does.
+A step is one statement, or one time round a loop. What a function does to a long list or text is counted too, by its length: sorting 1,000 items is some 8,000 steps. A script can therefore not hold up the page for long, whatever it does.
 
 ```text wrong
 while true
@@ -223,7 +224,7 @@ The steps for sound and notes are recorded by the program in the usual way, so u
 ```spl alone
 let before = song.tracks[2].patterns[0]
 track.select track=2
-note.add notes=[{s: 0, n: 60}]
+note.add notes=[[0, "C4"]]
 say len(before.notes)
 say len(song.tracks[2].patterns[0].notes)
 ```

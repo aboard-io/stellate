@@ -10,7 +10,7 @@
 'use strict';
 const M = window.S88, S = window.S88Schema, O = window.S88Ops, E = window.S88Edits;
 const X = /** @type {any} */ ({});
-const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], LETTER = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const PADS = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN HAT', 'TOM', 'RIM', 'BELL'];
 const MODES = /** @type {Record<string, number>} */ ({ POLY: 0, MONO: 1, DRUMS: 3, AUDIO: 4 });
 const isObj = (/** @type {any} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -85,15 +85,7 @@ const row = (/** @type {any} */ x, /** @type {string} */ kind) => {
   else { if (r[3] === 100) { r.pop(); if (r[2] === 1) r.pop(); } }
   return r;
 };
-const pitchOf = (/** @type {any} */ w, /** @type {boolean} */ drums, /** @type {string} */ where) => {
-  if (typeof w === 'number') return w;
-  const t = String(w).trim();
-  if (drums) { const k = PADS.indexOf(t.toUpperCase()); if (k >= 0) return k; throw new Error(where + ': no pad called "' + t + '". Use ' + PADS.join(', ') + ' or its number'); }
-  const m = /^([A-Ga-g])([#sb]?)(-?\d+)$/.exec(t);
-  const n = m ? LETTER[m[1].toUpperCase()] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 : -1;
-  if (n < 0 || n > 127) throw new Error(where + ': "' + t + '" is not a pitch. Write one like "D2" or "F#3"');
-  return n;
-};
+const pitchOf = (/** @type {any} */ w, /** @type {boolean} */ drums, /** @type {string} */ where) => window.S88Spl.pitchOf(w, drums ? [] : null, where);
 const noteOf = (/** @type {any} */ r, /** @type {boolean} */ drums, /** @type {string} */ where) => {
   if (isObj(r)) return M.note({ ...r, n: pitchOf(r.n == null ? 60 : r.n, drums, where) });
   if (!Array.isArray(r) || r.length < 2) throw new Error(where + ': a note is [step, pitch, length, velocity]');

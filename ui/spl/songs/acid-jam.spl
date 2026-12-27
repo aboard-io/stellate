@@ -101,7 +101,7 @@ setup(3, 1, "BOOM SUB", 100, [0, 0, 0])
 preset.load for="patch" name="Boom sub bass" track=3
 pattern.name value="SUB"
 pattern.length value=16
-note.add notes=[{s: 0, n: 36, l: 3, v: 110}, {s: 6, n: 36, l: 1, v: 90}, {s: 8, n: 36, l: 3, v: 105}, {s: 14, n: 39, l: 2, v: 90, g: 1}]
+note.add notes=[[0, "C2", 3, 110], [6, "C2", 1, 90], [8, "C2", 3, 105], [14, "D#2", 2, 90, {g: 1}]]
 
 # ---- the stab: C minor, then a bar on B flat
 setup(4, 0, "STAB", 28.3, [35, 0, 25])

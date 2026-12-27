@@ -3,9 +3,9 @@ song.init
 song.name value="NEW SCHOOL"
 song.bpm value=112
 track.select track=1
-note.add notes=[{s: 0, n: 36, l: 4, v: 110}, {s: 6, n: 43, l: 2, v: 90}, {s: 8, n: 41, l: 6, v: 100}]
+note.add notes=[[0, "C2", 4, 110], [6, "G2", 2, 90], [8, "F2", 6]]
 track.select track=0
-note.add notes=[{s: 0, n: 0, l: 1, v: 120}, {s: 4, n: 1, l: 1, v: 110}, {s: 8, n: 0, l: 1, v: 120}, {s: 12, n: 1, l: 1, v: 110}]
+note.add notes=[[0, 0, 1, 120], [4, 1, 1, 110], [8, 0, 1, 120], [12, 1, 1, 110]]
 section.bars section=0 bars=8
 # a film with one scene and a ring in it
 let ring = {id: "ring", kind: "RING", name: "Ring", layer: 0, color: "#55ddff"}

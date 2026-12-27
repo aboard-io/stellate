@@ -13,6 +13,8 @@
 //   format("{n} bars", {n: b})     f"{b} bars"
 //   "BAR " + str(n) + " OF " + m   f"BAR {n} OF {m}"
 //   (x: number)                    (x: num), and type(x) == "num"
+//   note.add notes=[{s: 0, n: 60, l: 4}]   note.add notes=[[0, "C4", 4]]: a note is written as a row, and read as a map
+//   xs[len(xs) - 1]              xs[-1]
 //   film.dup                       film.duplicate: a command by the name it has now (NAMES below)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,6 +69,37 @@ function read(src) {
   return out;
 }
 
+const PITCHES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+/** the notes written out in note.add and notes.put as rows: [step, pitch, length, velocity, {what else}] @param {string} src */
+export function rows(src) {
+  const T = read(src); let out = '', from = 0;
+  for (let i = 0; i < T.length; ++i) {
+    if (T[i].t !== 'id' || !/^(note\.add|notes\.put)$/.test(T[i].v)) continue;
+    let j = i + 1; while (j < T.length && T[j].t !== 'nl' && !(T[j].d === T[i].d && T[j].v === 'notes' && T[j + 1]?.v === '=' && T[j + 2]?.v === '[')) ++j;
+    if (T[j]?.v !== 'notes') continue;
+    const open = j + 2, close = T[open].mate, maps = [];
+    for (let k = open + 1; k < close; ++k) if (T[k].v === '{' && T[k].t === 'op') {
+      const end = T[k].mate, parts = /** @type {Record<string, string>} */ ({}); let ok = T[k].d === T[open].d + 1 && (k === open + 1 || T[k - 1].v === ',');
+      for (let a = k + 1; a < end;) {
+        let b = a; while (b < end && !(T[b].v === ',' && T[b].t === 'op' && T[b].d === T[k].d + 1)) ++b;
+        if (T[a].t !== 'id' || T[a + 1]?.v !== ':' || b === a + 2) { ok = false; break; }
+        parts[T[a].v] = src.slice(T[a + 2].s, T[b - 1].e); a = b + 1;
+      }
+      if (!ok || !parts.s || !parts.n || /[#\n]/.test(src.slice(T[k].s, T[end].e).replace(/"[^"]*"/g, ''))) { maps.length = 0; break; }
+      const { s, n, l, v, ...more } = parts, row = [s, /^\d+$/.test(n) && +n >= 16 ? JSON.stringify(PITCHES[+n % 12] + (Math.floor(+n / 12) - 1)) : n];
+      if ((l && l !== '1') || (v && v !== '100')) row.push(l || '1'); if (v && v !== '100') row.push(v);
+      const rest = Object.entries(more); if (rest.length) row.push('{' + rest.map(([a, b]) => a + ': ' + b).join(', ') + '}');
+      maps.push({ a: T[k].s, b: T[end].e, row: '[' + row.join(', ') + ']' }); k = end;
+    }
+    for (const m of maps) { out += src.slice(from, m.a) + m.row; from = m.b; }
+    i = close;
+  }
+  return out + src.slice(from);
+}
+
+/** the last of a list: xs[-1] @param {string} src */
+export const lasts = src => src.replace(/(?<![\w.])([a-z_][\w.]*)\[len\(\1\) - 1\]/g, '$1[-1]'); // (in f"{...}" too)
+
 /** @param {any} C the registry of commands @returns {(src: string) => string} */
 export function rewriter(C) {
   const named = (/** @type {string} */ id) => NAMES[id] || id;
@@ -90,7 +123,7 @@ export function rewriter(C) {
 
   /** a script @param {string} src */
   const strict = src => {
-    const T = read(src), as = new Map(/** @type {[number, string][]} */ ([])), fail = [];
+    src = lasts(rows(src)); const T = read(src), as = new Map(/** @type {[number, string][]} */ ([])), fail = [];
     // ---- a command's words and name
     for (let i = 0; i < T.length; ++i) {
       if (T[i].t !== 'id' || !T[i].v.includes('.') || T[i + 1]?.v === '(') continue;
@@ -229,7 +262,7 @@ export function places() {
   const out = /** @type {string[]} */ (['README.md']);
   const walk = (/** @type {string} */ dir, /** @type {RegExp} */ want, /** @type {RegExp | null} */ not = null) => { for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const p = dir + '/' + e.name; if (not?.test(p)) continue; if (e.isDirectory()) walk(p, want, not); else if (want.test(e.name)) out.push(p); } };
   walk('ui/spl', /\.(spl|md)$/); walk('ui/tutorials', /\.(spl|md|json)$/); walk('ui/docs', /\.md$/, /\/ref\/|search\.json/); walk('tools/manual/data', /\.json$/); walk('ui/table', /\.(spl|md|json|js)$/, /vendor/);
-  walk('ui/os', /\.js$/, /later-index|catalog-en|micro-ported/); walk('ui/kit', /\.js$/, /vendor|three/); walk('ui/library-kinds', /\.(js|json)$/); walk('docs', /\.md$/, /\/llm\/|SPL-REVIEW/); walk('tests', /\.(m?js|spl)$/, /fixtures|spl-v2|spl-lint/); walk('ui/locales', /spl\.ftl$/);
+  walk('ui/os', /\.js$/, /later-index|catalog-en|micro-ported/); walk('ui/kit', /\.js$/, /vendor|three/); walk('ui/library-kinds', /\.(js|json)$/); walk('docs', /\.md$/, /\/llm\/|SPL-REVIEW|docs\/SPL\.md/); walk('tests', /\.(m?js|spl)$/, /fixtures|spl-v2|spl-lint/); walk('ui/locales', /spl\.ftl$/);
   for (const e of fs.readdirSync(path.join(ROOT, 'ui'))) if (/\.js$/.test(e) && !/^(later-index|catalog|s88engine)/.test(e)) out.push('ui/' + e);
   for (const e of fs.readdirSync(path.join(ROOT, 'tools'))) if (/\.(m?js)$/.test(e) && !/^spl-one/.test(e)) out.push('tools/' + e);
   return out.sort();

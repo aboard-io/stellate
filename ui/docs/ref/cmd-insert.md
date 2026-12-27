@@ -77,7 +77,7 @@ Table: Arguments of aquarium.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `key` | string | Yes |  |  | Choose `sink`, `bubbles`, `hunger`, `water` or `mix`. |
 | `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
 
@@ -106,7 +106,7 @@ Table: Arguments of aquarium.tap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 
 Needs: a track with AQUARIUM switched on.
 
@@ -131,7 +131,7 @@ Table: Arguments of aquarium.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `preset` | string | No |  |  | Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows. |
 
 Needs: a free place or an AQUARIUM on the track. Changes: the inserts on the track.
@@ -158,11 +158,11 @@ Table: Arguments of insert.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `type` | string | Yes |  |  | The kind of insert, such as `"COMPRESSOR"` or `"TAPE ECHO"`. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Errors: No track, group or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.
@@ -193,9 +193,9 @@ Table: Arguments of insert.bypass
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -222,11 +222,11 @@ Table: Arguments of insert.copy
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `to` | whole number | No |  |  | The place for the copy, counted from 0. Without it, the copy goes after the last insert. |
-| `toTrack` | whole number | No |  |  |  |
+| `toTrack` | whole number | No |  |  | The track for the copy, counted from 0. Without it, the copy stays on the same track. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 
 ```spl alone
 insert.add track=2 type="ENSEMBLE"
@@ -252,9 +252,9 @@ Table: Arguments of insert.duration
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `value` | whole number | Yes |  |  | The length: a name such as `"1/8"`, `"1 beat"` or `"1 bar"`, or a number of steps from 1 to 16, where 4 steps are a beat. The value 0 sets the length in milliseconds with the LENGTH knob. |
 
@@ -287,12 +287,12 @@ Table: Arguments of insert.fir
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tap` | whole number | Yes |  |  |  |
+| `tap` | whole number | Yes |  |  | The number to set, counted from 0 to 7. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The value, from -128 to 127. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a FIR ECHO.
@@ -321,11 +321,11 @@ Table: Arguments of insert.gate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0 to 15. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: an insert with steps, such as a TRANCE GATE.
@@ -355,10 +355,10 @@ Table: Arguments of insert.key
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to the end of the list |  | The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order of the song. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 
 Needs: an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER.
 
@@ -387,10 +387,10 @@ Table: Arguments of insert.keyHp
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The strength of the filter, from 0 to 127. 0 is no filter. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 
 Needs: an insert with a control input that measures how loud the sound is, such as a COMPRESSOR.
 
@@ -417,11 +417,22 @@ Table: Arguments of insert.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `path` | whole number | Yes |  |  |  |
+| `path` | whole number | Yes |  |  | The path in the song's list, counted from 0. |
 
 Needs: a path in the song, and an insert on a track with at least 3 settings.
+
+```spl alone
+prog.write text="C Am F G"
+prog.keep progression=0
+insert.add track=2 type="FILTER"
+insert.lay track=2 slot=0 path=0
+```
+
+```result
+song.tracks[2].patterns[0].lanes length: was 0, now 3
+```
 
 See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md#prog-keep), [Cubes](../cubes.md).
 
@@ -437,7 +448,7 @@ Table: Arguments of insert.makeRoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `key` | whole number | No |  |  | The track that needs the room, by its number. |
 | `keyPad` | whole number | No |  |  | One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip. |
 
@@ -467,10 +478,10 @@ Table: Arguments of insert.mix
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -497,10 +508,10 @@ Table: Arguments of insert.mode
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes.
@@ -529,11 +540,11 @@ Table: Arguments of insert.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `to` | whole number | No |  |  | The new place, counted from 0. Without it, the insert goes after the last one. |
-| `toTrack` | whole number | No |  |  |  |
+| `toTrack` | whole number | No |  |  | The new track, counted from 0. Without it, the insert stays on the same track. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 
 ```spl alone
 insert.add track=2 type="ECHO"
@@ -563,12 +574,12 @@ Table: Arguments of insert.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `setting` | whole number | Yes |  |  |  |
+| `setting` | whole number | Yes |  |  | The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -595,7 +606,7 @@ Table: Arguments of insert.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` set the first, second and third settings, from 0 to 127. The `t` is the time in milliseconds. |
 
@@ -625,10 +636,10 @@ Table: Arguments of insert.prog
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a USER insert.
@@ -657,11 +668,11 @@ Table: Arguments of insert.program
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `program` | whole number or map | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `program` | whole number or map | Yes |  |  | The program: the number of one of the song's designs, or the whole program as a map. |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `knobs` | list | No |  |  |  |
-| `bus` | whole number | No |  |  |  |
+| `knobs` | list | No | 0 to 127 for each |  | Its knobs, each 0 to 127. Without them, the ones the program starts with. |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a design that is a working music effect. Changes: the inserts, and the programs of the song when `prog` is a map.
@@ -693,10 +704,10 @@ Table: Arguments of insert.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `keep` | true or false | No |  |  | `true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -723,10 +734,10 @@ Table: Arguments of insert.type
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number or string | Yes |  |  | The new kind, by name or by its place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  |  |
+| `bus` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
@@ -755,7 +766,7 @@ Table: Arguments of insert.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `seed` | whole number | No |  |  | A number that chooses the path. The same seed gives the same path, and without it each call gives a new one. |
 
@@ -784,8 +795,8 @@ Table: Arguments of moth.lamp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `frequency` | whole number | Yes |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `frequency` | whole number | Yes |  |  | A whole number from 63 to 16000 Hz. Send 0 to release. |
 
 Needs: a track with MOTH switched on.
 
@@ -810,7 +821,7 @@ Table: Arguments of moth.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `key` | string | Yes |  |  | Choose `flutter`, `appetite`, `fray`, `mending` or `mix`. |
 | `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
 
@@ -839,7 +850,7 @@ Table: Arguments of moth.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `preset` | string | No |  |  | Choose `brushed`, `best`, `night` or `lace`. Omit it to keep the settings or start with Best jumper. |
 
 Needs: a free place or a MOTH on the track. Changes: the inserts on the track.
@@ -886,7 +897,7 @@ Table: Arguments of notice.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `bar` | whole number | No |  |  | The first bar of the song to listen to, counted from 1. |
 | `bars` | whole number | No |  |  | How many bars, 1 to 4. Leave it out for one. |
 
@@ -908,7 +919,7 @@ Table: Arguments of notice.live
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 
 Needs: a free place on the track. Changes: the inserts on the track.
 
@@ -934,7 +945,7 @@ Table: Arguments of notice.print
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `from` | whole number | No |  |  | The first bar, counted from 1. Leave it out for the first of the song. |
 | `to` | whole number | No |  |  | The last bar. Leave it out for the last of the song. |
 
@@ -1025,7 +1036,7 @@ Table: Arguments of post.bell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
 
 Needs: a post office on a track.
 
@@ -1051,7 +1062,7 @@ Table: Arguments of post.do
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The mistake: `SAW`, `RETURN`, `NEXTDOOR`, `SNAIL`, `CLOSING` or `LOST`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
 
 Needs: a post office on a track.
 
@@ -1080,10 +1091,10 @@ Table: Arguments of post.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `row` | whole number | Yes |  |  | The row the letter is in, from 0 at the top. |
-| `column` | whole number | Yes |  |  |  |
+| `column` | whole number | Yes |  |  | The hole the letter is in, from 0. |
 | `toRow` | whole number | Yes |  |  | The row it goes to, from 0 at the top. |
-| `toColumn` | whole number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `toColumn` | whole number | Yes |  |  | The hole it goes to, from 0. |
+| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
 
 Needs: a post office on a track.
 
@@ -1112,7 +1123,7 @@ Table: Arguments of post.nextDoor
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | whole number | No |  |  |  |
+| `from` | whole number | No |  |  | The track next door, counted from 0. Leave it out for none. |
 | `track` | whole number | No |  |  | The track next door, counted from 0. Leave it out for none. |
 
 Needs: a post office on a track. Changes: the NEXT DOOR setting of the insert.
@@ -1143,8 +1154,8 @@ Table: Arguments of post.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `row` | whole number | Yes |  |  | The row, from 0 at the top. Rows go from the right-hand speaker at the top to the left-hand one at the bottom. |
-| `column` | whole number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `column` | whole number | Yes |  |  | The hole along the row, from 0. Each is an eighth of a round. |
+| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
 
 Needs: a post office on a track.
 
@@ -1173,8 +1184,8 @@ Table: Arguments of post.snail
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `row` | whole number | Yes |  |  | The row, from 0 at the top. |
-| `column` | whole number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `column` | whole number | Yes |  |  | The hole along the row, from 0. |
+| `track` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
 
 Needs: a post office on a track.
 
@@ -1201,7 +1212,7 @@ Table: Arguments of post.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: an empty place among the inserts of the track. Changes: the track's list of inserts.
 
@@ -1227,7 +1238,7 @@ Table: Arguments of weather.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `key` | string | Yes |  |  | The control: `wind`, `rain`, `fog`, `thunder`, `distance`, `step` or `mix`. |
 | `value` | whole number | Yes |  |  | 0 to 100. For `distance` it is 1 or 2 seconds, and for `step` it is 4, 8 or 16, a note length. |
 
@@ -1256,7 +1267,7 @@ Table: Arguments of weather.umbrella
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `side` | string | Yes |  |  | The boot to cover: `left` or `right`. `auto` lets the forecaster choose. |
 
 Needs: a WEATHER on the track. Changes: the insert.
@@ -1286,7 +1297,7 @@ Table: Arguments of weather.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `preset` | string | No |  |  | Where the controls start: `pier`, `drizzle`, `channel` or `storm`. Without it, a new one starts as `pier`, and one that is there is switched on as it was. |
 
 Needs: an empty place among the inserts of the track, or a WEATHER on it. Changes: the track's list of inserts.

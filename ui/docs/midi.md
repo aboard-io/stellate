@@ -149,7 +149,7 @@ sound.init
 track.select track=1
 mod.wire source="PRESSURE" target="CUTOFF" amount=70
 patch.value key="cut" value=50
-note.add notes=[{s: 0, n: 57, l: 14, v: 90}, {s: 0, n: 60, l: 14, v: 90}, {s: 0, n: 64, l: 14, v: 90}]
+note.add notes=[[0, "A3", 14, 90], [0, "C4", 14, 90], [0, "E4", 14, 90]]
 let s = copy(song)
 let notes = s.tracks[1].patterns[0].notes
 notes[1].x = {b: [0, 0, 4, 0, 8, 2]}

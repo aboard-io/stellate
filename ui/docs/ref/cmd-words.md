@@ -34,13 +34,13 @@ Table: Arguments of words.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 
 Needs: notes in the pattern.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D4", 4]]
 words.edit note=0
 ```
 
@@ -60,7 +60,7 @@ Table: Arguments of words.flow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllables` | list | No |  |  |  |
+| `syllables` | list | No |  |  | The syllables of each verse, a list of lists of maps with the word `w`, in place of the ones made from the text. |
 | `text` | string | Yes |  |  | The words. A hyphen at the end of a syllable joins it to the next. No text takes all the words away. |
 
 Needs: a track that is not DRUMS, with notes that the song plays. Changes: the syllables of the notes, and `wordsLeft` of the last pattern when there are more verses than sections. Sections after the last verse keep their words.
@@ -69,7 +69,7 @@ Errors: `words.flow REFUSED` on a drum track, and on a track without notes.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 8, n: 64, l: 2}]
+note.add notes=[[0, "C4", 2], [4, "D4", 2], [8, "E4", 2]]
 words.flow text="oh ri- ver"
 say song.tracks[6].patterns[0].notes[0].w
 ```
@@ -92,7 +92,7 @@ Needs: notes in the pattern.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D4", 4]]
 words.open
 ```
 
@@ -137,9 +137,9 @@ Table: Arguments of words.section
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section, counted from 0. |
 | `silent` | true or false | No |  |  | True makes the notes after the last word silent, and false makes them hold its vowel. Without it they stay as they were. |
-| `syllables` | list | No |  |  |  |
+| `syllables` | list | No |  |  | The syllables, a list of maps with the word `w`, in place of the ones made from the text. |
 | `text` | string | Yes |  |  | The words. A hyphen at the end of a syllable joins it to the next. No text takes the words away. |
 
 Needs: notes of the track in that section. Changes: the syllables of the notes. Sections that play the same pattern sing the same words.
@@ -148,7 +148,7 @@ Errors: `words.section REFUSED` when the track has no notes in that section.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 8, n: 64, l: 2}]
+note.add notes=[[0, "C4", 2], [4, "D4", 2], [8, "E4", 2]]
 words.section section=0 text="oh ri- ver"
 ```
 
@@ -172,14 +172,14 @@ Table: Arguments of words.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `notes` | list | Yes |  |  |  |
-| `syllables` | list | Yes |  |  |  |
+| `notes` | list | Yes |  |  | The notes, as a list of numbers counted from 0, in the order in which they are sung. |
+| `syllables` | list | Yes |  |  | The syllables, as a list of maps. `w` is the syllable as text, and `ph` its sounds if you want to give them. |
 
 Needs: notes in the pattern.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D4", 4]]
 words.set notes=[0, 1] syllables=[{w: "hel-"}, {w: "lo"}]
 ```
 
@@ -256,7 +256,7 @@ Table: Arguments of words.voices
 | `how` | string | Yes |  |  | `"TOGETHER"`: all the notes of a chord sing the same syllable. `"DOUBLE"`: two singers on the one line. `"ECHO"`: the same words again, later, on a track that follows this one. `"TOP"`: the top note only. `"HUM"`: the notes under the top one hum, on a track that follows this one. |
 | `beats` | number | No | 0.25 to 32 |  | How much later the echo is, in beats. Notes that would start after the end of the pattern are left out. |
 | `apart` | string | No |  |  | Where the second singer of `DOUBLE` is: `"SAME"` or `"OCTAVE"`. |
-| `under` | string | No |  |  |  |
+| `under` | string | No |  |  | The vowel of `HUM`: `"OO"` or `"AH"`. |
 
 Needs: a singer on the track. Changes: the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum.
 
@@ -265,7 +265,7 @@ Errors: `words.voices REFUSED` on a track that follows another, and when an echo
 ```spl alone
 track.select track=6
 op.kind operator=0 type="VOICE"
-note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}] words="oh ri-"
+note.add notes=[[0, "C4", 2], [4, "D4", 2]] words="oh ri-"
 words.voices how="ECHO" beats=2
 say song.tracks[7].name
 ```

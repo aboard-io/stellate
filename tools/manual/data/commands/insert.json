@@ -229,7 +229,7 @@
     "i": "The path in the song's list, counted from 0."
    },
    "needs": "a path in the song, and an insert on a track with at least 3 settings",
-   "example": "prog.keep progression=0\ninsert.add track=2 type=\"FILTER\"\ninsert.lay track=2 slot=0 path=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\ninsert.add track=2 type=\"FILTER\"\ninsert.lay track=2 slot=0 path=0",
    "see": [
     "insert.path",
     "prog.keep",

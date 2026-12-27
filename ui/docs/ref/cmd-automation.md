@@ -64,8 +64,8 @@ Table: Arguments of auto.add
 | `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`, `"vid.hue"` or `"vid.bright"`. Without it, the setting is `"cutoff"`. |
 | `module` | string | No |  |  | The part of the song the lane is in when it is no track: `"master"`, a bus or a send. |
 | `label` | string | No |  |  | A name for the lane, up to 24 characters. Without it, the name is the track and the setting. |
-| `low` | number | No |  |  |  |
-| `high` | number | No |  |  |  |
+| `low` | number | No |  |  | The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has. |
+| `high` | number | No |  |  | The value of the setting where the lane is at 1. Without it, the lane covers the range the setting has. |
 | `name` | string | No |  |  | The name of the lane, up to 24 characters. Without it, the track and the setting. |
 | `points` | list | No |  |  | The points to start from: each a map with `bar`, `val` and, if wanted, `curve`. Without them, the lane rises over the song. |
 
@@ -176,7 +176,7 @@ Table: Arguments of auto.point
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
 | `bar` | number | Yes |  |  | The place of the point, in bars from the start of the song. It can have a fraction, so 2.5 is half way through the third bar. |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The value, from 0 to 1. |
 | `curve` | string | No |  |  | The shape of the line to the next point: `"linear"`, `"exp"`, `"log"`, `"smooth"` or `"step"`. |
 | `index` | whole number | No |  |  | The point to move, counted from 0. Without it, the command adds a point. |
 
@@ -384,7 +384,7 @@ Table: Arguments of lane.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `target` | string | Yes |  |  |  |
+| `target` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
 
 Errors: The pattern has 32 lanes, which is the most it holds.
 
@@ -416,8 +416,8 @@ Table: Arguments of lane.automate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `target` | string | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `target` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
 lane.automate track=2 target="CUTOFF"
@@ -441,7 +441,7 @@ Table: Arguments of lane.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
 
 ```spl alone
 track.select track=1
@@ -472,8 +472,8 @@ Table: Arguments of lane.draw
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `target` | string | Yes |  |  |  |
-| `values` | list | No |  |  |  |
+| `target` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
+| `values` | list | No |  |  | A value for each step, 0 to 127, or -1 for none. |
 | `points` | list | No |  |  | A list as long as the pattern: a value, 0 to 127, at each step that has a handle, and -1 at the others. The lane glides from each handle to the next, and from the last back to the first. |
 
 Needs: a pattern with room for a lane: it holds 32. Changes: the lanes of the pattern.
@@ -506,8 +506,8 @@ Table: Arguments of lane.dst
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `target` | string | Yes |  |  |  |
-| `lane` | whole number | Yes |  |  |  |
+| `target` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -534,7 +534,7 @@ Table: Arguments of lane.humanize
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `amount` | whole number | No |  |  | The most that a value can move. Without it, the most is 8. |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
 | `seed` | whole number | Yes |  |  | A number that chooses the changes. The same seed gives the same lane. |
 
 ```spl alone
@@ -566,7 +566,7 @@ Table: Arguments of lane.intensity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 | `value` | number | Yes | 0 to 100 |  | The amount in percent. For GLIDE, it is the part of each step that the slide takes. For CURVE, it goes from straight lines to round ones. For RISE and FALL, it is the depth of each ramp. STEP does not use it. |
 
 ```spl alone
@@ -594,7 +594,7 @@ Table: Arguments of lane.invert
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
 
 ```spl alone
 track.select track=1
@@ -625,7 +625,7 @@ Table: Arguments of lane.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 | `value` | whole number | Yes |  |  | The length in steps, up to 256. The value 0 makes the lane as long as the pattern. |
 
 ```spl alone
@@ -654,11 +654,11 @@ Table: Arguments of lane.line
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
-| `from` | whole number | Yes |  |  |  |
-| `to` | whole number | Yes |  |  |  |
-| `low` | whole number | Yes |  |  |  |
-| `high` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `from` | whole number | Yes |  |  | The first step, counted from 0. |
+| `to` | whole number | Yes |  |  | The last step, counted from 0. |
+| `low` | whole number | Yes |  |  | The value at the first step, from 0 to 127. |
+| `high` | whole number | Yes |  |  | The value at the last step, from 0 to 127. |
 
 ```spl alone
 track.select track=1
@@ -685,7 +685,7 @@ Table: Arguments of lane.on
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 
 ```spl alone
 track.select track=1
@@ -711,8 +711,8 @@ Table: Arguments of lane.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
-| `mode` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
+| `mode` | whole number | Yes |  |  | The way: 0 is LOOP, 1 is ONCE and 2 is PING-PONG, which plays forwards and then backwards. |
 
 ```spl alone
 track.select track=1
@@ -738,7 +738,7 @@ Table: Arguments of lane.ramp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
 
 ```spl alone
 track.select track=1
@@ -769,7 +769,7 @@ Table: Arguments of lane.randomize
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
 | `seed` | whole number | Yes |  |  | A number that chooses the values. The same seed gives the same lane. |
 
 ```spl alone
@@ -800,7 +800,7 @@ Table: Arguments of lane.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -826,9 +826,9 @@ Table: Arguments of lane.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
+| `value` | whole number | Yes |  |  | The value, from 0 to 127. The value -1 empties the step. |
 
 ```spl alone
 track.select track=1
@@ -855,7 +855,7 @@ Table: Arguments of lane.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 | `value` | string | Yes | STEP, GLIDE, CURVE, RISE, FALL |  | The shape. STEP holds each value, GLIDE moves in a straight line, and CURVE moves smoothly. RISE climbs to the value in each step, and FALL drops away from it. |
 
 ```spl alone
@@ -882,7 +882,7 @@ Table: Arguments of lane.smooth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lane` | whole number | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
 
 ```spl alone
 track.select track=1

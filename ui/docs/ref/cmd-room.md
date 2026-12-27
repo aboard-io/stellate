@@ -177,7 +177,7 @@ Table: Arguments of room.block.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `block` | whole number | Yes |  |  |  |
+| `block` | whole number | Yes |  |  | The section, counted from 0. |
 
 Needs: the form studio, with a section in the place.
 
@@ -203,7 +203,7 @@ Table: Arguments of room.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `degree` | whole number | Yes |  |  |  |
+| `degree` | whole number | Yes |  |  | The step of the scale, counted from 0, so 0 is the home chord, 3 is the fourth and 4 is the fifth. |
 
 Needs: the chords studio, from `room.open name="chords"`.
 
@@ -223,7 +223,7 @@ Table: Arguments of room.chord.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  |  |
+| `chord` | whole number | Yes |  |  | The place, counted from 0 to 3. |
 
 Needs: a chord in the place.
 
@@ -330,7 +330,7 @@ Table: Arguments of room.ear.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `choice` | whole number | Yes |  |  |  |
+| `choice` | whole number | Yes |  |  | The answer, counted from 0 in the order that the screen shows them. |
 
 Needs: a question that has finished playing. Changes: the lesson, not the song.
 
@@ -540,7 +540,7 @@ Table: Arguments of room.melody.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bars` | whole number | Yes |  |  |  |
+| `bars` | whole number | Yes | 4 or 8 |  | The length in bars: 4 or 8. |
 
 Needs: the melody studio, from `room.open name="melody"`.
 
@@ -639,7 +639,7 @@ Table: Arguments of room.melody.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: 1 is longer and -1 is shorter. |
 
 Needs: a note, put in or selected.
 
@@ -694,7 +694,7 @@ Table: Arguments of room.melody.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step where the note starts, counted from 0. |
 
 Needs: a note that starts at the step. Changes: the screen, not the song.
 
@@ -743,7 +743,7 @@ Table: Arguments of room.melody.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The direction: 1 is up and -1 is down. |
 
 Needs: a note, put in or selected.
 
@@ -773,9 +773,9 @@ Table: Arguments of room.melody.tap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
-| `pitch` | whole number | Yes |  |  |  |
-| `length` | whole number | No |  |  |  |
+| `step` | whole number | Yes |  |  | The step where the note starts, counted from 0. There are 16 in a bar. |
+| `pitch` | whole number | Yes |  |  | The key number, where 60 is middle C. |
+| `length` | whole number | No |  |  | The length in steps. Without it, the note is an eighth note, which is 2 steps. |
 
 Needs: the melody studio, from `room.open name="melody"`.
 
@@ -885,7 +885,7 @@ Table: Arguments of room.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  |  |
+| `part` | whole number | Yes |  |  | The track of the part, counted from 0. In `"acid-line"`, 0 is the drum machine and 1 is the first bass. |
 
 Needs: a studio with parts. Changes: the screen, not the song.
 
@@ -910,7 +910,7 @@ Table: Arguments of room.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step of the pattern, counted from 0 to 15. |
 
 Needs: a studio that is open. Changes: the screen, not the song.
 
@@ -1001,7 +1001,7 @@ Table: Arguments of room.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step of the lesson, counted from 0. |
 
 Needs: a lesson that has the step.
 
@@ -1042,8 +1042,8 @@ Table: Arguments of studio.keys
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | No |  |  | The sound: `"VARISPEED"` or `"GRAINS"`. |
 | `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape and 2 is grains. |
-| `keyboard` | whole number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `keyboard` | whole number | No |  |  | The sound of that studio, counted from 0, with `card`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the sound goes on the selected track. |
 | `group` | string | No |  |  | The name of the recording. Without it, the command uses the one that `sample.audition` chose. |
 
 ```spl alone
@@ -1075,7 +1075,7 @@ Table: Arguments of studio.put
 | `name` | string | No |  |  | The tool: `"TAPE LOOP"`, `"WOW AND FLUTTER"`, `"GENERATION LOSS"`, `"OSCILLATOR BANK"`, `"WOBBULATOR"`, `"RING MODULATOR"`, `"OCTAVE FILTERS"`, `"ECHO CHAMBER"`, `"PLATE"` or `"GRAIN CLOUD"`. |
 | `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains. |
 | `tool` | whole number | No |  |  | The tool of that studio, counted from 0, with `card`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the tool goes on the selected track. |
 
 Errors: The track has 3 inserts, which is the most it holds. The track is an AUDIO track, which has no inserts. The song has 64 designs, which is the most it holds.
 

@@ -350,7 +350,7 @@ Table: Arguments of dj.nudge
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
-| `way` | whole number | Yes |  |  |  |
+| `way` | whole number | Yes |  |  | The direction: 1 is ahead and -1 is back. |
 
 Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
 
@@ -548,7 +548,7 @@ Table: Arguments of loop.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command erases the selected loop. |
 
 Needs: a loop that is not empty. Changes: the looper, not the song.
 
@@ -587,7 +587,7 @@ Table: Arguments of loop.double
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -607,7 +607,7 @@ Table: Arguments of loop.dub
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -627,7 +627,7 @@ Table: Arguments of loop.fade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `value` | number | Yes |  |  | The amount in percent. 100 keeps the old layers as they are. |
 
 Changes: the looper, not the song.
@@ -652,7 +652,7 @@ Table: Arguments of loop.half
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -672,7 +672,7 @@ Table: Arguments of loop.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command keeps the selected loop. |
 
 Needs: an AUDIO track, selected, and a loop that holds a recording.
 
@@ -710,7 +710,7 @@ Table: Arguments of loop.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `value` | whole number | Yes |  |  | The length: a name such as `"2 bars"`, or a number of steps up to 64. The value 0 lets you stop the recording by hand. |
 
 ```spl alone
@@ -735,7 +735,7 @@ Table: Arguments of loop.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `value` | number | Yes |  |  | The level in percent. 100 is as loud as it was recorded. |
 
 Changes: the looper, not the song.
@@ -778,7 +778,7 @@ Table: Arguments of loop.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
 Changes: the looper, not the song.
 
@@ -802,7 +802,7 @@ Table: Arguments of loop.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop plays. |
 
 Needs: a loop that holds a recording, or that is recording. Changes: the looper, not the song.
 
@@ -822,7 +822,7 @@ Table: Arguments of loop.rec
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop records. |
 
 Needs: an empty loop. Use `loop.clear` first if it holds a recording. Changes: the looper, not the song.
 
@@ -847,7 +847,7 @@ Table: Arguments of loop.redo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
 Needs: a layer that `loop.undo` took off. Changes: the looper, not the song.
 
@@ -867,7 +867,7 @@ Table: Arguments of loop.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -887,7 +887,7 @@ Table: Arguments of loop.stop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop stops. |
 
 Needs: a loop that plays or records. Changes: the looper, not the song.
 
@@ -907,7 +907,7 @@ Table: Arguments of loop.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `value` | whole number | Yes |  |  | The track, counted from 0. The value -1 sends the loop to the master strip. |
 
 Needs: a loop that records the audio input, not one that `loss.source` feeds from the tracks. Changes: the looper, not the song.
@@ -957,7 +957,7 @@ Table: Arguments of loop.undo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | No |  |  |  |
+| `loop` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -977,7 +977,7 @@ Table: Arguments of loss.age
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
 Needs: a loop that the tracks feed and that holds a recording. Changes: the loop and the song's settings for it.
 
@@ -1044,7 +1044,7 @@ Table: Arguments of loss.grid
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `tracks` | whole number | No |  |  | The value 1 also makes the loop take its sound from the tracks. |
 
 Needs: a loop that the tracks feed, or `tracks=1`.
@@ -1072,7 +1072,7 @@ Table: Arguments of loss.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `value` | whole number | Yes |  |  | The length: a name such as `"2 bars"`, or a number of steps from 1 to 64. |
 | `tracks` | whole number | No |  |  | The value 1 also makes the loop take its sound from the tracks. |
 
@@ -1101,7 +1101,7 @@ Table: Arguments of loss.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `key` | string | Yes |  |  | The way: `"solo"` plays only this loop and needs a recording in it, `"monitor"` plays the sound that goes into the loop, and `"bypass"` silences the loop as it goes round. |
 
 Needs: a loop that the tracks feed.
@@ -1129,7 +1129,7 @@ Table: Arguments of loss.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
 Needs: an LFO with a target. Set one with `loss.set`. Changes: the looper, not the song.
 
@@ -1155,7 +1155,7 @@ Table: Arguments of loss.reset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
 Needs: a loop that has made copies. Changes: the looper, not the song.
 
@@ -1175,8 +1175,8 @@ Table: Arguments of loss.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | number | Yes |  |  | The amount in percent. |
 
 ```spl alone
@@ -1202,7 +1202,7 @@ Table: Arguments of loss.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 | `key` | string | Yes |  |  | The control: `"medium"` is the machine, `"copy"` is how it copies, and `"listen"` is the copy that you hear. The notes list the others. |
 | `value` | whole number | Yes |  |  | The setting, by name as the page shows it or as a number. |
 
@@ -1241,7 +1241,7 @@ Table: Arguments of loss.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `loop` | whole number | Yes |  |  |  |
+| `loop` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
 Needs: a loop that is not recording.
 
@@ -1384,7 +1384,7 @@ Table: Arguments of tape.grab
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `back` | number | Yes |  |  | How long ago the piece starts, in seconds. |
-| `length` | number | Yes |  |  |  |
+| `length` | number | Yes |  |  | The length of the piece, in seconds. It must be more than 0.05. |
 
 Changes: the sample library.
 
@@ -1436,7 +1436,7 @@ Table: Arguments of tape.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
-| `piece` | whole number | Yes |  |  |  |
+| `piece` | whole number | Yes |  |  | The piece, counted from 0. |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
 
 Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
@@ -1465,7 +1465,7 @@ Table: Arguments of tape.out
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
-| `piece` | whole number | Yes |  |  |  |
+| `piece` | whole number | Yes |  |  | The piece, counted from 0. |
 
 Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
 
@@ -1529,7 +1529,7 @@ Table: Arguments of tape.reel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `way` | whole number | Yes |  |  |  |
+| `way` | whole number | Yes |  |  | The direction: 1 plays the tape forwards and -1 plays it backwards. |
 
 Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
 
@@ -1827,7 +1827,7 @@ Table: Arguments of tapeTable.clean
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | No |  |  |  |
+| `head` | whole number | No |  |  | The head, counted from 0. There are 4. Without it, all of them. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table and the heads.
 
@@ -1923,7 +1923,7 @@ Table: Arguments of tapeTable.dist
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0.2 to 8 |  | The distance in centimetres. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2021,7 +2021,7 @@ Table: Arguments of tapeTable.every
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes |  |  | The time in sixteenths: 4 is a beat. 0 goes by its own seconds. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2077,9 +2077,9 @@ Table: Arguments of tapeTable.flick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
-| `speedX` | number | Yes |  |  |  |
-| `speedY` | number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `speedX` | number | Yes |  |  | The speed to the right, in centimetres a second. |
+| `speedY` | number | Yes |  |  | The speed to the front, in centimetres a second. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
@@ -2160,7 +2160,7 @@ Table: Arguments of tapeTable.headAt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  |  |
+| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
 | `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2188,7 +2188,7 @@ Table: Arguments of tapeTable.headKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  |  |
+| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
 | `value` | string | Yes |  |  | `"PLAY"` hears the tape, `"RECORD"` writes on it and `"ERASE"` wipes it. `"LOSS"` plays only what was lost since the play head before it. `"OFF"` lifts the head. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2216,7 +2216,7 @@ Table: Arguments of tapeTable.headLevel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  |  |
+| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
 | `value` | number | Yes | 0 to 100 |  | The level. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2244,7 +2244,7 @@ Table: Arguments of tapeTable.headPan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  |  |
+| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
 | `value` | number | Yes | -100 to 100 |  | The place. Negative values are left. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2272,7 +2272,7 @@ Table: Arguments of tapeTable.headSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  |  |
+| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
 | `what` | string | Yes |  |  | The fault: `"worn"`, `"dirt"`, `"cakes"`, `"tilt"`, `"magnet"`, `"loose"`, `"crack"`, `"left"`, `"right"`, `"hum"`, `"mains"`, `"cross"`, `"bias"`, `"dc"`, `"unsteady"` or `"drive"`. |
 | `value` | number | Yes | 0 to 1 |  | How much, from 0 to 1. `"tilt"` goes from -2 to 2 degrees, `"bias"` from 0 to 2 with 1 as lined up, `"drive"` from 0 to 24 dB, and `"mains"` is 50 or 60. For `"left"` and `"right"`, 1 is a good side. |
 
@@ -2301,7 +2301,7 @@ Table: Arguments of tapeTable.headState
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  |  |
+| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
 | `value` | string | Yes |  |  | For a play head: `"GOOD"`, `"WORN"`, `"DIRTY"`, `"CROOKED"`, `"MAGNETISED"`, `"LOOSE"`, `"CRACKED"`, `"ONE SIDE"`, `"HUMMING"`, `"LEAKING"` or `"OLD TIMER"`. For a record head: `"LINED UP"`, `"UNDER-BIASED"`, `"OVER-BIASED"`, `"NO BIAS"`, `"DC BIAS"`, `"UNSTEADY"` or `"TOO LOUD"`. For an erase head: `"WIPES CLEAN"`, `"WEAK"` or `"MAGNET"`. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2329,7 +2329,7 @@ Table: Arguments of tapeTable.height
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes |  |  | The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it. |
 | `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says. |
 
@@ -2568,7 +2568,7 @@ Table: Arguments of tapeTable.material
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | string | Yes |  |  | `"PINE"`, `"BIRCH"`, `"OAK"`, `"SANDPAPER"`, `"STONE"`, `"GLASS"`, `"FELT"`, `"IRON"`, `"TIN"`, `"ICE"` or `"HONEY"`. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2624,7 +2624,7 @@ Table: Arguments of tapeTable.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `x` | number | Yes |  |  | The place across the table in centimetres. 0 is the middle. |
 | `y` | number | Yes |  |  | The place down the table in centimetres. 0 is the middle. |
 | `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says. |
@@ -2681,7 +2681,7 @@ Table: Arguments of tapeTable.period
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0.2 to 120 |  | The time in seconds. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2709,7 +2709,7 @@ Table: Arguments of tapeTable.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2737,7 +2737,7 @@ Table: Arguments of tapeTable.press
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0 to 100 |  | The pressure. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2765,7 +2765,7 @@ Table: Arguments of tapeTable.pull
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `length` | number | Yes |  |  |  |
+| `length` | number | Yes |  |  | How far, in centimetres along the path. Less than 0 pulls it back. |
 | `hold` | true or false | No |  |  | `true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go. |
 
 Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
@@ -2881,7 +2881,7 @@ Table: Arguments of tapeTable.rough
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0 to 100 |  | The amount. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -3047,7 +3047,7 @@ Table: Arguments of tapeTable.size
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes |  |  | The size, from 2.5 to 13. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -3102,7 +3102,7 @@ Table: Arguments of tapeTable.spin
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | -60 to 60 |  | The speed in turns a minute. Negative values turn it the other way. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -3130,7 +3130,7 @@ Table: Arguments of tapeTable.strength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0 to 100 |  | The strength. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -3158,7 +3158,7 @@ Table: Arguments of tapeTable.swing
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0 to 8 |  | The distance in centimetres. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -3186,7 +3186,7 @@ Table: Arguments of tapeTable.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
@@ -3240,7 +3240,7 @@ Table: Arguments of tapeTable.turn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  |  |
+| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
 | `value` | number | Yes | 0 to 360 |  | The angle. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.

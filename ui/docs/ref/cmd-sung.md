@@ -40,8 +40,8 @@ Table: Arguments of sung.find
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 Needs: a clip whose recording is here. Changes: the notes of the clip.
 
@@ -63,8 +63,8 @@ Table: Arguments of sung.harmony
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `by` | whole number | No |  |  | How far, in steps of the scale. 2 is a third above, and less than 0 is below. |
 | `name` | string | No |  |  | The name of the new track. |
 
@@ -86,8 +86,8 @@ Table: Arguments of sung.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: a clip whose notes were found, and a chosen note. Changes: the list of notes.
@@ -108,8 +108,8 @@ Table: Arguments of sung.match
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `from` | whole number | Yes |  |  | The track to follow, counted from 0. |
 | `octave` | true or false | No |  |  | Goes to the nearest octave of the other note. |
@@ -133,8 +133,8 @@ Table: Arguments of sung.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `by` | number | No |  |  | How far, in semitones. Less than 0 is down. |
 | `cents` | number | No |  |  | How far, in cents. |
@@ -161,8 +161,8 @@ Table: Arguments of sung.notes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `to` | whole number | No |  |  | The track that gets the notes, counted from 0. Without it, a new one. |
 | `name` | string | No |  |  | The name of the new track. |
@@ -185,8 +185,8 @@ Table: Arguments of sung.quantise
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `grid` | number | No |  |  | The grid, in sixteenths. Without it, 2. |
 | `amount` | number | No |  |  | How far to go, in percent. |
@@ -211,8 +211,8 @@ Table: Arguments of sung.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: a clip whose notes were found, and a chosen note. Changes: the list of notes.
@@ -233,8 +233,8 @@ Table: Arguments of sung.reset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: chosen notes, a list of notes or `notes=all`. Changes: only the chosen notes, or every note the clip plays with `notes=all`.
@@ -257,8 +257,8 @@ Table: Arguments of sung.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: a clip whose notes were found.
@@ -279,11 +279,11 @@ Table: Arguments of sung.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `drift` | number | No |  |  | How much of the slow wander stays, in percent. |
-| `vibrato` | number | No |  |  |  |
+| `vibrato` | number | No |  |  | How much of the vibrato stays, in percent. 200 is twice as much. |
 | `bend` | number | No |  |  | How much of the slide in from the note before stays, in percent. |
 | `gain` | number | No |  |  | The level, in decibels. |
 | `throat` | number | No |  |  | The size of the throat, in semitones. Less than 0 is a larger one. |
@@ -306,8 +306,8 @@ Table: Arguments of sung.snap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `to` | string | No |  |  | What is right: `key`, `scale` or `semitone`. Without it, the key and the scale of the song. |
 | `key` | whole number | No |  |  | The key, 0 to 11 from C. Without it, the key of the song. |
@@ -334,8 +334,8 @@ Table: Arguments of sung.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `at` | number | No |  |  | Where to cut, in sixteenths from the start of the song. Without it, the middle. |
 
@@ -357,8 +357,8 @@ Table: Arguments of sung.stop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 
 This command has no example here. It needs a recording of a voice, and a script in the manual has none.
 
@@ -376,8 +376,8 @@ Table: Arguments of sung.time
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
-| `clip` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `start` | number | No |  |  | Where the note starts, in sixteenths from the start of the song. |
 | `end` | number | No |  |  | Where the note ends, in sixteenths from the start of the song. |

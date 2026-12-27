@@ -94,7 +94,7 @@ Table: Arguments of cell.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | A bar that the clip plays in, counted from 0. Bar 5 of the song is 4. |
 
 Changes: the patterns of the track, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
@@ -147,7 +147,7 @@ Table: Arguments of cell.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | A bar that the clip plays in, counted from 0. Bar 5 of the song is 4. |
 
 Changes: nothing in the song.
@@ -196,9 +196,9 @@ Table: Arguments of cell.copyNotes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the song, counted from 0. |
 | `open` | true or false | No |  |  | `true`, or leaving it out, opens the copy in the note editor. `false` makes them and leaves the page as it is. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Needs: a pattern in that section, and fewer than 64 patterns on the track. An audio track has none to copy. Changes: the track's list of patterns, its current pattern, and the scene of the section.
 
@@ -228,8 +228,8 @@ Table: Arguments of cell.editNotes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `section` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `pad` | whole number | No |  |  | The pad to select on a drum track, 0 to 7. Do not give it together with `lane`. |
 | `lane` | whole number | No |  |  | The automation lane of the pattern to show, counted from 0. Without it, the notes show. |
 
@@ -255,10 +255,10 @@ Table: Arguments of cell.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | A bar that the clip plays in, counted from 0. Bar 5 of the song is 4. |
 | `to` | number | Yes |  |  | The bar where it starts then, from 0. A part of a bar is allowed: 4.5 is the middle of bar 5. |
-| `toTrack` | whole number | No |  |  |  |
+| `toTrack` | whole number | No |  |  | The track it goes to, from 0. A drum clip goes on a drum track, and other notes on a track that plays notes. |
 | `copy` | true or false | No |  |  | `true` leaves the first clip where it is. |
 
 Changes: the patterns of the track, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
@@ -319,10 +319,10 @@ Table: Arguments of cell.newNotes
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `alone` | true or false | No |  |  | `true` changes this section only: the section gets a scene of its own. `false`, or leaving it out, changes the scene, so every section that plays it changes. |
-| `section` | whole number | Yes |  |  |  |
-| `length` | whole number | No |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `length` | whole number | No |  |  | The length in steps, 1 to 256. Without it, the length of the section, up to 64 steps. |
 | `open` | true or false | No |  |  | `true`, or leaving it out, opens the new notes in the note editor. `false` makes them and leaves the page as it is. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Needs: fewer than 64 patterns on the track, and room for a scene when `alone` is `true`. A song holds 64 scenes. Changes: the track's list of patterns, its current pattern, and the scene of the section.
 
@@ -351,9 +351,9 @@ Table: Arguments of cell.pad
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `alone` | true or false | Yes |  |  | `true` changes this section only: the section gets a scene of its own. `false` changes every section that plays the same scene. |
-| `section` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the song, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Needs: a track in DRUMS. Changes: the scene's list of silent pads, `padMute`, where each pad is one bit.
 
@@ -379,7 +379,7 @@ Table: Arguments of cell.paste
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | The bar where it starts, from 0. |
 
 Needs: a clip that was copied, from a track of the same kind. Changes: the patterns of the track, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
@@ -409,7 +409,7 @@ Table: Arguments of cell.pasteAll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track that the first of them goes on, from 0. |
 | `at` | number | Yes |  |  | The bar where the earliest of them starts, from 0. |
 
 Needs: clips that `cell.copyAll` kept. Changes: the patterns of the tracks, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
@@ -439,7 +439,7 @@ Table: Arguments of cell.repeat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | A bar that the clip plays in, counted from 0. Bar 5 of the song is 4. |
 
 Changes: the patterns of the track, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
@@ -468,9 +468,9 @@ Table: Arguments of cell.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `alone` | true or false | No |  |  | `true` changes this section only: the section gets a scene of its own. `false`, or leaving it out, changes the scene, so every section that plays it changes. |
-| `section` | whole number | Yes |  |  |  |
-| `pattern` | whole number | Yes |  |  |  |
-| `track` | whole number | Yes |  |  |  |
+| `section` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `pattern` | whole number | Yes | -1, or a pattern of the track |  | The pattern, counted from 0. -1 makes the track rest. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 Changes: the scene of the section. With `alone=true`, the song gets a new scene.
 
@@ -496,7 +496,7 @@ Table: Arguments of cell.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | The bar or the part of a bar where the cut is, from 0. It must be inside the clip. |
 
 Changes: the patterns of the track, and the scenes of the sections where a clip changed. A clip that starts or stops inside a section gets a pattern of its own.
@@ -524,7 +524,7 @@ Table: Arguments of cell.trim
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `at` | number | Yes |  |  | A bar that the clip plays in, counted from 0. Bar 5 of the song is 4. |
 | `from` | number | No |  |  | The bar where it starts, from 0. If you leave it out, the start stays. |
 | `to` | number | No |  |  | The bar where it ends, from 0. If you leave it out, the end stays. |
@@ -566,7 +566,7 @@ Errors: `note.add REFUSED` when the list is empty or a step or key is out of ran
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 63, l: 4}, {s: 8, n: 67, l: 8, v: 80}]
+note.add notes=[[0, "C4", 4], [4, "D#4", 4], [8, "G4", 8, 80]]
 ```
 
 ```result
@@ -588,12 +588,12 @@ Table: Arguments of note.arp
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `every` | number | Yes |  |  | How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second. |
-| `pitch` | whole number | Yes |  |  |  |
+| `pitch` | whole number | Yes |  |  | The key to start from: the lowest note is the first one of the chord at or above it. |
 | `octaves` | whole number | No |  |  | How many octaves it goes through. |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The first step, counted from 0. |
 | `seed` | whole number | No |  |  | A whole number that decides a random order. |
 | `to` | string | No |  |  | How far it goes on: `BAR`, the end of the bar, or `PART`, the end of the pattern. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | The velocity of the notes, 1 to 127. |
 | `way` | string | No |  |  | The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`. |
 
 ```spl alone
@@ -619,11 +619,11 @@ Table: Arguments of note.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `length` | number | No |  |  |  |
-| `pitch` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `length` | number | No |  |  | The length of each note, in steps. The default is 4. |
+| `pitch` | whole number | Yes | 0 to 127 |  | The root, as a key number: 60 is middle C. |
+| `step` | whole number | Yes |  |  | The step the chord starts at, counted from 0. |
 | `shape` | string | No | NOTE, TRIAD, SEVENTH, SUS, OPEN, OCTAVE, POWER |  | The chord: `"NOTE"`, `"TRIAD"`, `"SEVENTH"`, `"SUS"`, `"OPEN"`, `"OCTAVE"` or `"POWER"`. The default is `"TRIAD"`. |
-| `velocity` | whole number | No |  |  |  |
+| `velocity` | whole number | No |  |  | The velocity of each note, 1 to 127. The default is 96. |
 
 Needs: a track that is not DRUMS. Changes: the notes of the pattern.
 
@@ -655,17 +655,17 @@ Table: Arguments of note.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
-| `length` | number | No |  |  |  |
-| `pitch` | whole number | No |  |  |  |
-| `offset` | number | No |  |  |  |
-| `step` | whole number | No |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+| `length` | number | No |  |  | The new length in steps, 1 or more. |
+| `pitch` | whole number | No |  |  | The new key, 0 to 127, or the pad, 0 to 7, on a drum track. |
+| `offset` | number | No | -50 to 50 |  | How far off its step the note starts, in hundredths of a step. A note a little late is `o=20`, and one a little early `o=-20`. |
+| `step` | whole number | No |  |  | The new first step. A step past the end of the pattern becomes the last step. |
 
 Errors: `note.edit REFUSED` when the pattern has no note `i`.
 
 ```spl alone
 track.select track=1
-note.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]
+note.add notes=[[0, "C2", 4], [8, "G2", 4]]
 note.edit note=1 step=10 length=2
 ```
 
@@ -688,7 +688,7 @@ Table: Arguments of note.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 
 Needs: a note that has a later note at the same pitch. Changes: the notes of the pattern.
 
@@ -696,7 +696,7 @@ Errors: `note.join REFUSED` on a drum track, or when no later note has this pitc
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 60, l: 4}]
+note.add notes=[[0, "C4", 4], [4, "C4", 4]]
 note.join note=0
 say song.tracks[2].patterns[0].notes[0].l
 ```
@@ -719,14 +719,14 @@ Table: Arguments of note.lead
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 | `value` | whole number | Yes | -1 to 400 ms |  | The time before the beat. -1 gives the consonants the time they need, which is the default. |
 
 Needs: a melodic track. Changes: the field `cl` of the note.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 8}] words="stay"
+note.add notes=[[0, "C4", 8]] words="stay"
 note.lead note=0 value=80
 ```
 
@@ -748,13 +748,13 @@ Table: Arguments of note.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 
 Errors: `note.remove REFUSED` when the pattern has no note `i`.
 
 ```spl alone
 track.select track=1
-note.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]
+note.add notes=[[0, "C2", 4], [8, "G2", 4]]
 note.remove note=1
 ```
 
@@ -776,7 +776,7 @@ Table: Arguments of note.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 | `at` | number | Yes |  |  | The step to cut at. It is inside the note, and a part of a step is rounded to a whole one. |
 
 Needs: a note that is long enough to cut. Changes: the notes of the pattern.
@@ -785,7 +785,7 @@ Errors: `note.split REFUSED` on a drum track, or when `at` is not inside the not
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 8}]
+note.add notes=[[0, "C4", 8]]
 note.split note=0 at=4
 say len(song.tracks[2].patterns[0].notes)
 ```
@@ -808,14 +808,14 @@ Table: Arguments of note.word
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `note` | whole number | Yes |  |  |  |
+| `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 | `value` | string | Yes |  |  | The syllable, up to 24 characters. A hyphen after it joins it to the next note. Sounds go between slashes as ARPAbet symbols: `"/HH AY1/"`. |
 
 Needs: a melodic track. Changes: the field `w` of the note, or `ph` for sounds.
 
 ```spl alone
 track.select track=6
-note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}]
+note.add notes=[[0, "C4", 4], [4, "D4", 4]]
 note.word note=0 value="hel-"
 note.word note=1 value="lo"
 ```
@@ -858,7 +858,7 @@ Table: Arguments of notes.erase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `notes` | list | Yes |  |  |  |
+| `notes` | list | Yes |  |  | The notes to remove, each by its number in the pattern. |
 
 Changes: the notes of the pattern.
 
@@ -866,7 +866,7 @@ Errors: `notes.erase REFUSED` when the list is empty or names a note that is not
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D#4", 4], [8, "G4", 4]]
 notes.erase notes=[0, 2]
 say len(song.tracks[2].patterns[0].notes)
 ```
@@ -897,7 +897,7 @@ Errors: `notes.put REFUSED` when a note has a step under 0 or past 255, or a key
 
 ```spl alone
 track.select track=2
-notes.put notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 90}]
+notes.put notes=[[0, "C4", 4], [8, "G4", 4, 90]]
 say len(song.tracks[2].patterns[0].notes)
 ```
 
@@ -927,7 +927,7 @@ Errors: `notes.set REFUSED` when a pair names a note that is not there.
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D#4", 4], [8, "G4", 4]]
 notes.set to=[[0, {v: 60}], [2, {v: 127, o: 20}]]
 say song.tracks[2].patterns[0].notes[2].v
 ```
@@ -951,7 +951,7 @@ Table: Arguments of notes.shape
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `line` | list | Yes |  |  |  |
-| `notes` | list | No |  |  |  |
+| `notes` | list | No |  |  | The notes, by their numbers in the pattern. |
 
 See also: [`notes.put`](cmd-pattern.md#notes-put), [`notes.set`](cmd-pattern.md#notes-set), [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
@@ -987,7 +987,7 @@ Table: Arguments of notes.transpose
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The number of semitones. A negative number moves the notes down. A key stops at 0 or 127. |
 
 Errors: `DRUM HITS DO NOT TRANSPOSE` on a drum track.
 
@@ -1040,7 +1040,7 @@ Errors: `pattern.double REFUSED` when the pattern would be longer than 256 steps
 
 ```spl alone
 track.select track=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}]
+note.add notes=[[0, "C4", 4], [4, "D#4", 4], [8, "G4", 4]]
 pattern.double
 say song.tracks[2].patterns[0].len
 ```
@@ -1086,7 +1086,7 @@ Table: Arguments of pattern.launch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pattern` | whole number | Yes |  |  |  |
+| `pattern` | whole number | Yes |  |  | The pattern of the selected track, counted from 0. |
 
 ```spl alone
 track.select track=2
@@ -1220,7 +1220,7 @@ Table: Arguments of pattern.queue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | a pattern of the track |  | The pattern of that track, counted from 0. |
 | `light` | true or false | No |  |  | `true` queues the pattern with the engine only, and leaves the song's choice of pattern alone. |
 
@@ -1276,7 +1276,7 @@ Table: Arguments of phrase.fugue
 | `develop` | true or false | No |  |  | `true` adds the HUMANIZE mangle to each voice, and a DEVELOP mangle that varies the episode every second time. It acts only when `stage` is 6. |
 | `stage` | whole number | No | 1 to 6 |  | How far the fugue goes: 1 the subject, 2 the answer, 3 the countersubject, 4 the episode, 5 the stretto, 6 the close. Without it, 6. |
 | `tracks` | list | No | 2 to 4 tracks |  | The tracks of the voices, counted from 0, each once. The first one holds the figure. Without it, the track `t` and then the other melodic tracks in order. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track that holds the figure, counted from 0. Without it, the selected track. |
 | `bar` | whole number | No |  |  | The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1. |
 | `bars` | whole number | No |  |  | The length of the figure in bars. Without it, 1. |
 | `from` | whole number | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
@@ -1318,7 +1318,7 @@ Table: Arguments of phrase.move
 | --- | --- | --- | --- | --- | --- |
 | `how` | string | Yes | up, down, oct, step, inv, rev, harm, del |  | `"up"` and `"down"` move by semitones, `"oct"` by octaves and `"step"` by steps of the scale. `"inv"` turns the line upside down, `"rev"` plays it backwards, `"harm"` adds a second voice above, and `"del"` removes the notes. |
 | `by` | whole number | No |  |  | How far to move. Without it, 1. For `"harm"` it is the interval of the second voice, where 3 is a third, and a third is the default. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `bar` | whole number | No |  |  | The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1. |
 | `bars` | whole number | No |  |  | The length of the span in bars. Without `bars` and `steps`, the span goes to the end of the pattern. |
 | `from` | whole number | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
@@ -1352,7 +1352,7 @@ Table: Arguments of phrase.put
 | --- | --- | --- | --- | --- | --- |
 | `text` | string | Yes |  |  | The line. The places in a bar share its length equally, so `c4 eb g bb` is four beats. `[a b]` divides one place, `[c,eb,g]` sounds together, `~` rests, `c@2` takes two places, and a bar line starts the next bar. |
 | `style` | string | No | notes, intervals, tracker |  | How the line is written: `"notes"`, `"intervals"`, where each note is told from the one before, or `"tracker"`, one word for each step. Without it, the style that the REPL uses, which starts as `"notes"`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `bar` | whole number | No |  |  | The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1. |
 | `bars` | whole number | No |  |  | The length of the span in bars. Without `bars` and `steps`, the span is as long as the line. |
 | `from` | whole number | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
@@ -1386,8 +1386,8 @@ Table: Arguments of rhythm.density
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
-| `to` | string | No |  |  |  |
-| `by` | whole number | Yes |  |  |  |
+| `to` | string | No |  |  | The rhythm at the end of the syncopation axis, written as `a` is. Without it, `"SYNC"`. |
+| `by` | whole number | Yes | -1 or 1 |  | A negative number takes a hit away. Any other number adds one. The size does not matter: each call changes one hit. |
 | `steps` | whole number | No |  |  | The length of the span in steps. It is used in place of `bars`. |
 | `pad` | whole number | No |  |  | The pad of a drum track, counted from 0. Without it, the command acts on the selected pad. |
 
@@ -1416,9 +1416,9 @@ Table: Arguments of rhythm.feel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | string | Yes |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
-| `to` | string | No |  |  |  |
-| `amount` | whole number | No |  |  |  |
+| `from` | string | Yes | STRAIGHT, SWING, PUSH, LAID BACK, ACCENT |  | The feel: `"STRAIGHT"`, `"SWING"` with late and softer off-steps, `"PUSH"` with early ones, `"LAID BACK"` behind the beat, or `"ACCENT"` with louder strong steps. |
+| `to` | string | No | STRAIGHT, SWING, PUSH, LAID BACK, ACCENT |  | A second feel to mix with the first. Without it, only `a` is used. |
+| `amount` | whole number | No | 0 to 100% |  | How much of `b` is in the mix. Without it, 0. |
 
 Changes: the fields `o` and `v` of each note. The velocities that were there are lost.
 
@@ -1454,7 +1454,7 @@ Table: Arguments of rhythm.make
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `from` | string | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
-| `to` | string | No |  |  |  |
+| `to` | string | No |  |  | The rhythm at the end of the syncopation axis, written as `a` is. Without it, `"SYNC"`. |
 | `steps` | whole number | No |  |  | The length of the span in steps. It is used in place of `bars`. |
 | `pad` | whole number | No |  |  | The pad of a drum track, counted from 0. Without it, the command acts on the selected pad. |
 | `x` | number | Yes | 0 to 127 |  | The density: 0 is no hits, 32 is 4 hits in 16 steps, and 127 is a hit on every step. |
@@ -1724,7 +1724,7 @@ Table: Arguments of roll.zoom
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `axis` | string | Yes | x, y, both |  | `"x"` for the steps, `"y"` for the rows, or `"both"`. |
-| `by` | whole number | No |  |  |  |
+| `by` | whole number | No | -1 or 1 |  | 1 zooms in and -1 zooms out, by about a third each time. |
 | `to` | number | No | 0, or 3 to 240 for a step and 7 to 90 for a row |  | The size to have, in pixels. 0 is as large as fits. Without it, `d` says which way to go. |
 
 Errors: `roll.zoom REFUSED` at the largest or the smallest size.
@@ -1751,7 +1751,7 @@ Table: Arguments of step.accent
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
 Needs: a track in MONO. Changes: the field `a` of the note.
 
@@ -1779,7 +1779,7 @@ Table: Arguments of step.gate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
 Needs: a track in MONO.
 
@@ -1807,8 +1807,8 @@ Table: Arguments of step.pitch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pitch` | whole number | Yes |  |  |  |
-| `step` | whole number | Yes |  |  |  |
+| `pitch` | whole number | Yes | 24 to 84 |  | The key. 36 is C2, and a key out of range becomes the nearest end of the range. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
 Needs: a track in MONO.
 
@@ -1836,7 +1836,7 @@ Table: Arguments of step.slide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
 Needs: a track in MONO. Changes: the field `g` of the note.
 
@@ -1865,7 +1865,7 @@ Table: Arguments of step.tie
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
 Needs: a track in MONO. Changes: the length of the note.
 
@@ -1893,8 +1893,8 @@ Table: Arguments of step.velocity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
-| `velocity` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
+| `velocity` | whole number | Yes | 1 to 127 |  | The velocity. |
 
 Needs: a track in MONO, and a note on the step.
 

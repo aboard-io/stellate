@@ -187,7 +187,7 @@ sound.init
 patch.value key="cut" value=70
 patch.value key="glide" value=90
 patch.value key="glideMode" value=1
-note.add notes=[{s: 0, n: 48, l: 5, v: 100}, {s: 4, n: 55, l: 3, v: 100}, {s: 8, n: 51, l: 5, v: 100}, {s: 12, n: 46, l: 2, v: 100}]
+note.add notes=[[0, "C3", 5], [4, "G3", 3], [8, "D#3", 5], [12, "A#2", 2]]
 ```
 
 ## Choosing a sound

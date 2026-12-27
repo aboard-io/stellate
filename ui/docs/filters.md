@@ -134,7 +134,7 @@ def row(kinds, cut, res, shape)
   for kind in kinds as i
     saw(i, kind, kind, cut, res, shape, 0)
     pattern.length value=len(kinds) * 16
-    note.add notes=[{s: i * 16, n: 36, l: 14, v: 100}, {s: i * 16, n: 48, l: 14, v: 90}, {s: i * 16, n: 55, l: 14, v: 80}]
+    note.add notes=[[i * 16, "C2", 14], [i * 16, "C3", 14, 90], [i * 16, "G3", 14, 80]]
   end
   section.bars section=0 bars=len(kinds)
   say join(kinds, ", then ")
@@ -332,7 +332,7 @@ patch.value key="res" value=60
 patch.value key="fenv" value=40
 patch.value key="drive" value=20
 env.value where="menv" operator=0 key="d" value=180
-note.add notes=[{s: 0, n: 36, l: 3, v: 100}, {s: 4, n: 36, l: 3, v: 100}, {s: 8, n: 48, l: 3, v: 100}, {s: 12, n: 39, l: 3, v: 100}]
+note.add notes=[[0, "C2", 3], [4, "C2", 3], [8, "C3", 3], [12, "D#2", 3]]
 ```
 
 Listen for the bright start of each note. [`patch.value`](ref/cmd-view.md#patch-value) and [`env.value`](ref/cmd-modulation.md#env-value) describe the arguments.

@@ -117,7 +117,7 @@ Table: Arguments of paint.air
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 
 Needs: a picture in the selected slot. Changes: the layer's generator becomes CLIP, its slot becomes the selected slot, and its fader goes to 255.
 
@@ -422,7 +422,7 @@ Table: Arguments of paint.colour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `colour` | whole number | Yes |  |  |  |
+| `colour` | whole number | Yes | 0 to 255 |  | The place in the palette. |
 | `value` | whole number | Yes | 0 to 4095 |  | Red times 256, plus green times 16, plus blue, each from 0 to 15. |
 
 ```spl alone
@@ -501,7 +501,7 @@ Table: Arguments of paint.cycleFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cycle` | whole number | No |  |  |  |
+| `cycle` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
 
 Needs: a picture with a color cycle, and two different colors.
 
@@ -555,7 +555,7 @@ Table: Arguments of paint.cycleRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cycle` | whole number | No |  |  |  |
+| `cycle` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
 
 Needs: a picture with a color cycle.
 
@@ -583,7 +583,7 @@ Table: Arguments of paint.cycleSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cycle` | whole number | No |  |  |  |
+| `cycle` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
 | `key` | string | Yes |  |  | "lo" the first color, "hi" the last color, "rate" the speed, "beat" what the speed counts, "rev" the direction or "on". |
 | `value` | whole number | Yes |  |  | "lo", "hi" and "rate" run from 0 to 255. "beat" is 0 for steps a second or 1 for steps a beat. "rev" is 0 for up or 1 for down. "on" is 0 or 1. |
 
@@ -682,7 +682,7 @@ Table: Arguments of paint.grab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  |  |
+| `points` | list | Yes |  |  | Two opposite corners of the box, each a list of x and y in pixels. |
 
 Needs: a picture in the selected slot.
 
@@ -708,7 +708,7 @@ Table: Arguments of paint.gun
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `channel` | whole number | Yes |  |  |  |
+| `channel` | whole number | Yes |  |  | 0 red, 1 green or 2 blue. |
 | `value` | whole number | Yes | 0 to 15 |  | The amount. |
 
 ```spl alone
@@ -981,7 +981,7 @@ Table: Arguments of paint.move.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  |  |
+| `points` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
 
 ```spl alone
 paint.move.place points=[[160, 100]]
@@ -1442,7 +1442,7 @@ Table: Arguments of paint.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  |  |
+| `points` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
 
 Needs: a picture in the selected slot.
 
@@ -1568,9 +1568,9 @@ Table: Arguments of paint.stroke
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `points` | list | Yes |  |  |  |
+| `points` | list | Yes |  |  | A list of points, each a list of x and y in pixels. DRAW follows them all. Shapes such as BOX and LINE use the first and the last. |
 | `tool` | string | No |  |  | The tool, as in `paint.tool`. Left out, the selected tool. |
-| `colour` | whole number | No |  |  |  |
+| `colour` | whole number | No | 0 to 255 |  | The color to draw in. Left out, the drawing color. |
 | `frame` | whole number | No |  |  | The frame to draw on, counted from 0. Left out, the shown frame. |
 
 > **Note:** In an empty slot it makes a new picture. An oval is drawn out from its middle.
@@ -1599,8 +1599,8 @@ Table: Arguments of paint.swap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | whole number | No |  |  |  |
-| `to` | whole number | No |  |  |  |
+| `from` | whole number | No | 0 to 255 |  | The first color. Left out, the drawing color. |
+| `to` | whole number | No | 0 to 255 |  | The second color. Left out, the background color. |
 
 Needs: a picture in the selected slot, and two different colors.
 

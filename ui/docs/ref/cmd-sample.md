@@ -343,9 +343,9 @@ Table: Arguments of sample.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `group` | string | No |  |  | The name of the instrument, such as `"CELLO"`. Without it, the chosen one. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
 | `pad` | whole number | No |  |  | The pad of a drum track, from 0. Without it, the selected one. |
-| `operator` | whole number | No |  |  |  |
+| `operator` | whole number | No |  |  | The operator, from 0. Without it, the selected one. |
 
 ```spl alone
 track.select track=2

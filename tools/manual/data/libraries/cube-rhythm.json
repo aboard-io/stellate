@@ -139,7 +139,7 @@
     "row": "(whole number) The pad on a drum track, 0 to 7. On another track, the key number"
    },
    "returns": "a map with `at`, the place, and `miss`, how many hits of the place fall on other steps",
-   "example": "use \"cube-rhythm\"\ntrack.select track=0\nnote.add notes=[{s: 0, n: 0}, {s: 6, n: 0}, {s: 10, n: 0}]\nsay bar_place(0, here.pattern, 0)",
+   "example": "use \"cube-rhythm\"\ntrack.select track=0\nnote.add notes=[[0, 0], [6, 0], [10, 0]]\nsay bar_place(0, here.pattern, 0)",
    "see": [
     "cube-rhythm:rhythm_place",
     "cube-rhythm:rhythm_make"

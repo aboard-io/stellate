@@ -194,7 +194,7 @@ preset.load for="fx" slot=2 name="Long hall"
 pattern.length value=64
 for x in [[57, 64, 69, 72], [53, 60, 69, 72], [55, 62, 67, 71], [57, 64, 69, 73]] as bar
   for n in x
-    note.add notes=[{s: bar * 16, n: n, l: 15, v: 88}] words=["ooh", "ah", "oh", "ah"][bar]
+    note.add notes=[[bar * 16, n, 15, 88]] words=["ooh", "ah", "oh", "ah"][bar]
   end
 end
 ```

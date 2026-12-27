@@ -52,7 +52,7 @@
     "t": "The track, counted from 0. Without it, the selected track."
    },
    "needs": "a scale from the shelf",
-   "example": "song.init\ntrack.select track=2\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 61, l: 4, v: 100}]\ntheory.use id=\"scale/north-india/bhupali\"\ntheory.fit",
+   "example": "song.init\ntrack.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"C#4\", 4]]\ntheory.use id=\"scale/north-india/bhupali\"\ntheory.fit",
    "see": [
     "theory.use"
    ]

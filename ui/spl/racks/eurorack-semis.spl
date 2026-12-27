@@ -26,5 +26,5 @@ turn("MIXER", "g2", "amt", 0.8)
 play(r, 200)
 patch.value key="gain" value=4.40
 pattern.length value=32
-note.add notes=[{s: 0, n: 45, l: 16, v: 104}, {s: 16, n: 48, l: 8, v: 104}, {s: 24, n: 43, l: 8, v: 104}]
-say f"TWO SEMIS: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "A2", 16, 104], [16, "C3", 8, 104], [24, "G2", 8, 104]]
+say f"TWO SEMIS: {song.micro[-1].cost} cycles"

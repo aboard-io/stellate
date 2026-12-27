@@ -69,7 +69,7 @@ Table: Arguments of tabletop.add
 | `x` | number | No |  |  | Centimetres to the right of the middle. |
 | `y` | number | No |  |  | Centimetres towards you from the middle. |
 | `turn` | number | No |  |  | Which way it looks, in degrees. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -99,7 +99,7 @@ Table: Arguments of tabletop.bars
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | 1, 2, 4, 8, 16, 32 or 64 bars. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -127,7 +127,7 @@ Table: Arguments of tabletop.bring
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `preset` | string | Yes |  |  | The starting table, such as `drums`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -159,7 +159,7 @@ Table: Arguments of tabletop.carry
 | `one` | whole number | Yes |  |  | Which of the things that lie there, counted from 0. |
 | `key` | number | No |  |  | Over which note, 36 to 84. |
 | `along` | number | No |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with something on a piano's strings. Changes: the piano.
 
@@ -187,7 +187,7 @@ Table: Arguments of tabletop.choose
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -213,7 +213,7 @@ Table: Arguments of tabletop.cloth
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | true or false | No |  |  | `true` or `false`. Leave it out to change it over. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -244,7 +244,7 @@ Table: Arguments of tabletop.finger
 | `key` | whole number | Yes |  |  | Which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, 1 to 100. |
 | `press` | number | No |  |  | How firmly, 1 to 100. `0` lifts the finger. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a piano on it. Changes: nothing.
 
@@ -271,7 +271,7 @@ Table: Arguments of tabletop.forget
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for all. |
 | `key` | string | No |  |  | The dial's name. Leave it out for all of the thing's dials. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -300,7 +300,7 @@ Table: Arguments of tabletop.from
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | Yes |  |  | `TRACK` for its sound, `KEYS` for its notes alone. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -330,7 +330,7 @@ Table: Arguments of tabletop.gesture
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `key` | string | Yes |  |  | The dial's name in capitals. |
 | `list` | list | Yes |  |  | Places and values by turns: a place in sixteenths from the start of the song, then the dial from 0 to 100. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -361,7 +361,7 @@ Table: Arguments of tabletop.lay
 | `what` | string | Yes |  |  | `bolt`, `screw`, `eraser`, `felt`, `coin`, `paper`, `chain` or `ball`. |
 | `key` | number | Yes |  |  | Over which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a piano on it. Changes: the piano.
 
@@ -388,11 +388,28 @@ Table: Arguments of tabletop.learn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | whole number | Yes |  |  |  |
+| `from` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `bar` | whole number | No |  |  | Which bar of its pattern, counted from 0. The first if you leave it out. |
 | `track` | whole number | No |  |  | The drum track, counted from 0. |
 
 Needs: a Table with a peg wheel, and a drum track with notes. Changes: the wheels.
+
+```spl alone
+track.select track=0
+for s in [0, 7, 10]
+  drum.hit pad=0 step=s
+end
+tabletop.use track=1 preset="drums"
+tabletop.learn from=0
+```
+
+```result
+song.tracks[1].host.state.things[0].set.BEAT: was 22, now 0
+song.tracks[1].host.state.things[1].set.GEAR: added 71.4
+song.tracks[1].host.state.things[1].set.HAMMER: added 100
+song.tracks[1].host.state.things[1].pins length: was 4, now 3
+and 12 more changes
+```
 
 See also: [`tabletop.pattern`](cmd-tabletop.md#tabletop-pattern), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall).
 
@@ -409,7 +426,7 @@ Table: Arguments of tabletop.level
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | A percentage, from 0 to 200. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -438,7 +455,7 @@ Table: Arguments of tabletop.lift
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | Which piano. |
 | `one` | whole number | No |  |  | Which of the things that lie there, counted from 0. Leave it out for all of them. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with something on a piano's strings. Changes: the piano.
 
@@ -466,7 +483,7 @@ Table: Arguments of tabletop.light
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | From 0 to 100. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -493,11 +510,11 @@ Table: Arguments of tabletop.mic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mic` | whole number | Yes |  |  |  |
+| `mic` | whole number | Yes |  |  | 0 for the left one, 1 for the right. |
 | `x` | number | No |  |  | Centimetres to the right of the middle. |
 | `y` | number | No |  |  | Centimetres towards you from the middle. |
 | `z` | number | No |  |  | How high it hangs, from 5 to 220 centimetres. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -528,7 +545,7 @@ Table: Arguments of tabletop.move
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `x` | number | Yes |  |  | Centimetres to the right of the middle. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -556,7 +573,7 @@ Table: Arguments of tabletop.off
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -584,7 +601,7 @@ Table: Arguments of tabletop.pattern
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The genre's name, in capitals or not: `HOUSE`, `samba`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the wheels, and how far out of beat the drive is.
 
@@ -616,7 +633,7 @@ Table: Arguments of tabletop.pegs
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `wheels` | any value | Yes |  |  | For each slot, `pins` as in `tabletop.pins`, and `count` for the number of steps if it changes. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the wheels.
 
@@ -650,7 +667,7 @@ Table: Arguments of tabletop.pin
 | `slot` | whole number | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | Which step, counted from 0. A peg can stand between two steps: `4.3` is a little late. |
 | `high` | number | No |  |  | How high the peg is, from 1 to 100. 80 if you leave it out. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
@@ -679,7 +696,7 @@ Table: Arguments of tabletop.pins
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The wheel's slot. |
 | `list` | list | Yes |  |  | Each peg as `[step, height]`, the step from 0 and the height from 1 to 100. An empty list takes them all out. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
@@ -708,7 +725,7 @@ Table: Arguments of tabletop.place
 | --- | --- | --- | --- | --- | --- |
 | `things` | list | No |  |  | A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees. |
 | `mics` | list | No |  |  | A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -741,7 +758,7 @@ Table: Arguments of tabletop.pluck
 | `key` | whole number | Yes |  |  | Which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, 1 to 100. |
 | `how` | number | No |  |  | How hard, 1 to 100. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a piano on it. Changes: nothing.
 
@@ -769,7 +786,7 @@ Table: Arguments of tabletop.pour
 | `x` | number | Yes |  |  | Centimetres to the right of the middle. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle. |
 | `grams` | number | Yes |  |  | How much water falls, up to 1000 grams. Use 0 to stop pouring. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -798,7 +815,7 @@ Table: Arguments of tabletop.preset
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `name` | string | Yes |  |  | One of the thing's presets, such as `Slow and close`. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -829,7 +846,7 @@ Table: Arguments of tabletop.print
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a thing on it that strikes. Changes: the tracks: a new one, last.
 
@@ -857,7 +874,7 @@ Table: Arguments of tabletop.printAll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the tracks: a new one, last.
 
@@ -888,7 +905,7 @@ Table: Arguments of tabletop.set
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `key` | string | Yes |  |  | The dial's name in capitals, such as `SPEED`. |
 | `value` | number | Yes |  |  | From 0 to 100. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -918,7 +935,7 @@ Table: Arguments of tabletop.shift
 | `slot` | whole number | Yes |  |  | The slot of any wheel in the train. |
 | `x` | number | Yes |  |  | Centimetres to the right of the middle, for that wheel. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle, for that wheel. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -953,7 +970,7 @@ Table: Arguments of tabletop.slide
 | `step` | number | Yes |  |  | Where the peg is, counted from 0. |
 | `to` | number | Yes |  |  | Where it goes. Past the last step it comes round to the first. |
 | `high` | number | No |  |  | A new height, from 1 to 100. Leave it out to keep the old one. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
@@ -982,7 +999,7 @@ Table: Arguments of tabletop.string
 | --- | --- | --- | --- | --- | --- |
 | `string` | whole number | Yes |  |  | The string, counted from 0. |
 | `value` | number | Yes |  |  | From 0 to 100. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -1010,7 +1027,7 @@ Table: Arguments of tabletop.take
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -1045,7 +1062,7 @@ Table: Arguments of tabletop.tie
 | `toEnd` | whole number | No |  |  | Which of the other's ways in, counted from 0. |
 | `level` | number | No |  |  | How much it carries, from 0 to 100. |
 | `belt` | true or false | No |  |  | `true` for a belt. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -1075,7 +1092,7 @@ Table: Arguments of tabletop.turn
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `value` | number | Yes |  |  | Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -1102,7 +1119,7 @@ Table: Arguments of tabletop.unpin
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | The peg's step, counted from 0. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
@@ -1130,7 +1147,7 @@ Table: Arguments of tabletop.untie
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `string` | whole number | Yes |  |  | The string, counted from 0 in the order they were tied. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
 
@@ -1157,7 +1174,7 @@ Table: Arguments of tabletop.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
 | `preset` | string | No |  |  | What it starts from, such as `first`, a fan with the track's sound led through it, or `air`, where the fan is heard across the room. |
 | `notes` | true or false | No |  |  | `true` for a table that is played by the track's notes and not sent its sound. |
 

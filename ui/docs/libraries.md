@@ -107,7 +107,7 @@ song.key value=2
 let n = bells.value
 let tones = reverse(scale_run("D4", mode_.selected, n))
 let peal = ring(hunt(n), tones, 1, 1)
-let last_ = peal[len(peal) - 1]
+let last_ = peal[-1]
 let steps_ = ceil((last_.s + 1) / 16) * 16
 setup(2, 0, "BELLS", 80, [0, 0, 45])
 preset.load for="patch" name="Tubular bells, sampled" track=2

@@ -179,7 +179,7 @@ Table: Arguments of film.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `at` | whole number | Yes |  |  |  |
+| `at` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `scene` | map | No |  |  | The scene to add, a map with `name`, `bars`, `bg` and `objects`. Without it, a plain scene. |
 
@@ -211,7 +211,7 @@ Table: Arguments of film.change
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `set` | map | Yes |  |  | The change: `mode` such as `"CUT"` or `"CROSSFADE"`, `beats`, `soft`, `border`, `bcol`, `angle`, `rev`, `amount` and `set`, a glitch wipe's own settings, such as `{floor:8}`. |
 
@@ -241,7 +241,7 @@ Table: Arguments of film.duplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 
 Needs: a film that has its own scenes. Changes: the film.
@@ -272,7 +272,7 @@ Table: Arguments of film.fx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `slot` | whole number | Yes | 0 to 3 |  | The place in the list of effects, counted from 0. The effects act in order. |
@@ -305,7 +305,7 @@ Table: Arguments of film.grade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `set` | map | No |  |  | `light`, `contrast`, `colour`, `warm` and `hue` run from -100 to 100. Raising `light` by 50 adds one stop of exposure. `colour` sets the colour strength and `warm` shifts the balance from blue towards red. `fade` washes out the picture and `grain` adds specks. Both run from 0 to 100. |
@@ -335,7 +335,7 @@ Table: Arguments of film.key
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `at` | number | Yes |  |  | The beat from the start of the thing, from 0 through its length. For a title starting on beat 8, `at=2` falls on beat 10 of the scene. |
@@ -369,7 +369,7 @@ Table: Arguments of film.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `layer` | whole number | Yes | 0 to 3 |  | The layer, 0 at the front to 3 at the back. |
 | `on` | true or false | No |  |  | `true` shows, `false` hides. Without it, the command switches to the other. |
@@ -457,7 +457,7 @@ Table: Arguments of film.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `to` | whole number | Yes |  |  | The place it goes to, counted from 0. |
 
@@ -487,7 +487,7 @@ Table: Arguments of film.own
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `on` | true or false | No |  |  | `true` makes the picture its own, `false` goes back to the scene's. Without it, the command switches. |
 
@@ -518,12 +518,12 @@ Table: Arguments of film.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `at` | number | No |  |  | The starting beat, counted from 0 in the scene. Beat 4 starts the second bar. |
 | `layer` | whole number | No |  |  | The layer, 0 at the front to 3 at the back. |
-| `length` | number | No |  |  |  |
+| `length` | number | No |  |  | The length in beats, at least 1/16 of a beat. Use `0` to last to the end of the scene. |
 | `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. Rounds only `at` to the nearest multiple of this value from the start of the scene. Use `1` for whole beats. |
 
 Errors: Give at least one of `at`, `layer` and `len`.
@@ -554,7 +554,7 @@ Table: Arguments of film.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `thing` | map | Yes |  |  | The thing: a map with its `kind`, such as `"TEXT"`, and its settings, such as `text` and `layer`. A thing with no `id`, or one in use, gets a new one. |
 
@@ -586,11 +586,11 @@ Table: Arguments of film.rate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `rate` | number | No |  |  | The speed as a multiple of normal speed, from 1/8 to 8. Use `0.5` for half speed. A negative value also turns on reverse play. A positive value leaves the direction unchanged. |
-| `reverse` | true or false | No |  |  |  |
+| `reverse` | true or false | No |  |  | `true` plays backwards and `false` plays forwards. If you also give `rate`, `rev` decides the direction. |
 | `loop` | string | No |  |  | What happens at the end of the chosen part. `"LOOP"` repeats it, `"PING"` plays it back and forth, `"HOLD"` keeps the last frame and `"ONCE"` hides the clip. |
 | `fit` | number | No |  |  | The number of beats for one pass through the chosen part, up to 256. Use `4` for one bar at any tempo. A positive `fit` overrides `rate`. Use `0` to return to `rate`. |
 
@@ -620,7 +620,7 @@ Table: Arguments of film.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 
 Needs: a film that has its own scenes, and more than one. Changes: the film.
@@ -651,7 +651,7 @@ Table: Arguments of film.ripple
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `gap` | true or false | No |  |  | `true` keeps the thing and closes the gap before it. The thing and those that follow move earlier by the length of the gap. The gap starts at the previous end on that layer, or at beat 0 if nothing comes before. |
@@ -682,9 +682,9 @@ Table: Arguments of film.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `settings` | map | Yes |  |  |  |
+| `settings` | map | Yes |  |  | The settings: `name`, `bg`, `color` and `bars`. `bars` is 1 to 32. |
 
 Changes: the film; for a film that follows the music, the scene or the section's picture.
 
@@ -714,7 +714,7 @@ Table: Arguments of film.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | number | No |  |  | The start in seconds from the beginning of the source film. |
 | `to` | number | No |  |  | The end in seconds from the beginning of the source film. A frame that starts at `to` is left out. Use `0` for the end of the film. |
@@ -748,7 +748,7 @@ Table: Arguments of film.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `at` | number | Yes |  |  | The beat of the cut, counted from 0 at the start of the scene. |
@@ -779,7 +779,7 @@ Table: Arguments of film.thingDuplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 
@@ -810,10 +810,10 @@ Table: Arguments of film.thingOrder
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
-| `way` | whole number | Yes |  |  |  |
+| `way` | whole number | Yes | -1 or 1 |  | 1 brings it forward and -1 puts it back. |
 
 Needs: a scene with the thing. Changes: the film, or the picture of the scene.
 
@@ -843,7 +843,7 @@ Table: Arguments of film.thingRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 
@@ -874,7 +874,7 @@ Table: Arguments of film.thingSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `set` | map | Yes |  |  | The settings, such as `text`, `color`, `fadeIn`, or `start` and `end` with `x`, `y`, `scale`, `rot` and `opacity`. `start` and `end` change only the fields given. |
@@ -908,7 +908,7 @@ Table: Arguments of film.thingShow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `on` | true or false | No |  |  | `true` shows, `false` hides. Without it, the command switches to the other. |
@@ -940,7 +940,7 @@ Table: Arguments of film.thingSwap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `thing` | map | Yes |  |  | The new thing: a map with its `kind` and its settings. |
@@ -974,7 +974,7 @@ Table: Arguments of film.trim
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `scene` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  | The scene of the film, counted from 0. |
 | `id` | any value | Yes |  |  | The thing in the scene: its id, such as `"o1"`, or its place from the back, counted from 0. |
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `edge` | string | Yes |  |  | `"IN"` moves the start and `"OUT"` moves the end. |
@@ -1009,7 +1009,7 @@ Table: Arguments of vid.a
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 120 |  | The time in frames of the video. There are 30 in a second, or 25 with `vid.fps value=1`. |
 
 ```spl alone
@@ -1059,7 +1059,7 @@ Table: Arguments of vid.backdrop
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The name, up to 24 characters. |
-| `generator` | string | Yes |  |  |  |
+| `generator` | string | Yes |  |  | The generator by name, such as "STARS" or "PLASMA". |
 | `speed` | whole number | Yes | 0 to 255 |  | How fast it moves. 64 is normal. |
 | `knobs` | list | Yes |  |  | The settings of the generator, in the order of `vid.knob`. An empty list keeps them all at their own. |
 | `seed` | whole number | No | 1 to 9999 |  | The seed of the colors and shapes. Left out, 1. |
@@ -1086,7 +1086,7 @@ Table: Arguments of vid.blend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 ADD brightens, 1 MULTIPLY darkens, 2 SCREEN brightens gently, 3 DIFFERENCE inverts, and 4 KEY lets the layer behind show through black. |
 
 ```spl alone
@@ -1111,7 +1111,7 @@ Table: Arguments of vid.boxAd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | The advertisement, counted from 0. |
 
 ```spl alone
@@ -1155,8 +1155,15 @@ Table: Arguments of vid.boxBars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | number | Yes | 1 to 128 |  | The length in bars, at the tempo of the item's music. |
+
+```spl alone
+vid.boxLength item=0 value=1
+vid.boxBars item=0 value=16
+```
+
+The song does not change.
 
 See also: [`vid.boxLength`](cmd-video.md#vid-boxlength), [`vid.boxSecs`](cmd-video.md#vid-boxsecs).
 
@@ -1172,7 +1179,7 @@ Table: Arguments of vid.boxBg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 PLASMA, 1 BARS, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 GRID, 8 SWOOP, 9 GLOBE, 10 FLARE or 11 LASER. Higher numbers copy the scenes of the open song. |
 
 ```spl alone
@@ -1195,7 +1202,7 @@ Table: Arguments of vid.boxCrawl
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | string | Yes |  |  | The words, up to 120 characters. An empty string shows no line. |
 
 ```spl alone
@@ -1209,7 +1216,7 @@ See also: [`vid.boxText`](cmd-video.md#vid-boxtext).
 ## vid.boxDuplicate
 
 ```text
-vid.boxDuplicate pitch=WHOLE
+vid.boxDuplicate item=WHOLE
 ```
 
 Adds a copy of an item after it.
@@ -1218,9 +1225,15 @@ Table: Arguments of vid.boxDuplicate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pitch` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
 Needs: a playlist of fewer than 24 items.
+
+```spl alone
+vid.boxDuplicate item=0
+```
+
+The song does not change.
 
 See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxMove`](cmd-video.md#vid-boxmove).
 
@@ -1236,7 +1249,7 @@ Table: Arguments of vid.boxEvery
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | number | Yes | 1 to 8 |  | 1 plays it every time, 2 every second time, and so on. |
 
 ```spl alone
@@ -1259,7 +1272,7 @@ Table: Arguments of vid.boxFont
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | The place in the list of typefaces that are in the machine, counted from 0. The first four are SANS, WIDE, SERIF and PIXEL. |
 
 ```spl alone
@@ -1282,7 +1295,7 @@ Table: Arguments of vid.boxKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 the words from `vid.boxText`, 1 the time, 2 the weather, 3 nothing or 4 a short advertisement. |
 
 ```spl alone
@@ -1296,7 +1309,7 @@ See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxAd`](cmd-video.md#
 ## vid.boxLength
 
 ```text
-vid.boxLength pitch=WHOLE value=WHOLE
+vid.boxLength item=WHOLE value=WHOLE
 ```
 
 Chooses how the length of an item is counted.
@@ -1305,8 +1318,14 @@ Table: Arguments of vid.boxLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pitch` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 in seconds, 1 in bars of its music or 2 for as long as its song. |
+
+```spl alone
+vid.boxLength item=0 value=1
+```
+
+The song does not change.
 
 See also: [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
@@ -1322,7 +1341,7 @@ Table: Arguments of vid.boxLook
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID. |
 
 ```spl alone
@@ -1345,8 +1364,8 @@ Table: Arguments of vid.boxMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
-| `by` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `by` | whole number | Yes |  |  | Below 0 moves it earlier. 0 or more moves it later. |
 
 Errors: Refused when the item is at that end already.
 
@@ -1371,7 +1390,7 @@ Table: Arguments of vid.boxMusic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes |  |  | 0 for the open song. The scenes of the song follow, then a genre for the band to play, and silence comes last. |
 
 ```spl alone
@@ -1394,7 +1413,7 @@ Table: Arguments of vid.boxPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes | 0 to 3 |  | The look, counted from 0, as in `vid.preset`. |
 
 ```spl alone
@@ -1417,7 +1436,7 @@ Table: Arguments of vid.boxRandom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
 ```spl alone
 vid.boxRandom item=0
@@ -1430,7 +1449,7 @@ See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxPre`](cmd-video.md#vid
 ## vid.boxRemove
 
 ```text
-vid.boxRemove pitch=WHOLE
+vid.boxRemove item=WHOLE
 ```
 
 Deletes an item of the playlist. One item always stays.
@@ -1439,7 +1458,14 @@ Table: Arguments of vid.boxRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pitch` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+
+```spl alone
+vid.boxAdd
+vid.boxRemove item=1
+```
+
+The song does not change.
 
 See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxSkip`](cmd-video.md#vid-boxskip).
 
@@ -1455,7 +1481,7 @@ Table: Arguments of vid.boxSecs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | number | Yes | 2 to 600 |  | The time in seconds. |
 
 ```spl alone
@@ -1478,7 +1504,7 @@ Table: Arguments of vid.boxSkip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
 ```spl alone
 vid.boxSkip item=1
@@ -1500,7 +1526,7 @@ Table: Arguments of vid.boxText
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. |
 
 ```spl alone
@@ -1523,7 +1549,7 @@ Table: Arguments of vid.boxWipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `item` | whole number | Yes |  |  |  |
+| `item` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 | `value` | whole number | Yes | 0 to 32 |  | 0 is a cut. 1 to 32 are the wipes 0 to 31 of `vid.cueWipe`. |
 
 ```spl alone
@@ -1546,7 +1572,7 @@ Table: Arguments of vid.capture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `name` | string | No |  |  | The name of the scene, up to 24 characters. Left out, the scene is named after its generator. |
 
 Needs: a layer whose generator is not CLIP.
@@ -1589,7 +1615,7 @@ Table: Arguments of vid.clip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes | 0 to 7 |  | The slot, counted from 0. |
 
 ```spl alone
@@ -1690,7 +1716,7 @@ Table: Arguments of vid.clipLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | The length in bars, from 1 up to where the cue after the next one stands. |
 
 ```spl alone
@@ -1928,7 +1954,7 @@ Table: Arguments of vid.cueAdd
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bar` | whole number | No |  |  | The bar, counted from 0. Left out, four bars after the last cue, or the next bar while the song plays. |
-| `layer` | whole number | No |  |  |  |
+| `layer` | whole number | No |  |  | The layer, counted from 0. Left out, the layer after the one of the last cue. |
 | `do` | string | No |  |  | "CUT IN", "CUT OUT", "WIPE IN" or "WIPE OUT". Left out, "WIPE IN". |
 | `wipe` | whole number | No |  |  | The wipe, from 0 to 371, as in `vid.cueWipe`. Left out, 0. |
 
@@ -1956,7 +1982,7 @@ Table: Arguments of vid.cueBar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 0 to 999 |  | The bar, counted from 0. |
 
 > **Note:** The list stays in the order of the bars, so the cue can get another number.
@@ -1984,7 +2010,7 @@ Table: Arguments of vid.cueBcol
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | 0 WHITE, 1 BLACK, 2 GOLD, 3 RED, 4 CYAN, 5 MAGENTA, 6 GREEN or 7 BLUE. |
 
 ```spl alone
@@ -2010,7 +2036,7 @@ Table: Arguments of vid.cueBeats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 1 to 64 |  | The time in beats. |
 
 ```spl alone
@@ -2036,7 +2062,7 @@ Table: Arguments of vid.cueBorder
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 0 to 32 |  | The width. 0 is no band. |
 
 ```spl alone
@@ -2062,7 +2088,7 @@ Table: Arguments of vid.cueCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes | 0 to 3 |  | The layer, counted from 0. |
 
 ```spl alone
@@ -2088,7 +2114,7 @@ Table: Arguments of vid.cueDo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | 0 CUT IN, 1 CUT OUT, 2 WIPE IN, 3 WIPE OUT or 4 WORDS. WORDS changes the text of the layer. |
 
 ```spl alone
@@ -2114,7 +2140,7 @@ Table: Arguments of vid.cuePlay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 ```spl alone
 vid.cueAdd bar=4 layer=0 do="CUT IN"
@@ -2137,7 +2163,7 @@ Table: Arguments of vid.cueRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 ```spl alone
 vid.cueAdd bar=4 layer=0 do="CUT IN"
@@ -2162,7 +2188,7 @@ Table: Arguments of vid.cueRev
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 ```spl alone
 vid.cueAdd bar=4 layer=0 do="WIPE IN" wipe=8
@@ -2187,7 +2213,7 @@ Table: Arguments of vid.cueSoft
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | number | Yes | 0 to 64 |  | 0 is a hard line and 64 is the softest. |
 
 ```spl alone
@@ -2213,7 +2239,7 @@ Table: Arguments of vid.cueText
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. An empty string goes back to the first words of the layer. |
 
 Needs: a cue from `vid.cueWords`.
@@ -2241,7 +2267,7 @@ Table: Arguments of vid.cueWipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes | -2 to 371 |  | 0 LEFT, 1 RIGHT, 2 DOWN, 3 UP, 4 and 5 diagonal, 6 BOX OUT, 7 BOX IN, 8 IRIS OUT, 9 IRIS IN, 10 DIAMOND OUT, 20 DISSOLVE, and so on. -2 is the wipe design of the layer. |
 
 > **Note:** `vid.wipeSheet` shows all of them.
@@ -2270,7 +2296,7 @@ Table: Arguments of vid.cueWords
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bar` | whole number | No |  |  | The bar, counted from 0. Left out, four bars after the last cue of this kind, or bar 0. |
-| `layer` | whole number | No |  |  |  |
+| `layer` | whole number | No |  |  | The layer, counted from 0. Left out, a layer that shows words. |
 | `value` | string | No |  |  | The words, up to 49 characters. A "/" starts the second line. Left out, "TITLE" and a number. |
 
 > **Note:** A cue of this kind at the same bar and layer is replaced.
@@ -2297,7 +2323,7 @@ Table: Arguments of vid.d
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 120 |  | The time in frames of the video. |
 
 ```spl alone
@@ -2414,7 +2440,7 @@ Table: Arguments of vid.env
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 Needs: a track chosen with `vid.from`.
 
@@ -2441,7 +2467,7 @@ Table: Arguments of vid.eye
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 64 to 1024 |  | The distance. A near viewer sees a stronger perspective. |
 
 ```spl alone
@@ -2467,7 +2493,7 @@ Table: Arguments of vid.fader
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 255 |  | 255 is full strength and 0 hides the layer. |
 
 ```spl alone
@@ -2492,8 +2518,8 @@ Table: Arguments of vid.findClip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
-| `layer` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0. -1 is the picture the layer opens with. |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
 vid.place layer=1 bar=4 backdrop="SUNRISE"
@@ -2514,7 +2540,7 @@ Table: Arguments of vid.font
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 SANS, 1 WIDE, 2 SERIF, 3 PIXEL, 4 NEWS, 5 ROUND, 6 SCRIPT, 7 TECHNO, 8 SLAB, 9 TERMINAL, 10 SPORT, 11 STENCIL, 12 BLOCK, 13 DOTS, 14 OUTLINE, 15 STRIPES, 16 SLANT, 17 SHADOW, 18 BUBBLE or 19 TALL. |
 
 > **Note:** 4 to 11 need the type cartridge in, and 12 to 19 need the faces disk in. Without them the words are drawn in SANS.
@@ -2565,7 +2591,7 @@ Table: Arguments of vid.from
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 for no track, 1 for track 0, 2 for track 1, and so on. |
 
 ```spl alone
@@ -2590,7 +2616,7 @@ Table: Arguments of vid.fx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 for none, 1 for the first effect design of the song, 2 for the second, and so on. |
 
 Needs: a design that changes a picture, made on the design page.
@@ -2618,7 +2644,7 @@ Table: Arguments of vid.gen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 BARS, 1 PLASMA, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 WORDS, 8 CLIP, 9 GRID, 10 SWOOP, 11 GLOBE, 12 FLARE, 13 LASER or 14 USER. USER draws a picture design of the song. |
 
 ```spl alone
@@ -2669,7 +2695,7 @@ Table: Arguments of vid.independent
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 Needs: a cue that brings in a scene.
 
@@ -2698,7 +2724,7 @@ Table: Arguments of vid.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 | `value` | whole number | Yes |  |  | 0 CUT, 1 DISSOLVE or 2 WIPE. |
 | `beats` | whole number | No |  |  | How long the change takes, in beats. Left out, the time the cue has already. |
 
@@ -2802,8 +2828,8 @@ Table: Arguments of vid.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
-| `knob` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `knob` | whole number | Yes |  |  | The setting, counted from 0 in the order of the generator settings. For PLASMA they are 0 waves, 1 scale, 2 swirl, 3 palette and 4 lava. For STARS they are 0 count, 1 depth speed, 2 warp, 3 colors, 4 size and 5 jump. |
 | `value` | number | Yes |  |  | The setting. 0 leaves most of them at the generator's own. Choices are counted from 0. The top differs from setting to setting. |
 
 Errors: Refused when the generator has no such setting. A number past the top is taken as the top.
@@ -2830,7 +2856,7 @@ Table: Arguments of vid.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `slot` | whole number | No |  |  | A clip, a painting or a motion scene, by its slot. |
 | `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
 
@@ -2862,7 +2888,7 @@ Table: Arguments of vid.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 Needs: a track chosen with `vid.from`.
 
@@ -2889,7 +2915,7 @@ Table: Arguments of vid.libCat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The number as text, up to 24 characters. It turns into capitals. |
 
 Needs: the film library loaded.
@@ -2932,7 +2958,7 @@ Table: Arguments of vid.libLicence
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The licence, up to 40 characters. |
 
 Needs: the film library loaded.
@@ -2953,7 +2979,7 @@ Table: Arguments of vid.libName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals. |
 
 Needs: the film library loaded.
@@ -2974,7 +3000,7 @@ Table: Arguments of vid.libNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The note, up to 200 characters. |
 
 Needs: the film library loaded.
@@ -2995,7 +3021,7 @@ Table: Arguments of vid.libPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 
 ```spl alone
 vid.libPick film=2
@@ -3055,7 +3081,7 @@ Table: Arguments of vid.libTitle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The title, up to 60 characters. |
 
 Needs: the film library loaded.
@@ -3076,7 +3102,7 @@ Table: Arguments of vid.libYear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `film` | whole number | Yes |  |  |  |
+| `film` | whole number | Yes |  |  | The film, counted from 0. |
 | `value` | string | Yes |  |  | The year as text, up to 12 characters. |
 
 Needs: the film library loaded.
@@ -3097,7 +3123,7 @@ Table: Arguments of vid.look
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID. |
 
 ```spl alone
@@ -3122,7 +3148,7 @@ Table: Arguments of vid.loopA
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 63 |  | The frame, counted from 0. |
 
 > **Note:** It counts on a layer whose generator is CLIP.
@@ -3149,7 +3175,7 @@ Table: Arguments of vid.loopB
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 64 |  | The frame. 0 is the end of the clip. |
 
 > **Note:** It counts on a layer whose generator is CLIP.
@@ -3176,7 +3202,7 @@ Table: Arguments of vid.mangle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | No |  |  |  |
+| `cue` | whole number | No |  |  | The cue. Left out, the selected cue. |
 | `value` | whole number | No |  |  | A ready-made change, from 1 to 23: 1 half speed, 3 double speed, 4 reverse, 9 hold, 11 mirror, 12 crop, 13 cycle the colors, 14 backspin, 16 bounce. 0 takes the change away. |
 | `reset` | whole number | No |  |  | 1 takes every change away. |
 | `stride` | whole number | No | -256 to 256 |  | How far the scene moves for each step of the song. 1 is normal, 2 is double and -1 is backward. |
@@ -3217,7 +3243,7 @@ Table: Arguments of vid.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
 vid.mute layer=1
@@ -3277,7 +3303,7 @@ Table: Arguments of vid.photoPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `photo` | whole number | Yes |  |  |  |
+| `photo` | whole number | Yes |  |  | The photo, counted from 0 across all groups. |
 
 ```spl alone
 vid.photoPick photo=3
@@ -3313,7 +3339,7 @@ Table: Arguments of vid.ping
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 > **Note:** It counts on a layer whose generator is CLIP.
 
@@ -3340,7 +3366,7 @@ Table: Arguments of vid.place
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `backdrop` | string | No |  |  | A ready-made scene: "THE NEWS", "SUNRISE", "SNOWFALL", "SUNSET DRIVE", "WAVES", "LAVA LAMP", "TEST CARD", "WORN TAPE", "HYPNO SPIRAL", "DIAMOND", "FLOWER", "STADIUM" or "NIGHT ORBIT". |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `bar` | whole number | Yes |  |  | The bar, counted from 0. |
 | `slot` | whole number | No |  |  | A clip, a painting or a motion scene, by its slot. -1 is the layer's own picture. |
 | `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
@@ -3371,8 +3397,8 @@ Table: Arguments of vid.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
-| `preset` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `preset` | whole number | Yes |  |  | The look, counted from 0. PLASMA has 0 OWN, 1 LAVA LAMP, 2 ACID and 3 MIAMI. WORDS has 0 POP, 1 CREDITS, 2 TELETYPE, 3 LOWER THIRD, 4 NEWS, 5 SPORTS, 6 IDENT and 7 LATE SHOW. The others have four. |
 
 ```spl alone
 vid.preset layer=1 preset=1
@@ -3396,7 +3422,7 @@ Table: Arguments of vid.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | The design, counted from 0 among the designs that draw a picture. |
 
 Needs: a picture design in the song.
@@ -3451,7 +3477,7 @@ Table: Arguments of vid.r
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 120 |  | The time in frames of the video. |
 
 ```spl alone
@@ -3476,7 +3502,7 @@ Table: Arguments of vid.random
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
 vid.random layer=1
@@ -3518,7 +3544,7 @@ Table: Arguments of vid.rotX
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
 ```spl alone
@@ -3543,7 +3569,7 @@ Table: Arguments of vid.rotY
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
 ```spl alone
@@ -3568,7 +3594,7 @@ Table: Arguments of vid.rotZ
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
 ```spl alone
@@ -3593,7 +3619,7 @@ Table: Arguments of vid.s
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 255 |  | 255 is full strength. |
 
 ```spl alone
@@ -3618,7 +3644,7 @@ Table: Arguments of vid.saveVariation
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 Needs: a cue with changes from `vid.mangle` that are not bypassed.
 
@@ -3718,7 +3744,7 @@ Table: Arguments of vid.seed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 1 to 9999 |  | The seed. |
 
 ```spl alone
@@ -3743,7 +3769,7 @@ Table: Arguments of vid.sel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
 vid.sel layer=2
@@ -3787,7 +3813,7 @@ Table: Arguments of vid.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
 vid.solo layer=0
@@ -3811,7 +3837,7 @@ Table: Arguments of vid.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
 ```spl alone
 vid.source layer=1
@@ -3833,7 +3859,7 @@ Table: Arguments of vid.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 0 to 255 |  | 64 is the speed the generator was made for, 128 is twice as fast and 0 stands still. |
 
 ```spl alone
@@ -3858,7 +3884,7 @@ Table: Arguments of vid.text
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. An empty string shows the words that a track sings. |
 
 ```spl alone
@@ -3936,7 +3962,7 @@ Table: Arguments of vid.trig
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 NOTES starts it on each note. 1 SYLLABLES also starts it on each syllable that is sung. |
 
 ```spl alone
@@ -3961,7 +3987,7 @@ Table: Arguments of vid.visible
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `on` | whole number | Yes |  |  | 1 shows the layer and 0 hides it. |
 
 ```spl alone
@@ -4012,7 +4038,7 @@ Table: Arguments of vid.wipeSheet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | whole number | Yes |  |  |  |
+| `cue` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
 ```spl alone
 vid.cueAdd bar=4 layer=0 do="WIPE IN"
@@ -4036,7 +4062,7 @@ Table: Arguments of vid.wipeTry
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | -2 to 371 |  | The wipe, counted from 0. -2 is the wipe design of the layer. |
-| `cue` | whole number | No |  |  |  |
+| `cue` | whole number | No |  |  | A cue whose layer, edge and color the trial uses. Left out, the selected layer. |
 
 ```spl alone
 vid.wipeTry value=8
@@ -4058,7 +4084,7 @@ Table: Arguments of vid.wprog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | whole number | Yes |  |  | 0 for none, 1 for the first wipe design of the song, 2 for the second, and so on. |
 
 Needs: a wipe design in the song.
@@ -4086,7 +4112,7 @@ Table: Arguments of vid.x
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -320 to 320 |  | The distance from the middle in pixels. Below 0 is left. |
 
 ```spl alone
@@ -4111,7 +4137,7 @@ Table: Arguments of vid.y
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | -200 to 200 |  | The distance from the middle in pixels. Below 0 is up. |
 
 ```spl alone
@@ -4136,7 +4162,7 @@ Table: Arguments of vid.zoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `layer` | whole number | Yes |  |  |  |
+| `layer` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 | `value` | number | Yes | 32 to 1024 |  | 256 is its own size, 128 is half and 512 is twice as large. |
 
 ```spl alone

@@ -233,7 +233,7 @@ def _apply_subbar_lane(cur, ax, arr, b, div, bar_steps, ctx)
   let s_cur = motif_sort_t(cur)
   let onsets = []
   for nt in s_cur
-    if len(onsets) == 0 or nt.t > onsets[len(onsets) - 1] + 0.000001
+    if len(onsets) == 0 or nt.t > onsets[-1] + 0.000001
       push(onsets, nt.t)
     end
   end

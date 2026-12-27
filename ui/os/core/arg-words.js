@@ -85,7 +85,7 @@ for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'he
 for (const id of ['speakerMove', 'speakerLevel', 'speakerTake', 'speakerTurn']) OWN['tapeAir.' + id + '.k'] = 'speaker';
 for (const id of ['micMove', 'micLevel', 'micTake']) OWN['tapeAir.' + id + '.k'] = 'mic';
 for (const id of ['Pick', 'Note', 'Name', 'Title', 'Year', 'Cat', 'Licence']) OWN['vid.lib' + id + '.k'] = 'film';
-for (const id of ['Dup', 'Del', 'Move', 'Skip', 'Bg', 'Pre', 'Random', 'Kind', 'Ad', 'Font', 'Look', 'Text', 'Crawl', 'Music', 'Secs', 'Len', 'Bars', 'Every', 'Wipe']) OWN['vid.box' + id + '.n'] = 'item';
+for (const id of ['Duplicate', 'Remove', 'Move', 'Skip', 'Bg', 'Pre', 'Random', 'Kind', 'Ad', 'Font', 'Look', 'Text', 'Crawl', 'Music', 'Secs', 'Length', 'Bars', 'Every', 'Wipe']) OWN['vid.box' + id + '.n'] = 'item';
 
 const long = (/** @type {string} */ k) => k.length > 1 && !(k in ANY) || k === 'x' || k === 'y';
 /** @type {Map<string, Map<string, string>>} */ const words = new Map();

@@ -31,10 +31,10 @@ op.kind operator=0 type="VOICE"
 voice.type value=2
 voice.style value=1
 note.add notes=[
-  {s: 0, n: 64, l: 8, v: 100, w: "hal-"},
-  {s: 8, n: 67, l: 4, v: 100, w: "le-"},
-  {s: 12, n: 65, l: 4, v: 100, w: "lu-"},
-  {s: 16, n: 64, l: 12, v: 100, w: "jah"}
+  [0, "E4", 8, {w: "hal-"}],
+  [8, "G4", 4, {w: "le-"}],
+  [12, "F4", 4, {w: "lu-"}],
+  [16, "E4", 12, {w: "jah"}]
 ]
 ```
 
@@ -323,8 +323,8 @@ song.init
 track.select track=1
 preset.load for="patch" name="Grand piano, sampled" track=1
 note.add notes=[
-  {s: 0, n: 48, l: 8, v: 40},
-  {s: 8, n: 60, l: 8, v: 120}
+  [0, "C3", 8, 40],
+  [8, "C4", 8, 120]
 ]
 ```
 

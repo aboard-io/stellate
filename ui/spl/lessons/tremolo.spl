@@ -11,7 +11,7 @@ song.bpm value=90
 track.select track=2
 track.rename track=2 value="ORGAN"
 preset.load for="patch" name="Pipe organ, model" track=2
-note.add notes=[{s: 0, n: 60, l: 16, v: 74}, {s: 0, n: 67, l: 16, v: 72}]
+note.add notes=[[0, "C4", 16, 74], [0, "G4", 16, 72]]
 say "Count four steady beats over the organ. Can you keep counting with your eyes closed?"
 
 step("Tremolo")

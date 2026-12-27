@@ -202,6 +202,46 @@ test "a library's functions are used by name, or under a name of their own"
   expect p.pitch("C4") is 60
 end
 
+# Music
+
+test "a note is written as a row: its step, its pitch, its length, its velocity, and what else"
+  track.select track="KEYS"
+  note.add notes=[[0, "C4"], [4, "Eb4", 2, 80, {p: 50}], [8, 67, 4]]
+  let made = song.tracks["KEYS"].patterns[0].notes
+  expect [x.n for x in made] is [60, 63, 67]
+  expect [x.l for x in made] is [1, 2, 4]
+  expect [x.v for x in made] is [100, 80, 100]
+  expect made[1].p is 50
+end
+
+test "a drum is written by its pad's name"
+  track.select track="DRUMS"
+  note.add notes=[[0, "KICK"], [4, "SNARE", 1, 90]]
+  expect [x.n for x in song.tracks["DRUMS"].patterns[0].notes] is [0, 1]
+end
+
+test "notes that were read are written back as they are"
+  track.select track="BASS"
+  phrase.put track="BASS" text="a1 a1 e2 g1"
+  let was = song.tracks["BASS"].patterns[0].notes
+  notes.put notes=was
+  expect song.tracks["BASS"].patterns[0].notes is was
+end
+
+test "a thing in a list is found by its name"
+  expect song.tracks["BASS"].name is "BASS"
+  expect song.tracks["bass"].name is "BASS"
+  expect song.tracks["NOBODY"] is none
+end
+
+test "a note that is no note is refused, by its number"
+  track.select track="KEYS"
+  expect note.add notes=[[0, "C4"], [4, "H4"]] fails "Note 2: \"H4\" is not a pitch"
+  expect note.add notes=["C4"] fails "Note 1: write a note as [step, pitch, length, velocity]"
+  track.select track="DRUMS"
+  expect note.add notes=[[0, "C4"]] fails "no pad called"
+end
+
 # Mistakes
 
 test "what a thing cannot do is said, with what it was given"

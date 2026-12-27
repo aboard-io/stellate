@@ -29,7 +29,7 @@ Save this as `build/hello.spl`:
 song.init
 song.bpm value=100
 track.select track=1
-note.add notes=[{s: 0, n: 38, l: 4, v: 100}, {s: 8, n: 45, l: 2, v: 90}]
+note.add notes=[[0, "D2", 4], [8, "A2", 2, 90]]
 say f"{song.tracks[1].name} has {len(song.tracks[1].patterns[0].notes)} notes"
 ```
 

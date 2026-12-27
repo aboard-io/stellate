@@ -93,7 +93,7 @@ Table: Arguments of cube.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song's library of paths, the paths of the sound, and `drive` of the operator.
 
@@ -174,7 +174,7 @@ Table: Arguments of cube.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `seed` | whole number | No |  |  | A number that chooses the path. The same number gives the same path. Without it, the time chooses. |
 
 Needs: a TABLE operator, and fewer than 4 paths on the sound. Changes: the song's library of paths, the paths of the sound, and `drive` of the operator.
@@ -222,7 +222,7 @@ Table: Arguments of fm.export
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an FM6 or FM4 operator.
 
@@ -248,7 +248,7 @@ Table: Arguments of fm.exportBank
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an FM6 or FM4 operator.
 
@@ -306,7 +306,7 @@ Table: Arguments of fm.name
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | string | Yes |  |  | The name, up to 10 characters. |
 
 Needs: an FM6 or FM4 operator.
@@ -339,7 +339,7 @@ Table: Arguments of fm.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an FM6 or FM4 operator, a MIDI output, and the browser's permission to use MIDI.
 
@@ -365,7 +365,7 @@ Table: Arguments of fm.slotHear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
 
 Needs: a track that is not in DRUMS. Changes: the FM operator of the sound. When there is none, operator A becomes one.
 
@@ -394,8 +394,8 @@ Table: Arguments of fm.slotMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `by` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `by` | whole number | Yes | -1 or 1 |  | -1 for up, 1 for down. |
 
 ```spl alone
 track.select track=2
@@ -418,7 +418,7 @@ Table: Arguments of fm.slotName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
 | `value` | string | Yes |  |  | The name, up to 10 characters. |
 
 > **Note:** The bank is not a part of the song. Save it with `fm.bankSave`.
@@ -444,8 +444,8 @@ Table: Arguments of fm.slotSend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a track that is not in DRUMS.
 
@@ -473,7 +473,7 @@ Table: Arguments of fm.slotStore
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
 
 Needs: an FM operator of the same kind as the bank, FM6 or FM4.
 
@@ -499,8 +499,8 @@ Table: Arguments of fm.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
-| `number` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `number` | whole number | Yes | 0 to 154 in FM6 |  | The place of the number in the voice, counted from 0, in the order of the voice's file. In FM6, 134 is the algorithm, 135 is the feedback, and 121 is the level of operator 1. |
 | `value` | number | Yes | 0 to 127 |  | The new value. Most numbers of FM6 go from 0 to 99, and an algorithm from 0 to 31. |
 
 Needs: an FM6 or FM4 operator.
@@ -529,7 +529,7 @@ Table: Arguments of op.chorus
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | number | Yes | 0 to 8 |  | The ratio between the voices. 1.005 thickens the sound, and 2.01 rings like a bell. 0 turns it off, and the setting `detune` tunes the unison again. |
 
 Needs: a kind of operator that has a unison.
@@ -557,7 +557,7 @@ Table: Arguments of op.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 ```spl alone
 track.select track=2
@@ -586,7 +586,7 @@ Table: Arguments of op.init
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Changes: the values, the envelope and the wavetable path of the operator.
 
@@ -618,7 +618,7 @@ Table: Arguments of op.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | string | Yes |  |  | The name, up to 14 characters. Without it, the page asks for a name. |
 
 Needs: an operator of a modelled kind, such as PIANO, WIND, BRASS, GUITAR or STRUCK.
@@ -645,7 +645,7 @@ Table: Arguments of op.kind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `type` | string | Yes |  |  | The kind: `"OFF"`, `"OSC"`, `"TABLE"`, `"FM"`, `"NOISE"`, `"PLUCK"`, `"SAMPLE"`, `"VOICE"`, `"DRUM"`, `"ADD"`, `"FM6"`, `"PIANO"` and others. |
 
 > **Note:** `"OSC"` gives a TABLE operator on the set BASICS, where the plain waves are. `"NOISE"` gives one on the set NOISE.
@@ -673,7 +673,7 @@ Table: Arguments of op.live
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: a TABLE operator on a set that was printed from a voice design with no DELAY.
 
@@ -703,9 +703,9 @@ Table: Arguments of op.model
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `set` | map | No |  |  | The settings of its model to change, by name, such as `program`. The others stay. |
-| `model` | map | No |  |  |  |
+| `model` | map | No |  |  | The whole model, as the patch holds it. It is used in place of the one there is. |
 
 Needs: an operator of the kind BUILT with a model, or a whole model given in `inst`. Changes: the model of the operator.
 
@@ -737,7 +737,7 @@ Table: Arguments of op.modular
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `name` | string | Yes |  |  | The name of the rack's file, such as `"acid-box"`, `"dnb-rig"`, `"east"` or `"west"`. |
 
 Changes: the operator, its envelope, the song's wavetable sets and its voice designs.
@@ -769,7 +769,7 @@ Table: Arguments of op.morph
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: a TABLE operator.
 
@@ -797,8 +797,8 @@ Table: Arguments of op.partial
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `partial` | whole number | Yes |  |  |  |
-| `operator` | whole number | Yes |  |  |  |
+| `partial` | whole number | Yes | 0 to 15 |  | The partial, counted from 0. 0 is the note itself, and 1 is an octave up. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes | 0 to 100 |  | The level. |
 
 Needs: an ADD operator that plays drawn partials.
@@ -827,7 +827,7 @@ Table: Arguments of op.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `x` | number | No | 0 to 1 |  | Where along X, 0 to 1. |
 | `y` | number | No | 0 to 1 |  | Where along Y, 0 to 1. |
 | `z` | number | No | 0 to 1 |  | Where along Z, 0 to 1. |
@@ -861,8 +861,8 @@ Table: Arguments of op.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
-| `settings` | map | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `settings` | map | Yes |  |  | The operator's settings, by name, such as `type` and `level`. |
 | `fresh` | true or false | No |  |  | `true` starts from an empty operator, so nothing of the one before stays. Without it, what `op` does not say stays. |
 | `off` | list | No |  |  | The operators to turn off, by their numbers from 0. The one being put stays on. |
 | `set` | map | No |  |  | Settings of the voice around it that the operator needs, by name, such as its `name`, `algo` and `filter`. |
@@ -895,8 +895,8 @@ Table: Arguments of op.rackKnob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
-| `knob` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `knob` | whole number | Yes | 1 to 3 |  | The knob: 1, 2 or 3 for the second, third and fourth knob of the rack. The first one is the pitch. |
 | `value` | whole number | Yes | 0 to 100 |  | The new place of the knob. |
 
 Needs: an operator that plays a voice design, which `op.modular` makes.
@@ -926,7 +926,7 @@ Table: Arguments of op.resynth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 Needs: an ADD operator with `wave` at 1, which is RESYNTH, and a recording.
 
@@ -946,8 +946,8 @@ Table: Arguments of op.rsPartial
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `partial` | whole number | Yes |  |  |  |
-| `operator` | whole number | Yes |  |  |  |
+| `partial` | whole number | Yes | 0 to 16 |  | The partial, counted from 0, or 16 for the noise between the partials. |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes | 0 to 100 |  | The level at the loudest moment of the partial. |
 
 Needs: an ADD operator that `op.resynth` analysed.
@@ -969,7 +969,7 @@ Table: Arguments of op.sample
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `group` | string | Yes |  |  | The name of the instrument, as [the Library](../library.md) has it, such as `"CELLO"`. |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 > **Note:** The kind of the operator does not change. Use `op.kind` with `"SAMPLE"` first.
 
@@ -997,7 +997,7 @@ Table: Arguments of op.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 
 ```spl alone
 track.select track=2
@@ -1020,7 +1020,7 @@ Table: Arguments of op.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `table` | string | Yes |  |  | The name of the set, such as `"BASICS"`, or `"CHIP RAM"` for the waves drawn for a chip. |
 | `x` | whole number | No |  |  | The wave in the set, counted from 0. In `"BASICS"`, 0 is the sine, and 2 is the saw. Without it, the place in the set stays. |
 
@@ -1047,7 +1047,7 @@ Table: Arguments of op.slice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes |  |  | 0 plays all of the recording. 1 plays a slice for each key. 2 plays the first slice on every key, 3 the second, and so on. |
 
 Needs: a SAMPLE operator with slices, which `sample.toKeys` makes.
@@ -1078,7 +1078,7 @@ Table: Arguments of op.table
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `value` | whole number | Yes |  |  | The place in the list of sets, counted from 0. [Wavetable sets](ref-wavetables.md) lists them, and the song's own sets come last. |
 
 Needs: a TABLE or VECTOR operator.
@@ -1106,7 +1106,7 @@ Table: Arguments of op.trick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `key` | string | Yes |  |  | `"sync"` starts the wave again each time the other operator completes a cycle. `"ring"` flips its sign with the other operator. |
 | `value` | number | Yes | 0 to 4 |  | The other operator: 1 for A to 4 for D. 0 turns the trick off. |
 
@@ -1134,7 +1134,7 @@ Table: Arguments of op.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | Yes |  |  |  |
+| `operator` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
 | `key` | string | Yes |  |  | The setting, such as `"level"`, `"ratio"`, `"fine"`, `"fb"`, `"unison"`, `"detune"`, `"pan"`, `"vel"`, `"pos"` or `"start"`. |
 | `value` | number | Yes |  |  | The new value, in the unit of the setting. |
 

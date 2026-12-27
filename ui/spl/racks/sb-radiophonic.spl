@@ -47,4 +47,4 @@ design.whole id="radiophonic" fx=["BBD", "SPRING"]
 play(r, 1500)
 patch.value key="gain" value=0.00
 pattern.length value=16
-note.add notes=[{s: 0, n: 57, l: 3, v: 100}, {s: 4, n: 64, l: 3, v: 100}, {s: 8, n: 60, l: 3, v: 100}, {s: 12, n: 52, l: 3, v: 100}]
+note.add notes=[[0, "A3", 3], [4, "E4", 3], [8, "C4", 3], [12, "E3", 3]]

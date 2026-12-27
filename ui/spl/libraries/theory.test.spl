@@ -32,7 +32,7 @@ test "a scale is a list of steps up from its root, inside an octave" for name in
   let s = scale(name)
   expect s[0] is 0
   expect sort(unique(s)) is s
-  expect s[len(s) - 1] < 12
+  expect s[-1] < 12
 end
 
 test "a scale can be a list of its own, and one with no such name is refused"
@@ -143,7 +143,7 @@ test "turning a chord over keeps its notes' names, and turning it back gives it 
   q in any_of(chord_qualities())
   let c = chord(60, q)
   expect roots(invert(c, n)) is roots(c)
-  if c[len(c) - 1] - c[0] < 12
+  if c[-1] - c[0] < 12
     expect invert(invert(c, n), -n) is c
   end
 end
@@ -154,7 +154,7 @@ test "a chord led to the next keeps its names and moves each voice little" for a
   let to = chord(48 + b, "MIN")
   let led = voice_lead(from, to)
   expect roots(led) is roots(to)
-  expect led[len(led) - 1] - led[0] <= 12
+  expect led[-1] - led[0] <= 12
   expect abs(led[1] - from[1]) <= 9
 end
 

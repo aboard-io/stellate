@@ -180,11 +180,11 @@ pattern.length value=14
 let groups = [4, 4, 6]
 let at = 0
 for g in groups
-  note.add notes=[{s: at, n: 0, l: 1, v: 114}, {s: at + g - 2, n: 1, l: 1, v: 96}]
+  note.add notes=[[at, 0, 1, 114], [at + g - 2, 1, 1, 96]]
   at = at + g
 end
 for s in 0..14 by 2
-  note.add notes=[{s: s, n: 3, l: 1, v: s == 0 ? 90 : 68}]
+  note.add notes=[[s, 3, 1, s == 0 ? 90 : 68]]
 end
 ```
 

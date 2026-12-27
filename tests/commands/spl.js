@@ -63,6 +63,13 @@ module.exports = (H, assert) => {
   };
   // what the demo songs' scripts lean on: a sung line in one note.add, SAME WORDS AS counted as vid.from counts, and
   // FOLLOW on a drum track (OFF from the start, OFF taken, the rest refused)
+  T['spl: a line that is nearly right is told how to write it'] = async () => {
+    const said = async (/** @type {string} */ src) => String((await window.S88Spl.run(src, A.splHost)).error);
+    for (const [src, want] of [['song.bpm 124', 'song.bpm is given its value by name: song.bpm value=124'], ['track.select "KEYS"', 'track.select is given its track by name: track.select track="KEYS"'],
+      ['tempo 124', 'What is tempo? The command is song.bpm'], ['volume 90', 'The command is track.level'], ['mute', 'The command is track.mute'], ['play', 'The command is transport.play'],
+      ['key.set value=1', 'There is no command key.set. Did you mean song.key?'], ['song.tempo value=9', 'Did you mean song.bpm?'], ['pattern.' + 'len value=32', 'Did you mean pattern.length?'], ['tarck.mute', 'Did you mean track.mute?'], ['insret.add', 'Did you mean insert.add?'],
+      ['song.zebra', 'There is no command song.zebra'], ['zebra', 'What is zebra?']]) { const e = await said(src); assert(e.endsWith(want), src + ': ' + e); }
+  };
   T['spl: note.add writes the words, track.wordsFrom counts tracks from 1, a drum track follows nothing'] = async () => {
     const start = V.clone(M.song);
     try {

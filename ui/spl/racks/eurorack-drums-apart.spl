@@ -40,5 +40,5 @@ turn("OUTPUT", "i", "amt1", 0.2)
 play(r, 150)
 patch.value key="gain" value=0.40
 pattern.length value=16
-note.add notes=[{s: 0, n: 48, l: 16, v: 110}]
-say f"BUTTONS APART: {song.micro[len(song.micro) - 1].cost} cycles"
+note.add notes=[[0, "C3", 16, 110]]
+say f"BUTTONS APART: {song.micro[-1].cost} cycles"

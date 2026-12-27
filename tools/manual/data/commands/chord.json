@@ -16,7 +16,7 @@
    "args": {
     "value": "The step: 0 is `I` and 6 is `VII`. The value 7 is ROOT, which keeps the root as it sounds now and stops it following the key."
    },
-   "example": "chord.deg progression=0 chord=1 value=3\nsay song.progs[0].chords[1].deg",
+   "example": "prog.write text=\"C Am F G\"\nchord.deg progression=0 chord=1 value=3\nsay song.progs[0].chords[1].deg",
    "see": [
     "chord.root",
     "chord.q",
@@ -28,7 +28,7 @@
    "args": {
     "value": "The note, in semitones above C or by name, such as `\"F\"`."
    },
-   "example": "chord.root progression=0 chord=3 value=\"F\"",
+   "example": "prog.write text=\"C Am F G\"\nchord.root progression=0 chord=3 value=\"F\"",
    "see": [
     "chord.deg",
     "chord.bass",
@@ -40,7 +40,7 @@
    "args": {
     "value": "The quality, by name or by its place in the list."
    },
-   "example": "chord.q progression=0 chord=0 value=\"MIN9\"\nchord.q progression=0 chord=1 value=\"MAJ7\"",
+   "example": "prog.write text=\"C Am F G\"\nchord.q progression=0 chord=0 value=\"MIN9\"\nchord.q progression=0 chord=1 value=\"MAJ7\"",
    "see": [
     "chord.deg",
     "chord.inv",
@@ -52,7 +52,7 @@
    "args": {
     "value": "The inversion. 0 has the root at the bottom, 1 the third, 2 the fifth and 3 the seventh."
    },
-   "example": "chord.inv progression=0 chord=1 value=1",
+   "example": "prog.write text=\"C Am F G\"\nchord.inv progression=0 chord=1 value=1",
    "see": [
     "chord.bass",
     "chord.voicing",
@@ -64,7 +64,7 @@
    "args": {
     "d": "1 is up and -1 is down."
    },
-   "example": "chord.inv progression=0 chord=1 value=0\nchord.invert progression=0 chord=1 by=1",
+   "example": "prog.write text=\"C Am F G\"\nchord.inv progression=0 chord=1 value=0\nchord.invert progression=0 chord=1 by=1",
    "see": [
     "chord.inv",
     "prog.smooth"
@@ -75,7 +75,7 @@
    "args": {
     "value": "The bass note in semitones above C, or -1 for no separate bass note."
    },
-   "example": "chord.bass progression=0 chord=1 value=7",
+   "example": "prog.write text=\"C Am F G\"\nchord.bass progression=0 chord=1 value=7",
    "see": [
     "chord.addBass",
     "chord.pedal",
@@ -88,7 +88,7 @@
     "beats": "The length in beats, from 1 to 64. Use this or `value`.",
     "value": "The same length in beats. If both are given, `value` is used."
    },
-   "example": "chord.beats progression=0 chord=0 beats=4\nchord.beats progression=0 chord=1 beats=4",
+   "example": "prog.write text=\"C Am F G\"\nchord.beats progression=0 chord=0 beats=4\nchord.beats progression=0 chord=1 beats=4",
    "see": [
     "prog.time",
     "chord.add"
@@ -100,7 +100,7 @@
     "i": "The chord to add after, counted from 0. The value -1 adds at the start.",
     "chord": "The chord to add, as a map with the keys in the table above. Without it, the command adds a chord that suits this place."
    },
-   "example": "chord.add progression=0 after=3 chord={deg: \"V\", q: \"7\", beats: 4}",
+   "example": "prog.write text=\"C Am F G\"\nchord.add progression=0 after=3 chord={deg: \"V\", q: \"7\", beats: 4}",
    "see": [
     "chord.suggest",
     "chord.duplicate",
@@ -114,7 +114,7 @@
     "i": "The chord to add after, counted from 0.",
     "chord": "The chord to add, as a map with the keys in the table above."
    },
-   "example": "chord.suggest progression=0 after=0 chord={deg: \"IV\", q: \"MIN\", beats: 4}",
+   "example": "prog.write text=\"C Am F G\"\nchord.suggest progression=0 after=0 chord={deg: \"IV\", q: \"MIN\", beats: 4}",
    "see": [
     "chord.add",
     "chord.walk"
@@ -122,7 +122,7 @@
   },
   "chord.duplicate": {
    "about": "Copies a chord and puts the copy after it.",
-   "example": "chord.duplicate progression=0 chord=0",
+   "example": "prog.write text=\"C Am F G\"\nchord.duplicate progression=0 chord=0",
    "see": [
     "chord.add",
     "chord.move",
@@ -131,7 +131,7 @@
   },
   "chord.remove": {
    "about": "Takes a chord out of the sequence. The chords after it move earlier.",
-   "example": "chord.remove progression=0 chord=3",
+   "example": "prog.write text=\"C Am F G\"\nchord.remove progression=0 chord=3",
    "see": [
     "chord.add",
     "prog.remove"
@@ -142,7 +142,7 @@
    "args": {
     "to": "The new place, counted from 0. It must not be the place the chord is in now."
    },
-   "example": "chord.move progression=0 chord=3 to=1",
+   "example": "prog.write text=\"C Am F G\"\nchord.move progression=0 chord=3 to=1",
    "see": [
     "prog.reverse",
     "prog.rotate",
@@ -155,7 +155,7 @@
     "i": "The chord to start from, counted from 0. The new chord goes after it.",
     "move": "The change: `\"P\"`, `\"L\"` and `\"R\"` keep two notes, and `\"UP\"` and `\"DOWN\"` move by a fifth and keep one. P changes major to minor on the same root, L goes to the chord a major third away, and R goes to the relative chord."
    },
-   "example": "chord.walk progression=0 chord=3 move=\"R\"\nchord.walk progression=0 chord=4 move=\"L\"",
+   "example": "prog.write text=\"C Am F G\"\nchord.walk progression=0 chord=3 move=\"R\"\nchord.walk progression=0 chord=4 move=\"L\"",
    "see": [
     "prog.wander",
     "prog.path",
@@ -167,7 +167,7 @@
    "args": {
     "notes": "A list of 1 to 8 key numbers from 0 to 127, where 60 is middle C. The value `none` goes back to the usual notes of the chord."
    },
-   "example": "chord.voicing progression=0 chord=0 notes=[48, 55, 63, 70]",
+   "example": "prog.write text=\"C Am F G\"\nchord.voicing progression=0 chord=0 notes=[48, 55, 63, 70]",
    "see": [
     "chord.inv",
     "chord.q"
@@ -178,7 +178,7 @@
    "args": {
     "on": "Whether the chord has the bass note. Without it, the command changes from one to the other."
    },
-   "example": "chord.addBass progression=0 chord=0 on=true",
+   "example": "prog.write text=\"C Am F G\"\nchord.addBass progression=0 chord=0 on=true",
    "see": [
     "chord.bass",
     "chord.pedal"
@@ -190,7 +190,7 @@
     "note": "The note, by name such as `\"C\"` or in semitones above C from 0 to 11. The value `none` takes the pedal out.",
     "span": "The number of chords that the note lasts for. Without it, a pedal that is already there keeps its length, and a new one lasts 1 chord."
    },
-   "example": "chord.pedal progression=0 chord=0 note=\"C\" span=4",
+   "example": "prog.write text=\"C Am F G\"\nchord.pedal progression=0 chord=0 note=\"C\" span=4",
    "see": [
     "chord.bass",
     "chord.addBass"
@@ -201,7 +201,7 @@
    "args": {
     "d": "The direction: a negative number is down, and any other is up. The chord moves 1 semitone each time."
    },
-   "example": "chord.semitone progression=0 chord=1 by=1",
+   "example": "prog.write text=\"C Am F G\"\nchord.semitone progression=0 chord=1 by=1",
    "see": [
     "prog.semitone",
     "chord.fifth",
@@ -213,7 +213,7 @@
    "args": {
     "d": "The direction: a negative number is down a fifth, and any other is up a fifth."
    },
-   "example": "chord.fifth progression=0 chord=2 by=1",
+   "example": "prog.write text=\"C Am F G\"\nchord.fifth progression=0 chord=2 by=1",
    "see": [
     "prog.fifth",
     "chord.semitone",
@@ -265,7 +265,7 @@
    "about": "Saves the chords of a sequence as a path in the song. The path has the name of the sequence, and `prog.lay` puts it on another one.",
    "errors": "The song has 32 paths, which is the most it holds.",
    "changes": "the song's list of paths",
-   "example": "prog.keep progression=0\nsay song.paths[0].name",
+   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\nsay song.paths[0].name",
    "see": [
     "prog.lay",
     "prog.path",
@@ -278,7 +278,7 @@
     "i": "The path in the song's list, counted from 0."
    },
    "needs": "a path in the song. Save one with `prog.keep`",
-   "example": "prog.keep progression=0\nprog.new\nprog.lay progression=1 path=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\nprog.new\nprog.lay progression=1 path=0",
    "see": [
     "prog.keep",
     "prog.path"
@@ -289,7 +289,7 @@
    "args": {
     "d": "The number of steps. A negative number is down."
    },
-   "example": "prog.transpose progression=0 by=2",
+   "example": "prog.write text=\"C Am F G\"\nprog.transpose progression=0 by=2",
    "see": [
     "prog.semitone",
     "prog.fifth",
@@ -321,7 +321,7 @@
   },
   "prog.duplicate": {
    "about": "Copies a sequence and adds the copy to the song.",
-   "example": "prog.duplicate progression=0\nprog.reverse progression=1",
+   "example": "prog.write text=\"C Am F G\"\nprog.duplicate progression=0\nprog.reverse progression=1",
    "see": [
     "prog.new",
     "prog.remove",
@@ -350,7 +350,7 @@
   },
   "prog.loop": {
    "about": "Plays a sequence in a loop on a keyboard sound, or stops it. The song stays as it is.",
-   "example": "prog.loop progression=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.loop progression=0",
    "see": [
     "transport.play"
    ]
@@ -372,7 +372,7 @@
    "args": {
     "d": "The direction: a negative number is down, and any other is up."
    },
-   "example": "prog.semitone progression=0 by=1",
+   "example": "prog.write text=\"C Am F G\"\nprog.semitone progression=0 by=1",
    "see": [
     "prog.fifth",
     "prog.transpose",
@@ -384,7 +384,7 @@
    "args": {
     "d": "The direction: a negative number is down a fifth, and any other is up a fifth."
    },
-   "example": "prog.fifth progression=0 by=-1",
+   "example": "prog.write text=\"C Am F G\"\nprog.fifth progression=0 by=-1",
    "see": [
     "prog.semitone",
     "chord.fifth"
@@ -392,7 +392,7 @@
   },
   "prog.relative": {
    "about": "Changes each major chord to its relative minor, and each minor chord to its relative major. C major becomes A minor.",
-   "example": "prog.relative progression=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.relative progression=0",
    "see": [
     "prog.parallel",
     "chord.walk"
@@ -400,7 +400,7 @@
   },
   "prog.parallel": {
    "about": "Changes each major chord to minor and each minor chord to major, on the same root. C major becomes C minor.",
-   "example": "prog.parallel progression=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.parallel progression=0",
    "see": [
     "prog.relative",
     "chord.q"
@@ -408,7 +408,7 @@
   },
   "prog.reverse": {
    "about": "Puts the chords of a sequence in the opposite order. Each chord keeps its length.",
-   "example": "prog.reverse progression=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.reverse progression=0",
    "see": [
     "prog.rotate",
     "chord.move"
@@ -416,7 +416,7 @@
   },
   "prog.smooth": {
    "about": "Turns the chords of a sequence so that the bass moves as little as it can. The first chord stays as it is, and so does a chord with a bass or notes of its own.",
-   "example": "prog.smooth progression=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.smooth progression=0",
    "see": [
     "chord.invert",
     "chord.inv"
@@ -427,7 +427,7 @@
    "args": {
     "d": "The direction: a positive number moves the first chord to the end, and a negative one moves the last chord to the start."
    },
-   "example": "prog.rotate progression=0 by=1",
+   "example": "prog.write text=\"C Am F G\"\nprog.rotate progression=0 by=1",
    "see": [
     "prog.reverse",
     "chord.move"
@@ -438,7 +438,7 @@
    "args": {
     "how": "The change of speed: `\"double\"` halves the lengths, and `\"half\"` doubles them."
    },
-   "example": "prog.time progression=0 how=\"double\"",
+   "example": "prog.write text=\"C Am F G\"\nprog.time progression=0 how=\"double\"",
    "see": [
     "chord.beats",
     "song.bpm"
@@ -476,7 +476,7 @@
     "set": "The name of the set, which is stored in capitals. A new name makes a new set. Without it, the screen asks for one."
    },
    "changes": "the sets on this computer, not the song",
-   "example": "prog.rename progression=0 value=\"VERSE\"\nprog.set.keep progression=0 set=\"MY SONGS\"",
+   "example": "prog.write text=\"C Am F G\"\nprog.rename progression=0 value=\"VERSE\"\nprog.set.keep progression=0 set=\"MY SONGS\"",
    "see": [
     "prog.set.add",
     "prog.set.remove",
@@ -491,7 +491,7 @@
    },
    "needs": "a set that you made. The other sets cannot change",
    "changes": "the sets on this computer, not the song",
-   "example": "prog.set.keep progression=0 set=\"MY SONGS\"\nprog.set.remove set=\"MY SONGS\" sequence=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.set.keep progression=0 set=\"MY SONGS\"\nprog.set.remove set=\"MY SONGS\" sequence=0",
    "see": [
     "prog.set.keep",
     "prog.set.rename"
@@ -506,7 +506,7 @@
    },
    "needs": "a set that you made. The other sets cannot change",
    "changes": "the sets on this computer, not the song",
-   "example": "prog.set.keep progression=0 set=\"MY SONGS\"\nprog.set.rename set=\"MY SONGS\" sequence=0 value=\"SLOW ONE\"",
+   "example": "prog.write text=\"C Am F G\"\nprog.set.keep progression=0 set=\"MY SONGS\"\nprog.set.rename set=\"MY SONGS\" sequence=0 value=\"SLOW ONE\"",
    "see": [
     "prog.set.keep",
     "prog.set.remove"
@@ -525,7 +525,7 @@
    "changes": "the chord in the sequence",
    "errors": "`chord.triad REFUSED` when `pc` is not 0 to 11.",
    "notes": "The chord is set against the key of the song, so it follows when the key changes. A pedal and an added bass that the chord had stay.",
-   "example": "chord.triad progression=0 chord=0 root=3 minor=true\nsay song.progs[0].chords[0]",
+   "example": "prog.write text=\"C Am F G\"\nchord.triad progression=0 chord=0 root=3 minor=true\nsay song.progs[0].chords[0]",
    "see": [
     "chord.add",
     "chord.deg"

@@ -137,7 +137,7 @@ setup(2, 1, "ANSWER", 34, [30, 0, 14])
 preset.load for="patch" name="Acid bass" track=2
 preset.load for="fx" slot=0 name="Dotted-eighth echo"
 track.pan track=2 value=26
-note.add notes=[{s: 0, n: 45, l: 1, v: 100}]
+note.add notes=[[0, "A2"]]
 mangle.add type="ACID"
 mangle.param slot=0 setting="seed" value=88
 mangle.param slot=0 setting="density" value=55

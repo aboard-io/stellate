@@ -114,12 +114,12 @@ step("The low one")
 song.init
 preset.load for="patch" name="FM piano, sampled" track=2
 track.select track=2
-note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
+note.add notes=[[0, "C3", 16, 90]]
 say "One note, four beats long."
 
 step("A tune over it")
 # @explore pitch last 2
-note.add notes=[{s: 0, n: 64, l: 4, v: 90}, {s: 4, n: 67, l: 4, v: 90}, {s: 8, n: 65, l: 8, v: 90}]
+note.add notes=[[0, "E4", 4, 90], [4, "G4", 4, 90], [8, "F4", 8, 90]]
 say "Move the last two notes. Which ones want to go somewhere?"
 ```
 

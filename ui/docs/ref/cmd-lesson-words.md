@@ -50,7 +50,7 @@ Table: Arguments of signs.across
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The sign, counted from 0. |
 | `by` | whole number | Yes |  |  | 1 for the string below, -1 for the string above. |
 
 Needs: an open lesson on writing music down.
@@ -74,7 +74,7 @@ Table: Arguments of signs.draw
 | `kind` | string | Yes |  |  | `line`, `dots` or `block`. |
 | `x` | number | Yes |  |  | Where it starts, in steps. |
 | `y` | number | Yes |  |  | How high it is on the page. |
-| `width` | number | Yes |  |  |  |
+| `width` | number | Yes |  |  | How wide it is, in steps. |
 | `to` | number | No |  |  | How high a line ends. |
 
 Needs: an open lesson on writing music down.
@@ -109,7 +109,7 @@ Table: Arguments of signs.lift
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The sign, counted from 0. |
 | `by` | whole number | Yes |  |  | How many places higher. A number below 0 is lower. |
 
 Needs: an open lesson on writing music down.
@@ -130,7 +130,7 @@ Table: Arguments of signs.long
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The sign, counted from 0. |
 | `by` | whole number | No |  |  | 1 for twice as long, -1 for half as long. |
 | `to` | whole number | No |  |  | The length in steps, in place of `by`. |
 
@@ -152,7 +152,7 @@ Table: Arguments of signs.mark
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The sign, counted from 0. |
 
 Needs: an open lesson on writing music down.
 
@@ -172,7 +172,7 @@ Table: Arguments of signs.octave
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The sign, counted from 0. |
 | `by` | whole number | Yes |  |  | 1 for higher, -1 for lower. |
 
 Needs: an open lesson on writing music down.
@@ -193,7 +193,7 @@ Table: Arguments of signs.rub
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The drawn shape, counted from 0. |
 
 Needs: an open lesson on writing music down.
 
@@ -234,7 +234,7 @@ Table: Arguments of signs.shift
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `shape` | whole number | Yes |  |  |  |
+| `shape` | whole number | Yes |  |  | The drawn shape, counted from 0. |
 | `x` | whole number | No |  |  | How many steps later. A number below 0 is sooner. |
 | `y` | whole number | No |  |  | How far up. A number below 0 is down. |
 
@@ -256,7 +256,7 @@ Table: Arguments of signs.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `place` | whole number | Yes |  |  |  |
+| `place` | whole number | Yes |  |  | The bar, counted from 0. |
 | `sign` | string | No |  |  | The second chord, such as `5`. Without it, the lesson gives one. |
 
 Needs: an open lesson on writing music down.
@@ -297,7 +297,7 @@ Table: Arguments of signs.tilt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `sign` | whole number | Yes |  |  |  |
+| `sign` | whole number | Yes |  |  | The drawn shape, counted from 0. |
 | `by` | whole number | Yes |  |  | How far up. A number below 0 is down. |
 
 Needs: an open lesson on writing music down.
@@ -338,7 +338,7 @@ Table: Arguments of signs.write
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `place` | whole number | Yes |  |  |  |
+| `place` | whole number | Yes |  |  | The sign, counted from 0. |
 | `sign` | string | Yes |  |  | The sign, as the notation has it: a number, a letter, a fret, a shape or a chord. |
 
 Needs: an open lesson on writing music down.
@@ -359,8 +359,8 @@ Table: Arguments of verse.flip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
@@ -394,9 +394,9 @@ Table: Arguments of verse.long
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
 | `by` | whole number | Yes |  |  | How many steps longer. A number below 0 is shorter. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
@@ -416,9 +416,9 @@ Table: Arguments of verse.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
 | `by` | whole number | Yes |  |  | How many steps later. A number below 0 is sooner. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
@@ -438,9 +438,9 @@ Table: Arguments of verse.notes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
 | `by` | whole number | Yes |  |  | How many notes more. A number below 0 is fewer. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
@@ -460,10 +460,10 @@ Table: Arguments of verse.pitch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
 | `by` | whole number | Yes |  |  | How many keys higher. A number below 0 is lower. |
-| `part` | whole number | No |  |  |  |
-| `track` | whole number | No |  |  |  |
+| `part` | whole number | No |  |  | The note of the syllable, counted from 0. Without it, all its notes move. |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
@@ -483,9 +483,9 @@ Table: Arguments of verse.say
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
 | `word` | string | Yes |  |  | The syllable, in English. End it with `-` when the word goes on. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
@@ -586,9 +586,9 @@ Table: Arguments of verse.weigh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `syllable` | whole number | Yes |  |  |  |
+| `syllable` | whole number | Yes |  |  | The syllable, counted from 0. |
 | `to` | whole number | No |  |  | 1 for short, 2 for long, 3 for overlong in a line that has them. Without it, the syllable changes. |
-| `track` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
 
 Needs: an open lesson on words and singing.
 
