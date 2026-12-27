@@ -1,6 +1,6 @@
 {
   "id": "synth/modular/system55",
-  "title": "System 55",
+  "title": "Three oscillator modular",
   "sentence": "A wall of separate boxes, and the cables that make one instrument of them.",
   "sound": "page:system55",
   "chain": {
@@ -64,7 +64,7 @@
   "history": {
     "text": [
       {
-        "say": "Robert Moog and the composer Herbert Deutsch put the first of it together in 1964, near Ithaca in New York. Its trick was that one voltage could play any part of it.",
+        "say": "An engineer and the composer Herbert Deutsch put the first of it together in 1964, near Ithaca in New York. Its trick was that one voltage could play any part of it.",
         "sure": "known",
         "from": [0]
       },
@@ -77,7 +77,7 @@
     "sources": [
       {
         "by": "Trevor Pinch and Frank Trocco",
-        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "title": "Analog Days",
         "year": 2002,
         "where": "Harvard University Press"
       },

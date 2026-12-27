@@ -503,20 +503,20 @@ tablething-clarinet-dial-hears-name = Hears
 tablething-clarinet-dial-hears-unit = %
 tablething-clarinet-dial-hears-hint = How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch.
 
-# Clavinet
-tablething-clavinet-title = Clavinet
-tablething-clavinet-about = A clavinet with its lid off. Play its keys, pluck its strings, press its switches, slide its mute.
+# Electric clavichord
+tablething-clavinet-title = Electric clavichord
+tablething-clavinet-about = An electric clavichord with its lid off. Play its keys, pluck its strings, press its switches, slide its mute.
 tablething-clavinet-when-knocked = What rings is shaken, and the strings that nobody plays knock against their yarn.
 tablething-clavinet-when-blown = Nothing. Its strings are heard by magnets, and a wind moves none of them.
 tablething-clavinet-when-wet = The rubber tips go soft and stick, until they have dried.
 tablething-clavinet-when-tied = What comes by the string sets going the strings that are free: those whose keys are held, or all of them with the yarn off.
 tablething-clavinet-when-alone = Silent. The yarn holds every string.
 tablething-clavinet-ins-0 = What its strings hear
-tablething-clavinet-outs-0 = The clavinet
+tablething-clavinet-outs-0 = The electric clavichord
 tablething-clavinet-group-0 = Tone switches
 tablething-clavinet-group-1 = The pickups
 tablething-clavinet-group-2 = The strings
-tablething-clavinet-preset-0 = A clavinet
+tablething-clavinet-preset-0 = An electric clavichord
 tablething-clavinet-preset-1 = Both, for funk
 tablething-clavinet-preset-2 = Against each other
 tablething-clavinet-preset-3 = Half muted
@@ -563,7 +563,7 @@ tablething-clavinet-dial-knock-unit = %
 tablething-clavinet-dial-knock-hint = The tip on the anvil, and its going.
 tablething-clavinet-dial-loud-name = Loudness
 tablething-clavinet-dial-loud-unit = x
-tablething-clavinet-dial-loud-hint = How loud the clavinet is on the table.
+tablething-clavinet-dial-loud-hint = How loud the electric clavichord is on the table.
 
 # Plain gear
 tablething-cog-title = Plain gear
@@ -2543,7 +2543,7 @@ tablething-start-vindictive = The vindictive piano
 tablething-start-bow-cello = A crank for the cello
 tablething-start-cello-saw = A cello, and then a saw
 tablething-start-clarinet-water = A clarinet in a jar
-tablething-start-clavinet-funk = A clavinet with its lid off
+tablething-start-clavinet-funk = An electric clavichord with its lid off
 tablething-start-music-boxes = Three music boxes
 tablething-start-fingers-piano = Ten rods at the piano
 tablething-start-foot-kick = A foot for the kick drum

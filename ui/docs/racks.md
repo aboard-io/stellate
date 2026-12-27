@@ -135,7 +135,7 @@ A module takes room, power and work. At the foot of the case, for each row, **HP
 
 ## Whole instruments
 
-A whole instrument, such as Walnut, Field Case, Orrery or the DX7, is one module. In a rack it has the same panel, keys and lamps as it has alone, and it sounds the same.
+A whole instrument, such as Walnut, Field Case, Orrery or 6 Operator FM, is one module. In a rack it has the same panel, keys and lamps as it has alone, and it sounds the same.
 
 ![Walnut in a case: 1 its own panel, 2 its jacks, 3 a module added beside it](img/racks-whole.png)
 
@@ -161,7 +161,7 @@ Table: The jacks of an instrument
 | **LEVEL** | Moves the loudness. |
 | **OUT**, or **OUT L** and **OUT R** | The sound, in mono or in stereo. |
 
-Each instrument also has jacks for the settings that matter most to it: **CUTOFF** and **EMPHASIS** on Walnut, **BRIGHT** and **FEEDBACK** on the DX7. Field Case has the patch points of its own panel, and they take cables to any other module.
+Each instrument also has jacks for the settings that matter most to it: **CUTOFF** and **EMPHASIS** on Walnut, **BRIGHT** and **FEEDBACK** on 6 Operator FM. Field Case has the patch points of its own panel, and they take cables to any other module.
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
@@ -333,7 +333,7 @@ A song can have eight drum machines in its racks.
 
 ### Taking an instrument apart
 
-An instrument made of a patch, such as the DX7, can be opened into its modules. Click its name, then **Take it apart**. The case then has an oscillator, an envelope and an amplifier for each part of it, and the panel of the instrument is gone. Cables that were in its jacks come out. **Undo** puts it together again.
+An instrument made of a patch, such as 6 Operator FM, can be opened into its modules. Click its name, then **Take it apart**. The case then has an oscillator, an envelope and an amplifier for each part of it, and the panel of the instrument is gone. Cables that were in its jacks come out. **Undo** puts it together again.
 
 ## Sending parts of a rack to the mixer
 

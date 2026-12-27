@@ -100,7 +100,7 @@
   "history": {
     "text": [
       {
-        "say": "It follows two machines. The Korg Mono/Poly of 1981 shared four oscillators among the keys and gave them one filter. The Behringer Poly D of 2019 does so with a ladder like the Model D has.",
+        "say": "It follows two machines. A Japanese one of 1981 shared four oscillators among the keys and gave them one filter. One of 2019 does so with a ladder, like the three oscillator mono has.",
         "sure": "told",
         "from": [
           0
@@ -110,7 +110,7 @@
     "sources": [
       {
         "by": "Andertons",
-        "title": "Behringer Poly D",
+        "title": "An article on the later machine",
         "year": 2026,
         "where": "andertons.co.uk"
       }

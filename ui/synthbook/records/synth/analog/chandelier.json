@@ -103,7 +103,7 @@
   "history": {
     "text": [
       {
-        "say": "It follows the Memorymoog, which Moog Music sold from 1982: six voices of three oscillators, a 24 dB ladder for each, and a memory for its settings.",
+        "say": "It follows a machine sold in America from 1982: six voices of three oscillators, a 24 dB ladder for each, and a memory for its settings.",
         "sure": "told",
         "from": [
           0,
@@ -121,13 +121,13 @@
     "sources": [
       {
         "by": "Sound on Sound",
-        "title": "Moog Memorymoog",
+        "title": "An article on the machine",
         "year": 2026,
         "where": "soundonsound.com"
       },
       {
         "by": "Perfect Circuit",
-        "title": "Moog Memorymoog history",
+        "title": "A history of the machine",
         "year": 2026,
         "where": "perfectcircuit.com"
       }

@@ -1,4 +1,4 @@
-// MODEL D — Pure state, DSP math, presets & Web Audio monophonic 3-oscillator
+// THE MONO SYNTH — Pure state, DSP math, presets & Web Audio monophonic 3-oscillator
 // 24 dB/oct ladder synthesizer engine (Node-testable without AudioContext).
 // Exports window.S88ModelDDsp.
 (function (root) {
@@ -9,7 +9,7 @@ const RANGES = ['LO', "32'", "16'", "8'", "4'", "2'"];
 const RANGE_MULT = [0.03125, 0.25, 0.5, 1.0, 2.0, 4.0];
 const WAVES = ['TRI', 'SHARK', 'SAW', 'SQR', 'WPULSE', 'NPULSE'];
 
-// Classic Model D color palette for live marker-ink signal flow
+// Classic mono synth color palette for live marker-ink signal flow
 const COLORS = {
   osc1: '#1d6bff',     // cobalt ink
   osc2: '#0b9e68',     // green marker

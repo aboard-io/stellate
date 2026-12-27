@@ -1,6 +1,6 @@
 {
   "id": "synth/modular/arp2600",
-  "title": "Field case 2600",
+  "title": "Field case",
   "sentence": "A whole studio in a suitcase, wired behind the panel before you open it.",
   "sound": "page:arp2600",
   "chain": {
@@ -83,7 +83,7 @@
       },
       {
         "by": "Trevor Pinch and Frank Trocco",
-        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "title": "Analog Days",
         "year": 2002,
         "where": "Harvard University Press"
       }

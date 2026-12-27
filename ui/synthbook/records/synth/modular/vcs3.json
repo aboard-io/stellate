@@ -1,6 +1,6 @@
 {
   "id": "synth/modular/vcs3",
-  "title": "VCS3",
+  "title": "Pin matrix synth",
   "sentence": "Three oscillators in an L of wood, and a board of pins in place of cables.",
   "sound": "page:vcs3",
   "chain": {
@@ -77,7 +77,7 @@
     "sources": [
       {
         "by": "Trevor Pinch and Frank Trocco",
-        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "title": "Analog Days",
         "year": 2002,
         "where": "Harvard University Press"
       },

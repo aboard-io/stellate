@@ -1094,7 +1094,7 @@ Table: The Export room. Make it
 
 ## The Score room
 
-Shows the notes as sheet music, for one part or for the whole song.
+Shows the song as one long line of sheet music, which moves as it plays.
 
 Open it at [`#room:score/in`](#room:score/in).
 
@@ -1103,12 +1103,13 @@ Table: The Score room
 | Control | Range | Function |
 | --- | --- | --- |
 | **Sounds** | ON, OFF | Chooses the tracks that have a staff. |
-| **Shows** | One part, Whole song | Chooses how much the score shows. |
-| **Part** | Each part of the song | Chooses the part. |
+| **Part** | Each part of the song | Goes to the part. |
 | **Beats in a bar** | 32 choices | Sets the top number of the time signature. |
 | **What note a beat is** | 1, 2, 4, 8, 16 | Sets the bottom number of the time signature. |
+| **Chords** | ON, OFF | Shows the names of the chords over the notes. |
+| **Fingering** | ON, OFF | Shows which finger plays a key. |
 | **Text** | ON, OFF | Shows the score as words that you can edit. |
-| **Save** | Button | Saves what you see as a picture, in an SVG file. |
+| **Save** | Button | Saves the score as an SVG file, or the song as MusicXML. |
 | **The score** | Staves | Shows the notes. Press one to choose it. The up and down arrows move it by a step of the scale. |
 
 ## The NEURON room

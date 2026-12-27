@@ -1,6 +1,6 @@
 {
   "id": "synth/digital/prophetvs",
-  "title": "Prophet VS",
+  "title": "Four corner vector",
   "sentence": "Four waves at the corners of a square, and a stick to lean toward any of them.",
   "sound": "page:prophetvs",
   "chain": {
@@ -64,12 +64,12 @@
   "history": {
     "text": [
       {
-        "say": "Sequential Circuits brought it out in 1986. It was almost the last thing the company made. Yamaha bought what was left soon after.",
+        "say": "A small company in California brought it out in 1986. It was almost the last thing the company made. A larger one bought what was left soon after.",
         "sure": "known",
         "from": [0]
       },
       {
-        "say": "The idea lived on. Some of the same people built the Wavestation for Korg, which came out in 1990.",
+        "say": "The idea lived on. Some of the same people built another instrument on it in Japan, which came out in 1990.",
         "sure": "known",
         "from": [0]
       }

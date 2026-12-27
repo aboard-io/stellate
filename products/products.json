@@ -19,7 +19,7 @@
   "rack": {
    "kind": "product",
    "name": "Rack",
-   "does": "Patch cables: the 2500, the System 55, the Buchla, and a Eurorack of your own",
+   "does": "Patch cables: the matrix cabinet, the big modular, the west-coast modular, and a Eurorack of your own",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
    "files": ["ui/lesson-views-rack.js", "ui/kit/rack*", "ui/kit/hundred*", "ui/kit/drum-be*", "tests/browser/drum-bench.mjs", "ui/buchla-100.*", "tests/browser/buchla-100.mjs", "tools/blender/hundred*", "ui/rack*", "ui/spl/racks/**", "docs/RACK*", "tests/*rack*", "tests/moog*", "tests/buchla*", "tests/west*", "tests/browser/rack*", "tests/commands/racks.js", "ui/os/core/hosts.js", "docs/EURORACK.md", "docs/CLASSICS.md", "ui/kit/classic*", "ui/kit/classics/**", "ui/kit/scene.js", "docs/CLONES.md", "docs/synths/**", "tests/monos.cpp", "tests/new-synths.test.mjs", "tests/new-synths.cpp", "tests/browser/monos.mjs", "tools/blender/classics*", "tests/classic*", "tools/circuit/**", "tests/browser/classics*", "ui/kit/pictured.css", "docs/COMPLEX-VOICES.md", "tests/complex*", "tests/browser/complex-voices.mjs", "tests/browser/odd-faces.mjs", "tests/browser/odd-hold.mjs", "tests/browser/measure.mjs", "tests/browser/orrery-glass.mjs", "docs/MATRIX*", "docs/pictures/*rack*", "tests/browser/eurorack*", "tests/browser/matrix*", "tests/hosts*", "tests/matrix-cabinet*", "tests/euro*", "tests/juice*", "ui/spl/tests/racks.test.spl", "ui/spl/tests/modules.test.spl", "ui/spl/libraries/modular/*.test.spl"]
   },
@@ -120,7 +120,7 @@
       "tests/l10n*", "tests/menus.test.mjs", "tests/browser/menus.mjs", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
-      "tests/midi-track.test.mjs", "tests/written-kinds.test.mjs", "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tests/kind-of.test.mjs", "tools/rehearse.mjs", "tests/tuning-review.test.mjs", "tests/gestures/fingers.test.mjs", "tests/gestures/grid.test.mjs", "tests/gestures/lfo.test.mjs", "tests/gestures/tempo.test.mjs", "tests/gestures/hold.test.mjs", "tests/gestures/clips.test.mjs", "tests/gestures/glass.mjs", "tests/gestures/number.test.mjs", "tests/gestures/slider.test.mjs", "tests/gestures/notes.test.mjs", "tests/gestures/strip.test.mjs", "tests/gestures/places.test.mjs", "tools/pointer-places.json", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs", "tests/gestures/lfo-shape.test.mjs", "tests/lfo.test.mjs"]
+      "tests/midi-track.test.mjs", "tests/written-kinds.test.mjs", "tests/basics.test.mjs", "tests/chord-line.test.mjs", "tests/record-follow.test.mjs", "tests/kind-of.test.mjs", "tools/rehearse.mjs", "tests/tuning-review.test.mjs", "tests/gestures/fingers.test.mjs", "tests/gestures/grid.test.mjs", "tests/gestures/lfo.test.mjs", "tests/gestures/tempo.test.mjs", "tests/gestures/hold.test.mjs", "tests/gestures/clips.test.mjs", "tests/gestures/glass.mjs", "tests/gestures/number.test.mjs", "tests/gestures/slider.test.mjs", "tests/gestures/notes.test.mjs", "tests/gestures/strip.test.mjs", "tests/gestures/places.test.mjs", "tools/pointer-places.json", "tests/scales.test.mjs", "tests/tuning-line.test.mjs", "tests/tuning-heard.test.mjs", "tests/tuning-octaves.test.mjs", "tests/tuning-kit.mjs", "tests/loop-steps.test.mjs", "tests/typed.test.mjs", "tests/gestures/lfo-shape.test.mjs", "tests/lfo.test.mjs"]
   },
   "design": {
    "kind": "shared",
@@ -141,7 +141,7 @@
    "name": "Song",
    "does": "The song file: its schema, its edits, its SPL form, and note and score formats",
    "uses": [],
-   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/find-chords.test.mjs", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*", "tests/fixtures/v5/**"]
+   "files": ["ui/os/doc/**", "ui/os/music/**", "ui/os/core/**", "ui/model.js", "ui/song-runner.js", "ui/midi-io.js", "ui/vendor/**", "tests/third-party-web*", "tests/midi*", "tests/abc*", "tests/note*", "tests/score-read*", "tests/score-window*", "tests/find-chords.test.mjs", "tests/tempo*", "tests/automata*", "tests/fixtures/life.json", "tools/life_fixture.mjs", "tests/fixtures/fold/**", "tests/fixtures/v2/**", "tests/fixtures/v3/**", "tests/fixtures/names.json", "tests/renamed*", "tests/core*", "tests/fixtures/v5/**"]
   },
   "engine": {
    "kind": "shared",

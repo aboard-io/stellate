@@ -2494,13 +2494,18 @@ rows-what-to-add = What to add
 
 ## Score
 
-score-a-picture = Page as SVG
+score-a-picture = Score as SVG
 score-abc-notation-change-it-or-paste = ABC notation. Change it, or paste a tune here.
 score-as-it-was = As it was
 score-beats-in-a-bar = Beats in a bar
+score-chords = Chords
+# A button: the names of the song's chords are written over the notes.
+score-chords-tip = The song’s chords, over the notes
 score-choose-a-sound-to-see-its = Choose a sound to see its notes.
 score-every-sound-in-this-part-gets = Every sound in this part gets a pattern one bar long
 # Makes the notes as large as the page allows.
+score-fingering = Fingering
+score-fingering-tip = Which finger plays a key: 1 is the thumb. Pale numbers are suggested, not printed
 score-fit-notes = Fit notes
 score-metre = Metre
 score-musicxml = Song as MusicXML
@@ -2513,8 +2518,6 @@ score-notes-written-in = { $count ->
         [one] One note written in
        *[other] { $count } notes written in
     }
-# The notes of one instrument alone, as an orchestra player has them.
-score-one-part = One part
 # The notes of one instrument, as an orchestra player has them.
 score-part = Part
 score-save-the-score-as-a-file = Save the score as a file
@@ -2522,7 +2525,6 @@ score-saved = Saved { $name }
 score-score = Score
 score-score-press-a-note-to-choose = Score. Press a note to choose it. Up and down move it by a step of
     the key, with Shift by an octave, left and right in time. Tab goes to the next note.
-score-shows = Shows
 score-size = Size
 score-larger = Larger
 score-smaller = Smaller
@@ -2531,7 +2533,6 @@ score-step = { $note }, step { $step }
 score-text = Text
 score-this-sound-has-no-notes-in = This sound has no notes in this part.
 score-what-note-a-beat-is = What note a beat is
-score-whole-song = Whole song
 # Which instrument’s musical notes are shown.
 score-whose-notes = Whose notes
 score-write-it-in = Write it in
@@ -3795,7 +3796,7 @@ studio-labs-beats-there-and-back = { $count ->
     }
 studio-labs-blue-jazz = Blue jazz
 studio-labs-brush = Brush
-studio-labs-buchla-100 = Buchla 100
+studio-labs-buchla-100 = West Coast modular
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
 studio-labs-chord = Chord
@@ -3841,7 +3842,7 @@ studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
 studio-labs-graphical-sound = Graphical sound
 studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
-studio-labs-hand-drawn-1970-moog-model-d = Hand-drawn 1970 Moog Model D mono synth: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
+studio-labs-hand-drawn-mono-synth-of-1970 = A hand-drawn mono synth of 1970: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
 studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
 studio-labs-harmonic-subway = Harmonic Subway
 studio-labs-harp-strings = Harp strings
@@ -3854,7 +3855,7 @@ studio-labs-line = Line
 studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
-studio-labs-model-d-sketch = Model D sketch
+studio-labs-model-d-sketch = 3 oscillator mono
 studio-labs-next-ball = Next ball
 studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
@@ -4704,7 +4705,7 @@ hw-controls-value-of = { $name } value
 sys-aging = { $name } aging
 sys-modules-analog-desk-coloration-soft-transformer-drive = Analog desk coloration & soft transformer drive.
 sys-modules-arrange-verses-choruses-bridges-and-energy = Arrange verses, choruses, bridges, and energy arcs.
-sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated 808 beats and robotic FM arpeggios.
+sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated drum machine beats and robotic FM arpeggios.
 sys-modules-build-a-chord = Build a chord
 sys-modules-build-intervals-triads-inversions-and-sevenths = Build intervals, triads, inversions and sevenths by hand and ear.
 sys-modules-choose-a-case-put-modules-in = Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.
@@ -4745,7 +4746,7 @@ sys-modules-record-a-song-into-four-loops = Record a song into four loops and li
 sys-modules-room = Room
 sys-modules-slow-evolving-pads-long-reverb-tails = Slow evolving pads, long reverb tails, sparse harmonic drift.
 sys-modules-song-form-studio = Song form studio
-sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant 303 bassline twisting over punchy drums.
+sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant acid bassline twisting over punchy drums.
 sys-modules-swing-ride-cymbal-walking-bass-extended = Swing ride cymbal, walking bass, extended 9th/13th voicings.
 sys-modules-swung-breakbeat-deep-sub-bass-dusty = Swung breakbeat, deep sub bass, dusty jazz tine EP chords.
 # A way to make a recording sound old.
@@ -4796,9 +4797,9 @@ studio-runner-four-on-the-floor-with-off = Four on the floor with off-beat hats 
 studio-runner-one-drop-space-skank-chords-and = One-drop space, skank chords, and long tape echo throws
 studio-runner-open-it-here = Open it here
 studio-runner-rapid-chopped-breakbeat-riding-over-a = Rapid chopped breakbeat riding over a deep rolling sub
-studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant 303 bassline twisting over punchy drum machines
+studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant acid bassline twisting over punchy drum machines
 studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
-studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated 808 rhythms with icy machine arpeggios
+studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated drum machine rhythms with icy machine arpeggios
 studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
 studio-runner-add-and-play = Add and play
 studio-runner-add-and-play-tip = Put it on the track and play the song

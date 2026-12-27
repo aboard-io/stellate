@@ -1,6 +1,6 @@
 # An electric clavichord with its lid off. Its sound is in the engine (src/stellate88/StruckKeys.cpp, src/stellate88/table/Clavinet.h).
-# @title Clavinet
-# @about A clavinet with its lid off. Play its keys, pluck its strings, press its switches, slide its mute.
+# @title Electric clavichord
+# @about An electric clavichord with its lid off. Play its keys, pluck its strings, press its switches, slide its mute.
 thing clavinet v1
   knob SOFT = 100
   knob MEDIUM = 100
@@ -57,9 +57,9 @@ thing clavinet v1
   mark YARN 100 "On"
   control HEARS "Hears" linear 0 100 "%" "How much its free strings take of what sounds beside them, or comes by a string. Near its own loudspeaker, and loud, it howls."
   control KNOCK "Knock" linear 0 100 "%" "The tip on the anvil, and its going."
-  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the clavinet is on the table."
+  control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the electric clavichord is on the table."
   main MUTE
-  preset "A clavinet" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 0 OTHER 0 MUTE 0 TIP 50 YARN 100 KNOCK 50
+  preset "An electric clavichord" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 0 OTHER 0 MUTE 0 TIP 50 YARN 100 KNOCK 50
   preset "Both, for funk" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 0 MUTE 0 TIP 30 YARN 100 KNOCK 55
   preset "Against each other" SOFT 100 MEDIUM 100 TREBLE 100 BRILLIANT 100 BOTH 100 OTHER 100 MUTE 0 TIP 50 YARN 100 KNOCK 50
   preset "Half muted" SOFT 0 MEDIUM 100 TREBLE 100 BRILLIANT 0 BOTH 0 OTHER 0 MUTE 40 TIP 60 YARN 100 KNOCK 70
@@ -68,7 +68,7 @@ thing clavinet v1
   group "The pickups" BOTH OTHER LOUD
   group "The strings" MUTE YARN HEARS TIP KNOCK
   in "What its strings hear"
-  out "The clavinet"
+  out "The electric clavichord"
   handle MUTE up
   handle LOUD across
   when knocked "What rings is shaken, and the strings that nobody plays knock against their yarn."

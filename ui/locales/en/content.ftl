@@ -83,7 +83,7 @@ bass-style-sub = One or two low notes a bar, mostly root
 # What a way to play the bass is: boom bap.
 bass-style-boom-bap = A sampled bass player, a little late, with the kick
 # What a way to play the bass is: drill.
-bass-style-drill = An 808 that slides across the bar
+bass-style-drill = A long tuned kick that slides across the bar
 # What a way to play the bass is: reese.
 bass-style-reese = Long low notes under fast drums
 # What a way to play the bass is: wobble.

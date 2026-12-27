@@ -5090,6 +5090,7 @@
     ],
     "follow.all": [],
     "follow.none": [],
+    "follow.written": [],
     "fork.chord": [
       "cents",
       "to",

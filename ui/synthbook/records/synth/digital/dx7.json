@@ -1,6 +1,6 @@
 {
   "id": "synth/digital/dx7",
-  "title": "DX7",
+  "title": "Six operator FM",
   "sentence": "Six sines that push one another about, and no filter anywhere.",
   "sound": "page:dx7",
   "chain": {
@@ -64,12 +64,12 @@
   "history": {
     "text": [
       {
-        "say": "John Chowning found the way in 1967 at Stanford, while he was playing with very fast vibrato. He published it in 1973, and Yamaha took a licence.",
+        "say": "John Chowning found the way in 1967 at Stanford, while he was playing with very fast vibrato. He published it in 1973, and a Japanese piano maker took a licence.",
         "sure": "known",
         "from": [0, 1]
       },
       {
-        "say": "The DX7 of 1983 sold more than any synthesizer before it. Few owners programmed it, so its own sounds are heard on thousands of records.",
+        "say": "The six operator keyboard of 1983 sold more than any synthesizer before it. Few owners programmed it, so its own sounds are heard on thousands of records.",
         "sure": "known",
         "from": [1]
       }
