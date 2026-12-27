@@ -5,7 +5,6 @@
 #include "AdvanceNotice.h"
 #include "Pitch.h"
 #include "SurgicalEq.h"
-#include "Aquarium.h"
 #include "Shaper.h"
 #include "Fx.h"
 #include "FxPack.h"
@@ -90,7 +89,6 @@ public:
         delete linesStore.exchange(nullptr);
         delete ringStore.exchange(nullptr);
         delete ringSpent;
-        delete aqStore.exchange(nullptr);
         delete surgicalStore.exchange(nullptr);
         delete fixStore.exchange(nullptr);
         delete noticeStore.exchange(nullptr);
@@ -137,8 +135,6 @@ public:
     void provisionLib(int insType);
     void provisionSteps(const InsertSlot& s); // (a CAMSHAFT: what its lanes run on)
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
-    AquariumReport aquariumNow() const { return aquarium ? aquarium->report() : AquariumReport{}; }
-    bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
         if (s.type == INS_SURGICAL && !s.on) {
@@ -168,7 +164,6 @@ public:
     }
     void routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n, const Clock& clk,
                 uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
-    void tapGlass() { tapped = true; }
     int shadows() const { return notices ? notices->shadows() : 0; }
     WeatherReport weatherNow() const { return weather.sky; }
     // (a POST OFFICE: the audio thread's; its page's picture, or nullptr when it is not playing)
@@ -272,10 +267,6 @@ private:
     std::unique_ptr<AdvanceNotice> notices;
     std::atomic<AdvanceNotice*> noticeStore { nullptr };
     AdvanceNotice* noticeMade = nullptr; // (the same one, as the thread that made it knows it)
-    std::unique_ptr<Aquarium> aquarium;
-    std::atomic<Aquarium*> aqStore { nullptr };
-    std::atomic<bool> aqAsked { false };
-    bool tapped = false;
     double sr = 48000;
     int type = INS_OFF;
     float wet = 0, gateEnv = 1;

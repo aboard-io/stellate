@@ -317,12 +317,6 @@ void Engine::runCommand(const Command& c) {
             if (row != nullptr && row->has(k)) if (InsertProc* p = procOf((*row)[size_t(k)])) p->listen(c.d);
         }
         break;
-    case Command::TapGlass:
-        if (InsertProc* p = insertOf(c.a, c.b)) {
-            const InsertSlot& sl = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (sl.on && sl.type == INS_AQUARIUM) p->tapGlass();
-        }
-        break;
     case Command::FourthTouch:
         if (c.b < 0) { if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) { const float in[3] = { float(c.c), float(c.x), float(c.d) / 100 }; trk[size_t(c.a)].nets.hear(cur->song.tracks[size_t(c.a)].nets, c.a, c.u, in, 3); } break; }
         if (InsertProc* p = insertOf(c.a, c.b)) if (fourth::Unit* f = p->fourthHand()) f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100); break;
@@ -1378,7 +1372,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
             }
         }
-        st.aquarium[t] = {};
         st.weather[t] = {};
         const bool tWatch = tapBank.trackWatched(t);
         const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
@@ -1437,10 +1430,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
-                    if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
-                        st.aquarium[t] = ip->aquariumNow();
-                        st.aquarium[t].slot = k;
-                    }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = ip->weatherNow();
                         st.weather[t].slot = k;

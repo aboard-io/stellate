@@ -1,5 +1,5 @@
 // node tests/browser/looks.mjs
-// A room that needs a track to be seen (a rack, a case, a cabinet, an effect with a glass) is looked at and closed, and the song
+// A room that needs a track to be seen (a rack, a case, a cabinet, an effect with a clouds) is looked at and closed, and the song
 // is as it was: the same tracks, no step of undo, nothing kept. A key played in it is no change. A control turned is: then the
 // track stays, and one undo takes it away. Undo, another track and notes that are recorded, with a room open: the rule is in
 // ui/os/doc/store.js.
@@ -44,7 +44,7 @@ const same = (was, now, what) => {
 
 try {
   // ---- one of each kind, by its address, from the map and from the song
-  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'rack:fourth-hand', 'rack:sextant', 'rack:stellate-85', 'lab:buchla-100', 'lab:aquarium', 'lab:weather', 'lab:post-office'];
+  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'rack:fourth-hand', 'rack:sextant', 'rack:stellate-85', 'lab:buchla-100', 'lab:weather', 'lab:post-office'];
   for (const from of ['#map', '#song']) {
     const p = await open(from);
     for (const id of KINDS) {
@@ -98,7 +98,7 @@ try {
   await turn('rack:west-208', '[data-rk-node][data-rk-param]');
   await turn('rack:boom', '[data-rk-node="KICK"][data-rk-param="DECAY"] [tabindex="0"], [data-rk-node="KICK"][data-rk-param="DECAY"][tabindex="0"]');
   await turn('rack:drone-lab', '.dm-key[data-part="The room"]');
-  await turn('lab:aquarium', '.aq [data-k=sink]');
+  await turn('lab:weather', '.wx [data-k=wind]');
 
   // ---- undo with a rack open is done to the song without it, and the rack is still there
   await p.evaluate(() => { const g = S88Surface.page.g; window.sent = []; const { select } = S88; S88.select = t => { sent.push(t); return select(t); };
@@ -116,23 +116,23 @@ try {
   assert.deepEqual(await p.evaluate(() => [S88State.U.track, S88Surface.page.g.U.t, sent.at(-1)]), [2, 2, 2], 'the track that was chosen is chosen, for the engine too');
 
   // ---- a room that turns to another track takes nothing of the last one along
-  await p.evaluate(() => { S88C.exec('aquarium.use', { t: 1 }); });
-  const glass = () => p.evaluate(() => S88.song.tracks.flatMap((t, i) => S88App.inserts(t).some(x => /AQUA/i.test(JSON.stringify(x))) ? [i] : []));
-  const has = await glass();
+  await p.evaluate(() => { S88C.exec('weather.use', { t: 1 }); });
+  const clouds = () => p.evaluate(() => S88.song.tracks.flatMap((t, i) => S88App.inserts(t).some(x => /WEATHER/i.test(JSON.stringify(x))) ? [i] : []));
+  const has = await clouds();
   assert.equal(has.length, 1);
-  await p.evaluate(() => { location.hash = '#lab:aquarium/in'; });
-  const tank = await inside(p, 'lab:aquarium');
-  const more = tank.locator('[data-k=more]:visible');
+  await p.evaluate(() => { location.hash = '#lab:weather/in'; });
+  const sky = await inside(p, 'lab:weather');
+  const more = sky.locator('[data-k=more]:visible');
   if (await more.count()) await more.click();
   for (const name of [(await names(p))[0], (await names(p))[has[0]]]) {
-    await tank.locator('[data-k=track]').click();
-    await tank.locator('.pl-pop').getByText(name, { exact: true }).first().click();
+    await sky.locator('[data-k=track]').click();
+    await sky.locator('.pl-pop').getByText(name, { exact: true }).first().click();
   }
-  assert.deepEqual(await glass(), has, 'only the track it is on has one');
+  assert.deepEqual(await clouds(), has, 'only the track it is on has one');
   // (there is nothing to keep, once the page is drawn again)
   await p.locator('[data-k=uselook]').waitFor({ state: 'detached', timeout: 3000 });
   await close(p);
-  assert.deepEqual(await glass(), has);
+  assert.deepEqual(await clouds(), has);
   await p.evaluate(() => { S88C.exec('edit.undo'); S88C.exec('edit.undo'); });
 
   // ---- a rack is heard with the song, and that is no change

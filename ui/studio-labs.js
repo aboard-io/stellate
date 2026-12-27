@@ -32,9 +32,6 @@ const APPS = [
   { id: 'tide', cat: 'LABS', col: 'blue', get title() { return msg('tide-title'); }, get about() { return msg('tide-about'); } },
   { id: 'purl', cat: 'LABS', col: 'amber', get title() { return msg('purl-title'); }, get about() { return msg('purl-about'); } },
   { id: 'proof', cat: 'LABS', col: 'violet', get title() { return msg('proof-title'); }, get about() { return msg('proof-about'); } },
-  { id: 'aquarium', cat: 'LABS', col: 'blue',
-    get title() { return msg('aquarium-title'); },
-    get about() { return msg('aquarium-about'); } },
   { id: 'handwriting', cat: 'LABS', col: 'green',
     get title() { return msg('hand-title'); },
     get about() { return msg('hand-about'); } },
@@ -261,7 +258,6 @@ function stopLabs(keep = '') {
     'tape-table': root.S88TapeTable,
     unruly: ['frogs', 'tide', 'purl', 'proof'].includes(keep) ? null : root.S88Unruly, // (one page for the four)
     'stoats': root.S88Stoats,
-    'aquarium': root.S88Aquarium,
     'handwriting': root.S88Handwriting,
     'table': root.S88Table,
     'fourth-hand': root.S88FourthHand,
@@ -815,7 +811,6 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (['frogs', 'tide', 'purl', 'proof'].includes(id)) root.S88Unruly.mount(container, id, host); // (ui/unruly.js)
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
-  else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'handwriting') root.S88Handwriting.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
   else if (id === 'fourth-hand') root.S88FourthHand.mount(container, host);

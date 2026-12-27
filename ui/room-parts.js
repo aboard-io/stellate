@@ -47,7 +47,6 @@ const GROUPS = {
   handwriting: ['tuning-ui.js', 'lock-pick.js', 'handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
   'third-copy': ['third-copy-art.js', 'third-copy.js'],
   'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
-  aquarium: ['aquarium-art.js', 'aquarium.js'],
   unruly: ['unruly-art.js', 'unruly.js'], // (frogs, tide, purl and proof)
   weather: ['weather-art.js', 'weather.js'],
   controls: ['controls-screen.js', 'controls-panel.js'],
@@ -65,7 +64,7 @@ const STYLES = {
   table: ['kit/plain.css', 'tape-table.css', 'table/table.css'],
   controls: ['kit/plain.css', 'controls-panel.css'],
 };
-for (const k of ['post-office', 'stoats', 'handwriting', 'third-copy', 'advance-notice', 'aquarium', 'unruly', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
+for (const k of ['post-office', 'stoats', 'handwriting', 'third-copy', 'advance-notice', 'unruly', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
 const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'], 'tape-table': ['tape'], videotape: ['tape'], 'west-distributor': ['rack'], 'model-d': ['modeld'], 'buchla-100': ['buchla'],
   frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], film: ['benches'], glitch: ['benches'], radiophonic: ['benches'], 'chord-harp': ['benches'] });

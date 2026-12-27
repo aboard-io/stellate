@@ -176,17 +176,6 @@ template <class Out> void Studio::tell(Out& o) const {
     o += ",\"lfoNow\":"; o.each(nt, [&](int t) { o.maybe(s.lfoRun[t], [&] { o.each(4, [&](int k) { list("", s.lfoNow[t][k], 2); }); }); });
     // ---- the effects and instruments that have much to say: null, or all of it (told only of a track that has one)
     const auto tracks = [&](const char* k, auto&& there, auto&& f) { o += k; o += '['; for (int t = 0; t < nt; ++t) { if (t) o += ','; if (there(t)) f(t); else o += "null"; } o += ']'; };
-    tracks(",\"aquarium\":", [&](int t) { return s.aquarium[t].slot >= 0; }, [&](int t) {
-        const auto& a = s.aquarium[t];
-        field("{\"slot\":", a.slot); field(",\"taps\":", a.taps); field(",\"shut\":", a.shut); field(",\"meals\":", a.meals);
-        o += ",\"fish\":"; o.rows(a.count, AquariumReport::limit, [&](int i) {
-            const auto& f = a.fish[i];
-            field("{\"x\":", f.x); field(",\"depth\":", f.depth); field(",\"side\":", f.side); field(",\"size\":", f.size); field(",\"belly\":", f.belly);
-            field(",\"rise\":", f.rise); field(",\"airX\":", f.airX); field(",\"airY\":", f.airY); field(",\"pulse\":", f.pulse);
-            o += '}';
-        });
-        o += '}';
-    });
     tracks(",\"weather\":", [&](int t) { return s.weather[t].slot >= 0; }, [&](int t) {
         const auto& w = s.weather[t];
         field("{\"slot\":", w.slot); field(",\"issue\":", w.issue); field(",\"forecast\":", w.forecast); field(",\"target\":", w.target);
@@ -391,7 +380,7 @@ bool Studio::resting() const {
     if (s.hostClock || s.clockIn || s.loopLearn || s.loopMonitor || s.inPeak > 0) return false;
     if (s.table.state != TS_EMPTY || (s.tabletopTrack >= 0 && s.tabletop.on)) return false;
     for (const LoopStatus& l : s.loops) if ((l.state != LP_EMPTY && l.state != LP_STOP) || l.pend >= 0) return false;
-    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.post[t].on || s.aquarium[t].slot >= 0 || s.weather[t].slot >= 0) return false;
+    for (int t = 0; t < numTracks; ++t) if (s.pool[t] > 0 || s.drone[t].on || s.fourth[t].turning || s.post[t].on || s.weather[t].slot >= 0) return false;
     if (cubeJob || tapeSave || !loopLoading.empty() || waiting() || lacked || (tries > 0 && leftAll() > 0)) return false;
     return !eng->moving() && eng->hushed();
 }

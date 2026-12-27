@@ -3,7 +3,6 @@
  "shared": ["^kit/(?!sizes|rack|classic|hundred|lamp|synthbook)", "^lib/(?!atlas/(peer|talk))", "^model\\.js$", "^bridge\\.js$", "^os/(core/(commands|menu|lib|state|defs|lab-store|hosts)|doc|host)", "^hw-controls", "^studio-(components|control)", "^drag-lock", "^fault"],
  "parts": [
   ["^stoats|/stoats|/spl-game|/games", "Stoats"],
-  ["^aquarium|/aquarium", "the Aquarium"],
   ["^weather|/weather", "the Weather"],
   ["^handwriting|/handwriting", "Handwriting"],
   ["^post-office|/post-office", "the Post Office"],

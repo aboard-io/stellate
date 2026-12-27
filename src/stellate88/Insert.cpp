@@ -39,12 +39,6 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (fixAsked.load()) fix.reset(new intone::Fix(int(sr)));
     delete noticeStore.exchange(nullptr);
     if (noticeMade) { notices.reset(new AdvanceNotice(sr)); noticeMade = notices.get(); }
-    delete aqStore.exchange(nullptr);
-    if (withRing && (!lazyRing || aqAsked.load(std::memory_order_acquire))) {
-        if (!aquarium) aquarium.reset(new Aquarium());
-    } else {
-        aquarium.reset();
-    }
     lines.reset();
     delete linesStore.exchange(nullptr);
     if (!lazyPack || linesAsked) { lines.reset(new Lines(sr)); mmf.xf.lend(lines->comb.data()); }
@@ -76,8 +70,6 @@ void InsertProc::provisionRing(int t) {
         return;
     }
     if (!insertRinged(t) || !ringOk || !ringLazy) return;
-    if (t == INS_AQUARIUM && !aqAsked.exchange(true, std::memory_order_acq_rel))
-        delete aqStore.exchange(new Aquarium(), std::memory_order_acq_rel);
     if (ringAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* r = new RingStore();
     for (auto& c : r->ch) c.assign(size_t(sr * 3), 0);
@@ -87,7 +79,7 @@ void InsertProc::provisionRing(int t) {
 // the effects that run on the pack: past HARMONIZER, all but those that have a program of their own
 bool InsertProc::packed(int t) {
     switch (t) {
-    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_AQUARIUM: case INS_PITCHFIX: case INS_SURGICAL:
+    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_PITCHFIX: case INS_SURGICAL:
     case INS_MULTIMODE: case INS_TEST_DELAY: return false;
     case INS_SHOEBOX: return true;
     default: return t >= INS_HARMONIZER && !fxl::isLib(t) && insertSendFx(t) == FX_OFF;
@@ -278,18 +270,9 @@ void InsertProc::restart() { if (host) host->restart(); }
 
 void InsertProc::reset() {
     audition = -1;
-    if (type == INS_AQUARIUM) {
-        // Keep the tank in place across repeated resets. It tracks tape
-        // validity itself. A different program still gets its usual reset.
-        if (aquarium) *aquarium = {};
-        tapped = false;
-        wet = 0;
-        return;
-    }
     if (clean) return; // (its rings are half a megabyte: cleared once, not again in the callback)
     clean = true;
     weather = {};
-    if (aquarium) *aquarium = {};
     if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
     if (tabletop::Unit* u = tabletopU.load(std::memory_order_acquire)) u->reset();
     if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->reset();
@@ -502,25 +485,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
     }
     if (PackSet* q = packStore.exchange(nullptr, std::memory_order_acq_rel)) pks.reset(q); // (made for it; asked once, so none freed here)
-    if (Aquarium* a = aqStore.exchange(nullptr, std::memory_order_acq_rel)) aquarium.reset(a);
-    if (type == INS_AQUARIUM && s.type == INS_OFF && wet == 0) { type = INS_OFF; return; }
-    if (s.type == INS_AQUARIUM || (type == INS_AQUARIUM && s.type == INS_OFF)) {
-        if (!aquarium) { tapped = false; return; }
-        if (type != INS_AQUARIUM) {
-            *aquarium = {};
-            wet = 0;
-            lat = 0;
-            type = INS_AQUARIUM;
-        }
-        clean = false;
-        aquarium->process(s, clk, ctx, sr, L, R, n, ring[0].data(), ring[1].data(),
-                          int(ring[0].size()), wet, tapped);
-        tapped = false;
-        if (s.type == INS_OFF && wet == 0) { *aquarium = {}; wet = 0; type = INS_OFF; }
-        return;
-    }
-    tapped = false;
-    if (type == INS_AQUARIUM) type = INS_OFF;
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) { reset(); wet = 0; }
         type = s.type == INS_OFF && wet > 1e-4f ? type : s.type;

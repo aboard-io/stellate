@@ -130,7 +130,6 @@ struct Command {
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
-        TapGlass,     // track and insert slot
         FourthTouch,  // a finger on the Fourth Hand of a track's slot: c the arbor or -1, d hundredths of a mm out, x radians
         TableHand,    // a hand on a thing of the Table: a track, b its insert and the thing's slot << 8, c tabletop::Touch, d key << 10 | thousandths along, x how hard
         InsertListen, // a: track or group, b: slot or pad, c: place, d: on
@@ -277,7 +276,6 @@ struct Status {
     bool lfoOn[numTracks][4] = {};
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
-    AquariumReport aquarium[numTracks];
     WeatherReport weather[numTracks];
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     tabletop::Report tabletop;      // (the Table, on the first track that has one: Tabletop.h)

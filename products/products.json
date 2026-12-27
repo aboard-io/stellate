@@ -47,8 +47,6 @@
       "tests/s88pitch.cpp", "tests/pitch.test.mjs",
       "tests/sung.test.mjs", "tests/commands/sung.js",
       "tests/browser/sung.mjs", "tests/browser/sung-real.mjs",
-      "ui/aquarium*", "ui/os/app/aquarium.js", "src/stellate88/Aquarium.*", "docs/AQUARIUM.md",
-      "tests/s88aquarium.cpp", "tests/commands/aquarium.js", "tests/browser/aquarium.mjs", "tests/aquarium*.mjs",
       "ui/os/app/audition.js",
       "ui/weather*", "ui/os/app/weather.js", "src/stellate88/Weather.*", "docs/WEATHER.md",
       "tests/s88weather.cpp", "tests/commands/weather.js", "tests/browser/weather.mjs", "tests/weather*.mjs",

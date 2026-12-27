@@ -586,7 +586,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
+  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -816,15 +816,6 @@ M.INS_COST.BBD = 88;
       ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
     })),
   });
-  M.INSERT_TYPES.push({
-    name: 'AQUARIUM', mix: 42, help: words?.t('aquarium-about') || 'AQUARIUM',
-    params: [
-      ['sink', 'aquarium-sink'], ['bubbles', 'aquarium-bubbles'], ['hunger', 'aquarium-hunger'], ['water', 'aquarium-water'],
-    ].map(([id, said], i) => ({
-      id, label: words?.t(said) || id,
-      min: 0, max: 100, def: [28, 24, 18, 54][i],
-    })),
-  });
   const lists = [
     ['SONG', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
     ['SONG', 'ALL', 'MAJOR', 'MINOR', 'MAJOR PENTATONIC', 'MINOR PENTATONIC'],
@@ -955,7 +946,6 @@ M.FX_CUBE = {
   SAWMILL: ['size step', 'fall lin linear 0 12 dB', 'filter lin linear -100 100 %'],
   FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
   CAMSHAFT: ['long lin linear 5 100 %', 'cutoff oct exp 40 16000 Hz', 'filteramount lin'],
-  AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
   'ADVANCE NOTICE': ['early lin', 'damage lin', 'water lin'],
   WEATHER: ['wind lin', 'rain lin', 'fog lin'],

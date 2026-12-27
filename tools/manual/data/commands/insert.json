@@ -401,48 +401,6 @@
     "weather.set"
    ]
   },
-  "aquarium.use": {
-   "about": "Adds AQUARIUM to a track or switches it on. A preset sets all the controls.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "preset": "Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows."
-   },
-   "needs": "a free place or an AQUARIUM on the track",
-   "changes": "the inserts on the track",
-   "example": "aquarium.use track=0 preset=\"feeding\"",
-   "see": [
-    "aquarium.set",
-    "aquarium.tap",
-    "inserts:AQUARIUM"
-   ]
-  },
-  "aquarium.set": {
-   "about": "Sets one control of the first aquarium that is on. If all are off, sets the first one.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "key": "Choose `sink`, `bubbles`, `hunger`, `water` or `mix`.",
-    "value": "A whole number from 0 to 100."
-   },
-   "needs": "an AQUARIUM on the track",
-   "changes": "the insert",
-   "example": "aquarium.use track=0\naquarium.set track=0 key=\"sink\" value=60",
-   "see": [
-    "aquarium.use",
-    "insert.param"
-   ]
-  },
-  "aquarium.tap": {
-   "about": "Rings the glass of the first aquarium that is on. The fish dive and the echoes bend down. A tap leaves the song unchanged.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track."
-   },
-   "needs": "a track with AQUARIUM switched on",
-   "example": "aquarium.use track=0\naquarium.tap track=0",
-   "see": [
-    "aquarium.use",
-    "aquarium.set"
-   ]
-  },
   "notice.listen": {
    "about": "Listens to some bars of a track for hits, for [Advance Notice](#lab:advance-notice). The song stays as it is.",
    "args": {
