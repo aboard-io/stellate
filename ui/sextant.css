@@ -16,14 +16,16 @@
 .sx-ophead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 3px; }
 .sx-ratio { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; } .sx-ratio output { min-width: 96px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sx-oprow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.sx-tabs { display: flex; gap: 3px; } .sx .sx-tabs .pl-b { flex: 1 1 36px; } .sx .sx-tabs .pl-b:first-child { flex: 3 1 110px; }
+.sx-tabs { display: flex; gap: 3px; } .sx .sx-tabs .pl-b { flex: 1 1 36px; } .sx:not(.is-small) .sx-tabs .pl-b:nth-child(-n+2) { flex: 3 1 110px; }
 .sx-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; }
 .sx-move { display: grid; grid-template-columns: 74px minmax(0, 1fr) 96px; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600; } .sx-move > span:first-child { text-align: end; }
 /* a slider that comes back to its middle: what it did is done */
 .sx-move input { --at: 0; appearance: none; -webkit-appearance: none; width: 100%; height: var(--tap); margin: 0; background: linear-gradient(#cfc9ba, #cfc9ba) center / 100% 6px no-repeat, linear-gradient(#8d897f, #8d897f) center / 2px 18px no-repeat; cursor: ew-resize; touch-action: pan-y; border-radius: 3px; }
-.sx-move input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: var(--sx-ink); box-shadow: 0 1px 4px rgba(24, 30, 34, .5); }
-.sx-move input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: var(--sx-ink); box-shadow: 0 1px 4px rgba(24, 30, 34, .5); }
+.sx-move input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: var(--blue, #3a63cc); box-shadow: 0 1px 4px rgba(24, 30, 34, .5); }
+.sx-move input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: var(--blue, #3a63cc); box-shadow: 0 1px 4px rgba(24, 30, 34, .5); }
 .sx-move input:focus-visible { outline: 3px solid var(--sx-ink); outline-offset: -3px; }
+/* the high keys against the low ones: this one stays where it is put */
+.sx-keys { grid-template-columns: auto minmax(60px, 1fr) auto; } .sx-top .sx-keys { flex: 1 1 200px; margin: 0 12px; }
 /* what was done, over the picture for a moment */
 .sx-left { position: relative; }
 .sx-line { position: absolute; left: 6px; right: 6px; top: 6px; margin: 0; padding: 6px 12px; box-sizing: border-box; border-radius: 6px; background: var(--sx-ink); color: #fff; font-size: 15px; line-height: 21px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; z-index: 2; }
@@ -41,7 +43,7 @@
 .sx.is-small .sx-top .pl-pick { flex: 1 1 150px; min-width: 0; } .sx.is-small .sx-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; } .sx.is-small .sx-kinds .pl-b { min-height: 44px; padding: 0 3px !important; min-width: 0; }
 .sx.is-small .sx-plate { height: 262px; } .sx.is-small .sx-spec { height: 104px; } .sx.is-small .sx-env { height: 150px; }
 .sx.is-small .sx-tabs { order: 3; } .sx.is-small .sx-tabs .pl-b { flex: 1 1 90px; min-height: 44px; min-width: 0; padding: 0 6px !important; }
-.cl-sextant .sx.is-small { min-height: 100%; } .cl-sextant .sx.is-small .sx-foot { min-height: 648px; }
+.cl-sextant .sx.is-small { min-height: 100%; } .cl-sextant .sx.is-small .sx-foot { min-height: 696px; }
 .sx.is-small { grid-template-columns: minmax(0, 1fr); align-content: start; }
 .sx.is-small .sx-moves { grid-template-columns: minmax(0, 1fr); } .sx.is-small .sx-oprow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sx.is-small .sx-ophead .pl-b { min-width: 44px; min-height: 44px; }

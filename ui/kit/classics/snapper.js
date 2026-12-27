@@ -5,6 +5,8 @@
 (function (root) {
 'use strict';
 const S = root.S88Scene, { f, clamp } = S, SEA = '#24413f', BONE = '#efe4cb', RED = '#a83a32', DARK = '#142524', GUM = '#d4756a', PALE = 'rgba(240, 232, 212, 0.94)', OCT = Math.log2(800), N = 6;
+/** where the unit says a filter is (0 to 1 of 9.97 octaves from 20 Hz), on the drawing's own scale */
+const seenAt = v => v * 9.97 / OCT;
 const K = q => (q < 0.9 ? 2 * Math.pow(Math.max(1e-6, q / 0.9), 0.55) : 2 + 3.2 * (q - 0.9));
 /** what gets through at W octaves over a cutoff, in dB */
 const den = (w, k) => Math.max(0.03, Math.hypot(1 - w * w, (2 - Math.min(1.97, k)) * w)), lowAt = (o, q) => 1 / den(2 ** o, K(q)), highAt = (o, q) => { const w = 2 ** o; return w * Math.hypot(1, w) / den(w, K(q)); };
@@ -18,15 +20,16 @@ function scene(G) {
     for (let i = 0; i < N; ++i) d += `L${f(e)},${f(t + tall * (i + 0.5))}L${f(base)},${f(t + tall * (i + 1))}`;
     return `<path d="${d}Q${f(base)},${B} ${f(base - way * 16)},${B}L${f(back)},${B}z" ${look}/>`;
   };
-  const curve = V => { const a = V('hp_cutoff'), l = V('lp_cutoff'), p = V.raw('hp_peak'), q = V.raw('lp_peak'), [mid, k, lo, hi] = D.CURVE; let d = ''; for (let i = 0; i <= 160; ++i) { const v = i / 160, y = 20 * Math.log10(highAt((v - a) * OCT, p) * lowAt((v - l) * OCT, q) + 1e-6); d += (i ? 'L' : 'M') + f(w * i / 160) + ',' + f(clamp(mid - y * k, lo, hi)); } return d; };
+  const curve = V => { const a = V('hp_cutoff'), l = V('lp_cutoff'), p = V.raw('hp_peak'), q = V.raw('lp_peak'), [mid, k, lo, hi] = D.CURVE; let d = ''; for (let i = 0; i <= 160; ++i) { const v = (w * i / 160 - L) / (R - L), y = 20 * Math.log10(highAt((v - a) * OCT, p) * lowAt((v - l) * OCT, q) + 1e-6); d += (i ? 'L' : 'M') + f(w * i / 160) + ',' + f(clamp(mid - y * k, lo, hi)); } return d; };
   const eye = (cx, on) => `<circle cx="${cx}" cy="${T + 22}" r="11" fill="#fffaf0" stroke="${DARK}" stroke-width="1.6"/><circle cx="${cx}" cy="${T + 22}" r="5" fill="${on ? '#ff5a3c' : DARK}"/>`;
   return S.make({ box: G.box, least: G.Z.finger / 2, eyes: ['hp_at', 'lp_at', 'env', 'lfo'],
     art: V => `<rect width="${w}" height="${h}" fill="${RED}"/><path d="${curve(V)}L${w},${D.CURVE[3]}H0z" fill="${GUM}" fill-opacity="0.3"/><path d="${curve(V)}" fill="none" stroke="#ffd5bd" stroke-width="2.4"/>`
       + D.TICKS.map(hz => { const p = x(Math.log(hz / 20) / Math.log(800)); return `<path d="M${f(p)},${T}V${B}" stroke="#000" stroke-opacity="0.18"/>${S.word(hz < 1000 ? String(hz) : hz / 1000 + 'K', p, h - 11, PALE, 9)}`; }).join('')
+      + S.word('HIGH-PASS', 10, h - 11, PALE, 9, { anchor: 'start', track: 0.04 }) + S.word('LOW-PASS', w - 10, h - 11, PALE, 9, { anchor: 'end', track: 0.04 })
       + jaw(V('hp_cutoff'), V.raw('hp_peak'), 1, `fill="${BONE}"`) + jaw(V('lp_cutoff'), V.raw('lp_peak'), -1, `fill="${BONE}"`),
-    over: V => [['hp', 1, 'HIGH-PASS'], ['lp', -1, 'LOW-PASS']].map(([k, way, t]) => { const e = x(V(k + '_cutoff')) - way * tooth(V.raw(k + '_peak')), room = way > 0 ? e : w - e; return room > 138 ? S.word(t, way > 0 ? 44 : w - 44, T + 27, DARK, 9, { anchor: way > 0 ? 'start' : 'end' }) : ''; }).join(''),
-    live: (V, [a, l, e]) => (e == null ? '' : `<g opacity="${f(0.25 + 0.6 * clamp(e))}">${jaw(a, V.raw('hp_peak'), 1, `fill="none" stroke="#ffd9a0" stroke-width="2.4"`)}${jaw(l, V.raw('lp_peak'), -1, `fill="none" stroke="#ffd9a0" stroke-width="2.4"`)}</g>`)
+    live: (V, [a, l, e]) => (e == null ? '' : `<g opacity="${f(0.25 + 0.6 * clamp(e))}">${jaw(seenAt(a), V.raw('hp_peak'), 1, `fill="none" stroke="#ffd9a0" stroke-width="2.4"`)}${jaw(seenAt(l), V.raw('lp_peak'), -1, `fill="none" stroke="#ffd9a0" stroke-width="2.4"`)}</g>`)
       + eye(22, e > 0.02 && V.raw('hp_peak') > 0.9) + eye(w - 22, e > 0.02 && V.raw('lp_peak') > 0.9),
+    apart: { of: ['hp', 'lp'], by: 46 },
     grips: [['hp', 1, 'High-pass jaw'], ['lp', -1, 'Low-pass jaw']].map(([k, way, say]) => ({ id: k, say, x: k + '_cutoff', y: k + '_peak', hit: [34, 34], at: V => [x(V(k + '_cutoff')) - way * (tooth(V.raw(k + '_peak')) + 24), up(V.raw(k + '_peak'))], art: () => S.bead('x', 17),
       to: (px, py) => { const q = clamp((B - 34 - py) / D.PULL); return { [k + '_peak']: q, [k + '_cutoff']: clamp((px + way * (tooth(q) + 24) - L) / (R - L)) }; } })) });
 }

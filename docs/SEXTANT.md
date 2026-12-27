@@ -14,7 +14,7 @@ Open it from Racks: `rack:sextant`. It is a module too, so it stands beside othe
 | One operator | Tap its disc | Ratio, level, velocity, its own four stages |
 | Every number | More, All settings | 146 of them, and voice files in and out |
 
-The unit has KEYS too: high keys louder than low ones, or softer, 6 dB an octave at the end of its way.
+The unit has KEYS too: high keys louder than low ones, or softer, 6 dB an octave at the end of its way. It is the slider LOW KEYS, HIGH on the face; it is a number of the module's, not of the voice.
 
 Its 32 sounds are presets too: the arrows on the track's card step through them, and the card has Bright, Feedback, Metal, Time, Wheel and Level.
 

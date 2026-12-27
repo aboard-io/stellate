@@ -14,6 +14,7 @@ S88TableLook('tuner', {
       tower: K.tower(1.2, 37), pole: K.lathe([[0.8, 0], [0.8, 1]], 20), rail: K.join([K.box(2.8, 1.4, 29.6, 0.3), K.at(0, 37.7, 0)]), lens: K.join([K.lathe([[1.1, -0.14], [1.35, 0], [1.1, 0.14], [0.95, 0], [1.1, -0.14]], 32), K.tip(Math.PI / 2)]), glass: K.join([K.lathe([[0.001, 0], [1, 0]], 32), K.tip(Math.PI / 2)]),
       carriage: K.join([K.box(3.2, 0.8, 3.4, 0.2), K.at(0, -0.9, 0)], ...[-1, 1].map(s => [K.box(1.6, 2, 0.5, 0.15), K.at(0, -0.1, s * 1.1)]), [K.box(5.6, 0.9, 0.5, 0.12), K.at(-3, -0.9, -1.25)], [K.box(0.9, 3.4, 0.4, 0.1), K.at(-6, 0.8, -1.25)], [K.join([K.lathe([[0.001, -2.4], [0.4, -2.4], [0.4, 1.4], [0.001, 1.4]], 14), K.roll(Math.PI / 2)]), K.at()]), beam: K.join([K.box(1, 0.9, 1.1, 0.2), K.at(0.5, 0, 0)]), chuck: K.lathe([[0.001, -1.3], [0.9, -1.3], [1.1, -0.8], [1.1, 1], [0.6, 1.5], [0.001, 1.5]], 24),
       spindle: K.lathe([[0.28, 0], [0.28, 1]], 12), socket: K.lathe([[0.3, 0], [0.62, 0], [0.62, 1.6], [0.3, 2]], 6), tee: K.join([K.lathe([[0.32, -3.4], [0.32, 3.4]], 12), K.tip(Math.PI / 2)], ...[-1, 1].map(s => [K.lathe([[0.001, -0.6], [0.6, -0.6], [0.6, 0.6], [0.001, 0.6]], 16), K.mul(K.at(s * 3.6, 0, 0), K.tip(Math.PI / 2))])),
+      finger: K.join([K.lathe([[0.001, 0], [0.55, 0], [0.7, 0.35], [0.7, 0.9], [0.3, 1.3], [0.001, 1.3]], 16), K.at()]), arm: K.join([K.box(1, 0.6, 0.6, 0.12), K.at(0.5, 0, 0)]), stem: K.lathe([[0.22, 0], [0.22, 1]], 12),
       feather: K.join([K.box(0.12, 1, 0.7, 0.04), K.at(0, -0.5, 0)]),
     };
   },
@@ -22,6 +23,11 @@ S88TableLook('tuner', {
     const pin = t.told[6] || 0, lift = Math.max(0, pin - 29.5), out = t.told[10] || t.v('REACH'), q = t.keep, l = t.told[2] ?? -1, whole = t.told[3] || 0, seats = Math.min(SEATS, whole > 0 ? whole * 0.5 : SEATS), Y = HIGH + lift;
     if (lift > 0) P.part('pole', 'metal', 'steel', { y: 36.5, size: [1, lift + 1, 1] }); P.part('rail', 'wood', 'walnut', { y: lift }); // (it stands as high as the pins ask for, and its beam over the desk before them)
     P.part('tower', 'metal', 'steel'); const gone = W.drive(P, t, [-6, Y + SHAFT], 0, END); P.part('axle', 'steel', 'steel', { x: -6, y: Y + SHAFT, z: END - 0.4, size: [1.1, 1.1, 33] }); P.part('bearers', 'metal', 'steel', { y: lift });
+    // its finger, before all that: on the string's own key, on a rod that slides down out of the rail's end (Tuner.h, finger())
+    const f = t.told[11] || 0, under = f >> 16; if (under) {
+      const z = (f >> 8 & 255) / 4 - 32, by = Math.min(1, (t.dt || 0) * 12), x = (f >> 1 & 127) / 2, y = Y - 3.4; q.down = (q.down ?? (f & 1)) + ((f & 1) - (q.down ?? (f & 1))) * by; q.over = (q.over ?? z) + (z - (q.over ?? z)) * by;
+      const tip = pin - under + 3.6 - 4.6 * q.down; P.part('arm', 'metal', 'brass', { y, z: q.over, size: [x + 0.6, 1, 1] }); P.part('stem', 'steel', 'steel', { x, y: tip + 1.2, z: q.over, size: [1, y - tip - 1, 1] }); P.part('finger', 'felt', [0.62, 0.58, 0.48], { x, y: tip, z: q.over });
+    }
     // it comes down on a pin, turns that, and only then is the string plucked; and it is off again before it goes on
     t.stroke(seats); const now = l >= 0 ? q.left ?? l : -1, sits = now >= 0 && now < seats, since = whole - now, holds = Math.min(0.12, whole * 0.12), rises = Math.max(0.08, whole * 0.2), falls = Math.min(0.12, seats * 0.3);
     const up = now < 0 ? 1 - Math.max(0, Math.min(1, (t.told[5] || 0) * 1.4)) : sits ? Math.max(0, 1 - ((seats - now) / falls) ** 2) : whole > 0 ? soft((since - holds) / rises) : 1, at = sits ? soft((seats - falls - now) / Math.max(0.05, seats - falls - 0.06)) : 0;

@@ -44,8 +44,9 @@
 .tb-strip b, .tb-strip svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #24282a; }
 .tb-strip i { position: absolute; top: 0; bottom: 0; min-width: 12px; border-radius: 6px; box-shadow: inset 0 0 0 3px #2f6fd0, 0 0 0 200vw rgba(30, 34, 38, .34); }
 .tb-strip:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
-.tb-feet { flex: 1 1 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tb-feet { flex: 1 1 300px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .tb .tb-pedal { min-height: 48px; border: 0; border-radius: 6px 6px 16px 16px; background: linear-gradient(#e9ebea, #fdfdfb 70%); color: var(--pl-ink); font-weight: 700; box-shadow: 0 3px 4px rgba(20, 26, 28, .35), 0 0 0 1px rgba(20, 26, 28, .12); touch-action: none; user-select: none; -webkit-user-select: none; }
+.tb .tb-quiet { border-radius: 6px; }
 .tb .tb-pedal[aria-pressed="true"] { background: #2f6fd0; color: #fff; transform: translateY(2px); box-shadow: 0 1px 1px rgba(20, 26, 28, .35); }
 .tb .tb-pedal:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: 2px; }
 .tb-panel { min-height: 0; } .tb-panel .tt-set { flex: 0 1 auto; } .tb-panel .tt-set .rg { min-width: 152px; } /* (its name and its value, both) */

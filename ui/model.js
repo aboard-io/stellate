@@ -932,9 +932,9 @@ M.INS_COST.BBD = 88;
   const lanes = ['LEVEL', 'FILTER', 'CRUSH', 'PITCH', 'PAN', 'ECHO', 'ROOM'];
   const labels = ['GRID', 'SWING', 'DICE', 'AGAIN'].concat(...lanes.map(l => [l, l + ' STEPS', l + ' AMOUNT']),
     ['LONG', 'RISE', 'FALL', 'KIND', 'CUTOFF', 'EDGE', 'SLIDE', 'RATE', 'BITS', 'TUNE', 'TIME', 'BACK', 'TONE', 'WIDE', 'SIZE', 'DAMP', 'OUTPUT']);
-  M.CAMSHAFT = [40, 100, 7, 50, 100, 47, 85, 100, 10, 50, 100, 47, 100, 100, 47, 100, 100, 3, 60, 100, 47, 70, 100, 47, 70,
-    79, 0, 40, 33, 50, 25, 30, 40, 40, 0, 38, 45, 45, 80, 50, 45, 75];
-  M.CAMSHAFT_ROWS = ['100_ 100 . 80 . 95_ 95 . 100_ 100 . 70 85 . 100/ 60', '20/ 60 35/ 80 25', '', '. . . . . . . . . . . . . . 7?60 .', '-40 40 0', '. . . . . . . . . . . . 90 . . .', ''];
+  M.CAMSHAFT = [40, 100, 7, 50, 100, 47, 80, 100, 20, 50, 100, 47, 100, 100, 47, 100, 100, 20, 60, 100, 47, 70, 100, 47, 70,
+    79, 0, 40, 0, 50, 25, 30, 40, 40, 0, 38, 45, 45, 80, 50, 45, 47];
+  M.CAMSHAFT_ROWS = ['100_ 100 85 . 100_ 100 90 60 100_ 100 85 . 100_ 100 90 .', '100 60 80 40 90 50 75 30', '', '. . . . . . . . . . . . . . 7?60 .', '0 -40 30 -30 0 40 -30 30', '. . . . . . . . . . . . . . 70 .', ''];
   M.INSERT_TYPES.push({
     name: 'CAMSHAFT', kind: 'rhythm', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('camshaft-about') || 'Seven small effects, switched and turned step by step.'; },

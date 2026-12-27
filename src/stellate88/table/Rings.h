@@ -82,31 +82,7 @@ class Rings {
         }
         hears(s.at, bl[0], br[0]);
     }
-public:
-    void provision(double rate) {
-        sr = float(rate);
-        const Stuff m = made(Of::OAK); // a top of 220 by 130, 3 cm thick, of boards that run along it, on legs
-        const float t = 3, weighs = m.dense * t * 220 * 130;
-        const float along_ = m.stiff * 1e10f * t * t * t / 12, across_ = along_ * m.across, dense = m.dense * t;
-        for (int k = 0; k < BOARD; ++k) {
-            const float a = float(1 + k % 8) / 220, b_ = float(1 + k / 8) / 130, a2 = a * a, b2 = b_ * b_;
-            const float f = 1.5707963f * std::sqrt((along_ * a2 * a2 + across_ * b2 * b2 + 2 * std::sqrt(along_ * across_) * a2 * b2 * 0.6f) / dense) * (1 + 0.04f * (World::some(uint32_t(k) * 71u) - 0.5f));
-            bhz[k] = f; turn(std::min(f, 0.44f * sr), 18 + 3.14159265f * f * 0.035f, bc[k], bs[k]);
-            const float ka = 6.2831853f * f / SOUND * 20, sheds = ka * ka / (1 + ka * ka); // (a piece of it as large as one swelling)
-            bgain[k] = 4 / weighs * AIR * 1400 * 6.2831853f * f / (12.566371f * 30) * sheds;
-        }
-        reset();
-    }
-    void reset() { for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
-    void listens(const Vec* m) { mic[0] = m[0]; mic[1] = m[1]; }
-    // the step before is over
-    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; }
-    // what met, on the side of one that it met: who (any number of its own), how large it is, cm, what it weighs and is made of, and whether it lies on something
-    void strike(const Strike& s, int who, Vec size, float grams, Of of, bool lies) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, who, size, grams, of, lies, 0 }; return; } }
-    void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
-    // a ball, or whatever is small: the air it pushes as it is sent off
-    void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, s.of, false, 2 }; return; } }
-    void play(float* l, float* r, int n, int into) {
+    void sounds(float* l, float* r, int n, int into) {
         for (int from = 0; from < n;) {
             int to = n;
             for (Due& d : due) if (d.at >= 0) {
@@ -157,6 +133,37 @@ public:
             }
             from = to;
         }
+    }
+public:
+    void provision(double rate) {
+        sr = float(rate);
+        const Stuff m = made(Of::OAK); // a top of 220 by 130, 3 cm thick, of boards that run along it, on legs
+        const float t = 3, weighs = m.dense * t * 220 * 130;
+        const float along_ = m.stiff * 1e10f * t * t * t / 12, across_ = along_ * m.across, dense = m.dense * t;
+        for (int k = 0; k < BOARD; ++k) {
+            const float a = float(1 + k % 8) / 220, b_ = float(1 + k / 8) / 130, a2 = a * a, b2 = b_ * b_;
+            const float f = 1.5707963f * std::sqrt((along_ * a2 * a2 + across_ * b2 * b2 + 2 * std::sqrt(along_ * across_) * a2 * b2 * 0.6f) / dense) * (1 + 0.04f * (World::some(uint32_t(k) * 71u) - 0.5f));
+            bhz[k] = f; turn(std::min(f, 0.44f * sr), 18 + 3.14159265f * f * 0.035f, bc[k], bs[k]);
+            const float ka = 6.2831853f * f / SOUND * 20, sheds = ka * ka / (1 + ka * ka); // (a piece of it as large as one swelling)
+            bgain[k] = 4 / weighs * AIR * 1400 * 6.2831853f * f / (12.566371f * 30) * sheds;
+        }
+        reset();
+    }
+    void reset() { for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void listens(const Vec* m) { mic[0] = m[0]; mic[1] = m[1]; }
+    // the step before is over
+    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; }
+    // what met, on the side of one that it met: who (any number of its own), how large it is, cm, what it weighs and is made of, and whether it lies on something
+    void strike(const Strike& s, int who, Vec size, float grams, Of of, bool lies) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, who, size, grams, of, lies, 0 }; return; } }
+    void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
+    // a ball, or whatever is small: the air it pushes as it is sent off
+    void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, s.of, false, 2 }; return; } }
+    // (iron on iron at full swing is 130 dB a hand away, and no microphone follows that: up to 0.7, some 109 dB, it is as it is, and then it gives way)
+    static float takes(float v) { const float a = std::fabs(v); return a <= 0.7f ? v : std::copysign(0.7f + (a - 0.7f) / (a + 0.3f), v); }
+    void play(float* outL, float* outR, int n, int into) {
+        float l[STEP] = {}, r[STEP] = {};
+        sounds(l, r, n, into);
+        for (int i = 0; i < n; ++i) { outL[i] += takes(l[i]); outR[i] += takes(r[i]); }
     }
     bool quiet() const { if (board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
 };

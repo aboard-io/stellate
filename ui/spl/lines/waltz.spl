@@ -1,3 +1,3 @@
 # @title Waltz
 # @about Bass on one, chords on two and three, a tune in two strains.
-song.line name="Waltz" text="F 168 3/4 AABA <05140540>;up:0;comp:.[2,4][2,4];violin:424|7_6 %4[4__] %8[7__] / 9_7|5[67]8"
+song.line name="Waltz" text="F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _"

@@ -153,7 +153,7 @@ every machine there is and every machine there will be.
 | `grams`, `speed` | how hard: what is behind it, and its centimetres a second as it lands. `joules()` is the two together |
 | `sharp` | how sharp: 0 as round as a ball, 1 a blade |
 | `wide`, `lies` | how many centimetres of it touch, and at what angle on the table a blade lies (`way` straight down) |
-| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns |
+| `with` | with what: `FELT RUBBER WOOD BRASS STEEL`, or a `WRENCH`, which does not hit: it turns whatever pin is there by `twist` quarter turns. With `press` it turns nothing yet: a finger puts that key down for so many seconds, without a sound |
 | `from`, `n`, `when` | whose it is, the stroke's own number for `World::some`, and how many samples into the step |
 | `high`, `reach` | from how high it comes down (what hangs over that is not met, so an arm goes in under an open lid), and how far one along the table goes on |
 | `met` | what it met: `World::blow` fills it in before the thing gets it. `met.at` is the place on the surface at its true height, `met.normal` which way that looks, `met.solid` which of the thing's solids, `met.part`, `.which` and `.along` which string, key or leg, for a thing that says so itself |
@@ -243,7 +243,7 @@ So choose the place where what plays it meets it, with the first grips in sight,
 
 `start.json`, if there is one, is a whole table that shows it at its best: `{ "id", "name", "from": "TRACK" or "KEYS", "things":
 [{ "slot", "kind", "x", "y", "turn", "set" }], "strings": [[from, end, to, end, level, belt]] }`. It joins the others under
-"Start from". Slots `in` and `out` are the way in and the way out.
+"Start from". Two or more of them stand in a list. Slots `in` and `out` are the way in and the way out.
 
 ## An instrument on the Table
 

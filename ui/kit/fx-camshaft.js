@@ -9,12 +9,12 @@
 'use strict';
 const msg = (id, args) => root.S88L10n.t(id, args), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), M = () => root.S88;
 // where the settings are (Camshaft.h)
-const GRID = 0, SWING = 1, DICE = 2, AGAIN = 3, LONG = 25, OUTPUT = 41, READ = 3 + 100, LANES = 7, STEPS = 32;
+const GRID = 0, SWING = 1, DICE = 2, AGAIN = 3, LONG = 25, TUNE = 34, OUTPUT = 41, READ = 3 + 100, LANES = 7, STEPS = 32;
 const LEVEL = 0, PITCH = 3, PAN = 4, ECHO = 5, OWN = [[25, 26, 27], [28, 29, 30, 31], [32, 33], [34], [], [35, 36, 37, 38], [39, 40]];
 const on = l => 4 + 3 * l, long = l => 5 + 3 * l, amount = l => 6 + 3 * l;
 const SIXTEENTHS = [2, 4 / 3, 1, 2 / 3, 0.5, 1 / 3], pick = (v, many) => clamp(Math.round(v / 100 * (many - 1)), 0, many - 1);
 const count = v => 2 + Math.round(clamp(v, 0, 100) / 100 * (STEPS - 2)), beatOf = p => Math.round(4 / SIXTEENTHS[pick(p[GRID], 6)]);
-const two = l => l === PITCH || l === PAN, most = l => (l === PITCH ? 12 : 100), by = l => (l === PITCH ? 1 : l === PAN ? 10 : 5);
+const two = l => l === PITCH || l === PAN, most = l => (l === PITCH ? 24 : 100), by = l => (l === PITCH ? 1 : l === PAN ? 10 : 5);
 const f1 = v => (Math.round(v * 10) / 10).toString();
 const MODES = ['steps', 'chance', 'tie', 'glide'];
 
@@ -25,6 +25,14 @@ function held(row, len) {
   out.forEach((g, i) => { g.to = out[(i + 1) % out.length].much; });
   return out;
 }
+/** the step that a hand on step k means: of those held together the first says how much and how likely, the last whether it glides @param {any[]} row @param {number} k @param {number} len */
+function meant(row, k, len, last = false) {
+  k %= len;
+  if (last) while (k < len - 1 && row[k].tied) ++k; else while (k > 0 && row[k - 1].tied) --k;
+  return row[k];
+}
+/** a lane's steps, n later; those past its end stay @param {any[]} row @param {number} len @param {number} n */
+const shifted = (row, len, n) => row.map((s, k) => (k < len ? row[((k - n) % len + len) % len] : s));
 /**
  * One lane, drawn. box: cell and high (px), per (steps to a line), cols (how many places there are), gap.
  * chance: how likely each is stands in the place of how much
@@ -60,7 +68,7 @@ let strokes = 0;
 // ================================================================== the picture
 function shape(face) {
   const { sheet, small } = face, h = root.S88Plain?.h, name = l => sheet.rows[l].label;
-  let lanes = [], key = '', reading = null, when = 0, mode = 0, at = 0, plan = null, open = -1, room = 0;
+  let lanes = [], key = '', reading = null, when = 0, mode = 0, at = 0, plan = null, open = -1, room = 0, typed = '', typedAt = -1e9, typedOn = '';
   const lane = () => { const l = face.selected(); return Number.isInteger(l) ? l : 0; };
   const rows = () => face.rows().map((t, l) => M().readRow(t, l));
   function meter(word) {
@@ -68,27 +76,32 @@ function shape(face) {
     if (row && row !== reading) { reading = row; when = performance.now(); }
     return row && performance.now() - when < 250 ? row : null;
   }
-  const worth = (l, s) => (!s.much ? msg('camshaft-rest') : l === PITCH ? (s.much > 0 ? '+' : '−') + Math.abs(s.much) : (s.much < 0 ? '−' : '') + Math.abs(s.much) + '%');
+  const signed = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  const worth = (l, s) => (!s.much ? msg('camshaft-rest') : l === PITCH ? msg(pick(face.p()[TUNE], 3) ? 'camshaft-semitones' : 'camshaft-scale-steps', { v: signed(s.much) }) : (s.much < 0 ? '−' : '') + Math.abs(s.much) + '%');
   const said = (l, s) => [worth(l, s), s.likely < 100 && msg('camshaft-likely', { n: s.likely }), s.tied && msg('camshaft-tied'), s.glides && msg('camshaft-glides')].filter(Boolean).join(', ');
   const keep = (l, row, id) => face.setRow(l, M().writeRow(row), id);
 
   /** a stroke over the chosen lane: every step from where it was to where it is takes its place on the line between */
   function press(ev, k0) {
+    if (ev.button === 2 && ev.pointerType === 'mouse') { // (the other button of a mouse: the step is empty again)
+      const l = lane(), row = rows()[l]; if (ev.currentTarget !== lanes[l].steps[k0]) return;
+      Object.assign(meant(row, k0, count(face.p()[long(l)])), { much: 0, likely: 100 }); keep(l, row, 'camshaft.' + ++strokes); face.done();
+    }
     if (ev.button) return;
     ev.preventDefault();
     const l = lane(), box = plan.boxes[l], cell = lanes[l].steps[k0], r = lanes[l].run.getBoundingClientRect(), z = r.width / lanes[l].run.offsetWidth || 1;
-    const id = 'camshaft.' + ++strokes, len = count(face.p()[long(l)]), row = rows()[l], first = { ...row[k0] }, mid = two(l) && mode === 0; let moved = false, was = null;
-    at = k0; roving(l); cell.focus({ preventScroll: true });
+    const id = 'camshaft.' + ++strokes, len = count(face.p()[long(l)]), row = rows()[l], first = { ...row[k0 % len] }, mid = two(l) && mode === 0; let moved = false, was = null;
+    at = k0 % len; roving(l); lanes[l].steps[at].focus({ preventScroll: true });
     const spot = m => {
       const x = (m.clientX - r.left) / z, y = (m.clientY - r.top) / z, line = clamp(Math.floor(y / (box.high + box.gap)), 0, Math.ceil(box.cols / box.per) - 1);
       const k = clamp(line * box.per + clamp(Math.floor(x / box.cell), 0, box.per - 1), 0, box.cols - 1), up = (y - line * (box.high + box.gap));
       return { k, v: mid ? clamp((box.high / 2 - up) / (box.high / 2 - 5), -1, 1) * most(l) : clamp((box.high - 3 - up) / (box.high - 9), 0, 1) * 100, fine: m.shiftKey };
     };
     const set = (k, v, fine) => {
-      const s = row[k % len], n = fine ? 1 : mode === 1 ? 5 : by(l);
-      if (mode === 0) s.much = Math.round(v / n) * n || 0; else if (mode === 1) s.likely = clamp(Math.round(v / n) * n, 5, 100); else if (mode === 2) s.tied = !first.tied; else s.glides = !first.glides;
+      const s = mode === 2 ? row[k % len] : meant(row, k, len, mode === 3), n = fine ? 1 : mode === 1 ? 5 : by(l);
+      if (mode === 0) s.much = Math.round(v / n) * n || 0; else if (mode === 1) s.likely = clamp(Math.round(v / n) * n, 0, 100); else if (mode === 2) s.tied = !first.tied; else s.glides = !first.glides;
     };
-    const say = k => { cell.dataset.read = (k % len) + 1 + ' · ' + (mode === 1 ? row[k % len].likely + '%' : mode === 0 ? worth(l, row[k % len]) : said(l, row[k % len])); };
+    const say = k => { cell.dataset.read = (k % len) + 1 + ' · ' + (mode === 1 ? meant(row, k, len).likely + '%' : mode === 0 ? worth(l, meant(row, k, len)) : said(l, row[k % len])); };
     const move = m => {
       if (!moved && Math.hypot(m.clientX - ev.clientX, m.clientY - ev.clientY) / z < 4) return;
       const to = spot(m), from = moved ? was : { ...spot(ev), v: to.v }; moved = true;
@@ -96,7 +109,7 @@ function shape(face) {
       was = to; keep(l, row, id); say(to.k);
     };
     const over = () => { delete cell.dataset.read; face.done(); };
-    root.S88Hold.start(ev, { move, cancel: over, end: () => { if (!moved) { turn(row[k0], spot(ev).v, l); keep(l, row, id); } over(); } });
+    root.S88Hold.start(ev, { move, cancel: over, end: () => { if (!moved) { turn(mode === 2 ? row[k0 % len] : meant(row, k0, len, mode === 3), spot(ev).v, l); keep(l, row, id); } over(); } });
   }
   /** a tap, or Enter: on or off, in the way that is chosen */
   function turn(s, v, l) {
@@ -104,14 +117,19 @@ function shape(face) {
     else if (mode === 1) s.likely = s.likely < 100 ? 100 : 50; else if (mode === 2) s.tied = !s.tied; else s.glides = !s.glides;
   }
   function keyed(ev, k) {
-    const l = lane(), len = count(face.p()[long(l)]), row = rows()[l], s = row[k], go = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], d = { ArrowUp: 1, ArrowDown: -1, PageUp: 4, PageDown: -4 }[ev.key];
+    const l = lane(), len = count(face.p()[long(l)]), row = rows()[l], s = mode === 2 ? row[k] : meant(row, k, len, mode === 3), go = { ArrowRight: 1, ArrowLeft: -1 }[ev.key], d = { ArrowUp: 1, ArrowDown: -1, PageUp: 4, PageDown: -4 }[ev.key];
     if (go || ev.key === 'Home' || ev.key === 'End') { at = go ? clamp(k + go, 0, len - 1) : ev.key === 'Home' ? 0 : len - 1; roving(l); lanes[l].steps[at].focus(); }
     else {
-      if (ev.key === 'Enter') turn(s, l === PITCH ? 7 : 80, l);
+      const figure = /^[-\d]$/.test(ev.key) && mode < 2 && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+      if (figure) { // (a number is typed: its figures follow one another)
+        typed = performance.now() - typedAt < 1200 && typedOn === l + '.' + k ? typed + ev.key : ev.key; typedAt = performance.now(); typedOn = l + '.' + k;
+        const v = Number(typed); if (Number.isFinite(v)) { if (mode === 1) s.likely = clamp(v, 0, 100); else s.much = clamp(v, two(l) ? -most(l) : 0, most(l)); }
+      }
+      else if (ev.key === 'Enter') turn(s, l === PITCH ? 7 : 80, l);
       else if (ev.key === 'Delete' || ev.key === 'Backspace') Object.assign(s, { much: 0, likely: 100, tied: false, glides: false });
       else if (!d) return;
-      else if (mode === 1) s.likely = clamp(s.likely + d * 5, 5, 100);
-      else if (mode === 0) { const top = l === PITCH ? 24 : 100; s.much = clamp(s.much + d * (ev.shiftKey ? 1 : by(l)), two(l) ? -top : 0, top); }
+      else if (mode === 1) s.likely = clamp(s.likely + d * 5, 0, 100);
+      else if (mode === 0) { const top = most(l); s.much = clamp(s.much + d * (ev.shiftKey ? 1 : by(l)), two(l) ? -top : 0, top); }
       else { s[mode === 2 ? 'tied' : 'glides'] = d > 0; }
       keep(l, row, 'camshaft.key.' + l + '.' + k); face.done();
     }
@@ -128,7 +146,10 @@ function shape(face) {
     lanes = sheet.rows.map((q, l) => {
       const lamp = h('button', { type: 'button', class: 'cs-lamp', 'data-k': id + 'on' + l, 'data-song': face.id + '.p.' + on(l), 'aria-label': msg('fxface-switch', { name: q.label }), onclick: () => { face.put(on(l), face.p()[on(l)] >= 50 ? 0 : 100, 'camshaft.on.' + ++strokes); face.done(); } }, h('i'));
       const word = h('button', { type: 'button', class: 'cs-name', 'data-k': id + 'lane' + l, onclick: () => face.choose(l) }, q.label);
-      const tools = h('div', { class: 'cs-tools ff-seg', role: 'radiogroup', 'aria-label': msg('camshaft-draws') }, MODES.map((m, i) => h('button', { type: 'button', role: 'radio', 'data-k': id + 'mode' + l + '.' + i, onclick: () => { mode = i; key = ''; face.choose(l); face.done(); } }, msg('camshaft-' + m))));
+      const tools = h('div', { class: 'cs-tools ff-seg', role: 'radiogroup', 'aria-label': msg('camshaft-draws'), onkeydown: e => {
+        const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
+        e.preventDefault(); e.stopPropagation(); mode = (mode + d + MODES.length) % MODES.length; key = ''; face.done(); lanes[l].tools.children[mode].focus();
+      } }, MODES.map((m, i) => h('button', { type: 'button', role: 'radio', 'data-k': id + 'mode' + l + '.' + i, onclick: () => { mode = i; key = ''; face.choose(l); face.done(); } }, msg('camshaft-' + m))));
       const art = h('div', { class: 'cs-art', 'aria-hidden': 'true' }), now = h('i', { class: 'cs-now', 'aria-hidden': 'true' }), tail = l >= ECHO ? h('i', { class: 'cs-tail', 'aria-hidden': 'true' }) : null;
       const steps = Array.from({ length: STEPS }, (_, k) => h('div', { class: 'cs-step', role: 'slider', tabindex: -1, 'aria-orientation': 'vertical', 'data-k': id + 'step' + l + '.' + k, onpointerdown: e => press(e, k), onkeydown: e => keyed(e, k), oncontextmenu: e => e.preventDefault() }));
       const end = h('div', { class: 'cs-end', role: 'slider', tabindex: 0, 'data-k': id + 'end' + l, 'data-song': face.id + '.p.' + long(l), 'aria-label': sheet.params[long(l)].label, 'aria-valuemin': 2, 'aria-valuemax': STEPS }, h('i'));
@@ -154,7 +175,7 @@ function shape(face) {
     const slim = w < 560, coarse = root.matchMedia?.('(pointer: coarse)').matches, tight = !coarse && !slim && room > 0 && room < 390, low = coarse || slim ? 44 : tight ? clamp(Math.floor((room - 126) / 6) - 3, 24, 36) : 36, tall = tight ? 102 : 138, head = slim ? 104 : 168, spare = coarse ? 44 : 24, sel = lane();
     const lens = Array.from({ length: LANES }, (_, l) => count(p[long(l)])), live = lens.filter((_, l) => l === sel || texts[l]), cols = Math.max(16, ...live);
     const boxes = lens.map((len, l) => {
-      if (l === sel && slim) return { cell: w / 8, high: 76, per: 8, cols: len, gap: 6, tall: Math.max(2, Math.ceil(len / 8)) * 82 - 6 };
+      if (l === sel && slim) { const per = w / 8 >= 44 ? 8 : 4, high = per === 8 ? 76 : 58; return { cell: w / per, high, per, cols: len, gap: 6, tall: Math.ceil(len / per) * (high + 6) - 6 }; }
       const run = w - head - (slim ? 0 : spare); return { cell: run / cols, high: l === sel ? tall : low, per: cols, cols, gap: 0, tall: l === sel ? tall : low };
     });
     return { slim, head, low, boxes, lens, sel };
@@ -174,10 +195,10 @@ function shape(face) {
       q.end.hidden = !big || slim; q.end.style.left = f1(len * b.cell) + 'px'; q.end.setAttribute('aria-valuenow', String(len)); q.end.setAttribute('aria-valuetext', face.value(long(l)));
       q.steps.forEach((e, k) => {
         const cols = big ? b.cols : 0; e.hidden = k >= cols; if (e.hidden) return;
-        const s = all[l][k % len]; e.style.left = f1(k % b.per * b.cell) + 'px'; e.style.top = Math.floor(k / b.per) * (b.high + b.gap) + 'px'; e.style.width = f1(b.cell) + 'px'; e.style.height = b.high + 'px';
-        const shown = b.cell >= 26 && s.much && k < len && (!k || !all[l][k - 1].tied); e.textContent = shown ? (mode === 1 ? s.likely : worth(l, s).replace('%', '')) : ''; e.classList.toggle('in', !two(l) || mode === 1 ? (mode === 1 ? s.likely : s.much) / 100 * (b.high - 9) > 21 : false);
+        const s = meant(all[l], k, len), own = all[l][k % len]; e.style.left = f1(k % b.per * b.cell) + 'px'; e.style.top = Math.floor(k / b.per) * (b.high + b.gap) + 'px'; e.style.width = f1(b.cell) + 'px'; e.style.height = b.high + 'px';
+        const shown = b.cell >= 26 && s.much && k < len && (!k || !all[l][k - 1].tied); e.textContent = shown ? (mode === 1 ? s.likely + (b.cell >= (s.likely < 100 ? 28 : 34) ? '%' : '') : l === PITCH ? signed(s.much) : worth(l, s).replace('%', '')) : ''; e.classList.toggle('in', !two(l) || mode === 1 ? (mode === 1 ? s.likely : s.much) / 100 * (b.high - 9) > 21 : false);
         if (k >= len) { e.setAttribute('aria-hidden', 'true'); return; }
-        e.removeAttribute('aria-hidden'); e.setAttribute('aria-label', msg('camshaft-step', { lane: name(l), n: k + 1 })); e.setAttribute('aria-valuemin', two(l) ? -(l === PITCH ? 24 : 100) : 0); e.setAttribute('aria-valuemax', l === PITCH ? 24 : 100); e.setAttribute('aria-valuenow', String(s.much)); e.setAttribute('aria-valuetext', said(l, s));
+        e.removeAttribute('aria-hidden'); e.setAttribute('aria-label', msg('camshaft-step', { lane: name(l), n: k + 1 })); e.setAttribute('aria-valuemin', two(l) ? -(l === PITCH ? 24 : 100) : 0); e.setAttribute('aria-valuemax', l === PITCH ? 24 : 100); e.setAttribute('aria-valuenow', String(s.much)); e.setAttribute('aria-valuetext', said(l, { ...s, tied: own.tied, glides: meant(all[l], k, len, true).glides }));
       });
       if (big) roving(l);
     });
@@ -221,9 +242,12 @@ function board({ ctx, sheet, h, control, shown }) {
   }
   const from = h('button', { type: 'button', class: 'pl-b cs-take', 'data-k': id + '.take', 'aria-haspopup': 'menu', onclick: e => {
     const l = ctx.selected, list = sheet.presets.filter(p => p.rows[l]);
-    root.S88Plain.menu(e.currentTarget, [{ head: sheet.rows[l].label }, ...list.map(p => ({ label: p.name, go: () => take(l, p.rows, p.values) })),
-      { label: msg('fxface-as-it-starts'), go: () => take(l, sheet.rows.map(r => r.text), {}) }, '-', { label: msg('camshaft-clear'), go: () => { ctx.change('insert.row', { k: l, value: '' }, 'camshaft.clear.' + ++strokes); ctx.host.paint(); ctx.refresh(); } }], { label: msg('camshaft-take') });
-  } }, msg('camshaft-take'));
+    const len = count(ctx.x().p[long(l)] ?? sheet.params[long(l)].def), row = M().readRow(M().rowsOf(ctx.x())[l], l);
+    const write = (steps, more) => { const merge = 'camshaft.lane.' + ++strokes; ctx.change('insert.row', { k: l, value: M().writeRow(steps) }, merge); if (more) ctx.change('insert.param', { k: long(l), value: Math.round((more - 2) / (STEPS - 2) * 100) }, merge); ctx.host.paint(); ctx.refresh(); };
+    root.S88Plain.menu(e.currentTarget, [{ head: sheet.rows[l].label }, { label: msg('camshaft-earlier'), go: () => write(shifted(row, len, -1)) }, { label: msg('camshaft-later'), go: () => write(shifted(row, len, 1)) },
+      ...(len * 2 <= STEPS ? [{ label: msg('camshaft-twice'), go: () => write(row.map((s, k) => (k < 2 * len ? row[k % len] : s)), len * 2) }] : []), { label: msg('camshaft-clear'), go: () => write([]) }, '-', { head: msg('camshaft-take') }, ...list.map(p => ({ label: p.name, go: () => take(l, p.rows, p.values) })),
+      { label: msg('fxface-as-it-starts'), go: () => take(l, sheet.rows.map(r => r.text), {}) }], { label: msg('camshaft-lane') });
+  } }, msg('camshaft-lane'));
   ctx.choose = l => {
     if (l === ctx.selected) return;
     ctx.selected = l; shown.splice(keep);
@@ -234,6 +258,6 @@ function board({ ctx, sheet, h, control, shown }) {
   return [row, always];
 }
 
-root.S88Camshaft = { shape, board, held, drawn, count };
+root.S88Camshaft = { shape, board, held, drawn, count, meant, shifted };
 if (typeof module !== 'undefined') module.exports = root.S88Camshaft;
 })(typeof window !== 'undefined' ? window : globalThis);

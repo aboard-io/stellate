@@ -3,14 +3,14 @@
 // column 380 wide, the picture first and whole, then the programs, then the groups, wrapped. Nothing is ever beside the screen.
 //
 //   L.define(id, { name, face, ink, knob: a cap's colour, point, key: a text key's cap, lit: when it is on, keyInk, list: its programs,
-//     groups: { ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 24 }], ...]], ... },   ('|' among them begins a new line)
+//     groups: { ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 24 }], ...]], ... },   ('|' among them begins a new line, and '¦' does at a desk)
 //     desk:  { w, h, draw: [x, y, w, h] of the picture, areas: [[x, y, w, h, ['ladder', 'loud filter']], ...], keys, programs, line, ... },
 //     phone: { h: how high the picture is, order: ['ladder loud filter', ...], line, ... },
 //     scene(G): a picture of ui/kit/scene.js's, S88Scene.make({ box: G.box, least: G.Z.finger / 2, ... }), or a face's own in body and over
 //     body(P, face, G): the case, print(P, face, G), over(P, face, o, G), tick(box, track, face, hand, G) })
 //       G is { phone, w, h, box: the picture's }: for what differs between the two
 //   a control is [the unit's input, its name on the panel, { as, r, R: its r on a phone, w, h, names: it chooses, and says what, ... }]
-//     as: 'knob' (none), 'key': on or off, its name in it, or GLYPH; 'keys' ({ keys: [[input, word, glyph]] }): several of those under one name; 'pick' ({ words, tips }): one of several keys; 'fader', 'slider', 'wheel' ({ back }), 'paddle'
+//     as: 'knob' (none), 'key': on or off, its name in it, or GLYPH; 'keys' ({ keys: [[input, word, glyph]] }): several of those under one name; 'pick' ({ words, tips }): one of several keys; 'fader', 'slider', 'wheel' ({ back }), 'paddle'; 'place' ({ w, h }): room under its name for what the face draws there itself, G.places[input]
 (function (root) {
 'use strict';
 const CL = () => root.S88Classics, PT = () => root.S88Parts, W = 380, EDGE = 10, WIDE = W - 2 * EDGE, gap = Z => (Z.finger > 40 ? 8 : 14);
@@ -32,6 +32,7 @@ function cell(q, [k, label, o = {}], Z, phone) {
     const each = o.keys.map(([, t]) => Math.max(F, long(t || '') + 12)), all = sum(each, x => x) + 4 * (each.length - 1), head = label ? type + 7 : 0;
     return { w: Math.max(all + 6, label ? long(label) + 6 : 0), up: F / 2 + head, down: F / 2, put: (x, y, to) => { if (label) to.words.push([label, x, y - F / 2 - 7, type]); let px = x - all / 2; o.keys.forEach(([key, t, glyph], i) => { to.controls.push({ cap: q.key, lit: q.lit, ink: q.keyInk, onInk: q.litInk, type, as: 'key', k: key, says: glyph ? '' : `${o.says} ${t}`, label: t, glyph, x: px + each[i] / 2, y, w: each[i], h: F }); px += each[i] + 4; }); } };
   }
+  if (as === 'place') { const head = label ? type + 7 : 0, h = Math.max(F, o.h || 0); return { w: Math.max(o.w, long(label)) + 6, up: h / 2 + head, down: h / 2, put: (x, y, to) => { if (label) to.words.push([label, x, y - h / 2 - 7, type]); to.places[k] = [x - o.w / 2, y - h / 2, o.w, h]; } }; }
   if (as === 'wheel') return { w: Math.max(F, long(label) + 8), up: 51, down: 51 + type + 6, put: (x, y, to) => { to.wheels.push({ cap: q.wheel || q.knob, ...o, k, x, y }); to.words.push([label, x, y + 51 + type + 4, type]); } };
   if (as === 'fader' || as === 'slider') { const w = Math.max(o.w || 0, F, as === 'slider' ? long(label) + 6 : 0), h = o.h || 120; return { w, up: h / 2, down: h / 2, put: (x, y, to) => to.controls.push({ cap: q.fader || q.knob, type, ...o, as, k, label, x, y, w, h }) }; }
   if (as === 'paddle') return { w: Math.max(56, long(label) + 8), up: 54, down: 43 + type + 4, put: (x, y, to) => to.controls.push({ cap: q.key, ...o, type, as, k, label, x, y }) };
@@ -65,17 +66,17 @@ function row(list, x, y, w, Z, to) {
 }
 const packed = (list, Z) => { const out = []; let now = [], w = 0; for (const g of list) { const n = Math.max(nat(g[1], WIDE), g[0] ? PT().wide(g[0], Z.title, 0.16) : 0); if (now.length && w + gap(Z) + n > WIDE + 0.5) { out.push(now); now = []; w = 0; } now.push(g); w += n + (now.length > 1 ? gap(Z) : 0); } if (now.length) out.push(now); return out; };
 
-const fresh = () => ({ controls: [], wheels: [], picks: [], words: [], titles: [] });
+const fresh = () => ({ controls: [], wheels: [], picks: [], words: [], titles: [], places: {} });
 function made(id, q, phone) {
-  const Z = { ...SIZE[phone ? 'phone' : 'desk'], ...(phone ? q.phone.size : q.desk.size) }, own = phone ? q.phone : q.desk, to = fresh(), of = k => { const g = q.groups[k]; if (!g) throw new Error(id + ': no group ' + k); const segs = [[]]; for (const c of g[1]) if (c === '|') segs.push([]); else segs[segs.length - 1].push(cell(q, [c[0], c[1], { says: spoken(g[0], c), ...c[2] }], Z, phone)); return [g[0], segs]; };
-  const G = { phone, w: phone ? W : own.w, h: own.h, Z, box: phone ? [0, 0, W, own.h] : own.draw }; let programs = null; if (q.scene) G.scene = q.scene(G);
+  const Z = { ...SIZE[phone ? 'phone' : 'desk'], ...(phone ? q.phone.size : q.desk.size) }, own = phone ? q.phone : q.desk, to = fresh(), of = k => { const g = q.groups[k]; if (!g) throw new Error(id + ': no group ' + k); const segs = [[]]; for (const c of g[1]) if (c === '|' || c === '¦') { if (c === '|' || !phone) segs.push([]); } else segs[segs.length - 1].push(cell(q, [c[0], c[1], { says: spoken(g[0], c), ...c[2] }], Z, phone)); return [g[0], segs]; };
+  const G = { phone, places: to.places, w: phone ? W : own.w, h: own.h, Z, box: phone ? [0, 0, W, own.h] : own.draw }; let programs = null; if (q.scene) G.scene = q.scene(G);
   if (phone) {
-    let y = own.h + 8; G.top = own.h; if (q.list) { programs = { form: 'phone', x: EDGE, y, w: WIDE, h: 44, cap: q.key, ink: q.keyInk, list: q.list, per: q.per || 6 }; y += 44 + 12; }
+    let y = own.h + 8; G.top = own.h; if (q.list) { programs = { form: 'phone', x: EDGE, y, w: WIDE, h: 44, cap: q.key, ink: q.keyInk, list: q.list, per: q.per || 6, of: q.name || id }; y += 44 + 12; }
     if (own.room) { G.room = y; y += own.room + 12; } // (what a face puts there itself)
     for (const l of own.order.flatMap(t => packed(t.split(' ').map(of), Z))) y += row(l, EDGE, y, WIDE, Z, to) + 14;
     G.h = Math.ceil(y);
   } else {
-    if (q.list) programs = { form: 'desk', y: 7, h: 36, cap: q.key, ink: q.keyInk, lit: q.lit, onInk: q.litInk, list: q.list, per: q.per || 6, x: own.w - 20 - 40 * (q.per || 6) - 150, ...own.programs };
+    if (q.list) programs = { form: 'desk', y: 7, h: 36, cap: q.key, ink: q.keyInk, lit: q.lit, onInk: q.litInk, list: q.list, per: q.per || 6, x: q.noName ? own.w - 20 - 40 * (q.per || 6) - 150 : 20, ...own.programs };
     G.over = [];
     for (const [x, y, w, h, rows] of own.areas) {
       const l = rows.map(t => t.split(' ').map(of)), tall = l.map(g => row(g, x, 0, w, Z)), over = h - sum(tall, t => t), gap = over / Math.max(1, l.length - (l.length > 1 ? 1 : 0)); let at = y; if (over < 0) G.over.push([rows.join('/'), Math.round(over)]);
@@ -83,10 +84,11 @@ function made(id, q, phone) {
     }
   }
   const band = (x, y) => (own.bands || []).find(b => x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]), T = (P, t, x, y, size) => { const d = P.word(t, x, y, { size, track: 0.08 }), b = band(x, y); return b ? `<g style="--pt-ink:${b[4]}">${d}</g>` : d; };
-  return { face: q.face, w: G.w, h: G.h, long: phone, pen: root.S88Type.nib(Z.type), ink: q.ink, laneInk: q.laneInk, bands: own.bands, eyes: q.eyes, lay: G, controls: to.controls.concat(own.controls || []), wheels: to.wheels, programs, keys: own.keys, line: typeof own.line === 'function' ? own.line(G) : own.line, jacks: own.jacks, voices: q.voices,
+  return { face: q.face, w: G.w, h: G.h, long: phone, pen: root.S88Type.nib(Z.type), ink: q.ink, laneInk: q.laneInk, bands: own.bands, eyes: q.eyes, lay: G, controls: to.controls.concat((typeof own.controls === 'function' ? own.controls(G) : own.controls) || []), wheels: to.wheels, programs, keys: own.keys, line: typeof own.line === 'function' ? own.line(G) : own.line, jacks: own.jacks, voices: q.voices,
     tick: G.scene ? G.scene.tick : q.tick && ((box, track, face, hand) => q.tick(box, track, face, hand, G)),
     body: (P, face) => q.body(P, face, G) + (G.scene ? (phone ? '' : P.plate(...G.box, '#22242a', 'satin', 4, 'cl-inset')) + G.scene.still(face) : ''),
-    print: (P, face) => (phone || q.noName ? '' : `<g${band(24, 34) ? ` style="--pt-ink:${band(24, 34)[4]}"` : ''}>${P.word(q.name, 24, 34, { size: 17, track: 0.3, wide: 1.06, pen: 2.1, anchor: 'start' })}</g>`) + to.titles.map(([t, x, y, w]) => P.word(t, x + 2, y + Z.title, { size: Z.title, track: 0.16, anchor: 'start', pen: 1.9 }) + P.line(x + 2, y + Z.title + 6, x + w - 2, y + Z.title + 6)).join('') + to.words.map(([t, x, y, size]) => T(P, t, x, y, size)).join('') + (q.print ? q.print(P, face, G) : ''),
+    // (its name is over the page already, and the programs begin where it stood)
+    print: (P, face) => to.titles.map(([t, x, y, w]) => P.word(t, x + 2, y + Z.title, { size: Z.title, track: 0.16, anchor: 'start', pen: 1.9 }) + P.line(x + 2, y + Z.title + 6, x + w - 2, y + Z.title + 6)).join('') + to.words.map(([t, x, y, size]) => T(P, t, x, y, size)).join('') + (q.print ? q.print(P, face, G) : ''),
     over: (P, face, o) => to.picks.map(c => pick(face, c)).join('') + (q.over ? q.over(P, face, o, G) : '') };
 }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
