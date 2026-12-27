@@ -301,6 +301,9 @@ add_test(NAME s88graph COMMAND s88graph WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) #
 add_executable(classics tests/classics.cpp) # the six classic machines against their published figures (docs/CLASSICS.md)
 target_link_libraries(classics PRIVATE s88_engine)
 add_test(NAME classics COMMAND classics)
+add_executable(new_synths tests/new-synths.cpp) # the twenty that came together: reset, clicks, sample rates
+target_link_libraries(new_synths PRIVATE s88_engine)
+add_test(NAME new_synths COMMAND new_synths)
 add_executable(monos tests/monos.cpp) # the monosynths' circuits and machines (docs/CLONES.md)
 target_link_libraries(monos PRIVATE s88_engine)
 add_test(NAME monos COMMAND monos)

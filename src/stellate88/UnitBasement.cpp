@@ -12,8 +12,8 @@ constexpr Chip CHIP_HOUSE = { 2.9, .02, 1e9, 3, 1, .02, .3 }; // (its bends chos
 
 struct Basement : MonoUnit {
     enum { Tune, Bend, Glide, Foot, Saw, Pulse, Sub, SubShape, Noise, Width, WidthBy, Cut, Res, EnvAmt, LfoAmt, Keys, A, D, S, R, Start, AmpGate, Rate, Wave, PitchLfo, Volume, Ext, In_ };
-    Vco v, pv; Divider sub; FilterChip f; Contour env, door; Slow lfo; Slew saw, pul, su, no, k, vol, ext, wide; Lead in_; double inc = 0, incTo = 0, g = 0, gTo = 0, foot = 0, cut = 9, eA = 0, lA = 0, keys = 0, pL = 0, lfoStep = 0, lfoNow = 0, white = 0, widthOf = 0; int shape = 0, wave = 0, by = 0, starts = 0; bool byGate = false;
-    void reset() override { rest(); v = pv = Vco(); v.saw = pv.pulse = 1; v.ph = pv.ph = .4; sub = Divider(); f.reset(); env = door = Contour(); env.over = 1.3; door.over = 1.1; lfo = Slow(); lfo.d.r = 3; drift[0].reset(41, 1.5); in_.set(0, TAU * 6, 2 * sr); in_.s = 0; }
+    Vco v, pv; Divider sub; FilterChip f; Contour env, door; Slow lfo; Slew saw, pul, su, no, k, vol, ext, wide, door_; Lead in_; double inc = 0, incTo = 0, g = 0, gTo = 0, foot = 0, cut = 9, eA = 0, lA = 0, keys = 0, pL = 0, lfoStep = 0, lfoNow = 0, white = 0, widthOf = 0; int shape = 0, wave = 0, by = 0, starts = 0; bool byGate = false;
+    void reset() override { anew(*this); rest(); v = pv = Vco(); v.saw = pv.pulse = 1; v.ph = pv.ph = .4; sub = Divider(); f.reset(); env = door = Contour(); env.over = 1.3; door.over = 1.1; lfo = Slow(); lfo.d.r = 3; drift[0].reset(41, 1.5); in_.set(0, TAU * 6, 2 * sr); in_.s = 0; }
     void start(const NoteOn& n) override { if (!gate || !n.slur || starts == 0) env.at = Contour::Up; if (!gate) lfo.ph = 0; door.at = Contour::Up; gate = true; quiet = 0; }
     void control(const Block& c) override {
         const float* in = c.in; told(c, double(in[Tune]) + in[Bend], in[Glide]); foot = choice(in, Foot, 3) - 1;
@@ -23,7 +23,7 @@ struct Basement : MonoUnit {
         k.set(4.6 * s88m::pow(std::max(1e-6f, in[Res]), 1.3), first);
         cut = s88m::log2(double(in[Cut])) + .07 * std::clamp((k.to - 4) / .6, 0., 1.); // (singing, the stages bend and it would fall flat: trimmed, as the makers did)
         eA = 9 * in[EnvAmt]; lA = 3.5 * in[LfoAmt]; keys = in[Keys];
-        env.set(in[A], in[D] / 3, in[R] / 3, in[S], sr); door.set(.001, .01, .004, 1, sr); byGate = on(in, AmpGate); starts = choice(in, Start, 2); lfoStep = in[Rate] * 4 / sr; wave = choice(in, Wave, 3); pL = in[PitchLfo] * in[PitchLfo]; vol.set(in[Volume], first); ext.set(3 * in[Ext], first);
+        env.set(in[A], in[D] / 3, in[R] / 3, in[S], sr); door.set(.001, .01, .004, 1, sr); byGate = on(in, AmpGate); door_.set(byGate, first); starts = choice(in, Start, 2); lfoStep = in[Rate] * 4 / sr; wave = choice(in, Wave, 3); pL = in[PitchLfo] * in[PitchLfo]; vol.set(in[Volume], first); ext.set(3 * in[Ext], first);
         if (!c.held && gate) { gate = false; env.at = door.at = Contour::Rest; } if (c.held && !gate) { gate = true; env.at = door.at = Contour::Up; }
         if (!f.sane()) half.reset(); if (first) { move(true); first = false; }
     }
@@ -34,7 +34,7 @@ struct Basement : MonoUnit {
     }
     void end(const float* in, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc += (incTo - inc) * .3; g += (gTo - g) * .4;
-        const double w = dice.draw(), s = saw.run(), p = pul.run(), u = su.run(), n = no.run() * w, kk = k.run(), d = wide.run(.01), x = ext.run() * soft(in[In_]); double y[2], under = 0; const double e = env.run(), dr = door.run(), l = byGate ? dr : e;
+        const double w = dice.draw(), s = saw.run(), p = pul.run(), u = su.run(), n = no.run() * w, kk = k.run(), d = wide.run(.01), x = ext.run() * soft(in[In_]); double y[2], under = 0; const double e = env.run(), dr = door.run(), l = e + (dr - e) * door_.run(.01);
         for (int i = 0; i < 2; ++i) {
             const double a = v.run(inc, .5); const double b = pv.run(inc, d, v.wrapped, v.at);
             under = sub.run(v.wrapped, v.at, shape == 0 ? 2 : 4, shape == 2 ? 1 : shape == 0 ? 1 : 2);

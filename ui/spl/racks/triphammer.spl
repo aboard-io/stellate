@@ -6,7 +6,7 @@
 use "monos"
 
 track.select t=1
-triphammer(rack("TRIPHAMMER"), {})
-patch.value key="gain" value=5.20
+triphammer(rack("TRIPHAMMER"), {decay: 0.5, env1: 0.18, env2: 0.18})
+patch.value key="gain" value=2.70
 pattern.len value=16
 note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

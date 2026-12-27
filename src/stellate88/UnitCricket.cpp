@@ -10,11 +10,11 @@ using namespace mono;
 
 struct Cricket : MonoUnit {
     enum { Tune, Bend, Glide, Foot1, Wave1, Width, Vol1, Foot2, Wave2, Freq2, Vol2, Noise, Cut, Peak, Mode, EnvAmt, LfoAmt, Keys, A1, D1, S1, Again1, A2, D2, S2, R2, Again2, Rate, Wave, PitchLfo, Battery, Volume, Ext, In_ };
-    Stair s1, s2; Vco p1, p2; RingFilter f; Contour e1, e2; Slow lfo; Lead in_; Slew v1, v2, no, damp, vol, ext, bat, mix[3]; double inc1 = 0, inc2 = 0, to1 = 0, to2 = 0, g = 0, gTo = 0, foot1 = 0, foot2 = 0, wide = .5, cut = 9, eA = 0, lA = 0, keys = 0, pL = 0, lfoStep = 0, lfoNow = 0; int w1 = 0, w2 = 0, wave = 0; bool again1 = false, again2 = false; double sus1 = 0, sus2 = 0;
-    void reset() override { rest(); s1 = s2 = Stair(); p1 = p2 = Vco(); p1.pulse = p2.pulse = 1; s2.ph = p2.ph = .37; s2.k = 5; f.reset(); e1 = e2 = Contour(); e1.over = e2.over = 1.3; lfo = Slow(); lfo.d.r = 9; in_.set(0, TAU * 12, 2 * sr); in_.s = 0; }
+    Stair s1, s2; Vco p1, p2; RingFilter f; Contour e1, e2; Slow lfo; Lead in_; Slew is1, is2, v1, v2, no, damp, vol, ext, bat, mix[3]; double inc1 = 0, inc2 = 0, to1 = 0, to2 = 0, g = 0, gTo = 0, foot1 = 0, foot2 = 0, wide = .5, cut = 9, eA = 0, lA = 0, keys = 0, pL = 0, lfoStep = 0, lfoNow = 0; int w1 = 0, w2 = 0, wave = 0; bool again1 = false, again2 = false; double sus1 = 0, sus2 = 0;
+    void reset() override { anew(*this); rest(); s1 = s2 = Stair(); p1 = p2 = Vco(); p1.pulse = p2.pulse = 1; s2.ph = p2.ph = .37; s2.k = 5; f.reset(); e1 = e2 = Contour(); e1.over = e2.over = 1.3; lfo = Slow(); lfo.d.r = 9; in_.set(0, TAU * 12, 2 * sr); in_.s = 0; }
     void start(const NoteOn& n) override { if (!gate || !n.slur) e1.at = e2.at = Contour::Up; gate = true; quiet = 0; }
     void control(const Block& c) override {
-        const float* in = c.in; told(c, double(in[Tune]) + in[Bend], in[Glide]); foot1 = choice(in, Foot1, 4) - 2; foot2 = choice(in, Foot2, 4) - 2 + double(in[Freq2]) / 12; w1 = choice(in, Wave1, 1); w2 = choice(in, Wave2, 1); wide = .5 - .44 * in[Width];
+        const float* in = c.in; told(c, double(in[Tune]) + in[Bend], in[Glide]); foot1 = choice(in, Foot1, 4) - 2; foot2 = choice(in, Foot2, 4) - 2 + double(in[Freq2]) / 12; w1 = choice(in, Wave1, 1); w2 = choice(in, Wave2, 1); is1.set(w1, first); is2.set(w2, first); wide = .5 - .44 * in[Width];
         v1.set(.8 * in[Vol1] * in[Vol1], first); v2.set(.8 * in[Vol2] * in[Vol2], first); no.set(.8 * in[Noise] * in[Noise], first);
         cut = s88m::log2(double(in[Cut])) + .085; damp.set(.012 + 1.7 * s88m::pow(1 - in[Peak], 2.2), first); eA = 8 * in[EnvAmt]; lA = 3 * in[LfoAmt]; keys = in[Keys]; bat.set(.4 + .75 * in[Battery], first);
         const int m = choice(in, Mode, 3); mix[0].set(m == 0 || m == 3, first); mix[1].set(m == 1, first); mix[2].set(m == 2 || m == 3, first);
@@ -30,10 +30,10 @@ struct Cricket : MonoUnit {
     }
     void end(const float* in, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc1 += (to1 - inc1) * .3; inc2 += (to2 - inc2) * .3; g += (gTo - g) * .4;
-        const double w = dice.draw(), a = v1.run(), b = v2.run(), n = no.run() * w, q = damp.run(), x = ext.run() * soft(in[In_]), L = mix[0].run(), B = mix[1].run(), H = mix[2].run(), e = e2.run(); f.room = bat.run(); double y[2];
+        const double w = dice.draw(), a = v1.run(), b = v2.run(), wa = is1.run(), wb = is2.run(), n = no.run() * w, q = damp.run(), x = ext.run() * soft(in[In_]), L = mix[0].run(), B = mix[1].run(), H = mix[2].run(), e = e2.run(); f.room = bat.run(); double y[2];
         for (int i = 0; i < 2; ++i) {
             const double sa = s1.run(inc1, 16), pa = p1.run(inc1, wide), sb = s2.run(inc2, 16), pb = p2.run(inc2, .5); // (both of each run on, so that a wave can be changed under a note)
-            f.run(.75 * in_.run(a * (w1 ? pa : sa) + b * (w2 ? pb : sb) + n + x) + 1e-5 * w, g, q); y[i] = 1.2 * soft(1.7 * e * (L * f.low + B * f.band + H * f.high));
+            f.run(.75 * in_.run(a * (sa + (pa - sa) * wa) + b * (sb + (pb - sb) * wb) + n + x) + 1e-5 * w, g, q); y[i] = 1.2 * soft(1.7 * e * (L * f.low + B * f.band + H * f.high));
         }
         const double out = dc.run(half.down(y[0], y[1])); listen(e2.v);
         o[0] = float(vol.run() * out); o[1] = float(e1.v); o[2] = float(e2.v); o[3] = float(lfoNow); o[4] = float(std::clamp((s88m::log2(std::max(1e-6, g)) + 11.2) / 11, 0., 1.));

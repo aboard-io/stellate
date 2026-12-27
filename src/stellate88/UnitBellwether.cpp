@@ -27,8 +27,8 @@ struct Bellwether : Unit {
 
     void reset() override {
         for (Slide* q : { &cross, &fold, &lean, &a, &d, &fb, &vol, &inc, &ra, &rd, &place }) *q = Slide();
-        folder = Folder(); half.reset(); gate.reset(); env = Swell(); dc.s = 0; dc.set(0, TAU * 8, sr); dice.seed(7);
-        pc = pa = pd = gone = back[0] = back[1] = bell = struck = bite = wander = drift = quiet = 0; fresh = true; held = false;
+        folder = Folder(); Folder::loud(1); half.reset(); gate.reset(); env = Swell(); dc.s = 0; dc.set(0, TAU * 8, sr); dice.seed(7);
+        pc = pa = pd = gone = back[0] = back[1] = bell = struck = bite = wander = drift = quiet = 0; fresh = true; held = false; vel = 1; rest = stay = slack = beat = 0;
     }
     void start(const NoteOn& n) override {
         vel = n.vel; if (n.slur && held) return;
@@ -52,13 +52,13 @@ struct Bellwether : Unit {
         const double ring = in[Ring] * s88m::exp2(-.45 * high); stay = in[Sustain]; rest = in[Rest];
         bellK = 1 - s88m::exp(-6.9 / ((held ? ring : std::min(ring, 1.5 * in[Release])) * sr)); biteK = 1 - s88m::exp(-3 / (in[Bite] * s88m::exp2(-.3 * high) * sr));
         // the free one is never quite where it was: a slow walk of a few cents either way
-        wander += .02 * slack * dice.draw() - .004 * wander; drift = s88m::exp2(wander * 14 / 1200) - 1;
+        wander += .02 * std::sqrt(48000 / sr) * slack * dice.draw() - .004 * 48000 / sr * wander; drift = s88m::exp2(wander * 14 / 1200) - 1;
         half.calm(); gate.calm(); if (!(std::fabs(dc.s) < 1e4) || std::fabs(dc.s) < 1e-18) dc.s = 0;
         fresh = false;
     }
     void end(const float* in, float* o) override {
         const double k = .012; cross.to = std::clamp(double(in[Cross]), 0., 1.); // (some 2 ms: a cord may sweep it as fast as an envelope)
-        const double x = cross.run(k), w = sine(.25 + .25 * x), e = sine(.25 * x), F = fold.run(k), S = lean.run(k), A = a.run(k), D = d.run(k), V = vol.run(k), go = inc.run(.05), r1 = ra.run(k), r2 = rd.run(k), at = place.run(k);
+        const double x = cross.run(k), w = sine(.25 + .25 * x), e = sine(.25 * x), F = fold.run(k), S = lean.run(k), A = a.run(.003), D = d.run(.003), V = vol.run(k), go = inc.run(.05), r1 = ra.run(k), r2 = rd.run(k), at = place.run(k);
         gate.lamp(env.run());
         if (struck > 0) { bell += (1 - bell) * .02; struck -= 1 / (.006 * sr); } else bell += ((held ? .5 * stay : 0) - bell) * bellK;
         bite += (rest - bite) * biteK;
@@ -72,8 +72,8 @@ struct Bellwether : Unit {
             q = level * folder.run(g * sine(pc + (la * sine(pa + at) + ld * op) / TAU + push) + off);
         }
         pc = turn(pc); pa = turn(pa); pd = turn(pd); gone = turn(gone);
-        const double east = e * e, open = (1 - east) + east * bell, loud = (1 - east) * gate.light + east * bell;
-        o[0] = float(.42 * V * (.55 + .45 * vel) * open * gate.run(dc.run(half.down(y)), east, sr));
+        const double east = e * e, loud = (1 - east) * gate.light + east * bell;
+        o[0] = float(.42 * V * (.55 + .45 * vel) * gate.run(dc.run(half.down(y)), east, sr, bell));
         o[1] = float(sine(pa + at)); o[2] = float(back[0]); o[3] = float(la); o[4] = float(ld); o[5] = float(turn(gone + at)); o[6] = float(loud); o[7] = float(s88m::log2(std::max(1e-3, double(4 * go * sr))));
         quiet = held || loud > 3e-4 ? 0 : quiet + 1 / sr;
     }

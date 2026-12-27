@@ -95,7 +95,10 @@ struct Brigade : Unit {
         const double smear = left = .02 + .2 * in[Droop], kD = 1 - s88m::exp(-TAU * std::min(8., 2.2 / s88m::pow(std::max(1e-4, double(in[Bow])), .35) * hz / sr)), away = 1 - kD, foot = .04 + .16 * in[Bow], lag = 2 * a.late(W) + s88m::atan2(away * s88m::sin(W), 1 - away * s88m::cos(W)) - s88m::atan2(foot * W, W);
         // (a ring that gives more than it gets would sing on every partial at once, each a little out. What comes round is dulled, so the note alone is given more: the rest is what the stage makes of it)
         dull.set(kD, f); dc.set(0, foot * W * sr, sr);
-        a.clock(std::max(.2, (T * half - lag / W) / (a.n + .5 + smear))); stay = s88m::exp(-T * half / sr * (1 + 60 * in[Droop] * in[Droop]));
+        // (a stage that leans is a little late as well: bowed, it fell 2 to 11 cents flat, by how hard and by how dark. Measured, and taken off; a
+        // struck one, or one let go of, is not touched)
+        const double B = bow.v, dusk = std::min(4.6, 88 / (line.v * line.v)), flat = half < 1 ? B * (1.57 + 1.58 * B) + .65 * dusk * B : B * B * (12.46 - 5.08 * B) + dusk * s88m::pow(std::max(B, 1e-9), 1.6), sharper = B < 1e-6 ? 1 : s88m::exp2(-flat / 1200);
+        a.clock(std::max(.2, (T * half * sharper - lag / W) / (a.n + .5 + smear))); stay = s88m::exp(-T * half / sr * (1 + 60 * in[Droop] * in[Droop]));
         // round once, and so much is left: what the filters take at the note itself is given back, the compander's share of it too
         const double squeezed = in[Breath]; squeeze.set(squeezed, f); const double ring = held ? double(in[Ring]) : std::min(double(in[Ring]), double(in[Release])), lost = std::max(kept(W, kD, foot * W), kept(2 * W, kD, foot * W)); // (no partial is given more than it brought but the first)
         double g = s88m::exp(-6.9078 * T * half / sr / ring); const double sing = held ? in[Bow] : 0; g += (1 + .03 + .15 * sing - g) * std::min(1., 3 * sing);
@@ -105,7 +108,7 @@ struct Brigade : Unit {
         breezeTo = held ? .5 * double(in[Air]) * in[Air] * touch : 0; breezeK = step(held ? double(in[Attack]) : .06, sr);
         soft_ = step(1 / (TAU * std::min(9000., hz * line.v)), sr);
         // the two meters, each a little slower to fall than to rise, and alike: but the second hears what the first did a time round later
-        auto gain = [](double m, double k) { return s88m::exp(k * s88m::log(m + .01)); }; const double nI = gain(meterIn, -squeezed), nO = gain(meterOut, squeezed); dIn = (nI - cIn) / 16; dOut = (nO - cOut) / 16; if (f) { cIn = nI; cOut = nO; dIn = dOut = 0; }
+        auto gain = [](double m, double k) { return s88m::exp(k * s88m::log(m + .01)); }; const double nI = gain(meterIn, -squeeze.v), nO = gain(meterOut, squeeze.v); dIn = (nI - cIn) / 16; dOut = (nO - cOut) / 16; if (f) { cIn = nI; cOut = nO; dIn = dOut = 0; }
         // the second line: so much of a period behind, and so many milliseconds, swaying
         sway += in[SwayHz] * c.n / sr; sway -= std::floor(sway); place.set(in[Place], f); apart.set(in[Apart], f); const double far = place.run(.12) * T + apart.run(.12) * .001 * sr, moved = far * (1 + .5 * in[Sway] * std::min(1., 1.1 / (1 + .01 * far)) * sine(sway));
         const double top = std::min(.2 * TAU, std::max(3 * W, 2.2 / std::max(1., .18 * moved))); b.filters(top); const double runs = std::max(2., moved - 2 * b.late(W) / W);
@@ -121,7 +124,7 @@ struct Brigade : Unit {
         // round again, with the stroke and the breath, into a stage that gives way before it clips: what a bowed note leans on
         const double g = back.run(.02), s = bow.run(k), push = 1 + 2 * s, bias = .45 * s; round_ += (last - round_) * dull.run(.02);
         const double x = (soft(push * (g * round_ + hit + breeze * lowNoise + in[In_]) + bias) - soft(bias)) / (push * slope);
-        cIn += dIn; cOut += dOut; squeeze.run(k);
+        cIn += dIn; cOut += dOut; squeeze.run(.003);
         const double u = 1.6 * soft(x * cIn / 1.6), m = std::fabs(u); meterIn += (m - meterIn) * (m > meterIn ? mUp : mDown);
         const double y = a.run(u, stay, left, hiss.run(hissK) * dice.draw()); const double n = std::fabs(y); meterOut += (n - meterOut) * (n > meterOut ? mUp : mDown);
         last = dc.run(y * cOut);

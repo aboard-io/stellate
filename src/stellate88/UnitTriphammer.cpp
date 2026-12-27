@@ -11,30 +11,30 @@ using namespace mono;
 struct Triphammer : MonoUnit {
     enum { Tune, Bend, P1, P2, P3, P4, P5, P6, P7, P8, F1, F2, F3, F4, F5, F6, F7, F8, Run, Clock, Count, Freq1, Wave1, Vol1, Freq2, Wave2, Vol2, Fm, Sync, Noise, PitchDecay, Env1, Env2, Cut, Res, High, FilterDecay, FilterEnv, NoiseMod, ForceMod, Slowly, Decay, Volume, Follow };
     Vco a, b; TransistorLadder ladder; Blow bp, bf, bl; Slew v1, v2, no, k, fm, nm, vol, hi; double inc1 = 0, inc2 = 0, to1 = 0, to2 = 0, base = 9, baseTo = 9, cut = 9, f1 = 0, f2 = 0, e1 = 0, e2 = 0, eF = 0, force = 1, stepPitch = 0, fMod = 0, shut = 1; int cam = -1, w1 = 0, w2 = 0; long long seen = -1; bool fresh = false, sync = false, held = false; double was = 0, seenForce = 0;
-    void reset() override { rest(); a = b = Vco(); drift[0].reset(131, 3); drift[1].reset(137, 3); ladder = TransistorLadder(); ladder.lean = .04; ladder.fb.set(0, TAU * 12, 2 * sr); bp = bf = bl = Blow(); cam = -1; seen = -1; was = 0; shut = 1; }
+    void reset() override { anew(*this); rest(); a = b = Vco(); drift[0].reset(131, 3); drift[1].reset(137, 3); ladder = TransistorLadder(); ladder.lean = .04; ladder.fb.set(0, TAU * 12, 2 * sr); bp = bf = bl = Blow(); cam = -1; seen = -1; was = 0; shut = 1; }
     void start(const NoteOn& n) override { if (!gate || !n.slur || !turning) fresh = true; gate = true; quiet = 0; vel = n.vel; }
-    double vel = 1; bool turning = true;
+    double vel = 1, inK = .05, outK = .0008; bool turning = true;
     void control(const Block& c) override {
         const float* in = c.in; told(c, double(in[Tune]) + in[Bend], 0); const bool run = turning = on(in, Run); const int count = 1 + choice(in, Count, 7); static const double PER[5] = { 1, 2, 3, 4, 8 };
         const double per = PER[choice(in, Clock, 4)]; const long long at = (long long)std::floor(c.song.beat * per + 1e-6);
         // running, a key starts it from the first cam; still, every key trips the next one
         if (fresh || (gate && run && at != seen)) {
             cam = fresh && run ? 0 : (cam + 1) % count; const double how = in[F1 + cam]; stepPitch = in[P1 + cam] / 12;
-            if (how > .001) { force = how * (.4 + .6 * vel); bp.hit(1); bf.hit(1 - in[ForceMod] + in[ForceMod] * force); bl.hit(force * force); a.ph = 0; b.ph = 0; seenForce = force; }
+            if (how > .001) { force = s88m::pow(how * (.4 + .6 * vel), 1.3); bp.hit(1); bf.hit(1 - in[ForceMod] + in[ForceMod] * force); bl.hit(force); /* (both run on: started again they clicked over a tail that still rang) */ seenForce = force; }
         }
         seen = at; fresh = false;
         w1 = choice(in, Wave1, 1); w2 = choice(in, Wave2, 1); a.pulse = w1; a.tri = 1 - w1; b.pulse = w2; b.tri = 1 - w2; f1 = in[Freq1] / 12; f2 = in[Freq2] / 12; e1 = 5 * in[Env1]; e2 = 5 * in[Env2]; sync = on(in, Sync);
         const auto L = [](double q) { return .75 * q * q; }; v1.set(L(in[Vol1]), first); v2.set(L(in[Vol2]), first); no.set(1.2 * L(in[Noise]), first); fm.set(5 * in[Fm] * in[Fm], first); nm.set(4 * in[NoiseMod] * in[NoiseMod], first); hi.set(on(in, High), first); vol.set(in[Volume], first);
         cut = s88m::log2(double(in[Cut])) + in[Follow] * (pitchTo - C4 + 1); k.set(4.5 * in[Res], first); eF = 7 * in[FilterEnv]; bp.set(.0006, in[PitchDecay], sr / 4); bf.set(.0008, in[FilterDecay], sr / 4); bl.set(on(in, Slowly) ? .03 : .0012, in[Decay], sr);
-        held = c.held; if (!c.held) gate = false; else if (!gate) { gate = true; fresh = true; } if (!ladder.sane()) half.reset(); if (first) { move(true); first = false; }
+        inK = step(.000406, sr); outK = step(.02603, sr); held = c.held; if (!c.held) gate = false; else if (!gate) { gate = true; fresh = true; } if (!ladder.sane()) half.reset(); if (first) { move(true); first = false; }
     }
     void move(bool now) { slide(); const double e = bp.run(), p = pitch - 2 + stepPitch; to1 = stepOf(p + f1 + drift[0].at() / 1200 + e1 * e); to2 = stepOf(p + f2 + drift[1].at() / 1200 + e2 * e); baseTo = cut + eF * bf.run(); if (now) { inc1 = to1; inc2 = to2; base = baseTo; } }
     void end(const float*, float* o) override {
         if (tick == 0) move(false); tick = (tick + 1) & 3; inc1 += (to1 - inc1) * .4; inc2 += (to2 - inc2) * .4; base += (baseTo - base) * .4;
         const double w = dice.draw(), x1 = v1.run(), x2 = v2.run(), n = no.run() * w, kk = k.run(), m = fm.run(), q = nm.run(), h = hi.run(), g = gOf(std::min(14.4, base + q * w)); double y[2];
-        shut += ((held ? 1 : 0) - shut) * (held ? .05 : .0008); const double e = bl.run() * shut;
+        shut += ((held ? 1 : 0) - shut) * (held ? inK : outK); const double e = bl.run() * shut;
         for (int i = 0; i < 2; ++i) {
-            const double A = a.run(inc1, .5), B = b.run(m > 1e-4 ? inc2 * s88m::exp2(m * was) : inc2, .5, sync && a.wrapped, a.at); was = a.plain;
+            const double A = a.run(inc1, .5), B = b.run(m > 1e-4 ? inc2 * s88m::exp2(m * was) : inc2, .5, sync && a.wrapped, a.at); was = A;
             const double in_ = 1.1 * (x1 * A + x2 * B + n) + 1e-5 * w, low = ladder.run(in_, g, kk); // (the stages mixed: (1 - p)^4)
             y[i] = 1.12 * soft(3. * e * (low * (1 - h) * 2 + h * .8 * (soft(ladder.u) - 4 * ladder.v[0] + 6 * ladder.v[1] - 4 * ladder.v[2] + ladder.v[3])));
         }

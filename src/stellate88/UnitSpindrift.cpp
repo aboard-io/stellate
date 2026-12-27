@@ -40,7 +40,9 @@ struct Comb {
         y = dc.run(y); const double m = std::fabs(y); loud += (m - loud) * (m > loud ? .004 : .0004);
         const double g = back.run(.004) * (1 + grip * (.34 - loud)); line[size_t(at)] = float(soft(x + g * y)); at = (at + 1) & (MOST - 1); return out = float(y), y;
     }
-    void calm() { auto bad = [](double v) { return !(std::fabs(v) < 1e4); }; if (bad(lp) || bad(dc.s) || bad(bars[0]) || bad(bars[BARS - 1])) { lp = dc.s = 0; for (double& b : bars) b = 0; std::fill(line.begin(), line.end(), 0.f); } for (double* v : { &lp, &dc.s, &bars[0], &bars[1], &bars[2], &bars[3], &bars[4], &bars[5] }) if (std::fabs(*v) < 1e-18) *v = 0; if (loud < 1e-12) loud = 0; }
+    bool sane() const { double sum = std::fabs(lp) + std::fabs(dc.s) + std::fabs(loud) + std::fabs(double(out)); for (double b : bars) sum += std::fabs(b); return sum < 1e5; }
+    void clear() { std::fill(line.begin(), line.end(), 0.f); lp = loud = dc.s = 0; out = 0; for (double& b : bars) b = 0; }
+    void calm() { for (double* v : { &lp, &dc.s, &bars[0], &bars[1], &bars[2], &bars[3], &bars[4], &bars[5] }) if (std::fabs(*v) < 1e-18) *v = 0; if (loud < 1e-12) loud = 0; }
 };
 
 // an impulse between two samples: a sinc under a window, eight samples long, for every thirty-second of a sample
@@ -67,19 +69,21 @@ struct Spindrift : Unit {
     void control(const Block& c) override {
         const float* in = c.in; const bool f = fresh; fresh = false; held = c.held; const double rate = 2 * sr, touch = 1 - in[Touch] * (1 - vel);
         pitch.set(s88m::log2(std::clamp(c.hz * s88m::exp2(in[Tune] / 12.0), 16., .1 * sr)), f); apart.set(in[Second], f); if (std::fabs(pitch.to - pitch.v) < 1e-7) pitch.v = pitch.to;
-        const double hz = hzA = s88m::exp2(pitch.run(.07)), hz2 = hzB = std::clamp(hz * s88m::exp2(apart.run(.12) / 12.0), 16., .12 * sr);
+        const double hz = hzA = s88m::exp2(pitch.run(step(.0046, sr / c.n))), hz2 = hzB = std::clamp(hz * s88m::exp2(apart.run(step(.008, sr / c.n)) / 12.0), 16., .12 * sr);
         const double high = s88m::log2(hz / 261.63), cap = held ? 1e9 : double(in[Release]);
-        tops.set(in[Top], f); tops.run(.1); const double top = std::min(.42 * rate, hz * s88m::exp2(1.2 + 6 * tops.v) * (.5 + .5 * touch) * s88m::exp2(-.35 * std::max(0., high)) + 900 * tops.v);
+        tops.set(in[Top], f); tops.run(step(.0032, sr / c.n)); const double top = std::min(.42 * rate, hz * s88m::exp2(1.2 + 6 * tops.v) * (.5 + .5 * touch) * s88m::exp2(-.35 * std::max(0., high)) + 900 * tops.v);
         auto rings = [&](double t) { return std::min(cap, t * s88m::exp2(-.3 * high)); };
         a.set(hz, rate, rings(in[Ring]), top, in[Stiff], in[Odd] >= .5f, f); b.set(hz2, rate, rings(in[Ring2]), std::min(.42 * rate, top * 1.3), in[Stiff], false, f);
         env.set(in[Attack], in[Decay], in[Sustain], in[Release], sr); if (!held) env.at = 0;
         // what the noise is: dark to bright, and from a steady hiss to a spark now and then, as strong in all
         const double low = std::min(.4 * rate, 260 * s88m::exp2(6.4 * in[Colour])); lpK = step(1 / (TAU * low), rate); hpK = step(1 / (TAU * std::min(.2 * low, .6 * hz)), rate);
-        const double few = s88m::pow(10, -4.2 * in[Grain]); often = few; big = std::min(26., 1 / std::sqrt(few));
+        const double few = std::min(1., s88m::pow(10, -4.2 * in[Grain]) * 96000 / rate), near = step(1 / (TAU * low), 96000); often = few; big = std::min(26., 1 / std::sqrt(few)); // (as many sparks a second at any rate)
         // (a comb with room for the note alone takes in what the length of its ring lets it: made as loud whether it rings long or not)
-        noise.set(1.5 * in[Breath] * in[Breath] * touch / std::sqrt(std::max(.02, 4 * lpK)) * (.35 + .65 * std::min(1., 4 * lpK)), f); pulse.set(double(in[Pulse]) * in[Pulse] * touch, f); inc = hz / rate; ragged = .5 * in[Breath];
+        noise.set(1.5 * in[Breath] * in[Breath] * touch / std::sqrt(std::max(.02, 4 * lpK)) * (.35 + .65 * std::min(1., 4 * near)), f); pulse.set(double(in[Pulse]) * in[Pulse] * touch, f); inc = hz / rate; ragged = .5 * in[Breath];
         bright = in[Strike] * (.35 + .65 * vel); hitK = 1 - s88m::exp(-1 / ((.0006 + .5 / hz) * rate)); grip.set(held ? .5 * in[Grip] * in[Grip] : 0, f);
         meet.set(.12 * in[Meet] * in[Meet] * touch, f); answer.set(.12 * in[Answer] * in[Answer] * touch, f); pass.set(in[Pass], f); mix.set(in[Mix], f); vol.set(in[Volume], f); wide.set(in[Wide], f);
+        // (each comb is in the other, so a value that is no number in one is soon in all of it: then the whole chain is emptied)
+        if (!a.sane() || !b.sane() || !(std::fabs(lp) + std::fabs(hp) + std::fabs(lick) < 1e5)) { a.clear(); b.clear(); left.reset(); right.reset(); lp = hp = lick = hit = 0; for (double& v : tap) v = 0; }
         a.calm(); b.calm(); left.calm(); right.calm(); if (std::fabs(lp) < 1e-18) lp = 0; if (std::fabs(hp) < 1e-18) hp = 0;
         quiet = held || a.loud + b.loud > 2.5e-4 ? 0 : quiet + c.n / sr;
     }
