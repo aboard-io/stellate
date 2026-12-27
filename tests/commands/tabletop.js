@@ -96,6 +96,13 @@ module.exports = (H, assert) => {
       if (n >= A.maxTracks()) return; M.call = async (_what, _spec, slot) => (slot === 1 ? [0, 36, 1, 8.03, 36, 0.5] : slot === 2 ? [4, 38, 0.8] : []); try { await run('printAll'); } finally { M.call = call; }
       const tr = M.song.tracks[n]; assert.equal(tr.mode, 3); assert.equal(tr.patterns[0].notes.length, 3); assert.equal(tr.patterns[0].notes[0].n, 0); assert.deepEqual(window.S88Schema.validate(M.song), []);
     },
+    'tabletop: a thing laid on the piano, carried and taken off, each one Undo, and its pattern given to a track with none'() {
+      const t = M.song.tracks.findIndex(q => q.mode !== 3 && !q.patterns.some(p => p.notes?.length)); if (t >= 0) run('use', { t, preset: 'piano-prepared' }); else run('use', { t: 1, preset: 'piano-prepared' });
+      const slot = now().things.find(q => q.kind === 'piano').slot, lies = () => JSON.stringify(T.at(now(), slot).lies.map(q => q[0])), was = lies(); if (t >= 0) assert(M.song.tracks[t].patterns[0].notes.length > 20);
+      run('lay', { slot, what: 'coin', key: 67, along: 45 }); assert.equal(T.at(now(), slot).lies.length, 3); run('carry', { slot, one: 2, along: 60 }); assert.equal(T.at(now(), slot).lies[2][2], 60);
+      A.undo(); assert.equal(T.at(now(), slot).lies[2][2], 45); A.undo(); assert.equal(lies(), was); A.redo(); A.undo();
+      run('lift', { slot, one: 0 }); assert.equal(T.at(now(), slot).lies.length, 1); assert.deepEqual(window.S88Schema.validate(M.song), []); assert(!C.when('tabletop.lay', { slot: 99, what: 'coin', key: 60, along: 30 }));
+    },
     async 'tabletop: a script sets it up'() {
       const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
       assert.equal(T.value(T.at(now(), 3), 'SPEED'), 12); assert(JSON.parse(T.spec(now(), M.song)).strings.some(q => q[0] === 1 && q[2] === 3));

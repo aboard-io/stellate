@@ -66,6 +66,13 @@ const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is
 };
 const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @type {any} */ t) => pegged(t) && !!T.dial(T.kind(t.kind), 'STRIKES'), wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined, like = pegged) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(like); };
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['tabletop.use', { preset: 'drums' }] : null) };
+const strung_ = (/** @type {any} */ t) => !!T.kind(t.kind).lays, laid_ = (/** @type {any} */ t) => strung_(t) && t.lies.length > 0, LAYS = () => T.THINGS.find((/** @type {any} */ k) => k.lays)?.lays || [];
+const pianos = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, laid_) ? ['tabletop.use', { preset: 'piano-prepared' }] : null) };
+/** a hand on the strings: the engine feels it, and the song does not change @param {string} name @param {any} args @param {(a: any) => number[]} says */
+const hand = (name, args, says) => ({ id: 'tabletop.' + name, args: { ...args, t: 'int?' }, icon, ...pianos, label: () => msg('tabletop-' + name), tip: () => msg('tabletop-' + name + '-tip'),
+  when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.slot == null || !!wheelOf(c, a.t, t => t.slot === a.slot && strung_(t))), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-no-strings')),
+  gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, strung_); return slot == null ? null : { slot, key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; },
+  run: (/** @type {any} */ c, /** @type {any} */ a) => { const i = /** @type {any} */ (M).hosts?.partOf?.(trackOf(c.s, a.t), 0) ?? -1; if (i < 0 || !M.call) return null; M.start?.(); return Promise.resolve(M.call('tabletopHand', i, 0, a.slot, name.toUpperCase(), ...says(a))).then(() => null); } });
 /** the program's genres that have a drummer */
 const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.filter((/** @type {any} */ g) => Object.values(M.band.drumsOf(g.name)).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
 const kept = /** @type {{ of: any, list: any[] }} */ ({ of: null, list: [] });
@@ -100,7 +107,9 @@ C.defs('tabletop', [
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = a.t ?? c.t, p = T.START.find((/** @type {any} */ x) => x.id === (a.preset || 'first')), state = T.state(p, loop(c.s, p.things.some((/** @type {any} */ x) => x.kind === 'tape')));
       if (a.notes) state.from = 'KEYS';
-      const ops = [...strung(c, state), O.set(['tracks', t, 'host'], { id: ID, v: state.v, name: msg('tabletop-title').slice(0, 24), notes: 'KEYS', state })];
+      // (some tables bring something to play. A track that has notes of its own keeps them)
+      const bare = !c.s.tracks[t].patterns?.some((/** @type {any} */ q) => q.notes?.length), riff = p.riff && bare ? [O.set(['tracks', t, 'patterns'], [{ ...E.newPattern('A', p.riff.steps), notes: p.riff.notes.map((/** @type {number[]} */ q) => M.note({ s: q[0], n: q[1], l: q[2], v: q[3], o: q[4] || 0 })) }])] : [];
+      const ops = [...strung(c, state), ...riff, O.set(['tracks', t, 'host'], { id: ID, v: state.v, name: msg('tabletop-title').slice(0, 24), notes: 'KEYS', state })];
       // (one table in a song: it is moved here, not made twice)
       c.s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ k) => { if (k !== t && x.host?.id === ID) ops.unshift(O.set(['tracks', k, 'host'], null)); });
       return ops;
@@ -149,6 +158,12 @@ C.defs('tabletop', [
   act('slide', { slot: 'int', step: 'num', to: 'num', high: 'num?' }, (c, r) => { const t = wheelOf(c); return t?.pins.length ? { slot: t.slot, step: t.pins[0][0], to: t.pins[0][0] + r() * 0.5 } : null; }, wheels),
   act('pins', { slot: 'int', list: 'list' }, () => null, { noGen: true }),
   act('pegs', { wheels: 'any' }, () => null, { noGen: true }),
+  // ---- what lies on a piano's strings
+  act('lay', { slot: 'int', what: 'str', key: 'num', along: 'num' }, (c, r) => ({ slot: slotOf(c, strung_), what: LAYS()[Math.floor(r() * LAYS().length)], key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }), { ...pianos, opts: () => LAYS().map((/** @type {string} */ w) => ({ label: msg('tabletop-lays-' + w), value: w })) }),
+  act('carry', { slot: 'int', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0, key: 40 + Math.floor(r() * 40), along: 20 + Math.floor(r() * 60) }; }, pianos),
+  act('lift', { slot: 'int', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
+  hand('pluck', { slot: 'int', key: 'int', along: 'num', how: 'num?' }, a => [a.key, clamp_(a.along) / 100, clamp_(a.how ?? 60) / 100]),
+  hand('finger', { slot: 'int', key: 'int', along: 'num', press: 'num?' }, a => [a.key, clamp_(a.along) / 100, (a.press === 0 ? 0 : clamp_(a.press ?? 60)) / 100]),
   { id: 'tabletop.pattern', args: { name: 'str', t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-pattern'), tip: () => msg('tabletop-pattern-tip'),
     opts: () => beats().map((/** @type {any} */ g) => ({ label: g.name, value: g.name })),

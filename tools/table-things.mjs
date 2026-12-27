@@ -68,6 +68,8 @@ export function parse(text, name = '') {
     } else if (w === 'pins') { // pins [STEP:HIGH ...]: it holds pegs, and how they stand in a new one
       t.pins = true; if (a.length) t.pegs = a.map(q => q.split(':').map(Number)); if (t.pegs?.some(q => q.length !== 2 || q.some(v => !Number.isFinite(v)))) say('pins STEP:HIGH STEP:HIGH ...');
     }
+    else if (w === 'faces') t.faces = num(0); // faces DEGREES: how it is turned when it is put there
+    else if (w === 'lays') t.lays = a; // lays THIS THAT ...: what one may lay on it, in the engine's order (Put::lies)
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }

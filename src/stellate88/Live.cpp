@@ -508,6 +508,7 @@ void Engine::handleMidi(const MidiEvent& e) {
             case 120: case 123: { // all sound off (now), all notes off (released)
                 if (shared(t) && (playsOn[t] != t || e.d1 == 123)) letGo(t); // (its own keys: another track may hold others on the same instrument)
                 else { releaseTrack(t, e.d1 == 120); std::memset(rt.keys, 0, sizeof rt.keys); }
+                trk[size_t(playsOn[t])].struck.none();
                 for (auto& s : rt.sustained) s = 0;
                 for (bool& c : rt.sostCaught) c = false; // (THE PEDALS)
                 for (int n = 0; n < 128; ++n) { rt.nouts[n] = 0; rt.arpNn[n] = 0; rt.arpBy[n] = 0; }

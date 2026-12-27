@@ -18,7 +18,7 @@ sed -n '/^double tanPi(/,/^}/p' "$src"/Unit.cpp > "$dir"/tan.inc
 c++ -std=c++20 -O2 -ffp-contract=off -D_GLIBCXX_ASSERTIONS \
     -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
     tests/table/native.cpp "$src"/Tabletop.cpp "$src"/Json.cpp \
-    "$src"/Piano.cpp "$src"/FreeReed.cpp "$src"/Brass.cpp \
+    "$src"/Piano.cpp "$src"/PreparedStrings.cpp "$src"/FreeReed.cpp "$src"/Brass.cpp \
     "$dir"/[a-z_]*.o -o "$dir"/check
 "$dir"/check high
 "$dir"/check "$@"

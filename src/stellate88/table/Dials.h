@@ -231,6 +231,15 @@ struct pendulum {
         { "LEVEL", LINEAR, 0.f, 100.f, 64.f },
     };
 };
+struct piano {
+    enum { PEDAL, SOFT, HAMMER, LOUD };
+    static constexpr Dial LIST[] = {
+        { "PEDAL", LINEAR, 0.f, 100.f, 0.f },
+        { "SOFT", LINEAR, 0.f, 100.f, 0.f },
+        { "HAMMER", LINEAR, 0.f, 100.f, 50.f },
+        { "LOUD", EXP, 0.4f, 6.4f, 58.f },
+    };
+};
 struct pipes {
     enum { HEAT, ONE, TWO, THREE, FOUR, SCREEN, KEYS, TUNED, DEGREE, OCTAVE, LEVEL };
     static constexpr Dial LIST[] = {

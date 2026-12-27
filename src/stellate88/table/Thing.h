@@ -22,6 +22,7 @@ constexpr int MOST_STRINGS = 48;
 constexpr int MOST_DIALS = 24;    // that one thing has
 constexpr int MOST_ENDS = 4;      // that go in, and as many that come out
 constexpr int MOST_TOLD = 12;     // numbers a thing tells its picture
+constexpr int MOST_LAID = 12;     // things that lie on one thing
 constexpr int MOST_PINS = 48;     // pegs in one wheel (tools/table-things.mjs has it too)
 
 struct Vec {
@@ -58,6 +59,9 @@ struct Loose {
 
 class World;
 
+enum Touch { PLUCK, FINGER };       // (a finger with no weight is one lifted off)
+constexpr int MOST_MORE = 72;
+
 class Thing {
 public:
     virtual ~Thing() = default;
@@ -88,12 +92,14 @@ public:
 
     // ---- played
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
-    virtual void held(World&, bool) {}               // whether any key is still down
+    virtual void held(World&, bool) {}               // whether any key is still down. Which: World::down
+    virtual void hand(World&, Touch, int, float, float) {} // a hand on its strings: which, how far along 0..1, how hard 0..1
 
     // ---- sound
     virtual void play(World&, const Sound&, Sound&, int) {}
     virtual bool quiet() const { return true; }      // nothing of it would be heard if nothing came in
     virtual int tell(float*) const { return 0; }     // up to MOST_TOLD numbers for its picture
+    virtual int more(uint8_t*, int) const { return 0; } // and up to MOST_MORE small ones, for a thing with many parts
 };
 
 // a toothed wheel that lies flat about a thing's middle (thing.spl's `gear`). Its rim is so many steps long, a sixteenth of the

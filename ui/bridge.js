@@ -158,6 +158,7 @@
 //   sungState() -> {ready, making: [media, ...]}   whether the retuned takes are made
 // The Table and the racks
 //   tabletopHits(table, slot, from, to, bpm, note or -1) -> [at, note, how hard, ...]   what a thing on the Table will strike
+//   tabletopHand(t, slot, thing, 'PLUCK' or 'FINGER', key, how far along 0..1, how hard 0..1) -> bool   a hand on the strings of a thing on the Table
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   fourthTouch(t, slot or module, arbor or -1, radians, mm out) -> bool                           a finger on one of its wheels
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
@@ -941,7 +942,9 @@ function onStatus(raw) {
   if (st.left || M.left?.length) { M.left = st.left || []; M.onLeft?.(M.left); }
   if ((st.grown || 0) !== (M.grown || 0)) { M.grown = st.grown || 0; if (M.grown) M.onGrown?.(M.grown); }
   M.onStatus && M.onStatus(st);
+  for (const f of M.statusTo) f(st);
 }
+M.statusTo = new Set(); // (who else hears each status. A room's window takes itself off as it goes: ui/kit/rack-lamps.js)
 onEvent('s88status', onStatus);
 
 // ------------------------------------------------------------------ the AUDIO track (docs/STELLATE88.md section 44)
