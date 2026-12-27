@@ -28,5 +28,6 @@ await button('Make a variation').tap(); const next=button('Next'); await next.ta
 await lp.getByRole('button',{name:'Play Kick'}).tap(); await frame(page); await step(3).tap(); await next.tap(); await lp.getByRole('button',{name:/^Original/}).tap(); await page.waitForFunction(()=>/Original 1, played/.test(document.querySelector('.lp-guide').textContent),null,{timeout:20000}); await lp.getByRole('button',{name:/^Copy 2/}).tap(); await button('Finish').tap({timeout:20000}); await button('Stop').tap();
 await page.close();
 // on a desk every drum shows its steps
-const wide=await open(await desk(),'pulse'); assert.equal(await wide.locator('.is-drum:not([hidden])').count(),8); await wide.locator('.is-drum').nth(5).locator('.lp-step').nth(2).click(); assert.ok(await ask(wide,({pattern})=>pattern.notes.some(x=>x.n===5&&x.s===2)));
+// (the room stands beside the sidebar: at 1280 the drums' card is too narrow for all of them)
+const wide=await open(await desk({viewport:{width:1440,height:900}}),'pulse'); assert.equal(await wide.locator('.is-drum:not([hidden])').count(),8); await wide.locator('.is-drum').nth(5).locator('.lp-step').nth(2).click(); assert.ok(await ask(wide,({pattern})=>pattern.notes.some(x=>x.n===5&&x.s===2)));
 await done('pulse-phone: pads, paint, strength, lengths, swing, taps, the guide');
