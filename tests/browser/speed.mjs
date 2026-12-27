@@ -1,4 +1,4 @@
-// What the page costs, and what it may cost: node tests/browser/speed.mjs [desk,large,phone] [part of a situation's name]
+// What the page costs, and what it may cost: node tests/browser/speed.mjs [desk,large,phone] [parts of situations' names, with | between]
 // A song of 24 tracks and more than 200 clips is opened, played, scrolled, dragged and changed, and Chromium says what its own
 // thread did for each: ms of script, of style and layout, of painting, of rubbish; the area drawn, and the memory asked for. The
 // phone's processor is made four times slower. It plays with no sound card (silent.mjs).
@@ -101,7 +101,7 @@ async function shape(name) {
   /** times: how many gestures ACT is. 0: it goes on, and is counted by the second. changes: it has to change the song, which is put back */
   const steps = () => page.evaluate(() => S88Doc.history.length);
   const watch = async (what, act, { times = 1, before, after, rest = 250, changes = false } = {}) => {
-    if (only && !what.includes(only)) return;
+    if (only && !only.split('|').some(q => what.includes(q))) return;
     await before?.();
     const written = await steps();
     await page.waitForTimeout(before ? 450 : 100);

@@ -584,12 +584,14 @@ const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 // ---- what is kept from one time to the next. An edit changes a track or two, so the rows of the others stay as they are, with their
 // pictures. The song's parts are never written in: one that is the same thing says the same (ui/os/doc/ops.js)
 let since = 0, besides = [], carried = 0; // (carried: how often a line has moved what a head shows)
-/** a number that is another once something of the song is, but its tracks */
+/** a number that is another once something of the song is, but its tracks, and which patterns each of them plays (patsOf) */
 function restOf(s) {
-  const now = Object.keys(s).filter(k => k !== 'tracks').map(k => s[k]);
+  const all = (x, but) => Object.keys(x).filter(k => k !== but).map(k => x[k]), now = [...all({ ...s, scenes: 0 }, 'tracks'), ...s.scenes.flatMap(q => all(q, 'pats'))];
   if (now.length !== besides.length || now.some((x, i) => x !== besides[i])) { besides = now; ++since; }
   return since;
 }
+/** the patterns that a track plays, a part at a time */
+const patsOf = t => S().scenes.map(q => q.pats[t]).join();
 /** all is made again: other words, or a song that was written in where it is */
 const afresh = () => { besides = []; };
 W.S88L10n.onChange?.(afresh);
@@ -660,12 +662,12 @@ function arrange(box) {
   };
   s.tracks.forEach((tr, t) => {
     const marked = g.marks.has(t), own = kept(rows, 'row' + t, [marked], () => { const cv = h('canvas'); return { cv, row: h('div', { class: 'track', 'data-t': t }, cv) }; }), { row, cv } = own;
-    const held = U.mark?.t === t && !U.bus ? U.mark : null;
-    P.fill(row, [cv, ...marked ? kept(rows, 'marks' + t, [rest, tr, tr.mute, ppb, rh, held?.i, hand.withIt(t), g.marks.free(t), W.S88DawClips.picture.come], () => g.marks.clips(t, ppb, rh))
-      : kept(rows, 'cells' + t, [rest, tr, held?.at, hand.withIt(t)], () => cells(t, began))]);
+    const held = U.mark?.t === t && !U.bus ? U.mark : null, pats = patsOf(t);
+    P.fill(row, [cv, ...marked ? kept(rows, 'marks' + t, [rest, tr, pats, tr.mute, ppb, rh, held?.i, hand.withIt(t), g.marks.free(t), W.S88DawClips.picture.come], () => g.marks.clips(t, ppb, rh))
+      : kept(rows, 'cells' + t, [rest, tr, pats, held?.at, hand.withIt(t)], () => cells(t, began))]);
     heads.push(kept(rows, 'head' + t, headFrom(t, small, rest), () => head(t, small)));
     lanes.push(row);
-    pictures.set('picture' + t, { cv, plain: marked, of: [rest, tr, tr.mute], draw: (from, long) => draw(cv, t, from, long, ppb, rh) });
+    pictures.set('picture' + t, { cv, plain: marked, of: [rest, tr, pats, tr.mute], draw: (from, long) => draw(cv, t, from, long, ppb, rh) });
     if (isKit(t) && kits.has(t)) drumRows(t, wide, ppb, small, put, hits);
     if (!shown.has(t)) return;
     g.X.under(t, wide).forEach(put);
