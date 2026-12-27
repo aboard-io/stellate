@@ -233,3 +233,117 @@ Good usable electronic percussion. A little sterile, but stylistically coherent.
 | 3 | **s1.wav** | **5/10** |
 | 4 | **s3.wav** | **4/10** |
 | 5 | **s2.wav** | **3/10** |
+
+## A second reader
+
+### Findings (worst first)
+
+1. **The Rod modulates nothing on a Fourth Hand track, is hidden on all other tracks, and is a single global scalar in the engine**
+   - Where: `ui/os/core/hosts.js:L520-L523`, `ui/os/core/host-studios.js:L38`, `ui/mod-bar.js:L40-L41`, `ui/mod-bar.js:L59`, `src/stellate88/Process.cpp:L1185-L1219`, `src/stellate88/Mpe.cpp:L454`.
+   - What happens: Clicking *Connect to a control* opens the track's Sound panel and lets you drag the Clockwork Rod chip (`src: 30`) onto controls like `CUTOFF` or `VOICE VOLUME`. In `S88Hosts.studios()`, however, `routes` only forwards routes matching `/^RACK (\d+)$/` against `d.slots`, and Fourth Hand defines `slots: []` (verified via `S88Hosts.expand`: every `src: 30` route is stripped to `OFF`). Even if kept, the Fourth Hand track's own synth patch has `level: 0` (sound comes from `inserts[0].fourth`). Meanwhile `mod-bar.js` hides the Rod chip on every other track, while C++ writes only the *first* rodded Fourth Hand's `rod()` into a single `Engine::rod` read by `exprSources` on all tracks—contradicting `docs/FOURTH-HAND-2.md:L112-L113`.
+   - What should happen: Either expose real modulatable destinations (or allow the Rod chip on tracks that the Fourth Hand plays / make `rod` per-track or assignable across tracks) and ensure `S88Hosts.expand` preserves Rod routes and actually moves audio.
+
+2. **Fast or low-spring hammer cams silently drop 100% of strikes**
+   - Where: `src/stellate88/fourth/Train.h:L290-L310`, `src/stellate88/fourth/Train.h:L437-L446`.
+   - What happens: Verified in the WASM engine (`fourthHits`): a 16-step hammer on an 8-tooth gear (32nd-note roll) with default `spring = 100` produces **0 / 32** strikes; a 16-step hammer on a 16-tooth gear with `spring = 0` produces **0 / 16** strikes. Before the falling hammer reaches `0`, the next step's cam ramp (`rise()`) rises above `hammer[c]`, so `if (top > 0 && hammer[c] <= top)` catches the hammer in mid-air and suppresses every impact.
+   - What should happen: A falling hammer should either clear a cam whose slope is below the drop point or be allowed a dwell/clearance gap at the start of the ramp so normal 16-step rolls and soft springs still strike.
+
+3. **Hammers assigned to a Drums track (and `fourth.print` drum tracks) strike the wrong pads**
+   - Where: `ui/os/core/lab-fourth.js:L51`, `ui/os/core/lab-fourth.js:L302`, `src/stellate88/FourthHand.cpp:L424`, `src/stellate88/Process.cpp:L1216`, `src/stellate88/Engine.cpp:L569`, `src/stellate88/Model.h:L1020-L1027`, `ui/os/app/lab-fourth.js:L53`.
+   - What happens: `fourth.plays` defaults a hammer targeting a `mode: 3` drum track to `note = 36` (and clamps `note` to `12..127`), and `fourth.print` writes GM MIDI notes (`36, 38, 42, 56, 76, ...`). But `postOn` → `noteOn` and pattern playback index drum pads by `padOf(note) = note % pads()` (0-based, not `padOfKey(note)`). On an 8- or 16-pad kit, `36` hits **pad 5** (`36 % 8 == 4`, `36 % 16 == 4`) instead of pad 1 (kick); `fourth.print` maps cowbell (`56`) to pad 1 and block (`76`) to pad 5.
+   - What should happen: Convert drum-track notes through `padOfKey` when posting (or store/allow 0-based pad indices for drum targets, and write 0-based pad numbers in `fourth.print`).
+
+4. **Posted notes from a Bellows or Music Box behind a Clutch, Step wheel, or Oval gear have wrong duration and ignore `SHUT`**
+   - Where: `src/stellate88/fourth/Train.h:L358`, `src/stellate88/fourth/Train.h:L381`, `src/stellate88/FourthHand.cpp:L419-L429`, `src/stellate88/Process.cpp:L1216-L1217`.
+   - What happens: Verified in WASM: a 4-step bellows chord behind a 1-of-4 clutch emits `BREATH` at `2.05` and `SHUT` at `6.01` (`3.96` sixteenths), yet Track 0 holds the posted note from `2.06` to **`18.28` (`16.22` sixteenths—4× too long)**. `Train::step` computes `len` from the long-term average `w.rate[arbor]`, and `posts()` schedules a fixed `ev::OFF` at `on + q.len * s16()`, ignoring `SHUT` completely. The same 4× stretch happens to Music Box notes and `fourth.print` bellows notes (`ui/os/app/lab-fourth.js:L80`) behind any non-even link (`ways()`).
+   - What should happen: For bellows, track active posted chord keys and post `ev::OFF` on `SHUT` (and on stop/reset/rejoin). For pins behind a `ways()` link, derive `len` from the local speed/slope rather than the long-term average rate.
+
+5. **Overlapping same-pitch posted notes cut each other off; live/MIDI/FreeForm crank keys lose the first block of posted notes**
+   - Where: `src/stellate88/Process.cpp:L1197-L1202`, `src/stellate88/Process.cpp:L1216-L1217`, `src/stellate88/Hands.cpp:L58-L75`, `src/stellate88/FourthHand.cpp:L598-L606`.
+   - What happens: Both verified in WASM:
+     - Posting C4 at step 0 (`len: 8`) and C4 at step 4 (`len: 8`) to Track 0 drops to `0.0000` RMS at `1.0 s` (losing `1.0–1.5 s`) because note 1's `postOff` releases all voices on C4, killing note 2—frequent under `lock: CHORD`.
+     - Pressing the crank via `noteOn(t, 0, 100)` (live keyboard, MIDI in, or FreeForm MIDI clip) drops the beat-0 posted note (`0.0000` RMS; only beat 4 sounds) because `fourthAhead` only scans `due[]` and misses `liveQ`, `midi`, and `ffMidiBuf` until `wasHeld` flips on the next block.
+   - What should happen: Reference-count or own-tag posted notes so an older `OFF` does not cut off a newer same-pitch `ON`, and inspect `liveQ`/`midi`/`ffMidiBuf` (or track crank note-on/off offsets) in `fourthAhead`.
+
+6. **`Skin::run()` uses a non-unitary rotation that blows up at high drum pitch / lower sample rates**
+   - Where: `src/stellate88/fourth/Steel.h:L168-L179`, `ui/os/core/lab-fourth.js:L186`.
+   - What happens: The Hammer Pitch slider allows `42–4000 Hz` for Kick and Snare (`Skin`). `Skin::run()` rotates modes by `c = 1 - turn * turn * 0.5, s = turn`, whose magnitude is $\sqrt{1 + \text{turn}^4 / 4} > 1$. Verified in WASM at 16 kHz (one of the engine's supported rates): a single 4000 Hz kick hit grows *louder* after impact (RMS `0.1738` at hit → **`0.5638`, peak `0.8724`** 200–500 ms later) instead of decaying, overwhelming a ringing music box.
+   - What should happen: Use true `cos(turn)`/`sin(turn)` (or normalize `(c, s)` / clamp `turn`) in `Skin::run()`, and give drums a realistic pitch range separate from cymbals/bells.
+
+7. **Drags on the plate, palette, and step row never capture the pointer, so dragging off the iframe/glass leaves the UI and audio braking stuck**
+   - Where: `ui/fourth-hand.js:L264-L269`, `ui/fourth-hand.js:L350-L353`, `ui/kit/step-row.js:L34-L43` (compare `ui/kit/plain.js:L72`, `ui/kit/labs.js:L110`).
+   - What happens: Neither `gesture()` nor `S88StepRow` calls `setPointerCapture(ev.pointerId)`. Because the Fourth Hand room runs inside an iframe (`.fc-studio`), dragging a gear, the weight (right next to the left edge!), a brass wheel, or a stud out of the iframe loses `pointermove`/`pointerup`: `dragging`, `S88Plain.dragging`, and `fourthTouch` braking stay stuck until you click back in or press Escape. Also `stud()` calls `tell(...)` before `gesture()`, so when a second finger cancels the hold, `.fh-value` stays stuck visible.
+   - What should happen: Capture the pointer on `ev.currentTarget` (with `try/catch`) inside `gesture()` and `S88StepRow`, and only show `.fh-value` in `stud()` after `gesture()` returns `true`.
+
+8. **Clicking *Use on Voice* (mounting the Lab onto a track) silently breaks parts targeting that track and immediately flags the Music Box as edited**
+   - Where: `ui/surface.js:L583-L589`, `ui/os/core/hosts.js:L40-L44`, `ui/os/core/lab-fourth.js:L148-L152`, `src/stellate88/Process.cpp:L1214`, `src/stellate88/FourthHand.cpp:L437-L457`.
+   - What happens: Verified via `Hosts.mountOps` + `expand`: if a Lab part plays Track 0 (`voice: 0`) and you click *Use on Voice* (Track 0), `voice: 0` is kept. In the engine, `q.to == t` drops the posted note while `to >= 0` mutes the part's own steel/drum, rendering the part completely silent. In addition, mounting onto a track with existing notes keeps the preset's `came` while `from()` reads the track's pattern, immediately showing the "Edited" badge even before any edit.
+   - What should happen: Clear any `voice === t` when mounting Fourth Hand onto track `t`, and either copy the box's notes into `patterns[0]` (like `keep()`) or update `came` when adopting an existing track's pattern.
+
+9. **Bellows clockwork physics is wrong: the falling board drives the gear train forward, and airflow follows the first wheel instead of the bellows**
+   - Where: `src/stellate88/fourth/Train.h:L312-L319`, `src/stellate88/fourth/Train.h:L449-L464`, `src/stellate88/FourthHand.cpp:L463`, `src/stellate88/FourthHand.cpp:L477`.
+   - What happens: Verified in WASM:
+     - During descent (`x >= down`), `lifts()` returns `slope < 0`, so `turns[m.arbor] -= BOARD * slope` adds **positive forward torque**, accelerating the train ahead of the escapement (`owed` swings from `+0.056` while lifting to **`-0.045`** while dropping). A bellows should dissipate that gravitational energy pushing air through the reeds, not motor the train forward.
+     - `lifts()` also holds the board motionless at the top (`up = 1`) for the entire sounding duration `[turn, turn + len]`, and `flow` reads `train.speed[0]` instead of the bellows' own air/descent. Verified in WASM: a bellows halted mid-breath behind a 1-of-4 clutch drones at steady full volume (`rms = 0.0336` → `0.0333`) for all 3 stopped bars.
+   - What should happen: Only resist the cam on the lifting stroke (`std::max(0., slope)`), let the board descend as air is expelled during the breath, and couple reed `flow` to the bellows' own air reservoir/motion.
+
+10. **Other clockwork physics faults in `Train.h` (`CLUTCH`, mesh friction, zero-rate `ADDER`)**
+    - Where: `src/stellate88/fourth/Train.h:L69-L73`, `src/stellate88/fourth/Train.h:L254-L269`, `src/stellate88/fourth/Train.h:L358`, `src/stellate88/FourthHand.cpp:L47`.
+    - What happens:
+      - `CLUTCH` jumps `slope` discontinuously `0 ↔ 1` into a stiff spring, slamming a stationary output arbor directly onto a spinning driver without slip/engagement ramp.
+      - `ADDER`, `CROSS`, `OVAL`, and `CLUTCH` links add **zero** sliding/mesh friction (`WASTE` is only applied to `TEETH` and `CHAIN`).
+      - Counter-rotating equal inputs into an `ADDER` (verified: `ka: 0.5, kb: -0.5`, `rate: 0`) hit `std::max(1e-3, w.rate[arbor])`, producing 16,000-sixteenth note lengths if anything triggers, and negative net rates reverse cam `edge()` lead.
+    - What should happen: Apply mesh/pin friction (`WASTE`) to `ways()` and `ADDER` links, smooth clutch engagement/release over a short angle, and guard zero/negative `rate` when computing note lengths and cam lead.
+
+11. **The step grid inside the Hammer and Bellows card has invisible cell borders**
+    - Where: `ui/kit/plain.css:L14` vs `ui/kit/step-row.css:L3`; visible in `docs/fourth/hammer.jpg`, `docs/fourth/rack.jpg`, `docs/fourth/phone.jpg`.
+    - What happens: `.pl button { border: 0 }` (specificity `0,1,1`) beats `.lp-step { border-right/border-bottom: 1px solid ... }` (specificity `0,1,0`) inside `<div class="pl fh">`. Empty steps merge into blank white/grey blocks with only `1`, `5`, `9`, `13` visible, so a first-time user cannot see where steps 2–4 or 6–8 are to tap them.
+    - What should happen: Raise specificity in `step-row.css` (or scope `.pl .lp-step`) so cell borders render cleanly inside `.pl`.
+
+12. **Card clipping and touch-scroll hijacking at `390x844` (and clipping at `1440x900`)**
+    - Where: `ui/fourth-hand.css:L40-L56`, `ui/fourth-hand.css:L73-L83`, `ui/kit/step-row.js:L34-L43`, `ui/kit/step-row.css:L2-L3`; visible in `docs/fourth/hammer.jpg` and `docs/fourth/phone.jpg`.
+    - What happens: At `1440x900`, the Hammer card cuts off *Pitch* mid-slider with *Damping*, *Hammer spring*, *Clear*, and *Remove* hidden below the fold with no scroll indicator. At `390x844`, the top bars + 2-row palette take ~42% of screen height; opening the Hammer card leaves a ~160 px bench slit and shows only the 11 drum buttons + half a step row, hiding *What it plays*, *Teeth*, *Steps*, *Pitch*, and *Remove*. Worse, `S88StepRow` sets `touch-action: none` + `e.preventDefault()` on `pointerdown` without `S88Hold.over`, so swiping vertically over the step row to scroll the card paints steps or alters velocity instead of scrolling.
+    - What should happen: Route touch drags on `S88StepRow` inside a scrollable container through `S88Hold.over` (as `S88Plain.valued` does), make the Hammer body picker more compact/collapsible on narrow screens, and compact the phone header/palette so the bench and card remain usable.
+
+13. **First-time user discoverability traps: tiny blue caps, small weight hit area, misleading tooltips, and duplicate song buttons**
+    - Where: `ui/fourth-hand.js:L246-L250`, `ui/fourth-hand.js:L285-L308`, `ui/fourth-hand.js:L327-L332`, `ui/fourth-hand-card.js:L76-L82`, `ui/locales/en/studio.ftl:L6797`, `ui/locales/en/studio.ftl:L6853`; visible in `docs/fourth/desk.jpg` and `docs/fourth/phone.jpg`.
+    - What happens:
+      - `hit()` only moves a part within `r = 2.6 mm` of its blue center cap; dragging the brass gear body brakes/spins it instead, yet the bottom hint (*"Drag a part until its teeth mesh"*) never says to drag the blue cap, and `fourth-do-place-tip` still wrongly says *"The parts it drives move with it"* (they actually stay put).
+      - `hit()` uses `r = 4 mm` for the weight even though heavy weights are up to `19 mm` tall (`w.h`), so grabbing the top or bottom of the weight pans the plate instead of winding it.
+      - Dragging a 2nd Music Box or Rod from the palette shows a valid white snap ghost and rate readout (`carry()` never checks `Pl.LIMIT[kind]`), then rejects on drop.
+      - *Use on Voice* (replaces current track) sits right above *Add to song ▾* (adds a new track) with no explanation of the difference; *Edit notes* from the Lab silently creates a brand-new track whose edits do not affect the Lab.
+      - Dragging a Chain's far end (`HANDS.to`) drags all downstream parts with it and silently freezes whenever any downstream part clashes.
+    - What should happen: Hit-test the weight's full rectangle (`w.w × w.h`), mention blue caps in the hint and fix `fourth-do-place-tip`, check `Pl.LIMIT[kind]` at the start of `carry()`, and label/clarify *Edit notes* from the Lab and *Use on Voice* vs *Add to song*.
+
+14. **Duplicated note-list editor and 12-TET lock logic (plus `cross` absent from all SPL starts)**
+    - Where: `ui/fourth-hand-card.js:L111-L127`, `ui/os/app/lab-fourth.js:L23-L32`, `src/stellate88/FourthHand.cpp:L382-L395`, `ui/os/core/fourth-starts.js`.
+    - What happens:
+      - Plain view (and a Rack's More view) implements its own raw `<input type="number">` / `<select>` note table (`listed()`), which also omits bellows note length `l` (hardcoding `4` on add with no way to edit it).
+      - `drawn()` in `app/lab-fourth.js` and `locked()` in `FourthHand.cpp` re-implement 12-TET scale/chord quantization instead of using `S88Lock` / track locks, ignoring microtonal/non-12-TET scales.
+      - While `S88Hold`, `S88Pinch`, `S88Plain.range`/`choice`/`menu`, and the extracted `S88StepRow` are properly shared, none of the 10 SPL presets in `ui/spl/clockworks/` demonstrates the Step wheel (`cross`).
+    - What should happen: Reuse `S88Plain.range` / `S88LabKit.stepper` (and expose `l` for bellows) in Plain view, align lock snapping with `S88Lock`, and include a `cross` in at least one SPL start.
+
+---
+
+### Owner's wishes
+
+- **Much more space, broader palette, more drums & cymbals, things to look at; ≤ 10 mechanisms**: **Met** (256×128 mm bench, 10 mechanisms, 11 struck bodies with rich animation; minor note: `cross` is missing from all presets, and fast hammer cams drop hits—#2).
+- **All instruments assignable to the workstation's other instruments**: **Partly** (UI, tags, track move/remove remapping, and "New instrument…" work, but drum-track pad indexing is wrong—#3, clutch/bellows posted durations are 4× off—#4, overlapping/live-crank posted notes fail—#5, *Use on Voice* creates silent self-loops—#8, and the Rod modulates nothing on its track—#1).
+- **One music box, with a small badge when changed**: **Partly** (1-box limit, badge, and restore work in Lab and Track, but *Use on Voice* triggers a false "Edited" badge immediately—#8, and dragging a 2nd box from the tray shows a misleading valid preview—#13).
+- **Limits to scale and chord, reacting to the song's chord tools, no chord mechanism of its own**: **Met** (chord cam retired; `OFF`/`SCALE`/`CHORD` react dynamically to song key/scale/chords; minor: 12-TET only—#14).
+- **Fills the space of a desk and works well on a phone**: **Partly** (fills desk well, zoom/pan works, but step-row borders are invisible—#11, card clips & touch-scroll is blocked by `S88StepRow` on phone—#12, and dragging off the iframe freezes—#7).
+- **Shared components, content in SPL, ordinary note editor**: **Partly** (`S88Hold`, `S88Pinch`, `S88Plain`, `S88StepRow`, SPL starts in `ui/spl/clockworks/`, and track pattern 0 in the ordinary note editor are in place; Plain/Rack view still uses a custom `<input>` note list—#14, and Lab *Edit notes* silently forks a new track—#13).
+- **Earlier fault ("can't start/wind; gears won't reconnect, jerk around")**: **Partly** (Play/weight-wind and `lifted`+`joined` re-meshing with hysteresis work well in tests and probes, including stacked `on:` gears; however, the tiny `4 mm` weight hit circle, `2.6 mm` blue-cap-only gear drag target—#13, and missing `setPointerCapture` off-iframe freeze—#7 still cause frustrating failures by hand).
+
+---
+
+### What was checked
+
+- **Run / computed**:
+  - `node tools/fourth-starts.mjs --check`, `node tests/fourth-teeth.test.mjs`, `node tools/test.mjs "/^fourth/"` (13/13 passed), `node tests/fourth-hand.test.mjs` (9/9 passed), `node tests/rack-fourth-whole.test.mjs` (6/6 passed).
+  - Targeted headless JS + WASM engine probes testing: `S88Hosts.expand` with Rod routes; `Hosts.mountOps` self-voice & badge; Hammer → Drums track `note=36` vs `note=0`; `Skin` at `hz=4000` across `48 / 44.1 / 22.05 / 16 / 8 kHz`; Bellows on 1-of-4 clutch (posted duration + own reeds during dwell + downward torque `owed`); 16-step fast/low-spring hammer cams (`0/32` and `0/16` strikes); overlapping same-pitch posted notes; stop mid-posted-note (verified clean); live `noteOn` crank first-block posted note; `S88SongSpl` save/reload round-trip (verified clean); `track.move`, `track.remove`, `track.duplicate` voice remapping (verified clean); zero-rate `ADDER`; `S88Doc.provisional().cancel()` listener notification; and `Pl.fit`/`Pl.lifted`/`Pl.joined` reconnection + jitter checks.
+- **Read only** (not executed in a live browser or native C++ build):
+  - Native C++ test `tests/s88fourth.cpp` (`build/s88fourth` was not present; audio-thread allocation/lock safety was verified by reading `FourthHand.cpp`, `Train.h`, `Steel.h`, `UnitFourth.cpp`, and `Process.cpp`).
+  - Browser tests (`tests/browser/fourth-hand.mjs`, `tests/browser/fourth-hand-track.mjs`), screenshots (`docs/fourth/desk.jpg`, `docs/fourth/hammer.jpg`, `docs/fourth/phone.jpg`, `docs/fourth/rack.jpg`), and all UI/CSS/core JS/C++ files in the `origin/next...HEAD` diff.
+
+**NOT READY**
