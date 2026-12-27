@@ -50,6 +50,6 @@ for (const id of ids) {
   for (let b = 0; b < n; ++b) { while (todo.length && todo[0][0] <= b * BLOCK / RATE) { const [, what, key, v] = todo.shift(); e.call(what, t, key, v); } const x = e.stereo(BLOCK / RATE); l.set(x.l, b * BLOCK); r.set(x.r, b * BLOCK); }
   const fade = Math.round(RATE * 0.4); for (let i = 0; i < fade; ++i) { const g = i / fade; l[l.length - 1 - i] *= g; r[r.length - 1 - i] *= g; }
   let peak = 0, sum = 0; for (const x of [l, r]) for (const v of x) { peak = Math.max(peak, Math.abs(v)); sum += v * v; } const db = x => (20 * Math.log10(x + 1e-9)).toFixed(1).padStart(6);
-  if (!(peak > 0.01)) throw new Error(id + ' made no sound'); writeFileSync(OUT + id + '.wav', wav(l, r)); console.log(id.padEnd(11), (l.length / RATE).toFixed(1) + ' s, peak', db(peak), 'dB, all through', db(Math.sqrt(sum / l.length / 2)), 'dB' + (peak > 1 ? ': over the top, and cut' : ''));
+  if (!(peak > 0.01)) throw new Error(id + ' made no sound'); writeFileSync(OUT + id + '.wav', wav(l, r)); if (!JSON.stringify(song.tracks[t]).includes('"SAMPLE"')) writeFileSync(OUT + id + '.wav.synthetic', ''); // (no recording in it: it may be given to others to hear) console.log(id.padEnd(11), (l.length / RATE).toFixed(1) + ' s, peak', db(peak), 'dB, all through', db(Math.sqrt(sum / l.length / 2)), 'dB' + (peak > 1 ? ': over the top, and cut' : ''));
 }
 process.exit(0);
