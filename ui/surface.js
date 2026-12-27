@@ -746,13 +746,17 @@ function address() {
 // ---- where one is in a place, written once it has been the same for a moment. An address that was followed stays as it was
 // given until a hand moves something: it may say more than a small window can show
 let looked = '', landed = null, stirred = -999;
-for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
+for (const e of ['wheel', 'touchmove', 'scroll']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
+let settledAt = 0;
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (landed && ready) landed.now ??= '#' + Where.join(here()); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
-function settled() {
-  if (document.hidden || still || waiting || sought || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
+function settled(at) {
+  if (at - settledAt < 120) return;
+  settledAt = at;
+  if (still || waiting || sought || !S88Surface.whole || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
-  if (now !== looked) { looked = now; return; }
+  if (now !== looked) { looked = now; return true; }
   if (landed) {
     landed.now ??= now;
     if (landed.now === now) return;
@@ -761,7 +765,6 @@ function settled() {
   if (location.hash === now || decodeURI(location.hash) === now) return;
   try { history.replaceState(history.state, '', now); } catch { /* (a page that may not) */ }
 }
-setInterval(settled, 125);
 /** a room that has moved on to another thing is called by the name of that */
 function named() {
   const id = shown(), name = id === room.id ? room.name : B.get(id).name;
@@ -837,7 +840,7 @@ function visit(address) {
 }
 function seek(address) {
   // (a song or a sound that came in the address)
-  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => settled()); return true; }
+  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => W.S88Frames.stir()); return true; }
   const q = Where.split(address || ''), at = decodeURIComponent(q.at);
   let id = decodeURIComponent(q.place);
   if (/\/in$/.test(id)) {
@@ -1198,8 +1201,6 @@ addEventListener('scroll', () => { if (gliding && resting) settle(); }, true);
 
 let kept = false, taking = false;
 function frame() {
-  requestAnimationFrame(frame);
-  if (document.hidden) return;
   // (Keep take is there once there is something to keep)
   const fresh = A.capture.fresh();
   if (fresh !== kept || g.recording() !== taking) { kept = fresh; taking = g.recording(); bar(); }
@@ -1379,7 +1380,7 @@ async function start() {
   still = false;
   S88Surface.ready = ready = true;
   address();
-  frame();
+  W.S88Frames.each(frame); W.S88Frames.each(settled);
   W.S88L10n.onChange(renew);
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
   W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)

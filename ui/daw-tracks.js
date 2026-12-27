@@ -53,7 +53,7 @@ function turn() {
   if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from, at: r.to }); }
   was = bar;
 }
-setInterval(turn, 60); // (a page that is hidden draws nothing, and its song goes on)
+M.statusTo.add(turn); addEventListener('pagehide', () => M.statusTo.delete(turn)); // (a page that is hidden draws nothing, and its song goes on)
 function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('transport.loopBars', range()); }
 
 // ======================================================================= a head
@@ -656,9 +656,11 @@ function peak(at) {
   if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
   return (at.startsWith('group') ? M.status?.groups?.[at.slice(5)]?.peak : M.meters[at]) || 0;
 }
+/** the meters, and what the song moves by itself. Whether a meter has some way to fall */
 function frame() {
   turn();
   const on = g.playing(), fresh = on && !ran, now = performance.now();
+  let falling = false;
   ran = on;
   for (const e of document.querySelectorAll('.lvl')) {
     const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, had = heights.get(e), was = had && had.up.parentNode === e ? had : parted(e);
@@ -669,8 +671,10 @@ function frame() {
     if (fresh) e.classList.remove('over');
     if (loud >= 1) e.classList.add('over');
     was.at = v >= was.top ? now : was.at; was.v = v; was.top = top; heights.set(e, was);
+    if (top > 0) falling = true;
   }
   if (on && !W.S88Plain.dragging) follow();
+  return falling;
 }
 /** The faders and the pans go where their lines go. It is only seen: what a hand set is in the song, and is shown again when it stops */
 const gone = new WeakMap();

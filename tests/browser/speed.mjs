@@ -24,14 +24,12 @@ const LIMITS = {};
 const SCRIPT = /^(FunctionCall|EvaluateScript|v8\.|V8\.|TimerFire|FireAnimationFrame|FireIdleCallback|EventDispatch|HandlePostMessage|RunMicrotasks|ParseHTML|XHR|ResourceReceive|IntersectionObserver)/;
 const LAYOUT = /^(UpdateLayoutTree|Layout|HitTest|ScheduleStyleRecalculation|InvalidateLayout)$/, PAINT = /^(PrePaint|Paint|PaintImage|Layerize|Commit|UpdateLayer|Decode Image)$/, GC = /^(MinorGC|MajorGC|V8\.GC)/;
 const sort = name => GC.test(name) ? 'gc' : LAYOUT.test(name) ? 'layout' : PAINT.test(name) ? 'paint' : SCRIPT.test(name) ? 'script' : '';
+const threadOf = e => e.pid + '.' + e.tid;
 /** what the page's own thread did: each piece of time belongs to the innermost thing that has a sort */
-function read(events) {
-  const key = e => e.pid + '.' + e.tid, main = events.filter(e => e.name === 'FireAnimationFrame' || e.name === 'Layerize' || e.name === 'PrePaint' || e.name === 'EventDispatch').map(key), counts = {};
-  for (const k of main) counts[k] = (counts[k] || 0) + 1;
-  const mine = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || events.filter(e => e.name === 'FunctionCall').map(key)[0];
+function read(events, mine) {
   const sum = { script: 0, layout: 0, paint: 0, gc: 0 }, stack = [];
   let longest = 0, long = 0, frames = 0, paints = 0, freed = 0, tasks = 0;
-  const all = events.filter(e => key(e) === mine && e.ph === 'X').sort((a, b) => a.ts - b.ts || (b.dur || 0) - (a.dur || 0));
+  const all = events.filter(e => threadOf(e) === mine && e.ph === 'X').sort((a, b) => a.ts - b.ts || (b.dur || 0) - (a.dur || 0));
   for (const e of all) {
     const ms = (e.dur || 0) / 1000;
     if (e.name === 'RunTask') { longest = Math.max(longest, ms); if (ms > 50) ++long; ++tasks; continue; }
@@ -71,7 +69,7 @@ async function shape(name) {
     new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) window.PRESSED.push(e.duration); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
   });
   await page.goto(home('#song'));
-  await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 25000 });
   const [tracks, clips] = await page.evaluate(grow);
   assert.ok(tracks === 24 && clips >= 200, tracks + ' tracks, ' + clips + ' clips');
   // (the rehearsal of the sounds, and all that a start leaves for later, is over)
@@ -83,6 +81,23 @@ async function shape(name) {
   const heap = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'JSHeapUsedSize').value;
   const looksAt = async () => { layers = []; await cdp.send('LayerTree.enable'); await page.waitForTimeout(60); await cdp.send('LayerTree.disable'); return new Map(layers.map(l => [l.layerId, l])); };
 
+  const START = { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8'], excludedCategories: ['*'] } };
+  const traced = async act => {
+    const events = [], more = e => events.push(...e.value);
+    cdp.on('Tracing.dataCollected', more);
+    const t0 = Date.now();
+    await cdp.send('Tracing.start', START);
+    await act();
+    const over = new Promise(done => cdp.once('Tracing.tracingComplete', done));
+    await cdp.send('Tracing.end');
+    const secs = (Date.now() - t0) / 1000;
+    await over;
+    cdp.off('Tracing.dataCollected', more);
+    return { events, secs };
+  };
+  // (the page's own thread: it says so once. The sound has threads of its own)
+  const own = threadOf((await traced(() => page.evaluate(() => console.timeStamp('S88')))).events.find(e => e.name === 'TimeStamp'));
+
   /** times: how many gestures ACT is. 0: it goes on, and is counted by the second. changes: it has to change the song, which is put back */
   const steps = () => page.evaluate(() => S88Doc.history.length);
   const watch = async (what, act, { times = 1, before, after, rest = 250, changes = false } = {}) => {
@@ -90,20 +105,11 @@ async function shape(name) {
     await before?.();
     const written = await steps();
     await page.waitForTimeout(before ? 450 : 100);
-    const were = await looksAt(), events = [], more = e => events.push(...e.value);
+    const were = await looksAt();
     await page.evaluate(() => { window.PRESSED.length = 0; });
-    cdp.on('Tracing.dataCollected', more);
-    const held = await heap(), t0 = Date.now();
-    await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'v8'], excludedCategories: ['*'] } });
-    await act();
-    if (times) await page.waitForTimeout(rest);
-    const over = new Promise(done => cdp.once('Tracing.tracingComplete', done));
-    await cdp.send('Tracing.end');
-    const secs = (Date.now() - t0) / 1000;
-    await over;
-    cdp.off('Tracing.dataCollected', more);
+    const held = await heap(), { events, secs } = await traced(async () => { await act(); if (times) await page.waitForTimeout(rest); });
     if (process.env.TRACE) writeFileSync(process.env.TRACE, JSON.stringify(events));
-    const r = read(events), kept = await heap(), now = await looksAt(), pressed = await page.evaluate(() => Math.max(0, ...window.PRESSED));
+    const r = read(events, own), kept = await heap(), now = await looksAt(), pressed = await page.evaluate(() => Math.max(0, ...window.PRESSED));
     if (process.env.PICTURES) await page.screenshot({ path: join(process.env.PICTURES, name + '-' + what.replace(/\W+/g, '-') + '.png'), scale: 'css' });
     // (a tile is 256 by 256, but for a layer that is small enough to be one)
     let area = 0;
@@ -150,9 +156,9 @@ async function shape(name) {
   const shell = s => page.evaluate(s => S88App.nav.shell(s), s);
 
   await shut(); await wait(500);
-  await watch('idle, the song', () => wait(1500), { times: 0 });
-  await watch('idle, the notes', () => wait(1200), { times: 0, before: () => visit('t2.notes') });
-  await watch('idle, a sound', () => wait(1200), { times: 0, before: () => visit('t2.sound') });
+  await watch('idle, the song', () => wait(3000), { times: 0 });
+  await watch('idle, the notes', () => wait(3000), { times: 0, before: () => visit('t2.notes') });
+  await watch('idle, a sound', () => wait(3000), { times: 0, before: () => visit('t2.sound') });
   for (const [what, at] of [['the song', ''], ['the notes', 't2.notes'], ['a sound', 't2.sound'], ['the mixer', 'mix']]) {
     await watch('playing, ' + what, () => wait(1800), { times: 0, before: async () => { if (at) await visit(at); else await shut(); await play(true); await wait(500); }, after: () => play(false) });
   }

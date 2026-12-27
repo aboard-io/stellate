@@ -6,6 +6,7 @@
   "kit/icons.js",
   "kit/keybed.js",
   "kit/typed.js",
+  "kit/frames.js",
   "kit/plain.js",
   "kit/hint.js",
   "kit/hold.js",
