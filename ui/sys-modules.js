@@ -43,7 +43,7 @@ function studioBadge(id) {
   if (s === 'melody') return 'MELODY';
   if (s === 'mix') return 'MIX';
   if (s === 'cubes') return 'CUBE';
-  if (['dub-cartridge', 'perform-desk', 'synth-drop-lab', 'harmony-lab', 'tonnetz-lattice', 'chord-compass', 'pocket-canvas', 'bandstand-live'].includes(s)) return 'SDK';
+  if (['dub-cartridge', 'perform-desk', 'synth-drop-lab', 'harmony-lab', 'tonnetz-lattice', 'chord-compass', 'bandstand-live'].includes(s)) return 'SDK';
   if (['acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast'].includes(s)) return 'RACK';
   return 'THEORY';
 }

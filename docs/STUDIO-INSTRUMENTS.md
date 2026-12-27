@@ -60,8 +60,7 @@ A macro is several knobs on one of the twelve.
 ## Which studios
 
 Instruments now: every rack file; the Drone Lab; STELLATE 85; ACID and PULSE; and, on a page of their own,
-Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Pocket
-Canvas, Tonnetz, Harmony Lab, Cubes, Chords, Melody Room.
+Drum and Bass, Dub Cartridge, Perform Desk, Synth Drop Lab, Bandstand, Tonnetz, Harmony Lab, Cubes, Chords, Melody Room.
 
 Those last ones work on a small song of their own. The song plays what was left there: its tracks and patterns, at this
 song's tempo. What a studio makes as it runs (the falling balls, the cells) sounds here only once it has written notes.
