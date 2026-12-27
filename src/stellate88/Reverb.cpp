@@ -384,9 +384,9 @@ void Echo::process(const float* inL, const float* inR, float* outL, float* outR,
         }
         const double wow = sin2pi(wowPh[0]) * (type == FX_TAPE ? 0.75 : 1.0) + (type == FX_TAPE ? 0.25 * sin2pi(wowPh[1]) + 0.3 * drift : 0.0);
         const double fl = sin2pi(flPh[0]) + 0.4 * sin2pi(flPh[1]);
-        const double off = wowD * (1 + wow) + flD * (1 + fl), d = now + off;
+        const double sway = wowD * (1 + wow), flutter = flD * (1 + fl), d = now + sway + flutter; // (added in this order, as the microcode's ECHO adds them: another rounds otherwise)
         const float past = type != FX_TAPE && stand.two() ? stand.old() : 0.f;
-        const auto head = [&](int c) { const float x = dl[c].tap(d); return past > 0 ? x + (dl[c].tap(old + off) - x) * past : x; };
+        const auto head = [&](int c) { const float x = dl[c].tap(d); return past > 0 ? x + (dl[c].tap(old + sway + flutter) - x) * past : x; };
         if (type == FX_PINGPONG) {
             const float mono = (inL[i] + inR[i]) * 0.5f;
             const float l = tape(head(0), 0), r = tape(head(1), 1);
