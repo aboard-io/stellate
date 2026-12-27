@@ -1,7 +1,7 @@
 // TURNSTILE's panel (ui/kit/classic-lay.js, classic-hands.js): cream tiles and oxblood iron. Four oscillators, each with a colour, stand at the
 // key each sounds; every way leads to the one gate, which is the filter, as wide as it is open now, as the engine says. A new key opens it
 // for all of them. An oscillator is carried to another key by hand, which is its octave and its pitch, and it is heard on the way; the gate
-// is taken by hand too: across is the cutoff, up is the emphasis. The keys that are lit are the ones held. (docs/CLASSICS.md)
+// is taken by hand too: across is the cutoff, up is the peak: the handle goes where the hand goes. The keys that are lit are the ones held. (docs/CLASSICS.md)
 (function (root) {
 'use strict';
 const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, TILE = '#e6dfcb', BOX = '#5e1a17', INK = '#2c1a14', PALE = 'rgba(250, 240, 220, 0.95)', AMBER = '#ffb245', CREAM = '#f3ecd8', COLOUR = ['#c0392b', '#c27c0e', '#2f7d4f', '#7a4b9e'], KEY = { as: 'key' };
@@ -26,8 +26,14 @@ function alive(box, track, face, hand, G) {
   const grips = ones.map((el, i) => h.grip(el, { name: msg('panel-oscillator', { n: i + 1 }), says: () => root.S88.noteName(base[i] + whole(i)), note: 60, home: { ['octave' + (i + 1)]: 2, ['freq' + (i + 1)]: 0 },
     also: () => (h.val['mix' + (i + 1)] > 0.02 ? {} : { ['mix' + (i + 1)]: 0.7 }), free: { k: 'freq' + (i + 1), grab: () => { held = i; return { from: whole(i), out: fine(off(i)) }; }, move: (was, dx) => apart(i, far(i, Math.round(was.from + dx / D.KEY)), was.out), key: (across, up) => apart(i, far(i, whole(i) + (up ? 12 * up : across)), fine(off(i))), done: () => { held = -1; now = ''; } } }));
   /** where each hangs: under its key, and beside or under the others that are there */
-  const places = at => { const ex = at.map(keyX), order = [0, 1, 2, 3].sort((a, b) => ex[a] - ex[b] || a - b), xy = ex.map(x => [x, D.ONE]); let end = -99; const row = [];
-    for (const i of order) { const x = Math.max(ex[i], end + D.NEXT); row.push(x); end = x; } const over = order.reduce((s, i, j) => s + row[j] - ex[i], 0) / 4; order.forEach((i, j) => { xy[i] = [Math.max(24, Math.min(D.w - 24, row[j] - over)), D.ONE + (D.FALL && j % 2 ? D.FALL : 0)]; }); const low = Math.min(...xy.map(p => p[0]) ); order.forEach((i, j) => { if (j) xy[i][0] = Math.max(xy[i][0], xy[order[j - 1]][0] + D.NEXT * 0.9); }); const past = Math.max(0, xy[order[3]][0] - (D.w - 24)); if (past && low > 24 + past) order.forEach(i => { xy[i][0] -= past; }); return xy; };
+  const places = at => {
+    const lo = 24, hi = D.w - 24, order = [0, 1, 2, 3].sort((a, b) => keyX(at[a]) - keyX(at[b]) || a - b), x = order.map(i => keyX(at[i]));
+    // (those on one key stand to both sides of it, and nobody outside the drawing)
+    const groups = []; for (const q of x) { groups.push({ at: q, n: 1 }); for (;;) { const b = groups[groups.length - 1], a = groups[groups.length - 2]; if (!a || b.at - a.at >= D.NEXT * (a.n + b.n) / 2) break; groups.splice(-2, 2, { at: (a.at * a.n + b.at * b.n) / (a.n + b.n), n: a.n + b.n }); } }
+    let j = 0; for (const g of groups) for (let k = 0; k < g.n; ++k) x[j++] = g.at + D.NEXT * (k - (g.n - 1) / 2);
+    for (let k = 0; k < 4; ++k) x[k] = Math.max(x[k], lo, k ? x[k - 1] + D.NEXT : lo); for (let k = 3; k >= 0; --k) x[k] = Math.min(x[k], hi, k < 3 ? x[k + 1] - D.NEXT : hi);
+    const xy = []; order.forEach((i, k) => { xy[i] = [x[k], D.ONE + (D.FALL && k % 2 ? D.FALL : 0)]; }); return xy;
+  };
   /** HAS: the keys the four have; how loud each is, how open the gate is and how loud it is beyond */
   function draw(has, mix, open, loud, down) {
     const other = has.some((n, i) => n !== base[i]); base = has; if (other) grips.forEach(x => x.tell()); const at = has.map((n, i) => n + whole(i)), key = [has, at, mix.map(v => v.toFixed(2)), open.toFixed(3), loud.toFixed(2), down].join('|'); if (key === now) return; now = key; const xy = places(at), half = Math.max(2, reach * open);
@@ -35,7 +41,7 @@ function alive(box, track, face, hand, G) {
     leaves.forEach((e, i) => put(e, { x: i ? GATE + half : GATE - half - LEAF })); put(out, { d: `M${GATE - half},${SILL + 5}H${GATE + half}L${GATE + half * 1.5 + 14},${D.h}H${GATE - half * 1.5 - 14}Z`, opacity: Math.min(1, loud).toFixed(2) });
     for (const n of lit) keys.get(n)?.classList.remove('is-down'); lit = down ? [...new Set(has.filter((_, i) => mix[i] > 0.02))] : []; for (const n of lit) keys.get(n)?.classList.add('is-down');
   }
-  function stand() { const e = 14 + 0.73 * D.LIFT * h.val.emphasis; posts.forEach((p, i) => { const x = GATE + (i ? 1 : -1) * (LEAF + 6); put(p, { d: `M${x - 7},${SILL + 14}V${SILL - 6}L${x},${SILL - e}L${x + 7},${SILL - 6}V${SILL + 14}Z` }); }); put(gate, { transform: `translate(${GATE + 12 + (reach - 12) * wide(h.val.cutoff)},${SILL + D.FOOT - 0.1 * e})` }); g.tell(); grips.forEach(x => x.tell()); now = ''; }
+  function stand() { const e = 14 + 0.73 * D.LIFT * h.val.emphasis; posts.forEach((p, i) => { const x = GATE + (i ? 1 : -1) * (LEAF + 6); put(p, { d: `M${x - 7},${SILL + 14}V${SILL - 6}L${x},${SILL - e}L${x + 7},${SILL - 6}V${SILL + 14}Z` }); }); put(gate, { transform: `translate(${GATE + 12 + reach * wide(h.val.cutoff)},${SILL + D.FOOT - D.LIFT * h.val.emphasis})` }); g.tell(); grips.forEach(x => x.tell()); now = ''; }
   const mixOf = () => [1, 2, 3, 4].map(i => 0.5 * h.val['mix' + i]), still = () => draw(held < 0 ? [60, 60, 60, 60] : base, mixOf(), Math.max(0, Math.min(1, wide(h.val.cutoff))), 0, false);
   stand(); still();
   const see = () => {
