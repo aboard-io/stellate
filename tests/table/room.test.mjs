@@ -34,7 +34,7 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     for (const [k, w] of [['horn', 0], ['keys', 1], ['drum', 2]]) {
       const e = await play(trio({ ...Object.fromEntries(['horn', 'keys', 'drum'].filter(x => x !== k).map(x => [x, { mute: 1 }])) })); const loud = [0, 0, 0];
       alone[k] = e.render(1.2); for (let i = 0; i < 6; ++i) { e.render(0.1); e.status().tabletop.things.forEach((q, j) => { loud[j] = Math.max(loud[j], q[0]); }); }
-      assert(loud[w] > 0.01, k + ' sounds'); loud.forEach((v, i) => { if (i !== w) assert(v < loud[w] * 0.1, `${k} alone, and thing ${i} is at ${v}`); });
+      assert(loud[w] > 0.01, k + ' sounds'); loud.forEach((v, i) => { if (i !== w) assert(v < loud[w] * (i === 1 ? 0.35 : 0.01), `${k} alone, and thing ${i} is at ${v}`); });
       assert(rms(alone[k]) > 0.003, k + ' on its strip: ' + db(rms(alone[k])));
     }
   });
@@ -46,7 +46,7 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
   const heard = async (o, secs = 2) => (await play(trio(o, o.look))).render(secs);
   const only = (...who) => Object.fromEntries(['horn', 'keys', 'drum'].filter(k => !who.includes(k)).map(k => [k, { mute: 1 }]));
   test('a muted player stops playing, for the others too; solo is that player and the room; and the room alone is all of them', async () => {
-    const st = async o => { const e = await play(trio(o)), loud = [0, 0, 0]; let b; for (let i = 0; i < 16; ++i) { b = e.render(0.1); e.status().tabletop.things.forEach((q, j) => { loud[j] = Math.max(loud[j], q[0]); }); } return { loud, b }; };
+    const st = async o => { const e = await play(trio(o, ROOM, { trombone: { HEARS: 0 }, snare: { HEARS: 0 } })), loud = [0, 0, 0]; let b; for (let i = 0; i < 16; ++i) { b = e.render(0.1); e.status().tabletop.things.forEach((q, j) => { loud[j] = Math.max(loud[j], q[0]); }); } return { loud, b }; };
     const muted = await st({ horn: { mute: 1 } }); assert(muted.loud[0] === 0, 'the horn is still: ' + muted.loud); assert(muted.loud[2] > 0.01);
     const solo = await st({ horn: { solo: 1 } }); assert(solo.loud[0] > 0.01 && solo.loud[2] === 0, 'the horn alone: ' + solo.loud);
     // (what the pair hears of a player heard alone goes through)
@@ -92,6 +92,10 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
   test('the open piano answers the horn in a rest, and one that is damped does not', async () => {
     const go = async PEDAL => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ['piano', 60, -60, { PEDAL }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
     const open = await go(100), shut = await go(0); assert(open > 1e-3 && open > shut * 6, `open ${db(open)}, damped ${db(shut)}`);
+  });
+  test('nobody plays the snare, and it answers the horn: with its wires on far more, with its ear shut not at all', async () => {
+    const go = async set => { const s = T.state({ ...table([['trombone', -110, -10, {}, 12], ['snare', 0, 80, set]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 46, 6, 115]] }, { slot: 1 }])); let top = 0; for (let i = 0; i < 9; ++i) { e.render(0.1); top = Math.max(top, e.status().tabletop.things[1][0]); } return top; };
+    const on = await go({ LEVER: 100 }), off = await go({ LEVER: 0 }), deaf = await go({ LEVER: 100, HEARS: 0 }); assert(off > 1e-3 && on > off * 2, `on ${db(on)}, off ${db(off)}`); assert(deaf < 1e-5, 'deaf ' + db(deaf));
   });
   test('walls: each gives a sound back as late as it is far, stone more than a curtain; without a room there is none', async () => {
     const go = async room => { const s = T.state({ ...table([['snare', 0, 0]], [], { from: 'KEYS', mics: [[0, 60, 120], [10, 60, 120]] }), room }); return (await play(band(s, [{ slot: 0, notes: [[0, 38, 1, 120]], more: { level: 0 } }]))).render(0.5); };

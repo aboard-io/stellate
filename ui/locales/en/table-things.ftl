@@ -2514,4 +2514,6 @@ tablething-start-tape = Tape in the wind
 tablething-start-the-drop = Under a piano
 tablething-start-trombone-water = The drowning trombone
 tablething-start-apart = The band that falls apart
+tablething-start-everybody = Everybody
 tablething-start-nobody = The band that nobody plays
+tablething-start-trio-room = Trio in a room

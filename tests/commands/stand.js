@@ -13,6 +13,7 @@ module.exports = (H, assert) => {
       const e = sent().tracks[t]; assert.equal(e.stands, slot); assert.equal(JSON.stringify(e.patterns.map(p => p.notes)), JSON.stringify(tr.patterns.map(p => p.notes)));
       doc.undo(); assert.equal(song(), was, 'one step'); doc.redo();
       run('stand.leave', { t }); assert.equal(JSON.stringify(M.song.tracks[t].patch), JSON.stringify(tr.patch)); assert(!M.song.tracks[t].host); assert(T.at(now(), slot), 'the trombone stays, and listens');
+      const many = now().things.length; run('stand.put', { t: 2, kind: 'trombone' }); assert.equal(now().things.length, many, 'one that nobody plays is taken first'); assert.equal(A.standOf(2).slot, slot);
     },
     'stand: another player comes with a track of its own, and all of it is one undo'() {
       const was = song(), n = M.song.tracks.length; run('stand.add', { kind: 'cello' }); assert.equal(M.song.tracks.length, n + 2); valid(); assert.equal(A.standOf(n + 1).name, T.kind('cello').title); assert.equal(stands()[n + 1], A.standOf(n + 1).slot);
@@ -23,6 +24,7 @@ module.exports = (H, assert) => {
       const n = M.song.tracks.length; run('stand.add', { kind: 'trombone' }); const slot = A.standOf(n + 1).slot, was = song();
       run('stand.by', { slot, track: 1 }); assert.deepEqual(A.standBy(slot), [1]); assert(!M.song.tracks[n + 1].host); valid(); doc.undo(); assert.equal(song(), was);
       run('stand.by', { slot }); assert.deepEqual(A.standBy(slot), []); assert(stands().every(s => s < 0)); assert(T.at(now(), slot));
+      run('stand.by', { slot, fresh: true }); assert.equal(M.song.tracks.length, n + 3); assert.deepEqual(A.standBy(slot), [n + 2]); valid(); doc.undo(); assert.equal(M.song.tracks.length, n + 2);
       assert(!C.can('stand.by', { slot, track: n }), 'the room plays nothing in itself'); assert(C.whyNot('stand.by', { slot, track: n })); assert(!C.can('stand.by', { slot: 'Trumpet', track: 1 }));
     },
     'stand: what is taken off the Table, or the Table itself, gives its players their own sound back, in one step'() {
@@ -32,7 +34,7 @@ module.exports = (H, assert) => {
       C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(M.song.tracks.length, n); assert.deepEqual(stands().filter(s => s >= 0), []); assert.equal(JSON.stringify(sent().tracks[1].patch.ops), JSON.stringify(M.song.tracks[1].patch.ops));
     },
     'stand: a copy of a player is its second hand'() {
-      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
+      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.dup', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
     },
     'stand: of a drum kit the snare plays the snare'() {
       const n = M.song.tracks.length; C.exec('track.add', { mode: 3 }); C.exec('stand.put', { t: n }); assert.equal(T.at(now(), A.standOf(n).slot).kind, 'snare');
@@ -49,6 +51,9 @@ module.exports = (H, assert) => {
         const was = song(), n = M.song.tracks.length; run('tabletop.use', { t: 0, preset: p.id }); assert.equal(M.song.tracks.length, n + p.players.length); valid();
         p.players.forEach((q, k) => { assert.equal(A.standOf(n + k).slot, q.slot); assert(M.song.tracks[n + k].patterns[0].notes.length > 3); }); assert(M.song.scenes.every(s => s.pats.slice(n).every(x => x === 0))); doc.undo(); assert.equal(song(), was);
       }
+      const n = M.song.tracks.length, mine = JSON.stringify(M.song.tracks.slice(1).map(x => x.patterns)); run('tabletop.use', { t: 0, preset: 'trio-room' }); const was = song(); run('tabletop.use', { t: 0, preset: 'everybody' });
+      assert.equal(M.song.tracks.length, n + 6, 'the trio has gone'); assert.equal(JSON.stringify(M.song.tracks.slice(1, n).map(x => x.patterns)), mine); valid(); doc.undo(); assert.equal(song(), was, 'one step');
+      C.exec('track.mute', { t: n }); doc.dispatch([window.S88Ops.set(['tracks', n, 'patterns', 0, 'notes'], [])], { label: 'x' }); run('tabletop.use', { t: 0, preset: 'everybody' }); assert.equal(M.song.tracks.length, n + 7, 'one that was written on stays');
       assert(T.START.filter(q => q.players).length >= 2);
     },
   };

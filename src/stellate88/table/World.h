@@ -315,7 +315,7 @@ public:
                 e.low += corner * (v - e.low);
                 out[x] += e.gain * (e.low + e.clear * (v - e.low));
             }
-            settle(e.low);
+            if (std::fabs(e.low) < 1e-20f) e.low = 0; // (no sooner: a run of samples is cut where a block ends)
         }
         return out;
     }

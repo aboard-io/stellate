@@ -22,8 +22,8 @@ class Band {
 public:
     static constexpr float NEAR = 30, BESIDE = 0.5f; // cm to its own instrument; what a microphone that is turned away takes in
     static constexpr float LEAST = 3e-5f;            // -90 dB: under it nothing is worked out
-    static constexpr float EAR = 10.f, FULL = 5.f; // how much of what is in the air moves a thing, and what it can be at the most
-    static constexpr float GIVES = 2;               // what it may give back of that (World::heard)
+    static constexpr float EAR = 30.f, FULL = 10.f; // how much of what is in the air moves a thing, and what it can be at the most
+    static constexpr float GIVES = 6;               // what it may give back of that (World::heard)
     static constexpr int SIDES = 5;
 
     void provision(double sr_) { sr = sr_; fall = float(s88m::exp(-1 / (0.05 * sr))); }

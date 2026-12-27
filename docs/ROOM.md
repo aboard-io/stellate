@@ -61,7 +61,23 @@ and the room's strip has room for one. A Table without a room is as it was, to t
 
 **Who hears.** The microphones, never the camera.
 
+## What it costs
+
+One core, two starts played through, each beat at the fastest of several passes (the machine was shared; single passes went as high as 87 %).
+
+| | on the whole | the dearest beat |
+|---|---|---|
+| Trio in a room | 28 % | 36 % |
+| Everybody, six | 44 % | 49 % |
+| Everybody, the piano without its pedal | 28 % | 35 % |
+| Six, and nobody plays | 2 % | |
+
+The strings of the open piano are the dearest thing by far. What sleeps: a thing that is quiet and hears nothing; every ear, three seconds
+after the last player; any way through the air under -90 dB. Nothing gets simpler with distance yet: a thing sounds in full or not at all.
+
 ## Left to others, and left out
 
-The ears of each instrument, tied ones and direction are made elsewhere (`claude/r3-*`). Until they are merged the piano hears through its
-bridge, where a string on the Table also leads, and the harp as it did. Nothing on the Table sings yet, so a track's words are not used.
+The harp, cello, guitar and snare hear by themselves. The piano has no ear of its own yet: until it has, `Band::ears` leads what it hears to
+its bridge, and that goes when the piano's comes, or it would hear twice. The trombone, clarinet, marimba and clavinet do not answer yet.
+Nothing on the Table sings, so a track's words are not used. The cello and the guitar do not bend with their track. A frozen player is not
+heard by the others.

@@ -396,7 +396,7 @@ public:
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
         if (rings && press.left <= 0 && brass.energy() < 1e-9) { rings = false; brass.rest(); }
-        clack.settle(); horn.bore.settle();
+        clack.settle();
         lips = horn.st() ? kind::lipsOf(horn.st()) : 0;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }
