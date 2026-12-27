@@ -1,11 +1,10 @@
 {
- "title": "Notes: As it plays",
+ "title": "Notes: Rules",
  "about": "A lane here moves a control of the sound while the pattern plays, step by step.",
  "address": "#t1.notes",
  "do": [
   "click:Verse, part 3",
-  "click:More",
-  "click:As it plays"
+  "click:Rules"
  ],
  "in": "[data-in=work] .body",
  "shares": [

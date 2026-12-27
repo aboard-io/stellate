@@ -1,6 +1,6 @@
 # @title Piano & Pedals
 # @icon studioMelody
-# @about What makes a struck string: a note that dies away, a soft hammer, twin strings and the pedal
+# @about Use a synth to hear how piano notes fade, overlap and change with the pedal
 use "room"
 
 let room = {
@@ -20,29 +20,29 @@ let room = {
           knobrange("OSC 2", "TUNE", "Strings", 1, 1.03), knobrange("AMP ENV", "RELEASE", "Pedal", 20, 3000),
           knobrange("LADDER", "CUTOFF", "Lid", 0.5, 32), knobrange("FILTER ENV", "DECAY", "Brightness falls", 20, 2000)],
   lesson: [
-    because("An organ holds a note as long as the key is down, for air keeps coming. A piano string is struck once. From then on it can only die away.",
-      step("Strike it, do not hold it",
+    because("A piano hammer strikes the string once. The sound fades even while you hold the key down. Lower the sustained level to imitate that fade.",
+      step("Let the notes fade",
       [turn("AMP ENV", "SUSTAIN", 0), listen(2500)],
-      "Turn HOLD all the way down. Listen to the long low notes: now they fade as soon as they are struck.",
+      "Turn HOLD all the way down. Listen to the long low notes.",
       turned("AMP ENV", "SUSTAIN", "below", 0.1),
-      "This is why pianists play broken chords: new notes take over from the ones that are dying.")),
-    because("A hard hammer leaves the string quickly and rings its high harmonics. Soft felt stays a moment longer and damps them. Playing softly does the same.",
+      "Follow the low C under G, C and E. Playing the chord one note at a time like this is called a broken chord.")),
+    because("A soft piano stroke usually brings out fewer high frequencies than a hard one. Here you can soften the attack by limiting how far the filter opens.",
       step("Soften the hammer",
       [turn("LADDER", "CV 1 AMT", 8), listen(2500)],
-      "Turn HAMMER down under a quarter. The knock goes and the note is round.",
+      "Turn HAMMER down below a quarter.",
       turned("LADDER", "CV 1 AMT", "below", 12),
-      "Brightness at the start of a note is how we hear the blow. Less of it sounds gentle, even at the same loudness.")),
-    because("Most notes of a piano have two or three strings, struck by one hammer. Tuned exactly alike they would sound like one. They never quite are.",
-      step("Two strings to a note",
+      "Listen to the high E just before the bass changes to A. Can you hear less of a knock at the start?")),
+    because("To give a held note a little shimmer, tune the oscillators very slightly apart. That imitates the slow changes in level you can hear when a hammer strikes two or three piano strings tuned almost in unison.",
+      step("Imitate paired strings",
       [turn("OSC 2", "TUNE", 1.002), listen(2500)],
       "Turn STRINGS up a very little, under a tenth. Listen for a slow shimmer.",
       both(turned("OSC 2", "TUNE", "above", 1.0008), turned("OSC 2", "TUNE", "below", 1.0035)),
-      "A little apart, the note stays alive as it fades. Further apart it is a bar-room piano that nobody has tuned.")),
-    because("When a key comes up, felt falls on the string and stops it. The pedal keeps the felt off, so the notes of a chord ring together. But a new chord over the old one is a blur.",
+      "That pulsing is called beating. It’s easiest to hear as the long bass notes fade.")),
+    because("Let the upper notes ring together so you hear the whole C major chord by the time you reach E. A piano’s sustain pedal lifts the dampers to let the strings ring. Here PEDAL imitates that by slowing the fade after release.",
       step("Press the pedal",
       [turn("AMP ENV", "RELEASE", 1300), listen(2500)],
       "Turn PEDAL up past three quarters. Listen to C, G, C and E become one chord.",
       turned("AMP ENV", "RELEASE", "above", 900),
-      "The second chord is A minor. It shares C and E with the first, so the blur is mild. Pianists still lift the pedal at each change of chord."))
+      "The next chord is A minor. It shares C and E with C major, so listen for the old G still sounding against the new A."))
   ]
 }

@@ -766,8 +766,24 @@
     "text": "The note editor window"
    },
    {
-    "id": "drawing-notes",
-    "text": "Drawing notes"
+    "id": "the-tools",
+    "text": "The tools"
+   },
+   {
+    "id": "one-note-at-a-time-on-each-key",
+    "text": "One note at a time on each key"
+   },
+   {
+    "id": "the-menu-of-a-note",
+    "text": "The menu of a note"
+   },
+   {
+    "id": "writing-one-step-at-a-time",
+    "text": "Writing one step at a time"
+   },
+   {
+    "id": "recording-as-you-play",
+    "text": "Recording as you play"
    },
    {
     "id": "staying-in-the-key-or-on-the-chords",
@@ -18454,7 +18470,7 @@
   "group": "Commands",
   "number": "7.127",
   "path": "ref/cmd-pattern",
-  "cells": 64,
+  "cells": 65,
   "heads": [
    {
     "id": "cell-clear",
@@ -18523,6 +18539,10 @@
    {
     "id": "note-add",
     "text": "note.add"
+   },
+   {
+    "id": "note-arp",
+    "text": "note.arp"
    },
    {
     "id": "note-chord",
@@ -18994,11 +19014,19 @@
   "group": "Commands",
   "number": "7.130",
   "path": "ref/cmd-select",
-  "cells": 42,
+  "cells": 48,
   "heads": [
    {
     "id": "sel-all",
     "text": "sel.all"
+   },
+   {
+    "id": "sel-arp",
+    "text": "sel.arp"
+   },
+   {
+    "id": "sel-chord",
+    "text": "sel.chord"
    },
    {
     "id": "sel-copy",
@@ -19045,6 +19073,10 @@
     "text": "sel.length"
    },
    {
+    "id": "sel-louder",
+    "text": "sel.louder"
+   },
+   {
     "id": "sel-move",
     "text": "sel.move"
    },
@@ -19065,6 +19097,10 @@
     "text": "sel.quantize"
    },
    {
+    "id": "sel-repeat",
+    "text": "sel.repeat"
+   },
+   {
     "id": "sel-reverse",
     "text": "sel.reverse"
    },
@@ -19073,12 +19109,20 @@
     "text": "sel.set"
    },
    {
+    "id": "sel-slide",
+    "text": "sel.slide"
+   },
+   {
     "id": "sel-split",
     "text": "sel.split"
    },
    {
     "id": "sel-stretch",
     "text": "sel.stretch"
+   },
+   {
+    "id": "sel-strum",
+    "text": "sel.strum"
    },
    {
     "id": "sel-time",
@@ -23448,12 +23492,12 @@
     "text": "Notes: Transforms"
    },
    {
-    "id": "notes-as-it-plays",
-    "text": "Notes: As it plays"
+    "id": "notes-rules",
+    "text": "Notes: Rules"
    },
    {
-    "id": "notes-subs",
-    "text": "Notes: Subs"
+    "id": "notes-sub",
+    "text": "Notes: SUB"
    },
    {
     "id": "effects",
@@ -24126,6 +24170,10 @@
    {
     "id": "playing-from-the-keys",
     "text": "Playing from the keys"
+   },
+   {
+    "id": "step",
+    "text": "Step"
    },
    {
     "id": "chords",

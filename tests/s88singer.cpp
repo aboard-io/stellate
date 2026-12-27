@@ -1,7 +1,7 @@
 // THE SINGER (docs/SINGER.md, "In the engine") against tools/sing, her other half in Python.
 //   s88singer plan     its plans of the phrases are the ones in tools/sing/phrases
 //   s88singer phrase   phrased, they are what tools/sing/phrasing makes of them (tests/fixtures/singer/phrased.json)
-//   s88singer quick    a voice that steps quickly from note to note does, and does not scoop
+//   s88singer quick    a plain voice (the man's) steps quickly from note to note, is on time, and does not scoop or shake
 //   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
 //   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
 //   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
@@ -351,6 +351,55 @@ double dipOf(float steps) {
     p.finish();
     return (p.loudAt(1.42) + p.loudAt(1.58)) / 2 - p.loudAt(1.5);
 }
+// C3 and E3 in turn, half a second each, and a last one held for 2.4, forty times: how far off its note a plain singer is
+// once a note has begun, how far the held one moves, and how late or early a note is there. With `slides`, each is slid into
+struct Lands { double off = 0, moves = 0, late = 0; std::vector<double> way; };
+Lands landsOf(bool slides) {
+    Habits h;
+    habitsFrom("tools/sing/plan/lengths.json", h);
+    h.steps = 1;
+    const size_t count = 6;
+    const std::vector<SungOut> sung = singLine(std::vector<SungIn>(count, { "go", "" }), LANG_EN);
+    Lands out;
+    for (uint32_t song = 1; song <= 40; ++song) {
+        std::vector<Heard> notes(count);
+        std::vector<Syllable> line(count);
+        for (size_t i = 0; i < count; ++i) {
+            syllableOf(sung[i].ev, line[i]);
+            notes[i].start = 1 + 0.5 * double(i); notes[i].end = notes[i].start + (i + 1 < count ? 0.5 : 2.4); notes[i].midi = i % 2 ? 52 : 48;
+            notes[i].word = "go"; notes[i].said = &line[i];
+        }
+        const std::vector<Reading> read = readSong(notes, h, 1, 1, 1, song, true);
+        Planner p;
+        p.reset();
+        p.set(&h, 1, Vibrato());
+        for (size_t i = 0; i < count; ++i) {
+            Syllable& s = line[i];
+            s.read = read[i]; s.late = read[i].late; s.midi = float(notes[i].midi); s.slides = slides && i > 0;
+            s.start = notes[i].start + s.late; s.end = notes[i].end;
+            p.push(s);
+        }
+        p.finish();
+        for (size_t i = 0; i < count; ++i) {
+            out.late = std::max(out.late, std::fabs(read[i].late));
+            for (double t = notes[i].start + 0.05; t < notes[i].start + 0.17; t += HOP) out.off = std::max(out.off, std::fabs(p.pitchAt(t) - notes[i].midi));
+        }
+        for (double t = 3.6; t < 5.8; t += HOP) out.moves = std::max(out.moves, std::fabs(p.pitchAt(t) - 52));
+        if (song == 1) for (double t = 1.5; t < 2.06; t += 0.05) out.way.push_back(p.pitchAt(t + read[2].late));
+    }
+    return out;
+}
+void lands() {
+    const Lands plain = landsOf(false), slid = landsOf(true);
+    std::printf("a plain singer, 50 ms into a note: %.2f semitones off at the most; on a held one %.3f; %.0f ms off the beat\n", plain.off, plain.moves, plain.late * 1000);
+    check(plain.off < 0.05 && plain.moves < 1e-6, "a plain singer is on his note, and stays there: no shake that nobody asked for");
+    check(plain.late < 0.05, "and on his beat");
+    std::printf("a written slide, every 50 ms:");
+    for (double x : slid.way) std::printf(" %.1f", x);
+    std::printf("\n");
+    check(std::fabs(slid.way[1] - 52) < 0.05 && std::fabs(slid.way[3] - 52) < 0.3 && std::fabs(slid.way[7] - 50) < 1.7 && std::fabs(slid.way[10] - 48) < 0.05,
+        "a written slide holds, moves, and is there on the beat");
+}
 void quick() {
     const Moves slow = movesOf(0), fast = movesOf(1);
     std::printf("from note to note: %.2f s of 40 tunes, quick %.2f s; a first note from %.2f under, quick %.2f\n", slow.between, fast.between, slow.under, fast.under);
@@ -359,6 +408,7 @@ void quick() {
     const double run = dipOf(0), step = dipOf(1);
     std::printf("a step inside a vowel: %.1f dB softer, quick %.1f\n", run, step);
     check(run < 1 && step > 3, "and lets go for a moment at each step inside a vowel");
+    lands();
 }
 bool openCard(Who who) {
     const std::string name = who == MAN ? "ui/cards/singer-man.bin" : "ui/cards/singer.bin";

@@ -1,5 +1,5 @@
-// The room that the notes have: two rows of tools at the most on a phone, the whole width on a desk, and no note moves when one
-// is chosen or More is opened. What moves a sound is over its lanes. node tests/browser/run.mjs notes-room
+// The room that the notes have: three rows of tools at the most on a phone, two on a desk, the whole width on a desk, and no note moves when one
+// is chosen or a panel is opened. What moves a sound is over its lanes. node tests/browser/run.mjs notes-room
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
@@ -24,13 +24,14 @@ try {
     });
     const was = await now();
     assert(was.beside < 1, 'the notes have the whole width');
-    assert(was.tools < 112, 'two rows of tools at the most: ' + was.tools);
+    assert(was.tools < (phone ? 150 : 112), 'two rows of tools at the most, three on a phone: ' + was.tools);
     if (phone) assert(was.high > 480, 'the notes have the most of a phone: ' + was.high);
 
-    // choose a note that is in sight, by a command, and let it go
-    const choose = idxs => p.evaluate(async l => {
-      await window.S88C.exec('sel.set', { idxs: l });
-      window.S88Surface.page.g.paint();
+    // choose a note that is in sight, and let it go
+    const choose = idxs => p.evaluate(l => {
+      const { g } = window.S88Surface.page;
+      g.U.sel = l;
+      g.paint();
     }, idxs);
     await choose([0]);
     await p.locator('.nemid .side').waitFor();
@@ -52,11 +53,11 @@ try {
     await p.locator('.nemid .side').waitFor();
     await choose([]);
     await p.locator('.nemid .side').waitFor({ state: 'detached' });
-    await p.locator('[data-k=more]').click();
+    await p.locator('[data-k="notes:subs"]').click();
     await p.locator('.nemore').waitFor();
-    near(await now(), was, 'nor when More is opened');
+    near(await now(), was, 'nor when the SUBs are opened');
     assert.deepEqual(await p.evaluate(() => { cancelAnimationFrame(window.looking); return window.gone; }), [], 'nor for a single frame');
-    for (const k of ['fold', 'double']) assert.equal(await p.locator(`[data-k=${k}]`).count(), 1, k);
+    for (const k of ['length', 'notes:time', 'notes:view']) assert.equal(await p.locator(`[data-k="${k}"]`).count(), 1, k);
 
     // what moves the choir besides a wave: over the lanes, with its settings in its menu
     await open('#t7.lines');

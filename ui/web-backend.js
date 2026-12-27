@@ -169,7 +169,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   await ac.audioWorklet.addModule('clockin.js?2'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?19'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  await ac.audioWorklet.addModule('worklet.js?21'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
@@ -228,12 +228,14 @@ function farewell() {
   if ((ctx.state !== 'running' || unplugged) && !('waitAsync' in Atomics)) return;
   const from = performance.now();
   while (!Atomics.load(over, 1) && performance.now() - from < PARTING);
+  drop(/** @type {AudioWorkletNode} */ (node));
 }
 /** a node done with: its questions answered with null, so nothing waits on them for ever @param {AudioWorkletNode} n */
 function drop(n) {
   n.onprocessorerror = n.port.onmessage = null;
   try { n.disconnect(); } catch (e) { /* not connected */ }
   n.port.postMessage({ type: 'dispose' });
+  n.port.close(); // (what was said is still heard)
   for (const [id, p] of pending) if (p.owner === n) { pending.delete(id); p.done(null); }
 }
 /** another engine is heard: the taps begin again, asked for by whoever watches (ui/bridge.js) */
@@ -326,8 +328,8 @@ async function boot() {
 /** the ROMs in the engine (after boot: they stream in behind it) @type {Promise<void> | null} */
 let banked = null;
 
-// The engine is given the banks' lists, and says what the song reads of the files (src/stellate88/Pieces.h). They stay here, as
-// the browser keeps them (M.bank): a piece is read out of one when an engine wants it
+// The engine is given the banks' lists, and says what the song reads of the files (src/stellate88/Pieces.h). The page reads each
+// piece when an engine wants it, and keeps none of them (M.bank)
 async function loadBanks() {
   const B=window.S88Boot; let bad = null;
   for (const [type, id, name] of /** @type {const} */ ([['library', 'samples', 'SAMPLE ROM'], ['tables', 'tables', 'WAVETABLE ROM']])) {
@@ -388,8 +390,8 @@ async function piece(file, at, bytes) {
     return x.byteLength === x.buffer.byteLength ? x.buffer : x.slice().buffer;
   }
   if (file.startsWith('cards/')) return (await net(file)).arrayBuffer();
-  const card = cardFiles.get(file), f = card ? { at: 0, blob: card } : await M.bank(/** @type {'samples' | 'tables'} */ (file));
-  return f.blob.slice(f.at + at, f.at + at + bytes).arrayBuffer();
+  const card = cardFiles.get(file); if (card) return card.slice(at, at + bytes).arrayBuffer();
+  return (await M.bank(/** @type {'samples' | 'tables'} */ (file))).read(at, bytes);
 }
 /** what an engine lacks, sent to it (null: it cannot be had) @param {MessagePort} port @param {[number, string, number, number][]} list */
 async function give(port, list) {
@@ -838,14 +840,14 @@ async function exportRoms() {
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   // (a net that no song here has had is fetched by the worker, if its song has it)
   const had = await Promise.all([...nets].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
-  return { program: program || await need('s88engine.wasm?v=108').then(b => WebAssembly.compile(b)), lib: roms.lib, tables: roms.tables, cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
+  return { program: program || await need('s88engine.wasm?v=108').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
   if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=108'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
-  const [lib, tables] = await Promise.all([r.lib || M.bank('samples'), r.tables || M.bank('tables')].map(async f => inHand(await f)));
+  const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
   const m = await G.S88Engine.of(r.program, { print() {}, printErr() {} });
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);

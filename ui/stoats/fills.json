@@ -24,8 +24,9 @@
       "adds": "a short run on the last beat",
       "why": "The smallest fill there is, and the most useful. Four quick strokes, and you land on one.",
       "listen": "The first three beats are ordinary. The last one is not." },
-    { "id": "fill-pickup", "name": "Pick-up", "tempo": 112, "level": 2,
+    { "id": "fill-pickup", "name": "Pick-up", "tempo": 112, "names": {"open":"Crash"}, "level": 2,
       "from": ["fill-four"],
+      "sounds": { "open": "Club machine kit: CRASH" },
       "drums": {
         "kick": "X... .... x.x. ....",
         "snare": ".... X... .... X.xx",
@@ -88,8 +89,8 @@
         "tom": "... ... ... xxx",
         "hat": "x.x x.x ... ..." },
       "adds": "six even strokes in a shuffle",
-      "why": "The limp smooths itself out for half a bar. After all that long-short, six equal strokes sound like a slide.",
-      "listen": "Where does the shuffle stop limping?" },
+      "why": "The shuffle smooths itself out for half a bar. After all that long-short, six equal strokes sound like a slide.",
+      "listen": "Where do the strokes become even?" },
     { "id": "fill-crossed", "name": "Hands and foot", "tempo": 116, "level": 4,
       "from": ["fill-tresillo","funk-linear"],
       "drums": {

@@ -37,13 +37,12 @@ To add a mangle to a pattern:
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
 3. Click the tab **Clip**.
-4. Click **More**.
-5. Click **As it plays**.
-6. Click **Add a rule**.
+4. Click **Rules**.
+5. Click **Add a rule**.
    A menu shows the rules in two groups, those that make notes and those that change them.
-7. Choose **Arpeggio**.
+6. Choose **Arpeggio**.
    A box with its settings appears, and what plays is drawn over the notes that you wrote.
-8. Turn its settings, such as **Rate** and **Octaves**, while the song plays.
+7. Turn its settings, such as **Rate** and **Octaves**, while the song plays.
 
 Each rule has a button in the row above, with its number. **On** turns the chosen rule off and on again, **Earlier** and **Later** change its place, and **Remove** takes it out.
 

@@ -1,6 +1,6 @@
 # @title Sing a Line
 # @icon oVOICE
-# @about Make a wave sing: open the mouth, stay in tune, shape each word and join the notes
+# @about Shape six synth notes into a phrase you can sing
 use "room"
 
 let room = {
@@ -17,29 +17,29 @@ let room = {
           knobrange("STRIKE", "FALL", "Breath", 0, 2000), knobrange("COMPLEX OSC", "INDEX", "Throat", 0, 4),
           knobrange("GATE", "LAG", "Softness", 0.5, 50), knobrange("BLOOM", "FALL", "Word", 0, 3000)],
   lesson: [
-    because("Sing OO, then AH, on one note. The pitch stays and the sound opens: AH has far more of the high harmonics in it.",
-      step("Open the mouth",
+    because("Sing OO then AH on one pitch. The shape of your mouth changes which frequencies stand out. We’ll use a change of brightness to suggest that difference.",
+      step("Change the vowel sound",
       [turn("COMPLEX OSC", "TIMBRE", 2.2), listen(2500)],
-      "Turn MOUTH up past the middle. The hum opens towards an AH.",
+      "Turn MOUTH up past the middle.",
       turned("COMPLEX OSC", "TIMBRE", "above", 1.9),
-      "This is not a real vowel, for that needs the shape of a mouth. But open and shut is the part we hear first.")),
-    because("A voice is a string of harmonics that fit one note. Here a second wave is adding some that do not fit, and it sounds like a bell with a sore throat.",
-      step("Bring it into tune",
+      "Listen to the first C. The extra buzz comes from changing the shape of the wave while the note stays on C.")),
+    because("Aim for one clear pitch you can sing. One oscillator varies the other’s frequency very rapidly, adding extra tones. At two to one those tones line up with harmonics, whole multiples of the basic frequency, so they can blend into one voice.",
+      step("Tune the two oscillators",
       [turn("COMPLEX OSC", "MOD RATIO", 2), listen(2500)],
       "Turn RATIO slowly up to about two fifths, until the roughness clears.",
       both(turned("COMPLEX OSC", "MOD RATIO", "above", 1.9), turned("COMPLEX OSC", "MOD RATIO", "below", 2.1)),
-      "At two to one every new partial is a harmonic of the note. A whole number sings, and the places between clang.")),
-    because("Nobody holds one vowel dead still. The mouth opens as a word begins and closes as it ends. WOW is a whole tune on one note.",
-      step("Shape each word",
+      "Try humming along with the first three notes, C, D and E. Is it easier to pick out the pitches now?")),
+    because("Say ‘wow’ on one pitch. You can hear the vowel change even though the pitch stays still. Use BLOOM to give each note a similar change.",
+      step("Shape each syllable",
       [cable("BLOOM OUT", "COMPLEX OSC TIMBRE"), turn("COMPLEX OSC", "TIMBRE", 0.8), listen(2500)],
-      "Patch BLOOM OUT into COMPLEX OSC TIMBRE. Then turn MOUTH down under a quarter, so there is room to open.",
+      "Patch BLOOM OUT into COMPLEX OSC TIMBRE. Then turn MOUTH down below a quarter.",
       both(patched("BLOOM OUT", "COMPLEX OSC TIMBRE"), turned("COMPLEX OSC", "TIMBRE", "below", 1.1)),
-      "BLOOM rises, then falls, once for every note. The tone has a shape in time, as a word does.")),
-    because("These notes are plucked: each one dies before the next begins. A singer carries the breath across, so that you hear a line and not six notes.",
+      "MOUTH sets the starting sound. Listen for the rise and fall in brightness on the longer C and E.")),
+    because("Try singing C, D, E, G, E, D in one breath. Letting each synth note last until the next one begins gives you a similar connected sound, called legato.",
       step("Join the notes",
       [turn("STRIKE", "FALL", 1300), listen(2500)],
       "Turn BREATH up past the middle, until each note reaches the next.",
       turned("STRIKE", "FALL", "above", 1000),
-      "A line that moves by step and is joined up is one a voice can sing. Sing it yourself: that is the test."))
+      "The biggest jump is the minor third from E up to G and back. Can you sing through it without a gap?"))
   ]
 }

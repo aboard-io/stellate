@@ -82,7 +82,7 @@ L.exportFile = async (name, bytes, mime, cap) => {
 
 // ======================================================================= presets, fetched once
 /** @type {Record<string, Promise<unknown>>} */
-const cache = {};
+const cache = /** @type {any} */ (window).S88Files = /** @type {any} */ (window).S88Files || {}; // (one shelf with ui/stellate.js: the genres and the sounds are megabytes once read)
 L.fetchJSON = url => cache[url] || (cache[url] = (async () => {
   try { if (typeof fetch === 'undefined') return null; const r = await fetch(url); if (!r.ok) return null; return await r.json(); } catch (e) { return null; }
 })());

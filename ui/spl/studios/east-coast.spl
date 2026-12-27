@@ -1,6 +1,6 @@
 # @title East Coast
 # @icon studioEast
-# @about Patch oscillators through a ladder filter and envelopes in a big black modular
+# @about Shape the sound of two oscillators with a filter and add vibrato
 use "room"
 
 let room = {
@@ -21,46 +21,46 @@ let room = {
           knobrange("OSC 2", "TUNE", "Detune", 1, 1.03), knobrange("AMP ENV", "RELEASE", "Release", 20, 3000)],
   # the line goes round from the start: each step changes what you hear as it plays
   lesson: [
-    step("Patch the sound to the filter",
+    step("Connect the filter",
       [cable("MIXER OUT", "LADDER IN"), listen(2500)],
-      "Nothing sounds yet. On the rack, patch a cable from MIXER OUT to LADDER IN.",
+      "On the rack, patch a cable from MIXER OUT to LADDER IN.",
       patched("MIXER OUT", "LADDER IN"),
-      "Sound flows from sources (the oscillators) through shapers (the filter) to the amplifier. No path, no sound."),
-    because("A saw has every harmonic in it, so it buzzes. That is what you want at the start: there is plenty to take away.",
+      "The oscillators generate the sound. Your cable connects their mixed signal to the filter on its way to the amplifier."),
+    because("Start with a low hum so you’ll hear the filter open on each attack when you add the envelope. A sawtooth’s buzz comes from harmonics, whole multiples of the basic frequency. The filter softens the ones above its cutoff.",
       step("Close the filter",
       [turn("LADDER", "CUTOFF", 2), listen(2500)],
-      "Turn the CUTOFF knob on the right down until the buzz is gone and a warm hum is left.",
+      "Turn the CUTOFF knob on the right down until the buzz fades to a low hum.",
       turned("LADDER", "CUTOFF", "below", 3),
-      "A low-pass filter keeps the harmonics below its cutoff. Down is darker, up is brighter. Here the cutoff follows the key.")),
-    because("A plucked string is bright for a moment, then mellow. A tone that never changes is the sound of an organ.",
-      step("Let an envelope open it",
+      "The basic pitch is easier to pick out now. Next you’ll bring the buzz back just at the start of each note.")),
+    because("A plucked string often sounds brightest just after you pluck it. To imitate that, use an envelope, a signal that changes over the course of a note.",
+      step("Shape the filter envelope",
       [cable("FILTER ENV OUT", "LADDER CV 1"), listen(2500)],
-      "Patch a cable from FILTER ENV OUT to LADDER CV 1. Each note now opens bright and closes dark.",
+      "Patch a cable from FILTER ENV OUT to LADDER CV 1.",
       patched("FILTER ENV OUT", "LADDER CV 1"),
-      "An envelope is a shape in time, started by each key. Into the cutoff it gives every note a pluck: the bass of a thousand records.")),
-    because("A little ring gives the note an edge to follow. Too much, and the whistle becomes the tune.",
-      step("Make the filter sing",
+      "CV means control voltage. Here it raises the cutoff briefly each time a note starts.")),
+    because("To hear how quickly the filter closes, turn up the resonance. It brings out frequencies near the cutoff, so you can follow a falling whistle even while the oscillator holds one pitch.",
+      step("Raise the resonance",
       [turn("LADDER", "REGEN", 0.95), listen(2500)],
-      "Turn the RESONANCE knob up past the middle. Listen for a whistle riding each note.",
+      "Turn the RESONANCE knob up past the middle. Listen for the whistle on each note.",
       turned("LADDER", "REGEN", "above", 0.7),
-      "Regeneration feeds the filter back into itself, so it rings at its cutoff. Near the top it sings on its own.")),
-    because("In unison, two waves are one wave, only louder. A little apart, they are now with each other and now against.",
+      "The whistle comes from feeding some of the filter’s output back into its input. At high settings it can be louder than the original note.")),
+    because("Detune the oscillators just enough to hear a pulse on a held note. The waves drift in and out of step, alternately reinforcing and partly cancelling each other. Too wide a gap and you may hear two separate pitches.",
       step("Make two oscillators beat",
       [turn("OSC 2", "TUNE", 1.012), listen(3000)],
       "Turn the DETUNE knob up a little. Listen for a slow wobble between the two oscillators.",
       turned("OSC 2", "TUNE", "above", 1.006),
-      "Two oscillators a few cents apart drift in and out of phase. The beating is what makes a modular bass sound wide.")),
-    because("Move both oscillators and the note sways. Move only one and they go out of tune with each other.",
+      "That regular change in level is called beating. The closer the two pitches, the slower the beats.")),
+    because("Try vibrato for a gentle rise and fall in pitch over the pulsing you’ve just made. Send the same slow wave to both oscillators so they move together. Bending only one would change the gap between them.",
       step("Add vibrato",
       [cable("LFO TRI", "OSC 1 PITCH"), cable("LFO TRI", "OSC 2 PITCH"), listen(3000)],
       "Patch a cable from LFO TRI to OSC 1 PITCH, then another from LFO TRI to OSC 2 PITCH.",
       both(patched("LFO TRI", "OSC 1 PITCH"), patched("LFO TRI", "OSC 2 PITCH")),
-      "Modulation is one module's output moving another's control. The same cable into CUTOFF would be a wah.")),
-    because("The notes are the same every bar. If the colour is not, the ear keeps listening.",
-      step("Let chance move the filter",
+      "LFO means low-frequency oscillator. Its triangle wave gives you a steady rise followed by a steady fall.")),
+    because("For a change from the regular vibrato, try an irregular pattern of bright and dull notes. The pitches can keep repeating.",
+      step("Vary the filter at random",
       [cable("S AND H OUT", "LADDER CV 2"), listen(3000)],
-      "Patch a cable from S AND H OUT to LADDER CV 2. The line now burbles differently every bar.",
+      "Patch a cable from S AND H OUT to LADDER CV 2.",
       patched("S AND H OUT", "LADDER CV 2"),
-      "Sample and hold catches noise at a steady rate. Each step is a new random cutoff: the sound of a lab in 1970."))
+      "Sample and hold measures the noise signal at each pulse. It keeps that value steady until the next pulse, giving you steps in brightness."))
   ]
 }

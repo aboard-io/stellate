@@ -104,7 +104,7 @@ function answer(p, j, edit, { msg, name, known = null }) {
   const { drum, s, has } = edit, d = j.drums[drum], label = name(drum), at = place(p, s, msg); if (!d) return null;
   if (known) { const one = p.drums.kick && !p.drums.kick[0]; return { kind: 'known', hear: '', text: one ? msg('stoats-coach-known-one', { name: known.name }) : msg('stoats-coach-known', { name: known.name }) }; }
   if (!has) return null;
-  const goal = p.drums.kick, floor = drum === 'kick' && goal && starts(p).every(q => d.right.includes(q) || d.extra.includes(q)) && !starts(p).every(q => goal[q % goal.length]);
+  const goal = p.drums.kick, four = p.groups.length === 4 && p.bars === 1, floor = four && drum === 'kick' && goal && starts(p).every(q => d.right.includes(q) || d.extra.includes(q)) && !starts(p).every(q => goal[q % goal.length]);
   if (floor && d.right.length + d.extra.length === starts(p).length) return { kind: 'floor', hear: 'kick', text: msg('stoats-coach-floor') };
   if (d.right.includes(s)) {
     if (clean(d)) { const next = order(p).find(k => !clean(j.drums[k])); return { kind: 'row', hear: next || '', text: next ? msg('stoats-coach-row', { drum: label, next: name(next) }) : msg('stoats-coach-row-last', { drum: label }) }; }
@@ -116,7 +116,7 @@ function answer(p, j, edit, { msg, name, known = null }) {
     if (m?.kind === 'one') return { kind: 'one', hear: drum, text: msg('stoats-coach-one', { drum: label }) };
     if (m?.kind === 'other') return { kind: 'other', hear: drum, text: msg('stoats-coach-other-at', { at, drum: label }) };
     if (m?.kind === 'early') return { kind: 'early', hear: drum, text: msg('stoats-coach-near-early', { drum: label, at }) }; if (m?.kind === 'late') return { kind: 'late', hear: drum, text: msg('stoats-coach-near-late', { drum: label, at }) };
-    const { beat, off } = spot(p, s), back = ['snare', 'clap'].includes(drum) && off === 0 && beat % 2 === 1; return { kind: 'extra', hear: p.drums[drum] ? drum : '', text: back ? msg('stoats-coach-backbeat', { drum: label, at }) : msg('stoats-coach-not-here', { drum: label, at }) }; }
+    const { beat, off } = spot(p, s), back = p.groups.length === 4 && ['snare', 'clap'].includes(drum) && off === 0 && beat % 2 === 1; return { kind: 'extra', hear: p.drums[drum] ? drum : '', text: back ? msg('stoats-coach-backbeat', { drum: label, at }) : msg('stoats-coach-not-here', { drum: label, at }) }; }
   return null;
 }
 root.S88StoatsCoach = { judge, hint, answer, matter, order, place, region, spot, starts, clean };

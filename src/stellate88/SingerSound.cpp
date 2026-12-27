@@ -106,6 +106,9 @@ void Sound::measure(const Studio& s, const Frame& f, Set& to) const {
         const float w = float(p - i);
         to.size[k] = loudness(double(f.env[i] * (1 - w) + f.env[i + 1] * w)) * float(clip((top - hz) / FADE)) * f.voiced;
         to.phase[k] = phases[i] * (1 - w) + phases[i + 1] * w;
+        // (each harmonic a turn of its own, by the square of its number: a pulse is then a short sweep, and not a click. On a
+        // recording the top beats 0.6 of its size once a period, as a room and a throat make it; without this, 1.2: a reed)
+        if (f.spread > 0) to.phase[k] += float(f.spread * clip((hz - 400) / 1500) * PI * (std::fmod(0.38196601125 * k * k, 2.0) - 1));
     }
 }
 

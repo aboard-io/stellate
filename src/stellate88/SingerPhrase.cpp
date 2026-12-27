@@ -15,6 +15,7 @@ static_assert(sizeof CONSONANTS / sizeof CONSONANTS[0] == SOUNDS, "a sound is mi
 
 constexpr double REST = 0.15;               // s: a silence as long as this ends a phrase
 constexpr double WAITED = 0.05;             // s: how late a long note comes
+constexpr double ON_TIME = 0.25;            // of all this: what a plain singer does (100 ms off the beat was a mistake, not a manner)
 
 double clip(double x, double a, double b) { return std::max(a, std::min(b, x)); }
 double middleOf(std::vector<double> x) {
@@ -174,6 +175,7 @@ std::vector<Reading> readSong(const std::vector<Heard>& notes, const Habits& hab
         if (begin) late[begin] += strength * 0.03 * c.normal();
         begin = i + 1;
     }
+    if (habits.steps > 0) for (double& x : late) x *= ON_TIME;
     // ---- how long each is held, which shake early, and the shape of each one's level
     c = lot("reads");
     bool early = c.even() < 0.5;

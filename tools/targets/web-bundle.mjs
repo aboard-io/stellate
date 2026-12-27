@@ -1,6 +1,6 @@
 // The web build in few files (tools/targets/web.mjs). ui/ is hundreds of small files, and stays so to work on: a page
 // there asks for each. In the build:
-//   - a page's scripts are joined in the order it loads them, its styles too (bundle-*.js, bundle-*.css, beside the
+//   - a page's scripts are joined in the order it loads them, without their comments (slim.mjs), its styles too (bundle-*.js, bundle-*.css, beside the
 //     pages, so an address inside them means what it meant);
 //   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from;
 //   - what each line of a joined file is in ui/ goes in faults.json, for ui/faults.js to tell a fault by, and in a source map beside it;
@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { plain } from '../atlas/plain.mjs';
+import { slim } from './slim.mjs';
 
 const TYPES = /** @type {Record<string, string>} */ ({ html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json',
   wasm: 'application/wasm', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', gif: 'image/gif', wav: 'audio/wav', mp3: 'audio/mpeg', mp4: 'video/mp4', webm: 'video/webm',
@@ -43,13 +44,18 @@ const scriptOf = (f, read) => f.endsWith('.mjs') ? plain(path.join(UI, f), path.
 /** scripts joined in order. A file that is strict as a whole stays so, and makes no other strict: a new part starts where that changes.
  * @param {string} name @param {string[]} files @param {(f: string) => Buffer} read */
 function joinScripts(name, files, read) {
-  const parts = /** @type {{ strict: boolean, files: string[], text: string[] }[]} */ ([]);
+  const parts = /** @type {{ strict: boolean, files: string[], text: string[], full: string[] }[]} */ ([]);
   for (const f of files) {
     const text = scriptOf(f, read), strict = /^(\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(['"])use strict\2/.test(text);
-    if (!parts.length || parts[parts.length - 1].strict !== strict) parts.push({ strict, files: [], text: [] });
-    const p = parts[parts.length - 1]; p.files.push(f); p.text.push('/* ' + f + ' */\n' + text);
+    if (!parts.length || parts[parts.length - 1].strict !== strict) parts.push({ strict, files: [], text: [], full: [] });
+    const p = parts[parts.length - 1]; p.files.push(f);
+    // (without its comments, each line where it was: what the lines are is read from the full text)
+    const mark = '/* ' + f + ' */\n', short = slim(text, path.basename(f)), gone = text.split('\n').length - short.split('\n').length;
+    if (gone < 0) throw new Error(f + ' grew by ' + -gone + ' lines in the build');
+    p.text.push(mark + short + '\n'.repeat(gone)); p.full.push(mark + text);
   }
-  return parts.map((p, i) => ({ file: 'bundle-' + name + '-' + i + '.js', files: p.files, data: Buffer.from((p.strict ? "'use strict';\n" : '') + p.text.join('\n;\n') + '\n') }));
+  const whole = (/** @type {boolean} */ strict, /** @type {string[]} */ text) => (strict ? "'use strict';\n" : '') + text.join('\n;\n') + '\n';
+  return parts.map((p, i) => ({ file: 'bundle-' + name + '-' + i + '.js', files: p.files, data: Buffer.from(whole(p.strict, p.text)), rows: linesOf(whole(p.strict, p.full)) }));
 }
 
 /** what the lines of a joined script are: [its line, the file, the line there], where each file begins @param {string} text */
@@ -99,7 +105,7 @@ export function bundle({ files, read, core, maps }) {
   const lines = /** @type {Record<string, [number, string, number][]>} */ ({});
   const out = new Map(), have = new Set(files), scripts = /** @type {Record<string, Record<string, string>>} */ ({});
   const join = (/** @type {string} */ name, /** @type {string[]} */ list) => { scripts[name] = {}; for (const b of joinScripts(name, list, read)) {
-    const text = b.data.toString('utf8'), rows = lines[b.file] = linesOf(text);
+    const text = b.data.toString('utf8'), rows = lines[b.file] = b.rows;
     if (maps) { out.set(b.file + '.map', mapOf(b.file, text, rows)); b.data = Buffer.from(text + '//# sourceMappingURL=' + b.file + '.map\n'); }
     out.set(b.file, b.data); for (const f of b.files) scripts[name][f] = b.file; } };
   join('core', core);

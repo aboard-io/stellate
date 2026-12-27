@@ -1,6 +1,6 @@
 # @title Breaks & Resample
 # @icon studioDnb
-# @about Fit a resonant bass line under a break, then let it answer the snare
+# @about Fit a bass line around the snare hits in a drum break
 use "room"
 
 let room = {
@@ -19,29 +19,29 @@ let room = {
           knobrange("DIODE", "ENV MOD", "Snap", 0, 32), knobrange("FILTER ENV", "DECAY", "Decay", 40, 1500),
           knobrange("DIODE", "ACCENT", "Accent", 0, 24), knobrange("OSC", "TUNE", "Tune", 0.5, 2)],
   lesson: [
-    because("A broken beat is busy in the middle: snares and hats. The bass has the bottom to itself, if it stays there.",
-      step("Tuck the bass under the break",
+    because("The high buzz of this bass overlaps the snare. Lowering the filter cutoff reduces that buzz while keeping the low pitch audible.",
+      step("Clear space for the snare",
       [turn("DIODE", "CUTOFF", 1.3), listen(2500)],
-      "Turn CUTOFF down under a quarter. The buzz goes, and the snare comes forward.",
+      "Turn CUTOFF down below a quarter.",
       turned("DIODE", "CUTOFF", "below", 2.0),
-      "You did not turn the snare up. You took away what was covering it.")),
-    because("Down there the bass is a thump with no face. A ring at the edge of the filter lets you follow the tune again without covering the drums.",
-      step("Give it an edge",
+      "Listen to the snare on beat 2. It may sound louder even though its level hasn’t changed.")),
+    because("To pick out the bass without bringing back all that high buzz, try SQUELCH. It boosts a narrow band near the cutoff, giving the bass a ring you can follow between snare hits.",
+      step("Bring out the resonance",
       [turn("DIODE", "REGEN", 0.8), listen(2500)],
-      "Turn SQUELCH up past two thirds. Listen for the wet ring on every note.",
+      "Turn SQUELCH up past two thirds. Listen for a ring on each note.",
       turned("DIODE", "REGEN", "above", 0.65),
-      "Resonance is a narrow peak where the filter cuts. Narrow, so it is heard without taking much room.")),
-    because("A break is made of short hits. A bass that rings on fills the gaps that make it a break.",
-      step("Make it short",
+      "Can you follow the pitch of the ring as it falls? Next you’ll change how long that takes.")),
+    because("The C on step 9 sits between snares on 8 and 10. Shorten the bright part of that C so you can hear its attack just after one snare and less of its buzz over the next.",
+      step("Shorten the filter decay",
       [turn("FILTER ENV", "DECAY", 140), listen(2500)],
-      "Turn DECAY down under a half, until every note is a quick bite.",
+      "Turn DECAY down below halfway until each note has a short, sharp attack.",
       turned("FILTER ENV", "DECAY", "below", 220),
-      "Short notes are rhythm as much as tune. Now the bass is one of the drums.")),
-    because("The snare hits on steps 5, 8, 10 and 13, and the line rests there already. A note straight after a snare sounds like a reply to it.",
+      "You’ve shortened the filter movement. The low part of a note can still carry on after the buzz fades.")),
+    because("The snare hits on steps 5, 8, 10 and 13. A G2 just after beats 2 and 4 gives you the same short reply twice.",
       step("Answer the snare",
       [setstep(5, 43), setstep(13, 43), listen(2500)],
-      "Change two steps or more of the line below. Try G2 on steps 6 and 14: each comes just after a snare.",
+      "Change at least two steps of the line below. Try G2 on steps 6 and 14.",
       changed(2),
-      "The snare calls, the bass replies. G is the fifth of C, so the reply is steady, and G up to C is the strongest way home."))
+      "G2 is a perfect fifth above C2. In the example the first G leads down to D#2, while the second goes up a fourth to C3."))
   ]
 }

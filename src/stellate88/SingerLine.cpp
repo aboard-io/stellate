@@ -439,7 +439,7 @@ void Line::take(double now, const Card& card) {
             const double least = std::min(notes > 0 ? start - from : end - start, end - start);
             const double reach = std::min(double(card.life.furthest), double(card.life.pace) * least * 2);
             from = start;
-            if (notes++ > 0 && reach > 0)
+            if (notes++ > 0 && reach > 0 && card.habits.steps <= 0)
                 k.off = std::max(-reach, std::min(reach, std::min(double(card.life.beat), reach / 2) * double(chanceOf(chance, 99, uint32_t(notes)))));
             k.heard = true;
         }
@@ -601,7 +601,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     v.rate *= 1 + 0.12f * self.tune;      // (a group's vibratos are not one)
     life.next(c, heard, v);
     if (who > 0) { // (in tune as singers are: never quite, and on each sound a little otherwise)
-        const float means = m.detune * (0.5f * self.tune + 0.5f * chanceOf(chance + uint32_t(who), 96, uint32_t(near)));
+        const float means = m.detune * (0.5f * self.tune + 0.5f * chanceOf(chance + uint32_t(who), 96, c.habits.steps > 0 ? 0 : uint32_t(near)));
         one.off += (means - one.off) * 0.08f;
     }
     f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing(), who, leans) + double(m.bend + (life.stray(c) + one.off) / 100) - 69) / 12));
@@ -609,6 +609,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     if (who > 0) own.effort += self.effort * m.unlike;
     if (m.one > 0) own.effort += life.leans(c); // (he presses more, and less, along a held note: it is not one tone)
     dress(c, net.frame(j), own, f);
+    f.spread = m.spread;
     if (isVowel(p.sound) || isNasal(p.sound)) f.voiced = 1;
     else {
         const bool rests = to - begins > 2 * WINDOW;          // a long rest: its two ends are judged apart

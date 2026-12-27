@@ -10,7 +10,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 
 /** someone with a page of their own, who does lessons one after another */
 function beginner() {
-  let page, glass, says = '';
+  let page, glass, says = '', told = false;
   const k = id => page.locator(`[data-k="${id}"]:visible`).first();
   const rest = ms => page.waitForTimeout(ms);
 
@@ -120,11 +120,13 @@ function beginner() {
   /** from one square to another, both in sight before the button goes down: a note held, or moved to a new row */
   const pull = async (a, b) => { await at(...b); const from = await at(...a), to = await square(...b); assert.match(says, /[Hh]old/); await drag(from, [to.x, to.y], 400); };
   const hold = (from, to, row) => pull([from, row], [to, row]);
-  /** a phone has less room over the notes: this is under its ⋯ */
+  /** a phone has less room over the notes: this is in the menu of the length */
   const different = async () => {
-    if (PHONE && !await k('different').isVisible()) await go(k('more'));
-    await press('Make this one different', k('different'));
-    if (PHONE) { await go(k('more')); await go(page.locator('.tcard [data-k=tshow]')); await rest(300); } // (the notes may be out of sight once More is shut)
+    if (await k('different').isVisible()) return press('Make this one different', k('different'));
+    // (a lesson says once where it is on a phone)
+    if (!told) { assert.ok(says.includes('menu of the length'), 'the text does not say where it is on a phone: ' + says); told = true; }
+    await go(k('length')); await rest(200);
+    await choose('Make this one different');
   };
   const row = async (name, item) => {
     const i = await page.evaluate(n => [...document.querySelectorAll('[data-k]')].filter(e => /^row\d+$/.test(e.dataset.k)).find(e => e.textContent.includes(n)).dataset.k.slice(3), name);
@@ -176,93 +178,92 @@ function beginner() {
 
   // ---- the lessons. Each step: its goal, what is pressed, and what the ring is round once Show me is pressed (hear looks for itself)
   const beats = [1, 5, 9, 13], eight = [...beats, 17, 21, 25, 29], notes = '[data-k=roll]';
-  const only = PHONE ? '[data-k=more]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
+  const only = PHONE ? '[data-k=length]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
   const drop = [
     ['Find the pulse', () => row('kick', 'Fill every beat'), '[data-k=rowmenu0]'],
-    ['Give it a bass', () => hold(1, 4, low), notes],
+    ['Hold a low A', () => hold(1, 4, low), notes],
     ['Hear the full beat', hear()],
-    ['Make room for the break', shorter, '[data-k=grip0]'],
+    ['Shorten the opening', shorter, '[data-k=grip0]'],
     ['Make three parts', parts(2), add],
     ['Take out the bass', async () => { await different(); await tap([2], low); await press('Remove'); }, only],
-    ['Leave a gap', async () => { await different(); await row('kick', 'Clear the row'); }, only],
+    ['Clear the kick row', async () => { await different(); await row('kick', 'Clear the row'); }, only],
     ['Build a snare roll', () => tap([...beats, 17, 19, 21, 23, 25, 26, 27, 28], 2), '[data-k=row1]'],
-    ['Bring in the high end', async () => { await different(); assert.match(await k('row4').innerText(), /Club open/); await tap([3, 7, 11, 15, 19, 23, 27, 31], 5); }, only],
-    ['Give the drop a bass line', async () => { await different(); await tap([7, 11, 15, 19, 23, 27, 31], s => s === 15 ? 36 : s > 23 ? 31 : low); }, only],
-    ['Feel the drop', hear(3, 5)],
+    ['Add open hats', async () => { await different(); assert.match(await k('row4').innerText(), /Club open/); await tap([3, 7, 11, 15, 19, 23, 27, 31], 5); }, only],
+    ['Write the drop bass line', async () => { await different(); await tap([7, 11, 15, 19, 23, 27, 31], s => s === 15 ? 36 : s > 23 ? 31 : low); }, only],
+    ['Hear the drop', hear(3, 5)],
   ];
   const LESSONS = {
     drop,
     // (it goes on with the song of the first)
     bigger: [
-      ['Remember the first drop', hear(3, 5)],
-      ['Hold back the opening', async () => {
+      ['Hear the original drop', hear(3, 5)],
+      ['Soften the opening kicks', async () => {
         await open('the kick name', k('row0'));
-        assert.match(says, /Velocity, below the grid/); assert.match(await page.locator('.nelh').innerText(), /Velocity/);
+        assert.match(says, /Velocity below the grid/); assert.match(await page.locator('.nelh').innerText(), /Velocity/);
         const b = await k('loud').boundingBox(), y = b.y + b.height / 2;
         for (const s of eight) { const [x] = await at(s, 1); await drag([x, y], [x + 8, y]); }
       }, '[data-k=loud]'],
-      ['Turn the roll into a rise', button('Add Dropify'), '[data-k=sec1]'],
-      ['Make the gap a full beat', async () => {
+      ['Speed up the repeats', button('Add Dropify'), '[data-k=sec1]'],
+      ['Count the gap', async () => {
         // (where the step before says that a transition is, and what the page then calls it)
         // (the lane of transitions is there from when the first one was put on)
         assert.match(await k('tn1').innerText(), /Dropify/);
         await button('Use both bars')();
       }, '[data-k=tn1]'],
-      ['Give the kick a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
-      ['Choose a sound for the impact', sound('Rave chord stab', 'Keys'), replace],
-      ['Save it for the drop', async () => { await different(); await tap([1], 57); }, only],
+      ['Add a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
+      ['Choose a chord stab', sound('Rave chord stab', 'Keys'), replace],
+      ['Place the stab', async () => { await different(); await tap([1], 57); }, only],
       ['Let the drop run', button('Give the drop 4 bars'), '[data-k=sec2]'],
       ['Hear the difference', hear(3, 5)],
     ],
     return: [
-      ['One note at the start', () => hold(1, 16, 64), notes],
-      ['A second voice, lower', () => hold(9, 16, 57), notes],
-      ['Let it go round', hear()],
-      ['A shorter part', shorter, '[data-k=grip0]'],
-      ['Three parts', parts(2), add],
-      ['The first voice rests', async () => { await different(); await tap([2], 64); await press('Remove'); }, only],
+      ['Start with E4', () => hold(1, 16, 64), notes],
+      ['Bring in the cello', () => hold(9, 16, 57), notes],
+      ['Hear both bars', hear()],
+      ['Shorten the first part', shorter, '[data-k=grip0]'],
+      ['Copy the duet', parts(2), add],
+      ['Leave out the piano', async () => { await different(); await tap([2], 64); await press('Remove'); }, only],
       ['Listen for the return', hear(3, 5)],
-      ['A different ending', async () => { await different(); await tap([13], 60); }, only],
-      ['Hear the whole form', hear(3, 5)],
+      ['Try major and minor', async () => { await different(); await tap([13], 60); }, only],
+      ['Hear the complete duet', hear(3, 5)],
     ],
     acid: [
       ['Set the tempo', tempo(124), bpm],
       ['Choose the drums', sound('Club kit', 'Drums'), replace],
       ['Four on the floor', () => tap(beats, 1), '[data-k=row0]'],
-      ['Let it go round', hear()],
-      ['A clap on two and four', () => tap([5, 13], 3), '[data-k=row2]'],
-      ['Hats in between', () => tap([3, 7, 11, 15], 4), '[data-k=row3]'],
+      ['Loop the beat', hear()],
+      ['Add the backbeat', () => tap([5, 13], 3), '[data-k=row2]'],
+      ['Add offbeat hats', () => tap([3, 7, 11, 15], 4), '[data-k=row3]'],
       ['Choose the bass', sound('Acid bass', 'Bass'), replace],
       ['Write a bass line', () => tap([1, 3, 8, 11, 16, 7, 4, 12, 14], s => ({ 4: 45, 7: 36, 12: 45, 14: 43, 16: 31 }[s] || low)), notes],
-      ['Slide one note', async () => {
-        await open('⋯ over the notes', k('more'));
-        await press('Transforms', k('More for these notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(12);
-      }, '[data-k=more]'],
-      ['Accent another', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
+      ['Slide between pitches', async () => {
+        await press('Transforms', k('notes:transforms')); await press('Slide', k('lane:glide')); await upUnder(12);
+      }, '[data-k="notes:transforms"]'],
+      ['Accent another beat', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
       ['Sweep the filter', async () => {
         const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Cutoff/);
         await go(k('play')); await rest(600); await spot(knob, 'Cutoff'); // (the devices are drawn again as the song starts)
         const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-        assert.match(says, /which is Cutoff/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
+        assert.match(says, /the Cutoff point/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
-      ['A second part', parts(1), add],
-      ['Change the bass there', async () => { await different(); await tap([15], 40); }, '[data-k=different]'], // (More is still open)
+      ['Copy the first part', parts(1), add],
+      ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],
       ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
       ['Listen across the change', hear(9)],
     ],
     rock: [
       ['Set the tempo', tempo(132), bpm],
       ['Choose the drums', sound('Room kit, model', 'Drums'), replace],
-      ['The kick', () => tap([1, 9, 11], 1), '[data-k=row0]'],
-      ['Let it go round', hear()],
-      ['The backbeat', () => tap([5, 13], 2), '[data-k=row1]'],
+      ['Place the kicks', () => tap([1, 9, 11], 1), '[data-k=row0]'],
+      ['Count the bar', hear()],
+      ['Add the backbeat', () => tap([5, 13], 2), '[data-k=row1]'],
       ['Keep time with the hat', () => tap([1, 3, 5, 7, 9, 11, 13, 15], 4), '[data-k=row3]'],
       ['Choose the guitar', sound('Distortion guitar, model', 'Keys'), replace],
       ['A power chord', async () => { await hold(1, 4, 40); await hold(1, 4, 47); }, notes],
       ['Make it a riff', async () => { for (const [s, n] of [[9, 43], [9, 50], [11, 45], [11, 52]]) await tap([s], n); }, notes],
       ['Choose the bass', sound('Picked bass, model', 'Bass'), replace],
       ['A steady bass', () => tap([1, 3, 5, 7, 9, 11, 13, 15], s => s < 9 ? 28 : s === 9 ? 31 : 33), notes],
-      ['A second part', parts(1), add],
+      ['Copy the full band', parts(1), add],
       ['Hold the guitar back', button('Clear them for me'), only],
       ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],
       ['Listen for the entrance', hear(9)],
@@ -270,33 +271,33 @@ function beginner() {
     minuet: [
       ['Count in three', button('Set 3/4 time'), PHONE ? '[data-k=song]' : '[data-k=metre-menu]'],
       ['Set the tempo', tempo(96), bpm],
-      ['G major', async () => { await bar('key-menu', 'Key and scale…'); await choose('G'); await away(); }, PHONE ? '[data-k=song]' : '[data-k=key-menu]'],
+      ['Choose G major', async () => { await bar('key-menu', 'Key and scale…'); await choose('G'); await away(); }, PHONE ? '[data-k=song]' : '[data-k=key-menu]'],
       ['Choose the harpsichord', sound('Harpsichord, model', 'Keys', 'Harpsichord'), replace],
-      ['The first bar', () => tap([1, 5, 9], s => ({ 1: 67, 5: 71, 9: 74 }[s])), notes],
-      ['Let it go round', hear()],
+      ['Outline the G chord', () => tap([1, 5, 9], s => ({ 1: 67, 5: 71, 9: 74 }[s])), notes],
+      ['Count through the gap', hear()],
       ['Finish the question', async () => { await tap([13, 17, 21, 25, 29, 33, 37], s => ({ 13: 74, 17: 72, 21: 69, 25: 67, 29: 71, 33: 67, 37: 66 }[s])); await hold(41, 48, 69); }, notes],
       ['Choose the cello', sound('Cello, model', 'Bass', 'Cello'), replace],
-      ['The bass walks down', async () => { for (const [i, n] of [43, 42, 40, 38].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
+      ['Descend to D2', async () => { for (const [i, n] of [43, 42, 40, 38].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
-      ['The middle holds still', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
-      ['A second part', parts(1), add],
-      ['Answer the tune', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [41, 69, 67]]) await pull([s, a], [s, b]); }, only],
-      ['Take the cello home', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
-      ['Take the strings home', async () => { await different(); for (const [s, a, b] of [[14, 62, 60], [26, 59, 60], [38, 62, 59]]) await pull([s, a], [s, b]); }, only],
-      ['Listen in three', hear(4)],
+      ['Hold a common note', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
+      ['Copy the phrase', parts(1), add],
+      ['Answer on G', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [41, 69, 67]]) await pull([s, a], [s, b]); }, only],
+      ['End the bass on G', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
+      ['Resolve C to B', async () => { await different(); for (const [s, a, b] of [[14, 62, 60], [26, 59, 60], [38, 62, 59]]) await pull([s, a], [s, b]); }, only],
+      ['Compare the endings', hear(4)],
     ],
     mirror: [
       ['A new scene', () => press('Add'), 'button:text-is("Add")'],
-      ['One shape', async () => {
+      ['Choose a circle', async () => {
         const kind = k('vid.shelf'); assert.match(says, /Change Loops to Shapes/);
         await spot(kind, 'the kinds of picture'); await kind.selectOption('Shapes');
         await press('Circle', page.locator('[data-k^="vid.picCIRCLE"]'));
       }, '[data-k="vid.shelf"]'],
       ['Put it on the left', () => across(0.5, 0.25), '[data-k="vid.pad"]'],
       ['Copy the scene', () => press('Copy'), 'button:text-is("Copy")'],
-      ['Reflect it', async () => { await press('Circle', page.locator('.vpick', { hasText: 'Circle' })); await across(0.25, 0.75); }, '.vpick:has-text("Circle")'],
-      ['Change how one becomes the other', async () => { await open('the menu beside Comes in by', page.locator('b:text-is("Comes in by") + button')); await go(page.locator('.pl-pop').getByText('Through black', { exact: true })); }, 'b:text-is("Comes in by") + button'],
-      ['Answer sooner', async () => { await open('the first of your two scenes', k('vid.sc1')); await press('2', k('Scene length:2')); }, '[data-k="vid.sc1"]'],
+      ['Reflect the movement', async () => { await press('Circle', page.locator('.vpick', { hasText: 'Circle' })); await across(0.25, 0.75); }, '.vpick:has-text("Circle")'],
+      ['Choose a transition', async () => { await open('the menu beside Comes in by', page.locator('b:text-is("Comes in by") + button')); await go(page.locator('.pl-pop').getByText('Through black', { exact: true })); }, 'b:text-is("Comes in by") + button'],
+      ['Time the change', async () => { await open('the first of your two scenes', k('vid.sc1')); await press('2', k('Scene length:2')); }, '[data-k="vid.sc1"]'],
     ],
   };
   /** a bar drawn up in the lane under the notes, below a step */

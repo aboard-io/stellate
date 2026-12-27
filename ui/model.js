@@ -1352,31 +1352,24 @@ M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80,
 M.samples = []; // { name, group, vel, rr, cat, len, data: Float32Array or null (M.recording), rate, root, loop, slices, user, card; cardIn: the card put in that it came from (THE GM CARD) }
 /** @type {Record<string, { json: string, blob: Blob, samples: { offset: number, len: number }[] }>} */
 M.cardBytes = M.cardBytes || {}; // a card's data as the browser fetched it (ui/web-backend.js: THE GM CARD, section 58)
-// Only the deployed web build stamps the ROMs. A second studio can reuse
-// the HTTP cache before the service worker finishes its first installation.
-const romStamp = ''; /* @ROM */
-/** @param {string} base @param {string} file @returns {Promise<Blob>} */
-async function readRom(base,file) {
-  const get = async (/** @type {string} */ path) => {
-    const r = await (!base && romStamp ? fetch(path+'?rom='+romStamp,{cache:'force-cache'}) : fetch(base+path));
-    if (!r.ok) throw Error(path+': '+r.status);
-    return r;
-  };
-  if (!base && romStamp && typeof DecompressionStream==='function') {
-    try {
-      const response=await get(file+'.bin');
-      if (!response.body) throw Error('Missing bank data');
-      const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
-      const buf=await new Response(stream).arrayBuffer(), view=new DataView(buf);
-      // Reverse the three differences in tools/targets/web.mjs, modulo 2^16.
-      for (let pass=0;pass<3;pass++) for (let i=2;i<buf.byteLength;i+=2)
-        view.setUint16(i,view.getUint16(i,true)+view.getUint16(i-2,true),true);
-      if (view.getUint32(0)!==0x52494646 || view.getUint32(4,true)+8!==buf.byteLength) throw Error('Bad bank header');
-      return new Blob([buf]);
-    } catch (e) { (window.S88Faults || console).warn('loading the original '+file,e); }
-  }
-  return (await get(file)).blob();
+// The deployed web build cuts each bank's file in parts, and writes here how (tools/targets/banks.mjs): { stamp, part: bytes in
+// a part, samples: { size, at, bytes }, tables: { size, at, bytes }, pictures: bytes }
+const PARTS = /** @type {BankParts | null} */ (null); /* @ROM */
+/** what a build packed: each 16-bit word is the third difference of the file's @param {ArrayBuffer} b */
+function undone(b) {
+  const x = new Uint16Array(b);
+  for (let i = 0, p = 0, q = 0, r = 0; i < x.length; ++i) { p = (p + x[i]) & 65535; q = (q + p) & 65535; r = (r + q) & 65535; x[i] = r; }
+  return b;
 }
+/** a packed file of the build's @param {string} file @param {number} size what it holds */
+async function unpacked(file, size) {
+  const r = await fetch('banks/' + file + '.bin?rom=' + PARTS?.stamp, { cache: 'force-cache' });
+  if (!r.ok || !r.body) throw Error('banks/' + file + ': ' + r.status);
+  const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  if (b.byteLength !== size) throw Error('banks/' + file + ' is not whole');
+  return undone(b);
+}
+const packed = () => !!PARTS && typeof DecompressionStream === 'function';
 // The worklet, waveform display and offline renderer use the same indexes.
 const indexes=/** @type {Map<string, Promise<string>>} */ (new Map());
 M.bankIndex=(file,base='')=>{
@@ -1388,20 +1381,71 @@ M.bankIndex=(file,base='')=>{
   indexes.set(file,pending);
   return pending;
 };
-// THE BANKS' FILES, samples.wav and tables.wav, 39 MB: each fetched once and kept as a Blob, which is the browser's to keep (on its
-// disk, if it likes) and not in the page's memory. The engines are sent what a song uses of it (ui/web-backend.js), and a
-// recording's floats are made here when something draws or plays it.   { json: its list, blob, at, bytes: where its data is }
+// THE BANKS' FILES, samples.wav and tables.wav, 39 MB. A song uses a megabyte or two of them, so nobody reads one whole: an
+// engine is sent what its song uses (ui/web-backend.js), and a recording's floats are made here when something draws or plays it.
+//   { json: its list, bytes: how much data it has, read(at, n): some of that, whole(): the file, for an export's own worker }
+// A read is made of the build's parts, or it asks the server for that much of the file; a server that sends all of it instead
+// is asked once, and the file is kept as a Blob.
+const HELD = 8; // (the parts read last, which the next sound may be in as well)
 const banks = /** @type {Map<string, Promise<BankFile>>} */ (new Map());
+/** @param {'samples' | 'tables'} name @param {string} json @returns {BankFile} */
+function partedBank(name, json) {
+  const { part, [name]: { size, at: data, bytes } } = /** @type {BankParts} */ (PARTS), held = /** @type {Map<number, Promise<ArrayBuffer>>} */ (new Map());
+  const one = (/** @type {number} */ k) => {
+    const p = held.get(k) || unpacked(name + '-' + k, Math.min(part, size - k * part));
+    held.delete(k); held.set(k, p); // (the newest at the end)
+    p.catch(() => { if (held.get(k) === p) held.delete(k); });
+    for (const old of held.keys()) { if (held.size <= HELD) break; held.delete(old); }
+    return p;
+  };
+  const read = async (/** @type {number} */ at, /** @type {number} */ n) => {
+    const from = data + at, to = Math.min(from + n, data + bytes), out = new Uint8Array(Math.max(0, to - from));
+    await Promise.all(Array.from({ length: Math.max(0, Math.ceil(to / part) - Math.floor(from / part)) }, async (_, i) => {
+      const k = Math.floor(from / part) + i, b = await one(k), a = Math.max(from, k * part);
+      out.set(new Uint8Array(b, a - k * part, Math.min(to, (k + 1) * part) - a), a - from);
+    }));
+    return out.buffer;
+  };
+  const whole = async () => {
+    const all = []; // (one after another: this is all of it)
+    for (let k = 0; k * part < size; ++k) all.push(new Blob([await unpacked(name + '-' + k, Math.min(part, size - k * part))]));
+    return { json, blob: new Blob(all), at: data, bytes };
+  };
+  return { json, bytes, read, whole };
+}
+/** where the data of a WAV is, from its first bytes @param {ArrayBuffer} head @param {number} size */
+function dataOf(head, size) {
+  const v = new DataView(head);
+  for (let o = 12; o + 8 <= v.byteLength;) {
+    const n = v.getUint32(o + 4, true);
+    if (v.getUint32(o) === 0x64617461) return { at: o + 8, bytes: Math.min(n, size - o - 8) };
+    o += 8 + n + (n & 1);
+  }
+  throw new Error('a bank has no data');
+}
+/** @param {string} url @param {string} json @returns {Promise<BankFile>} */
+async function filedBank(url, json) {
+  let kept = /** @type {Promise<Blob> | null} */ (null);
+  const all = () => fetch(url).then(r => { if (!r.ok) throw Error(url + ': ' + r.status); return r.blob(); });
+  /** @returns {Promise<{ b: ArrayBuffer, size: number }>} */
+  const some = async (/** @type {number} */ at, /** @type {number} */ n) => {
+    if (!kept) {
+      const r = await fetch(url, { headers: { Range: `bytes=${at}-${at + n - 1}` } }), size = +(/\/(\d+)$/.exec(r.headers.get('Content-Range') || '')?.[1] || 0);
+      if (!r.ok) throw Error(url + ': ' + r.status);
+      if (r.status === 206 && size) return { b: await r.arrayBuffer(), size };
+      kept = r.blob(); kept.catch(() => { kept = null; });
+    }
+    const blob = await kept;
+    return { b: await blob.slice(at, at + n).arrayBuffer(), size: blob.size };
+  };
+  const { b: head, size } = await some(0, 4096), { at: data, bytes } = dataOf(head, size);
+  return { json, bytes, read: async (at, n) => (n > 0 ? (await some(data + at, Math.min(n, bytes - at))).b : new ArrayBuffer(0)), whole: async () => ({ json, blob: await (kept || all()), at: data, bytes }) };
+}
 M.bank = (name, base = '') => {
   const read = async () => {
-    const [json, blob] = await Promise.all([M.bankIndex(/** @type {'samples.json'} */ (name + '.json'), base), readRom(base, name + '.wav')]);
-    const v = new DataView(await blob.slice(0, 4096).arrayBuffer());
-    for (let o = 12; o + 8 <= v.byteLength;) {
-      const n = v.getUint32(o + 4, true);
-      if (v.getUint32(o) === 0x64617461) return { json, blob, at: o + 8, bytes: Math.min(n, blob.size - o - 8) };
-      o += 8 + n + (n & 1);
-    }
-    throw new Error(name + '.wav has no data');
+    const json = await M.bankIndex(/** @type {'samples.json'} */ (name + '.json'), base);
+    if (base || !packed()) return filedBank(base + name + '.wav', json);
+    return partedBank(name, json);
   };
   if (base || !window.S88Web || window.S88Web.native) return read();
   if (!banks.has(name)) banks.set(name, read().catch(e => { banks.delete(name); throw e; }));
@@ -1432,9 +1476,9 @@ M.loadLibrary = async (base = '') => {
   let lib = /** @type {BankFile | null} */ (null);
   try {
     const meta = /** @type {SampleMeta[]} */ (JSON.parse(await M.bankIndex('samples.json',base)));
-    const { blob, at, bytes } = lib = await M.bank('samples', base);
+    const bank = lib = await M.bank('samples', base), { bytes } = bank;
     BOOT.set('samples', { bytes });
-    M.samples = meta.filter(m => (m.offset + m.len) * 2 <= bytes).map(m => M.recording({ ...m, slices: null }, async () => floats16(await blob.slice(at + m.offset * 2, at + (m.offset + m.len) * 2).arrayBuffer())));
+    M.samples = meta.filter(m => (m.offset + m.len) * 2 <= bytes).map(m => M.recording({ ...m, slices: null }, async () => floats16(await bank.read(m.offset * 2, m.len * 2))));
   } catch (e) { M.samples = []; BOOT.fail('samples', 'The sample library (samples.wav) could not be read: ' + (e && /** @type {any} */ (e).message || e), 'Sounds made from samples will be silent. Reinstall, or reload to try again.'); }
   if (!M.samples.length) M.samples.push(synthSample('BLIP', 60, 0.3));
   else { const { bytes } = /** @type {BankFile} */ (lib); BOOT.done('samples', M.bytesText(bytes) + ', ' + M.samples.length + ' SAMPLES', { bytes, count: M.samples.length }); }
@@ -1539,19 +1583,29 @@ const pictured = (set, pic) => Object.defineProperty(set, 'frames', { enumerable
   drawn.set(set, l); if (drawn.size > 8) drawn.delete(drawn.keys().next().value);
   return l;
 } });
+/** a set of N frames of P points as its picture has it, 256 points a frame. The build makes them with this too */
+M.tablePicture = (pcm, n, P) => {
+  const r = P / 256; if (r === 1) return pcm;
+  const pic = new Int16Array(n * 256);
+  for (let i = 0; i < pic.length; ++i) { let s = 0; for (let k = 0; k < r; ++k) s += pcm[i * r + k]; pic[i] = Math.round(s / r); }
+  return pic;
+};
 M.loadTables = async (base = '') => {
   BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM');
   try {
     const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
-    const { blob, at, bytes } = await M.bank('tables', base), pcm = new Int16Array(await blob.slice(at, at + (bytes & ~1)).arrayBuffer());
+    const bank = await M.bank('tables', base), { bytes } = bank;
     // a card's set (section 41): up to 512 frames of 1024 or 2048 points, shown as 256 (each point the mean of its run)
     const ptsOf = (/** @type {TableMeta} */ m) => m.card && (m.pts === 1024 || m.pts === 2048) ? m.pts : 256;
-    const rom = /** @type {TableSet[]} */ (meta.filter(m => m.offset * 256 + m.frames * ptsOf(m) <= pcm.length).map(m => {
-      const n = Math.min(m.card ? M.MAX_CARD_FRAMES : M.MAX_TABLE_FRAMES, m.frames), P = ptsOf(m), r = P / 256;
+    const sets = meta.filter(m => (m.offset * 256 + m.frames * ptsOf(m)) * 2 <= bytes).map(m => ({ m, n: Math.min(m.card ? M.MAX_CARD_FRAMES : M.MAX_TABLE_FRAMES, m.frames), P: ptsOf(m) }));
+    // (the build has the pictures by themselves, one after another; otherwise each is made of its set, and only that is read)
+    const all = !base && packed() ? new Int16Array(await unpacked('pictures', /** @type {BankParts} */ (PARTS).pictures)) : null;
+    let from = 0; const rom = /** @type {TableSet[]} */ ([]);
+    for (const { m, n, P } of sets) {
+      const pic = all ? all.subarray(from, from += n * 256) : M.tablePicture(new Int16Array(await bank.read(m.offset * 512, n * P * 2)), n, P);
       const set = /** @type {any} */ ({ name: m.name, cat: m.cat || 'ROM', card: m.card || null, dims: M.tableDims(m.dims, n), axes: Array.isArray(m.axes) ? m.axes.slice(0, 3).map(String) : null }); // (axes: what grows along X, Y and Z, by hand)
-      const from = m.offset * 256, pic = r === 1 ? pcm.slice(from, from + n * 256) : new Int16Array(n * 256);
-      if (r > 1) for (let i = 0; i < pic.length; ++i) { let s = 0; for (let k = 0; k < r; ++k) s += pcm[from + i * r + k]; pic[i] = Math.round(s / r); }
-      return pictured(set, pic); }));
+      rom.push(pictured(set, pic));
+    }
     if (rom.length) { M.TABLE_ROM.forEach(b => { if (!rom.some(r => r.name === b.name)) rom.push(b); }); M.TABLE_ROM = rom; } // (the built-in sets and the generated ones after the ROM's own, as the engine has them)
     BOOT.done('tables', M.bytesText(bytes) + ', ' + M.TABLE_ROM.length + ' SETS', { bytes, count: M.TABLE_ROM.length });
   } catch (e) { BOOT.done('tables', 'NOT FOUND, ' + M.TABLE_ROM.length + ' BUILT-IN SETS', { count: M.TABLE_ROM.length, warn: true }); } // (no ROM file: the built-in sets)

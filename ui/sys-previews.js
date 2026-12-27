@@ -345,8 +345,7 @@ function auditionGenre(rawGenre, uid, onState) {
 function loadGenresCatalog() {
   if (_cache.genres) return Promise.resolve(_cache.genres);
   if (_cache.genresPromise) return _cache.genresPromise;
-  _cache.genresPromise = fetch('genres.json')
-    .then(r => r.json())
+  _cache.genresPromise = (window.S88L ? window.S88L.fetchJSON('genres.json') : fetch('genres.json').then(r => r.json()))
     .then(d => {
       _cache.genres = Array.isArray(d && d.genres) ? d.genres : [];
       return _cache.genres;

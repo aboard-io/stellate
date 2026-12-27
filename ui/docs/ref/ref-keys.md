@@ -114,7 +114,7 @@ Table: Notes
 
 | Key | What it does |
 | --- | --- |
-| 1 to 7 | Choose a tool: Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness. Drums have no Scissors and no Glue. |
+| 1 to 7 | Choose a tool: Select, Pencil, Brush, Eraser, Scissors, Glue, Velocity. Drums have no Scissors and no Glue. |
 | Arrows, with no note chosen | Go from place to place in the grid. With Shift, a beat or an octave at a time. |
 | Enter | Writes a note at that place, or chooses the one that is there. On drums it writes a hit, or takes it away. |
 | [ and ] | Make the chosen note shorter or longer. |
@@ -127,12 +127,15 @@ Table: Notes
 | Command or Control-A | Chooses every note. |
 | Command or Control-C, X, V | Copies, cuts and pastes them. |
 | Command or Control-D | Puts in a copy after them. |
-| Command or Control while you drag | Changes the Pointer into the Pencil, and the Pencil into the Pointer. |
+| Shift while you click a note | Adds it to the chosen ones, or lets it go. |
+| Shift while you drag a note | Keeps it in time or in pitch. |
+| Command or Control while you drag a note | Moves it off the grid. |
+| Command or Control while you drag on the empty grid | Draws a box, whichever tool you hold. |
 | Alt while you drag | Drags a copy. |
 
 ## Playing from the keys
 
-These keys play the chosen track while **Play from the keys** is on in the Perform tab.
+These keys play the chosen track while **Play from the keys** is on in the Perform tab, or **Keys** in the note editor. No other shortcut has a letter then.
 
 Table: Playing from the keys
 
@@ -141,7 +144,23 @@ Table: Playing from the keys
 | A S D F G H J K L | Play the white keys of a piano. |
 | W E T Y U O P | Play the black keys. |
 | Z, X | Move the keys one octave down or up. |
+| C, V | Make the letters play softer or louder. |
 | `Q` to `I`, `A` to `K` | Play the pads, on a drum track. |
+
+## Step
+
+These keys work while **Step** is on in the note editor.
+
+Table: Step
+
+| Key | What it does |
+| --- | --- |
+| A key that plays a note | Writes it at the red line, which moves on when you let go. |
+| Space | Leaves a step empty. |
+| Enter | Holds the last note through one more step. |
+| Backspace | Takes back the last step. |
+| Left, Right | Move the red line. |
+| Escape | Turns Step off. |
 
 ## Chords
 

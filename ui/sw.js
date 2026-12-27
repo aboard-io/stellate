@@ -23,12 +23,12 @@ const windows = () => self.clients.matchAll({type:'window',includeUncontrolled:t
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    // The engine has just fetched these by content stamp. Reuse those
-    // responses under the canonical offline keys instead of reloading 37 MB.
-    const banks=['samples.wav','tables.wav'];
-    const roms = ROM ? banks.map(file=>typeof DecompressionStream==='function'?file+'.bin':file) : [];
-    await Promise.all(roms.map(async file=>{
-      const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
+    // The sound banks' parts, by their content stamp: those that the page has had come from the browser's own store. A
+    // browser that cannot unpack them keeps the two WAVs.
+    const can = typeof DecompressionStream === 'function', bank = file => /^(samples|tables)\.wav$|^banks\//.test(file);
+    const roms = ROM ? ASSETS.filter(file => bank(file) && file.startsWith('banks/') === can) : [];
+    for (let i = 0; i < roms.length; i += 8) await Promise.all(roms.slice(i, i + 8).map(async file => {
+      const response=await fetch(can ? file+'?rom='+ROM : file,{cache:'force-cache'});
       if (!response.ok) throw Error('Missing '+file);
       await c.put(file,response);
     }));
@@ -48,7 +48,7 @@ self.addEventListener('install', e => {
         }
       }
     }
-    const files=ASSETS.filter(file=>!kept.has(file) && !banks.some(bank=>file===bank || file===bank+'.bin'));
+    const files=ASSETS.filter(file=>!kept.has(file) && !bank(file));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
     for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
     await self.skipWaiting();

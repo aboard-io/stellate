@@ -111,7 +111,13 @@ function boot(opts = {}) {
     const result = ['getSong', 'getPageSong'].includes(d.params[0]) ? Buffer.from(value, 'utf8').toString('base64') : value;
     Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result })));
   } } };
-  global.fetch = async p => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(f)), text: async () => fs.readFileSync(f, 'utf8'), blob: async () => new Blob([fs.readFileSync(f)]), arrayBuffer: async () => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };
+  global.fetch = async (p, o) => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f), part = ok && /bytes=(\d+)-(\d+)/.exec(o?.headers?.Range || '');
+    if (part) { // (some of a file, as the page asks for a sound: ui/model.js, M.bank)
+      const size = fs.statSync(f).size, at = +part[1], b = Buffer.alloc(Math.max(0, Math.min(+part[2] + 1, size) - at)), h = fs.openSync(f, 'r');
+      fs.readSync(h, b, 0, b.length, at); fs.closeSync(h);
+      return new Response(b, { status: 206, headers: { 'Content-Range': `bytes ${at}-${at + b.length - 1}/${size}` } });
+    }
+    return { ok, status: ok ? 200 : 404, headers: new Headers(), json: async () => JSON.parse(fs.readFileSync(f)), text: async () => fs.readFileSync(f, 'utf8'), blob: async () => new Blob([fs.readFileSync(f)]), arrayBuffer: async () => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };
   const origErr = console.error;
   console.error = (...a) => errors.push(a.map(x => String(x && x.stack || x)).join(' ').slice(0, 400));
   process.on('unhandledRejection', e => errors.push('REJECTION ' + (e && e.stack || e)));

@@ -8,6 +8,8 @@
   python3 -I tools/listen/spread.py slurs [WAV...]   how one note becomes the next under one bow: how long it takes, and how far the tone falls
   python3 -I tools/listen/spread.py starts [DIR...]  how unlike each other the starts of short tongued notes are: how soon they come, how bright, how loud
   python3 -I tools/listen/spread.py ends [DIR...]    where the pitch of a brass note goes as it ends (DIR: rep-NAME-KEY-VEL-*.wav, as for ours)
+  python3 -I tools/listen/spread.py tremble [DIR...] a held second by speed (.7-3, 3-8, 8-18 and 18-40 Hz): rms of level, of brightness (dB) and of pitch (cents)
+  python3 -I tools/listen/spread.py repeats [DIR...] each note of a run against its neighbours: level, brightness (dB), pitch (cents) (DIR: held-, rep-NAME-KEY-*.wav)
   python3 -I tools/listen/spread.py ours DIR...      comes and partials for our own: held-NAME-KEY-*.wav (3 s), rep-NAME-KEY-*.wav (struck every .6 s from .05, held .3)
   python3 -I tools/listen/spread.py file KEY WAV...  the same for our own sound: a WAV with one note played again and again
 Needs numpy and ffmpeg. The recordings are read where they lie and nothing of them is kept."""
@@ -362,6 +364,73 @@ def ends(*folders):
         for n, keys in struck(d).items(): show('ours ' + n, [end(x, k) for k, xs in keys for x in xs])
 
 
+HORNS = (('trumpet', 1500), ('french horn', 900), ('trombone', 1000), ('tuba', 500), ('flute', 1500), ('oboe', 1500), ('clarinet', 1500), ('bassoon', 1500), ('saxophone', 1500), ('violin', 1500), ('viola', 1500), ('cello', 1000), ('double bass', 500))
+OVER = {'trumpet': 1500, 'cornett': 1500, 'horn': 900, 'trombone': 1000, 'tuba': 500} # (brightness: what is over this, Hz, against what is under)
+SPEEDS = ((.7, 3), (3, 8), (8, 18), (18, 40))
+
+
+def trembling(x, f, over):
+    if len(x) < 1.4 * SR: return None
+    e = 10 * np.log10(np.convolve(x ** 2, np.ones(441) / 441, 'same') + 1e-14); a = int(np.argmax(e > np.percentile(e, 90) - 12)) + int(.3 * SR); x = x[a:a + int(1.05 * SR)]; e = e[a:a + int(1.05 * SR)]
+    if len(x) < 1.03 * SR or e.min() < np.median(e) - 7: return None
+    size = 1 << 18; X = np.abs(np.fft.rfft(x * np.hanning(len(x)), size)); f *= 2 ** (max(range(-60, 61, 2), key=lambda c: sum(X[int(k * f * 2 ** (c / 1200) * size / SR)] for k in range(1, 7))) / 1200)
+    h, N, k = int(.005 * SR), int(max(.02, 3 / f) * SR), np.arange(1, min(30, int(8000 / f)) + 1); w = np.hanning(N); w /= w.sum(); t = np.arange(len(x)) / SR
+    H = np.array([[(y[i:i + N] * w).sum() for i in range(0, len(x) - N, h)] for y in (x * np.exp(-2j * np.pi * q * f * t) for q in k)]); P = np.abs(H) ** 2; hi = k * f > over
+    db = lambda v: 10 * np.log10(v + 1e-14); top = np.argsort(-P.mean(1))[:5]; W = P[top].mean(1) * (top + 1) ** 2 # (the pitch from the five strongest partials together)
+    cents = sum(a * np.gradient(np.unwrap(np.angle(H[q]))) / (q + 1) for a, q in zip(W, top)) / W.sum() / (2 * np.pi * .005) / f * 1731; out = []
+    for v in (db(P.sum(0)), db(P[hi].sum(0)) - db(P[~hi].sum(0)), np.clip(cents - np.median(cents), -90, 90)):
+        i = np.arange(len(v)); v = v - np.polyval(np.polyfit(i, v, 1), i); Y = np.abs(np.fft.rfft(v * np.hanning(len(v)))) ** 2; q = np.fft.rfftfreq(len(v), .005)
+        out += [np.sqrt(2 * Y[(q >= a) & (q < b)].sum() / (.375 * len(v) ** 2)) for a, b in SPEEDS]
+    return out
+
+
+def tremble(*folders):
+    print('%-26s' % '' + '%-28s%-28s%s' % ('level, dB', 'brightness, dB', 'pitch, cents') + '  by speed: ' + ', '.join('%g-%g' % v for v in SPEEDS) + ' Hz')
+    def show(name, rows):
+        rows = [r for r in rows if r]
+        if len(rows) > 2: m = np.median(np.array(rows), 0); print('%-22s %3d ' % (name[:22], len(rows)) + '  | '.join(' '.join('%5.2f' % v for v in m[i:i + 4]) for i in (0, 4, 8)), flush=True)
+    for z, over in () if folders else HORNS:
+        rows = [trembling(x, 440 * 2 ** ((key_of(re.search(r'_([A-G]s?\d)_', n)[1]) - 69) / 12), over) for n, x in phil(z, r'_[A-G]s?\d_(15|long|very-long)_(?!.*cresc).*_(arco-)?normal')]; show(z, rows)
+    for d in folders:
+        g = defaultdict(list)
+        for f in sorted(glob.glob(d + '/held-*.wav')): m = re.match(r'held-(.*?)-(\d+)-', os.path.basename(f)); g[m[1]].append(trembling(load(f), 440 * 2 ** ((int(m[2]) - 69) / 12), OVER.get(m[1].lower(), 1500)))
+        for n, rows in g.items(): show('ours ' + n, rows)
+
+
+def pitch_of(y):
+    y = y[len(y) // 5:max(len(y) // 5 + int(.06 * SR), len(y) * 4 // 5)][:SR // 4]; w = np.hanning(len(y)); r = np.fft.irfft(np.abs(np.fft.rfft(y * w, 1 << 17)) ** 2)[:SR // 38 + 2]; q = np.fft.irfft(np.abs(np.fft.rfft(w, 1 << 17)) ** 2)[:len(r)]
+    r = r / np.maximum(q, 1e-3 * q[0]); a = SR // 1500; k = a + int(np.argmax(r[a:-2])); k = next((i for i in range(a + 1, k) if r[i] > .93 * r[k] and r[i - 1] <= r[i] >= r[i + 1]), k) # (the shortest period nearly as good)
+    return 69 + 12 * np.log2(SR / (k + (r[k - 1] - r[k + 1]) / (2 * (r[k - 1] - 2 * r[k] + r[k + 1]) + 1e-20)) / 440)
+
+
+def repeats(*folders):
+    print('%-26s' % '' + 'level dB  brightness dB  pitch cents')
+    def told(x, notes, over):
+        out = []
+        for a, b in notes: t = thirds(x[a:b]); out.append([10 * np.log10((x[a:b] ** 2).mean() + 1e-12), 10 * np.log10(t[THIRD > over].sum() / t[THIRD <= over].sum()), 100 * pitch_of(x[a:b])])
+        return np.array(out)
+    def show(name, D):
+        if D: v = [np.concatenate(q) for q in zip(*D)]; print('%-20s %4d ' % (name[:20], len(v[0])) + ' '.join('%9.2f' % (1.4826 * np.nanmedian(np.abs(q))) for q in v), flush=True)
+    own = lambda G: [against(G[:, i]) for i in range(3)]
+    for z, over in () if folders else HORNS:
+        one, any_ = [], []
+        for name, x in phil(z, 'phrase'):
+            N = cut(x)
+            if len(N) < 5: continue
+            F = told(x, N, over); i = 0
+            while i < len(F):
+                j = i + 1
+                while j < len(F) and abs(F[j, 2] - F[j - 1, 2]) < 60: j += 1
+                if j - i >= 5: one.append(own(F[i:j]))
+                i = j
+            if len(F) > 5 and re.search('nonlegato|staccato|tenuto|tonguing', name): F[:, 2] -= 100 * np.round(F[:, 2] / 100); any_.append(own(F))
+        show(z + ', one pitch', one); show(z + ', phrases', any_)
+    for d in folders:
+        g = defaultdict(list)
+        for n, keys in struck(d).items(): g[n] = [own(told(np.concatenate(xs), np.cumsum([0] + [len(x) for x in xs])[:-1, None] + np.array([[0, int(.33 * SR)]]), OVER.get(n.lower(), 1500))) for k, xs in keys if len(xs) > 5]
+        for n, D in g.items(): show('ours ' + n, D)
+
+
 def ours(*folders):
     for d in folders:
         on, own = defaultdict(list), defaultdict(list)
@@ -382,5 +451,5 @@ if __name__ == '__main__':
             v = held_one(x[N[0][0]:N[0][1]], f) if len(N) == 1 else None
             if v and len(v[0]) > 55: table('  held', [moves(*v)])
     elif what == 'ours': ours(*sys.argv[2:])
-    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials', 'slurs', 'starts', 'ends'): globals()[what](*sys.argv[2:])
+    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials', 'slurs', 'starts', 'ends', 'tremble', 'repeats'): globals()[what](*sys.argv[2:])
     else: print(__doc__); sys.exit(1)

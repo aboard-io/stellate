@@ -31,6 +31,7 @@ Table: Commands on this page
 | [`cell.split`](#cell-split) | Cuts a clip in two. |
 | [`cell.trim`](#cell-trim) | Sets where a clip starts and where it ends. |
 | [`note.add`](#note-add) | Adds one or more notes to the pattern shown now. |
+| [`note.arp`](#note-arp) | Writes the chord that the song has at a step, one note at a time, from a given key up. |
 | [`note.chord`](#note-chord) | Adds the notes of a chord of the scale at a step, on the selected track, and selects them. |
 | [`note.edit`](#note-edit) | Moves a note to another step or key, or changes its length. |
 | [`note.join`](#note-join) | Joins a note to the next note at its pitch: it is held until the next one ends, and the next one is taken away. |
@@ -545,7 +546,7 @@ See also: [`cell.move`](cmd-pattern.md#cell-move), [`cell.split`](cmd-pattern.md
 note.add [mono=TRUE] notes=LIST [words=TEXT|LIST]
 ```
 
-Adds one or more notes to the pattern shown now. The notes that are there stay, unless `mono` is `true`.
+Adds one or more notes to the pattern shown now. A new note cuts short an earlier one on the same key, or takes its place when both start together. The other notes stay, unless `mono` is `true`.
 
 Table: Arguments of note.add
 
@@ -571,6 +572,38 @@ song.tracks[2].patterns[0].notes length: was 0, now 3
 ```
 
 See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.remove`](cmd-pattern.md#note-remove), [`phrase.put`](cmd-pattern.md#phrase-put), [Notes and the note editor](../notes.md#in-spl).
+
+## note.arp
+
+```text
+note.arp every=NUMBER n=WHOLE [octaves=WHOLE] s=WHOLE [seed=WHOLE] [to=TEXT] [v=WHOLE] [way=TEXT]
+```
+
+Writes the chord that the song has at a step, one note at a time, from a given key up.
+
+Table: Arguments of note.arp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `every` | number | Yes |  |  | How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second. |
+| `n` | whole number | Yes |  |  | The key to start from: the lowest note is the first one of the chord at or above it. |
+| `octaves` | whole number | No |  |  | How many octaves it goes through. |
+| `s` | whole number | Yes |  |  | The first step, counted from 0. |
+| `seed` | whole number | No |  |  | A whole number that decides a random order. |
+| `to` | string | No |  |  | How far it goes on: `BAR`, the end of the bar, or `PART`, the end of the pattern. |
+| `v` | whole number | No |  |  | The velocity of the notes, 1 to 127. |
+| `way` | string | No |  |  | The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`. |
+
+```spl alone
+track.select t=2
+note.arp s=0 n=60 every=1
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 16
+```
+
+See also: [`sel.arp`](cmd-select.md#sel-arp), [`note.chord`](cmd-pattern.md#note-chord).
 
 ## note.chord
 

@@ -711,14 +711,16 @@ try {
   await f.waitForTimeout(500);
   assert.match(await f.locator('.dkline').innerText(), /^Bass · \S/);
   // (a clip of one bar is whole when it opens. A longer one is not)
-  assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
+  // (on a phone Fit is in the View menu)
+  const fit = async () => { await k(f, 'notes:view').click(); return f.locator('.pl-pop').getByRole('menuitem', { name: /^All of it/ }); }, isFit = async () => { const x = await fit(), off = await x.isDisabled(); await f.keyboard.press('Escape'); return off; };
+  assert.ok(await isFit());
   await f.evaluate(() => { S88Surface.visit('t5.notes'); });
   await f.waitForTimeout(500);
   assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth > r.clientWidth + 1; }), 'four bars go on past the side');
-  await k(f, 'zoomfit').click();
+  await (await fit()).click();
   await f.waitForTimeout(200);
   assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');
-  assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
+  assert.ok(await isFit());
 
   // ---- a part of the song has its menu by touch: chosen, and pressed again; or a rest on it. So has a track
   await f.evaluate(() => { S88Surface.visit('song'); });

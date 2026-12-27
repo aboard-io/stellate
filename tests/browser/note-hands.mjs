@@ -86,7 +86,7 @@ try {
     if (phone) {
       // one finger along the empty grid goes along; the bin and the dots
       await put(N([2, 64, 2]), 'roll.draw'); await drag(...await two([9, 65], [4, 65])); assert.equal((await has()).length, 1, 'a finger that moves writes nothing');
-      assert(!await e.k('ne:bin').count()); await press(await at(3, 64)); await e.tap('ne:bin'); assert.deepEqual(await has(), [], 'the bin takes it out');
+      assert(!await e.k('ne:bin').count()); await press(await at(3, 64)); { const q = await e.k('ne:bin').boundingBox(), n = await at(3, 64); assert(Math.abs(q.y + q.height / 2 - n[1]) < 90, 'the bin is beside its note: ' + [q.y, n[1]]); } await e.tap('ne:bin'); assert.deepEqual(await has(), [], 'the bin takes it out');
       await put(N([2, 64, 4]), 'roll.draw'); await press(await at(3, 64)); await e.tap('ne:dots'); await e.tap('nm:repeat'); await e.tap('nm:every:1/16'); assert.deepEqual(await has(), [2, 3, 4, 5].map(s => [s, 64, 1]), 'and the dots have the menu');
       await put(N([2, 64, 4]), 'roll.draw'); const q = await at(3, 64); await e.touch('touchStart', [q]); await rest(700); await e.touch('touchEnd', []); await rest(); assert(await e.p.locator('.nempop').isVisible(), 'and so has a long press'); assert.deepEqual(await has(), [[2, 64, 4]]);
       const m = await e.p.locator('.nempop').boundingBox(); assert(m.x >= 0 && m.x + m.width <= 390 && m.y >= 0 && m.y + m.height <= 844, 'the menu is in the window: ' + JSON.stringify(m));
@@ -109,8 +109,9 @@ try {
   for (const phone of [false, true]) {
     const e = await editor(0, phone), { has, put, at, drag, press, twice, two } = e, why = (phone ? 'phone' : 'desk') + ' drums: ';
     await put([], 'roll.draw'); await press(await at(4.5, 1)); assert.deepEqual(await has(), [[4, 1, 1]], why + 'one hit');
-    await press(await at(4.5, 1)); assert.deepEqual(await has(), [[4, 1, 1]], why + 'a press on it chooses it');
+    await press(await at(4.5, 1)); assert.deepEqual(await has(), [], why + 'the next press of the pencil takes it out'); await press(await at(4.5, 1)); assert.deepEqual(await has(), [[4, 1, 1]], why + 'and the next writes it again');
     await drag(...await two([4.5, 1], [6.5, 2])); assert.deepEqual(await has(), [[6, 2, 1]], why + 'and a drag moves it');
+    await put([[6, 2, 1]].map(([s, n, l]) => ({ s, n, l, v: 100, p: 100, r: 1, c: 0, g: 0, a: 0 })), 'roll.select'); await press(await at(6.5, 2)); assert.deepEqual(await has(), [[6, 2, 1]], why + 'Select: a press chooses it');
     await twice(await at(6.5, 2)); assert.deepEqual(await has(), [], why + 'twice takes it out');
     await put([], 'roll.brush'); await drag(...await two([0.5, 1], [5.5, 1])); assert.equal((await has()).length, 6, why + 'the brush');
     await e.c.close();
@@ -125,7 +126,7 @@ try {
     await press(await at(1, 64), { button: 'right' }); await k('nm:arp').hover(); await tap('nm:every:1/16'); assert.deepEqual((await has()).map(n => n[1]), [60, 64, 67, 60]); assert.equal(await steps(), was + 1);
     await put(N([0, 60, 4]), 'roll.select'); await press(await at(8.2, 62), { button: 'right' }); await tap('nm:one'); assert.equal((await has()).length, 2); assert.equal((await has())[1][0], 8);
     // what More had stands in the bar: each a press away
-    for (const q of ['time', 'pitch', 'loud', 'view']) { await tap('notes:' + q); assert(await p.locator('.pl-pop').isVisible(), q); await p.keyboard.press('Escape'); }
+    for (const q of ['time', 'pitch', 'loud', 'view']) { await tap('notes:' + q); assert(await p.locator('.pl-pop').isVisible(), q); if (q === 'pitch') { await tap('What a press writes:1'); await tap('What a press writes:0'); } await p.keyboard.press('Escape'); assert.equal(await p.locator('.pl-pop').count(), 0, 'Escape closes ' + q); }
     await put(N([0, 60, 4]), 'roll.select'); await tap('notes:pitch'); await tap('w:Octave up'); await p.keyboard.press('Escape'); assert.deepEqual(await has(), [[0, 72, 4]]);
     for (const q of ['transforms', 'plays', 'subs']) { await tap('notes:' + q); assert(await p.locator('.nemore').isVisible(), q); await tap('notes:close'); assert.equal(await p.locator('.nemore').count(), 0); }
 
@@ -138,9 +139,9 @@ try {
     await key('Backspace'); assert.deepEqual((await has()).at(-1), [3, base + 9, 1], 'back takes the tie'); await key('Backspace'); assert.equal((await has()).length, 3, 'and the note');
     await key('m'); await key('r'); await key('s'); assert.equal(await song(), quiet, 'm, r and s are only the keyboard’s'); assert.equal((await has()).length, 4);
     await key('ArrowLeft'); await key('ArrowLeft'); await key('x'); await key('a'); assert(await p.evaluate(n => window.S88C.ctx().pat.notes.some(q => q.s === 2 && q.n === n), base + 12), 'the arrows move the place and x the octave'); await key('z');
-    await tap('Length of a step:1/8'); await tap('Kind of step:TRIPLET'); await key('ArrowRight'); const s0 = (await has()).length; await key('a'); await key('a'); await key('a'); assert.equal((await has()).length, s0 + 3);
+    await tap('Step length:1/8'); await tap('Kind of step:TRIPLET'); await key('ArrowRight'); const s0 = (await has()).length; await key('a'); await key('a'); await key('a'); assert.equal((await has()).length, s0 + 3);
     // to the end, and past it when there may be more of it
-    await p.evaluate(() => { const C = window.S88C; C.exec('pattern.len', { value: 16 }); C.exec('notes.put', { notes: [] }); }); await rest(); await tap('Kind of step:'); await tap('Length of a step:1/4');
+    await p.evaluate(() => { const C = window.S88C; C.exec('pattern.len', { value: 16 }); C.exec('notes.put', { notes: [] }); }); await rest(); await tap('Kind of step:'); await tap('Step length:1/4');
     await p.locator('.draw .ner').click({ position: { x: 4, y: 8 } }); await rest(); for (let i = 0; i < 5; ++i) await key('a'); assert.deepEqual((await has()).map(n => n[0]), [0, 4, 8, 12], 'a full part takes no more'); assert(await p.locator('.nerec .full').isVisible());
     await tap('step:grow'); await key('a'); assert.deepEqual((await has()).map(n => n[0]), [0, 4, 8, 12, 16]); assert.equal(await p.evaluate(() => window.S88C.ctx().pat.len), 32);
     await key('Escape'); assert.equal(await k('ne:step').getAttribute('aria-pressed'), 'false'); assert.equal(await k('ne:keys').getAttribute('aria-pressed'), 'false', 'the letters go with it');

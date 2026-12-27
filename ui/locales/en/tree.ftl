@@ -255,6 +255,9 @@ tree-a-sample-to-tape = A sample to tape
 # Arrange > Scene
 tree-a-scene-in-hand = A scene in hand
 
+# Track > Pattern > Words
+tree-a-second-track-for-other-words = A second track for other words
+
 # Arrange > Section
 tree-a-section = A section
 
@@ -302,6 +305,9 @@ tree-a-wave-ram-step = A wave ram step
 
 # Track > Sound > Layer > Table
 tree-a-wavetable-set = A wavetable set
+
+# Track > Pattern > Words
+tree-a-whole-lyric = A whole lyric
 
 # Picture > Master
 tree-aa = Aa
@@ -486,6 +492,9 @@ tree-aging = Aging
 # Choice for Phys model
 tree-agogo = Agogo
 
+# Choice for tracks.#.manyVoices.hum
+tree-ah = Ah
+
 # Track > Sound > Layer > Voice
 tree-aim = Aim
 
@@ -551,6 +560,9 @@ tree-amp-env-r = Amp env r
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-amp-env-s = Amp env s
+
+# Track > Pattern > Note
+tree-an-arpeggio-here = An arpeggio here
 
 # Track > Sound > Layer
 tree-an-operator = An operator
@@ -623,6 +635,9 @@ tree-arm-track = Arm track
 
 # Track > Sound > Driver
 tree-arp = Arp
+
+# Track > Pattern > Chosen notes
+tree-arpeggio = Arpeggio
 
 # The top of the tree
 tree-arrange = Arrange
@@ -804,7 +819,7 @@ tree-bearing = Bearing
 # Design > Genre
 tree-beat = Beat
 
-# Arrange > Section > Transition
+# Track > Sound > Filter > Envelope
 tree-beats = Beats
 
 # Track > Sound > From a recording
@@ -1122,8 +1137,14 @@ tree-ch = Ch
 # Choice for Song > Scale
 tree-chahargah = Chahargah
 
+# Labs > The Fourth Hand
+tree-chain = Chain
+
 # Choice for Joined as
 tree-chain-and-carrier = Chain and carrier
+
+# Track
+tree-chalk = Chalk
 
 # Track > Handwriting
 tree-chalk-hits-to-notes = Chalk hits to notes
@@ -1134,7 +1155,7 @@ tree-chan = Chan
 # Song > Theory
 tree-chance = Chance
 
-# Design > Genre
+# Track > Handwriting > Sketch
 tree-change = Change
 
 # Labs > New school
@@ -1191,7 +1212,7 @@ tree-chipmunk = Chipmunk
 # A layer of the kind Wild
 tree-chirp = Chirp
 
-# Choice for Formant model
+# Track > Many voices > Was
 tree-choir = Choir
 
 # Labs > The Table
@@ -1490,6 +1511,9 @@ tree-copy-clips = Copy clips
 
 # Track > Sound > Rack
 tree-copy-corner = Copy corner
+
+# Page > Feedback
+tree-copy-faults = Copy faults
 
 # Program > Kit
 tree-copy-link = Copy link
@@ -2448,6 +2472,9 @@ tree-filter-drop = Filter drop
 # Track > Sound > Filter
 tree-filter-shape = Filter shape
 
+# Track > Sound > Filter
+tree-filter-type = Filter type
+
 # Choice for sections.#.transition.steps.#.op
 tree-filterdrop = Filterdrop
 
@@ -3159,6 +3186,9 @@ tree-helicopter = Helicopter
 # Track > Sound > Layer > Voice
 tree-hi = Hi
 
+# Track > Chalk
+tree-hide = Hide
+
 # Track > Sound > Pad strip > Tone
 tree-high = High
 
@@ -3231,7 +3261,7 @@ tree-host = Host
 # Choice for Voice type
 tree-hot-lady = Hot lady
 
-# Track > Pattern > Sub > Var > Group
+# Track > Chalk
 tree-how = How
 
 # Picture > Film
@@ -3255,7 +3285,7 @@ tree-how-together = How together
 # Track > Sound > Driver
 tree-hr = Hr
 
-# Tape > Table > Head > Set
+# Track > Many voices
 tree-hum = Hum
 
 # Track > Pattern > Lane
@@ -3329,6 +3359,9 @@ tree-init-the-effect = Init the effect
 
 # Track > Sound > Layer
 tree-init-the-operator = Init the operator
+
+# Track > Pattern > Note
+tree-ink = Ink
 
 # The effect Limiter
 tree-input = Input
@@ -4410,7 +4443,7 @@ tree-juice = Juice
 # Choice for perform.smooth
 tree-jump = Jump
 
-# Tape > Table > Flick
+# Track > Chalk > Stroke
 tree-k = K
 
 # Choice for Struck model
@@ -4911,7 +4944,7 @@ tree-load-your-song = Load your song
 # Choice for tracks.#.extPlugins.#.state
 tree-loading = Loading
 
-# Track > Clip
+# Track
 tree-lock = Lock
 
 # Choice for oscillator waveform
@@ -4979,6 +5012,9 @@ tree-lost = Lost
 
 # The effect Advance notice
 tree-loud = Loud
+
+# Track > Pattern > Chosen notes
+tree-louder = Louder
 
 # Track > Pattern > Tools
 tree-loudness = Loudness
@@ -5094,6 +5130,9 @@ tree-make = Make
 # Track > Post office
 tree-make-a-mistake = Make a mistake
 
+# Track > Pattern > Chosen notes
+tree-make-chords = Make chords
+
 # Track > Clip > Takes
 tree-make-comp = Make comp
 
@@ -5138,6 +5177,9 @@ tree-mangle = Mangle
 
 # The effect Flanger
 tree-manual = Manual
+
+# Track
+tree-many-voices = Many voices
 
 # Page > Go
 tree-map = Map
@@ -5360,6 +5402,9 @@ tree-more = More
 
 # Tape > Table
 tree-more-tape = More tape
+
+# Track > Pattern > Words
+tree-more-than-one-note-at-a-time = More than one note at a time
 
 # Track > Sound > Layer
 tree-morph = Morph
@@ -5604,7 +5649,7 @@ tree-net = Net
 # Track > Sound > Layer
 tree-neuron = Neuron
 
-# Choice for tracks.#.patterns.#.subs.#.life.end
+# Track > Handwriting > Sketch
 tree-new = New
 
 # Studios > Room > Melody
@@ -5846,6 +5891,9 @@ tree-one-twice = One twice
 
 # Track > Sound > LFO > Amount
 tree-one-way = One way
+
+# Choice for tracks.#.manyVoices.hum
+tree-oo = Oo
 
 # Arrange > Section > Transition > Step
 tree-op = Op
@@ -7473,7 +7521,7 @@ tree-prototype-slot = Prototype slot
 # Choice for tracks.#.lang
 tree-pt = Pt
 
-# Picture > Motion > Shape
+# Track > Lock
 tree-pull = Pull
 
 # Track > Sound > Rack
@@ -7563,7 +7611,7 @@ tree-put-the-take-on-the-track = Put the take on the track
 # A layer of the kind Splice
 tree-pw = Pw
 
-# Track > Clip > Takes > Part
+# Track > Chalk > Stroke
 tree-q = Q
 
 # Choice for Guitar model
@@ -7881,6 +7929,9 @@ tree-rep = Rep
 # Arrange > Section
 tree-repeat = Repeat
 
+# Track > Pattern > Chosen notes
+tree-repeat-notes = Repeat notes
+
 # Choice for tracks.#.clips.#.mode
 tree-repitch = Repitch
 
@@ -7925,6 +7976,9 @@ tree-rest = Rest
 
 # Loss
 tree-restart-tape = Restart tape
+
+# Labs > The Fourth Hand
+tree-restep = Restep
 
 # Studios > Course
 tree-restore-cello = Restore cello
@@ -8097,7 +8151,7 @@ tree-rows = Rows
 # Loss
 tree-rpm = Rpm
 
-# A layer of the kind Hand
+# Track > Handwriting > Sketch
 tree-rub = Rub
 
 # Song > Theory > Writing
@@ -8126,6 +8180,9 @@ tree-ry = Ry
 
 # Song
 tree-said-as = Said as
+
+# Choice for tracks.#.manyVoices.apart
+tree-same = Same
 
 # Track > Sound > Layer
 tree-sample = Sample
@@ -8156,6 +8213,9 @@ tree-sarangi = Sarangi
 
 # Choice for Hand model
 tree-saron = Saron
+
+# Track > Handwriting > Sketch
+tree-save = Save
 
 # Library > Path
 tree-save-a-path = Save a path
@@ -8481,6 +8541,9 @@ tree-show = Show
 # Picture > Film
 tree-show-a-layer = Show a layer
 
+# Page > Feedback
+tree-show-faults = Show faults
+
 # Picture > Channel
 tree-show-layer = Show layer
 
@@ -8541,6 +8604,9 @@ tree-size = Size
 # Song > Theory > Pitch
 tree-size-of-the-fifth = Size of the fifth
 
+# Track > Handwriting
+tree-sketch = Sketch
+
 # A layer of the kind Wild
 tree-skin = Skin
 
@@ -8570,6 +8636,9 @@ tree-slide = Slide
 
 # Song > Theory > Pitch
 tree-slide-the-note = Slide the note
+
+# Track > Pattern > Chosen notes
+tree-slide-to-the-next = Slide to the next
 
 # Band
 tree-slider = Slider
@@ -8627,6 +8696,9 @@ tree-smear = Smear
 
 # Track > Sound > Path > Place
 tree-smooth = Smooth
+
+# Chords
+tree-smooth-bass = Smooth bass
 
 # Track > Pattern > Lane
 tree-smooth-lane = Smooth lane
@@ -8828,6 +8900,9 @@ tree-stage-grand = Stage grand
 
 # The effect Phaser
 tree-stages = Stages
+
+# Labs > The Fourth Hand
+tree-stairs = Stairs
 
 # Track > Freeze
 tree-stale = Stale
@@ -9036,7 +9111,7 @@ tree-stripes = Stripes
 # Picture > Master
 tree-strobe = Strobe
 
-# A layer of the kind Hand
+# Track > Chalk
 tree-stroke = Stroke
 
 # Track > Handwriting
@@ -9044,6 +9119,9 @@ tree-stroke-to-lane = Stroke to lane
 
 # Choice for Built model
 tree-struck = Struck
+
+# Track > Pattern > Chosen notes
+tree-strum = Strum
 
 # Studios
 tree-studio = Studio
@@ -9104,6 +9182,9 @@ tree-subway-stop = Subway stop
 
 # Arrange > Section
 tree-suggest-transitions = Suggest transitions
+
+# Track > Chalk
+tree-sum = Sum
 
 # Track > Clip
 tree-sung = Sung
@@ -9609,6 +9690,9 @@ tree-tool = Tool
 # Track > Pattern
 tree-tools = Tools
 
+# Choice for tracks.#.manyVoices.how
+tree-top = Top
+
 # Track > Sound > Layer > Level
 tree-touch = Touch
 
@@ -9963,6 +10047,9 @@ tree-unplug = Unplug
 # Tape > Table > Head > Set
 tree-unsteady = Unsteady
 
+# Labs > The Fourth Hand
+tree-unstep = Unstep
+
 # Labs > The Table
 tree-untie = Untie
 
@@ -10281,6 +10368,9 @@ tree-voice = Voice
 # Track > Sound > Layer > Model
 tree-voice-model = Voice model
 
+# Track
+tree-voice-of = Voice of
+
 # Choice for tracks.#.patch.mod.#.dst
 tree-voice-pan = Voice pan
 
@@ -10371,7 +10461,7 @@ tree-warp = Warp
 # Track > Free clip
 tree-warp-free-clip = Warp free clip
 
-# Track > Clip > Sung > Note
+# Track > Many voices
 tree-was = Was
 
 # A layer of the kind Wild
@@ -10555,7 +10645,7 @@ tree-words = Words
 tree-words-from = Words from
 
 # Track > Pattern > Words
-tree-words-over-the-song = Words over the song
+tree-words-of-a-section = Words of a section
 
 # Tape > Table > Head > Set
 tree-worn = Worn

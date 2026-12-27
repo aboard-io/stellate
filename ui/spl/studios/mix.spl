@@ -1,6 +1,6 @@
 # @title Mix
 # @icon pMix
-# @about Bring a band's song up from silence, one fader at a time
+# @about Build a mix from silence and check each part against the drums
 use "room"
 
 # one control a step, drawn big: the song plays round while you move it. Tracks: 0 DRUMS, 1 BASS, 2 KEYS, 3 LEAD
@@ -12,35 +12,35 @@ let room = {
   balance: [80, 70, 50, 78],
   start: [fader(0, 0), fader(1, 0), fader(2, 0), fader(3, 0), panto(2, 0), spacing(3, 0)],
   lesson: [
-    because("You cannot tell if one part is loud, only if it is louder than another. So choose one to measure the rest by.",
+    because("All the faders start down. Bring in the drums alone so you have a steady level to compare with each new part.",
       mixstep("Drums first", 0, "level", 80,
-      "Every fader is down. Drag the DRUMS fader up to about three quarters.",
+      "Drag the DRUMS fader up to about three quarters.",
       between(0, 70, 92),
-      "A mix starts with the drums. They are the floor, and everything else stands on them.")),
-    because("Kick and bass live in the same low octaves. If both are loud, neither is clear. One has to lead.",
-      mixstep("The bass under them", 1, "level", 70,
-      "Drag the BASS fader up until it sits a little under the drums.",
+      "Pick out the low kick and the higher hats. Listen for both again as the mix fills up.")),
+    because("The kick and bass share low frequencies. If the bass covers the start of the kick, it gets harder to follow the beat.",
+      mixstep("Balance bass and drums", 1, "level", 70,
+      "Drag the BASS fader up to a little below the drums.",
       under(1, 0, 3, 22),
-      "The bass and the kick share the bottom. The bass a little lower, and the two lock together.")),
-    because("People follow one thing at a time, and here it is the tune. If you have to look for it, it is too low.",
-      mixstep("The lead on top", 3, "level", 78,
-      "Drag the LEAD fader up until it is about as loud as the drums.",
+      "Listen between kicks. Can you follow the pitch of the bass as well as the rhythm of the drum?")),
+    because("Use the drums as your reference again. The lead should be easy to hum along with, even over the louder hits.",
+      mixstep("Bring in the lead", 3, "level", 78,
+      "Drag the LEAD fader up until the lead sounds about as loud as the drums.",
       under(3, 0, -10, 10),
-      "The lead is what you hum on the way home. It sits on top, as loud as the beat.")),
-    because("Keys and lead both play in the middle of our hearing, where one covers the other. Only one of them can be in front.",
-      mixstep("The keys behind", 2, "level", 50,
-      "Drag the KEYS fader up, well under the lead.",
+      "Check the quietest notes of the tune. If they disappear, try a small increase and listen again.")),
+    because("The keys and the lead overlap in the middle frequencies. Start the chords quietly so you can hear when they begin to cover the tune.",
+      mixstep("Set the chord level", 2, "level", 50,
+      "Drag the KEYS fader up to well below the lead.",
       under(2, 3, 15, 45),
-      "Chords fill in behind. Too loud and they bury the lead. Just under, and the song feels full.")),
-    because("Two sounds in one place hide each other. Two places, and you hear both without turning anything up. The bass stays in the middle, for one speaker alone is weak down there.",
-      mixstep("Move the keys aside", 2, "pan", -50,
-      "The middle is crowded. Drag the KEYS pan to one side.",
+      "Try following a single chord change while humming the tune. You should be able to hear both.")),
+    because("Panning places a sound to the left or right in stereo. Moving the keys away from the centre can make them easier to hear beside the lead.",
+      mixstep("Pan the keys", 2, "pan", -50,
+      "Drag the KEYS pan to one side.",
       panned(2, 30),
-      "Low things and the lead stay in the middle. The rest moves to the sides, and everything gets its own place.")),
-    because("A sound with no echo seems pressed against your ear. We judge how far off something is by how much of the room we hear with it.",
-      mixstep("A room for the lead", 3, "send", 40,
-      "Drag the LEAD reverb up a little, until it sounds like a room and not a cave.",
+      "On headphones or two speakers, listen for the lead in the centre. On a single mono speaker you won’t hear the left and right separation.")),
+    because("Reverb is the sound of reflections continuing after a note. A little can give you a sense of the room around the player.",
+      mixstep("Add reverb to the lead", 3, "send", 40,
+      "Drag the LEAD reverb up a little until you hear a short trail behind the notes.",
       spaced(3, 20, 65),
-      "Reverb puts a sound in a space. A little makes it sing, too much pushes it far away."))
+      "Listen in a gap in the tune. If the last note still covers the next one, try less reverb."))
   ]
 }

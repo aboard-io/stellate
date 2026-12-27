@@ -10,18 +10,16 @@
 .st-tools { display: flex; gap: 6px }
 .st .st-tool { color: #fff6e0 }
 .st-tool { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; width: 62px; height: 60px; padding: 2px 0 3px; border: 0; border-radius: 6px; background: #453650; color: #fff6e0; font: 600 14px/1.1 inherit; font-family: inherit; cursor: pointer }
-.st-tool canvas { width: 60px; height: 60px; margin: -24px 0 -2px; image-rendering: pixelated; pointer-events: none }
-.st-tool[data-k=burrow] canvas { width: var(--tap); height: var(--tap); margin-top: -6px }
+.st-tool canvas { flex: none; width: 54px; height: 38px; image-rendering: pixelated; pointer-events: none }
 .st .st-tool[aria-checked=true] { background: #f7d774; color: #241a2a; box-shadow: 0 0 0 2px #fff6e0 }
 .st-tool:focus-visible, .st-cell:focus-visible, .st-pick:focus-visible { outline: 3px solid #ffffff; outline-offset: -3px; box-shadow: 0 0 0 3px #17101c; z-index: 3 }
-.st-act { width: 72px }
-.st-act { justify-content: center; gap: 6px }
+.st-act { width: 72px; justify-content: center; gap: 6px }
 .st-sign { display: grid; place-items: center; height: 24px }
 .st .st-act[aria-pressed=true], .st .st-act.on { background: #f7d774; color: #241a2a }
 .st-act[data-k=listen], .st-act[data-k=hint] { background: #5f4a70 }
 .st-say { grid-column: 1 / -1; min-width: 0; display: flex; gap: 12px; align-items: flex-start; min-height: 60px }
 .st-face { flex: none; width: 60px; height: 60px; overflow: hidden; border-radius: 6px; background: #453650; position: relative }
-.st-face canvas { position: absolute; left: -9px; top: -18px; width: 88px; height: 80px; image-rendering: pixelated }
+.st-face canvas { position: absolute; left: 0; bottom: 0; width: 60px; height: 60px; image-rendering: pixelated }
 .st-told { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px }
 .st-words { margin: 0; font-size: 18px; line-height: 24px; max-width: 74ch; text-wrap: pretty }
 .st-near { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 15px; font-weight: 600 }
@@ -31,10 +29,10 @@
 .st .st-next .main { background: #f7d774; color: #241a2a }
 .st-next .st-set { padding: 0; width: 246px; max-width: 100% }
 .st-field { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden auto; background: #17101c }
-.st-field canvas { position: absolute; left: 50%; top: 0; transform: translateX(-50%); image-rendering: pixelated; touch-action: none; cursor: pointer }
-.st-grid { position: relative; margin: 0 auto; pointer-events: none }
+.st-field canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; touch-action: none; cursor: pointer }
+.st-grid { position: relative; pointer-events: none }
 .st-cell { position: absolute; box-sizing: border-box; border-radius: 6px }
-.st-cell.past { background: rgba(23, 16, 28, .42); border-radius: 0 }
+.st-cell.past { background: rgba(23, 16, 28, .32); border-radius: 0 }
 .st-name { position: absolute; padding: 1px 6px 2px; border-radius: 6px; background: #17101c; color: #fff6e0; font: 600 14px/18px inherit; font-family: inherit; z-index: 2 }
 .st-name.done { background: #cfe8a9; color: #1d2b12 }
 .st-name.done::after { content: '\2713'; padding-left: 6px; font-weight: 800 }
@@ -111,9 +109,9 @@
   .st-tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px }
   .st-do.own { grid-template-columns: minmax(0, 1fr) }
   .st .st-tool { width: auto; height: 60px; font-size: 12px }
-  .st-act { height: 54px }
+  .st-act { height: 54px } .st-do { padding-top: 6px }
   .st-words { font-size: 15px; line-height: 18px } .st-near { font-size: 14px }
-  .st-say { gap: 6px } .st-face { width: 48px; height: 48px } .st-face canvas { left: -15px; top: -21px }
+  .st-say { gap: 6px } .st-face { width: 48px; height: 48px } .st-face canvas { left: -6px }
   .st-line { grid-template-columns: 1fr; gap: 3px }
   .st-line > [role=rowheader] { padding: 0 }
   .st-plain { padding: 6px 6px 24px }

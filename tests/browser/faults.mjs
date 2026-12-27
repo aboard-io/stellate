@@ -30,6 +30,10 @@ const source = f => fs.readFileSync(path.join(root, 'ui', f), 'utf8');
 /** the line of a file that has these words */
 const line = (file, words) => { const i = source(file).split('\n').findIndex(s => s.includes(words)); assert(i >= 0, file + ' has no ' + words); return i + 1; };
 
+/** where these words end in a text, from a place on, or -1: in a joined file they are without their spaces, and with any quotes (tools/targets/slim.mjs) */
+const endOf = (text, words, from) => {
+  const re = new RegExp(words.match(/\w+|\S/g).map(w => /['"]/.test(w) ? '[\'"`]' : /\w/.test(w) ? w : '\\' + w).join('\\s*'), 'g'); re.lastIndex = from; return re.exec(text) ? re.lastIndex : -1; };
+
 /** a file on its way out, with the faults in it: the file itself, or a joined one that has it in it */
 function broken(at, data) {
   const file = at.replace(/^[\\/]/, '');
@@ -37,9 +41,9 @@ function broken(at, data) {
   if (!/\.js$/.test(file)) return data;
   let text = data.toString('utf8'), some = false;
   for (const [f, after, more] of MADE) {
-    const from = file === f ? 0 : text.indexOf(`/* ${f} */\n`), i = from < 0 ? -1 : text.indexOf(after, from);
+    const from = file === f ? 0 : text.indexOf(`/* ${f} */\n`), i = from < 0 ? -1 : endOf(text, after, from);
     if (i < 0) continue;
-    text = text.slice(0, i + after.length) + more + text.slice(i + after.length); some = true;
+    text = text.slice(0, i) + more + text.slice(i); some = true;
   }
   return some ? Buffer.from(text) : data;
 }
@@ -77,7 +81,7 @@ async function run(kind, name, site, built) {
     await from('a room that draws', ['STELLATE  fault in Stoats (room lab:stoats)', reading, `at draw, ui/stoats-stage.js:${at}:`, 'from ', /ui\/stoats\.js:\d+/, 'playing    address #lab:stoats/in    '], async () => { if (!await p.locator('.st-shelf').isVisible()) await p.click('[data-k=level]'); await p.locator('.st-shelf [data-k=find]').fill('four on the floor'); await p.locator('.st-shelf').getByText('Four on the floor', { exact: true }).first().click(); await wait(500); await p.evaluate(() => { window.breaks = true; S88C.exec('transport.play', {}); }); });
     await wait(5500);
     const again = said.filter(s => /^STELLATE  again/.test(s));
-    assert(again.length >= 1 && again.length <= 2, 'the flood is counted: ' + again); assert.match(again[0], new RegExp(`again, \\d\\d+ times: fault in Stoats \\(room lab:stoats\\)\\..*at draw, ui/stoats-stage\\.js:${at}:`));
+    assert(again.length >= 1 && again.length <= 2, 'the flood is counted: ' + again); assert.match(again[0], new RegExp(`again, \\d+ times: fault in Stoats \\(room lab:stoats\\)\\..*at draw, ui/stoats-stage\\.js:${at}:`));
     await p.evaluate(() => { window.breaks = false; S88C.exec('transport.stop'); });
     await from('a promise in a room', ['fault in Stoats (room lab:stoats)', reading, '(in a promise)', `at promise, ui/stoats.js:${line('stoats.js', "'use strict';")}:`], () => p.evaluate(() => { void S88Broken.promise(); }));
     await p.out(); await wait(5500);

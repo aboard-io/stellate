@@ -251,10 +251,11 @@ hers. A track has one singer; the first of its sounds that asks says who.
 band moves one for its singer (`toHim` in `ui/stellate.js`). The whole tune comes down until its middle is a little under
 C3, and of the five nearest places the one that moves the key least is taken. The bass and the chords stay in their own
 ranges. If the key was asked for it stays, and the tune comes down by octaves. A key change near the end, a section in
-another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and G3
-(`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note, and a leap wider than a
+another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and
+G3 (`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note, and a leap wider than a
 fifth is folded where an octave mends it. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
-liked the first.
+liked the first. A tune may also lie at the top of what its style reaches and stay there, as folk rock's did, from E3 to G3 for three
+minutes. Then the song is written again in a lower key, with half of it no higher than C3 (`HIS_MIDDLE`).
 
 What a finger puts into a step (`FINGERS` in `ui/genre-dials.js`: trills, graces, turns, rolls, slides, bends, tremolo) is not
 written into his tunes, unless a script turns that dial.
@@ -262,12 +263,25 @@ written into his tunes, unless a script turns that dial.
 **He sings plainly.** The owner heard gloopy slides, and a man who was another man on each note. His card has a number that hers
 has not (`steps`, by the card's `quick`), and with it the plan keeps rule 4:
 
-- A new note is on its pitch within 25 to 55 ms, inside the consonant if there is one. Nothing is reached from under, leant into, or
-  let fall at the end.
+- A new note is reached in one short move of 25 to 55 ms, and is held. The move is over when the vowel begins, if there are
+  consonants to hide it in; inside a vowel it is half done on the beat. Nothing is reached from under, leant into, or let fall at the
+  end, and an L or an R does not pull at the tune. A move does not wait for the one before it.
+- He is on his beat: a quarter of what phrasing moves a syllable, 28 ms at the most, and nothing at PHRASING 0.
+- He has no vibrato but the one that VIB asks for.
+- A slide that is written (a note's SLIDE) is a slow one: he holds the first note, moves for up to 0.28 s, and is there on the beat.
+  A style that asks for slides (its SLIDES dial at 50 or more, as dhrupad's is) has them written between its held notes that lie
+  near each other (`slidForHim`), and nowhere else.
 - A step inside a vowel has a dip of 6 dB, a tenth of a second long, so that it is a new note and not a curve.
-- Only a note of 0.9 s or more shakes, after it has been straight for 40% of its length, and by 0.6 of what singers do. Vibrato was most
-  of what sounded like sliding: it took the pitch in his held vowels over half a semitone in 40 ms for 5 to 8% of the time, and now 0.4 to 1.7%.
 - A long note has a shape: begun at once, let settle, pressed on through its middle, let go. His effort goes with his level.
+
+In a line of C3 and E3 at PHRASING 80 his vowels were over 50 cents off the note for 210 ms of 5 s, his notes came up to 70 ms off
+the beat, and one held note moved by 52 cents. Now 70 ms (the moves themselves), 15 ms, and 24 cents: what is left is a slow wander of
+8 cents, less than trained men have on a straight note (25).
+
+His held vowels hummed, and two numbers say why. From one twentieth of a second to the next a man's strongest harmonics, 200 to
+1100 Hz, change by 1 to 2.5 dB; his stood still (0.3 to 0.9). `Life::colours` moves each harmonic as men's move, as far and as fast. And
+the top of a recorded voice beats 0.6 of its size once a period, where his beat 1.2, like a reed: his harmonics over 400 Hz are now a
+little out of step with one another (`spread`), and it is 0.55. A blind listener hears neither change.
 
 A held vowel is brought 0.7 of the way to the card's own shape of it (`Life::home`). The net gave the same vowel another colour on each
 note: 3.7 to 4.6 dB apart over a song, by its neighbours, its stress and the slow walk of his manner, and hardly by pitch.

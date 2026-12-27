@@ -432,6 +432,8 @@ type BandMembersWanted = (number | string | boolean | null)[] | null | undefined
 interface BandTakes { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }
 /** build's choices */
 interface BandBuildOpts {
+  /** how many semitones lower than the man's usual key: a build that found his tune too high asks for the next one */
+  lower?: number;
   /** what comes back differently, over the genre's own */
   returns?: BandReturns;
   curve?: string | number[];

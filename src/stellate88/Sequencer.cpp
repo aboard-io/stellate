@@ -678,7 +678,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             int chord[8] = { x.n }, notes = 1;               // (a group shares the chord: its notes from the top)
             for (int q = 0; q < bar.n && notes < 8; ++q) if (const MNote& y = bar.e[q]; std::fabs(y.t - x.t) < 1e-4f && y.n < x.n && std::find(chord, chord + notes, y.n) == chord + notes) chord[notes++] = y.n;
             std::sort(chord, chord + notes, std::greater<int>());
-            singerSong(playsOn[t], t, snd, at, step, std::max(0.05, lasts), D, chord, notes, vel, x.lead, u >= 0 && u < int(words.size()) ? &words[size_t(u)] : nullptr);
+            singerSong(playsOn[t], t, snd, at, step, std::max(0.05, lasts), D, chord, notes, vel, x.lead, u >= 0 && u < int(words.size()) ? &words[size_t(u)] : nullptr, (x.flags & MNote::G) != 0);
         }
         int fl = (x.flags & (MNote::G | MNote::A)) | (x.j << NOTE_JOIN);
         if (singing) { // (a note after a rest is a phrase's first: BREATH SYNC breathes in before it, the note started that much early)

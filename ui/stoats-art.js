@@ -1,365 +1,522 @@
-// The pictures of Stoats (docs/STOATS.md), every one of them pixels made here: the stoats, the things they hit, the hill and
-// its weather. A picture is a grid of colours; `canvas` makes it one. Nothing here knows about notes or time.
+// The pictures of Stoats (docs/STOATS.md), every one of them pixels made here: the stoats, the things they hit and the signs of
+// them. The hill and its weather are ui/stoats-land.js. A picture is a grid of numbers, each a colour; nothing here knows about
+// notes or time. The light comes from the upper right, where the sun of every sky is.
 (function (root) {
 'use strict';
 
-// ---------------------------------------------------------------- a grid of colours
+// ---------------------------------------------------------------- colours, and a grid of them
+const HEX = [''], NUM = new Map([['', 0]]), LINE = [0], EDGE = [0];
+/** the number of a colour; 0 is nothing @param {any} c */
+const ink = c => { if (typeof c === 'number') return c; let n = NUM.get(c); if (n == null) { n = HEX.length; HEX.push(c); LINE.push(0); EDGE.push(0); NUM.set(c, n); } return n; };
+const INK = ink('#20131f'); LINE[INK] = INK;
+const parts = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const p = parts(a), q = parts(b); return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+
+/** colours of one stuff: the line round it, then from its dark to its light. The line is thinner in colour where the sun is on it */
+const ramp = (...hex) => { const r = hex.map(ink), e = ink(mix(hex[0], hex[1], 0.6)); for (const c of r) { LINE[c] = r[0]; EDGE[c] = e; } return r; };
+
 class Px {
-  constructor(w, h) { this.w = Math.max(1, Math.round(w)); this.h = Math.max(1, Math.round(h)); this.d = Array(this.w * this.h).fill(''); }
-  get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? '' : this.d[y * this.w + x]; }
-  dot(x, y, c) { x = Math.round(x); y = Math.round(y); if (c != null && x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c; }
+  constructor(w, h) { this.w = Math.max(1, Math.round(w)); this.h = Math.max(1, Math.round(h)); this.d = new Uint16Array(this.w * this.h); }
+  get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? 0 : this.d[y * this.w + x]; }
+  dot(x, y, c) { x = Math.round(x); y = Math.round(y); if (c && x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = ink(c); }
   box(x, y, w, h, c) { for (let j = 0; j < h; ++j) for (let i = 0; i < w; ++i) this.dot(x + i, y + j, c); }
   line(x0, y0, x1, y1, c, fat = 1) {
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-    for (let i = 0; i <= n; ++i) for (let f = 0; f < fat; ++f) this.dot(Math.round(x0 + (x1 - x0) * i / n) + (Math.abs(y1 - y0) > Math.abs(x1 - x0) ? f : 0), Math.round(y0 + (y1 - y0) * i / n) + (Math.abs(y1 - y0) > Math.abs(x1 - x0) ? 0 : f), c);
-  }
-  /** a filled ellipse whose colour is asked for by where in it a dot is, -1 to 1 */
-  oval(cx, cy, rx, ry, c) {
-    for (let y = Math.floor(cy - ry); y <= cy + ry; ++y) for (let x = Math.floor(cx - rx); x <= cx + rx; ++x) {
-      const u = (x - cx) / (rx + 0.3), v = (y - cy) / (ry + 0.3); if (u * u + v * v <= 1) this.dot(x, y, typeof c === 'function' ? c(u, v, x, y) : c);
-    }
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1), up = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+    for (let i = 0; i <= n; ++i) for (let f = 0; f < fat; ++f) this.dot(Math.round(x0 + (x1 - x0) * i / n) + (up ? f : 0), Math.round(y0 + (y1 - y0) * i / n) + (up ? 0 : f), c);
   }
   /** rows of letters, each a colour of the palette; a full stop is nothing */
-  rows(x, y, rows, pal) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.' && pal[c]) this.dot(x + i, y + j, pal[c]); })); }
+  rows(x, y, rows, pal, flip = false) { rows.forEach((r, j) => [...r].forEach((c, i) => { if (c !== '.' && pal[c]) this.dot(x + (flip ? r.length - 1 - i : i), y + j, pal[c]); })); }
   paste(p, x, y) { p.d.forEach((c, i) => { if (c) this.dot(x + i % p.w, y + Math.floor(i / p.w), c); }); }
-  /** a dark line round everything drawn */
-  outline(c) {
-    const was = this.d.slice(), at = (x, y) => x < 0 || y < 0 || x >= this.w || y >= this.h ? '' : was[y * this.w + x];
-    for (let y = 0; y < this.h; ++y) for (let x = 0; x < this.w; ++x) if (!at(x, y) && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) this.d[y * this.w + x] = c;
+  /** a line round everything drawn, each dot of it the line colour of what it is round */
+  outline(c = 0) {
+    const was = this.d.slice(), w = this.w, at = (x, y) => x < 0 || y < 0 || x >= w || y >= this.h ? 0 : was[y * w + x];
+    for (let y = 0; y < this.h; ++y) for (let x = 0; x < w; ++x) if (!at(x, y)) { const dark = at(x, y - 1) || at(x + 1, y), n = dark || at(x - 1, y) || at(x, y + 1); if (n) this.d[y * w + x] = c || (dark ? LINE : EDGE)[n] || LINE[n] || INK; }
     return this;
   }
 }
-const rgb = new Map();
-function bytes(c) { let v = rgb.get(c); if (!v) rgb.set(c, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))); return v; }
+/** where a picture has anything in it: { x, y, w, h } */
+function bounds(p) {
+  let x0 = p.w, y0 = p.h, x1 = -1, y1 = -1; for (let y = 0, i = 0; y < p.h; ++y) for (let x = 0; x < p.w; ++x, ++i) if (p.d[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+  return x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+/** a canvas of a picture, for the page */
 function canvas(px) {
   const el = document.createElement('canvas'); el.width = px.w; el.height = px.h;
   const g = el.getContext('2d'), im = g.createImageData(px.w, px.h);
-  px.d.forEach((c, i) => { if (c) { const v = bytes(c); im.data[i * 4] = v[0]; im.data[i * 4 + 1] = v[1]; im.data[i * 4 + 2] = v[2]; im.data[i * 4 + 3] = 255; } });
+  px.d.forEach((c, i) => { if (c) { const v = parts(HEX[c]); im.data[i * 4] = v[0]; im.data[i * 4 + 1] = v[1]; im.data[i * 4 + 2] = v[2]; im.data[i * 4 + 3] = 255; } });
   g.putImageData(im, 0, 0); return el;
 }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
-/** a colour of a ramp at v (0 to 1), two neighbours mixed in a weave */
-const weave = (ramp, v, x, y) => { const q = Math.max(0, Math.min(ramp.length - 1.001, v * (ramp.length - 1))), k = Math.floor(q); return ramp[k + (q - k > BAYER[(y & 3) * 4 + (x & 3)] ? 1 : 0)]; };
+/** a colour of a ramp at v (0 to 1): clean bands, two neighbours mixed in a weave only where they meet (`soft`: how much of a band is woven) */
+const weave = (r, v, x, y, soft = 1) => { const q = Math.max(0, Math.min(r.length - 1.001, v * (r.length - 1))), k = Math.floor(q), f = (q - k - 0.5) / soft + 0.5; return r[k + (f > BAYER[(y & 3) * 4 + (x & 3)] ? 1 : 0)]; };
 const hash = (a, b = 0) => { let h = Math.imul(a + 11, 0x9E3779B1) ^ Math.imul(b + 5, 0x85EBCA77); h = Math.imul(h ^ h >>> 15, 0xC2B2AE3D); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
-/** hills: a smooth line that meets itself after `w` */
-const ridge = (seed, w, parts) => x => parts.reduce((s, [n, a]) => s + a * Math.sin((x / w * n + hash(seed, n)) * Math.PI * 2), 0);
+
+// ---------------------------------------------------------------- round things in one light
+const SUN = [0.52, -0.62, 0.59];
+/** a colour of a stuff by the way its surface faces; `more` lifts it. The first of a ramp is its line */
+const lit = (r, nx, ny, nz, more = 0) => { const v = (nx * SUN[0] + ny * SUN[1] + nz * SUN[2] + 0.42 + more) / 1.42; return r[1 + Math.max(0, Math.min(r.length - 2, Math.floor(v * (r.length - 1))))]; };
+/** a thing with round sides along [x, y, radius] points. c(nx, ny, nz, along 0 to 1, side -1 to 1, x, y) says its colour */
+function tube(p, pts, c) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y, r] of pts) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); }
+  const n = pts.length - 1;
+  for (let y = Math.floor(y0); y <= y1 + 1; ++y) for (let x = Math.floor(x0); x <= x1 + 1; ++x) {
+    let q = 1.0001, bx = 0, by = 0, along = 0, side = 0;
+    for (let i = 0; i < Math.max(1, n); ++i) {
+      const [ax, ay, ar] = pts[i], [ex, ey, er] = pts[Math.min(n, i + 1)], vx = ex - ax, vy = ey - ay, l2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / l2)), r = ar + (er - ar) * t + 0.2, dx = (x - ax - vx * t) / r, dy = (y - ay - vy * t) / r, d = dx * dx + dy * dy;
+      if (d < q) { q = d; bx = dx; by = dy; along = n ? (i + t) / n : 0; side = (vx * dy - vy * dx) / Math.sqrt(l2); }
+    }
+    if (q <= 1) p.dot(x, y, c(bx, by, Math.sqrt(1 - q), along, side, x, y));
+  }
+}
+const ball = (p, x, y, rx, ry, c) => { for (let j = Math.floor(y - ry); j <= y + ry + 1; ++j) for (let i = Math.floor(x - rx); i <= x + rx + 1; ++i) { const u = (i - x) / (rx + 0.2), v = (j - y) / (ry + 0.2), q = u * u + v * v; if (q <= 1) p.dot(i, j, typeof c === 'function' ? c(u, v, Math.sqrt(1 - q), i, j) : c); } };
+/** a thing drawn level, from its handle, and turned: f(u ahead, v across, nx, ny) says its colour */
+function turned(p, x, y, turn, u0, u1, v0, v1, f) {
+  const cs = Math.cos(turn), sn = Math.sin(turn), R = Math.ceil(Math.hypot(Math.max(Math.abs(u0), Math.abs(u1)), Math.max(Math.abs(v0), Math.abs(v1)))) + 1;
+  for (let j = Math.floor(y - R); j <= y + R; ++j) for (let i = Math.floor(x - R); i <= x + R; ++i) { const u = (i - x) * cs + (j - y) * sn, v = -(i - x) * sn + (j - y) * cs; if (u >= u0 && u <= u1 && v >= v0 && v <= v1) p.dot(i, j, f(u, v, i, j)); }
+}
 
 // ---------------------------------------------------------------- the stoats
-const INK = '#2b1a24';
-const SUMMER = { russet: ['#6e3322', '#a4532b', '#cf7d3f'], chestnut: ['#4e2a26', '#7d4430', '#a96542'], sandy: ['#80502c', '#bd8142', '#e2b063'], fox: ['#7a2f1c', '#bd5526', '#e58740'] };
-const WINTER = ['#a9b4c8', '#dfe6ee', '#ffffff'];
-// F fur, D its shade, L its light, C the cream front, K the cream's shade, E eye, N nose, P the pink of an ear
-const HEAD = [
-  '.LL......',
-  'DFPFF....',
-  'DFFFFFL..',
-  'FFFFEFFF.',
-  'DFFFEFFFN',
-  'DFFCCCCCC',
-  '.DFCCCC..',
-];
-// the same head turned to whoever is making that sound, ears up
-const FACE = [
-  'DD.....DD',
-  'DPF...FPD',
-  'DPFFFFFPD',
-  '.FEFFFEF.',
-  'DFFFFFFFD',
-  'DFCCNCCFD',
-  '.DCCCCCD.',
-];
-const BODY = [
-  '.DFCCC..',
-  '.DFCCC..',
-  '.DFFCCC.',
-  'DFFFCCC.',
-  'DFFFCCCK',
-  'DFFFCCCK',
-  'DFFFFCCK',
-  '.DFFFKK.',
-];
-// legs: A is the near one, B the far one. A stride is four pictures, then the same with the legs changed over
-const LEGS = {
-  stand: ['..BBAAA..', '..BB.AA..', '..BB.AA..', '..BBBAAA.'],
-  land: ['..BBAAAA.', '.BB...AAA', 'BB.....AA', 'B......AAA'],
-  under: ['..BBAAA..', '.BBB.AA..', '.BB..AA..', '....AAAA.'],
-  push: ['..AAABBB.', '.AAA..BBB', 'AAA....BB', 'AA.......'],
-  tap: ['..BBAAA..', '..BB..AA.', '..BB...AA', '..BBB....'],
-  fly: ['.AAAABBBB', 'AAA....BBB', 'AA.......B', '..........'],
+const SUMMER = {
+  russet: ramp('#331226', '#5f2838', '#934426', '#c06a32', '#dc8f4a', '#f3b878'), chestnut: ramp('#1f1020', '#432430', '#683a2c', '#8f5638', '#b07749', '#d19f6c'),
+  sandy: ramp('#38201f', '#6f4333', '#a56c38', '#cf9a4e', '#e9c077', '#f9e0a8'), fox: ramp('#3c1020', '#7c2a2a', '#b84a20', '#e0742e', '#f59a4c', '#ffc886'),
 };
-const LOOK = {
-  maud: { fur: 'chestnut', wide: 3, hat: 'helmet', cloth: ['#27446b', '#3b6aa0'], tool: 'rammer' },
-  orrin: { fur: 'russet', hat: 'bobble', cloth: ['#2f5a3b', '#4b8a50'], tool: 'hatchet' },
-  alder: { fur: 'sandy', wide: 1, hat: 'scarf', cloth: ['#c9c3b4', '#fbf4e2'], tool: 'beater' },
-  tick: { fur: 'fox', short: 4, hat: 'ears', cloth: ['#c98a1a', '#f5c53c'], tool: 'spoon' },
-  fenn: { fur: 'chestnut', hat: 'none', cloth: ['#8f2d57', '#d9507f'], tool: 'bellows' },
-  nettie: { fur: 'fox', hat: 'cap', cloth: ['#4f4a3a', '#827a5a'], tool: 'cracker' },
-  bram: { fur: 'russet', hat: 'top', cloth: ['#2a2740', '#47436a'], tool: 'stick' },
-  otto: { fur: 'sandy', wide: 2, hat: 'straw', cloth: ['#2f6f7a', '#e9efe6'], tool: 'ladles' },
-};
-const SIZE = { w: 44, h: 40, x: 17, foot: 37 }; // (one picture, where its middle is, and where its feet stand)
-const WOOD = ['#5b3a21', '#8d5f33', '#bd8a4e'], IRON = ['#4a5162', '#8b96a8', '#d5dee6'];
+const WINTER = ramp('#3c4664', '#7f8db0', '#aebbd4', '#d8e1ee', '#f3f7fc', '#ffffff');
+const CREAM = ramp('#5b3a2c', '#b98f68', '#dbb98a', '#f3ddb5', '#fff3d8', '#fffaec'), SNOW = ramp('#3d4765', '#97a5c5', '#c3cee2', '#e7edf6', '#fbfdff', '#fefeff');
+const COAL = ramp('#0d0a14', '#17111f', '#251c30', '#3a2f46', '#574a63', '#7c6e86');
+const OAK = ramp('#2b170f', '#4b2c1a', '#6f4526', '#96643a', '#bd8a52', '#e0b77c'), IRON = ramp('#171a26', '#333a4a', '#566073', '#8590a2', '#b9c4cf', '#eef4f8'), BRASS = ramp('#4a2708', '#8a5212', '#bd7f1c', '#eab33a', '#ffdc6e', '#fff8c9');
+const PINK = ink('#f3a99a'), ROSE = ink('#c86f6c'), WHITE = ink('#ffffff'), BLACK = ink('#150d15'); LINE[PINK] = ink('#7a3a3c'); LINE[ROSE] = ink('#7a3a3c');
+const stuff = { denim: ramp('#141f3a', '#22355c', '#2f4c80', '#4268a4', '#6a92c6', '#a4c2e2'), wool: ramp('#13291b', '#23482f', '#326640', '#4a8a50', '#74ae66', '#aed08c'), linen: ramp('#5a4a44', '#a89a8c', '#cdc2b0', '#eae2d0', '#fbf6ea', '#fffdf6'), straw: ramp('#4e3210', '#9a702a', '#c49a42', '#e3c264', '#f6df94', '#fff5c8'),
+  yellow: ramp('#5a3206', '#a66a10', '#d59420', '#f5bd38', '#ffdc72', '#fff2b8'), berry: ramp('#3b0c26', '#741d44', '#a52f60', '#d44f80', '#ee86a6', '#ffc0cf'), tweed: ramp('#26241a', '#474331', '#665f45', '#887f5c', '#aca27a', '#d2caa4'), night: ramp('#0f0d1c', '#1d1a30', '#2e2a49', '#454067', '#6a648e', '#9a94ba'), red: ramp('#3d0d12', '#7a1c22', '#ad2e2e', '#d94f3e', '#f28460', '#ffbd96'), teal: ramp('#0d2a33', '#1c4a56', '#2a6b76', '#44929a', '#76bcbc', '#b8e2da') };
 
-function hat(p, kind, x, y, cloth) {
-  const pal = { a: cloth[0], b: cloth[1], w: '#fff6e0', y: '#f7c93e', o: '#c98a1a', k: '#1d1a2b', g: '#4a4668', r: '#c93b32', R: '#ef6a4c', s: '#d6b25c', S: '#f3dc8e', t: '#6d6a45', T: '#9a9460' };
-  if (kind === 'helmet') p.rows(x - 1, y - 3, ['...yyyy...', '..yyyyyyw.', '.oyyyyyyww', 'oooooooo..'], pal);
-  if (kind === 'bobble') p.rows(x - 1, y - 6, ['...ww.....', '..wwww....', '...rR.....', '..rRRR....', '.rRRRRR...', '.rRrRrR...', '.wwwwwww..'], pal);
-  if (kind === 'scarf') p.rows(x - 3, y - 1, ['....rRRR...', '...rRRRRR..', 'r.rRRwRR...', '.rrRR......', 'r.rR.......'], { ...pal, r: '#a8456a', R: '#e27d97' });
-  if (kind === 'ears') p.rows(x - 1, y - 2, ['.DD..DD.', 'DPPDDPPD', 'DPPFFPPD'], { D: '#7a2f1c', F: '#bd5526', P: '#f0a48a' });
-  if (kind === 'cap') p.rows(x - 2, y - 2, ['...tTTTT...', '..tTTtTTT..', '.ttTTTTTTTT', '.......tttt'], pal);
-  if (kind === 'top') p.rows(x - 1, y - 9, ['..gkkkkk..', '..gkkkkk..', '..gkkkkk..', '..gkkkkk..', '..gkkkkk..', '..gkkkkk..', '..rrrrrr..', '..gkkkkk..', '.gkkkkkkkk'], pal);
-  if (kind === 'straw') p.rows(x - 3, y - 3, ['....SSSSS....', '...sSSSSSS...', '...rrrrrrr...', 'ssSSSSSSSSSSS'], pal);
-}
-/** a stoat's tool in the hand at (x, y), turned: 0 is level and ahead, up is less */
-function tool(p, kind, x, y, turn) {
-  const at = (d, side = 0) => [x + Math.cos(turn) * d - Math.sin(turn) * side, y + Math.sin(turn) * d + Math.cos(turn) * side];
-  const rod = (a, b, c, fat = 1) => p.line(...at(a), ...at(b), c, fat);
-  if (kind === 'rammer') { // (it goes up and down: the turn is how high)
-    const up = Math.round((0.6 - turn) * 6); p.box(x + 4, y - 9 - up, 2, 16, WOOD[1]); p.box(x + 2, y - 10 - up, 6, 1, WOOD[2]); p.box(x + 1, y + 6 - up, 8, 5, IRON[1]); p.box(x + 1, y + 6 - up, 8, 1, IRON[2]); p.box(x + 1, y + 10 - up, 8, 1, IRON[0]); return;
-  }
-  if (kind === 'hatchet') { rod(-3, 9, WOOD[1], 2); for (const s of [0, 1, 2, 3, 4]) p.line(...at(6 - (s > 2 ? 1 : 0), s), ...at(9 + (s > 2 ? 1 : 0), s), s > 3 ? IRON[2] : IRON[1]); return; }
-  if (kind === 'beater') { rod(-2, 7, WOOD[1]); for (const [r, c] of [[3.2, WOOD[2]], [1.2, WOOD[1]]]) for (let a = 0; a < 20; ++a) { const [cx, cy] = at(10.4); p.dot(cx + Math.cos(a / 20 * 6.29) * r, cy + Math.sin(a / 20 * 6.29) * r, c); } return; }
-  if (kind === 'spoon') { rod(-1, 6, IRON[1]); const [cx, cy] = at(8); p.oval(cx, cy, 1.6, 1.6, IRON[2]); return; }
-  if (kind === 'bellows') { rod(-1, 4, WOOD[0], 2); const [cx, cy] = at(5); const fat = turn > 0 ? 1.8 : turn > -0.6 ? 2.8 : 3.8; p.oval(cx, cy, 4, fat, (u, v) => v < -0.3 ? '#c8553d' : '#8b3230'); p.line(cx + 4, cy, cx + 7, cy, IRON[2], 2); return; }
-  if (kind === 'cracker') { const open = turn < -0.5 ? 2 : 0; p.line(x, y, ...at(9, -open), IRON[1], 1); p.line(x, y + 1, ...at(9, 1 + open), IRON[0], 1); p.dot(...at(9, -open), IRON[2]); p.dot(...at(9, 1 + open), IRON[2]); return; }
-  if (kind === 'stick') { rod(-3, 11, WOOD[2]); const [cx, cy] = at(12); p.oval(cx, cy, 1.5, 1.5, '#fff6e0'); return; }
-  if (kind === 'ladles') for (const [far, c] of [[1, 0], [0, 1]]) { const t = turn + (far ? 0.5 : 0), hx = x - far * 2, hy = y - far; p.line(hx, hy, hx + Math.cos(t) * 8, hy + Math.sin(t) * 8, IRON[c]); p.oval(hx + Math.cos(t) * 10, hy + Math.sin(t) * 10 + 1, 2, 1.6, IRON[c + 1]); }
-}
-const TURN = { carry: -1.05, up: -1.75, half: -0.5, hit: 0.35, after: 0.1 };
-/** one picture of a stoat. leg: a key of LEGS (and `swap`); arm: a key of TURN; lift: how far off the ground; tail 0 to 2
- *  @param {string} who @param {{ leg?: string, swap?: boolean, arm?: string, lift?: number, tail?: number, blink?: boolean, winter?: boolean, wave?: number }} o */
-function stoat(who, o = {}) {
-  const k = LOOK[who], p = new Px(SIZE.w, SIZE.h), fur = o.winter ? WINTER : SUMMER[k.fur], [dark, mid, light] = fur, lean = o.leg && !['stand', 'tap'].includes(o.leg) ? 1 : 0;
-  const pal = { F: mid, D: dark, L: light, C: '#fff1d0', K: '#d9bf97', E: o.blink ? dark : '#1a1016', N: '#1a1016', P: '#f0a48a', A: mid, B: dark };
-  if (o.winter) { pal.C = '#ffffff'; pal.K = '#cfd8e4'; }
-  const wide = k.wide || 0, body = k.short ? BODY.slice(0, BODY.length - k.short) : BODY, foot = SIZE.foot - (o.lift || 0), x = SIZE.x - 5 - Math.floor(wide / 2);
-  const hip = foot - 4, neck = hip - body.length, top = neck - HEAD.length + 1;
-  // the tail, behind: long, and black at the end in every season
-  const t = o.tail || 0, tail = [[0, 0], [-2, 0 - t % 2], [-4, -1 - t], [-6, -3 - t], [-7, -5 - t], [-7, -8 - t], [-6, -10 - t]];
-  for (let i = 0; i + 1 < tail.length; ++i) p.line(x + 1 + tail[i][0], hip - 1 + tail[i][1], x + 1 + tail[i + 1][0], hip - 1 + tail[i + 1][1], i > 3 ? '#1a1016' : i > 1 ? mid : dark, i > 4 ? 1 : 2);
-  if (o.arm && k.tool === 'ladles') p.line(x + 5 + lean, neck + 3, x + 8, neck + 4, dark, 2);
-  // legs
-  const legs = LEGS[o.leg || 'stand'], swap = c => o.swap ? (c === 'A' ? 'B' : c === 'B' ? 'A' : c) : c;
-  p.rows(x + Math.floor(wide / 2), hip, legs.map(r => [...r].map(swap).join('')), pal);
-  // body, wider for the broad ones, and what they wear
-  body.forEach((r, j) => { const cut = 4, long = r.slice(0, cut) + r[cut - 1].repeat(Math.ceil(wide / 2)) + r[cut].repeat(Math.floor(wide / 2)) + r.slice(cut); p.rows(x + (j < 3 ? lean : 0), neck + j, [long], pal); });
-  const w = 8 + wide, [c0, c1] = k.cloth;
-  if (who === 'maud') { p.box(x + 1, neck + 4, w - 2, 4, c1); p.box(x + 1, neck + 4, 2, 4, c0); p.box(x + 3, neck + 1, 1, 3, c1); p.box(x + w - 3, neck + 2, 1, 2, c1); p.dot(x + w - 3, neck + 4, '#f7c93e'); }
-  if (who === 'orrin') { p.box(x + 1, neck + 1, 3, 5, c1); p.box(x + 1, neck + 1, 1, 5, c0); p.box(x + 1, neck + 5, 5, 1, c0); }
-  if (who === 'alder') { p.box(x + 4, neck + 2, 5, 7, c1); p.box(x + 4, neck + 7, 5, 1, c0); p.box(x, neck + 4, 4, 1, c0); p.dot(x + 6, neck + 5, '#e27d97'); }
-  if (who === 'tick') { p.box(x + 1 + lean, neck, 6, 2, c1); p.box(x + 1 + lean, neck + 1, 3, 1, c0); }
-  if (who === 'nettie') { p.box(x + 1, neck + 1, 4, 5, c1); p.box(x + 1, neck + 1, 1, 5, c0); p.dot(x + 4, neck + 3, '#f7c93e'); p.dot(x + 4, neck + 5, '#f7c93e'); }
-  if (who === 'bram') { p.box(x, neck + 1, 4, 7, c1); p.box(x, neck + 1, 1, 8, c0); p.box(x - 1, neck + 6, 2, 4, c0); p.box(x + 5, neck, 2, 1, '#c93b32'); }
-  if (who === 'otto') for (let j = 1; j < 7; ++j) p.box(x + (j < 3 ? 1 : 0), neck + j, w - 2, 1, j % 2 ? c0 : c1);
-  if (who === 'fenn') { // (a very long scarf, that flies out behind)
-    p.box(x + 1 + lean, neck - 1, 7, 2, c1); p.box(x + 1 + lean, neck, 7, 1, c0); const f = o.wave || 0;
-    for (let i = 0; i < 12; ++i) { const y = neck + 1 + Math.round(Math.sin(i / 2.2 + f * 1.6) * 1.4 + i * (lean ? 0.1 : 0.55)), c = i % 4 < 2 ? c1 : '#fff1d0'; p.box(x - i, y, 1, 3, c); }
-  }
-  // head
-  const hx = x + Math.ceil(wide / 2) + lean, turned = o.head === 'back' ? HEAD.map(q => [...q].reverse().join('')) : o.head === 'face' ? FACE : HEAD;
-  p.rows(hx - (o.head ? 1 : 0), top - (o.head === 'back' ? 1 : 0), turned, pal);
-  // (a hat sits further back on a head that listens, and the ears are out in front of it)
-  hat(p, k.hat, hx - (o.head ? 1 : 0), top + (o.head ? 0 : 1), k.cloth); if (o.head === 'face') p.rows(hx - 1, top, FACE.slice(0, 2), pal);
-  // the arm, and what is in it
-  const arm = o.arm || 'carry', low = ['bellows', 'cracker'].includes(k.tool) && arm === 'carry', turn = low ? 0.35 : TURN[arm], sx = x + 4 + wide + lean, sy = neck + 2;
-  const reach = low ? [3, 4] : { carry: [4, 2], up: [1, -2], half: [4, -1], hit: [5, 2], after: [4, 3] }[arm];
-  tool(p, k.tool, sx + reach[0], sy + reach[1], turn); p.line(sx, sy, sx + reach[0], sy + reach[1], o.winter ? WINTER[0] : dark, 2);
-  return p.outline(INK);
-}
-/** the pictures of a stoat on the move, in order over two paces, and how it swings */
-const STRIDE = [['land', false, 0], ['under', false, 0], ['push', true, 1], ['fly', true, 3], ['land', true, 0], ['under', true, 0], ['push', false, 1], ['fly', false, 3]];
-const ARMS = ['carry', 'up', 'half', 'hit', 'after'];
-/** and how it listens: to whoever is making that sound, a foot that taps, over its shoulder, with its eyes shut */
-const EARS = [{ head: 'face' }, { head: 'face', leg: 'tap', tail: 1 }, { head: 'back', tail: 1 }, { head: 'face', blink: true, tail: 2 }, { head: 'back', leg: 'tap', tail: 2 }];
-/** all of them on one sheet: a row for each stoat, first standing, then its stride with each arm */
-function sheet(winter) {
-  const who = Object.keys(LOOK), wide = 2 + STRIDE.length * ARMS.length + EARS.length, p = document.createElement('canvas'); p.width = wide * SIZE.w; p.height = who.length * SIZE.h; const g = p.getContext('2d');
-  who.forEach((id, r) => {
-    const put = (i, o) => g.drawImage(canvas(stoat(id, { winter, ...o })), i * SIZE.w, r * SIZE.h);
-    put(0, { arm: 'carry' }); put(1, { arm: 'carry', blink: true, tail: 1 });
-    ARMS.forEach((arm, a) => STRIDE.forEach(([leg, swap, lift], s) => put(2 + a * STRIDE.length + s, { leg, swap, lift, arm, tail: [0, 0, 1, 2][s % 4], wave: s })));
-    EARS.forEach((o, n) => put(2 + ARMS.length * STRIDE.length + n, o));
+const LOOK = {
+  maud: { fur: 'chestnut', wide: 2.6, hat: 'helmet', cloth: 'denim', tool: 'rammer' },
+  orrin: { fur: 'russet', wide: 0.4, hat: 'bobble', cloth: 'wool', tool: 'hatchet' },
+  alder: { fur: 'sandy', wide: 1, hat: 'scarf', cloth: 'linen', tool: 'beater' },
+  tick: { fur: 'fox', wide: -0.6, short: 7, hat: 'none', cloth: 'yellow', tool: 'spoon' },
+  fenn: { fur: 'chestnut', wide: -0.6, hat: 'none', cloth: 'berry', tool: 'bellows' },
+  nettie: { fur: 'fox', wide: 0.2, hat: 'cap', cloth: 'tweed', tool: 'cracker' },
+  bram: { fur: 'russet', wide: -0.4, hat: 'top', cloth: 'night', tool: 'stick' },
+  otto: { fur: 'sandy', wide: 2, hat: 'straw', cloth: 'teal', tool: 'ladles' },
+};
+// The heads. 1 to 5 the fur from dark to light, a to e the cream, o the line, E eye, W the light in it, N nose, P and p the ear
+const HEAD = [
+  '.....ooo................',
+  '....o445o...............',
+  '...o4PPP4oooooo.........',
+  '...o3Ppp344455554oo.....',
+  '..o123pp34444444455oo...',
+  '..o2333333333444444455o.',
+  '.o122333333oEE3444444NNo',
+  '.o12333333EEWE444444NNNo',
+  'o112333333EEEE3ddddddNno',
+  'o112222233aEEbdddddddoo.',
+  'o11122223abccdddddbbo...',
+  '.o111222abccccddddoo....',
+  '..o1112abccccccoo.......',
+];
+// (the same head turned to whoever is making that sound: its left half and the middle)
+const FACE = [
+  '..ooo.....',
+  '.o344o....',
+  'o34PPooooo',
+  'o3PPp34444',
+  'o23pp33444',
+  '.o22333344',
+  '.o12333334',
+  '.o12oEE333',
+  '.o1oEEEE33',
+  '.o12EEEE4c',
+  '.o112EEbcd',
+  '..o11abcNN',
+  '..o11abcNN',
+  '...o1abccN',
+  '....oabNNc',
+  '......oooo',
+].map(r => r + [...r.slice(0, -1)].reverse().join(''));
+const HATS = {
+  helmet: { x: 0, y: -4, fx: 0, rows: [
+    '......ooooooo.......',
+    '....oo3444555oo.....',
+    '...o2334444555oGGo..',
+    '..o223334444455GgGo.',
+    '..o223334444445GGGo.',
+    '.o1222333344444oGo..',
+    '.oooooooooooooooooo.',
+    '.o233344444555555555o',
+    '..oooooooooooooooooo.'], ramp: 'yellow' },
+  bobble: { x: 1, y: -9, fx: 0, rows: [
+    '....oooo..........',
+    '...odeeeo.........',
+    '..obddeedo........',
+    '..obcdddco........',
+    '...oabcbo.........',
+    '...oo23oooo.......',
+    '..o2334r44455o....',
+    '.o12r34434r4455o..',
+    '.o1234r4444r445o..',
+    'o12r34443r4444r5o.',
+    'oabcbcdcdedededeo.',
+    'oaabbcbcdcdcdeddeo',
+    '.oooooooooooooooo.'], ramp: 'red' },
+  scarf: { x: -3, y: -1, fx: 0, rows: [
+    '........oooooo.......',
+    '......oo344455oo.....',
+    '.....o233w4445w5oo...',
+    '....o23344444w4455o..',
+    '...o223w34444444oo...',
+    '..oo2333o3w34ooo.....',
+    '.o32o23o.ooo.........',
+    'o4322oo..............',
+    'o33o32o..............',
+    '.oo.o32o.............',
+    '.....oo..............'], ramp: 'berry' },
+  cap: { x: 0, y: -2, fx: 0, rows: [
+    '.....ooooooo........',
+    '...oo34455555oo.....',
+    '..o233434454555oo...',
+    '.o12233444544555555o',
+    '.o1122333434444oooo.',
+    '..ooooooooooo111222o',
+    '............oooooooo'], ramp: 'tweed' },
+  top: { x: 1, y: -15, fx: 0, rows: [
+    '...oooooooooo....',
+    '..o1122233345o...',
+    '..o1111222234o...',
+    '..o1122233345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...o112223345o...',
+    '...oRRRRrrrrso...',
+    '...oRRRrrrrrso...',
+    '...oRRRRrrrrso...',
+    '.ooo112223345oooo.',
+    'o1122222333334445o',
+    '.oooooooooooooooo.'], ramp: 'night' },
+  straw: { x: -3, y: -6, fx: 0, rows: [
+    '........oooooooo........',
+    '.......o344445555o......',
+    '......o23434445455o.....',
+    '......o2334344454 5o.....'.replace(' ', ''),
+    '......oRRRrrrrrrrso.....',
+    '......oRRRRrrrrrrso.....',
+    '.ooooo2333434344445ooooo',
+    'o122333434344444545455 5o'.replace(' ', ''),
+    '.ooo2323233333334344ooo.',
+    '....oooooooooooooooo....'], ramp: 'straw' },
+};
+const HUMAN = { r: stuff.red[3], R: stuff.red[2], s: stuff.red[4], w: WHITE, G: ink('#fff8c9'), g: WHITE };
+
+/** a stoat without its arms and legs. o: { lean -2 to 2, phase 0 to 1 for the tail and what flaps, look: '' | 'face' | 'back', blink, winter, ears, sink } */
+const CELL = { w: 112, h: 100, x: 50, y: 92 };
+function trunk(who, o = {}) {
+  const k = LOOK[who], p = new Px(CELL.w, CELL.h), fur = o.winter ? WINTER : SUMMER[k.fur], cream = o.winter ? SNOW : CREAM, cloth = stuff[k.cloth], X = CELL.x, Y = CELL.y + (o.sink || 0), lean = o.lean || 0, w = k.wide || 0, cut = k.short || 0, ph = (o.phase || 0) * Math.PI * 2;
+  const spine = [[X - 3, Y - 11.5, 6.5 + w], [X - 2.6 + lean * 0.4, Y - 18 + cut * 0.5, 6.3 + w], [X - 0.8 + lean, Y - 24.5 + cut * 0.8, 5.2 + w * 0.6], [X + 1 + lean * 1.4, Y - 29 + cut, 3.9 + w * 0.15], [X + 1.8 + lean * 1.6, Y - 32 + cut, 3.8]];
+  // the tail, behind: long, brushed, and black at the end in every season
+  const wag = Math.sin(ph) * 1.6, wave = Math.cos(ph) * 1.6, tail = [[X - 7 - w, Y - 9, 2], [X - 13 - w, Y - 7.5 + wag * 0.4, 2.4], [X - 18 - w, Y - 10 + wag, 2.6], [X - 20.5 - w - wave * 0.4, Y - 16 + wag, 2.7], [X - 20 - w - wave, Y - 22 + wag, 3], [X - 17.5 - w - wave * 1.5, Y - 27 + wag, 2.2], [X - 15.5 - w - wave * 1.7, Y - 30 + wag, 0.8]];
+  tube(p, tail, (nx, ny, nz, t, s, x, y) => lit(t > 0.6 + (hash(x, y) - 0.5) * 0.1 ? COAL : fur, nx, ny, nz, (hash(x - y, y >> 1) - 0.5) * 0.22 - 0.1));
+  // the long body: fur behind, cream in front, and what is worn over it
+  tube(p, spine, (nx, ny, nz, t, s, x, y) => {
+    const tuft = (hash(x + (y >> 1), y >> 1) - 0.5) * 0.2, front = s > 0.12 + tuft * 0.8;
+    const wear = worn(who, cloth, t, s, nx, ny, nz, x - X, y - Y, tuft); if (wear) return wear;
+    return front ? lit(cream, nx, ny, nz, 0.06 + tuft * 0.4) : lit(fur, nx, ny, nz, tuft);
   });
-  return { el: p, who, at: (id, stride, arm) => ({ x: (stride < -2 ? ARMS.length * STRIDE.length - 1 - stride : stride < 0 ? -1 - stride : 2 + ARMS.indexOf(arm) * STRIDE.length + stride) * SIZE.w, y: who.indexOf(id) * SIZE.h, w: SIZE.w, h: SIZE.h }) };
+  extra(p, who, cloth, X, Y, lean, w, cut, ph);
+  p.outline();
+  // the head, and a hat on it
+  const face = o.look === 'face', back = o.look === 'back', rows = face ? FACE : HEAD, hx = Math.round(X + lean * 1.6) + (face ? -7 : back ? -16 : -7) + (o.hx || 0), hy = Math.round(Y - 42 + cut) + (face ? -2 : 0) + (o.hy || 0);
+  const pal = { o: fur[0], 1: fur[1], 2: fur[2], 3: fur[3], 4: fur[4], 5: fur[5], a: cream[1], b: cream[2], c: cream[3], d: cream[4], e: cream[5], E: o.blink ? fur[1] : BLACK, W: o.blink ? fur[1] : WHITE, N: ink('#2a1620'), n: ink('#7c5a68'), P: PINK, p: ROSE };
+  p.rows(hx, hy, rows, pal, back);
+  const lid = (x, y, n) => p.box(hx + (back ? 23 - x - n + 1 : x), hy + y, n, 1, BLACK), skin = (x, y, n) => p.box(hx + (back ? 23 - x - n + 1 : x), hy + y, n, 1, fur[3]);
+  if (o.blink) for (const [ex, ey] of face ? [[4, 9], [11, 9]] : [[0, 0]]) { if (face) p.box(hx + ex, hy + ey, 4, 1, BLACK); else { skin(10, 6, 4); skin(10, 7, 4); skin(10, 9, 4); lid(10, 8, 4); } }
+  else if (face) { p.dot(hx + 5, hy + 8, WHITE); p.dot(hx + 13, hy + 8, WHITE); if (who === 'bram') for (const q of [3, 12]) { p.box(hx + q, hy + 7, 4, 1, fur[3]); p.box(hx + q, hy + 8, 4, 1, fur[2]); } }
+  else if (o.squint) { skin(10, 6, 4); skin(11, 9, 2); lid(10, 7, 4); skin(10, 8, 1); lid(11, 8, 2); }
+  else if (who === 'bram') { skin(10, 6, 4); p.box(hx + (back ? 10 : 10), hy + 7, 4, 1, fur[2]); p.dot(hx + (back ? 11 : 12), hy + 8, WHITE); }
+  else if (who === 'maud') { skin(11, 6, 3); lid(10, 7, 4); p.dot(hx + (back ? 11 : 12), hy + 8, WHITE); }
+  else if (who === 'tick') { lid(10, 6, 4); p.box(hx + (back ? 10 : 12), hy + 7, 2, 1, WHITE); lid(11, 9, 3); }
+  hat(p, k.hat, hx, hy, face, back, fur);
+  // (whiskers, past the line: the only things that are)
+  const hair = cream[o.winter ? 1 : 2]; if (face) for (const d of [-1, 1]) for (const dy of [-1, 2]) p.line(hx + 9 + d * 8, hy + 12, hx + 9 + d * 13, hy + 12 + dy, hair);
+  else { const wx = hx + (back ? 5 : 18), d = back ? -1 : 1; p.line(wx, hy + 10, wx + d * 7, hy + 11, hair); p.line(wx - d, hy + 11, wx + d * 5, hy + 14, hair); }
+  return p;
 }
+function hat(p, kind, hx, hy, face, back, fur) {
+  const h = HATS[kind]; if (!h) return; const r = stuff[h.ramp], w = Math.max(...h.rows.map(q => q.length)), pal = { ...HUMAN, o: r[0], 1: r[1], 2: r[2], 3: r[3], 4: r[4], 5: r[5], a: stuff.linen[1], b: stuff.linen[2], c: stuff.linen[3], d: stuff.linen[4], e: stuff.linen[5] };
+  p.rows(back ? hx + 24 - h.x - w : hx + h.x + (face ? h.fx : 0), hy + h.y, h.rows, pal, back);
+  // (an ear comes out under the brim, so that nobody is taken for a bear)
+  const ear = ['.oo..', 'o44o.', 'o3P4o', 'o2p3o', '.oo..'], coat = { ...fur, o: fur[0], P: PINK, p: ROSE };
+  if (!face) p.rows(hx + (back ? 16 : 3), hy + (kind === 'scarf' ? 6 : 4), ear, coat, back); else for (const d of [0, 1]) p.rows(hx + (d ? 16 : -2), hy + 2, ear, coat, !!d);
+}
+/** what is worn, as part of the body it is on: t from the hip (0) to the neck (1), s from the back (-1) to the front (1) */
+function worn(who, c, t, s, nx, ny, nz, x, y, tuft) {
+  const cloth = (more = 0) => lit(c, nx, ny, nz, more);
+  if (who === 'maud') { if (t < 0.5) return Math.abs(t - 0.47) < 0.03 ? c[2] : cloth(s > 0.3 && t > 0.3 && t < 0.36 ? -0.3 : 0); if (t < 0.92 && Math.abs(s - (t - 0.5) * 0.2 - 0.02) < 0.2) return cloth(0.1); }
+  if (who === 'orrin' && t > 0.12 && t < 0.86 && s < 0.5) return t < 0.24 ? ((x + 40) & 1 ? c[1] : cloth(-0.1)) : Math.abs(t - 0.62) < 0.05 ? stuff.linen[(x & 1) ? 3 : 4] : cloth((x & 1) && (y & 1) ? -0.12 : 0);
+  if (who === 'alder') { if (s > -0.15 && t < 0.74) return Math.abs(s + 0.1) < 0.06 ? c[2] : lit(c, nx, ny, nz, 0.12); if (Math.abs(t - 0.46) < 0.05) return c[2]; }
+  if (who === 'tick' && t > 0.84) return cloth(0.05);
+  if (who === 'nettie' && t > 0.14 && t < 0.84 && s < 0.42) return Math.abs(s - 0.36) < 0.09 ? c[1] : cloth((x + y) % 4 === 0 || (x - y + 400) % 4 === 0 ? -0.16 : 0);
+  if (who === 'bram' && t > 0.1 && t < 0.92 && s < 0.36) return s > 0.18 ? lit(c, nx, ny, nz, 0.35) : cloth(0.04);
+  if (who === 'otto' && t > 0.1 && t < 0.88) return lit(((y + 600) % 5) < 2 ? c : stuff.linen, nx, ny, nz, 0);
+  return 0;
+}
+/** what hangs loose: a scarf that flies, an apron's bow, the tails of a coat, straps and buttons */
+function extra(p, who, c, X, Y, lean, w, cut, ph) {
+  const nx = X + lean * 1.4, ny = Y - 29 + cut;
+  if (who === 'maud') { p.box(Math.round(X + 2 + lean * 0.5), Y - 19, 2, 2, BRASS[4]); p.dot(X + 3 + lean * 0.5, Y - 18, BRASS[2]); }
+  if (who === 'alder') { p.rows(X - 13, Y - 20, ['.33...', '3443..', '34423.', '.3324.', '..23..', '.33.3.', '33..3.'], { 2: c[2], 3: c[3], 4: c[4] }); p.rows(X + 1, Y - 13, ['1.111.1', '.......'], { 1: c[2] }); }
+  if (who === 'tick') { p.rows(Math.round(nx - 6), Math.round(ny - 1), ['.23344445.', '2233444455', '.223344455', '....23344.', '.....344..', '......4...'], { 2: c[2], 3: c[3], 4: c[4], 5: c[5] }); }
+  if (who === 'nettie') for (const q of [0, 1, 2]) p.dot(X + 2 + lean * (0.5 + q * 0.2), Y - 15 - q * 4, BRASS[4]);
+  if (who === 'bram') { for (let i = 0; i < 9; ++i) p.box(X - 11 + (i > 5 ? 1 : 0), Y - 14 + i, 5 - (i >> 1), 1, i < 2 ? c[2] : c[1]); p.rows(Math.round(nx), Math.round(ny - 1), ['34.45', '33443', '32.43'], { 2: stuff.red[2], 3: stuff.red[3], 4: stuff.red[4], 5: stuff.red[5] }); for (const q of [0, 1]) p.dot(X + 2, Y - 16 - q * 4, BRASS[4]); }
+  if (who === 'fenn') {
+    tube(p, [[nx - 4, ny + 2, 2.6], [nx + 1, ny + 2.6, 3], [nx + 5.5, ny + 0.4, 2.4]], (ax, ay, az, t, s, x) => lit(((x + 90) >> 1) % 3 ? c : stuff.linen, ax, ay, az, 0));
+    for (let i = 0; i < 26; ++i) { const y = ny + 2 + Math.sin(i / 4.4 - ph) * (0.6 + i * 0.1) + i * 0.16, r = ((i >> 1) % 4) < 2 ? c : stuff.linen; for (let k = 0; k < 5; ++k) if (i < 25 || k % 2 === 0) p.dot(nx - 5 - i, y + k, r[k === 0 ? 4 : k < 3 ? 3 : k < 4 ? 2 : 1]); }
+  }
+}
+
+
+/** a leg, drawn from the hip to a foot at (dx, dy) from where the stoat stands; toe turns the foot, down is more */
+function leg(who, dx, dy, toe, far, winter) {
+  const k = LOOK[who], p = new Px(CELL.w, CELL.h), fur = winter ? WINTER : SUMMER[k.fur], X = CELL.x, Y = CELL.y, dark = far ? -0.52 : -0.04, hx = X + (far ? 0.5 : -3), hy = Y - 9.5, ax = X + dx - 1, ay = Y + dy - 2.6;
+  const reach = Math.hypot(ax - hx, ay - hy), bend = Math.sqrt(Math.max(0, 25 - reach * reach / 4)), mx = (ax + hx) / 2 + bend * (ay - hy) / (reach || 1), my = (ay + hy) / 2 - bend * (ax - hx) / (reach || 1);
+  const c = who === 'maud' ? stuff.denim : null;
+  turned(p, X + dx, Y + dy - 1.6, toe, -4, 6, -2.4, 1.6, (u, v) => { const q = (u - 1) / 5, e = v / 2.2; if (q * q * q * q + e * e > 1) return 0; return lit(fur, q * 0.6, e, 0.7, dark + 0.12); });
+  tube(p, [[hx, hy, 3.6], [mx, my, 2.9], [ax, ay, 2]], (nx, ny, nz, t) => c && t < 0.8 ? lit(c, nx, ny, nz, dark + (t > 0.66 ? 0.3 : 0)) : lit(fur, nx, ny, nz, dark));
+  return p.outline();
+}
+
+// How an arm goes: the elbow and the hand, from the shoulder, and how the tool in it is turned (level and ahead is 0, up is less).
+// `rest` and `rest2` are carried on the way, `lift` to `over` go back, two come down, `hit` is the blow, and two let it go. A blow ends
+// at the top of what is struck, so it is another for something soft; for something loud they jump
+const ARMS = ['rest', 'rest2', 'lift', 'up', 'over', 'fall', 'fall2', 'hit', 'back', 'ease'];
+const BLOW = { soft: [6, 4, 11, 6, 0.42], hit: [6, 1, 13, 1, 0.1] };
+const SWING = { rest: [3, 6, 11, 7, -0.8], rest2: [3, 6, 11, 6, -0.72], lift: [5, 2, 7, -4, -1.6], up: [3, -4, 1, -11, -2.3], over: [1, -5, -3, -11, -2.75], fall: [4, -5, 6, -11, -1.5] };
+const swing = (pose, tile) => { const b = BLOW[tile] || BLOW.hit, off = (dy, t) => [b[0], b[1] + dy * 0.5, b[2] - (dy ? 1 : 0), b[3] + dy, b[4] + t]; return SWING[pose] || { fall2: [b[0], b[1] - 4, b[2] - 1, b[3] - 7, b[4] - 0.7], hit: b, back: off(-2, -0.3), ease: [4, 4, 11, 4, -0.6] }[pose]; };
+// (two hands on it, up and down: how far its foot is over the ground, for a thing so high; and what is squeezed and not swung)
+const LIFT = { rest: 9, rest2: 10, lift: 24, up: 36, over: 38, fall: 37, fall2: 34, hit: 0, back: 3, ease: 14 }, HIGH = { soft: 16, hit: 27 };
+const HOLD = { rest: [3, 5, 8, 5, 0.3], rest2: [3, 5, 8, 4, 0.36], lift: [4, 4, 8, 3, 0.1], up: [3, 3, 6, 1, -0.1], over: [2, 3, 5, 1, -0.14], fall: [5, 3, 9, 1, -0.05], fall2: [5, 3, 10, 2, 0], hit: [6, 3, 13, 2, 0.04], back: [6, 3, 12, 2, 0.02], ease: [4, 4, 9, 4, 0.2] };
+const OPEN = { rest: 0.35, rest2: 0.35, lift: 0.8, up: 1, over: 1, fall: 0.8, fall2: 0.45, hit: 0, back: 0.1, ease: 0.25 };
+
+function tool(p, kind, x, y, turn, open) {
+  const wood = (v, u, more = 0) => OAK[Math.max(1, Math.min(5, (v < -0.4 ? 5 : v < 0.5 ? 4 : 2) + more - (hash(u >> 1, 3) > 0.8 ? 1 : 0)))];
+  const rod = (a, b, r = 1.2, more = 0) => turned(p, x, y, turn, a, b, -r, r, (u, v) => wood(v / r, u, more));
+  if (kind === 'rammer') {
+    const cx = Math.round(x + 1), b = Math.round(CELL.y - open); for (let j = b - 36; j < b - 8; ++j) for (let i = 0; i < 3; ++i) p.dot(cx - 1 + i, j, OAK[[3, 4, 5][i] - (hash(j >> 1, 8) > 0.75 ? 1 : 0)]);
+    p.box(cx - 6, b - 38, 13, 3, OAK[4]); p.box(cx - 6, b - 38, 13, 1, OAK[5]); p.box(cx - 6, b - 36, 13, 1, OAK[2]);
+    for (let j = 0; j < 9; ++j) for (let i = -8; i <= 8; ++i) p.dot(cx + i, b - 9 + j, j === 0 ? IRON[5] : j === 8 ? IRON[1] : j === 2 ? IRON[2] : IRON[i < -5 ? 1 : i < 0 ? 2 : i < 4 ? 3 : i < 7 ? 4 : 3]);
+    return;
+  }
+  if (kind === 'hatchet') {
+    rod(-5, 19, 1.3);
+    turned(p, x, y, turn, 11, 22, -4, 10, (u, v) => { const flare = 2.4 + Math.max(0, v) * 0.42, q = u - 16; if (Math.abs(q) > flare || (v < -2.6 && Math.abs(q) > 2)) return 0; return v > 7.6 ? IRON[5] : v > 5.6 ? IRON[4] : q > flare - 1.4 ? IRON[4] : v < -1.5 ? IRON[1] : q < -flare + 1.4 ? IRON[1] : IRON[v > 2 ? 3 : 2]; });
+    return;
+  }
+  if (kind === 'beater') { // (cane, plaited into a knot of three loops)
+    rod(-4, 13, 1.1); const loop = (cu, cv, r) => turned(p, x, y, turn, cu - r - 1, cu + r + 1, cv - r - 1, cv + r + 1, (u, v) => { const d = Math.hypot(u - cu, v - cv); return Math.abs(d - r) < 1.05 ? (v - cv < -r * 0.3 ? OAK[5] : v - cv > r * 0.5 ? OAK[3] : OAK[4]) : 0; });
+    loop(16, -3.4, 3.6); loop(16, 3.4, 3.6); loop(21, 0, 3.8); return;
+  }
+  if (kind === 'spoon') { rod(-2, 0, 0); turned(p, x, y, turn, -3, 11, -0.9, 0.9, (u, v) => (v < 0 ? IRON[5] : IRON[3])); turned(p, x, y, turn, 10, 18, -3.2, 3.2, (u, v) => { const a = (u - 14) / 3.9, b = v / 3.1, q = a * a + b * b; return q > 1 ? 0 : q > 0.62 ? (b < 0 ? IRON[5] : IRON[2]) : a + b < -0.3 ? IRON[2] : a + b > 0.45 ? IRON[5] : IRON[4]; }); return; }
+  if (kind === 'stick') { rod(-6, 15, 1); turned(p, x, y, turn, 13, 21, -3.4, 3.4, (u, v) => { const a = (u - 17) / 3.4, b = v / 3.2, q = a * a + b * b; return q > 1 ? 0 : a * 0.3 + b < -0.35 ? CREAM[5] : a + b > 0.6 ? CREAM[2] : CREAM[4]; }); return; }
+  if (kind === 'bellows') {
+    const fat = 2.4 + open * 5.2, r = stuff.red;
+    turned(p, x, y, turn, -7, 21, -10, 10, (u, v) => {
+      if (u < 0) return Math.abs(Math.abs(v) - fat * 0.9) < 1.1 ? (v < 0 ? OAK[5] : OAK[3]) : 0; if (u > 14) return Math.abs(v) < 1.7 - (u - 14) * 0.12 ? (v < -0.4 ? BRASS[5] : v < 0.7 ? BRASS[3] : BRASS[2]) : 0;
+      const e = fat * Math.sqrt(Math.max(0, 1 - ((u - 5) / 10) ** 2)) + 0.6; if (Math.abs(v) > e) return 0; if (Math.abs(v) > e - 1.6) return v < 0 ? OAK[5] : OAK[2]; return (Math.floor(u) % 3 === 0) ? r[1] : v < 0 ? r[4] : r[3];
+    }); return;
+  }
+  if (kind === 'cracker') { for (const d of [-1, 1]) turned(p, x, y, turn + d * open * 0.42, -1, 17, -1.5, 1.5, (u, v) => (u > 10 && v * d < 0 && Math.floor(u) % 2 ? IRON[1] : v < -0.4 ? IRON[5] : v < 0.6 ? IRON[3 + (d < 0 ? 1 : 0)] : IRON[2])); turned(p, x, y, turn, 15, 18, -2 - open * 6, 2 + open * 6, (u, v) => 0); ball(p, x, y, 1.6, 1.6, (u, v) => (v < 0 ? BRASS[5] : BRASS[3])); return; }
+  if (kind === 'ladle') { turned(p, x, y, turn, -4, 15, -1, 1, (u, v) => (v < 0 ? IRON[5] : IRON[3])); turned(p, x, y, turn, 13, 22, -4.4, 4.4, (u, v) => { const a = (u - 17.5) / 4.2, b = v / 4, q = a * a + b * b; return q > 1 ? 0 : b < -0.42 ? IRON[1] : a + b > 0.55 ? IRON[5] : b < 0 ? IRON[4] : a < -0.4 ? IRON[2] : IRON[3]; }); }
+}
+/** an arm and what is in it, the shoulder in the middle of the cell. far: the one behind, which only some have a use for */
+function arm(who, pose, far, winter, tile = 'hit') {
+  const k = LOOK[who], p = new Px(CELL.w, CELL.h), fur = winter ? WINTER : SUMMER[k.fur], X = CELL.x, Y = CELL.y - 26, sleeve = { orrin: stuff.wool, bram: stuff.night, otto: stuff.teal }[who];
+  const both = k.tool === 'rammer', held = ['bellows', 'cracker'].includes(k.tool), other = { rest: 'rest2', rest2: 'rest', lift: 'rest', up: 'ease', over: 'back', fall: 'back', fall2: 'ease', hit: 'up', back: 'over', ease: 'lift' };
+  const top = HIGH[tile] || HIGH.hit, off = !both ? 0 : pose === 'hit' ? top - 8 : pose === 'back' ? top + 2 : LIFT[pose];
+  let [ex, ey, hx, hy, turn] = held ? HOLD[pose] : both ? [8, 9 - off * 0.36, 19, 14 - off, 0] : swing(far && k.tool === 'ladles' ? other[pose] : pose, tile); const x = X + hx, y = Y + hy;
+  if (far) { if (k.tool === 'ladles') tool(p, 'ladle', x + 2, y - 1, turn, 0); else if (both) { hy -= 7; ey -= 3; } else if (k.tool !== 'bellows') return null; else { hy -= 3; hx += 1; } }
+  else tool(p, k.tool === 'ladles' ? 'ladle' : k.tool, both ? x : x, y, turn, both ? off : OPEN[pose]);
+  p.outline();
+  const q = new Px(CELL.w, CELL.h), sx = far ? 3 : 0, dark = far ? -0.4 : 0;
+  tube(q, [[X + sx, Y, 3.2], [X + sx + ex, Y + ey, 2.7], [X + hx, Y + hy, 2.2]], (nx, ny, nz, t, s, a, b) => sleeve && t < 0.86 ? lit(who === 'otto' ? (((a + b) % 5) < 2 ? sleeve : stuff.linen) : sleeve, nx, ny, nz, dark + (t > 0.74 && who === 'orrin' ? -0.2 : 0.02)) : lit(fur, nx, ny, nz, dark));
+  ball(q, X + hx + 0.5, Y + hy, 2.7, 2.5, (u, v, w) => lit(fur, u, v, w, dark + 0.2)); q.outline(); p.paste(q, 0, 0); return p;
+}
+/** where the shoulder of a trunk is, from the middle of an arm's cell */
+const shoulder = (who, lean) => [Math.round(0.5 + lean), LOOK[who].short || 0];
 
 // ---------------------------------------------------------------- what they hit
-const BARK = ['#4b2c1e', '#74452b', '#9c653c'], PITH = ['#c08a50', '#e6b878', '#f9dda6'];
-const THING = { w: 44, h: 32, x: 21, foot: 30 };
-/** a thing of a stoat's, `h` high. state 0 as it stands, 1 just struck, 2 a moment after
- *  @param {string} who @param {number} h @param {number} [state] */
-function draw(p, who, h, x, foot, state = 0, many = false) {
-  const sq = state === 1 ? Math.max(1, Math.round(h * 0.18)) : 0, H = h - sq, top = foot - H; // (struck, it gives)
+const PITH = ramp('#4b2c1a', '#a06a3c', '#c8925a', '#e2b67a', '#f5d79e', '#fff0c8'), MOSS = ramp('#1c3018', '#2f5a2a', '#4a7f35', '#74a845', '#a9cf5f', '#dcee94'), CLOUD = ramp('#5c6a86', '#8d9cb6', '#b8c4d6', '#dbe3ec', '#f6f9fc', '#ffffff'), EARTHY = ramp('#22131a', '#3f2622', '#5f3a2a', '#835337', '#a9744c', '#cf9f70');
+const POT = ramp('#12141f', '#262c3b', '#3a4456', '#546377', '#8496a8', '#cfdbe4'), CARPET = ramp('#3d0d1c', '#74182c', '#a3283a', '#cf4350', '#ea7a72', '#ffc0a8');
+const THING = { w: 96, h: 76, x: 48, foot: 70 };
+/** the grain of a cut trunk: rings, a split, and the light of it by how far out (q) and which way (a) */
+const rings = (q, u, v, x, y, seed) => { const wob = q * 1.04 + 0.05 * Math.sin(Math.atan2(v, u) * 3 + seed), n = Math.floor(wob * 5.6); return wob > 0.93 ? OAK[u > 0.2 ? 4 : 2] : wob > 0.82 ? PITH[2] : (n % 2 ? PITH[u - v > 0.3 ? 4 : 3] : PITH[u - v > -0.35 ? 5 : 4]); };
+const bark = (nx, nz, y, seed, more = 0) => { const a = Math.asin(Math.max(-1, Math.min(1, nx))) * 3.1 + seed + 0.34 * Math.sin(y * 0.34 + seed) + 0.12 * Math.sin(y * 0.9), k = Math.floor(a), g = a - k, v = nx * 0.55 + nz * 0.42 + 0.32 + more - (g < 0.2 ? 0.42 : g > 0.68 ? -0.14 : 0) - ((y + k * 5 + 60) % 13 < 1 ? 0.2 : 0); return OAK[Math.max(1, Math.min(5, 1 + Math.floor(v * 3.5)))]; };
+
+/** a thing of a stoat's, `h` high, standing at (x, foot). state 0 as it stands, 1 just struck, 2 and 3 a moment after
+ *  @param {any} p @param {string} who @param {number} h @param {number} x @param {number} foot @param {number} [state] @param {number} [many] half the room it has among others */
+function draw(p, who, h, x, foot, state = 0, many = 0) {
+  const sq = state === 1 ? Math.max(1, Math.round(h * 0.17)) : state === 2 ? -Math.round(h * 0.05) : 0, H = h - sq, top = foot - H, big = h > 17; // (struck, it gives, and springs back)
   if (who === 'maud') {
-    const r = Math.max(2, Math.round(h * 0.52)) + (sq ? 1 : 0), tilt = Math.max(1, Math.round(r * 0.34));
-    for (let i = -r; i <= r; ++i) p.line(x + i, top + tilt, x + i, foot - (Math.abs(i) === r ? 1 : 0), i < -r * 0.4 ? BARK[0] : (i + 40) % 3 ? BARK[1] : BARK[2]);
-    if (h > 9) { p.box(x - r - 2, foot - 2, 3, 2, BARK[0]); p.box(x + r, foot - 2, 3, 2, BARK[1]); }
-    p.oval(x, top + tilt, r, tilt, (u, v) => u * u + v * v > 0.55 ? PITH[0] : u * u + v * v > 0.2 ? PITH[2] : PITH[1]);
+    const r = Math.min(many || 99, Math.max(4, h * 0.5)) + (state === 1 && !many ? 1.5 : 0), tilt = Math.max(2, r * 0.32);
+    for (let y = Math.round(top + tilt); y <= foot; ++y) { const up = foot - y, root = big ? Math.max(0, 5 - up) : 0; for (let i = -Math.ceil(r + 6); i <= r + 6; ++i) { const rr = r + root * root * 0.17, dip = Math.min(tilt * 0.34, Math.sqrt(Math.max(0, 1 - (i / rr) ** 2)) * tilt * 0.6); if (Math.abs(i) > rr || y > foot - (big && Math.sin(i * 0.8 + 0.6) < -0.55 ? 2 : 0) - tilt * 0.34 + dip) continue; const nx = i / rr; p.dot(x + i, y, bark(nx, Math.sqrt(1 - nx * nx), y, h, up < 2 ? -0.18 : y < top + tilt * 2 ? 0.05 : 0)); } }
+    ball(p, x, top + tilt, r, tilt, (u, v, w, i, j) => rings(Math.sqrt(u * u + v * v), u, v, i, j, h));
+    if (big) { p.line(x + 1, top + tilt, x - r * 0.62, top + tilt * 1.5, OAK[3]); p.line(x + 1, top + tilt, x + r * 0.3, top + tilt * 0.45, OAK[3]);
+      for (let i = 0; i < 9; ++i) p.dot(x - r + i * 0.7 + hash(i) * 2, top + tilt + 3 + hash(i, 2) * (h * 0.3), MOSS[2 + (i % 3)]);
+      if (state !== 1) { p.box(x - r - 3, foot - 4, 2, 4, CREAM[3]); p.box(x - r - 6, foot - 6, 8, 2, stuff.red[3]); p.box(x - r - 5, foot - 7, 6, 1, stuff.red[4]); p.dot(x - r - 4, foot - 6, WHITE); p.dot(x - r - 1, foot - 7, WHITE); } }
   } else if (who === 'orrin') {
-    const r = Math.max(2, H * 0.4), len = many ? Math.round(r) : Math.max(3, Math.round(h * 0.68)), cy = foot - r - (h > 9 ? 2 : 0);
-    if (h > 9) { p.box(x - len + 1, foot - 3, 3, 3, BARK[0]); p.box(x + len - 5, foot - 3, 3, 3, BARK[0]); }
-    for (let j = -Math.floor(r); j <= r; ++j) p.box(x - len + 1, Math.round(cy + j), len * 2 - Math.round(r * 0.6), 1, j < -r * 0.35 ? BARK[2] : j > r * 0.45 ? BARK[0] : BARK[1]);
-    p.oval(x + len - r * 0.7, cy, r * 0.62, r, (u, v) => u * u + v * v > 0.6 ? PITH[0] : u * u + v * v > 0.18 ? PITH[2] : PITH[1]);
-    if (state === 1) p.line(x - 1, top, x + 1, foot - 2, INK); else if (h > 9) p.dot(x - 2, Math.round(cy), BARK[0]);
+    const r = Math.min(many || 99, Math.max(3.6, H * 0.4)), len = many ? many + 0.4 : Math.max(7, h * 0.7), cy = foot - r - (big ? 4 : 0), ex = x + len - r * 0.62;
+    if (big) for (const q of [-0.62, 0.42]) { p.box(x + len * q - 4, foot - 5, 9, 5, EARTHY[2]); p.box(x + len * q - 4, foot - 5, 9, 1, EARTHY[4]); p.box(x + len * q - 4, foot - 1, 9, 1, EARTHY[1]); }
+    for (let j = Math.ceil(cy - r); j <= cy + r; ++j) { const ny = (j - cy) / r, bow = Math.sqrt(Math.max(0, 1 - ny * ny)); for (let i = Math.round(x - len - bow * r * 0.2); i <= ex; ++i) { const a = Math.asin(Math.max(-1, Math.min(1, ny))) * 3.4 + 0.25 * Math.sin(i * 0.3 + h), g = a - Math.floor(a), v = -ny * 0.55 + bow * 0.36 + 0.3 - (g < 0.22 ? 0.3 : 0) + (hash(i >> 2, Math.floor(a)) - 0.5) * 0.2; p.dot(i, j, OAK[Math.max(1, Math.min(5, 1 + Math.floor(v * 3.7)))]); } }
+    ball(p, ex, cy, r * 0.58, r, (u, v, w, i, j) => rings(Math.sqrt(u * u + v * v), u, v, i, j, h + 2));
+    if (big) { ball(p, x - len * 0.42, cy + r * 0.1, 3, 2.4, (u, v) => (u * u + v * v < 0.35 ? OAK[1] : u + v > 0.3 ? OAK[4] : OAK[2])); for (let i = 0; i < len * 0.9; ++i) if (hash(i, 9) > 0.35) p.box(x - len + 2 + i, Math.round(cy - r + (hash(i, 4) > 0.6 ? 1 : 0)), 1, 1 + Math.round(hash(i, 6) * 2.4), MOSS[hash(i, 7) > 0.5 ? 4 : 3]); }
+    if (state) { const d = Math.max(3, r * (state === 1 ? 0.95 : 0.7)); for (let j = 0; j < d; ++j) { const w = (d - j) * 0.5; for (let i = -Math.ceil(w); i <= w; ++i) p.dot(x + 1 + i, cy - r + j, i > w * 0.1 ? PITH[5] : PITH[3]); } }
   } else if (who === 'alder') {
-    const w = Math.max(2, Math.round(h * 0.42)), hang = Math.round(h * 0.7), lean = state === 1 ? 2 : state === 2 ? -1 : 0;
-    if (h > 6) { p.box(x - w - 2, foot - h, 1, h, WOOD[1]); p.box(x + w + 2, foot - h, 1, h, WOOD[0]); }
-    p.line(x - w - 2, foot - h, x + w + 2, foot - h, '#fff6e0');
-    for (let j = 0; j < hang; ++j) for (let i = -w; i <= w; ++i) { const edge = Math.abs(i) === w || j === hang - 1, dx = Math.round(lean * j / hang), mid = Math.abs(i) + Math.abs(j - hang / 2) < w * 0.6; p.dot(x + i + dx, foot - h + 1 + j, j === hang - 1 && i % 2 ? '#fff1d0' : edge ? '#8a2438' : mid ? '#f5c53c' : j % 4 === 1 ? '#e27d97' : '#c93b4a'); }
+    const w = many ? many - 0.6 : Math.max(5, h * 0.44), hang = Math.round(h * 0.76), flap = [0, 9, -5, 2][state] * (h / 28), y0 = foot - h + 2;
+    if (!many) for (const d of [-1, 1]) { const px = Math.round(x + d * (w + 5)); for (let y = foot - h - 2; y <= foot; ++y) for (let i = -1; i <= 1; ++i) p.dot(px + i, y, OAK[[2, 4, 5][i + 1] - (hash(y >> 1, px) > 0.8 ? 1 : 0)]); p.box(px - 2, foot - h - 3, 5, 2, OAK[4]); p.box(px - 3, foot - 1, 7, 2, OAK[2]); }
+    if (!many) p.line(x - w - 5, y0, x + w + 5, y0, stuff.linen[3]);
+    for (let j = 0; j < hang; ++j) for (let i = -Math.round(w); i <= w; ++i) {
+      const t = j / hang, dx = flap * t * t + (state ? Math.sin(t * 5 + state) * 1.2 : 0), up = state === 1 ? Math.round(t * t * 4 * (0.6 + 0.4 * Math.sin(i * 0.4))) : 0, fold = Math.sin(i * 0.62 + t * 1.6 + state) * 0.13 + i / w * 0.1, u = i / w, v = t * 2 - 1, edge = Math.max(Math.abs(u), Math.abs(v)), dia = Math.abs(u) * 1.15 + Math.abs(v), fr = j > hang - 4;
+      const s = fr ? stuff.linen : edge > 0.86 ? stuff.night : edge > 0.72 ? stuff.yellow : dia < 0.26 ? stuff.teal : dia < 0.5 ? stuff.yellow : dia < 0.62 ? stuff.night : CARPET; if (fr && (i & 1)) continue;
+      p.dot(x + i + dx, y0 + j - up, s[Math.max(1, Math.min(5, Math.round(3.1 + fold * 6 - (j < 2 ? 1 : 0) + ((i + j) % 4 === 0 ? -0.4 : 0))))]);
+    }
+    if (!many) for (const d of [-0.72, 0.72]) { p.box(Math.round(x + d * w) - 1, y0 - 2, 2, 5, PITH[4]); p.box(Math.round(x + d * w), y0 - 2, 1, 5, PITH[3]); }
   } else if (who === 'tick') {
-    const r = Math.max(1, Math.round(h * 0.34)) + (sq ? 1 : 0); for (let i = -r; i <= r; ++i) p.line(x + i, top + 1, x + i, foot, i < -r * 0.3 ? IRON[0] : i > r * 0.4 ? IRON[1] : IRON[2]);
-    if (H > 5) { for (let j = Math.round(H * 0.3); j < H * 0.8; ++j) p.box(x - r, top + j, r * 2 + 1, 1, '#3b8f8a'); p.box(x - r, top + Math.round(H * 0.3), Math.max(1, Math.round(r * 0.7)), Math.round(H * 0.5), '#2a6468'); if (r > 2) p.box(x, top + Math.round(H * 0.45), 2, 2, '#f5c53c'); }
-    p.box(x - r, top, r * 2 + 1, 1, '#ffffff');
+    const r = Math.min(many || 99, Math.max(2.6, h * 0.33)) + (state === 1 ? 1 : 0), tilt = Math.max(1.4, r * 0.36), paper = stuff.teal;
+    for (let y = Math.round(top + tilt); y <= foot; ++y) { const t = (y - top) / H; for (let i = -Math.round(r); i <= r; ++i) { const nx = i / (r + 0.3), low = Math.sqrt(1 - nx * nx) * tilt; if (y > foot - tilt + low) continue; const label = H > 11 && t > 0.26 && t < 0.84, m = nx < -0.7 ? 1 : nx < -0.35 ? 2 : nx < 0.1 ? 3 : nx < 0.42 ? 4 : nx < 0.66 ? 5 : 3, sun = Math.hypot(i - 0.5, y - (top + H * 0.56)); p.dot(x + i, y, label ? (h > 14 && sun < r * 0.52 ? stuff.yellow[sun < r * 0.24 ? 5 : 4 - (nx < -0.2 ? 1 : 0)] : Math.abs(t - 0.3) < 0.035 || Math.abs(t - 0.8) < 0.035 ? stuff.linen[m] : paper[m]) : IRON[Math.round(y - top) % 3 === 0 ? Math.max(1, m - 1) : m]); } }
+    ball(p, x, top + tilt, r, tilt, (u, v) => (u * u + v * v > 0.56 ? IRON[v < 0 ? 4 : 5] : v > 0.2 && u > -0.1 ? IRON[2] : INK));
+    if (state && big) p.line(x + r * 0.4, top + H * 0.35, x + r * 0.75, top + H * 0.6, IRON[1]);
   } else if (who === 'fenn') {
-    const r = Math.max(1.6, h * 0.34), cy = foot - h + r; p.line(x, foot, x, Math.round(cy), '#4b7a3a', h > 9 ? 2 : 1); if (h > 9) { p.line(x - 3, foot - 2, x, foot, '#6fa04a'); p.line(x + 4, foot - 3, x + 1, foot, '#6fa04a'); }
-    if (state) p.oval(x, cy, 1, 1, '#c3a05c'); else p.oval(x, cy, r, r, (u, v, i, j) => u * u + v * v < 0.08 ? '#a9885a' : u * u + v * v > 0.62 && (i + j) % 2 ? '#dfe6ee' : u + v > 0.5 ? '#c5cfdd' : '#ffffff');
+    const r = Math.min(many || 99, Math.max(3.4, h * 0.34)), cy = foot - h + r, bow = big ? 2 : 0, sway = [0, 3, 1.5, 0.5][state] * (h / 28); for (let y = Math.round(cy); y <= foot; ++y) { const t = (y - cy) / (foot - cy), dx = Math.sin(t * Math.PI) * bow + sway * (1 - t) ** 2; p.dot(x + dx, y, MOSS[4]); if (h > 10) p.dot(x + dx - 1, y, MOSS[2]); }
+    if (!many) for (const [d, l] of [[-1, 9], [1, 11], [-1, 6], [1, 5]]) for (let i = 0; i < l; ++i) { const y = foot - Math.sin(i / l * 2.3) * l * 0.42; p.box(x + d * i, y, 1, 2 + (i % 3 === 0 ? 1 : 0), MOSS[i % 3 === 1 ? 4 : d > 0 ? 3 : 2]); }
+    const cx = x + sway; if (state) { ball(p, cx, cy, 2, 1.8, (u, v) => (u - v > 0.2 ? PITH[4] : PITH[2])); for (let i = 0; i < (state === 3 ? 1 : state === 2 ? 3 : 7); ++i) { const a = hash(i, 12) * 6.28; p.line(cx + Math.cos(a) * 2, cy + Math.sin(a) * 2, cx + Math.cos(a) * r * 0.8, cy + Math.sin(a) * r * 0.8, CLOUD[3]); } }
+    else ball(p, cx, cy, r + 0.6, r + 0.6, (u, v, w, i, j) => { const q = Math.sqrt(u * u + v * v), a = Math.atan2(v, u) / 6.283 * (big ? 17 : 11), ray = Math.abs(a - Math.round(a)); if (q > 0.84 && (ray > 0.3 || hash(Math.round(a) + 30, 5) > 0.8)) return 0; if (q < 0.17) return PITH[2]; if (q > 0.74) return (i + j) % 2 === 0 || q < 0.86 ? CLOUD[u - v > 0.25 ? 5 : u - v > -0.6 ? 4 : 3] : 0; return ray < 0.13 + 0.05 / q ? CLOUD[4] : q > 0.5 && (i + j) % 2 ? CLOUD[3] : CLOUD[2 + (u - v > 0.1 ? 1 : 0)]; });
   } else if (who === 'nettie') {
-    const r = Math.max(1.4, h * 0.33), cap = Math.max(1, Math.round(h * 0.3)), open = state === 1 ? 1 : 0;
-    p.oval(x, foot - r * 1.1, r, r * 1.15, u => u > 0.35 ? '#a86a2a' : u < -0.4 ? '#8d5520' : '#d9943c'); if (r > 2) p.dot(x - 1, foot - r * 1.5, '#ffdf96');
-    p.oval(x, foot - h + cap, r * 1.2, cap, (u, v, i, j) => (i + j) % 2 ? '#5d4426' : '#7f6236'); p.box(x, foot - h - 1 - open, 1, 2, '#5d4426');
+    const r = Math.min(many ? many / 1.22 : 99, Math.max(3, h * 0.34)) + (state === 1 ? 0.8 : 0), cap = Math.max(2, h * 0.24), hop = [0, 0, Math.round(h * 0.16), 1][state], cy = foot - (H - cap) * 0.46, nut = (h - cap) * 0.5;
+    if (big) for (const [d, l] of [[-1, 11], [1, 9]]) for (let i = 0; i < l; ++i) { const f = Math.sin(i / l * Math.PI) * 2.6 + ((i % 4) < 2 ? 0.8 : 0); for (let j = 0; j < f; ++j) p.dot(x + d * (i + 3), foot - j, MOSS[j === 0 ? 2 : 3 + (d > 0 ? 1 : 0)]); }
+    tube(p, [[x, cy - nut * 0.2, r], [x, cy + nut * 0.35, r * 0.84], [x, foot - 1, r * 0.2]], (nx, ny, nz, t) => { const v = nx * 0.6 - ny * 0.35 + nz * 0.55; return v > 0.78 ? stuff.yellow[5] : lit(SUMMER.sandy, nx, ny, nz, -0.02 + (Math.abs(nx - 0.05) < 0.07 ? -0.12 : 0)); });
+    const ky = foot - h + cap - hop; ball(p, x, ky, r * 1.22, cap, (u, v, w, i, j) => { const e = (i + (j >> 1) * 2 + 400) % 4; return OAK[Math.max(1, Math.min(5, Math.round(2.6 + u * 1.3 - v * 0.9 + (e < 1 ? -1.3 : e > 2 ? 0.5 : 0) + ((j & 1) ? -0.4 : 0.2))))]; });
+    p.box(x, ky - cap - 3, 2, 4, OAK[2]); p.box(x + 1, ky - cap - 3, 1, 3, OAK[4]);
   } else if (who === 'bram') {
-    const r = Math.max(1.5, h * 0.27), arm = Math.round(r + 2), sway = state === 1 ? 2 : state === 2 ? -1 : 0, by = foot - h + 3 + r; if (h > 6) { p.box(x + arm, foot - h, 2, h, WOOD[1]); p.box(x - 1, foot - h, arm + 3, 1, WOOD[2]); p.box(x + arm - 2, foot - 1, 6, 1, WOOD[0]); }
-    p.box(x + (sway ? sway > 0 ? 1 : 0 : 0), foot - h + 1, 1, 2, INK);
-    p.oval(x + sway, by, r, r, u => u > 0.4 ? '#b9791c' : u < -0.2 ? '#fff0a0' : '#f2bd37'); p.box(Math.round(x + sway - r - 1), Math.round(by + r * 0.7), Math.round(r * 2 + 3), Math.max(1, Math.round(r * 0.35)), '#d99a24'); p.dot(x + sway * 1.5, by + r + 1, '#7a4a12');
+    const r = many ? many / 1.35 : Math.max(3.2, h * 0.27), post = Math.round(x + r + 5), y0 = foot - h, swing = [0, 0.5, -0.32, 0.14][state], tall = Math.max(6, h * 0.62); if (!many) {
+      for (let y = y0; y <= foot; ++y) for (let i = 0; i < 4; ++i) p.dot(post + i, y, OAK[[2, 3, 4, 5][i] - (hash(y >> 1, i) > 0.82 ? 1 : 0)]); for (let i = -r - 3; i < r + 11; ++i) for (let j = 0; j < 3; ++j) p.dot(x + i, y0 + j, OAK[[5, 4, 2][j]]);
+      for (let i = 0; i < 6; ++i) p.box(post - 6 + i, y0 + 8 - i, 2, 2, OAK[3]); p.box(post - 3, foot - 2, 10, 3, OAK[2]); p.box(post - 3, foot - 2, 10, 1, OAK[4]); }
+    const py = y0 + 3; turned(p, x, py, swing, -r - 5, r + 5, 0, tall + 5, (u, v) => {
+      if (v < 2) return Math.abs(u) < 1.2 ? IRON[2] : 0; const t = (v - 2) / (tall - 2); if (t > 1) return Math.hypot(u - swing * 6, v - tall - 1) < 2.2 ? (u > 0 ? IRON[3] : IRON[1]) : 0;
+      const w = t < 0.18 ? r * (0.35 + t * 2.4) : t < 0.72 ? r * (0.78 + (t - 0.18) * 0.28) : r * (0.93 + (t - 0.72) * 1.35); if (Math.abs(u) > w + 0.3) return 0; const n = u / w;
+      return t > 0.9 ? BRASS[n > 0.2 && n < 0.7 ? 5 : n < -0.5 ? 2 : 3] : Math.abs(t - 0.74) < 0.05 ? BRASS[2] : BRASS[n > 0.3 && n < 0.56 ? 5 : n > -0.1 && n < 0.78 ? 4 : n < -0.62 ? 1 : n < -0.3 ? 2 : 3]; });
   } else if (who === 'otto') {
-    const r = Math.max(2, h * 0.5) + (sq ? 0.6 : 0), cy = foot - H * 0.45; p.oval(x, cy, r, H * 0.45, (u, v) => u < -0.45 ? '#28323e' : u > 0.1 && u < 0.45 && v < 0 ? '#93a5b4' : '#4a5c6c');
-    p.box(Math.round(x - r + 1), top, Math.round(r * 2 - 1), h > 9 ? 2 : 1, '#93a5b4'); if (h > 9) { p.box(Math.round(x - r - 1), Math.round(cy - 2), 2, 3, '#28323e'); p.box(Math.round(x + r), Math.round(cy - 2), 2, 3, '#28323e'); }
-    if (state && h > 9) p.oval(x, top - 1, r * 0.7, 1, '#fff6e0');
+    const r = Math.min(many || 99, Math.max(4.4, h * 0.5)) + (state === 1 && !many ? 1.4 : 0), belly = H * 0.43, cy = foot - belly - (big ? 3 : 1), rim = cy - belly * 0.86, tilt = Math.max(1.6, r * 0.24), soup = ramp('#5a2206', '#a04a10', '#cf7420', '#f0a034', '#ffc95e', '#fff0a8');
+    if (h > 10) for (const d of [-0.6, 0.6]) for (let j = 0; j < 5; ++j) p.box(x + d * r - 1 + (d > 0 ? 1 : 0) + (j > 2 ? Math.sign(d) : 0), foot - 4 + j, 3, 1, POT[d > 0 ? 3 : 1]);
+    ball(p, x, cy, r, belly, (u, v, w) => { const s = lit(POT, u, v, w, -0.1); return u > 0.34 && u < 0.62 && v < 0.05 && v > -0.62 ? POT[5] : Math.abs(v - 0.08) < 0.09 ? POT[1] : s; });
+    ball(p, x, rim, r * 0.94, tilt + 1, (u, v) => POT[u > 0.35 ? 5 : u > -0.2 ? 4 : 2]); ball(p, x, rim - 0.4, r * 0.8, tilt, (u, v, w, i) => soup[state && Math.abs(Math.hypot(u, v) - 0.6) < 0.16 ? 5 : u - v > 0.7 ? 4 : v < -0.45 ? 2 : 3]);
+    if (big) { for (const d of [-1, 1]) { const hx = x + d * (r + 0.6); p.box(hx - 1, cy - belly * 0.46, 3, 1, POT[d > 0 ? 5 : 2]); p.box(hx + d, cy - belly * 0.46, 2, 6, POT[d > 0 ? 4 : 1]); p.box(hx - 1, cy - belly * 0.46 + 5, 3, 1, POT[2]); } p.box(x - 3, rim, 3, 2, stuff.red[4]); p.box(x + 2, rim - 1, 3, 1, MOSS[4]); }
+    if (state === 1) for (const [dx, dy] of [[-0.6, 6], [-0.2, 9], [0.25, 7], [0.6, 10]]) { p.box(x + dx * r, rim - dy * h / 28, 2, 3, soup[4]); p.dot(x + dx * r, rim - dy * h / 28, soup[5]); }
   }
 }
-const TALL = { soft: 8, hit: 14, loud: 20 }, tall = (who, tile) => Math.round(TALL[tile] * (['tick', 'nettie'].includes(who) ? 0.82 : 1));
+const TALL = { soft: 16, hit: 28, loud: 40 }, tall = (who, tile) => Math.round(TALL[tile] * (['tick', 'nettie'].includes(who) ? 0.82 : 1));
+const GOLD = { o: ink('#5a3206'), y: ink('#ffcf4e'), Y: ink('#fff0a0'), w: ink('#fff6e0'), W: ink('#5b4a5c') }; for (const c of ['y', 'Y']) LINE[GOLD[c]] = GOLD.o; LINE[GOLD.w] = INK;
+const ACCENT = ['YYY.............', 'YYYYY...........', '.yYYYYY.........', '....yYYYYY......', '.......yYYYYY...', '..........yYYYYY', '.......yyYYYYY..', '....yyyyyy......', '.yyyyyy.........', 'yyyyy...........', 'yyy.............'];
+const BRACKET = ['..ww', '.ww.', '.ww.', 'ww..', 'ww..', 'ww..', 'ww..', 'ww..', 'ww..', 'ww..', 'ww..', '.ww.', '.ww.', '..ww'];
 /** a thing as it stands on a path: how big, how many, and how much of it is out of the mole's hole
- *  @param {string} who @param {string} tile @param {{ state?: number, count?: number, chance?: number }} [o] */
+ *  @param {string} who @param {string} tile @param {{ state?: number, count?: number, chance?: number, bare?: boolean }} [o] */
 function thing(who, tile, o = {}) {
-  const p = new Px(THING.w, THING.h), n = o.count || 1, chance = o.chance ?? 100;
-  if (n === 1) draw(p, who, tall(who, tile), THING.x, THING.foot, o.state);
-  else { const h = Math.round(tall(who, tile) * 0.55) + 1, step = Math.min(7, 22 / n); for (let i = 0; i < n; ++i) { const one = new Px(THING.w, THING.h); draw(one, who, Math.max(4, h - Math.floor(n / 4)), Math.round(THING.x + (i - (n - 1) / 2) * step), THING.foot, o.state, true); one.outline(INK); p.paste(one, 0, 0); } }
+  const p = new Px(THING.w, THING.h), n = o.count || 1, chance = o.chance ?? 100, h1 = n === 1 ? tall(who, tile) : Math.max(8, Math.round(tall(who, tile) * 0.55) + 2 - Math.floor(n / 4) * 2);
+  if (n === 1) { draw(p, who, h1, THING.x, THING.foot, o.state); p.outline(); }
+  else { const step = Math.min(17, 48 / n), rail = who === 'alder' || who === 'bram'; if (rail) { const w = (n * step) / 2 + 2, y = THING.foot - h1 - 3; p.box(THING.x - w, y, w * 2, 2, OAK[4]); p.box(THING.x - w, y + 1, w * 2, 1, OAK[2]); for (const d of [-w, w - 2]) { p.box(THING.x + d, y, 3, h1 + 4, OAK[3]); p.box(THING.x + d + 2, y, 1, h1 + 4, OAK[5]); } p.outline(); }
+    for (let i = 0; i < n; ++i) { const one = new Px(THING.w, THING.h); draw(one, who, h1, Math.round(THING.x + (i - (n - 1) / 2) * step), THING.foot, o.state, step / 2 - 1.6); one.outline(); p.paste(one, 0, 0); } }
   // (written over it as in music: an accent over a loud one, brackets round a soft one. Its size is not the only sign)
-  if (tile === 'loud') p.rows(THING.x - 4, THING.foot - tall(who, tile) * (n > 1 ? 0.55 : 1) - 9, ['yyy......', '.yyyy....', '...yyyyy.', '.....yyyy', '...yyyyy.', '.yyyy....', 'yyy......'], { y: '#ffe08a' });
-  if (tile === 'soft') { const side = n === 1 ? 9 : 14; p.rows(THING.x - side - 1, THING.foot - 9, ['.y', 'y.', 'y.', 'y.', 'y.', 'y.', '.y'], { y: '#fff6e0' }); p.rows(THING.x + side, THING.foot - 9, ['y.', '.y', '.y', '.y', '.y', '.y', 'y.'], { y: '#fff6e0' }); }
-  p.outline(INK);
+  if (!o.bare && tile === 'loud' && !(o.state > 0)) { const a = new Px(20, 15); a.rows(2, 2, ACCENT, GOLD); a.outline(GOLD.o); p.paste(a, THING.x - 9, Math.max(0, THING.foot - h1 - (who === 'nettie' ? 20 : 17))); }
+  if (!o.bare && tile === 'soft') for (const d of [-1, 1]) { const a = new Px(8, 18), side = n === 1 ? (who === 'alder' ? 19 : who === 'bram' && d > 0 ? 24 : 17) : 28; a.rows(2, 2, BRACKET, GOLD, d > 0); a.outline(); p.paste(a, d < 0 ? THING.x - side - 5 : THING.x + side - 2, THING.foot - 18); }
   if (chance >= 100) return p;
   // (let down into the hole: the less likely, the less of it shows)
-  const h = n === 1 ? tall(who, tile) : Math.round(tall(who, tile) * 0.55) + 1, down = Math.round(h * (0.75 - 0.6 * chance / 100)), q = new Px(THING.w, THING.h);
-  p.d.forEach((c, i) => { const y = Math.floor(i / p.w) + down; if (c && y < THING.foot - 1) q.dot(i % p.w, y, c); });
+  const down = Math.round(h1 * (0.75 - 0.6 * chance / 100)), q = new Px(THING.w, THING.h);
+  p.d.forEach((c, i) => { const y = Math.floor(i / p.w) + down; if (c && y < THING.foot - 2) q.d[y * p.w + i % p.w] = c; });
   mound(q, THING.x, THING.foot); return q;
 }
+/** the earth a mole has thrown up round its hole: the front of it, over whatever stands inside */
 function mound(q, x, foot) {
-  q.oval(x, foot - 1, 11, 2, INK); q.oval(x, foot, 11, 2, (u, v) => v < 0 ? INK : '#7a4a2e'); q.box(x - 12, foot - 1, 4, 2, '#8d5a38'); q.box(x + 9, foot - 1, 4, 2, '#6a3f28');
+  for (let i = -26; i <= 26; ++i) { const u = i / 26, high = 1.5 + 5 * Math.sqrt(Math.abs(u)) * (1 - Math.abs(u)) * 1.8 + hash(i >> 1, 3) * 1.4; for (let j = 0; j < high; ++j) if (Math.abs(i) < 26 - j * 1.5) q.dot(x + i, foot + 1 - j, EARTHY[j > high - 1.6 ? (u > -0.2 ? 5 : 4) : hash(i, j) > 0.82 ? 4 : u > 0 ? 3 : 2]); }
+  for (const [a, b] of [[-22, -5], [19, -6], [-28, 0], [27, 0]]) { q.box(x + a, foot + b, 2, 2, EARTHY[4]); q.dot(x + a, foot + b + 1, EARTHY[2]); }
 }
-/** the mole, who holds it up or does not: up is 0 to 3 */
+/** the mole, who holds it up or does not, in the spectacles that do not help. up is 0 to 3 */
 function mole(up) {
-  const p = new Px(THING.w, THING.h), y = THING.foot - up * 3; p.oval(THING.x, y + 5, 6, 7, (u, v) => u < -0.3 ? '#2e2b3d' : '#4b475f'); p.oval(THING.x + 2, y + 1, 2.4, 1.6, '#f0a48a'); p.dot(THING.x + 4, y, '#ffd2c2');
-  p.box(THING.x - 4, y - 1, 3, 2, '#fff1d0'); p.box(THING.x + 1, y - 2, 2, 1, INK); p.box(THING.x - 8, THING.foot - 4, 3, 3, '#f0a48a'); p.box(THING.x + 6, THING.foot - 4, 3, 3, '#f0a48a');
-  p.outline(INK); const q = new Px(THING.w, THING.h); p.d.forEach((c, i) => { if (c && Math.floor(i / p.w) < THING.foot - 1) q.dot(i % p.w, Math.floor(i / p.w), c); }); mound(q, THING.x, THING.foot); return q;
+  const p = new Px(THING.w, THING.h), y = THING.foot - 9 - up * 4, x = THING.x, coat = ramp('#12101c', '#262335', '#38344b', '#4f4a66', '#6f6988', '#a09abb');
+  tube(p, [[x, THING.foot, 13], [x, y + 4, 11], [x + 1, y - 2, 9]], (nx, ny, nz, t, s, i, j) => lit(coat, nx, ny, nz, (hash(i, j >> 1) - 0.5) * 0.15 - 0.05)); p.outline();
+  const nose = new Px(THING.w, THING.h); ball(nose, x + 5, y + 3, 5, 3.4, (u, v, w) => (u > 0.45 && v < 0.2 ? PINK : u > 0.2 ? ROSE : lit(coat, u, v, w, 0.2))); nose.outline(); p.paste(nose, 0, 0); p.dot(x + 9, y + 1, WHITE);
+  for (const d of [-5, 4]) for (let a = 0; a < 24; ++a) p.dot(x + d + Math.cos(a / 24 * 6.29) * 3.6, y - 3 + Math.sin(a / 24 * 6.29) * 3.3, BRASS[a > 10 && a < 22 ? 5 : 3]); for (const d of [-5, 4]) { ball(p, x + d, y - 3, 2.4, 2.1, stuff.teal[5]); p.box(x + d, y - 3, 2, 2, INK); } p.dot(x - 1, y - 4, BRASS[4]);
+  for (const d of [-15, 12]) { const paw = new Px(12, 10); ball(paw, 5, 5, 3.6, 2.8, (u, v) => (u - v > 0.2 ? PINK : ROSE)); for (const f of [2, 5, 8]) paw.box(f, 7, 1, 2, CREAM[4]); paw.outline(); p.paste(paw, x + d - 2, THING.foot - 12); }
+  const q = new Px(THING.w, THING.h); p.d.forEach((c, i) => { if (c && Math.floor(i / p.w) < THING.foot - 2) q.d[i] = c; }); mound(q, x, THING.foot); return q;
 }
-/** the way home: a burrow with a lit window */
-function burrow() {
-  const p = new Px(30, 30); p.oval(14, 28, 13, 15, (u, v, x, y) => weave(['#3f6b35', '#6fa04a', '#a3c95e'], 0.5 - v * 0.5 - u * 0.3, x, y)); p.oval(12, 28, 7, 10, '#3a2030'); p.oval(12, 28, 6, 9, (u, v) => v < -0.4 ? '#8d5f33' : '#1a1016');
-  p.box(20, 18, 4, 4, '#ffd76a'); p.box(22, 18, 1, 4, WOOD[0]); p.box(20, 20, 4, 1, WOOD[0]); p.box(18, 8, 3, 7, '#8b3230'); p.box(17, 7, 5, 2, '#c8553d'); p.outline(INK); const q = new Px(30, 30); p.d.forEach((c, i) => { if (c && Math.floor(i / 30) < 29) q.d[i] = c; }); return q;
+/** the way home: a burrow under a tump of grass, its door ajar and its window lit. It stands where a thing does */
+function burrow(winter = false) {
+  const p = new Px(THING.w, THING.h), x = THING.x, f = THING.foot, glow = ramp('#6b3a10', '#c27a1c', '#f0a934', '#ffd35e', '#ffe99a', '#fff9d8');
+  p.box(x + 11, f - 47, 6, 16, stuff.red[2]); for (let j = 0; j < 16; ++j) for (let i = 0; i < 6; ++i) p.dot(x + 11 + i, f - 47 + j, j % 4 === 3 || (i + (j >> 2) * 3) % 6 === 0 ? stuff.red[1] : stuff.red[i > 3 ? 4 : 3]); p.box(x + 10, f - 49, 8, 3, OAK[3]); p.box(x + 10, f - 49, 8, 1, OAK[5]);
+  ball(p, x, f + 1, 27, 33, (u, v, w, i, j) => (j > f ? 0 : weave(winter && v < 0.2 + (hash(i >> 1, 9) - 0.5) * 0.5 ? SNOW : MOSS, 0.18 + (u * SUN[0] + v * SUN[1] + w * SUN[2] + 0.35) * 0.62 + (hash(i, j >> 1) - 0.5) * 0.2, i, j, 0.5)));
+  if (winter) for (let i = -1; i < 9; ++i) p.box(x + 10 + i, f - 50 - (i > 0 && i < 7 ? 1 : 0), 1, 2, SNOW[i > 3 ? 5 : 4]);
+  if (!winter) for (let i = -25; i < 26; i += 2) { const y = f + 1 - 33 * Math.sqrt(1 - (i / 27.2) ** 2); if (i < 8 || i > 19) { p.box(x + i, y - 1 - hash(i, 5) * 3, 1, 4, MOSS[3 + (i > 0 ? 1 : 0)]); } }
+  if (!winter) for (const [a, b, c] of [[-17, -17, WHITE], [-12, -26, stuff.yellow[4]], [2, -29, stuff.berry[4]], [21, -8, WHITE]]) { p.box(x + a - 1, f + b, 3, 1, c); p.box(x + a, f + b - 1, 1, 3, c); p.dot(x + a, f + b, stuff.yellow[3]); }
+  const arch = (cx, w, h, c) => { for (let j = 0; j <= h; ++j) for (let i = -w; i <= w; ++i) { const v = Math.max(0, (h - w - (j - 0)) / 1); const jj = h - j; if (jj > h - w && Math.hypot(i, jj - (h - w)) > w + 0.3) continue; p.dot(cx + i, f - jj, c(i, jj)); } };
+  arch(x - 6, 13, 24, (i, j) => EARTHY[(Math.floor(Math.atan2(j - 11, i) * 3.4 + 20) & 1) ? 4 : 3]); arch(x - 6, 10, 21, (i, j) => glow[j > 14 ? 1 : i > 3 ? 2 : 1]); arch(x - 9, 7, 19, (i, j) => (j > 19 - 1 ? OAK[5] : (i + 30) % 4 === 0 ? OAK[1] : i > 2 ? OAK[4] : OAK[3])); p.box(x - 4, f - 9, 2, 2, BRASS[5]); p.box(x + 3, f - 14, 2, 14, glow[4]);
+  ball(p, x + 15, f - 14, 5.4, 5.4, OAK[3]); ball(p, x + 15, f - 14, 4, 4, (u, v) => glow[u - v > 0.4 ? 5 : u + v < -0.5 ? 3 : 4]); p.box(x + 15, f - 18, 1, 9, OAK[2]); p.box(x + 11, f - 14, 9, 1, OAK[2]);
+  p.outline(); const q = new Px(THING.w, THING.h); p.d.forEach((c, i) => { if (Math.floor(i / p.w) <= f + 1) q.d[i] = c; }); return q;
 }
 /** a luggage label on a string */
-function label() { const p = new Px(9, 10); p.line(4, 0, 4, 3, '#fff6e0'); p.box(1, 3, 7, 6, '#f3dc8e'); p.box(1, 3, 7, 1, '#fff6e0'); p.dot(4, 4, INK); p.box(3, 6, 3, 1, '#8a2438'); return p.outline(INK); }
+function label() { const p = new Px(20, 24); p.line(9, 1, 9, 7, stuff.linen[4]); p.box(3, 7, 13, 13, PITH[4]); p.box(3, 7, 13, 1, PITH[5]); p.box(3, 19, 13, 1, PITH[3]); for (const [x, y] of [[3, 7], [15, 7]]) p.d[y * 20 + x] = 0; p.box(8, 9, 3, 3, INK); p.dot(9, 10, stuff.red[4]); p.box(6, 14, 7, 1, CARPET[2]); p.box(6, 16, 5, 1, CARPET[2]); return p.outline(); }
 
-// ---------------------------------------------------------------- the hill
-// skies top to bottom, the far hills, the near ones, grass, leaves, earth. `falls` is what comes down
-const SKY = {
-  spring: { sky: ['#4f9fc9', '#7cc0d6', '#b4dcd8', '#e6eecb'], far: ['#7fb0ac', '#9cc6b4'], near: ['#4c8a5c', '#6ba564'], grass: ['#2f5e34', '#4d8a3c', '#86b84a', '#c7dd72'], leaf: ['#2c5a3a', '#43843f', '#79b04a', '#f3b7c8'], sun: ['#fff6c8', 0.82, 0.2], falls: '' },
-  dawn: { sky: ['#4a4a86', '#8d5f97', '#d97c88', '#f8b27f', '#ffe3a3'], far: ['#7d6594', '#a07a9c'], near: ['#4a5674', '#5f6f7c'], grass: ['#2c4a42', '#46714a', '#7ba254', '#e2c871'], leaf: ['#33454f', '#4c6a55', '#7f9a5c', '#f0b978'], sun: ['#fff1b8', 0.8, 0.62], falls: '' },
-  noon: { sky: ['#2b86c5', '#4fabd9', '#8fd0e2', '#d3eedd'], far: ['#6fa7b9', '#92c1bf'], near: ['#3f8463', '#62a262'], grass: ['#2a5b34', '#45893a', '#7fba44', '#cfe36c'], leaf: ['#23573a', '#3a8142', '#70af45', '#b9d95a'], sun: ['#fffbe0', 0.84, 0.16], falls: '' },
-  dusk: { sky: ['#2c2a5e', '#5b3a7c', '#a8497f', '#e8705f', '#fbb35c'], far: ['#5a3f72', '#7b4f7d'], near: ['#39375c', '#4c4a68'], grass: ['#27394a', '#3a5c4f', '#648552', '#d9a355'], leaf: ['#2a3350', '#40535a', '#6f7d55', '#e08d54'], sun: ['#ffd27a', 0.78, 0.7], falls: '' },
-  rain: { sky: ['#4c5f74', '#657a8b', '#8597a0', '#a9b4b0'], far: ['#6d818c', '#7f939a'], near: ['#42605f', '#54736a'], grass: ['#25483a', '#3a6b42', '#648e4d', '#9db86a'], leaf: ['#244740', '#386849', '#5f8a50', '#8fae62'], sun: null, falls: 'rain' },
-  autumn: { sky: ['#5f86a8', '#94abb0', '#d5c7a0', '#f3dba0'], far: ['#9a8f94', '#b8a48f'], near: ['#8a6a4c', '#a9814e'], grass: ['#4d4a2c', '#7a7034', '#b09a3f', '#e8c659'], leaf: ['#8a3a22', '#c4592a', '#e88d35', '#f8c94e'], sun: ['#fff1c0', 0.8, 0.34], falls: 'leaves' },
-  storm: { sky: ['#1f2338', '#343a55', '#4f5a70', '#7a8286'], far: ['#3d4860', '#4c5870'], near: ['#2a3f4a', '#375058'], grass: ['#1c3432', '#2d5140', '#4c754c', '#86a05e'], leaf: ['#1b3438', '#2c4f47', '#497052', '#7a965a'], sun: null, falls: 'storm' },
-  night: { sky: ['#0f1130', '#1a1f4c', '#2a3468', '#445a86'], far: ['#27335f', '#33426f'], near: ['#1c2c4c', '#28405a'], grass: ['#14283a', '#1f4147', '#386453', '#7d9c6a'], leaf: ['#16273f', '#234148', '#3a6153', '#6c8a66'], sun: ['#f4f0d2', 0.8, 0.2, 'moon'], falls: 'fireflies' },
-  fog: { sky: ['#93a5a8', '#abbab6', '#c5cec2', '#dee0cd'], far: ['#a9b8b3', '#b7c3b9'], near: ['#7f988c', '#90a797'], grass: ['#3d5b48', '#5b7d55', '#8aa568', '#c4d088'], leaf: ['#45614f', '#64845e', '#8ea770', '#bcc98a'], sun: ['#f7f4dc', 0.76, 0.3], falls: 'mist' },
-  snow: { sky: ['#5a6fa0', '#8b9dc0', '#bccbdc', '#ecdfdc'], far: ['#a3b1cd', '#c3cddf'], near: ['#7f93b3', '#a9b9d0'], grass: ['#7387aa', '#b4c4da', '#e6eef6', '#ffffff'], leaf: ['#556a80', '#8fa4bb', '#dfe8f2', '#ffffff'], sun: ['#fff4dc', 0.8, 0.4], falls: 'snow', winter: true },
-};
-const EARTH = ['#3a2430', '#553240', '#74463f', '#93603f'], HALL = ['#3f2636', '#5c3838', '#7c4e3f', '#a56f48', '#cf9a5c'];
-
-/** the sky, behind everything @param {any} s @param {number} w @param {number} h @param {number} ground where the grass is */
-function sky(s, w, h, ground, part = 0, parts = 1) {
-  const p = new Px(w, h), deep = Math.max(40, ground);
-  for (let y = 0; y < h; ++y) for (let x = 0; x < w; ++x) p.d[y * w + x] = weave(s.sky, y / deep, x, y);
-  if (s.sun) {
-    const [c, fx, fy, moon] = s.sun, r = moon ? 9 : 11, cx = Math.round(w * parts * fx - part * w), cy = Math.round(Math.max(r + 5, deep * fy));
-    for (let y = -r * 2; y <= r * 2; ++y) for (let x = -r * 2; x <= r * 2; ++x) { const d = Math.hypot(x, y) / r; if (d > 1 && d < 1.75 && (1.75 - d) * 0.75 > BAYER[(cy + y & 3) * 4 + (cx + x & 3)]) p.dot(cx + x, cy + y, s.sky[Math.min(s.sky.length - 1, 1 + Math.floor((cy + y) / deep * s.sky.length))]); }
-    p.oval(cx, cy, r, r, c); if (moon) { p.oval(cx - 3, cy - 2, 2, 2, '#d9d3b0'); p.oval(cx + 3, cy + 3, 1.5, 1.5, '#d9d3b0'); p.oval(cx + 4, cy - 3, 1, 1, '#d9d3b0'); }
-    if (moon) for (let i = 0; i < w * deep / 260; ++i) { const x = Math.floor(hash(i, 1) * w), y = Math.floor(hash(i, 2) * deep * 0.8); if (Math.hypot(x - cx, y - cy) > r + 4) p.dot(x, y, hash(i, 3) > 0.7 ? '#ffffff' : '#a9b6d8'); }
+// ---------------------------------------------------------------- the signs in the tray, and whoever is speaking
+const SIGN = { w: 54, h: 38 };
+/** what is in the hand, small enough for a button: hit, loud, soft, roll, maybe, burrow */
+function sign(what) {
+  const p = new Px(SIGN.w, SIGN.h), x = 27, f = 36;
+  if (what === 'burrow') {
+    ball(p, x, f + 1, 21, 27, (u, v, w, i, j) => (j > f ? 0 : weave(MOSS, 0.18 + (u * SUN[0] + v * SUN[1] + w * SUN[2] + 0.35) * 0.62 + (hash(i, j >> 1) - 0.5) * 0.2, i, j, 0.5)));
+    for (let i = -18; i < 19; i += 2) if (i < 6 || i > 14) p.box(x + i, f - 27 * Math.sqrt(1 - (i / 21.4) ** 2) - hash(i, 5) * 2, 1, 4, MOSS[i > 0 ? 4 : 3]);
+    p.box(x + 8, f - 33, 5, 10, stuff.red[3]); p.box(x + 11, f - 33, 2, 10, stuff.red[4]); for (const j of [-30, -27]) p.box(x + 8, f + j, 5, 1, stuff.red[1]); p.box(x + 7, f - 35, 7, 2, OAK[4]);
+    const door = (w, h, c) => { for (let j = 0; j <= h; ++j) for (let i = -w; i <= w; ++i) if (j <= h - w || Math.hypot(i, j - (h - w)) <= w + 0.3) p.dot(x - 5 + i, f - j, c(i, j)); };
+    door(10, 19, i => EARTHY[i > 0 ? 4 : 3]); door(8, 17, i => OAK[(i + 30) % 4 === 0 ? 1 : i > 3 ? 4 : 3]); p.box(x, f - 8, 2, 2, BRASS[5]); ball(p, x + 12, f - 11, 4, 4, OAK[3]); ball(p, x + 12, f - 11, 2.8, 2.8, stuff.yellow[4]); p.box(x + 12, f - 14, 1, 7, OAK[2]); p.box(x + 9, f - 11, 7, 1, OAK[2]);
+    p.outline(); return p;
   }
+  if (what === 'roll') { for (const d of [-15, 0, 15]) { const one = new Px(SIGN.w, SIGN.h); draw(one, 'tick', 17, x + d, f, 0, 5.6); one.outline(); p.paste(one, 0, 0); } return p; }
+  const h = { hit: 21, loud: 22, soft: 16, maybe: 22 }[what]; draw(p, 'tick', h, x, f, 0, what === 'loud' ? 8.4 : what === 'hit' ? 7 : 0); p.outline();
+  if (what === 'loud') { const a = new Px(20, 13); a.rows(2, 1, ACCENT, GOLD); a.outline(GOLD.o); p.paste(a, x - 9, 0); }
+  if (what === 'soft') for (const d of [-1, 1]) { const a = new Px(8, 18); a.rows(2, 2, BRACKET, GOLD, d > 0); a.outline(); p.paste(a, d < 0 ? x - 18 : x + 11, f - 16); }
+  if (what === 'maybe') { const q = new Px(SIGN.w, SIGN.h); p.d.forEach((c, i) => { const y = Math.floor(i / p.w) + 8; if (c && y < f - 3) q.d[y * p.w + i % p.w] = c; }); for (const d of [-16, 13]) { const paw = new Px(10, 9); ball(paw, 4, 4, 3, 2.4, (u, v) => (u - v > 0.2 ? PINK : ROSE)); paw.outline(); q.paste(paw, x + d - 1, f - 12); } mound(q, x, f - 1); const ask = new Px(12, 15); ask.rows(1, 1, ['.YYYYYY.', 'YYYYYYYY', 'YYy..YYY', 'yy...YYY', '....YYYy', '...YYYy.', '...YYy..', '...yy...', '........', '...YY...', '...Yy...'], GOLD); ask.outline(GOLD.o); q.paste(ask, x - 5, 0); return q; }
   return p;
 }
-/** a row of clouds that meets itself */
-function clouds(s, w, h) {
-  const p = new Px(w, h), heavy = ['rain', 'storm'].includes(s.falls), n = Math.max(2, Math.round(w / (heavy ? 46 : 90)));
-  const [top, low] = [s.sky[s.sky.length - 1], s.sky[Math.max(1, s.sky.length - 3)]];
-  for (let i = 0; i < n; ++i) {
-    const cx = (i + hash(i, 7) * 0.6) * w / n, cy = 7 + hash(i, 8) * (h - 18), wide = 12 + hash(i, 9) * 14;
-    for (let q = 0; q < 6; ++q) { const u = (q / 5 - 0.5) * 2, r = (1 - u * u * 0.8) * (4 + hash(i * 9 + q, 3) * 4) + 1; for (const wrap of [-w, 0, w]) p.oval(cx + u * wide + wrap, cy - r * 0.4, r * 1.5, r, (a, b, x, y) => y > cy + 1 ? null : b < -0.05 || (b < 0.35 && (x + y) % 2) ? top : low); }
-  }
-  return p;
-}
-/** a line of hills that meets itself, trees on the near one */
-function hills(s, w, h, near) {
-  const p = new Px(w, h), [a, b] = near ? s.near : s.far, line = ridge(near ? 5 : 2, w, near ? [[1, h * 0.12], [2, h * 0.1], [5, h * 0.03]] : [[1, h * 0.16], [3, h * 0.14], [7, h * 0.05]]), base = h * (near ? 0.52 : 0.4);
-  for (let x = 0; x < w; ++x) { const y0 = Math.round(base + line(x)), slope = line(x + 2) - line(x - 2); for (let y = y0; y < h; ++y) p.dot(x, y, weave([b, a], (y - y0) / (h * 0.45) + Math.max(-0.15, Math.min(0.35, 0.1 + slope * 0.14)), x, y)); }
-  if (s.winter && !near) for (let x = 0; x < w; ++x) { const y0 = Math.round(base + line(x)); for (let k = 0; k < 4 + hash(x >> 1) * 4; ++k) p.dot(x, y0 + k, '#ffffff'); }
-  if (near) for (let i = 0; i < w / 7; ++i) {
-    const x = Math.floor(hash(i, 21) * w), y = Math.round(base + line(x)) + 2 + Math.floor(hash(i, 22) * 5), t = 4 + Math.floor(hash(i, 23) * 6), pine = hash(i, 24) > 0.45, dark = s.near[0], lit = s.falls === 'leaves' ? s.leaf[1] : s.near[1];
-    for (const q of [-w, 0, w]) if (pine) for (let k = 0; k < t + 3; ++k) p.box(x + q - (k >> 1), y - t - 3 + k, (k >> 1) * 2 + 1, 1, k % 3 === 2 ? dark : k < 3 && s.winter ? '#ffffff' : dark); else { p.oval(x + q, y - t * 0.6, t * 0.55, t * 0.6, (u, v) => u + v < -0.3 ? lit : dark); p.box(x + q, y - 1, 1, 3, dark); }
-  }
-  return p;
-}
-/** the paths themselves and all that stands still about them. rows: { kind: 'branch' | 'grass' | 'tunnel', y: where feet stand, x0, x1, beats: [x], paces: [x] }
- *  @param {any} s @param {number} w @param {number} h @param {any[]} rows @param {number} seed */
-function ground(s, w, h, rows, seed) {
-  const p = new Px(w, h), grass = rows.find(r => r.kind === 'grass'), top = grass ? grass.y : h - 6;
-  const line = x => top + (x < 0 || x >= w ? 0 : 0);
-  // the earth, darker as it goes down, with stones in it and what people have lost
-  for (let y = top; y < h; ++y) for (let x = 0; x < w; ++x) p.d[y * w + x] = weave(EARTH, 1 - (y - top) / Math.max(30, h - top) * 1.1 + (hash(x >> 2, y >> 1) - 0.5) * 0.2, x, y);
-  for (let i = 0; i < w * (h - top) / 420; ++i) { const x = hash(i, seed + 1) * w, y = top + 9 + hash(i, seed + 2) * (h - top), r = 1 + hash(i, 5) * 2.4; p.oval(x, y, r * 1.4, r, (u, v) => u + v < -0.2 ? '#a08b84' : '#6b5a60'); }
-  // the halls: cut out, lit from inside, roots through the roof
-  const lamps = r => r.beats.map((x, i) => (i ? r.beats[i - 1] : -4) + (x - (i ? r.beats[i - 1] : -4)) / 2).concat(r.beats.length ? (r.beats[r.beats.length - 1] + w) / 2 : [w / 2]);
-  const glow = (x, y, r, roof) => Math.max(0, 0.95 - Math.min(...lamps(r).map(l => Math.hypot((x - l) * 0.8, y - roof - 9))) / 46);
-  for (const r of rows) if (r.kind === 'tunnel') {
-    const roof = r.y - r.room;
-    for (let x = 0; x < w; ++x) {
-      const up = roof + Math.round(1.5 + Math.sin(x / 9 + r.y) * 1.2 + Math.sin(x / 3.7) * 0.8);
-      for (let y = up; y < r.y + 1; ++y) p.dot(x, y, y < up + 2 ? EARTH[0] : weave(HALL, glow(x, y, r, roof), x, y));
-      p.dot(x, r.y + 1, EARTH[3]); p.dot(x, r.y + 2, hash(x, 3) > 0.4 ? EARTH[3] : EARTH[2]);
-    }
-    for (let i = 0; i < w / 26; ++i) { let x = hash(i, r.y) * w; const len = 3 + hash(i, r.y + 1) * Math.min(9, r.room * 0.3); for (let k = 0; k < len; ++k) { p.dot(x, roof + 2 + k, k < len / 2 ? '#c69a6a' : '#8d5f43'); x += (hash(i * 31 + k) - 0.5) * 1.4; } }
-    for (const x of r.beats) { p.box(x - 1, roof + 2, 2, r.room - 1, '#5b3a2a'); p.box(x - 1, roof + 2, 1, r.room - 1, '#7d5236'); p.box(x - 4, roof + 1, 8, 2, '#7d5236'); }
-    for (const x of lamps(r).map(Math.round)) { p.line(x, roof + 1, x, roof + 5, INK); p.box(x - 2, roof + 6, 5, 6, INK); p.box(x - 1, roof + 7, 3, 4, '#ffd76a'); p.dot(x, roof + 8, '#ffffff'); p.box(x - 1, roof + 5, 3, 1, '#8b96a8'); }
-  }
-  if (grass) {
-    for (let x = 0; x < w; ++x) {
-      const deep = 4 + Math.floor(hash(x >> 1, seed) * 3); for (let k = 0; k < deep; ++k) p.dot(x, top + 1 + k, k < 1 ? s.grass[3] : k < 3 ? s.grass[2] : s.grass[k < 5 ? 1 : 0]);
-      p.dot(x, top, hash(x, seed) > 0.55 ? s.grass[2] : null);
-    }
-    for (let i = 0; i < w / 5; ++i) { const x = Math.floor(hash(i, seed + 4) * w), t = 1 + Math.floor(hash(i, seed + 5) * 3); p.line(x, top, x + (hash(i, 9) > 0.5 ? 1 : -1), top - t, s.grass[hash(i, 6) > 0.5 ? 1 : 2]); if (!s.winter && hash(i, seed + 6) > 0.8) p.dot(x, top - t - 1, ['#fff6e0', '#f5c53c', '#e27d97'][i % 3]); }
-  }
-  // the boughs
-  rows.forEach((r, n) => { if (r.kind === 'branch') bough(p, s, w, r, n + seed); });
-  // a pebble where each pace is heard, a flat stone at each beat
-  for (const r of rows) {
-    const y = r.y + (r.kind === 'grass' ? 1 : 1);
-    r.paces.forEach((x, i) => { if (x == null) return; const n = r.beats4[i] ? 5 : 2; p.box(x - n - 1, y, n * 2 + 2, 3, INK); p.box(x - n, y - 1, n * 2, 4, INK); p.box(x - n, y, n * 2, 2, r.beats4[i] ? '#fff6e0' : '#d8c9b2'); p.box(x - n, y + 2, n * 2, 1, '#a08d80'); });
-  }
-  return p;
-}
-function bough(p, s, w, r, n) {
-  const y = r.y + 1, fat = x => 4 + Math.round((1 - x / w) * 2 + Math.sin(x / 13 + n) * 0.8);
-  const clump = (cx, cy, rad, back) => { for (let q = 0; q < 5; ++q) { const a = hash(n * 7 + q, Math.floor(cx)) * 6.28, x = cx + Math.cos(a) * rad * 0.7, y0 = cy + Math.sin(a) * rad * 0.35, k = rad * (0.4 + hash(q, Math.floor(cx) + 1) * 0.35); p.oval(x, y0, k * 1.25, k * 0.8, (u, v, i, j) => back ? s.leaf[(u + v < -0.5 && (i + j) % 2) ? 1 : 0] : u + v * 1.4 < -0.75 ? s.leaf[3] : u + v < -0.1 || ((i + j) % 2 && u + v < 0.3) ? s.leaf[2] : s.leaf[1]); } };
-  for (let i = 0; i < w / 30; ++i) clump((i + hash(i, n) * 0.8) * 30, y + 6, 8 + hash(i, n + 3) * 4, true);
-  for (let x = 0; x < w; ++x) { const f = fat(x); for (let k = 0; k < f; ++k) p.dot(x, y + k, k === 0 ? '#c08a5a' : k < f * 0.5 ? BARK[2] : k < f - 1 ? BARK[1] : BARK[0]); if (hash(x, n) > 0.9) p.box(x, y + 2, 3, 1, BARK[0]); if (s.winter) { p.dot(x, y, '#ffffff'); if (hash(x >> 1, n) > 0.35) p.dot(x, y + 1, '#dfe8f2'); } }
-  for (let i = 0; i < w / 44; ++i) { const x = (i + 0.2 + hash(i, n + 9) * 0.6) * 44, f = fat(x); p.line(x, y + f - 1, x + 5, y + f + 4, BARK[1]); clump(x + 6, y + f + 5, 6 + hash(i, n + 5) * 3, false); }
-}
-/** the big tree the boughs grow from, at the left edge of the hill */
-function trunk(s, h, from, to) {
-  const w = 15, p = new Px(w, h); for (let y = from; y <= to; ++y) { const e = 8 + Math.round(Math.sin(y / 11) + Math.max(0, (y - to + 9)) * 0.7); for (let x = 0; x < Math.min(w, e); ++x) p.dot(x, y, x > e - 2 ? BARK[0] : (x + (y >> 4)) % 5 === 0 ? BARK[0] : x > e * 0.55 ? BARK[1] : BARK[2]); if (hash(y, 4) > 0.93) p.box(1, y, 4, 1, '#c08a5a'); }
+/** the head and shoulders of whoever is speaking, close to */
+function portrait(who) {
+  const S = 60, p = new Px(S, S), k = LOOK[who], fur = SUMMER[k.fur], cloth = stuff[k.cloth], cx = 30, cy = 33, shade = (r, more = 0) => (nx, ny, nz) => lit(r, nx, ny, nz, more), wide = (k.wide || 0) * 0.8;
+  const layer = f => { const q = new Px(S, S); f(q); q.outline(); p.paste(q, 0, 0); };
+  // shoulders, and what is on them
+  layer(q => {
+    tube(q, [[cx, 40, 9 + wide * 0.5], [cx, 54, 12 + wide * 0.5]], (nx, ny, nz, t, s, x) => lit(Math.abs(x - cx) < 7 ? CREAM : fur, nx, ny * 0.4, nz)); ball(q, cx, 66, 19 + wide, 15, (u, v, w, x, y) => { const d = Math.abs(x - cx); if (who === 'otto') return lit((y % 6) < 3 ? cloth : stuff.linen, u, v, w); if (who === 'maud') return d > 8 && d < 13 || y > 55 ? lit(cloth, u, v, w) : lit(d < 9 ? CREAM : fur, u, v, w); if (who === 'fenn' || who === 'tick') return lit(d < 8 ? CREAM : fur, u, v, w); if (who === 'alder') return d < 11 ? lit(cloth, u, v, w, 0.1) : lit(fur, u, v, w); return d < 6 - (59 - y) * 0.2 ? lit(who === 'bram' ? stuff.linen : CREAM, u, v, w, 0.05) : lit(cloth, u, v, w, (who === 'orrin' ? (x & 1 ? -0.1 : 0.05) : who === 'nettie' && (x + y) % 4 === 0 ? -0.14 : 0)); });
+    if (who === 'fenn') tube(q, [[cx - 15, 50, 4], [cx, 54, 5], [cx + 15, 50, 4]], (nx, ny, nz, t, s, x) => lit((x >> 2) % 3 ? cloth : stuff.linen, nx, ny, nz)); if (who === 'tick') tube(q, [[cx - 13, 49, 3.4], [cx, 54, 5], [cx + 13, 49, 3.4]], shade(cloth, 0.04));
+    if (who === 'bram') { for (const d of [-1, 1]) ball(q, cx + d * 5, 52, 4, 2.8, shade(stuff.red)); q.box(cx - 1, 51, 3, 3, stuff.red[2]); } if (who === 'maud') for (const d of [-10, 10]) { q.box(cx + d - 1, 55, 3, 3, BRASS[4]); q.dot(cx + d, 56, BRASS[2]); }
+  });
+  // ears, the broad flat head, the white below
+  for (const d of [-1, 1]) layer(q => { ball(q, cx + d * 14.6, cy - 8, 4.6, 5, shade(fur)); ball(q, cx + d * 15.2, cy - 7.4, 2.4, 2.8, (u, v) => (u - v > 0.1 ? PINK : ROSE)); });
+  layer(q => {
+    for (const [y0, rx, ry] of [[cy - 3, 16.6 + wide * 0.4, 12.5], [cy + 3, 13, 11.4], [cy + 8, 9.4, 9.6]]) ball(q, cx, y0, rx, ry, (u, v, w, x, y) => { if (y0 > cy && y < y0 - 1) return 0; const tuft = (hash(x + y, y >> 1) - 0.5) * 0.12; return lit(fur, u, v * 0.9, w, tuft); });
+    ball(q, cx, cy + 10.4, 8.8, 7.4, (u, v, w) => (v < -0.35 && Math.abs(u) < 0.3 ? 0 : lit(CREAM, u * 0.8, v, w, 0.12))); for (const d of [-1, 1]) ball(q, cx + d * 4, cy + 7.6, 4.6, 3.6, (u, v, w) => lit(CREAM, u, v, w, 0.2)); 
+  });
+  // the face: eyes that shine, a nose, the beginning of a smile
+  const lidded = who === 'bram' ? 2 : who === 'maud' ? 1 : 0, large = who === 'tick' ? 1 : 0;
+  for (const d of [-1, 1]) { const x = cx + d * 8; ball(p, x, cy - 1, 2.5 + large * 0.7, 3 + large * 0.7, BLACK); p.box(x, cy - 3 + (lidded ? 1 : 0), 2, 2, WHITE); p.dot(x - 2, cy + 1, ink('#5d4a63')); if (lidded) { p.box(x - 3, cy - 5, 6, lidded + 1, fur[3]); p.box(x - 3, cy - 4 + lidded, 6, 1, fur[1]); } p.box(x - 2, cy - 7 - large - (who === 'orrin' && d > 0 ? 1 : 0), 5, 1, fur[5]); }
+  ball(p, cx, cy + 5, 2.8, 2, (u, v) => (u > 0 && v < -0.2 ? ink('#8a6a7a') : ink('#2a1620'))); p.box(cx, cy + 7, 1, 2, CREAM[0]); for (const d of [-1, 1]) { p.box(cx + (d < 0 ? -3 : 1), cy + 9, 3, 1, CREAM[0]); p.dot(cx + d * 4, cy + 8, CREAM[0]); for (const [a, b] of [[0, -1], [1, 2]]) p.line(cx + d * 8, cy + 8 + a * 2, cx + d * 18, cy + 6 + a * 2 + b * 2, CREAM[a ? 2 : 3]); for (const q of [6, 8]) p.dot(cx + d * (q - 1), cy + 7 + (q === 8 ? 1 : 0), CREAM[1]); }
+  // and a hat
+  layer(q => {
+    const dome = (y, rx, ry, r, more) => ball(q, cx, y, rx, ry, (u, v, w, i, j) => (j > y ? 0 : more ? more(u, v, w, i, j) : lit(r, u, v, w)));
+    if (who === 'maud') { dome(cy - 9, 18, 15, cloth, (u, v, w) => lit(stuff.yellow, u, v, w, Math.abs(u) < 0.12 ? 0.25 : 0)); tube(q, [[cx - 20, cy - 8, 1.8], [cx, cy - 7, 2.2], [cx + 20, cy - 8, 1.8]], shade(stuff.yellow, 0.1)); q.box(cx - 4, cy - 17, 9, 8, IRON[2]); ball(q, cx, cy - 13, 3, 3, (u, v) => (u - v > 0.2 ? WHITE : stuff.yellow[5])); }
+    if (who === 'orrin') { dome(cy - 9, 17, 16, 0, (u, v, w, i, j) => lit((j % 8) < 2 ? stuff.linen : stuff.red, u, v, w, (i + (j & 1)) % 3 === 0 ? -0.14 : 0)); tube(q, [[cx - 17, cy - 8, 3], [cx, cy - 7, 3.4], [cx + 17, cy - 8, 3]], (nx, ny, nz, t, s, x) => lit(stuff.linen, nx, ny, nz, x % 3 === 0 ? -0.2 : 0.05)); ball(q, cx, cy - 26, 5.4, 5, (u, v, w, i, j) => lit(stuff.linen, u, v, w, (hash(i, j) - 0.5) * 0.3)); }
+    if (who === 'alder') { dome(cy - 6, 20, 13, 0, (u, v, w, i, j) => ((i % 7 === 2 && j % 6 === 3) || (i % 7 === 5 && j % 6 === 0) ? WHITE : lit(stuff.berry, u, v, w))); for (const d of [-1, 1]) ball(q, cx - 19, cy - 3 + d * 3, 4, 2.6, shade(stuff.berry)); }
+    if (who === 'nettie') { ball(q, cx - 1, cy - 13, 20, 7, (u, v, w, i, j) => lit(stuff.tweed, u, v, w, (i + j) % 4 === 0 || (i - j + 80) % 4 === 0 ? -0.14 : 0.04)); tube(q, [[cx - 9, cy - 8, 1.6], [cx + 4, cy - 7, 2.4], [cx + 18, cy - 9, 1.4]], shade(stuff.tweed, -0.2)); q.box(cx - 2, cy - 21, 3, 1, stuff.tweed[2]); }
+    if (who === 'bram') { for (let y = 0; y < cy - 10; ++y) for (let i = -12; i <= 12; ++i) { const u = i / 12.5; q.dot(cx + i, y, y > cy - 16 ? stuff.red[u > 0.4 ? 4 : u < -0.4 ? 2 : 3] : lit(stuff.night, u, -0.1, Math.sqrt(1 - u * u), u > 0.3 && u < 0.5 ? 0.2 : 0)); } tube(q, [[cx - 18, cy - 11, 1.4], [cx, cy - 9.6, 1.9], [cx + 18, cy - 11, 1.4]], shade(stuff.night, 0.1)); }
+    if (who === 'otto') { dome(cy - 11, 13, 13, 0, (u, v, w, i, j) => (j > cy - 16 ? lit(stuff.red, u, v, w) : lit(stuff.straw, u, v, w, (i + (j >> 1)) % 3 === 0 ? -0.16 : 0.04))); ball(q, cx, cy - 10, 25, 3.4, (u, v, w, i, j) => lit(stuff.straw, u, v, w, (i + j) % 3 === 0 ? -0.14 : 0.1)); }
+  });
   return p;
 }
 
-root.S88StoatsArt = { SKY, sky, clouds, hills, ground, trunk,  Px, canvas, weave, hash, ridge, stoat, sheet, STRIDE, ARMS, EARS, SIZE, LOOK, INK, thing, mole, burrow, label, THING, TALL, BARK, WOOD };
+root.S88StoatsArt = { SUMMER, WINTER, CREAM, COAL, OAK, IRON, BRASS, MOSS, EARTHY, PITH, CARPET, POT, CLOUD, INK, stuff, ramp, LINE, Px, canvas, bounds, ink, mix, HEX, weave, hash, BAYER, lit, tube, ball, trunk, sign, portrait, thing, mole, burrow, label, mound, THING, TALL, leg, arm, shoulder, ARMS, LOOK, CELL, HATS, HEAD, FACE };
 })(window);

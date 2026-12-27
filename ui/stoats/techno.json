@@ -6,8 +6,9 @@
   "sky": "night",
   "about": "The same four kicks, with less said and more meant.",
   "patterns": [
-    { "id": "techno-ride", "name": "Kick and ride", "tempo": 132, "level": 1,
+    { "id": "techno-ride", "name": "Kick and ride", "tempo": 132, "names": {"bell":"Ride"}, "level": 1,
       "from": ["offbeat-hat"],
+      "sounds": { "bell": "Club machine kit: RIDE" },
       "drums": {
         "kick": "X... X... X... X...",
         "bell": "..x. ..x. ..x. ..x." },
@@ -72,20 +73,21 @@
       "from": ["techno-rumble","house-toms"],
       "drums": {
         "kick": "X... X... X... X...",
-        "hat": "xoxo xoxo xoxo xoxo",
+        "hat": "xo.o xo.o xo.o xo.o",
         "open": "..x. ..x. ..x. ..x.",
         "tom": ".xx. .x.x .xx. x..x" },
       "adds": "toms that lock into one line",
-      "why": "The toms fill what the kick leaves and never say the same thing twice in a bar. Many hands on one drum: that is the idea.",
+      "why": "The toms fill what the kick leaves, and one line runs through all four beats. Many hands on one drum: that is the idea.",
       "listen": "Hear the toms alone, one beat at a time. The first and the third are twins." },
-    { "id": "techno-broken", "name": "Broken techno", "tempo": 134, "level": 4,
+    { "id": "techno-broken", "name": "Broken techno", "tempo": 134, "names": {"bell":"Ride"}, "level": 4,
       "from": ["techno-machine","house-gqom"],
+      "sounds": { "bell": "Club machine kit: RIDE" },
       "drums": {
         "kick": "X..x ..x. ...x .x..",
         "clap": ".... x... .... x...",
         "bell": "..x. ..x. ..x. ..x." },
-      "adds": "a kick that leaves the grid",
-      "why": "The ride still says where the beat is, and the kick no longer does. The floor has to dance to what it remembers.",
+      "adds": "a kick that leaves the beat",
+      "why": "The ride rings between the beats and the clap holds two and four, while the kick steps round them.",
       "listen": "Hold on to the clap. Only one kick lands on a beat." }
   ]
 }

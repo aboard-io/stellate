@@ -33,8 +33,6 @@ int soundOf(int ph) {
     return -1;
 }
 double takes(double a, double b) { return 0.025 + 0.030 * std::min(1.0, std::fabs(b - a) / 12); }
-// a measured slide, brought so much of the way to that
-double quicker(double lasts, double a, double b, double steps) { return steps > 0 ? lasts + steps * (takes(a, b) - lasts) : lasts; }
 double clip(double x) { return std::min(1.0, std::max(0.0, x)); }
 } // namespace
 
@@ -314,11 +312,13 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
         start += slip;
         const Reading r = more && more->read.on() ? more->read : line.read;
         if (nWaves > 0) waves[size_t(nWaves - 1)].end = start;
-        if (!stays(midi)) {
+        if (!stays(midi) && plain()) {
+            straight(start, 0, midi, more && more->slides);
+            dips[size_t(nDips++ % FEW)] = { start, DIPS };
+        } else if (!stays(midi)) {
             Chance c = chanceFor(r.song, K_WAY, r.note);
-            const double lasts = quicker(wayTakes(styleOf(r.style), midi - latest, c, r.strength), latest, midi, habits->steps);
+            const double lasts = wayTakes(styleOf(r.style), midi - latest, c, r.strength);
             go(start - lasts / 2, start + lasts / 2, midi);
-            if (habits->steps > 0) dips[size_t(nDips++ % FEW)] = { start, DIPS };
         }
         line.read.goesOn = r.goesOn;
         shake(start, NEVER, r);
@@ -360,6 +360,7 @@ void Planner::provide(double until) {
 namespace {
 constexpr double FULL = 0.12;       // s: about how much of a note its consonants take
 constexpr double SPARED = 0.35;    // of a vowel's length: what it keeps before a breath
+constexpr double SLIDES = 0.28;     // s: a plain singer's written slide, at the most
 double smooth(double w) { return (1 - s88m::cos(PI * clip(w))) / 2; }
 double nearest(double t) { return std::nearbyint(t / HOP); }
 double along(double x, const double* at, const double* v, int n) {
@@ -389,7 +390,7 @@ void Planner::putRun(const Run& r, const double* longs, int from, int to, double
         if (sound == PAU) continue;
         const Consonant& x = consonant(sound);
         Phone& p = at(count - 1);
-        if (x.pulls != 0) p.pulls = float(x.pulls * double(q.strength) * std::max(0.3, 1 + 0.5 * c.normal()));
+        if (x.pulls != 0 && !plain()) p.pulls = float(x.pulls * double(q.strength) * std::max(0.3, 1 + 0.5 * c.normal()));
         const double lifts = x.hums > 0 && first && sung > 0 ? -x.hums : q.style == PATTER ? 0.5 * x.bites : 0;
         p.lifts = float(lifts * double(q.strength));
     }
@@ -503,14 +504,27 @@ void Planner::enter(Syllable& s, const Run& r, const double* longs, int from, in
 void Planner::bend(const Syllable& s, bool joined, double first) {
     if (stays(s.midi)) return;
     if (!joined) { go((stops + first) / 2, (stops + first) / 2, s.midi); return; }
+    if (plain()) { straight(s.start, s.start - coreEnds, s.midi, s.slides); return; }
     static const double EARLY[] = { 0.0, 0.005, 0.03, 0.06, 0.08 };
     const double strength = double(s.read.strength), hidden = s.start - coreEnds;
     Chance c = chanceFor(s.read.song, K_WAY, s.read.note);
-    const double lasts = quicker(wayTakes(styleOf(s.read.style), double(s.midi) - double(latest), c, strength), latest, s.midi, habits->steps);
+    const double lasts = wayTakes(styleOf(s.read.style), double(s.midi) - double(latest), c, strength);
     double end = s.start;
     if (hidden > 0.02) end -= std::min(draw(c, EARLY), 0.7 * hidden) * strength;
     else end += 0.3 * lasts * strength;
     go(std::max(end - lasts, std::min(coreEnds, end) - 0.09), end, s.midi);
+}
+// A plain singer's way to a note whose vowel begins at `start`: one short move, inside the consonants if they are long
+// enough, and half way there on the beat if there are none. A written slide leaves late and is slow, and is there on the
+// beat: hold, move, hold
+void Planner::straight(double start, double hidden, float midi, bool slides) {
+    double lasts = takes(latest, midi);
+    if (slides) {
+        const double before = start - (nMoves > 0 ? std::max(free, phraseFrom) : phraseFrom);
+        lasts = std::max(lasts, std::min(SLIDES, 0.5 * before));
+    } else if (hidden > 0.02) lasts = std::min(lasts, std::max(hidden, 0.03));
+    const double end = slides || hidden > 0.02 ? start : start + lasts / 2;
+    go(end - lasts, end, midi);
 }
 // A note that starts a phrase, if it is leant on, is sometimes reached from under
 void Planner::reach(const Syllable& s, double first) {
@@ -518,7 +532,7 @@ void Planner::reach(const Syllable& s, double first) {
     const double strength = double(s.read.strength);
     bool stress = false;
     for (int i = 0; i < s.nCore; ++i) stress = stress || s.core[size_t(i)].stress > 0;
-    if (!stress || s.read.lasts < 0.3 || habits->steps > 0) return;
+    if (!stress || s.read.lasts < 0.3 || plain()) return;
     Chance c = chanceFor(s.read.song, K_SCOOP, s.read.note);
     if (c.even() >= h.scoops * strength) return;
     const double under = draw(c, h.scoopUnder, 0.1, 0.6) * (0.4 + 0.5 * strength), lasts = draw(c, h.scoopLasts, 0.4, 0.9);
@@ -527,7 +541,7 @@ void Planner::reach(const Syllable& s, double first) {
 // Vibrato: on some notes and not on others, later on a longer one, quicker at the end, and gone before the note is
 void Planner::shake(double start, double end, const Reading& r) {
     wave(start, end);
-    if (vibrato.depth > 0) return; // (a vibrato that is asked for is the one she has)
+    if (vibrato.depth > 0 || plain()) return; // (a vibrato that is asked for is the one she has; he has no other)
     static const double LONG[] = { 0.2, 0.35, 0.6, 1.0, 1.6 };
     const Style& h = styleOf(r.style);
     const double strength = double(r.strength);
@@ -544,10 +558,8 @@ void Planner::shake(double start, double end, const Reading& r) {
     // (of two long notes one after the other, one shakes early and one late)
     w.delay = std::min(draw(c, r.holds >= 1 ? h.begins : h.beginsShort, r.early ? 0.2 : 0.6, r.early ? 0.5 : 0.95), 0.45 * r.holds);
     w.stops = 0.3 * draw(c, h.stops, 0.2, 0.7);
-    const bool plain = habits->steps > 0;
-    if (u > share * std::min(1.0, 0.35 + 0.9 * strength) || (plain && r.holds < 0.9)) return;
-    w.depth = depth * (0.25 + 0.75 * strength) * (plain ? 0.6 : 1);
-    if (plain) w.delay = std::max(w.delay, 0.4 * r.holds); // (a long note is straight first, and only then shakes a little)
+    if (u > share * std::min(1.0, 0.35 + 0.9 * strength)) return;
+    w.depth = depth * (0.25 + 0.75 * strength);
     w.turn = c.even();
     w.much = draw(c, h.ripple) * std::min(1.0, depth / 0.4) * strength;
     w.skew = c.even() - 0.5;
@@ -560,7 +572,7 @@ void Planner::shape(double coreEnd, double stop, bool settled, int closing) {
     if (nWaves > 0) waves[size_t(nWaves - 1)].end = coreEnd;
     lean.again(); loud.again();
     Chance c = chanceFor(q.song, K_MOVES, q.note);
-    const bool plain = habits->steps > 0;
+    const bool plain = this->plain();
     const double less = plain ? 0 : strength * (q.held < 0.5 ? 1.0 : q.held < 1 ? 0.6 : 0.35);
     const double under = draw(c, h.under, 0.12, 0.88) * less, rises = draw(c, h.rises, 0.12, 0.88) * less;
     lean.put(from, -under - 0.4 * rises);
@@ -755,7 +767,7 @@ void Planner::mark(double when, float midi, char how) {
     go(end - lasts, end, midi);
 }
 void Planner::go(double start, double end, float midi) {
-    start = std::max(start, free);
+    if (!plain()) start = std::max(start, free); // (his next move does not wait for the last one: both end when they should)
     if (nMoves == MOVES) { arrived(moves[0]); std::copy(moves.begin() + 1, moves.end(), moves.begin()); --nMoves; }
     Move& m = moves[size_t(nMoves++)];
     m = { start, end, float(midi - latest), {} };

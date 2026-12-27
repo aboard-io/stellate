@@ -1803,8 +1803,8 @@ notes-bar = Bar
 notes-beat = Beat
 # A tool for painting a sequence of notes.
 notes-brush = Brush
-notes-brush-drums = Drag along a row to write a run of hits. With Shift they follow your hand from drum to drum
-notes-brush-help = Drag along a row to write a run of notes, one on each line of the grid. With Shift they follow your hand up and down
+notes-brush-drums = Drag along a row to add hits, and hold Shift to go from drum to drum
+notes-brush-help = Drag to add a note at each grid line, and hold Shift to change pitch as you drag
 notes-chance = Chance
 notes-clear-the-row = Clear the row
 notes-copy = Copy
@@ -1868,13 +1868,13 @@ notes-only-changes-now = Only { $part } changes now
 part-copied = { $part } plays the same notes until you change it
 notes-paste = Paste
 notes-pattern-bars = { $count ->
-        [one] One bar
+        [one] { $count } bar
        *[other] { $count } bars
     }
 notes-pattern-length = Pattern length
 notes-pencil = Pencil
 notes-pencil-drums = Press to write one hit
-notes-pencil-help = Press to write one note, and drag for its length
+notes-pencil-help = Press to add a note, and drag to set its length
 notes-plays-recordings = This row plays recordings, not notes.
 notes-pointer = Select
 notes-pointer-drums = Drag a box round hits to select them. Double-click to write a hit
@@ -1898,7 +1898,7 @@ notes-these-notes-play-in-places-a = These notes play in { $count } places. A ch
     all.
 notes-tool-tip = { $tool } ({ $key }). { $tip }
 notes-tools = Tools
-notes-twice-as-long-with-the-notes = Twice as long, with the notes again in the second half
+notes-twice-as-long-with-the-notes = Twice as long
 notes-zoom = Zoom
 notes-zoom-in = Zoom in
 notes-zoom-out = Zoom out
@@ -5671,7 +5671,7 @@ stoats-by-after = somewhere after { $beat }
 
 ## Stoats: the coach. First how to listen, then whereabouts, then plainly
 
-stoats-coach-pulse = Tap your foot with it first: { $beats } beats in a bar. Then hear the { $drum } alone and find it under your foot.
+stoats-coach-pulse = Tap the { $beats } beats of the bar, then listen for where the { $drum } falls against them.
 stoats-coach-count = The { $drum } plays { $count ->
     [one] once
     [2] twice
@@ -5708,8 +5708,8 @@ stoats-coach-extra-near = One { $drum } too many: listen for a gap { $by }.
 stoats-coach-soft = Every { $drum } is in its place, but one of them is only a whisper. Which?
 stoats-coach-soft-near = A whisper of the { $drum } is { $by }.
 stoats-coach-soft-at = Make the { $drum } { $at } soft.
-stoats-coach-firm = One { $drum } is too shy.
-stoats-coach-firm-near = The shy { $drum } is { $by }.
+stoats-coach-firm = One { $drum } sounds softer than the one you heard.
+stoats-coach-firm-near = The softer { $drum } is { $by }.
 stoats-coach-firm-at = The { $drum } { $at } is not a soft one. Make it a hit.
 stoats-coach-roll = One stroke of the { $drum } is really several, very close together.
 stoats-coach-roll-near = The { $drum } stutters { $by }.
@@ -5721,9 +5721,9 @@ stoats-coach-chance-near = The { $drum } that cannot be relied on is { $by }.
 stoats-coach-chance-at = The { $drum } { $at } comes { $chance } % of the time. Maybe does that.
 stoats-coach-length = The { $drum } comes round sooner than the others do. Hear it alone and count until it repeats.
 stoats-coach-length-at = The path of the { $drum } is { $steps } steps long. Put a burrow after them.
-stoats-coach-swing = Every stroke is in its place, but the pattern limps and yours marches. Turn up Swing until they walk alike.
+stoats-coach-swing = Every stroke is in its place. Compare the spaces between the strokes, and turn up Swing until the long and short spaces match.
 stoats-coach-swing-more = Play Listen and then Mine. The strokes between the beats have to come later.
-stoats-coach-straight = Every stroke is in its place, but yours limps more than the pattern does. Turn Swing down.
+stoats-coach-straight = Every stroke is in its place. Your long and short spaces differ more than the pattern’s do, so turn Swing down.
 stoats-coach-swing-at = Set Swing to about { $value } %.
 stoats-coach-accent = That is the pattern. A few strokes lean harder than the rest, if you want to go further. Listen to the { $drum }.
 stoats-coach-accent-near = The { $drum } leans on a stroke { $by }.
@@ -5743,17 +5743,17 @@ stoats-coach-row-last = That is all of the { $drum }.
 stoats-coach-weight = There is a { $drum } { $at }, yes. Listen again to how it is struck: hard, softly, or more than once?
 stoats-coach-near-early = Nearly. Your { $drum } { $at } is a little early.
 stoats-coach-near-late = Nearly. Your { $drum } { $at } is a little late.
-stoats-coach-backbeat = A { $drum } { $at } is a good backbeat, and half the world’s songs have it. This rhythm puts it somewhere else.
+stoats-coach-backbeat = That { $drum } { $at } makes a familiar backbeat, but listen for where this pattern answers.
 stoats-coach-not-here = It could well go there, but this one has no { $drum } { $at }.
-stoats-coach-floor = Four on the floor: that is a good beat, and people would dance. This one leaves some of those kicks out.
-stoats-coach-known = That is a good beat, and it has a name: { $name }. The one you are after is a little different. Listen again.
-stoats-coach-known-one = That is a good beat, and it has a name: { $name }. The one you are after leaves the 1 empty.
+stoats-coach-floor = Four on the floor: that is a good beat. This one leaves some of those kicks out.
+stoats-coach-known = You’ve made the rhythm of { $name }. The one you are after is a little different. Listen again.
+stoats-coach-known-one = You’ve made the rhythm of { $name }. Listen again for what the kick does on one.
 
 ## Stoats: a pattern is built
 
 stoats-built-ear = You built it by ear.
 stoats-built-hints = You built it.
-stoats-built-look = You built it. Try it by ear one day.
+stoats-built-look = Well built: every stroke is in its place. Another day, see how much of it you can find by ear alone.
 stoats-learned = What is new in it: { $adds }.
 # The name of the pattern that comes next follows.
 stoats-next-is = Next: { $name }
@@ -6796,43 +6796,43 @@ right-comment = Comment on something here
 ### The note editor: its bar, what can be made of a note, and writing by playing
 # A group of buttons: Record, Step and Keys.
 notes-by-playing = Write by playing
-notes-record-about = Record what you play, on a MIDI keyboard, on the screen or with the computer’s letters
+notes-record-about = Record notes from a MIDI keyboard, your computer’s keyboard or the keys on the screen
 # A button: notes are written one step at a time.
 notes-step-record = Step
-notes-step-about = Write one step at a time. Play a note or a chord, and the place in the grid moves on when you let go
-notes-keys-about = Play this sound with the computer’s letters and the keys on the screen
+notes-step-about = Enter a note or a chord, and let go of the keys to go on by one step
+notes-keys-about = Play this sound with your computer’s keyboard or the keys on the screen
 # Where the next note is written: bar, beat and sixteenth, as 2.3.1.
 notes-step-at = Next { $place }
 notes-step-full = The part is full
-notes-step-length = Length of a step
+notes-step-length = Step length
 notes-step-kind = Kind of step
-notes-step-plain = Plain
+notes-step-plain = Straight
 notes-step-triplet = Triplet
 notes-step-dotted = Dotted
 notes-step-rest = Rest
 notes-step-tie = Tie
 notes-step-tie-about = Hold the last note through this step
 notes-step-back = Back
-notes-step-back-about = Take back the last step
-notes-step-grow = Make room
-notes-step-grow-about = At the end, make the part a bar longer and go on
+notes-step-back-about = Remove the last step
+notes-step-grow = Extend
+notes-step-grow-about = Add a bar when you reach the end of the part
 # The name of the Space key.
 notes-key-space = Space
 notes-grid = Grid
 notes-half-step = Half step
 notes-triplets = Triplets
 notes-menu-time = Time
-notes-time-about = Quantise, humanise, reverse, and twice as fast or slow
+notes-time-about = Quantise, humanise or reverse notes, or double or halve their speed
 notes-menu-pitch = Pitch
-notes-pitch-about = Move notes up and down, and choose what the pencil writes
-notes-loud-about = Louder, softer, swells and fades
+notes-pitch-about = Transpose or invert notes, or set the pencil to write chords
+notes-loud-about = Make notes louder or softer, or shape a swell or a fade
 notes-menu-view = View
-notes-view-about = Which rows are shown, and these notes as sheet music
+notes-view-about = Choose which rows to show, or see the pattern as sheet music
 notes-pencil-writes = The pencil writes
-notes-transforms-about = Shape the notes bar by bar, and take it off again
-notes-rules-about = Change what plays each time round, and leave the written notes alone
-notes-subs-about = Give a few of the notes several versions, for each time round
-notes-more-for-note = What to do with it
+notes-transforms-about = Change what plays, bar by bar, and take the changes off again
+notes-rules-about = Change what plays each time round, without changing the notes you wrote
+notes-subs-about = Make variations of a group of notes, for each time round
+notes-more-for-note = Note options
 notes-make-repeat = Repeat
 notes-make-arp = Arpeggio
 notes-make-chord = Chord
@@ -6873,6 +6873,7 @@ notes-a-note = A note
 notes-a-hit = A hit
 notes-a-chord = A chord
 notes-arp-of = Arpeggio of { $chord }
+
 # What moves a sound, in the bar of Clip, Devices and Mixer: chips that are dragged onto controls (ui/mod-bar.js, ui/mod-drag.js)
 mod-lfo = LFO
 mod-lfos = LFOs
