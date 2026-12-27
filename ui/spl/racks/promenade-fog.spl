@@ -1,0 +1,12 @@
+# PROMENADE FOG
+# Run from an empty machine: node tools/spl.js ui/spl/racks/promenade-fog.spl
+# @icon T_OSC
+# @title Promenade Fog
+# @about Everything is a little further off than it was.
+use "classics"
+
+track.select t=1
+promenade(rack("PROMENADE FOG"), {cutoff: 330, resonance: 0.05, env_amount: 0.12, attack: 1.6, decay: 2, sustain: 0.7, let_go: 3, noise: 0.3, sub: 0.6, walkers: 3, late: 24, stride: 5, pace: 0.09, fidget: 0.3, company: 1, unwell: 0.6})
+patch.value key="gain" value=-9.00
+pattern.len value=32
+note.add notes=chords(48, [[0, 15, [-12, 3, 7, 10, 14]], [16, 15, [-16, 3, 8, 12, 15]]])

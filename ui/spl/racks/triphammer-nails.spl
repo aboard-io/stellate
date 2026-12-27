@@ -1,0 +1,12 @@
+# TRIPHAMMER NAILS: Noise through the high-pass, short, at thirty-seconds.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/triphammer-nails.spl
+# @icon T_OSC
+# @title Triphammer Nails
+# @about A box of them.
+use "monos"
+
+track.select t=1
+triphammer(rack("TRIPHAMMER NAILS"), {vol1: 0, vol2: 0, noise: 0.95, high: 1, cutoff: 5500, resonance: 0.5, filter_env: 0.2, filter_decay: 0.03, decay: 0.05, clock: 3, force1: 0.9, force2: 0.3, force3: 0.6, force4: 0.3, force5: 0.8, force6: 0.3, force7: 0.6, force8: 0.5})
+patch.value key="gain" value=8.40
+pattern.len value=16
+note.add notes=acid(60, "0 - - - - - - - - - - - - - - -")

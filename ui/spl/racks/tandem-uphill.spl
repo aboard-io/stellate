@@ -1,0 +1,12 @@
+# TANDEM UPHILL: The second set back by the first, and the envelope hauling its pitch: what a sync is for.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/tandem-uphill.spl
+# @icon T_OSC
+# @title Tandem Uphill
+# @about Sync, pulled up its hill by the envelope.
+use "monos"
+
+track.select t=1
+tandem(rack("TANDEM UPHILL"), {lock: 1, freq2: 7, sync_env: 0.55, vol1: 0.2, vol2: 0.95, version: 2, cutoff: 5000, resonance: 0.2, env: 0.2, decay: 0.6, sustain: 0.2, two_keys: 0})
+patch.value key="gain" value=-1.30
+pattern.len value=16
+note.add notes=acid(48, "0 . 0 3 . 0 7 . 0 . 0 10 . 7 5 3")

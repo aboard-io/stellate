@@ -1,0 +1,12 @@
+# SNAPPER KICK: No oscillator at all: the low-pass sings, and an envelope drops it onto the note.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/snapper-kick.spl
+# @icon T_OSC
+# @title Snapper Kick
+# @about A drum that is only a filter falling.
+use "monos"
+
+track.select t=1
+snapper(rack("SNAPPER KICK"), {vol1: 0, vol2: 0, hp_cutoff: 20, hp_peak: 0, lp_cutoff: 52, lp_peak: 1, lp_env: 0.42, keys: 0, decay: 0.16, sustain: 0, release: 0.1, drive: 0.6})
+patch.value key="gain" value=14.90
+pattern.len value=16
+note.add notes=acid(36, "0! . . . 0! . . . 0! . . . 0! . . 0")

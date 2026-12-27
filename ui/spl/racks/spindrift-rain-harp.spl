@@ -1,0 +1,12 @@
+# SPINDRIFT RAIN HARP
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-rain-harp.spl
+# @icon T_OSC
+# @title Spindrift Rain Harp
+# @about Sparks fall on strings.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT RAIN HARP"), {breath: 0.7, colour: 0.7, grain: 0.85, strike: 0, ring: 3.5, top: 0.6, second: 7, ring2: 3, mix: 0.45, attack: 0.5, decay: 2, sustain: 1, release: 2.5, wide: 1})
+patch.value key="gain" value=8.90
+pattern.len value=64
+note.add notes=chords(48, [[0, 30, [0, 12, 19]], [32, 30, [-4, 8, 15]]])

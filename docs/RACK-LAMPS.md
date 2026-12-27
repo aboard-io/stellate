@@ -27,6 +27,10 @@ Colours are those of the cords. On the 100 the red caps of START and the stages 
 | Clocks, dividers, detectors, triggers | 230, 140, 208 PULSER | each pulse |
 | Keyboards, ribbon, touch | none | a key held; pressure or velocity |
 | Multiples, matrices, control panels | none | the strongest of what passes |
+| Chandelier | a flame for each oscillator | how loud that voice is now, by how much of the oscillator is in the mix |
+| Promenade | the walkers | where each copy is now, in ms, as the unit says it. They stand still when nothing sounds |
+| Turnstile | the four numbers, the keys and the gate | the key each oscillator has, how loud it is, and how open the filter is now |
+| Vespers | the slats, the light behind them, MIC | how open each shutter is now, how loud it is, and what comes in at MIC |
 | Orrery, Quintet, Walnut, Silverfish, Field Case, Model D | their own | unchanged (`ui/kit/classic-panel.js`) |
 
 ## How it is measured

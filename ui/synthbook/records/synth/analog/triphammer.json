@@ -1,0 +1,138 @@
+{
+  "id": "synth/analog/triphammer",
+  "title": "Triphammer",
+  "sentence": "Two oscillators, a noise and a ladder, and a key that strikes them.",
+  "sound": "page:triphammer",
+  "chain": {
+    "makes": "Two triangles, the first bending the second, and a little noise.",
+    "shapes": "Three blows at once: one for the pitch, one for the filter, one for the loudness.",
+    "stands": "One voice, dry, in the middle."
+  },
+  "play": {
+    "keys": [
+      "C2",
+      "G2",
+      "C3"
+    ],
+    "how": "Strike and let go. Holding on changes nothing."
+  },
+  "question": "Is it a drum with a note in it, or a note that somebody hit?",
+  "defines": [
+    {
+      "what": "A blow that lands",
+      "listen": "It lands. The pitch and the filter start high and drop to their places in a tenth of a second.",
+      "on": "makes",
+      "remove": {
+        "drop": 0,
+        "env": 0
+      },
+      "then": "It begins where it ends. It is a tone that stops, and no longer a thing that was hit.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "One that bends the other",
+      "listen": "There is metal in it. The first oscillator shakes the second faster than an ear can follow, and the second sits high.",
+      "on": "makes",
+      "remove": {
+        "bent": 0,
+        "tune2": 0
+      },
+      "then": "The metal is gone. It is a wooden thud, with another one far beneath.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A blow that is soon over",
+      "listen": "It is gone before the key is. The room is left empty for the next.",
+      "on": "shapes",
+      "remove": {
+        "decay": 1
+      },
+      "then": "It rings on. The blows run into one another.",
+      "measure": {
+        "name": "ring",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A gong",
+      "say": "Bent hard, and left to ring.",
+      "set": {
+        "bent": 1,
+        "decay": 1,
+        "tune2": 0.71
+      }
+    },
+    {
+      "name": "A box of nails",
+      "say": "All the noise that it has, and a bright filter.",
+      "set": {
+        "noise": 1,
+        "level2": 0,
+        "cutoff": 0.95
+      }
+    },
+    {
+      "name": "Two octaves down",
+      "say": "The pitch falls all the way.",
+      "set": {
+        "drop": 1,
+        "fall": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/tr808",
+      "why": "drums that are rung, and never turned up in pitch"
+    },
+    {
+      "to": "synth/analog/taproot",
+      "why": "its neighbour, that divides"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Moog had visitors to its festival in 2017 build the Drummer From Another Mother. It went on sale in 2018.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It is told that its makers had been studying how sounds of struck metal were made with analog circuits.",
+        "sure": "told",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Synthtopia",
+        "title": "Moog Announces DFAM, Drummer From Another Mother",
+        "year": 2018,
+        "where": "synthtopia.com"
+      },
+      {
+        "by": "CDM",
+        "title": "Moog Subharmonicon: first look, plus interview",
+        "year": 2018,
+        "where": "cdm.link"
+      }
+    ],
+    "inferred": "The ladder is the published one. The blows and the wheel of eight cams are ours, and no machine was measured. The pages named were read only as summaries from a search, not opened."
+  }
+}

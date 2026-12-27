@@ -1,0 +1,12 @@
+# PROMENADE SEASICK
+# Run from an empty machine: node tools/spl.js ui/spl/racks/promenade-seasick.spl
+# @icon T_OSC
+# @title Promenade Seasick
+# @about The pace is wrong and the stride is wrong.
+use "classics"
+
+track.select t=1
+promenade(rack("PROMENADE SEASICK"), {cutoff: 1200, env_amount: 0.1, attack: 0.05, sustain: 0.8, let_go: 0.8, walkers: 2, late: 9, stride: 8, pace: 1.1, company: 1, apart: 1, sub: 0.3})
+patch.value key="gain" value=-6.90
+pattern.len value=32
+note.add notes=chords(48, [[0, 7, [0, 4, 7, 11]], [8, 7, [-1, 4, 8, 11]], [16, 7, [-3, 4, 7, 12]], [24, 7, [-4, 3, 8, 12]]])

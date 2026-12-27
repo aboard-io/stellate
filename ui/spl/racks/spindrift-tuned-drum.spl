@@ -1,0 +1,12 @@
+# SPINDRIFT TUNED DRUM
+# Run from an empty machine: node tools/spl.js ui/spl/racks/spindrift-tuned-drum.spl
+# @icon T_OSC
+# @title Spindrift Tuned Drum
+# @about A blow, a short ring, and a skin that drops.
+use "complex"
+
+track.select t=1
+spindrift(rack("SPINDRIFT TUNED DRUM"), {breath: 0, strike: 1, colour: 0.3, ring: 0.35, top: 0.3, second: 6.8, ring2: 0.2, stiff: 0.4, meet: 0.3, mix: 0.35, sustain: 0, release: 0.25})
+patch.value key="gain" value=9.50
+pattern.len value=16
+note.add notes=acid(36, "0! . 7 0 . 12! . 0 3 . 0! 7 . 5 3 .")

@@ -1,0 +1,12 @@
+# BELLWETHER THROAT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/bellwether-throat.spl
+# @icon T_OSC
+# @title Bellwether Throat
+# @about The operator bends itself until it growls.
+use "complex"
+
+track.select t=1
+bellwether(rack("BELLWETHER THROAT"), {cross: 0.68, timbre: 0.5, symmetry: 0.3, west: 0.3, west_ratio: 0.5, beat: 0.6, loose: 0.1, index: 0.38, ratio: 0.5, feedback: 0.62, bite: 0.8, rest: 0.7, attack: 0.006, decay: 0.8, sustain: 0.6, release: 0.12, ring: 8})
+patch.value key="gain" value=-1.50
+pattern.len value=16
+note.add notes=acid(33, "0! - . 0 3 . 0 - 5! - . 3 0 . -2 -")

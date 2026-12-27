@@ -1,0 +1,12 @@
+# VESPERS SLATS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/vespers-slats.spl
+# @icon T_OSC
+# @title Vespers Slats
+# @about Three shutters open and the rest shut: a hollow, wooden light.
+use "classics"
+
+track.select t=1
+vespers(rack("VESPERS SLATS"), {strings16: 0, strings8: 0, strings4: 0, through: 0.9, shutter1: 0, shutter2: 0, shutter3: 1, shutter4: 0, shutter5: 0, shutter6: 0.9, shutter7: 0, shutter8: 0, shutter9: 0.55, shutter10: 0, attack: 0.03, let_go: 0.7, ensemble: 0.6})
+patch.value key="gain" value=0.40
+pattern.len value=32
+note.add notes=chords(48, [[0, 4, [0, 7]], [4, 4, [3, 10]], [8, 8, [-2, 5, 14]], [16, 4, [-4, 8]], [20, 4, [3, 12]], [24, 8, [-5, 2, 11]]])

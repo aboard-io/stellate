@@ -1,0 +1,12 @@
+# BRIGADE CLAVIER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/brigade-clavier.spl
+# @icon T_OSC
+# @title Brigade Clavier
+# @about A hard click, few pails and a comb a seventh of the way along: a string under a rubber tip.
+use "complex"
+
+track.select t=1
+brigade(rack("BRIGADE CLAVIER"), {pails: 0.3, tone: 0.85, ring: 1.8, hard: 0.9, grit: 0.1, breath: 0.7, hiss: 0.05, second: 0.75, place: 0.14, sway: 0, release: 0.07, touch: 0.8})
+patch.value key="gain" value=2.90
+pattern.len value=16
+note.add notes=acid(36, "0! . 12 0 . 10! . 12 0 . 7! 10 . 12 3 5")

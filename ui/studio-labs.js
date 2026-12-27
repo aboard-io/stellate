@@ -29,6 +29,10 @@ const APPS = [
   { id: 'stoats', cat: 'LABS', col: 'green',
     get title() { return msg('stoats-title'); },
     get about() { return msg('stoats-about'); } },
+  { id: 'frogs', cat: 'LABS', col: 'green', get title() { return msg('frogs-title'); }, get about() { return msg('frogs-about'); } },
+  { id: 'tide', cat: 'LABS', col: 'blue', get title() { return msg('tide-title'); }, get about() { return msg('tide-about'); } },
+  { id: 'purl', cat: 'LABS', col: 'amber', get title() { return msg('purl-title'); }, get about() { return msg('purl-about'); } },
+  { id: 'proof', cat: 'LABS', col: 'violet', get title() { return msg('proof-title'); }, get about() { return msg('proof-about'); } },
   { id: 'ant-farm', cat: 'LABS', col: 'violet',
     get title() { return msg('ants-title'); },
     get about() { return msg('ants-about'); } },
@@ -269,6 +273,7 @@ function stopLabs(keep = '') {
     'drone': root.S88DroneLab,
     'tape-table': root.S88TapeTable,
     'ant-farm': root.S88AntFarm,
+    unruly: ['frogs', 'tide', 'purl', 'proof'].includes(keep) ? null : root.S88Unruly, // (one page for the four)
     'stoats': root.S88Stoats,
     'aquarium': root.S88Aquarium,
     'bad-translator': root.S88BadTranslator,
@@ -826,6 +831,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
+  else if (['frogs', 'tide', 'purl', 'proof'].includes(id)) root.S88Unruly.mount(container, id, host); // (ui/unruly.js)
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);

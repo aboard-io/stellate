@@ -27,7 +27,7 @@ const SHAPE = {
   id: { must: true, ...text(3, 80), about: 'its path in the records folder' },
   title: { must: true, ...text(2, 40), about: 'the name at the top of the page' },
   sentence: { must: true, ...text(12, 110), about: 'what it is, in one plain sentence' },
-  sound: { must: true, ...text(5, 80), about: 'what plays it: patches:NAME or models:NAME of the library, or page:NAME, a drawing' },
+  sound: { must: true, ...text(5, 80), about: 'what plays it: patches:NAME or models:NAME of the library, racks:NAME, an instrument that is one module, or page:NAME, a drawing' },
   also: { is: 'list', about: 'the other sounds of the library that this record speaks for' },
   set: { is: 'settings', about: 'where the record stands, if not where the source does' },
   chain: { must: true, is: 'chain', about: 'what makes the sound, what shapes it, where it stands' },

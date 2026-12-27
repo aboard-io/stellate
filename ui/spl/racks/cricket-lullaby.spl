@@ -1,0 +1,12 @@
+# CRICKET LULLABY: One saw, one square, the filter nearly shut and the battery fresh.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cricket-lullaby.spl
+# @icon T_OSC
+# @title Cricket Lullaby
+# @about It can be gentle, if it has to.
+use "monos"
+
+track.select t=1
+cricket(rack("CRICKET LULLABY"), {battery: 1, vol1: 0.45, vol2: 0.35, foot2: 2, cutoff: 500, peak: 0.3, env: 0.15, attack2: 0.02, decay2: 1.2, sustain2: 0.3, release2: 0.5, lfo_wave: 0, pitch_lfo: 0.06, rate: 4.6})
+patch.value key="gain" value=0.70
+pattern.len value=16
+note.add notes=acid(60, "0 . 4 . 7 . 4 . 9 . 7 . 4 . 2 .")

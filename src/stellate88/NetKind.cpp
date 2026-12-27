@@ -284,7 +284,7 @@ static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value,
 
 graph::Runtime* runOf(const St& S) { return !S.dead && S.v != nullptr && S.v->gen == S.gen ? S.v->run.get() : nullptr; }
 graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
-    graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
+    graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.over = c.over; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
     k.song = { c.beat, c.pace / 60 / c.sr, c.bpm, c.running };
     k.knob[0] = c.pos; k.knob[1] = c.posY; k.knob[2] = c.posZ;
     for (int i = 0; i < 12; ++i) k.knob[3 + i] = c.rack ? clip(c.rack[i] / 100, 0, 1) : .5f;

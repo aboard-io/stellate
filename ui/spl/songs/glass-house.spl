@@ -1,0 +1,115 @@
+# GLASS HOUSE: D dorian at 88, the Sextant and nothing else (docs/SEXTANT.md). Eight of them, six operators each: two keyboards, a bell,
+# a bass, a meadow of strings, and for a drummer a cellar door, a wet snare and a tray of cutlery. The bass walks down D C B A under
+# chords that hardly move. No samples and no filters.
+# Run from an empty machine: node tools/spl.js ui/spl/songs/glass-house.spl ui/songs/glass-house.json
+use "songs"
+use "classics"
+
+# a track that wears a Sextant with one of its own sounds
+def glass(t, name, sound, at, level, pan, sends)
+  setup(t, 0, name, level, sends)
+  track.follow t=t value=0
+  sextant(rack(name), sound, at)
+  track.pan t=t value=pan
+end
+
+# notes as lists: [step, key, length, velocity]
+def rows(notes)
+  let out = []
+  for n in notes
+    push(out, note_at(n[0], n[1], n[2], n[3]))
+  end
+  return out
+end
+
+song.name value="GLASS HOUSE"
+song.bpm value=88
+song.key value=2
+song.scale value="DORIAN"
+song.swing value=56
+preset.load for="fx" slot=2 name="DRUM ROOM"
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
+tracks(8)
+
+let four = [[53, 57, 60, 64], [52, 55, 57, 60], [50, 55, 59, 62], [52, 57, 60, 65]]
+
+# ---- the chords, pushed ahead of the beat
+glass(0, "TRAM", "night-tram", {time: -0.2}, 74, -8, [16, 0, 16])
+let pushed = []
+for ch in four as b
+  for key in ch as i
+    push(pushed, [b * 16, key, 5, 92 - i * 4])
+    push(pushed, [b * 16 + 6, key, 3, 74])
+    if b % 2 == 1
+      push(pushed, [b * 16 + 11, key, 4, 82])
+    end
+  end
+end
+pattern("PUSHED", 64, rows(pushed))
+pattern.new
+let still = []
+for ch in four as b
+  for key in ch as i
+    push(still, [b * 16 + i, key, 15 - i, 78 + i * 3])
+  end
+end
+pattern("SPREAD", 64, rows(still))
+
+# ---- the tune: a bell that says little, then twice as much
+glass(1, "BELL", "harbour-bell", {time: -0.35}, 66, 12, [34, 0, 30])
+pattern("CALL", 64, rows([[4, 81, 6, 96], [12, 79, 4, 80], [18, 76, 10, 92], [36, 74, 4, 84], [40, 79, 8, 96], [52, 76, 10, 86]]))
+pattern.new
+pattern("ANSWER", 64, rows([[4, 81, 3, 100], [7, 84, 3, 88], [10, 81, 2, 80], [12, 79, 4, 90], [18, 76, 8, 96], [27, 74, 2, 76], [29, 76, 3, 84],
+  [34, 83, 4, 98], [38, 79, 6, 88], [46, 81, 2, 78], [50, 84, 4, 100], [55, 81, 3, 86], [59, 76, 5, 80]]))
+
+# ---- the bass goes down a step a bar
+glass(2, "BOOT", "rubber-boot", {}, 100, 0, [0, 0, 0])
+let walk = []
+for root in [38, 36, 35, 33] as b
+  push(walk, [b * 16, root, 3, 112])
+  push(walk, [b * 16 + 6, root, 1.5, 88])
+  push(walk, [b * 16 + 10, root + 12, 1, 80])
+  push(walk, [b * 16 + 11, root, 3, 100])
+end
+push(walk, [62, 36, 2, 90])
+pattern("DOWN", 64, rows(walk))
+
+glass(3, "MEADOW", "wide-meadow", {time: -0.2}, 58, 0, [0, 0, 34])
+let wide = []
+for ch in four as b
+  push(wide, [b * 16, ch[0] + 12, 16, 70])
+  push(wide, [b * 16, ch[2] + 12, 16, 64])
+end
+pattern("WIDE", 64, rows(wide))
+
+# ---- a thumb on tin: three against the four
+glass(4, "THUMB", "thumb-tin", {}, 74, 26, [26, 0, 14])
+let tin = []
+for s in range(0, 21)
+  let ch = four[floor(s * 3 / 16)]
+  push(tin, [s * 3, ch[[0, 2, 1, 3][s % 4]] + 12, 2, [92, 74, 74, 74][s % 4]])
+end
+pattern("THREES", 64, rows(tin))
+
+# ---- the drummer
+glass(5, "DOOR", "cellar-door", {}, 86, 0, [0, 0, 6])
+pattern("SHUT", 32, rows([[0, 36, 3, 118], [7, 36, 2, 92], [10, 36, 3, 110], [16, 36, 3, 118], [26, 36, 3, 108], [29, 36, 2, 84]]))
+glass(6, "WET", "wet-snare", {}, 70, 4, [6, 0, 18])
+pattern("BACKBEAT", 32, rows([[4, 60, 2, 108], [12, 60, 2, 112], [20, 60, 2, 108], [28, 60, 2, 114], [31, 60, 1, 60]]))
+glass(7, "TRAY", "cutlery-tray", {}, 62, -24, [10, 0, 8])
+let tray = []
+for s in range(0, 16)
+  push(tray, [s * 2, [72, 72, 72, 77][s % 4], 1, [62, 88][s % 2]])
+end
+pattern("RATTLE", 32, rows(tray))
+
+#                   TRAM BELL BOOT MEADOW THUMB DOOR WET TRAY
+part(0, "MORNING", 4,  [1, -1, -1, 0, -1, -1, -1, -1])
+part(1, "BELL", 4,     [1, 0, -1, 0, -1, -1, -1, 0])
+part(2, "WORK", 8,     [0, 0, 0, -1, -1, 0, 0, 0])
+part(3, "FULL", 8,     [0, 1, 0, 0, 0, 0, 0, 0])
+part(4, "GLASS", 4,    [-1, 0, -1, 0, 0, -1, -1, -1])
+part(5, "AGAIN", 8,    [0, 1, 0, 0, 0, 0, 0, 0])
+part(6, "DUSK", 4,     [1, 0, 0, 0, -1, -1, -1, -1])
+section.select k=0
+say "GLASS HOUSE: " + len(song.sections) + " SECTIONS"

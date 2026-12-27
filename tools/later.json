@@ -47,6 +47,11 @@
   [
    "os/core/tabletop.js",
    "os/app/tabletop.js"
+  ],
+  [
+   "synthbook-monos.js",
+   "synthbook-drums.js",
+   "synthbook-pages.js"
   ]
  ],
  "fine": {
@@ -63,6 +68,7 @@
   "S88C.need": "the index has them",
   "S88C.about": "the index says who has some",
   "S88LabStore.define": "the index has them",
+  "S88SeqKit.define": "the index has them",
   "S88Hosts.define": "the index has them",
   "S88L10n.t": "words",
   "S88L10n.table": "words",
@@ -97,6 +103,8 @@
   "S88.midi": "it asks the one before it",
   "S88.onMidiSysex": "it matters only once the file has been used",
   "S88D.tableSets": "UNSURE",
+  "S88SynthbookMonos": "its own list, or its group's",
+  "S88SynthbookDrums": "its own list, or its group's",
   "S88Tabletop.loop": "its own list, or its group's",
   "S88.band.studies": "not its doing",
   "S88App.labCommands": "commands: the index has them",

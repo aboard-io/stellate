@@ -1,0 +1,137 @@
+{
+  "id": "synth/analog/cricket",
+  "title": "Cricket",
+  "sentence": "Two oscillators that count, through a filter of logic chips, on one battery.",
+  "sound": "page:cricket",
+  "chain": {
+    "makes": "Two counters. Their saw is a stair of sixteen steps.",
+    "shapes": "A filter made of chips that were meant for logic. It bends at once, and more as the battery goes down.",
+    "stands": "One voice, dry, in the middle."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C4"
+    ],
+    "how": "Play it a little too hard. It has nothing to lose."
+  },
+  "question": "Is that the note that you hear, or the machine giving up?",
+  "defines": [
+    {
+      "what": "A filter that rasps",
+      "listen": "A hump sits in the middle of the note and buzzes. The chips are driven as far as their rails.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 1
+      },
+      "then": "The filter is out of the way. The stairs are heard as they are, bright and thin.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "An envelope that hops",
+      "listen": "Each note begins with a chirp. The filter leaps and comes down again.",
+      "on": "shapes",
+      "remove": {
+        "env": 0
+      },
+      "then": "The hop is gone. The note begins as it goes on.",
+      "measure": {
+        "name": "change",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A second counter underneath",
+      "listen": "A square goes along an octave lower. The first is a rasp, and this is what it rasps against.",
+      "on": "makes",
+      "remove": {
+        "level2": 0
+      },
+      "then": "The first is alone. It is small, and it could be a toy.",
+      "measure": {
+        "name": "partial",
+        "of": 0.5,
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Flat",
+      "say": "The battery is nearly out.",
+      "set": {
+        "battery": 0,
+        "level2": 1
+      }
+    },
+    {
+      "name": "Up on the fast file",
+      "say": "The first oscillator goes up two octaves.",
+      "set": {
+        "file": 1
+      }
+    },
+    {
+      "name": "Only noise",
+      "say": "Noise through the peak.",
+      "set": {
+        "noise": 1,
+        "peak": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/snapper",
+      "why": "the other one that bites"
+    },
+    {
+      "to": "synth/analog/basement",
+      "why": "a counter in the cellar only"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Adrian Wagner and Chris Huggett founded Electronic Dream Plant in 1977 to make an instrument that cost little. The Wasp came out in 1978 at 199 pounds.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It had oscillators that were partly digital, a filter that was not, and a small speaker of its own.",
+        "sure": "told",
+        "from": [
+          1,
+          2
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "Electronic Dream Plant",
+        "year": 2026,
+        "where": "en.wikipedia.org"
+      },
+      {
+        "by": "Sound On Sound",
+        "title": "EDP Wasp",
+        "year": 2026,
+        "where": "soundonsound.com"
+      },
+      {
+        "by": "Reverb",
+        "title": "A History of Electronic Dream Plant",
+        "year": 2026,
+        "where": "reverb.com"
+      }
+    ],
+    "inferred": "The stair of sixteen steps and the battery that runs down are ours: we found nothing certain about how the old one made its saw. The pages named were read only as summaries from a search, not opened."
+  }
+}

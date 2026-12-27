@@ -1,0 +1,12 @@
+# BELLWETHER VESPER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/bellwether-vesper.spl
+# @icon T_OSC
+# @title Bellwether Vesper
+# @about A church bell: a low hum, a strike that is not its pitch, and a long ring.
+use "complex"
+
+track.select t=1
+bellwether(rack("BELLWETHER VESPER"), {cross: 0.95, timbre: 0.1, west: 0.15, west_ratio: 1.19, beat: 0.8, loose: 0.05, index: 0.5, ratio: 3.5, feedback: 0.04, bite: 1.6, rest: 0.18, attack: 0.001, decay: 4, sustain: 0, release: 6, ring: 14})
+patch.value key="gain" value=-5.20
+pattern.len value=64
+note.add notes=chords(48, [[0, 14, [0]], [16, 14, [-4]], [32, 14, [-2]], [48, 14, [-7]]])

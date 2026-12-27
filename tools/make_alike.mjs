@@ -11,10 +11,13 @@ import { fork } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url), ui = new URL('ui/', root), require = createRequire(import.meta.url);
 const FILE = new URL('presets/alike.json', ui), read = f => readFileSync(new URL(f, ui));
+// (S88_ENGINE_DIR: an engine built apart, as tests/headless.js takes it)
+const built = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(ui), 's88engine');
 const hash = (...of) => of.reduce((h, x) => h.update(x), createHash('sha256')).digest('base64url');
 const bytes = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 
@@ -22,11 +25,11 @@ const bytes = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 if (process.argv[2] === '--player') {
   for (const f of ['export-core.js', 'alike-ear.js', 'alike-worker.js']) await import(new URL(f, ui));
   const card = name => ({ name, json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}', buf: bytes(read('cards/' + name + '.bin')) });
-  const roms = { wasm: read('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
+  const roms = { wasm: readFileSync(built + '.wasm'), lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
     cards: ['vox-ml', 'singer', 'singer-man', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm',
       ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)].map(card) };
-  const gm = card('gm'), factory = require(fileURLToPath(new URL('s88engine.js', ui)));
+  const gm = card('gm'), factory = require(built + '.js');
   process.on('message', async job => {
     try {
       const heard = await globalThis.S88AlikeBench.play(factory, job.song.machine?.gm ? { ...roms, cards: [...roms.cards, gm] } : roms, job);
@@ -124,7 +127,7 @@ const text = file => '{\n' + Object.entries(file).map(([k, v]) => JSON.stringify
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] !== '--player') {
   const all = process.argv.includes('--all'), check = process.argv.includes('--check');
   const jobs = await jobsOf(await app()), Alike = window.S88Alike, wide = Alike.NAMES.length;
-  const ear = hash(...['alike-ear.js', 'alike-worker.js'].map(read)).slice(0, 8), engine = hash(read('s88engine.wasm')).slice(0, 8);
+  const ear = hash(...['alike-ear.js', 'alike-worker.js'].map(read)).slice(0, 8), engine = hash(readFileSync(built + '.wasm')).slice(0, 8);
   const old = existsSync(FILE) && !all ? JSON.parse(readFileSync(FILE)) : null, had = new Map();
   if (old) {
     const prints = Buffer.from(old.prints, 'base64'), louds = Buffer.from(old.louds, 'base64');

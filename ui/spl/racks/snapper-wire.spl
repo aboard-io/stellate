@@ -1,0 +1,12 @@
+# SNAPPER WIRE: Two narrow pulses with the high-pass well up: all edge.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/snapper-wire.spl
+# @icon T_OSC
+# @title Snapper Wire
+# @about Thin, bright and fast.
+use "monos"
+
+track.select t=1
+snapper(rack("SNAPPER WIRE"), {wave1: 2, width: 0.8, wave2: 2, foot1: 2, foot2: 2, freq2: 0.12, hp_cutoff: 900, hp_peak: 0.5, lp_cutoff: 7000, lp_peak: 0.3, lp_env: 0.1, decay: 0.2, sustain: 0.1, release: 0.12, drive: 0.3})
+patch.value key="gain" value=4.50
+pattern.len value=16
+note.add notes=acid(60, "0 7 12 7 3 7 10 7 0 7 12 7 5 8 12 8")

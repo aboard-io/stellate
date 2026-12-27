@@ -1,0 +1,135 @@
+{
+  "id": "synth/analog/snapper",
+  "title": "Snapper",
+  "sentence": "Two oscillators between two filters, one that bites from below and one from above.",
+  "sound": "page:snapper",
+  "chain": {
+    "makes": "Two oscillators, pushed hard into what comes next.",
+    "shapes": "A high-pass, then a low-pass, each with a peak that can sing. An envelope moves the upper one.",
+    "stands": "One voice, dry, in the middle."
+  },
+  "play": {
+    "keys": [
+      "C2",
+      "G2",
+      "C3"
+    ],
+    "how": "Move the two filters with two hands. The knobs matter more than the keys."
+  },
+  "question": "When the two filters come close, do you hear a note, or a mouth?",
+  "defines": [
+    {
+      "what": "A jaw from above",
+      "listen": "It is dark and close. The low-pass has taken the top away and left a hump at its edge.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 1
+      },
+      "then": "The upper jaw is wide open. The saw is all there, bright and plain.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "An envelope that opens the mouth",
+      "listen": "Each note begins with a snap. The upper filter jumps open and closes again.",
+      "on": "shapes",
+      "remove": {
+        "env": 0
+      },
+      "then": "The mouth stays where it is. The notes come out muffled, and all alike.",
+      "measure": {
+        "name": "band",
+        "of": [
+          2000,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A jaw from below",
+      "listen": "It is lean. The weight of the lowest partials is bitten off, so the bass has a shape and no belly.",
+      "on": "shapes",
+      "remove": {
+        "low": 0
+      },
+      "then": "The lower jaw drops away. The weight comes back, and the snarl is buried in it.",
+      "measure": {
+        "name": "ground",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Both singing",
+      "say": "Both peaks are all the way up.",
+      "set": {
+        "lowPeak": 1,
+        "res": 1
+      }
+    },
+    {
+      "name": "Rung",
+      "say": "The two oscillators are multiplied, a tritone apart.",
+      "set": {
+        "ring": 1,
+        "tune2": 0.75
+      }
+    },
+    {
+      "name": "Shut",
+      "say": "The jaws have passed each other. What is heard gets through the teeth.",
+      "set": {
+        "low": 0.8,
+        "cutoff": 0.3
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/basement",
+      "why": "one oscillator, and one filter"
+    },
+    {
+      "to": "synth/analog/tb303",
+      "why": "one jaw, and it never lets go"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Fumio Mieda led the work at Korg on a small synthesizer that many could buy. The MS-20 came out in 1978, with a high-pass and a low-pass filter in a row, each with a peak of its own.",
+        "sure": "told",
+        "from": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "The two peaks are said to have been meant as the two that make a vowel.",
+        "sure": "told",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia",
+        "title": "Korg MS-20",
+        "year": 2026,
+        "where": "en.wikipedia.org"
+      },
+      {
+        "by": "Perfect Circuit",
+        "title": "History of the Korg MS Series",
+        "year": 2026,
+        "where": "perfectcircuit.com"
+      }
+    ],
+    "inferred": "The filters are worked out from the published plan of the circuit. How far the diodes give way was chosen. No machine was measured. The pages named were read only as summaries from a search, not opened."
+  }
+}

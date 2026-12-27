@@ -21,18 +21,23 @@ function read(pat, voices) {
 const accented = (pat, s) => { const here = pat.notes.filter(q => q.s === s); return here.length > 0 && here.every(q => q.a); };
 // ======================================================================= the steps, drawn
 /** what is set on a panel and is no part of the song: the voice in hand, the page, accents on steps with nothing on them yet. Each machine's own */
-const states = new Map(), stateOf = o => { const k = o.track + '|' + (o.unit || ''); let q = states.get(k); if (!q) states.set(k, q = { voice: 0, page: 0, wait: new Set(), seen: null, drawn: '' }); return q; };
+const states = new Map(), stateOf = o => { const k = o.track + '|' + (o.unit || ''); let q = states.get(k); if (!q) states.set(k, q = { voice: 0, page: 0, mode: 'hit', struck: null, wait: new Set(), seen: null, drawn: '' }); return q; };
 const RT = () => root.S88RackTracks, inner = o => !!o.unit && !o.tr && o.unit !== RT().front(M().song, o.track);
 /** the machine's own track, as it is anywhere */
 const trackOf = o => o.tr || (o.unit ? RT().seen(M().song, o.track, o.unit) : M().song).tracks[o.track];
 const pattern = o => { const tr = trackOf(o), p = clamp(tr.cur || 0, 0, tr.patterns.length - 1); return { tr, p, pat: tr.patterns[p] }; };
 /** the same beat, whatever else of the track has changed */
-const still = (a, b) => a === b || !!a && !!b && a.notes === b.notes && a.len === b.len && a.name === b.name;
+const still = (a, b) => a === b || !!a && !!b && a.notes === b.notes && a.lanes === b.lanes && a.len === b.len && a.name === b.name;
 /** a command on the machine, and on the pattern shown here. Which pattern plays, and how long it is, is everybody's in the rack */
 const run = (o, id, args, how) => { const at = { at: { track: o.track, pattern: pattern(o).p } }; return inner(o) && !/^pattern\./.test(id) ? root.S88C.exec('rack.inside', { name: o.name, run: id, args }, { ...how, ...at }) : root.S88C.exec(id, args, { ...how, ...at }); };
 const word = (t, x, y, o = {}) => root.S88ClassicLine.word(t, x, y, o), button = o => root.S88ClassicLine.button(o);
+// ---- what a press does to a step: the hit itself, its accent, how likely it is, how often it is struck, its own tune (ui/os/app/drum-steps.js)
+const MODES = ['hit', 'accent', 'chance', 'roll', 'tune'], msg = (k, a) => root.S88L10n.t(k, a), modeWord = m => msg('drum-mode-' + m), tuneOf = (pat, k, s) => (k < 0 ? 0 : root.S88App.drumSteps.tuneOf(pat, k, s)), signed = v => (v > 0 ? '+' : '') + v;
+/** what a step has besides its hit, in words for its name and in signs for its key */
+const extras = (pat, k, i, q) => { if (!q) return []; const t = tuneOf(pat, k, i), n = q.was; return [n.f ? 'FLAM' : '', q.r > 1 ? '×' + q.r : '', n.p < 100 ? n.p + '%' : '', t ? signed(t) : ''].filter(Boolean); };
 /** o: {track, machine, order (the voices as the panel has them), x, y, left, col, row, colours: [four], ink: {on, accent, off, beat}, caps: {on, off}, shape} */
 function lane(o) {
+  if (o.fold) return root.S88DrumBench.steps(o);
   const state = stateOf(o), { tr, p, pat } = pattern(o), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = [], over = [], glass = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
   const from = state.page * PER, col = o.col, L = o.left, row = o.row, order = o.order, wT = 14, wH = order.length * row + 6, yL = wT + wH + 12, yS = yL + 16;
   // the window: every voice of these sixteen steps
@@ -43,14 +48,14 @@ function lane(o) {
     for (let c = 0; c < PER && from + c < pat.len; ++c) { const s = all[k][from + c], x = L + c * col, w = col - 5; marks += `<rect x="${px(x + 2.5)}" y="${px(y + 1.4)}" width="${px(s && s.a ? w : s ? w * 0.72 : 2.4)}" height="${px(row - 2.8)}" rx="1" class="${s ? s.a ? 'is-hard' : 'is-on' : 'is-off'}${c % 4 ? '' : ' is-beat'}"/>`; }
   });
   out.push(`<div class="cl-plate cl-inset cl-window ${PT().metal('satin')}" style="left:${L - 36}px;top:${wT}px;width:${PER * col + 42}px;height:${wH}px;${PT().plate(o.glass || '#131417', 4, 'satin')}"></div>`);
-  out.push(`<svg class="cl-map" data-cl-map aria-hidden="true" style="top:0;left:0;width:${L + PER * col + 6}px;height:${wT + wH}px"><rect class="cl-head" data-cl-head x="0" y="${wT + 1}" width="${col}" height="${wH - 2}" visibility="hidden"/>${marks}</svg>`);
+  out.push(`<svg class="cl-map" data-cl-map aria-hidden="true" style="top:0;left:0;width:${L + PER * col + 6}px;height:${wT + wH}px;clip-path:inset(0 0 0 ${L - 36}px)"><rect class="cl-head" data-cl-head x="0" y="${wT + 1}" width="${col}" height="${wH - 2}" visibility="hidden"/>${marks}</svg>`);
   // the sixteen
   const V0 = state.voice === ACCENT ? null : V[state.voice], mine = V0 ? all[state.voice] : null, name = V0 ? V0[0] : 'ACCENT';
   for (let c = 0; c < PER; ++c) {
     const i = from + c, x = L + c * col, mid = x + col / 2, there = i < pat.len, on = there && (mine ? !!mine[i] : accented(pat, i) || state.wait.has(i)), hard = !!(mine && mine[i] && mine[i].a), cap = o.colours[Math.floor(c / 4) % 4];
     out.push(`<i class="pt-lamp cl-run${on ? ' is-lit' : ''}" data-cl-lamp="${i}" data-on="${on ? 1 : 0}" style="left:${px(mid - 5)}px;top:${yL}px;--v:${on ? 0.8 : 0};${PT().lamp('#ff2a1a')}" aria-hidden="true"></i>`);
-    out.push(`<button type="button" class="cl-pad${o.tile ? ' is-tile' : ''}${on ? ' is-on' : ''}" data-cl-step="${i}" aria-pressed="${on}" aria-label="${esc(`${name} step ${i + 1}${hard ? ', accented' : ''}`)}"${there ? '' : ' disabled'} style="left:${px(mid - (o.tile ? 29 : 17))}px;top:${yS + (o.tile ? 2 : 0)}px;--cap:${cap};--pt-at:${PT().ink(o.tile ? 'cl-tile' : 'cl-pad', cap)}"></button>`);
-    if (mine && mine[i] && mine[i].was.f) over.push(word('FLAM', mid, yS + 25, { size: 4.4 })); else if (mine && mine[i] && mine[i].r > 1) over.push(word('×' + mine[i].r, mid, yS + 24, { size: 4.6 }));
+    out.push(`<button type="button" class="cl-pad${o.tile ? ' is-tile' : ''}${on ? ' is-on' : ''}" data-cl-step="${i}" aria-pressed="${on}" aria-label="${esc([`${name} step ${i + 1}`, hard ? 'accented' : '', ...(mine ? extras(pat, state.voice, i, mine[i]) : [])].filter(Boolean).join(', '))}"${there ? '' : ' disabled'} style="left:${px(mid - (o.tile ? 29 : 17))}px;top:${yS + (o.tile ? 2 : 0)}px;--cap:${cap};--pt-at:${PT().ink(o.tile ? 'cl-tile' : 'cl-pad', cap)}"></button>`);
+    if (mine) { const l = extras(pat, state.voice, i, mine[i]); l.forEach((t, j) => over.push(word(t, mid, yS + 25 + (j - (l.length - 1) / 2) * 7.4, { size: l.length > 2 ? 3.8 : 4.4 }))); }
     ink.push(word(String(i + 1), mid, yS + 56, { size: 5 }));
   }
   if (from + PER > pat.len) ink.push(`<path class="cl-end" d="M${L + (pat.len - from) * col},${yL}V${yS + 50}"/>`);
@@ -63,12 +68,13 @@ function lane(o) {
   small(X - 4, wT + 78, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: 'The next sixteen', off: pages < 2 });
   small(X - 4, wT + 106, 'data-cl-do="clear"', 'CLEAR', 'Clear ' + name, { tip: 'Clears ' + name + ' from the pattern' });
   if (o.flam) small(X - 4, wT + 134, 'data-cl-do="flam"', 'FLAM', 'Flam', { press: !!state.flam, on: !!state.flam, cap: state.flam ? o.caps.on : o.caps.off, tip: 'A step pressed now is struck twice, FLAM apart' });
+  MODES.forEach((m, i) => small(X + 104, wT + 2 + i * 27, `data-cl-mode="${m}"`, modeWord(m).toUpperCase(), modeWord(m), { press: state.mode === m, on: state.mode === m, cap: state.mode === m ? o.caps.on : o.caps.off, tip: msg('drum-mode-' + m + '-tip') }));
   ink.push(word(name, L - 44, yS + 24, { anchor: 'end', size: 7 })); ink.push(word('STEPS', L - 44, yS + 36, { anchor: 'end', size: 4.6 }));
   const lit = `--on:${o.ink.on};--hard:${o.ink.accent};--off:${o.ink.off};`;
   return `<div class="cl-lane cl-drums" style="left:${o.x}px;top:${o.y}px;width:${L + PER * col + 10}px;height:${yS + 62}px;${lit}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg><svg class="pt-ink cl-glass" aria-hidden="true">${glass.join('')}</svg>${over.length ? `<svg class="pt-ink cl-over" aria-hidden="true">${over.join('')}</svg>` : ''}</div>`;
 }
 const playing = () => !!(M().status && M().status.transport && M().status.transport.playing);
-const strike = (o, k, vel = 100) => { if (M().start) M().start(); const n = KEY + k, t = o.track, own = f => (inner(o) ? RT().aim(t, o.unit, f) : f()); own(() => M().noteOn(t, n, vel)); setTimeout(() => own(() => M().noteOff(t, n)), 60); };
+const strike = (o, k, vel = 100) => { stateOf(o).struck = { k, at: performance.now(), v: vel }; if (M().start) M().start(); const n = KEY + k, t = o.track, own = f => (inner(o) ? RT().aim(t, o.unit, f) : f()); own(() => M().noteOn(t, n, vel)); setTimeout(() => own(() => M().noteOff(t, n)), 60); };
 
 function bind(el, o) {
   const box = el.querySelector('.cl-lane'); if (!box) return; const state = stateOf(o), map = box.querySelector('[data-cl-map]');
@@ -91,14 +97,32 @@ function bind(el, o) {
   };
   box.addEventListener('pointerdown', ev => {
     const b = ev.target.closest('[data-cl-step]');
-    if (b && !b.disabled) { b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: state.voice, s: +d.dataset.clStep }; }); return; }
-    if (map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
+    if (b && !b.disabled) { b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: state.voice, s: +d.dataset.clStep }; }); return; }
+    if (map && map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
   });
+  /** a press while one of the other hands is in hand: a hit is put in where there is none, and all of it is one step back */
+  const work = (s, ev) => {
+    const k = state.voice, had = isHit(k, s), merge = 'step ' + o.track + ' ' + (o.unit || '') + ' ' + Date.now(), now = () => read(pattern(o).pat, M().padsOf(pattern(o).tr))[k][s];
+    if (!had) set(k, s, true, merge); const n = now(); if (!n) return;
+    const put = more => run(o, 'drum.step', { pad: k, s, ...more }, { label: modeWord(state.mode), merge });
+    if (state.mode === 'accent') { if (had || !n.a) run(o, 'drum.accent', { pad: k, s }, { label: 'ACCENT', merge }); }
+    else if (state.mode === 'chance') put({ p: [75, 50, 25].find(p => p < n.was.p) || 100 });
+    else if (state.mode === 'roll') put({ r: n.r % 4 + 1 });
+    else if (state.mode === 'tune' && ev) { // (pulled: seven px a semitone, and what it is said over the key)
+      const pad = ev.target.closest('[data-cl-step]'), was = tuneOf(pattern(o).pat, k, s), y = ev.clientY, z = pad.getBoundingClientRect().height / pad.offsetHeight, say = document.createElement('b'); let at = was;
+      say.className = 'cl-said'; say.style.left = pad.offsetLeft + pad.offsetWidth / 2 + 'px'; say.style.top = pad.offsetTop + 'px'; say.textContent = signed(was); box.append(say);
+      const move = e => { const v = clamp(was + Math.round((y - e.clientY) / z / 7), -24, 24); if (v === at) return; at = v; say.textContent = signed(v); run(o, 'drum.tune', { pad: k, s, semis: v }, { label: modeWord('tune'), merge }); }, up = () => { for (const [q, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', up]]) document.removeEventListener(q, f); say.remove(); if (!playing()) strike(o, k); redraw(); };
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); return;
+    }
+    redraw();
+  };
+  const isHit = (k, s) => !!read(pattern(o).pat, M().padsOf(pattern(o).tr))[k][s], other = () => state.mode !== 'hit' && state.voice !== ACCENT;
   /** one voice's step accented by itself */
   const one = s => { const { tr, pat } = pattern(o), k = state.voice, now = k !== ACCENT && read(pat, M().padsOf(tr))[k][s]; if (!now) return; run(o, 'drum.accent', { pad: k, s }, { label: 'ACCENT' }); redraw(); };
   const pick = o.pick = k => { state.voice = k; if (k !== ACCENT && !playing()) strike(o, k); redraw(); };
   box.addEventListener('click', ev => {
-    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.clStep != null) { if (ev.detail === 0) { const s = +d.clStep; set(state.voice, s, !isOn(state.voice, s)); redraw(); } return; }
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.clStep != null) { if (ev.detail === 0) { const s = +d.clStep; if (other()) { work(s); return; } set(state.voice, s, !isOn(state.voice, s)); redraw(); } return; }
+    if (d.clMode) { state.mode = d.clMode; redraw(); return; }
     const { tr, p, pat } = pattern(o), go = i => { run(o, 'pattern.launch', { i }); state.page = 0; };
     switch (d.clDo) {
       case 'pat-': go(p - 1); break; case 'pat+': go(p + 1); break;
@@ -114,6 +138,7 @@ function bind(el, o) {
   box.addEventListener('keydown', ev => {
     const b = ev.target.closest('[data-cl-step]'); if (!b || ev.metaKey || ev.ctrlKey || ev.altKey) return; const s = +b.dataset.clStep;
     if (ev.key === 'a') one(s); else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { const q = box.querySelector(`[data-cl-step="${s + (ev.key === 'ArrowRight' ? 1 : -1)}"]`); if (q && !q.disabled) q.focus({ preventScroll: true }); }
+    else if (state.mode === 'tune' && state.voice !== ACCENT && /^Arrow(Up|Down)$/.test(ev.key)) { const k = state.voice; run(o, 'drum.tune', { pad: k, s, semis: clamp(tuneOf(pattern(o).pat, k, s) + (ev.key === 'ArrowUp' ? 1 : -1), -24, 24) }, { label: modeWord('tune'), merge: 'tune ' + o.track + ' ' + (o.unit || '') + ' ' + k + ' ' + s }); redraw(); }
     else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { const all = [ACCENT, ...o.order], i = all.indexOf(state.voice); state.voice = all[(i + (ev.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]; redraw(); } else return;
     ev.preventDefault(); ev.stopImmediatePropagation();
   }, true);
@@ -126,7 +151,7 @@ function tick(el, o) {
   if (!still(pat, state.seen) && !el.querySelector('.cl-drums:active')) { state.seen = pat; o.redraw(); }
   if (step >= 0 && Math.floor(step / PER) !== state.page && !el.querySelector('.cl-lane').contains(document.activeElement) && !el.querySelector('.cl-drums:active')) { state.page = Math.floor(step / PER); o.redraw(); }
   const box = el.querySelector('.cl-lane'); if (o.lit === step && o.box === box) return; o.lit = step; o.box = box; const head = box.querySelector('[data-cl-head]'), c = step - state.page * PER;
-  head.setAttribute('visibility', step >= 0 && c >= 0 && c < PER ? 'visible' : 'hidden'); head.setAttribute('x', o.left + c * o.col);
+  if (head) { head.setAttribute('visibility', step >= 0 && c >= 0 && c < PER ? 'visible' : 'hidden'); head.setAttribute('x', o.left + c * o.col); }
   box.querySelectorAll('[data-cl-lamp]').forEach(l => { const on = (l.dataset.on === '1') !== (Number(l.dataset.clLamp) === step); l.classList.toggle('is-lit', on); l.style.setProperty('--v', on ? 0.8 : 0); }); // (the step that plays turns its lamp over)
 }
 
@@ -136,5 +161,5 @@ const params = o => DM().params(trackOf(o)), knobs = o => params(o).map(p => ({ 
 const shown = { dial: k => ({ min: k.p.min, max: k.p.max, scale: 1, step: 0.1, unit: '', key: k.p.key }), reading: (v, q) => (SAYS[q.key] ? SAYS[q.key](v) : (Math.round(v * 10) / 10).toFixed(1)) };
 /** a knob of it turned: O the machine's place */
 const turn = (o, key, value) => run(o, 'track.knob', { t: o.track, key, value }, { label: key.replace('.', ' '), merge: 'drums ' + o.track + ' ' + (o.unit || '') + ' ' + key });
-root.S88ClassicDrums = { read, accented, lane, bind, tick, voices, stateOf, trackOf, params, knobs, shown, turn, run, ACCENT };
+root.S88ClassicDrums = { MODES, modeWord, extras, pattern, playing, PER, read, accented, lane, bind, tick, voices, stateOf, trackOf, params, knobs, shown, turn, run, ACCENT };
 })(typeof window !== 'undefined' ? window : globalThis);

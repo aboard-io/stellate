@@ -1,0 +1,12 @@
+# PROMENADE ORGANIST
+# Run from an empty machine: node tools/spl.js ui/spl/racks/promenade-organist.spl
+# @icon T_OSC
+# @title Promenade Organist
+# @about The bandstand organ, played by the one who also takes the money.
+use "classics"
+
+track.select t=1
+promenade(rack("PROMENADE ORGANIST"), {saw: 0, pulse: 1, width: 0.5, sub: 0.7, cutoff: 1700, resonance: 0.12, env_amount: 0.12, attack: 0.002, decay: 0.06, sustain: 0.8, let_go: 0.05, gate: 0, walkers: 2, late: 2.4, stride: 1.2, pace: 5.6, fidget: 0.05, company: 0.9, touch: 0})
+patch.value key="gain" value=-9.30
+pattern.len value=32
+note.add notes=chords(60, [[0, 2, [-12]], [2, 1, [0, 4, 7]], [4, 2, [-17]], [6, 1, [0, 4, 7]], [8, 2, [-12]], [10, 1, [2, 5, 7]], [12, 2, [-17]], [14, 1, [2, 5, 7]], [16, 2, [-10]], [18, 1, [2, 5, 9]], [20, 2, [-15]], [22, 1, [2, 5, 9]], [24, 2, [-17]], [26, 1, [2, 5, 11]], [28, 2, [-13]], [30, 1, [2, 7, 11]]])

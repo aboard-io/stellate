@@ -48,6 +48,20 @@ struct Alg { uint8_t mods[6]; uint8_t out; int8_t fbFrom, fbTo; };
 extern const Alg ALGS6[32];
 extern const Alg ALGS4[8];
 
+// what a voice of FM6 is told beside its 155 numbers (UnitSextant.cpp), all of it nothing at nothing: an algorithm of
+// one's own, where any operator may bend any other (one that is not numbered above it is heard a sample late, so a ring
+// of them can sing), and what the cords bring
+struct Moves {
+    const Alg* alg = nullptr;   // null: the voice's own number, 1 to 32
+    bool smooth = false;        // a smooth sine and no converter
+    float bright = 0;           // on every modulator's output level, in its 0..99
+    float time = 0;             // on every rate, in its 0..99: longer above nothing
+    float feed = 0;             // on the feedback, in its 0..7
+    float stretch = 0;          // on every modulator's pitch, in octaves (one that is fixed stays)
+    float wheel = 0;            // the LFO's vibrato, in octaves either way, whatever the voice has of its own
+    float* taps = nullptr;      // six: what each operator gives, operator 1 first
+};
+
 // the INIT voices: one sine at the note, the rest silent (a new FM6 or FM4 operator's)
 extern const uint8_t INIT6[LEN6];
 extern const uint8_t INIT4[LEN4];
