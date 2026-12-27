@@ -1013,7 +1013,6 @@ Each of these writes what the song already keeps: lanes, routes, sections or a s
 | `lfo.record`, `lfo.wander` | an LFO's shape | a sound path routed to the LFO's SHAPE at 100 |
 | `chip.place`, `chip.record`, `chip.wander` | the chip's three cube registers | their ticks |
 | `insert.path`, `insert.wander`, `insert.lay` | an effect's three settings | the lanes INSERT n P1..P16 of the current pattern, one round a pattern |
-| `mix.path`, `mix.wander` | pan, level, send A | the track's lanes |
 | `place.path`, `place.orbit` | azimuth, distance, height | the pattern's three place lanes |
 | `rhythm.path` | density, syncopation, turn | a pattern's bars |
 | `prog.record`, `prog.wander`, `prog.lay`, `prog.keep` | the harmony cube | the chord sequence |

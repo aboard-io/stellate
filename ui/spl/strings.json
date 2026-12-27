@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9750,
+ "count": 10040,
  "strings": [
   {
    "id": "001698d357",
@@ -19492,13 +19492,6 @@
    "max": 180
   },
   {
-   "id": "4589594065",
-   "text": "BAND MIXER",
-   "at": [
-    "studios/bandstand-live:38 panel_col(title)"
-   ]
-  },
-  {
    "id": "45899cbc18",
    "text": "Write a short guitar pattern called a riff. Start the song with drums and bass so you can hear what the guitar adds when it comes in.",
    "at": [
@@ -20318,13 +20311,6 @@
    "at": [
     "studios/colour-layers:15 layering(goal)",
     "studios/voices-central-africa:14 leaving_only(goal)"
-   ]
-  },
-  {
-   "id": "489695aa62",
-   "text": "STAGE CUES & FORM",
-   "at": [
-    "studios/bandstand-live:17 panel_col(title)"
    ]
   },
   {
@@ -24667,13 +24653,6 @@
    ]
   },
   {
-   "id": "5860944245",
-   "text": "GROOVE",
-   "at": [
-    "studios/bandstand-live:26 pad_rect(label)"
-   ]
-  },
-  {
    "id": "586a31a27e",
    "text": "Choose a player, and show Follow: all play what that one plays.",
    "at": [
@@ -25918,13 +25897,6 @@
    "text": "The metres in use repeat a foot, or two feet in turn. Say yours aloud: is there something that comes back?",
    "at": [
     "studios/words-aruz:17 writing(recap)"
-   ]
-  },
-  {
-   "id": "5cca3041ec",
-   "text": "BAND CUES",
-   "at": [
-    "studios/bandstand-live:19 canvas_view(title)"
    ]
   },
   {
@@ -27213,16 +27185,6 @@
    "max": 40
   },
   {
-   "id": "6117fffa22",
-   "text": "SOUND STAGE · {state.cue}",
-   "at": [
-    "studios/bandstand-live:15 panel_col(title)"
-   ],
-   "vars": [
-    "state.cue"
-   ]
-  },
-  {
    "id": "611ce586ea",
    "text": "Look for an ending",
    "at": [
@@ -28230,14 +28192,6 @@
    "at": [
     "stellate-85/paper-robot:22 notes85(text)"
    ]
-  },
-  {
-   "id": "644045318e",
-   "text": "A bandstand for several players, with places on the stage, cues and a mixer",
-   "at": [
-    "studios/bandstand-live:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "64465f4219",
@@ -29996,13 +29950,6 @@
    "id": "6a395052c9",
    "text": "SPACE",
    "at": [
-    "studios/bandstand-live:23 track_knob(label)",
-    "studios/bandstand-live:24 track_knob(label)",
-    "studios/bandstand-live:29 track_knob(label)",
-    "studios/bandstand-live:34 track_knob(label)",
-    "studios/bandstand-live:39 track_knob(label)",
-    "studios/bandstand-live:44 track_knob(label)",
-    "studios/bandstand-live:47 track_knob(label)",
     "studios/chord-compass:33 track_knob(label)",
     "studios/chord-compass:55 track_knob(label)",
     "studios/chord-compass:72 track_knob(label)",
@@ -30450,15 +30397,6 @@
    "at": [
     "studios/sound-near:11 setting(goal)"
    ]
-  },
-  {
-   "id": "6b89280eef",
-   "text": "BANDSTAND LIVE",
-   "at": [
-    "studios/bandstand-live:1 @title",
-    "studios/bandstand-live:7 map:title"
-   ],
-   "max": 40
   },
   {
    "id": "6b8a1a0718",
@@ -33144,13 +33082,6 @@
    "text": "In between",
    "at": [
     "studios/voices-kotekan:19 singing(goal)"
-   ]
-  },
-  {
-   "id": "7534199c50",
-   "text": "SWELL",
-   "at": [
-    "studios/bandstand-live:20 pad_rect(label)"
    ]
   },
   {
@@ -39635,13 +39566,6 @@
     "instruments/magnetic-rain-plate:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "8c9c1767a6",
-   "text": "SPACE AUTOMATION",
-   "at": [
-    "studios/bandstand-live:39 panel_col(title)"
-   ]
   },
   {
    "id": "8c9f0b4da1",
@@ -62292,13 +62216,6 @@
    ]
   },
   {
-   "id": "dbc8742034",
-   "text": "CLOSE",
-   "at": [
-    "studios/bandstand-live:31 pad_rect(label)"
-   ]
-  },
-  {
    "id": "dbcc7baaca",
    "text": "Now they are 7 apart, and you hear two people. No other distance melts as an octave does.",
    "at": [
@@ -67701,10 +67618,6 @@
    "id": "edc5934c34",
    "text": "FILTER",
    "at": [
-    "studios/bandstand-live:22 track_knob(label)",
-    "studios/bandstand-live:28 track_knob(label)",
-    "studios/bandstand-live:33 track_knob(label)",
-    "studios/bandstand-live:48 track_knob(label)",
     "studios/chord-compass:32 track_knob(label)",
     "studios/chord-compass:55 track_knob(label)",
     "studios/chord-compass:65 track_knob(label)",

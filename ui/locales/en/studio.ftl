@@ -3795,7 +3795,6 @@ studio-labs-digital = Digital
 studio-labs-disc = Disc
 studio-labs-dnb-rig = DnB rig
 studio-labs-drone-lab = Drone Lab
-studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
 studio-labs-east-coast = East Coast
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
@@ -3822,7 +3821,6 @@ studio-labs-open-rack = Open rack
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
 studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
-studio-labs-player = { $name }, pan { $pan }, level { $level } percent
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
 studio-labs-racks = Racks
@@ -3835,7 +3833,6 @@ studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
 # Opens the text the rack is made of.
 studio-labs-script = Script
-studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
 # A string of a harp, by its note.
@@ -3844,7 +3841,6 @@ studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
 studio-labs-tape-table = Tape Table
 studio-labs-a-picture-and-what-is-done-to-it = A picture, and what is done to it: film, tears, bends. For the song’s video.
-studio-labs-the-bandstand = The Bandstand
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
@@ -3853,8 +3849,6 @@ studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
 studio-labs-west-200 = West 200
 studio-labs-west-vocoder = West vocoder
-studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
-
 ## Loop studio
 
 loop-studio-a-copy-of-this-section-to = A copy of this section, to change on its own
@@ -6806,4 +6800,45 @@ part-drop = Drop
 part-intro = Intro
 part-outro = Outro
 part-verse = Verse
-
+## The stage of the mixer (docs/BANDSTAND.md)
+stage-title = Stage
+stage-on = Stage
+stage-on-tip = Stand the sounds of the mix at places in one room. Left and right is their pan
+stage-bus = Whose sound
+stage-bus-tip = The stage of the whole song, or of one bus
+stage-whole = The whole song
+stage-no-bus = No such bus
+stage-size = Size
+stage-size-tip = How big the stage is: from the corner of a café to a cathedral
+stage-walls = Walls
+stage-walls-tip = How much the walls give back, and how long the room rings
+stage-ear = Listener
+stage-ear-tip = How far from the stage you listen
+stage-mix = Amount
+stage-mix-tip = How strongly the places are heard. At 0 each sound has its pan and nothing else
+stage-place = Put at a place
+stage-place-tip = Put a sound at a place: x from -100 left to 100 right, depth from 0 front to 100 back
+stage-depth = Depth
+stage-depth-tip = How far back { $name } stands: 0 is the front, 100 the back
+stage-leave = Take off the stage
+stage-leave-tip = The sound plays as it did before it stood there
+stage-preset = Places
+stage-preset-tip = Put everyone at places that suit a kind of band
+stage-no-preset = There are { $list }
+stage-no-strip = No such track, drum or bus
+stage-not-here = This bus does not go straight to the stage
+stage-notes-only = Its notes play another track, which has the sound
+stage-in-group = It stands where its bus stands
+stage-not-on = It is not on the stage
+stage-show = Who stands where, beside the strips
+stage-pan = Pan. It is also left and right on the stage
+stage-wide = { $value } m wide
+stage-places = Places
+stage-wings = Off the stage
+stage-wings-tip = Drag one onto the stage, or press it. Drag one here to take it off
+stage-floor = The stage. The arrow keys move a sound, Delete takes it off
+stage-at = { $name }: pan { $pan }, depth { $depth }
+stage-lane-size = Stage size
+stage-lane-walls = Stage walls
+stage-lane-ear = Stage listener
+stage-lane-mix = Stage amount

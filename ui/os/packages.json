@@ -455,6 +455,7 @@
     "mod.js",
     "desk.js",
     "mix.js",
+    "stage.js",
     "consoles.js",
     "sound.js",
     "voice.js",

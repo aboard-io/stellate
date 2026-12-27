@@ -1286,7 +1286,7 @@ function refineStudioFromIdea(rawIdea) {
     { re: /\bfifths?\b|\bcircle\b|\bchords?\b/, kind: 'fifths', label: 'FIFTHS', side: 'right' },
     { re: /\bvideo\b|\bvisual/, kind: 'video', label: 'VIDEO', side: 'right' },
     { re: /\bnote\b|\bpiano\b|\broll\b/, kind: 'note_editor', label: 'NOTE EDITOR', side: 'right' },
-    { re: /\bstage\b|\bbandstand\b/, kind: 'sound_stage', label: 'STAGE', side: 'right' },
+    { re: /\bstage\b/, kind: 'sound_stage', label: 'STAGE', side: 'right' },
     { re: /\bform\b|\bsections?\b|\bost\b/, kind: 'song_form', label: 'SONG FORM', side: 'bottom' },
   ];
   const leaves = flattenLeaves();
@@ -1471,7 +1471,6 @@ const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string,
   garden: { kind: 'rhythm_garden', title: 'RHYTHM GARDEN', color: 'mG' },
   storyboard: { kind: 'storyboard', title: 'STORYBOARD', color: 'mP' },
   pocket: { kind: 'pocket_play', title: 'POCKET PLAY', color: 'mO' },
-  bandstand: { kind: 'sound_stage', title: 'SOUND STAGE', color: 'mB' },
   jam: { kind: 'sound_stage', title: 'JAM STAGE', color: 'play' },
 });
 

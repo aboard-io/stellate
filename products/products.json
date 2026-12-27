@@ -90,7 +90,7 @@
       "tests/browser/fx-face.mjs", "tests/browser/fake-taps.mjs",
       "tools/make_fx_pictures.mjs", "tests/browser/fx-face-more.mjs", "tests/walnut-face.test.mjs",
       "ui/daw.*", "ui/controls-*", "tests/browser/controls.mjs", "ui/midi-knobs.js", "ui/mod-*", "ui/right-click.js",
-      "ui/track-studio.js", "tests/browser/midi-studios.mjs", "ui/daw-*", "ui/surface.*",
+      "ui/track-studio.js", "tests/browser/midi-studios.mjs", "ui/daw-*", "ui/surface.*", "docs/bandstand/**",
       "ui/surface-*", "docs/SURFACE.md", "docs/MOVE.md", "ui/browse.js", "ui/browse-hear.js", "ui/find-words.js", "tests/find-words.test.mjs", "tests/placing.test.mjs",
       "ui/home.js", "ui/kept-song.js", "tests/document-speed.test.mjs", "tools/serve.mjs", "ui/feedback*", "tools/feedback/**", "tests/feedback*", "ui/faults.*", "docs/FAULTS.md", "tests/faults.test.mjs", "tests/browser/faults.mjs", "ui/note-files.*", "ui/glitches.js", "tests/glitches.test.mjs",
       "tests/room-parts.test.mjs", "tests/browser/opening.mjs", "ui/chapter.js", "ui/finder.js", "ui/audition.js", "ui/room.html",

@@ -689,8 +689,6 @@ interface S88AppApi {
   modularRacks(): { id: string; title: string; icon: string; about: string }[];
   modularBuild(src: string): { src: string; hold: number } | null;
   modularModules(): S88AppApi['splModules'];
-  stageOwn(tr: Track): number[];
-  stageFront: { x(az: number): number; az(x: number): number };
   lfoPath(k: number, s?: Song): any;
   filterPath(s?: Song): any;
   formTake(s: Song, list: { i: number; bar: number | null }[]): Op[];

@@ -42,7 +42,7 @@ function studioBadge(id) {
   if (s === 'tape') return 'TAPE';
   if (s === 'melody') return 'MELODY';
   if (s === 'mix') return 'MIX';
-  if (['dub-cartridge', 'perform-desk', 'synth-drop-lab', 'harmony-lab', 'tonnetz-lattice', 'chord-compass', 'bandstand-live'].includes(s)) return 'SDK';
+  if (['dub-cartridge', 'perform-desk', 'synth-drop-lab', 'harmony-lab', 'tonnetz-lattice', 'chord-compass'].includes(s)) return 'SDK';
   if (['acid-line', 'breaks-resample', 'horns', 'piano-pedals', 'sing-a-line'].includes(s)) return 'RACK';
   return 'THEORY';
 }

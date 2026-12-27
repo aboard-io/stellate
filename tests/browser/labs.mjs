@@ -1,5 +1,5 @@
 // The labs: each opens with a picture and silent until PLAY, nothing passes a phone's edge, and the keyboard alone picks
-// a program, plays the grid, rides a route and moves a player.
+// a program, plays the grid and rides a route.
 import assert from 'node:assert/strict';
 import {chromium} from './site.mjs';
 import {room} from './room.mjs';
@@ -64,23 +64,12 @@ try {
   await p.getByText('Play grid').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.gen > 0, null, {timeout: 15000}); await p.getByText('Stop grid').click(); assert(await at(() => window.S88LabStore.state('life').gen > 0), 'it stays where it came to'); await p.getByText('Play grid').click();
   await open('subway'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops'); await p.getByRole('button', {name: 'Em, Lantern'}).focus(); await press('Enter'); assert.equal(await p.locator('.lab-route li').count(), 5);
 
-  // the bandstand moves the song's own track, one undo step a gesture
-  await open('bandstand'); const song = () => at(() => ({pan: window.S88.song.tracks[0].pan, level: window.S88.song.tracks[0].level})), from = await song();
-  await p.locator('.lab-band-p').first().focus(); await press('ArrowRight', 'ArrowRight', 'ArrowRight'); assert.equal((await song()).pan, from.pan + 15);
-  await p.waitForTimeout(700); const heldAt = await p.locator('.lab-band-p').first().getAttribute('aria-label'); await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
-  await p.waitForFunction(q => document.querySelector('.lab-band-p').getAttribute('aria-label') !== q, heldAt); // (the player follows at the next frame, and is taken hold of where it stands)
-
-  const box = await p.locator('.lab-band-p').first().boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2, floor = await p.locator('.lab-band').boundingBox();
-  await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + floor.width * 0.21, y, {steps: 8}); await p.mouse.up();
-  const moved = await song(); assert(Math.abs(moved.pan - from.pan - 50) <= 2, 'half way right is pan 50, not ' + moved.pan); assert(Math.abs(moved.level - from.level) < 2);
-  await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
-
   // the racks have addresses
   await open('racks'); await p.getByRole('radio', {name: 'West vocoder'}).click(); await p.getByText('Open rack').click(); await p.moved('rack:west-cabinet-vocoder'); await p.waitForSelector('.rk-mod');
 
   // a phone: nothing past the edge
   await p.setViewportSize({width: 390, height: 844});
-  for (const id of ['drone', 'visuals', 'life', 'subway', 'bandstand', 'racks']) {
+  for (const id of ['drone', 'visuals', 'life', 'subway', 'racks']) {
     await open(id);
     const out = await at(() => [...document.querySelectorAll('.lab *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && !e.closest('svg') && (r.right > innerWidth + 1 || r.left < -1); }).map(e => e.className || e.tagName).slice(0, 3));
     assert.deepEqual(out, [], id);

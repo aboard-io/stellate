@@ -56,14 +56,6 @@
 .lab-route li { display: grid; place-items: center; min-width: 44px; padding: 0 6px; height: 30px; border: var(--b1); border-radius: var(--r); font: 600 12px var(--sans); background: var(--surf); }
 .lab-route li.now { background: var(--pl-ink); color: #fff; }
 
-/* the bandstand */
-.lab-band { position: relative; height: clamp(342px, 60vh, 642px); border: var(--b1); border-radius: var(--r); background: var(--screen-bg); overflow: hidden; }
-.lab-band-floor { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lab-band-p { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; min-width: 64px; min-height: var(--tap); padding: 6px 12px; border-radius: 12px; border-bottom: 5px solid var(--c); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 14px var(--sans); cursor: grab; user-select: none; touch-action: none; }
-.lab-band-p small { font: 400 12px var(--sans); }
-.lab-band-p.is-muted { background: var(--rec); color: var(--ink); }
-.lab-band-p:hover, .lab-band-p:focus-visible { z-index: 2; }
-.lab-band-p:active { cursor: grabbing; z-index: 2; }
 .lab-fx { display: inline-flex; gap: 12px; flex-wrap: wrap; }
 
 @media (max-width: 1240px) { .lab-pick.ten { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

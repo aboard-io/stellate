@@ -16,5 +16,6 @@ export async function rooms(root) {
   for (const [k, p] of Object.entries(W.S88WestDistributorDsp.PRESETS)) put('west', k, p);
   W.S88ModelDDsp ?? require('./ui/model-d-dsp.js'); const D = W.S88ModelDDsp;
   for (const [k, p] of Object.entries(D.PRESETS)) put('model-d', k, { ...p, riff: D.DEMO_RIFFS[k] });
+  for (const [k, p] of Object.entries(W.S88App.stage.PRESETS)) put('stages', k, { name: msg('stage-preset-' + k), ...p });
   return out;
 }

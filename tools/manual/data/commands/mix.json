@@ -212,30 +212,6 @@
     "insert.add"
    ]
   },
-  "mix.path": {
-   "about": "Moves the selected track across the stage in each pass of its pattern. The movement is 3 lanes, for pan, level and the first send.",
-   "args": {
-    "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` goes from left to right, `y` is how near the track is, which sets its level, and `z` is the first send. Each is from 0 to 127. The `t` is the time in milliseconds."
-   },
-   "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select track=5\nmix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]",
-   "see": [
-    "mix.wander",
-    "place.path"
-   ]
-  },
-  "mix.wander": {
-   "about": "Moves the selected track across the stage by a random path, once in each pass of its pattern.",
-   "args": {
-    "seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."
-   },
-   "errors": "The pattern has 32 lanes, which is the most it holds.",
-   "example": "track.select track=5\nmix.wander seed=4",
-   "see": [
-    "mix.path",
-    "place.orbit"
-   ]
-  },
   "mix.bus": {
    "about": "Turns the bus compressor on or off. It presses the whole mix together, the left and the right by the same amount, so nothing moves from its place.",
    "example": "mix.bus\nmix.busThr value=-18",
