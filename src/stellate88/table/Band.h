@@ -3,7 +3,7 @@
 //   the players   each a track of the song that stands at one thing (Stand). Its keys go down and come up on their sample, and it has its own
 //                 pedals, bend and breath (World::Player). The Table's own track plays the chosen thing, if nobody else stands there
 //   the near      microphone of a player is 30 cm from the thing and turned to it. What it hears goes into that track, before its effects
-//   the walls     four and a ceiling: each source is heard by the pair once more from every one of them, from where it would stand behind it
+//   the walls     four, ceiling and floor: each source is heard by the pair once more from every one of them, from where it would stand behind it
 //   the bodies    listen through World::heard at their own surfaces. Never inject a second copy at the stand.
 //
 // All of it reads what the air has kept (Air), after everybody has put in what they play, so whose turn is first is not heard. What is
@@ -22,12 +22,12 @@ class Band {
 public:
     static constexpr float NEAR = 30, BESIDE = 0.5f; // cm to its own instrument; what a microphone that is turned away takes in
     static constexpr float LEAST = 3e-5f;            // -90 dB: under it nothing is worked out
-    static constexpr int SIDES = 5;
+    static constexpr int SIDES = 6;
 
     void provision(double sr_) { sr = sr_; scatter.prepare(sr); fall = float(s88m::exp(-1 / (0.05 * sr))); }
     void clearWalls() {
         scatter.reset();
-        low[0] = low[1] = 0;
+        floorLow[0] = floorLow[1] = low[0] = low[1] = 0;
         for (auto& a : wall) for (auto& b : a) for (Ear& e : b) e.fresh = true;
     }
     void rest() {
@@ -108,7 +108,7 @@ public:
             const Vec me = w.source(i);
             for (int j = 0; j < w.things; ++j) {
                 if (j == i || !w.air[j].open) continue;
-                const float cm = length(w.source(j) - me), g = Air::level(cm);
+                const float cm = length(w.source(j) - me), g = Air::level(cm)*w.pass(w.source(j),me);
                 gain[i][j] = g; far[i][j] = w.air[j].delay(cm, sr);
                 if (top[j] * g < LEAST) continue;
                 if (w.player[i].on) ear[i][j].radiation.aim(w.put[j], me - w.source(j), cm, sr);
@@ -127,10 +127,10 @@ public:
         for (int j = 0; j < w.things; ++j) if (w.put[j].kind) include(w.source(j));
         const float x = box.w * .5f, y = box.d * .5f, h = box.h;
         for (int j = 0; j < w.things; ++j) {
-            echoes[j] = w.air[j].open && top[j] * WALLS[room.walls].back * 0.2f >= LEAST;
+            echoes[j] = w.air[j].open && top[j] * std::max(.58f,WALLS[room.walls].back) * 0.2f >= LEAST;
             if (!echoes[j]) continue;
             const Vec q = w.source(j);
-            const Vec from[SIDES] = { { -2 * x - q.x, q.y, q.z }, { 2 * x - q.x, q.y, q.z }, { q.x, -2 * y - q.y, q.z }, { q.x, 2 * y - q.y, q.z }, { q.x, q.y, 2 * h - q.z } };
+            const Vec from[SIDES] = { { -2 * x - q.x, q.y, q.z }, { 2 * x - q.x, q.y, q.z }, { q.x, -2 * y - q.y, q.z }, { q.x, 2 * y - q.y, q.z }, { q.x, q.y, 2 * h - q.z }, { q.x, q.y, -q.z } };
             for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
                 const float cm = length(from[k] - mic[m]);
                 Ear& e = wall[j][k][m];
@@ -140,7 +140,15 @@ public:
                 else if (k < 4) ray.y = -ray.y;
                 else ray.z = -ray.z;
                 e.radiation.aim(w.put[j], ray, cm, sr);
-                e.to = w.air[j].delay(cm, sr); e.want = Air::level(cm) * WALLS[room.walls].back;
+                e.to = w.air[j].delay(cm, sr); e.want = Air::level(cm) * (k == 5 ? .58f-.4f*w.cloth : WALLS[room.walls].back);
+                if (w.screenCount) {
+                    // Fold the image path at the reflecting plane before testing each leg.
+                    const Vec leg = mic[m]-from[k], delta = q-from[k];
+                    const float dn = k<2 ? leg.x : k<4 ? leg.y : leg.z;
+                    const float sep = k<2 ? delta.x : k<4 ? delta.y : delta.z;
+                    const Vec hit = from[k]+leg*(dn ? .5f*sep/dn : 0);
+                    e.want *= w.pass(q,hit)*w.pass(hit,mic[m]);
+                }
             }
         }
     }
@@ -178,18 +186,21 @@ public:
     void walls(const World& w, const RoomIs& room, float* l, float* r, int n) {
         const float want = room.pair();
         if (fresh) pairNow = want;
-        float to[2][STEP] = {};
+        float to[2][STEP] = {}, floor[2][STEP] = {};
         for (int j = 0; j < w.things; ++j) for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
-            if (echoes[j]) take(w, w.air[j], wall[j][k][m], to[m], n); else wall[j][k][m].fresh = true;
+            if (echoes[j]) take(w, w.air[j], wall[j][k][m], k==5 ? floor[m] : to[m], n); else wall[j][k][m].fresh = true;
         const float open = float(1 - s88m::exp(-6.2831853 * double(WALLS[room.walls].dull) / sr));
         scatter.set(box, open);
+        const float floorOpen = float(1-s88m::exp(-6.2831853*(4300-3400*w.cloth)/sr));
         for (int x = 0; x < n; ++x) {
             pairNow += (want - pairNow) * 0.002f;
             low[0] += (to[0][x] - low[0]) * open; low[1] += (to[1][x] - low[1]) * open;
+            for (int m=0; m<2; ++m) floorLow[m] += (floor[m][x]-floorLow[m])*floorOpen;
             float left = low[0], right = low[1];
             scatter.add(left, right);
-            l[x] = (l[x] + left) * pairNow; r[x] = (r[x] + right) * pairNow;
+            l[x] = (l[x] + left + floorLow[0]) * pairNow; r[x] = (r[x] + right + floorLow[1]) * pairNow;
         }
+        World::settle(floorLow[0]); World::settle(floorLow[1]);
         World::settle(low[0]); World::settle(low[1]);
     }
     float pair() const { return pairNow; }
@@ -211,7 +222,7 @@ private:
     RoomIs box;
     Scatter scatter;
     double sr = 48000;
-    float fall = 0.9996f, low[2] = {}, nearNow = 1, pairNow = 1;
+    float fall = 0.9996f, low[2] = {}, floorLow[2] = {}, nearNow = 1, pairNow = 1;
     bool fresh = true;
     int many = 0, on[MOST_THINGS] = {}, up[MOST_THINGS] = {};
     Stand stand[MOST_THINGS];

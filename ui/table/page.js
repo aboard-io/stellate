@@ -76,7 +76,7 @@ function mount(el, host) {
   const handles = h('div', { class: 'tb-hands' }), stage = h('div', { class: 'tt-stage tb-stage' }, canvas, marks, handles, views, pin, long, ask, line);
   const box = h('div', { class: 'pl tt tb' }, P.defs(), top, stage, keys, panel); let tray = null;
   el.replaceChildren(box);
-  const calm = root.matchMedia('(prefers-reduced-motion: reduce)'), room = root.S88TapeRoom.make(canvas), stand = room && root.S88TableStand.make(room, T);
+  const calm = root.matchMedia('(prefers-reduced-motion: reduce)'), room = root.S88TapeRoom.make(canvas), stand = room && root.S88TableStand.make(room, T, t => crew.units(t));
   const tape = room && root.S88TapeRoom.feed(room, root), taped = () => A.tabletopTape(table()); let barked = false;
   let sel = '', plain = !room, live = true, frameAsked = 0, wants = 0, was = null, keeps = false, stamp = '', trail = [], shown = '';
   views.hidden = !room;
@@ -88,7 +88,7 @@ function mount(el, host) {
   const all = () => { const s = table(); return s ? ['', ...s.things.map(t => 'g' + t.slot), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : ['']; };
   const choose = (id, quiet, merge) => {
     if (id === sel) return; sel = id; if (room) { room.select(id[0] === 's' ? '' : id); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
-    const t = chosen(), s = table(); if (t && s.chosen !== t.slot && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
+    const t = chosen(), s = table(); if (t && !['rack', 'baffle'].includes(t.kind) && s.chosen !== t.slot && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) run('tabletop.choose', { slot: t.slot }, merge);
     if (!quiet && id) say(called(id)); paint();
   };
 
@@ -204,9 +204,9 @@ function mount(el, host) {
         () => run('tabletop.pour', { x: t.x, y: t.y, grams: 20 }),
         { tip: msg('tabletop-pour-tip'), k: 'pour' }),
       btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('tabletop.take', { slot: id }); }, { k: 'take' }))),
-    ...crew.rack(t.slot),
+    ...(t.kind === 'rack' ? crew.cabinet(t) : crew.rack(t.slot)),
     k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null,
-    ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
+    ...groups.filter(g => t.kind !== 'rack' && g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
     t.kind === 'tape' ? tapeSet() : null, (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('tabletop.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('tabletop.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('tabletop.turn', { slot: t.slot, value }, g))) : null,
     h('dl', { class: 'tb-five' }, ...['knocked', 'blown', 'wet', 'tied', 'alone'].map(w => [h('dt', null, msg('tabletop-when-' + w)), h('dd', null, k.when[w])]))].flat().filter(Boolean);
@@ -389,6 +389,15 @@ function mount(el, host) {
     if (g.what === 'pin') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, g.high, g.id); return; }
     if (g.what === 'peg') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, undefined, g.id); return; }
     choose(g.pick || '');
+    if (chosen()?.kind === 'rack') {
+      const hit = stand.touch(g.slot, ...g.from, 'face');
+      const face = hit && panel.querySelectorAll('.tb-rack .tb-case')[hit.unit];
+      if (face) {
+        const controls = face.querySelector('details');
+        if (controls) controls.open = true;
+        face.scrollIntoView({ block: 'nearest' });
+      }
+    }
   };
   const drivesAll = slot => { const s = table(), t = slot == null ? null : T.at(s, slot); return !!t && !!T.kind(t.kind).gear?.drives && Object.values(T.trains(s)).filter(q => q.root === slot).length > 1; };
   // (what a comment is about: ui/feedback-names.js)

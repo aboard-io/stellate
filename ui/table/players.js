@@ -74,7 +74,22 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   const menu = e => P.menu(e, A.standKinds().map(k => ({ label: k.label, go: () => add(k.value) })), { label: msg('stand-add') });
   /** the track that hands on the page play: whoever stands at the thing they are at, or the Table's own */
   const hand = (slot, own) => A.standBy(slot)[0] ?? own;
-  return { at, about, menu, hand, snapshot, rack };
+  // A cabinet addresses a stand by the instrument's stable slot. Zero is
+  // the pair. A removed stand leaves its cabinet empty until repatched.
+  const strip = t => Math.round(T.value(t, 'STRIP') * T.MOST / 100) - 1;
+  const target = t => strip(t) < 0 ? null : strip(t);
+  const units = t => snapshot().filter(row => row.slot === target(t)).flatMap(row => row.units);
+  const cabinet = t => {
+    const rows = snapshot(), label = T.dial(T.kind(t.kind), 'STRIP').name;
+    const menu = el => P.menu(el, rows.map(row => ({
+      label: track(row.t), on: target(t) === row.slot,
+      go: () => run('tabletop.set', { slot: t.slot, key: 'STRIP', value: row.slot == null ? 0 : (row.slot + 1) * 100 / T.MOST }),
+    })), { label });
+    const chosen = rows.find(row => row.slot === target(t));
+    return [btn(label + ' · ' + (chosen ? track(chosen.t) : msg('stand-nobody')), 'down', menu,
+      { menu: true, k: 'rack-strip-' + t.slot }), ...rack(target(t))];
+  };
+  return { at, about, menu, hand, snapshot, rack, cabinet, units };
 };
 root.S88TablePlayers = { make, racks };
 })(typeof window !== 'undefined' ? window : globalThis);

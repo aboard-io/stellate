@@ -1,0 +1,13 @@
+{
+  "id":"plate-room","name":"Steel and felt","from":"KEYS","chosen":0,
+  "things":[{"slot":0,"kind":"snare","x":-100,"y":-45},{"slot":1,"kind":"plate","x":95,"y":-20,"turn":90},{"slot":2,"kind":"out","x":160,"y":60},{"slot":3,"kind":"baffle","x":-20,"y":-52},{"slot":4,"kind":"rack","x":-146,"y":55,"turn":45},{"slot":5,"kind":"chimes","x":-84,"y":-112}],
+  "strings":[[0,0,1,0,65,0],[1,0,2,0,90,0]],
+  "room":{"w":800,"d":600,"h":320,"walls":"WOOD","mix":50},
+  "mics":[[5,90,85],[90,90,85]],
+  "brings":{"bpm":84},
+  "steps":32,
+  "players":[
+    {"slot":0,"notes":[[0,38,1,110],[6,38,1,55],[12,38,1,92],[20,38,1,102]]},
+    {"slot":5,"notes":[[4,72,1,84],[15,72,1,68],[26,72,1,90],[29,72,1,39]]}
+  ]
+}

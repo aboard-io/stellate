@@ -103,9 +103,16 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
   test('walls: each gives a sound back as late as it is far, stone more than a curtain; without a room there is none', async () => {
     const go = async room => { const s = T.state({ ...table([['snare', 0, 0]], [], { from: 'KEYS', mics: [[0, 60, 120], [10, 60, 120]] }), room }); return (await play(band(s, [{ slot: 0, notes: [[0, 38, 1, 120]], more: { level: 0 } }]))).render(0.5); };
     const bare = await go({ ...ROOM, w: 1200, d: 1200, h: 900, walls: 'CURTAIN' }), hard = await go({ ...ROOM, w: 1200, d: 1200, h: 900, walls: 'STONE' }), none = await go(null);
-    let first = -1; hard.L.forEach((v, i) => { if (first < 0 && Math.abs(v - none.L[i]) > 1e-4) first = i; });
+    // The floor is common to both finishes. A larger room isolates it
+    // until its first ceiling reflection arrives, after this 60 ms window.
+    const floor = await go({ ...ROOM, w:4000, d:4000, h:1500 });
+    const at = floor.L.findIndex((v,i) => Math.abs(v-none.L[i]) > 1e-6);
+    const direct = none.L.findIndex(v => Math.abs(v)>1e-6);
+    const path = (at-direct)*34300/SR+Math.hypot(60,120-72);
+    assert(at>direct && Math.abs(path-Math.hypot(60,120+72)) < 10, 'floor path ' + path);
+    let first = -1; hard.L.forEach((v, i) => { if (first < 0 && Math.abs(v - floor.L[i]) > 1e-5) first = i; });
     const cm = first / SR * 34300; assert(cm > 1050 && cm < 1700, `the first wall comes back after ${cm} cm`); // (six metres there and nearly as many back)
-    const more = b => { let s = 0; b.L.forEach((v, i) => { s += (v - none.L[i]) ** 2; }); return Math.sqrt(s); }; assert(more(hard) > 2.5 * more(bare), `stone ${more(hard)}, curtain ${more(bare)}`);
+    const more = b => { let s = 0; b.L.forEach((v, i) => { if (i < SR*.06) s += (v - floor.L[i]) ** 2; }); return Math.sqrt(s); }; assert(more(hard) > 2.5 * more(bare), `stone ${more(hard)}, curtain ${more(bare)}`);
   });
   test('left alone the room sleeps, and wakes for a note', async () => {
     const e = await play(trio({ keys: { mute: 1 }, horn: { mute: 1 }, drum: { mute: 1 } })); e.render(1); const b = e.render(2); assert.equal(peak(b), 0); assert(b.ms / 20 < 6, 'it costs ' + b.ms / 20 + ' %');

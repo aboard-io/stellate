@@ -112,7 +112,7 @@ const nearly = n => {
 /** what is wrong with where it sounds from, in words: { at: [x, HIGH, z], r: cm, way: [x, HIGH, z], wide: degrees } */
 const loudly = s => {
   const three = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
-  return three(s.at) && s.r > 0 && (s.wide == null && s.way == null || s.wide > 0 && s.wide <= 180 && three(s.way) && Math.hypot(...s.way) > 0) ? '' : 'sounds is { "at": [x, HIGH, z], "r": cm }, and if it points somewhere "way": [x, HIGH, z] and "wide": degrees';
+  return three(s.at) && (s.span == null || Number.isFinite(s.span) && s.span > 0) && s.r > 0 && (s.wide == null && s.way == null || s.wide > 0 && s.wide <= 180 && three(s.way) && Math.hypot(...s.way) > 0) ? '' : 'sounds is { "at": [x, HIGH, z], "r": cm }, and if it points somewhere "way": [x, HIGH, z] and "wide": degrees';
 };
 const upper = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join('');
 const cId = s => s.replace(/-/g, '_');
@@ -248,7 +248,7 @@ export function written() {
   });
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
-  const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)} }`; };
+  const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)}${m.span ? ', ' + f(m.span) : ''} }`; };
   const shapes = list.map(t => [
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');

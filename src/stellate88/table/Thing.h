@@ -168,7 +168,7 @@ struct Gear {
 struct Bell {
     bool on = false;
     Vec at, way { 1, 0, 0 };                         // way: of length 1
-    float r = 0, wide = 0;                           // how large the opening is, cm; and how many degrees off `way` its highs are half as loud. 0: all round
+    float r = 0, wide = 0, span = 0;                           // how large the opening is, cm; and how many degrees off `way` its highs are half as loud. 0: all round
 };
 
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)

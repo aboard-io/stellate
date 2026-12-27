@@ -56,7 +56,7 @@ ear is far softer than an instrument, and what comes in is held to a limit: a ro
 an ear is shut.
 
 **The room itself.** Choose width, depth, height and a finish from curtain, wood, plaster, stone, felt and glass.
-The pair hears the direct sound, four walls, the ceiling and a diffuse tail. The room and each player have their own
+The pair hears the direct sound, four walls, the ceiling, the floor and a diffuse tail. The room and each player have their own
 rack of mixer inserts. See [the physics review](ROOM-PHYSICS.md) for the signal paths and how edits reach them.
 
 **Who hears.** The microphones, never the camera.

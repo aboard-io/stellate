@@ -5,6 +5,20 @@ module.exports = (H, assert) => {
   const run = (id, a = {}) => C.exec(id, a), now = () => A.tabletop(), song = () => JSON.stringify(M.song), valid = () => assert.deepEqual(window.S88Schema.validate(M.song), []);
   const sent = () => Hosts.expand(M.song), stands = () => sent().tracks.map(x => x.stands ?? -1);
   return {
+    'stand: furnishing a room preserves the player and the rack follows a slot'() {
+      run('tabletop.use', { t: 0, preset: 'plate-room' });
+      const played = now().chosen;
+      run('tabletop.set', { slot: 4, key: 'STRIP', value: 25 });
+      assert.equal(T.value(T.at(now(), 4), 'STRIP'), 25);
+      run('tabletop.add', { kind: 'baffle', x: 210, y: 100 });
+      assert.equal(now().chosen, played);
+      run('tabletop.add', { kind: 'rack', x: 290, y: 100 });
+      assert.equal(now().chosen, played);
+      valid();
+      doc.undo(); doc.undo(); doc.undo();
+      assert.equal(T.value(T.at(now(), 4), 'STRIP'), 0);
+      doc.undo();
+    },
     'stand: a track goes into the room with its notes, its effects and its own sound kept, one undo'() {
       const was = song(), n = M.song.tracks.length, t = 1, tr = JSON.parse(JSON.stringify(M.song.tracks[t]));
       run('stand.put', { t, kind: 'trombone' }); assert.equal(M.song.tracks.length, n + 1, 'the room has a track'); valid();

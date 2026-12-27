@@ -300,6 +300,7 @@ struct Unit::State {
         w.sr = sr; w.dt = float(STEP / sr);
         w.seed = s.seed; w.cloth = s.cloth; w.key = s.key; w.scale = s.scale;
         w.things = s.things;
+        w.screenCount = 0;
         if (room.on != s.room.on) {
             band.clearWalls();
             for (auto& a : w.air) a.mic = false;
@@ -307,6 +308,7 @@ struct Unit::State {
         room = s.room;
         for (int i = 0; i < MOST_THINGS; ++i) {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
+            if (k && std::strcmp(k->id, "baffle") == 0) w.screens[w.screenCount++] = i;
             if (k != was[i]) { for (auto& l : w.limbs) l = {}; w.nPresses = 0; }
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
             Air& a = w.air[i];
@@ -712,14 +714,18 @@ struct Unit::State {
         Air& a = w.air[i];
         if (a.line.empty()) return;
         const uint32_t mask = uint32_t(a.line.size() - 1);
-        const Vec from = w.source(i);
-        float far[2], gain[2];
-        for (int m = 0; m < 2; ++m) {
-            const float cm = length(from - mic[m]);
+        // Two coherent patches share the amplitude of a wide soundboard.
+        const int paths = room.on && k.bell.span > 0 ? 4 : 2;
+        float far[4], gain[4];
+        for (int m = 0; m < paths; ++m) {
+            const Vec from = paths == 2 ? w.source(i) :
+                w.put[i].place(k.bell.at + Vec { (m < 2 ? -.5f : .5f)*k.bell.span, 0, 0 });
+            const Vec receiver = mic[m%2];
+            const float cm = length(from - receiver);
             far[m] = a.delay(cm, sr);
-            gain[m] = Air::level(cm);
+            gain[m] = Air::level(cm)*w.pass(from, receiver)*(paths == 2 ? 1.f : .5f);
             if (room.on || w.band) {
-                a.direct[m].aim(w.put[i], mic[m] - from, cm, sr);
+                a.direct[m].aim(w.put[i], receiver - from, cm, sr);
                 if (!a.mic) a.direct[m].reset();
             }
             if (!a.mic) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
@@ -733,13 +739,13 @@ struct Unit::State {
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
             a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
-            if (a.open) for (int m = 0; m < 2; ++m) {
+            if (a.open) for (int m = 0; m < paths; ++m) {
                 float& d = a.far[m];
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
                 g += (gain[m] - g) * 0.002f;
                 const float sample = a.sample(at + 1, d + 1);
-                (m ? mixR : mixL)[x] += g * (room.on || w.band ? a.direct[m].filter(sample) : sample);
+                (m%2 ? mixR : mixL)[x] += g * (room.on || w.band ? a.direct[m].filter(sample) : sample);
             }
         }
     }

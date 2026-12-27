@@ -37,3 +37,37 @@ test('the high ceiling returns the snare after the full reflected path, beyond t
   const predicted=Math.hypot(60,3000-72-120)-Math.hypot(60,120-72);
   assert(first>=0&&Math.abs(excess-predicted)<10,JSON.stringify({first,bounce,excess,predicted}));
 });
+
+test('a finite baffle screens only the rays that cross its face',async()=>{
+  const go=async (loss,turn,y=0)=>{
+    const s=table([['snare',-110,0],['baffle',0,y,{LOSS:loss},turn]],[],{
+      mics:[[110,0,72],[110,0,72]],chosen:0,from:'KEYS',
+      room:{w:4000,d:4000,h:1500,mix:100,walls:'WOOD'}});
+    const b=(await play(band(s,[{slot:0,notes:[[0,38,1,110]]}]))).render(.05);
+    // The reflected ray goes under the screen where it meets the floor.
+    // Only compare the direct attack before that second arrival.
+    const at=b.L.findIndex(v=>Math.abs(v)>1e-8);
+    assert(at>=0);
+    const length=Math.floor((Math.hypot(220,144)-220)*SR/34300)-5;
+    const energy=xs=>Math.sqrt(xs.reduce((sum,v)=>sum+v*v,0));
+    return {direct:energy(b.L.slice(at,at+length)),all:energy(b.L)};
+  };
+  const bare=await go(0,0), blocked=await go(100,0);
+  assert(bare.direct>.01 && blocked.direct<bare.direct*.08 && blocked.direct>bare.direct*.02);
+  assert(blocked.all>bare.all*.2 && blocked.all<bare.all*.7);
+  assert(Math.abs((await go(100,90,20)).all-bare.all)<bare.all*.01);
+  assert(Math.abs((await go(100,0,90)).all-bare.all)<bare.all*.01);
+});
+
+test('the first piano arrival follows the nearer soundboard patch when turned', async()=>{
+  const mics=[[0,160,72],[38,160,72]];
+  for (const turn of [0,90]) {
+    const s=table([['piano',0,0,{},turn]],[],{from:'KEYS',mics,
+      room:{w:4000,d:4000,h:1500,mix:100,walls:'WOOD'}});
+    const a=(await play(band(s,[{slot:0,notes:[[0,50,2,110]]}]))).render(.05);
+    const [l,r]=[a.L,a.R].map(c=>c.findIndex(v=>Math.abs(v)>1e-7));
+    const cm=(l-r)*34300/SR;
+    const expected=turn ? 122-Math.hypot(38,122) : Math.hypot(38,160)-160;
+    assert(l>=0 && r>=0 && Math.abs(cm-expected)<1,JSON.stringify({turn,cm,expected}));
+  }
+});

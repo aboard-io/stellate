@@ -35,6 +35,7 @@
 #include "PreparedPiano.h"
 #include "Picks.h"
 #include "Pipes.h"
+#include "Plate.h"
 #include "Quills.h"
 #include "Saxophone.h"
 #include "Singwheel.h"
@@ -75,6 +76,11 @@ inline const Solid axe_parts[] = {
     { Solid::BOX, -4.4f, 0.f, 5.4f, 5.f, 4.f, 4.f },
     { Solid::BOX, -4.f, -1.8f, 6.f, 3.f, 7.6f, 117.f },
     { Solid::BOX, -2.f, -1.f, 43.f, 35.f, 6.4f, 89.f },
+};
+inline const Solid baffle_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 6.f, 8.f, 110.f, 154.f },
+    { Solid::BOX, 0.f, -45.f, 0.f, 42.f, 6.f, 6.f },
+    { Solid::BOX, 0.f, 45.f, 0.f, 42.f, 6.f, 6.f },
 };
 inline const Solid ball_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.5f, 12.4f },
@@ -414,6 +420,14 @@ inline const Solid pipes_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 1.8f, 9.4f, 146.f },
     { Solid::CYLINDER, 10.3f, 0.f, 1.7f, 1.7f, 1.8f },
 };
+inline const Solid plate_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 14.f, 12.f, 150.f, 90.f },
+    { Solid::BOX, 0.f, -80.f, 0.f, 6.f, 6.f, 114.f },
+    { Solid::BOX, 0.f, 80.f, 0.f, 6.f, 6.f, 114.f },
+    { Solid::BOX, 0.f, 0.f, 108.f, 6.f, 154.f, 6.f },
+    { Solid::BOX, 0.f, -80.f, 0.f, 38.f, 6.f, 4.f },
+    { Solid::BOX, 0.f, 80.f, 0.f, 38.f, 6.f, 4.f },
+};
 inline const Solid prism_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 40.f, 16.f, 3.f },
     { Solid::BOX, 0.f, 0.f, 3.f, 36.f, 14.f, 33.f },
@@ -426,6 +440,9 @@ inline const Solid quills_parts[] = {
     { Solid::BOX, -8.f, 0.f, 8.f, 21.f, 10.8f, 14.f },
     { Solid::CYLINDER, 28.6f, 0.f, 25.f, 2.6f, 3.4f },
     { Solid::CYLINDER, -31.5f, 0.f, 0.f, 4.4f, 20.f },
+};
+inline const Solid rack_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 48.f, 56.f, 90.f },
 };
 inline const Solid saxophone_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 50.f, 28.f, 1.8f },
@@ -557,7 +574,7 @@ inline const Solid vibraphone_parts[] = {
     { Solid::BOX, 17.2f, 0.f, 0.f, 2.f, 30.f, 66.f },
     { Solid::CYLINDER, 21.6f, 0.f, 60.f, 2.8f, 14.f },
 };
-constexpr int KINDS = 55;
+constexpr int KINDS = 58;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -565,6 +582,8 @@ inline const Kind KIND[KINDS] = {
       anvil_parts, 4, []() -> Thing* { return new Anvil(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
     { "axe", dials::axe::LIST, 9, 27.f, 19.f, 132.f, 9000.f, 0, 1,
       axe_parts, 4, []() -> Thing* { return new Axe(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
+    { "baffle", dials::baffle::LIST, 1, 42.f, 110.f, 160.f, 22000.f, 0, 0,
+      baffle_parts, 3, nullptr },
     { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1,
       ball_parts, 5, []() -> Thing* { return new Ball(); } },
     { "boot", dials::boot::LIST, 10, 19.f, 19.f, 64.f, 4200.f, 0, 1,
@@ -634,15 +653,19 @@ inline const Kind KIND[KINDS] = {
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,
       pendulum_parts, 7, []() -> Thing* { return new Pendulum(); } },
     { "piano", dials::piano::LIST, 9, 274.f, 156.f, 101.f, 480000.f, 1, 1,
-      piano_parts, 59, []() -> Thing* { return new PreparedPiano(); }, {}, { true, { 0.f, 0.f, 72.f }, { 0.f, 0.f, 1.f }, 30.f, 110.f } },
+      piano_parts, 59, []() -> Thing* { return new PreparedPiano(); }, {}, { true, { 0.f, 0.f, 72.f }, { 0.f, 0.f, 1.f }, 30.f, 110.f, 76.f } },
     { "picks", dials::picks::LIST, 5, 22.f, 22.f, 52.f, 4300.f, 0, 1,
       picks_parts, 4, []() -> Thing* { return new Picks(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
     { "pipes", dials::pipes::LIST, 11, 27.f, 27.f, 149.f, 5200.f, 0, 1,
       pipes_parts, 4, []() -> Thing* { return new Pipes(); } },
+    { "plate", dials::plate::LIST, 6, 38.f, 166.f, 114.f, 46300.f, 1, 1,
+      plate_parts, 6, []() -> Thing* { return new Plate(); }, {}, { true, { 0.f, 0.f, 59.f }, { 1.f, 0.f, 0.f }, 30.f, 105.f } },
     { "prism", dials::prism::LIST, 4, 40.f, 16.f, 36.f, 10800.f, 0, 1,
       prism_parts, 2, []() -> Thing* { return new Glass(); } },
     { "quills", dials::quills::LIST, 12, 68.f, 27.f, 30.f, 1900.f, 0, 1,
       quills_parts, 7, []() -> Thing* { return new Quills(); } },
+    { "rack", dials::rack::LIST, 1, 48.f, 56.f, 90.f, 36000.f, 0, 0,
+      rack_parts, 1, nullptr },
     { "saxophone", dials::saxophone::LIST, 8, 52.f, 30.f, 112.f, 7000.f, 2, 1,
       saxophone_parts, 15, []() -> Thing* { return new Saxophone(); }, {}, { true, { 14.6f, 0.f, 66.f }, { 0.34894f, 0.f, 0.93715f }, 6.1f, 60.f } },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,

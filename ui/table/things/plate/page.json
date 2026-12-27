@@ -1,0 +1,16 @@
+{
+  "near": {"at": [0, 59, 0], "wide": 172, "high": 118, "from": 90, "down": 9},
+  "id":"table/plate",
+  "sentence":"A steel sheet hangs between four corner supports with a driver, two pickups and a felt damper.",
+  "sounds":{"at":[0,59,0],"r":30,"way":[1,0,0],"wide":105},
+  "chain":{"makes":"A local push excites bending modes","shapes":"The felt damper and pickup positions select what rings","stands":"Between two posts"},
+  "play":{"how":"Strike the steel, then move the damper during the ring.","range":[36,84],"riff":[[0,43,1],[12,64,1]]},
+  "question":"Which partials disappear when the driver reaches the centre?",
+  "defines":[
+    {"what":"Damping","listen":"Let a hit ring.","remove":{"set":"DAMP","to":100},"then":"The tail contracts.","measure":{"of":"decay time","goes":"down"}},
+    {"what":"Drive","listen":"Tie a drum to the driver.","remove":{"set":"DRIVE","to":0},"then":"The electrical input falls silent.","measure":{"of":"level","goes":"down"}},
+    {"what":"Pickup","listen":"Compare the stereo channels.","remove":{"set":"LEFT","to":50},"then":"Even horizontal modes vanish on the left.","measure":{"of":"even horizontal modes","goes":"down"}}
+  ],
+  "strange":[{"name":"Sympathetic","why":"Play a horn next to it without wires."}],
+  "relatives":[{"id":"table/gong","why":"Another suspended metal surface."}]
+}
