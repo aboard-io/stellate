@@ -88,6 +88,71 @@ int main() {
         assert(!host->waiting());
         std::puts("ok   tuned 110 Hz return through the insert, silent partner, reset");
     }
+    for(int sr:{48000,96000}) {
+        auto eq=fxl::makeLab(INS_FREQLAB);
+        eq->prepare(sr);
+        auto p=start(INS_FREQLAB);
+        p[12]=50;
+        for(int n:{1,16,63,128,256}) {
+            eq->process(p.data(),l,r,a,b,n,{});
+            for(int j=0;j<n;j++) assert(a[j]==l[j] && b[j]==r[j]);
+        }
+        p[4]=100;
+        eq->reset();
+        eq->process(p.data(),l,r,a,b,256,{});
+        for(int j=0;j<256;j++) assert(a[j]==eq->lateDry(0)[j] && b[j]==eq->lateDry(1)[j]);
+        for(int k=9;k<69;k+=10) p[k]=8;
+        assert(lab::cost(INS_FREQLAB,p.data())>1536);
+        for(int id=1;id<=13;id++) {
+            eq->reset();
+            p=start(INS_FREQLAB);
+            p[9]=100.f*id/13;
+            p[14]=p[15]=0;
+            for(int i=0;i<20;i++) {
+                eq->process(p.data(),l,r,a,b,256,{});
+                for(int j=0;j<256;j++) assert(std::isfinite(a[j]) && std::isfinite(b[j]));
+            }
+            float m[16];
+            eq->meters(m);
+            if(id<=11) assert(m[4]<-.1);
+        }
+        auto echo=fxl::makeLab(INS_DELAYLAB);
+        echo->prepare(sr);
+        p=start(INS_DELAYLAB);
+        p[1]=p[3]=0;
+        for(int block:{1,16,63,128,256}) {
+            echo->reset();
+            int first=-1;
+            for(int i=0;i<sr/2;i+=block) {
+                float impulse[256]={},zero[256]={};
+                if(!i) impulse[0]=.25f;
+                echo->process(p.data(),impulse,zero,a,b,block,{});
+                for(int j=0;j<block;j++) {
+                    assert(!b[j]);
+                    if(a[j]>.1f) first=i+j;
+                }
+                assert(echo->waiting());
+            }
+            assert(first==sr*3/8);
+        }
+        echo->reset();
+        assert(!echo->waiting());
+        p[1]=100; p[3]=50; p[0]=10;
+        for(int k=9;k<89;k+=5) {p[k]=k%2?100:50; p[k+2]=2; p[k+4]=float(k);}
+        p[5]=100; p[6]=50; p[7]=67; p[8]=17;
+        assert(lab::cost(INS_DELAYLAB,p.data())<=1536);
+        float zero[256]={};
+        for(int i=0;i<sr*18;i+=256) {
+            if(i<sr/4) {p[209]=float((i/256)%16)*100/15; p[0]=float((i/256)%20);}
+            echo->process(p.data(),i<sr/4?l:zero,i<sr/4?r:zero,a,b,256,{});
+            for(int j=0;j<256;j++) {
+                assert(std::abs(a[j])<=8 && std::abs(b[j])<=8);
+                if(i>sr*7) assert(std::abs(a[j])+std::abs(b[j])<1e-5);
+            }
+        }
+        assert(!echo->waiting());
+        std::printf("ok   %d Hz flat, matched Isolator, dynamic sections, late impulse, 16 moving heads and sleep\n",sr);
+    }
     auto edited=fxl::makeLab(INS_FUZZLAB), reference=fxl::makeLab(INS_FUZZLAB);
     edited->prepare(48000); reference->prepare(48000);
     Params p=start(INS_FUZZLAB), heavy=p;

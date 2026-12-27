@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {banks} from './banks.mjs';
+const engine=process.env.S88_ENGINE_DIR || 'ui';
 const read = file => readFileSync(file, 'utf8');
 const files = JSON.parse(read('ui/web-backend.js').match(/const ENGINE = (\[.*?\]);/)[1].replaceAll("'", '"'));
 const boot=Promise.withResolvers();
@@ -19,12 +20,12 @@ let processor;
 globalThis.registerProcessor = (name,ctor) => processor = ctor;
 for (const url of ['faults.js', ...files]) {
   const file = url.split('?')[0];
-  const path = 'ui/' + file;
+  const path = (file==='s88engine.js'?engine:'ui')+'/' + file;
   console.log('module',path);
   await import('data:text/javascript;base64,' + Buffer.from(read(path)).toString('base64'));
 }
 assert.ok(processor);
-const program=await WebAssembly.compile(readFileSync('ui/s88engine.wasm'));
+const program=await WebAssembly.compile(readFileSync(engine+'/s88engine.wasm'));
 // No process in AudioWorkletGlobalScope. Otherwise the generated loader
 // branches into its CommonJS file reader even with a precompiled program.
 const saved=globalThis.process;
@@ -61,10 +62,11 @@ for(let i=0;i<375;i++){
 assert.ok(peak>.01);
 heap('playing');
 const s=JSON.parse(river);
-s.tracks[2].inserts=[{type:'FUZZLAB',on:1,mix:65},{type:'FILTERLAB',on:1,mix:100}];
+const labs=['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB'];
+s.tracks[2].inserts=labs.map(type=>({type,on:1,mix:65}));
 assert.equal(call('setSong',JSON.stringify(s)),true);
 for(let i=0;i<32;++i) m._s88_process(128);
-heap('River with both labs');
-assert.deepEqual(JSON.parse(call('getSong')).tracks[2].inserts.map(x=>x.type),['FUZZLAB','FILTERLAB']);
+heap('River with five labs');
+assert.deepEqual(JSON.parse(call('getSong')).tracks[2].inserts.map(x=>x.type),labs);
 assert.deepEqual(JSON.parse(m.UTF8ToString(m._s88_status(0))).left||[],[]);
 heap('after song readback');

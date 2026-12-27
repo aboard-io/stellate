@@ -97,6 +97,7 @@ const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n
 const chainSends = (s, t, c, fx) => {
   const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n; if (!n || all > M.MAX_BUSES) return [];
+  M.delayRecipes(own);
   c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
   return [O.set(['buses'], list.concat(own.buses.map(b => ({ ...b, sends: later(b.sends), sendPre: later(b.sendPre) })))),

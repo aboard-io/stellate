@@ -1641,7 +1641,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                         now.track = t; now.slot = k; now.mix = own.mix;
                         now.count = insertKnobs(own.type);
                         std::copy_n(own.p, now.count, now.p);
-                        ip->bandMeters(now.p + now.count);
+                        ip->bandMeters(now.p + now.count,now.count);
                         now.count += 16;
                     }
                     continue;
@@ -1660,7 +1660,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.count = insertWide(own.type) ? insertKnobs(own.type) : 16;
                     std::copy_n(is.p, now.count, now.p);
                     if (insertWide(own.type)) {
-                        ip->bandMeters(now.p + now.count);
+                        ip->bandMeters(now.p + now.count,now.count);
                         now.count += 16;
                     }
                 }
@@ -1963,7 +1963,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.mix = slot.mix;
                     now.count = insertKnobs(slot.type);
                     std::copy_n(slot.p, now.count, now.p);
-                    p->bandMeters(now.p + now.count);
+                    p->bandMeters(now.p + now.count,now.count);
                     now.count += 16;
                 }
                 if (gChanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
@@ -2130,7 +2130,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             auto& now = st.insertNow[st.insertNowCount++];
             now.track = -1 - numBuses; now.slot = k; now.mix = slot.mix; now.count = insertKnobs(slot.type);
             std::copy_n(slot.p, now.count, now.p);
-            p->bandMeters(now.p + now.count);
+            p->bandMeters(now.p + now.count,now.count);
             now.count += 16;
         }
     }

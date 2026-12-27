@@ -264,6 +264,10 @@ A take that is still being recorded is whole in the engine until it is kept. The
 
 A track is NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. [sound-kinds.js](../ui/sound-kinds.js) has the rule that says which, for a track and for each sound in the library, and what a press of a kind's button does. The song does not store the kind: it is read from what the track plays. Each track keeps the last sound it had of the other kinds in `kindWas`, which the engine is not sent.
 
+### Effect labs
+
+The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. See [the folding notes](EFFECT-LABS.md#the-five-shipping-labs).
+
 ## Layered sounds
 
 Every instrument, layer and drum pad turns its four slots into a [NEURON program](../src/stellate88/Neural9.h), and [Neural9.cpp](../src/stellate88/Neural9.cpp) plays it. In the song, a row of `n9Mat` is a source slot, a destination slot, a way of joining them and an amount. An earlier slot gives its sample now, a later one its last. A row of `n9Input` names a track in place of a slot: it reads that track after its inserts and before its fader, one block late.

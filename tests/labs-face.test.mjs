@@ -10,10 +10,10 @@ for (const type of Object.keys(M.LABS)) {
   assert.deepEqual(sheet.out,[0,1,2,3]);
   assert.equal(sheet.params.length,x.p.length);
   const picks=Object.entries(sheet.params[9].marks);
-  assert.equal(picks.length,type==='LIMITLAB'?8:type==='FILTERLAB'?58:29);
+  assert.equal(picks.length,type==='FREQLAB'?14:type==='DELAYLAB'?2:type==='LIMITLAB'?8:type==='FILTERLAB'?58:29);
   const grouped=B.groups(sheet.lab.kind,picks);
   assert.deepEqual(grouped.flatMap(([,items])=>items).sort((a,b)=>a[0]-b[0]),picks);
-  assert.equal(picks[Math.round(x.p[9]*(picks.length-1)/100)][1],type==='LIMITLAB'?'Compress':type==='FILTERLAB'?'Low':'Tape');
+  assert.equal(picks[Math.round(x.p[9]*(picks.length-1)/100)][1],type==='FREQLAB'?'Bell':type==='DELAYLAB'?'On':type==='LIMITLAB'?'Compress':type==='FILTERLAB'?'Low':'Tape');
   const face={sheet,p:()=>x.p};
   for (const size of [[310,180],[530,240]]) {
     const shape=B.shape(face);
@@ -24,7 +24,7 @@ for (const type of Object.keys(M.LABS)) {
       assert.ok(!/NaN|undefined|Infinity/.test(html),recipe.name);
       assert.ok(M.labCost(type,x.p)<=1536);
       for (const h of shape.handles) {
-        if (type==='FILTERLAB') assert.equal(typeof h.bind,'function');
+        if (h.bind || type==='FILTERLAB') assert.equal(typeof h.bind,'function');
         else assert.ok(Number.isFinite(h.drag(1,1,25)));
         const xy=at[h.role+h.k];
         if (xy) assert.ok(xy.every((n,i)=>n>=0&&n<=size[i]),recipe.name);

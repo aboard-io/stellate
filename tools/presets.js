@@ -57,6 +57,10 @@ async function build(only) {
   if (out.patches) ML.applyPresetLevels('patches', out.patches);
   if (out.kits) ML.applyPresetLevels('kits', out.kits);
   if (out.inserts) ML.applyPresetLevels('inserts', out.inserts); // (spec 74: the library inserts' trims)
+  if (out.inserts) {
+    vm.runInContext(fs.readFileSync(path.join(UI, 'model.js'), 'utf8'), ctx);
+    for (const recipe of out.inserts) recipe.insert = ctx.window.S88.delayRecipe(recipe.insert);
+  }
   return out;
 }
 

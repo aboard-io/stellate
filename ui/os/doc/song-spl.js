@@ -132,7 +132,10 @@ X.build = (/** @type {any} */ data) => {
     if (data.tracks[i].patch === undefined) t.patch = clone(to.patch);
     if (data.tracks[i].kit === undefined) t.kit = clone(to.kit);
   });
-  const out = S.migrate(s), bad = S.validate(out);
+  const out = S.migrate(s);
+  // Compact factory scores describe returns with the original four knobs.
+  if (data.fx && !data.buses) M.delayRecipes(out);
+  const bad = S.validate(out);
   if (bad.length) throw new Error('This is not a song yet: ' + bad[0]);
   return out;
 };

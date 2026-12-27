@@ -1,0 +1,45 @@
+# @lab 5 delay 14 192
+# Sixteen readers share one stereo history. The chip cannot express
+# two moving read heads per tap on one writer. Zero compensation.
+use "frame" as F
+export def layout()
+  let front = [["TIME", "Time", 59.749375, "exp", 0.0625, 4, "beats"],
+               ["FEEDBACK", "Feedback", 25.263158, "linear", 0, 95, "%"],
+               ["DAMP", "Tone", 69.897, "exp", 200, 20000, "Hz"],
+               ["DUCK", "Duck", 20, "linear", 0, 100, "%"],
+               ["GLIDE", "Time change", 0, ["X-fade", "Tape"]]]
+  for n in 1..5
+    push(front, [f"COLOUR{n}", "Colour", 0, ["Off", "Filter", "Tape", "Bucket", "Bounce", "Shuffle", "Diffuser"]])
+  end
+  let parts = []
+  for n in 1..17
+    let on = 0
+    let pos = n * 6.25
+    if n == 1
+      on = 100
+      pos = 18.75
+    end
+    push(parts, [[f"KIND{n}", "Tap", on, ["Off", "Reverse", "On"]],
+                 [f"PAN{n}", "Pan", 50, "linear", -100, 100, "%"],
+                 [f"POS{n}", "Position", pos, "linear", 0, 4, "beats"],
+                 [f"VOL{n}", "Level", 100, "linear", 0, 100, "%"],
+                 [f"PITCH{n}", "Pitch", 50, "linear", -12, 12, "st"]])
+  end
+  let bank = [["One answer", {}],
+              ["Shared quarter", {TIME:66.666667,FEEDBACK:37,DUCK:46,DAMP:57}, 12],
+              ["Slap echo", {TIME:25,FEEDBACK:4,DAMP:73,COLOUR1:33}, 16],
+              ["Dark repeats", {TIME:50,FEEDBACK:60,DAMP:48,COLOUR1:50,COLOUR2:17}, 17],
+              ["Across the room", {PAN1:9,KIND2:100,POS2:32,PAN2:91,VOL2:75,COLOUR1:67,FEEDBACK:30}, 10],
+              ["Falling taps", {KIND2:100,KIND3:100,KIND4:100,POS1:10,POS2:18,POS3:24,POS4:28,VOL2:78,VOL3:57,VOL4:42,FEEDBACK:13}, 12],
+              ["Tape sway", {GLIDE:100,TIME:44,FEEDBACK:43,COLOUR1:33,RATE1:38,SRC1:1,DST1:0,DEPTH1:50.4}, 13],
+              ["Answer above", {PITCH1:100,FEEDBACK:31,DAMP:80}, 11],
+              ["Low reply", {PITCH1:0,TIME:66.666667,FEEDBACK:15}, 10],
+              ["Behind the line", {TIME:76.416,DUCK:73,FEEDBACK:48,COLOUR1:100}, 18],
+              ["Shuffle left", {COLOUR1:83,COLOUR2:50,PAN1:20,TIME:56,FEEDBACK:57}, 14],
+              ["Twin strokes", {POS1:5,POS2:9,KIND2:100,PAN1:85,PAN2:15,VOL2:65,FEEDBACK:0}, 14],
+              ["Open fifth", {KIND2:100,PITCH2:79.166667,POS2:25,PAN2:85,POS1:12.5,PAN1:25,VOL2:72,FEEDBACK:17}, 13],
+              ["Distant roll", {TIME:38,COLOUR1:100,COLOUR2:33,FEEDBACK:77,DAMP:62}, 15],
+              ["Bar end", {POS1:75,DUCK:10,FEEDBACK:9,COLOUR1:17}, 17],
+              ["Three corners", {KIND2:100,KIND3:100,POS1:12.5,POS2:25,POS3:37.5,PAN1:0,PAN3:100,VOL2:60,VOL3:80,REPEAT:13.333,FEEDBACK:35}, 11]]
+  return F.assemble("delay", front, parts, ["Taps"], bank)
+end

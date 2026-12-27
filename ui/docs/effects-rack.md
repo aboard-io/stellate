@@ -727,6 +727,7 @@ Table: Commands for inserts
 ## Notes
 
 - A song can have [a budget for its effects](limits.md#what-a-song-may-use). A new song has none. With a budget, an effect that does not fit passes its sound through unchanged.
+- [Freqlab](freqlab.md) shapes individual notes. [Delaylab](delaylab.md) places repeats on the beat.
 - [Filterlab](filterlab.md) puts two filters on a track. [Fuzzlab](fuzzlab.md) bends a sound in bands.
 - [USER](ref/ref-inserts.md#user) runs an effect that you [wrote in SPL](effects.md).
 - [AMP](ref/ref-inserts.md#amp) models a guitar amplifier, and makes the track mono.

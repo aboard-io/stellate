@@ -336,6 +336,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DAC](ref-destinations.md#dac), Modulation destinations
 - [damped](ref-articulations.md#damped), Articulations
 - [DE-ESSER](ref-inserts.md#de-esser), Insert effects
+- [Delaylab](../delaylab.md)
 - [Describe the clocks](../clocks.md#describe-the-clocks), The clock shop
 - [Design commands](cmd-design.md)
 - [Details at the top of a file](../spl-blocks.md#details-at-the-top-of-a-file), Blocks and other programs
@@ -388,6 +389,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ECHO](ref-inserts.md#echo), Insert effects
 - [ECHO](ref-mangles.md#echo), Mangles
 - [Editing a clip](../recording.md#editing-a-clip), Recording audio
+- [Editing the curve](../freqlab.md#editing-the-curve), Freqlab
 - [Effects](ref-controls.md#effects), Controls
 - [EFFECTS](ref-destinations.md#effects), Modulation destinations
 - [Effects as functions](../spl-modules.md#effects-as-functions), Modules
@@ -488,6 +490,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [free](ref-articulations.md#free), Articulations
 - [Freezing a track](../tracks.md#freezing-a-track), Tracks
 - [FREQ SHIFT](ref-inserts.md#freq-shift), Insert effects
+- [Freqlab](../freqlab.md)
 - [Functions](../spl-functions.md)
 - [Functions](../spl-mangles.md#functions), The mangle block
 - [Functions](../spl.md#functions), SPL, a tour
@@ -702,6 +705,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a tuning of your own](../tunings.md#making-a-tuning-of-your-own), Tunings and scales
 - [Making a word of your own](../commands.md#making-a-word-of-your-own), Commands and the console
 - [Making changes](../making-changes.md)
+- [Making one tap repeat](../delaylab.md#making-one-tap-repeat), Delaylab
+- [Making room for a kick](../freqlab.md#making-room-for-a-kick), Freqlab
 - [Making room for another sound](../pump.md#making-room-for-another-sound), Pump
 - [Making the form in SPL](../first-song.md#making-the-form-in-spl), A first song
 - [Making the form of the song](../first-song.md#making-the-form-of-the-song), A first song
@@ -907,6 +912,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Place](../song-format.md#place), The song format
 - [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
+- [Placing the replies](../delaylab.md#placing-the-replies), Delaylab
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
 - [Play a control](../video-synth.md#play-a-control), Video synth
@@ -1018,6 +1024,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Samples that do not load](../troubleshooting.md#samples-that-do-not-load), Troubleshooting
 - [Saving](../files.md#saving), Songs and files
 - [Saving a disk and opening it](../files.md#saving-a-disk-and-opening-it), Songs and files
+- [Saving a pattern](../delaylab.md#saving-a-pattern), Delaylab
 - [Saving a score](../score.md#saving-a-score), The score
 - [Saving the notes as a MIDI file](../midi.md#saving-the-notes-as-a-midi-file), MIDI
 - [Saving your own sound](../tracks.md#saving-your-own-sound), Tracks
@@ -1428,6 +1435,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [THEME](ref-mangles.md#theme), Mangles
 - [THIN](ref-mangles.md#thin), Mangles
 - [Third Copy](../studios.md#third-copy), Studios and rooms
+- [Three bands](../freqlab.md#three-bands), Freqlab
 - [Time in a script](../spl-time.md)
 - [Titles](../spl-pictures.md#titles), Picture programs
 - [Tools](../spl-tools.md)
