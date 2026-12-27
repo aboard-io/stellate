@@ -812,6 +812,7 @@ private:
     void sequence(double p1);
     void relocate(double pos16);
     double stepPos(int t, long k) const;
+    SongGrid gridOf(const Track* tr) const; // where the song is, for an effect that goes by its steps
     double swung(double at) const; // a place in sixteenths, with the song's swing
     bool even(const Track& tr) const; // nothing sways it
     double swayed(const Track& tr, double at) const;

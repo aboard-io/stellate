@@ -14,8 +14,8 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`disk.delete`](#disk-delete) | Deletes a saved song from the disk box. |
 | [`disk.open`](#disk-open) | Opens a song from the disk box in place of the one that is open. |
+| [`disk.remove`](#disk-remove) | Deletes a saved song from the disk box. |
 | [`edit.redo`](#edit-redo) | Makes the last change again after `edit.undo` took it back. |
 | [`edit.undo`](#edit-undo) | Takes back the last change to the song. |
 | [`file.rename`](#file-rename) | Changes the name of the song. |
@@ -62,35 +62,9 @@ Table: Commands on this page
 | [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
 | [`tempo.here`](#tempo-here) | The tempo at a bar, or where the song is. A tempo line keeps its shape: all of it is faster or slower by as much. |
 | [`tempo.point`](#tempo-point) | Puts a point on the tempo curve: the tempo at a bar. |
-| [`tempo.pointDel`](#tempo-pointdel) | Takes a point out of the tempo curve. |
+| [`tempo.pointRemove`](#tempo-pointremove) | Takes a point out of the tempo curve. |
 | [`tempo.points`](#tempo-points) | Draws the whole tempo curve at once, in place of the one there is. |
 | [`tempo.shape`](#tempo-shape) | Sets how the tempo goes on from one point of the curve to the next: held, in a line, late or early. |
-
-## disk.delete
-
-```text
-disk.delete name=TEXT
-```
-
-Deletes a saved song from the disk box. The song that is open stays open.
-
-Table: Arguments of disk.delete
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The name of the saved song. |
-
-> **Note:** On the screen this command asks before it acts. In a script it acts at once.
-
-> **Note:** `edit.undo` does not bring the disk back.
-
-```spl alone
-disk.delete name="SKETCH"
-```
-
-The song does not change.
-
-See also: [`disk.open`](cmd-song.md#disk-open).
 
 ## disk.open
 
@@ -125,6 +99,32 @@ and 32 more changes
 ```
 
 See also: [`song.put`](cmd-song.md#song-put).
+
+## disk.remove
+
+```text
+disk.remove name=TEXT
+```
+
+Deletes a saved song from the disk box. The song that is open stays open.
+
+Table: Arguments of disk.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the saved song. |
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+> **Note:** `edit.undo` does not bring the disk back.
+
+```spl alone
+disk.remove name="SKETCH"
+```
+
+The song does not change.
+
+See also: [`disk.open`](cmd-song.md#disk-open).
 
 ## edit.redo
 
@@ -194,7 +194,7 @@ See also: [`song.name`](cmd-song.md#song-name).
 ## init.part
 
 ```text
-init.part i=WHOLE
+init.part part=WHOLE
 ```
 
 Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement.
@@ -203,16 +203,16 @@ Table: Arguments of init.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes | 0 to 13 |  | The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wave cubes. |
+| `part` | whole number | Yes | 0 to 13 |  | The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wave cubes. |
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
 > **Note:** Part 9 leaves the mangles of a pattern in place. Use `mangle.remove` for those.
 
 ```spl alone
-track.select t=1
+track.select track=1
 phrase.put text="c2 eb g c3"
-init.part i=2
+init.part part=2
 ```
 
 ```result
@@ -224,7 +224,7 @@ See also: [`song.init`](cmd-song.md#song-init), [`pattern.clear`](cmd-pattern.md
 ## io.bus.add
 
 ```text
-io.bus.add dir=TEXT name=TEXT [width=WHOLE] [firstCh=WHOLE]
+io.bus.add way=TEXT name=TEXT [width=WHOLE] [firstChannel=WHOLE]
 ```
 
 Names a mono or stereo input or output of the sound card. The song keeps this. It does not change the sound yet.
@@ -233,13 +233,13 @@ Table: Arguments of io.bus.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
+| `way` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
 | `name` | string | Yes |  |  | Its name. |
 | `width` | whole number | No |  |  | 1 for mono, 2 for stereo. |
-| `firstCh` | whole number | No |  |  | Its first channel, counted from 0. Left out, it is after the last one in use. |
+| `firstChannel` | whole number | No |  |  | Its first channel, counted from 0. Left out, it is after the last one in use. |
 
 ```spl alone
-io.bus.add dir="in" name="VOICE" width=1
+io.bus.add way="in" name="VOICE" width=1
 say song.io.inputBuses[1].name
 ```
 
@@ -252,7 +252,7 @@ See also: [`io.bus.rename`](cmd-song.md#io-bus-rename), [`io.bus.remove`](cmd-so
 ## io.bus.remove
 
 ```text
-io.bus.remove dir=TEXT index=WHOLE
+io.bus.remove way=TEXT index=WHOLE
 ```
 
 Takes an input or output off the list. The first one stays.
@@ -261,12 +261,12 @@ Table: Arguments of io.bus.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
+| `way` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
 | `index` | whole number | Yes |  |  | Its place in the list, counted from 0. |
 
 ```spl alone
-io.bus.add dir="in" name="VOICE"
-io.bus.remove dir="in" index=1
+io.bus.add way="in" name="VOICE"
+io.bus.remove way="in" index=1
 ```
 
 ```result
@@ -278,7 +278,7 @@ See also: [`io.bus.add`](cmd-song.md#io-bus-add).
 ## io.bus.rename
 
 ```text
-io.bus.rename dir=TEXT index=WHOLE name=TEXT
+io.bus.rename way=TEXT index=WHOLE name=TEXT
 ```
 
 Gives an input or output another name.
@@ -287,12 +287,12 @@ Table: Arguments of io.bus.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
+| `way` | string | Yes |  |  | `"in"` for an input, `"out"` for an output. |
 | `index` | whole number | Yes |  |  | Its place in the list, counted from 0. |
 | `name` | string | Yes |  |  | The new name. |
 
 ```spl alone
-io.bus.rename dir="in" index=0 name="DESK"
+io.bus.rename way="in" index=0 name="DESK"
 ```
 
 ```result
@@ -344,7 +344,7 @@ Table: Arguments of io.lowLatency
 | `active` | true or false or whole number | No |  |  | 1 turns it on and 0 off. Left out, any limit above 0 turns it on. |
 
 ```spl alone
-io.track.arm t=1 value=1
+io.track.arm track=1 value=1
 io.lowLatency limitMs=5
 ```
 
@@ -357,7 +357,7 @@ See also: [`io.track.arm`](cmd-song.md#io-track-arm).
 ## io.midi.set
 
 ```text
-io.midi.set portId=TEXT [name=TEXT] [isInput=TRUE|WHOLE] [enabled=TRUE|WHOLE] [clock=TRUE|WHOLE] [sync=TRUE|WHOLE] [mpe=TRUE|WHOLE] [channel=WHOLE] [offsetMs=WHOLE]
+io.midi.set portId=TEXT [name=TEXT] [isInput=TRUE|WHOLE] [enabled=TRUE|WHOLE] [clock=TRUE|WHOLE] [sync=TRUE|WHOLE] [expression=TRUE|WHOLE] [channel=WHOLE] [offsetMs=WHOLE]
 ```
 
 Keeps how a MIDI port is used in this song. The song keeps this. It does not change the sound yet.
@@ -372,12 +372,12 @@ Table: Arguments of io.midi.set
 | `enabled` | true or false or whole number | No |  |  | 1 when it is in use. |
 | `clock` | true or false or whole number | No |  |  | 1 for MIDI clock on it. |
 | `sync` | true or false or whole number | No |  |  | 1 for start, stop and place on it. |
-| `mpe` | true or false or whole number | No |  |  | 1 for MPE on it. |
+| `expression` | true or false or whole number | No |  |  | 1 for MPE on it. |
 | `channel` | whole number | No |  |  | The channel. 0 is every one. |
 | `offsetMs` | whole number | No |  |  | How early or late it is, in milliseconds. |
 
 ```spl alone
-io.midi.set portId="in:1" name="KEYS" mpe=1
+io.midi.set portId="in:1" name="KEYS" expression=1
 ```
 
 ```result
@@ -389,7 +389,7 @@ See also: [`io.track.inputBus`](cmd-song.md#io-track-inputbus).
 ## io.track.arm
 
 ```text
-io.track.arm t=WHOLE [value=TRUE|WHOLE]
+io.track.arm track=WHOLE [value=TRUE|WHOLE]
 ```
 
 Arms a track, or takes the arm off. Low latency mode looks at the tracks that are armed.
@@ -398,11 +398,11 @@ Table: Arguments of io.track.arm
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | true or false or whole number | No |  |  | 1 arms it and 0 does not. Left out, it changes over. |
 
 ```spl alone
-io.track.arm t=1 value=1
+io.track.arm track=1 value=1
 say song.tracks[1].arm
 ```
 
@@ -415,7 +415,7 @@ See also: [`io.lowLatency`](cmd-song.md#io-lowlatency).
 ## io.track.cueSend
 
 ```text
-io.track.cueSend t=WHOLE cue=WHOLE value=NUMBER
+io.track.cueSend track=WHOLE cue=WHOLE value=NUMBER
 ```
 
 Sets how much of a track goes to a headphone mix. The song keeps this. It does not change the sound yet.
@@ -424,12 +424,12 @@ Table: Arguments of io.track.cueSend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `cue` | whole number | Yes |  |  | 0 is Cue A and 1 is Cue B. |
 | `value` | number | Yes |  |  | The amount, from 0 to 1. |
 
 ```spl alone
-io.track.cueSend t=1 cue=0 value=0.5
+io.track.cueSend track=1 cue=0 value=0.5
 ```
 
 ```result
@@ -441,7 +441,7 @@ See also: [`io.track.outputBus`](cmd-song.md#io-track-outputbus).
 ## io.track.inputBus
 
 ```text
-io.track.inputBus t=WHOLE value=WHOLE
+io.track.inputBus track=WHOLE value=WHOLE
 ```
 
 Chooses the input that a track records. The song keeps this. It does not change the sound yet.
@@ -450,11 +450,11 @@ Table: Arguments of io.track.inputBus
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The input in the list, counted from 0. -1 is none. |
 
 ```spl alone
-io.track.inputBus t=1 value=0
+io.track.inputBus track=1 value=0
 ```
 
 ```result
@@ -466,7 +466,7 @@ See also: [`io.bus.add`](cmd-song.md#io-bus-add).
 ## io.track.monitor
 
 ```text
-io.track.monitor t=WHOLE value=TEXT
+io.track.monitor track=WHOLE value=TEXT
 ```
 
 Sets when a track lets you hear its input. The song keeps this. It does not change the sound yet.
@@ -475,11 +475,11 @@ Table: Arguments of io.track.monitor
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | string | Yes |  |  | `"OFF"`, `"AUTO"` or `"IN"`. |
 
 ```spl alone
-io.track.monitor t=1 value="IN"
+io.track.monitor track=1 value="IN"
 ```
 
 ```result
@@ -491,7 +491,7 @@ See also: [`io.track.arm`](cmd-song.md#io-track-arm).
 ## io.track.outputBus
 
 ```text
-io.track.outputBus t=WHOLE value=WHOLE
+io.track.outputBus track=WHOLE value=WHOLE
 ```
 
 Chooses the output that a track plays to. The song keeps this. It does not change the sound yet.
@@ -500,11 +500,11 @@ Table: Arguments of io.track.outputBus
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The output in the list, counted from 0. |
 
 ```spl alone
-io.track.outputBus t=1 value=0
+io.track.outputBus track=1 value=0
 ```
 
 ```result
@@ -718,7 +718,7 @@ See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm)
 ## song.export
 
 ```text
-song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [bext=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [midi=TEXT] [musicxml=TEXT] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
+song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [broadcast=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [midi=TEXT] [musicxml=TEXT] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
 ```
 
 Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file.
@@ -730,7 +730,7 @@ Table: Arguments of song.export
 | `mix` | true or false | No |  |  | Make the mix as one file. It is made when nothing else is asked for. |
 | `stems` | true or false | No |  |  | Make a file of each track. |
 | `stemsThroughMaster` | true or false | No |  |  | With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix. |
-| `bext` | true or false | No |  |  | Write Broadcast WAV files, with the name and the date in them. |
+| `broadcast` | true or false | No |  |  | Write Broadcast WAV files, with the name and the date in them. |
 | `als` | true or false | No |  |  | Make an Ableton Live 12 set. Tracks of recordings are left out. |
 | `abl` | true or false | No |  |  | Make a set for Ableton Move. |
 | `dawproject` | true or false | No |  |  | Make a DAWproject, an open format that other programs read. The page opens one as well. |
@@ -954,7 +954,7 @@ See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
 ## song.meter
 
 ```text
-song.meter [den=WHOLE] [num=WHOLE] [groups=LIST] [unmetered=WHOLE] [cycleName=TEXT] [step=WHOLE]
+song.meter [unit=WHOLE] [beats=WHOLE] [groups=LIST] [unmetered=WHOLE] [cycleName=TEXT] [step=WHOLE]
 ```
 
 Sets the time signature: how many beats a bar has, and which note is one beat.
@@ -963,8 +963,8 @@ Table: Arguments of song.meter
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `den` | whole number | No | 1, 2, 4, 8 or 16 |  | The note that is one beat: 1 is a whole note, 4 a quarter and 8 an eighth. |
-| `num` | whole number | No | 1 to 32 |  | The beats in a bar. |
+| `unit` | whole number | No | 1, 2, 4, 8 or 16 |  | The note that is one beat: 1 is a whole note, 4 a quarter and 8 an eighth. |
+| `beats` | whole number | No | 1 to 32 |  | The beats in a bar. |
 | `groups` | list | No |  |  | How the beats are grouped, as in `[3, 2, 2]`. They must add up to `num`, or give `num` when it is left out. `[]` takes the groups away. Another number of beats takes them away too. |
 | `unmetered` | whole number | No |  |  | 1 is no meter: the notes have no strong and weak beats. 0 counts them. |
 | `cycleName` | string | No |  |  | A name for the cycle, such as `"Rupak"`, up to 24 characters. |
@@ -977,7 +977,7 @@ Errors: `song.meter REFUSED` when a value is out of range, or when both are left
 > **Note:** What is left out stays as it was.
 
 ```spl alone
-song.meter num=6 den=8
+song.meter beats=6 unit=8
 say song.meter
 ```
 
@@ -1004,7 +1004,7 @@ Table: Arguments of song.mode
 Changes: the scale, the chords, and the notes of every melodic track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 phrase.put text="c4 eb g bb"
 song.mode value=0
 ```
@@ -1013,8 +1013,6 @@ song.mode value=0
 song.scale: was "MINOR", now "MAJOR"
 song.tracks[2].patterns[0].notes[1].n: was 63, now 64
 song.tracks[2].patterns[0].notes[3].n: was 70, now 71
-song.prog.text: was "i VI III VII", now "I vi iii viio"
-and 4 more changes
 ```
 
 See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale).
@@ -1038,7 +1036,7 @@ Table: Arguments of song.modulate
 Changes: the key, the scale, the chords, and the notes of every melodic track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 phrase.put text="c4 eb g bb"
 song.modulate key=2 scale="MINOR"
 ```
@@ -1129,7 +1127,7 @@ See also: [`song.init`](cmd-song.md#song-init), [Songs and files](../files.md), 
 ## song.ref
 
 ```text
-song.ref [n=WHOLE] [hz=NUMBER]
+song.ref [note=WHOLE] [frequency=NUMBER]
 ```
 
 Sets the pitch that the song is tuned from.
@@ -1138,11 +1136,11 @@ Table: Arguments of song.ref
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | No |  |  | The note that has the pitch. 69 is the A above middle C. |
-| `hz` | number | No |  |  | Its pitch in hertz. Without it, A is 440 again. |
+| `note` | whole number | No |  |  | The note that has the pitch. 69 is the A above middle C. |
+| `frequency` | number | No |  |  | Its pitch in hertz. Without it, A is 440 again. |
 
 ```spl alone
-song.ref n=69 hz=415
+song.ref note=69 frequency=415
 ```
 
 ```result
@@ -1323,10 +1321,10 @@ Table: Arguments of tempo.here
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
-| `bar` | number | No |  |  |  |
+| `value` | number | Yes |  |  | The value to set. |
+| `bar` | number | No |  |  | The bar, from 0. |
 
-See also: [`tempo.clear`](cmd-song.md#tempo-clear), [`tempo.point`](cmd-song.md#tempo-point), [`tempo.pointDel`](cmd-song.md#tempo-pointdel).
+See also: [`tempo.clear`](cmd-song.md#tempo-clear), [`tempo.point`](cmd-song.md#tempo-point), [`tempo.pointRemove`](cmd-song.md#tempo-pointremove).
 
 ## tempo.point
 
@@ -1361,17 +1359,17 @@ say song.tempo
 [{bar: 0, bpm: 100, to: "LINE"}, {bar: 8, bpm: 140, to: "LINE"}]
 ```
 
-See also: [`tempo.points`](cmd-song.md#tempo-points), [`tempo.shape`](cmd-song.md#tempo-shape), [`tempo.pointDel`](cmd-song.md#tempo-pointdel).
+See also: [`tempo.points`](cmd-song.md#tempo-points), [`tempo.shape`](cmd-song.md#tempo-shape), [`tempo.pointRemove`](cmd-song.md#tempo-pointremove).
 
-## tempo.pointDel
+## tempo.pointRemove
 
 ```text
-tempo.pointDel index=WHOLE
+tempo.pointRemove index=WHOLE
 ```
 
 Takes a point out of the tempo curve.
 
-Table: Arguments of tempo.pointDel
+Table: Arguments of tempo.pointRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -1384,7 +1382,7 @@ Errors: `tempo.pointDel REFUSED` when there is no such point.
 ```spl alone
 tempo.point bar=0 bpm=100
 tempo.point bar=8 bpm=140
-tempo.pointDel index=1
+tempo.pointRemove index=1
 say song.tempo
 ```
 

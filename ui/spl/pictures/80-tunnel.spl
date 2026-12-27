@@ -19,15 +19,15 @@ motion.new bars=2 palette=[
 motion.bg value=1
 
 # Three sets of four outlines. Every colour moves on four places.
-for i in range(12)
-  motion.add kind="POLY" x=160 y=100 w=100 h=100 n=sides.value col=(2 + i % 4)
+for i in 0..12
+  motion.add kind="POLY" x=160 y=100 width=100 height=100 count=sides.value colour=(2 + i % 4)
   outline()
-  for j in range(9)
-    let z = (i + j/2) / 12
-    pose(j*4, 160, 100, round(14*pow(64,z)), round(twist.value*z*4))
+  for j in 0..9
+    let z = (i + j / 2) / 12
+    pose(j * 4, 160, 100, round(14 * pow(64, z)), round(twist.value * z * 4))
   end
 end
 disc(160, 100, 48, 48, 1)
 
 motion.at value=0
-motion.air ch=0
+motion.air layer=0

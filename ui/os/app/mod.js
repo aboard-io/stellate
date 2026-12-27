@@ -236,7 +236,7 @@ const VOICEKEY = { 'voice.vowel': 'VOWEL', 'voice.cons': 'CONSONANTS', 'voice.br
 const SPEECHKEY = { 'voice.rate': 'SPEECH RATE', 'voice.vib': 'SPEECH VIB' };
 // the singing voice's (section 21): the patch's first VOICE operator's
 /** @type {Record<string, string>} */
-const SINGKEY = { 'voice.len': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effort': 'EFFORT', 'voice.ring': 'RING', 'voice.open': 'OPEN', 'voice.tongue': 'TONGUE', 'voice.nasal': 'NASAL',
+const SINGKEY = { 'voice.length': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effort': 'EFFORT', 'voice.ring': 'RING', 'voice.open': 'OPEN', 'voice.tongue': 'TONGUE', 'voice.nasal': 'NASAL',
   'voice.growl': 'GROWL', 'voice.fry': 'FRY', 'voice.vibRate': 'VIB RATE', 'voice.vibDelay': 'VIB ONSET', 'voice.vibReg': 'VIB REGULARITY', 'voice.scoop': 'SCOOP', 'voice.overshoot': 'OVERSHOOT',
   'voice.diction': 'DICTION', 'voice.legato': 'LEGATO', 'voice.shape': 'SHAPE', 'voice.engine': 'ENGINE', 'voice.pull': 'VOWEL PULL', 'voice.inhale': 'BREATH SYNC', 'voice.whistle': 'WHISTLE',
   'voice.wharm': 'WHISTLE N', 'voice.just': 'PURE', 'voice.scatter': 'SCATTER', 'voice.spread': 'SPREAD', 'voice.blend': 'BLEND', 'voice.stage': 'STAGE' };

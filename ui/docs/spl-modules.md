@@ -28,7 +28,7 @@ use "euclid.spl"
 ```
 
 ```result
-Line 1: USE "A-LIBRARY" (NO .. OR LEADING /)
+Line 1: use names a library, in small letters: use "theory"
 ```
 
 ```text wrong
@@ -36,7 +36,7 @@ use "rythm"
 ```
 
 ```result
-Line 1: NO LIBRARY RYTHM
+Line 1: There is no library rythm. Did you mean rhythm?
 ```
 
 A `use` inside a block or a function is an error.
@@ -48,7 +48,7 @@ end
 ```
 
 ```result
-Line 2: USE GOES AT THE TOP
+Line 2: use goes at the top
 ```
 
 There is no form that loads one function, and no form that gives a library another name. The functions are called by their names alone, without the name of the library.
@@ -72,7 +72,7 @@ say minor_steps()[2]
 3
 ```
 
-A statement of any other kind makes the library impossible to load: `LIBRARY X DOES MORE THAN DEF AND USE`. A mistake in the text of a library is reported as `LIBRARY X, LINE N:` and the message.
+A statement of any other kind makes the library impossible to load: `The library x does more than def and use`.
 
 A function whose name begins with an underscore is meant for its own library. The language does not prevent a call to it. Such a function may change or disappear, so do not use one in a script.
 
@@ -95,7 +95,7 @@ Table: Which function is used
 | The script and a library | The one in the script |
 | Two libraries | The one that was loaded last |
 | A script and a built-in function | An error: a built-in name cannot be used again |
-| Two in one file | An error: `F IS MADE TWICE` |
+| Two in one file | An error: `f is made twice` |
 
 ```spl alone
 use "euclid"
@@ -153,20 +153,6 @@ Table: Libraries by subject
 | Controls in a document | [`widgets`](ref/lib-widgets.md) |
 | Panels and studios | [`panels`](ref/lib-panels.md), [`studio`](ref/lib-studio.md), [`controls`](ref/lib-controls.md) |
 | Pictures | [`neon`](ref/lib-neon.md), [`palettes`](ref/lib-palettes.md) |
-
-## Errors of modules
-
-Table: Messages about libraries
-
-| Message | Cause |
-| --- | --- |
-| `USE "A-LIBRARY"` | What follows `use` is not a string, or not a name of the allowed form. |
-| `USE GOES AT THE TOP` | `use` stands inside a block. |
-| `NO LIBRARY X` | There is no library of that name. |
-| `LIBRARY X, LINE N: MESSAGE` | The library has a mistake at line N. |
-| `LIBRARY X DOES MORE THAN DEF AND USE` | The library has another kind of statement at its top level. |
-| `128 LIBRARIES AT MOST` | Too many libraries, counting those that others load. |
-| `MESSAGE (IN F, LINE N)` | The function `f` of a library stopped at its line N. |
 
 ## Related topics
 

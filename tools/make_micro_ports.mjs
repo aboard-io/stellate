@@ -41,6 +41,7 @@ for (const file of splNames('effects').map(n=>n+'.spl')) {
   let p, native;
   try { const read=chip.window.S88Effect.from(src,true); p=read.prog; native=read.face.native; }
   catch (e) { fail('line '+e.line+' — '+e.message); }
+  if (p.spl && !/\bend\s*$/.test(p.spl)) fail('Too long a text: a program keeps 20000 letters');
   if (native) {
     if (factory || native!==(insert || native) || p.name!==native || !chip.window.S88Micro.NATIVES.some(([name])=>name===native))
       fail('Use the exact name of the engine\'s effect in effect, @insert and native, without @factory');

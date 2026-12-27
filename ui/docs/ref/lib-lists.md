@@ -105,7 +105,7 @@ Errors: `Give wrap_at a list with something in it.` when the list is empty.
 ```spl alone
 use "lists"
 let chord = [60, 64, 67]
-for i in range(5)
+for i in 0..5
   say wrap_at(chord, i)
 end
 say wrap_at(chord, -1)
@@ -203,7 +203,7 @@ Returns: a number, not rounded.
 
 ```spl alone
 use "lists"
-for i in range(5)
+for i in 0..5
   say lerp(40, 100, i / 4)
 end
 say lerp(0, 10, 2)

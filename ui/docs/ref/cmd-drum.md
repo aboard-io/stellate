@@ -21,6 +21,7 @@ Table: Commands on this page
 | [`dnb.slice`](#dnb-slice) | Plays a slice of the lesson's break and chooses it for the grid. |
 | [`drum.accent`](#drum-accent) | Accents a hit, or removes its accent. |
 | [`drum.accentStep`](#drum-accentstep) | Accents every hit on a step. |
+| [`drum.beat`](#drum-beat) | A whole beat in the place of this pattern’s: each hit its pad, its step and what else it has. |
 | [`drum.clear`](#drum-clear) | Removes every hit of a pad from the pattern. |
 | [`drum.euclid`](#drum-euclid) | Spreads a number of hits as evenly as it can along the row of a pad, in place of the hits it had. |
 | [`drum.fill`](#drum-fill) | Puts a hit every few steps along the row of a pad, in place of the hits it had. |
@@ -32,6 +33,8 @@ Table: Commands on this page
 | [`drum.pulse`](#drum-pulse) | Its hits on the beat stay as loud as the loudest, and those between them are soft. |
 | [`drum.shift`](#drum-shift) | Moves every hit of a pad along the row. |
 | [`drum.sound`](#drum-sound) | Selects a pad, so that the commands for sounds act on it. |
+| [`drum.step`](#drum-step) | How likely a hit is, 0 to 100 (p), and how often it is struck in its step, 1 to 8 (r). |
+| [`drum.tune`](#drum-tune) | A tune for one step of a drum, 24 semitones either way, kept in the lane of its pad. |
 | [`drum.velocity`](#drum-velocity) | Sets how hard a hit is played. |
 | [`pad.eq`](#pad-eq) | Sets one value of the EQ of a pad. |
 | [`pad.eqOn`](#pad-eqon) | Turns the EQ of a pad on or off. |
@@ -48,7 +51,7 @@ Table: Commands on this page
 ## dnb.block
 
 ```text
-dnb.block i=WHOLE
+dnb.block block=WHOLE
 ```
 
 Changes one block of the lesson's arrangement from two bars that roll to two bars in half-time, or back.
@@ -57,14 +60,14 @@ Table: Arguments of dnb.block
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes | 0 to 7 |  | The block, counted from 0. There are eight. |
+| `block` | whole number | Yes | 0 to 7 |  | The block, counted from 0. There are eight. |
 
 Needs: the DRUM AND BASS room, on a step of the lesson that shows the switch.
 
 ```spl alone
 room.open name="drum-and-bass"
-room.step k=15
-dnb.block i=0
+room.step step=15
+dnb.block block=0
 ```
 
 ```result
@@ -76,7 +79,7 @@ See also: [`dnb.note`](cmd-drum.md#dnb-note), [`dnb.pitch`](cmd-drum.md#dnb-pitc
 ## dnb.note
 
 ```text
-dnb.note s=WHOLE n=WHOLE [l=WHOLE]
+dnb.note step=WHOLE pitch=WHOLE [length=WHOLE]
 ```
 
 Adds a note to the bass part that the lesson shows, or removes the note that is there.
@@ -85,16 +88,16 @@ Table: Arguments of dnb.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step, 0 to 31. |
-| `n` | whole number | Yes |  |  | The key, where 60 is middle C. |
-| `l` | whole number | No |  |  | The length in steps. Without it, 2. |
+| `step` | whole number | Yes |  |  | The step, 0 to 31. |
+| `pitch` | whole number | Yes |  |  | The key, where 60 is middle C. |
+| `length` | whole number | No |  |  | The length in steps. Without it, 2. |
 
 Needs: the DRUM AND BASS room, on a step of the lesson that shows a bass or a stab.
 
 ```spl alone
 room.open name="drum-and-bass"
-room.step k=9
-dnb.note s=0 n=41 l=4
+room.step step=9
+dnb.note step=0 pitch=41 length=4
 ```
 
 ```result
@@ -137,7 +140,7 @@ See also: [`dnb.slice`](cmd-drum.md#dnb-slice), [`op.value`](cmd-op.md#op-value)
 ## dnb.put
 
 ```text
-dnb.put s=WHOLE
+dnb.put step=WHOLE
 ```
 
 Puts the chosen slice on a step of the lesson's grid, or takes it off.
@@ -146,14 +149,14 @@ Table: Arguments of dnb.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step, counted from 0. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 Needs: the DRUM AND BASS room.
 
 ```spl alone
 room.open name="drum-and-bass"
-dnb.slice k=0
-dnb.put s=0
+dnb.slice slice=0
+dnb.put step=0
 ```
 
 ```result
@@ -166,7 +169,7 @@ See also: [`dnb.slice`](cmd-drum.md#dnb-slice), [`drum.hit`](cmd-drum.md#drum-hi
 ## dnb.slice
 
 ```text
-dnb.slice k=WHOLE
+dnb.slice slice=WHOLE
 ```
 
 Plays a slice of the lesson's break and chooses it for the grid.
@@ -175,13 +178,13 @@ Table: Arguments of dnb.slice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The slice, counted from 0. |
+| `slice` | whole number | Yes |  |  | The slice, counted from 0. |
 
 Needs: the DRUM AND BASS room.
 
 ```spl alone
 room.open name="drum-and-bass"
-dnb.slice k=2
+dnb.slice slice=2
 ```
 
 The song does not change.
@@ -191,7 +194,7 @@ See also: [`dnb.put`](cmd-drum.md#dnb-put), [`room.open`](cmd-room.md#room-open)
 ## drum.accent
 
 ```text
-drum.accent pad=WHOLE s=WHOLE
+drum.accent pad=WHOLE step=WHOLE
 ```
 
 Accents a hit, or removes its accent.
@@ -201,14 +204,14 @@ Table: Arguments of drum.accent
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `s` | whole number | Yes |  |  | The step, counted from 0. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 Needs: a hit of the pad on that step.
 
 ```spl alone
-track.select t=0
-drum.hit pad=0 s=0
-drum.accent pad=0 s=0
+track.select track=0
+drum.hit pad=0 step=0
+drum.accent pad=0 step=0
 ```
 
 ```result
@@ -220,7 +223,7 @@ See also: [`drum.accentStep`](cmd-drum.md#drum-accentstep), [`drum.velocity`](cm
 ## drum.accentStep
 
 ```text
-drum.accentStep [on=TRUE] s=WHOLE
+drum.accentStep [on=TRUE] step=WHOLE
 ```
 
 Accents every hit on a step. When all of them have an accent already, it removes the accents.
@@ -230,15 +233,15 @@ Table: Arguments of drum.accentStep
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `on` | true or false | No |  |  | `true` accents, and `false` takes the accent off. Without it, the hits are accented, or, when all are, the accent is taken off. |
-| `s` | whole number | Yes |  |  | The step, counted from 0. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
 
 Needs: a hit on that step.
 
 ```spl alone
-track.select t=0
-drum.hit pad=0 s=0
-drum.hit pad=3 s=0
-drum.accentStep s=0
+track.select track=0
+drum.hit pad=0 step=0
+drum.hit pad=3 step=0
+drum.accentStep step=0
 ```
 
 ```result
@@ -247,6 +250,24 @@ song.tracks[0].patterns[0].notes[1].a: was 0, now 1
 ```
 
 See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.velocity`](cmd-drum.md#drum-velocity).
+
+## drum.beat
+
+```text
+drum.beat hits=LIST length=WHOLE [shuffle=WHOLE]
+```
+
+A whole beat in the place of this pattern’s: each hit its pad, its step and what else it has.
+
+Table: Arguments of drum.beat
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `hits` | list | Yes |  |  | How many hits. |
+| `length` | whole number | Yes |  |  |  |
+| `shuffle` | whole number | No |  |  |  |
+
+See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.accentStep`](cmd-drum.md#drum-accentstep), [`drum.clear`](cmd-drum.md#drum-clear), [`drum.euclid`](cmd-drum.md#drum-euclid).
 
 ## drum.clear
 
@@ -267,7 +288,7 @@ Needs: a drum track with a hit on the pad. Changes: the notes of the pattern.
 Errors: `drum.clear REFUSED` when the pad has no hits.
 
 ```spl alone
-track.select t=0
+track.select track=0
 drum.fill pad=0 every=4
 drum.clear pad=0
 say len(song.tracks[0].patterns[0].notes)
@@ -302,7 +323,7 @@ Errors: `drum.euclid REFUSED` when `hits` is more than the steps of the row.
 > **Note:** Hits on the beat are louder.
 
 ```spl alone
-track.select t=0
+track.select track=0
 drum.euclid pad=2 hits=5
 say len(song.tracks[0].patterns[0].notes)
 ```
@@ -316,7 +337,7 @@ See also: [`drum.fill`](cmd-drum.md#drum-fill), [`drum.shift`](cmd-drum.md#drum-
 ## drum.fill
 
 ```text
-drum.fill pad=WHOLE every=WHOLE [from=WHOLE] [v=WHOLE]
+drum.fill pad=WHOLE every=WHOLE [from=WHOLE] [velocity=WHOLE]
 ```
 
 Puts a hit every few steps along the row of a pad, in place of the hits it had.
@@ -328,15 +349,15 @@ Table: Arguments of drum.fill
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `every` | whole number | Yes | 1 or more |  | The distance between hits, in steps. |
 | `from` | whole number | No |  |  | The step of the first hit. The default is 0. |
-| `v` | whole number | No |  |  | The velocity of every hit, 1 to 127. Without it, the hits on the beat are the loudest. |
+| `velocity` | whole number | No |  |  | The velocity of every hit, 1 to 127. Without it, the hits on the beat are the loudest. |
 
 Needs: a drum track. Changes: the hits of the pad.
 
 Errors: `drum.fill REFUSED` on a track that is not DRUMS, or when `every` is under 1.
 
 ```spl alone
-track.select t=0
-drum.fill pad=1 every=8 from=4 v=100
+track.select track=0
+drum.fill pad=1 every=8 from=4 velocity=100
 say len(song.tracks[0].patterns[0].notes)
 ```
 
@@ -359,14 +380,14 @@ Table: Arguments of drum.fillIn
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `beats` | whole number | No |  |  |  |
+| `beats` | whole number | No |  |  | How many of the last beats. |
 
 See also: [`drum.euclid`](cmd-drum.md#drum-euclid), [`drum.fill`](cmd-drum.md#drum-fill), [`drum.hit`](cmd-drum.md#drum-hit), [`drum.length`](cmd-drum.md#drum-length).
 
 ## drum.hit
 
 ```text
-drum.hit [a=WHOLE] [f=WHOLE] [on=TRUE] pad=WHOLE s=WHOLE [v=WHOLE]
+drum.hit [accent=WHOLE] [flam=WHOLE] [on=TRUE] pad=WHOLE step=WHOLE [velocity=WHOLE]
 ```
 
 Adds a hit on a step of the pattern, or removes the hit that is there. A new hit has a velocity of 100.
@@ -375,19 +396,19 @@ Table: Arguments of drum.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `a` | whole number | No | 0 or 1 |  | 1 accents the hit, 0 takes the accent off. |
-| `f` | whole number | No | 0 to 60 |  | A flam: a light stroke on the step, and the hit this many milliseconds after it. 0 is none. |
+| `accent` | whole number | No | 0 or 1 |  | 1 accents the hit, 0 takes the accent off. |
+| `flam` | whole number | No | 0 to 60 |  | A flam: a light stroke on the step, and the hit this many milliseconds after it. 0 is none. |
 | `on` | true or false | No |  |  | `true` puts a hit there, `false` takes it away. Without it, the step changes: a hit goes if there is one, and comes if there is none. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `s` | whole number | Yes |  |  | The step, counted from 0. |
-| `v` | whole number | No |  |  | The velocity, 1 to 127. A new hit has 100. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
+| `velocity` | whole number | No |  |  | The velocity, 1 to 127. A new hit has 100. |
 
 Needs: a selected track in DRUMS, and a step inside the pad's length.
 
 ```spl alone
-track.select t=0
+track.select track=0
 for s in [0, 4, 8, 12]
-  drum.hit pad=0 s=s
+  drum.hit pad=0 step=s
 end
 ```
 
@@ -415,7 +436,7 @@ Table: Arguments of drum.length
 Needs: a selected track in DRUMS.
 
 ```spl alone
-track.select t=0
+track.select track=0
 drum.length pad=3 value=12
 ```
 
@@ -423,7 +444,7 @@ drum.length pad=3 value=12
 song.tracks[0].patterns[0].padSteps: added [0,0,0,12,0,0,0,0]
 ```
 
-See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.len`](cmd-pattern.md#pattern-len), [Drum kits](../drum-kits.md).
+See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.length`](cmd-pattern.md#pattern-length), [Drum kits](../drum-kits.md).
 
 ## drum.other
 
@@ -438,14 +459,14 @@ Table: Arguments of drum.other
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `by` | whole number | No |  |  |  |
+| `by` | whole number | No |  |  | How many kits on; less than 0 is back. |
 
 See also: [`drum.hit`](cmd-drum.md#drum-hit), [`drum.length`](cmd-drum.md#drum-length), [`drum.pad`](cmd-drum.md#drum-pad), [`drum.pulse`](cmd-drum.md#drum-pulse).
 
 ## drum.pad
 
 ```text
-drum.pad pad=WHOLE tap=TRUE [vel=WHOLE]
+drum.pad pad=WHOLE tap=TRUE [velocity=WHOLE]
 ```
 
 Selects a pad and plays it.
@@ -456,12 +477,12 @@ Table: Arguments of drum.pad
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `tap` | true or false | Yes |  |  | `true` lets the pad go at once. `false` leaves it held, as a finger on the pad does. |
-| `vel` | whole number | No |  |  | How hard the pad is hit, 1 to 127. Without it, a firm hit. |
+| `velocity` | whole number | No |  |  | How hard the pad is hit, 1 to 127. Without it, a firm hit. |
 
 Needs: a selected track in DRUMS.
 
 ```spl alone
-track.select t=0
+track.select track=0
 drum.pad pad=0 tap=true
 ```
 
@@ -505,7 +526,7 @@ Needs: a drum track with a hit on the pad. Changes: the steps of the hits.
 Errors: `drum.shift REFUSED` when the pad has no hits.
 
 ```spl alone
-track.select t=0
+track.select track=0
 drum.fill pad=0 every=4
 drum.shift pad=0 by=2
 say song.tracks[0].patterns[0].notes[0].s
@@ -534,7 +555,7 @@ Table: Arguments of drum.sound
 Needs: a selected track in DRUMS.
 
 ```spl alone
-track.select t=0
+track.select track=0
 drum.sound pad=1
 ```
 
@@ -542,10 +563,47 @@ The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.pad`](cmd-drum.md#drum-pad), [Drum kits](../drum-kits.md).
 
+## drum.step
+
+```text
+drum.step pad=WHOLE step=WHOLE [progression=WHOLE] [r=WHOLE]
+```
+
+How likely a hit is, 0 to 100 (p), and how often it is struck in its step, 1 to 8 (r).
+
+Table: Arguments of drum.step
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
+| `progression` | whole number | No |  |  |  |
+| `r` | whole number | No |  |  |  |
+
+See also: [`drum.shift`](cmd-drum.md#drum-shift), [`drum.sound`](cmd-drum.md#drum-sound), [`drum.tune`](cmd-drum.md#drum-tune), [`drum.velocity`](cmd-drum.md#drum-velocity).
+
+## drum.tune
+
+```text
+drum.tune pad=WHOLE step=WHOLE semis=WHOLE
+```
+
+A tune for one step of a drum, 24 semitones either way, kept in the lane of its pad.
+
+Table: Arguments of drum.tune
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `step` | whole number | Yes |  |  | The step, counted from 0. |
+| `semis` | whole number | Yes |  |  |  |
+
+See also: [`drum.sound`](cmd-drum.md#drum-sound), [`drum.step`](cmd-drum.md#drum-step), [`drum.velocity`](cmd-drum.md#drum-velocity).
+
 ## drum.velocity
 
 ```text
-drum.velocity i=WHOLE v=WHOLE
+drum.velocity note=WHOLE velocity=WHOLE
 ```
 
 Sets how hard a hit is played.
@@ -554,15 +612,15 @@ Table: Arguments of drum.velocity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The hit, counted from 0 in the pattern's list of notes. |
-| `v` | whole number | Yes | 1 to 127 |  | The velocity. A new hit has 100. |
+| `note` | whole number | Yes |  |  | The hit, counted from 0 in the pattern's list of notes. |
+| `velocity` | whole number | Yes | 1 to 127 |  | The velocity. A new hit has 100. |
 
 Needs: a selected track in DRUMS, with a hit in the pattern.
 
 ```spl alone
-track.select t=0
-drum.hit pad=0 s=0
-drum.velocity i=0 v=70
+track.select track=0
+drum.hit pad=0 step=0
+drum.velocity note=0 velocity=70
 ```
 
 ```result
@@ -574,7 +632,7 @@ See also: [`drum.accent`](cmd-drum.md#drum-accent), [`drum.hit`](cmd-drum.md#dru
 ## pad.eq
 
 ```text
-pad.eq band=TEXT pad=WHOLE t=WHOLE value=WHOLE
+pad.eq band=TEXT pad=WHOLE track=WHOLE value=WHOLE
 ```
 
 Sets one value of the EQ of a pad.
@@ -585,13 +643,13 @@ Table: Arguments of pad.eq
 | --- | --- | --- | --- | --- | --- |
 | `band` | string | Yes |  |  | `"low"`, `"mid"` or `"high"` for the gain of a band, `"midF"` for the frequency of the middle one, or `"cut"` for the low cut. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | The new value. For a gain, 64 changes nothing, 0 is -15 dB and 127 is 15 dB. A `"cut"` of 0 is off. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.eq t=0 pad=1 band="low" value=40
+pad.eq track=0 pad=1 band="low" value=40
 ```
 
 ```result
@@ -603,7 +661,7 @@ See also: [`pad.eqOn`](cmd-drum.md#pad-eqon), [`pad.reset`](cmd-drum.md#pad-rese
 ## pad.eqOn
 
 ```text
-pad.eqOn pad=WHOLE t=WHOLE
+pad.eqOn pad=WHOLE track=WHOLE
 ```
 
 Turns the EQ of a pad on or off.
@@ -613,13 +671,13 @@ Table: Arguments of pad.eqOn
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.eq t=0 pad=1 band="low" value=40
-pad.eqOn t=0 pad=1
+pad.eq track=0 pad=1 band="low" value=40
+pad.eqOn track=0 pad=1
 ```
 
 ```result
@@ -631,7 +689,7 @@ See also: [`pad.eq`](cmd-drum.md#pad-eq).
 ## pad.level
 
 ```text
-pad.level pad=WHOLE t=WHOLE value=WHOLE
+pad.level pad=WHOLE track=WHOLE value=WHOLE
 ```
 
 Sets the level of a pad on its strip.
@@ -641,13 +699,13 @@ Table: Arguments of pad.level
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 127 |  | The level. 100 plays the pad as it is. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.level t=0 pad=1 value=80
+pad.level track=0 pad=1 value=80
 ```
 
 ```result
@@ -659,7 +717,7 @@ See also: [`pad.pan`](cmd-drum.md#pad-pan), [`pad.mute`](cmd-drum.md#pad-mute), 
 ## pad.mute
 
 ```text
-pad.mute pad=WHOLE t=WHOLE
+pad.mute pad=WHOLE track=WHOLE
 ```
 
 Mutes a pad in every section, or lets it play again.
@@ -669,12 +727,12 @@ Table: Arguments of pad.mute
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.mute t=0 pad=3
+pad.mute track=0 pad=3
 ```
 
 ```result
@@ -686,7 +744,7 @@ See also: [`pad.solo`](cmd-drum.md#pad-solo), [`cell.pad`](cmd-pattern.md#cell-p
 ## pad.pan
 
 ```text
-pad.pan pad=WHOLE t=WHOLE value=WHOLE
+pad.pan pad=WHOLE track=WHOLE value=WHOLE
 ```
 
 Moves a pad to the left or the right.
@@ -696,13 +754,13 @@ Table: Arguments of pad.pan
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | -100 to 100 |  | -100 is left, 0 is the center and 100 is right. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.pan t=0 pad=3 value=-30
+pad.pan track=0 pad=3 value=-30
 ```
 
 ```result
@@ -714,7 +772,7 @@ See also: [`pad.level`](cmd-drum.md#pad-level).
 ## pad.reset
 
 ```text
-pad.reset pad=WHOLE t=WHOLE
+pad.reset pad=WHOLE track=WHOLE
 ```
 
 Resets the strip of a pad: its level, pan, sends and EQ.
@@ -724,13 +782,13 @@ Table: Arguments of pad.reset
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a pad whose strip has a change.
 
 ```spl alone
-pad.level t=0 pad=1 value=80
-pad.reset t=0 pad=1
+pad.level track=0 pad=1 value=80
+pad.reset track=0 pad=1
 ```
 
 ```result
@@ -742,7 +800,7 @@ See also: [`pad.level`](cmd-drum.md#pad-level), [`pad.eq`](cmd-drum.md#pad-eq).
 ## pad.select
 
 ```text
-pad.select pad=WHOLE t=WHOLE
+pad.select pad=WHOLE track=WHOLE
 ```
 
 Selects a track and one of its pads, for the pages and for the commands that act on the selected pad.
@@ -752,12 +810,12 @@ Table: Arguments of pad.select
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.select t=0 pad=1
+pad.select track=0 pad=1
 ```
 
 The song does not change.
@@ -767,7 +825,7 @@ See also: [`drum.pad`](cmd-drum.md#drum-pad), [`sound.pad`](cmd-sound.md#sound-p
 ## pad.send
 
 ```text
-pad.send k=WHOLE pad=WHOLE t=WHOLE value=WHOLE
+pad.send send=WHOLE pad=WHOLE track=WHOLE value=WHOLE
 ```
 
 Sets how much of a pad goes to a bus.
@@ -776,16 +834,16 @@ Table: Arguments of pad.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bus, counted from 0. |
+| `send` | whole number | Yes |  |  | The bus, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 | `value` | whole number | Yes | 0 to 100 |  | The amount. |
 
 Needs: a track in DRUMS, and a bus.
 
 ```spl alone
 bus.add type="ROOM"
-pad.send t=0 pad=1 k=0 value=40
+pad.send track=0 pad=1 send=0 value=40
 ```
 
 ```result
@@ -797,7 +855,7 @@ See also: [`pad.sendPre`](cmd-drum.md#pad-sendpre), [`bus.add`](cmd-track.md#bus
 ## pad.sendPre
 
 ```text
-pad.sendPre k=WHOLE pad=WHOLE t=WHOLE
+pad.sendPre send=WHOLE pad=WHOLE track=WHOLE
 ```
 
 Switches a send of a pad between before the level and after it. Before the level, the bus gets as much when you turn the pad down.
@@ -806,15 +864,15 @@ Table: Arguments of pad.sendPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bus, counted from 0. |
+| `send` | whole number | Yes |  |  | The bus, counted from 0. |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS, and a bus.
 
 ```spl alone
 bus.add type="ROOM"
-pad.sendPre t=0 pad=1 k=0
+pad.sendPre track=0 pad=1 send=0
 ```
 
 ```result
@@ -826,7 +884,7 @@ See also: [`pad.send`](cmd-drum.md#pad-send), [`pad.level`](cmd-drum.md#pad-leve
 ## pad.solo
 
 ```text
-pad.solo pad=WHOLE t=WHOLE
+pad.solo pad=WHOLE track=WHOLE
 ```
 
 Plays only this pad of the kit, in every section, or ends that. More than one pad can be solo.
@@ -836,12 +894,12 @@ Table: Arguments of pad.solo
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
-| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
 
 Needs: a track in DRUMS.
 
 ```spl alone
-pad.solo t=0 pad=0
+pad.solo track=0 pad=0
 ```
 
 ```result
@@ -871,7 +929,7 @@ Needs: a drum pad that is selected. Changes: the operators of the pad.
 Errors: `pad.whole REFUSED` when the track is not DRUMS, or `what` is not tune or decay.
 
 ```spl alone
-track.select t=0
+track.select track=0
 pad.whole what="tune" value=3
 ```
 

@@ -52,8 +52,8 @@ function study(source) {
   const scores = [];
   let track;
   for (const {word: id, sets, args: a} of source.commands) {
-    if (id === 'track.select') track = sets.t;
-    if (id === 'track.rename') parts.set(sets.t, [sets.value]);
+    if (id === 'track.select') track = sets.track;
+    if (id === 'track.rename') parts.set(sets.track, [sets.value]);
     if (id === 'recording') parts.set(a[0], [a[1], a[2]]);
     if (id === 'keyboard') parts.set(a[0], [parts.get(a[0])?.[0] || a[1], a[2], a[1]]);
     if (id === 'tool') tools.push([a[1], parts.get(a[0])?.[0], join(list(a[2]))]);

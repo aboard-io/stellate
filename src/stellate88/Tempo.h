@@ -3,6 +3,7 @@
 // the song is played in. Made when a song is read (it allocates); read by the audio thread (it does not).
 #pragma once
 #include <algorithm>
+#include <cmath>
 #include <vector>
 
 namespace s88 {
@@ -45,6 +46,37 @@ struct TempoStand {
 private:
     double last = 0, still = 0, about = 0, calm = 0;
     float left = 0, step = 0;
+};
+
+// The song's swing: a pair (two eighths, or two sixteenths) shared out long and short, the first taking `swing` in a hundred of
+// it, so 50 is even and 66 the long and short of a triplet. What lies inside each half is drawn out or pressed with it: a
+// sixteenth before a swung eighth is still halfway to it. at: sixteenths
+inline double swungAt(double at, double swing, int div) {
+    if (std::fabs(swing - 50) < 1e-9) return at;
+    const double half = div == 8 ? 2 : 1, lng = 2 * half * swing / 100;
+    const double pair = std::floor(at / (2 * half) + 1e-9) * 2 * half, u = at - pair;
+    return pair + (u < half ? u * lng / half : lng + (u - half) * (2 * half - lng) / half);
+}
+// and a track's own shuffle with it (0..100), which holds back every second sixteenth: no further than half way to the next
+inline double swayedAt(double at, double swing, int div, float shuffle) {
+    if (std::fabs(shuffle) < 1e-9f) return swungAt(at, swing, div);
+    const double pair = std::floor(at / 2 + 1e-9) * 2, u = at - pair;
+    const double late = std::min(shuffle / 100 * 0.5, (swungAt(pair + 2, swing, div) - swungAt(pair + 1, swing, div)) / 2);
+    return swungAt(at, swing, div) + late * (u < 1 ? u : 2 - u);
+}
+
+// Where an effect that goes by the song's steps is in it (Insert.h, Clock): the transport's sixteenths as a place in the song,
+// which a loop of its bars comes back to; the swing; and how late the sound is that the effect is given
+struct SongGrid {
+    double from = 0, start = 0, length = 0; // the transport's place where the loop began, the song's there, the loop's length (0: none)
+    double bar = 16; // (sixteenths. Every song says 16 as yet: whoever counts bars counts these)
+    double swing = 50; float shuffle = 0; int swingDiv = 16;
+    int late = 0; // samples
+    double place(double pos16) const {
+        const double q = pos16 - from;
+        return length > 0 && q >= 0 ? start + (q - std::floor(q / length + 1e-9) * length) : start + q;
+    }
+    double swayed(double at) const { return swayedAt(at, swing, swingDiv, shuffle); }
 };
 
 enum TempoTo { TEMPO_STEP = -1, TEMPO_HOLD, TEMPO_LINE, TEMPO_LATE, TEMPO_EARLY, TEMPO_TO_COUNT }; // STEP: an older map's point

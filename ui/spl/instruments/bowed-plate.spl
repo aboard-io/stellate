@@ -10,4 +10,4 @@ knob(i, "RING", "How long the plate rings after the bow lifts", "plate.decay", 2
 knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.5)
 tune_by_fundamental(i)
 keys_for(i, 36, 84)
-design.instrument inst=i
+design.instrument instrument=i

@@ -1,45 +1,30 @@
-// CHANDELIER's panel (ui/kit/classic-panel.js, classic-hands.js): oxblood lacquer and brass, and over it the thing itself. An arm is a voice, a
+// CHANDELIER's panel (ui/kit/classic-lay.js, classic-hands.js): oxblood lacquer and brass, and over it the thing itself. An arm is a voice, a
 // candle an oscillator, and a flame is as large as that voice is loud, as the engine says, times how much of that oscillator is in the
 // mix. How far a candle leans is how far it is out of tune, and how low an arm hangs is how much darker its filter is: both by hand.
-// TUNE stands all eighteen up; KNOCK is somebody walking into it. (docs/CLASSICS.md)
+// TUNE stands all eighteen up; KNOCK is somebody walking into it. On a phone the six arms hang in three tiers. (docs/CLASSICS.md)
 (function (root) {
 'use strict';
-const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands;
-const W = 1290, H = 914, WINE = '#54192a', DARK = '#1d080d', BRASS = '#d8b263', CREAM = '#efe4c8', INK = 'rgba(246, 232, 204, 0.95)', AMBER = '#ffb245', R1 = 452, R2 = 646, TENS = [[0, '0'], [0.5, '5'], [1, '10']], MID = [[0, '-'], [0.5, '0'], [1, '+']];
-const FEET = [[0, '16'], [1 / 3, '8'], [2 / 3, '4'], [1, '2']], SAW = 'M-6,4L5,-4V4', TRI = 'M-7,4L0,-4L7,4', PULSE = 'M-7,4V-4H0V4H7V-4';
-const knob = (k, x, y, label, more) => ({ k, x, y, r: 17, model: 'knurl', cap: BRASS, point: DARK, label, w: 66, nums: TENS, ...more }), sw = (k, x, y, label, more) => ({ k, x, y, as: 'press', cap: CREAM, lit: AMBER, label, ...more }), fade = (k, x, y, word, cap = BRASS) => ({ k, x, y, as: 'fader', w: 30, h: 122, cap, label: '', word });
-const osc = (n, x, feet) => [{ k: 'octave' + n, x, y: R1 - 26, r: 15, model: 'selector', label: 'OCTAVE', w: 66, nums: FEET }, ...(feet ? [knob('freq' + n, x + 62, R1 - 26, 'PITCH', { nums: [[0, '-7'], [0.5, '0'], [1, '7']] })] : []), knob('width' + n, x + (feet ? 124 : 62), R1 - 26, 'WIDTH'), sw('saw' + n, x - 10, R1 + 48, 'SAW', { glyph: SAW }), sw('tri' + n, x + 34, R1 + 48, 'TRI', { glyph: TRI }), sw('pulse' + n, x + 78, R1 + 48, 'PULSE', { glyph: PULSE })];
-const controls = [
-  ...osc(1, 64, false), ...osc(2, 208, true), sw('sync2', 332, R1 + 48, 'SYNC'), ...osc(3, 408, true), sw('low3', 532, R1 + 48, 'SLOW'), sw('keyed3', 576, R1 + 48, 'KEYS'),
-  fade('mix1', 640, R1 + 6, '1'), fade('mix2', 678, R1 + 6, '2'), fade('mix3', 716, R1 + 6, '3'), fade('noise', 754, R1 + 6, 'NOISE', CREAM),
-  { k: 'cutoff', x: 852, y: R1 - 6, r: 38, model: 'ribs', cap: BRASS, point: DARK, label: 'CUTOFF', w: 130, nums: [[0, '0'], [0.25, '2'], [0.5, '5'], [0.75, '7'], [1, '10']] }, knob('emphasis', 960, R1 - 26, 'EMPHASIS'), knob('contour', 1040, R1 - 26, 'CONTOUR'), sw('key_third', 978, R1 + 48, 'KEYS 1/3'), sw('key_two', 1030, R1 + 48, 'KEYS 2/3'),
-  sw('release', 1130, R1 - 26, 'RELEASE'), sw('zero', 1206, R1 - 26, 'TO ZERO'), sw('whole', 1130, R1 + 48, 'WHOLE'), sw('follow', 1206, R1 + 48, 'FOLLOW'),
-  knob('voice3', 64, R2 - 26, 'OSC 3'), knob('voice_env', 64, R2 + 48, 'CONTOUR'), sw('voice_shaped', 128, R2 - 26, 'SHAPED'), sw('voice_invert', 128, R2 + 48, 'INVERT'), sw('voice_freq1', 186, R2 - 26, 'PITCH 1'), sw('voice_freq2', 234, R2 - 26, 'PITCH 2'), sw('voice_width1', 186, R2 + 48, 'WIDTH 1'), sw('voice_width2', 234, R2 + 48, 'WIDTH 2'), sw('voice_filter', 284, R2 - 26, 'FILTER'),
-  knob('lfo', 354, R2 - 26, 'SPEED', { nums: undefined }), { k: 'lfo_wave', x: 354, y: R2 + 48, r: 15, model: 'selector', label: 'WAVE', w: 76, nums: [[0, 'TRI'], [0.25, 'UP'], [0.5, 'DN'], [0.75, 'SQ'], [1, 'S+H']] }, knob('lfo_depth', 420, R2 - 26, 'DEPTH'),
-  ...[1, 2, 3].flatMap(n => [sw('lfo_freq' + n, 426 + 48 * n, R2 - 26, 'PITCH ' + n), sw('lfo_width' + n, 426 + 48 * n, R2 + 48, 'WIDTH ' + n)]), sw('lfo_filter', 420, R2 + 48, 'FILTER'),
-  ...['attack', 'decay', 'sustain', 'let_go'].map((k, i) => fade(k, 660 + 40 * i, R2, 'ADSR'[i])), ...['loud_attack', 'loud_decay', 'loud_sustain', 'loud_let_go'].map((k, i) => fade(k, 860 + 40 * i, R2, 'ADSR'[i], CREAM)),
-  knob('level', 1064, R2 - 6, 'LEVEL', { r: 22, w: 80 }), knob('volume', 1180, R2 - 6, 'VOLUME', { r: 28, w: 94 }),
-  knob('unwell', 1088, 142, 'UNWELL', { r: 20, w: 80 }), knob('wide', 1208, 142, 'APART', { r: 20, w: 80 }), knob('touch', 1088, 222, 'TOUCH'), knob('glide', 1208, 222, 'GLIDE'), knob('tune', 1088, 300, 'TUNE', { nums: [[0, '-2'], [0.5, '0'], [1, '2']] }), sw('unison', 1208, 294, 'UNISON', { mono: true }),
-];
+const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, WINE = '#54192a', DARK = '#1d080d', BRASS = '#d8b263', CREAM = '#efe4c8', INK = 'rgba(246, 232, 204, 0.95)', TAPER = '#f6dc7a';
+const SAW = 'M-6,4L5,-4V4', TRI = 'M-7,4L0,-4L7,4', PULSE = 'M-7,4V-4H0V4H7V-4', FEET = { names: ['16', '8', '4', '2'] }, KEY = { as: 'key' }, waves = n => [n, '', { as: 'keys', keys: [['saw' + n, '', SAW], ['tri' + n, '', TRI], ['pulse' + n, '', PULSE]] }];
+const three = (k, label, n = 3) => [k, label, { as: 'keys', keys: Array.from({ length: n }, (_, i) => [k + (i + 1), String(i + 1)]) }], fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 122, ...more }]);
 const PROGRAMS = 'chandelier opera tallow sconce eighteen icicle gala draught snuffer nave footman soprano waltz dimmer powercut dust'.split(' ').map(n => (n === 'chandelier' ? n : 'chandelier-' + n));
-const head = (P, t, x0, x1, y) => P.word(t, (x0 + x1) / 2, y, { size: 6.8, track: 0.3 }) + P.line(x0, y + 7, x1, y + 7);
-// ---- the thing itself, in a picture 1004 by 270
-const ARMS = 6, HUB = 502, STAGE = [14, 84, 1004, 270], armX = i => 87 + 166 * i, LOW = 192, CUP = [-44, 0, 44], DROP = 2.6, LEAN = 0.7; // (LEAN: degrees for a cent. The hand moves a cent for a px, finer than the candle does, so that a cent can be found)
-const n0 = i => `<g data-cd-arm="${i}"><g data-cd-bar><path class="cd-brass" d="M-52,0H52"/>${CUP.map((x, k) => `<g transform="translate(${x},-3)"><g data-cd-candle="${k}"><circle class="cd-glow" r="40"/><rect class="cd-wax" x="-5" width="10" rx="2"/><path class="cd-wick" d="M0,0V-6"/><g data-cd-flame><path class="cd-flame" d="M0,2C-7,-3 -5,-12 0,-22C5,-12 7,-3 0,2Z"/><path class="cd-heart" d="M0,0C-3,-3 -2,-7 0,-11C2,-7 3,-3 0,0Z"/></g>${CH().bead(`data-cd-lean="${k}"`, 5.5)}</g></g>`).join('')}${CH().bead('data-cd-drop')}<text y="50"></text></g></g>`;
-function picture() { return `<defs><radialGradient id="cd-halo"><stop offset="0" stop-color="#ffc25e" stop-opacity="0.62"/><stop offset="1" stop-color="#ffc25e" stop-opacity="0"/></radialGradient></defs><path class="cd-brass" d="M${HUB},0V74"/><path class="cd-brass is-thin" d="M${HUB},0V74"/><path d="M${HUB - 15},74h30l-6,22h-18z" fill="#b98d43"/>${Array.from({ length: ARMS }, (_, i) => `<g data-cd-way="${i}"><path class="cd-brass"/><path class="cd-brass is-thin"/></g>`).join('')}${Array.from({ length: ARMS }, (_, i) => n0(i)).join('')}`; }
-function alive(box, track, face) {
-  const T = root.S88True, V = T.voices(() => (T.sounds(track) ? { t: track } : null)), h = CH().of(box, track, face), pace = T.pace(box), put = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); };
+// ---- the thing itself: where an arm hangs when nothing pulls it down, a semitone in px, and the hub
+const ARMS = 6, CUP = [-46, 0, 46], LEAN = 0.7, desk = { HUB: 430, DROP: 2.1, at: i => [84 + 138.4 * i, 136] }, phone = { HUB: 190, DROP: 1.5, at: i => [100 + 180 * (i % 2), 122 + 154 * (i >> 1)] }; // (LEAN: degrees for a cent. The hand moves a cent for a px, finer than the candle does, so that a cent can be found)
+const n0 = i => `<g data-cd-arm="${i}"><g data-cd-bar><path class="cd-brass" d="M-54,0H54"/>${CUP.map((x, k) => `<g transform="translate(${x},-3)"><g data-cd-candle="${k}"><circle class="cd-glow" r="40"/><rect class="cd-wax" x="-6" width="12" rx="2"/><path class="cd-wick" d="M0,0V-6"/><g data-cd-flame><path class="cd-flame" d="M0,2C-7,-3 -5,-12 0,-22C5,-12 7,-3 0,2Z"/><path class="cd-heart" d="M0,0C-3,-3 -2,-7 0,-11C2,-7 3,-3 0,0Z"/></g>${CH().bead(`data-cd-lean="${k}"`, 10, 'h')}</g></g>`).join('')}${CH().bead('data-cd-drop', 11, 'v')}<text x="36" y="28"></text></g></g>`;
+const picture = D => `<defs><radialGradient id="cd-halo"><stop offset="0" stop-color="#ffc25e" stop-opacity="0.62"/><stop offset="1" stop-color="#ffc25e" stop-opacity="0"/></radialGradient></defs><path class="cd-brass" d="M${D.HUB},0V22"/><path d="M${D.HUB - 15},20h30l-6,18h-18z" fill="#b98d43"/>${D === phone ? `<path class="cd-brass" d="M${D.HUB},34V440"/>` : ''}${Array.from({ length: ARMS }, (_, i) => `<g data-cd-way="${i}"><path class="cd-brass"/><path class="cd-brass is-thin"/></g>`).join('')}${Array.from({ length: ARMS }, (_, i) => n0(i)).join('')}`;
+function alive(box, track, face, hand, G) {
+  const D = G.phone ? phone : desk, T = root.S88True, V = T.voices(() => (T.sounds(track) ? { t: track } : null)), h = CH().of(box, track, face, hand), pace = T.pace(box), put = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); };
   const arms = [...box.querySelectorAll('[data-cd-arm]')].map((g, i) => ({ i, way: [...box.querySelectorAll(`[data-cd-way="${i}"] path`)], bar: g.querySelector('[data-cd-bar]'), note: g.querySelector('text'), drop: g.querySelector('[data-cd-drop]'), was: '', now: -1,
     candles: [...g.querySelectorAll('[data-cd-candle]')].map(c => ({ c, wax: c.querySelector('.cd-wax'), wick: c.querySelector('.cd-wick'), flame: c.querySelector('[data-cd-flame]'), glow: c.querySelector('.cd-glow'), bead: c.querySelector('[data-cd-lean]'), top: 0 })) }));
   const cents = v => msg('panel-cents', { n: Math.round(v) }), grips = [];
   for (const a of arms) {
     a.candles.forEach((q, k) => { const key = `lean${a.i + 1}${k + 1}`; grips.push(h.grip(q.bead, { x: { k: key, per: 1, step: 1 }, name: msg('panel-candle', { arm: a.i + 1, osc: k + 1 }), says: () => cents(h.val[key]), home: { [key]: 0 } })); });
-    const key = 'arm' + (a.i + 1); grips.push(h.grip(a.drop, { y: { k: key, per: 1 / DROP, step: 0.1, key: 0.5 }, name: msg('panel-arm', { arm: a.i + 1 }), says: () => msg('panel-semitones', { n: h.val[key].toFixed(1) }), home: { [key]: 0 } }));
+    const key = 'arm' + (a.i + 1); grips.push(h.grip(a.drop, { y: { k: key, per: 1 / D.DROP, step: 0.1, key: 0.5 }, name: msg('panel-arm', { arm: a.i + 1 }), says: () => msg('panel-semitones', { n: h.val[key].toFixed(1) }), home: { [key]: 0 } }));
   }
   function stand() {
     for (const a of arms) {
-      const x = armX(a.i), sag = 8 + 34 * Math.min(1, Math.abs(x - HUB) / 260), y = LOW - DROP * h.val['arm' + (a.i + 1)], d = `M${HUB},84C${HUB + (x - HUB) * 0.3},${y + sag} ${x - (x - HUB) * 0.14},${y + sag} ${x},${y}`; a.way.forEach(p => put(p, { d })); put(a.bar, { transform: `translate(${x},${y})` }); put(a.drop, { transform: 'translate(0,24)' });
-      a.candles.forEach((q, k) => { const mix = h.val['mix' + (k + 1)], top = 20 + 34 * mix; q.top = top; q.mix = mix; put(q.c, { transform: `rotate(${h.val[`lean${a.i + 1}${k + 1}`] * LEAN})` }); put(q.wax, { y: -top, height: top }); put(q.wick, { transform: `translate(0,${-top})` }); put(q.glow, { cy: -top - 12 }); put(q.bead, { transform: `translate(0,${-top + 9})` }); });
+      const [x, low] = D.at(a.i), y = low - D.DROP * h.val['arm' + (a.i + 1)], from = G.phone ? low - 74 : 30, sag = 8 + 26 * Math.min(1, Math.abs(x - D.HUB) / 260), d = `M${D.HUB},${from}C${D.HUB + (x - D.HUB) * 0.3},${y + sag} ${x - (x - D.HUB) * 0.14},${y + sag} ${x},${y}`; a.way.forEach(p => put(p, { d })); put(a.bar, { transform: `translate(${x},${y})` }); put(a.drop, { transform: 'translate(0,24)' });
+      a.candles.forEach((q, k) => { const mix = h.val['mix' + (k + 1)], top = 24 + 24 * mix; q.top = top; q.mix = mix; put(q.c, { transform: `rotate(${h.val[`lean${a.i + 1}${k + 1}`] * LEAN})` }); put(q.wax, { y: -top, height: top }); put(q.wick, { transform: `translate(0,${-top})` }); put(q.glow, { cy: -top - 12 }); put(q.bead, { transform: `translate(0,${-top + 11})` }); });
       a.now = -1;
     }
     grips.forEach(g => g.tell());
@@ -62,14 +47,23 @@ function alive(box, track, face) {
   };
   see.pause = V.stop; return see;
 }
-root.S88Classics.define('chandelier', { face: 'slab', w: W, h: H, ink: INK, controls, tick: alive,
-  body: P => P.plate(0, 0, W, H, DARK, 'satin', 2, 'cl-body') + P.plate(14, 14, W - 28, 62, DARK, 'satin', 4, 'cl-inset') + P.plate(1028, 84, 248, 270, WINE, 'satin', 6, 'cl-raised') + P.plate(14, 364, W - 28, 372, WINE, 'satin', 5, 'cl-raised') + P.plate(14, 746, W - 28, 156, '#160a0c', 'satin', 7, 'cl-inset') + P.plate(196, 756, 1066, 136, '#0b0607', 'satin', 3, 'cl-inset')
-    + CH().stage('chandelier', STAGE, picture()) + CH().act('tune', 'TUNE', msg('panel-tune'), [28, 96, 92, 36]) + CH().act('knock', 'KNOCK', msg('panel-knock'), [128, 96, 92, 36]),
-  print: P => P.word('CHANDELIER', 40, 53, { size: 17, track: 0.42, wide: 1.1, pen: 2, anchor: 'start' }) + head(P, 'THE SIX', 1052, 1252, 104) + head(P, 'OSCILLATOR 1', 34, 162, 384) + head(P, 'OSCILLATOR 2', 178, 356, 384) + head(P, 'OSCILLATOR 3', 376, 600, 384) + head(P, 'MIX', 622, 776, 384) + head(P, 'LADDER', 796, 1076, 384) + head(P, 'THE CONTOURS', 1098, 1256, 384)
-    + head(P, 'VOICE MODULATION', 34, 306, 574) + head(P, 'LFO AND WHEEL', 322, 594, 574) + head(P, 'FILTER', 636, 806, 574) + head(P, 'LOUDNESS', 836, 1006, 574) + head(P, 'OUT', 1030, 1256, 574)
-    + controls.filter(c => c.word).map(c => P.word(c.word, c.x, c.y + c.h / 2 + 11)).join('') + PROGRAMS.slice(0, 8).map((_, i) => P.word(String(i + 1), 1000 + 32 * i, 67, { size: 4.6 })).join('') + P.word('BANK', 972, 67, { size: 4.6 }) + P.word('PITCH', 72, 882) + P.word('WHEEL', 136, 882),
-  programs: { x: 900, first: 1000, by: 32, y: 50, cap: CREAM, list: PROGRAMS },
-  wheels: [{ k: 'bend', x: 72, y: 820, back: true, name: 'pitch wheel', cap: CREAM }, { k: 'wheel', x: 136, y: 820, name: 'modulation wheel', cap: AMBER }],
-  keys: { x: 223, y: 765, low: 24, high: 101, white: '#f3ead2', black: '#2a1016' },
-});
+root.S88ClassicLay.define('chandelier', { name: 'CHANDELIER', face: 'slab', ink: INK, knob: BRASS, point: DARK, wheel: CREAM, fader: BRASS, key: CREAM, lit: TAPER, list: PROGRAMS, per: 8, tick: alive,
+  groups: {
+    osc1: ['OSCILLATOR 1', [['octave1', 'OCTAVE', FEET], ['width1', 'WIDTH'], '|', waves(1)]],
+    osc2: ['OSCILLATOR 2', [['octave2', 'OCTAVE', FEET], ['freq2', 'PITCH'], ['width2', 'WIDTH'], '|', waves(2), ['sync2', 'SYNC', KEY]]],
+    osc3: ['OSCILLATOR 3', [['octave3', 'OCTAVE', FEET], ['freq3', 'PITCH'], ['width3', 'WIDTH'], '|', waves(3), ['low3', 'SLOW', KEY], ['keyed3', 'KEYS', KEY]]],
+    ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 20, R: 24 }], ['emphasis', 'PEAK'], ['contour', 'ENVELOPE'], '|', ['key_third', 'KEYS', { as: 'keys', keys: [['key_third', '1/3'], ['key_two', '2/3']] }]]],
+    contours: ['ENVELOPES', [['release', 'RELEASE', KEY], ['zero', 'TO ZERO', KEY], '|', ['whole', 'WHOLE', KEY], ['follow', 'FOLLOW', KEY]]],
+    mix: ['MIX', [...fades([['mix1', '1'], ['mix2', '2'], ['mix3', '3']]), ['noise', 'NOISE', { as: 'fader', h: 122, cap: CREAM }]]],
+    filter: ['FILTER', fades([['attack', 'A'], ['decay', 'D'], ['sustain', 'S'], ['let_go', 'R']])], loud: ['LOUDNESS', fades([['loud_attack', 'A'], ['loud_decay', 'D'], ['loud_sustain', 'S'], ['loud_let_go', 'R']], { cap: CREAM })],
+    voice: ['EACH VOICE BENDS', [['voice3', 'OSC 3'], ['voice_env', 'ENVELOPE'], ['voice_shaped', 'SHAPED', KEY], ['voice_invert', 'INVERT', KEY], '|', three('voice_freq', 'PITCH', 2), three('voice_width', 'WIDTH', 2), ['voice_filter', 'FILTER', KEY]]],
+    lfo: ['THE WHEEL BENDS', [['lfo', 'SPEED'], ['lfo_wave', 'WAVE', { names: ['TRI', 'UP', 'DOWN', 'SQUARE', 'DICE'] }], ['lfo_depth', 'DEPTH'], ['lfo_filter', 'FILTER', KEY], '|', three('lfo_freq', 'PITCH'), three('lfo_width', 'WIDTH')]],
+    six: ['THE SIX', [['unwell', 'UNWELL'], ['wide', 'APART'], ['touch', 'TOUCH'], ['glide', 'GLIDE']]],
+    out: ['OUT', [['unison', 'UNISON', { as: 'key', mono: true }], ['tune', 'TUNE'], ['level', 'LEVEL'], ['volume', 'VOLUME', { r: 18 }]]],
+    wheels: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }], ['wheel', 'WHEEL', { as: 'wheel', name: 'modulation wheel', cap: TAPER }]]],
+  },
+  desk: { w: 1180, h: 724, size: { type: 8.8, title: 8.8 }, draw: [20, 50, 860, 212], areas: [[900, 60, 258, 196, ['six', 'out']], [20, 272, 1140, 146, ['osc1 osc2 osc3 ladder contours']], [20, 424, 1140, 160, ['mix filter loud voice lfo']], [24, 594, 112, 122, ['wheels']]], keys: { x: 144, y: 598, low: 24, high: 101, white: '#f3ead2', black: '#2a1016' } },
+  phone: { h: 500, room: 44, order: ['ladder', 'mix contours', 'filter loud', 'osc1', 'osc2', 'osc3', 'voice', 'lfo', 'six', 'out wheels'] },
+  body: (P, face, G) => P.plate(0, 0, G.w, G.h, G.phone ? WINE : DARK, 'satin', 2, 'cl-body') + (G.phone ? '' : P.plate(12, 266, G.w - 24, 320, WINE, 'satin', 5, 'cl-raised') + P.plate(890, 50, 278, 212, WINE, 'satin', 6, 'cl-raised') + P.plate(138, 592, 1024, 128, '#0b0607', 'satin', 3, 'cl-inset'))
+    + CH().stage('chandelier', G.box, picture(G.phone ? phone : desk)) + (G.phone ? [[10, G.room, 177, 44], [193, G.room, 177, 44]] : [[30, 60, 72, 36], [108, 60, 80, 36]]).map((at, i) => CH().act(i ? 'knock' : 'tune', i ? 'KNOCK' : 'TUNE', msg(i ? 'panel-knock' : 'panel-tune'), at)).join('') });
 })(typeof window !== 'undefined' ? window : globalThis);

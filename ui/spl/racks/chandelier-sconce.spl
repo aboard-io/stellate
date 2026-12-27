@@ -5,8 +5,8 @@
 # @about A small light on the wall: a hollow electric piano.
 use "classics"
 
-track.select t=1
+track.select track=1
 chandelier(rack("CHANDELIER SCONCE"), {saw1: 0, tri1: 1, saw2: 0, pulse2: 1, width2: 0.18, octave2: 2, mix1: 0.9, mix2: 0.3, mix3: 0, cutoff: 420, emphasis: 0.05, contour: 0.42, attack: 0.001, decay: 0.9, sustain: 0.08, loud_attack: 0.001, loud_decay: 2.6, loud_sustain: 0, loud_let_go: 0.35, let_go: 0.3, touch: 0.75, follow: 1, lfo: 5.4, lfo_filter: 1, lfo_freq1: 0, lfo_freq2: 0, lfo_freq3: 0, lfo_depth: 0.12})
 patch.value key="gain" value=-4.30
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 3, [-12, -2, 3, 7]], [4, 1, [2]], [6, 4, [-2, 3, 10]], [10, 2, [7]], [12, 3, [-14, 2, 5, 9]], [16, 3, [-16, 0, 3, 7]], [20, 2, [10]], [22, 4, [-5, 2, 8]], [28, 3, [-5, 5, 11]]])

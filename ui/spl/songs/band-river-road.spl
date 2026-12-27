@@ -9,59 +9,59 @@ band.newSong genre="DREAM POP"
 song.name value="RIVER ROAD"
 section.autoTx
 # The mix, by the leveller (s88level songs): the singer over the band and not alone.
-track.level t=1 value=100
-track.level t=2 value=31
-track.level t=3 value=100
-track.level t=4 value=31
+track.level track=1 value=100
+track.level track=2 value=31
+track.level track=3 value=100
+track.level track=4 value=31
 # (the rest of it as the genre's desk had it when those were set: the four were chosen against these)
-track.level t=0 value=55.3
-track.level t=5 value=62
-track.level t=6 value=40.5
-track.level t=7 value=95
+track.level track=0 value=55.3
+track.level track=5 value=62
+track.level track=6 value=40.5
+track.level track=7 value=95
 # The build of bars 49 to 52: the guitars come up by 4 dB and she by 4, from where the desk had them.
 for part in [[2, 12, 75], [7, 12, 75], [3, 11, 18]]
-  track.select t=part[0]
-  pattern.queue t=part[0] value=part[1]
+  track.select track=part[0]
+  pattern.queue track=part[0] value=part[1]
   let rise = []
-  for k in range(64)
+  for k in 0..64
     push(rise, round(part[2] * pow(1.6, k / 63)))
   end
-  lane.draw dst="LEVEL" vals=rise
-  pattern.queue t=part[0] value=0
+  lane.draw target="LEVEL" values=rise
+  pattern.queue track=part[0] value=0
 end
-track.select t=0
+track.select track=0
 # The words, by whoever SUNG is now (ui/model.js). For The Singer the song is a fourth lower, in B, and what is left over
 # her range an octave down. Less guitar, which plays her tune with her, and less shimmer, which made an organ of her.
-voice.sung t=3 as="FOLK" most=81
+voice.sung track=3 as="FOLK" most=81
 if song.tracks[3].patch.ops[0].engine == 6
   song.modulate key=11
   let levels = [21, 54, 21, 100, 14, 17, 9, 24]
   for level in levels as t
-    track.level t=t value=level
+    track.level track=t value=level
   end
   mix.glue value=20
   mix.tape value=20
-  eq.set t=3 eq={on: 1, low: 64, lowF: 64, mid: 75, midF: 80, midQ: 45, high: 74, highF: 88, cut: 79.9}
-  track.send t=3 k=0 value=8
-  track.send t=3 k=1 value=26
+  eq.set track=3 eq={on: 1, low: 64, lowF: 64, mid: 75, midF: 80, midQ: 45, high: 74, highF: 88, cut: 79.9}
+  track.send track=3 send=0 value=8
+  track.send track=3 send=1 value=26
 end
 
 # ---- the film: the photo at the back, stars over it, the words sung a syllable at a time
 # (the photo goes into clip slot 1 on the screen: LIBRARY, PHOTOS, NATURE, OCEAN SUNSET, PUT IN SLOT; the disk loads
 # as the machine starts, which a script run headless does not wait for)
-vid.gen ch=3 value=8
-vid.clip ch=3 value=0
-vid.fader ch=3 value=255
-vid.gen ch=2 value=4
-vid.blend ch=2 value=2
-vid.fader ch=2 value=140
-vid.fader ch=1 value=0
-vid.gen ch=0 value=7
-vid.text ch=0 value="RIVER ROAD"
-vid.font ch=0 value=6
-vid.look ch=0 value=1
-vid.fader ch=0 value=255
-vid.cueAdd bar=4 ch=0 do="WIPE OUT" wipe=2
+vid.gen layer=3 value=8
+vid.clip layer=3 value=0
+vid.fader layer=3 value=255
+vid.gen layer=2 value=4
+vid.blend layer=2 value=2
+vid.fader layer=2 value=140
+vid.fader layer=1 value=0
+vid.gen layer=0 value=7
+vid.text layer=0 value="RIVER ROAD"
+vid.font layer=0 value=6
+vid.look layer=0 value=1
+vid.fader layer=0 value=255
+vid.cueAdd bar=4 layer=0 do="WIPE OUT" wipe=2
 vid.kara
-section.select k=0
-say "RIVER ROAD: " + len(song.sections) + " SECTIONS"
+section.select section=0
+say f"RIVER ROAD: {len(song.sections)} SECTIONS"

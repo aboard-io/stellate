@@ -68,7 +68,7 @@ const PLAIN = {
   },
   // recordings, in sixteenths. (They may lie over each other)
   'clip.move'(m, { t, k, at }) { const l = m.tracks[t].audio; l[k] = { ...l[k], at }; l.sort((a, b) => a.at - b.at); },
-  'clip.dup'(m, { t, k }) { const l = m.tracks[t].audio; l.push({ ...l[k], at: l[k].at + l[k].long }); l.sort((a, b) => a.at - b.at); },
+  'clip.duplicate'(m, { t, k }) { const l = m.tracks[t].audio; l.push({ ...l[k], at: l[k].at + l[k].long }); l.sort((a, b) => a.at - b.at); },
   'clip.add'(m, { t, clip }) { const l = m.tracks[t].audio; l.push({ at: clip.at, long: LONG[clip.media] }); l.sort((a, b) => a.at - b.at); },
   'clip.remove'(m, { t, k }) { m.tracks[t].audio.splice(k, 1); },
 };
@@ -254,7 +254,7 @@ function chosen(r, m, bars) {
   if (tr.audio) {
     const k = int(tr.audio.length), at = 2 * int(some(0.2) ? bars * 16 : bars * 8);
     if (!tr.audio.length || some(0.2)) return ['clip.add', { t, clip: { media: 9001 + int(3), at } }];
-    return some(0.6) ? ['clip.move', { t, k, at }] : some(0.5) ? ['clip.dup', { t, k }] : ['clip.remove', { t, k }];
+    return some(0.6) ? ['clip.move', { t, k, at }] : some(0.5) ? ['clip.duplicate', { t, k }] : ['clip.remove', { t, k }];
   }
   if (!tr.clips.length) return m.kept ? ['cell.paste', { t, at: int(bars) }] : null;
   const c = tr.clips[int(tr.clips.length)], x = tr.spb, at = c.from / x, near = v => Math.max(0, some(0.6) ? Math.round(v) : some(0.5) ? Math.round(v * 4) / 4 : Math.round(v * x) / x);

@@ -59,7 +59,7 @@
     "velocity": "(number) The velocity of each note, from 1 to 127."
    },
    "returns": "a list of notes for `note.add`",
-   "example": "use \"music\"\ntrack.select t=2\nnote.add notes=pulse(pitches(\"A3\", [0, 3, 7, 12]), 0, 4, 2, 96)",
+   "example": "use \"music\"\ntrack.select track=2\nnote.add notes=pulse(pitches(\"A3\", [0, 3, 7, 12]), 0, 4, 2, 96)",
    "see": [
     "score",
     "pitches",
@@ -134,7 +134,7 @@
    },
    "returns": "a list of notes for `note.add`. `o` is the distance from the step in hundredths of a step, and each length is rounded to whole steps, 1 or more. Rests give no note",
    "errors": "`Use a velocity from 1 to 127.` when the velocity is out of range or not whole. It gives `Use a pitch from 0 to 127 and a start within the pattern grid.` when a key is out of range, or a note starts after step 255",
-   "example": "use \"music\"\nlet third = beats(1, 3)\nlet triplet = melody([60, 64, 67], [third, third, third])\ntrack.select t=2\nnote.add notes=score(triplet, beats(0, 1), 96)",
+   "example": "use \"music\"\nlet third = beats(1, 3)\nlet triplet = melody([60, 64, 67], [third, third, third])\ntrack.select track=2\nnote.add notes=score(triplet, beats(0, 1), 96)",
    "see": [
     "melody",
     "pulse",

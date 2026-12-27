@@ -6,7 +6,7 @@ An insert effect is an effect on one track, one drum pad, one group or the maste
 
 Every insert has a **MIX** from 0 to 100 besides the controls below. At 0 the original sound passes unchanged, and at 100 only the effect is heard. Reverbs and echoes start with a low **MIX**, and most other effects start at 100.
 
-A control without a list runs from 0 to 100. Its description gives what the ends stand for. A control with a list, such as a note length, stores the number of the choice, counted from 0. `insert.param k=0` sets the first control, `k=1` the second, and so on.
+A control without a list runs from 0 to 100. Its description gives what the ends stand for. A control with a list, such as a note length, stores the number of the choice, counted from 0. `insert.param setting=0` sets the first control, `k=1` the second, and so on.
 
 The effects processor has a fixed budget, and each effect takes a share of it. An insert that does not fit in what is left is bypassed.
 
@@ -24,9 +24,9 @@ Table: Controls of TRANCE GATE
 | **SWING** | 0 to 100 | 0 | Delays every second step, by up to a third of a step. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TRANCE GATE"
-insert.mix t=2 slot=0 value=80
+track.select track=2
+insert.add track=2 type="TRANCE GATE"
+insert.mix track=2 slot=0 value=80
 ```
 
 ```result
@@ -51,8 +51,8 @@ Table: Controls of CHOPPER
 > **Note:** The choices follow the position in the song, so the same bar is cut in the same way each time. The effect works only while the song plays.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="CHOPPER"
+track.select track=2
+insert.add track=2 type="CHOPPER"
 ```
 
 ```result
@@ -77,8 +77,8 @@ Table: Controls of FILTER
 | **RATE** | 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/32 | 1 BAR | Sets the time of one full sweep. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FILTER"
+track.select track=2
+insert.add track=2 type="FILTER"
 ```
 
 ```result
@@ -101,8 +101,8 @@ Table: Controls of DRIVE
 | **LEVEL** | 0 to 100 | 60 | Sets the output level, from silence at 0 to 1.6 times at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="DRIVE"
+track.select track=2
+insert.add track=2 type="DRIVE"
 ```
 
 ```result
@@ -125,8 +125,8 @@ Table: Controls of CRUSHER
 | **TONE** | 0 to 100 | 70 | Sets a low-pass filter after the crusher, from 1 to 18 kHz. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="CRUSHER"
+track.select track=2
+insert.add track=2 type="CRUSHER"
 ```
 
 ```result
@@ -149,8 +149,8 @@ Table: Controls of AUTOPAN
 | **PHASE** | 0 to 100 | 0 | Sets where in the bar the movement starts. 25 is a quarter of a cycle on. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="AUTOPAN"
+track.select track=2
+insert.add track=2 type="AUTOPAN"
 ```
 
 ```result
@@ -175,8 +175,8 @@ Table: Controls of COMPRESSOR
 > **Note:** A key track can control the compressor in place of the track itself. The track then ducks each time the key track plays, and the compressor does not raise its output.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="COMPRESSOR"
+track.select track=2
+insert.add track=2 type="COMPRESSOR"
 ```
 
 ```result
@@ -199,8 +199,8 @@ Table: Controls of TRANSIENT
 | **OUTPUT** | 0 to 100 | 50 | Sets the output level, from -12 dB at 0 to 12 dB at 100. At 50 it is unchanged. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TRANSIENT"
+track.select track=2
+insert.add track=2 type="TRANSIENT"
 ```
 
 ```result
@@ -223,8 +223,8 @@ Table: Controls of FUZZ
 | **LEVEL** | 0 to 100 | 60 | Sets the output level. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FUZZ"
+track.select track=2
+insert.add track=2 type="FUZZ"
 ```
 
 ```result
@@ -247,8 +247,8 @@ Table: Controls of DOUBLER
 | **TONE** | 0 to 100 | 60 | Sets how bright the double is, from 2.5 to 17.5 kHz. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="DOUBLER"
+track.select track=2
+insert.add track=2 type="DOUBLER"
 ```
 
 ```result
@@ -273,8 +273,8 @@ Table: Controls of NOISE GATE
 > **Note:** A key track can open the gate in place of the track itself. A held chord then sounds in the rhythm of the key track.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="NOISE GATE"
+track.select track=2
+insert.add track=2 type="NOISE GATE"
 ```
 
 ```result
@@ -299,10 +299,10 @@ Table: Controls of HARMONIZER
 > **Note:** The shifted sound is made from both sides as one and is about 20 ms late. Harmony follows the newest note of the track, so it suits a line of single notes.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="HARMONIZER"
-insert.param t=2 slot=0 k=1 value=1
-insert.mix t=2 slot=0 value=50
+track.select track=2
+insert.add track=2 type="HARMONIZER"
+insert.param track=2 slot=0 setting=1 value=1
+insert.mix track=2 slot=0 value=50
 ```
 
 ```result
@@ -329,9 +329,9 @@ Table: Controls of VOCODER
 > **Note:** Without a key track the vocoder listens to its own track.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="VOCODER"
-insert.key t=2 slot=0 value=3
+track.select track=2
+insert.add track=2 type="VOCODER"
+insert.key track=2 slot=0 value=3
 ```
 
 ```result
@@ -355,8 +355,8 @@ Table: Controls of SPRING
 | **BOING** | 0 to 100 | 30 | Drives the springs harder and adds a ring at 110 Hz, as when the tank is kicked. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="SPRING"
+track.select track=2
+insert.add track=2 type="SPRING"
 ```
 
 ```result
@@ -379,8 +379,8 @@ Table: Controls of ROTARY
 | **BALANCE** | 0 to 100 | 50 | Sets the balance between the drum at 0 and the horn at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="ROTARY"
+track.select track=2
+insert.add track=2 type="ROTARY"
 ```
 
 ```result
@@ -403,8 +403,8 @@ Table: Controls of WAH
 | **Q** | 0 to 100 | 50 | Sets how narrow the band is. High values sound more like a vowel. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="WAH"
+track.select track=2
+insert.add track=2 type="WAH"
 ```
 
 ```result
@@ -427,8 +427,8 @@ Table: Controls of TREMOLO
 | **SYNC** | FREE, 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16, 1/32 | FREE | Sets the time of one cycle to a note length. **FREE** uses **RATE**. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TREMOLO"
+track.select track=2
+insert.add track=2 type="TREMOLO"
 ```
 
 ```result
@@ -451,8 +451,8 @@ Table: Controls of EXCITER
 | **COLOUR** | 0 to 100 | 30 | Changes the harmonics from odd at 0 to even at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="EXCITER"
+track.select track=2
+insert.add track=2 type="EXCITER"
 ```
 
 ```result
@@ -475,8 +475,8 @@ Table: Controls of FORMANT
 | **MOVE** | 0 to 100 | 0 | Sweeps through the vowels once a bar. At 0 the vowel stands still. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FORMANT"
+track.select track=2
+insert.add track=2 type="FORMANT"
 ```
 
 ```result
@@ -499,8 +499,8 @@ Table: Controls of DE-ESSER
 | **LISTEN** | OFF, ON | OFF | Plays only the band it listens to, which helps to find the right **FREQ**. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="DE-ESSER"
+track.select track=2
+insert.add track=2 type="DE-ESSER"
 ```
 
 ```result
@@ -523,8 +523,8 @@ Table: Controls of RING MOD
 | **SHAPE** | 0 to 100 | 0 | Changes the tone from a sine at 0 to nearly a square wave at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="RING MOD"
+track.select track=2
+insert.add track=2 type="RING MOD"
 ```
 
 ```result
@@ -546,8 +546,8 @@ Table: Controls of SPACE
 | **TONE** | 0 to 100 | 60 | Sets how bright the chorus is, from 3 to 12 kHz. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="SPACE"
+track.select track=2
+insert.add track=2 type="SPACE"
 ```
 
 ```result
@@ -570,8 +570,8 @@ Table: Controls of TAPE
 | **STOP** | PLAY, STOP | PLAY | Slows the tape to a halt over one beat, and the pitch falls with it. **PLAY** starts it again in a tenth of a second. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TAPE"
+track.select track=2
+insert.add track=2 type="TAPE"
 ```
 
 ```result
@@ -594,8 +594,8 @@ Table: Controls of RESONATOR
 | **DAMPING** | 0 to 100 | 40 | Makes the highs of the ring die away sooner, which is darker. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="RESONATOR"
+track.select track=2
+insert.add track=2 type="RESONATOR"
 ```
 
 ```result
@@ -618,8 +618,8 @@ Table: Controls of LO-FI
 | **TONE** | 0 to 100 | 50 | Moves the band down at 0 or up at 100, by half an octave each way. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="LO-FI"
+track.select track=2
+insert.add track=2 type="LO-FI"
 ```
 
 ```result
@@ -642,8 +642,8 @@ Table: Controls of VINYL
 | **STOP** | PLAY, STOP | PLAY | Lets the turntable run down over about two beats. **PLAY** starts it again in 0.4 seconds. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="VINYL"
+track.select track=2
+insert.add track=2 type="VINYL"
 ```
 
 ```result
@@ -666,8 +666,8 @@ Table: Controls of HALL
 | **WIDTH** | 0 to 100 | 80 | Sets how wide the reverb is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="HALL"
+track.select track=2
+insert.add track=2 type="HALL"
 ```
 
 ```result
@@ -690,8 +690,8 @@ Table: Controls of PLATE
 | **WIDTH** | 0 to 100 | 80 | Sets how wide the reverb is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="PLATE"
+track.select track=2
+insert.add track=2 type="PLATE"
 ```
 
 ```result
@@ -714,8 +714,8 @@ Table: Controls of ROOM
 | **WIDTH** | 0 to 100 | 70 | Sets how wide the reverb is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="ROOM"
+track.select track=2
+insert.add track=2 type="ROOM"
 ```
 
 ```result
@@ -738,8 +738,8 @@ Table: Controls of GATED
 | **WIDTH** | 0 to 100 | 80 | Sets how wide the reverb is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="GATED"
+track.select track=2
+insert.add track=2 type="GATED"
 ```
 
 ```result
@@ -762,8 +762,8 @@ Table: Controls of SHIMMER
 | **WIDTH** | 0 to 100 | 90 | Sets how wide the reverb is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="SHIMMER"
+track.select track=2
+insert.add track=2 type="SHIMMER"
 ```
 
 ```result
@@ -786,8 +786,8 @@ Table: Controls of REVERSE
 | **WIDTH** | 0 to 100 | 80 | Sets how wide the swell is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="REVERSE"
+track.select track=2
+insert.add track=2 type="REVERSE"
 ```
 
 ```result
@@ -810,8 +810,8 @@ Table: Controls of ECHO
 | **WOW** | 0 to 100 | 10 | Bends the pitch of the repeats up and down slowly. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="ECHO"
+track.select track=2
+insert.add track=2 type="ECHO"
 ```
 
 ```result
@@ -834,8 +834,8 @@ Table: Controls of PING-PONG
 | **SPREAD** | 0 to 100 | 80 | Sets how far to the sides the repeats are. At 0 they are all in the middle. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="PING-PONG"
+track.select track=2
+insert.add track=2 type="PING-PONG"
 ```
 
 ```result
@@ -858,8 +858,8 @@ Table: Controls of TAPE ECHO
 | **WOW** | 0 to 100 | 40 | Sets how unsteady the tape is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TAPE ECHO"
+track.select track=2
+insert.add track=2 type="TAPE ECHO"
 ```
 
 ```result
@@ -882,8 +882,8 @@ Table: Controls of ENSEMBLE
 | **TONE** | 0 to 100 | 60 | Sets how bright the copies are, from 2 to 18 kHz. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="ENSEMBLE"
+track.select track=2
+insert.add track=2 type="ENSEMBLE"
 ```
 
 ```result
@@ -906,8 +906,8 @@ Table: Controls of FLANGER
 | **MANUAL** | 0 to 100 | 50 | Sets the delay the sweep moves around, from 1 to 7 ms. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FLANGER"
+track.select track=2
+insert.add track=2 type="FLANGER"
 ```
 
 ```result
@@ -930,8 +930,8 @@ Table: Controls of PHASER
 | **STAGES** | 0 to 100 | 50 | Sets the number of stages, from 2 to 10 in steps of 2. Two stages make one notch. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="PHASER"
+track.select track=2
+insert.add track=2 type="PHASER"
 ```
 
 ```result
@@ -954,8 +954,8 @@ Table: Controls of PING-PONG II
 | **SPREAD** | 0 to 100 | 80 | Sets how far to the sides the repeats are. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="PING-PONG II"
+track.select track=2
+insert.add track=2 type="PING-PONG II"
 ```
 
 ```result
@@ -978,8 +978,8 @@ Table: Controls of MAIL ECHO
 | **TONE** | 0 to 100 | 60 | Sets how bright the repeats are. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="MAIL ECHO"
+track.select track=2
+insert.add track=2 type="MAIL ECHO"
 ```
 
 ```result
@@ -1004,8 +1004,8 @@ Table: Controls of WIDER
 > **Note:** The track is up to 13 dB quieter in mono at the highest **WIDTH**. **SPACE** widens without this loss.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="WIDER"
+track.select track=2
+insert.add track=2 type="WIDER"
 ```
 
 ```result
@@ -1030,8 +1030,8 @@ Table: Controls of SPONSOR DUCK
 > **Note:** It works only while the song plays.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="SPONSOR DUCK"
+track.select track=2
+insert.add track=2 type="SPONSOR DUCK"
 ```
 
 ```result
@@ -1054,8 +1054,8 @@ Table: Controls of LAUGH TRACK
 | **LEVEL** | 0 to 100 | 50 | Sets how loud the laughter is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="LAUGH TRACK"
+track.select track=2
+insert.add track=2 type="LAUGH TRACK"
 ```
 
 ```result
@@ -1078,8 +1078,8 @@ Table: Controls of VHS
 | **TONE** | 0 to 100 | 40 | Sets how bright the sound is, from 5 to 14 kHz. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="VHS"
+track.select track=2
+insert.add track=2 type="VHS"
 ```
 
 ```result
@@ -1102,8 +1102,8 @@ Table: Controls of AUTO-TALENT
 | **AMOUNT** | 0 to 100 | 100 | Sets how far a wrong note is moved. At 100 it goes all the way. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="AUTO-TALENT"
+track.select track=2
+insert.add track=2 type="AUTO-TALENT"
 ```
 
 ```result
@@ -1126,8 +1126,8 @@ Table: Controls of SHOEBOX
 | **DAMPING** | 0 to 100 | 40 | Makes the tail darker. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="SHOEBOX"
+track.select track=2
+insert.add track=2 type="SHOEBOX"
 ```
 
 ```result
@@ -1154,8 +1154,8 @@ Table: Controls of USER
 > **Note:** Without a design the track passes unchanged.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="USER"
+track.select track=2
+insert.add track=2 type="USER"
 ```
 
 ```result
@@ -1180,10 +1180,10 @@ Table: Controls of MULTIMODE
 | **DRIVE** | 0 to 100 | 0 | Drives the track into the filter, by up to 8 times. The level is given back, so it adds harmonics more than loudness. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="MULTIMODE"
-insert.mode t=2 slot=0 value=11
-insert.param t=2 slot=0 k=0 value=45
+track.select track=2
+insert.add track=2 type="MULTIMODE"
+insert.mode track=2 slot=0 value=11
+insert.param track=2 slot=0 setting=0 value=45
 ```
 
 ```result
@@ -1208,8 +1208,8 @@ Table: Controls of CONVOLVER
 | **HIGH CUT** | 0 to 100 | 100 | Takes the highs out of the effect, above 1 kHz at 0 to above 20 kHz at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="CONVOLVER"
+track.select track=2
+insert.add track=2 type="CONVOLVER"
 ```
 
 ```result
@@ -1234,8 +1234,8 @@ Table: Controls of FIR ECHO
 | **INVERT** | OFF, RIGHT | OFF | Turns the echo on the right upside down, which makes it seem wider. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FIR ECHO"
+track.select track=2
+insert.add track=2 type="FIR ECHO"
 ```
 
 ```result
@@ -1260,8 +1260,8 @@ Table: Controls of BBD
 | **REGEN** | 0 to 100 | 30 | Sends the output back in, for more repeats or a sharper sweep. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="BBD"
+track.select track=2
+insert.add track=2 type="BBD"
 ```
 
 ```result
@@ -1284,8 +1284,8 @@ Table: Controls of HALL 16
 | **HIGH** | 0 to 100 | 55 | Sets the length of the highs against the rest, from a twentieth at 0 to equal at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="HALL 16"
+track.select track=2
+insert.add track=2 type="HALL 16"
 ```
 
 ```result
@@ -1308,8 +1308,8 @@ Table: Controls of TANK
 | **PRE-DELAY** | 0 to 100 | 10 | Sets the time before the reverb starts, from 0 to 150 ms. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TANK"
+track.select track=2
+insert.add track=2 type="TANK"
 ```
 
 ```result
@@ -1332,8 +1332,8 @@ Table: Controls of CLOUD
 | **MOD** | 0 to 100 | 30 | Moves the delays slowly, which adds a chorus to the tail. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="CLOUD"
+track.select track=2
+insert.add track=2 type="CLOUD"
 ```
 
 ```result
@@ -1356,8 +1356,8 @@ Table: Controls of MULTIBAND
 | **SPLIT** | 0 to 100 | 50 | Sets where the bands divide. The lower point runs from 60 to 480 Hz, and the upper one is 14 times higher. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="MULTIBAND"
+track.select track=2
+insert.add track=2 type="MULTIBAND"
 ```
 
 ```result
@@ -1380,8 +1380,8 @@ Table: Controls of LIMITER
 | **LOOK** | 0 to 100 | 50 | Sets how far it looks ahead, from 0.5 to 5 ms. The track is later by the same time. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="LIMITER"
+track.select track=2
+insert.add track=2 type="LIMITER"
 ```
 
 ```result
@@ -1404,8 +1404,8 @@ Table: Controls of FREQ SHIFT
 | **CARRIER** | HZ, NOTE | HZ | Chooses the unit of **SHIFT**. **HZ** is a fixed frequency, and **NOTE** is a multiple of the newest note, which keeps the same sound on every key. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FREQ SHIFT"
+track.select track=2
+insert.add track=2 type="FREQ SHIFT"
 ```
 
 ```result
@@ -1428,8 +1428,8 @@ Table: Controls of DIODE CLIP
 | **LEVEL** | 0 to 100 | 67 | Sets the output level, from -12 to 6 dB. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="DIODE CLIP"
+track.select track=2
+insert.add track=2 type="DIODE CLIP"
 ```
 
 ```result
@@ -1455,8 +1455,8 @@ Table: Controls of GRANULAR
 | **FREEZE** | OFF, ON | OFF | Stops recording. The grains keep playing the last four seconds for as long as it is on. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="GRANULAR"
+track.select track=2
+insert.add track=2 type="GRANULAR"
 ```
 
 ```result
@@ -1481,8 +1481,8 @@ Table: Controls of AMP
 | **CABINET** | OFF, 1X12, 4X12, 1X15 | 1X12 | Chooses the speaker: one open 12-inch, four closed 12-inch or one 15-inch for a bass. **OFF** leaves the speaker out. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="AMP"
+track.select track=2
+insert.add track=2 type="AMP"
 ```
 
 ```result
@@ -1514,8 +1514,8 @@ Table: Controls of POST OFFICE
 | **LOST** | OFF, ON | ON | Lets one loud note fall behind the wall, to be found 64 bars later. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="POST OFFICE"
+track.select track=2
+insert.add track=2 type="POST OFFICE"
 ```
 
 ```result
@@ -1538,8 +1538,8 @@ Table: Controls of EXT HW
 | **TRIM** | 0 to 100 | 50 | Evens the level out. Not used yet. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="EXT HW"
+track.select track=2
+insert.add track=2 type="EXT HW"
 ```
 
 ```result
@@ -1564,8 +1564,8 @@ Table: Controls of WEATHER
 | **Drops** | 1/4, 1/8, 1/16 | 1/8 | Chooses the notes that the rain lands on: quarters, eighths or sixteenths. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="WEATHER"
+track.select track=2
+insert.add track=2 type="WEATHER"
 ```
 
 ```result
@@ -1588,8 +1588,8 @@ Table: Controls of AQUARIUM
 | **Water** | 0 to 100 | 54 | Sets how loud the reverb is and how long it lasts. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="AQUARIUM"
+track.select track=2
+insert.add track=2 type="AQUARIUM"
 ```
 
 ```result
@@ -1612,8 +1612,8 @@ Table: Controls of MOTH
 | **Mending** | 0 to 100 | 44 | Sets the time for a hole to close, from about five seconds at 0 to less than half a second at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="MOTH"
+track.select track=2
+insert.add track=2 type="MOTH"
 ```
 
 ```result
@@ -1640,8 +1640,8 @@ Table: Controls of PITCH FIX
 | **SINGING NOW** | OFF, HIGH VOICE, MIDDLE VOICE, LOW VOICE | OFF | While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="PITCH FIX"
+track.select track=2
+insert.add track=2 type="PITCH FIX"
 ```
 
 ```result
@@ -1666,8 +1666,8 @@ Table: Controls of ADVANCE NOTICE
 | **Loud** | 0 to 100 | 50 | How loud the shadow is. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="ADVANCE NOTICE"
+track.select track=2
+insert.add track=2 type="ADVANCE NOTICE"
 ```
 
 ```result
@@ -1786,8 +1786,8 @@ Table: Controls of SURGICAL EQ
 | **SLOPE 8** | 0 to 100 | 0 | For a low or high cut, choose 12, 24 or 48 dB per octave at 0, 50 or 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="SURGICAL EQ"
+track.select track=2
+insert.add track=2 type="SURGICAL EQ"
 ```
 
 ```result
@@ -1874,8 +1874,8 @@ Table: Controls of FURNACE
 | **EVEN LOUDNESS** | 0 to 100 | 100 | More amount is not simply louder. Off at 0, on at 100. |
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="FURNACE"
+track.select track=2
+insert.add track=2 type="FURNACE"
 ```
 
 ```result
@@ -1883,6 +1883,272 @@ song.tracks[2].inserts length: was 0, now 1
 ```
 
 See also: [`insert.param`](cmd-insert.md#insert-param).
+
+## MORTAR
+
+For a whole kit or a drum bus. The picture is the last hit that is over: grey as it came in, coloured as it went out, with the low note under it. The faint line is what the settings make of a plain hit, and the points stand on it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. The low note is struck by the kick itself, whose pitch falls, and leans to the kick's pitch for as long as the two sound together. A snare does not wake it, but a low tom can, and so can a plucked bass, so put it on the kit and not on the whole mix. The small bar shows how much the glue takes, to 12 dB. Drive and Crunch hold the loudness, so more is not simply louder.
+
+Table: Controls of MORTAR
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **KIND** | 0 to 100 | 0 | What bends the sound, from soft to hard. Valve, Tape or Clip at 0, 50 or 100. |
+| **DRIVE** | 0 to 100 | 15 | How hard the kit goes in, to 40 dB. It comes out as loud as before. |
+| **ATTACK** | 0 to 100 | 54 | The front of every hit, loud or soft, 12.5 dB down or up. |
+| **SUSTAIN** | 0 to 100 | 50 | What is left of each hit, 25 dB down or up. Down dries the kit, up opens the room. |
+| **CRUNCH** | 0 to 100 | 0 | Grit in the middle and the top. The low end stays clean. |
+| **DAMP** | 0 to 100 | 0 | Takes the edge off harsh hats, by up to 10 dB at 10 kHz. |
+| **UNDER** | 0 to 100 | 0 | A low note under every kick, as loud as this much of it, to 150 percent. A bass note can wake it too. |
+| **NOTE** | 0 to 100 | 38 | The note it falls to, from C1 to C3. |
+| **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. Note then says both, the one you chose and the one that sounds. Off at 0, on at 100. |
+| **RING** | 0 to 100 | 50 | How long the note rings, from 40 ms to 4 s. It is 60 dB down by then. |
+| **GLUE** | 0 to 100 | 100 | A light compressor over all of it. Off at 0, on at 100. |
+| **THRESHOLD** | 0 to 100 | 60 | The level where the glue takes hold, from −40 to 0 dB. |
+| **OUTPUT** | 0 to 100 | 50 | How loud it comes out, 25 dB down or up. |
+
+```spl alone
+track.select track=2
+insert.add track=2 type="MORTAR"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`insert.param`](cmd-insert.md#insert-param).
+
+## SAWMILL
+
+The last bar, cut in time with the song and played again: repeats, or slices in a new order.
+
+Table: Controls of SAWMILL
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **PLAYS** | 0 to 100 | 0 |  |
+| **REPEAT NOW** | 0 to 100 | 0 |  |
+| **PIECE** | 0 to 100 | 56 |  |
+| **CHANGES** | 0 to 100 | 25 |  |
+| **AFTER** | 0 to 100 | 0 |  |
+| **UNTIL** | 0 to 100 | 39 |  |
+| **EVERY** | 0 to 100 | 44 |  |
+| **BEATS IN** | 0 to 100 | 5 |  |
+| **LASTS** | 0 to 100 | 14 |  |
+| **CHANCE** | 0 to 100 | 100 |  |
+| **OTHER SIZES** | 0 to 100 | 0 |  |
+| **DICE** | 0 to 100 | 0 |  |
+| **PITCH** | 0 to 100 | 50 |  |
+| **FILTER** | 0 to 100 | 50 |  |
+| **FALLS** | 0 to 100 | 0 |  |
+| **TAPE STOP** | 0 to 100 | 0 |  |
+| **SIDE TO SIDE** | 0 to 100 | 0 |  |
+| **GATE** | 0 to 100 | 100 |  |
+| **PLAYS IT** | 0 to 100 | 0 |  |
+| **HEARD** | 0 to 100 | 0 |  |
+| **LEVEL** | 0 to 100 | 50 |  |
+| **SEAM** | 0 to 100 | 32 |  |
+| **FIND THE HIT** | 0 to 100 | 100 |  |
+| **LETS GO** | 0 to 100 | 0 |  |
+| **CUTS ON** | 0 to 100 | 0 |  |
+| **SLICES** | 0 to 100 | 50 |  |
+| **SHUFFLE** | 0 to 100 | 0 |  |
+| **SLICE 1** | 0 to 100 | 52 |  |
+| **PITCH 1** | 0 to 100 | 50 |  |
+| **LEVEL 1** | 0 to 100 | 100 |  |
+| **GATE 1** | 0 to 100 | 100 |  |
+| **SLICE 2** | 0 to 100 | 53 |  |
+| **PITCH 2** | 0 to 100 | 50 |  |
+| **LEVEL 2** | 0 to 100 | 100 |  |
+| **GATE 2** | 0 to 100 | 100 |  |
+| **SLICE 3** | 0 to 100 | 55 |  |
+| **PITCH 3** | 0 to 100 | 50 |  |
+| **LEVEL 3** | 0 to 100 | 100 |  |
+| **GATE 3** | 0 to 100 | 100 |  |
+| **SLICE 4** | 0 to 100 | 56 |  |
+| **PITCH 4** | 0 to 100 | 50 |  |
+| **LEVEL 4** | 0 to 100 | 100 |  |
+| **GATE 4** | 0 to 100 | 100 |  |
+| **SLICE 5** | 0 to 100 | 58 |  |
+| **PITCH 5** | 0 to 100 | 50 |  |
+| **LEVEL 5** | 0 to 100 | 100 |  |
+| **GATE 5** | 0 to 100 | 100 |  |
+| **SLICE 6** | 0 to 100 | 59 |  |
+| **PITCH 6** | 0 to 100 | 50 |  |
+| **LEVEL 6** | 0 to 100 | 100 |  |
+| **GATE 6** | 0 to 100 | 100 |  |
+| **SLICE 7** | 0 to 100 | 61 |  |
+| **PITCH 7** | 0 to 100 | 50 |  |
+| **LEVEL 7** | 0 to 100 | 100 |  |
+| **GATE 7** | 0 to 100 | 100 |  |
+| **SLICE 8** | 0 to 100 | 63 |  |
+| **PITCH 8** | 0 to 100 | 50 |  |
+| **LEVEL 8** | 0 to 100 | 100 |  |
+| **GATE 8** | 0 to 100 | 100 |  |
+| **SLICE 9** | 0 to 100 | 64 |  |
+| **PITCH 9** | 0 to 100 | 50 |  |
+| **LEVEL 9** | 0 to 100 | 100 |  |
+| **GATE 9** | 0 to 100 | 100 |  |
+| **SLICE 10** | 0 to 100 | 66 |  |
+| **PITCH 10** | 0 to 100 | 50 |  |
+| **LEVEL 10** | 0 to 100 | 100 |  |
+| **GATE 10** | 0 to 100 | 100 |  |
+| **SLICE 11** | 0 to 100 | 67 |  |
+| **PITCH 11** | 0 to 100 | 50 |  |
+| **LEVEL 11** | 0 to 100 | 100 |  |
+| **GATE 11** | 0 to 100 | 100 |  |
+| **SLICE 12** | 0 to 100 | 69 |  |
+| **PITCH 12** | 0 to 100 | 50 |  |
+| **LEVEL 12** | 0 to 100 | 100 |  |
+| **GATE 12** | 0 to 100 | 100 |  |
+| **SLICE 13** | 0 to 100 | 70 |  |
+| **PITCH 13** | 0 to 100 | 50 |  |
+| **LEVEL 13** | 0 to 100 | 100 |  |
+| **GATE 13** | 0 to 100 | 100 |  |
+| **SLICE 14** | 0 to 100 | 72 |  |
+| **PITCH 14** | 0 to 100 | 50 |  |
+| **LEVEL 14** | 0 to 100 | 100 |  |
+| **GATE 14** | 0 to 100 | 100 |  |
+| **SLICE 15** | 0 to 100 | 73 |  |
+| **PITCH 15** | 0 to 100 | 50 |  |
+| **LEVEL 15** | 0 to 100 | 100 |  |
+| **GATE 15** | 0 to 100 | 100 |  |
+| **SLICE 16** | 0 to 100 | 75 |  |
+| **PITCH 16** | 0 to 100 | 50 |  |
+| **LEVEL 16** | 0 to 100 | 100 |  |
+| **GATE 16** | 0 to 100 | 100 |  |
+| **SLICE 17** | 0 to 100 | 77 |  |
+| **PITCH 17** | 0 to 100 | 50 |  |
+| **LEVEL 17** | 0 to 100 | 100 |  |
+| **GATE 17** | 0 to 100 | 100 |  |
+| **SLICE 18** | 0 to 100 | 78 |  |
+| **PITCH 18** | 0 to 100 | 50 |  |
+| **LEVEL 18** | 0 to 100 | 100 |  |
+| **GATE 18** | 0 to 100 | 100 |  |
+| **SLICE 19** | 0 to 100 | 80 |  |
+| **PITCH 19** | 0 to 100 | 50 |  |
+| **LEVEL 19** | 0 to 100 | 100 |  |
+| **GATE 19** | 0 to 100 | 100 |  |
+| **SLICE 20** | 0 to 100 | 81 |  |
+| **PITCH 20** | 0 to 100 | 50 |  |
+| **LEVEL 20** | 0 to 100 | 100 |  |
+| **GATE 20** | 0 to 100 | 100 |  |
+| **SLICE 21** | 0 to 100 | 83 |  |
+| **PITCH 21** | 0 to 100 | 50 |  |
+| **LEVEL 21** | 0 to 100 | 100 |  |
+| **GATE 21** | 0 to 100 | 100 |  |
+| **SLICE 22** | 0 to 100 | 84 |  |
+| **PITCH 22** | 0 to 100 | 50 |  |
+| **LEVEL 22** | 0 to 100 | 100 |  |
+| **GATE 22** | 0 to 100 | 100 |  |
+| **SLICE 23** | 0 to 100 | 86 |  |
+| **PITCH 23** | 0 to 100 | 50 |  |
+| **LEVEL 23** | 0 to 100 | 100 |  |
+| **GATE 23** | 0 to 100 | 100 |  |
+| **SLICE 24** | 0 to 100 | 88 |  |
+| **PITCH 24** | 0 to 100 | 50 |  |
+| **LEVEL 24** | 0 to 100 | 100 |  |
+| **GATE 24** | 0 to 100 | 100 |  |
+| **SLICE 25** | 0 to 100 | 89 |  |
+| **PITCH 25** | 0 to 100 | 50 |  |
+| **LEVEL 25** | 0 to 100 | 100 |  |
+| **GATE 25** | 0 to 100 | 100 |  |
+| **SLICE 26** | 0 to 100 | 91 |  |
+| **PITCH 26** | 0 to 100 | 50 |  |
+| **LEVEL 26** | 0 to 100 | 100 |  |
+| **GATE 26** | 0 to 100 | 100 |  |
+| **SLICE 27** | 0 to 100 | 92 |  |
+| **PITCH 27** | 0 to 100 | 50 |  |
+| **LEVEL 27** | 0 to 100 | 100 |  |
+| **GATE 27** | 0 to 100 | 100 |  |
+| **SLICE 28** | 0 to 100 | 94 |  |
+| **PITCH 28** | 0 to 100 | 50 |  |
+| **LEVEL 28** | 0 to 100 | 100 |  |
+| **GATE 28** | 0 to 100 | 100 |  |
+| **SLICE 29** | 0 to 100 | 95 |  |
+| **PITCH 29** | 0 to 100 | 50 |  |
+| **LEVEL 29** | 0 to 100 | 100 |  |
+| **GATE 29** | 0 to 100 | 100 |  |
+| **SLICE 30** | 0 to 100 | 97 |  |
+| **PITCH 30** | 0 to 100 | 50 |  |
+| **LEVEL 30** | 0 to 100 | 100 |  |
+| **GATE 30** | 0 to 100 | 100 |  |
+| **SLICE 31** | 0 to 100 | 98 |  |
+| **PITCH 31** | 0 to 100 | 50 |  |
+| **LEVEL 31** | 0 to 100 | 100 |  |
+| **GATE 31** | 0 to 100 | 100 |  |
+| **SLICE 32** | 0 to 100 | 100 |  |
+| **PITCH 32** | 0 to 100 | 50 |  |
+| **LEVEL 32** | 0 to 100 | 100 |  |
+| **GATE 32** | 0 to 100 | 100 |  |
+
+```spl alone
+track.select track=2
+insert.add track=2 type="SAWMILL"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+## CAMSHAFT
+
+Seven lanes of steps on one grid: level, filter, crush, pitch, pan, and throws into an echo and a room of its own. Click a lane's name to open it, and drag over its steps to draw them. Chance, Tie and Glide change what the stroke draws: how likely a step is, whether it holds on into the next, or slides to it. Each lane has its own length, so one of 5 steps turns slowly against one of 16. The dice fall the same every time the song plays; another number under Dice throws them again. Take a pattern takes one lane from a preset and leaves the others.
+
+Table: Controls of CAMSHAFT
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **GRID** | 0 to 100 | 40 | How long a step is. 1/8, 1/8T, 1/16, 1/16T, 1/32 or 1/32T at 0, 20, 40, 60, 80 or 100. |
+| **SWING** | 0 to 100 | 100 | How much of the song's swing the steps take. |
+| **DICE** | 0 to 100 | 7 | Another number, another throw of the dice. The same number always falls the same. |
+| **AGAIN** | 0 to 100 | 50 | After how long the dice fall the same again. 1 bar, 2 bars, 4 bars, 8 bars or Never at 0, 25, 50, 75 or 100. |
+| **LEVEL** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **LEVEL STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **LEVEL AMOUNT** | 0 to 100 | 85 | How far a rest closes the sound. |
+| **FILTER** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **FILTER STEPS** | 0 to 100 | 10 | After how many steps the lane begins again. |
+| **FILTER AMOUNT** | 0 to 100 | 50 | How far the steps open the filter. |
+| **CRUSH** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **CRUSH STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **CRUSH AMOUNT** | 0 to 100 | 100 | How much of the crush the steps take. |
+| **PITCH** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **PITCH STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **PITCH AMOUNT** | 0 to 100 | 100 | How much of each step the pitch takes. |
+| **PAN** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **PAN STEPS** | 0 to 100 | 3 | After how many steps the lane begins again. |
+| **PAN AMOUNT** | 0 to 100 | 60 | How far to the sides. |
+| **ECHO** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **ECHO STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **ECHO AMOUNT** | 0 to 100 | 70 | How much is thrown into the echo. |
+| **ROOM** | 0 to 100 | 100 | Turn the lane on or off. Off at 0, on at 100. |
+| **ROOM STEPS** | 0 to 100 | 47 | After how many steps the lane begins again. |
+| **ROOM AMOUNT** | 0 to 100 | 70 | How much is thrown into the room. |
+| **LONG** | 0 to 100 | 79 | How much of a step the level stays open. |
+| **RISE** | 0 to 100 | 0 | How softly the level opens. |
+| **FALL** | 0 to 100 | 40 | How softly the level closes. |
+| **KIND** | 0 to 100 | 33 | What the filter lets through. Low 12, Low 24, Band or High at 0, 33, 67 or 100. |
+| **CUTOFF** | 0 to 100 | 50 | Where the filter stands on a rest. The steps open it from here. |
+| **EDGE** | 0 to 100 | 25 | How sharp the filter sounds at its cutoff. |
+| **SLIDE** | 0 to 100 | 30 | How long the filter takes to the next step. |
+| **RATE** | 0 to 100 | 40 | How slowly a full step samples the sound. |
+| **BITS** | 0 to 100 | 40 | How coarse a full step makes it. |
+| **TUNE** | 0 to 100 | 0 | What a step of pitch counts, or a slow bend to it. In key, Semitone or Bend at 0, 50 or 100. |
+| **TIME** | 0 to 100 | 38 | The time between the repeats. 1/16, 1/8 T, 1/8, 1/8 dot, 1/4 T, 1/4, 1/4 dot, 1/2 or 1 bar at 0, 13, 25, 38, 50, 63, 75, 88 or 100. |
+| **BACK** | 0 to 100 | 45 | How much of each repeat comes back. |
+| **TONE** | 0 to 100 | 45 | How bright the repeats stay. |
+| **WIDE** | 0 to 100 | 80 | How far the repeats go from side to side. |
+| **SIZE** | 0 to 100 | 50 | How large the room is, and how long it rings. |
+| **DAMP** | 0 to 100 | 45 | How soon the room loses its top. |
+| **OUTPUT** | 0 to 100 | 75 | Volume out. |
+
+```spl alone
+track.select track=2
+insert.add track=2 type="CAMSHAFT"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
 
 ## Related topics
 

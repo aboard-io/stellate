@@ -8,7 +8,7 @@ let room = {
   surface: "sdk",
   keep_song: true,
   track: 1,
-  state: { scene: "OPEN" },
+  state: {scene: "OPEN"},
   layout: split_vw([
     jam_bar(),
     split_hw([

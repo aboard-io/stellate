@@ -260,8 +260,8 @@ The commands are `loop.*`. In the Studio, Loss uses them, and **Devices** has a 
 
 ```spl
 # Record exactly one bar into the first loop, and play it a little quieter.
-loop.length k=0 value=16
-loop.level k=0 value=80
+loop.length loop=0 value=16
+loop.level loop=0 value=80
 ```
 
 ### 61.5 Delay, monitoring and saving

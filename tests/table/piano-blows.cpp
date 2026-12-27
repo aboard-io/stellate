@@ -1,5 +1,6 @@
 // What a blow meets on the piano, and what is heard of it (src/stellate88/table/PreparedPiano.h). Run by tests/table/piano-blows.test.mjs
 #include "../../src/stellate88/table/PreparedPiano.h"
+#include "../../src/stellate88/table/Press.h"
 #include <cassert>
 #include <cstdio>
 using namespace s88::tabletop;
@@ -56,5 +57,33 @@ int main() {
     assert(blow({ s.x, s.y, over + 1 }, WOOD, 500, 300, 0.4f, 5)); assert(loud(0.4f) > 1e-4f); piano.more(told, MOST_MORE); assert(!blow({ 100, 60, 90 }, WOOD, 500, 300, 0.4f, 5, { 1, 0, 0 }));
     // the plate, the board, the case: heard, and still in the end
     lid(3); for (Vec q : { Vec { -109, 40, 88 }, Vec { 60, -5, 85 }, Vec { -100, 77, 100 }, Vec { -115, -67, 20 } }) { assert(blow(q, STEEL, 1500, 600, 1, 4)); const float now = loud(0.3f); assert(now > 0.01f); loud(4); assert(loud(0.2f) < now * 0.02f); }
+    // World finds the surface, on the piano as it stands: its lid where that is in the way, and what hangs over on two legs hangs lower
+    {
+        static float wearing = 0; static Put::Worn gone { 7, 2, 100 }; (void)wearing;
+        w.self = -1; Met m; Blow q; q.at = { s.x, s.y, 1 }; q.grams = 100; q.speed = 100;
+        lid(2); assert(w.blow(q, -2, &m) == 0 && m.part == P::TOPLID && std::fabs(m.at.z - over) < 0.1f && m.normal.y < -0.5f && m.normal.z > 0.75f);
+        q.high = 100; assert(w.blow(q, -2, &m) == 0 && m.part == P::STRING && std::abs(m.which - 48) < 2 && std::fabs(m.at.z - 89.2f) < 0.1f && std::fabs(m.along - 0.4f) < 0.05f);
+        lid(0); q.high = 1e4f; m = w.meet(q); assert(m.part == P::TOPLID && std::fabs(m.at.z - 102.2f) < 0.1f);
+        lid(3); m = w.meet(q); assert(m.part == P::STRING);
+        w.self = 0; w.put[0].worn = &gone; w.put[0].wears = 1; piano.begin(w); piano.step(w); w.self = -1; // (the leg at its tail is gone)
+        q.at = { 90, -30, 1 }; m = w.meet(q); std::fprintf(stderr, "the tail hangs at %.1f, normal %.2f %.2f\n", m.at.z, m.normal.x, m.normal.z); assert(m.on && m.at.z < 50 && m.normal.x > 0.15f);
+        q.at = { -124, 0, 1 }; m = w.meet(q); assert(m.part == P::KEY && std::fabs(m.at.z - 75) < 6);
+        Blow k; k.way = { 0, 1, 0 }; k.at = { 99, -60, 20 }; k.reach = 40; assert(!w.meet(k).on || w.meet(k).which != 2); // (there is no leg there)
+        k.at = { -114, -95, 20 }; m = w.meet(k); assert(m.on && m.which == 0 && std::fabs(m.at.y + 74.2f) < 1 && m.normal.y < -0.9f);
+    }
+    // two that press at once are each as soft as they were: no more in a sample than both of them together, and all of it in the end
+    {
+        s88::unit::ModeBank bank; bank.prepare(1, 48000); Press<1> on; float was = 0, most = 0;
+        for (int i = 0; i < 400; ++i) { if (i % 30 == 0 && i < 180) *on.start(bank, 0, 1, 100.5 / 48000, 48000) = 1; on.tick(bank); if (i % 30 || i > 180) most = std::max(most, float(bank.q[0]) - was); was = float(bank.q[0]); }
+        assert(on.left == 0 && std::fabs(was - 6) < 0.02f && most < 4.1f * 2 / 100);
+    }
+    // each thing that comes to rest on the keys is waited for by itself
+    {
+        lid(3); w.self = 0; w.put[0].worn = nullptr; w.put[0].wears = 0; piano.begin(w);
+        const auto down = [&](int k) { piano.more(told, MOST_MORE); return bool(told[k - 21] & 64); }; const auto go = [&](float secs) { for (int i = 0; i < int(secs / w.dt); ++i) { loud(w.dt * 1.01f); w.flying = std::max(0.f, w.flying - w.dt); } };
+        w.flying = 0.5f; w.put[0].rests[0] = { -127, PIANO_SCALE[40 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 1; go(0.3f); assert(!down(40));
+        w.flying = 1; w.put[0].rests[1] = { -127, PIANO_SCALE[80 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 2; go(0.3f); assert(down(40) && !down(80)); go(0.8f); assert(down(40) && down(80));
+        w.put[0].rested = 0; go(0.1f); assert(!down(40) && !down(80));
+    }
     std::puts("ok");
 }

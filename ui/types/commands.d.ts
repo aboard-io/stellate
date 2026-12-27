@@ -169,6 +169,15 @@ interface S88CApi {
   about(table: Record<string, CommandArgAbout>): void;
   /** what a command takes, each argument whole */
   aboutArg(id: string, key: string): CommandArgAbout | null;
+  /** ui/os/core/arg-words.js: a script's words for the arguments, and what is wrong with those it gave */
+  wordOf(id: string, key: string): string;
+  keyOfWord(id: string, word: string): string | undefined;
+  argsIn(id: string, args: Record<string, any>): Record<string, any>;
+  argsOut(id: string, args: Record<string, any>): Record<string, any>;
+  given(id: string, args: Record<string, any>): { args: Record<string, any>, error?: string };
+  sayArgs(id: string, args: Record<string, any>): string[];
+  outOfReach(id: string, args: Record<string, any>): string;
+  pastRange(id: string, args: Record<string, any>): string;
   argsOf(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandArg[];
   /** a command whole; now: false leaves out its value and whether it can run */
   info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
@@ -192,7 +201,7 @@ interface S88CApi {
 /** what an argument is (C.about): of names what an index counts */
 interface CommandArgAbout { tip?: Lazy<string>; min?: Lazy<number>; max?: Lazy<number>; step?: number; unit?: string; choices?: Lazy<any[]>; of?: string }
 /** an argument, whole: a choice is { value, label } or a word; now is its value, for `value` */
-interface CommandArg { name: string; type: string; optional?: boolean; tip?: string; min?: number; max?: number; step?: number; unit?: string; choices?: any[]; of?: string; now?: any; def?: any }
+interface CommandArg { name: string; word: string; type: string; optional?: boolean; tip?: string; min?: number; max?: number; step?: number; unit?: string; choices?: any[]; of?: string; now?: any; def?: any }
 /** a command, whole (C.info, C.graph; docs/GRAPH.md) */
 interface CommandInfo { id: string; family: string; page: string; kind: ControlDesc['kind']; label: string; tip: string; icon?: string; keys?: string[]; /** its place in the menu tree */ menu?: string; args: CommandArg[]; /** the arguments its value and `enabled` are told for, where it must be given some */ example?: CommandArgs; writes?: string[]; needs?: string[]; asks?: 'confirm' | 'prompt'; screen?: string; value?: any; text?: string; on?: boolean; enabled?: boolean; why?: string }
 /** one control as data, for any surface (C.describe) */

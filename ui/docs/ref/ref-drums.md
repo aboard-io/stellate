@@ -31,6 +31,50 @@ Table: drum models
 | **CLUB OPEN** | Plays the same metal as CLUB CLOSED with a longer decay. |
 | **CRASH** | Plays dense metal that starts bright and fades slowly. |
 | **RIDE** | Plays a clear ping over a long, quiet wash of metal. |
+| **MAYFLY KICK** |  |
+| **MAYFLY SNARE** |  |
+| **MAYFLY TOM** |  |
+| **MAYFLY CLOSED** |  |
+| **MAYFLY OPEN** |  |
+| **MAYFLY CYMBAL** |  |
+| **SIDEBOARD KICK** |  |
+| **SIDEBOARD SNARE** |  |
+| **SIDEBOARD RIM** |  |
+| **SIDEBOARD HAT** |  |
+| **SIDEBOARD CYMBAL** |  |
+| **SIDEBOARD MARACAS** |  |
+| **SIDEBOARD CLAVES** |  |
+| **SIDEBOARD COWBELL** |  |
+| **SIDEBOARD BONGO** |  |
+| **SIDEBOARD TAMBOURINE** |  |
+| **SIDEBOARD GUIRO** |  |
+| **SIDEBOARD METAL** |  |
+| **JACQUARD KICK** |  |
+| **JACQUARD SNARE** |  |
+| **JACQUARD TOM** |  |
+| **JACQUARD WOOD** |  |
+| **JACQUARD SHAKER** |  |
+| **JACQUARD CYMBAL** |  |
+| **JACQUARD BELL** |  |
+| **GLASS KICK** |  |
+| **GLASS SNARE** |  |
+| **GLASS CLAP** |  |
+| **GLASS CLOSED** |  |
+| **GLASS OPEN** |  |
+| **GLASS TOM** |  |
+| **GLASS STICK** |  |
+| **GLASS COWBELL** |  |
+| **GLASS CONGA** |  |
+| **GLASS CABASA** |  |
+| **GLASS TAMBOURINE** |  |
+| **GLASS CRASH** |  |
+| **GLASS RIDE** |  |
+| **CASCADE KICK** |  |
+| **CASCADE SNARE** |  |
+| **CASCADE TOM** |  |
+| **CASCADE CLOSED** |  |
+| **CASCADE OPEN** |  |
+| **CASCADE CYMBAL** |  |
 
 ## Related topics
 

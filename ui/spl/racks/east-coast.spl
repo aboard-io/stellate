@@ -7,11 +7,11 @@
 # @about Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("EAST COAST")
 style(r, "east")
 let pan = panel(r, ["SHAPE"], [])
-design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above it."
+design.control knob=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above it."
 let osc1 = oscillator(r, "OSC 1", 1)
 let osc2 = oscillator(r, "OSC 2", 1.004)
 let osc3 = oscillator(r, "OSC 3", 0.5)
@@ -42,6 +42,6 @@ patch(amp1.out, r.out)
 
 play(r, 700)
 patch.value key="gain" value=3.60
-pattern.len value=16
-note.add notes=[{s: 0, n: 36, l: 3, v: 112}, {s: 4, n: 36, l: 1, v: 90}, {s: 6, n: 48, l: 2, v: 100}, {s: 8, n: 39, l: 3, v: 110}, {s: 12, n: 34, l: 2, v: 100}, {s: 14, n: 46, l: 2, v: 96}]
-say "EAST COAST: " + str(len(song.micro[len(song.micro) - 1].graph.nodes)) + " nodes, " + str(song.micro[len(song.micro) - 1].cost) + " cycles on " + song.tracks[1].name
+pattern.length value=16
+note.add notes=[[0, "C2", 3, 112], [4, "C2", 1, 90], [6, "C3", 2], [8, "D#2", 3, 110], [12, "A#1", 2], [14, "A#2", 2, 96]]
+say f"EAST COAST: {len(song.micro[-1].graph.nodes)} nodes, {song.micro[-1].cost} cycles on {song.tracks[1].name}"

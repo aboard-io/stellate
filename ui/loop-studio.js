@@ -353,11 +353,11 @@ async function buildLoop(n, what, host, w) {
   /** a longer loop makes this section long enough to hear it all: one undo step */
   function resize(/** @type {number} */ v) {
     const q = scene().pats[t], i = index(), need = barsFor(t, v || pattern().len), more = need > M.song.sections[i].bars && (v || 0) > len(), drop = d.hold();
-    if (t) ex('pattern.len', { value: v }, { at: { track: t, pattern: q } }); else ex('drum.length', { pad, value: v }, { at: { track: 0, pattern: q } });
+    if (t) ex('pattern.length', { value: v }, { at: { track: t, pattern: q } }); else ex('drum.length', { pad, value: v }, { at: { track: 0, pattern: q } });
     if (more) { ex('section.bars', { k: i, bars: need }); say(msg('loop-studio-section-now-lasts', { index: i + 1, bars: need })); }
     drop(); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); d.rev++;
   }
-  const kitLength = select('Steps of the whole kit', v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), drop = d.hold(); ex('pattern.len', { value: +v }, { at: { track: 0, pattern: q } }); if (need > M.song.sections[i].bars) ex('section.bars', { k: i, bars: need }); drop(); page = 0; s = 0; d.rev++; }), kitField = field('Kit steps', kitLength);
+  const kitLength = select('Steps of the whole kit', v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), drop = d.hold(); ex('pattern.length', { value: +v }, { at: { track: 0, pattern: q } }); if (need > M.song.sections[i].bars) ex('section.bars', { k: i, bars: need }); drop(); page = 0; s = 0; d.rev++; }), kitField = field('Kit steps', kitLength);
   const lengthRow = h('div.lp-row.lp-len', null, ...(parts.length > 1 ? [mute, solo] : []), pages, h('span.lab-gap'), kitField, lengthField, meet);
   const lengths = (/** @type {number} */ v) => [...new Set([...Array.from({ length: 16 }, (_, i) => i + 1), ...spec.stepLengths, v])].sort((a, b) => a - b);
   const paintLength = () => {

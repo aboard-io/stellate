@@ -14,22 +14,22 @@ use "theory"
 # a drum track, its kit, level, pan and sends (its FOLLOW is OFF: a drum track follows nothing)
 def drums(t, name, kit, level, pan, sends)
   setup(t, 2, name, level, sends)
-  preset.load for="kit" name=kit t=t
-  track.pan t=t value=pan
+  preset.load for="kit" name=kit track=t
+  track.pan track=t value=pan
 end
 # a pitched track: its mode (0 POLY, 1 MONO), sound, level, pan and sends; its notes are written as they sound
 def voice(t, mode, name, sound, level, pan, sends)
   setup(t, mode, name, level, sends)
-  preset.load for="patch" name=sound t=t
-  track.pan t=t value=pan
-  track.follow t=t value=0
+  preset.load for="patch" name=sound track=t
+  track.pan track=t value=pan
+  track.follow track=t value=0
 end
 # a necklace as drum hits: RING is [steps, beads, turn], on PAD, over BARS bars of 16 steps (a ring of 12 or 7 goes round
 # against the bar). The beat's own beads are louder; the rest lean a little either way, from the random source
 def beads(ring, pad, bars, level)
   let out = []
   let hit = euclid(ring[0], ring[1], ring[2])
-  for s in range(bars * 16)
+  for s in 0..bars * 16
     if hit[s % ring[0]]
       let v = level - 14 + randint(-6, 6)
       if s % 4 == 0
@@ -47,7 +47,7 @@ def walk(ring, bars, scale, from, gate, level)
   let at = from
   let on = []
   let hit = euclid(ring[0], ring[1], ring[2])
-  for s in range(bars * 16)
+  for s in 0..bars * 16
     if hit[s % ring[0]]
       push(on, s)
     end
@@ -129,12 +129,12 @@ end
 turned.snare = rings.snare
 turned.kick = [16, 5, 0]
 for k in keys(rings)
-  say upper(k) + "  " + picture(rings[k][0], rings[k][1], rings[k][2]) + "  THEN  " + picture(turned[k][0], turned[k][1], turned[k][2])
+  say f"{upper(k)}  {picture(rings[k][0], rings[k][1], rings[k][2])}  THEN  {picture(turned[k][0], turned[k][1], turned[k][2])}"
 end
 
 # ---- the kit: kick, snare, hats (pads: KICK SNARE CLAP HAT OPEN TOM RIM BELL)
 drums(0, "KIT", "Electro kit", 80, 0, [0, 0, 8])
-preset.load for="insert" name="Bus glue" t=0
+preset.load for="insert" name="Bus glue" track=0
 pattern(named(rings.hat), 64, beads(rings.hat, 3, 4, 84))
 pattern.new
 pattern(named(rings.kick), 64, beads(rings.kick, 0, 4, 116) + beads(rings.snare, 1, 4, 108) + beads(rings.hat, 3, 4, 84) + beads(rings.open, 4, 4, 88))
@@ -154,7 +154,7 @@ pattern(named(turned.conga), 48, beads(turned.conga, 0, 3, 104) + beads(turned.s
 
 # ---- the bass: 5 in 16 on the roots
 voice(2, 1, "BASS", "FM bass", 100, 0, [0, 0, 0])
-preset.load for="insert" name="Bass leveller" t=2
+preset.load for="insert" name="Bass leveller" track=2
 pattern(named(rings.bass), 64, ground(rings.bass, roots, 108))
 pattern.new
 pattern(named(turned.bass), 64, ground(turned.bass, roots, 108))
@@ -193,20 +193,20 @@ for s in onsets(64, 6, rings.bell[2])
 end
 pattern(named(rings.bell), 64, bells)
 mangle.add type="EUCLID"
-mangle.param i=0 k="steps" value=rings.bell[0]
-mangle.param i=0 k="hits" value=rings.bell[1]
-mangle.param i=0 k="rot" value=rings.bell[2]
-mangle.param i=0 k="note" value=83
-mangle.param i=0 k="vel" value=90
-mangle.bypass i=0
+mangle.param slot=0 setting="steps" value=rings.bell[0]
+mangle.param slot=0 setting="hits" value=rings.bell[1]
+mangle.param slot=0 setting="rot" value=rings.bell[2]
+mangle.param slot=0 setting="note" value=83
+mangle.param slot=0 setting="vel" value=90
+mangle.bypass slot=0
 
 # ---- the arrangement: which pattern each track plays in each section (-1: silent)
 #                       KIT HANDS BASS KAL MAR PAD BELL
 part(0, "ONE NECKLACE", 4, [-1, 0, -1, 0, -1, -1, -1])
-part(1, "TWO", 4,          [0, 1, -1, 0, 0, 0, -1])
-part(2, "ALL", 8,          [1, 1, 0, 0, 0, 0, 0])
-part(3, "STILL", 4,        [3, -1, 2, -1, 0, 0, 0])
-part(4, "TURNED", 12,      [2, 2, 1, 1, 1, 0, 0])
-part(5, "UNSTRUNG", 4,     [3, 0, 2, 1, -1, 1, -1])
-section.select k=0
-say "NECKLACES, SEED " + SEED + ": " + len(song.sections) + " SECTIONS"
+part(1, "TWO", 4, [0, 1, -1, 0, 0, 0, -1])
+part(2, "ALL", 8, [1, 1, 0, 0, 0, 0, 0])
+part(3, "STILL", 4, [3, -1, 2, -1, 0, 0, 0])
+part(4, "TURNED", 12, [2, 2, 1, 1, 1, 0, 0])
+part(5, "UNSTRUNG", 4, [3, 0, 2, 1, -1, 1, -1])
+section.select section=0
+say f"NECKLACES, SEED {SEED}: {len(song.sections)} SECTIONS"

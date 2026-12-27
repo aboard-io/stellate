@@ -7,7 +7,7 @@ end
 
 # notes of a length, one after another, from keys
 def tune(notes, each)
-  return motif_from_stellate(map(range(len(notes)), i => {s: i * each, n: notes[i], l: each, v: 100}), bar())
+  return motif_from_stellate(map(0..len(notes), i => {s: i * each, n: notes[i], l: each, v: 100}), bar())
 end
 
 def keys_of(ns)

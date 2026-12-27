@@ -40,7 +40,7 @@ def complexosc(r, name)
   wire(tim, fold, 1)
   design.wire from=osc out=2 to=sine in=0
   return {pitch: jack(pm, 1), index: jack(icv, 0), timbre: jack(tcv, 0),
-          out: jack(fold, 0), sine: jack(sine, 0), mod: jack(mod, 2)}
+    out: jack(fold, 0), sine: jack(sine, 0), mod: jack(mod, 2)}
 end
 
 # @module LOW PASS GATE

@@ -102,7 +102,7 @@ window.S88DawNoteMenu = g => (x, place, { note, s, n }) => {
   const rows = Object.entries(KINDS).map(([k, [w, sign]]) => h('button', { type: 'button', role: 'menuitem', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'data-kind': k, 'data-k': 'nm:' + k, onpointerenter: e => { if (e.pointerType === 'touch') return; if (kinds.contains(document.activeElement)) e.currentTarget.focus({ preventScroll: true }); open(k); }, onclick: () => { open(k); ways.querySelector('button:not(.backto)')?.focus(); }, onfocus: e => { if (e.currentTarget.matches(':focus-visible') && innerWidth > 600) open(k); } }, icon(sign, 18, 1.9), h('span', { class: 'w' }, w), icon('fwd', 11)));
   const kinds = h('div', { class: 'kinds' }, on ? rows : rest, on ? h('hr') : rows, on ? rest : after);
   const ways = h('div', { class: 'ways' }), body = h('div', { class: 'nem2' + (rows.length ? '' : ' one') },
-    on && h('div', { class: 'quick' }, quick(msg('notes-cut'), 'sel.cut', 'tscissors'), quick(msg('notes-copy'), 'sel.copy', 'copy'), quick(msg('notes-duplicate'), 'sel.dup', 'nmjoin'), quick(msg('notes-delete'), 'sel.delete', 'bin', 'bad')),
+    on && h('div', { class: 'quick' }, quick(msg('notes-cut'), 'sel.cut', 'tscissors'), quick(msg('notes-copy'), 'sel.copy', 'copy'), quick(msg('notes-duplicate'), 'sel.duplicate', 'nmjoin'), quick(msg('notes-delete'), 'sel.remove', 'bin', 'bad')),
     kinds, rows.length > 0 && ways);
   function open(k) {
     off(); kind = k;

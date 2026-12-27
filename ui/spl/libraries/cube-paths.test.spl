@@ -18,7 +18,7 @@ test "following: late, moved, or both"
   expect follow_path(there(), "1 BAR") is delay_path(there(), "1 BAR")
   expect follow_path(there(), [0, 10, 0])[0] is [0, 10, 0]
   expect follow_path(there(), {late: "1 BAR", by: [0, 10, 0]}) is delay_path(slide_path(there(), [0, 10,
-        0]), "1 BAR")
+    0]), "1 BAR")
 end
 
 test "the answer comes back the way the call went, upside down"

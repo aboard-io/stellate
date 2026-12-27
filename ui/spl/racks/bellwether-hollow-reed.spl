@@ -5,8 +5,8 @@
 # @about The operator an octave up: odd partials only, held.
 use "complex"
 
-track.select t=1
+track.select track=1
 bellwether(rack("BELLWETHER HOLLOW REED"), {cross: 0.65, timbre: 0.1, symmetry: 0, west: 0.05, west_ratio: 2, beat: 0.3, loose: 0.1, index: 0.3, ratio: 2, feedback: 0.05, bite: 2, rest: 0.7, attack: 0.03, decay: 1, sustain: 0.85, release: 0.12, ring: 20})
 patch.value key="gain" value=-6.70
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(60, [[0, 3, [0]], [3, 1, [2]], [4, 4, [3]], [8, 6, [7]], [14, 2, [5]], [16, 3, [3]], [19, 1, [2]], [20, 10, [0]]])

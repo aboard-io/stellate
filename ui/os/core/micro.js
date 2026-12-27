@@ -134,7 +134,7 @@
     ["CONVOLVER", 172], ["FIR ECHO", 76], ["BBD", 88], ["HALL 16", 364], ["TANK", 180], ["CLOUD", 184], ["MULTIBAND", 192], ["LIMITER", 236], ["FREQ SHIFT", 188], ["DIODE CLIP", 748], ["GRANULAR", 280], ["AMP", 568], ["POST OFFICE", 160], ["EXT HW", 0],
     ["WEATHER", 224],
     ["AQUARIUM", 336],
-    ["MOTH", 336], ["PITCH FIX", 420], ["ADVANCE NOTICE", 300], ["SURGICAL EQ", 960], ["FURNACE", 480]
+    ["MOTH", 336], ["PITCH FIX", 420], ["ADVANCE NOTICE", 300], ["SURGICAL EQ", 960], ["FURNACE", 480], ["MORTAR", 400], ["SAWMILL", 24], ["CAMSHAFT", 355]
   ]/*NEND*/);
   const NNAT = 4;
   /** a native block's price in cycles a sample, or -1 for a name that is none (as the engine's mc::nativeCost) */
@@ -629,45 +629,45 @@
    * @param {string} src @param {{ name: (n: string) => boolean, fns: Record<string, number[]>, hint?: string }} [lang]
    */
   function formula(src, lang) {
-    const s = String(src || '').trim(); if (!s) return { error: 'AN EMPTY FORMULA' };
-    if (s.length > FORMULA_MAX) return { error: 'A FORMULA OF ' + FORMULA_MAX + ' CHARACTERS AT MOST' };
+    const s = String(src || '').trim(); if (!s) return { error: 'An empty formula' };
+    if (s.length > FORMULA_MAX) return { error: 'A formula of ' + FORMULA_MAX + ' characters at most' };
     /** @type {{ t: string, v: any }[]} */ const tk = []; let i = 0;
     while (i < s.length) {
       if (/\s/.test(s[i])) { ++i; continue; }
       const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i)) || /^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i)) || (lang ? /^(==|!=|<=|>=|[-+*/%<>(),])/ : /^[-+*/(),]/).exec(s.slice(i));
-      if (!m) return { error: 'WHAT IS ' + s[i] + '?' };
+      if (!m) return { error: 'What is ' + s[i] + '?' };
       tk.push({ t: /^[\d.]/.test(m[0]) ? 'num' : /^\w/.test(m[0]) ? 'id' : 'op', v: /^[\d.]/.test(m[0]) ? +m[0] : m[0] }); i += m[0].length;
     }
     let p = 0;
     const peek = () => tk[p], isOp = (/** @type {string} */ v) => !!tk[p] && tk[p].t === 'op' && tk[p].v === v;
-    const want = (/** @type {string} */ v) => { if (!isOp(v)) throw new Error(tk[p] ? 'A ' + v + ' WANTED BEFORE ' + String(tk[p].v).toUpperCase() : 'A ' + v + ' WANTED AT THE END'); ++p; };
+    const want = (/** @type {string} */ v) => { if (!isOp(v)) throw new Error(tk[p] ? 'A ' + v + ' wanted before ' + String(tk[p].v) : 'A ' + v + ' wanted at the end'); ++p; };
     /** @returns {any} */
     const atom = () => {
-      const t = tk[p++]; if (!t) throw new Error('THE FORMULA STOPS SHORT');
+      const t = tk[p++]; if (!t) throw new Error('The formula stops short');
       if (t.t === 'num') return { k: 'num', v: t.v };
       if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom() };
       if (t.t === 'op' && t.v === '(') { const e = bin(0); want(')'); return e; }
       if (t.t === 'id') {
         const nm = t.v.toLowerCase();
         if (isOp('(')) {
-          ++p; if (!(lang ? lang.fns : FORMULA_FNS)[nm]) throw new Error('NO FUNCTION CALLED ' + nm.toUpperCase());
+          ++p; if (!(lang ? lang.fns : FORMULA_FNS)[nm]) throw new Error('There is no function called ' + nm);
           const args = []; if (!isOp(')')) { args.push(bin(0)); while (isOp(',')) { ++p; args.push(bin(0)); } } want(')');
-          if (lang) { const [lo, hi] = lang.fns[nm]; if (args.length < lo || args.length > hi) throw new Error(nm.toUpperCase() + ' TAKES ' + hi + (hi === 1 ? ' THING' : ' THINGS')); return { k: 'fn', f: nm, args }; }
-          const f = FORMULA_FNS[nm]; if (args.length > f[1].length) throw new Error(nm.toUpperCase() + ' TAKES ' + f[1].length + (f[1].length === 1 ? ' THING' : ' THINGS'));
+          if (lang) { const [lo, hi] = lang.fns[nm]; if (args.length < lo || args.length > hi) throw new Error(nm + ' takes ' + hi + (hi === 1 ? ' thing' : ' things')); return { k: 'fn', f: nm, args }; }
+          const f = FORMULA_FNS[nm]; if (args.length > f[1].length) throw new Error(nm + ' takes ' + f[1].length + (f[1].length === 1 ? ' thing' : ' things'));
           const need = Math.max(f[1].filter(q => q === 'a').length, f[1].length ? 1 : 0); // (the signals; the rest take the node's settings)
-          if (args.length < need) throw new Error(nm.toUpperCase() + ' WANTS ' + need + (need === 1 ? ' THING' : ' THINGS'));
+          if (args.length < need) throw new Error(nm + ' wants ' + need + (need === 1 ? ' thing' : ' things'));
           return { k: 'fn', f: nm, args };
         }
-        if (lang) { if (lang.name(nm)) return { k: 'var', n: nm }; throw new Error('NO NAME ' + nm.toUpperCase() + (lang.hint ? ': ' + lang.hint : '')); }
+        if (lang) { if (lang.name(nm)) return { k: 'var', n: nm }; throw new Error('There is no name ' + nm + (lang.hint ? ': ' + lang.hint : '')); }
         if (nm === 'a' || nm === 'in' || nm === 'b' || /^k[1-4]$/.test(nm) || nm === 'pi') return { k: 'var', n: nm === 'in' ? 'a' : nm };
-        throw new Error('NO NAME ' + nm.toUpperCase() + ': A, B, K1 TO K4 OR PI');
+        throw new Error('There is no name ' + nm + ': a, b, k1 to k4 or pi');
       }
-      throw new Error('WHAT IS ' + t.v + ' DOING THERE?');
+      throw new Error('What is ' + t.v + ' doing there?');
     };
     const PR = /** @type {Record<string, number>} */ (lang ? { '==': 1, '!=': 1, '<': 2, '<=': 2, '>': 2, '>=': 2, '+': 3, '-': 3, '*': 4, '/': 4, '%': 4 } : { '+': 1, '-': 1, '*': 2, '/': 2 });
     /** @param {number} min @returns {any} */
     const bin = min => { let l = atom(); for (;;) { const t = peek(); if (!t || t.t !== 'op' || !(t.v in PR) || PR[t.v] <= min) return l; ++p; l = { k: 'bin', op: t.v, a: l, b: bin(PR[t.v]) }; } };
-    try { const e = bin(0); if (p < tk.length) throw new Error('MORE THAN WANTED: ' + String(tk[p].v).toUpperCase()); return { e }; }
+    try { const e = bin(0); if (p < tk.length) throw new Error('More than wanted: ' + String(tk[p].v)); return { e }; }
     catch (x) { return { error: /** @type {Error} */ (x).message }; }
   }
   /**
@@ -678,7 +678,7 @@
   function formulaNodes(n, feed) {
     const r = formula(/** @type {any} */ (n).f); if (r.error) return 'FORMULA ' + n.id + ': ' + r.error;
     /** @type {MicroNode[]} */ const nodes = []; /** @type {MicroWire[]} */ const wires = [];
-    const add = (/** @type {string} */ type, /** @type {Record<string, number>} */ p) => { const id = n.id + '/' + type.toLowerCase().replace(/\W/g, '') + nodes.length; nodes.push({ id, type, x: 0, y: 0, p: p || {} }); if (nodes.length > FORMULA_NODES) throw new Error('A FORMULA OF ' + FORMULA_NODES + ' NODES AT MOST'); return id; };
+    const add = (/** @type {string} */ type, /** @type {Record<string, number>} */ p) => { const id = n.id + '/' + type.toLowerCase().replace(/\W/g, '') + nodes.length; nodes.push({ id, type, x: 0, y: 0, p: p || {} }); if (nodes.length > FORMULA_NODES) throw new Error('A formula of ' + FORMULA_NODES + ' nodes at most'); return id; };
     // a value: { v } a number; { from, out, c } a node's output, c true for a control
     /** @typedef {{ v: number } | { from: string, out: string | number, c: boolean }} Val */
     const num = (/** @type {Val} */ x) => 'v' in x;
@@ -706,14 +706,14 @@
         if (e.op === '+') return plus(a, b);
         if (e.op === '-') return plus(a, 'v' in b ? { v: -b.v } : mul(b, { v: -1 }));
         if (e.op === '*') return mul(a, b);
-        if (!('v' in b)) throw new Error('DIVIDE ONLY BY A NUMBER');
-        if (b.v === 0) throw new Error('A DIVISION BY 0');
+        if (!('v' in b)) throw new Error('Divide only by a number');
+        if (b.v === 0) throw new Error('A division by 0');
         return mul(a, { v: 1 / b.v });
       }
       const f = FORMULA_FNS[e.f], T = NODES[f[0]], args = e.args.map(ev), p = /** @type {Record<string, number>} */ ({}), ins = /** @type {Val[]} */ ([]);
       f[1].forEach((kind, k) => {
         const x = args[k]; if (!x) return;
-        if (kind === 'p') { if (!('v' in x)) throw new Error(e.f.toUpperCase() + '\'S ' + f[2][k].toUpperCase() + ' IS A NUMBER'); const q = /** @type {[string, number, number, number]} */ (T.params.find(z => z[0] === f[2][k])); p[q[0]] = Math.max(q[2], Math.min(q[3], x.v)); return; }
+        if (kind === 'p') { if (!('v' in x)) throw new Error(e.f + '\'s ' + f[2][k] + ' is a number'); const q = /** @type {[string, number, number, number]} */ (T.params.find(z => z[0] === f[2][k])); p[q[0]] = Math.max(q[2], Math.min(q[3], x.v)); return; }
         // a number into a control input with a setting of its name: the setting (no node)
         const q = T.params.find(z => z[0] === T.ins[k][0]);
         if ('v' in x && kind === 'c' && q) { p[q[0]] = Math.max(q[2], Math.min(q[3], x.v)); return; }
@@ -960,7 +960,7 @@
   function compile(graph, name, share = false, voice = false, looks = []) {
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
-    if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (!graph || !Array.isArray(graph.nodes)) return err('There is no graph');
     if (looks.length) { // (each a SEND nothing hears, so whatever is done to the cables is done to its own)
       const known = new Set(graph.nodes.map(n => n && n.id)), seen = looks.map((l, i) => ({ l, id: LOOK + i })).filter(x => x.l.in == null && known.has(x.l.node));
       graph = Object.assign({}, graph, {
@@ -974,28 +974,28 @@
     graph = auxes(flat, voice);
     const nodes = new Map();
     for (const n of graph.nodes) {
-      if (!n || !NODES[n.type]) return err('A NODE OF NO KNOWN TYPE: ' + (n && n.type));
-      if (nodes.has(n.id)) return err('TWO NODES CALLED ' + n.id);
+      if (!n || !NODES[n.type]) return err('A node of no known type: ' + (n && n.type));
+      if (nodes.has(n.id)) return err('Two nodes called ' + n.id);
       nodes.set(n.id, n);
     }
     const port = (list, x) => typeof x === 'number' ? (x >= 0 && x < list.length ? x : -1) : list.findIndex(p => p[0] === x);
     const feeds = new Map(); // "id:in" -> { node, out }
     for (const w of graph.wires || []) {
       const a = nodes.get(w.from), b = nodes.get(w.to);
-      if (!a || !b) return err('A CABLE TO NOWHERE');
+      if (!a || !b) return err('A cable to nowhere');
       const o = port(NODES[a.type].outs, w.out), i = port(NODES[b.type].ins, w.in);
-      if (o < 0 || i < 0) return err('A CABLE TO A SOCKET THAT IS NOT THERE');
-      if (NODES[a.type].outs[o][1] === 'a' && NODES[b.type].ins[i][1] === 'c') return err(b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase() + ' TAKES A CONTROL, NOT A SIGNAL');
-      if ((NODES[a.type].outs[o][1] === 's') !== (NODES[b.type].ins[i][1] === 's')) return err(b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase() + (NODES[b.type].ins[i][1] === 's' ? ' TAKES A SPECTRUM' : ' TAKES NO SPECTRUM'));
-      if ((NODES[a.type].outs[o][1] === 'v') !== (NODES[b.type].ins[i][1] === 'v')) return err(b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase() + (NODES[b.type].ins[i][1] === 'v' ? ' TAKES BANDS' : ' TAKES NO BANDS')); // (spec 73)
+      if (o < 0 || i < 0) return err('A cable to a socket that is not there');
+      if (NODES[a.type].outs[o][1] === 'a' && NODES[b.type].ins[i][1] === 'c') return err(b.type + "'s " + NODES[b.type].ins[i][0].toUpperCase() + ' TAKES A CONTROL, NOT A SIGNAL');
+      if ((NODES[a.type].outs[o][1] === 's') !== (NODES[b.type].ins[i][1] === 's')) return err(b.type + "'s " + NODES[b.type].ins[i][0].toUpperCase() + (NODES[b.type].ins[i][1] === 's' ? ' TAKES A SPECTRUM' : ' TAKES NO SPECTRUM'));
+      if ((NODES[a.type].outs[o][1] === 'v') !== (NODES[b.type].ins[i][1] === 'v')) return err(b.type + "'s " + NODES[b.type].ins[i][0].toUpperCase() + (NODES[b.type].ins[i][1] === 'v' ? ' TAKES BANDS' : ' TAKES NO BANDS')); // (spec 73)
       const key = b.id + ':' + i;
-      if (feeds.has(key)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
+      if (feeds.has(key)) return err('Two cables into ' + b.type + "'s " + NODES[b.type].ins[i][0]);
       feeds.set(key, { node: a, out: o });
     }
     const looked = looks.map((l, i) => feeds.get(l.in != null ? l.node + ':' + l.in : LOOK + i + ':0'));
     looks.forEach((_, i) => { nodes.delete(LOOK + i); feeds.delete(LOOK + i + ':0'); });
     const outs = [...nodes.values()].filter(n => n.type === 'OUT');
-    if (outs.length !== 1) return err(outs.length ? 'ONE OUT ONLY' : 'NO OUT');
+    if (outs.length !== 1) return err(outs.length ? 'One OUT only' : 'There is no OUT');
     // what is heard: OUT and what feeds it, through delays too; the rest is left out of the program
     const live = new Set(), mark = n => { if (live.has(n.id)) return; live.add(n.id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) mark(f.node); }); };
     mark(outs[0]); for (const n of nodes.values()) if (n.type === 'SEND') mark(n); // (what goes out to a model is heard)
@@ -1039,7 +1039,7 @@
       const goUp = id => { const n = nodes.get(id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(id + ':' + i); if (f && !up.has(f.node.id)) { up.add(f.node.id); if (f.node.type !== 'Z1') goUp(f.node.id); } }); };
       for (const z of z1s) { goDown(z.id); goUp(z.id); inR.add(z.id); }
       for (const id of down) if (up.has(id)) inR.add(id);
-      for (const id of inR) { const T = nodes.get(id).type; if (T === 'NATIVE' || T === 'KEY' || T === 'CLOCK' || T === 'SEND' || T === 'RECEIVE' || T === 'UP' || T === 'DOWN' || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK' || T === 'OUT' || T === 'IN') return err(T + ' ON A ONE-SAMPLE LOOP'); }
+      for (const id of inR) { const T = nodes.get(id).type; if (T === 'NATIVE' || T === 'KEY' || T === 'CLOCK' || T === 'SEND' || T === 'RECEIVE' || T === 'UP' || T === 'DOWN' || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK' || T === 'OUT' || T === 'IN') return err(T + ' on a one-sample loop'); }
       const after = new Set(); // (downstream of the region, not in it)
       const mark2 = id => { for (const t of fwd.get(id) || []) if (!inR.has(t) && !after.has(t)) { after.add(t); mark2(t); } };
       for (const id of inR) mark2(id);
@@ -1059,19 +1059,19 @@
         const down = new Set(), downs = new Set();
         const goDown = id => { for (const t of fwd.get(id) || []) if (!down.has(t)) { down.add(t); if (nodes.get(t).type === 'DOWN') downs.add(t); else goDown(t); } };
         goDown(u.id);
-        if (downs.size !== 1) return err(downs.size ? 'ONE DOWN FOR EACH UP' : 'AN UP WITHOUT A DOWN');
+        if (downs.size !== 1) return err(downs.size ? 'One down for each up' : 'An up without a down');
         const dn = [...downs][0], up = new Set([dn]);
         const goUp = id => { const n = nodes.get(id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(id + ':' + i); if (f && f.node.id !== u.id && !up.has(f.node.id) && down.has(f.node.id)) { up.add(f.node.id); goUp(f.node.id); } }); };
         goUp(dn);
         const S = new Set([u.id, ...up]);
         for (const id of S) {
-          if (inUpR.has(id)) return err('TWO UPS ON ONE PATH');
+          if (inUpR.has(id)) return err('Two ups on one path');
           inUpR.set(id, u.id);
           const n = nodes.get(id), T = n.type;
-          if (id !== u.id && id !== dn && (NOT2.includes(T) || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK')) return err(T + ' BETWEEN UP AND DOWN');
+          if (id !== u.id && id !== dn && (NOT2.includes(T) || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK')) return err(T + ' between up and down');
           if (id === u.id) continue;
-          for (let i = 0; i < NODES[T].ins.length; ++i) { const f = feeds.get(id + ':' + i); if (f && NODES[f.node.type].outs[f.out][1] === 'a' && !S.has(f.node.id)) return err('A SIGNAL INTO ANOTHER RATE NOT THROUGH ITS UP'); }
-          if (id !== dn) for (const t of fwd.get(id) || []) if (!S.has(t)) { const ft = nodes.get(t); if (NODES[ft.type].ins.some((q, i) => { const f = feeds.get(t + ':' + i); return f && f.node.id === id && NODES[n.type].outs[f.out][1] === 'a'; })) return err('A SIGNAL OUT OF ANOTHER RATE NOT THROUGH ITS DOWN'); }
+          for (let i = 0; i < NODES[T].ins.length; ++i) { const f = feeds.get(id + ':' + i); if (f && NODES[f.node.type].outs[f.out][1] === 'a' && !S.has(f.node.id)) return err('A signal into another rate not through its up'); }
+          if (id !== dn) for (const t of fwd.get(id) || []) if (!S.has(t)) { const ft = nodes.get(t); if (NODES[ft.type].ins.some((q, i) => { const f = feeds.get(t + ':' + i); return f && f.node.id === id && NODES[n.type].outs[f.out][1] === 'a'; })) return err('A signal out of another rate not through its down'); }
         }
         // the order: what feeds the part first, the part (UP first, DOWN last), then the rest
         const after = new Set(), markA = id => { for (const t of fwd.get(id) || []) if (!S.has(t) && !after.has(t)) { after.add(t); markA(t); } };
@@ -1081,31 +1081,31 @@
         order.length = 0; order.push(...pre, ...part, ...post);
       }
       // (each part still in one piece)
-      for (const u of upNodes) { const at = order.map((n, i) => inUpR.get(n.id) === u.id ? i : -1).filter(i => i >= 0); if (at[at.length - 1] - at[0] + 1 !== at.length) return err('TWO UPS TANGLED'); }
+      for (const u of upNodes) { const at = order.map((n, i) => inUpR.get(n.id) === u.id ? i : -1).filter(i => i >= 0); if (at[at.length - 1] - at[0] + 1 !== at.length) return err('Two ups tangled'); }
     }
 
     // ---- the machine's resources
     const code = [], init = new Array(NK).fill(0), lines = [], natives = [];
     const tables = /** @type {number[][]} */ ([]), tabKeys = /** @type {string[]} */ ([]); // (spec 73: TABLE's, one each wave and mode)
     const vFree = [3, 2, 1, 0]; // (spec 73: the vector registers V0..V3, taken and given back)
-    const vTake = () => { if (!vFree.length) throw new Error('FOUR BANKS AT ONCE AT MOST'); return /** @type {number} */ (vFree.pop()); };
+    const vTake = () => { if (!vFree.length) throw new Error('Four banks at once at most'); return /** @type {number} */ (vFree.pop()); };
     let inUp = false, upRate = 0;
     const frames = /** @type {number[]} */ ([]), irs = /** @type {[string, number][]} */ ([]); // (49.6)
-    const fNew = (/** @type {number} */ size) => { if (frames.length >= 8) throw new Error('EIGHT SPECTRA AT MOST'); frames.push(size); return frames.length - 1; };
+    const fNew = (/** @type {number} */ size) => { if (frames.length >= 8) throw new Error('Eight spectra at most'); frames.push(size); return frames.length - 1; };
     let nextK = KIN, nextQ = 0;
     const KTOP = KP5 + NKNOB - 4; // (version 4: K128..K139 are the knobs P5..P16, stepped over)
-    const kNew = (v = 0) => { if (nextK === KP5) nextK = KTOP; if (nextK >= NK) throw new Error('TOO MANY VALUES'); init[nextK] = v; return nextK++; };
+    const kNew = (v = 0) => { if (nextK === KP5) nextK = KTOP; if (nextK >= NK) throw Object.assign(new Error('Too many values'), { full: true }); init[nextK] = v; return nextK++; };
     // a run of values side by side (a rack block's memory and settings, from its K b), each at its start
-    const kRun = (/** @type {number[]} */ vals) => { if (nextK < KP5 && nextK + vals.length > KP5) nextK = KTOP; const k0 = nextK === KP5 ? KTOP : nextK; if (k0 + vals.length > NK) throw new Error('TOO MANY VALUES'); vals.forEach(v => kNew(v)); return k0; };
+    const kRun = (/** @type {number[]} */ vals) => { if (nextK < KP5 && nextK + vals.length > KP5) nextK = KTOP; const k0 = nextK === KP5 ? KTOP : nextK; if (k0 + vals.length > NK) throw Object.assign(new Error('Too many values'), { full: true }); vals.forEach(v => kNew(v)); return k0; };
     const emit = (op, d = 0, a = 0, b = 0, imm, f) => { const c = [op, d, a, b]; if (imm != null || f) c.push(imm || 0); if (f) c.push(1); code.push(c); };
     // block registers: B0, B1 the input until their last use; the rest taken and given back
     const bFree = []; for (let r = NBUF - 1; r >= 2; --r) bFree.push(r);
     const uses = new Map(); // a block register's readers left
-    const bTake = () => { if (!bFree.length) throw new Error('TOO MANY SIGNALS AT ONCE'); return bFree.pop(); };
+    const bTake = () => { if (!bFree.length) throw new Error('Too many signals at once'); return bFree.pop(); };
     // two registers side by side (a NATIVE block's pair): the lowest free
     const bPair = () => {
       for (let r = 2; r + 1 < NBUF; ++r) if (bFree.includes(r) && bFree.includes(r + 1)) { bFree.splice(bFree.indexOf(r), 1); bFree.splice(bFree.indexOf(r + 1), 1); return r; }
-      throw new Error('TOO MANY SIGNALS AT ONCE');
+      throw new Error('Too many signals at once');
     };
     // (spec 72) inside the SAMPLE region a register given back waits for its END: taken again there, a read of it before
     // the new write would be the region's own value a sample ago, not what came in
@@ -1118,7 +1118,7 @@
     const paramK = (/** @type {any} */ n, /** @type {string} */ nm) => { if (share || !(n.mod && n.knobs && n.knobs[nm])) return constK(P(n, nm)); const k = kNew(); emit('KSET', k, 0, 0, P(n, nm)); return k; };
     // (spec 74) a biquad of its own designed (QLP, QHP) at the Hz in K hk and run from register a into d
     const biquad2 = (/** @type {string} */ kind, /** @type {number} */ hk, /** @type {number} */ q, /** @type {number} */ a, /** @type {number} */ d) => {
-      if (nextQ >= NBQ * 2) throw new Error('32 FILTERS AT MOST');
+      if (nextQ >= NBQ * 2) throw new Error('32 filters at most');
       const qi = nextQ >> 1, ch = nextQ & 1; nextQ++;
       emit(kind, qi, hk, 0, Math.min(40, Math.max(0.1, q))); emit('BQ', d, a, qi, ch);
     };
@@ -1154,7 +1154,7 @@
         if (!f) {
           if (kind === 'c') return { c: paramK(n, nm) };
           if (NODES[n.type].params.some(p => p[0] === nm)) { const b = bTake(); emit('BK', b, paramK(n, nm)); return { a: b, temp: true }; }
-          if (kind === 'v') throw new Error(n.type + ' HAS NO BANDS IN');
+          if (kind === 'v') throw new Error(n.type + ' has no bands in');
           if (inUp) { const b = bTake(); emit('BSET', b, 0, 0, 0); return { a: b, temp: true }; } // (twice the rate: a silence of its own, all of its samples)
           if (zero < 0) { zero = bTake(); emit('BSET', zero, 0, 0, 0); readers.set('zero', Infinity); }
           return { a: zero, shared: true };
@@ -1200,7 +1200,7 @@
             if (feeds.get(n.id + ':1')) { const f = input(n, 1, 'c'), t = k0 + 1; emit('KMULI', t, f.c, 0, 48); emit('KMAX', t, t, constK(1)); emit('KDIV', t, constK(-Math.LOG2E), t); emit('KFN', t, t, 0, 1); emit('KMULI', t, t, 0, -1); emit('KADDI', t, t, 0, 1); }
             emit('VENV', v, a.v, k0); done(a); out(0, { v, lanes: a.lanes }); continue;
           }
-          if (T === 'TIMES') { const b = vin(1); if (b.lanes !== a.lanes) throw new Error('BANKS OF DIFFERENT BANDS'); const v = vTake(); emit('VMUL', v, a.v, b.v); done(a, b); out(0, { v, lanes: a.lanes }); continue; }
+          if (T === 'TIMES') { const b = vin(1); if (b.lanes !== a.lanes) throw new Error('Banks of different bands'); const v = vTake(); emit('VMUL', v, a.v, b.v); done(a, b); out(0, { v, lanes: a.lanes }); continue; }
           if (T === 'TURN') { const by = input(n, 1, 'c'), v = vTake(); emit('VROT', v, a.v, by.c); done(a); out(0, { v, lanes: a.lanes }); continue; }
           if (T === 'SUM') { const b = bTake(); emit('VMIX', b, a.v, 0, 0); done(a); out(0, { a: b }); continue; }
           if (T === 'BAND') { const b = bTake(); emit('VLANE', b, a.v, 0, Math.min(a.lanes - 1, Math.round(P(n, 'band')))); done(a); out(0, { a: b }); continue; }
@@ -1344,7 +1344,7 @@
         }
         if (T === 'DELAY') {
           const secs = P(n, 'max'), line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error('Eight delays at most');
           lines.push(secs);
           const t = input(n, 1, 'c'), s = kNew(), b = bTake(), d = bTake();
           emit('KMUL', s, t.c, 4); emit('BK', d, s); emit('DTAP', b, d, line); give(d);
@@ -1352,7 +1352,7 @@
           continue;
         }
         if (T === 'NATIVE') {
-          if (natives.length >= NNAT) throw new Error('FOUR MACHINE BLOCKS AT MOST');
+          if (natives.length >= NNAT) throw new Error('Four machine blocks at most');
           const fx = NATIVES[Math.round(P(n, 'fx'))][0], mode = Math.round(P(n, 'mode'));
           natives.push(fx + (mode ? ':' + mode : ''));
           const l = input(n, 0, 'a'), r = input(n, 1, 'a'), ps = [2, 3, 4, 5].map(i => input(n, i, 'c'));
@@ -1369,7 +1369,7 @@
           const spec = (/** @type {number} */ i, size = 0) => {
             const f = feeds.get(n.id + ':' + i);
             if (!f && size) { const b = bTake(), k = fNew(size); emit('BSIDE', b, 0, 0, 0); emit('FFT', k, b); bFree.push(b); return { f: k, size }; } // (MORPH's B, VOCODE's MOD: the KEY)
-            if (!f) throw new Error(T + ' HAS NO SPECTRUM IN');
+            if (!f) throw new Error(T + ' has no spectrum in');
             return /** @type {{ f: number, size: number }} */ (val.get(f.node.id + ':' + f.out));
           };
           if (T === 'FFT') {
@@ -1380,7 +1380,7 @@
           const sp = spec(0), f = fNew(sp.size);
           if (T === 'MORPH' || T === 'VOCODE') {
             const o = spec(1, sp.size);
-            if (o.size !== sp.size) throw new Error('SPECTRA OF TWO SIZES');
+            if (o.size !== sp.size) throw new Error('Spectra of two sizes');
             if (T === 'MORPH') { const m = input(n, 2, 'c'), ph = input(n, 3, 'c'), k0 = kRun([0, 0]); emit('KMOV', k0, m.c); emit('KMOV', k0 + 1, ph.c); emit('FMORPH', f, sp.f, k0, o.f); }
             else { const w = input(n, 2, 'c'); emit('FVOCODE', f, sp.f, w.c, o.f); }
           } else if (T === 'BINS') { const ks = [1, 2, 3, 4].map(i => input(n, i, 'c')), k0 = kRun([0, 0, 0, 0]); ks.forEach((q, i) => emit('KMOV', k0 + i, q.c)); emit('FBAND', f, sp.f, k0); }
@@ -1399,7 +1399,7 @@
           out(0, { f, size: sp.size }); continue;
         }
         if (T === 'CONV') { // an impulse: a sample's (n.ir, its name) or the factory's (IR)
-          if (irs.length >= 2) throw new Error('TWO IMPULSES AT MOST');
+          if (irs.length >= 2) throw new Error('Two impulses at most');
           const fac = ['@HOLLOW ROOM', '@SHEET', '@COIL', '@BOX 1X12', '@BOX 4X12'];
           irs.push([n.ir ? String(n.ir).slice(0, 40) : fac[Math.round(P(n, 'ir'))], P(n, 'ms') / 1000]);
           const x = input(n, 0, 'a'), b = bTake(); emit('CONV', b, x.a, 0, irs.length - 1); done(x); out(0, { a: b }); continue;
@@ -1407,7 +1407,7 @@
         if (T === 'RAMP') { const hz = input(n, 0, 'c'), inc = kNew(), ph = kNew(P(n, 'phase')), b = bTake(); emit('KMUL', inc, hz.c, 6); emit('BPHASE', b, ph, inc); out(0, { a: b }); continue; }
         if (T === 'TAPE') { // one line; a head that is cabled to something: its time (seconds, a signal) in samples, then its tap
           const line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error('Eight delays at most');
           lines.push(P(n, 'max'));
           for (let h = 0; h < 4; ++h) {
             if (!readers.get(n.id + ':' + h)) continue;
@@ -1449,7 +1449,7 @@
           const y = input(n, 1, 'a'), m = input(n, 2, 'c'); more.push(y);
           emit('BSUB', b, y.a, x.a); emit('BMULK', b, b, m.c); emit('BADD', b, x.a, b);
         } else if (T === 'LOWPASS' || T === 'HIGHPASS' || T === 'ALLPASS' || T === 'BANDPASS') {
-          if (nextQ >= NBQ * 2) throw new Error('32 FILTERS AT MOST');
+          if (nextQ >= NBQ * 2) throw new Error('32 filters at most');
           const q = nextQ >> 1, ch = nextQ & 1; nextQ++;
           const hz = input(n, 1, 'c');
           emit(T === 'LOWPASS' ? 'QLP' : T === 'HIGHPASS' ? 'QHP' : T === 'BANDPASS' ? 'QBP' : 'QAP', q, hz.c, 0, P(n, 'q'));
@@ -1457,7 +1457,7 @@
         } else if (T === 'BUTTER' || T === 'ELLIPTIC') { // (spec 74) the sections, then the one-pole of an odd order
           const hz = input(n, 1, 'c'), N = Math.round(P(n, 'order')), hi = P(n, 'high') >= 0.5;
           const d = T === 'BUTTER' ? butterOf(N) : ellipticOf(N, P(n, 'ripple'), P(n, 'stop'));
-          if (d.secs.some(q => q.Q > 40)) throw new Error('TOO SHARP: LESS ORDER, RIPPLE OR STOP');
+          if (d.secs.some(q => q.Q > 40)) throw new Error('Too sharp: less order, ripple or stop');
           let src = x.a;
           for (const sc of d.secs) { // (each at HZ x its w0, or HZ / w0 for a high-pass)
             const hk = kNew(); emit('KMULI', hk, hz.c, 0, hi ? 1 / sc.w0 : sc.w0);
@@ -1504,7 +1504,7 @@
         else if (T === 'DIODE') { const hz = input(n, 1, 'a'), rs = input(n, 2, 'a'); more.push(hz, rs); emit('BDIODE', b, x.a, kRun([0, 0, 0, 0, 0, P(n, 'thin'), P(n, 'drive')]), hz.a + 16 * rs.a); }
         else if (T === 'COMB') { // (a line of its own, long enough for 20 Hz)
           const line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error('Eight delays at most');
           lines.push(0.06);
           const hz = input(n, 1, 'a'); more.push(hz);
           emit('BCOMB', b, x.a, kRun([0, P(n, 'res'), P(n, 'damp')]), line + 16 * hz.a + 256 * Math.round(P(n, 'mode')));
@@ -1512,7 +1512,7 @@
         else if (T === 'FOLD') { const g = input(n, 1, 'a'); more.push(g); if (inUp) emit('BFOLD', b, x.a, kRun([0, P(n, 'bias')]), g.a); else { emit('BMUL', b, x.a, g.a); if (P(n, 'bias')) emit('BADDK', b, b, kNew(P(n, 'bias'))); hard(b, b, 3); } }
         else if (T === 'FEEDBACK') { // (spec 73: DLOOP; its time a signal, in samples)
           const line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error('Eight delays at most');
           lines.push(P(n, 'max'));
           const t = input(n, 1, 'a'), sm = bTake(), fb = input(n, 2, 'c'), dm = input(n, 3, 'c'), k0 = kRun([0, 0, 0]);
           emit('BMULK', sm, t.a, 4); done(t); emit('KMOV', k0 + 1, fb.c); emit('KMOV', k0 + 2, dm.c);
@@ -1521,7 +1521,7 @@
         else if (T === 'TABLE') { // (spec 73: TREAD on a table made here, one for each wave and mode)
           const mode = Math.round(P(n, 'mode')), w = Math.round(P(n, 'wave')), key = mode + ':' + w;
           let t = tabKeys.indexOf(key);
-          if (t < 0) { if (tables.length >= NTAB) throw new Error('FOUR TABLES AT MOST'); t = tables.length; tables.push(tableOf(w, mode)); tabKeys.push(key); }
+          if (t < 0) { if (tables.length >= NTAB) throw new Error('Four tables at most'); t = tables.length; tables.push(tableOf(w, mode)); tabKeys.push(key); }
           if (mode === 0) emit('TREAD', b, x.a, x.a, t);
           else { emit('BCLIP', b, x.a, 0, 1); emit('BADDI', b, b, 0, 1); emit('BMULI', b, b, 0, (TABLE_N) / 2); emit('TREAD', b, b, b, t + 16); }
         }
@@ -1570,7 +1570,7 @@
       if (l.a === 1 && r.a === 0) { const t = bTake(); emit('BMOV', t, 1); emit('BMOV', 1, 0); emit('BMOV', 0, t); }
       else if (r.a === 0) { emit('BMOV', 1, 0); if (l.a !== 0) emit('BMOV', 0, l.a); }
       else { if (l.a !== 0) emit('BMOV', 0, l.a); if (r.a !== 1) emit('BMOV', 1, r.a); }
-    } catch (e) { return !share && e.message === 'TOO MANY VALUES' ? compile(given, name, true, voice, looks) : err(e.message); }
+    } catch (e) { return !share && e.full ? compile(given, name, true, voice, looks) : err(e.message); }
     let used = init.length;
     while (used > KIN && init[used - 1] === 0) --used;
     // (the version: the earliest whose instructions and registers it uses, so an engine of that version plays it)

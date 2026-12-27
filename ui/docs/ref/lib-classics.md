@@ -21,6 +21,11 @@ Table: Functions of classics
 | [`silverfish`](#silverfish) | Makes SILVERFISH, a bass machine of one oscillator and one filter. |
 | [`walnut`](#walnut) | Makes WALNUT, a synthesizer of three oscillators for one note at a time. |
 | [`quintet`](#quintet) | Makes QUINTET, a synthesizer of five voices. |
+| [`sided`](#sided) | An instrument with two sides, played POLY by VOICES in turn, or by all of them on one key with unison: WORD is its unit and its title. |
+| [`chandelier`](#chandelier) | Six arms of three oscillators; with unison all eighteen are on the one key. |
+| [`promenade`](#promenade) | Six voices of one oscillator, and up to three who walk beside them. |
+| [`turnstile`](#turnstile) | Four oscillators through one filter: it stands once for its track, and hears which keys are down. |
+| [`vespers`](#vespers) | Every key at once from one clock, and ten shutters; MIC takes whatever is to speak. |
 | [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
 | [`wave_cube`](#wave-cube) | Makes WAVE CUBE, an instrument that plays one point in a set of waves. |
 | [`orrery_movers`](#orrery-movers) | Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel. |
@@ -30,6 +35,7 @@ Table: Functions of classics
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 | [`drone_lab`](#drone-lab) | Makes the whole Drone Lab in a rack. |
 | [`fourth_hand`](#fourth-hand) | Makes the whole Fourth Hand in a rack. |
+| [`sextant`](#sextant) | The Sextant, whole: six operators that bend one another, a voice for each key. |
 | [`eighty_five`](#eighty-five) | Makes the whole STELLATE 85 in a rack. |
 
 ## classic
@@ -57,7 +63,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 let c = classic(rack("PLAIN"), "silverfish", "SILVERFISH", {cutoff: 700}, ["cutoff"], 1500)
 say c.m.name
 ```
@@ -84,7 +90,7 @@ Table: Parameters of keys_play
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 keys_play({keep: 1, priority: 1, glide: 80})
 ```
 
@@ -131,7 +137,7 @@ Table: Knobs of silverfish
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 silverfish(rack("BASS"), {cutoff: 520, resonance: 0.78})
 note.add notes=acid(36, "0 0/ 12! . 3 - 0 10!")
 ```
@@ -206,7 +212,7 @@ Table: Knobs of walnut
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 walnut(rack("LEAD"), {cutoff: 900, emphasis: 0.4})
 note.add notes=acid(48, "0 . 7 . 3 - 12 .")
 ```
@@ -295,7 +301,7 @@ Table: Knobs of quintet
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 quintet(rack("BRASS"), {attack: 0.05})
 note.add notes=chords(48, [[0, 6, [0, 7, 12, 16]], [8, 6, [-3, 4, 9, 12]]])
 ```
@@ -305,6 +311,86 @@ song.tracks[2].patterns[0].notes length: was 0, now 8
 ```
 
 See also: [`chords`](lib-classics.md#chords), [`walnut`](lib-classics.md#walnut).
+
+## sided
+
+```text
+sided(r, word, title, at, rides, hold, voices)
+```
+
+An instrument with two sides, played POLY by VOICES in turn, or by all of them on one key with unison: WORD is its unit and its title.
+
+Table: Parameters of sided
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `word` |  |  |
+| `title` |  |  |
+| `at` |  |  |
+| `rides` |  |  |
+| `hold` |  |  |
+| `voices` |  |  |
+
+## chandelier
+
+```text
+chandelier(r, at)
+```
+
+Six arms of three oscillators; with unison all eighteen are on the one key.
+
+Table: Parameters of chandelier
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## promenade
+
+```text
+promenade(r, at)
+```
+
+Six voices of one oscillator, and up to three who walk beside them.
+
+Table: Parameters of promenade
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## turnstile
+
+```text
+turnstile(r, at)
+```
+
+Four oscillators through one filter: it stands once for its track, and hears which keys are down.
+
+Table: Parameters of turnstile
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## vespers
+
+```text
+vespers(r, at)
+```
+
+Every key at once from one clock, and ten shutters; MIC takes whatever is to speak.
+
+Table: Parameters of vespers
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
 
 ## fieldcase
 
@@ -401,7 +487,7 @@ Table: Knobs of fieldcase
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 fieldcase(rack("CASE"), {}, [["held", "fm3_noise"]])
 note.add notes=acid(36, "0 - - . 7 - - .")
 ```
@@ -453,7 +539,7 @@ Table: Knobs of wave_cube
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 wave_cube(rack("CUBE"), "VOWEL CUBE", {x: 0.3, wander: 0.5, round: 8})
 note.add notes=chords(48, [[0, 14, [0, 7, 15]]])
 ```
@@ -526,7 +612,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 orrery(rack("ORRERY"), {cutoff: 900}, [["lfo1", "cutoff", 0.3]])
 ```
 
@@ -535,7 +621,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
 song.tracks[2].patch.voices: was 0, now 12
-and 8 more changes
+and 9 more changes
 ```
 
 See also: [`orrery_movers`](lib-classics.md#orrery-movers), [`orrery_moved`](lib-classics.md#orrery-moved).
@@ -618,7 +704,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 drone_lab(rack("DRONE LAB"), "cab55", {space: 0.4})
 ```
 
@@ -627,7 +713,7 @@ song.tracks[2].mode: was 0, now 1
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`fourth_hand`](lib-classics.md#fourth-hand), [`eighty_five`](lib-classics.md#eighty-five).
@@ -652,7 +738,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 fourth_hand(rack("FOURTH HAND"), "beat", {wood: 0.5})
 ```
 
@@ -661,10 +747,26 @@ song.tracks[2].mode: was 0, now 1
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`drone_lab`](lib-classics.md#drone-lab), [`eighty_five`](lib-classics.md#eighty-five).
+
+## sextant
+
+```text
+sextant(r, sound, at)
+```
+
+The Sextant, whole: six operators that bend one another, a voice for each key. SOUND is one of its own: "glass-tines", "harbour-bell", "ring-road" and twenty-nine more (docs/SEXTANT.md). AT: {bright, feedback, metal, time, wheel, level}, each from -1 to 1.
+
+Table: Parameters of sextant
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `sound` |  |  |
+| `at` |  |  |
 
 ## eighty_five
 
@@ -690,7 +792,7 @@ use "classics"
 use "s85"
 let sounds = [sound85("LEAD", 11), sound85("BASS", 14), sound85("ROBOT", 13), sound85("PLAIN KIT", 13)]
 let bar = pattern85(16, notes85(2, "a4 c5 e5@2"), notes85(2, "a2 a3 a2 a3"), [], hits85(16, "K.h.S.h."))
-track.select t=1
+track.select track=1
 eighty_five(rack("STELLATE 85"), piece85("ONE BAR", 120, sounds, [bar], [0]), "CHIP", {})
 ```
 
@@ -699,7 +801,7 @@ song.tracks[1].mode: was 1, now 0
 song.tracks[1].patch.filter: was 1, now 0
 song.tracks[1].patch.ops[0].env.a: was 2, now 1
 song.tracks[1].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`piece85`](lib-s85.md#piece85), [`drone_lab`](lib-classics.md#drone-lab).

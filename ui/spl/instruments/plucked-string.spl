@@ -13,4 +13,4 @@ control(i, "DECAY", "How long the string rings", 0.6, [move("string", "loss", 0.
 control(i, "BRIGHT", "How much of the top the bridge lets through", 0.5, [move("string", "bridge cutoff", 2000, 16000, "exp")])
 keys_for(i, 40, 88)
 i.gain = 50
-design.instrument inst=i
+design.instrument instrument=i

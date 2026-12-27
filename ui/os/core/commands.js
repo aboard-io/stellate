@@ -545,7 +545,7 @@ C.argsOf = (id, args = {}, o = {}) => {
   const spec = /** @type {Record<string, string>} */ (Object.assign({}, c.args));
   if (c.value && !spec.value) spec.value = 'any'; if (c.prompt && !spec.value) spec.value = 'str';
   return Object.entries(spec).map(([name, type]) => {
-    /** @type {any} */ const x = { name, type: type.replace(/\?$/, ''), optional: /\?$/.test(type) || undefined }, about = aboutOf(id, name);
+    /** @type {any} */ const x = { name, word: C.wordOf ? C.wordOf(id, name) : name, type: type.replace(/\?$/, ''), optional: /\?$/.test(type) || undefined }, about = aboutOf(id, name);
     if (about) for (const [k, v] of Object.entries(about)) { if (o.now === false && k !== 'tip' && k !== 'choices' && typeof v === 'function') continue; const y = safe(() => call(v, ctx, args)); if (y != null) x[k] = y; }
     if (name === 'value' && (c.value || c.get || c.range)) {
       const d = safe(() => C.describe(id, args)) || {}, cd = /** @type {any} */ (c);

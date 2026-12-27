@@ -34,10 +34,10 @@ the wave that is sounding. CROSS goes from the free hand alone, folded and behin
 
 ## The faces
 
-One picture, its parts the handles, six knobs under it and the rest under MORE. A handle has one or two settings. Each is a slider of
+One picture, its parts the handles, and every knob under it in its group. Whatever can be dragged is blue, and nothing else is. A handle has one or two settings. Each is a slider of
 its own to the keyboard: arrows, Page Up and Down, Enter to type. One pull is one step of Undo. A picture says Live when it draws
-what is sounding, and Settings when it draws the knobs. With reduced motion it does not turn. On a phone they have a layout of
-their own (`spec.phone`), as wide as the page.
+what is sounding; at rest it draws the knobs. With reduced motion it does not turn. The layout for a desk
+and for a phone is the shared one (`ui/kit/classic-lay.js`); on a phone two handles are never nearer than a finger is wide.
 
 - **Roundelay**: a string from each voice to the next has four beads: bends, folds, rings, lets through. A bead slid along its string
   does more of it. The hub turns all of them up and sends the ring round. Thick, Chord and Canon are how the three come in.
@@ -54,9 +54,9 @@ their own (`spec.phone`), as wide as the page.
 | | Cost | Runs at | Notes |
 | --- | --- | --- | --- |
 | Bellwether | 0.9 % of a core | 4x | |
-| Roundelay | 1.7 % | 4x | three oscillators |
-| Brigade | 0.7 % | its own clock | its aliasing below the filters is part of the model |
-| Spindrift | 1.0 % | 2x | at 96 kHz the comb is up to 6.2 cents off while gripped and moved |
+| Roundelay | 1.5 % | 4x | three oscillators |
+| Brigade | 1.0 % | its own clock | its aliasing below the filters is part of the model |
+| Spindrift | 1.2 % | 2x | at 96 kHz the comb is up to 6.2 cents off while gripped and moved |
 
 A Bellwether tune with long bells can hold every voice it has. In a song, give it only what it needs:
 `keys_play({voices: 5})`.

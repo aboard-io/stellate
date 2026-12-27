@@ -263,7 +263,7 @@ design.dsp name="NARROW" about="Stereo to mono by a knob" knobs=["MONO", "P2", "
   ["in", "R", "mr", "a"], ["half", 0, "mr", "b"], ["mono", 0, "mr", "x"],
   ["ml", 0, "out", "L"], ["mr", 0, "out", "R"]
 ]
-say str(song.micro[0].cost) + " cycles"
+say f"{song.micro[0].cost} cycles"
 ```
 
 The nodes are `S88Micro.NODES` in `ui/os/core/micro.js`, each with its sockets, its settings and their ranges:
@@ -332,7 +332,7 @@ A module is an SPL function. It adds its nodes, cables them inside, names its kn
 ```spl
 use "racks"
 
-track.select t=1
+track.select track=1
 let r = rack("BUZZ")
 style(r, "east")
 let osc = vco(r, "VCO")
@@ -372,7 +372,7 @@ The racks are scripts in `ui/spl/racks/`, and each runs from an empty machine. `
 | `west200-cabinet` | a whole West Coast cabinet ([49.11](#4911-the-west-200-cabinet)) |
 | `sideband` | the frequency shifter both schools share ([49.12](#4912-colours-drift-and-the-frequency-shifter)) |
 
-A comment `# @module` over a function puts it on the ADD MODULE list, with its name and the settings it starts with. `design.module lib="east" fn="oscillator"` adds one to the rack that is open (`ui/os/app/modular.js`).
+A comment `# @module` over a function puts it on the ADD MODULE list, with its name and the settings it starts with. `design.module library="east" function="oscillator"` adds one to the rack that is open (`ui/os/app/modular.js`).
 
 Tested by `tests/racks.test.mjs` and `tests/commands/racks.js`.
 
@@ -595,7 +595,7 @@ Tested by `tests/s88dests.cpp`, `tests/s88mixdesk.cpp` and `tests/micro.test.mjs
 An `effect` block writes an insert effect in SPL. It compiles to a program and becomes a design of the song, with the script kept beside it. `design.use` puts it on the track shown.
 
 ```spl
-track.select t=2
+track.select track=2
 
 effect "PORCH ECHO"
   about "Two short echoes that answer each other"

@@ -98,5 +98,6 @@
     }
   ],
   "history": "A piano's strings pull on its frame with some twenty tonnes. A tuner turns a pin by a few degrees.",
-  "care": "It means well."
+  "care": "It means well.",
+  "near": {"at": [46, 94, 0], "wide": 52, "high": 40, "from": 60, "down": 24, "phone": {"wide": 36}}
 }

@@ -45,7 +45,7 @@ module.exports = (H, assert) => {
     'def growl(x, y, z)',
     '  return layer(noise_wave(z * 0.3, 7), fold(blend("sine", saw, x), y * 4))',
     'end',
-    'track.select t=2',
+    'track.select track=2',
     'sound.init',
     'let c = cube_as("GROWL", "wave", [4, 4, 2], growl)',
     'play_on(c, "A")',
@@ -116,7 +116,7 @@ module.exports = (H, assert) => {
       await fresh();
       const r = await run([
         'use "cube"',
-        'track.select t=2',
+        'track.select track=2',
         'sound.init',
         'let c = cube_as("TWO", "wave", [2, 2, 1], ["sine", "saw", "triangle", "square"])',
         'play_on(c, "A")',

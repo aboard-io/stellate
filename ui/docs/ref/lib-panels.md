@@ -97,7 +97,7 @@ Table: Parameters of button
 use "panels"
 let panel = [button("before", "Original"), button("after", "New"), button("apply", "Keep")]
 for b in panel
-  say b.kind + ": " + b.label
+  say f"{b.kind}: {b.label}"
 end
 ```
 

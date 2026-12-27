@@ -83,6 +83,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             p.pin[p.pins][0] = at;
             p.pin[p.pins++][1] = std::clamp(float(q[1].num(80)), 1.f, 100.f) * 0.01f;
         }
+        for (int a = 1; a < p.pins; ++a) for (int c = a; c > 0 && p.pin[c][0] < p.pin[c - 1][0]; --c) std::swap(p.pin[c], p.pin[c - 1]); // (in their order: Pins.h looks only at those beside it)
         for (const Json& q : t["lies"].items()) { // [which, over which key, how far along]
             if (p.laid >= MOST_LAID) break;
             const float key = float(q[1].num(60)), at = float(q[2].num(50));
@@ -100,7 +101,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
             }
-            p.roll.holes = l.data(); p.roll.many = int(l.size());
+            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = s.serial;
             p.roll.length = std::clamp(num(roll, "length", 64), 1.f, 65536.f); p.roll.from = std::clamp(num(roll, "from", 0), 0.f, 65536.f);
             p.roll.parts = num(roll, "parts", -1); p.roll.again = roll["again"].integer(0) != 0;
         }
@@ -214,10 +215,6 @@ struct Unit::State {
             w.self = -1;
             q.blow.when = std::clamp(float((q.wait + secs) * sr), 0.f, float(STEP - 1));
             w.blow(q.blow, q.slot);
-            if (q.slot < 0) { // (the boards it lands on, over the knock that goes through them)
-                const float how = 5 * std::min(1.f, std::sqrt(q.blow.grams * q.blow.speed * 2e-6f));
-                tick(q.blow.at, how, 173, 0.07); tick(q.blow.at, how * 0.8f, 251, 0.055); tick(q.blow.at, how * 0.55f, 367, 0.04); tick(q.blow.at, how * 0.25f * (0.3f + q.blow.sharp), 690, 0.02);
-            }
         }
         dues = left_;
     }
@@ -240,11 +237,14 @@ struct Unit::State {
     float slack[MOST_STRINGS][2][STEP] = {};
     struct Ping { float re = 0, im = 0, c = 1, s = 0, k = 0, l = 0, r = 0; } ping[PINGS];
     int nextPing = 0;
+    Rough<16> boards;             // what comes down on them, over the knock that goes through
+    float boardL = 0, boardR = 0;
     float loud[MOST_THINGS] = {}, wood = 0, woodV = 0, woodAt = 0, sum = 0, rolled[MOST_LOOSE] = {};
     Vec blown[MOST_THINGS];
     Vec mic[2];
 
     explicit State(double rate) : sr(rate), kept(KEPT) {
+        boards.provision(sr, 0.07f);
         for (auto& a : made)
             for (auto& p : a) p.store(nullptr, std::memory_order_relaxed);
     }
@@ -325,7 +325,7 @@ struct Unit::State {
     // Only a new table or a jump starts with an empty room.
     void restart(const Spec& s, long r) {
         nextPing = 0;
-        w.thump = sum = wood = woodV = 0;
+        w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset();
         for (auto& p : ping) p = {};
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
         for (int m = 0; m < 2; ++m) mic[m] = s.mic[m];
@@ -394,7 +394,7 @@ struct Unit::State {
         w.span = STEP;
         while (w.now < target) { w.pos16 = start + double(w.now) * STEP * inc; step(s, hands, true); }
         w.silent = false;
-        w.thump = 0; // (what landed on the way here was not heard)
+        w.thump = 0; w.floor = {}; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
         w.span = upTo(s, w.pos16, inc);
         w.past = this->into = int(sample - target * STEP);
@@ -415,10 +415,12 @@ struct Unit::State {
         Put& p = w.put[i];
         if (!to.kind) return;
         p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k; p.turn += (to.turn - p.turn) * k;
+        bool held = false; // (one of the hands is on it: asked once, and not for each dial)
+        if (hands) for (int h = 0; h < HANDS; ++h) held = held || s.hand[h].thing == i;
         for (int d = 0; d < to.kind->many; ++d) {
             float want = s.raw[i][d];
             if (w.running && s.laned[i] >> d & 1) for (const Lane& l : s.lanes) if (l.thing == i && l.dial == d) want = laneAt(l, w.pos16, want);
-            if (hands) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
+            if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
             float& at = raw[i][d];
             if (at == want) continue;
             const Dial& q = to.kind->dials[d];
@@ -612,11 +614,21 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             if (w.air[i].open) room(i, *s.put[i].kind, n, mixL, mixR);
         }
+        if (w.floor.ns > 0) {
+            const World::Floor& q = w.floor;
+            const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(std::min(q.ns, 14.f), 0.45f);
+            boards.contact(how, 0.5f + 1.3f * q.hard - 0.4f * weight, q.hard, weight, q.n, std::max(0, q.when - into));
+            if (q.ns > 1) boards.rattle(how * 0.16f, 0.35f, 2, q.n + 5u, q.when); // (the boards beside it)
+            boardL = 60 / std::max(60.f, length(q.at - mic[0])); boardR = 60 / std::max(60.f, length(q.at - mic[1]));
+            w.floor = {};
+        }
+        float under[2][STEP] = {};
+        boards.play(under[0], under[1], n, boardL, boardR);
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
             const float push = w.thump;
             w.thump = 0;
             woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
-            float l = wood, r = wood;
+            float l = wood + under[0][x], r = wood + under[1][x];
             for (Ping& p : ping) if (p.re * p.re + p.im * p.im > 1e-10f) {
                 const float a = (p.re * p.c - p.im * p.s) * p.k; p.im = (p.re * p.s + p.im * p.c) * p.k; p.re = a;
                 l += p.im * p.l; r += p.im * p.r;
@@ -662,7 +674,7 @@ struct Unit::State {
     }
 
     bool quiet() const {
-        if (sum >= 1e-6f || w.nKnocks || w.thump > 0 || dues) return false;
+        if (sum >= 1e-6f || w.nKnocks || w.thump > 0 || dues || !boards.quiet()) return false;
         for (uint32_t k : w.down) if (k) return false; // (a key held after its string has died is still to be seen coming up)
         for (Thing* t : w.thing) if (t && !t->quiet()) return false;
         for (const Loose& q : w.loose) if (q.on && q.still <= 400) return false;

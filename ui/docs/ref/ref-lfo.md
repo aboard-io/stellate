@@ -7,8 +7,8 @@ Lists the shapes of an LFO, the slow wave that moves a control for you.
 An LFO goes round its shape again and again at its rate. Most shapes go from -1 to 1, so a routed control moves both above and below its own setting. With **UNI** on, the shape goes from 0 to 1 and moves the control one way.
 
 ```spl alone
-lfo.shape k=0 value=1
-mod.wire src="LFO 1" dst="CUTOFF" amt=55
+lfo.shape lfo=0 value=1
+mod.wire source="LFO 1" target="CUTOFF" amount=55
 ```
 
 ```result

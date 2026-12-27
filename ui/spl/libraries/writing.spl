@@ -7,9 +7,9 @@ use "theory"
 
 # track T's shown pattern emptied and made 4 bars
 def fresh(t)
-  track.select t=t
+  track.select track=t
   pattern.clear
-  pattern.len value=64
+  pattern.length value=64
 end
 
 # a word's length in steps: c4 a unit (UNIT steps), c4/2 half a unit, c4@3 three units (notes' parse_line)
@@ -79,15 +79,15 @@ def changes(t, text)
   fresh(t)
   note.add notes=notes
   while len(song.progs[0].chords) < len(ws)
-    chord.add i=len(song.progs[0].chords) - 1 p=0
+    chord.add after=len(song.progs[0].chords) - 1 progression=0
   end
   while len(song.progs[0].chords) > len(ws)
-    chord.remove i=len(song.progs[0].chords) - 1 p=0
+    chord.remove chord=len(song.progs[0].chords) - 1 progression=0
   end
   for r in roots as i
-    chord.root i=i p=0 value=r
-    chord.q i=i p=0 value=quals[i]
-    chord.beats i=i p=0 value=4
+    chord.root chord=i progression=0 value=r
+    chord.q chord=i progression=0 value=quals[i]
+    chord.beats chord=i progression=0 value=4
   end
 end
 

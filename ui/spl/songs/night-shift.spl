@@ -103,8 +103,8 @@ song.put value=data
 # each track's sound, from the library by name
 for t in data.tracks as i
   if t.mode == "DRUMS"
-    preset.load for="kit" name=t.sound t=i
+    preset.load for="kit" name=t.sound track=i
   else
-    preset.load for="patch" name=t.sound t=i
+    preset.load for="patch" name=t.sound track=i
   end
 end

@@ -210,7 +210,7 @@ Errors: design.wire REFUSED for a node or an input that is not there.
 
 ```spl alone
 use "mangles"
-track.select t=2
+track.select track=2
 mangle_new("FIFTH UP", false, "MOVES EACH NOTE UP A FIFTH")
 mangle_node("note", "NOTE", 30, 40)
 mangle_node("up", "ADD", 150, 40)
@@ -248,7 +248,7 @@ use "mangles"
 let g = {makes: false, about: "MOVES EACH NOTE UP", knobs: ["SEMIS", "K2", "K3", "K4"], starts: [7, 0, 0, 0]}
 g.nodes = [["note", "NOTE", 30, 40, {}], ["knob", "SETTING", 30, 100, {k: 0}], ["sum", "ADD", 150, 40, {}]]
 g.wires = [["note", "sum", "a"], ["knob", "sum", "b"], ["sum", "out", "note"]]
-track.select t=2
+track.select track=2
 mangle_build("LIFT", g)
 design.use
 ```

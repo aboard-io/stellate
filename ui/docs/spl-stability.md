@@ -50,11 +50,11 @@ song.scale value="DORIAN"
 if song.scale != "DORIAN"
   fail "The scale DORIAN is not known"
 end
-track.select t=1
-phrase.put t=1 text="d3 f3 a3 c4"
+track.select track=1
+phrase.put track=1 text="d3 f3 a3 c4"
 let count = len(song.tracks[1].patterns[0].notes)
 if count != 4
-  fail "Expected 4 notes and found " + count
+  fail f"Expected 4 notes and found {count}"
 end
 say "checked"
 ```

@@ -7,6 +7,7 @@ import { clipPanel } from './clip_panel.mjs';
 import { iconNames } from './make_icon_svgs.mjs';
 import { createRequire } from 'node:module';
 import { createContext, runInContext } from 'node:vm';
+import { words } from './spl/words.mjs';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
 // (S88_SPL, S88_WIPES, S88_TRANSITIONS, S88_BACKDROPS, S88_LOSS, S88_TUTORIALS and S88_SPL_CATALOG index another copy,
@@ -45,6 +46,8 @@ const sourceOf=path=>{
   if (!parsed.ok) throw Error(path+' line '+parsed.line+' — '+parsed.error);
   return {source,parsed};
 };
+/** a command's literal arguments, by the program's names for them */
+const argsOf=cmd=>words.argsIn(cmd.id,X.literalArgs(cmd.args));
 for (const path of programs) {
   const parts=path.split(sep), kind=parts[0], file=parts.at(-1), studio=kind==='studios' && file.startsWith('tool-');
   if (!studio && !(kind==='effects' && file.startsWith('patch-'))) continue;
@@ -52,9 +55,9 @@ for (const path of programs) {
   try {
     const [tool,cmd]=parsed.prog;
     if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==2 ||
-        tool.id!=='design.tool' || X.literalArgs(tool.args).value!==2 || cmd.id!=='design.dsp')
+        tool.id!=='design.tool' || argsOf(tool).value!==2 || cmd.id!=='design.dsp')
       throw Error('Use design.tool value=2 followed by one literal design.dsp patch.');
-    const patch=X.literalArgs(cmd.args), info=S.metadata(source);
+    const patch=argsOf(cmd), info=S.metadata(source);
     if (!info.title || !info.icon || !info.about || !patch.about)
       throw Error('Include @title, @icon, @about and a patch description.');
     const graph=MC.patch(patch), result=MC.compile(graph,patch.name);
@@ -90,7 +93,7 @@ for (const name of Object.keys(studioPatches))
   if (!needed.has(name)) throw Error('Add '+name+' to editorstudios() in libraries/studios.spl');
 
 // Read the same DSP patches as the player. No command host is needed.
-Object.assign(ctx.window,{S88App:{editorStudios:cards,studioPatches},S88Doc:{},S88State:{U:{}},S88C:{defs(){}}});
+Object.assign(ctx.window,{S88App:{editorStudios:cards,studioPatches},S88Doc:{},S88State:{U:{}},S88C:{defs(){},...words}});
 for (const file of ['common','studios']) {
   const filename=join(ui,'os/app',file+'.js');
   runInContext(read(filename),ctx,{filename});
@@ -143,7 +146,7 @@ function readData({kind, file, dir}) {
       if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
       if (parsed.uses.length || Object.keys(parsed.defs).length || parsed.prog.length!==1 || parsed.prog[0]?.id!=='vid.backdrop')
         throw Error('Write one vid.backdrop command');
-      const args=X.literalArgs(parsed.prog[0].args);
+      const args=argsOf(parsed.prog[0]);
       const problem=X.backdropError(args);
       if (problem) throw Error(problem);
       const title=args.name.trim().toUpperCase();
@@ -278,15 +281,15 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     const X=ctx.window.S88Pix, cmd=parsed.prog[1], order=Number(pixel[1]);
     if (kind!=='pictures' || parsed.prog[0]?.id!=='design.tool' || cmd?.id!=='design.pixel' || !info.about) fail('Supply a pixel design and @about.');
     else try {
-      const args=X.literalArgs(cmd.args), graph=X.patch(args);
-      if (X.literalArgs(parsed.prog[0].args).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
+      const args=argsOf(cmd), graph=X.patch(args);
+      if (argsOf(parsed.prog[0]).value!==(args.wipe?4:1)) fail('Use tool 4 for wipes and 1 for pictures');
       const {ok,prog,error,cost}=X.compile(graph,args.name,args.wipe?'WIPE':undefined);
       if (!ok) fail(error);
       else {
         if (pixels.some(p=>p.order===order || p.name===args.name)) fail('Duplicate pixel name or order');
         const controls={};
         for (const statement of parsed.prog.filter(s=>s.id==='design.control')) {
-          const a=X.literalArgs(statement.args), control=ctx.window.S88Effect.panelControl(a,8,prog);
+          const a=argsOf(statement), control=ctx.window.S88Effect.panelControl(a,8,prog);
           if (!control || prog.kind==='WIPE' || controls[a.k]) throw Error('Check design.control on line '+statement.line);
           controls[a.k]={...control,order:Object.keys(controls).length};
         }
@@ -405,7 +408,7 @@ for (const file of readdirSync(wipesDir).filter(f => /\.json$/i.test(f)).sort())
       if (src.length > 30000) throw Error('Script exceeds the editor limit of 30000 characters');
       const parsed=ctx.window.S88Spl.parse(src);
       if (!parsed.ok) throw Error('line '+parsed.line+' — '+parsed.error);
-      const design=X.literalArgs(parsed.prog[1].args);
+      const design=argsOf(parsed.prog[1]);
       const compiled=X.compile(X.patch(design),design.name,'WIPE');
       if (!compiled.ok) throw Error(compiled.error);
       if (design.wipe!==true || compiled.prog.px.some(q=>X.OPS[q[0]][0]==='WIPE'))

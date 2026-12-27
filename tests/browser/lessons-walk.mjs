@@ -49,7 +49,16 @@ function beginner() {
       const b = await el.boundingBox(), card = await page.locator('.tcard').boundingBox();
       if (!b) { await rest(200); position = await clear(el); continue; } // (it is just being drawn again)
       const y = b.y + b.height / 2, x = b.x + b.width / 2;
-      if (y > card.y - 12 || y < 110) await scroll(195, (110 + card.y) / 2, 0, y - (110 + card.y) / 2);
+      // (the list it is in may show only a part of itself: it is brought into that)
+      const [top, end] = await el.evaluate((e, [from, to]) => {
+        for (let q = e.parentElement; q; q = q.parentElement) {
+          if (q.scrollHeight <= q.clientHeight + 4 || !/auto|scroll/.test(getComputedStyle(q).overflowY)) continue;
+          const r = q.getBoundingClientRect(), head = q.querySelector('.pl-rule, [data-k="ruler"]')?.getBoundingClientRect().height || 0;
+          return [Math.max(from, r.top + head), Math.min(to, r.bottom)];
+        }
+        return [from, to];
+      }, [110, card.y]);
+      if (y > end - 12 || y < top + 12) await scroll(195, (top + end) / 2, 0, y - (top + end) / 2, (end - top) * 0.8);
       else await scroll(195, y, x - 195, 0);
       position = await clear(el);
     }
@@ -77,6 +86,8 @@ function beginner() {
   };
   /** a menu is shut: with Esc, or by a finger beside it */
   const away = async () => { if (PHONE) await touch(195, 500); else await page.keyboard.press('Escape'); await rest(250); };
+  /** a hold takes the thing after 220 ms, and at 500 it asks for the menu */
+  const HOLD = 320;
   /** STILL: how long a finger rests before it goes, where the text says to hold */
   const drag = async (from, to, still) => {
     assert.ok(await page.evaluate(([x, y]) => !document.elementFromPoint(x, y)?.closest('.tcard'), from), 'what is to be dragged is under the card');
@@ -105,6 +116,15 @@ function beginner() {
     const y = tr.mode === 3 ? (row - 0.5) / 8 : (low + keys.length - row - 0.5) / keys.length, foot = Math.min(all.bottom, box('[data-k=loud]').top, innerHeight);
     return { x: r.left + r.width * (step - 0.5) / long, y: r.top + r.height * y, left: box('.neh').right, clear: Math.min(14, r.width / long / 2 - 1), right: Math.min(all.right, innerWidth), top: all.top + 24, bottom: card.left < all.right - 40 && card.right > all.left + 40 && card.top > all.top + 60 ? Math.min(foot, card.top) : foot };
   }, [step, row]);
+  /** a step's place from left to right, brought into sight */
+  async function column(step) {
+    for (let i = 0; i < 12; ++i) {
+      const q = await square(step, 1), dx = q.x < q.left + q.clear ? q.x - q.left - 40 : q.x > q.right - 16 ? q.x - q.right + 40 : 0;
+      if (!dx) return q.x;
+      await scroll((q.left + q.right) / 2, q.top + 10, dx, 0);
+    }
+    return assert.fail(`step ${step} cannot be reached`);
+  }
   /** the point of a square, brought into sight with the wheel */
   async function at(step, row) {
     for (let i = 0; i < 12; ++i) {
@@ -118,13 +138,13 @@ function beginner() {
   }
   const tap = async (steps, row) => { for (const s of steps) { await touch(...await at(s, typeof row === 'function' ? row(s) : row)); await rest(60); } };
   /** from one square to another, both in sight before the button goes down: a note held, or moved to a new row */
-  const pull = async (a, b) => { await at(...b); const from = await at(...a), to = await square(...b); assert.match(says, /[Hh]old/); await drag(from, [to.x, to.y], 400); };
+  const pull = async (a, b) => { await at(...b); const from = await at(...a), to = await square(...b); assert.match(says, /[Hh]old/); await drag(from, [to.x, to.y], HOLD); };
   const hold = (from, to, row) => pull([from, row], [to, row]);
   /** a phone has less room over the notes: this is in the menu of the length */
   const different = async () => {
-    if (await k('different').isVisible()) return press('Make this one different', k('different'));
+    if (await k('different').isVisible()) return press('Make unique', k('different'));
     // (a lesson says once where it is on a phone)
-    if (!told) { assert.ok(says.includes('menu of the length'), 'the text does not say where it is on a phone: ' + says); told = true; }
+    if (!told) { assert.ok(/menu of the length|length menu/.test(says), 'the text does not say where it is on a phone: ' + says); told = true; }
     await go(k('length')); await rest(200);
     await choose('Make unique');
   };
@@ -158,7 +178,7 @@ function beginner() {
   const button = name => () => go(page.locator('.tcard [data-k=tdo]').getByText(name, { exact: true }));
   /** heard for as long as the step asks. After each part a press on the bars goes to the next one, so that none need be heard to its end */
   const hear = (...next) => async () => {
-    if (/Back to the start/.test(says) && await page.evaluate(() => S88Surface.page.g.playing() || S88Surface.page.g.where() > 0.01)) await bar('start', 'Back to the start');
+    if (/Back to start/.test(says) && await page.evaluate(() => S88Surface.page.g.playing() || S88Surface.page.g.where() > 0.01)) await bar('start', 'Back to start');
     if (!await page.evaluate(() => S88Surface.page.g.playing())) { await ringed('.bar [data-k=play]'); await go(k('play')); }
     for (const [i, b] of next.entries()) {
       await page.waitForFunction(n => document.querySelector('.tcard .tfar').textContent.startsWith(n + ' of '), i + 1, { timeout: 12000 });
@@ -200,8 +220,13 @@ function beginner() {
       ['Soften the opening kicks', async () => {
         await open('the kick name', k('row0'));
         assert.match(says, /Velocity below the grid/); assert.match(await page.locator('.nelh').innerText(), /Velocity/);
-        const b = await k('loud').boundingBox(), y = b.y + b.height / 2;
-        for (const s of eight) { const [x] = await at(s, 1); await drag([x, y], [x + 8, y]); }
+        // (on a phone it is below the drums, the card may lie over it, and a bar is what there is room for: a finger goes across four)
+        for (const [from, to] of PHONE ? [[1, 13], [17, 29]] : eight.map(s => [s, s])) {
+          await column(from); const end = await column(to);
+          await spot(k('loud'), 'Velocity');
+          const a = await square(from, 1), b = await k('loud').boundingBox(), y = b.y + b.height / 2;
+          await drag([a.x, y], [end + 8, y]);
+        }
       }, '[data-k=loud]'],
       ['Speed up the repeats', button('Add Dropify'), '[data-k=sec1]'],
       ['Count the gap', async () => {
@@ -218,7 +243,7 @@ function beginner() {
     ],
     return: [
       ['Start with E4', () => hold(1, 16, 64), notes],
-      ['Bring in the cello', () => hold(9, 16, 57), notes],
+      ['Bring in the cello', () => hold(9, 24, 57), notes],
       ['Hear both bars', hear()],
       ['Shorten the first part', shorter, '[data-k=grip0]'],
       ['Copy the duet', parts(2), add],
@@ -244,7 +269,7 @@ function beginner() {
         const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Cutoff/);
         await go(k('play')); await rest(600); await spot(knob, 'Cutoff'); // (the devices are drawn again as the song starts)
         const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-        assert.match(says, /the Cutoff point/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
+        assert.match(says, /the Cutoff point/); await drag([x, y], [x - 80, y], HOLD); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 130, n.y + n.height / 2], HOLD);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['Copy the first part', parts(1), add],
       ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],
@@ -281,7 +306,12 @@ function beginner() {
       ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
       ['Hold a common note', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['Copy the phrase', parts(1), add],
-      ['Answer on G', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [41, 69, 67]]) await pull([s, a], [s, b]); }, only],
+      ['Answer on G', async () => {
+        await different();
+        for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [25, 67, 74], [29, 71, 69], [33, 67, 66]]) await pull([s, a], [s, b]);
+        for (const [s, n] of [[37, 66], [41, 69]]) { await tap([s], n); await press('Remove'); }
+        await hold(37, 48, 67);
+      }, only],
       ['End the bass on G', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
       ['Resolve C to B', async () => { await different(); for (const [s, a, b] of [[14, 62, 60], [26, 59, 60], [38, 62, 59]]) await pull([s, a], [s, b]); }, only],
       ['Compare the endings', hear(4)],
@@ -310,6 +340,7 @@ function beginner() {
   }
   /** the ring is round the part of this that can be seen: a box that scrolls, and the edge of the page, cut the rest off */
   const ringed = async q => {
+    if (PHONE && q === '[data-k=different]') q += ', [data-k=length]'; // (the menu it is in)
     const want = page.locator(q), near = () => want.evaluateAll(all => {
       const ring = document.querySelector('.tring').getBoundingClientRect(), sides = ['left', 'top', 'right', 'bottom'];
       return ring.width > 0 && all.some(el => {
@@ -360,7 +391,7 @@ function beginner() {
         // (what was made is heard before the next step comes by itself. That is waited for on the third step and the last; else Next is pressed)
         const own = i === 2 || i === LESSONS[id].length - 1;
         if (!own) { await page.waitForFunction(n => { const { at, won } = window.S88TutorialCard.now; return won || at > n; }, i, { timeout: 20000 }).catch(() => {}); if (await page.evaluate(n => window.S88TutorialCard.now.at === n && window.S88TutorialCard.now.won, i)) await go(page.locator('.tcard [data-k=tnext]')); }
-        await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 30000 })
+        await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 60000 })
           .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText() + ' ' + await page.evaluate(() => { const { U, patAt } = S88Surface.page.g; return S88.song.tracks[U.t].patterns[patAt(U.k, U.t)].notes.map(n => n.s + 1 + ':' + n.n + '/' + n.l).join(' '); })));
       } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}${PHONE ? "-phone" : ""}.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }
     }

@@ -88,14 +88,14 @@ def motif_iv_name(n)
   end
   let a = abs(n)
   let words = ["unison", "2nd", "3rd", "4th", "5th", "6th", "7th", "octave"]
-  let w = str(a) + " steps"
+  let w = f"{a} steps"
   if a < len(words)
     w = words[a]
   end
   if n > 0
-    return w + " up"
+    return f"{w} up"
   end
-  return w + " down"
+  return f"{w} down"
 end
 
 # build scale + chord context for a bar
@@ -166,7 +166,7 @@ def motif_from_midi(midi, ctx)
   let n_deg = ctx.N
   let best_deg = 0
   let best_diff = 99
-  for d in range(n_deg)
+  for d in 0..n_deg
     let diff = p_pc - ctx.steps[d]
     if diff > 6
       diff = diff - 12
@@ -380,7 +380,7 @@ def motif_to_stellate(cur, ctx)
       vel_f = nt.vel
     end
     let v = clamp(round(vel_f * 127), 1, 127)
-    let k = str(s) + ":" + str(p)
+    let k = f"{s}:{p}"
     if not has(seen, k)
       seen[k] = 1
       let ev = {s: s, n: p, l: l, v: v}

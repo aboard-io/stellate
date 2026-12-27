@@ -109,14 +109,14 @@ def polysub(r, name)
   let hz = pitched(m, 1, 5)
   let c = clockin(m, 0.25)
   let fires = []
-  for k in range(4)
+  for k in 0..4
     let n = str(k + 1)
-    let s = node(m, "k" + n, "STEPS", {}, {}, {stages: "EVERY " + n})
+    let s = node(m, f"k{n}", "STEPS", {}, {}, {stages: f"EVERY {n}"})
     dialed(s, "stages", [3, 4, 5, 7][k], "", 1, 16)
     design.dial id=s name="stages" unit="" low=1 high=16 whole=true
     set(s, "hz", 0)
     wire(c, s, 1)
-    let g = node(m, "kg" + n, "STAGE", {}, {}, {})
+    let g = node(m, f"kg{n}", "STAGE", {}, {}, {})
     set(g, "stage", 1)
     wire(s, g, 0)
     fires = fires + [g]
@@ -124,49 +124,49 @@ def polysub(r, name)
   let sum = ""
   let any = []
   let j = {clock: jack(c, 0)}
-  for p in range(2)
+  for p in 0..2
     let n = str(p + 1)
-    let f = two(m, "or" + n, "OR", fires[p * 2], fires[p * 2 + 1])
+    let f = two(m, f"or{n}", "OR", fires[p * 2], fires[p * 2 + 1])
     any = any + [f]
-    let s = node(m, "q" + n, "STEPS", {}, {}, {})
+    let s = node(m, f"q{n}", "STEPS", {}, {}, {})
     set(s, "stages", 4)
     set(s, "hz", 0)
     wire(f, s, 1)
     let kn = {}
-    for i in range(4)
-      kn["v" + str(i + 1)] = ["A ", "B "][p] + str(i + 1)
+    for i in 0..4
+      kn[f"v{i + 1}"] = ["A ", "B "][p] + str(i + 1)
     end
-    let row = node(m, "row" + n, "ROW", {}, {v: "SEQ " + n}, kn)
+    let row = node(m, f"row{n}", "ROW", {}, {v: f"SEQ {n}"}, kn)
     set(row, "stages", 4)
-    for i in range(4)
-      dialed(row, "v" + str(i + 1), [[0, 0.25, 0.4167, 0.5833], [0, 0.5833, 0.25, 0.8333]][p][i], "st", -24, 24)
-      design.dial id=row name=("v" + str(i + 1)) unit="st" low=-24 high=24 kind="slider"
+    for i in 0..4
+      dialed(row, f"v{i + 1}", [[0, 0.25, 0.4167, 0.5833], [0, 0.5833, 0.25, 0.8333]][p][i], "st", -24, 24)
+      design.dial id=row name=(f"v{i + 1}") unit="st" low=-24 high=24 kind="slider"
     end
     wire(s, row, 0)
-    let t = pot(m, "tu" + n, "OSC " + n, [1, 1.5][p], "x", 0.25, 4)
-    let base = two(m, "b" + n, "Cx", two(m, "bt" + n, "Cx", hz, t), octaves(m, "u" + n, row))
-    for i in range(3)
+    let t = pot(m, f"tu{n}", f"OSC {n}", [1, 1.5][p], "x", 0.25, 4)
+    let base = two(m, f"b{n}", "Cx", two(m, f"bt{n}", "Cx", hz, t), octaves(m, f"u{n}", row))
+    for i in 0..3
       let q = n + str(i)
-      let osc = node(m, "o" + q, "VCO", {}, {}, {})
+      let osc = node(m, f"o{q}", "VCO", {}, {}, {})
       let lv = 0.3
       if i == 0
         wire(base, osc, 0)
       else
-        let dv = pot(m, "d" + q, "SUB " + str(p * 2 + i), [[2, 3], [4, 5]][p][i - 1], "", 1, 16)
+        let dv = pot(m, f"d{q}", f"SUB {p * 2 + i}", [[2, 3], [4, 5]][p][i - 1], "", 1, 16)
         design.dial id=dv name="v" unit="" low=1 high=16 whole=true
-        wire(two(m, "h" + q, "C/", base, dv), osc, 0)
+        wire(two(m, f"h{q}", "C/", base, dv), osc, 0)
         lv = 0.24
       end
-      let g = node(m, "g" + q, "GAIN", {}, {}, {})
+      let g = node(m, f"g{q}", "GAIN", {}, {}, {})
       set(g, "amt", lv)
       wire(osc, g, 0)
       if sum == ""
         sum = g
       else
-        sum = two(m, "t" + q, "ADD", sum, g)
+        sum = two(m, f"t{q}", "ADD", sum, g)
       end
     end
-    j["seq" + n] = jack(row, 0)
+    j[f"seq{n}"] = jack(row, 0)
   end
   let fire = node(m, "fire", "OR", {}, {out: "TRIG"}, {})
   wire(any[0], fire, 0)
@@ -193,14 +193,14 @@ def drum88(r, name)
   wire(c, s, 1)
   let kp = {}
   let kv = {}
-  for i in range(8)
-    kp["v" + str(i + 1)] = "PITCH " + str(i + 1)
-    kv["v" + str(i + 1)] = "VEL " + str(i + 1)
+  for i in 0..8
+    kp[f"v{i + 1}"] = f"PITCH {i + 1}"
+    kv[f"v{i + 1}"] = f"VEL {i + 1}"
   end
   let pit = node(m, "pit", "ROW", {}, {v: "PITCH"}, kp)
   let vel = node(m, "vel", "ROW", {}, {v: "VEL"}, kv)
-  for i in range(8)
-    let v = "v" + str(i + 1)
+  for i in 0..8
+    let v = f"v{i + 1}"
     dialed(pit, v, [0, 0, 0.5833, 0, -0.1667, 0, 0.8333, 0.25][i], "st", -24, 24)
     design.dial id=pit name=v unit="st" low=-24 high=24 kind="slider"
     dialed(vel, v, [1, 0.3, 0.7, 0, 0.9, 0.35, 0.8, 0.5][i], "%", 0, 100)
@@ -216,14 +216,14 @@ def drum88(r, name)
   let oscs = []
   for k in [0, 1]
     let n = str(k + 1)
-    let h = node(m, "hz" + n, "HERTZ", {}, {}, {hz: "VCO " + n})
+    let h = node(m, f"hz{n}", "HERTZ", {}, {}, {hz: f"VCO {n}"})
     dialed(h, "hz", [96, 184][k], "Hz", 20, 2000)
-    let ea = node(m, "e" + n, "GAIN", {}, {}, {amt: "BEND " + n})
+    let ea = node(m, f"e{n}", "GAIN", {}, {}, {amt: f"BEND {n}"})
     dialed(ea, "amt", [2, 1][k], "oct", -4, 4)
     wire(pe, ea, 0)
-    let o = node(m, "o" + n, "VCO", {}, {tri: "VCO " + n}, {})
+    let o = node(m, f"o{n}", "VCO", {}, {tri: f"VCO {n}"}, {})
     wire(h, o, 0)
-    wire(two(m, "p" + n, "ADD", pit, ea), o, 1)
+    wire(two(m, f"p{n}", "ADD", pit, ea), o, 1)
     oscs = oscs + [o]
   end
   let fm = node(m, "fm", "GAIN", {}, {}, {amt: "FM"})
@@ -335,11 +335,11 @@ def hats(r, name)
   let e = two(m, "e", "ADD", se, cut)
   let sum = node(m, "n", "NOISE", {}, {}, {})
   for q in [205, 369, 540, 800] as k
-    let h = node(m, "h" + str(k), "HERTZ", {}, {}, {})
+    let h = node(m, f"h{k}", "HERTZ", {}, {}, {})
     set(h, "hz", q * 1.6)
-    let o = node(m, "o" + str(k), "VCO", {}, {}, {})
+    let o = node(m, f"o{k}", "VCO", {}, {}, {})
     wire(h, o, 0)
-    let t = node(m, "t" + str(k), "ADD", {}, {}, {})
+    let t = node(m, f"t{k}", "ADD", {}, {}, {})
     wire(sum, t, 0)
     design.wire from=o out=1 to=t in=1
     sum = t

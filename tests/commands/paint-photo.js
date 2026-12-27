@@ -10,7 +10,7 @@ module.exports = (H, assert) => {
   const T = {};
   const lints = what => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
-  const free = () => { let f = 7; while (f >= 0 && vid.clips(M.song)[f]) f--; if (f < 0) { C.exec('vid.clipDel', { slot: 7 }, { confirmed: true }); f = 7; } return f; };
+  const free = () => { let f = 7; while (f >= 0 && vid.clips(M.song)[f]) f--; if (f < 0) { C.exec('vid.clipRemove', { slot: 7 }, { confirmed: true }); f = 7; } return f; };
   // (whatever a test before left held or set is put away first)
   // (room under the history's cap first: these tests count their undo steps)
   const open = slot => { PP.hold('', null); for (const [key, value] of Object.entries(PH.DEF)) C.exec('paint.photo.set', { key, value }); H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: slot }); C.exec('paint.frame', { value: 0 }); H.frames(2); };

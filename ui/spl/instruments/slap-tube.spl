@@ -11,4 +11,4 @@ knob(i, "ROOM", "How much of the room is heard", "room.mix", 0, 0.5)
 tune_by_fundamental(i)
 i.gain = 4
 keys_for(i, 33, 79)
-design.instrument inst=i
+design.instrument instrument=i

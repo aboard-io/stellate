@@ -44,7 +44,7 @@ Table: Parameters of unpatch
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("BARE LADDER")
 let c = cabinet35(r)
 unpatch(c.lp.cv3)
@@ -105,7 +105,7 @@ Table: Parameters of cabdrift
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("OLD 15")
 let c = cabinet15(r)
 cabdrift(c, 12, ["921 VCO"])
@@ -118,7 +118,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].env.r: was 300, now 200
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`drift921`](lib-cabinet.md#drift921), [`driver921a`](lib-cabinet.md#driver921a).
@@ -141,7 +141,7 @@ Returns: (map) The modules: `drv`, `osc1`, `osc2`, `vco`, `noise`, `mix`, `lp`, 
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("FIFTEEN")
 let c = cabinet15(r)
 patch(c.osc1.saw, c.mix.in1)
@@ -159,7 +159,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FIFTEEN"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`cabinet35`](lib-cabinet-systems.md#cabinet35), [`cabnode`](lib-cabinet-systems.md#cabnode), [`patch`](lib-racks.md#patch).
@@ -184,7 +184,7 @@ Returns: (map) The modules: `drv`, `osc1` to `osc3`, `vco1`, `vco2`, `lfo` and `
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("THIRTY FIVE")
 let c = cabinet35(r)
 patch(c.osc1.saw, c.mix.in1)
@@ -202,7 +202,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 6 more changes
 ```
 
 See also: [`cabinet15`](lib-cabinet-systems.md#cabinet15), [`cabinet55`](lib-cabinet-systems.md#cabinet55), [`ladderalone`](lib-cabinet-systems.md#ladderalone).
@@ -228,7 +228,7 @@ Returns: (map) The modules. Row one is `keys`, `rib`, `seq`, `seq2`, `sw`, `face
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("FIFTY FIVE")
 let c = cabinet55(r, 6)
 seqrow("a", [0, 0.583, 1, 0.25, 0, 1, 0.583, 1.25])
@@ -244,7 +244,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 6 more changes
 ```
 
 See also: [`seqrow`](lib-cabinet-systems.md#seqrow), [`ladderalone`](lib-cabinet-systems.md#ladderalone), [`cabinet200`](lib-west200-cabinet.md#cabinet200).
@@ -266,7 +266,7 @@ Table: Parameters of seqrow
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("ROW")
 let c = cabinet55(r, 8)
 seqrow("a", [0, 0, 1, 0, 0.583, 0, 1, 0.25])
@@ -280,7 +280,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`seqtune`](lib-cabinet-systems.md#seqtune), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -335,7 +335,7 @@ Table: Parameters of ladderalone
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("LADDER ONLY")
 let c = cabinet35(r)
 ladderalone(c, 6, 0.7)
@@ -350,7 +350,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`unpatch`](lib-cabinet-systems.md#unpatch), [`coupler904c`](lib-cabinet-filters.md#coupler904c).

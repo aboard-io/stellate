@@ -79,7 +79,7 @@ def coupler904c(r, name, lp, hp, mode)
     patch(lp.out, jack(o, 0))
     patch(hp.out, jack(o, 1))
   end
-  return {input: jack(i, 0), cv: jack(cv, 0), out: jack(m.p + ".out", 0)}
+  return {input: jack(i, 0), cv: jack(cv, 0), out: jack(f"{m.p}.out", 0)}
 end
 
 # A fixed filter bank: BANDS, each [part, label, Hz, mode] (mode 0 low pass, 1 band pass, 2 high pass), a level each,
@@ -90,9 +90,9 @@ def fixedbank(r, name, bands)
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let acc = ""
   for b in bands as k
-    let h = node(m, b[0] + "hz", "HERTZ", {}, {}, {})
+    let h = node(m, f"{b[0]}hz", "HERTZ", {}, {}, {})
     let f = node(m, b[0], ["LOWPASS", "BANDPASS", "HIGHPASS"][b[3]], {}, {}, {})
-    let g = node(m, b[0] + "g", "GAIN", {}, {}, {amt: b[1]})
+    let g = node(m, f"{b[0]}g", "GAIN", {}, {}, {amt: b[1]})
     set(h, "hz", b[2])
     set(f, "q", 2.5)
     if b[3] != 1
@@ -109,7 +109,7 @@ def fixedbank(r, name, bands)
       if k == len(bands) - 1
         outs = {out: "OUT"}
       end
-      let s = node(m, "s" + str(k), "ADD", {}, outs, {})
+      let s = node(m, f"s{k}", "ADD", {}, outs, {})
       wire(acc, s, 0)
       wire(g, s, 1)
       acc = s
@@ -125,7 +125,7 @@ end
 def filterbank914(r, name)
   let bands = [["lo", "125", 125, 0]]
   for hz in [175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000]
-    bands = bands + [["b" + str(hz), str(hz), hz, 1]]
+    bands = bands + [[f"b{hz}", str(hz), hz, 1]]
   end
   return fixedbank(r, name, bands + [["hi", "5600", 5600, 2]])
 end
@@ -136,7 +136,7 @@ end
 def fixedfilter907(r, name)
   let bands = [["lo", "250", 250, 0]]
   for hz in [350, 500, 700, 1000, 1400, 2000]
-    bands = bands + [["b" + str(hz), str(hz), hz, 1]]
+    bands = bands + [[f"b{hz}", str(hz), hz, 1]]
   end
   return fixedbank(r, name, bands + [["hi", "2800", 2800, 2]])
 end
@@ -232,8 +232,8 @@ def reverb905(r, name)
   let i = node(m, "in", "GAIN", {in: "IN"}, {}, {})
   let prev = i
   for hz in [350, 900, 2200]
-    let h = node(m, "hz" + str(hz), "HERTZ", {}, {}, {})
-    let a = node(m, "ap" + str(hz), "ALLPASS", {}, {}, {})
+    let h = node(m, f"hz{hz}", "HERTZ", {}, {}, {})
+    let a = node(m, f"ap{hz}", "ALLPASS", {}, {}, {})
     set(h, "hz", hz)
     set(a, "q", 0.6)
     wire(prev, a, 0)
@@ -244,6 +244,6 @@ def reverb905(r, name)
   set(mix, "x", 0.5)
   wire(i, mix, 0)
   wire(prev, mix, 1)
-  insert.add t=here.track type="SPRING"
+  insert.add track=here.track type="SPRING"
   return {input: jack(i, 0), out: jack(mix, 0)}
 end

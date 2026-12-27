@@ -98,5 +98,6 @@
     }
   ],
   "history": "An anvil has been an instrument in the opera house since the 1850s. There it is hit. Here it does the hitting.",
-  "care": "Do not stand there."
+  "care": "Do not stand there.",
+  "near": {"at": [-6, 18, 3], "wide": 52, "high": 44, "from": 70, "down": 16, "phone": {"wide": 40}}
 }

@@ -18,15 +18,15 @@ end
 # top. LEAD: another channel's FUNC: with QUAD (0 or 1) at 1 this one is fired as that one is half way up, a quarter
 # of a cycle behind it when they cycle together. Returns its nodes and jacks
 def channel(m, c, key, mode, attack, decay, lead)
-  let tr = node(m, "trig" + c, "GAIN", {in: "PULSE IN " + c}, {}, {})
+  let tr = node(m, f"trig{c}", "GAIN", {in: f"PULSE IN {c}"}, {}, {})
   wire(key, tr, 0)
   let fire = tr
   let q = ""
   if lead != ""
-    q = node(m, "quad" + c, "NUMBER", {}, {}, {v: "QUAD " + c})
-    let half = node(m, "half" + c, "NUMBER", {}, {}, {})
-    let gt = node(m, "gt" + c, "GREATER", {}, {}, {})
-    fire = node(m, "fire" + c, "MIX", {}, {}, {})
+    q = node(m, f"quad{c}", "NUMBER", {}, {}, {v: f"QUAD {c}"})
+    let half = node(m, f"half{c}", "NUMBER", {}, {}, {})
+    let gt = node(m, f"gt{c}", "GREATER", {}, {}, {})
+    fire = node(m, f"fire{c}", "MIX", {}, {}, {})
     set(q, "v", 0)
     set(half, "v", 0.5)
     wire(lead, gt, 0)
@@ -35,9 +35,9 @@ def channel(m, c, key, mode, attack, decay, lead)
     wire(gt, fire, 1)
     wire(q, fire, 2)
   end
-  let f = node(m, "f" + c, "FUNC", {}, {}, {mode: "MODE " + c, rise: "ATTACK " + c, fall: "DECAY " + c})
-  let top = node(m, "top" + c, "NUMBER", {}, {}, {})
-  let peak = node(m, "peak" + c, "GREATER", {}, {out: "PEAK " + c}, {})
+  let f = node(m, f"f{c}", "FUNC", {}, {}, {mode: f"MODE {c}", rise: f"ATTACK {c}", fall: f"DECAY {c}"})
+  let top = node(m, f"top{c}", "NUMBER", {}, {}, {})
+  let peak = node(m, f"peak{c}", "GREATER", {}, {out: f"PEAK {c}"}, {})
   set(f, "mode", mode)
   set(f, "rise", attack)
   set(f, "fall", decay)
@@ -45,7 +45,7 @@ def channel(m, c, key, mode, attack, decay, lead)
   wire(fire, f, 0)
   wire(f, peak, 0)
   wire(top, peak, 1)
-  let o = cvleave(m, "out" + c, f, "OUT " + c)
+  let o = cvleave(m, f"out{c}", f, f"OUT {c}")
   return {f: f, trig: jack(tr, 0), out: jack(o, 0), peak: jack(peak, 0)}
 end
 
@@ -61,16 +61,16 @@ def functions281(r, name)
   let key = node(m, "key", "GATE", {}, {}, {})
   let j = {}
   let lead = ""
-  for k in range(4)
+  for k in 0..4
     let c = str(k + 1)
     let ch = channel(m, c, key, 0, 0.005, 0.4, lead)
     lead = ""
     if k % 2 == 0
       lead = ch.f
     end
-    j["trig" + c] = ch.trig
-    j["out" + c] = ch.out
-    j["peak" + c] = ch.peak
+    j[f"trig{c}"] = ch.trig
+    j[f"out{c}"] = ch.out
+    j[f"peak{c}"] = ch.peak
   end
   return j
 end
@@ -207,10 +207,10 @@ def stepper(m, stages, rows)
   wire(ok, held, 1)
   # past each stage's place; a gate a stage
   let past = []
-  for k in range(stages)
+  for k in 0..stages
     if k > 0
-      let t = node(m, "at" + str(k + 1), "NUMBER", {}, {}, {})
-      let g = node(m, "past" + str(k + 1), "GREATER", {}, {}, {})
+      let t = node(m, f"at{k + 1}", "NUMBER", {}, {}, {})
+      let g = node(m, f"past{k + 1}", "GREATER", {}, {}, {})
       set(t, "v", k - 0.5)
       wire(held, g, 0)
       wire(t, g, 1)
@@ -220,24 +220,24 @@ def stepper(m, stages, rows)
   let j = {pulsein: jack(adv, 0), reset: jack(rst, 0), pulse: jack(f1, 0), stages: []}
   let accs = []
   let names = ["A", "B", "C"]
-  for k in range(stages)
+  for k in 0..stages
     let c = str(k + 1)
     let gate = ""
     if k == 0
-      gate = formula(m, "stage" + c, "1 - A", {out: "STAGE " + c})
+      gate = formula(m, f"stage{c}", "1 - A", {out: f"STAGE {c}"})
       wire(past[0], gate, 0)
     else
       if k == stages - 1
-        gate = formula(m, "stage" + c, "A", {out: "STAGE " + c})
+        gate = formula(m, f"stage{c}", "A", {out: f"STAGE {c}"})
         wire(past[k - 1], gate, 0)
       else
-        gate = formula(m, "stage" + c, "A - B", {out: "STAGE " + c})
+        gate = formula(m, f"stage{c}", "A - B", {out: f"STAGE {c}"})
         wire(past[k - 1], gate, 0)
         wire(past[k], gate, 1)
       end
     end
     j.stages = j.stages + [jack(gate, 0)]
-    for row in range(rows)
+    for row in 0..rows
       let l = names[row]
       let g = node(m, lower(l) + c, "GAIN", {}, {}, {amt: l + c})
       set(g, "amt", 0)
@@ -245,16 +245,16 @@ def stepper(m, stages, rows)
       if k == 0
         accs = accs + [g]
       else
-        let s = node(m, lower(l) + "s" + c, "ADD", {}, {}, {})
+        let s = node(m, f"{lower(l)}s{c}", "ADD", {}, {}, {})
         wire(accs[row], s, 0)
         wire(g, s, 1)
         accs[row] = s
       end
     end
   end
-  for row in range(rows)
+  for row in 0..rows
     let l = names[row]
-    j["row" + lower(l)] = jack(cvleave(m, "row" + lower(l), accs[row], "ROW " + l), 0)
+    j[f"row{lower(l)}"] = jack(cvleave(m, f"row{lower(l)}", accs[row], f"ROW {l}"), 0)
   end
   return j
 end
@@ -296,15 +296,15 @@ def processor257(r, name)
   role(r, "util")
   let m = module(r, name)
   let j = {}
-  for k in range(2)
+  for k in 0..2
     let c = str(k + 1)
-    let a = node(m, "a" + c, "GAIN", {in: "IN " + c + "A"}, {}, {amt: "SCALE " + c + "A"})
-    let b = node(m, "b" + c, "GAIN", {in: "IN " + c + "B"}, {}, {amt: "SCALE " + c + "B"})
-    let s = node(m, "s" + c, "ADD", {}, {}, {})
-    let off = node(m, "off" + c, "NUMBER", {}, {}, {v: "OFFSET " + c})
-    let t = node(m, "t" + c, "ADD", {}, {}, {})
-    let lag = node(m, "lag" + c, "SLEW", {}, {}, {up: "RISE " + c, down: "FALL " + c})
-    let inv = formula(m, "inv" + c, "1 - A", {})
+    let a = node(m, f"a{c}", "GAIN", {in: f"IN {c}A"}, {}, {amt: f"SCALE {c}A"})
+    let b = node(m, f"b{c}", "GAIN", {in: f"IN {c}B"}, {}, {amt: f"SCALE {c}B"})
+    let s = node(m, f"s{c}", "ADD", {}, {}, {})
+    let off = node(m, f"off{c}", "NUMBER", {}, {}, {v: f"OFFSET {c}"})
+    let t = node(m, f"t{c}", "ADD", {}, {}, {})
+    let lag = node(m, f"lag{c}", "SLEW", {}, {}, {up: f"RISE {c}", down: f"FALL {c}"})
+    let inv = formula(m, f"inv{c}", "1 - A", {})
     set(a, "amt", 1)
     set(b, "amt", 1)
     set(off, "v", 0)
@@ -316,10 +316,10 @@ def processor257(r, name)
     wire(off, t, 1)
     wire(t, lag, 0)
     wire(lag, inv, 0)
-    j["in" + c + "a"] = jack(a, 0)
-    j["in" + c + "b"] = jack(b, 0)
-    j["out" + c] = jack(cvleave(m, "out" + c, lag, "OUT " + c), 0)
-    j["inv" + c] = jack(cvleave(m, "invc" + c, inv, "INV " + c), 0)
+    j[f"in{c}a"] = jack(a, 0)
+    j[f"in{c}b"] = jack(b, 0)
+    j[f"out{c}"] = jack(cvleave(m, f"out{c}", lag, f"OUT {c}"), 0)
+    j[f"inv{c}"] = jack(cvleave(m, f"invc{c}", inv, f"INV {c}"), 0)
   end
   return j
 end
@@ -334,15 +334,15 @@ def cvmixer256(r, name)
   let off = node(m, "off", "NUMBER", {}, {}, {v: "OFFSET"})
   set(off, "v", 0)
   let sum = off
-  for k in range(4)
+  for k in 0..4
     let c = str(k + 1)
-    let g = node(m, "g" + c, "GAIN", {in: "IN " + c}, {}, {amt: "LEVEL " + c})
-    let s = node(m, "s" + c, "ADD", {}, {}, {})
+    let g = node(m, f"g{c}", "GAIN", {in: f"IN {c}"}, {}, {amt: f"LEVEL {c}"})
+    let s = node(m, f"s{c}", "ADD", {}, {}, {})
     set(g, "amt", 1)
     wire(sum, s, 0)
     wire(g, s, 1)
     sum = s
-    j["in" + c] = jack(g, 0)
+    j[f"in{c}"] = jack(g, 0)
   end
   j.out = jack(cvleave(m, "out", sum, "OUT"), 0)
   return j

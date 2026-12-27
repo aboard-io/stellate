@@ -364,16 +364,7 @@ void Engine::relocate(double pos) {
     barNext = std::ceil(pos / 4 - 1e-9);
 }
 
-// the song's swing: a pair (two eighths, or two sixteenths) shared out long and short, the first taking `swing` in a hundred of
-// it, so 50 is even and 66 the long and short of a triplet. What lies inside each half is drawn out or pressed with it: a
-// sixteenth before a swung eighth is still halfway to it
-double Engine::swung(double at) const {
-    const Song& S = cur->song;
-    if (S.swing == 50) return at;
-    const double half = S.swingDiv == 8 ? 2 : 1, lng = 2 * half * S.swing / 100;
-    const double pair = std::floor(at / (2 * half) + 1e-9) * 2 * half, u = at - pair;
-    return pair + (u < half ? u * lng / half : lng + (u - half) * (2 * half - lng) / half);
-}
+double Engine::swung(double at) const { return swungAt(at, cur->song.swing, cur->song.swingDiv); } // (Tempo.h)
 
 static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e-6; }
 
@@ -381,12 +372,7 @@ static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e
 // back every second sixteenth. One rule for a note's start, its end and the lanes, and no place overtakes another: with both the
 // second sixteenth is held back no further than half way to the next. A triplet is played as it is written
 bool Engine::even(const Track& tr) const { return (cur->song.swing == 50 && tr.shuffle == 0) || triplet(DIV_STEPS[tr.div]); }
-double Engine::swayed(const Track& tr, double at) const {
-    if (tr.shuffle == 0) return swung(at);
-    const double pair = std::floor(at / 2 + 1e-9) * 2, u = at - pair;
-    const double late = std::min(tr.shuffle / 100 * 0.5, (swung(pair + 2) - swung(pair + 1)) / 2);
-    return swung(at) + late * (u < 1 ? u : 2 - u);
-}
+double Engine::swayed(const Track& tr, double at) const { return swayedAt(at, cur->song.swing, cur->song.swingDiv, tr.shuffle); }
 double Engine::place(const Track& tr, double at) const { return even(tr) || onThird(at) ? at : swayed(tr, at); }
 
 // the other way: what was written, for it to fall here (a note played live, as it is recorded)

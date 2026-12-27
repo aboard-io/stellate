@@ -8,22 +8,22 @@ use "theory"
 
 # a drum track: its name, kit, level, pan, sends and feel
 def drums(t, name, kit, level, pan, a, b, human)
-  track.select t=t
-  track.mode v=2
-  track.rename t=t value=name
-  preset.load for="kit" name=kit t=t
-  track.level t=t value=level
-  track.pan t=t value=pan
-  track.send t=t k=2 value=a
-  track.send t=t k=0 value=b
-  track.send t=t k=1 value=0
+  track.select track=t
+  track.mode mode=2
+  track.rename track=t value=name
+  preset.load for="kit" name=kit track=t
+  track.level track=t value=level
+  track.pan track=t value=pan
+  track.send track=t send=2 value=a
+  track.send track=t send=0 value=b
+  track.send track=t send=1 value=0
   track.human value=human
 end
 
 # the pattern shown, named and sized, with N in STEPS hits from pad PAD at VEL (the off-beats 15 softer)
 def wheel(name, steps, n, rot, pad, vel)
   pattern.name value=name
-  pattern.len value=steps
+  pattern.length value=steps
   hits(steps, n, rot, pad, vel)
 end
 def hits(steps, n, rot, pad, vel)
@@ -41,15 +41,15 @@ end
 def spare(t, steps, n, rot, note, vel, accent)
   mangle.add type="EUCLID"
   let i = len(song.tracks[t].patterns[here.pattern].mangles) - 1
-  mangle.param i=i k="steps" value=steps
-  mangle.param i=i k="hits" value=n
-  mangle.param i=i k="rot" value=rot
-  mangle.param i=i k="note" value=note
-  mangle.param i=i k="vel" value=vel
-  mangle.param i=i k="accent" value=accent
-  mangle.param i=i k="len" value=1
+  mangle.param slot=i setting="steps" value=steps
+  mangle.param slot=i setting="hits" value=n
+  mangle.param slot=i setting="rot" value=rot
+  mangle.param slot=i setting="note" value=note
+  mangle.param slot=i setting="vel" value=vel
+  mangle.param slot=i setting="accent" value=accent
+  mangle.param slot=i setting="len" value=1
   if song.tracks[t].patterns[here.pattern].mangles[i].on
-    mangle.bypass i=i
+    mangle.bypass slot=i
   end
 end
 
@@ -95,36 +95,36 @@ wheel("5 IN 12", 12, 5, 0, 3, 90)
 spare(4, 12, 5, 0, 3, 90, 0)
 
 # the log drum: 4 in 9 up a pentatonic, every other note of the scale
-track.select t=5
-track.mode v=0
-track.rename t=5 value="LOG 4/9"
-track.follow t=5 value=0
-preset.load for="patch" name="Log drum, sampled" t=5
-track.level t=5 value=28.8
-track.pan t=5 value=0
-track.send t=5 k=2 value=20
-track.send t=5 k=0 value=25
+track.select track=5
+track.mode mode=0
+track.rename track=5 value="LOG 4/9"
+track.follow track=5 value=0
+preset.load for="patch" name="Log drum, sampled" track=5
+track.level track=5 value=28.8
+track.pan track=5 value=0
+track.send track=5 send=2 value=20
+track.send track=5 send=0 value=25
 pattern.name value="4 IN 9"
-pattern.len value=9
+pattern.length value=9
 let pent = scale_run("A3", "PENTA MINOR", 6)
 let logs = []
 for s in onsets(9, 4, 1)
-  push(logs, {s: s, n: pent[(s * 2) % len(pent)], l: 1, v: 100})
+  push(logs, {s: s, n: pent[ (s * 2) % len(pent)], l: 1, v: 100})
 end
 note.add notes=logs
 spare(5, 9, 4, 1, 57, 100, 0)
 mangle.add type="SCALE"
 
 # the bass: 3 in 8, the root and the fifth; then 5 in 16 walking
-track.select t=6
-track.mode v=1
-track.rename t=6 value="BASS 3/8"
-track.follow t=6 value=0
-preset.load for="patch" name="FM bass" t=6
-track.level t=6 value=54.3
-track.pan t=6 value=0
+track.select track=6
+track.mode mode=1
+track.rename track=6 value="BASS 3/8"
+track.follow track=6 value=0
+preset.load for="patch" name="FM bass" track=6
+track.level track=6 value=54.3
+track.pan track=6 value=0
 pattern.name value="3 IN 8"
-pattern.len value=8
+pattern.length value=8
 let bass = []
 for s in onsets(8, 3, 0)
   let n = 40
@@ -137,7 +137,7 @@ note.add notes=bass
 spare(6, 8, 3, 0, 33, 105, 0)
 pattern.new
 pattern.name value="5 IN 16"
-pattern.len value=16
+pattern.length value=16
 let walk = [33, 36, 40, 33, 43]
 bass = []
 for s in onsets(16, 5, 0)
@@ -152,5 +152,5 @@ part(1, "CONGAS", 4, [-1, 0, -1, 0, -1, -1, -1])
 part(2, "BUILD", 4, [0, 0, 0, 0, -1, -1, 0])
 part(3, "CIRCLE", 4, [0, 0, 0, 0, 0, -1, 0])
 part(4, "ALL WHEELS", 16, [1, 0, 0, 0, 0, 0, 1])
-section.select k=0
-say "EUCLID: " + len(song.tracks) + " WHEELS"
+section.select section=0
+say f"EUCLID: {len(song.tracks)} WHEELS"

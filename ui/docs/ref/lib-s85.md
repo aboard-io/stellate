@@ -225,7 +225,7 @@ Returns: a map that the STELLATE 85 can open.
 use "s85"
 let p = pattern85(16, notes85(4, "c4 e4 g4 c5"), notes85(8, "c2 g2"), [], hits85(16, "k...s..."))
 let piece = piece85("ONE BAR", 120, [sound85("PLUCK", 14), sound85("HARP", 13), sound85("CHOIR", 9), sound85("WOOD SHOP", 11)], [p], [0, 0])
-say piece.name + ": " + len(piece.chain) + " bars"
+say f"{piece.name}: {len(piece.chain)} bars"
 ```
 
 ```result

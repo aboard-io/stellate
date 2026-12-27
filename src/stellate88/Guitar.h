@@ -97,7 +97,8 @@ struct Prof {
 
 // one key's string: the instrument's string and fret, or drawn between the anchors where every key has its own
 struct Course { double L, B, la, lb, lc, w, gain; };
-Course courseOf(const Prof& p, const struct Place& pl, int key);
+struct Place; // (below: declared by itself, or a file that had met s88::Place first would take that one)
+Course courseOf(const Prof& p, const Place& pl, int key);
 // the instrument a model plays (0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS, 4 PICKED BASS, 5 UPRIGHT)
 const Prof& profOf(int model);
 // where a key is played: the string and the fret (negative below the lowest string: the string let down)

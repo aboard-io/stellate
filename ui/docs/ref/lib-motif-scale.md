@@ -658,7 +658,7 @@ Returns: a list of notes with `s`, `n`, `l` and `v`, in order of time and then o
 ```spl alone
 use "motif-pitch"
 let c = motif_ctx(0, "MAJOR", none, none, false, 16)
-track.select t=2
+track.select track=2
 note.add notes=motif_to_stellate(op_trans([{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}], 1), c)
 ```
 

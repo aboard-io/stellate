@@ -37,16 +37,16 @@ int failures = 0;
 constexpr double SR = 48000;
 void check(bool ok, const std::string& w) { std::printf("%s %s\n", ok ? "ok  " : "FAIL", w.c_str()); if (!ok) ++failures; }
 std::string n2(double v) { char b[32]; std::snprintf(b, sizeof b, "%.5g", v); return b; }
-std::string quoted(const std::string& s) { std::string o = "\""; for (char c : s) { if (c == '"' || c == '\\') o += '\\'; o += c; } return o + '"'; }
+std::string inQuotes(const std::string& s) { std::string o = "\""; for (char c : s) { if (c == '"' || c == '\\') o += '\\'; o += c; } return o + '"'; }
 std::string song(const std::string& drone) {
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"CHROMATIC\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":80,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"p\":[50,50,50,50,50,50,50,50],\"mix\":100,\"on\":1,\"drone\":" + quoted(drone) +
+    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"CHROMATIC\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"T\",\"mode\":1,\"level\":80,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"p\":[50,50,50,50,50,50,50,50],\"mix\":100,\"on\":1,\"drone\":" + inQuotes(drone) +
            "}],\"patch\":{\"name\":\"P\",\"level\":0,\"filter\":{\"type\":\"OFF\"},\"ops\":[{\"type\":\"OSC\",\"level\":0,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":1400}},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"OFF\",\"ret\":0},{\"type\":\"OFF\",\"ret\":0},{\"type\":\"OFF\",\"ret\":0}]}";
 }
 struct Rig {
     Studio st; std::vector<float> l, r; std::vector<MidiEvent> ev;
     explicit Rig(const std::string& d) { st.engine().prepare(SR, 512); st.setSong(song(d)); }
     void key(bool on, int note = 45) { ev.push_back({ 0, uint8_t(on ? 0x90 : 0x80), uint8_t(note), 100 }); }
-    void set(const std::string& d) { bool ok = false; st.setValues(Json::parse("[[[\"tracks\",0,\"inserts\",0,\"drone\"]," + quoted(d) + "]]", &ok)); }
+    void set(const std::string& d) { bool ok = false; st.setValues(Json::parse("[[[\"tracks\",0,\"inserts\",0,\"drone\"]," + inQuotes(d) + "]]", &ok)); }
     void run(double secs, int block = 128) {
         std::vector<float> L(size_t(block), 0.f), R(size_t(block), 0.f);
         for (long left = long(secs * SR); left > 0; left -= block) {
