@@ -73,12 +73,13 @@ function make(o) {
     set(t, { btn, set, byDrag }) {
       const list = t.lies, one = Math.min(picked, list.length - 1), it = list[one], k = T.kind(t.kind);
       const lay = at => P.menu(at, k.lays.map(what => ({ label: msg('tabletop-lays-' + what), note: msg('tabletop-lays-' + what + '-tip'), go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('tabletop.lay', { slot: t.slot, what, key: free, along: 34 }); } })), { label: msg('tabletop-lay') });
-      return set(msg('tabletop-on-strings'), ...list.map((q, i) => btn(words(q[0], q[1]), null, () => { picked = i; o.paint(); }, { on: i === one, k: 'lies' + i })),
+      const e = set(msg('tabletop-on-strings'), ...list.map((q, i) => btn(words(q[0], q[1]), null, () => { picked = i; o.paint(); }, { on: i === one, k: 'lies' + i })),
         btn(msg('tabletop-lay'), 'plus', lay, { menu: true, k: 'lay', off: list.length >= T.LAID }),
         it ? byDrag(msg('tabletop-lies-string'), it[1], ...T.KEYS, v => M.noteName(Math.round(v)), (key, g) => run('tabletop.carry', { slot: t.slot, one, key }, g), { def: 60 }) : null,
         it ? byDrag(msg('tabletop-lies-along'), it[2], ...T.LAY, v => root.S88Units.percent(v), (along, g) => run('tabletop.carry', { slot: t.slot, one, along }, g), { def: 34, about: msg('tabletop-lies-along-tip') }) : null,
         it ? btn(msg('tabletop-lift'), 'bin', () => run('tabletop.lift', { slot: t.slot, one }), { k: 'lift' }) : null,
         list.length > 1 ? btn(msg('tabletop-lift-all'), null, () => run('tabletop.lift', { slot: t.slot }), { k: 'liftAll' }) : null);
+      e.classList.add('tb-lies'); return e;
     },
   };
 }

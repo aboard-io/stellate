@@ -45,7 +45,7 @@ const bay = i => [TRAY[0] - 10.2 + (i % 4) * 6.8, TRAY[1] + (i < 4 ? -5.8 : 5.8)
 
 S88TableLook('piano', {
   ends: { in: [[-20, 9, -41]], out: [[59.5, 9, -19]] },
-  steep: 0.98, // (seen from so far above, one looks in)
+  sits: true, steep: 0.98, // (seen from so far above, one looks in)
   long, across, LAID: OBJECTS, bay,
   /** where a finger goes for a key: [along, high, across] */ spot: (_what, k) => [isBlack(k) ? BACK - 5 : FRONT + 3, LAP + (isBlack(k) ? 1.2 : 0), keyAt(k)],
   shapes(K) {
@@ -79,7 +79,7 @@ S88TableLook('piano', {
       eraser: K.join([K.box(2.4, 2.6, 0.95, 0.22), at(0, 0.5, 0)]), sleeve: K.join([K.box(1.5, 1.7, 1.04, 0.12), at(0, 1.1, 0)]),
       felt: K.sheet((u, v) => [(v - 0.5) * 2.4, 0.12 + 0.26 * Math.cos((u - 0.5) * 5 * 2 * Math.PI), (u - 0.5) * 7.4], 60, 3, 0.34),
       coin: K.lathe([[0.001, 0], [1.1, 0], [1.18, 0.04], [1.18, 0.17], [1.1, 0.21], [1, 0.21], [0.96, 0.17], [0.001, 0.17]], 40),
-      paper: K.sheet((u, v) => [(v - 0.5) * 6.2, 0.05 + 0.55 * Math.pow(Math.abs(u - 0.5) * 2, 3) + 0.12 * Math.sin(v * 5) * (u - 0.5), (u - 0.5) * 7.6], 20, 10, 0.05),
+      paper: K.sheet((u, v) => [(v - 0.5) * 4.6, 0.05 + 0.55 * Math.pow(Math.abs(u - 0.5) * 2, 3) + 0.12 * Math.sin(v * 5) * (u - 0.5), (u - 0.5) * 6.2], 20, 10, 0.05),
       chain: K.join(...Array.from({ length: 9 }, (_, i) => [link, M(at(Math.sin(i * 1.1) * 0.35, 0.18, (i - 4) * 0.72), M(K.turn(Math.sin(i * 1.7) * 0.5), K.tip(i % 2 ? 1.32 : 0.2)))])),
       ball: K.lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a) * 1.95), 1.95 + Math.sin(a) * 1.95]; }), 32),
     };
@@ -88,31 +88,31 @@ S88TableLook('piano', {
   put(P, what, o) {
     const B = 'blue'; // (all that a hand can take is blue)
     P.in(o, () => {
-      if (what === 'bolt') P.part('bolt', 'metal', B); else if (what === 'screw') { P.part('screw', 'metal', B); P.part('nut', 'metal', 'brass', { y: 0.25 + (o.jump || 0) }); }
+      if (what === 'bolt') P.part('bolt', 'enamel', B); else if (what === 'screw') { P.part('screw', 'enamel', B); P.part('nut', 'metal', 'brass', { y: 0.25 + (o.jump || 0) }); }
       else if (what === 'eraser') { P.part('eraser', 'rubber', 'cream'); P.part('sleeve', 'paper', B); } else if (what === 'felt') P.part('felt', 'felt', B);
-      else if (what === 'coin') P.part('coin', 'metal', B); else if (what === 'paper') P.part('paper', 'paper', [0.44, 0.58, 0.80]); else if (what === 'chain') P.part('chain', 'metal', B); else P.part('ball', 'enamel', B);
+      else if (what === 'coin') P.part('coin', 'enamel', B); else if (what === 'paper') P.part('paper', 'paper', [0.20, 0.32, 0.58]); else if (what === 'chain') P.part('chain', 'enamel', B); else P.part('ball', 'enamel', B);
     });
   },
   draw(P, t) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
-    P.part('case', 'enamel', [0.012, 0.012, 0.014]); P.part('casters', 'metal', 'brass'); P.part('inside', 'wood', [0.30, 0.13, 0.055]); P.part('board', 'wood', [0.62, 0.38, 0.17]); P.part('plate', 'metal', [0.86, 0.60, 0.25]);
+    P.part('case', 'enamel', [0.012, 0.012, 0.014]); P.part('casters', 'metal', 'brass'); P.part('inside', 'wood', [0.30, 0.13, 0.055]); P.part('board', 'wood', [0.40, 0.215, 0.085]); P.part('plate', 'metal', [0.86, 0.60, 0.25]);
     P.part('bridge', 'wood', [0.26, 0.14, 0.07]); P.part('hitch', 'steel', 'steel'); P.part('pins', 'steel', 'steel'); P.part('wound', 'metal', 'copper'); P.part('plain', 'steel', 'steel'); P.part('cloth', 'felt', [0.42, 0.02, 0.03], { x: BACK + 0.3, y: LAP + 0.35 });
     for (let i = 0; i < KEYS; ++i) {
       const k = LOW + i, raw = t.more(i), down = !!(raw & 64), up = !!(raw & 128), swing = raw & 63, x = HEAD + long(k), z = across(k);
       const dip = ease('k' + i, down ? 1 : 0, 26), off = ease('d' + i, up ? 1 : 0, 22), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14);
       if (swing > (q['s' + i] || 0) + 2 && down) q['h' + i] = 1; q['s' + i] = swing; const kick = (q['h' + i] = Math.max(0, (q['h' + i] || 0) - t.dt * 7)), rise = kick > 0.55 ? 1 : down ? 0.45 : kick;
-      P.part(isBlack(k) ? 'black' : 'white', isBlack(k) ? 'dark' : 'enamel', isBlack(k) ? [0.02, 0.02, 0.023] : [0.82, 0.785, 0.69], { x: HINGE, y: LAP, z: keyAt(k), tip: dip * 0.05 });
+      P.part(isBlack(k) ? 'black' : 'white', isBlack(k) ? 'dark' : 'enamel', isBlack(k) ? [0.02, 0.02, 0.023] : [0.70, 0.665, 0.575], { x: HINGE, y: LAP, z: keyAt(k), tip: dip * 0.05 });
       P.part('hammer', 'felt', [0.74, 0.69, 0.58], { x: hit(k), y: OVER - 3.3 + rise * 1.25, z }); P.part('shank', 'wood', [0.58, 0.38, 0.2], { x: hit(k), y: OVER - 3.4 + rise * 1.25, z, tip: -rise * 0.12 });
       const l = 1.7 + long(k) * 0.035; P.part('damper', 'dark', [0.02, 0.02, 0.023], { x: damps(k) + l / 2, y: OVER + 0.05 + off * 0.75, z, size: [l, 1, 1] }); P.part('pad', 'felt', [0.72, 0.68, 0.58], { x: damps(k) + l / 2, y: OVER + 0.05 + off * 0.75, z, size: [l, 1, 1] });
-      if (wide_ < 0.012) continue; const w = 0.42 * Math.pow(wide_, 0.6), n = strings(k), fine = wound(k) ? 0.11 : 0.06;
-      for (let s = 0; s < n; ++s) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: HEAD, y: OVER + 0.06 + s * 0.012, z: z + (s - (n - 1) / 2) * 0.3, size: [x - HEAD, 1, w], glow: 0.55 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / (2 * w))] });
+      if (wide_ < 0.012) continue; const w = 0.5 * Math.pow(wide_, 0.6), n = strings(k), fine = wound(k) ? 0.11 : 0.06;
+      for (let s = 0; s < n; ++s) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: HEAD, y: OVER + 0.06 + s * 0.012, z: z + (s - (n - 1) / 2) * 0.3, size: [x - HEAD, 1, w], glow: 0.25 + 1.5 * Math.min(1, wide_ * 1.6), how: [Math.min(1, 1.6 * fine / w)] });
     }
     const loft = i => t.more(KEYS + i) / 20;
     t.lies.forEach(([what, k, a], i) => { const h = ease('o' + i, loft(i), 30), free = what === 'coin' || what === 'paper' || what === 'chain' || what === 'ball'; this.put(P, what, { x: HEAD + long(k) * a / 100, y: OVER + 0.06 + (free ? Math.min(3, h) : 0), z: across(k) + (what === 'bolt' ? 0.15 : 0), turn: what === 'coin' ? 0.4 : what === 'bolt' ? k : 0, roll: free ? Math.min(0.12, h * 0.1) : what === 'eraser' ? 0.05 : 0.03, jump: Math.min(1, h) }); });
     // the tray, with one of each in it
     P.in({ x: TRAY[0], z: TRAY[1] }, () => P.part('stem', 'dark', [0.03, 0.03, 0.034])); P.in({ x: TRAY[0], y: SHELF, z: TRAY[1] }, () => { P.part('tray', 'wood', [0.24, 0.115, 0.05]); P.part('lining', 'felt', [0.16, 0.15, 0.14], { y: 0.72 }); });
-    OBJECTS.forEach((what, i) => { const [x, z] = bay(i), lie = what === 'bolt' || what === 'screw'; this.put(P, what, { x, z, y: SHELF + 0.85 + (what === 'eraser' ? 0.8 : lie ? 0.7 : 0.1), turn: 0.5 + i * 0.7, roll: lie ? Math.PI / 2 : 0, jump: 0 }); });
-    const foot = [ease('ps', t.at('SOFT') / 100, 20), ease('pp', t.at('PEDAL') / 100, 20)]; [-3.2, 3.2].forEach((z, i) => P.part('pedal', 'metal', 'blue', { x: -57, y: 2.6, z, tip: foot[i] * 0.22 }));
+    OBJECTS.forEach((what, i) => { const [x, z] = bay(i), lie = what === 'bolt' || what === 'screw'; this.put(P, what, { x, z, y: SHELF + 0.85 + (what === 'eraser' ? 0.8 : lie ? 0.7 : 0.1), turn: what === 'paper' ? 1.57 : what === 'felt' ? 1.75 : 0.5 + i * 0.7, roll: lie ? Math.PI / 2 : 0, jump: 0 }); });
+    const foot = [ease('ps', t.at('SOFT') / 100, 20), ease('pp', t.at('PEDAL') / 100, 20)]; [-3.2, 3.2].forEach((z, i) => P.part('pedal', 'enamel', 'blue', { x: -57, y: 2.6, z, tip: foot[i] * 0.22 }));
     P.light(-6, OVER + 5, -4, 40, 'sound', t.loud * 0.22);
   },
   /** what is under a finger: up(h) is where it is, h over the floor */
