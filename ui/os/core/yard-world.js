@@ -11,7 +11,7 @@
 // Defines window.S88YardWorld.
 (function (/** @type {any} */ root) {
 'use strict';
-const Y = root.S88Yard, K = root.S88SeqKit; if (!Y) return; const { KINDS, FIELDS, WORLD } = Y, STEPS = 120, DT = 1 / 240, WIDE = Y.WIDE / 10, HIGH = Y.HIGH / 10, QUIET = 0.5, APART = 10, LOOSE = 12, TOGETHER = 6, SOFT = 0.4, HARD_BLOW = 13, USUAL_BLOW = 9;
+const Y = root.S88Yard, K = root.S88SeqKit; if (!Y) return; const { KINDS, FIELDS, WORLD } = Y, STEPS = 120, DT = 1 / 240, WIDE = Y.WIDE / 10, HIGH = Y.HIGH / 10, QUIET = 0.5, APART = 10, LOOSE = 12, TOGETHER = 6, SOFT = 0.4, HARD_BLOW = 13, USUAL_BLOW = 9, AGAIN = 180;
 /** @type {any} */ let R = null; /** @type {Promise<boolean> | null} */ let coming = null;
 // (it is a module and it waits for its own WebAssembly: a page with none of these things asks for nothing)
 const ready = () => coming || (coming = import(root.document ? new URL('lib/rapier/rapier.js', root.document.baseURI).href : '../../lib/rapier/rapier.js') // (with no page, from beside this file)
@@ -148,21 +148,31 @@ let job = 0; const warm = (/** @type {any} */ s, /** @type {number} */ beats, /*
 };
 /** when a note that falls at b is played: the next place of the grid, when there is one */
 const tight = (/** @type {any} */ s, /** @type {number} */ b) => (s.tight ? Math.ceil((b - 0.03) * s.tight) / s.tight : b);
-/** what is left of the notes when no more are held at once than the yard is set to (most), and a near miss is softened (near): of two notes so close
- * that they sound like a mistake, and not together, the second is soft. A hand's own are always played, as it plays them. It is a function that
- * is given the notes in their order, each at q.at, with how long a beat is in ms: the note, or null for one that is left out */
+/** what is heard of all that is struck. It is a function that is given the notes in their order, each at q.at, with how long a beat is in ms: the
+ * note, or null for one that is left out. A hand's own are always played, as it plays them. Of the others:
+ * - A note struck again within AGAIN is the ring of the one before, however long the rattle goes on. A hop that takes 180 ms leaves the ground at
+ *   0.9 m/s and rises 4 cm, a seventh of the ball that makes it: nobody sees it leave, and under 1% is left of what it fell with from 5 m.
+ *   A planet's own marks are not that: they are where they were put
+ * - Of two so close that they sound like a mistake (near), and not together, the second is soft; a third is left out
+ * - No more are held at once than it is set to (most) */
 const shaper = () => {
-  /** @type {number[]} */ let held = []; /** @type {any} */ let last = null;
+  /** @type {number[]} */ let held = []; /** @type {any[]} */ let close = []; const rang = /** @type {Map<number, any>} */ (new Map());
+  // (planets come to their marks a step or two late: two of them that close are on one place)
+  const together = (/** @type {any} */ a, /** @type {any} */ b, /** @type {number} */ ms) => (b.at - a.at) * ms <= TOGETHER || b.at - a.at <= 0.025 && a.grid && b.grid;
   return (/** @type {any} */ s, /** @type {any} */ q, /** @type {number} */ ms) => {
-    held = held.filter(end => end > q.at + 1e-6); if (!q.hand && held.length >= s.most) return null; held.push(q.at + q.len); const was = last, gap = was ? q.at - was.at : Infinity; last = q;
-    // (planets come to their marks a step or two late: two of them that close are on one place)
-    return q.hand || gap * ms >= s.near || gap * ms <= TOGETHER || gap <= 0.025 && q.grid && was.grid ? q : { ...q, v: Math.max(1, Math.round(q.v * SOFT)) };
+    const before = rang.get(q.d); rang.set(q.d, q); held = held.filter(end => end > q.at + 1e-6); close = close.filter(x => (q.at - x.at) * ms < s.near);
+    if (!q.hand) {
+      if (before && (q.at - before.at) * ms < AGAIN && !(q.grid && before.grid && q.id === before.id)) return null;
+      if (held.length >= s.most) return null;
+    }
+    const apart = close.filter(x => !together(x, q, ms)); if (!q.hand && apart.some((x, i) => i && !together(apart[0], x, ms))) return null;
+    held.push(q.at + q.len); close.push(q); return q.hand || !apart.length ? q : { ...q, v: Math.max(1, Math.round(q.v * SOFT)) };
   };
 };
 /** steps of the pattern to a beat @param {any} e @param {any} song */
 const perBeat = (e, song) => e.beat * ((song.meter && song.meter.den) || 4) / 4;
 /** @param {any} s @param {any} e @param {any[]} events @param {number} len in steps @param {any} song @param {(step: number, key: number) => any} [lock] */
-const notes = (s, e, events, len, song, lock) => { const per = perBeat(e, song), bent = new Map(); const keep = shaper(); /* (on a pattern's steps nothing is nearly together) */ return K.finish(events.filter(q => keep({ ...s, near: 0 }, { ...q, at: tight(s, q.b) }, 0)).map(q => { const at = Math.floor(tight(s, q.b) * per + 0.5), k = K.key(e, q.d, q.low); const to = lock ? lock(at, k) : { n: k }; if (to.x) bent.set(at + '/' + to.n, to.x); return { s: at, l: Math.max(0.25, q.len * per), v: q.v, n: to.n }; }), e, len).map((/** @type {any} */ q) => (bent.has(q.s + '/' + q.n) ? { ...q, x: bent.get(q.s + '/' + q.n) } : q)); };
+const notes = (s, e, events, len, song, lock) => { const per = perBeat(e, song), bent = new Map(); const keep = shaper(), ms = 60000 / ((s.follow && song.bpm) || s.tempo); /* (on a pattern's steps nothing is nearly together) */ return K.finish(events.filter(q => keep({ ...s, near: 0 }, { ...q, at: tight(s, q.b) }, ms)).map(q => { const at = Math.floor(tight(s, q.b) * per + 0.5), k = K.key(e, q.d, q.low); const to = lock ? lock(at, k) : { n: k }; if (to.x) bent.set(at + '/' + to.n, to.x); return { s: at, l: Math.max(0.25, q.len * per), v: q.v, n: to.n }; }), e, len).map((/** @type {any} */ q) => (bent.has(q.s + '/' + q.n) ? { ...q, x: bent.get(q.s + '/' + q.n) } : q)); };
 /** @type {any} */ const W = { on: false, ready, make: (/** @type {any} */ s) => make(s), tape, warm, notes, tight, shaper, perBeat, value, marks, STEPS }; root.S88YardWorld = W;
 if (typeof module !== 'undefined' && module.exports) module.exports = W;
 })(typeof window !== 'undefined' ? window : globalThis);
