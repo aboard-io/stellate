@@ -438,8 +438,7 @@ vid.randomOps = (s, i, r) => {
 vid.inUse = s => !!(s && (s.video || s.tracks.some(t => ((t.vid || 0) | 0) > 0)));
 // ======================================================================= the screen's state: the channel whose card shows, the view
 /** @type {VidUi} */
-const VID_SHAPE = { sel: 0, view: 11, cue: 0, clip: 0, lib: 0, libN: 0, photoCat: 0, photo: 0 }; // (photos: os/app/art.js, 43.37)
-St.SHAPE.vid = VID_SHAPE;
+const VID_SHAPE = /** @type {any} */ (St.SHAPE).vid; // (os/core/state.js)
 // (by number, as the songs and the tests keep them: SETUP was MASTER, BLOCKS was CABLE; SOURCE is the channel's page)
 const viewLabels=/** @type {Record<string,string>} */ ({
   CHANNELS:'MIX',TIMELINE:'SEQUENCE',SOLID:'3D',BLOCKS:'BROADCAST PLAYLIST',SOURCE:'GENERATOR SETTINGS'

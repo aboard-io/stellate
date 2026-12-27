@@ -15,7 +15,7 @@ const A = window.S88App, U = A.U;
 const ROW1 = 31, ROW2 = 58;
 const chart = () => A.chart();
 // a studio that plays itself (the orbits, the garden) is on screen, or a lesson with music of its own (A.lent, ui/daw.js: lendBar): PLAY and the space bar are its own, and the song stays silent
-const own = () => { const a = /** @type {any} */ (A); return !!(a.lent || a.studioPlays && a.studioPlays()); };
+const own = () => { const a = /** @type {any} */ (A); return !!(a.lent || (!window.S88Later || window.S88Later.ran('os/app/play-studios.js')) && a.studioPlays && a.studioPlays()); };
 const ownPlay = () => { const a = /** @type {any} */ (A); if (a.lent) a.lent.play(); else a.studioPlay(); };
 const playingNow = () => chart().state !== 'STOPPED';
 const sceneName = (/** @type {number} */ i) => (M.song.scenes[i] || {}).name || 'the scene';
@@ -295,22 +295,26 @@ A.auditionLoop = (/** @type {boolean} */ on) => {
   AUD.on = on; AUD.where = whereNow();
   if (on) audPass(AUD.gen);
 };
+/** what else is heard from a page of its own: { stop() -> was it on, on(), watch() each frame } (os/app/design-genre.js) */
+A.auditions = [];
 /** every audition stopped: the loop, a pattern being heard, AUDITION's held note; with the transport stopped, every
  * voice let go and the tracks' designs quieted (the engine's AllOff: THE STUDIOS' oscillators run with no note) */
 A.auditionStop = (hush = true) => {
+  const other = A.auditions.map(x => x.stop()).some(Boolean);
   A.testSound?.stop();
   const was = AUD.on; A.auditionLoop(false); A.hearStop();
   const looped = !!A.chordLoop?.stop(); // (CHORDS' LOOP)
   const h = U.drv && U.drv.held; if (h) { U.drv.held = null; try { M.noteOff(h.t, h.n); } catch (e) { /* no engine */ } }
   if (hush && !playingNow() && M.allOff) M.allOff();
-  return was || looped;
+  return was || looped || other;
 };
 /** anything auditioning now */
-A.auditioning = () => !!A.testSound?.loop || !!A.chordLoop?.on() || AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
+A.auditioning = () => A.auditions.some(x => x.on()) || !!A.testSound?.loop || !!A.chordLoop?.on() || AUD.on || hearing.length > 0 || !!(U.drv && U.drv.held);
 // leaving the page stops it; leaving THE STUDIOS (DESIGN) with the transport stopped quiets the
 // tools left playing there. Called each frame by the screen
 let lastWhere = '';
-A.auditionWatch = () => {
+A.auditionWatch = () => { leftPage(); for (const x of A.auditions) x.watch(); };
+const leftPage = () => {
   const w = whereNow(); if (w === lastWhere) return; const was = lastWhere; lastWhere = w;
   if (!was) return;
   const studio = was === 'design';

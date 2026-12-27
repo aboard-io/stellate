@@ -133,6 +133,11 @@ A.drumFace=(tr,k)=>{
 A.padShort = (/** @type {any} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
 /** @type {Map<string, CommandSpec>} */
 const reg = new Map();
+// (a command of a file that waits (ui/later.js) is here with the words it has of its own: what it does runs its file)
+const later = window.S88Later && window.S88Later.commands({ put: spec => { reg.set(spec.id, spec); }, get: id => reg.get(id) });
+/** a command as its file made it @param {CommandSpec | undefined} c @returns {any} */
+const whole = c => (later ? later.whole(c) : c);
+/** @type {CommandSpec[] | null} in the order of the files, whenever each came */ let list = null;
 // ---- how a value reads, the same on every surface
 C.fmt = {
   pct: (/** @type {number} */ v) => v + '%',
@@ -144,14 +149,14 @@ C.fmt = {
 C.reached = new Map(); // id -> times run (the fuzz walk's coverage)
 C.ran = []; // the last commands run, for a replay
 C.watchers = []; // fn(id, args) told of each command as it runs (a lesson's steps)
-C.all = () => [...reg.values()];
+C.all = () => { if (!list) { list = [...reg.values()]; if (later) list = list.map(c => /** @type {const} */ ([later.rank(c.id), c])).sort((a, b) => a[0] - b[0]).map(x => x[1]); } return list.slice(); };
 C.get = id => reg.get(id);
 C.def = spec => {
   if (!spec.id) throw new Error('a command without an id');
-  if (reg.has(spec.id)) throw new Error('two commands called ' + spec.id);
+  if (reg.has(spec.id) && !later?.waits(spec.id)) throw new Error('two commands called ' + spec.id);
   spec.scope = spec.scope || 'global';
   if (spec.requires) { const req = spec.requires, own = spec.when; spec.whenOwn = own; spec.when = (ctx, args) => req.every(n => C.holds(n, ctx, args)) && (!own || own(ctx, args)); }
-  reg.set(spec.id, spec); return spec;
+  reg.set(spec.id, spec); list = null; return spec;
 };
 C.defs = (scope, list) => list.forEach(s => C.def(Object.assign({ scope }, s)));
 // what a command sees
@@ -223,8 +228,8 @@ C.can = (id, args) => {
 /** @type {Map<string, boolean>} */
 const readsV = new Map();
 /** @param {CommandSpec} c the source of its when: its needs' tests and its own when */
-const whenSource = c => c.requires ? c.requires.map(n => String((NEEDS.get(n.replace(/^!/, '')) || {}).test)).join('\n') + '\n' + String(c.whenOwn || '') : String(c.when);
-C.readsValue = id => { if (!readsV.has(id)) { const c = reg.get(id); readsV.set(id, !!(c && c.when && /\.value\b|\bvalue\b/.test(whenSource(c)))); } return !!readsV.get(id); };
+const whenSource = c => c.requires ? c.requires.map(n => String((needOf(n.replace(/^!/, '')) || {}).test)).join('\n') + '\n' + String(c.whenOwn || '') : String(c.when);
+C.readsValue = id => { if (!readsV.has(id)) { const c = whole(reg.get(id)); readsV.set(id, !!(c && c.when && /\.value\b|\bvalue\b/.test(whenSource(c)))); } return !!readsV.get(id); };
 // what a disabled control says: why it cannot run now (its whyNot), else its tooltip
 C.ghostTip = (id, args, tip) => C.whyNot(id, args) || tip || C.tipOf(id, args);
 C.keyName = k => k.replace('cmd+', '⌘').replace('shift+', '⇧').replace('alt+', '⌥').replace(/^space$/, 'SPACE').toUpperCase();
@@ -242,15 +247,17 @@ C.need = (name, test, says) => {
   if (NEEDS.has(name)) throw new Error('two needs called ' + name);
   const n = { name, test, says }; NEEDS.set(name, n); return n;
 };
-C.needList = () => [...NEEDS.values()];
+/** a need by its name, the file that has it run @param {string} name */
+const needOf = name => { if (later && !NEEDS.has(name)) later.need(name); return NEEDS.get(name); };
+C.needList = () => { later?.needs(); return [...NEEDS.values()]; };
 C.holds = (name, ctx, args) => {
-  const not = name[0] === '!', n = NEEDS.get(not ? name.slice(1) : name); if (!n) throw new Error('no need called ' + name);
+  const not = name[0] === '!', n = needOf(not ? name.slice(1) : name); if (!n) throw new Error('no need called ' + name);
   return not ? !n.test(ctx, args || {}) : !!n.test(ctx, args || {});
 };
 // what a command needs, in plain words (its own when, not yet data: 'more', said as such)
 C.needsOf = id => {
   const c = reg.get(id); if (!c) return [];
-  const out = (c.requires || []).map(r => { const not = r[0] === '!', n = NEEDS.get(not ? r.slice(1) : r); return n ? (not ? 'not: ' : '') + n.says : r; });
+  const out = (c.requires || []).map(r => { const not = r[0] === '!', n = needOf(not ? r.slice(1) : r); return n ? (not ? 'not: ' : '') + n.says : r; });
   if (c.requires ? c.whenOwn : c.when) out.push('more (a test of its own)');
   return out;
 };
@@ -324,6 +331,7 @@ C.argErrors = []; // (what C.checkArgs found, for the tests)
  *  @param {any} e @param {string} id @param {CommandArgs} args @param {any} was the song before it @returns {never} */
 const fell = (e, id, args, was) => {
   const L = /** @type {any} */ (window).S88L10n;
+  if (e?.part) throw e; // (its file did not come, and that was said: ui/later.js)
   if (window.S88Faults?.command(e, id, args) && L) {
     let name = id; try { name = C.info(id, args).label || id; } catch { /* its id, then */ }
     Host.say(L.t(M.song === was ? 'fault-command' : 'fault-command-half', { name }));
@@ -336,9 +344,11 @@ C.exec = (id, args = {}, o = {}) => {
   try { r = exec(id, args, o); } catch (e) { fell(e, id, args, was); }
   return r instanceof Promise ? r.catch(e => fell(e, id, args, was)) : r;
 };
+// (a lesson's room, which may refuse what is done meanwhile: until it has been used nothing can: ui/later.js)
+const inRoom = () => !window.S88Later || window.S88Later.ran('os/app/rooms.js');
 /** @type {S88CApi['exec']} */
 const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
-  if (!o.played && A.roomRefuses?.(id)) return false;
+  if (!o.played && inRoom() && A.roomRefuses?.(id)) return false;
   const c = reg.get(id); if (!c) throw new Error('no command ' + id);
   { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); } }
   const ctx = C.ctx();
@@ -412,6 +422,13 @@ const markedPath = (c, ctx) => {
 const placesOf = c => Array.isArray(c.place) ? c.place : c.place ? [c.place] : [];
 /** the places a command sets, as things are now in front @param {CommandSpec} c @param {CommandCtx} ctx @returns {(string | number)[][]} */
 const placesNow = (c, ctx) => { if (!c.place) { const p = c.value ? markedPath(c, ctx) : null; return p ? [p] : []; } return placesOf(c).map(w => w.split('.').map(k => k === '@track' ? ctx.t : k === '@pattern' ? ctx.p : k === '@pad' ? U.pad : k === '@op' ? U.op : k === '@section' ? U.arrange.at | 0 : /^\d+$/.test(k) ? +k : k)); };
+C.markedPath = id => markedPath(cmd(id), C.ctx());
+/** may C set PATH? A file that waits is run only for a command that may: its places are known from its words, or from what it has set
+ * (sets, by tools/later.mjs: # a number, * any one name, ** whatever comes after) @param {any} c @param {Path} path */
+const may = (c, path) => !later?.waits(c.id) || (c.sets ? c.sets.split(' ') : placesOf(c)).some((/** @type {string} */ w) => {
+  const k = w.split('.'), open = k[k.length - 1] === '**'; if (open) k.pop();
+  return (open ? path.length >= k.length : path.length === k.length) && k.every((x, i) => x === '*' || x[0] === '$' || (typeof path[i] === 'number' ? x === '#' || x[0] === '@' || x === String(path[i]) : x === path[i]));
+});
 C.placeOf = id => { const c = cmd(id); if (c.place) return placesOf(c); const p = placesNow(c, C.ctx())[0]; if (!p) return []; const at = C.front(); return [p.map((k, i) => { const f = typeof k === 'number' ? FRONT[String(p[i - 1])] : null; return f && at[f] === k ? '@' + f : k; }).join('.')]; };
 /** @type {Map<string, string[]>} the commands worth asking for a shape of place */
 const byShape = new Map();
@@ -426,7 +443,7 @@ C.settersOf = (path, value) => withFront(frontOf(path), () => {
     return null;
   };
   let ids = byShape.get(shape);
-  if (!ids) { ids = C.all().filter(c => (c.place || c.value) && c.scope !== 'ui' && fit(c)).map(c => c.id); if (ids.length) byShape.set(shape, ids); }
+  if (!ids) { ids = C.all().filter(c => (c.place || c.sets || c.value) && c.scope !== 'ui' && may(c, path) && fit(c)).map(c => c.id); if (ids.length) byShape.set(shape, ids); }
   /** @type {[string, CommandArgs, FrontPlace][]} */ const out = [];
   for (const id of ids) {
     const c = cmd(id), args = fit(c); if (!args) continue;
@@ -500,7 +517,7 @@ C.describe = (id, args = {}, at) => {
 // (ui/os/app/args.js holds the shared ones; a page's own commands add theirs with C.about)
 /** @type {Map<string, CommandArgAbout>} */ const ABOUT = new Map();
 C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
-const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
+const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { later?.about(); const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
 /** @type {S88CApi['argsOf']} */
 C.argsOf = (id, args = {}, o = {}) => {
   const c = cmd(id), ctx = C.ctx(), safe = (/** @type {() => any} */ f) => { try { return f(); } catch (e) { return undefined; } };
@@ -569,7 +586,7 @@ C.keyOf = keyOf;
 // the command a key runs here: the page's first, then the everywhere ones
 C.forKey = (key, page = U.page) => {
   const ctx = C.ctx();
-  for (const scope of [page, 'global']) for (const c of reg.values()) if (c.scope === scope && c.keys && c.keys.includes(key) && (!c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx))) return c;
+  for (const scope of [page, 'global']) for (const c of C.all()) if (c.scope === scope && c.keys && c.keys.includes(key) && (!c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx))) return c;
   return null;
 };
 C.key = e => {
@@ -597,7 +614,7 @@ C.collisions = () => {
 C.lint = () => {
   /** @type {string[]} */
   const out = [];
-  for (const c of reg.values()) {
+  for (const c of C.all().map(whole)) {
     if (!c.label) out.push(c.id + ': no label');
     if (!c.tip) out.push(c.id + ': no tooltip');
     if (!c.icon && !c.noIcon) out.push(c.id + ': no icon (or noIcon: why)');
@@ -605,7 +622,7 @@ C.lint = () => {
     if (!c.gen && c.scope !== 'ui') out.push(c.id + ': no gen (the walk cannot reach it)');
     if (!c.args) out.push(c.id + ': no args (declare what it takes: {} for nothing)');
     else for (const k in c.args) for (const x of c.args[k].replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
-    for (const r of c.requires || []) if (!NEEDS.has(r.replace(/^!/, ''))) out.push(c.id + ': needs ' + r + ', no such need (C.need)');
+    for (const r of c.requires || []) if (!needOf(r.replace(/^!/, ''))) out.push(c.id + ': needs ' + r + ', no such need (C.need)');
     if (c.requires && !Array.isArray(c.requires)) out.push(c.id + ': requires is a list of needs');
     if (c.writes && !Array.isArray(c.writes)) out.push(c.id + ': writes is a list of places in the song');
     else for (const w of c.writes || []) if (!placeOk(w)) out.push(c.id + ': writes ' + w + ', not a place in the song');

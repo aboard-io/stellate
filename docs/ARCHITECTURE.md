@@ -10,7 +10,7 @@ There is one page, `ui/index.html`. It runs in the browser, in the plug-in and i
 | --- | --- | --- |
 | Page | `ui/index.html` | `ui/script.html`, opened by [kernel.js](../ui/kernel.js) |
 | What it is | The song, the library, and every room | The song's commands, with a song and an engine of its own and no screen |
-| Code | The scripts `ui/index.html` lists | The packages in `ui/os`, in the order of `ui/os/packages.json` ([guide](../ui/os/README.md)) |
+| Code | The scripts `ui/page.json` lists | The packages in `ui/os`, in the order of `ui/os/packages.json` ([guide](../ui/os/README.md)) |
 
 They share the engine (`ui/model.js`, `ui/bridge.js`, `ui/web-backend.js`, `ui/worklet.js`), the song and its undo (`ui/os/doc`), the composer (`ui/stellate.js`) and SPL (`ui/os/core/spl.js`).
 
@@ -40,7 +40,7 @@ In Node, `tests/headless.js` loads the same packages.
 | What shared parts and commands ask of the page | [home.js](../ui/home.js) |
 | Controls, colours, icons | [kit/plain.js](../ui/kit/plain.js), `ui/kit/plain.css`, `ui/kit/icons.js` |
 
-- The scripts download together and run in order. A room's own files are fetched when it opens.
+- The scripts a song needs download together and run in order. The rest run when they are first used ([Web startup](#web-startup)). A room's own files are fetched when it opens.
 - Every edit to the song is a command (`S88C.exec`), or a `Doc.dispatch` of one step. A drag is one step. So all of it can be undone and scripted.
 - A room in a frame borrows the page's song, commands and engine. It has none of its own.
 - Knobs and sliders in the older rooms are [hw-controls.js](../ui/hw-controls.js). [Section 16 of the interface rules](HIG.md#16-the-studios-knobs-and-sliders) says how they behave.
@@ -124,6 +124,8 @@ The browser's engine needs Emscripten. It writes `ui/s88engine.js` and `ui/s88en
 JOBS=6 sh wasm/build.sh
 ```
 
+A web build refuses an engine that is older than the page ([engine-now.mjs](../tools/targets/engine-now.mjs)).
+
 The engine's own tests need CMake 3.22 and a C++20 compiler, and no plugin libraries:
 
 ```sh
@@ -164,9 +166,18 @@ Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembl
 
 ## Web startup
 
-`ui/index.html` lists the page's scripts, and `ui/room.html` those of a room in a frame. The browser downloads them together and runs them in order. The hidden page loads its packages from `ui/os/packages.json`.
+`ui/page.json` lists the page's scripts, and `ui/room.html` those of a room in a frame. The hidden page loads its packages from `ui/os/packages.json`.
 
-For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, and packs the data it starts with, so a page makes about 20 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
+Only the scripts a song needs run as the page starts. Each of the others runs the first time something in it is used, at once, so whoever uses it need not know ([later.js](../ui/later.js)). `ui/later-index.js` says which wait and what each of them makes: its names, its commands, what menus and search show of them. [later.mjs](../tools/later.mjs) works that out by running every file and reading its text. A file that listens, plugs itself in or keeps a list stays at the start. [later.json](../tools/later.json) names those that must, and why.
+
+After adding a script or a command, or changing what a command is called:
+
+```sh
+node tools/later.mjs            # writes the index (--report: what starts and why, biggest first)
+node tests/later.test.mjs       # the index is up to date, and no more starts than before
+```
+
+For the installed web app, `node tools/build.mjs web` makes a copy of `ui` for a site of its own. It writes the build's version into every address and into the service worker, `sw.js`. The worker keeps every file the app needs, so the app works with no connection. The build also joins each page's scripts and styles, puts the scripts that wait in one file, `parts.js`, fetched when the page is idle, and packs the data it starts with, so a page makes about 15 requests instead of hundreds; the worker's files come in a few packs too ([web-bundle.mjs](../tools/targets/web-bundle.mjs)). `ui` itself stays in separate files and needs no build. A page's scripts must stay in the list the page names, for the build to find them.
 
 The engine and the screen share one download of the wavetables, which the page keeps as a file.
 

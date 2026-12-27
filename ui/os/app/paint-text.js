@@ -15,11 +15,11 @@ const PT = A.paint, vid = A.vid;
 const TX = PT.text = /** @type {PaintTextApi} */ ({});
 const clamp = Host.clamp;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-// the hook: one line in a face at a cap height, as a coverage mask (VseChip.type); null where there is no chip
+// the hook: one line in a face at a cap height, as a coverage mask (VseChip.type); null where there is no chip (os/video/driver.js)
 /** @type {(font: number, size: number, s: string) => ({ w: number; h: number; mask: Uint8Array; width: number } | null)} */
-PT.typeset = () => null;
+PT.typeset = (font, size, s) => /** @type {any} */ (vid).typeset(font, size, s);
 // (and whether it can now: the chip loaded)
-PT.canType = () => false;
+PT.canType = () => /** @type {any} */ (vid).canType();
 // ======================================================================= the settings
 TX.MAX = 40; // letters
 TX.SIZES = { min: 7, max: 100, def: 24 };

@@ -26,7 +26,11 @@ export function build({ root: ROOT, out: OUT, target }) {
   // and the copy takes each of those in place of the English.
   const OVER = process.env.S88_STRINGS ? fs.mkdtempSync(path.join(os.tmpdir(), 's88-lang-')) : '';
   if (OVER) execFileSync(process.execPath, [path.join(ROOT, 'tools/spl_strings.mjs'), '--build', process.env.S88_LANG || 'xx', path.resolve(process.env.S88_STRINGS), OVER], { stdio: 'inherit' });
-  const from = (/** @type {string} */ rel) => OVER && fs.existsSync(path.join(OVER, rel)) ? path.join(OVER, rel) : path.join(UI, rel);
+  // (S88_ENGINE_DIR: the engine built there, as the tests take it. An engine older than the page is refused)
+  const ENGINE = process.env.S88_ENGINE_DIR ? path.resolve(ROOT, process.env.S88_ENGINE_DIR) : UI;
+  try { execFileSync(process.execPath, [path.join(import.meta.dirname, 'engine-now.mjs'), ENGINE], { stdio: ['ignore', 'ignore', 'pipe'], encoding: 'utf8' }); }
+  catch (e) { throw new Error(String(/** @type {any} */ (e).stderr || e).trim()); }
+  const from = (/** @type {string} */ rel) => /^s88engine\.(js|wasm)$/.test(rel) ? path.join(ENGINE, rel) : OVER && fs.existsSync(path.join(OVER, rel)) ? path.join(OVER, rel) : path.join(UI, rel);
   const NEEDED = ['index.html', 'script.html', 'manifest.webmanifest', 's88engine.wasm', 's88engine.js', 'worklet.js', 'web-backend.js', 'compute.js', 'samples.wav', 'tables.wav', 'icons/icon-192.png', 'icons/icon-512.png'];
 
   const files = [];

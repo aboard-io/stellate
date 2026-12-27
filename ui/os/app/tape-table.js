@@ -109,7 +109,6 @@ const solid = (t, was) => {
   const long = Path.solve(t).length; for (let f = 1.15; !to && f < 9; f *= 1.15) to = Path.clear(Path.stretch(t, long * f)); // (a table with no room on it: drawn out until there is)
   return to;
 };
-/** @type {any} */ (window).S88Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 /** what stands at a place along the tape, by name: [its place, what keeps it] @param {any} t */
 const stands = t => Time.ids(t).filter((/** @type {string} */ id) => Time.placed(Time.item(t, id)));
 const timed = (/** @type {any} */ t) => JSON.stringify([t.lock, t.bars, stands(t).map((/** @type {string} */ id) => { const x = Time.item(t, id); return x.after ? [id, x.after, x.gap] : 0; })]);
@@ -119,7 +118,7 @@ const regap = (t, old) => {
   const x = Time.item(t, went[0]), o = Time.item(old, went[0]), by = x.after && Time.item(t, x.after); if (!by || o.after !== x.after || o.gap !== x.gap) return t; const n = stepsOf(t), g = Time.gap(by.at, x.at, n), list = went[0][0] === 'h' ? 'heads' : 'things', whole = (/** @type {number} */ v) => { const q = Time.near(v, t.grid ?? 4); return Math.abs(q - v) < 1e-3 ? q : Math.round(v * 1e6) / 1e6; };
   return { ...t, [list]: t[list].map((/** @type {any} */ q) => (q === x ? { ...x, gap: whole(x.gap < 0 ? g - n : g) } : q)) };
 };
-/** @type {any} */ (window).S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is) => {
+A.tapeRule = (/** @type {any} */ was, /** @type {any} */ is) => { // (asked by os/app/wakes.js)
   const t = table(is), old = table(was); if (!t || !Array.isArray(t.things) || !Array.isArray(t.heads)) return null; const bars = t.lock !== 'FREE', /** @type {any[]} */ out = [];
   // (another tempo: the loop keeps its bars and its path, and the motor gives way. A tape already recorded has its own speed, and goes by the song's)
   if (old && bars && !t.tape && was.bpm !== is.bpm && t.cm && old.speed === t.speed) out.push(O.set(['tapeTable', 'speed'], Math.round(clamp(t.speed * is.bpm / was.bpm, 2, 80) * 1e4) / 1e4));
@@ -132,7 +131,7 @@ const regap = (t, old) => {
   if (bars) to = Time.keep(to, stepsOf({ ...to, ...lasts }, is.bpm)).table; // (in time: every length that is kept)
   for (const k of ['things', 'heads', 'way', 'start']) if (to[k] !== t[k] && JSON.stringify(to[k] ?? 0) !== JSON.stringify(t[k] ?? 0)) out.push(O.set(['tapeTable', k], to[k] ?? 0));
   out.push(...Object.entries(lasts).map(([k, v]) => O.set(['tapeTable', k], v))); return out.length ? out : null;
-});
+};
 
 A.tapeTables = TABLES; A.tapeBuild = build;
 A.tapeKinds = { heads: KINDS, things: STANDS, logs: LOGS, does: DOES };
@@ -151,7 +150,7 @@ A.tapeMegabytes = (s = M.song) => Math.round(A.tapeSecs(s) * (M.sampleRate() || 
 // ======================================================================= the engine's tape in the song
 // A take kept (or its layers) has a media id: song.tapeTable.tape says which, as the engine does, outside undo's steps
 let off = false; // (the tape was taken off here, and the engine has yet to say so)
-/** @type {any} */ (M).onTapeTable = () => {
+A.tapeHeard = () => { // (each status: os/app/wakes.js)
   const t = table(M.song), now = A.tapeNow(); if (now && now.state !== 'PLAY') off = false; if (off) return; if (!t || !M.onEngineOps || !now) return;
   const has = t.tape || null, is = now.state === 'PLAY' && now.tape && now.tape.media > 0 && !(t.arm >= 0) ? now.tape : null;
   if (!is || (has && has.media === is.media)) return;

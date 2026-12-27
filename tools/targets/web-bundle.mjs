@@ -2,6 +2,7 @@
 // there asks for each. In the build:
 //   - a page's scripts are joined in the order it loads them, without their comments (slim.mjs), its styles too (bundle-*.js, bundle-*.css, beside the
 //     pages, so an address inside them means what it meant);
+//   - the scripts that wait until they are used (ui/later.js) are in one file, parts.js, that the page keeps as text;
 //   - the small data a page asks for as it starts comes in packs (pack-*.bin), which its fetch() answers from. A pack that is not for the
 //     start comes when a file of it is first asked for, and each is let go soon after: a file asked for again is fetched by itself;
 //   - what each line of a joined file is in ui/ goes in faults.json, for ui/faults.js to tell a fault by, and in a source map beside it;
@@ -11,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { createRequire } from 'node:module';
 import { plain } from '../atlas/plain.mjs';
 import { slim } from './slim.mjs';
 
@@ -23,7 +25,7 @@ const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || '
 /** the data each page asks for as it starts, and what it asks for together later: the sounds (ui/drawers.js), and the library with the
  * manual's contents. A pack comes whole, so what is only sometimes wanted is not here. @type {Record<string, RegExp>} */
 const PACKS = {
-  start: /^(cast|samples|tables)\.json$|^drawers\/(genres|studies)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^presets\/(inserts|fx|grooves|mangles|consoles|mics|masters|speakers|habits)\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
+  start: /^(cast|samples|tables)\.json$|^drawers\/(genres|studies)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^page\.json$|^presets\/(inserts|fx|grooves|mangles|consoles|mics|masters|speakers|habits)\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
   studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$|^docs\/(index|book)\.json$/,
   sounds: /^drawers\/(genres|studies)\.bin$|^drawers\/(patches|kits|ops)\.(json|bin)$/,
   surface: /^docs\/(index|book)\.json$|^library-index\.json$|^presets\/library\.json$|^spl\/scripts\.json$|^spl\/scores\/index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
@@ -86,18 +88,24 @@ function mapOf(file, text, rows) {
 const head = (scripts, data, first) => `<script>
 { const scripts = ${JSON.stringify(scripts)}, data = ${JSON.stringify(data)}, v = '?v=@BUILD@', asked = {}, opened = {}, real = window.fetch.bind(window), base = new URL('./', location.href).href;
   window.S88Bundle = (src, load) => { const b = scripts[src.replace(/\\?.*/, '')]; return b ? asked[b] || (asked[b] = load(b + v)) : load(src.replace(/\\?.*/, '') + v); };
-  const open = f => opened[f] || (opened[f] = real(f + v).then(async r => {
-    if (!r.ok) return null;
-    const all = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(all).getUint32(0, true), files = new Map(); let at = 4 + n;
-    for (const [name, type, size] of JSON.parse(new TextDecoder().decode(new Uint8Array(all, 4, n)))) { files.set(name, [type, new Uint8Array(all, at, size)]); at += size; }
+  // (a pack is read as it comes, each file of it told as soon as it is whole, and let go when it has been read: whoever wants it again keeps it, or asks the site)
+  const open = f => opened[f] || (opened[f] = (async () => {
+    const r = await real(f + v); if (!r.ok) return null;
+    const from = r.body.pipeThrough(new DecompressionStream('gzip')).getReader(); let some = new Uint8Array(0);
+    const take = async n => { const all = new Uint8Array(n); for (let at = 0; at < n;) { if (!some.length) { const x = await from.read(); if (x.done) throw new Error(f + ' ends early'); some = x.value; } const k = Math.min(n - at, some.length); all.set(some.subarray(0, k), at); some = some.subarray(k); at += k; } return all; };
+    const list = JSON.parse(new TextDecoder().decode(await take(new DataView((await take(4)).buffer).getUint32(0, true)))), files = new Map(), tell = [];
+    for (const [name] of list) files.set(name, new Promise(ok => tell.push(ok)));
+    (async () => { for (let i = 0; i < list.length; ++i) tell[i]([list[i][1], await take(list[i][2])]); })().catch(() => tell.forEach(ok => ok(null)));
     setTimeout(() => { for (const k in data) if (data[k] === f) delete data[k]; delete opened[f]; }, 15000);
-    return files; }).catch(() => null));
+    return files; })().catch(() => null));
   if (typeof DecompressionStream === 'function') {
     ${JSON.stringify(first)}.forEach(open);
     window.fetch = async (what, how) => {
       const url = typeof what === 'string' || what instanceof URL ? new URL(what, document.baseURI).href.replace(/[?#].*/, '') : '', name = url.startsWith(base) ? url.slice(base.length) : '';
-      if (Object.hasOwn(data, name) && !(how && how.method && how.method !== 'GET')) { const files = await open(data[name]), hit = files && files.get(name); if (hit) return new Response(hit[1], { headers: { 'Content-Type': hit[0] } }); }
+      if (Object.hasOwn(data, name) && !(how && how.method && how.method !== 'GET')) { const files = await open(data[name]), hit = files && await files.get(name); if (files) files.delete(name); if (hit) return new Response(hit[1], { headers: { 'Content-Type': hit[0] } }); }
       return real(what, how); };
+    // the page has read what it starts with: what nobody asked for goes too
+    window.S88FinishPacks = () => { for (const k in data) delete data[k]; for (const k in opened) delete opened[k]; };
   } }
 </script>
 `;
@@ -112,18 +120,29 @@ export function bundle({ files, read, core, maps }) {
     const text = b.data.toString('utf8'), rows = lines[b.file] = b.rows;
     if (maps) { out.set(b.file + '.map', mapOf(b.file, text, rows)); b.data = Buffer.from(text + '//# sourceMappingURL=' + b.file + '.map\n'); }
     out.set(b.file, b.data); for (const f of b.files) scripts[name][f] = b.file; } };
-  join('core', core);
+  // what waits, without comments, and where each begins and how long it is (in characters that are one byte each)
+  createRequire(import.meta.url)(path.join(UI, 'later-index.js'));
+  const later = /** @type {any} */ (globalThis).S88LaterIndex, waits = new Set(later.files.map((/** @type {{ file: string }} */ f) => f.file));
+  let size = 0; const text = /** @type {Buffer[]} */ ([]), at = /** @type {Record<string, [number, number]>} */ ({});
+  for (const f of waits) { const own = Buffer.from(slim(read(f).toString('utf8'), path.basename(f))), end = Buffer.from('\n;\n'); at[f] = [size, own.length]; text.push(own, end); size += own.length + end.length; }
+  out.set('parts.js', Buffer.concat(text));
+  const known = read('later-index.js').toString('utf8'), told = known.replace(/\nfiles: \[\n/, () => '\npack: ' + JSON.stringify({ file: 'parts.js', size, at }) + ',\nfiles: [\n');
+  if (told === known) throw new Error('ui/later-index.js is not of the known shape');
+  out.set('later-index.js', Buffer.from(told));
+  const now = (/** @type {string} */ f) => out.get(f) ?? read(f);
+  for (const b of joinScripts('later', ['later-index.js', 'later.js'], now)) { (scripts.later ||= {}); lines[b.file] = b.rows; out.set(b.file, b.data); for (const f of b.files) scripts.later[f] = b.file; }
+  join('core', core.filter(f => !waits.has(f)));
   for (const [name, wants] of Object.entries(PACKS)) out.set('pack-' + name + '.bin', pack(files.filter(f => wants.test(f)).map(f => [f, read(f)])));
   for (const [page, p] of Object.entries(PAGES)) {
     let html = read(page).toString('utf8');
     if (!LOAD.test(html)) throw new Error(page + ' has no script loader of the known shape');
-    let mine = scripts.core;
+    let mine = { ...scripts.later, ...scripts.core };
     if (p.js) {
       // (the Studio and a room list every script they load; the other pages load the core's, then those they name)
-      const all = p.js === 'studio' || p.js === 'room', list = (all ? /const (?:CORE|DRAWN) = \[([\s\S]*?)\];/ : /\.concat\(('[^)]*)\)/).exec(html);
-      const named = list ? [...list[1].matchAll(/'([\w./-]+\.m?js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [], lost = named.filter(f => !have.has(f));
+      const all = p.js === 'studio' || p.js === 'room', list = /const (?:CORE|DRAWN) = \[([\s\S]*?)\];/.exec(html);
+      const named = all ? list ? [...list[1].matchAll(/'([\w./-]+\.m?js)(?:\?v=\w+)?'/g)].map(m => m[1]) : [] : JSON.parse(read('page.json').toString('utf8')).files.filter((/** @type {string} */ f) => !waits.has(f)), lost = named.filter((/** @type {string} */ f) => !have.has(f));
       if (!named.length || lost.length) throw new Error(page + (lost.length ? ' loads ' + lost.join(', ') + ', not in ui/' : ' has no list of scripts'));
-      join(p.js, all ? named : named.filter(f => !core.includes(f))); mine = all ? scripts[p.js] : { ...scripts.core, ...scripts[p.js] };
+      join(p.js, all ? named : named.filter((/** @type {string} */ f) => !core.includes(f))); mine = all ? scripts[p.js] : { ...mine, ...scripts[p.js] };
     }
     const css = /** @type {string[]} */ ([]);
     html = html.replace(/<link rel="stylesheet" href="([\w./-]+\.css)(?:\?v=\w+)?">\n?/g, (_, f) => { css.push(f); return css.length === 1 ? '<!-- styles -->' : ''; });

@@ -175,8 +175,7 @@ assert.equal(M.song.tracks[0].extPlugins.length, 0);
 // 3. Registration checks
 const roomsJs = read('ui/rooms.js');
 assert.match(roomsJs, /\bio:\s*\{\s*get name\(\) \{ return msg\('rooms-io'\); \},\s*files:\s*\['room-io\.js'\]\s*\}/, 'room-io.js registered in ui/rooms.js');
-const indexHtml = read('ui/index.html');
-assert.match(indexHtml, /'daw-plugins\.js'/, 'daw-plugins.js registered in ui/index.html');
+assert.ok(JSON.parse(read('ui/page.json')).files.includes('daw-plugins.js'), 'daw-plugins.js registered in ui/page.json');
 assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(UI, 'room-io.css')) && fs.existsSync(path.join(UI, 'daw-plugins.js')));
 
 console.log('io-matrix & hosted plugins UI commands: ALL PASSED');

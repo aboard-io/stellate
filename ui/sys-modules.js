@@ -366,7 +366,7 @@ function buildCatalog(sources) {
       uid: 'aging:' + ls.id,
       cat: 'samples',
       kind: 'aging',
-      units: (((window.S88App || {}).AGING || []).find(x => x.id === ls.id) || {}).units,
+      get units() { return (((window.S88App || {}).AGING || []).find(x => x.id === ls.id) || {}).units; },
       id: ls.id,
       name: (AGING_CHAINS.find(x => x.id === ls.id) || ls).title, title: msg('sys-aging',{name:String(ls.title || ls.id).toUpperCase()}),
       badge: 'AGING',

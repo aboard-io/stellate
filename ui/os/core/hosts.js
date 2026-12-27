@@ -20,16 +20,18 @@ const SLOTS = 12, PLAYS = ['glide', 'glideMode', 'keep', 'priority', 'again', 'v
 /** @type {Map<string, any>} */ const defs = new Map();
 /** an instrument declared: { id, title, about, v, face, in: { notes, audio }, parts (0: the track's own voice), latency, fresh(), build(host, ctx), params(state), set(state, key, v), slots, presets() } */
 const define = (/** @type {any} */ d) => { defs.set(d.id, Object.assign({ v: 1, latency: 0, in: { notes: true, audio: false }, parts: 0, slots: [], presets: () => [] }, d)); return defs.get(d.id); };
-const get = (/** @type {string} */ id) => defs.get(id) || null;
+// (an instrument whose file waits is known by its id, and its file run when it is asked for: ui/later.js)
+const later = /** @type {any} */ (root).S88Later, known = (/** @type {string} */ id) => defs.has(id) || !!later?.knows('hosts', id);
+const get = (/** @type {string} */ id) => { if (!defs.has(id)) later?.bring('hosts', id); return defs.get(id) || null; };
 
 /** the instrument track T has: { kind: 'rack' | 'studio', id, def, name, design, table, host }, or null @param {any} song @param {number} t */
 const at = (song, t) => {
   const tr = song && song.tracks && song.tracks[t]; if (!tr) return null;
-  const h = tr.host; if (h && h.id !== 'rack' && defs.has(h.id)) return { kind: 'studio', id: h.id, def: defs.get(h.id), name: h.name || defs.get(h.id).title, host: h };
-  const dm = D() && D().of(tr); if (dm) return { kind: 'drums', id: 'drums', def: defs.get('drums'), name: dm.name, machine: dm, host: h || null, ...(TR().holder(song, t) ? TR().kept(song, t).at : {}) }; // (DESIGN: the rack round it)
+  const h = tr.host; if (h && h.id !== 'rack' && known(h.id)) { const def = get(h.id); return { kind: 'studio', id: h.id, def, name: h.name || def.title, host: h }; };
+  const dm = D() && D().of(tr); if (dm) return { kind: 'drums', id: 'drums', def: get('drums'), name: dm.name, machine: dm, host: h || null, ...(TR().holder(song, t) ? TR().kept(song, t).at : {}) }; // (DESIGN: the rack round it)
   const k = R() && R().rackAt(song, t); if (!k) return null;
   const e = song.micro[k.design], name = e.name;
-  return { kind: 'rack', id: 'rack', def: defs.get('rack'), name, host: h || null, ...k };
+  return { kind: 'rack', id: 'rack', def: get('rack'), name, host: h || null, ...k };
 };
 
 // ======================================================================= putting one on a track, and changing it
@@ -405,7 +407,7 @@ const slotNames = (song, t) => {
 };
 
 // ======================================================================= the song as the engine plays it
-const hosted = (/** @type {any} */ song) => !!(song && Array.isArray(song.tracks) && song.tracks.some((/** @type {any} */ t) => t && t.host && defs.has(t.host.id) && defs.get(t.host.id).build));
+const hosted = (/** @type {any} */ song) => !!(song && Array.isArray(song.tracks) && song.tracks.some((/** @type {any} */ t) => t && t.host && known(t.host.id) && get(t.host.id).build));
 const DEFAULT_LEVEL = 80;
 /** what was made of each track when the song was last expanded: [{ t, parts: [{ i, key }], short, note }] @type {Map<number, any>} */ let last = new Map();
 const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
@@ -489,7 +491,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
   const out = { ...song, tracks: song.tracks.slice(), scenes: (song.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: Array.from({ length: n }, (_, i) => (s.pats || [])[i] ?? -1) })) };
   const list = (/** @type {string} */ k) => { if (out[k] === song[k]) out[k] = (song[k] || []).slice(); return out[k]; };
   song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
-    const h = tr && tr.host, d = h && defs.get(h.id); if (!d || !d.build) return;
+    const h = tr && tr.host, d = h && get(h.id); if (!d || !d.build) return;
     const room = list('groups').length < maxG, b = d.build(h.state, { song, t, bus: room, notes: h.notes, E: root.S88Edits }), take = b.tracks.slice(0, 1 + max - out.tracks.length);
     const idx = take.map((/** @type {any} */ _, /** @type {number} */ k) => (k ? out.tracks.length + k - 1 : t));
     // its programs and its wave sets into the song's lists, found again where they are already there
@@ -615,7 +617,7 @@ const read = async src => {
   const s = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const r = await root.S88Spl.run(src, { song: () => ({}), here: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null }, s);
   if (!r.ok) return { error: 'Line ' + r.line + ': ' + r.error }; const d = s.vars.get('instrument');
-  if (!d || !defs.has(d.id)) return { error: 'There is no instrument in this script' };
+  if (!d || !known(d.id)) return { error: 'There is no instrument in this script' };
   const error = checkFace(d.graph, d.name);
   return error ? { error } : { data: clone(d) };
 };
@@ -779,7 +781,7 @@ function store(/** @type {any[]} */ list) {
 root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, saveState, forget, SLOTS,
-  rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps,
+  rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, get, at, mountOps,
   takeOffOps, stateOps, soundOps, brought, params, assignOps, releaseOps, setOps, fromNorm,
   LANE_STEP, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps

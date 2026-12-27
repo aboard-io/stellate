@@ -194,8 +194,8 @@ A.designPatchIssue=(parsed,hints)=>{
   }
   return null;
 };
-// The generated SPL catalog fills these in @patch order after Design loads.
-const FACTORY = A.DESIGN_FACTORY = /** @type {S88AppApi['DESIGN_FACTORY']} */ ([]);
+// The generated SPL catalog has these in @patch order.
+const FACTORY = A.DESIGN_FACTORY = /** @type {S88AppApi['DESIGN_FACTORY']} */ (A.splPatches);
 /** @param {string} name */
 function insertProgram(name) {
   return MC.PORTED?.[name];

@@ -1,0 +1,17 @@
+// STELLATE 88 core: what is in force from the start for files that wait until they are used (ui/later.js). A file's rule of the song,
+// or its answer to the engine, holds whether or not the file has run: here is the least that says it may have something to do,
+// and only then is it asked, which runs it.
+(function () {
+'use strict';
+const M = /** @type {any} */ (window.S88), A = /** @type {any} */ (window.S88App), Doc = window.S88Doc, Host = window.S88Host;
+// ---- the tape table (os/app/tape-table.js): nothing on it stands in anything else, and a take kept is in the song
+Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
+Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable ? A.tapeRule(was, is) : null));
+M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };
+// ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces
+const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));
+for (let i = 0; i < 3; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));
+// ---- the looper (os/app/looper.js): its loops are the song's, and its trim is this machine's
+M.onLoops = () => { if (M.song?.loops?.length || M.looper?.loops?.some((/** @type {any} */ l) => l.media > 0)) A.loopsHeard(); };
+if (M.ready && !M.plugin) M.ready.then(() => { try { if (typeof localStorage !== 'undefined' && localStorage.getItem('s88.looper')) A.loopTrim(); } catch (e) { /* none kept */ } }).catch(() => {});
+})();

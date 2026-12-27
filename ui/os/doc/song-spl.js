@@ -178,11 +178,12 @@ const bars = (/** @type {any[]} */ notes, /** @type {string} */ kind, /** @type 
   return out + pad + ']';
 };
 
-/** the language's own words, which no name or bare key may be (core/spl.js gives them) @type {string[]} */
-X.reserved = [];
+/** the language's own words, which no name or bare key may be (core/spl.js has them) @type {string[] | null} */
+X.reserved = null;
+const reserved = () => X.reserved || (X.reserved = [...(window.S88Spl?.KEYWORDS || []), ...(window.S88Spl?.FUNCS || [])]);
 /** a song as a script @param {any} song @param {{ about?: string }} [o] @returns {string} */
 X.write = (song, o = {}) => {
-  words = new Set(X.reserved);
+  words = new Set(reserved());
   const s = S.migrate(song), used = new Set(['data']), out = /** @type {string[]} */ ([]);
   const name = (/** @type {string} */ from, /** @type {string} */ or) => {
     let n = String(from || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || or; if (!/^[a-z]/.test(n)) n = or + '_' + n;
@@ -248,7 +249,7 @@ X.plain = (/** @type {any} */ song) => {
   return f;
 };
 /** any value as SPL writes it (an instrument's preset: os/core/hosts.js) */
-X.value = (/** @type {any} */ v, used = 0) => { words = new Set(X.reserved); return text(v, '', used); };
+X.value = (/** @type {any} */ v, used = 0) => { words = new Set(reserved()); return text(v, '', used); };
 /** whether a script needs nothing of the machine but song.put (the Studio runs it itself) */
 X.alone = (/** @type {string} */ src) => !/^\s*(use\s|(?!song\.put\b)[a-z][a-zA-Z0-9]*\.[a-zA-Z]+(?!\s*=[^=])(\s|$))/m.test(String(src).replace(/#.*$/gm, ''))
   && /^\s*song\.put\b/m.test(src);

@@ -233,10 +233,9 @@ test('SIN8 LUT, paletteRGBA, black index, and packUniforms match Pix/vse88.wasm'
 
 // 5. encoder.js hardwareAcceleration: 'prefer-hardware' negotiation & fallbacks.
 async function runEncoderTest(name, opts) {
-  let registered = null;
   const configured = [];
   const asked = [];
-  const mockHost = { use(api) { registered = api; } };
+  const mockHost = {};
   const fakeWindow = {
     S88Host: mockHost,
     S88Mkv: { webm: (v, a) => v.codec === 'V_VP9' && a.codec === 'A_OPUS', mux: () => new Uint8Array([1, 2, 3]), opusHead: () => new Uint8Array(19) },
@@ -266,8 +265,7 @@ async function runEncoderTest(name, opts) {
   globalThis.document = { createElement: () => ({}) };
   try {
     loadUI('os/host/encoder.js');
-    assert.ok(registered && registered.encoder);
-    const enc = await registered.encoder({ w: 320, h: 200, fps: 30, rate: 48000 });
+    const enc = await fakeWindow.S88Encoder.open({ w: 320, h: 200, fps: 30, rate: 48000 });
     assert.equal(enc.why, undefined, enc.why);
     opts.verify({ enc, asked, configured });
   } finally {

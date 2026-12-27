@@ -809,6 +809,7 @@ interface S88AppApi {
   aud: { on: boolean; kind: number; where: string; gen: number; timers: ReturnType<typeof setTimeout>[]; held: [number, number, number][] };
   audPhrase(t: number, kind?: number): { len: number; notes: { s: number; n: number; v: number; l: number }[] };
   auditionLoop(on: boolean): void;
+  /** what else is heard from a page of its own; watch: each frame */ auditions: { stop(): boolean; on(): boolean; watch(): void }[];
   auditionStop(hush?: boolean): boolean;
   auditioning(): boolean;
   auditionWatch(): void;

@@ -16,7 +16,7 @@ import { loadList, packages } from './os_files.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
 const ENV = new Set(['S88Blitter', 'S88L10n', 'S88Trouble', 'S88Engine', 'S88Probe', 'S88Takes', 'S88SheetsWork',
-  'S88SynthbookEar', 'S88SoundKinds', 'S88Audition', 'S88Surface', 'S88Faults', 'S88Files']); // (what is said of a fault, and the page's files, in every page and not in node; ui/script.html, the tests; the Synth Book's page and what it listens with; the page's own takes and tests/headless.js's sums, asked for only where they are)
+  'S88SynthbookEar', 'S88SoundKinds', 'S88Audition', 'S88Surface', 'S88Faults', 'S88Files', 'S88Later', 'S88Encoder']); // (what is said of a fault, and the page's files, in every page and not in node; ui/script.html, the tests; the Synth Book's page and what it listens with; the page's own takes and tests/headless.js's sums, asked for only where they are)
 const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));
 const fileOf = (p, f) => path.join(OS, p.dir, f);
 const rel = f => path.relative(UI, f).split(path.sep).join('/');
@@ -57,7 +57,9 @@ const check = () => {
         if (ENV.has(g)) continue;
         const from = definer.get(g);
         if (!from) { if (!/^S88[A-Z][a-z]+Api$/.test(g)) errors.push(rel(fileOf(p, f)) + ' uses ' + g + ', which no package defines'); continue; }
-        if (from !== p.name && !p.uses.includes(from)) errors.push(rel(fileOf(p, f)) + ' (' + p.name + ') uses ' + g + ' from ' + from + ', which ' + p.name + ' does not name in "uses"');
+        // (window.S88Spl?.WORDS, and nothing more: it is asked for where it is there, and done without where it is not)
+        const needs = [...src.matchAll(new RegExp('\\b' + g + '\\b(?!\\?\\.)', 'g'))].some(m => !new RegExp('\\b' + g + '\\?\\.').test(src) || !/[?&]\s*(?:window|root)\.$/.test(src.slice(Math.max(0, m.index - 24), m.index)));
+        if (needs && from !== p.name && !p.uses.includes(from)) errors.push(rel(fileOf(p, f)) + ' (' + p.name + ') uses ' + g + ' from ' + from + ', which ' + p.name + ' does not name in "uses"');
       }
     }
   }

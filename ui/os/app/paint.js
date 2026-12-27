@@ -26,10 +26,8 @@ PT.FRAME_BYTES = PT.W * PT.H;
 // other button draws in bg); brush: a built-in brush (BRUSHES), -1 the one picked up; mode: the draw mode; opt: each
 // tool's own settings (opt[key])
 /** @type {PaintUi} */
-const SHAPE = { slot: 0, frame: 0, tool: 'DRAW', fg: 1, bg: 0, brush: 1, mode: 0, opt: {} };
-St.SHAPE.paint = SHAPE;
+const SHAPE = /** @type {any} */ (St.SHAPE).paint; // (os/core/state.js)
 const fresh = () => /** @type {PaintUi} */ (JSON.parse(JSON.stringify(SHAPE)));
-if (!U.paint) U.paint = fresh();
 PT.ui = () => U.paint || (U.paint = fresh());
 const clamp = Host.clamp;
 // ======================================================================= the palette a new picture starts with

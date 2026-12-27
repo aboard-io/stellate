@@ -49,7 +49,7 @@ A.loopsWanted = () => {
   });
   return out;
 };
-M.onLoops = () => {
+/** @type {any} */ (A).loopsHeard = () => { // (each status: os/app/wakes.js)
   if (!M.song || !M.onEngineOps) return;
   const want = A.loopsWanted(), have = M.song.loops || [];
   if (want.length === have.length && want.every((e, i) => norm(e) === norm(have[i]))) return;
@@ -58,7 +58,7 @@ M.onLoops = () => {
 // the trim is this machine's (a browser keeps it; the plugin's state, the engine's)
 const KEY = 's88.looper';
 const store = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } })();
-if (M.ready && !M.plugin) M.ready.then(() => { try { const j = store && JSON.parse(store.getItem(KEY) || 'null'); if (j && typeof j.trim === 'number' && j.trim) M.loopIo({ trim: j.trim }); } catch (e) { /* none kept */ } }).catch(() => {});
+/** @type {any} */ (A).loopTrim = () => { try { const j = store && JSON.parse(store.getItem(KEY) || 'null'); if (j && typeof j.trim === 'number' && j.trim) M.loopIo({ trim: j.trim }); } catch (e) { /* none kept */ } }; // (once the engine is there: os/app/wakes.js)
 
 // The send belongs to the track so it follows reordering. A zeroed column
 // stays internal until explicitly disconnected. Never fall back to the mic.

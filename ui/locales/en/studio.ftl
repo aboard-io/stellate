@@ -891,6 +891,8 @@ export-written-as = Written as
 # A command of the program broke, by the program's own mistake. name is the command, such as Quantise.
 fault-command = A fault stopped { $name }. Your song is unchanged.
 fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
+# Something that the user pressed is in a file that the page fetches when it is first used, and the file did not come.
+fault-part = That part of the app did not load. Check the connection, then try again.
 fault-copied = { $count ->
     [one] One fault copied.
    *[other] { $count } faults copied.

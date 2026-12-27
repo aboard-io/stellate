@@ -31,6 +31,8 @@ async function load(g, files = []) {
     need('atlas-parts.mjs', ...files, 'library-song.js', 'library-source.js',
       'library-preview.js', 'lib/atlas/look.css', 'library-view.css')
   ]);
+  // (the list is on screen by now: what makes its pictures is run a piece at a time, so that no key waits)
+  await W.S88Later?.gently(['os/core/micro-pix.js', 'os/core/micro-pictures.js', 'os/app/spl-catalog.js', 'os/app/video.js', 'os/app/art.js', 'chapter.js']);
   W.S88App.vid.setLibrary(films);
   W.S88App.art.setPhotos(photos);
   const docs = g.index || [];

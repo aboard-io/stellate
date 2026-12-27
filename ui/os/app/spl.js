@@ -37,12 +37,13 @@ const notNumber = (id, a) => {
   return [id + ': value is ' + JSON.stringify(a.value) + ', not a number' + reach];
 };
 // the host the language is given: the commands as the page runs them (confirmed: the script is the answer), the song
+/** @type {ReturnType<S88SplApi['commandCheck']> | null} */ let checked = null;
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
   song: () => M.song,
   suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
-  inspect: P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([key]) => key) : null, () => A.splCommands()),
+  inspect: (id, keys) => (checked ||= P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([key]) => key) : null, () => A.splCommands()))(id, keys),
   check: (id, args) => {
     if (id==='loss.set' && typeof args.key==='string') {
       const error=A.lossIssue(args.key,args.value);

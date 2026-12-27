@@ -8,14 +8,15 @@
 (async () => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
   for (const f of ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js']) await load('lib/l10n/' + f); // (the commands' own words)
-  await load('music-labels.js'); await load('model.js'); await load('midi-io.js'); await load('sound-carry.js'); await load('web-backend.js'); await load('bridge.js');
+  await load('later-index.js'); await load('later.js');
   const built = null; /* @FILES */
   const man = built || await (await fetch('os/packages.json')).json();
-  const files = built ? built.os : man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
-  await Promise.all(files.map(load));
-  await Promise.all(['export-core.js','song-automation.js','export-page.js'].map(load));
+  const files = (built ? built.os : window.S88Later.list(man)).concat('export-core.js', 'song-automation.js', 'export-page.js');
+  window.S88Later.open({ files }); // (those that wait are run when a command wants them: ui/later.js)
+  await load('music-labels.js'); await load('model.js'); await load('midi-io.js'); await load('sound-carry.js'); await load('web-backend.js'); await load('bridge.js');
+  await Promise.all(files.filter(f => !window.S88Later.waits(f)).map(load));
   await window.S88App.ready();
-  window.S88ScriptReady = true;
+  window.S88ScriptReady = true; window.S88FinishPacks?.();
 })().catch(e => { window.S88ScriptError = String(e && e.message || e); window.S88Faults.error('the hidden page for scripts did not start', e); });
 </script>
 </body>

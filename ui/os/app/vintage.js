@@ -14,7 +14,7 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const clamp = Host.clamp;
 
 // ======================================================================= the MSEG (section 64)
-M.MSEG_MAX = 16;
+M.MSEG_MAX = 16; // (the schema's too: os/doc/schema.js)
 A.MSEG_LOOPS = ['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'];
 /** the point each envelope has picked (where + k: 'op0', 'menv0', 'morph2') @type {Record<string, number>} */
 const picked = {};
