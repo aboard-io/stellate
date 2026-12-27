@@ -1,0 +1,16 @@
+/* The room of the four unruly sequencers (ui/unruly.js): what one does first, the picture, what is in the hand, the settings */
+.un { display: grid; gap: 12px; padding: 12px; max-width: 1080px; margin: 0 auto; }
+.un .pl-b, .un .pl-pick { min-height: var(--tap); }
+.un-top, .un-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.un .un-go.un-go { background: #1d2126; color: #fff; box-shadow: none; min-width: 90px; } .un .un-go.un-go:hover { background: #3a4048; }
+.un-pick { display: inline-flex; align-items: center; gap: 6px; } .un-pick > span { color: var(--pl-soft); font-weight: 600; } .un-pick select { max-width: 186px; }
+.un-from { min-width: 66px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.un-stage { border-radius: 6px; overflow: hidden; }
+.un-pic { display: block; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.un-pic:focus-visible { outline: 3px solid var(--pl-ink); outline-offset: -3px; }
+.un-line { margin: 0; min-height: 42px; font-size: 15px; line-height: 21px; }
+.un-hand { min-height: var(--tap); } .un-hand > b { min-width: 90px; }
+.un-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.un h3 { margin: 6px 0 0; font-size: 16px; }
+.un-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 12px; }
+@media (max-width: 600px) { .un-pic { margin: 0; } .un-sets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .un .un-go, .un .un-keep { flex: 1 1 90px; } .un .un-keep { order: 1; } .un-pick { flex: 1 1 40%; min-width: 0; flex-direction: column; align-items: stretch; gap: 3px; } .un-pick select { max-width: none; width: 100%; } .un-hand .un-pick { flex: 1 1 90px; } }

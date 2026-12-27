@@ -765,6 +765,7 @@ private:
     void moveHand(Voice& v, const Patch& P, double from, bool plucked);
     void strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide);
     static int keyAt(const Voice& v, const Patch& P); // (its place in the stack)
+    static double overKey(const Voice& v); // (unit::Block::over)
     static int keyOf(const Voice& v, const Patch& P); // of the keys held on a one-voice track, the one that sounds (Patch::priority)
     void retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide); // a legato note or a slide on a sounding voice
     void release(Voice& v, bool fast);

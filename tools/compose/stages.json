@@ -16,6 +16,14 @@
       "guest": "tools/compose/song-guest.cjs",
       "ask": "You are a producer at a new music program. Turn its eight-bar loop into a whole song of 48 to 72 bars, with parts that have names, tracks that rest where it helps, and a change into each chorus. Then change your mind: move one part, and make another twice as long. Use the hand first, as at the screen, and commands where it can't."
     },
+    "unruly": {
+      "jobs": "Get bars you can use from a pond, a beach, a cloth and a proof; move one thing and get what moving it promises",
+      "play": ["tools/compose/unruly.cjs"]
+    },
+    "sextant": {
+      "jobs": "Get a good new sound in ten seconds; make it brighter, longer, further away; lay a tine over a soft body",
+      "play": ["tools/compose/sextant.cjs"]
+    },
     "automation": {
       "jobs": "Open a filter over eight bars, then draw it again differently",
       "play": ["tools/compose/automation.cjs"],

@@ -1,0 +1,12 @@
+# TRIPHAMMER GONG: Slow blows, the two far apart and bent, and seconds to fall.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/triphammer-gong.spl
+# @icon T_OSC
+# @title Triphammer Gong
+# @about It takes its time.
+use "monos"
+
+track.select t=1
+triphammer(rack("TRIPHAMMER GONG"), {clock: 0, cams: 3, force1: 1, force2: 0, force3: 0.6, force4: 0, freq1: 7, freq2: 16.3, fm: 0.6, vol1: 0.5, vol2: 0.8, slowly: 1, env1: -0.02, env2: 0, pitch_decay: 2, cutoff: 900, filter_env: 0.35, filter_decay: 1.6, decay: 3.4, noise: 0.05, pitch3: -5})
+patch.value key="gain" value=-3.80
+pattern.len value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

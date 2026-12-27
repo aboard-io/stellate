@@ -1,0 +1,117 @@
+{
+  "id": "synth/analog/promenade",
+  "title": "Promenade",
+  "sentence": "One plain oscillator to a key, and a chorus that does the rest.",
+  "sound": "page:promenade",
+  "chain": {
+    "makes": "One oscillator for each of six keys, and a square wave an octave under it.",
+    "shapes": "A filter that closes steeply and can sing. One envelope works it.",
+    "stands": "Two late copies walk to and fro on either side, and sharpen and flatten as they go."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C4"
+    ],
+    "how": "Held chords, both hands, not many notes. Let the walkers do the moving."
+  },
+  "question": "When nobody walks, how much is left?",
+  "defines": [
+    {
+      "what": "Company",
+      "listen": "It is wide, and slowly turns. Two copies of the same sound follow it, a few thousandths of a second behind.",
+      "on": "stands",
+      "remove": {
+        "walkers": 0
+      },
+      "then": "It stands alone, in the middle, and is suddenly small.",
+      "measure": {
+        "name": "width",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A square underneath",
+      "listen": "An octave down there is a hollow note, made by halving the first. It fills in for a second oscillator.",
+      "on": "makes",
+      "remove": {
+        "sub": 0
+      },
+      "then": "The ground goes, and a thin saw is left in the air.",
+      "measure": {
+        "name": "partial",
+        "of": 0.5,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A half-shut window",
+      "listen": "The buzz of the saw is behind glass. The filter rests in the middle of the sound, and each key lifts it a little.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 0,
+        "fEnv": 0
+      },
+      "then": "The window is shut. You can tell that somebody is playing next door.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Running",
+      "say": "They walk eight times a second, and everyone is seasick.",
+      "set": {
+        "pace": 1,
+        "stride": 0.7
+      }
+    },
+    {
+      "name": "Far behind",
+      "say": "The walkers are so late that you hear them arrive.",
+      "set": {
+        "late": 1
+      }
+    },
+    {
+      "name": "A whistle",
+      "say": "The filter sings a note of its own.",
+      "set": {
+        "res": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/juno60",
+      "why": "the same thrift, from another maker"
+    },
+    {
+      "to": "synth/analog/solina",
+      "why": "three walkers, and an organ in place of a synthesizer"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It follows the Korg Polysix of 1981: six voices of one oscillator with a sub-oscillator, and a chorus, a phaser or an ensemble to make up for the second.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "The Synth Source",
+        "title": "Behringer Polyeight",
+        "year": 2026,
+        "where": "thesynthsource.com"
+      }
+    ],
+    "inferred": "The source was read in a search extract, not in full, and the year given is the year we read it. How late the walkers are and how far they go was chosen by us, and so were the filter and its drive. The drawing is ours."
+  }
+}

@@ -1,0 +1,12 @@
+# BASEMENT STILTS: An octave up with the sub two below: the middle left out.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-stilts.spl
+# @icon T_OSC
+# @title Basement Stilts
+# @about High and low, and nobody between.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT STILTS"), {range: 2, saw: 0.8, sub: 0.8, sub_shape: 1, cutoff: 1300, resonance: 0.5, env: 0.38, decay: 0.26, sustain: 0.1, release: 0.12})
+patch.value key="gain" value=4.00
+pattern.len value=16
+note.add notes=acid(48, "0 12 0 7 . 0 10 0 0 12 0 5 . 3 0 7")

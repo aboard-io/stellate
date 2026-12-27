@@ -1,0 +1,12 @@
+# TURNSTILE GLIDE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-glide.spl
+# @icon T_OSC
+# @title Turnstile Glide
+# @about Four go to four new places, at one speed.
+use "classics"
+
+track.select t=1
+turnstile(rack("TURNSTILE GLIDE"), {glide: 0.62, octave1: 2, octave2: 2, octave3: 2, octave4: 2, wave1: 2, wave4: 2, cutoff: 1100, emphasis: 0.18, contour: 0.1, again: 0, loud_sustain: 1, loud_let_go: 0.9, unwell: 0.6})
+patch.value key="gain" value=-3.30
+pattern.len value=32
+note.add notes=chords(48, [[0, 8, [-12, 0, 3, 7]], [8, 8, [-14, -2, 5, 10]], [16, 8, [-9, 3, 7, 15]], [24, 8, [-17, -1, 7, 14]]])

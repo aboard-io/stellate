@@ -1,0 +1,168 @@
+# KITS: THE DRUM MACHINES of docs/CLONES.md, each pad one circuit (src/stellate88/DrumsMore.cpp). As machines.spl, whose notes
+# stand for these too; two more numbers here: bend (how far the pitch falls, how full a coil is driven, how far the metal is
+# pulled apart) and grit (the click of the stick, the bits left out)
+use "presets"
+let presets = []
+
+def drum(name, wave, note, o)
+  let q = fill({fine: 0, pos: 63.5, snap: 50, d: 400, bend: 0, grit: 0, level: 100, pan: 0, choke: 0, drive: 0, accent: 60}, o)
+  return {name: name, note: note, choke: q.choke, drive: q.drive, accent: q.accent,
+    strip: {level: q.level, pan: q.pan, sends: [0, 0, 0], sendPre: [0, 0, 0]},
+    ops: [{type: "DRUM", wave: wave, fine: q.fine, pos: q.pos, posY: q.bend, posZ: q.grit, snap: q.snap, fixed: 1, keytrack: 0, vel: 70, env: {a: 0, d: q.d, s: 0, r: 200}}]}
+end
+
+def part(pads, k)
+  if has(pads, k)
+    return pads[k]
+  end
+  return {}
+end
+
+# O.ALL, if it is given, is what every voice changes; a voice's own comes after it
+def machine(name, about, voices, o)
+  let pads = []
+  let names = []
+  for v in voices
+    push(pads, drum(v.name, v.wave, v.note, fill(fill(v.own, part(o, "ALL")), part(o, v.id))))
+    push(names, v.name)
+  end
+  return kit({name: name, cat: "Drums", group: "Drum machine", about: about, pads: names, kit: pads})
+end
+
+# ---- MAYFLY: the small one on batteries. Its clap is the larger one's circuit
+let mayfly = [
+  {id: "KICK", name: "KICK", wave: 21, note: 36, own: {level: 116}},
+  {id: "SNARE", name: "SNARE", wave: 22, note: 38, own: {}},
+  {id: "CLAP", name: "CLAP", wave: 7, note: 39, own: {level: 90, d: 320}},
+  {id: "HAT", name: "CLOSED HAT", wave: 24, note: 42, own: {choke: 1, level: 86}},
+  {id: "OPEN", name: "OPEN HAT", wave: 25, note: 46, own: {choke: 1, level: 84}},
+  {id: "LT", name: "LOW TOM", wave: 23, note: 45, own: {fine: -240, pan: -10}},
+  {id: "HT", name: "HIGH TOM", wave: 23, note: 50, own: {fine: 360, pan: 10}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 26, note: 49, own: {level: 88}},
+]
+push(presets, machine("Mayfly machine kit", "Eight small circuits as they left the shop: a neat kick, a papery snare, hats of six square waves.", mayfly, {}))
+push(presets, machine("Electro mayfly kit", "The kick longer and clicking, the snare all paper, the cymbal in front.", mayfly, {KICK: {d: 700, snap: 85, pos: 90}, SNARE: {snap: 82, pos: 95}, CYMBAL: {level: 104}, OPEN: {d: 520}, LT: {d: 640}, HT: {d: 640}}))
+push(presets, machine("Flat battery mayfly kit", "Everything a little low, a little short and a little tired.", mayfly, {ALL: {fine: -350, d: 270, pos: 35, accent: 20}, LT: {fine: -640}, HT: {fine: 10}}))
+push(presets, machine("Tight mayfly kit", "Ticks and taps, for hats in thirty-seconds.", mayfly, {ALL: {d: 200}, KICK: {d: 240, snap: 75}, HAT: {d: 150, pos: 95}}))
+push(presets, machine("Deep mayfly kit", "The kick an octave's worth heavier than its box, the metal held back.", mayfly, {KICK: {fine: -380, d: 1000, pos: 20, snap: 20, level: 122}, LT: {fine: -800, d: 900}, HT: {fine: -300, d: 800}, HAT: {level: 70}, OPEN: {level: 68}, CYMBAL: {level: 70}}))
+push(presets, machine("Tin mayfly kit", "Six oscillators pulled far apart: hats like cutlery.", mayfly, {HAT: {bend: 90, level: 94}, OPEN: {bend: 90, d: 560}, CYMBAL: {bend: 110, d: 620}, SNARE: {pos: 110, snap: 75}}))
+push(presets, machine("Close mayfly kit", "The metal tuned down an octave, almost a chord.", mayfly, {HAT: {fine: -1200, d: 480}, OPEN: {fine: -1200, d: 700}, CYMBAL: {fine: -1200, d: 900}, KICK: {pos: 30}}))
+push(presets, machine("Overloaded mayfly kit", "The small box into a big desk, and the desk complains.", mayfly, {ALL: {drive: 55}, KICK: {d: 620, drive: 75, snap: 70}, HAT: {level: 74}, OPEN: {level: 70}, CYMBAL: {level: 72}}))
+push(presets, machine("Soft mayfly kit", "Round and quiet, for playing under a voice.", mayfly, {ALL: {pos: 25, snap: 18, accent: 35}, KICK: {snap: 8, d: 480}, HAT: {level: 66}, OPEN: {level: 62}}))
+push(presets, machine("Tom mayfly kit", "The two toms long and tuned a fifth apart, and everything else making room.", mayfly, {LT: {fine: -500, d: 1060, level: 112, snap: 70}, HT: {fine: 202, d: 960, level: 110, snap: 70}, KICK: {d: 300}, SNARE: {d: 260}}))
+push(presets, machine("Paper mayfly kit", "Noise in front of every drum: brushes, nearly.", mayfly, {SNARE: {snap: 100, pos: 50, d: 620}, LT: {snap: 100, d: 520}, HT: {snap: 100, d: 520}, KICK: {snap: 0, pos: 10}, HAT: {snap: 100}, OPEN: {snap: 100}, CYMBAL: {snap: 100}}))
+push(presets, machine("Long mayfly kit", "Every decay all the way up.", mayfly, {ALL: {d: 1066}, HAT: {d: 620}, CLAP: {d: 800}}))
+
+# ---- SIDEBOARD: fourteen polite sounds in a wooden box
+let sideboard = [
+  {id: "KICK", name: "KICK", wave: 27, note: 36, own: {level: 116}},
+  {id: "SNARE", name: "SNARE", wave: 28, note: 38, own: {}},
+  {id: "TAMB", name: "TAMBOURINE", wave: 36, note: 54, own: {level: 78, pan: 16}},
+  {id: "HAT", name: "HAT", wave: 30, note: 42, own: {level: 80, pan: 8}},
+  {id: "METAL", name: "METAL BEAT", wave: 38, note: 80, own: {level: 72, pan: 8}},
+  {id: "CONGA", name: "LOW CONGA", wave: 35, note: 64, own: {fine: -1200, pan: -14}},
+  {id: "RIM", name: "RIM", wave: 29, note: 37, own: {level: 92}},
+  {id: "BELL", name: "COWBELL", wave: 34, note: 56, own: {level: 80, pan: -8}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 31, note: 49, own: {level: 80}},
+  {id: "LB", name: "LOW BONGO", wave: 35, note: 61, own: {pan: -8}},
+  {id: "HB", name: "HIGH BONGO", wave: 35, note: 60, own: {fine: 610, pan: 8}},
+  {id: "CLAVES", name: "CLAVES", wave: 33, note: 75, own: {level: 84, pan: -18}},
+  {id: "MARACAS", name: "MARACAS", wave: 32, note: 70, own: {level: 80, pan: 18}},
+  {id: "GUIRO", name: "GUIRO", wave: 37, note: 73, own: {level: 80, pan: -16}},
+]
+push(presets, machine("Sideboard machine kit", "Fourteen small sounds, as polite as the furniture they came in.", sideboard, {}))
+push(presets, machine("Night sideboard kit", "The slow one: a soft low kick, no edges, the metal beat a long way off.", sideboard, {KICK: {pos: 25, d: 620, snap: 10}, SNARE: {pos: 35, snap: 35, d: 340, level: 88}, METAL: {level: 56, pos: 30}, HAT: {level: 64, pos: 30}, CYMBAL: {level: 62}}))
+push(presets, machine("Organ loft kit", "Everything soft, as heard through the speaker of an organ.", sideboard, {ALL: {pos: 14, snap: 25, accent: 25}, KICK: {pos: 5, d: 520}}))
+push(presets, machine("Bright sideboard kit", "The lid up: tambourine, shaker and ticks in front.", sideboard, {ALL: {pos: 98}, SNARE: {snap: 78}, KICK: {pos: 95, snap: 80, d: 330}, TAMB: {level: 94}, MARACAS: {level: 92}}))
+push(presets, machine("Tiny sideboard kit", "A fifth up and half as long: the box shrunk in the wash.", sideboard, {ALL: {d: 210, fine: 700}, KICK: {fine: 400, d: 230}, CONGA: {fine: -500}, HB: {fine: 1200}}))
+push(presets, machine("Oak sideboard kit", "Heavier wood: kick, congas and bongos down and long.", sideboard, {KICK: {fine: -400, d: 900}, CONGA: {fine: -1200, d: 900, level: 110}, LB: {fine: -320, d: 760}, HB: {fine: 260, d: 760}, RIM: {fine: -500}, CLAVES: {fine: -500}, SNARE: {fine: -300}}))
+push(presets, machine("Tape sideboard kit", "Pushed on to tape, where the kick thickens and the ticks smear.", sideboard, {ALL: {drive: 45, pos: 52}, KICK: {drive: 65, d: 560}, HAT: {level: 68}, TAMB: {level: 66}}))
+push(presets, machine("Porch sideboard kit", "Hands and shakers only: the kick is a foot on a board.", sideboard, {KICK: {fine: 260, d: 210, pos: 40, snap: 70, level: 104}, SNARE: {snap: 95, d: 260, level: 84}, CONGA: {level: 112}, LB: {level: 112}, HB: {level: 112}, MARACAS: {level: 90}}))
+push(presets, machine("Scrape sideboard kit", "The guiro long and loud, and claves that ring.", sideboard, {GUIRO: {d: 900, level: 104, pos: 90}, CLAVES: {d: 760, level: 98}, BELL: {d: 640}, RIM: {d: 640}}))
+push(presets, machine("Brass sideboard kit", "The metal beat, the bell and the cymbal long, like a cabinet of trophies.", sideboard, {METAL: {d: 1060, level: 88}, BELL: {d: 900, level: 92}, CYMBAL: {d: 860, level: 92}, HAT: {d: 520}}))
+push(presets, machine("Dust sideboard kit", "Noise turned up in everything that has any.", sideboard, {SNARE: {snap: 100, d: 620, pos: 40}, HAT: {pos: 25, d: 620}, MARACAS: {snap: 0, d: 700, pos: 30}, TAMB: {snap: 100, pos: 30}, KICK: {snap: 0}}))
+push(presets, machine("Attic sideboard kit", "Tuned down a fourth and left with the dust sheets on.", sideboard, {ALL: {fine: -500, pos: 34}, CONGA: {fine: -1200}, HB: {fine: 100}, KICK: {fine: -300, pos: 16, d: 600}}))
+
+# ---- JACQUARD: coils and condensers
+let jacquard = [
+  {id: "KICK", name: "KICK", wave: 39, note: 36, own: {level: 116}},
+  {id: "SNARE", name: "SNARE", wave: 40, note: 38, own: {}},
+  {id: "BLOCK", name: "BLOCK", wave: 42, note: 77, own: {fine: -760, level: 88, pan: -12}},
+  {id: "HAT", name: "HAT", wave: 43, note: 42, own: {fine: 700, d: 300, level: 82, pan: 8}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 44, note: 49, own: {level: 84, pan: 8}},
+  {id: "LT", name: "LOW TOM", wave: 41, note: 45, own: {fine: -480, pan: -12}},
+  {id: "CLAVES", name: "CLAVES", wave: 42, note: 75, own: {fine: 640, level: 84, pan: 14}},
+  {id: "BELL", name: "BELL", wave: 45, note: 56, own: {level: 78, pan: -8}},
+  {id: "HT", name: "HIGH TOM", wave: 41, note: 50, own: {fine: 240, pan: 12}},
+  {id: "LB", name: "LOW BONGO", wave: 41, note: 61, own: {fine: 1000, d: 260, pan: -16}},
+  {id: "HB", name: "HIGH BONGO", wave: 41, note: 60, own: {fine: 1200, d: 180, bend: 40, pan: 16}},
+  {id: "MARACAS", name: "MARACAS", wave: 43, note: 70, own: {snap: 10, level: 80, pan: 18}},
+]
+push(presets, machine("Jacquard machine kit", "Twelve sounds of coils and condensers: round, a little nasal, never quite in the same room.", jacquard, {}))
+push(presets, machine("Full coil jacquard kit", "The coils driven until they fill: every drum starts sharp and settles.", jacquard, {ALL: {bend: 100}, HAT: {bend: 0}, CYMBAL: {bend: 0}, MARACAS: {bend: 0}, BELL: {bend: 0}, KICK: {bend: 118, d: 620}}))
+push(presets, machine("Velvet jacquard kit", "Dark and short, the loom under a blanket.", jacquard, {ALL: {pos: 22, snap: 20, d: 300}, KICK: {d: 420, pos: 15}}))
+push(presets, machine("Silk jacquard kit", "Thin and bright: cymbal, hat and maracas in front.", jacquard, {ALL: {pos: 100}, CYMBAL: {level: 98, d: 620}, HAT: {level: 96}, MARACAS: {level: 94}, KICK: {level: 100, d: 280}}))
+push(presets, machine("Canvas jacquard kit", "Low, heavy and slack.", jacquard, {KICK: {fine: -420, d: 900}, SNARE: {fine: -380, d: 560}, LT: {fine: -980, d: 860}, HT: {fine: -200, d: 760}, LB: {fine: 500, d: 420}, HB: {fine: 900, d: 340}, BLOCK: {fine: -1200}}))
+push(presets, machine("Wooden loom kit", "Blocks and claves in front, the drums only a floor for them.", jacquard, {BLOCK: {d: 760, level: 108}, CLAVES: {d: 760, level: 104}, LB: {level: 108}, HB: {level: 108}, KICK: {d: 240, level: 104}, CYMBAL: {level: 64}}))
+push(presets, machine("Bell jacquard kit", "Everything rings on.", jacquard, {ALL: {d: 940}, HAT: {d: 420}, MARACAS: {d: 420}, SNARE: {d: 640}, BELL: {level: 92}}))
+push(presets, machine("Clipped jacquard kit", "Short threads: nothing lasts to the next hole.", jacquard, {ALL: {d: 150}, KICK: {d: 200, snap: 80}, HAT: {d: 120}}))
+push(presets, machine("Hot loom jacquard kit", "Full coils into a hot desk.", jacquard, {ALL: {bend: 70, drive: 50}, KICK: {bend: 90, drive: 70, d: 560}, HAT: {level: 70}, CYMBAL: {level: 66}, MARACAS: {level: 68}}))
+push(presets, machine("Space age jacquard kit", "Toms and bongos up high and bending, like doors on a set.", jacquard, {LT: {fine: 400, bend: 127, d: 860}, HT: {fine: 900, bend: 127, d: 860}, LB: {fine: 1200, bend: 127, d: 640}, HB: {fine: 1200, bend: 127, d: 380}, BELL: {fine: 700}, KICK: {bend: 60}}))
+push(presets, machine("Linen jacquard kit", "Plain and dry, with a snare that is nearly all noise.", jacquard, {SNARE: {snap: 100, pos: 44, d: 440}, KICK: {snap: 0, d: 300}, CYMBAL: {d: 260}, BELL: {d: 180}, LT: {d: 260}, HT: {d: 260}}))
+push(presets, machine("Moth jacquard kit", "A fifth down, with holes in it.", jacquard, {ALL: {fine: -700, pos: 48}, LT: {fine: -1200}, HT: {fine: -460}, HAT: {fine: 0}, KICK: {fine: -240, d: 700}, LB: {fine: 300}, HB: {fine: 640}, CLAVES: {fine: -60}, BLOCK: {fine: -1200}}))
+
+# ---- LOOKING GLASS: worked out, kept in eight bits, and played by a clock
+let glass = [
+  {id: "KICK", name: "KICK", wave: 46, note: 36, own: {level: 116}},
+  {id: "SNARE", name: "SNARE", wave: 47, note: 38, own: {level: 108}},
+  {id: "CLAP", name: "CLAP", wave: 48, note: 39, own: {level: 104}},
+  {id: "HAT", name: "CLOSED HAT", wave: 49, note: 42, own: {choke: 1, level: 80, pan: 12}},
+  {id: "OPEN", name: "OPEN HAT", wave: 50, note: 46, own: {choke: 1, level: 78, pan: 12}},
+  {id: "LT", name: "LOW TOM", wave: 51, note: 45, own: {choke: 2, fine: -430, pan: -26}},
+  {id: "STICK", name: "SIDESTICK", wave: 52, note: 37, own: {level: 104}},
+  {id: "BELL", name: "COWBELL", wave: 53, note: 56, own: {level: 78, pan: -10}},
+  {id: "MT", name: "MID TOM", wave: 51, note: 47, own: {choke: 2}},
+  {id: "HT", name: "HIGH TOM", wave: 51, note: 50, own: {choke: 2, fine: 480, pan: 26}},
+  {id: "LC", name: "LOW CONGA", wave: 54, note: 64, own: {choke: 3, pan: -20}},
+  {id: "HC", name: "HIGH CONGA", wave: 54, note: 63, own: {choke: 3, fine: 500, pan: 20}},
+  {id: "CABASA", name: "CABASA", wave: 55, note: 69, own: {choke: 4, level: 80, pan: 24}},
+  {id: "TAMB", name: "TAMBOURINE", wave: 56, note: 54, own: {choke: 4, level: 84, pan: -24}},
+  {id: "CRASH", name: "CRASH", wave: 57, note: 49, own: {choke: 5, level: 92, pan: -14}},
+  {id: "RIDE", name: "RIDE", wave: 58, note: 51, own: {choke: 5, level: 96, pan: 14}},
+]
+push(presets, machine("Glass machine kit", "Sixteen drums in eight bits at one speed, and every hit the same as the last.", glass, {}))
+push(presets, machine("Low clock glass kit", "The clock down a fifth: everything longer, lower and gritty at the top.", glass, {ALL: {fine: -700}, LT: {fine: -1130}, HT: {fine: -220}, HC: {fine: -200}}))
+push(presets, machine("Half clock glass kit", "An octave down, where the mirror stands at seven thousand and can be seen from anywhere.", glass, {ALL: {fine: -1200}, KICK: {fine: -500}, LT: {fine: -1200}, HT: {fine: -720}, HC: {fine: -700}}))
+push(presets, machine("Fast clock glass kit", "Tuned up until it chatters.", glass, {ALL: {fine: 700, d: 330}, KICK: {fine: 240, d: 400}, LT: {fine: 270}, HT: {fine: 1180}, HC: {fine: 1200}}))
+push(presets, machine("Tuned snare glass kit", "The snare down a fourth and long, the toms wide: a decade in one kit.", glass, {SNARE: {fine: -500, d: 820, level: 114}, LT: {fine: -800, d: 700}, MT: {fine: -300, d: 700}, HT: {fine: 200, d: 700}, KICK: {pos: 80}}))
+push(presets, machine("Few bits glass kit", "Five bits and less, for a floor made of gravel.", glass, {ALL: {grit: 64}, HAT: {level: 70}, OPEN: {level: 66}}))
+push(presets, machine("Two bits glass kit", "What is left when nearly everything is thrown away.", glass, {ALL: {grit: 120, level: 84}, KICK: {grit: 96, level: 110}, SNARE: {grit: 110, level: 98}}))
+push(presets, machine("Dry glass kit", "Short as a cough, nothing left in the room.", glass, {ALL: {d: 170}, KICK: {d: 260, pos: 80}, SNARE: {d: 240}, CRASH: {d: 260}, RIDE: {d: 260}}))
+push(presets, machine("Dark glass kit", "The filters shut and the metal held back.", glass, {KICK: {pos: 25, d: 520}, LT: {pos: 22}, MT: {pos: 22}, HT: {pos: 22}, LC: {pos: 26}, HC: {pos: 26}, HAT: {level: 58, fine: -400}, OPEN: {level: 54, fine: -400}, CRASH: {fine: -500}, RIDE: {fine: -500}}))
+push(presets, machine("Conga glass kit", "Congas, cabasa and sidestick in front, for a slow song with a lot of money in it.", glass, {LC: {level: 116, d: 560}, HC: {level: 114, d: 560}, CABASA: {level: 94}, STICK: {level: 116}, SNARE: {level: 90, d: 300}, KICK: {pos: 45}}))
+push(presets, machine("Tom glass kit", "Toms a yard across, for one fill every eight bars.", glass, {LT: {fine: -900, d: 1060, pos: 90, level: 116}, MT: {fine: -300, d: 1060, pos: 90, level: 116}, HT: {fine: 300, d: 1060, pos: 90, level: 114}, KICK: {d: 520}}))
+push(presets, machine("Broken glass kit", "Every drum by a clock of its own.", glass, {KICK: {fine: -260, grit: 40}, SNARE: {fine: 620}, CLAP: {fine: -900}, HAT: {fine: -1000, d: 520}, OPEN: {fine: -600}, STICK: {fine: -1200}, BELL: {fine: 830}, CRASH: {fine: -1100, grit: 50}, RIDE: {fine: 500}, CABASA: {fine: -800}, TAMB: {fine: -1100}}))
+
+# ---- CASCADE: one circuit for five drums, and its metal
+let cascade = [
+  {id: "KICK", name: "KICK", wave: 59, note: 36, own: {level: 92, snap: 22, pos: 52, bend: 70, grit: 60}},
+  {id: "SNARE", name: "SNARE", wave: 60, note: 38, own: {level: 84, snap: 68, pos: 100, bend: 34, grit: 40}},
+  {id: "HT", name: "HIGH TOM", wave: 61, note: 50, own: {level: 88, fine: 900, snap: 24, bend: 62, grit: 40, pan: 26}},
+  {id: "HAT", name: "CLOSED HAT", wave: 62, note: 42, own: {choke: 1, level: 70, pan: 10}},
+  {id: "OPEN", name: "OPEN HAT", wave: 63, note: 46, own: {choke: 1, level: 68, pan: 10, bend: 20}},
+  {id: "LT", name: "LOW TOM", wave: 61, note: 45, own: {level: 88, fine: -350, snap: 24, bend: 62, grit: 40, pan: -26}},
+  {id: "MT", name: "MID TOM", wave: 61, note: 47, own: {level: 88, fine: 250, snap: 24, bend: 62, grit: 40}},
+  {id: "CYMBAL", name: "CYMBAL", wave: 64, note: 49, own: {level: 74, bend: 30, pan: -10}},
+]
+push(presets, machine("Cascade machine kit", "Five falls and their spray: a triangle that drops, noise behind it, a stick in front.", cascade, {}))
+push(presets, machine("Hexagon cascade kit", "Toms that fall a long way and a snare that spits: the decade on a stand.", cascade, {HT: {bend: 96, snap: 40, d: 520}, MT: {bend: 96, snap: 40, d: 560}, LT: {bend: 96, snap: 40, d: 620}, SNARE: {snap: 78, pos: 96, d: 520, grit: 80}, KICK: {grit: 100}}))
+push(presets, machine("Disco cascade kit", "The long laser tom, up high.", cascade, {HT: {fine: 1200, bend: 127, snap: 0, d: 800}, MT: {fine: 900, bend: 127, snap: 0, d: 800}, LT: {fine: 500, bend: 127, snap: 0, d: 840}, KICK: {d: 260, bend: 90}}))
+push(presets, machine("Dry falls kit", "No spray and no bend: five tuned triangles.", cascade, {ALL: {bend: 0, grit: 0}, KICK: {snap: 0}, HT: {snap: 0}, MT: {snap: 0}, LT: {snap: 0}, SNARE: {snap: 55}}))
+push(presets, machine("White water cascade kit", "All spray: surf, steam and gravel.", cascade, {ALL: {snap: 96}, KICK: {snap: 60, pos: 30, d: 620}, HT: {pos: 90, d: 620}, MT: {pos: 66, d: 700}, LT: {pos: 42, d: 800}, SNARE: {d: 700}}))
+push(presets, machine("Plunge cascade kit", "Down to the bottom of the pool: the kick falls two octaves and stays there.", cascade, {KICK: {fine: -300, bend: 127, d: 1000}, LT: {fine: -900, d: 900, bend: 90}, MT: {fine: -450, d: 900, bend: 90}, HT: {fine: 0, d: 900, bend: 90}, SNARE: {fine: -500}}))
+push(presets, machine("Trickle cascade kit", "Small, high and short.", cascade, {ALL: {d: 160}, KICK: {d: 210, fine: 300}, HT: {fine: 1200}, MT: {fine: 900}, LT: {fine: 600}, SNARE: {fine: 500}}))
+push(presets, machine("Weir cascade kit", "Slow noise under low drums, like a river next door.", cascade, {ALL: {pos: 28}, KICK: {d: 700, pos: 20}, LT: {snap: 60, d: 860}, MT: {snap: 60, d: 860}, HT: {snap: 60, d: 860}, SNARE: {pos: 46, d: 560}, CYMBAL: {d: 860}}))
+push(presets, machine("Hard cascade kit", "The stick all the way up and the outputs past their red.", cascade, {ALL: {grit: 127, drive: 50}, HAT: {level: 66, drive: 20}, OPEN: {level: 62, drive: 20}, KICK: {drive: 70, d: 520}, CYMBAL: {drive: 20, level: 66}}))
+push(presets, machine("Fourths cascade kit", "Three toms in fourths, long enough to be a tune.", cascade, {LT: {fine: -500, bend: 14, snap: 6, d: 900}, MT: {fine: 0, bend: 14, snap: 6, d: 900}, HT: {fine: 500, bend: 14, snap: 6, d: 900}}))
+push(presets, machine("Steam cascade kit", "Hats that sweep, a cymbal that takes its time, and a kick that keeps out of it.", cascade, {HAT: {bend: 100, d: 620}, OPEN: {bend: 127, d: 900}, CYMBAL: {bend: 127, d: 1066, level: 94}, KICK: {d: 260}}))
+push(presets, machine("Barrel cascade kit", "Falls short enough to be wood.", cascade, {HT: {bend: 110, d: 200, snap: 10}, MT: {bend: 110, d: 220, snap: 10}, LT: {bend: 110, d: 240, snap: 10}, KICK: {bend: 110, d: 260}, SNARE: {bend: 80, snap: 45, d: 240}}))

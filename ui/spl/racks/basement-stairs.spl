@@ -1,0 +1,12 @@
+# BASEMENT STAIRS: The sub two flights down and the filter shut to a thud, sliding between keys.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-stairs.spl
+# @icon T_OSC
+# @title Basement Stairs
+# @about A bass that goes down further than the key.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT STAIRS"), {saw: 0.3, sub: 0.95, sub_shape: 1, cutoff: 170, resonance: 0.25, env: 0.3, decay: 0.3, sustain: 0.2, glide: 0.18, range: 1})
+patch.value key="gain" value=2.90
+pattern.len value=16
+note.add notes=acid(48, "0 . . 0 . . 3 . 0 . . -2 . . -5 .")

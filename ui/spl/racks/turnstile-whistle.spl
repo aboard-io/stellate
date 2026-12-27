@@ -1,0 +1,12 @@
+# TURNSTILE WHISTLE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-whistle.spl
+# @icon T_OSC
+# @title Turnstile Whistle
+# @about The gate itself sings, and the four push it about.
+use "classics"
+
+track.select t=1
+turnstile(rack("TURNSTILE WHISTLE"), {mix1: 0.25, mix2: 0, mix3: 0, mix4: 0, slow4: 1, wave4: 0, octave4: 1, wheel: 0.3, mod_pitch: 0, mod_filter: 1, cutoff: 420, emphasis: 0.95, follow: 1, contour: 0, loud_attack: 0.05, loud_let_go: 0.6, glide: 0.25, share: 0, drive: 0.1})
+patch.value key="gain" value=-2.60
+pattern.len value=32
+note.add notes=chords(60, [[0, 4, [0]], [4, 4, [5]], [8, 6, [7]], [16, 4, [8]], [20, 4, [3]], [24, 7, [-2]]])

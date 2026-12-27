@@ -1,0 +1,12 @@
+# TURNSTILE CRUSH
+# Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-crush.spl
+# @icon T_OSC
+# @title Turnstile Crush
+# @about Too many in one gate: driven hard.
+use "classics"
+
+track.select t=1
+turnstile(rack("TURNSTILE CRUSH"), {drive: 1, mix1: 1, mix2: 1, mix3: 1, mix4: 1, wave4: 2, cutoff: 700, emphasis: 0.45, contour: 0.25, decay: 0.5, sustain: 0.5, unwell: 0.8})
+patch.value key="gain" value=-3.00
+pattern.len value=32
+note.add notes=chords(36, [[0, 4, [0, 7]], [6, 2, [0, 7]], [8, 5, [3, 10]], [14, 2, [5, 12]], [16, 4, [-4, 3]], [22, 2, [-4, 3]], [24, 5, [-2, 5]], [30, 2, [-1, 6]]])

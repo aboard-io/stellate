@@ -1,0 +1,12 @@
+# BASEMENT ATTIC: Noise through the peak, following the keys: a whistle under the roof.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-attic.spl
+# @icon T_OSC
+# @title Basement Attic
+# @about Wind that knows its scales.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT ATTIC"), {saw: 0, sub: 0, noise: 0.95, cutoff: 523.25, resonance: 0.93, env: 0.04, keys: 1, attack: 0.25, decay: 1, sustain: 0.7, release: 0.8, lfo: 0.04, rate: 0.4})
+patch.value key="gain" value=-5.90
+pattern.len value=16
+note.add notes=acid(60, "0 - - 7 - - 5 - - - 3 - - - - -")

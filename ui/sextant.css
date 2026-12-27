@@ -1,0 +1,49 @@
+/* The Sextant (ui/sextant.js): six discs, what they make, and what one asks of it. In a rack it is as large as its panel; with sx-page it is
+   as wide as the screen, one thing under another where there is no room beside. The pictures stand off the grid; the words are on it */
+.sx { --sx-ink: #1d2126; --sx-soft: #5d6166; --sx-hand: #1f5fd0; display: grid; gap: 6px; box-sizing: border-box; color: var(--sx-ink); font-size: 15px; }
+.sx canvas { display: block; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sx-spec { touch-action: auto; }
+.sx canvas:focus-visible { outline: 3px solid var(--sx-ink); outline-offset: -3px; }
+.sx-top { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+.sx-name { font-size: 18px; letter-spacing: .02em; padding: 0 6px; }
+.sx .sx-new.sx-new { background: var(--sx-ink); color: #fff; box-shadow: none; padding: 0 18px !important; } .sx .sx-new.sx-new:hover { background: #3a4048; }
+.sx-kinds { display: flex; flex-wrap: wrap; gap: 3px; min-width: 0; }
+.sx .sx-top .pl-b, .sx .sx-top .pl-pick { min-height: var(--tap); }
+.sx-left, .sx-right { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sx-plate, .sx-pic { border-radius: 6px; overflow: hidden; }
+.sx-pic { background: #fbfaf6; }
+.sx-op { min-height: 96px; padding: 6px 12px; box-sizing: border-box; border-radius: 6px; background: #fbfaf6; }
+.sx-hint { margin: 0; color: var(--sx-soft); }
+.sx-ophead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 3px; }
+.sx-ratio { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; } .sx-ratio output { min-width: 96px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sx-oprow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.sx-tabs { display: flex; gap: 3px; } .sx .sx-tabs .pl-b { flex: 1 1 36px; } .sx .sx-tabs .pl-b:first-child { flex: 3 1 110px; }
+.sx-moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 18px; padding: 6px 12px; border-radius: 6px; background: #fbfaf6; }
+.sx-move { display: grid; grid-template-columns: 74px minmax(0, 1fr) 96px; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600; } .sx-move > span:first-child { text-align: end; }
+/* a slider that comes back to its middle: what it did is done */
+.sx-move input { --at: 0; appearance: none; -webkit-appearance: none; width: 100%; height: var(--tap); margin: 0; background: linear-gradient(#cfc9ba, #cfc9ba) center / 100% 6px no-repeat, linear-gradient(#8d897f, #8d897f) center / 2px 18px no-repeat; cursor: ew-resize; touch-action: pan-y; border-radius: 3px; }
+.sx-move input::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; background: var(--sx-hand); box-shadow: 0 1px 4px rgba(24, 30, 34, .5); }
+.sx-move input::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; border: 3px solid #fff; background: var(--sx-hand); box-shadow: 0 1px 4px rgba(24, 30, 34, .5); }
+.sx-move input:focus-visible { outline: 3px solid var(--sx-ink); outline-offset: -3px; }
+.sx-line { margin: 0; min-height: 36px; padding: 6px 12px; box-sizing: border-box; font-size: 15px; line-height: 21px; }
+/* its panel */
+.cl-sextant > .sx-in { position: absolute; inset: 0; }
+.cl-sextant .sx { position: absolute; inset: 0; padding: 6px; grid-template: 42px 526px 144px 1fr / minmax(0, 1fr) minmax(0, 1fr); }
+.cl-sextant .sx-top, .cl-sextant .sx-moves, .cl-sextant .sx-line { grid-column: 1 / 3; }
+.cl-sextant .sx-top { flex-wrap: nowrap; } .cl-sextant .sx-top .pl-pick { width: 186px; } .cl-sextant .sx-kinds { flex-wrap: nowrap; margin-inline-start: auto; }
+.cl-sextant .sx .sx-kinds .pl-b { padding: 0 9px !important; }
+.cl-sextant .sx-plate { height: 412px; } .cl-sextant .sx-op { height: 108px; min-height: 0; overflow: hidden; }
+.cl-sextant .sx-spec { height: 206px; } .cl-sextant .sx-env { height: 266px; }
+.cl-sextant .sx-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; height: 33px; }
+.cl-sextant > .sx-still { position: absolute; left: 0; top: 60px; width: 1230px; }
+/* as wide as the screen */
+.sx-page { width: 100%; max-width: 1230px; margin: 0 auto; }
+.sx-page .sx-plate { height: 380px; border-radius: 6px; } .sx-page .sx-spec { height: 190px; } .sx-page .sx-env { height: 250px; }
+.sx-page .sx-line { position: sticky; bottom: 0; background: #1d2126; color: #fff; border-radius: 6px; z-index: 2; }
+@media (min-width: 900px) { .sx-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sx-page .sx-top, .sx-page .sx-moves, .sx-page .sx-line { grid-column: 1 / 3; } }
+@media (max-width: 899px) {
+  .sx-page .sx-moves { grid-template-columns: minmax(0, 1fr); } .sx-page .sx-plate { height: 340px; } .sx-page .sx-top .pl-pick { flex: 1 1 150px; min-width: 0; } .sx-page .sx-name { display: none; }
+  .sx-page .sx-kinds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; } .sx-page .sx-kinds .pl-b { padding: 0 3px !important; min-width: 0; }
+  .sx-page .sx-oprow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sx-files { margin-top: 12px; } .sx-files h3 { margin: 0 0 6px; font-size: 16px; } .sx-voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }

@@ -1,0 +1,137 @@
+{
+  "id": "synth/analog/chandelier",
+  "title": "Chandelier",
+  "sentence": "Six voices of three oscillators each, and no two voices quite alike.",
+  "sound": "page:chandelier",
+  "chain": {
+    "makes": "Three oscillators to a key, so eighteen for six. The third sits an octave under the others.",
+    "shapes": "All three push into one ladder filter. Pushed hard, it squeezes them together.",
+    "stands": "Six arms, side by side, each a little out in its own way."
+  },
+  "play": {
+    "keys": [
+      "C3",
+      "G3",
+      "C4"
+    ],
+    "how": "In slow chords of four or five. It wants room, and it does not need company."
+  },
+  "question": "Three oscillators into one filter: do you hear three, or one that is wider?",
+  "defines": [
+    {
+      "what": "A floor under it",
+      "listen": "There is a note beneath the note you play, an octave down. It is the third oscillator, as loud as the rest.",
+      "on": "makes",
+      "remove": {
+        "osc3": 0
+      },
+      "then": "The floor is gone. Two oscillators are left, standing on nothing.",
+      "measure": {
+        "name": "partial",
+        "of": 0.5,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A slow blaze",
+      "listen": "The chord opens after it has begun, as if somebody turned up the light. An envelope lifts the filter.",
+      "on": "shapes",
+      "remove": {
+        "fEnv": 0
+      },
+      "then": "It stays dusk. The same notes are there, and nobody lights them.",
+      "measure": {
+        "name": "band",
+        "of": [
+          2000,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A dark resting place",
+      "listen": "Under the blaze it is brown. The filter rests low, and takes away more with each octave up.",
+      "on": "shapes",
+      "remove": {
+        "cutoff": 0
+      },
+      "then": "The lid is shut. What was brown is now only a hum.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "All eighteen",
+      "say": "Every oscillator there is, on one key.",
+      "set": {
+        "unison": 1
+      }
+    },
+    {
+      "name": "Quite unwell",
+      "say": "The arms differ as much as they can.",
+      "set": {
+        "unwell": 1
+      }
+    },
+    {
+      "name": "The third one talks",
+      "say": "The third oscillator shakes the filter as fast as it sounds.",
+      "set": {
+        "mod3": 1
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/analog/model-d",
+      "why": "one voice of the kind, by the same maker, twelve years older"
+    },
+    {
+      "to": "synth/analog/prophet5",
+      "why": "five voices of two oscillators, and a different filter"
+    },
+    {
+      "to": "synth/analog/matrix12",
+      "why": "twice the voices, and wires for everything"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It follows the Memorymoog, which Moog Music sold from 1982: six voices of three oscillators, a 24 dB ladder for each, and a memory for its settings.",
+        "sure": "told",
+        "from": [
+          0,
+          1
+        ]
+      },
+      {
+        "say": "Owners speak of its size, and of the trouble of keeping it in tune.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Sound on Sound",
+        "title": "Moog Memorymoog",
+        "year": 2026,
+        "where": "soundonsound.com"
+      },
+      {
+        "by": "Perfect Circuit",
+        "title": "Moog Memorymoog history",
+        "year": 2026,
+        "where": "perfectcircuit.com"
+      }
+    ],
+    "inferred": "The sources were read in search extracts, not in full, and the year given is the year we read them. How the arms differ, and by how much, was chosen by us. No machine was measured, and the drawing is ours."
+  }
+}

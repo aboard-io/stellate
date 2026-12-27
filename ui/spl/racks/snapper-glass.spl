@@ -1,0 +1,12 @@
+# SNAPPER GLASS: The high-pass sings over a triangle an octave down.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/snapper-glass.spl
+# @icon T_OSC
+# @title Snapper Glass
+# @about A small bell with a round foot.
+use "monos"
+
+track.select t=1
+snapper(rack("SNAPPER GLASS"), {wave1: 0, vol1: 0.6, vol2: 0, hp_cutoff: 1046, hp_peak: 0.94, lp_cutoff: 9000, lp_peak: 0.1, lp_env: 0, hp_env: 0.02, keys: 1, decay: 0.9, sustain: 0, release: 0.8, drive: 0.15})
+patch.value key="gain" value=-0.70
+pattern.len value=16
+note.add notes=acid(60, "0 . 7 . 12 . . 10 . 3 . 7 . . 5 .")

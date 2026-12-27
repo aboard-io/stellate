@@ -113,6 +113,7 @@ struct Block {
     float oct = 0;             // of that, what the cords in its PITCH add, in octaves
     float vel = 1;
     bool held = true;
+    double over = 0;           // semitones to the furthest key held with it on a MONO track: up where the lowest sounds, else down
     int n = 16;                // the samples until the next one
     SongClock song;
     const void* data = nullptr; // (Decl::read) its config as it is now

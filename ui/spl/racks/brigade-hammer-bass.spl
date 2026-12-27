@@ -1,0 +1,12 @@
+# BRIGADE HAMMER BASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/brigade-hammer-bass.spl
+# @icon T_OSC
+# @title Brigade Hammer Bass
+# @about A short hard blow on a slow clock.
+use "complex"
+
+track.select t=1
+brigade(rack("BRIGADE HAMMER BASS"), {pails: 0.25, tone: 0.55, ring: 1.4, hard: 0.75, grit: 0.5, breath: 0.9, hiss: 0.05, droop: 0.15, second: 0.4, place: 0.5, sway: 0, release: 0.08})
+patch.value key="gain" value=5.10
+pattern.len value=16
+note.add notes=acid(28, "0! . 0 . . 0 12! . 0 . 10 0 . 7! . 3")

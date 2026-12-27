@@ -1,0 +1,12 @@
+# BRIGADE BLOWN GLASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/brigade-blown-glass.spl
+# @icon T_OSC
+# @title Brigade Blown Glass
+# @about Air across the ring: it finds its own note.
+use "complex"
+
+track.select t=1
+brigade(rack("BRIGADE BLOWN GLASS"), {pails: 0.6, tone: 0.35, ring: 14, air: 0.7, bow: 0.15, hard: 0, grit: 1, breath: 0.4, hiss: 0.1, second: 0.4, place: 0.5, sway: 0.15, sway_hz: 0.3, attack: 0.5, release: 2.2})
+patch.value key="gain" value=2.10
+pattern.len value=32
+note.add notes=chords(60, [[0, 14, [0, 7]], [16, 14, [3, 10]]])

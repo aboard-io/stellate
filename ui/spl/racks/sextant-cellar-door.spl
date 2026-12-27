@@ -1,0 +1,10 @@
+# SEXTANT CELLAR DOOR
+# Run from an empty machine: node tools/spl.js ui/spl/racks/sextant-cellar-door.spl
+# @icon T_OSC
+# @title Sextant Cellar Door
+# @about A drum the size of a door. Low keys are heavier.
+use "classics"
+
+track.select t=1
+sextant(rack("SEXTANT CELLAR DOOR"), "cellar-door", {})
+note.add notes=[{s: 0, n: 48, l: 1, v: 110}, {s: 4, n: 60, l: 1, v: 84}, {s: 7, n: 48, l: 1, v: 72}, {s: 10, n: 48, l: 1, v: 100}, {s: 12, n: 62, l: 1, v: 90}]

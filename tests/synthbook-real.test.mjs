@@ -14,13 +14,17 @@ import { M, SR, Lab, page, hear, seen, apart } from './synthbook-kit.mjs';
 const MARGIN = 3, TIMES = 1.6, only = process.env.ONLY;
 // what has to be so for a control to have something to do: a joystick pushed for its pins, some vibrato for its rate. A drum's knobs
 // are heard on that drum alone, and so is each step: under the rest of the kit a hat is hidden by a cymbal, on the machine too
-const TR = ['ac', 'bd', 'sd', 'lt', 'mt', 'ht', 'rs', 'cp', 'cb', 'cy', 'oh', 'ch'], row = (id, on) => Object.fromEntries(Array.from({ length: 16 }, (_, k) => [`${id}.${k + 1}`, +on(k + 1)]));
+const row = (id, on) => Object.fromEntries(Array.from({ length: 16 }, (_, k) => [`${id}.${k + 1}`, +on(k + 1)]));
 const given = (id, k) => {
   if (id === 'vcs3' && /^pins/.test(k)) return { 'joy.x': 0.8, 'joy.y': 0.8 };
   if (id === 'matrix12' && /^modweb/.test(k)) return { detune: 0 }; // (its oscillators beat, each time from elsewhere)
+  if (id === 'promenade' && k === 'pace') return { stride: 1, late: 0.8 }; // (a wide walk, for its pace to be heard over where each began)
+  if (id === 'promenade' && k === 'width') return { stride: 0 }; // (its walkers stand still: they stroll, each time from elsewhere, and there is no echo to hide it)
+  if (id === 'vespers' && !/^(mod|rate)$/.test(k)) return { mod: 0 }; // (its three delays sway, each time from elsewhere)
   if (id === 'theremin' && k === 'vibRate') return { vibDepth: 1 };
   if (id === 'juno60') return k === 'lfoRate' ? { pwm: 1, saw: 0, sub: 0 } : /^ch/.test(k) ? { chI: 0, chII: 0 } : {};
-  if (id === 'tr808') { const d = (/^(..)[A-Z.]/.exec(k) || [])[1]; return TR.includes(d) ? Object.assign({}, ...TR.map(r => row(r, s => (d === 'ac' ? r === 'ch' : r === d && !k.includes('.') && s % 8 === 2)))) : {}; }
+  const drums = Lab.PAGES.find(p => p.id === id && p.isDrum), D = drums ? drums.spec.steps.map(x => x.id) : [], hat = ['ss', 'ch', 'hh'].find(x => D.includes(x)); // (every drum machine of the book: its rows' names are two letters. An accent is heard on a hat, or where no two hats are alike, on the stick)
+  if (drums) { const d = (/^(..)[A-Z.]/.exec(k) || [])[1]; return D.includes(d) ? Object.assign({}, ...D.map(r => row(r, s => (d === 'ac' ? r === hat : r === d && !k.includes('.') && s % 8 === 2)))) : {}; }
   if (id === 'tb303' && /^(acc|sld|pitch)\./.test(k)) return row('note', () => 1);
   return {};
 };
@@ -46,7 +50,7 @@ const PART = 60, one = async (p, part) => {
     const window = l => Array.from({ length: Math.round(0.36 * SR) }, (_, j) => { const q = Math.round(0.39 * SR) + j; return Math.abs(l[q + 1] - 2 * l[q] + l[q - 1]); }), top = l => l.reduce((m, v) => Math.max(m, v), 0);
     // (a jump is large, and alone: a tape speeding up is large all along. So the largest of all, and the largest against the 5 ms round it)
     const bend = ({ l }) => top(window(l)), sharp = ({ l }) => { const w = window(l); let m = 0; for (let j = 0; j + 240 <= w.length; j += 120) { const q = w.slice(j, j + 240); m = Math.max(m, top(q) > 0.002 ? top(q) / Math.sqrt(q.reduce((s, v) => s + v * v, 0) / 240) : 0); } return m; }, level = ({ l }) => { let m = 9; for (let j = Math.round(0.39 * SR); j < 0.75 * SR; j += 960) { let e = 0; for (let q = 0; q < 2400; ++q) e += l[j + q] ** 2; m = Math.min(m, Math.sqrt(e / 2400)); } return m; };
-    live.push({ id: p.id, control: k, whole, click: Math.min(bend(x) / Math.max(bend(from), bend(to), 0.002), 2 * sharp(x) / Math.max(sharp(from), sharp(to), 2)), gap: level(x) / Math.max(1e-4, Math.min(level(from), level(to))) });
+    live.push({ id: p.id, control: k, whole, click: Math.min(bend(x) / Math.max(bend(from), bend(to), 0.002), 2 * sharp(x) / Math.max(sharp(from), sharp(to), 2)), gap: Math.min(level(from), level(to)) < 1e-4 ? 1 : level(x) / Math.min(level(from), level(to)) }); // (where one end of the turn has died away, under -80 dB, silence is no gap)
   }
   return { rows, live };
 };

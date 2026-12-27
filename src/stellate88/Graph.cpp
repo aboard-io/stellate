@@ -608,7 +608,7 @@ void Runtime::control(const Context& c) {
         } else if (!on && q.awake && !leaving) { q.awake = false; for (float& o : q.out) o = 0; }
     }
     inputs(c, now);
-    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song; b.song.time = double(c.now) / sr;
+    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.over = c.over; b.n = c.n; b.song = c.song; b.song.time = double(c.now) / sr;
     const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
     for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) {
         const bool own = P->slots[s].own, fx = side && (own || P->slots[s].d->spread); // (an effect knows what is played, and a voice of the patch's own: the instrument's others never did)

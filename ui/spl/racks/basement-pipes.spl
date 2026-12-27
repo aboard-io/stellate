@@ -1,0 +1,12 @@
+# BASEMENT PIPES: A narrow pulse two octaves down under a saw, the envelope moving the width.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/basement-pipes.spl
+# @icon T_OSC
+# @title Basement Pipes
+# @about Old plumbing with a tune in it.
+use "monos"
+
+track.select t=1
+basement(rack("BASEMENT PIPES"), {saw: 0.35, pulse: 0.8, width: 0.9, width_by: 2, sub: 0.7, sub_shape: 2, cutoff: 2200, resonance: 0.35, env: 0.1, attack: 0.03, decay: 0.6, sustain: 0.5, range: 2})
+patch.value key="gain" value=-1.70
+pattern.len value=16
+note.add notes=acid(48, "0 . 3 7 . 5 . 3 0 . -2 0 . 3 . .")

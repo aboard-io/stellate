@@ -1,0 +1,128 @@
+{
+ "about": "The monosynths library holds six whole instruments for one key or two at a time, each a single module in a rack.",
+ "intro": "Each function makes the module and puts the rack on the selected track. It also sets how the keys play. The first knobs of each are the ones that lanes, LFOs and MIDI knobs move, as **RACK 1** and on. The short ways to write their notes, `acid` and `chords`, are in the classics library, which this one brings with it.",
+ "guide": [
+  "racks",
+  "sound",
+  "modulation"
+ ],
+ "functions": {
+  "mono": {
+   "about": "Makes one of the monosynths from its model and puts its rack on the selected track. The functions after it each make one, with its own knobs first.",
+   "params": {
+    "kind": "(string) The model: \"snapper\", \"basement\", \"cricket\", \"tandem\", \"taproot\" or \"triphammer\"",
+    "title": "(string) What it is called in the rack",
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is",
+    "rides": "(list) The knobs that lanes, LFOs and MIDI knobs move, by name, twelve at most",
+    "hold": "(number) How long it rings after a key is let go, in milliseconds",
+    "how": "(map) How the keys play where it is not as the others, such as `{again: 1}`. The names are those of `keys_play`"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\nlet c = mono(rack(\"PLAIN\"), \"snapper\", \"SNAPPER\", {drive: 0.4}, [\"drive\"], 1500, {})\nsay c.m.name",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:classic",
+    "classics:keys_play"
+   ]
+  },
+  "snapper": {
+   "about": "Makes SNAPPER, a synthesizer of two oscillators for one note at a time, with a high-pass filter and a low-pass filter in a row. Each has a peak of its own that can sing.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\nsnapper(rack(\"LINE\"), {lp_cutoff: 900, hp_cutoff: 120, lp_peak: 0.6})\nnote.add notes=acid(36, \"0 . 0 12 . 0 . 3\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "monos:basement",
+    "classics:acid"
+   ],
+   "panel": {
+    "call": "snapper(r, {})",
+    "name": "SNAPPER"
+   }
+  },
+  "basement": {
+   "about": "Makes BASEMENT, a synthesizer of one oscillator, with a square one or two octaves under it. It plays one note at a time, and its panel has a line of sixteen steps.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\nbasement(rack(\"LINE\"), {sub: 0.9, cutoff: 400})\nnote.add notes=acid(36, \"0 0 12 0 . 3 0 .\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "monos:snapper",
+    "classics:silverfish"
+   ],
+   "panel": {
+    "call": "basement(r, {})",
+    "name": "BASEMENT"
+   },
+   "notes": "`start` says what strikes the envelope: every key, the first key of a run, or the slow oscillator"
+  },
+  "cricket": {
+   "about": "Makes CRICKET, a synthesizer of two oscillators that count, for one note at a time. Its filter is low, band, high or both, and it bends more as its battery runs down.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\ncricket(rack(\"LINE\"), {battery: 0.3, peak: 0.8})\nnote.add notes=acid(48, \"0 . 0 7 . 3 . 0\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "monos:snapper",
+    "monos:tandem"
+   ],
+   "panel": {
+    "call": "cricket(r, {})",
+    "name": "CRICKET"
+   }
+  },
+  "tandem": {
+   "about": "Makes TANDEM, a synthesizer of two oscillators for two keys. The first oscillator takes the lowest key held and the second the highest, and both go through one filter of three.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\ntandem(rack(\"LINE\"), {version: 2, cutoff: 900})\nnote.add notes=chords(48, [[0, 4, [0, 7]], [4, 4, [0, 10]]])",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:chords",
+    "monos:snapper"
+   ],
+   "panel": {
+    "call": "tandem(r, {})",
+    "name": "TANDEM"
+   },
+   "notes": "One key alone plays both oscillators"
+  },
+  "taproot": {
+   "about": "Makes TAPROOT, a synthesizer of two oscillators, each with two more under it at its pitch divided by a whole number. Four rings count beats and move two rows of four steps while a key is held.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\ntaproot(rack(\"LINE\"), {ring1: 2, ring2: 4})\nnote.add notes=acid(48, \"0 - - - - - - -\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "monos:triphammer",
+    "classics:acid"
+   ],
+   "panel": {
+    "call": "taproot(r, {})",
+    "name": "TAPROOT"
+   },
+   "notes": "The first step of every count is 0: `root1: 0` is the oscillator's own pitch and `ring1: 2` is once in three"
+  },
+  "triphammer": {
+   "about": "Makes TRIPHAMMER, a synthesizer that is struck. A wheel of eight cams turns while a key is held, and each cam has its own pitch and force.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
+   },
+   "example": "use \"monos\"\ntrack.select t=2\ntriphammer(rack(\"LINE\"), {fm: 0.4, decay: 0.5})\nnote.add notes=acid(48, \"0 - - - - - - -\")",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "monos:taproot",
+    "classics:acid"
+   ],
+   "panel": {
+    "call": "triphammer(r, {})",
+    "name": "TRIPHAMMER"
+   },
+   "notes": "With `run: 0` the wheel stands, and every key trips the next cam"
+  }
+ }
+}

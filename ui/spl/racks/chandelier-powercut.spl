@@ -1,0 +1,12 @@
+# CHANDELIER POWERCUT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/chandelier-powercut.spl
+# @icon T_OSC
+# @title Chandelier Powercut
+# @about The oscillators bend each other and fall over.
+use "classics"
+
+track.select t=1
+chandelier(rack("CHANDELIER POWERCUT"), {saw3: 1, pulse3: 0, octave3: 1, freq3: 6.2, voice3: 0.5, voice_env: 0.3, voice_invert: 1, voice_freq1: 1, voice_width2: 1, voice_filter: 1, saw2: 0, pulse2: 1, cutoff: 1400, emphasis: 0.4, contour: 0.2, attack: 0.002, decay: 1.8, sustain: 0, loud_decay: 2.5, loud_sustain: 0.3, loud_let_go: 1.6, let_go: 1.5, mix3: 0.2, unwell: 1, wide: 1})
+patch.value key="gain" value=0.80
+pattern.len value=32
+note.add notes=chords(36, [[0, 5, [0, 7]], [6, 3, [13]], [10, 4, [-1, 6]], [16, 5, [-4, 8]], [22, 3, [14]], [26, 5, [-6, 1]]])

@@ -1,0 +1,12 @@
+# TURNSTILE SEASON
+# Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-season.spl
+# @icon T_OSC
+# @title Turnstile Season
+# @about Four on one key: a ticket for everything.
+use "classics"
+
+track.select t=1
+turnstile(rack("TURNSTILE SEASON"), {share: 0, wave4: 2, octave1: 2, octave2: 2, octave3: 1, octave4: 0, freq2: 0.09, freq3: -0.08, cutoff: 170, emphasis: 0.32, contour: 0.42, decay: 0.45, sustain: 0.25, drive: 0.6, glide: 0.12, loud_let_go: 0.12, let_go: 0.12})
+patch.value key="gain" value=0.40
+pattern.len value=32
+note.add notes=chords(36, [[0, 2, [0]], [3, 1, [0]], [4, 2, [12]], [7, 1, [10]], [8, 2, [3]], [11, 1, [5]], [14, 2, [7]], [16, 2, [-4]], [19, 1, [-4]], [20, 2, [8]], [23, 1, [7]], [24, 2, [-2]], [27, 1, [-2]], [28, 3, [2]]])

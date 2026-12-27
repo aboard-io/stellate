@@ -1,0 +1,28 @@
+/* A face that is one picture of its sound (ui/kit/classics/pictured.js). What can be moved is blue, and nothing else is */
+.pc-pic { position: absolute; overflow: hidden; border-radius: 9px 9px 0 0; user-select: none; -webkit-user-select: none; }
+.pc-pic canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pc-name { position: absolute; left: 16px; top: 12px; font-size: 17px; font-weight: 650; letter-spacing: 0.01em; pointer-events: none; }
+.pc-is { position: absolute; left: 16px; top: 33px; font-size: 12px; opacity: 0.75; pointer-events: none; }
+.pc-is.is-live { opacity: 1; font-weight: 650; }
+.pc-grip { position: absolute; left: 0; top: 0; width: 46px; height: 46px; cursor: grab; touch-action: none; z-index: 2; }
+.pc-grip svg { position: absolute; left: 10px; top: 10px; width: 26px; height: 26px; pointer-events: none; overflow: visible; }
+.pc-grip circle { fill: var(--blue, #1D5BFF); stroke: #fff; stroke-width: 1.8; }
+.pc-grip path { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pc-grip:hover svg, .pc-grip.is-held svg { transform: scale(1.16); }
+.pc-grip.is-held { cursor: grabbing; z-index: 3; }
+.pc-grip span { position: absolute; inset: 0; border-radius: 50%; }
+.pc-grip span + span { pointer-events: none; }
+.pc-grip span:focus-visible { outline: 3px solid #fff; outline-offset: -7px; box-shadow: 0 0 0 1px #000; }
+.pc-says { position: absolute; z-index: 5; transform: translateX(-50%); padding: 5px 10px; border-radius: 7px; background: #16181c; color: #fff; font-size: 14px; white-space: pre; pointer-events: none; }
+.pc-type { position: absolute; z-index: 6; transform: translateX(-50%); width: 104px; height: 44px; box-sizing: border-box; border: 2px solid var(--blue, #1D5BFF); border-radius: 7px; background: #fff; color: #16181c; font: inherit; font-size: 16px; text-align: center; }
+.pc-more { position: absolute; z-index: 8; width: 76px; height: 45px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pc-more:focus-visible, .pc-pick:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 9px; }
+.pc-sheet { position: absolute; z-index: 4; border-radius: 0 9px 0 0; }
+.pc-heads { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.cl-face:has(.pc-pic) .cl-leaf:not(.pc-sheet):not(.pc-heads) { position: relative; z-index: 6; }
+.cl-face .cl-leaf[hidden] { display: none; }
+.pc-picks { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: rgba(0, 0, 0, 0.34); z-index: 2; }
+.pc-pick { min-width: 74px; height: 45px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+.pc-pick.is-in { background: rgba(255, 255, 255, 0.92); color: #16181c; font-weight: 600; }
+/* on a phone the keys stay under the thumb, and what is left of the knobs is scrolled to above them */
+@media (max-width: 700px) { .rk-page:has(> .rk-mid .pc-pic) > .rk-keys { position: sticky; bottom: 0; z-index: 5; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: #e3e6e8; box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.14); } }
