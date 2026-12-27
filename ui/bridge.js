@@ -233,7 +233,8 @@
 //   M.ready                Promise: the song, settings and samples are in. Await it before drawing.
 //   M.backend              'juce' | 'web'        M.plugin  true inside the plugin
 //   M.call(cmd, ...args)   the native function, a Promise
-//   M.song                 the song; edit it in place, then M.commit() (sent at most 20 times a second)
+//   M.song                 the song. It is never written in: a change is another song, which shares what is the same with this
+//                          one (ui/os/doc/ops.js), then M.commit() (sent at most 20 times a second)
 //   M.commit()             send the song      M.updateFx(k), M.applyLevels(): the same
 //   M.loadSong(json)       replace the song (migrated) and send it      M.newSong()  the demo song      M.songJSON()
 //   M.onSongChanged(song)  set by the screen: the engine changed the song (recorded notes, slicesToKit)
@@ -389,7 +390,8 @@ const playedSong = (/** @type {any} */ whole) => {
   return H ? H.expand(s,current) : s;
 };
 M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
-// what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
+// what the engine has: the song as last sent. It is that song itself, since none is ever written in, so what is still the same
+// object in the next one is not looked at, and what one value costs here is the way to it. An edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
 // audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
@@ -432,6 +434,19 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
   }
   return false;
 };
+/** X with VALUE at PATH: a new object as far as the path goes, and the rest the same ones
+ * @param {any} x @param {(string | number)[]} path @param {any} value @param {number} [i] @returns {any} */
+const placed = (x, path, value, i = 0) => {
+  if (i === path.length) return value;
+  const to = Array.isArray(x) ? x.slice() : { ...x };
+  to[path[i]] = placed(to[path[i]], path, value, i + 1);
+  return to;
+};
+/** what the engine plays now, written in the song: by the document, where there is one @param {{ path: (string | number)[], value?: any }[]} ops */
+const write = ops => {
+  if (M.onEngineOps) { M.onEngineOps(/** @type {EngineOp[]} */ (ops)); return; }
+  M.song = ops.reduce((s, { path, value }) => placed(s, path, value), M.song);
+};
 /** the same all the way down (what is undefined is not there, as in the text that is sent) @type {(x: any, y: any) => boolean} */
 const alike = (x, y) => {
   if (x === y) return true;
@@ -440,8 +455,9 @@ const alike = (x, y) => {
   const has = (/** @type {any} */ o) => Object.keys(o).filter(k => o[k] !== undefined), ky = has(y);
   return has(x).length === ky.length && ky.every(k => alike(x[k], y[k]));
 };
-/** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
-const patchEdits = (a, b) => {
+/** what is another value in B, song A having been sent. CURS is given the patterns that the engine plays already: they are not sent
+ * @type {(a: any, b: any, curs?: [(string | number)[], any][]) => [(string | number)[], any][] | null} */
+const patchEdits = (a, b, curs) => {
   if (!a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
   /** @type {[(string | number)[], any][]} */
   const out = [];
@@ -459,7 +475,7 @@ const patchEdits = (a, b) => {
     if (path.length === 4 && path[0] === 'tracks' && path[2] === 'patterns' && x && y) { if (!alike(x, y)) out.push([path.slice(), y]); return out.length <= 64; }
     // a track's pattern now (cur) as the screen copied it from the engine: the engine has it already (a whole song
     // sent back for it was 9 ms on the audio thread, on every page change while playing)
-    if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) return true;
+    if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) { curs?.push([path.slice(), x]); return true; }
     const tx = typeof x, ty = typeof y;
     if (x === null || y === null || tx !== 'object' || ty !== 'object') {
       if (tx === 'number' && ty === 'number' || tx === 'string' && ty === 'string' || tx === 'boolean' && ty === 'boolean') {
@@ -546,8 +562,7 @@ function tellOwn(source) {
   if (!juce) return;
   if (!M.ownSong || source === M.song && !M.heardOnly?.()) return;
   const song = M.ownSong();
-  // (the open song may be written in place. What a look or a trial keeps is not)
-  if (ownText !== null && song === ownOf && song !== M.song) return;
+  if (ownText !== null && song === ownOf) return;
   const text = M.songForEngine(song);
   ownOf = song;
   if (text === ownText) return;
@@ -634,14 +649,20 @@ const sendPlayed = () => {
   const of = M.standing?.().song;
   if (of !== sentDoc) sent = null;
   sentDoc = of;
-  const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
+  /** @type {[(string | number)[], any][]} */ const curs = [];
+  const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song, curs);
   sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), whos: M.whos?.() } : null;
-  if (edits && !edits.length) return;
-  if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
+  if (edits) {
+    // (a pattern that was not sent is still the difference it was)
+    sent = curs.reduce((s, [path, was]) => placed(s, path, was), song);
+    if (!edits.length) return;
+    sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } });
+    return;
+  }
   const places = atBar ? null : songEdits(sent, song);
   if (places) {
     if (places.length) void sendEdit('editSong', places).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } });
-    for (const k of new Set(places.map(e => e[0][0]))) { if (song[k] === undefined) delete sent[k]; else sent[k] = JSON.parse(JSON.stringify(song[k])); }
+    sent = song;
     return;
   }
   const text = M.songForEngine(source);
@@ -650,7 +671,7 @@ const sendPlayed = () => {
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
   void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, refused);
   if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
-  sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
+  sent = song && (song.v || 0) >= 3 ? song : null;
 };
 // ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
 // before a song, or a pattern, is sent over them
@@ -851,7 +872,7 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
     if (ok) ops.push({ op: 'set', path, value: p[i] });
   }
   if (!ops.length) return;
-  if (M.onEngineOps) M.onEngineOps(ops); else for (const op of ops) { let o = /** @type {any} */ (s); for (let k = 0; k < op.path.length - 1; ++k) o = o[op.path[k]]; o[op.path[op.path.length - 1]] = op.value; }
+  write(ops);
 }
 
 /** @param {string | EngineStatus} raw */
@@ -895,7 +916,7 @@ function onStatus(raw) {
     /** @type {EngineOp[]} */
     const ops = [];
     M.song.tracks.forEach((tr, t) => { if (!tr.freeze && t < n && st.cur[t] !== tr.cur && tr.patterns[st.cur[t]]) ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); });
-    if (ops.length) { if (M.onEngineOps) M.onEngineOps(ops); else ops.forEach(op => { M.song.tracks[+op.path[1]].cur = op.value; }); }
+    if (ops.length) write(ops);
   }
   st.queued.forEach((q, t) => { M.trackState[t].queued = q; });
   for (let t = 0; t < MAXT; ++t) M.trackState[t].pass = st.playPass && t < n ? st.playPass[t] || 0 : 0, M.trackState[t].before = st.playBefore && t < n ? st.playBefore[t] || 0 : 0; // (the pass a SUB counts: section 19)
@@ -1175,7 +1196,7 @@ M.midiClock = () => (web && web.midiClock ? web.midiClock() : M.status && /** @t
 M.midiSysex = (b, port) => (web && web.midiSysex ? web.midiSysex(b, port || 0) : 0);
 M.onMidiSysex = null;
 M.queuePattern = (t, p) => {
-  if (!T.playing) { M.song.tracks[t].cur = p; M.commit(); }
+  if (!T.playing && M.song.tracks[t].cur !== p) { write([{ path: ['tracks', t, 'cur'], value: p }]); M.commit(); }
   return call('queuePattern', t, p);
 };
 
@@ -1184,9 +1205,12 @@ M.launchScene = i => { // song v3: by id or index; the engine plays the scene fr
   const s = M.song, idx = typeof i === 'string' ? (s.scenes || []).findIndex(x => x.id === i) : i, sc = (s.scenes || [])[idx]; if (!sc) return;
   M.flush(); // edits first, so the engine has the scene
   const v2 = /** @type {Scene & { on?: number[] }} */ (sc);
-  if (v2.on) v2.on.forEach((on, t) => { if (s.tracks[t] && on != null) s.tracks[t].mute = on ? 0 : 1; }); // (a version 2 scene)
-  if (!T.playing) (sc.pats || []).forEach((p, t) => { if (s.tracks[t] && p != null && p >= 0 && s.tracks[t].patterns[p]) s.tracks[t].cur = p; });
-  s.curScene = idx;
+  /** @type {EngineOp[]} */ const ops = [];
+  const put = (/** @type {(string | number)[]} */ path, /** @type {number} */ value, /** @type {any} */ was) => { if (was !== value) ops.push({ op: 'set', path, value }); };
+  if (v2.on) v2.on.forEach((on, t) => { if (s.tracks[t] && on != null) put(['tracks', t, 'mute'], on ? 0 : 1, s.tracks[t].mute); }); // (a version 2 scene)
+  if (!T.playing) (sc.pats || []).forEach((p, t) => { if (s.tracks[t] && p != null && p >= 0 && s.tracks[t].patterns[p]) put(['tracks', t, 'cur'], p, s.tracks[t].cur); });
+  put(['curScene'], idx, s.curScene);
+  if (ops.length) write(ops);
   T.mode = 'PATTERN';
   return call('launchScene', sc.id != null ? sc.id : i);
 };
@@ -1211,10 +1235,12 @@ M.recordLane = async (t, p, dst, vals, play = 'LOOP') => {
   if (!op || !op.op) return null;
   if (M.applyOp) M.applyOp(op);
   else {
-    /** @type {any} */
-    let o = M.song; for (const k of op.path.slice(0, -1)) o = o[k];
-    const last = op.path[op.path.length - 1];
-    if (op.op === 'set') o[last] = op.value; else { if (!o[last]) o[last] = []; o[last].splice(op.at, op.n, ...op.items); }
+    let { value } = op;
+    if (op.op !== 'set') {
+      /** @type {any} */ let list = M.song; for (const k of op.path) list = list?.[k];
+      value = (list || []).slice(); value.splice(op.at, op.n, ...op.items);
+    }
+    write([{ path: op.path, value }]);
     M.commit();
   }
   return op;

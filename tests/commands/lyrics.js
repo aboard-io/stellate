@@ -115,7 +115,7 @@ module.exports = (H, assert) => {
     how('TOP'); assert.strictEqual(M.song.tracks.length, 1);
   };
   T['voices: a harmony is a third away in the key, with the words'] = () => {
-    sing([0], [four]); M.song.key = 0; M.song.scale = 'MAJOR'; put(0, 'a b c d'); how('THIRD');
+    sing([0], [four]); H.write(s => { s.key = 0; s.scale = 'MAJOR'; }); put(0, 'a b c d'); how('THIRD');
     const line = () => M.song.tracks[1].patterns[0].notes.map(n => [n.n, n.w]);
     eq(line()[0], [64, 'a']); how('THIRD', { third: 'ABOVE' }); eq(line()[3], [71, 'd']); eq(M.song.tracks.length, 2);
     aim(0); run('note.edit', { i: 0, n: 69 }); eq(line()[0], [72, 'a'], 'it follows'); how('TOP'); eq(M.song.tracks.length, 1);

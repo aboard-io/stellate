@@ -114,7 +114,10 @@ module.exports = (H, assert) => {
     closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1;
     const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
     try {
-      Object.assign(opNow(), { type: 'OSC' }); delete opNow().table; delete opNow().morph; V.patch().lfo[0].shape = 0; delete V.patch().drv;
+      H.write(s => {
+        const { patch } = s.tracks[t], o = patch.ops[1];
+        o.type = 'OSC'; delete o.table; delete o.morph; patch.lfo[0].shape = 0; delete patch.drv;
+      });
       U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW'); const name = 'SAW';
       const once = (id, args, check, what) => { const before = JSON.stringify(M.song); assert(C.when(id, args), what + ': it can run'); C.exec(id, args); assert.notStrictEqual(JSON.stringify(M.song), before, what + ': done'); check();
         V.undo(); assert.strictEqual(JSON.stringify(M.song), before, what + ': one undo step'); };
@@ -132,7 +135,7 @@ module.exports = (H, assert) => {
       const n = (M.song.groups || []).length;
       if (n < (M.MAX_GROUPS || 2)) once('track.out', { t, value: n + 1 }, () => { assert.strictEqual(M.song.groups.length, n + 1, 'a group made'); assert.strictEqual(M.song.tracks[t].out, n + 1, 'the track goes to it'); }, 'OUTPUT to A NEW GROUP');
       once('mix.flat', {}, () => { assert(!K.dialog, 'no question'); assert(M.song.tracks.every(tr => tr.level === 80)); }, 'FLAT MIX');
-    } finally { O.get(M.song, P.slice(0, 2))[P[2]] = JSON.parse(kept); U.table.set = set0; U.op = 0; }
+    } finally { M.song = O.apply(M.song, O.set(P, JSON.parse(kept))); U.table.set = set0; U.op = 0; }
   };
   T['COMPOSE: queued seeds keep their own numbers and compare corresponding bars'] = async () => {
     H.page('band'); C.exec('band.pick', { name: 'HOUSE' });

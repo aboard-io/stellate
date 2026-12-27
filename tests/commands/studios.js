@@ -55,7 +55,7 @@ module.exports = (H, assert) => {
       assert.equal(slot(1),0);
       put(2);assert.equal(slot(2),1,'two tracks stay independently editable');
       put(1);put(2);
-      M.song.micro[0].defaults[0]=12;
+      H.write(s=>{ s.micro[0].defaults[0]=12; });
       put(1);assert.equal(slot(1),1,'leave a custom design alone');
       put(1);
       const s=V.clone(M.song);

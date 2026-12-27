@@ -77,8 +77,9 @@ module.exports = (H, assert) => {
       await C.exec('song.init',{}, {confirmed:true});
       V.selectTrack(0); H.page('notes'); C.exec('spl.text',{value:''});
       const pat=()=>V.pattern();
-      pat().padSteps=[5,20];
-      pat().notes=[{s:7,n:0},{s:4,n:0},{s:17,n:1}].map(n=>M.note({...n,l:1}));
+      const { t, p: k } = { t: U.track, p: V.patternIndex(U.track) };
+      H.write(s=>Object.assign(s.tracks[t].patterns[k],{padSteps:[5,20],
+        notes:[{s:7,n:0},{s:4,n:0},{s:17,n:1}].map(n=>M.note({...n,l:1}))}));
       Doc.load(V.clone(M.song)); C.exec('sel.set',{idxs:[]});
       const before=json(pat());
       await C.exec('spl.tool',{name:'drift'});
@@ -118,9 +119,9 @@ module.exports = (H, assert) => {
     try {
       await C.exec('song.init',{}, {confirmed:true});
       V.selectTrack(0); H.page('notes'); C.exec('spl.text',{value:''});
-      const p=V.pattern();
-      p.padSteps=[128];
-      p.notes=[0,0,64].map(s=>M.note({s,n:0,l:1}));
+      const { t, p: k } = { t: U.track, p: V.patternIndex(U.track) };
+      H.write(s=>Object.assign(s.tracks[t].patterns[k],{padSteps:[128],
+        notes:[0,0,64].map(s=>M.note({s,n:0,l:1}))}));
       Doc.load(V.clone(M.song)); C.exec('sel.set',{idxs:[1,2]});
       await C.exec('spl.tool',{name:'drift'});
       assert(A.scriptPanel()?.cycle,U.spl.err);

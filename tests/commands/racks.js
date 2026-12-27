@@ -302,17 +302,18 @@ module.exports = (H, assert) => {
     await rackTrack('eurorack-shadow');
     const list = hosts.draft(M.song, 1).list.filter(p => !p.why && p.slot < 0);
     const slots = list.slice(0, 8).map((p, i) => ({ name: 'K' + i, targets: [{ key: p.key }] }));
-    const g = graph();
-    g.moves = list.slice(8, 12).map((p, i) => ({
-      node: p.node, param: p.param, slot: i + 8, lo: p.min / p.scale, hi: p.max / p.scale, curve: 0
-    }));
-    const patch = M.song.tracks[1].patch;
-    patch.mod = window.S88RackPasses.wants(g).routes.map(r =>
-      M.route({ src: M.MOD_SRCS.indexOf(r.src), dst: 'RACK ' + (1 + r.slot), amt: 100 }));
-    assert.equal(patch.mod.length, 3);
-    patch.mod[0].amt = 73;
     const extra = M.route({ src: 1, dst: 'RACK 1', amt: 22 });
-    patch.mod.push(extra);
+    H.write(s => {
+      const g = s.micro[hosts.at(s, 1).design].graph, { patch } = s.tracks[1];
+      g.moves = list.slice(8, 12).map((p, i) => ({
+        node: p.node, param: p.param, slot: i + 8, lo: p.min / p.scale, hi: p.max / p.scale, curve: 0
+      }));
+      patch.mod = window.S88RackPasses.wants(g).routes.map(r =>
+        M.route({ src: M.MOD_SRCS.indexOf(r.src), dst: 'RACK ' + (1 + r.slot), amt: 100 }));
+      assert.equal(patch.mod.length, 3);
+      patch.mod[0].amt = 73;
+      patch.mod.push(extra);
+    });
     assert.equal(make('Slow touch', '', { slots }), false);
     assert.match(A.rackError, /expression/);
     // Taking three of the rear controls onto the front frees their old slots.
