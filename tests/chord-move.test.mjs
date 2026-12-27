@@ -53,4 +53,42 @@ test('two parts of the song with one pattern and chords of their own', async () 
   await write('Verse: C G Am F // Chorus: F G C Am'); assert.deepEqual(heard(4, 0), of('C', 'G', 'Am', 'F')); assert.deepEqual(pcs(((s, tr = s.tracks[KEYS], p = tr.patterns[s.scenes[1].pats[KEYS]]) => [0, 1, 2, 3].map(b => p.notes.filter(n => n.s >> 4 === b).map(n => n.n)))(M.song)), pcs(of('F', 'G', 'C', 'Am')));
 });
 test('a track added to such a song plays what is drawn too', () => { begin([], 32); C.exec('track.add', { kind: 'KEYS' }); assert.equal(A.followOf(M.song.tracks.at(-1)), 'NOTES'); });
+
+// ---- what must not be lost, and what must not be moved (the first reading of this by somebody else found every one)
+const one = (n = 60, at = 0, more = {}) => ({ s: at, n, l: 4, v: 100, ...more }), lay = (notes, len, more = {}) => { begin(notes, len); if (Object.keys(more).length) A.editBy(Object.entries(more).map(([k, v]) => O.set(['tracks', KEYS, 'patterns', 0, k], v)), 'SET'); };
+const drawn = () => pat().notes.map(n => [n.s, n.n]), chord = (i, pc) => C.run('chord.root', { p: 0, i, value: pc });
+const part = (id, prog) => { const s = M.song; A.editBy([O.insert(['progs'], 1, { ...O.clone(s.progs[0]), id: prog, name: 'TWO' }), O.insert(['scenes'], 1, { ...O.clone(s.scenes[0]), id, name: 'TWO', prog })], 'PART'); };
+test('what was changed by hand between two chords stays changed', async () => {
+  begin([one()], 64); await chord(3, 2); A.editBy([O.set(['tracks', KEYS, 'patterns', 0, 'notes', 0, 'v'], 23), O.set(['tracks', KEYS, 'patterns', 0, 'notes', 0, 'p'], 0)], 'SOFT'); await chord(3, 3);
+  assert.equal(pat().notes[0].v, 23); assert.equal(pat().notes[0].p, 0);
+});
+test('a note drawn after an undo is that note, and so is one in another song', async () => {
+  begin([one()], 64); await chord(0, 2); assert.deepEqual(drawn(), [[0, 62]]); window.S88Doc.undo(); A.editBy([O.set(['tracks', KEYS, 'patterns', 0, 'notes'], [one(62)])], 'DRAW'); await chord(3, 2); assert.deepEqual(drawn(), [[0, 62]]);
+  begin([one()], 64); await chord(0, 2); begin([one(62)], 64); await chord(3, 2); assert.deepEqual(drawn(), [[0, 62]]);
+});
+test('a new key leaves what is written, and a chord after it too', async () => { begin([one()], 64); await chord(3, 2); await C.run('song.key', { value: 2 }); const was = drawn(); await chord(3, 3); assert.deepEqual(drawn(), was); });
+test('a part of the song whose chords are not changed keeps its notes, with no room for a copy and laid down nowhere', async () => {
+  begin([one()], 64); part('two', 'P2'); await chord(0, 2); const s = M.song, of = k => s.tracks[KEYS].patterns[s.scenes[k].pats[KEYS]].notes[0].n; assert.deepEqual([of(0), of(1)], [62, 60]);
+  begin([one()], 64); part('two', 'P2'); const full = M.song.tracks[KEYS].patterns; A.editBy([O.set(['tracks', KEYS, 'patterns'], Array.from({ length: 64 }, (_, i) => O.clone(full[i] || full[0])))], 'FULL'); await chord(0, 2);
+  assert.equal(M.song.tracks[KEYS].patterns[M.song.scenes[1].pats[KEYS]].notes[0].n, 60);
+});
+test('notes past the end are not heard after it either, and are not lost', async () => {
+  lay([one(), one(73, 20)], 32); A.editBy([O.set(['tracks', KEYS, 'patterns', 0, 'len'], 16)], 'SHORT'); await chord(0, 2);
+  assert(!drawn().some(([, n]) => n % 12 === 1), JSON.stringify(drawn())); assert(M.song.tracks[KEYS].patterns.some(p => p.notes.some(n => n.n === 73 && n.s >= p.len)));
+  lay([one(), one(73, 255)], 256); A.editBy([O.set(['tracks', KEYS, 'patterns', 0, 'len'], 16)], 'SHORT'); await chord(0, 2); assert.equal(M.song.progs[0].chords[0].root, 'D', 'and the chord is changed');
+});
+test('a name changes no notes', async () => { begin([one()], 16); await C.run('prog.rename', { p: 0, value: 'RENAMED' }); assert.equal(pat().len, 16); assert.deepEqual(drawn(), [[0, 60]]); });
+test('a note does not come into a variant’s square', async () => {
+  lay([one(), one(64, 4)], 64, { subs: [{ s: 0, len: 16, lo: 62, hi: 67, vars: [{ rep: 1, notes: [one(64, 4)] }, { rep: 1, notes: [one(65, 8)] }] }] }); const had = pat().subs.length; await chord(0, 2); assert.equal(had, 1); assert.deepEqual(drawn()[0], [0, 60]);
+});
+test('one time in two stays one time in two', async () => { begin([one(60, 0, { c: 1 })], 16); await write('C D E F'); assert.equal(pat().len, 16); });
+test('what follows by a mangle, or runs free, is not moved as well', async () => {
+  lay([one()], 64, { mangles: [M.mangle('FOLLOW')] }); assert.equal(pat().mangles.length, 1); await chord(0, 2); assert.deepEqual(drawn(), [[0, 60]]);
+  begin([one()], 16); A.editBy([O.set(['tracks', KEYS, 'clock'], 'FREE')], 'FREE'); await write('D E'); assert.deepEqual(drawn(), [[0, 60]]);
+});
+test('a chord of five beats: under every chord a note of it', async () => {
+  begin([one()], 16); A.editBy([O.set(['sections', 0, 'bars'], 32)], 'LONG'); await write('C D E F'); const c = O.clone(M.song.progs[0].chords[0]); A.editBy([O.set(['progs', 0, 'chords', 0], { ...c, beats: 5 })], 'LONGER');
+  const s = M.song, tr = s.tracks[KEYS]; for (const n of pat().notes) assert(L.chordFor(s, tr, n.s).tones.some(x => (x + L.chordFor(s, tr, n.s).root - n.n) % 12 === 0), `${n.n} at ${n.s} of ${pat().len}`); assert.equal(pat().len, 68);
+});
+test('beside a track As written, a new one still plays what is drawn', async () => { begin([], 32); await C.run('track.follow', { t: KEYS, value: 0 }); C.exec('track.add', { kind: 'KEYS' }); assert.equal(A.followOf(M.song.tracks.at(-1)), 'NOTES'); });
 test.after(() => setTimeout(() => process.exit(), 50));

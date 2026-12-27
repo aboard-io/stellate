@@ -205,7 +205,7 @@ A.maxTracks = () => M.MAX_TRACKS || 16;
 A.addTrack = (o, how) => {
   const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say(A.maxTracks() + ' tracks is the most');
   // (in a song whose parts play what is drawn, so does a new one)
-  const pitched = s.tracks.filter(t => t.mode < 3); if (o && o.follow == null && (o.mode || 0) < 3 && pitched.length && pitched.every(t => A.followOf(t) === 'NOTES')) o = { ...o, follow: 'OFF' };
+  const pitched = s.tracks.filter(t => t.mode < 3); if (o && o.follow == null && (o.mode || 0) < 3 && pitched.length && pitched.every(t => t.follow === 'OFF')) o = { ...o, follow: 'OFF' };
   const ops = E.addTrack(s, o).map(x => (how?.apart && x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x));
   if (Doc.dispatch(ops, { label: how?.label || 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); if (!Doc.looked()) Host.say('Added ' + A.tr().name); }
 };

@@ -7,5 +7,8 @@ window.S88Doc.rules.push(E.sameMangles, E.oneAtATime);
 // the chords, changed by a hand, take the notes of what is written by hand along (chord-move.js). Not where a whole list of
 // sequences is put in: those were read from the notes, or come with a song
 const ofChords = (/** @type {Op} */ op) => op.path[0] === 'progs' && (op.path.length > 1 || op.op === 'splice') || op.path[0] === 'prog' || op.path[0] === 'scenes' && op.path[2] === 'prog';
-window.S88Doc.rules.push((was, is, ops) => ops && ops.length && ops.every(ofChords) && ops.some(op => op.path[0] !== 'prog') ? window.S88ChordMove.after(was, is) : null);
+window.S88Doc.rules.push((was, is, ops) => {
+  if (!ops || !ops.length || !ops.every(ofChords)) { window.S88ChordMove.forget(); return null; }
+  return ops.some(op => op.path[0] !== 'prog') ? window.S88ChordMove.after(was, is) : null;
+});
 })();

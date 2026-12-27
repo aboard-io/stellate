@@ -4,10 +4,13 @@
 //   - Notes that fit the new chord stay: who has played C, G, A minor and F and then writes those chords wants no other notes.
 //   - The others go as far as the chord did, by steps of the scale. A note of the old chord becomes that note of the new one.
 //   - A pattern that comes round under other chords is written out, as long as the chords are before they come round.
+//   - What has rules of its own stays as it is drawn: a mangle that follows the chords, a track that runs free of the sections,
+//     and, where it would have to be written out or a note would come into a variant's square, conditions and variants.
 //
-// It is worked out anew from the notes as the hand left them, for as long as nobody touches them. So a chord that is dragged
+// It is worked out anew from the notes as the hand left them, until anything but a chord is changed. So a chord that is dragged
 // past five others moves the notes once. A track with `still` keeps its notes whatever the chords do. No screen, no engine.
 //   after(before, now)     the ops that take the notes along (a rule of S88Doc: rules.js)
+//   forget()               something else was changed: from here on the notes are as they are now
 //   doubled(song)          the tracks that play the chords already and are moved by them once more
 // Defines window.S88ChordMove.
 (function (root) {
@@ -16,10 +19,16 @@ const O = () => root.S88Ops, L = () => root.S88Lock, mod = (x, n) => ((x % n) + 
 const LONGEST = 256, BETTER = .15; // (steps in a pattern; how much more of the notes must fit for them to be moved)
 const stepOf = tr => root.S88._internal.DIV_STEPS[tr.div ?? 1] || 1; // sixteenths in a step
 /** whether the chords take a track's notes along */
-const goes = tr => tr.mode < 3 && (tr.follow || 'DEGREE') === 'OFF' && !tr.still;
+const goes = tr => tr.mode < 3 && (tr.follow || 'DEGREE') === 'OFF' && !tr.still && tr.clock !== 'FREE';
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 const progOf = (s, sc) => (s.progs || []).find(p => p.id === sc?.prog) || (s.progs || [])[0];
+/** what of a sequence is heard: not its name */
+const heardOf = p => JSON.stringify({ ...p, name: 0, id: 0 });
+/** a mangle of its own moves these notes with the chords */
+const turns = pat => (pat.mangles || []).some(m => m.on !== 0 && /^(FOLLOW|PROGRESSION|THEME)$/.test(m.type));
+/** which of the squares that change from round to round a note stands in */
+const squares = (pat, n) => (pat.subs || []).map(q => (n.s >= q.s && n.s < q.s + q.len && n.n >= q.lo && n.n <= q.hi ? 1 : 0)).join('');
 /** where a scene first comes in the song, and how long it plays at the longest */
 function places(s) {
   const out = new Map(); let at = 0;
@@ -36,6 +45,9 @@ function fits(notes, ch, per) {
   for (const q of notes) { const w = (Math.min(4, q.l) + 1) * (q.first ? 1.5 : 1); all += w; if (ch.tones.some(x => mod(x + ch.root - q.n, per) === 0)) in_ += w; }
   return all ? in_ / all : 0;
 }
+
+/** how many sixteenths the chords of a place take before they come round */
+const turnOf = (s, place) => (place.prog?.chords || []).reduce((n, c) => n + (c.beats || 4) * 4, 0);
 
 /** the notes of a pattern under the chords, from the notes as they were written and the chords they were written over:
  *  { len, notes } or null where they stay. SRC: { len, notes, over: the chord at each step } */
@@ -61,14 +73,16 @@ function under(s, tr, src, place) {
   const all = []; for (let k = 0; k < passes; ++k) all.push(pass(k));
   // as few times round as say it all
   let round = 1; while (round < passes && !all.every((x, k) => same(x, all[k % round]))) ++round;
-  if (round * src.len > LONGEST) return null;
-  const notes = []; for (let k = 0; k < round; ++k) src.notes.forEach((n, i) => notes.push({ ...n, s: n.s + k * src.len, n: all[k][i] }));
-  return { len: round * src.len, notes };
+  // (they never meet inside of a pattern: then it is as long as the chords are, and begins again with them)
+  let len = round * src.len; if (len > LONGEST) { const ch = lock.chords(s, tr), long = turnOf(s, place) / D; len = ch.length && long > 0 && long % 1 === 0 ? long : 0; if (!len || len > LONGEST) return null; }
+  const notes = []; for (let k = 0; k * src.len < len; ++k) src.notes.forEach((n, i) => { const s = n.s + k * src.len; if (s < len) notes.push({ ...n, s, n: all[k][i] }); });
+  return { len, notes };
 }
 
 /** the notes as the hand left them, by the pattern they are in now: { out: what was made of them, src } */
 let kept = new Map();
-const keyOf = (t, p) => t + ':' + p, sum = p => p.len + JSON.stringify(p.notes.map(n => [n.s, n.n, n.l]));
+const keyOf = (t, p) => t + ':' + p, sum = p => p.len + JSON.stringify(p.notes);
+const forget = () => { if (kept.size) kept = new Map(); };
 
 /** the ops that take the notes along after an edit of the chords */
 function after(was, s) {
@@ -78,19 +92,30 @@ function after(was, s) {
     const D = stepOf(tr), byPattern = new Map();
     // each scene by itself: they may play one pattern over different chords
     s.scenes.forEach((sc, k) => {
-      const p = sc.pats?.[t], pat = tr.patterns[p], at = place.get(sc.id); if (!pat || !at || !pat.notes.length) return;
+      const p = sc.pats?.[t], pat = tr.patterns[p], own = progOf(s, sc), changed = heardOf(own) !== heardOf(progOf(was, was.scenes[k])); if (!pat || !pat.notes.length) return;
+      const list = byPattern.get(p) || byPattern.set(p, []).get(p), stays = { k, made: null }, at0 = place.get(sc.id);
+      // (a part of the song that is not laid down anywhere goes with one that is, over the same chords)
+      if (!changed || turns(pat)) { list.push(stays); return; }
+      if (!at0) { list.push({ k, prog: own.id, idle: true }); return; }
+      const at = { ...at0, prog: own };
       const known = kept.get(keyOf(t, p)), fresh = !known || known.out !== sum(pat);
-      const src = fresh ? { len: pat.len, notes: pat.notes, over: Array.from({ length: Math.max(1, pat.len) }, (_, q) => lock.chordFor(was, tr, (old.get(sc.id) || at).at + q * D)) } : known.src;
+      const src = fresh ? { len: pat.len, notes: pat.notes.filter(n => n.s < pat.len), over: Array.from({ length: Math.max(1, pat.len) }, (_, q) => lock.chordFor(was, tr, (old.get(sc.id) || at).at + q * D)) } : known.src;
       // (what is not only notes keeps its length: words, variants, lanes and a score are laid along it)
-      const bare = !(pat.subs || []).length && !(pat.lanes || []).length && !(pat.srcs || []).length && !(pat.mangles || []).some(m => m.on !== 0 && /^(FOLLOW|PROGRESSION|THEME)$/.test(m.type)) && !tr.lyric && !(tr.voice && tr.words);
-      const made = progOf(s, sc) !== progOf(was, was.scenes[k]) ? under(s, tr, src, at) : null;
-      (byPattern.get(p) || byPattern.set(p, []).get(p)).push({ k, src, made: made && (bare || made.len === pat.len) ? made : { len: pat.len, notes: pat.notes } });
+      const bare = !(pat.subs || []).length && !(pat.lanes || []).length && !(pat.srcs || []).length && !tr.lyric && !(tr.voice && tr.words) && !src.notes.some(n => n.c);
+      const made = under(s, tr, src, at), whole = made && (bare || made.len === pat.len && src.len === pat.len && made.notes.every((n, i) => squares(pat, n) === squares(pat, src.notes[i])));
+      // (what lies past the end is not heard, and stays there)
+      const past = pat.notes.filter(n => n.s >= pat.len);
+      list.push(whole ? { k, src, prog: own.id, apart: past.length > 0 && made.len > pat.len, made: made.len > pat.len ? made : { len: made.len, notes: made.notes.concat(past.filter(n => n.s >= made.len)) } } : stays);
     });
     let many = tr.patterns.length;
     for (const [p, list] of byPattern) {
-      const pat = tr.patterns[p], forms = [];
-      for (const q of list) { let f = forms.find(x => same(x.made, q.made)); if (!f) forms.push(f = { ...q, ks: [] }); f.ks.push(q.k); }
+      const pat = tr.patterns[p], forms = [], asIs = q => !q.made || q.made.len === pat.len && same(q.made.notes, pat.notes);
+      for (const q of list) if (!q.idle) { let f = forms.find(x => asIs(x) && asIs(q) || same(x.made, q.made)); if (!f) forms.push(f = { ...q, ks: [] }); f.src = f.src || q.src; f.ks.push(q.k); }
+      for (const q of list) if (q.idle) { let f = forms.find(f => f.prog === q.prog) || forms.find(asIs); if (!f && forms.length) forms.push(f = { made: null, ks: [] }); f?.ks.push(q.k); }
+      // (whoever keeps the notes keeps the pattern; so does what lies past the end of it)
+      forms.sort((a, b) => Number(asIs(b)) - Number(asIs(a))); if (forms[0]?.apart && many < 64) forms.unshift({ made: null, ks: [] });
       forms.forEach((f, j) => {
+        if (asIs(f)) { if (f.src) next.set(keyOf(t, p), { out: sum(pat), src: f.src }); return; }
         let to = p;
         if (j && many < 64) { to = many++; ops.push(O().insert(['tracks', t, 'patterns'], to, { ...O().clone(pat), len: f.made.len, notes: O().clone(f.made.notes) })); for (const k of f.ks) ops.push(O().set(['scenes', k, 'pats', t], to)); }
         else if (!j) { if (f.made.len !== pat.len) ops.push(O().set(['tracks', t, 'patterns', p, 'len'], f.made.len)); if (!same(f.made.notes, pat.notes)) ops.push(O().set(['tracks', t, 'patterns', p, 'notes'], O().clone(f.made.notes))); }
@@ -121,6 +146,6 @@ function doubled(s) {
   return out;
 }
 
-root.S88ChordMove = { after, doubled, goes };
+root.S88ChordMove = { after, forget, doubled, goes };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88ChordMove;
 })(typeof window !== 'undefined' ? window : globalThis);
