@@ -194,6 +194,10 @@
     clamp: (x, lo, hi) => Math.max(lo, Math.min(hi, x)), log2: Math.log2 });
   /** @type {Record<string, (line: number, ...a: any[]) => any>} */
   const MORE = {
+    // SPL lists are mutable. Leave the model's cached intervals alone.
+    scale_steps: (l, name) => window.S88?.scaleSteps?.(name)?.slice() ?? null,
+    kind_tones: (l, q) => window.S88?.chordTones?.(q)?.slice() ?? null,
+    read_kind: (l, symbol) => window.S88Chords?.parseKind?.(String(symbol)) ?? null,
     knobvalue: (l,c,text) => {
       const result=knobValue(c,text);
       if (result.error) throw spErr(l,(typeof c?.label==='string'?c.label+'. ':'')+result.error);

@@ -31,14 +31,14 @@ const SCALES = /** @type {Record<string, number[]>} */ ({ MAJOR: [0, 2, 4, 5, 7,
 
 /** a note's name, as the key writes it: c4, f#3, bb5 (a scale with a minor third: as its relative major does, so C
  * minor has eb, ab and bb) @param {number} n @param {number} [key] @param {string | number[]} [scale] */
-const name = (n, key = 0, scale) => { const sc = Array.isArray(scale) ? scale : SCALES[String(scale || '').toUpperCase()], home = sc && sc.includes(3) && !sc.includes(4) ? key + 3 : key;
+const name = (n, key = 0, scale) => { const sc = Array.isArray(scale) ? scale : root.S88?.scaleSteps?.(scale) || SCALES[String(scale || '').toUpperCase()], home = sc && sc.includes(3) && !sc.includes(4) ? key + 3 : key;
   return (FLAT_KEYS.has(((home % 12) + 12) % 12) ? FLAT : SHARP)[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); };
-/** the pitch classes of a key's scale, low to high from C (a scale by its name, or its seven intervals) @param {number} key @param {string | number[]} [scale] */
-const scaleOf = (key, scale) => (Array.isArray(scale) && scale.length > 1 ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR).map(i => (key + i) % 12).sort((a, b) => a - b);
+/** the pitch classes of a key's scale, low to high from C (a scale by its name or intervals) @param {number} key @param {string | number[]} [scale] */
+const scaleOf = (key, scale) => (Array.isArray(scale) && scale.length > 1 ? scale : root.S88?.scaleSteps?.(scale) || SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR).map(i => (key + i) % 12).sort((a, b) => a - b);
 /** a note moved by steps of the scale (a note off the scale: from the one below, the difference kept) @param {number} n @param {number} by @param {number} key @param {string} [scale] */
 const stepBy = (n, by, key, scale) => {
   const pcs = scaleOf(key, scale); let base = n; while (!pcs.includes(((base % 12) + 12) % 12)) --base;
-  let idx = pcs.indexOf(((base % 12) + 12) % 12) + by, oct = Math.floor(base / 12); oct += Math.floor(idx / 7); idx = ((idx % 7) + 7) % 7;
+  let idx = pcs.indexOf(((base % 12) + 12) % 12) + by, oct = Math.floor(base / 12); oct += Math.floor(idx / pcs.length); idx = ((idx % pcs.length) + pcs.length) % pcs.length;
   return oct * 12 + pcs[idx] + (n - base);
 };
 
@@ -177,7 +177,7 @@ const write = (notes, o = {}) => {
   const abs = (/** @type {number} */ n) => { const m = /** @type {RegExpExecArray} */ (/^([a-g][#b]?)(-?\d+)$/.exec(name(n, key, o.scale))), o2 = +m[2]; const t = m[1] + (o2 !== oct ? o2 : ''); oct = o2; return t; };
   let ref = -1; const pcs = o.scale ? scaleOf(key, o.scale) : null, on = (/** @type {number} */ n) => !!pcs && pcs.includes(((n % 12) + 12) % 12);
   const rel = (/** @type {number} */ n, /** @type {number} */ from0) => { if (from0 < 0) { oct = 99; return abs(n); } const d = n - from0; if (!d) return '=';
-    if (on(n) && on(from0)) { const deg = (/** @type {number} */ x) => Math.floor(x / 12) * 7 + /** @type {number[]} */ (pcs).indexOf(((x % 12) + 12) % 12), k = deg(n) - deg(from0); return (k > 0 ? '^' : 'v') + Math.abs(k); }
+    if (on(n) && on(from0)) { const deg = (/** @type {number} */ x) => Math.floor(x / 12) * (pcs?.length || 0) + /** @type {number[]} */ (pcs).indexOf(((x % 12) + 12) % 12), k = deg(n) - deg(from0); return (k > 0 ? '^' : 'v') + Math.abs(k); }
     return (d > 0 ? '+' : '-') + Math.abs(d); };
   const iv = o.mode === 'interval';
   const nm = (/** @type {number} */ n) => { if (!iv) return abs(n); const t = rel(n, ref); ref = n; return t; };
@@ -345,7 +345,7 @@ const along = (vals, t, k) => { if (vals.length < 2) return vals[0]; const x = M
 const dice = (seed, which) => { let a = (Math.imul(seed + 1, 0x9E3779B1) ^ Math.imul(which + 1, 0x85EBCA77)) >>> 0;
   return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 /** every note of the keyboard in a scale, low to high (null: every note) @param {number} key @param {string | number[] | null} [scale] */
-const ladder = (key, scale) => { const iv = scale === null ? null : Array.isArray(scale) ? scale : SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR;
+const ladder = (key, scale) => { const iv = scale === null ? null : Array.isArray(scale) ? scale : root.S88?.scaleSteps?.(scale) || SCALES[String(scale || 'MAJOR').toUpperCase()] || SCALES.MAJOR;
   return Array.from({ length: 128 }, (_, n) => n).filter(n => !iv || iv.includes((((n - key) % 12) + 12) % 12)); };
 /** the nearest rung (its place), the lower of two as near @param {number[]} rungs @param {number} n */
 const rung = (rungs, n) => { let b = 0; for (let i = 1; i < rungs.length; ++i) if (Math.abs(rungs[i] - n) < Math.abs(rungs[b] - n)) b = i; return b; };
@@ -434,7 +434,7 @@ const P = {
   /** steps of the key's scale */ diatonic: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string} */ scale) => ns.map(x => Object.assign({}, x, { n: stepBy(x.n, by, key, scale) })),
   /** upside down about the first note, in the key */ invert: (/** @type {PNote[]} */ ns, /** @type {number} */ key, /** @type {string} */ scale) => {
     if (!ns.length) return []; const first = ns.slice().sort((a, b) => a.s - b.s)[0].n, pcs = scaleOf(key, scale);
-    const deg = (/** @type {number} */ n) => { let b = n; while (!pcs.includes(((b % 12) + 12) % 12)) --b; return Math.floor(b / 12) * 7 + pcs.indexOf(((b % 12) + 12) % 12); };
+    const deg = (/** @type {number} */ n) => { let b = n; while (!pcs.includes(((b % 12) + 12) % 12)) --b; return Math.floor(b / 12) * pcs.length + pcs.indexOf(((b % 12) + 12) % 12); };
     const d0 = deg(first); return ns.map(x => Object.assign({}, x, { n: stepBy(first, d0 - deg(x.n), key, scale) })); },
   /** backwards, in the same span */ retro: (/** @type {PNote[]} */ ns, /** @type {number} */ from, /** @type {number} */ steps) => ns.map(x => Object.assign({}, x, { s: from + steps - (x.s - from) - x.l })).filter(x => x.s >= from),
   /** a voice `by` steps of the scale above each note, added */ harmonize: (/** @type {PNote[]} */ ns, /** @type {number} */ by, /** @type {number} */ key, /** @type {string} */ scale) =>

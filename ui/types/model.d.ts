@@ -322,7 +322,7 @@ interface S88Model {
   paramSet(song: any, i: number, v: number): void;
 
   // scales and chords
-  SCALES: Record<string, number[]>; SCALE_NAMES: string[]; scaleSteps(name: any): number[] | null; NOTE_NAMES: string[];
+  SCALES: Record<string, number[]>; SCALE_NAMES: string[]; scaleChoices(scale?: string): string[]; scaleSteps(name: any): number[] | null; NOTE_NAMES: string[];
   /** where the tuning's octave is not twelve keys, how it lies on them; null: it is twelve (os/music/octave.js) */
   octave(s?: any, tr?: any): S88OctaveOf | null;
   octaveOf?(s: any, tr?: any): S88OctaveOf | null;

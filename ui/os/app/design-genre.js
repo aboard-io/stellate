@@ -960,11 +960,13 @@ const genreOfSong = s => {
   const g = /** @type {any} */ (clone(base || BLANK()));
   for (const k of ['code', 'sections', 'vars', 'vary', 'each', 'progs', 'tunes', 'beats', 'must', 'norep', 'barsLo', 'barsHi', 'curve', 'lift', 'score', 'notes', 'tags', 'bpmLo', 'bpmHi']) delete g[k];
   const meter = b.pulse(s.band && s.band.meter).id, P = b.pulse(meter), N = P.steps, TR = P.transport || 16, bpb = b.barBeats(meter);
-  const scaleName = String(s.scale || 'MINOR').toUpperCase(), SN = b.SCALE_NAME || {}, subj = Object.keys(SN).find(k => SN[k] === scaleName) || 'AEO';
-  const MODES = b.MODES || {}, mode = (MODES[subj] || []).length === 7 ? subj : /** @type {Record<string, string>} */ ({ PENT: 'AEO', PMAJ: 'ION', BLUES: 'MIX' })[subj] || 'AEO';
+  const scaleName = String(s.scale || 'MINOR').toUpperCase(), SN = b.SCALE_NAME || {}, written = !Object.hasOwn(window.S88.SCALES, scaleName) && window.S88.scaleSteps(scaleName);
+  const subj = written ? '=' + scaleName : Object.keys(SN).find(k => SN[k] === scaleName) || 'AEO';
+  const MODES = b.MODES || {}, mode = written ? (written.length <= 9 ? subj : 'ION') : (MODES[subj] || []).length === 7 ? subj : /** @type {Record<string, string>} */ ({ PENT: 'AEO', PMAJ: 'ION', BLUES: 'MIX' })[subj] || 'AEO';
   const name0 = String(s.name || 'MY SONG').toUpperCase().trim().slice(0, 24) || 'MY SONG';
   Object.assign(g, { name: isFactory(name0) ? mine(name0) : name0, own: 1, parent: base ? base.name : null, family: g.family || 'YOURS', meter, mode, subj, follow: 'DEG', hold: 0,
     bpm: clamp(Math.round(Number(s.bpm) || 120), 40, 240), swing: clamp(Math.round((Number(s.swing) || 50) - 50), 0, 90), key: clamp(Number(s.key) | 0, 0, 11) });
+  if (written) g.scale = scaleName;
   const tracks = s.tracks || [], scenes = s.scenes || [], byId = new Map(scenes.map((/** @type {any} */ x) => [x.id, x]));
   // the arrangement, a built song's units one section again; without one, the scenes in order
   /** @type {{ sc: any, bars: number, reps: number, label: string }[]} */
@@ -981,7 +983,7 @@ const genreOfSong = s => {
   const progs = /** @type {any[]} */ ([]), progIx = new Map(), names = /** @type {string[]} */ ([]);
   const progOf = (/** @type {any} */ sc) => (s.progs || []).find((/** @type {any} */ p) => p.id === (sc.prog || s.prog)) || null;
   for (const a of arr) { const p = progOf(a.sc); if (!p || progIx.has(p.id) || progs.length >= PART_MAX) continue;
-    const chords = (p.chords || []).slice(0, 32).map((/** @type {any} */ c) => keptChord({ deg: degOfChord(c), q: QUALS().includes(String(c.q)) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb }, bpb));
+    const chords = (p.chords || []).slice(0, 32).map((/** @type {any} */ c) => keptChord({ deg: degOfChord(c), q: window.S88.chordTones(c.q) ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb }, bpb));
     const nm = freeName(names, String(p.name || nextLetter(names)).replace(/[^A-Z0-9 ]/gi, '').trim() || nextLetter(names)); names.push(nm);
     progIx.set(p.id, progs.length); progs.push({ name: nm, chords: chords.length ? chords : [{ deg: 0 }] }); }
   if (!progs.length) progs.push({ name: 'VERSE', chords: [{ deg: 0 }] });
@@ -989,7 +991,7 @@ const genreOfSong = s => {
   const chordAt = (/** @type {any} */ p, /** @type {number} */ step) => { const cs = p && p.chords && p.chords.length ? p.chords : null; if (!cs) return 0;
     const beat = step * 4 / 16, total = cs.reduce((/** @type {number} */ n, /** @type {any} */ c) => n + (Number(c.beats) || bpb), 0) || bpb; let at = beat % total, d = degOfChord(cs[0]);
     for (const c of cs) { const l = Number(c.beats) || bpb; if (at < l) { d = degOfChord(c); break; } at -= l; } return d > 3 ? d - 7 : d; };
-  const sc7 = MODES[subj] || MODES.AEO, LOW = [36, 31, 53, 62];
+  const sc7 = written || MODES[subj] || MODES.AEO, LOW = [36, 31, 53, 62];
   /** a pattern as a theme: a degree over the chord a step, holds as '-' (bass the lowest note of a step, the others the highest) */
   const themeOf = (/** @type {any} */ tr, /** @type {any} */ pat, /** @type {number} */ m, /** @type {any} */ prog) => {
     const tonic = LOW[m] + (((g.key - LOW[m]) % 12) + 12) % 12, L = sc7.length, follows = tr.follow && tr.follow !== 'OFF';
@@ -1062,16 +1064,18 @@ C.defs('design', [
 // ======================================================================= the named parts and the timeline (section 49)
 // A progression typed: numerals of the mode, a chord a word, its quality after a colon, its beats after a star
 // ("I VI:MIN IV V:7*2"); without either, the genre's CHORDS and a bar.
-const QUALS = () => band().QUALITIES;
 /** @param {string} text @returns {BandGenreChord[] | null} */
 const chordsOf = text => { /** @type {BandGenreChord[]} */ const out = [];
-  for (const w of String(text).trim().toUpperCase().split(/[\s,]+/).filter(Boolean)) {
-    const m = /^(VII|VI|V|IV|III|II|I|[1-7])(?::([A-Z0-9]+))?(?:\*(\d+(?:\.\d+)?))?$/.exec(w); if (!m) return null;
-    const d = DEGREES.indexOf(m[1]), q = m[2] || '', b = m[3] ? +m[3] : 0; if (q && !QUALS().includes(q)) return null;
+  // Keep the commas inside a written kind, as in I:{0,1,6} V:7b9.
+  for (const w of String(text).trim().split(/[\s,]+(?![^{}]*[}])/).filter(Boolean)) {
+    const m = /^(VII|VI|V|IV|III|II|I|[1-7])(?::([^*]+))?(?:\*(\d+(?:\.\d+)?))?$/i.exec(w); if (!m) return null;
+    const d = DEGREES.indexOf(m[1].toUpperCase()), b = m[3] ? +m[3] : 0;
+    const kind = m[2] || '', q = !kind || window.S88.chordTones(kind.toUpperCase()) ? kind.toUpperCase() : window.S88Chords.parseKind(kind);
+    if (q == null) return null;
     out.push(Object.assign({ deg: d >= 0 ? d : +m[1] - 1 }, q ? { q } : {}, b > 0 ? { beats: Math.min(64, b) } : {})); }
   return out.length && out.length <= 32 ? out : null; };
 /** a progression as typed @param {BandGenreChord[]} chords @param {number} bpb */
-const chordsText = (chords, bpb) => chords.map(c => (DEGREES[c.deg | 0] || 'I') + (c.q ? ':' + c.q : '') + (c.beats && Math.abs(c.beats - bpb) > 1e-9 ? '*' + c.beats : '')).join(' ');
+const chordsText = (chords, bpb) => chords.map(c => (DEGREES[c.deg | 0] || 'I') + (c.q ? ':' + (c.q.includes(' ') ? '{' + c.q.replaceAll(' ', ',') + '}' : c.q) : '') + (c.beats && Math.abs(c.beats - bpb) > 1e-9 ? '*' + c.beats : '')).join(' ');
 /** a name not yet among names: want, else want and a number @param {string[]} names @param {string} want */
 const freeName = (names, want) => { want = String(want || 'A').toUpperCase().trim().slice(0, 16) || 'A'; if (!names.includes(want) && want !== 'ANY' && want !== 'DEFAULT' && !/^\d+$/.test(want)) return want;
   for (let k = 2; ; ++k) { const n = want.slice(0, 13) + ' ' + k; if (!names.includes(n)) return n; } };
@@ -1128,7 +1132,7 @@ C.defs('design', [
     gen: (c, r) => nProgs() > 1 ? { p: rnd(r, nProgs()) } : null,
     run: (c, a) => edit(g0 => { const g = ownParts(g0), p = a.p | 0; g.progs.splice(p, 1); for (const q of secsOf(g)) q.prog = shifted(q.prog, p); D().gprog = Math.max(0, Math.min(D().gprog | 0, g.progs.length - 1)); }) },
   { id: 'design.genre.prog.chord', args: { p: 'int', i: 'int', deg: 'int?', q: 'str?', beats: 'num?', drag: 'str?' }, label: 'A CHORD', noIcon: 'a choice',
-    when: (c, a) => { const g = draft(), p = g ? partsOf(g).progs[a.p | 0] : null; return !!p && a.p >= 0 && a.i >= 0 && a.i < p.chords.length && (a.deg == null || (a.deg >= 0 && a.deg < 7)) && (a.q == null || a.q === '' || QUALS().includes(String(a.q))) && (a.beats == null || (a.beats > 0 && a.beats <= 64)); },
+    when: (c, a) => { const g = draft(), p = g ? partsOf(g).progs[a.p | 0] : null; return !!p && a.p >= 0 && a.i >= 0 && a.i < p.chords.length && (a.deg == null || (a.deg >= 0 && a.deg < 7)) && (a.q == null || a.q === '' || !!window.S88.chordTones(a.q)) && (a.beats == null || (a.beats > 0 && a.beats <= 64)); },
     whyNot: () => 'Pick a chord', tip: (c, a) => a.deg != null ? 'The chord on degree ' + ((a.deg | 0) + 1) : a.q != null ? (a.q ? 'Quality ' + a.q : 'The genre\'s own quality') : 'Its degree, quality and beats',
     gen: (c, r) => { const g = draft(); if (!g) return null; const p = rnd(r, nProgs()), n = partsOf(g).progs[p].chords.length; return [{ p, i: rnd(r, n), deg: rnd(r, 7) }, { p, i: rnd(r, n), q: ['', 'MIN', '7', 'MAJ7'][rnd(r, 4)] }, { p, i: rnd(r, n), beats: [2, 4, 8][rnd(r, 3)] }][rnd(r, 3)]; },
     run: (c, a) => edit(g0 => { const g = ownParts(g0), ch = g.progs[a.p | 0].chords[a.i | 0], bpb = bpbOf(g);

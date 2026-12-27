@@ -1179,6 +1179,7 @@ M.SCALES = {
   'PENTA MINOR': [0, 3, 5, 7, 10], BLUES: [0, 3, 5, 6, 7, 10], HIJAZ: [0, 1, 4, 5, 7, 8, 10], SHUR: [0, 1, 3, 5, 7, 8, 10], HOMAYUN: [0, 1, 4, 5, 7, 8, 10], CHAHARGAH: [0, 1, 4, 5, 7, 8, 11], PELOG: [0, 1, 3, 7, 8], CHROMATIC: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 };
 M.SCALE_NAMES = Object.keys(M.SCALES);
+M.scaleChoices = scale => scale && !M.SCALE_NAMES.includes(scale) ? [...M.SCALE_NAMES, scale] : M.SCALE_NAMES;
 /** @type {Map<string, number[] | null>} */
 const written = new Map();
 /** a scale's keys over the key: one of the names, or any scale written out, "0 1 4 5 7 8 11" (ui/os/music/scales.js). null: neither
@@ -1778,7 +1779,7 @@ M.loadCycles = genres => {
 // what usually comes next: functional harmony (tonic, subdominant, dominant moves) weighted by how often the Stellate
 // cycles make each move. prev: the chords so far (the last counts); mode: the scale name. Returns up to 6 chords, best first.
 M.suggest = (prev, key = 0, mode = 'MAJOR') => {
-  const minor = (M.SCALES[mode] || M.SCALES.MAJOR)[2] === 3;
+  const minor = (M.scaleSteps(mode) || M.SCALES.MAJOR)[2] === 3;
   const degs = minor ? ['i', 'ii:DIM', 'III', 'iv', 'v', 'VI', 'VII'] : ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii:DIM'];
   const last = prev && prev.length ? prev[prev.length - 1] : null;
   const d0 = last && last.deg ? (ROMANS.find(([r]) => /** @type {string} */ (last.deg).replace(/^[b#]+/, '').toUpperCase().startsWith(r)) || [0, 1])[1] - 1 : 0;

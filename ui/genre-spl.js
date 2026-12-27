@@ -65,6 +65,7 @@ const cycleFits = (id, c) => { const r = Shelf.get(id), step = c.theory?.step ||
 // ---- the kinds of value: ok(v, field, ctx) is '' or what is wrong with it
 // what a chord can be, in the words a chart uses
 const QUALITIES = { major: 'MAJ', minor: 'MIN', '7': '7', maj7: 'MAJ7', m7: 'M7', dim: 'DIM', 'm7b5': 'M7B5', aug: 'AUG', sus2: 'SUS2', sus4: 'SUS4', '6': '6', m6: 'M6', '9': '9', add9: 'ADD9', m9: 'MIN9', '13': '13', '5': '5' };
+const quality = v => Object.hasOwn(QUALITIES, v) ? QUALITIES[v] : typeof v === 'string' && (root.S88?.chordTones || require('./model.js').chordTones)(v) ? v : null;
 const list = (v, what) => Array.isArray(v) ? '' : 'needs a list ' + what;
 const whole = (lo, hi) => v => Number.isInteger(v) && v >= lo && v <= hi ? '' : 'needs a whole number from ' + lo + ' to ' + hi;
 const number = (lo, hi) => v => num(v) && v >= lo && v <= hi ? '' : 'needs a number from ' + lo + ' to ' + hi;
@@ -98,20 +99,20 @@ const outside = d => typeof d === 'string' && /^[#b][1-7]$/.test(d), degree = d 
 const placed = d => outside(d) ? [+d[1] - 1, d[0] === '#' ? 1 : -1] : [d - 1, 0], spelt = (d, a) => a ? (a > 0 ? '#' : 'b') + (d + 1) : d + 1;
 // a bar's chord: 2, or {chord: 2, as: "m7", then: 5}, whose then is another chord from the middle of the bar
 const chord = (d, inner) => { if (degree(d)) return ''; if (!isMap(d)) return 'needs chords by number, 1 to 7, a bar each, or one outside the scale such as "b2"'; const k = Object.keys(d).find(q => !['chord', 'as', 'then'].includes(q)); if (k) return 'has a chord with ' + k + '. A chord takes chord, as and then';
-  if (!degree(d.chord)) return 'needs a chord from 1 to 7'; if (d.as !== undefined && !Object.hasOwn(QUALITIES, d.as)) return 'has no chord called ' + d.as + '. Use ' + says(Object.keys(QUALITIES)); return d.then === undefined ? '' : inner ? 'has three chords in a bar. Use two' : chord(d.then, true); };
+  if (!degree(d.chord)) return 'needs a chord from 1 to 7'; if (d.as !== undefined && !quality(d.as)) return 'has no chord called ' + d.as + '. Use ' + says(Object.keys(QUALITIES)); return d.then === undefined ? '' : inner ? 'has three chords in a bar. Use two' : chord(d.then, true); };
 const degrees = v => { if (Array.isArray(v) && Array.isArray(v[0])) return v.map(degrees).find(Boolean) || ''; return list(v, 'of chords, a bar each') || (v.length ? v.map(d => chord(d)).find(Boolean) || '' : 'needs chords by number, 1 to 7, a bar each'); };
 const chordIn = d => {
   if (!isMap(d) && !outside(d)) return d - 1;
   const c = isMap(d) ? d : { chord: d }, [at, a] = placed(c.chord), o = { d: at };
-  if (a) o.a = a; if (c.as) o.q = QUALITIES[c.as];
-  if (c.then !== undefined) { const t = isMap(c.then) ? c.then : { chord: c.then }, [d2, a2] = placed(t.chord); o.d2 = d2; if (a2) o.a2 = a2; if (t.as) o.q2 = QUALITIES[t.as]; }
+  if (a) o.a = a; if (c.as) o.q = quality(c.as);
+  if (c.then !== undefined) { const t = isMap(c.then) ? c.then : { chord: c.then }, [d2, a2] = placed(t.chord); o.d2 = d2; if (a2) o.a2 = a2; if (t.as) o.q2 = quality(t.as); }
   return o.a || o.q || o.d2 !== undefined ? o : o.d;
 };
 const chordOut = x => {
   if (typeof x === 'number') return x + 1;
   const one = spelt(x.d, x.a); if (!x.q && x.d2 === undefined) return one;
-  const o = { chord: one }; if (x.q) o.as = uncode(QUALITIES, x.q);
-  if (x.d2 !== undefined) { const two = spelt(x.d2, x.a2); o.then = x.q2 ? { chord: two, as: uncode(QUALITIES, x.q2) } : two; }
+  const o = { chord: one }; if (x.q) o.as = uncode(QUALITIES, x.q) ?? x.q;
+  if (x.d2 !== undefined) { const two = spelt(x.d2, x.a2); o.then = x.q2 ? { chord: two, as: uncode(QUALITIES, x.q2) ?? x.q2 } : two; }
   return o;
 };
 const degreeOf = d => { const c = isMap(d) ? d.chord : d; return outside(c) ? +c[1] : c; };

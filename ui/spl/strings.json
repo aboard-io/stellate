@@ -606,7 +606,7 @@
    "id": "02645675b8",
    "text": "Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check ",
    "at": [
-    "libraries/theory:33 fail"
+    "libraries/theory:37 fail"
    ]
   },
   {
@@ -2575,7 +2575,7 @@
    "id": "0aaaf19d57",
    "text": "Start with A to G, as in C or F#. Check ",
    "at": [
-    "libraries/theory:119 fail"
+    "libraries/theory:127 fail"
    ]
   },
   {
@@ -3285,7 +3285,7 @@
    "id": "0d4387e80f",
    "text": "A move is P, L, R, UP or DOWN: not ",
    "at": [
-    "libraries/cube-harmony:254 fail"
+    "libraries/cube-harmony:265 fail"
    ]
   },
   {
@@ -12091,7 +12091,7 @@
    "id": "2e1730e5d5",
    "text": "A degree is a numeral from I to VII, as V, ii or bVII: not ",
    "at": [
-    "libraries/cube-harmony:78 fail"
+    "libraries/cube-harmony:82 fail"
    ]
   },
   {
@@ -25897,7 +25897,7 @@
    "id": "611cfaa03b",
    "text": "A root is a note's name, A to G: not ",
    "at": [
-    "libraries/cube-harmony:42 fail"
+    "libraries/cube-harmony:46 fail"
    ]
   },
   {
@@ -26734,7 +26734,7 @@
    "id": "6408783ee1",
    "text": "Numerals need a scale of seven notes. Check ",
    "at": [
-    "libraries/theory:156 fail"
+    "libraries/theory:164 fail"
    ]
   },
   {
@@ -40288,7 +40288,7 @@
    "id": "948fe027f0",
    "text": "No sequence ",
    "at": [
-    "libraries/cube-harmony:208 fail"
+    "libraries/cube-harmony:219 fail"
    ]
   },
   {
@@ -43274,7 +43274,7 @@
    "id": "9fd590a326",
    "text": ": the song has ",
    "at": [
-    "libraries/cube-harmony:208 fail"
+    "libraries/cube-harmony:219 fail"
    ]
   },
   {
@@ -46445,7 +46445,7 @@
    "id": "abcf250118",
    "text": "Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check ",
    "at": [
-    "libraries/theory:88 fail"
+    "libraries/theory:96 fail"
    ]
   },
   {
@@ -52365,7 +52365,7 @@
    "id": "c1213a51dd",
    "text": "A quality the machine knows, as MAJ, M7 or SUS4: not ",
    "at": [
-    "libraries/cube-harmony:113 fail"
+    "libraries/cube-harmony:121 fail"
    ]
   },
   {
@@ -58730,7 +58730,7 @@
    "id": "d8855236f8",
    "text": "Write a numeral from I to VII, as in V, ii or bVII. Check ",
    "at": [
-    "libraries/theory:193 fail"
+    "libraries/theory:201 fail"
    ]
   },
   {
@@ -59625,7 +59625,7 @@
    "id": "dbca5a85b8",
    "text": "A colour is 7, MAJ7, 6, 9, ADD9, 11 or 13: not ",
    "at": [
-    "libraries/cube-harmony:160 fail"
+    "libraries/cube-harmony:171 fail"
    ]
   },
   {

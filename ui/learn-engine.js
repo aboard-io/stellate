@@ -250,6 +250,11 @@ function parseChordSym(sym) {
   const base = NOTE_BASE[m[1].toLowerCase()] || 0;
   const acc = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
   const r = pc(base + acc);
+  const kind = root.S88Chords?.parseKind?.(m[3]);
+  if (kind) {
+    const ivs = root.S88.chordTones(kind);
+    return { root: r, q: kind, tones: ivs.map(x => pc(r + x)), ivs, name: m[1].toUpperCase() + m[2] + root.S88Chords.suffix(kind) };
+  }
   const rest = m[3].toLowerCase();
   let q = 'MAJ';
   let ivs = [0, 4, 7];

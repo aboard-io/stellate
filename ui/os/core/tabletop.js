@@ -235,7 +235,7 @@ const LEANS = 5; // cm: from how near the end of a rod reaches what it pushes
 /** what a pin of so high a place on a comb plays, as a note; null for a wheel that lifts a hammer (Comb.h, noteOf) @param {any} t @param {number} high @param {any} song */
 const noteAt = (t, high, song) => {
   const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)); if (!k.pins || !dial(k, 'TEETH')) return null;
-  const n = v('TEETH'), tooth = clamp(Math.floor(high / 100 * n - 0.005), 0, n - 1), l = root.S88?.SCALES?.[song?.scale] || [0, 2, 4, 5, 7, 9, 11], d = v('DEGREE') - 1 + tooth;
+  const n = v('TEETH'), tooth = clamp(Math.floor(high / 100 * n - 0.005), 0, n - 1), l = root.S88?.scaleSteps?.(song?.scale) || [0, 2, 4, 5, 7, 9, 11], d = v('DEGREE') - 1 + tooth;
   return 12 * (v('OCTAVE') + 1 + Math.floor(d / l.length)) + (song?.key | 0) + l[d % l.length];
 };
 /** how many holes a wheel has, or why it has none @param {any} s @param {number} slot */
@@ -396,7 +396,7 @@ const fresh = () => state(START[0]);
 // ======================================================================= what the engine is given
 /** the table as text @param {any} s @param {any} [song] */
 const spec = (s, song) => {
-  const M = root.S88, scale = song && M?.SCALES?.[song.scale];
+  const M = root.S88, scale = song && M?.scaleSteps?.(song.scale);
   const mains = s.things.filter((/** @type {any} */ t) => kind(t.kind).main).slice(0, HANDS);
   const train = trains(s);
   return JSON.stringify({ things: s.things.map((/** @type {any} */ t) => { const on = leans(s, t); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed,

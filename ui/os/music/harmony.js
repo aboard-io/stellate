@@ -54,6 +54,7 @@ const pc = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
 const sgn = (/** @type {number} */ x) => x > 0 ? 1 : x < 0 ? -1 : 0;
 const nm = (/** @type {number} */ n) => LETTERS[pc(n)];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11], MINOR = [0, 2, 3, 5, 7, 8, 10];
+const steps = (/** @type {string | undefined} */ scale) => root.S88?.scaleSteps?.(scale) || (minorish(scale) ? MINOR : MAJOR);
 const minorish = (/** @type {string | undefined} */ s) => /MINOR|AEOLIAN|DORIAN|PHRYGIAN/.test(String(s || '').toUpperCase());
 
 /** a chord read from its notes: the root and shape that hold them all, the third, the fifth (if there) and the seventh
@@ -73,12 +74,12 @@ const identify = (ns, key = 0, scale = 'MAJOR') => {
   if (!best) return null;
   const bp = pc(bass - best.root), sh = /** @type {[string, number[], number, number, number]} */ (SHAPES.find(x => x[0] === best?.q));
   const inv = bp === 0 ? 0 : bp === sh[2] ? 1 : bp === sh[3] ? 2 : 3;
-  const sc = minorish(scale) ? MINOR : MAJOR, rel = pc(best.root - key);
+  const sc = steps(scale), rel = pc(best.root - key);
   let deg = sc.indexOf(rel); if (deg < 0 && minorish(scale) && rel === 11) deg = 6; // (the raised seventh's chord in minor)
   const low = best.q === 'MIN' || best.q === 'DIM' || best.q === 'M7' || best.q === 'M7B5' || best.q === 'DIM7';
   const seven = sh[4] >= 0, fig = seven ? ['7', '65', '43', '42'][inv] : ['', '6', '64'][inv] || '';
   const mark = best.q === 'DIM' ? 'o' : best.q === 'DIM7' ? 'o' : best.q === 'M7B5' ? 'h' : best.q === 'AUG' ? '+' : best.q === 'MAJ7' ? 'M' : '';
-  const r = deg < 0 ? nm(best.root) : low ? ROMAN[deg].toLowerCase() : ROMAN[deg];
+  const r = deg < 0 || !ROMAN[deg] ? nm(best.root) : low ? ROMAN[deg].toLowerCase() : ROMAN[deg];
   return { root: best.root, q: best.q, inv, deg, third: best.third, fifth: best.fifth, seventh: best.seventh, name: r + mark + fig, figure: fig };
 };
 
@@ -149,7 +150,7 @@ const check = o => {
     verts: cs.map((c, i) => ({ at: c.at, num: c.name, kind: marks.some(m => m.unit === i + 1) ? 'dissonant' : c.inv === 0 ? 'imperfect' : 'perfect' })) });
   if (vs.length < 4 || vs.every(v => !v.length)) { cs = []; marks.push({ at: 0, voice: 'cp', rule: 'empty', text: 'NOTHING WRITTEN YET: FOUR VOICES, TWO ON EACH TRACK', unit: 1 }); return done(); }
   cs = chords(vs.slice(0, 4), key, scale);
-  const sc = (minorish(scale) ? MINOR : MAJOR).map(i => pc(key + i)), LT = pc(key + 11), N = cs.length;
+  const sc = steps(scale).map(i => pc(key + i)), LT = pc(key + 11), N = cs.length;
   const V = (/** @type {number} */ i) => VOICES[i];
 
   // ---- each chord by itself

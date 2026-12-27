@@ -385,8 +385,7 @@ function create(host) {
 
   function scaleOf(s) {
     const nm = String((s && s.scale) || 'MAJOR').toUpperCase();
-    const tbl = M().SCALES;
-    return (tbl && tbl[nm]) || nm;
+    return M().scaleSteps(nm) || nm;
   }
 
   // a note's length in steps, to a hundredth (one gated short sounds for part of a step)
@@ -2382,7 +2381,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
   function scaleNotesInfo(s) {
     const k = s ? (s.key || 0) : 0;
     const scName = String((s && s.scale) || 'MAJOR').toUpperCase();
-    const ivs = SCALE_INTERVALS[scName] || SCALE_INTERVALS.MAJOR;
+    const ivs = root.S88?.scaleSteps?.(scName) || SCALE_INTERVALS[scName] || SCALE_INTERVALS.MAJOR;
     const notes = ivs.map(i => KEY_NAMES[(k + i) % 12]);
     return { keyName: KEY_NAMES[k % 12], scaleName: scName, notes, ivs };
   }

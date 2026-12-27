@@ -23,7 +23,7 @@ A.chordFit=(s,ch)=>{
   const outside=tones.filter(t=>!M.inScale(t.pc,key)).map(t=>t.name);
   if (ch.bass && pc && !M.inScale(pc.bass,key) && !tones.some(t=>t.pc===pc.bass))
     outside.push(ch.tr?names[pc.bass]:ch.bass);
-  const scale=names[key.key]+' '+key.scale;
+  const scale=names[key.key]+' '+(M.SCALE_NAMES.includes(key.scale)?key.scale:S88Scale.name(key.scale));
   const detail=outside.length?outside.join(', ')+' outside '+scale:'All notes in '+scale;
   return {tones,notes:tones.map(t=>t.name).join(' '),outside,scale,detail};
 };
@@ -36,7 +36,8 @@ A.pressChordKey=(p,i,pc)=>{
   else C.exec('chord.root',{p,i,value:(pc-(ch.tr||0)+12)%12});
 };
 // Keep quality indices stable for SPL, wheel editing and saved commands.
-A.chordQualities=(s,ch)=>H.QUALS.map(label=>{
+const qualities = (/** @type {ChordLike | undefined} */ ch) => ch?.q && !H.QUALS.includes(ch.q) ? [...H.QUALS, ch.q] : H.QUALS;
+A.chordQualities=(s,ch)=>qualities(ch).map(label=>{
   const {notes,outside,scale}=A.chordFit(s,{...ch,q:label});
   const name=H.qualityName(label), group=outside.length?'OUTSIDE '+scale:'IN '+scale;
   const tip=name+', '+notes+', '+(outside.length?outside.join(', ')+' outside '+scale:'in '+scale);
@@ -84,7 +85,7 @@ const frameTo = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => a.move 
 const placeOf = (/** @type {any} */ e) => /** @type {HarmonyPlace} */ (Array.isArray(e) ? { at: e, beats: 4 } : e);
 const pathProblem = (/** @type {any} */ path) => !Array.isArray(path) || !path.length ? 'A path is a list of places' : path.length > 512 ? 'A sequence holds 512 chords at most'
   : path.some(e => { const at = Array.isArray(e) ? e : e && e.at; return !Array.isArray(at) || at.length !== 3 || at.some(v => typeof v !== 'number' || !Number.isFinite(v)); }) ? 'Each place is [x, y, z] (or {at: [x, y, z], beats ...})'
-  : path.some(e => !Array.isArray(e) && e.q != null && !H.OFF_LATTICE.includes(e.q)) ? 'A quality kept on a place is one off the lattice: ' + H.OFF_LATTICE.join(', ') : '';
+  : path.some(e => !Array.isArray(e) && e.q != null && !H.OFF_LATTICE.includes(e.q) && (H.QUALS.includes(e.q) || !M.chordTones(e.q))) ? 'A quality kept on a place is one off the lattice: ' + H.OFF_LATTICE.join(', ') : '';
 let wanders = 0; // (WANDER again: another walk)
 const okChord = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!(PS(c.s)[a.p] && PS(c.s)[a.p].chords[a.i]);
 C.need('chords.chord', okChord, 'a chord of a sequence (p, i)');
@@ -417,7 +418,7 @@ C.defs('global', [
   { id: 'chord.deg', get: (c, a) => { const ch = (PS(c.s)[a.p].chords[a.i] || {}); return ch.root ? 7 : Math.max(0, H.DEGREES.indexOf(String(ch.deg || 'I').replace(/^[b#]/, '').toUpperCase())); }, opts: () => H.DEGREES.concat(['ROOT']), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'DEGREE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s degree in the song\'s key, or a fixed ROOT', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 8) }) : null; },
     run: (c, a) => a.value >= 7 ? setChord(c, a, { root: H.rootNames(c.s)[H.rootPc(PS(c.s)[a.p].chords[a.i], c.s)], deg: '' }) : setChord(c, a, { deg: H.DEGREES[a.value], root: '' }) },
   { id: 'chord.root', get: (c, a) => { const ch = PS(c.s)[a.p].chords[a.i] || {}; return ch.root ? H.rootPlace(ch.root, c.s) : H.rootPc(ch, c.s); }, opts: (c,a) => { const now = PS(c.s)[a.p]?.chords[a.i]?.root; return M.octave(c.s) ? H.rootChoices(c.s, now) : H.rootNames(c.s, now); }, args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'ROOT', noIcon: 'a choice', requires: ['chords.chord'], tip: 'A fixed root note (it does not follow the key)', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 12) }) : null; }, run: (c, a) => setChord(c, a, { root: H.rootAt(c.s, a.value, PS(c.s)[a.p].chords[a.i].root), deg: '' }) },
-  { id: 'chord.q', get: (c, a) => Math.max(0, H.QUALS.indexOf((PS(c.s)[a.p].chords[a.i] || {}).q)), opts: () => H.QUALS, args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'QUALITY', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s quality: major, minor, sevenths, suspended ...', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, H.QUALS.length) }) : null; }, run: (c, a) => setChord(c, a, { q: H.QUALS[a.value] }) },
+  { id: 'chord.q', get: (c, a) => Math.max(0, qualities(PS(c.s)[a.p].chords[a.i]).indexOf((PS(c.s)[a.p].chords[a.i] || {}).q)), opts: (c, a) => qualities(PS(c.s)[a.p]?.chords[a.i]), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'QUALITY', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s quality: major, minor, sevenths, suspended ...', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, H.QUALS.length) }) : null; }, run: (c, a) => setChord(c, a, { q: qualities(PS(c.s)[a.p].chords[a.i])[a.value] }) },
   { id: 'chord.kind', args: { i: 'int', p: 'int', q: 'str' }, writes: ['progs', 'prog'], label: 'KIND OF CHORD', icon: 'chord', requires: ['chords.chord'], words: ['quality', 'extension', 'altered', 'custom chord'],
     tip: 'Make the chord any kind there is: by its symbol, or by its notes over the root', examples: [{ say: 'a flat ninth', args: { i: 0, p: 0, q: '7b9' } }, { say: 'by its notes', args: { i: 0, p: 0, q: '0 4 7 10 13' } }],
     when: (c, a) => okChord(c, a) && !!kindIn(a.q), whyNot: (c, a) => okChord(c, a) ? a.q + ' is not a kind of chord. Try maj7#11, or its notes: 0 4 7 11 18' : 'No such chord',
@@ -506,7 +507,7 @@ C.defs('global', [
   { id: 'song.modulate', args: { key: 'int?', move: 'str?', scale: 'str?' }, label: (c, a) => a.move ? KEY_MOVES[a.move] || 'CHANGE KEY' : 'CHANGE KEY', icon: (c, a) => a.move === 'DOWN' ? 'down' : a.move === 'UP' ? 'up' : 'chord',
     when: (c, a) => a.move ? !!KEY_MOVES[a.move] : a.key != null || a.scale != null ? (a.key == null || (a.key >= 0 && a.key < 12)) && (a.scale == null || !!M.scaleSteps(a.scale)) : false,
     whyNot: 'A move (UP, DOWN, RELATIVE, PARALLEL), or a key 0..11 and a scale the machine knows',
-    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + to.scale.toLowerCase() + ', every chord and note with it'; },
+    tip: (c, a) => { const to = frameTo(c.s, a); return 'Move the song to ' + M.NOTE_NAMES[to.key] + ' ' + S88Scale.name(to.scale).toLowerCase() + ', every chord and note with it'; },
     gen: (c, r) => ({ move: Object.keys(KEY_MOVES)[rnd(r, 4)] }),
     run: (c, a) => { const from = { key: c.s.key || 0, scale: c.s.scale || 'MAJOR' }, to = frameTo(c.s, a);
       if (to.key === from.key && to.scale === from.scale) return [];
@@ -519,7 +520,7 @@ C.defs('global', [
         E.musics(pt).forEach(({ at, q }) => { const T = ['tracks', t, 'patterns', k, ...at];
           if (q.notes.length) ops.push(O.set(T.concat('notes'), move(q.notes)));
           (q.subs || []).forEach((/** @type {Sub} */ sb, /** @type {number} */ j) => ops.push(O.set(T.concat('subs', j, 'vars'), sb.vars.map(v => Object.assign({}, v, { notes: move(v.notes) }))))); }); }); });
-      Host.say('The song is in ' + M.NOTE_NAMES[to.key] + ' ' + to.scale.toLowerCase() + '. Its chords and notes went with it');
+      Host.say('The song is in ' + M.NOTE_NAMES[to.key] + ' ' + S88Scale.name(to.scale).toLowerCase() + '. Its chords and notes went with it');
       return sync(c.s, ops); } },
   { id: 'prog.transpose', args: { d: 'int', p: 'int' }, label: 'TRANSPOSE THE SEQUENCE', icon: (c, a) => a.d < 0 ? 'down' : 'up', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s)[a.p].chords.length > 0, tip: (c, a) => 'Every chord of the sequence a step ' + (a.d < 0 ? 'down' : 'up') + '', gen: (c, r) => Object.assign(progArgs(c, r), { d: r() < 0.5 ? -1 : 1 }),
     run: (c, a) => sync(c.s, PS(c.s)[a.p].chords.map((ch, i) => { const n = Object.assign({}, ch); if (n.root) n.root = H.ROOTS[((H.rootPc(n,c.s)+a.d)%12+12)%12] + n.root.replace(/^[A-G][#b]*/, ''); else { const m = /** @type {RegExpExecArray} */ (/^(b|#)?(.+)$/.exec(n.deg || 'I')), d = (H.DEGREES.indexOf(m[2]) + a.d + 7) % 7; n.deg = (m[1] || '') + H.DEGREES[d]; n.q = H.diatonic(H.DEGREES[d], c.s) === 'MIN' && n.q === 'MAJ' ? 'MIN' : H.diatonic(H.DEGREES[d], c.s) === 'MAJ' && n.q === 'MIN' ? 'MAJ' : n.q; } return O.set(CP(a.p, i), n); })) },
