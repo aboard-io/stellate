@@ -95,10 +95,11 @@ function shapes(k) {
 // ---------------------------------------------------------------- one rack: its panel, and what is made for it. Two tracks with the same rack have the same
 const sets = new Map(); let stamp = 0, wake = () => {};
 /** where the panel is in a case BOX, and how large: { s (cm a pixel), cut (px: where the keys begin), a (how steep), y, z (its lower edge), tall } */
+const stands = box => box[1] === root.S88Tabletop.stands.DEEP; // (a cabinet, not a desk's)
 function lay(p, box) {
-  const s = (box[0] - 2 * CHEEK) / p.w, keys = p.keys.length ? Math.min(...p.keys.map(k => k.y)) : p.h, cut = p.keys.length && keys > p.h * 0.55 ? keys - 5 : p.h, L = cut * s, desk = cut < p.h, tall = box[2] > L * 0.85;
-  if (tall) return { s, cut: p.h, L: p.h * s, a: 1.5, y: 1.4, z: box[1] / 2 - 2.6, tall, desk: false };
-  const y = desk ? 6.1 : 3, room = box[1] - (desk ? 12.6 : 0.6) - 0.8, a = Math.max(Math.asin(clamp((box[2] - 6) / L, 0.12, 0.98)), Math.acos(clamp(room / L, 0, 1))); return { s, cut, L, a, y, z: box[1] / 2 - (desk ? 12.6 : 0.6), tall: false, desk };
+  const wide = box[0] - 2 * CHEEK, tall = stands(box), s = tall ? Math.min(wide / p.w, (box[2] - 2 * CHEEK) / p.h) : wide / p.w, keys = p.keys.length ? Math.min(...p.keys.map(k => k.y)) : p.h, cut = p.keys.length && keys > p.h * 0.55 ? keys - 5 : p.h, L = cut * s, desk = cut < p.h;
+  if (tall) return { s, cut: p.h, L: p.h * s, a: Math.PI / 2, x: (p.w * s - wide) / 2, y: CHEEK, z: box[1] / 2 - 1.2, tall, desk: false };
+  const y = desk ? 6.1 : 3, room = box[1] - (desk ? 12.6 : 0.6) - 0.8, a = Math.max(Math.asin(clamp((box[2] - 6) / L, 0.12, 0.98)), Math.acos(clamp(room / L, 0, 1))); return { s, cut, L, a, x: 0, y, z: box[1] / 2 - (desk ? 12.6 : 0.6), tall: false, desk };
 }
 const DIM = 0.52; // (a colour of the page is as bright as white paper under a strong lamp; here the lamp is the room's)
 const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), colours = new Map();
@@ -123,8 +124,9 @@ function sheet(p, l, bare) {
 function cases(l, box) {
   const [W, D, H] = box, w = W / 2, back = -D / 2, front = D / 2, top = l.y + Math.sin(l.a) * l.L, far = Math.max(back + 0.5, l.z - Math.cos(l.a) * l.L), up = 0.75, out = {};
   if (l.tall) {
-    const lean = Math.cos(l.a) * l.L, edge = [[front, H], [back, H]]; void lean; out.wood = K.join([board(edge, -w, -w + CHEEK)], [board(edge, w - CHEEK, w)], [K.box(W - CHEEK * 2, CHEEK, D, 0.1), K.at(0, CHEEK / 2 - 0.1, 0)], [K.box(W - CHEEK * 2, CHEEK, D, 0.1), K.at(0, H - CHEEK / 2, 0)]);
-    out.inside = K.join([K.box(W - CHEEK * 2, H - 1, D - 5, 0.1), K.at(0, H / 2, -2)]); return out;
+    const edge = [[front, H], [back, H]], gap = -2 * l.x, high = H - 2 * CHEEK - l.L; // (what the rack does not fill is closed with a plain plate)
+    out.wood = K.join([board(edge, -w, -w + CHEEK)], [board(edge, w - CHEEK, w)], [K.box(W - CHEEK * 2, CHEEK, D, 0.1), K.at(0, CHEEK / 2 - 0.1, 0)], [K.box(W - CHEEK * 2, CHEEK, D, 0.1), K.at(0, H - CHEEK / 2, 0)]);
+    out.inside = K.join([K.box(W - CHEEK * 2, H - 1, D - 3, 0.05), K.at(0, H / 2, -1.2)], ...(gap > 0.3 ? [[K.box(gap - 0.1, H - 2 * CHEEK, 1, 0.08), K.at(w - CHEEK - gap / 2, H / 2, front - 1.7)]] : []), ...(high > 0.3 ? [[K.box(W - CHEEK * 2, high - 0.1, 1, 0.08), K.at(0, H - CHEEK - high / 2, front - 1.7)]] : [])); return out;
   }
   const line = l.desk ? [[front, 4.6], [front - 0.8, 5.4], [l.z + 0.6, 5.6 + up], [l.z, l.y + up], [far, top + up], [back, top + up]] : [[front, l.y + up * 0.6], [l.z, l.y + up], [far, top + up], [back, top + up]];
   out.wood = K.join([board(line, -w, -w + CHEEK)], [board(line, w - CHEEK, w)], ...(l.desk ? [[K.box(W - CHEEK * 2, 3.6, 1.6, 0.25), K.at(0, 1.8, front - 0.9)]] : []));
@@ -133,7 +135,7 @@ function cases(l, box) {
 /** every cord as it hangs before the panel, those of one colour together: [colour, shape] */
 function hanging(p, l) {
   const by = new Map(), { s, cut } = l; for (const c of p.cords) { const a = [(c.a[0] - p.w / 2) * s, 0.9, (c.a[1] - cut) * s], b = [(c.b[0] - p.w / 2) * s, 0.9, (c.b[1] - cut) * s], d = Math.hypot(a[0] - b[0], a[2] - b[2]), sag = Math.min(9, 1.6 + d * 0.22), out = 1 + Math.min(4, d * 0.09), pts = [];
-    for (let i = 0; i <= 14; ++i) { const u = i / 14, q = 4 * u * (1 - u), e = Math.min(1, 6 * Math.min(u, 1 - u)); pts.push([a[0] + (b[0] - a[0]) * u, a[1] + out * (0.35 * e + 0.65 * q), a[2] + (b[2] - a[2]) * u + sag * q]); } if (!by.has(c.colour)) by.set(c.colour, []); by.get(c.colour).push([K.tube(pts, 0.17, 7)]); }
+    for (let i = 0; i <= 14; ++i) { const u = i / 14, q = 4 * u * (1 - u), e = Math.min(1, 6 * Math.min(u, 1 - u)); pts.push([a[0] + (b[0] - a[0]) * u, a[1] + out * (0.35 * e + 0.65 * q), a[2] + (b[2] - a[2]) * u + sag * q]); } if (!by.has(c.colour)) by.set(c.colour, []); by.get(c.colour).push([K.tube(pts, 0.19, 8)]); }
   return [...by].map(([k, v]) => [colour(k), K.join(...v)]);
 }
 function setFor(key, song, t, box) {
@@ -163,17 +165,18 @@ const lined = new Map();
 const nearest = (slot, big, now) => { lined.set(slot, { big, now }); let n = 0; for (const [k, q] of lined) { if (now - q.now > 0.5 && k !== slot) { lined.delete(k); continue; } if (k !== slot && q.big > big) ++n; } return n < MOST; };
 /** M · a place, a turn about y, and a size, at once: there are hundreds of them a frame */
 const placed = (M, x, y, z, a, sx, sy = sx, sz = sx) => { const c = Math.cos(a), s = Math.sin(a), m = new Float32Array(16); for (let i = 0; i < 3; ++i) { const X = M[i], Y = M[4 + i], Z = M[8 + i]; m[i] = (X * c + Z * s) * sx; m[4 + i] = Y * sy; m[8 + i] = (Z * c - X * s) * sz; m[12 + i] = X * x + Y * y + Z * z + M[12 + i]; } m[15] = 1; return m; };
-const WHITE = [1, 1, 1], WALNUT = [0.2, 0.1, 0.052], METAL = [0.62, 0.63, 0.65];
+const FLAT = [DIM, DIM, DIM], UP = [0.95, 0.95, 0.95], WALNUT = [0.2, 0.1, 0.052], METAL = [0.62, 0.63, 0.65];
 
 function draw(P, t) {
   ++stamp; wake = P.woke; const S = root.S88Tabletop.stands, song = root.S88.song, who = S.at(song, t.slot)[0], box = t.box, N = root.S88TableStand.MATERIAL, M = P.M, list = P.list, room = P.room; if (!box) return;
   const v = who == null ? null : valuesOf(song, who), q = v && v.key ? setFor(v.key, song, who, box) : null; if (q) q.used = stamp;
   speaker(P, t, N); if (!q || !q.p) { P.part('block', 'walnut', WALNUT, { y: box[2] / 2, size: [box[0], box[2], box[1]] }); return; }
-  const c = fits(room, q, box), l = c.l, p = q.p, big = t.px * box[0], close = big > 300 && nearest(t.slot, big, t.secs); if (close) sharpen(q, root.devicePixelRatio > 1.5 || big > 1100 ? 2 : 1.4);
+  const c = fits(room, q, box), l = c.l, p = q.p, big = room.state.unit / Math.max(20, Math.hypot(t.eye[0], t.eye[1] - box[2] / 2, t.eye[2] - box[1] / 2)) * box[0], // (how wide it is on the screen, in pixels)
+     close = big > 300 && nearest(t.slot, big, t.secs); if (close) sharpen(q, root.devicePixelRatio > 1.5 || big > 1100 ? 2 : 1.4);
   const near = close && put(room, q, 'near'), tex = near || put(room, q, 'far'), own = { kind: 'synth ' + q.key + (near ? ' near' : ''), one: t.slot, id: t.slot };
   if (near && !c.bare) { c.bare = room.mesh(sheet(p, l, true)); c.cords = hanging(p, l).map(([k, m]) => [k, room.mesh(m)]); }
-  const B = K.mul(K.mul(M, K.at(0, l.y, l.z)), K.roll(l.a)), add = (m, A, mat, col, glow, how) => list.push([m, A, mat, col, glow || 0, tex, own, how]);
-  add(c.wood, M, N.walnut, WALNUT); add(c.inside, M, 3, BLACK); if (tex) add(near ? c.bare : c.plain, B, PRINT, [DIM, DIM, DIM]);
+  const B = K.mul(K.mul(M, K.at(l.x, l.y, l.z)), K.roll(l.a)), add = (m, A, mat, col, glow, how) => list.push([m, A, mat, col, glow || 0, tex, own, how]);
+  add(c.wood, M, N.walnut, WALNUT); add(c.inside, M, 3, BLACK); if (tex) add(near ? c.bare : c.plain, B, PRINT, l.tall ? UP : FLAT);
   if (near) { for (const [k, m] of c.cords) add(m, B, 22, k); furnish(P, q, c, B, v, N, t); } keys(P, c, p, l, M, N, t);
 }
 let nth = 0;
@@ -219,6 +222,6 @@ function speaker(P, t, N) {
   }); void N;
 }
 /** what is seen of it from near: all of the panel */
-const view = t => { const [w, d, h] = t.box, up = h > w * 0.62 && h > 40; return { at: up ? [0, h / 2, d / 2] : [0, h * 0.42, d * 0.14], wide: w * 1.04, high: up ? h * 1.05 : h * 0.86 + d * 0.86, from: 0, down: up ? 4 : 44, phone: { wide: w * 0.62 } }; };
+const view = t => { const [w, d, h] = t.box, up = stands(t.box); return { at: up ? [0, h / 2 + 10, d / 2] : [0, h * 0.42, d * 0.17], wide: w * 1.04, high: up ? h + 6 : h * 0.86 + d * 0.98, from: 0, down: up ? (h < 40 ? 14 : 4) : 44, phone: { wide: w * 0.62 } }; };
 root.S88RoomSynth = { shapes, draw, view, lay, KNOBS, get sets() { return sets; } };
 })(window);

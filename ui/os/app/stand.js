@@ -27,13 +27,14 @@ const left = (s, next) => s.tracks.flatMap((/** @type {any} */ _, /** @type {num
 
 // ---- a synth: how large its rack is, so that a song says the same with a page or without one. The picture is made to fit it (ui/room/synth.js)
 /** cm to a pixel of a panel. The panels are drawn a little small: their keys are two centimetres wide, their large knobs nearly three */
-const CM = 0.05, WIDE = /** @type {Record<string, number>} */ ({ cabinet: 145, hundred: 262, west: 215, east: 95 });
+const CM = 0.05, DEEP = 24, WIDE = /** @type {Record<string, number>} */ ({ cabinet: 134, hundred: 234 });
 /** how wide and high the panel of a rack is, in its own pixels, and whether it is a cabinet that stands upright: [w, h, tall] @param {any} g */
 const panelOf = g => {
   const own = g.case ? [] : W().list(g); if (own.length === 1) return [own[0].whole.w, own[0].whole.h, false]; if (g.case) return [56 + 14.55 * g.case.hp, 39 + 433 * g.case.rows, true];
-  const rows = /** @type {Set<string>[]} */ ([]); let kind = ''; for (const n of g.nodes) if (n.mod && !(n.mod in { KEYS: 1, OUT: 1 })) { (rows[n.row | 0] ||= new Set()).add(n.mod); kind ||= String(n.face || '').split(':')[0]; }
-  const n = Math.max(1, rows.length), most = Math.max(4, ...rows.map(r => (r ? r.size : 0))); if (g.matrix) return [1392, 20 + 691 * n, true];
-  return [Math.min(1900, 30 + most * (WIDE[kind] || WIDE.east)), 48 + 400 * n, true];
+  // (a module of a cabinet or of the hundred is about as wide as the next; one of the others, as what is on it. The page fills its rows evenly)
+  const kind = String(g.nodes.find((/** @type {any} */ n) => n.face)?.face || '').split(':')[0], all = A.rackOf(g).modules, n = 1 + Math.max(0, ...all.map((/** @type {any} */ m) => m.row | 0));
+  const wide = all.reduce((/** @type {number} */ w, /** @type {any} */ m) => w + (WIDE[kind] || 30 + 14 * m.knobs.length + 5 * m.jacks.length), 0) / n;
+  return g.matrix ? [1392, 20 + 691 * n, true] : [Math.max(420, Math.min(1900, 30 + wide)), 48 + 400 * n, true];
 };
 const W = () => /** @type {any} */ (window).S88Wholes, HO = () => /** @type {any} */ (window).S88Hosts;
 /** the instrument of track t that can stand there as itself: { graph } its rack, { machine } its drum machine, or null @param {any} s @param {number} t */
@@ -45,7 +46,7 @@ const rackAt = (s, t) => {
 /** its case: [wide, deep, high] in cm. One with keys or knobs on a slope is a desk's, a cabinet stands up @param {any} s @param {number} t */
 const caseOf = (s, t) => {
   const r = rackAt(s, t); if (!r) return null; const [w, h, tall] = r.machine ? [r.machine.w, r.machine.h, false] : panelOf(r.graph), r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
-  return tall ? [r1(w * CM + 3), 24, r1(h * CM + 3)] : [r1(w * CM + 3), r1(h * CM * 0.82 + 6), r1(h * CM * 0.5 + 6)];
+  return tall ? [r1(w * CM + 3), DEEP, r1(h * CM + 3)] : [r1(w * CM + 3), r1(h * CM * 0.82 + 6), r1(h * CM * 0.5 + 6)];
 };
 
 // ---- where a band stands: the piano behind, the rest before it, the pair of microphones in front of all
@@ -169,7 +170,7 @@ const players = (s, p) => {
   }
   return ops;
 };
-T.stands = { SYNTH, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
+T.stands = { SYNTH, DEEP, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

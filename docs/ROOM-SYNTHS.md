@@ -32,3 +32,11 @@ One panel is done at a time and a frame is let through between the steps. Two tr
 its panel, which slopes; without one it is a desk's wedge; a cabinet stands up.
 
 A material of its own, `PRINT` (100), is the picture on a solid thing: `room.picture(canvas)` in `ui/tape-room.js`.
+
+## Every one of them
+
+![Six racks in the room](room/synths-all.webp)
+
+`node tests/browser/run.mjs room-synths` goes through every rack of `ui/spl/racks.json` and every drum machine (490 in all, about 40 s), measures each, and says what cannot be shown and why. All 490 stand in the room.
+51 of them stand there **flat**, a picture with no solid knob, since their own page is a drawing: the sextant's 32, the pages of the Synth Book, the drone lab, the fourth hand, the west distributor and the STELLATE 85.
+The case is an estimate from the rack's data and agrees with its page to 15 %; what a cabinet does not fill is closed with a plain plate.

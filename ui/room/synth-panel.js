@@ -35,7 +35,7 @@ const dial = el => { const d = el.dataset, q = { min: +(d.hwMin ?? 0), max: +(d.
 /** (what is a button on a panel, and how high it stands over it, in px) */
 const HIGH = [['.pt-key,[data-mx-key]', 3], ['.cl-word,.cl-key2', 5.5], ['.cl-big:not(.is-paddle)', 6], ['.sc-key', 4], ['.cl-btn,.cl-chip', 4.5], ['.cl-small', 5]];
 function parts(box) {
-  const o = box.getBoundingClientRect(), list = [], put = (is, el, more) => { const r = el.getBoundingClientRect(); if (r.width + r.height > 0 || is === 'knob') list.push({ is, x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top, w: r.width, h: r.height, ...more }); };
+  const o = box.getBoundingClientRect(), list = [], put = (is, el, more) => { const r = el.getBoundingClientRect(); if (r.width + r.height > 0 || is === 'knob' && el.getClientRects().length) list.push({ is, x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top, w: r.width, h: r.height, ...more }); };
   const name = el => el.getAttribute('aria-label') || '', all = q => box.querySelectorAll(q);
   for (const el of all('.pt-seat')) { const c = el.closest('.hw-ctl'); if (c) put('knob', el, { r: +c.dataset.r, model: c.dataset.model || 'flutes', cap: hex(css(el, '--cap')), name: name(c), ...dial(c) }); }
   for (const el of all('.hw-sl-cap')) { const c = el.closest('.hw-ctl'), way = el.closest('.hw-sl-body')?.getBoundingClientRect(); if (c && way) put('fader', el, { from: [way.left - o.left, way.bottom - o.top], to: [way.right - o.left, way.top - o.top], lies: c.classList.contains('hw-sl-h') || !!c.closest('.cl-across'), cap: hex(css(el, '--cap')), name: name(c), ...dial(c) }); }
@@ -47,11 +47,11 @@ function parts(box) {
   for (const el of all('.pt-lamp,.cl-jewel')) put('lamp', el, { jewel: el.classList.contains('cl-jewel'), colour: hex(css(el, '--l')) || hex(css(el, '--cap')) || '#ff2a1c', on: el.classList.contains('is-lit') });
   for (const el of all('canvas')) put('glass', el, { window: !!el.nextElementSibling?.matches('.dp-shine') || !el.matches('.dp-light'), round: root.getComputedStyle(el).borderRadius, data: { ...el.dataset } });
   const seen = new Set(); for (const [q, high] of HIGH) for (const el of all(q)) if (!seen.has(el) && !el.disabled) { seen.add(el); put('button', el, { high, node: el.dataset.rkNode, param: el.dataset.rkParam, pick: el.dataset.clPick, to: el.dataset.to, program: el.dataset.clProgram, on: el.classList.contains('is-on') || el.classList.contains('is-in'), scale: +(el.dataset.rkScale || 1), name: name(el), note: el.dataset.mxKey == null ? undefined : +el.dataset.mxKey }); }
-  const keys = [...all('.cl-keys [data-rk-key]')].map(el => { const r = el.getBoundingClientRect(); return { note: +el.dataset.rkKey, x: r.left - o.left, w: r.width, h: r.height, y: r.top - o.top, black: el.classList.contains('is-black') || /sharp|black/.test(el.className) }; });
+  const keys = [...all('.cl-keys [data-rk-key]')].map(el => { const r = el.getBoundingClientRect(); return { note: +el.dataset.rkKey, x: r.left - o.left, w: r.width, h: r.height, y: r.top - o.top, black: [1, 3, 6, 8, 10].includes(el.dataset.rkKey % 12) }; });
   return { parts: list, keys };
 }
 /** the cords, each as it hangs on the page: [[x, y], ...] and its colour */
-const cords = box => { const o = box.getBoundingClientRect(); return [...box.querySelectorAll('.rk-cables path')].filter(p => p.getAttribute('d') && !/shade|under|hit/.test(p.getAttribute('class') || '')).map(p => { const m = p.getScreenCTM(), n = p.getTotalLength(); const at = u => { const q = p.getPointAtLength(n * u); return [m.a * q.x + m.c * q.y + m.e - o.left, m.b * q.x + m.d * q.y + m.f - o.top]; }; return { a: at(0), b: at(1), long: n, colour: hex(root.getComputedStyle(p).stroke) }; }).filter(c => c.long > 4 && c.colour); };
+const cords = box => { const o = box.getBoundingClientRect(); return [...box.querySelectorAll('.rk-cables .rk-wire')].filter(p => p.getAttribute('d')).map(p => { const m = p.getScreenCTM(), n = p.getTotalLength(); const at = u => { const q = p.getPointAtLength(n * u); return [m.a * q.x + m.c * q.y + m.e - o.left, m.b * q.x + m.d * q.y + m.f - o.top]; }; return { a: at(0), b: at(1), long: n, colour: hex(root.getComputedStyle(p).stroke) }; }).filter(c => c.long > 4 && c.colour); };
 
 // ---------------------------------------------------------------- the photograph: the same page inside a picture, with all it needs in it
 const data = new Map();
@@ -85,12 +85,13 @@ async function shoot(p, { scale = 2, bare = false } = {}) {
   const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await i.decode(); const c = doc.createElement('canvas'); c.width = w * scale; c.height = h * scale; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c;
 }
 
-/** track T's panel @param {any} song @param {number} t */
-const measure = (song, t) => queue(async () => {
+/** track T's panel; MEASURED: only that, with nothing to photograph @param {any} song @param {number} t */
+const measure = (song, t, measured = false) => queue(async () => {
   await ready(); const r = root.S88Tabletop.stands.rackAt(song, t); if (!r) return null; await rest();
-  if (r.machine) await RS().machine?.(stage, r.machine, t); else RS().still(stage, r.graph, t);
+  RS().still(stage, r.machine ? root.S88RackTracks.bare(r.machine.id) : r.graph, t);
   await root.S88Parts.ready(); await rest(); const box = stage.querySelector('.rk-case'); if (!box) return null; await rest();
   const o = parts(box), p = { w: box.offsetWidth, h: box.offsetHeight, ...o, cords: cords(box), wood: 'walnut', classes: doc.documentElement.className };
+  if (measured) { stage.replaceChildren(); return p; }
   await rest(); p.css = await rules(box); let el = box, html = new root.XMLSerializer().serializeToString(box); while ((el = el.parentElement) && el !== stage) html = `<div class="${el.className}" style="width:${p.w}px;height:${p.h}px;margin:0;padding:0;transform:none;position:relative;overflow:visible">${html}</div>`;
   p.html = html.replace(/ xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, ''); stage.replaceChildren(); return p;
 });
