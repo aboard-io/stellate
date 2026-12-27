@@ -130,6 +130,7 @@ public:
     int broken(const World& w, Shard* to, int most) const;   // all that is broken, for the song
     void breaks(World& w, const Shard& b);                   // and that again. Before the thing builds
     // ---- machines (Swing.h has an arm and a rope made of these)
+    void grips(int body, float friction);                     // whatever its stuff would hold with
     void weighs(int body, float grams, float arm = 0);        // whatever its stuff would make of its size. arm: at the end of one so long, that is stiff and has a weight of its own
     void balanced(int body, float gravity);                   // how much of the earth it feels: an arm with a weight at its other end, nothing
     void upright(int body);                                   // it does not turn: a rope with a swivel, a rail

@@ -31,7 +31,7 @@ static bool blow(Vec at, With with, float grams, float speed, float sharp, float
     return piano.struck(w, b);
 }
 int main() {
-    w.bodies = &bodies;
+    w.bodies = &bodies; bodies.make(); bodies.adopt();
     static const Kind kind { "piano", nullptr, 0, 274, 156, 101, 480000, 0, 0, piano_parts, int(std::size(piano_parts)), nullptr, {}, {}, piano_of, forms::piano::LIST, int(std::size(forms::piano::LIST)) };
     w.things = 1; w.put[0].kind = &kind; w.thing[0] = &piano; w.self = 0;
     w.put[0].dial[dials::piano::LOUD] = 1; w.put[0].dial[dials::piano::HAMMER] = 50; lid(3);

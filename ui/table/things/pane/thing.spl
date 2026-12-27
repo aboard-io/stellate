@@ -3,8 +3,14 @@
 thing pane v1
   native glass
   stands 46 12 39
+  of walnut
   solid box 0 0 0 46 12 3
-  solid box 0 0 3 44 3 36
+  solid box 0 0 3 44 1.06 36 of glass moves
+  # the pane. Four clips hold it along its lower edge, on cork
+  body pane breaks x
+    part box 0 0 3 44 1.06 36 of glass shatter 4 3
+    hold -16 0 4 2000 60
+    hold 16 0 4 2000 60
   weighs 3800
   price 0.8
   out "Glass"

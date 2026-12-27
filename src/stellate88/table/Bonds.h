@@ -20,12 +20,49 @@ struct Bond {
     float pull = 0, shear = 0;                                // what a square centimetre of it stands, dyn. Of a hold: 0
     float force = 0, moment = 0;                              // what a hold stands: dyn, and dyn cm. No moment: it is a hinge
     float cost = 0;                                           // what it takes to tear it, erg. 0: it does not give at all
+    bool runs = false;                                        // brittle: a crack is through before the load is off its neighbours, and all that bears too much goes at once
 };
 struct Bounds { Vec lo, hi, middle; float r2 = 0; };          // r2: how far from its middle its weight is, squared
 inline Bounds bounds(const Solid& s) {
+    if (s.shape == Solid::SHARD) {
+        Bounds b { s.centre, s.centre, s.centre, 0 };
+        for (const auto& p : s.corner) {
+            b.lo = { std::min(b.lo.x, s.centre.x + p[0]), s.centre.y - s.half.y, std::min(b.lo.z, s.centre.z + p[1]) };
+            b.hi = { std::max(b.hi.x, s.centre.x + p[0]), s.centre.y + s.half.y, std::max(b.hi.z, s.centre.z + p[1]) };
+            b.r2 += (p[0] * p[0] + p[1] * p[1]) / 12;
+        }
+        return b;
+    }
     const float round = s.shape == Solid::BOX ? 0 : s.radius;
     const Vec h = s.shape == Solid::BOX ? s.half : s.shape == Solid::CYLINDER ? Vec { round, round, s.half.z } : Vec { s.half.x + round, round, round };
     return { s.centre - h, s.centre + h, s.centre, dot(h, h) * (2.f / 9) };
+}
+// how far off that is from it, squared. 0: it is in it
+inline float far(const Solid& s, Vec at) {
+    if (s.shape != Solid::SHARD) {
+        const Bounds p = bounds(s);
+        const Vec off { std::max({ p.lo.x - at.x, at.x - p.hi.x, 0.f }), std::max({ p.lo.y - at.y, at.y - p.hi.y, 0.f }), std::max({ p.lo.z - at.z, at.z - p.hi.z, 0.f }) };
+        return dot(off, off);
+    }
+    const Vec d = at - s.centre;
+    const float aside = std::max(0.f, std::fabs(d.y) - s.half.y);
+    float near = 1e18f; int left = 0, right = 0;
+    for (int i = 0; i < 3; ++i) {
+        const auto &a = s.corner[i], &b = s.corner[(i + 1) % 3];
+        const float x = b[0] - a[0], z = b[1] - a[1], u = d.x - a[0], v = d.z - a[1], k = std::clamp((u * x + v * z) / std::max(1e-6f, x * x + z * z), 0.f, 1.f), p = u - k * x, q = v - k * z;
+        near = std::min(near, p * p + q * q);
+        (x * v - z * u >= 0 ? left : right)++;
+    }
+    return aside * aside + (left == 3 || right == 3 ? 0 : near);
+}
+// two shards of one pane hold together along the edge that they share
+inline bool shares(const Solid& a, const Solid& b, Vec* ends) {
+    int many = 0;
+    for (const auto& p : a.corner) for (const auto& q : b.corner) {
+        const float x = a.centre.x + p[0], z = a.centre.z + p[1];
+        if (many < 2 && std::fabs(x - b.centre.x - q[0]) < 0.01f && std::fabs(z - b.centre.z - q[1]) < 0.01f) ends[many++] = { x, a.centre.y, z };
+    }
+    return many == 2;
 }
 // every bond there can be in it: always the same ones in the same order, whatever of it has gone
 inline int all(const Form& f, Bond* to) {
@@ -33,6 +70,17 @@ inline int all(const Form& f, Bond* to) {
     int many = 0;
     const int parts = std::min(f.parts, MOST_PARTS);
     for (int a = 0; a < parts; ++a) for (int b = a + 1; b < parts && many < MOST; ++b) {
+        if (f.part[a].solid.shape == Solid::SHARD && f.part[b].solid.shape == Solid::SHARD) {
+            Vec end[2];
+            if (!shares(f.part[a].solid, f.part[b].solid, end)) continue;
+            const Stuff m = made(f.part[a].of);
+            const Vec along_ = end[1] - end[0]; const float l = length(along_), t = 2 * f.part[a].solid.half.y;
+            Bond k; k.a = a; k.b = b; k.at = (end[0] + end[1]) * 0.5f; k.n = Vec { along_.z, 0, -along_.x } * (1 / l);
+            if (dot(k.n, f.part[b].solid.centre - f.part[a].solid.centre) < 0) k.n = k.n * -1;
+            k.area = l * t; k.bends = l * t * std::min(l, t) / 6; k.pull = m.strong * 1e7f; k.shear = 0.6f * k.pull; k.cost = m.tough * 1e6f * k.area; k.runs = m.tough < 0.1f;
+            to[many++] = k;
+            continue;
+        }
         const Bounds p = bounds(f.part[a].solid), q = bounds(f.part[b].solid);
         float over[3]; int thin = 0;
         for (int i = 0; i < 3; ++i) { over[i] = std::min(get(p.hi, i), get(q.hi, i)) - std::max(get(p.lo, i), get(q.lo, i)); if (over[i] < over[thin]) thin = i; }
@@ -54,9 +102,7 @@ inline int all(const Form& f, Bond* to) {
         const Bolt& q = f.hold[h];
         Bond k; float near = 1e9f;
         for (int a = 0; a < parts; ++a) {
-            const Bounds p = bounds(f.part[a].solid);
-            const Vec off { std::max({ p.lo.x - q.at.x, q.at.x - p.hi.x, 0.f }), std::max({ p.lo.y - q.at.y, q.at.y - p.hi.y, 0.f }), std::max({ p.lo.z - q.at.z, q.at.z - p.hi.z, 0.f }) };
-            if (const float d = dot(off, off); d < near - 1e-4f) { near = d; k.a = a; }
+            if (const float d = far(f.part[a].solid, q.at); d < near - 1e-4f) { near = d; k.a = a; }
         }
         k.at = q.at; k.force = q.force; k.moment = q.moment;
         k.cost = std::max(0.2f * q.force, 0.06f * q.moment);  // (screws are drawn out two millimetres, or a plate is bent by three degrees)
@@ -164,7 +210,7 @@ inline bool blow(const Form& f, const Bond* k, int many, uint32_t parts, uint64_
         for (int i = 0; i < many; ++i) { much[i] = k[i].cost > 0 && goes(k[i], i, parts, gone) ? near(k[i], b[i]) * how : 0; worst = std::max(worst, much[i]); }
         if (worst < 1) break;
         bool gave = false;
-        for (int i = 0; i < many && energy > 0; ++i) if (much[i] >= 0.9f * worst && much[i] >= 1) {
+        for (int i = 0; i < many && energy > 0; ++i) if (much[i] >= (k[i].runs ? 1 : 0.9f * worst) && much[i] >= 1) {
             const float left = k[i].cost / how * (1 - float(tired[i]) / 255);
             if (energy >= left) { energy -= left; gone |= 1ull << i; gave = true; }
             else { tired[i] = uint8_t(std::min(254.f, float(tired[i]) + 255 * energy * how / k[i].cost)); energy = 0; }
@@ -172,7 +218,7 @@ inline bool blow(const Form& f, const Bond* k, int many, uint32_t parts, uint64_
         any = any || gave;
         if (!gave) break;
         with(k, many, parts, gone, l.part, held);
-        if (hung && !held) break;                             // (it is off, and nothing holds against the blow any more)
+        if (hung && !held && !k[0].runs) break;                             // (it is off, and nothing holds against the blow any more)
     }
     return any;
 }

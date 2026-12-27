@@ -46,17 +46,17 @@ thing piano v2
   # a leg hangs from a plate with four screws. A kick bends that out: some 1000 N at the castor
   # What is between it and the case then is the plate's tongue, 5 cm across: on that and on its castor it stands, until it is pushed over
   body leg0 breaks z stands
-    part sphere -114 -67.4 0 5.5 of brass
+    part sphere -114 -67.4 0 4.9 of brass
     part box -114 -67.4 8 13.6 13.6 51 of maple
     part box -114 -67.4 59 5 5 3 of iron
     hold -114 -67.4 62 5000 600
   body leg1 breaks z stands
-    part sphere -114 67.4 0 5.5 of brass
+    part sphere -114 67.4 0 4.9 of brass
     part box -114 67.4 8 13.6 13.6 51 of maple
     part box -114 67.4 59 5 5 3 of iron
     hold -114 67.4 62 5000 600
   body leg2 breaks z stands
-    part sphere 99 -26 0 5.5 of brass
+    part sphere 99 -26 0 4.9 of brass
     part box 99 -26 8 13.6 13.6 51 of maple
     part box 99 -26 59 5 5 3 of iron
     hold 99 -26 62 5000 600

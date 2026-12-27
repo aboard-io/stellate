@@ -204,7 +204,7 @@ function mount(el, host) {
         () => run('tabletop.pour', { x: t.x, y: t.y, grams: 20 }),
         { tip: msg('tabletop-pour-tip'), k: 'pour' }),
       btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('tabletop.take', { slot: id }); }, { k: 'take' }))),
-    k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null,
+    k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null, k.breaks && !k.wears ? set(msg('tabletop-ruin'), btn(msg('tabletop-mend'), null, () => run('tabletop.mend', { slot: t.slot }), { k: 'mend' }), btn(msg('tabletop-scars'), null, () => run('tabletop.scars', { slot: t.slot }), { k: 'scars', tip: msg('tabletop-scars-tip') })) : null,
     ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
     t.kind === 'tape' ? tapeSet() : null, (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('tabletop.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('tabletop.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('tabletop.turn', { slot: t.slot, value }, g))) : null,

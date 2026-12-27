@@ -187,7 +187,7 @@ inline const Solid geneva_parts[] = {
     { Solid::BOX, 1.5f, 0.f, 12.f, 26.f, 4.f, 18.f },
     { Solid::BOX, -0.8f, 14.5f, 8.f, 15.f, 4.4f, 8.f, 50.f },
 };
-inline const Of glasswheel_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of glasswheel_of[] = { Of::BRASS, Of::BRASS, Of::BRASS };
 inline const Solid glasswheel_parts[] = {
     { Solid::CYLINDER, 0.f, -4.f, 16.f, 2.f, 113.f },
     { Solid::BOX, 0.f, -2.f, 105.f, 46.f, 11.f, 46.f },
@@ -227,7 +227,7 @@ inline const Of in_of[] = { Of::WALNUT, Of::WALNUT };
 inline const Solid in_parts[] = {
     { Solid::BOX, 0.05f, 0.f, 0.f, 13.1f, 12.1f, 20.1f },
 };
-inline const Of kaleidoscope_of[] = { Of::BEECH, Of::BEECH };
+inline const Of kaleidoscope_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid kaleidoscope_parts[] = {
     { Solid::BOX, 0.f, 0.f, 13.f, 21.f, 36.f, 25.f },
 };
@@ -247,7 +247,7 @@ inline const Solid kick_parts[] = {
     { Solid::BOX, 2.f, -28.f, 0.f, 27.f, 15.f, 13.f },
     { Solid::BOX, 3.f, 26.f, 0.f, 5.6f, 13.f, 33.f },
 };
-inline const Of lens_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of lens_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid lens_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 26.f, 14.f, 4.f },
     { Solid::BOX, 0.f, 0.f, 4.f, 35.f, 7.f, 36.f },
@@ -288,7 +288,7 @@ inline const Solid marimba_parts[] = {
     { Solid::BOX, -65.6f, 20.4f, 43.f, 3.8f, 2.8f, 45.f },
     { Solid::BOX, -65.6f, -1.f, 75.f, 3.8f, 46.f, 12.4f },
 };
-inline const Of mirror_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of mirror_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid mirror_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 46.f, 12.f, 3.f },
     { Solid::BOX, 0.f, 0.f, 3.f, 46.f, 12.f, 36.f },
@@ -301,10 +301,10 @@ inline const Of out_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid out_parts[] = {
     { Solid::BOX, -0.3f, 0.f, 0.f, 9.8f, 6.5f, 5.8f },
 };
-inline const Of pane_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of pane_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid pane_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 46.f, 12.f, 3.f },
-    { Solid::BOX, 0.f, 0.f, 3.f, 44.f, 3.f, 36.f },
+    { Solid::BOX, 0.f, 0.f, 3.f, 44.f, 1.06f, 36.f },
 };
 inline const Of paper_of[] = { Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL };
 inline const Solid paper_parts[] = {
@@ -407,7 +407,7 @@ inline const Solid pipes_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 1.8f, 9.4f, 146.f },
     { Solid::CYLINDER, 10.3f, 0.f, 1.7f, 1.7f, 1.8f },
 };
-inline const Of prism_of[] = { Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Of prism_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid prism_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 40.f, 16.f, 3.f },
     { Solid::BOX, 0.f, 0.f, 3.f, 36.f, 14.f, 33.f },
@@ -626,6 +626,32 @@ namespace foot {
         { "wood", wood, 1 },
     };
 }
+namespace kaleidoscope {
+    enum { CELL, CHIP };
+    inline const Part cell[] = {
+        { { Solid::BOX, 7.6f, 0.f, -2.2f, 1.2f, 1.8f, 4.4f, 0.f, 0.f }, Of::BRASS },
+        { { Solid::BOX, 6.582f, 0.f, 1.595f, 1.2f, 1.8f, 4.4f, 0.f, 30.f }, Of::BRASS },
+        { { Solid::BOX, 3.8f, 0.f, 4.962f, 1.2f, 1.8f, 4.4f, 0.f, 60.f }, Of::BRASS },
+        { { Solid::BOX, 0.f, 0.f, 7.f, 1.2f, 1.8f, 4.4f, 0.f, 90.f }, Of::BRASS },
+        { { Solid::BOX, -3.8f, 0.f, 4.962f, 1.2f, 1.8f, 4.4f, 0.f, 120.f }, Of::BRASS },
+        { { Solid::BOX, -6.582f, 0.f, 1.595f, 1.2f, 1.8f, 4.4f, 0.f, 150.f }, Of::BRASS },
+        { { Solid::BOX, -7.6f, 0.f, -2.2f, 1.2f, 1.8f, 4.4f, 0.f, 180.f }, Of::BRASS },
+        { { Solid::BOX, -6.582f, 0.f, -6.005f, 1.2f, 1.8f, 4.4f, 0.f, 210.f }, Of::BRASS },
+        { { Solid::BOX, -3.8f, 0.f, -8.201f, 1.2f, 1.8f, 4.4f, 0.f, 240.f }, Of::BRASS },
+        { { Solid::BOX, 0.f, 0.f, -8.2f, 1.2f, 1.8f, 4.4f, 0.f, 270.f }, Of::BRASS },
+        { { Solid::BOX, 3.8f, 0.f, -8.201f, 1.2f, 1.8f, 4.4f, 0.f, 300.f }, Of::BRASS },
+        { { Solid::BOX, 6.582f, 0.f, -6.005f, 1.2f, 1.8f, 4.4f, 0.f, 330.f }, Of::BRASS },
+        { { Solid::BOX, 0.f, -1.1f, -8.2f, 16.4f, 1.2f, 16.4f }, Of::GLASS },
+        { { Solid::BOX, 0.f, 1.1f, -8.2f, 16.4f, 1.2f, 16.4f }, Of::GLASS },
+    };
+    inline const Part chip[] = {
+        { { Solid::SHARD, 0.f, 0.f, -1.106f, 2.402f, 0.8f, 1.816f, 1.302f, 0.71f, -1.1f, 0.71f, -0.094f, -1.106f }, Of::GLASS },
+    };
+    inline const Form LIST[] = {
+        { "cell", cell, 14 },
+        { "chip", chip, 1 },
+    };
+}
 namespace mallets {
     enum { FELT, RUBBER, WOOD, BRASS, STEEL };
     inline const Part felt[] = {
@@ -672,6 +698,39 @@ namespace marbles {
         { "stair", stair, 13 },
     };
 }
+namespace pane {
+    enum { PANE };
+    inline const Part pane[] = {
+        { { Solid::SHARD, -17.134f, 0.f, 3.f, 9.731f, 1.06f, 9.046f, -22.f, 3.f, -12.269f, 3.f, -13.253f, 12.046f }, Of::GLASS },
+        { { Solid::SHARD, -17.626f, 0.f, 3.f, 8.747f, 1.06f, 9.046f, -22.f, 3.f, -13.253f, 12.046f, -22.f, 11.762f }, Of::GLASS },
+        { { Solid::SHARD, -5.762f, 0.f, 3.f, 13.013f, 1.06f, 10.543f, -12.269f, 3.f, 0.023f, 3.f, 0.744f, 13.543f }, Of::GLASS },
+        { { Solid::SHARD, -6.254f, 0.f, 3.f, 13.997f, 1.06f, 10.543f, -12.269f, 3.f, 0.744f, 13.543f, -13.253f, 12.046f }, Of::GLASS },
+        { { Solid::SHARD, 6.317f, 0.f, 3.f, 12.587f, 1.06f, 14.418f, 0.023f, 3.f, 7.941f, 3.f, 12.61f, 17.418f }, Of::GLASS },
+        { { Solid::SHARD, 6.317f, 0.f, 3.f, 12.587f, 1.06f, 14.418f, 0.023f, 3.f, 12.61f, 17.418f, 0.744f, 13.543f }, Of::GLASS },
+        { { Solid::SHARD, 14.971f, 0.f, 3.f, 14.059f, 1.06f, 14.418f, 7.941f, 3.f, 22.f, 3.f, 12.61f, 17.418f }, Of::GLASS },
+        { { Solid::SHARD, 17.305f, 0.f, 3.f, 9.39f, 1.06f, 15.427f, 22.f, 3.f, 22.f, 18.427f, 12.61f, 17.418f }, Of::GLASS },
+        { { Solid::SHARD, -17.501f, 0.f, 11.762f, 8.998f, 1.06f, 13.963f, -22.f, 11.762f, -13.253f, 12.046f, -13.002f, 25.725f }, Of::GLASS },
+        { { Solid::SHARD, -17.501f, 0.f, 11.762f, 8.998f, 1.06f, 17.216f, -22.f, 11.762f, -13.002f, 25.725f, -22.f, 28.978f }, Of::GLASS },
+        { { Solid::SHARD, -5.508f, 0.f, 12.046f, 15.489f, 1.06f, 18.131f, -13.253f, 12.046f, 0.744f, 13.543f, 2.236f, 30.177f }, Of::GLASS },
+        { { Solid::SHARD, -5.508f, 0.f, 12.046f, 15.489f, 1.06f, 18.131f, -13.253f, 12.046f, 2.236f, 30.177f, -13.002f, 25.725f }, Of::GLASS },
+        { { Solid::SHARD, 6.677f, 0.f, 13.543f, 11.866f, 1.06f, 14.223f, 0.744f, 13.543f, 12.61f, 17.418f, 12.175f, 27.766f }, Of::GLASS },
+        { { Solid::SHARD, 6.46f, 0.f, 13.543f, 11.431f, 1.06f, 16.634f, 0.744f, 13.543f, 12.175f, 27.766f, 2.236f, 30.177f }, Of::GLASS },
+        { { Solid::SHARD, 17.305f, 0.f, 17.418f, 9.39f, 1.06f, 13.252f, 12.61f, 17.418f, 22.f, 18.427f, 22.f, 30.67f }, Of::GLASS },
+        { { Solid::SHARD, 17.088f, 0.f, 17.418f, 9.825f, 1.06f, 13.252f, 12.61f, 17.418f, 22.f, 30.67f, 12.175f, 27.766f }, Of::GLASS },
+        { { Solid::SHARD, -16.106f, 0.f, 25.725f, 11.787f, 1.06f, 13.275f, -22.f, 28.978f, -13.002f, 25.725f, -10.213f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, -16.106f, 0.f, 28.978f, 11.787f, 1.06f, 10.022f, -22.f, 28.978f, -10.213f, 39.f, -22.f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, -5.383f, 0.f, 25.725f, 15.238f, 1.06f, 13.275f, -13.002f, 25.725f, 2.236f, 30.177f, -10.213f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, -3.988f, 0.f, 30.177f, 12.449f, 1.06f, 8.823f, 2.236f, 30.177f, -0.121f, 39.f, -10.213f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, 6.027f, 0.f, 27.766f, 12.296f, 1.06f, 11.234f, 2.236f, 30.177f, 12.175f, 27.766f, -0.121f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, 6.027f, 0.f, 27.766f, 12.296f, 1.06f, 11.234f, 12.175f, 27.766f, 7.913f, 39.f, -0.121f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, 14.957f, 0.f, 27.766f, 14.087f, 1.06f, 11.234f, 12.175f, 27.766f, 22.f, 30.67f, 7.913f, 39.f }, Of::GLASS },
+        { { Solid::SHARD, 14.957f, 0.f, 30.67f, 14.087f, 1.06f, 8.33f, 22.f, 30.67f, 22.f, 39.f, 7.913f, 39.f }, Of::GLASS },
+    };
+    inline const Bolt pane_holds[] = { { { -16.f, 0.f, 4.f }, 200000000.f, 600000000.f }, { { 16.f, 0.f, 4.f }, 200000000.f, 600000000.f } };
+    inline const Form LIST[] = {
+        { "pane", pane, 24, 0, pane_holds, 2, 0x0ull, false },
+    };
+}
 namespace piano {
     enum { LID, LEAF, LEG0, LEG1, LEG2, KEY, BLACK, HAMMER };
     inline const Part lid[] = {
@@ -702,17 +761,17 @@ namespace piano {
         { { Solid::BOX, -101.f, 140.6f, 0.f, 30.f, 31.2f, 2.f }, Of::MAPLE_PLY },
     };
     inline const Part leg0[] = {
-        { { Solid::SPHERE, -114.f, -67.4f, 0.f, 5.5f }, Of::BRASS },
+        { { Solid::SPHERE, -114.f, -67.4f, 0.f, 4.9f }, Of::BRASS },
         { { Solid::BOX, -114.f, -67.4f, 8.f, 13.6f, 13.6f, 51.f }, Of::MAPLE },
         { { Solid::BOX, -114.f, -67.4f, 59.f, 5.f, 5.f, 3.f }, Of::IRON },
     };
     inline const Part leg1[] = {
-        { { Solid::SPHERE, -114.f, 67.4f, 0.f, 5.5f }, Of::BRASS },
+        { { Solid::SPHERE, -114.f, 67.4f, 0.f, 4.9f }, Of::BRASS },
         { { Solid::BOX, -114.f, 67.4f, 8.f, 13.6f, 13.6f, 51.f }, Of::MAPLE },
         { { Solid::BOX, -114.f, 67.4f, 59.f, 5.f, 5.f, 3.f }, Of::IRON },
     };
     inline const Part leg2[] = {
-        { { Solid::SPHERE, 99.f, -26.f, 0.f, 5.5f }, Of::BRASS },
+        { { Solid::SPHERE, 99.f, -26.f, 0.f, 4.9f }, Of::BRASS },
         { { Solid::BOX, 99.f, -26.f, 8.f, 13.6f, 13.6f, 51.f }, Of::MAPLE },
         { { Solid::BOX, 99.f, -26.f, 59.f, 5.f, 5.f, 3.f }, Of::IRON },
     };

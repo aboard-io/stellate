@@ -3,8 +3,9 @@
 thing mirror v1
   native glass
   stands 46 12 39
+  of walnut
   solid box 0 0 0 46 12 3
-  solid box 0 0 3 46 12 36
+  solid box 0 0 3 46 12 36 of glass
   weighs 4600
   price 0.8
   out "Glass"

@@ -24,6 +24,14 @@ export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
 /** one line of a declaration in words, and what stands in quotes whole */
 const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => (m[1] ?? m[2]));
 
+/** an upright pane in triangles: ['shard', x, y, low, w, d, h, and its corners, x and high, three of them] */
+function shatter([, x, y, low, w, d, h], n, m) {
+  let seed = 7; const r = (/** @type {number} */ v) => Math.round(v * 1e3) / 1e3, some = () => { seed = Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 2 ** 32; };
+  const at = Array.from({ length: m + 1 }, (_, j) => Array.from({ length: n + 1 }, (__, i) => { const u = 0.62 * (some() - 0.5), v = 0.62 * (some() - 0.5); return [r(x + w * ((i + (i && i < n ? u : 0)) / n - 0.5)), r(low + h * (j + (j && j < m ? v : 0)) / m)]; }));
+  return at.slice(1).flatMap((up, j) => up.slice(1).flatMap((c, i) => { const a = at[j][i], b = at[j][i + 1], e = up[i]; return some() < 0.5 ? [[a, b, c], [a, c, e]] : [[a, b, e], [b, c, e]]; }))
+    .map(t => { const X = t.map(p => p[0]), Z = t.map(p => p[1]), l = Math.min(...X), lo = Math.min(...Z); return ['shard', r((l + Math.max(...X)) / 2), y, lo, r(Math.max(...X) - l), d, r(Math.max(...Z) - lo), ...t.flat()]; });
+}
+
 /** thing.spl read: { thing, wrong: [what is the matter] } */
 export function parse(text, name = '') {
   const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
@@ -51,9 +59,13 @@ export function parse(text, name = '') {
       const b = t.bodies.at(-1); if (!b || b.grain < 0) { say('a hold is of a body that breaks: say body NAME breaks x first'); return; }
       b.holds.push([num(0), num(1), num(2), num(3), a[4] === undefined ? 0 : num(4)]);
     } else if (w === 'solid' || w === 'part') {
-      const own = w === 'part' ? t.bodies.at(-1) : null, moves = a.at(-1) === 'moves' && !!a.pop(), cut = a.indexOf('cut') > 0 ? a.splice(a.indexOf('cut'), 3).slice(1).map(Number) : null, whose = a.at(-2) === 'piece' ? t.bodies.find(b => b.name === a.at(-1)) : null; if (whose) a.splice(-2); const made = a.indexOf('of', 1), of = made > 0 ? a.splice(made, 2)[1] : '';
+      const own = w === 'part' ? t.bodies.at(-1) : null, moves = a.at(-1) === 'moves' && !!a.pop(), cut = a.indexOf('cut') > 0 ? a.splice(a.indexOf('cut'), 3).slice(1).map(Number) : null, whose = a.at(-2) === 'piece' ? t.bodies.find(b => b.name === a.at(-1)) : null; if (whose) a.splice(-2); const falls = a.indexOf('shatter') > 0 ? a.splice(a.indexOf('shatter'), 3).slice(1).map(Number) : null; const made = a.indexOf('of', 1), of = made > 0 ? a.splice(made, 2)[1] : '';
       if (w === 'part' && !own) { say('a part is of a body: say body first'); return; }
       if (of && !STUFFS.includes(of)) say(`of what is one of ${STUFFS.join(', ')}`);
+      if (own && a[0] === 'shard') { // shard X1 Z1 X2 Z2 X3 Z3 THICK: one of those, about its body's own middle
+        const [x1, z1, x2, z2, x3, z3, d] = a.slice(1, 8).map(Number), X = [x1, x2, x3], Z = [z1, z2, z3]; if (!(d > 0) || ![...X, ...Z].every(Number.isFinite)) { say('part shard X Z X Z X Z THICK'); return; }
+        own.parts.push(['shard', 0, 0, Math.min(...Z), Math.max(...X) - Math.min(...X), d, Math.max(...Z) - Math.min(...Z), x1, z1, x2, z2, x3, z3]); own.made.push(of); own.shaped = true; return;
+      }
       const says = SOLIDS[a[0]], n = says?.length, ways = a[0] === 'box' ? ['turn', 'tip'] : a[0] === 'capsule' ? ['turn'] : [];
       if (!says) { say(`a solid is ${Object.keys(SOLIDS).join(', ')}`); return; }
       const rim = a.at(-1) === 'rim', q = [a[0], ...says.map((_, k) => num(k + 1))], more = a.slice(n + 1, rim ? -1 : undefined);
@@ -61,6 +73,9 @@ export function parse(text, name = '') {
       for (let k = n + 1; k < q.length; ++k) q[k] ||= 0;
       if (own) { if (q.slice(4, n + 1).some(v => !(v > 0))) say('a part has some size'); if (rim) say('a part of a body stands at no rim'); 
         // cut N M: along its width into N, across its depth into M, for where it breaks
+        if (falls) { // shatter N M: an upright pane, N along and M up, and each of those over a corner into two: 2 N M shards. No two are alike, and always the same ones
+          if (a[0] !== 'box' || q[7] || q[8] || !(falls[0] >= 1 && falls[1] >= 1)) say('shatter N M is of a box that lies straight'); for (const p of shatter(q, falls[0], falls[1])) { own.parts.push(p); own.made.push(of); } own.shaped = true; return;
+        }
         const [m, n_] = cut || [1, 1]; if (cut && (a[0] !== 'box' || q[7] || q[8] || !(m >= 1 && n_ >= 1))) say('cut N M is of a box that lies straight'); const r = (/** @type {number} */ v) => Math.round(v * 1e3) / 1e3;
         for (let j = 0; j < n_; ++j) for (let i = 0; i < m; ++i) { const p = q.slice(); if (cut) { p[1] = r(q[1] + q[4] * ((i + 0.5) / m - 0.5)); p[2] = r(q[2] + q[5] * ((j + 0.5) / n_ - 0.5)); p[4] = r(q[4] / m); p[5] = r(q[5] / n_); } own.parts.push(p); own.made.push(of); own.shaped = true; }
         return; }

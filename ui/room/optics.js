@@ -30,40 +30,43 @@ function view(o,eye) {
   return windowView(add(eye,n,side*o.depth-2*d),face,u,v,n.map(x => x*side),o.w,o.h);
 }
 
-// One turn, in closed form. Each chip is carried upwards on the wall until it slips.
-// During a fall its vertical displacement is quadratic in elapsed phase. At the lower
-// intersection it rolls back into the bed. The same angular position gives the same cell.
-function pieces(turn,slip,count) {
-  const bits = new Float32Array(16*4);
-  for (let i=0;i<count;i++) {
-    const phase = turn/tau + i*.61803399, f = phase-Math.floor(phase);
-    const lift = (1.04+.85*(1-slip))*(.82+.17*Math.sin(7*i+1));
-    const r = .26+.54*(.5+.5*Math.cos(i*2.43)), a = Math.min(1,f/.65)*lift;
-    const t = Math.max(0,Math.min(1,(f-.65)/.2));
-    const x = r*Math.sin(a)*(1-t), y = -r*(Math.cos(a)+(1-Math.cos(a))*t*t);
-    bits.set([x,y,turn+i*5.14+tau*t,.101+.063*(.5+.5*Math.sin(i*3.71))],4*i);
-  }
+// The chips in the end cell, for the shader: across, up, turned, and how large, in radii of the tube. The engine says where they are (Glass.h).
+// Where it says nothing they lie as they do when a round begins.
+const LIES = [
+  [1.376,-6.243,1.377],
+  [3.204,-5.372,1.164],
+  [-1.763,-6.185,0.898],
+  [4.307,-4.778,-0.006],
+  [-2.987,-5.497,0.058],
+  [1.953,-5.021,0.244],
+  [-0.610,-5.763,-0.261],
+  [-1.007,-4.145,0.984],
+  [1.958,-3.646,1.307],
+  [4.419,-3.490,1.059],
+  [-3.242,-4.150,1.133],
+  [-4.732,-4.082,2.317],
+  [0.544,-3.519,0.300],
+  [-0.803,-2.032,0.984],
+  [3.107,-3.008,0.202],
+  [-2.161,-3.431,2.049],
+];
+const CHIP = i => .101+.063*(.5+.5*Math.sin(i*3.71));
+function pieces(chips,count) {
+  const bits = new Float32Array(16*4), all = chips?.length ? chips : LIES;
+  for (let i=0;i<Math.min(16,count,all.length);i++) bits.set([all[i][0]/7,all[i][1]/7,all[i][2],CHIP(i)],4*i);
   return bits;
 }
 
-// A fan of triangular fragments about the actual point of impact. The outside vertices are
-// shared, in order, so a physics body can be extruded from each without losing area.
-function shards(o,impact=[0,0]) {
-  // The wheel is six separate panes. Stop at the spokes and leave the brass hub intact.
-  if (o.kind==='glasswheel') {
-    const point = (i,r) => [r*Math.cos(i*tau/36),r*Math.sin(i*tau/36)];
-    return Array.from({length:36},(_,i) => {
-      const a=point(i,2.6), b=point(i,o.w), c=point(i+1,o.w), d=point(i+1,2.6);
-      return [[a,b,c],[a,c,d]];
-    }).flat();
-  }
-  const round = ['lens','kaleidoscope'].includes(o.kind);
-  const edge = Array.from({length:round ? 36 : 16},(_,i) => {
-    const a = i*tau/(round ? 36 : 16), x = Math.cos(a), y = Math.sin(a);
-    const k = round ? 1 : 1/Math.max(Math.abs(x),Math.abs(y));
-    return [o.w*x*k,o.h*y*k];
-  });
-  return edge.map((p,i) => [impact,p,edge[(i+1)%edge.length]]);
+// The shards of one piece of a pane, for the shader: three corners each, the same way round, and with each whether the edge that begins
+// there is one that another shard of it shares (0), or its rim (1).
+const CELLS = 24;
+function cells(list) {
+  const out = new Float32Array(CELLS*9), key = (x,y,u,v) => [x+','+y,u+','+v].map(q => q.replace(/-?[\d.]+(e-?\d+)?/g,n => (+n).toFixed(2))).sort().join(' '), seen = {};
+  const all = list.slice(0,CELLS).map(q => (q[2]-q[0])*(q[5]-q[1])-(q[3]-q[1])*(q[4]-q[0])<0 ? [q[0],q[1],q[4],q[5],q[2],q[3]] : q);
+  const edge = (q,i) => key(q[2*i],q[2*i+1],q[(2*i+2)%6],q[(2*i+3)%6]);
+  for (const q of all) for (let i=0;i<3;i++) seen[edge(q,i)]=(seen[edge(q,i)]||0)+1;
+  all.forEach((q,n) => { for (let i=0;i<3;i++) out.set([q[2*i],q[2*i+1],seen[edge(q,i)]>1 ? 0 : 1],n*9+i*3); });
+  return { many:all.length, corners:out };
 }
 
 const HEAD = `#version 300 es
@@ -75,6 +78,8 @@ uniform vec3 eye, sun, dim;
 uniform vec4 setting;
 uniform int kind;
 uniform float level;
+uniform int cells;
+uniform vec3 cell[72];
 `;
 const VERT = `
 uniform vec4 bounds;
@@ -112,7 +117,23 @@ vec3 dye(vec2 p) {
 vec3 through(vec2 p,float cm) {
   return exp(log(dye(p))*cm*.62);
 }
+// how far in from its rim. A piece of a pane: in one of its shards, and from that one's edges which no other shares
 float edge(vec2 p) {
+  if(cells>0){
+    float best=-1e5;
+    for(int i=0;i<24;i++){
+      if(i>=cells) break;
+      float all=1e5, rim=1e5;
+      for(int k=0;k<3;k++){
+        vec3 a=cell[i*3+k]; vec2 d=cell[i*3+(k+1)%3].xy-a.xy;
+        float e=(d.x*(p.y-a.y)-d.y*(p.x-a.x))/length(d);
+        all=min(all,e); if(a.z>.5) rim=min(rim,e);
+      }
+      if(all>=0.) return min(rim,3.);
+      best=max(best,all);
+    }
+    return best;
+  }
   vec2 r = dim.xy-abs(p);
   return kind==WHEEL ? dim.x-length(p) : min(r.x,r.y);
 }`;
@@ -259,6 +280,7 @@ void main(){
         normal=normalize(vec3(p.xy*2.*sag/(dim.x*dim.x),side));
       }
     }
+    if(cells>0 && edge(p.xy)<0.) discard;
     float border=kind==LENS ? dim.x-length(p.xy) : edge(p.xy);
     if(kind==WHEEL) border=min(border,length(p.xy)*abs(sin(3.*atan(p.y,p.x)))/3.);
     bevel=1.-smoothstep(.08,.63,border);
@@ -380,11 +402,12 @@ function make(gl) {
     const [a=0,b=0,c=0,d=0] = o.settings;
     gl.uniform4f(u('setting'),a,b,c,d);
     gl.uniform4fv(u('bounds'),bounds);
+    gl.uniform1i(u('cells'),o.cells?.many || 0); if (o.cells) gl.uniform3fv(u('cell[0]'),o.cells.corners);
     bind(pr,'depths',5,copy?.depth || other.depth);
     if (pr===glass) {
       bind(pr,'room',6,copy?.colour || other.colour); bind(pr,'picture',7,reflected ? other.colour : copy.colour);
       gl.uniform1f(u('reflection'),reflected ? 1 : 0);
-      if (o.kind==='kaleidoscope') gl.uniform4fv(u('chips[0]'),pieces(a,c,d));
+      if (o.kind==='kaleidoscope') gl.uniform4fv(u('chips[0]'),pieces(o.chips,d));
     }
     gl.bindVertexArray(null);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -418,7 +441,7 @@ function make(gl) {
     let extent = 0;
     for (const q of visible) {
       const {o,bounds,distance} = q;
-      q.reflected = o.kind==='kaleidoscope' || o.kind==='mirror' || Math.abs(local(o.model,f.eye)[2])<.74*distance;
+      q.reflected = o.kind==='kaleidoscope' || o.kind==='mirror' || (!o.cells && Math.abs(local(o.model,f.eye)[2])<.74*distance);
       if (q.reflected) extent=Math.max(extent,(bounds[2]-bounds[0])*w,(bounds[3]-bounds[1])*h);
     }
     if (extent) {
@@ -427,8 +450,11 @@ function make(gl) {
     }
     // Far to near, a second pane sees the transmission of the first. An instrument
     // between them hides the far pane in just those pixels.
+    // The pieces of a broken pane, one after another, share one look at what is behind them.
+    let shard=false;
     for (const {o,bounds,reflected:reflect} of visible) {
-      if (o.kind!=='kaleidoscope' && o.kind!=='mirror') grab(gl.COLOR_BUFFER_BIT);
+      if (o.kind!=='kaleidoscope' && o.kind!=='mirror' && !(shard && o.cells)) grab(gl.COLOR_BUFFER_BIT);
+      shard=!!o.cells;
       if (reflect) {
         const q=view(o,f.eye);
         // Only the sector between the mirrors can be seen. Include the maximum bevel
@@ -492,5 +518,5 @@ function release(gl) {
   gl.canvas.removeEventListener('webglcontextlost',renderer.lost);
   renderer.drop(); cache.delete(gl);
 }
-root.S88RoomOptics={draw,release,view,pieces,shards};
+root.S88RoomOptics={draw,release,view,pieces,cells,LIES};
 })(window);

@@ -3,8 +3,9 @@
 thing lens v1
   native glass
   stands 35 14 40
+  of walnut
   solid box 0 0 0 26 14 4
-  solid box 0 0 4 35 7 36
+  solid box 0 0 4 35 7 36 of glass
   weighs 4200
   price 0.8
   out "Glass"

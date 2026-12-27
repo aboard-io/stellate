@@ -157,6 +157,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (p.kind->gear.step > 0) { // [the slot that turns it, how far for one of its steps]
             p.root = t["train"][0].integer(-1);
             p.ratio = std::clamp(float(t["train"][1].num(0)), 0.f, 64.f);
+            p.way = t["train"][2].num(1) < 0 ? -1.f : 1.f;
             p.push = t["push"][0].integer(-1); // [the slot its lever leans on, the dial it moves]
             pushed[i] = t["push"][1].str("");
         }
@@ -422,7 +423,7 @@ struct Unit::State {
                 if (k && k->gear.step > 0) {
                     const Put& q = s.put[i];
                     p.pins = q.pins; std::copy_n(&q.pin[0][0], 2 * MOST_PINS, &p.pin[0][0]);
-                    p.root = q.root; p.ratio = q.ratio;
+                    p.root = q.root; p.ratio = q.ratio; p.way = q.way;
                     p.push = q.push; p.pushes = q.pushes;
                 }
                 continue;

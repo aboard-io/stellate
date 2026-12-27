@@ -48,7 +48,7 @@ struct Put {
     Rest rests[MOST_THROWN];
     int rested = 0;
     int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
-    float ratio = 0;
+    float ratio = 0, way = 1;        // and which way round it goes, 1 or -1, as the page has it
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
 
     float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }

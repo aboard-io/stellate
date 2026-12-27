@@ -385,6 +385,11 @@ void Bodies::drags(int n, float how, float springs, int kind) {
     const int many = b3Body_GetShapes(b3LoadBodyId(now->id[n]), of_, 64);
     for (int i = 0; i < many; ++i) b3Shape_SetRestitution(of_[i], springs);
 }
+void Bodies::grips(int n, float friction_) {
+    if (!there(n) || !(friction_ >= 0 && friction_ < 100)) return;
+    Turned turn(engine->arena);
+    for (b3ShapeId s : List(b3LoadBodyId(now->id[n]))) b3Shape_SetFriction(s, friction_);
+}
 void Bodies::weighs(int n, float grams, float arm) {
     if (!there(n) || !(grams > 0 && grams < 1e9f) || !std::isfinite(arm)) return;
     Turned turn(engine->arena);
@@ -863,12 +868,10 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
     const int many = bonds::all(f, k), parts = std::min(f.parts, bonds::MOST_PARTS);
     const Turn back_ { -at.turn.x, -at.turn.y, -at.turn.z, at.turn.w };
     bonds::Load l; float grams[bonds::MOST_PARTS], near = 1e9f;
-    l.at = along(back_, hit - at.at); l.force = along(back_, way) * (1.5708f * push / std::max(0.003f, secs)); // (half a sine; and nothing this large feels it any shorter)
+    l.at = along(back_, hit - at.at); l.force = along(back_, way) * (1.5708f * push / std::max(k[0].runs ? 0.0005f : 0.003f, secs)); // (half a sine; and nothing this large feels it any shorter: a leg or a board. A pane does, in which a bend runs forty centimetres in that time)
     for (int i = 0; i < parts; ++i) {
-        const bonds::Bounds p = bonds::bounds(f.part[i].solid);
-        const Vec half = p.hi - p.middle, off { std::max(0.f, std::fabs(l.at.x - p.middle.x) - half.x), std::max(0.f, std::fabs(l.at.y - p.middle.y) - half.y), std::max(0.f, std::fabs(l.at.z - p.middle.z) - half.z) };
         grams[i] = f.part[i].solid.volume() * made(f.part[i].of).dense;
-        if (const float d = dot(off, off); (q_.parts >> i & 1) && d < near) { near = d; l.part = i; }
+        if (const float d = bonds::far(f.part[i].solid, l.at); (q_.parts >> i & 1) && d < near) { near = d; l.part = i; }
     }
     if (near > 900) return 0;                                 // (there is nothing of it left there)
     const uint64_t was = q_.bonds;
@@ -895,18 +898,22 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
     const Vec v0 = body >= 0 ? now->body[body].v : Vec {}, spin0 = body >= 0 ? now->body[body].spin : Vec {}, middle0 = piece ? v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[body]))) : at.at;
     q_.parts = stays;
     if (body >= 0) { without(b3LoadBodyId(now->id[body]), ~uint64_t(stays), piece, 0); now->body[body].parts = stays; if (piece) now->body[body].grams = b3Body_GetMass(b3LoadBodyId(now->id[body])); }
+    int came[bonds::MOST_PARTS]; float over = 0, rest = 0; // (the rest of the push, and the weight of those that were not hit themselves)
     for (int p = 0; p < bits; ++p) {
         float all = 0; Vec middle; for (int i = 0; i < parts; ++i) if (bit[p] >> i & 1) { all += grams[i]; middle = middle + f.part[i].solid.centre * grams[i]; }
         middle = at.at + along(at.turn, middle * (1 / all));
         const Vec go = v0 + cross(spin0, middle - middle0), spin = spin0;
-        const int n = fork(w, slot, form, bit[p], gone, at, go, spin, how);
+        const int n = came[p] = fork(w, slot, form, bit[p], gone, at, go, spin, how);
+        if (n >= 0 && !(bit[p] >> l.part & 1)) rest += all;
         if (n >= 0 && !piece && bit[p] >> l.part & 1) {
             // (what was held did not give way, as the engine had it, and this did: it has the push now, as far as the energy goes that was not spent on tearing it off, and it goes
             // no faster than what hit it came. A piece that lay loose has had it from the engine already)
             const b3BodyId id = b3LoadBodyId(now->id[n]);
             const Vec arm = hit - v(b3Body_GetWorldCenterOfMass(id)); const b3Vec3 off = b(cross(arm, way));
             const float light = 1 / now->body[n].grams + b3Dot(off, b3MulMV(b3Body_GetWorldInverseRotationalInertia(id), off));
-            this->push(n, way * std::min({ push, std::sqrt(2 * energy / light), 2 * had / std::max(1.f, push) / light }), hit);
+            const float has = std::min({ push, std::sqrt(2 * energy / light), 2 * had / std::max(1.f, push) / light });
+            this->push(n, way * has, hit);
+            over = push - has;
         }
         if (n >= 0 && w.rings && !w.silent) { // (what was stretched springs back: a tenth of what tore it is heard in what came off)
             Strike s; s.body = n; s.at = middle; s.when = when; s.secs = 0.0004f; s.push = std::sqrt(0.2f * (had - energy) / float(bits) * all); { float most = 0; for (int i = 0; i < parts; ++i) if ((bit[p] >> i & 1) && grams[i] > most) { most = grams[i]; s.of = f.part[i].of; } }
@@ -914,6 +921,9 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
             w.rings->strike(s, n, size, all, s.of, false);
         }
     }
+    // (a crack runs through a pane while it is still being pushed: what the shard that was hit could not take goes into the others, and none of them goes faster than what hit it)
+    if (k[0].runs && over > 0 && rest > 0) for (int p = 0; p < bits; ++p) if (came[p] >= 0 && !(bit[p] >> l.part & 1))
+        this->push(came[p], way * (now->body[came[p]].grams * std::min(over / rest, 2 * had / std::max(1.f, push))), v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[came[p]]))));
     return bits;
 }
 int Bodies::cracks(World& w, int n, Vec at, Vec way, float push, float secs, float energy, float how) {
@@ -1024,7 +1034,7 @@ void World::sounds(const Strike& s, const Moving& m, bool mine, bool its) const 
     if (!rings || s.push < 1) return;
     const bool lies = s.speed < 40;
     const auto size = [](const Solid& q_) -> Vec {
-        if (q_.shape == Solid::BOX) return q_.half * 2;
+        if (q_.shape == Solid::BOX || q_.shape == Solid::SHARD) return q_.half * 2;
         const float r = q_.radius * 1.7320508f; // (a round bar bends like a square one of that side)
         return q_.shape == Solid::CYLINDER ? Vec { r, r, 2 * q_.half.z } : Vec { 2 * q_.half.x + r, r, r };
     };

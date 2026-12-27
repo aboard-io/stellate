@@ -186,7 +186,7 @@ function make(room, T) {
   // ---- one thing
   const P = { list: null, room: null, spots: null, M: null, meshes: null,
     optic(kind, w, h, depth, ...settings) {
-      G.optics.push({ kind, model: P.M, w, h, depth, settings });
+      const o = { kind, model: P.M, w, h, depth, settings }; G.optics.push(o); return o;
     },
     part(name, material, colour, o = {}) {
       let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size && asked.get(P.own.kind + ' ' + name); if (q) q.at = seen; let M = P.M; const s = o.size;
@@ -290,7 +290,7 @@ function make(room, T) {
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
       if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r, parts = -1] of now.bodies) if (slot >= 0) {
         const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece || broke : look.body); if (!l) continue; const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { boards: boards(kindOf(t).bodies[form], parts) } : {}) }, gave[slot]);
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) }, gave[slot]);
       }
       for (const [k, c] of cords) if (c.seen !== seen) { c.mesh.drop(); cords.delete(k); }
       return list;
