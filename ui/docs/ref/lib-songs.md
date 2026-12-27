@@ -309,7 +309,7 @@ song.tracks[2].patterns[0].notes length: was 0, now 2
 song.tracks[2].patterns[0].subs: added a list of 1
 ```
 
-See also: [`line`](lib-songs.md#line), [`sub.add`](cmd-select.md#sub-add), [`sub.addVar`](cmd-select.md#sub-addvar).
+See also: [`line`](lib-room.md#line), [`sub.add`](cmd-select.md#sub-add), [`sub.addVar`](cmd-select.md#sub-addvar).
 
 ## fade
 
@@ -403,7 +403,7 @@ note.add notes=[n(0, 60, 4, 96), n(4, 64, 4, 80)]
 song.tracks[2].patterns[0].notes length: was 0, now 2
 ```
 
-See also: [`slide`](lib-songs.md#slide), [`line`](lib-songs.md#line), [`note.add`](cmd-pattern.md#note-add).
+See also: [`slide`](lib-songs.md#slide), [`line`](lib-room.md#line), [`note.add`](cmd-pattern.md#note-add).
 
 ## slide
 
@@ -434,7 +434,7 @@ note.add notes=[n(0, 36, 4, 110), slide(4, 48, 2, 96)]
 song.tracks[1].patterns[0].notes length: was 0, now 2
 ```
 
-See also: [`n`](lib-songs.md#n), [`line`](lib-songs.md#line).
+See also: [`n`](lib-songs.md#n), [`line`](lib-room.md#line).
 
 ## line
 
@@ -654,7 +654,7 @@ song.tracks[2].patterns[0].len: was 16, now 32
 song.tracks[2].patterns[0].notes length: was 0, now 2
 ```
 
-See also: [`line`](lib-songs.md#line), [`four`](lib-genres.md#four), [`pattern.len`](cmd-pattern.md#pattern-len).
+See also: [`line`](lib-room.md#line), [`four`](lib-genres.md#four), [`pattern.len`](cmd-pattern.md#pattern-len).
 
 ## sing
 

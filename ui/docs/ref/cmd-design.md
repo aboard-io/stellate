@@ -1543,7 +1543,7 @@ design.use
 
 Puts the open design to work in the song. A music effect goes on the selected track, a voice on the selected operator, a mangler on the shown pattern, and a picture on the selected video layer.
 
-Needs: an open design without an error, and room for it. A track holds three inserts and a pattern holds 16 mangles.
+Needs: an open design without an error, and room for it: a pattern holds 16 mangles.
 
 ```spl alone
 design.open tool=2 value=16

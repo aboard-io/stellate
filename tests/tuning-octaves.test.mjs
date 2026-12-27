@@ -86,5 +86,10 @@ ok('a tune from twelve is carried to the tuning and back, and moved by its octav
   }
   assert.equal(M.octave(song('31 equal')).fromTwelve(72), 91); assert.ok(C.get('tuning.carry'));
 });
+ok('a chord and an arpeggio drawn by hand are the tuning\'s', () => {
+  const s = song('31 equal', { key: 0, scale: 'MAJOR' }), A = globalThis.window.S88App, C = globalThis.window.S88C, was = M.song; M.song = s;
+  const c = { ...C.ctx(), s, tr: s.tracks[0], t: 0, k: 0 }, made = A.noteChordAt(0, 60, c).notes; M.song = was;
+  assert.deepEqual(made.slice(0, 3), [60, 70, 78]);
+});
 console.log(done + ' passed');
 process.exit(0);

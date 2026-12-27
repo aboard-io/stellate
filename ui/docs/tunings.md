@@ -14,7 +14,7 @@ The unit is the cent. A semitone in equal temperament is 100 cents, and an octav
 
 ## The Tuning room
 
-![The Tuning room: 1 the whole song or one sound, 2 the track, 3 the ready tunings, 4 plays every step, 5 a step, 6 where the step is on a piano, 7 the size of the step in cents, 8 the ratio, 9 the steps as text, 10 opens and saves files](img/tunings-window.png)
+![The Tuning room: 1 the whole song or one sound, 2 the track, 3 the ready tunings, 4 plays every step, 5 a step, 6 where the step is on a piano, 7 the size of the step in cents, 8 the ratio, 9 the tuning as a line to type, 10 opens and saves files, 11 the pitch the song is tuned from](img/tunings-window.png)
 
 The circle shows one period of the tuning, which is an octave in most of them. The marks outside are the twelve equal steps of a piano. The coloured block beside a step shows how far it is from the mark.
 
@@ -75,7 +75,7 @@ Most instruments tune A to 440 hertz. **Tuned from** moves the whole song, so th
 
 ## Tunings with more or fewer keys
 
-In twelve equal steps, an octave is twelve keys. In 31 equal it is 31 keys, and each key is the next step. Chords, scales, arpeggios, the note grid and the keys on the screen follow the tuning: a C major chord is still C, E and G, and moving a note by an octave moves it 31 keys.
+In twelve equal steps, an octave is twelve keys. In 31 equal it is 31 keys, and each key is the next step. Chords, scales, arpeggios, the note grid and the keys on the screen follow the tuning. A C major chord is still C, E and G, and a note moved by an octave goes 31 keys.
 
 The keys between the old ones have names of their own. In 31 equal, the steps from C to D are C, C½#, C#, Db, D½b and D. C# and Db are two different notes, and ½# is a half sharp. In a tuning with no fifth to name its notes by, an arrow shows a note a little above or below the nearest one.
 

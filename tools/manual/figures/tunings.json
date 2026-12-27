@@ -11,46 +11,20 @@
     "part": "css=[data-in=room]",
     "pad": 0,
     "marks": [
+      "css=.r-tuning .pl-seg, .r-tuning [data-k=\"What is tuned:song\"]",
+      "css=.r-tuning [data-k=\"t-sound\"]",
+      "css=.r-tuning .t-kinds",
+      "css=.r-tuning [data-k=\"run\"]",
+      "css=.r-tuning [data-k=\"dot1\"]",
       [
-        322,
-        126
+        978,
+        480
       ],
-      [
-        556,
-        126
-      ],
-      [
-        335,
-        212
-      ],
-      [
-        1166,
-        188
-      ],
-      [
-        1076,
-        352
-      ],
-      [
-        1114,
-        310
-      ],
-      [
-        1414,
-        270
-      ],
-      [
-        1494,
-        280
-      ],
-      [
-        1354,
-        842
-      ],
-      [
-        1448,
-        126
-      ]
+      "css=.r-tuning [data-k=\"c1\"]",
+      "css=.r-tuning .t-row:nth-child(2) .t-ratio",
+      "css=.r-tuning [data-k=\"tuning:line\"]",
+      "css=.r-tuning [data-k=\"file\"]",
+      "css=.r-tuning [data-k=\"ref\"]"
     ],
     "size": [
       1740,

@@ -33,6 +33,7 @@ Table: Commands on this page
 | [`chord.fifth`](#chord-fifth) | Moves one chord a step round the circle of fifths. |
 | [`chord.inv`](#chord-inv) | Sets the inversion of a chord: which of its notes is the lowest. |
 | [`chord.invert`](#chord-invert) | Turns a chord to its next inversion up or down, in the order of the lowest note, as it lies after the chord before it. |
+| [`chord.kind`](#chord-kind) | Make the chord any kind there is: by its symbol, or by its notes over the root. |
 | [`chord.move`](#chord-move) | Moves a chord to another place in the sequence. |
 | [`chord.pedal`](#chord-pedal) | Holds one bass note under a chord and the chords after it. |
 | [`chord.q`](#chord-q) | Sets the quality of a chord: major, minor, a seventh and so on. |
@@ -69,6 +70,7 @@ Table: Commands on this page
 | [`prog.toArrange`](#prog-toarrange) | Makes one scene, or every scene, play a sequence. |
 | [`prog.transpose`](#prog-transpose) | Moves every chord of a sequence up or down the scale. |
 | [`prog.wander`](#prog-wander) | Writes four chords by a random walk from the home chord, each sharing notes with the last. |
+| [`prog.write`](#prog-write) | Type a chord progression, one chord a bar. Put bar lines between bars to fit more in one. |
 
 ## chord.add
 
@@ -152,7 +154,7 @@ See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.pedal`](cmd-cho
 ## chord.beats
 
 ```text
-chord.beats [beats=WHOLE] i=WHOLE p=WHOLE [value=WHOLE]
+chord.beats [beats=NUMBER] i=WHOLE p=WHOLE [value=NUMBER]
 ```
 
 Sets how long a chord lasts. The sequence gets longer or shorter, because the other chords keep their lengths.
@@ -161,10 +163,10 @@ Table: Arguments of chord.beats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `beats` | whole number | No |  |  | The length in beats, from 1 to 64. Use this or `value`. |
+| `beats` | number | No |  |  | The length in beats, from 1 to 64. Use this or `value`. |
 | `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
 | `p` | whole number | Yes |  |  | The sequence, counted from 0. |
-| `value` | whole number | No |  |  | The same length in beats. If both are given, `value` is used. |
+| `value` | number | No |  |  | The same length in beats. If both are given, `value` is used. |
 
 ```spl alone
 chord.beats p=0 i=0 beats=4
@@ -309,6 +311,24 @@ song.progs[0].chords[1].inv: was 0, now 1
 ```
 
 See also: [`chord.inv`](cmd-chord.md#chord-inv), [`prog.smooth`](cmd-chord.md#prog-smooth).
+
+## chord.kind
+
+```text
+chord.kind i=WHOLE p=WHOLE q=TEXT
+```
+
+Make the chord any kind there is: by its symbol, or by its notes over the root.
+
+Table: Arguments of chord.kind
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `q` | string | Yes |  |  |  |
+
+See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.invert`](cmd-chord.md#chord-invert), [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#chord-pedal).
 
 ## chord.move
 
@@ -1308,6 +1328,23 @@ and 6 more changes
 ```
 
 See also: [`chord.walk`](cmd-chord.md#chord-walk), [`prog.path`](cmd-chord.md#prog-path), [`prog.keep`](cmd-chord.md#prog-keep).
+
+## prog.write
+
+```text
+prog.write text=TEXT [p=WHOLE]
+```
+
+Type a chord progression, one chord a bar. Put bar lines between bars to fit more in one.
+
+Table: Arguments of prog.write
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `text` | string | Yes |  |  |  |
+| `p` | whole number | No |  |  | The sequence, counted from 0. |
+
+See also: [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.wander`](cmd-chord.md#prog-wander).
 
 ## Related topics
 
