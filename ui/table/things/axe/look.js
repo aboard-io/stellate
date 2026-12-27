@@ -25,8 +25,8 @@ S88TableLook('axe', {
   },
   more: W.more,
   draw(P, t) {
-    const roof = Math.min(40, t.told[6] || 0), reach = t.v('REACH'), lift = Math.max(0, (t.told[6] || 0) - 40);
-    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 45, size: [1, lift + 1, 1] }); P.part('rail', 'metal', 'brass', { y: lift }); // (it stands as high as what it hits asks for)
+    const reach = t.v('REACH'), lift = Math.max(0, (t.told[6] || 0) - 40, (t.told[8] || 0) - HINGE), roof = (t.told[6] || 0) - lift;
+    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 45, size: [1, lift + 1, 1] }); P.part('rail', 'metal', 'brass', { y: lift }); // (it stands as high as what it hits asks for, and as the rim that its haft goes over)
     P.part('tower', 'metal', 'steel'); const gone = W.drive(P, t, [-SHAFT, 44.2 + lift], -Math.PI / 2); // (the chain stands square to the rail, and its shaft lies along it)
     P.in({ y: lift }, () => { P.part('hangers', 'metal', 'steel'); P.part('shaft', 'steel', 'steel', { y: 44.2, z: SHAFT, roll: gone }); });
     const drop = HINGE - roof - HEAD, long = Math.hypot(reach, drop), low = Math.atan2(-drop, reach), up = t.stroke(FALLS), tip = low + 1.95 * up, c = W.turned(up, t.told[2] >= 0 ? t.keep.left ?? -1 : -1, Math.min(FALLS, (t.told[3] || 9) * 0.4), t.told[3] || 0);

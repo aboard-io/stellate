@@ -32,6 +32,12 @@ public:
         const Put& p = w.me();
         if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); fresh = true; } // (mended, or written down otherwise)
         const float much = often(w);
+        if (const int k = b.wear.popped; k > 0) { // (its bridge gives a jerk, and the table under that feels it: not far, but a latch near by lets go)
+            b.wear.popped = 0;
+            const PianoLine& q = PIANO_SCALE[k - 1];
+            const float c = s88m::cos(p.turn), t = s88m::sin(p.turn);
+            w.knockAt(p.x + q.x1 * c - q.y1 * t, p.y + q.x1 * t + q.y1 * c, 0.12f, w.self);
+        }
         if (b.wear.falls(w.dt)) lands(w, b, s, much);
         // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
         for (int i = 0; i < (fresh ? KEYS : 4); ++i) { next = (next + 1) % KEYS; s.ruin.worn(s, LOW + next, b.wear.told(next)); }
@@ -74,6 +80,7 @@ public:
         else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(q.way.z) < 0.45f ? 0.25f : 1.f));
         // (what comes down on it stands on its legs, and most on the nearest: a leg that gets that from above splits after a few)
         if (what != LEG && q.way.z < -0.5f && joules > 25) { const Vec p = w.me().local(q.at); float far; const int i = nearest(b, p, far); if (i >= 0) b.wear.kicked(i, (joules - 25) * 0.06f * std::max(0.f, 1 - far / 110), much); }
+        if (joules > 3) b.roll.jolted(std::min(0.6f, 0.012f * joules));
         if (heard && joules > 4) shudder(*heard, joules);
     }
     // how it hangs on the legs it has: every place on it is so much higher or lower, `up + x * its x + y * its y` (piano-life.js draws the same plane)
@@ -90,6 +97,10 @@ public:
     }
     static int nearest(const Body& b, Vec p, float& far) { int best = -1; far = 1e9f; for (int i = 0; i < Wear::LEGS; ++i) if (b.wear.leg[i] != 255) if (const float d = std::hypot(p.x - FEET[i][0], p.y - FEET[i][1]); d < far) { far = d; best = i; } return best; }
     static int leg(Vec p) { int best = -1; float near = 17; for (int i = 0; i < Wear::LEGS; ++i) { const float d = std::hypot(p.x - FEET[i][0], p.y - FEET[i][1]); if (d < near) { near = d; best = i; } } return best; }
+
+    int fell = 0;                                     // a corner has just come down, and 2 is heard: for the thing that has the wood
+    // how much of it hangs loose
+    static float shaky(const Body& b) { return std::min(1.f, b.wear.crack + 0.5f * b.wear.lean + 0.012f * float(b.wear.broken)); }
 
     bool quiet(const Body& b) const { return b.wear.down <= 0; }
     // the crack; a bit for each leg that is gone, and how far over it hangs; where its paper is, and how fast it goes; 1 when the end of
@@ -147,11 +158,13 @@ private:
         if (heard) { heard->pluck(key, 0.3f, 0.34f); heard->ruin.tap(*heard, 0.05f); }
     }
     // the corner that has no leg any more is on the floor
-    static void lands(World& w, Body& b, prepared::Strings& s, float much) {
+    void lands(World& w, Body& b, prepared::Strings& s, float much) {
         const uint32_t n = ++b.blows * 7919u;
+        fell = w.silent ? 1 : 2;
         if (!w.silent) { s.ruin.jolt(s, 1); s.thump(6); }
         for (uint32_t i = 0; i < 20; ++i) b.wear.strung(int(World::some(n + i * 3u) * KEYS), 0.25f + 0.5f * World::some(n + i * 3u + 1), 0.35f, much, n + i, w.silent ? nullptr : &s);
         b.wear.cracks(0.10f * much);
+        b.roll.jolted(1.2f);
         w.knock(1);
     }
 };

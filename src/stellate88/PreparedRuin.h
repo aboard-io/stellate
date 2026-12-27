@@ -69,6 +69,7 @@ private:
     float spent = 0;                                    // how many strings have gone by just now: the tenth of a handful is heard as part of it
     float bang = 0, bangs = 0, clap = 0, low[2] = {}, lowK = 0;
     int leap = 0, ticks = 0;
+    bool hurt = false;                                  // something about it is no longer whole
 };
 
 } // namespace prepared

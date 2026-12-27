@@ -19,8 +19,8 @@ S88TableLook('tuner', {
   },
   more: W.more,
   draw(P, t) {
-    const pin = t.told[6] || 0, lift = Math.max(0, pin - 33), out = t.told[10] || t.v('REACH'), q = t.keep, l = t.told[2] ?? -1, whole = t.told[3] || 0, seats = Math.min(SEATS, whole > 0 ? whole * 0.5 : SEATS), Y = HIGH + lift;
-    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 36.5, size: [1, lift + 1, 1] }); P.part('rail', 'wood', 'walnut', { y: lift }); // (it stands as high as the pins ask for)
+    const pin = t.told[6] || 0, lift = Math.max(0, pin - 29.5), out = t.told[10] || t.v('REACH'), q = t.keep, l = t.told[2] ?? -1, whole = t.told[3] || 0, seats = Math.min(SEATS, whole > 0 ? whole * 0.5 : SEATS), Y = HIGH + lift;
+    if (lift > 0) P.part('pole', 'metal', 'steel', { y: 36.5, size: [1, lift + 1, 1] }); P.part('rail', 'wood', 'walnut', { y: lift }); // (it stands as high as the pins ask for, and its beam over the desk before them)
     P.part('tower', 'metal', 'steel'); const gone = W.drive(P, t, [-6, Y + SHAFT], 0, END); P.part('axle', 'steel', 'steel', { x: -6, y: Y + SHAFT, z: END - 0.4, size: [1.1, 1.1, 33] }); P.part('bearers', 'metal', 'steel', { y: lift });
     // it comes down on a pin, turns that, and only then is the string plucked; and it is off again before it goes on
     t.stroke(seats); const now = l >= 0 ? q.left ?? l : -1, sits = now >= 0 && now < seats, since = whole - now, holds = Math.min(0.12, whole * 0.12), rises = Math.max(0.08, whole * 0.2), falls = Math.min(0.12, seats * 0.3);

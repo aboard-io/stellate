@@ -342,6 +342,7 @@ public:
         if (slot == -2 && along && at >= 0) b.at = b.met.at; // (what goes along the table goes on until it meets something)
         if (found) *found = b.met;
         const int was = self, deep_ = deep;
+        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, b.with >= BRASS ? 0.9f : b.with == WOOD ? 0.6f : 0.15f, b.n + uint32_t(now), int(b.when) };
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
         self = at;
         if (!thing[at]->struck(*this, b)) {
@@ -398,6 +399,7 @@ public:
     Knock knocks[MOST_KNOCKS];
     int nKnocks = 0, nHits = 0;
     float thump = 0;
+    struct Floor { Vec at {}; float ns = 0, hard = 0; uint32_t n = 0; int when = 0; } floor; // what has just come down on the boards, newton seconds: for the ear
     Thing* thing[MOST_THINGS] = {};
 
 private:

@@ -44,7 +44,7 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
     const int i = key - LOW;
     if (i < 0 || i >= KEYS || mem.empty() || now[i] == w) return;
     const Worn was = now[i];
-    now[i] = w;
+    now[i] = w; hurt = true;
     left[i] = 0;
     for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
     if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
@@ -92,7 +92,7 @@ void Ruin::lash(Strings& s, int i, int one, float how, uint32_t n) {
     const auto next = [&] { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return float(x >> 8) * (1.f / 16777216.f); };
     for (int j = 0; j < 4; ++j) for (Lash& a : lashes) if (a.key < 0) {
         const int to = i + int((next() - 0.5f) * 13);
-        const float at = 0.15f + 0.7f * next(), speed = (3.5f + 3 * next()) * how / (1 + 0.5f * float(j));
+        const float at = 0.15f + 0.7f * next(), speed = (3.5f + 3 * next()) * how / (1 + 0.5f * float(j)) * (to >= 0 && to < KEYS && s.k[to].open ? 0.2f : 1.f); // (what has no damper is only brushed)
         if (to >= 0 && to < KEYS && to != i) a = { to, int((0.012f + 0.05f * float(j) * (0.6f + next())) * float(s.sr)), at, 0.8f + 2 * next(), speed };
         break;
     }
@@ -116,8 +116,8 @@ void Ruin::control(Strings& s) {
     for (Whip& a : whips) if (a.key >= 0) whip(s, a);
     for (Lash& a : lashes) if (a.key >= 0 && (a.wait -= 16) <= 0) { s.drop(a.key + LOW, a.at, a.grams, a.speed); a.key = -1; }
     if (++ticks % 16) return;
-    // (a string without its damper rings for minutes, and its high partials would get so small that they are slow)
-    for (int i = 0; i < KEYS; ++i) if (!now[i].damper && s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
+    // (a string without its damper rings for minutes, one with a loose end on it is never let go, and its high partials would get so small that they are slow)
+    if (hurt) for (int i = 0; i < KEYS; ++i) if (s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
 }
 
 bool Ruin::mute(Strings& s, int i, float how) {
@@ -147,6 +147,7 @@ void Ruin::jolt(Strings& s, float how) {
     for (int i = 0; i < KEYS; ++i) {
         auto& q = s.k[i];
         if (!left[i]) continue;
+        if (q.open) continue; // (nothing would stop them again: one high tone would hang on over nothing)
         s.wake(q); q.act = q.P;
         for (int j = 0; j < q.S; ++j) for (int n = 0; n < std::min(q.P, 24); ++n) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; if (!gone(i, j)) q.zi[j][n] += how * 0.045e-3f * (float(x >> 8) * (1.f / 8388608.f) - 1) / (float(1 + n) * (1 + 0.12f * float(n)) * (i > 50 ? 2.f : 1.f)); }
     }

@@ -176,10 +176,14 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 
 `src/stellate88/table/Machine.h` has what the five of them share. `machine::Works` is asked for the next stroke from the wheel's rim, never from a
 counter, so a jump finds it with its arm where it would have been: `EVERY`, `AT`, `THREES`, `LOOSE` and `WAITS` are its dials. `works.step(w, every, at, loose, waits, f)` calls `f`
-as the blow lands. The tower is `K.tower(r, top, belt)`, and `t.stroke(secs)` is 1 with the arm up and 0 as it lands. `tests/table/machines.mjs` puts a machine beside
+as the blow lands. `works.jarred(w, how, loose)` in `knocked`, and `works.runsDown(w, click)` after `step`, let it be disturbed and run down; `Works::clears` says how high an arm's joint must
+stand to pass over the rim before it. `machine::Clatter` is its own iron. In the look `S88Works` (`ui/table/works.js`) draws the drive, the chain, the snail with its roller, and the latch. The tower is `K.tower(r, top, belt)`, and `t.stroke(secs)` is 1 with the arm up and 0 as it lands. `tests/table/machines.mjs` puts a machine beside
 a piano. What a machine reaches with may pass over an instrument, so it is no `solid`; `tests/table/solid.test.mjs` has a list of those.
 
 `tests/table/blows.test.mjs` hits every thing on the Table with every kind of blow. Yours is in it as soon as its folder is there.
+
+`src/stellate88/table/Rough.h` is what any blow sounds like that is not a note: `contact` is some uneven touches, `rattle` what is loose and hops until it lies. `w.pins(near, far, to, most)` lists the tuning pins of
+whatever stands there (`Thing::pins`), and a `WRENCH` with `Blow::key` and `string` turns just that one. A snapped string is a small knock at its bridge.
 
 ## `look.js`: how it is drawn
 

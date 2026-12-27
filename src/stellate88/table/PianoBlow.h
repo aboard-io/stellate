@@ -1,55 +1,47 @@
-// WHAT A BLOW ON A PIANO SOUNDS LIKE BESIDE ITS STRINGS: the wood of its case, which is a dozen glued layers and says a short, dark word
-// of its own between 160 and 700 Hz; and how much room a blow is given next to the music.
+// WHAT A BLOW ON A PIANO SOUNDS LIKE BESIDE ITS STRINGS: its case, which is a dozen glued layers and has no note of its own; what is
+// loose on it, which rattles on; and how much room a blow is given next to the music.
 //
-//   the wood     nine modes, set going by one push that is as long as what hits is soft
+//   the wood     a rough contact with its body over 150 Hz (Rough.h), longer the heavier the blow is, and drawn out by what is soft
+//   what hangs   the lid, the desk, the prop, the screws: after a hard blow they hop until they lie, and longer the more of it is broken
 //   the room     for a moment after a blow what comes out is held at a height: a blow that is ten times as hard is louder, and not ten
 //                times. Nothing is held when nothing was hit, so what is played is what it was
 #pragma once
-#include "World.h"
+#include "Rough.h"
 
 namespace s88 {
 namespace tabletop {
 
 class PianoBlow {
-    static constexpr int WOOD = 9;
-    static constexpr float HZ[WOOD] = { 163, 194, 238, 287, 341, 402, 486, 584, 703 }, SECS[WOOD] = { 0.42f, 0.36f, 0.31f, 0.27f, 0.23f, 0.20f, 0.16f, 0.13f, 0.10f },
-                           SAYS[WOOD] = { 0.9f, 1, 0.85f, 0.95f, 0.7f, 0.62f, 0.45f, 0.33f, 0.22f };
-    float a1[WOOD] = {}, a2[WOOD] = {}, in[WOOD] = {}, y1[WOOD] = {}, y2[WOOD] = {};
-    float rate = 48000, push = 0, step = 0, turn = 0; // the push that goes on: how hard, and where in its half wave
+    Rough<22> wood_;
+    float rate = 48000;
     float top = 0, falls = 0;                         // how high it has just been
-    int rings = 0, near = 0;                          // samples: the wood, the room
+    int near = 0;                                     // samples: the room
 public:
+    static constexpr float SAYS = 0.19f;              // how loud one newton second of it is
     static constexpr float ROOM = 1.3f, OVER = 0.22f; // from where on it is held, and how much more ten times as much is
 
-    void provision(double sr) {
-        rate = float(sr); falls = float(s88m::exp(-1 / (0.09 * sr)));
-        for (int i = 0; i < WOOD; ++i) {
-            const double r = s88m::exp(-6.9078 / (SECS[i] * sr)), a = 6.2831853 * HZ[i] / sr;
-            a1[i] = float(2 * r * s88m::cos(a)); a2[i] = float(-r * r); in[i] = float(s88m::sin(a) * SAYS[i] * 48000 / sr);
-        }
-        reset();
-    }
-    void reset() { std::fill(y1, y1 + WOOD, 0.f); std::fill(y2, y2 + WOOD, 0.f); push = step = turn = top = 0; rings = near = 0; }
-    // so many newton seconds, with something so hard
-    void wood(float ns, float hard) {
+    void provision(double sr) { rate = float(sr); falls = float(s88m::exp(-1 / (0.09 * sr))); wood_.provision(sr, 0.075f); reset(); }
+    void reset() { wood_.reset(); top = 0; near = 0; }
+    // so many newton seconds, with something so hard. shaky: how much on it is loose, 0..1. n: the blow's own number
+    void wood(float ns, float hard, float shaky, uint32_t n) {
         if (!(ns > 0)) return;
-        push = std::min(0.27f, push * (1 - turn) + 0.066f * s88m::pow(std::min(ns, 14.f), 0.45f)); turn = 0;
-        step = 1 / (rate * (0.0034f - 0.0022f * std::clamp(hard, 0.f, 1.f)));
-        rings = int(rate * 0.8f);
+        hard = std::clamp(hard, 0.f, 1.f);
+        const float how = SAYS * s88m::pow(std::min(ns, 14.f), 0.45f), weight = std::min(1.f, s88m::pow(ns / 14, 0.4f));
+        wood_.contact(how, 0.9f + 1.5f * hard - 0.7f * weight, hard, weight, n);
+        // (a kilogram at two metres a second, and the lid, the desk and the prop hop in their hinges)
+        if (const float over = std::min(1.f, (ns - 1) / 8); over > 0) wood_.rattle(how * (0.13f + 0.12f * shaky) * (0.4f + 0.6f * over), 0.3f + 0.5f * over + 0.6f * shaky, 2 + int(2.2f * over + 1.9f * shaky), n * 31u + 7u, int(rate * 0.02f));
+    }
+    // a corner of it comes down on the floor
+    void falls_(uint32_t n) {
+        wood_.contact(SAYS * 4.f, 0.5f, 0.55f, 1, n);
+        wood_.contact(SAYS * 2.2f, 1.6f, 0.8f, 0.7f, n + 91u, int(rate * (0.07f + 0.05f * World::some(n + 5u)))); // (and the other side after it)
+        wood_.rattle(SAYS * 0.9f, 1.5f, 6, n * 31u + 7u, int(rate * 0.03f));
+        room(0.8f);
     }
     void room(float secs) { near = std::max(near, int(rate * secs)); }
     void play(float* l, float* r, int n, float loud) { // loud: how much louder it is made after this
         const float room = ROOM / std::max(0.05f, loud);
-        if (rings > 0) {
-            rings -= n;
-            for (int i = 0; i < n; ++i) {
-                float x = 0, y = 0;
-                if (push > 0) { x = push * step * (1 - s88m::cos(6.2831853f * turn)); if ((turn += step) >= 1) push = 0; }
-                for (int j = 0; j < WOOD; ++j) { const float v = a1[j] * y1[j] + a2[j] * y2[j] + in[j] * x; y2[j] = y1[j]; y1[j] = v; y += j & 1 ? -v : v; }
-                l[i] += y; r[i] += y * 0.94f;
-            }
-            if (rings <= 0) { std::fill(y1, y1 + WOOD, 0.f); std::fill(y2, y2 + WOOD, 0.f); push = 0; }
-        }
+        wood_.play(l, r, n, 1, 0.94f);
         if (near <= 0 && top < room) { top = 0; return; }
         near = std::max(0, near - n);
         for (int i = 0; i < n; ++i) {
@@ -57,7 +49,7 @@ public:
             if (top > room) { const float g = room * (1 + OVER * s88m::log(top / room)) / top; l[i] *= g; r[i] *= g; }
         }
     }
-    bool quiet() const { return rings <= 0 && near <= 0; }
+    bool quiet() const { return wood_.quiet() && near <= 0; }
 };
 
 } // namespace tabletop

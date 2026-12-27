@@ -98,5 +98,6 @@
     }
   ],
   "history": "In 1966 a sculptor's machine sawed and burned a piano before an audience in a museum garden. That had been meant to happen.",
-  "care": "Keep your fingers off the strings."
+  "care": "Keep your fingers off the strings.",
+  "near": {"at": [2, 96, 2], "wide": 64, "high": 52, "from": 60, "down": 18, "phone": {"wide": 46}}
 }

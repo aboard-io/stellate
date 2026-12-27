@@ -2,6 +2,7 @@
 // hit every bar. 24 kHz, one channel, at most 19 seconds each. Nothing here is committed.
 // Beside it NAME-dry.wav: its first four bars on the instrument as it is, nothing done to it. A start that is longer than 19 seconds and
 // has a story of its own (gestures) is not hit: it is played once as the song plays it, in pieces (NAME-1.wav, NAME-2.wav, ...).
+// The snare, the marimba and the clavinet have instead: NAME-dry, the instrument alone with nothing done to it and nothing beside
 // it, some strokes and a phrase; NAME-start, its starting table from the first bar; and where that table changes as it goes, NAME-later, the
 // last of its round. 24 kHz, one channel, at most 19 seconds each. Nothing here is committed.
 //   node tools/listen/table.mjs [KIND | all] [FOLDER]           (S88_ENGINE_DIR=FOLDER before it: with the engine built there.
