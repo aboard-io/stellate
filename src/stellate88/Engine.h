@@ -654,6 +654,9 @@ private:
     void emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key, int src);
     void arpTicks(int n);
     void arpTicksOf(int t, int lay, double c0, double c1);
+    void fourthAhead(const Due* due, int nd, double p0, int n); // the Fourth Hands' works go on, and what they play on other tracks is pressed (FourthHand.h)
+    static uint16_t fourthChord(const void* engine, double pos16, int& root);
+    float rod = 0;                       // where their rod is, -1 to 1: a source, as the song's LFO is
     void pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay = -1, uint32_t own = HAND, int src = 0);
     void liveCtx(int t, MangleCtx& c) const;
     const std::vector<MangleDef>& liveMangles(int t) const;

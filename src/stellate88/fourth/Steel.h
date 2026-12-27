@@ -276,5 +276,108 @@ struct Struck {
     void clear() { used = 0; for (Mode& m : mode) m = Mode {}; }
 };
 
+// noise with a colour, and a way of its own to die
+struct Hiss {
+    float low = 0, high = 0, by = 0.1f, cut = 0.5f, left = 0, dies = 0.999f;
+    uint32_t dice = 1;
+    // between LO and HI Hz, gone in T60 seconds
+    void make(float lo, float hi, float t60, double sr) {
+        by = 1 - s88m::exp(-TURN * lo / float(sr));
+        cut = 1 - s88m::exp(-TURN * std::min(hi, 0.45f * float(sr)) / float(sr));
+        dies = s88m::exp(float(-6.9077553 / (std::max(0.004, double(t60)) * sr)));
+    }
+    float run() {
+        if (left < 1e-6f) return 0;
+        dice = dice * 1664525u + 1013904223u;
+        low += (float(int32_t(dice)) * 4.6566e-10f - low) * cut;
+        high += (low - high) * by;
+        const float out = (low - high) * left;
+        left *= dies;
+        return out;
+    }
+    void rest() { if (left < 1e-6f) left = low = high = 0; }
+    void skip(double n) { left *= s88m::pow(dies, float(std::max(0., n))); }
+    void still() { left = low = high = 0; }
+};
+
+// PLATES: a cymbal, a pair of hats, a tambourine's jingles, a cowbell. Many modes with no order between them, and what is too dense
+// to be modes is noise. A hard blow wakes the high ones, and they come a moment after the low, as the energy climbs through the metal
+struct Plate {
+    static constexpr int MODES = 24;
+    Mode mode[MODES];
+    float weight[MODES] = {}, contact = 0.0002f, wash = 0.3f, opens = 1, bloom = 0, shut = 1, climb = 0.99f, bang = 1;
+    int used = 0;
+    bool choked = false;
+    Hiss hiss;
+    void add(float f, float t60, float w, double sr) { if (used < MODES && f < 17000 && f < 0.45f * float(sr)) { mode[used].tune(f, t60, sr); weight[used++] = w; } }
+    // N modes from LO to HI Hz, RING seconds for the lowest
+    void cymbal(float lo, float hi, int n, float ring, float noise, float pad, double sr) {
+        clear();
+        uint32_t d = uint32_t(lo * 7919) | 1;
+        for (int i = 0; i < n; ++i) {
+            d = d * 1664525u + 1013904223u;
+            const float x = (float(i) + 0.8f * float(d >> 8) / 16777216.f) / float(n);
+            const float f = lo * s88m::pow(hi / lo, x);
+            add(f, ring * s88m::pow(lo / f, 0.35f) * (1 - 0.94f * pad), 0.34f / std::sqrt(float(n)) * (0.7f + 0.6f * float((d >> 4) & 255) / 255), sr);
+        }
+        hiss.make(std::max(1800.f, lo * 5), 15000, ring * 0.42f * (1 - 0.95f * pad), sr);
+        wash = noise;
+        climb = s88m::exp(float(-1 / (0.006 * sr)));
+        shut = s88m::exp(float(-1 / (0.012 * sr)));
+        bang = std::sqrt(float(sr / 48000));
+    }
+    void cowbell(float hz, float pad, double sr) {
+        clear();
+        const float at[6] = { 1, 1.48f, 2.73f, 3.9f, 5.12f, 6.7f }, strong[6] = { 0.9f, 1, 0.35f, 0.3f, 0.2f, 0.14f }, rings[6] = { 0.34f, 0.28f, 0.14f, 0.1f, 0.08f, 0.06f };
+        for (int i = 0; i < 6; ++i) add(hz * at[i], rings[i] * (1 - 0.7f * pad), strong[i], sr);
+        hiss.make(2500, 9000, 0.012f, sr);
+        wash = 0.05f;
+        contact = 0.00025f;
+        shut = s88m::exp(float(-1 / (0.012 * sr)));
+        bang = std::sqrt(float(sr / 48000));
+    }
+    void strike(float v, uint32_t dice) {
+        const float how = std::min(1.6f, v / 400), soft = contact / (0.35f + how);
+        choked = false;
+        for (int i = 0; i < used; ++i) {
+            dice = dice * 1664525u + 1013904223u;
+            const float x = TURN * mode[i].hz * soft, own = 1 + 0.3f * float(int32_t(dice)) * 4.6566e-10f;
+            mode[i].re += 0.5f * how * own * weight[i] / (1 + x * x);
+        }
+        hiss.dice = dice | 1;
+        bloom += wash * how * (0.5f + 0.5f * how) * bang;
+    }
+    float run() {
+        // (what a blow gave the noise goes over to it, a little at a time)
+        if (bloom > 1e-6f) { const float some = bloom * (1 - climb); bloom -= some; hiss.left += some; }
+        float out = hiss.run();
+        for (int i = 0; i < used; ++i) out += mode[i].run();
+        if (choked) { hiss.left *= shut; bloom *= shut; for (int i = 0; i < used; ++i) { mode[i].re *= shut; mode[i].im *= shut; } }
+        return out;
+    }
+    void rest() { for (Mode& m : mode) m.rest(); hiss.rest(); if (bloom < 1e-6f) bloom = 0; }
+    void skip(double n, double sr) { hiss.left += bloom; bloom = 0; hiss.skip(n); for (int i = 0; i < used; ++i) mode[i].skip(n, sr); }
+    float power() const { float p = hiss.left * hiss.left + bloom * bloom; for (int i = 0; i < used; ++i) p += mode[i].power(); return p; }
+    void still() { for (Mode& m : mode) m.re = m.im = 0; hiss.still(); bloom = 0; choked = false; }
+    void clear() { used = 0; for (Mode& m : mode) m = Mode {}; hiss = Hiss {}; bloom = 0; contact = 0.0002f; climb = 0; choked = false; }
+};
+
+// A reed of the bellows: a tongue that the wind opens and shuts, so a wave with an edge, and a soft one when there is little wind
+struct Reed {
+    float at = 0, step = 0, wind = 0, goal = 0, low = 0, soft = 0.1f;
+    float run(float glide) {
+        wind += (goal - wind) * glide;
+        if (wind < 1e-5f && goal == 0) { wind = low = 0; return 0; }
+        at += step;
+        if (at >= 1) at -= 1;
+        // (the edge rounded over a sample either side)
+        float v = 2 * at - 1;
+        if (at < step) { const float x = at / step; v -= x + x - x * x - 1; }
+        else if (at > 1 - step) { const float x = (at - 1) / step; v -= x * x + x + x + 1; }
+        low += (v - low) * soft * (0.4f + 0.6f * wind);
+        return low * wind;
+    }
+};
+
 } // namespace fourth
 } // namespace s88

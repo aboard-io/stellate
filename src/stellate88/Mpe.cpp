@@ -451,6 +451,7 @@ void Engine::exprSources(const Voice& v, float* src) const {
     if (on) src[MS_PRESSURE] = std::max(src[MS_PRESSURE], v.x.now[XD_PRESS] / 127);
     src[MS_SLIDE] = clampf(rt.slide + (on ? (v.x.now[XD_SLIDE] - SLIDE_REST) / 63 : 0.f), -1, 1);
     src[MS_BEND] = clampf((rt.bend + (on ? v.x.now[XD_BEND] : 0.f)) / 12, -4, 4);
+    src[MS_ROD] = rod; // (the Fourth Hand's: FourthHand.h)
 }
 
 // the note's values as a player and a model read them (Expr.h): the channel's and the note's own together. Their rates are

@@ -1165,6 +1165,62 @@ float Engine::trackMoved(int t, int d, float own) const {
     return clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : own, rt.glided(d)), D.lo, D.hi);
 }
 
+// the chord of a place of the song, for what asks for another than the block's own (FxCtx::chordAt)
+uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
+    const Engine& e = *static_cast<const Engine*>(engine);
+    const Song& S = e.cur->song;
+    long sceneBar = 0;
+    const int scene = S.scenes.empty() ? -1 : e.sceneFor(long(std::floor(pos16 / 16)), sceneBar);
+    if (scene < 0) return 0;
+    const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(pos16, 16.0) / 4));
+    if (ch.n <= 0) return 0;
+    const auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; };
+    const int from = S.oct ? S.oct->home(ch.root) : ch.root;
+    uint16_t all = 0;
+    for (int q = 0; q < ch.n; ++q) all = uint16_t(all | 1u << half(from + ch.tones[q]));
+    root = half(from);
+    return all;
+}
+
+void Engine::fourthAhead(const Due* due, int nd, double p0, int n) {
+    const Song& S = cur->song;
+    rod = 0;
+    bool rods = false;
+    for (int t = 0; t < S.nTracks; ++t) for (const InsertSlot& s : S.tracks[size_t(t)].inserts) {
+        if (!s.fourth || !s.on) continue; // (muted, it goes on: what it plays has strips of their own)
+        InsertProc* proc = procOf(s);
+        fourth::Unit* unit = proc ? proc->fourthHand() : nullptr;
+        if (!unit) continue;
+        Clock clk;
+        clk.inc16 = 1 / s16(); clk.pos16 = playing ? p0 : clock16(); clk.bpm = bpmSong; clk.sr = sr; clk.running = playing;
+        StruckNotes keys;
+        FxCtx c;
+        for (int k = 0; k < nd; ++k) {
+            if (due[k].t != t || due[k].layer >= 0 || due[k].note >= 12) continue;
+            const int type = due[k].type & 7;
+            if (type == ev::ON) { keys.add(due[k].off, due[k].note, false); c.lowest = -1; }
+            else if (type == ev::OFF) c.lowest = fourth::Unit::LET;
+        }
+        c.struck = &keys;
+        c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = playing;
+        c.keyPc = ((S.key % 12) + 12) % 12;
+        c.scale = pack::scaleMask(S.steps);
+        c.chordAt = fourthChord;
+        c.chordOf = this;
+        c.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr;
+        fourth::Unit::Note note[fourth::Unit::NOTES];
+        const int notes = unit->ahead(*s.fourth, n, clk, c, note);
+        for (int k = 0; k < notes; ++k) {
+            const auto& q = note[k];
+            if (q.to >= S.nTracks || q.to == t || numLive + 2 > maxLive) continue;
+            const uint64_t on = sampleClock + uint64_t(q.in);
+            pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
+            pushLive(on + uint64_t(std::max(1.0, double(q.len) * s16())), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
+        }
+        if (!rods && s.fourth->works.rod.arbor >= 0) { rods = true; rod = unit->rod(); }
+    }
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1288,6 +1344,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.steps);
+    songCtx.chordAt = fourthChord;
+    songCtx.chordOf = this;
     songCtx.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr; // (the song's, or the DAW's: MTS-ESP)
     {
         long sceneBar = 0;
@@ -2254,6 +2312,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
         inOrder(due, nd);
     }
+    fourthAhead(due, nd, p0, n);
 
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);

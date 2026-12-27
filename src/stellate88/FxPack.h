@@ -78,6 +78,9 @@ struct FxCtx {
     const StruckNotes* struck = nullptr;    // the track's notes at their samples (PostOffice.h), and
     int struckFrom = 0;                     // where among those samples this call begins
     PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr
+    // the chord of any place of the song: its root in OUT, its tones as `chord` has them (0: there is none)
+    uint16_t (*chordAt)(const void* song, double pos16, int& root) = nullptr;
+    const void* chordOf = nullptr;
 };
 
 namespace pack {
