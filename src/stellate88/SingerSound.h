@@ -15,6 +15,7 @@ struct Frame {
     float env[BINS] = {};                   // dB
     float noise[BANDS] = {};                // dB
     float voiced = 0, hz = 200, gain = 1;
+    float spread = 0;                       // 0..1: how far the harmonics over 400 Hz are out of step
 };
 
 // What every singer shares at one sample rate: the noise of each band, and how an envelope says its phases.

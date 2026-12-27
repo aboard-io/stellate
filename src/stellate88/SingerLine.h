@@ -29,6 +29,7 @@ struct Manners {                            // what can be asked of her
     int style = 0;
     float opens = 0;                        // 0..1: how far a close vowel opens when it is held
     float one = 0;                          // 0..1: how far each held vowel comes to the card's own shape of it
+    float spread = 0;                       // 0..1: how far his upper harmonics are out of step (Frame)
     bool clean = false;                     // a word's end is not left to hiss into the rest after it
     // a group (up to CHORUS): how far apart they are in time (0..1) and in tune (cents), how unlike their voices (0..2),
     // and how wide they stand (0..1)

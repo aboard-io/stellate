@@ -4,6 +4,7 @@
 //   node tools/listen/ears.mjs pairs PAIRS.json OUT.json    [{ id, a, b }]: which is better, each pair in both orders
 //   node tools/listen/ears.mjs which PAIRS.json OUT.json    the same, for two different pieces: which is the better music, the sound apart
 //                                                         (a pair's `suits` says what music that repeats on purpose is for: loop, cycle, drone)
+//   node tools/listen/ears.mjs voices PAIRS.json OUT.json  the same, for a man who sings: each is marked as a robot, a cartoon, swoopy, and a man
 //   node tools/listen/ears.mjs words TAKES.json OUT.json  [{ id, file, words, version }]: what is sung, written down and
 //                                                         counted against `words`; no listener meets the same words twice
 //   node tools/listen/ears.mjs list OUT.json                the worst first
@@ -96,6 +97,18 @@ you cannot make out write ?, one for each. Do not guess from what a song would s
   },
 };
 
+// (as a person would ask: these are the owner's own words for what was wrong with him)
+const MARKS = ['robot', 'cartoon', 'swoopy', 'man'];
+KINDS.voice = {
+  company: 6,
+  ask: `The files are pairs: a man's part in a song, alone or with a band, in two versions, NAMEa and NAMEb. Listen to the singer as anybody would, not to the song.
+Mark each version, 0 not at all to 10 completely: "robot", he sounds like a machine; "cartoon", he sounds like a cartoon character; "swoopy", his voice slides about and will not
+stay on a note; "man", he could be a man singing. Then for each pair: "better", a or b, the one you would rather hear sing, or same if you hear no real difference; "sure", 0 to 10;
+"why", in plain words, what decides it; "worst", the one thing that most spoils the better one.`,
+  each: object({ file: text, heard: { type: 'boolean' }, a: object(Object.fromEntries(MARKS.map(k => [k, mark]))), b: object(Object.fromEntries(MARKS.map(k => [k, mark]))),
+    better: { type: 'string', enum: ['a', 'b', 'same'] }, sure: mark, why: text, worst: text }),
+};
+
 /** the same shuffle every time, so that a run can be carried on */
 function shuffled(l, seed) {
   let x = seed * 2654435761 >>> 0; const out = [...l];
@@ -108,7 +121,7 @@ function listen(kind, files, n, suits = '') {
   const K = KINDS[kind], dir = mkdtempSync(join(tmpdir(), 'ears-')); // (away from the repository: nothing there to read)
   for (const [name, file] of files) copyFileSync(file, join(dir, name + '.wav'));
   const schema = join(dir, 'answer.schema.json'), answer = join(dir, 'answer.json'); writeFileSync(schema, JSON.stringify(object({ takes: list(K.each) })));
-  const names = kind === 'pair' || kind === 'which' ? [...new Set(files.map(f => f[0].slice(0, -1)))] : files.map(f => f[0]);
+  const names = kind === 'pair' || kind === 'which' || kind === 'voice' ? [...new Set(files.map(f => f[0].slice(0, -1)))] : files.map(f => f[0]);
   return new Promise(ok => {
     const c = spawn('codex', ['exec', '-C', dir, '--skip-git-repo-check', '-s', 'read-only', '-c', 'model_reasoning_effort=medium', '--output-schema', schema, '-o', answer, '-'], { stdio: ['pipe', 'ignore', 'pipe'] }); let last = '', late = false;
     c.stderr.on('data', d => { last = (last + d).slice(-300); });
@@ -161,8 +174,8 @@ if (what === 'hear') {
     });
     writeFileSync(output, JSON.stringify(done, null, 1)); return true;
   });
-} else if (what === 'pairs' || what === 'which') {
-  const sort = what === 'pairs' ? 'pair' : 'which', pairs = read(input), done = existsSync(output) ? read(output) : {}, companies = [];
+} else if (what === 'pairs' || what === 'which' || what === 'voices') {
+  const sort = { pairs: 'pair', which: 'which', voices: 'voice' }[what], pairs = read(input), done = existsSync(output) ? read(output) : {}, companies = [];
   for (const round of rounds) {
     const left = shuffled(pairs.filter(p => !(done[p.id]?.said || []).some(s => s.round === round)), round);
     dealt(left, sizeOf(sort) / 2).forEach(l => {
@@ -176,7 +189,8 @@ if (what === 'hear') {
       const s = said.get('p' + (k + 1)); if (!s || !s.heard) return;
       const better = s.better === 'same' ? 'same' : (s.better === 'a') === c.turned(p) ? 'b' : 'a', d = done[p.id] ||= { ...p, said: [] };
       const faults = s.faults_a ? { faults: c.turned(p) ? { a: s.faults_b, b: s.faults_a } : { a: s.faults_a, b: s.faults_b } } : {};
-      d.said.push({ round: c.round, better, sure: s.sure, why: s.why, lost: s.lost, known: s.known, ...faults, heardAs: c.turned(p) ? 'b first' : 'a first' });
+      const marks = s.a ? { marks: c.turned(p) ? { a: s.b, b: s.a } : { a: s.a, b: s.b }, worst: s.worst } : {};
+      d.said.push({ round: c.round, better, sure: s.sure, why: s.why, ...marks, lost: s.lost, known: s.known, ...faults, heardAs: c.turned(p) ? 'b first' : 'a first' });
     });
     writeFileSync(output, JSON.stringify(done, null, 1)); return true;
   });
@@ -213,4 +227,4 @@ if (what === 'hear') {
     for (const s of d.said) console.log('        ' + (s.instrument || s.style) + ': ' + s.worst + (s.weakest ? ' | replace: ' + s.weakest : ''));
   }
   const both = rows.filter(r => !Number.isNaN(r.apart)); if (both.length) console.log(rows.length + ' takes, mean ' + mean(rows.map(r => r.real)).toFixed(1) + '; two hearings are ' + mean(both.map(r => r.apart)).toFixed(1) + ' apart on average');
-} else { console.error('hear, pairs, words or list: see the top of this file'); process.exit(1); }
+} else { console.error('hear, pairs, which, voices, words or list: see the top of this file'); process.exit(1); }
