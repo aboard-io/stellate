@@ -22,7 +22,7 @@ const writers = new Map();
 /** @param {'NumberFormat'|'DateTimeFormat'|'ListFormat'} kind @param {object} [options] */
 function writer(kind, options) {
   const key = kind + locale() + (options ? JSON.stringify(options) : '');
-  if (!writers.has(key)) writers.set(key, new Intl[kind](locale(), options));
+  if (!writers.has(key)) writers.set(key, new (/** @type {any} */ (Intl))[kind](locale(), options));
   return writers.get(key);
 }
 
