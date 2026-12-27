@@ -1,0 +1,6 @@
+voice, desk: done | motions 25, idle 7, refused 0, switches 13, scrolls 0, travel 11544, listens 4, no help 18 of 18
+voice, phone: done | motions 36, idle 10, refused 0, switches 13, scrolls 8, travel 7493, listens 4, no help 18 of 18
+silent, desk: done | motions 23, idle 1, refused 0, switches 0, scrolls 0, travel 6605, listens 18, no help 21 of 21
+silent, phone: done | motions 26, idle 0, refused 0, switches 0, scrolls 3, travel 6114, listens 18, no help 21 of 21
+moves, desk: done | motions 14, idle 4, refused 0, switches 8, scrolls 0, travel 5675, listens 4, no help 10 of 10
+moves, phone: done | motions 18, idle 5, refused 0, switches 8, scrolls 3, travel 3544, listens 4, no help 10 of 10

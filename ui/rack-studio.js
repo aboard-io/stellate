@@ -911,11 +911,7 @@ root.addEventListener && root.addEventListener('blur', () => { if (!state.hold) 
 // ======================================================================= the hands
 const jackOf = b => { const [dir, node, port] = b.dataset.rkJack.split('|'), m = state.rack3.modules.find(x => x.name === b.dataset.rkMod); return { module: m.name, jack: m.jacks.find(j => j.dir === dir && j.node === node && j.port === Number(port)) }; };
 /** would a cable from A go into B? Any output goes into any input, the module's own too; a joint only into a joint, a spectrum or bands only into their own */
-function fits(a, b) {
-  const [f, t] = a.dir === 'out' ? [a, b] : [b, a]; if (f.dir === t.dir || (f.kind === 'j') !== (t.kind === 'j')) return false;
-  if (state.rack3.cables.some(c => c.from === f && c.to === t)) return false;
-  return !['s', 'v'].some(k => (f.kind === k) !== (t.kind === k));
-}
+const fits = (a, b) => R().takes(state.rack3, a, b);
 /** while a cable is in hand, every jack it could go into is lit */
 function light() {
   const box = state.el && state.el.querySelector('.rk-case'); if (!box) return; const p = state.pick; box.classList.toggle('is-patching', !!p);
@@ -924,14 +920,15 @@ function light() {
 }
 /** a cable between two jacks, either way round */
 function patch(a, b, lifted) {
-  const from = a.jack.dir === 'out' ? a : b, to = from === a ? b : a;
-  if (from.jack.dir === to.jack.dir) { say(a.jack.dir === 'out' ? msg('rack-studio-a-cable-goes-from-an-output') : msg('rack-studio-a-cable-goes-from-an-output-2'), true); return false; }
-  if ((from.jack.kind === 'j') !== (to.jack.kind === 'j')) { say(msg('rack-studio-a-square-jack-is-a-joint'), true); return false; }
-  if (['s', 'v'].some(k => (from.jack.kind === k) !== (to.jack.kind === k))) { say(msg('rack-studio-that-output-carries-many-bands-at'), true); return false; }
-  // (beside the cables that are in it; what a module does behind its panel gives way to the first)
-  const beside = state.rack3.cables.some(c => c.to === to.jack && !(lifted && lifted.to === c.to.node && lifted.in === c.to.port && lifted.from === c.from.node && lifted.out === c.from.port));
-  return edit('PATCH ' + from.module + ' ' + from.jack.name, 'rack.wire', { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port, add: beside, cord: from.module === to.module, ...(lifted ? { lifted } : {}) }, from.module + ' ' + from.jack.name + ' into ' + to.module + ' ' + to.jack.name);
+  const p = R().plug(state.rack3, { ...a, lifted }, b); if (p.back) return false;
+  if (p.why) { say(NO[p.why](), true); return false; }
+  const from = p.from.module + ' ' + p.from.jack.name;
+  return edit('PATCH ' + from, 'rack.wire', p.args, from + ' into ' + p.to.module + ' ' + p.to.jack.name);
 }
+const NO = {
+  outs: () => msg('rack-studio-a-cable-goes-from-an-output'), ins: () => msg('rack-studio-a-cable-goes-from-an-output-2'),
+  joint: () => msg('rack-studio-a-square-jack-is-a-joint'), bands: () => msg('rack-studio-that-output-carries-many-bands-at'),
+};
 function drop(pick) {
   state.pick = null;
   if (pick && pick.lifted) edit('UNPLUG ' + pick.module + ' ' + pick.jack.name, 'rack.unwire', { cords: [pick.lifted] }, pick.module + ' ' + pick.jack.name + ' unplugged'); else draw();
@@ -941,11 +938,9 @@ function startCable(ev, b, tail) {
   ev.preventDefault(); b.focus({ preventScroll: true });
   const j = jackOf(b), held = state.pick;
   if (held) { // the second jack of a click and a click
-    state.pick = null; const back = held.lifted && held.lifted.to === j.jack.node && held.lifted.in === j.jack.port && j.jack.dir === 'in';
-    if (back || held.jack === j.jack || !patch(held, j, held.lifted)) draw(); return;
+    state.pick = null; if (!patch(held, j, held.lifted)) draw(); return;
   }
-  const cable = tail || j.jack.dir === 'in' && state.rack3.cables.filter(c => c.to.node === j.jack.node && c.to.port === j.jack.port).pop(), far = cable && j.jack.dir === 'out';
-  state.pick = cable ? { module: far ? cable.b : cable.a, jack: far ? cable.to : cable.from, lifted: { to: cable.to.node, in: cable.to.port, from: cable.from.node, out: cable.from.port } } : { module: j.module, jack: j.jack };
+  state.pick = R().grab(state.rack3, j, tail); const cable = state.pick.lifted, far = cable && j.jack.dir === 'out';
   if (ev.pointerType === 'touch') state.pick.finger = 1;
   hang(); const box = state.el.querySelector('.rk-case'), src = jackEl(state.pick.jack.dir, state.pick.jack.node, state.pick.jack.port), a = middle(src, box), at = { x: ev.clientX, y: ev.clientY }; let moved = false;
   src.classList.add('is-held'); stale(src);
@@ -1039,9 +1034,9 @@ function byKey(b) {
   if (!patch(held, x, held.lifted)) draw();
 }
 function pull(b) {
-  const x = jackOf(b), out = x.jack.dir === 'out', list = state.rack3.cables.filter(c => (out ? c.from : c.to).node === x.jack.node && (out ? c.from : c.to).port === x.jack.port);
+  const x = jackOf(b), list = R().cablesAt(state.rack3, x.jack);
   if (!list.length) { say(msg('rack-studio-no-cable',{module:x.module,jack:x.jack.name})); return; }
-  edit('UNPLUG ' + x.module + ' ' + x.jack.name, 'rack.unwire', { cords: list.map(c => ({ to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port })) }, x.module + ' ' + x.jack.name + ' unplugged');
+  edit('UNPLUG ' + x.module + ' ' + x.jack.name, 'rack.unwire', { cords: list.map(R().cordOf) }, x.module + ' ' + x.jack.name + ' unplugged');
 }
 const ACTS = {
   settings: () => { const n = state.sel || (state.classic || {}).name, x = n && state.wholes.find(q => q.name === n); if (!x) return; finishTurn(); if (state.more) { state.more = false; draw(); } root.S88RackLabFace.more(state.track, x, faceHand()); },

@@ -174,6 +174,33 @@ const moveModule = (g, name, row, before) => {
   g.nodes = rest.slice(0, at).concat(mine, rest.slice(at)); return true;
 };
 
+// ======================================================================= a cable in hand
+// What a press or a letting go on a jack comes to, for whoever holds the cable: the page (ui/rack-studio.js), a command, a
+// rehearsal. An END is { module, jack }; HELD is an end, with the cable that was LIFTED out of another jack to be moved
+/** @typedef {{ to: string, in: number, from: string, out: number }} Cord */
+/** @typedef {{ module: string, jack: RackJack, lifted?: Cord | null }} End */
+const cordOf = (/** @type {RackCable} */ c) => ({ to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port });
+const sameCord = (/** @type {Cord} */ a, /** @type {Cord} */ b) => a.to === b.to && a.in === b.in && a.from === b.from && a.out === b.out;
+const sameJack = (/** @type {RackJack} */ a, /** @type {RackJack} */ b) => a.dir === b.dir && a.node === b.node && a.port === b.port;
+/** why no cable goes between two jacks: 'outs', 'ins', 'joint', 'bands', or '' @param {RackJack} a @param {RackJack} b */
+const clash = (a, b) => a.dir === b.dir ? a.dir + 's' : (a.kind === 'j') !== (b.kind === 'j') ? 'joint' : ['s', 'v'].some(k => (a.kind === k) !== (b.kind === k)) ? 'bands' : '';
+/** the cables at a jack @param {{ cables: RackCable[] }} rack @param {RackJack} j */
+const cablesAt = (rack, j) => rack.cables.filter(c => sameJack(j.dir === 'out' ? c.from : c.to, j));
+/** a jack that a cable in hand could go into, and has not @param {{ cables: RackCable[] }} rack @param {RackJack} a @param {RackJack} b */
+const takes = (rack, a, b) => !clash(a, b) && !cablesAt(rack, a).some(c => sameJack(a.dir === 'out' ? c.to : c.from, b));
+/** what taking hold of a jack takes: the last cable in an input by its plug, else a new one. TAIL: this cable @param {{ cables: RackCable[] }} rack @param {End} end @param {RackCable} [tail] @returns {End} */
+const grab = (rack, end, tail) => {
+  const c = tail || (end.jack.dir === 'in' ? cablesAt(rack, end.jack).pop() : undefined), far = end.jack.dir === 'out';
+  return c ? { module: far ? c.b : c.a, jack: far ? c.to : c.from, lifted: cordOf(c) } : { module: end.module, jack: end.jack };
+};
+/** a cable in hand put into a jack: { why }, { back: true } when it goes where it was, or { from, to, args } for rack.wire. It goes beside
+ * the cables that are in the input; what a module does behind its panel gives way @param {{ cables: RackCable[] }} rack @param {End} held @param {End} end */
+const plug = (rack, held, end) => {
+  const l = held.lifted; if (sameJack(held.jack, end.jack) || l && end.jack.dir === 'in' && l.to === end.jack.node && l.in === end.jack.port) return { back: true };
+  const why = clash(held.jack, end.jack), [from, to] = held.jack.dir === 'out' ? [held, end] : [end, held]; if (why) return { why };
+  return { from, to, args: { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port, add: cablesAt(rack, to.jack).some(c => !l || !sameCord(l, cordOf(c))), cord: from.module === to.module, ...(l ? { lifted: l } : {}) } };
+};
+
 // ======================================================================= the design the song keeps
 const KNOBS = ['SHAPE', 'K2', 'K3', 'K4'];
 /** a new voice: a sine at the key @returns {MicroGraph} */
@@ -208,6 +235,28 @@ const entry = (g, name, about, gain) => {
 };
 /** the wavetable set printed from a voice: its frames as the song keeps them @param {MicroProg} e */
 const print = e => e.wave && !e.error ? MC().voiceFrames(e.wave, MC().readsShape(e.graph), (e.defaults || [0, 50, 50, 50]).slice(1)).map(D().frameToB64) : null;
+
+// ======================================================================= the patch heard, with nothing played
+// A second or so of the voice with a key held, by the core's own machine (micro.js): no engine, no track touched. JACK: what comes out of that
+// jack instead. What the engine's models do beside the voice (os/core/rack-net.js) is not in it
+const HEARD = 1e-3, CYCLE = 72; // (samples in a cycle of the key: a whole number, so that one cycle can be laid on another. With no JUICE, whose drift is no movement of the patch's)
+/** how loud each partial of the cycle at AT is @param {Float32Array} x @param {number} at */
+const partials = (x, at) => Array.from({ length: CYCLE / 2 }, (_, k) => { let a = 0, b = 0; for (let i = 0; i < CYCLE; ++i) { const w = 2 * Math.PI * (k + 1) * i / CYCLE; a += x[at + i] * Math.cos(w); b += x[at + i] * Math.sin(w); } return Math.hypot(a, b); });
+/** peak: how loud. moves: how unlike each other its cycles are once it has started, nothing for a note that only stands there
+ * @param {MicroGraph} g @param {{ jack?: RackJack, note?: number, secs?: number, bpm?: number }} [o] @returns {{ peak: number, moves: number } | null} null: it does not compile */
+const hear = (g, { jack, note = 57, secs = 1, bpm = 120 } = {}) => {
+  const h = { ...clone(g), juice: 0 }, outs = g.nodes.filter(n => n.type === 'OUT').map(n => n.id);
+  if (jack) { h.wires = h.wires.filter((/** @type {any} */ w) => !outs.includes(w.to)); wire(h, MC().NODES, { from: jack.node, out: jack.port, to: outs[0], in: 0 }); }
+  const e = entry(h, 'EAR', '', 1); if (e.error || !e.wave) return null;
+  const rate = 440 * 2 ** ((note - 69) / 12) * CYCLE, all = Math.floor(rate * secs / CYCLE), n = all * CYCLE, ph = new Float32Array(n).map((_, i) => i % CYCLE / CYCLE);
+  const { L, R } = MC().machine(e.wave, CYCLE, { note, running: true }).run(ph, ph, [0, 50, 50, 50], bpm, 0, bpm / 15 / rate);
+  let peak = 0; for (let i = 0; i < n; ++i) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+  if (peak < HEARD) return { peak, moves: 0 };
+  // (its partials, not its shape: an oscillator that runs free slides along the cycle, and stands still)
+  const x = Math.max(...L.map(Math.abs)) < HEARD ? R : L, from = Math.floor(all / 4), some = Array.from({ length: 24 }, (_, p) => partials(x, (from + Math.floor((all - from - 1) * p / 23)) * CYCLE));
+  const mean = some[0].map((_, k) => some.reduce((s, c) => s + c[k], 0) / some.length), size = (/** @type {number[][]} */ l) => Math.sqrt(l.flat().reduce((s, v) => s + v * v, 0));
+  return { peak, moves: size(some.map(c => c.map((v, k) => v - mean[k]))) / Math.max(1e-9, size(some)) };
+};
 
 // ======================================================================= a rack's script, run
 // Every command a rack file uses, on a song of its own: nothing the player has is touched until what it made is mounted.
@@ -424,5 +473,6 @@ const editOps = (song, at, g, o = {}) => {
 window.S88Racks = { install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
   lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
-  mountOps, useOps, rackAt, editOps };
+  mountOps, useOps, rackAt, editOps,
+  hear, cordOf, sameJack, clash, cablesAt, takes, grab, plug };
 })();
