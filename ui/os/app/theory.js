@@ -146,9 +146,9 @@ A.worldExampleOps = (s, x) => {
         const out = { ...n, n: Math.max(0, Math.min(127, n.n + key)) };
         if (late) out.o = late;
         // Bends are relative to the pitch the destination key already plays.
-        const pitch = window.S88Sung.keyPitch;
-        const want = pitch(target, s.key, out.n);
-        const have = pitch(destination, s.key, out.n);
+        const pitch = (/** @type {any} */ tuning) => window.S88TuningLine.placeOf({ key: s.key, ref: s.ref, tuning }, null, out.n);
+        const want = pitch(target);
+        const have = pitch(destination);
         const shift = (source || rawTune) && want != null && have != null ? want - have : 0;
         const bend = curve || (shift ? [0, 0] : null);
         if (bend) {

@@ -2766,6 +2766,28 @@ tuning-interval = { $top ->
     }
 # A tuning made here, with no name.
 tuning-its-own = Its own
+# The part of the key's menu that says which note the song is tuned from, as A at 440 Hz.
+tuning-from = Tuned from
+tuning-from-about = Move the pitch that every note is tuned from, to play along with an old recording, an organ or a choir. Drums and recorded audio stay as they are.
+tuning-from-how = Type a pitch in hertz, such as 432, or a note and its pitch, such as C 256.
+# The line on which a tuning is typed.
+tuning-line = Type a tuning
+tuning-line-write = Tune
+tuning-line-how = Try 19 equal, 13 of 3/1, 9/8 5/4 4/3 3/2 5/3 15/8, harmonics 8-16, fifths 696.6 x12, meantone or A=415.
+tuning-line-from = { $note } is { $hz } Hz.
+tuning-line-steps-of = Steps of { $step } cents, one a key. They never meet an octave, so every register has its own colour.
+# whole: yes when it repeats at an octave, or at more than one.
+tuning-line-even = { $whole ->
+    [yes] { $count } even steps of { $step } cents to the octave. They are all alike, so a tune can start on any key.
+   *[other] { $count } even steps of { $step } cents, repeating after { $turn } cents. There is no octave: the same note never comes back higher up.
+  }
+tuning-line-uneven = { $whole ->
+    [yes] { $count } notes to the octave, { $least } to { $most } cents apart. Uneven steps make some keys sweeter than others.
+   *[other] { $count } notes, { $least } to { $most } cents apart, repeating after { $turn } cents. There is no octave: the same note never comes back higher up.
+  }
+tuning-line-octave = An octave is { $keys } keys wide.
+tuning-open-room = See it as a ring
+tuning-save-map = Save its key map
 tuning-its-steps = Its steps
 # $degree is a scale degree. Cents measure pitch distance, not money.
 tuning-key = { $name } · { $degree }/{ $steps } · { $cents }¢ from root
@@ -5173,6 +5195,7 @@ lock-set-tip = Choose the lines that notes are drawn to on this track: the key, 
 lock-unknown = No scale or tuning is called that.
 lock-waits = The scales are still loading. Try again in a moment.
 lock-title = Lines
+lock-type = Type a tuning
 lock-pull = Pull
 lock-pull-about = How strongly a line is drawn to the nearest note. At 0 it stays where your hand put it. A glide stays a glide at any strength.
 lock-grid = Grid

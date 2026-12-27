@@ -80,7 +80,7 @@ const CMD_SPECS = [
   { cmd: 'section', cat: 'SESSION', syntax: 'section [add [bars]|copy|repeat|remove|move <n>]', get desc() { return msg('repl-cmd-section'); }, example: 'section copy', takesArgs: true },
   { cmd: 'key', cat: 'SESSION', syntax: 'key <C..B> [scale]', get desc() { return msg('repl-cmd-key'); }, example: 'key A MINOR', takesArgs: true },
   { cmd: 'scale', cat: 'SESSION', syntax: 'scale <SCALE>', get desc() { return msg('repl-cmd-scale'); }, example: 'scale DORIAN', takesArgs: true },
-  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', get desc() { return msg('repl-cmd-tuning'); }, example: 'tuning just', takesArgs: true },
+  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <19 equal | 9/8 5/4 3/2 | fifths 696.6 x12 | a name | A=415 | list>', get desc() { return msg('repl-cmd-tuning'); }, example: 'tuning 19 equal', takesArgs: true },
   { cmd: 'play', cat: 'SESSION', syntax: 'play', get desc() { return msg('repl-cmd-play'); }, example: 'play', takesArgs: false },
   { cmd: 'stop', cat: 'SESSION', syntax: 'stop', get desc() { return msg('repl-cmd-stop'); }, example: 'stop', takesArgs: false },
   { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', get desc() { return msg('repl-cmd-clips'); }, example: 'clips list', takesArgs: true },
@@ -2094,30 +2094,16 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'tuning') {
-        const list = (host.tunings ? host.tunings() : null)
-          || (root.S88D && Array.isArray(root.S88D.TUNINGS) ? root.S88D.TUNINGS : []);
-        const q = restStr.trim().toLowerCase();
-        const curNm = (song() && song().tuning && song().tuning.name) || 'EQUAL';
-        if (!q || q === 'list' || q === 'show') {
-          push('out', 'Current tuning: ' + curNm);
-          if (list.length) push('out', 'Available: ' + list.map(t => t.name).join(' · '));
-          return { prefill: null, adjust: { kind: 'harmony' } };
-        }
-        if (q === 'equal' || q === '12' || q === '12-tet' || q === 'off' || q === 'default') {
-          host.dispatch([O().set(['tuning'], null)], 'REPL TUNING EQUAL');
-          push('out', 'Tuning set to EQUAL (12-TET).');
-          return { prefill: null, adjust: { kind: 'harmony' } };
-        }
-        const hit = list.find(t => String(t.name || '').toLowerCase() === q)
-          || list.find(t => String(t.name || '').toLowerCase().includes(q));
-        if (!hit) {
-          push('err', 'Unknown tuning "' + restStr + '". Try: ' + list.slice(0, 8).map(t => t.name.toLowerCase()).join(', '));
-          return { prefill: null, adjust: { kind: 'harmony' } };
-        }
-        const tObj = hit.t ? JSON.parse(JSON.stringify(hit.t)) : null;
-        host.dispatch([O().set(['tuning'], tObj)], 'REPL TUNING ' + hit.name);
-        push('out', 'Tuning set to ' + hit.name + (tObj ? ' (' + tObj.scale.length + ' steps)' : ' (12-TET)') + '.');
-        return { prefill: null, adjust: { kind: 'harmony' } };
+        const Tu = root.S88TuningLine, now = song().tuning || null, harmony = { prefill: null, adjust: { kind: 'harmony' } };
+        const from = sg => { const r = Tu.reference(sg); return Tu.noteName(r.n) + ' = ' + Math.round(r.hz * 100) / 100 + ' Hz'; };
+        // (with nothing after it: the tuning as it is, ready to be changed)
+        if (!restStr.trim()) { const line = Tu.write(now); push('out', line + '. ' + from(song())); return { prefill: 'tuning ' + line, adjust: harmony.adjust }; }
+        if (/^(list|show)$/i.test(restStr.trim())) { push('out', Tu.library().map(t => t.name.toLowerCase()).join(' \u00b7 ')); return harmony; }
+        const r = Tu.read(restStr, { key: song().key || 0, now });
+        if (r.error) { push('err', r.error); return harmony; }
+        host.dispatch([O().set(['tuning'], r.t), ...(r.ref ? [O().set(['ref'], r.ref)] : [])], 'REPL TUNING ' + r.name);
+        push('out', Tu.write(r.t).slice(0, 200) + (r.t ? ', ' + r.t.scale.length + (r.t.scale.length === 1 ? ' step. ' : ' steps. ') : '. ') + from(song()));
+        return harmony;
       }
       if (cmd === 'track' && /^(?:add|rename|remove)$/i.test(args[0] || '')) { editTrack(args[0].toLowerCase(), args.slice(1), push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }
       if (cmd === 'kind') { await kindCmd(restStr, push); return { prefill: null, adjust: { kind: 'track', track: trackIdx() } }; }

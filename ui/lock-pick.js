@@ -19,11 +19,17 @@ function menu(at, o, open) {
     [...box.querySelectorAll('[role=menuitemradio]')].forEach((b, i) => { b.title = g.list[i].about || ''; });
     return box;
   }
-  const [own, ...rest] = groups, box = P.menu(at, [...own.list.map(item), '-', ...rest.map(g => ({ label: g.name, note: (g.id === has ? k.name + ' ' : '') + '›', go: () => menu(at, o, g.id) }))], { label: msg('lock-title') });
+  const [own, ...rest] = groups, box = P.menu(at, [...own.list.map(item), '-', ...rest.map(g => ({ label: g.name, note: (g.id === has ? k.name + ' ' : '') + '›', go: () => menu(at, o, g.id) })), { label: msg('lock-type') + '…', note: k.to === 'typed' ? k.name : '', go: () => typing(at, o) }], { label: msg('lock-title') });
   [...box.querySelectorAll('[role=menuitemradio]')].forEach((b, i) => { b.title = own.list[i].about || ''; b.classList.add('lock-own'); b.append(h('em', null, own.list[i].about || '')); });
   // (the scales and tunings of the world come after the page: the list has them as soon as they do)
   if (!root.S88World.all('scale').length) A.worldReady().then(() => { if (box.isConnected && root.S88World.all('scale').length) menu(at, o); });
   return box;
+}
+/** lines typed as a tuning, for this track's notes only */
+function typing(at, o) {
+  const { S88Plain: P, S88Lock: L, S88C: C } = root, k = L.of(o.song().tracks[o.track()]), now = k.steps?.length ? { name: k.name || 'OWN', scale: k.steps.slice(1).concat(k.period || 1200), root: 60 } : null;
+  P.menu(at, [root.S88TuningUi.line({ where: 'lock', now, put: text => o.write ? o.write(text) : C.exec('tuning.write', { text, where: 'lock' }, { at: { track: o.track() } }), done: () => { P.closeMenu?.(); if (o.shown) o.shown(); } })], { label: msg('lock-type') });
+  requestAnimationFrame(() => root.document.querySelector('.tu-type')?.focus());
 }
 function button(o) {
   const { S88Plain: P } = root, { h } = P, b = h('button', { type: 'button', class: 'pl-b lock-b', 'data-k': 'lock', 'aria-haspopup': 'menu', title: msg('lock-set-tip'), onclick: () => menu(b, o) }, h('small', null, msg('lock-title')), h('span'), P.icon('down', 12));

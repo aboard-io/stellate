@@ -231,7 +231,7 @@ const loopBeats = () => { const bpm = (M.song && M.song.bpm) || 120, t = nowMs()
 /** @typedef {{ n: number, w: number, ph: number, t: number, rel: number, lv: number, v: number }} KeysVoice */
 const keysSound = (/** @type {number} */ id) => {
   let beat = 0, end = -1, /** @type {KeysVoice[]} */ voices = [], pedalFrom = -2;
-  const strike = (/** @type {number} */ n, /** @type {number} */ v) => ({ n, w: 2 * Math.PI * 440 * Math.pow(2, (n - 69) / 12) / LOOP_RATE, ph: 0, t: 0, rel: -1, lv: 0, v });
+  const strike = (/** @type {number} */ n, /** @type {number} */ v) => ({ n, w: 2 * Math.PI * 440 * Math.pow(2, ((window.S88TuningLine.pitchOf(M.song, null, n) ?? n) - 69) / 12) / LOOP_RATE, ph: 0, t: 0, rel: -1, lv: 0, v });
   return (/** @type {number} */ size) => {
     if (id !== LOOP.gen || !LOOP.on) return null;
     const s = /** @type {Song} */ (M.song), pr = loopProg();

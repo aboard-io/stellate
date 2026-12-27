@@ -1328,5 +1328,11 @@ inline double noteHz(double n) { return 440.0 * s88m::pow(2.0, (n - 69) / 12); }
 // Missing or an empty scale: equal temperament. Out: 128 fractional notes.
 Json scala(const Json& args);
 bool tuningTable(const Json& j, int songKey, std::array<float, 128>& out);
+// The reference: song.ref { n, hz }, a note (69 is A) and the pitch it sounds at. It goes with any tuning and with none.
+// The key that sounds nearest that note stands on hz exactly and every other key keeps its distance from it. Missing: A is
+// 440 in equal temperament, and a tuning's root is where it would be there. It wins over a reference inside song.tuning
+// (a .kbm's); a track's tuning with a reference of its own keeps that. False: every key as it always was.
+bool songTable(const Json& song, int songKey, std::array<float, 128>& out);
+bool trackTable(const Json& song, const Json& tuning, int songKey, std::array<float, 128>& out);
 
 } // namespace s88

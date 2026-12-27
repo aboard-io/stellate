@@ -84,7 +84,7 @@ function timelineOf(s,t) {
       sc?.pats?.[t] ?? -1, sc?.padMute?.[t] ?? 0, sc?.prog || '', sc?.lanes || null];
   });
 }
-const GLOBAL = ['bpm','tempo','swell','swing','key','scale','progs','tuning','seed','micro','tables','swingDiv'];
+const GLOBAL = ['bpm','tempo','swell','swing','key','scale','progs','tuning','ref','seed','micro','tables','swingDiv'];
 const sourceAuto = (song,t) => (song.automation || [])
   .filter(l => belongs(l,t) && !mixer(l)).map(l => ({ ...l, target:{ ...l.target, track:0 } }));
 const allAuto = (song,t) => (song.automation || [])

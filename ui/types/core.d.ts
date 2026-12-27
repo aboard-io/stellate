@@ -767,6 +767,20 @@ interface S88ChangesApi {
   partial(k: number, low?: number): ChangesPartial; tuning(): { name: string; scale: number[]; keyed: number };
 }
 declare var S88Changes: S88ChangesApi;
+/** tuning-line.js: a tuning typed as a line, and the pitch of a key */
+interface S88TuningRead { t: Tuning | null; ref?: { n: number; hz: number } | null; name: string; only?: boolean; map?: boolean; error?: undefined; word?: undefined; at?: undefined }
+interface S88TuningLineApi {
+  read(text: unknown, o?: { key?: number; now?: any }): S88TuningRead | { error: string; word: string; at: number; t?: undefined; ref?: undefined; name?: undefined; only?: undefined };
+  write(t: any): string;
+  facts(t: any): { n: number; turn: number; even: boolean; step: number; least: number; most: number; whole: boolean; keys: number; octave: number; ratios: boolean; repeat: [number, number] | null };
+  named(name: string): any; likely(name: string): string[]; ratioOf(c: number, off?: number): [number, number] | null;
+  keyPitch(t: any, key: number, n: number): number | null; keyNear(t: any, key: number, note: number): number;
+  shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number): number | null; placeOf(s: any, tr: any, n: number): number | null;
+  reference(s: any, tr?: any): { n: number; hz: number; own: boolean };
+  noteOf(hz: number): number; hzOf(n: number): number; noteName(n: number): string; equal(n: number, turn: number): number[];
+  library(): { name: string; t: any; tip?: string; also?: string[] }[];
+}
+declare var S88TuningLine: S88TuningLineApi;
 interface S88ChordHelpApi {
   /** what the chord in a bar does, what often comes next (as the song would hold it), and where the shelf lets you hear it */
   say(song: any, where: number | { p: number; i: number; turns?: boolean }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;

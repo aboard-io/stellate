@@ -58,12 +58,12 @@ const from = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.wa
 
 // ======================================================================= the right pitches: the song's tuning, key and scale
 /** the pitch a key of the keyboard plays on a track, in semitones (60 is C4), or null when it plays nothing */
-const pitchOf = (/** @type {Song} */ s, /** @type {any} */ tr, /** @type {number} */ n) => N.keyPitch(tr?.tuning || s.tuning, s.key || 0, n);
+const pitchOf = (/** @type {Song} */ s, /** @type {any} */ tr, /** @type {number} */ n) => /** @type {any} */ (window).S88TuningLine.pitchOf(s, tr, n);
 /** @type {Map<string, number[]>} */ const kept = new Map();
 /** the pitches a note may be put on, from the lowest. to: 'key' (the song's key and scale), 'scale' (the scale and key given), 'semitone' (every key) */
 const pitches = (/** @type {Song} */ s, /** @type {any} */ tr, /** @type {any} */ a = {}) => {
   const tune = tr?.tuning || s.tuning, to = a.to || 'key', key = to === 'scale' && a.key != null ? a.key : s.key || 0, scale = to === 'scale' && isScale(a.scale) ? a.scale : s.scale;
-  const id = JSON.stringify([tune || 0, s.key, to === 'semitone' ? 0 : [key, scale]]), was = kept.get(id); if (was) return was;
+  const id = JSON.stringify([tune || 0, s.ref || 0, tr?.mode === 3, s.key, to === 'semitone' ? 0 : [key, scale]]), was = kept.get(id); if (was) return was;
   const twelve = !tune || !tune.scale?.length || (tune.size || tune.map?.length || tune.scale.length) === 12; // (a scale of another size is its own scale: all its steps are right)
   const out = new Set(/** @type {number[]} */ ([]));
   for (let n = 0; n < 128; ++n) { if (to !== 'semitone' && twelve && !M.inScale(n, { ...s, key, scale })) continue; const p = pitchOf(s, tr, n); if (p != null && p >= 0 && p <= 127) out.add(Math.round(p * 1000) / 1000); }

@@ -52,19 +52,7 @@ const played = (clip, from, len) => notes(clip).flatMap((n, i) => (end(n) > from
 const change = (list, idx, fn) => { const on = new Set(idx); return list.map((n, i) => (on.has(i) ? tidy(fn(n, i)) : n)); };
 
 // ---- pitch
-/** the pitch a key of the keyboard has in a tuning (schema.js, S.tuning), in semitones, or null for a key that plays nothing. As Scala.cpp has it */
-function keyPitch(tuning, songKey, n) {
-  const sc = tuning && tuning.scale; if (!sc || !sc.length) return n;
-  if (n < (tuning.first ?? 0) || n > (tuning.last ?? 127)) return null;
-  const root = tuning.keyed ? 60 + (songKey || 0) : tuning.root ?? 60, map = tuning.map || [], size = tuning.size || map.length, turn = tuning.octave || sc.length;
-  const cents = q => {
-    let d = q - root;
-    if (size) { const i = ((d % size) + size) % size, m = map.length ? map[i] ?? -1 : i; if (m < 0) return null; d = Math.floor(d / size) * turn + m; }
-    const deg = ((d % sc.length) + sc.length) % sc.length; return Math.floor(d / sc.length) * sc[sc.length - 1] + (deg ? sc[deg - 1] : 0);
-  };
-  const c = cents(n), ref = tuning.ref >= 0 && tuning.hz > 0 ? cents(tuning.ref) : null;
-  return c == null ? null : ref == null ? root + c / 100 : 69 + 12 * Math.log2(tuning.hz / 440) + (c - ref) / 100;
-}
+const keyPitch = (root.S88TuningLine || require('../music/tuning-line.js')).keyPitch;
 /** the nearest of some pitches, in order from the lowest */
 function nearest(pitches, p) {
   let lo = 0, hi = pitches.length - 1;

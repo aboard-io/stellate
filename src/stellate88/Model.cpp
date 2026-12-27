@@ -2166,7 +2166,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
     }
     if (fx) { for (FxSlot& f : s.fx) f = FxSlot {}; readFx(s, j); }
     std::array<float, 128> songTune {};
-    const bool songOn = tuningTable(j["tuning"], s.key, songTune);
+    const bool songOn = songTable(j, s.key, songTune);
     for (int t : tracks) {
         if (t < 0 || t >= s.nTracks) return false;
         Track& tr = s.tracks[size_t(t)];
@@ -2179,8 +2179,8 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         if (!trackOpen(s.limits, t)) { tr.mute = 1; tr.solo = 0; }
         const Json& tt = j["tracks"][size_t(t)]["tuning"];
         if (tr.mode == MODE_DRUMS) continue;
-        if (tt.isObject()) tr.retuned = tuningTable(tt, s.key, tr.tune);
-        else if (songOn) { tr.tune = songTune; tr.retuned = true; }
+        tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
+        if (!tt.isObject() && songOn) tr.tune = songTune;
     }
     if (!tracks.empty()) sectionPlays(s);
     reaches(s);
@@ -2485,14 +2485,14 @@ Song songFromJson(const Json& j0) {
     // the tunings: the song's, a track's own over it (a DRUMS track keeps its pads' pitches)
     {
         std::array<float, 128> songTune {};
-        const bool songOn = tuningTable(j["tuning"], s.key, songTune);
+        const bool songOn = songTable(j, s.key, songTune);
         if (songOn) { s.tune = songTune; s.retuned = true; }
         for (int t = 0; t < s.nTracks; ++t) {
             Track& tr = s.tracks[size_t(t)];
             const Json& tt = j["tracks"][size_t(t)]["tuning"];
             if (tr.mode == 3) continue;
-            if (tt.isObject()) tr.retuned = tuningTable(tt, s.key, tr.tune);
-            else if (songOn) { tr.tune = songTune; tr.retuned = true; }
+            tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
+            if (!tt.isObject() && songOn) tr.tune = songTune;
         }
     }
     linkTracks(s);

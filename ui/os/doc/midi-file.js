@@ -142,13 +142,16 @@ X.conductor = (sc, tempo = true) => [
   ...sc.keys.flatMap((/** @type {any} */ k) => [{ at: k.t * PPQ, o: -2, b: [0xFF, 0x59, 2, k.fifths & 255, k.minor ? 1 : 0] }, ...(k.scale && !/^(MAJOR|MINOR)$/.test(k.scale) ? [{ at: k.t * PPQ, o: -2, b: meta(1, utf('Key: ' + NOTES[k.key] + ' ' + k.scale)) }] : [])]),
   ...(tempo ? sc.tempos.map((/** @type {any} */ x) => ({ at: x.t * PPQ, o: -1, us: 6e7 / x.bpm, b: [] })) : []),
   ...sc.marks.map((/** @type {any} */ m) => ({ at: m.t * PPQ, o: 0, b: meta(6, utf(m.text)) }))];
+/** a channel tuned from another pitch than A 440: whole semitones and hundredths of one, as MIDI's own tuning messages say it (registered numbers 2 and 1) */
+const from = (/** @type {number} */ by, /** @type {number} */ ch) => { const semis = Math.round(by), fine = clamp(8192 + Math.round((by - semis) * 8192), 0, 16383);
+  return Math.abs(by) < 0.0005 ? [] : [[101, 0], [100, 1], [6, fine >> 7], [38, fine & 127], ...(semis ? [[101, 0], [100, 2], [6, clamp(64 + semis, 0, 127)]] : []), [101, 127], [100, 127]].map(([c, v]) => ({ at: 0, o: -1, b: [0xB0 | ch, c, v] })); };
 /** each part's channel, and what it says before its first note. Drums are on channel 10. More parts than channels go on to a second port
  * @param {any} sc @returns {any[]} */
 X.heads = sc => {
   let next = 0, drums = 0; return sc.parts.map((/** @type {any} */ p) => {
     let ch = 9, port = 0; if (p.drums) port = drums++; else { if (next % 16 === 9) ++next; port = next >> 4; ch = next % 16; ++next; }
     const cc = (/** @type {number} */ n, /** @type {number|null|undefined} */ v) => v == null ? [] : [{ at: 0, o: -1, b: [0xB0 | ch, n, clamp(Math.round(v), 0, 127)] }];
-    return { p, t: p.t, name: p.name, ch, port, keys: p.keys, events: [...(port ? [{ at: 0, o: -4, b: meta(0x21, [port]) }] : []), ...(p.sound ? [{ at: 0, o: -3, b: meta(4, utf(p.sound)) }] : []), { at: 0, o: -2, b: [0xC0 | ch, clamp(p.program, 0, 127)] }, ...cc(7, p.moves && p.moves.LEVEL ? p.moves.LEVEL[0][1] : p.level), ...cc(10, p.pan), ...cc(91, p.sends && p.sends[2]), ...cc(93, p.sends && p.sends[1]), ...cc(94, p.sends && p.sends[0])] };
+    return { p, t: p.t, name: p.name, ch, port, keys: p.keys, events: [...(port ? [{ at: 0, o: -4, b: meta(0x21, [port]) }] : []), ...(p.sound ? [{ at: 0, o: -3, b: meta(4, utf(p.sound)) }] : []), { at: 0, o: -2, b: [0xC0 | ch, clamp(p.program, 0, 127)] }, ...(p.drums ? [] : from(sc.tuned || 0, ch)), ...cc(7, p.moves && p.moves.LEVEL ? p.moves.LEVEL[0][1] : p.level), ...cc(10, p.pan), ...cc(91, p.sends && p.sends[2]), ...cc(93, p.sends && p.sends[1]), ...cc(94, p.sends && p.sends[0])] };
   });
 };
 const CC = /** @type {Record<string, number>} */ ({ LEVEL: 7, PAN: 10, CUTOFF: 74, RESONANCE: 71, DECAY: 75, 'SEND A': 94, 'SEND B': 93, 'SEND C': 91 });

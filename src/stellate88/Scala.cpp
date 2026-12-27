@@ -1,6 +1,7 @@
 // The only translation unit that knows Surge. Both the keyboard and synth
 // request the same table. The document holds plain data, never library types.
 #include "Model.h"
+#include <cmath>
 #include <sstream>
 #include <Tunings.h>
 
@@ -84,6 +85,25 @@ bool tuningTable(const Json& j, int key, std::array<float,128>& out) {
     if (!j.isObject()) return false;
     try { table(scaleOf(j),mapOf(j,key),out); return true; }
     catch (const std::exception&) { return false; }
+}
+
+namespace {
+bool referred(const Json& ref, bool tuned, Notes& t) {
+    const double note = ref["n"].num(69), hz = ref["hz"].num(0);
+    if (!ref.isObject() || !(hz >= 1 && hz <= 20000) || !(note >= 0 && note <= 127)) return tuned;
+    if (!tuned) for (int k=0; k<128; ++k) t[size_t(k)] = float(k);
+    int at = 0;
+    for (int k=1; k<128; ++k) if (std::fabs(t[size_t(k)]-note) < std::fabs(t[size_t(at)]-note)) at = k;
+    const double by = 69 + 12 * std::log2(hz / 440) - double(t[size_t(at)]);
+    if (std::fabs(by) < 1e-6) return tuned; // (A 440: not a sample moves)
+    for (float& p : t) p = float(double(p) + by);
+    return true;
+}
+}
+bool songTable(const Json& song, int key, Notes& out) { return referred(song["ref"], tuningTable(song["tuning"], key, out), out); }
+bool trackTable(const Json& song, const Json& tuning, int key, Notes& out) {
+    const bool on = tuningTable(tuning, key, out);
+    return on && tuning["ref"].integer(-1) >= 0 && tuning["hz"].num(0) > 0 ? true : referred(song["ref"], on, out);
 }
 
 Json scala(const Json& args) {

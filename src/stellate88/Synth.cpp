@@ -1298,6 +1298,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             Choir& ch = *chP;
             anyV = true;
             ChoirCtl cc;
+            cc.keys = keyTable(v.t);
             cc.vowelShift = clampf(o.vowel / 64 + vowel, -1, 1);
             cc.sqX = (o.type == OP_VOICE) ? clampf(o.pos + tpos, 0, 127) : 64.f;
             cc.sqY = (o.type == OP_VOICE) ? clampf(o.posY + tLane[1] + tposY, 0, 127) : 64.f;

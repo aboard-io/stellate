@@ -740,6 +740,12 @@ void Engine::setHostTuning(const double* hz, const char* name) {
     std::snprintf(hostTuneName, sizeof hostTuneName, "%s", name != nullptr && name[0] ? name : "MTS-ESP");
 }
 
+const float* Engine::keyTable(int t) const {
+    if (t < 0 || t >= numTracks) return nullptr;
+    const Track& tr = cur->song.tracks[size_t(t)];
+    return tr.retuned ? tr.tune.data() : hostTuned && tr.mode != 3 ? hostTune.data() : nullptr;
+}
+
 double Engine::keyPitch(int t, double n) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.retuned || !hostTuned || tr.mode == 3) return tr.tuned(n);

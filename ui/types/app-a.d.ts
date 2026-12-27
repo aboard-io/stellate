@@ -735,6 +735,8 @@ interface S88AppApi {
   /** who follows the chords, said when one changes */
   followers(s: Song): string;
   importTuning(where: string): Promise<null>;
+  /** the pitches people tune to: [note, hertz, why] */
+  PITCHES: [number, number, string][]; keyMapText(s: any, tr?: any): string; saidRef(r: { n: number; hz: number }): string;
   scalaText(t: Tuning | null | undefined): string;
   /** the sequence a scene plays */
   copyProg(s: Song, p: number): Prog;

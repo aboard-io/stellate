@@ -8,7 +8,7 @@
 // Defines window.S88Lock.
 (function (root) {
 'use strict';
-const Sung = root.S88Sung || require('./sung.js');
+const Tune = root.S88TuningLine || require('../music/tuning-line.js');
 const M = () => root.S88, mod = (x, n) => ((x % n) + n) % n, TOP = 12700;
 const GRIDS = [4, 2, 4 / 3, 1, 2 / 3, .5]; // sixteenths: 1/4, 1/8, 1/8 triplets, 1/16, 1/16 triplets, 1/32
 /** a track's lock, whole. A track from before there was one: the scale where SNAP TO SCALE is on */
@@ -64,8 +64,8 @@ function follow(s, tr, step, n) {
   if (how === 'DEGREE' && a != null && b != null) return shift(s, n, a - b) + lift;
   return n + near6(ch.root - ch.lift - home.root + home.lift) + lift;
 }
-/** the pitch a key of a track has, in cents, in the song's tuning or its own; null: it plays nothing */
-const tuned = (s, tr, n) => { const p = Sung.keyPitch(tr?.tuning || s.tuning, s.key || 0, n); return p == null ? null : p * 100; };
+/** where a key of a track stands on the lines, in cents, in the song's tuning or its own (its note, whatever pitch the song's A is at); null: it plays nothing */
+const tuned = (s, tr, n) => { const p = Tune.placeOf(s, tr, n); return p == null ? null : p * 100; };
 /** the key to write on a track for a pitch at a step, and how far the pitch is from it in cents: { n, off } */
 function write(s, tr, step, cents) {
   const guess = Math.round(cents / 100), t = tr?.tuning || s.tuning;
@@ -94,7 +94,7 @@ const kept = new Map(), keep = (id, make) => { let v = kept.get(id); if (!v) { i
 /** the lines of the keys that KEEP lets through, as they are tuned */
 function ofKeys(s, tr, id, keepIt, main, name = named) {
   const tune = tr?.tuning || s.tuning;
-  return keep(JSON.stringify([id, s.key, s.scale, tune || 0]), () => {
+  return keep(JSON.stringify([id, s.key, s.scale, tune || 0, tune && s.ref || 0]), () => {
     const l = [];
     for (let n = 0; n < 128; ++n) if (keepIt(n)) { const c = tuned(s, tr, n); if (c != null && c >= 0 && c <= TOP) l.push({ c, name: name(n), main: main(n) }); }
     return l.sort((a, b) => a.c - b.c);

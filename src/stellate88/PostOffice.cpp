@@ -403,7 +403,8 @@ void PostOffice::process(const float* p, float* xl, float* xr, float* yl, float*
     now = at;
     // ---- what a hand asked for
     if (bellAsk || (askPut >= 0 && (last.id == 0 || !still(last, holeDue(askPut % COLS, at) - at)))) {
-        const double root = 440 * s88m::exp2((84 + ((c.keyPc % 12) + 12) % 12 - (c.keyPc > 6 ? 12 : 0) - 69) / 12.0);
+        const int rootKey = 84 + ((c.keyPc % 12) + 12) % 12 - (c.keyPc > 6 ? 12 : 0);
+        const double root = 440 * s88m::exp2(((c.tune ? double(c.tune[rootKey]) : double(rootKey)) - 69) / 12.0);
         const double part[3] = { 1, 2.76, 5.4 }, amp[3] = { 0.26, 0.13, 0.07 }, secs[3] = { 0.5, 0.2, 0.08 };
         for (int k = 0; k < 3; ++k) { bellPh[k] = 0; bellInc[k] = float(std::min(root * part[k] / sr, 0.45)); bellAmp[k] = float(amp[k]); bellK[k] = float(s88m::exp(-1 / (secs[k] * sr))); }
         rungAt = at; bellAsk = 0;

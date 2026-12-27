@@ -200,6 +200,7 @@ struct ChoirCtl {
     float vowelShift = 0;           // the vowel arc, -1 (IY) .. 1 (UW)
     float sqX = 64, sqY = 64, sqPull = 0; // the vowel square (0..127 each) and how far the vowels go to it (0..1)
     double hz = 220;                // the voice's pitch now
+    const float* keys = nullptr;    // the track's tuning: each key's pitch as a fractional note (SNAP goes to one), or null
     float tune = 0;                 // COARSE + FINE: semitones over the note (after a character's octave)
     float len = 17.5f, size = 100;  // TRACT LENGTH (cm), speech.size (percent)
     float rd = 0.8f, effort = 50, ring = 0, open = 0, tongue = 0, nasal = 0, breath = 0, growl = 0, fry = 0;
