@@ -41,6 +41,8 @@ class Airbed : public Thing {
         int plug = 0, filling = 0, taps = 0, stuck = -1; // taps: how often a marble has struck; the first one's valve
         struct Valve { int note = -1, down = 0, horn = 0; uint32_t id = 0; long since = 0; float how = 0, open = 0, way = 0, before = 0; } v[VALVES];
         uint32_t many = 0;                  // notes so far
+        int top[3] = { -1, -1, -1 };        // its two panels and the suitcase, as bodies
+        float down[2] = {}, springy = -1;   // as they lie: come down, sunk; and how it bounces
         long last = -100000;                // when the newest was struck
     } b;
 
@@ -143,7 +145,7 @@ public:
         b.slosh += b.sloshV * dt;
         if (std::fabs(b.slosh) + std::fabs(b.sloshV) < 1e-5f) b.slosh = b.sloshV = 0;
         b.kpa = std::max(0.f, pressure() * (1 + b.slosh));
-        wakes(w);
+        tops(w);
     }
 
     // ---- the five questions
@@ -160,34 +162,19 @@ public:
         const float u = 4000 * std::sqrt(b.kpa) * std::min(1.f, 10 / along) * s88m::exp(-off);
         return { -s * u, c * u, 0.2f * u };
     }
-    // what falls on it bounces as high as the bed is hard, rolls to where the suitcase is, and may find the filling valve
+    // what falls on it bounces as high as the bed is hard, rolls down to where the suitcase is, and may find the filling valve
+    void builds(World& w) override {
+        for (int i = 0; i < 3; ++i) if (i < 2 || w.dial(D::LOAD) >= LIGHT) { b.top[i] = w.bodies->put(w, forms::airbed::LIST[i], lies(w, i), Held::LED); w.bodies->faces(b.top[i]); }
+        b.springy = -1;
+    }
+    bool fills(const World& w, const Loose& q) const { // (the valve is open, and as wide as three fingers)
+        const Vec p = w.me().local(q.at);
+        return q.r < 1.3f && b.marbles < MOST_IN && (p.x - FILL_X) * (p.x - FILL_X) + (p.y - FILL_Y) * (p.y - FILL_Y) < 9 && p.z < TOP + 1.5f + q.r + 1 && p.z > TOP - low() - 5;
+    }
     bool meets(World& w, Loose& q) override {
-        const float c = s88m::cos(w.me().turn), s = s88m::sin(w.me().turn), dx = q.at.x - w.me().x, dy = q.at.y - w.me().y;
-        const float x = dx * c + dy * s, y = dy * c - dx * s, top = TOP - low();
-        if (x < NEAR - q.r || x > FAR + q.r || std::fabs(y) > LONG + q.r) return false;
-        if (q.at.z > top + q.r) return true;
-        if (q.at.z > top - 5) {
-            if (q.r < 1.3f && b.marbles < MOST_IN && (x - FILL_X) * (x - FILL_X) + (y - FILL_Y) * (y - FILL_Y) < 9) { ++b.marbles; q.on = 0; return true; }
-            const float hard = -q.v.z;
-            q.at.z = top + q.r;
-            if (hard > 0) {
-                q.v.z = hard > 30 ? hard * (0.3f + 0.45f * std::min(1.f, b.kpa)) : 0;
-                b.sloshV += std::min(3.f, q.grams * hard * 2e-5f);
-            }
-            const float tx = CASE_X - x, ty = CASE_Y - y, d = std::sqrt(tx * tx + ty * ty), roll = d > 1 ? b.sunk * 14 * w.dt / d : 0;
-            const float keep = 1 - 0.6f * w.dt;
-            q.v.x = (q.v.x + (tx * c - ty * s) * roll) * keep;
-            q.v.y = (q.v.y + (tx * s + ty * c) * roll) * keep;
-            return true;
-        }
-        // the side of it: soft
-        const float ex = x > (NEAR + FAR) / 2 ? FAR + q.r - x : x - NEAR + q.r, ey = LONG + q.r - std::fabs(y);
-        const bool byX = ex < ey;
-        const float nx = byX ? (x > (NEAR + FAR) / 2 ? 1.f : -1.f) : 0.f, ny = byX ? 0.f : (y > 0 ? 1.f : -1.f), far = byX ? ex : ey;
-        const float gx = nx * c - ny * s, gy = nx * s + ny * c, in_ = q.v.x * gx + q.v.y * gy;
-        q.at.x += gx * far; q.at.y += gy * far;
-        if (in_ < 0) { q.v.x -= 1.35f * in_ * gx; q.v.y -= 1.35f * in_ * gy; }
-        return true;
+        if (q.v.z < 0 && fills(w, q)) { ++b.marbles; q.on = 0; return true; }
+        b.sloshV += std::min(3.f, q.grams * std::max(0.f, -q.v.z) * 2e-5f);
+        return false;
     }
 
     // ---- played: notes struck together are a chord. A later one takes over, or joins them if they pile up
@@ -319,10 +306,28 @@ private:
             b.v[i].way *= 1 - std::min(0.85f, b.wet * 0.04f) * (0.5f + 0.5f * w.drift(200 + 64 * uint32_t(i), double(w.now) * double(w.dt) * (17 + i)));
     }
 
-    // what lies on it must not sleep in the air when the bed goes down
-    void wakes(World& w) {
-        const float top = TOP - low();
-        for (Loose& q : w.loose) if (q.on && q.still > 400 && q.at.z > top + q.r + 0.5f && q.at.z < TOP + q.r + 0.5f && std::hypot(q.at.x - w.me().x, q.at.y - w.me().y) < LONG) q.still = 0;
+    // ---- its top, as it lies by now: 0 and 1 the panels from its ends down to the suitcase, 2 the suitcase
+    Pose lies(const World& w, int i) const {
+        const float high = TOP - low(), sag = std::min(b.sunk, high - 1);
+        const Turn way = about({ 0, 0, 1 }, w.me().turn);
+        if (i == 2) return { w.me().place({ -7.4f, CASE_Y, high - sag }), way };
+        const float tip = sag / (i ? LONG + CASE_Y : LONG - CASE_Y);
+        return { w.me().place({ 0, i ? -LONG : LONG, high }), after(way, about({ 1, 0, 0 }, i ? -tip : tip)) };
+    }
+    void tops(World& w) {
+        if (const bool has = b.top[2] >= 0; has != (w.dial(D::LOAD) >= LIGHT)) {
+            if (has) { w.bodies->take(b.top[2]); b.top[2] = -1; }
+            else if ((b.top[2] = w.bodies->put(w, forms::airbed::LIST[2], lies(w, 2), Held::LED)) >= 0) w.bodies->faces(b.top[2]);
+        }
+        if (std::fabs(low() - b.down[0]) + std::fabs(b.sunk - b.down[1]) > 0.002f) {
+            b.down[0] = low(); b.down[1] = b.sunk;
+            for (int i = 0; i < 3; ++i) if (b.top[i] >= 0) w.bodies->lead(b.top[i], lies(w, i));
+        }
+        if (const float spring = 0.3f + 0.45f * std::min(1.f, b.kpa); std::fabs(spring - b.springy) > 0.01f) {
+            b.springy = spring;
+            for (int i = 0; i < 2; ++i) if (b.top[i] >= 0) w.bodies->drags(b.top[i], 0, spring);
+        }
+        for (Loose& q : w.loose) if (q.on && q.v.z < 5 && fills(w, q)) { ++b.marbles; q.on = 0; w.bodies->take(q.body); }
     }
 
     // ---- sound: a valve, and what is in it

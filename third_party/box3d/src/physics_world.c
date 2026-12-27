@@ -113,6 +113,14 @@ b3World* b3GetWorldFromId( b3WorldId id )
 	return world;
 }
 
+// S88: where a world's own struct lies, which is not in what the allocator gave: a picture of a world is that memory and this
+void* s88_b3World( b3WorldId id, size_t* bytes );
+void* s88_b3World( b3WorldId id, size_t* bytes )
+{
+	*bytes = sizeof( b3World );
+	return b3GetWorldFromId( id );
+}
+
 b3World* b3GetWorld( int index )
 {
 	B3_ASSERT( 0 <= index && index < B3_MAX_WORLDS );

@@ -37,6 +37,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const Solid = root.S88TableSolid, LOOKS = {}, look = (name, l) => { LOOKS[name] = l; };
 
 // ---------------------------------------------------------------- what a look is made with
+/** which way a body of the engine's lies (a quaternion on the table: x, y, and z up), as the room has it (x, height, y) */
+const lies = (x, y, z, w) => new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * z - w * y), 2 * (x * y + w * z), 0, 2 * (x * z + w * y), 1 - 2 * (x * x + y * y), 2 * (y * z - w * x), 0, 2 * (x * y - w * z), 2 * (y * z + w * x), 1 - 2 * (x * x + z * z), 0, 0, 0, 0, 1]);
 const at = (x = 0, y = 0, z = 0) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
 const size = (x = 1, y = x, z = x) => new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
 /** about the upright (from x to z), nose up (from x to y), and over (from y to z) */
@@ -270,6 +272,11 @@ function make(room, T) {
       if (now && now.loose) for (const [from, x, y, z, r, rolled] of now.loose) {
         if (small(x, y, r * 2, z)) continue; const t = thing(from), l = t && lookOf(t.kind).loose; P.meshes = t ? { ...meshes(t.kind), ball: own.ball } : own; P.own = LOOSE; P.M = at(x - X, lift + z, y - Z);
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
+      }
+      // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
+      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r] of now.bodies) {
+        const t = thing(slot), l = t && lookOf(t.kind).body; if (!l) continue; const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r }, gave[slot]);
       }
       for (const [k, c] of cords) if (c.seen !== seen) { c.mesh.drop(); cords.delete(k); }
       return list;

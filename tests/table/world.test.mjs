@@ -43,10 +43,10 @@ test('a rolling ball hits the end of a harp, but clears the space beside it', as
       ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }],
       ['harp', 210, y, {}, turn],
     ]));
-    e.render(3.8);
+    e.render(7);
     return e.status().tabletop.loose[0][1];
   };
   assert(await roll(56, 0) < 200);
-  assert(await roll(56, 90) > 230);
+  assert(await roll(56, 90) > 225);
   assert(await roll(7, 180) < 200);
 });

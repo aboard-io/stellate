@@ -42,6 +42,7 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `stands 22 30 42` | how large it is: along the way it looks, across, and high, in centimetres |
 | `solid cylinder X Y LOW R HIGH` | what of it is in the way of the others, in centimetres from its middle, up from the floor. As many as it takes |
 | `solid box …W D HIGH`, `sphere …R`, `capsule …R LONG` | the others there are, each with X Y LOW first; `tests/table/solid.test.mjs` holds it against what is drawn |
+| `of oak`, `body NAME`, `part …`, `solid … moves` | what it is made of, and what of it moves by itself: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
 | `weighs 2400` | grams. A heavy thing shoves a light one |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
@@ -109,6 +110,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `tabletop.pour x=0 y=0 grams=20` at the start of each round. |
 | `turned(w, rev)`, `turns()` | a belt: how fast the other end goes, and how fast you do |
 | `meets(w, body)` | something loose has reached you. `true` if you have dealt with it, else it bounces off your outline |
+| `builds(w)`, `met(w, strike)` | put your bodies there; one of them met something: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
 | `struck(w, blow)`, `spot(w, me, note, at)` | a machine has hit you, and asks where a note of yours is. See [A blow](#a-blow-what-a-machine-is-to-an-instrument) |
 | `key(w, note, how)`, `held(w, down)` | the track's notes, if yours is the chosen thing |
 | `tell(numbers)` | up to twelve numbers for your picture, some twenty times a second |
@@ -124,6 +126,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.me().place(p)` | a place on the thing, on the table |
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
 | `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
+| `w.bodies` | all that falls, rolls, bounces and meets. Do not reckon any of that yourself: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |
 | `w.blow(b)`, `w.spot(note, near, at)` | you hit what stands there; where one hits it for a note |
 | `w.hit(note, how, when)` | this could be written down as a note. `when` is samples into the step |

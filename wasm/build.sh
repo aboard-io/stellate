@@ -23,7 +23,7 @@ if [ -n "$MT" ] || [ -n "$PTHREADS" ]; then
   OUT_BASE="${S88_ENGINE_DIR:-ui}/s88engine-mt"
 fi
 mkdir -p "${S88_ENGINE_DIR:-ui}"
-CFLAGS="-I$OBJ -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
+CFLAGS="-I$OBJ -Ithird_party/box3d/include -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
 # the engine's maths (src/stellate88/Maths.h): musl's, renamed s88m_*, built as CMakeLists.txt builds s88_musl_math
 MUSL=third_party/musl-math
 MFLAGS="-std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF -I$MUSL -include $MUSL/s88m_prefix.h -w"
@@ -88,8 +88,19 @@ if [ ! -f "$OBJ/yyjson.o" ] || [ "$YYJSON/yyjson.c" -nt "$OBJ/yyjson.o" ] || [ "
   STALE="$STALE yyjson"
 fi
 
+# the engine that moves what is on the Table (docs/PHYSICS.md): Box3D, as one library, and again only when a file of it is newer
+BOX=third_party/box3d
+if [ ! -f "$OBJ/box3d.o" ] || [ -n "$(find $BOX wasm/build.sh -newer "$OBJ/box3d.o" -type f 2>/dev/null | head -1)" ]; then
+  echo "compiling: box3d"
+  mkdir -p $OBJ/box3d
+  export EMC BOX OBJ THREAD_FLAGS
+  ls $BOX/src/*.c | xargs -P "${JOBS:-8}" -n1 sh -c '$EMC -std=gnu17 -O3 -msimd128 -msse2 -ffp-contract=off -DNDEBUG -w -I$BOX/include -I$BOX/src $THREAD_FLAGS -c "$1" -o "$OBJ/box3d/$(basename "$1" .c).o" || exit 255' sh
+  $EMC -r $OBJ/box3d/*.o -o "$OBJ/box3d.o"
+  STALE="$STALE box3d"
+fi
+
 OBJS=""; for n in $SRCS; do OBJS="$OBJS $OBJ/$n.o"; done
-OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o"
+OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o $OBJ/box3d.o"
 # (nothing compiled and the module newer than every object, post.js and this script: nothing to link)
 if [ -z "$STALE" ] && [ -f "${OUT_BASE}.wasm" ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/started.js wasm/memory.js wasm/build.sh -newer "${OUT_BASE}.wasm" 2>/dev/null)" ]; then
   echo "up to date"; ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"; exit 0

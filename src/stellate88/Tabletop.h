@@ -56,6 +56,7 @@ struct Report {
     int things = 0;
     float told[MOST_THINGS][MOST_TOLD] = {}, loud[MOST_THINGS] = {}, wind[MOST_THINGS][2] = {};
     float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
+    float body[MOST_BODIES][14] = {}; // the bodies that things are made of (Bodies.h): number (-1 none), slot, which of its forms (-1 a ball), x, y, z, which way it lies (x, y, z, w), how fast it goes (x, y, z), r
     float thump = 0, out = 0;
     double pos16 = 0;
     int whose = -1, many = 0;        // the first thing that has more to tell, and that (Thing::more)

@@ -2,7 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
-#include "Solid.h"
+#include "Forms.h"
 #include "../TapeWind.h"
 #include <array>
 #include <cstring>
@@ -110,6 +110,7 @@ struct Air {
 struct Ear { bool on = false; float far = 0, gain = 0, clear = 1, low = 0; };
 constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
+class Rings;
 class World {
 public:
     // ---- time
@@ -253,6 +254,7 @@ public:
         how = std::min(how, 1.f) * (1 - cloth) * (passed ? 0.5f : 1.f);
         if (passed >= 3 || how < 0.004f) return;
         thump += how;
+        if (how > jolt) { jolt = how; joltAt = { x, y, 0 }; }
         for (int i = 0; i < things; ++i) {
             if (i == from || !thing[i]) continue;
             const float d = std::sqrt((put[i].x - x) * (put[i].x - x) + (put[i].y - y) * (put[i].y - y));
@@ -400,14 +402,22 @@ public:
         return i >= 0 && thing[i] && thing[i]->spot(*this, i, note_, at);
     }
 
-    // ---- what falls: gives it away for good. False where sixteen are already loose
-    bool letGo(const Loose& b) {
-        for (Loose& q : loose) if (!q.on) { q = b; q.on = 1; q.from = self; q.still = 0; return true; }
+    // ---- the bodies of whoever's turn it is, and everyone else's (Bodies.h). A thing puts its own there in begin()
+    Bodies* bodies = nullptr;
+    // a ball, a bead or a marble that is given away: from then on it is the table's. late: samples into the step. False where sixteen are already loose
+    bool letGo(const Loose& b, float late = 0) {
+        for (Loose& q : loose) if (!q.on) {
+            const int n = bodies->ball(*this, b.r, b.grams, b.of, b.at, b.v, b.spin, late);
+            if (n < 0) return false;
+            bodies->leaves(n); bodies->drags(n, b.drag, b.bounce, b.kind);
+            q = b; q.on = 1; q.from = self; q.still = 0; q.body = n;
+            return true;
+        }
         return false;
     }
     // and takes back the one it let go
     bool takeBack(Loose& b) {
-        for (Loose& q : loose) if (q.on && q.from == self) { b = q; q.on = 0; return true; }
+        for (Loose& q : loose) if (q.on && q.from == self) { b = q; q.on = 0; bodies->take(q.body); return true; }
         return false;
     }
 
@@ -419,6 +429,10 @@ public:
     }
 
     // ---- the table's own, below here
+    bool strikes(const Strike& s, const Moving& m);                                 // what was struck is told of it: true if it says itself how that sounds
+    void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
+    Rings* rings = nullptr;
+    float jolt = 0; Vec joltAt;      // the hardest knock of this step: what lies loose near it hops
     Air air[MOST_THINGS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
     uint8_t asked[MOST_THINGS] = {}; // how many places each has listened at by now, in these samples

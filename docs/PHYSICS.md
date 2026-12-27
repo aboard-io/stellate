@@ -5,7 +5,7 @@ vibrates stays ours. The engine says who touched whom, where, how hard, how fast
 
 ## The choice: Box3D 0.1.0
 
-C17, MIT, by the author of Box2D. In `third_party/box3d`, with two lines changed ([its README](../third_party/box3d/README.md)).
+C17, MIT, by the author of Box2D. In `third_party/box3d`, with a few lines changed ([its README](../third_party/box3d/README.md)).
 
 Six scenes, the same for each engine, 500 steps a second, sizes in centimetres and grams (`tools/physics-trial`). Emscripten 7.0.4 and clang 18, one thread, no fused
 multiplying. Times are microseconds for one step in WebAssembly in node, native in brackets, on a shared Linux machine: good for comparing, not for promising.
@@ -63,6 +63,70 @@ the engine's touches drive our own models.
   back a copy of it, and the round goes on to the same bits.
 - **What rests sleeps.** Sleeping bodies cost nothing.
 - **A body's place** is told to the page as it is; the page draws it and gives back a hand, which is a spring from a point to a body. Rapier then leaves the page.
+
+## The ground: what to build against
+
+[`table/Bodies.h`](../src/stellate88/table/Bodies.h) is the whole of it; nothing else includes Box3D. [`Marbles.h`](../src/stellate88/table/Marbles.h) is the example: read it beside this.
+**A thing writes no fall, no bounce, no blow and no breakage of its own.** If the header lacks what you need, ask for it here.
+
+**1. Say what it is made of**, in `thing.spl`. The tool writes these as forms the engine has.
+
+| Line | Says |
+| --- | --- |
+| `of oak` | what its solids are made of, if one does not say otherwise |
+| `solid box … of iron` | and this one |
+| `body stair` | something of it that goes its own way, or that only its own bodies meet |
+| `part box X Y LOW W D HIGH of rosewood` | the parts of that body, after it: the four shapes of `solid`, from the body's own middle |
+| `solid … moves` | this one is not fixed: the thing leads a body in its place |
+
+**2. Put them there.** `builds(w)` is called after `begin`, for what the thing always has. What it lets go in between, it puts there in `step`.
+
+| | |
+| --- | --- |
+| `w.bodies->put(w, forms::marbles::LIST[forms::marbles::STAIR], pose, Held::LED)` | a body: `STILL`, `LED` (it goes where it is led, whatever is in its way) or `FREE`. Its number, or -1 where there is no room for more |
+| `w.bodies->ball(w, r, grams, Of::GLASS, at, v)` | a ball, reckoned finer than the rest: each of its bounces is right to a tenth of a millisecond |
+| `lead(body, pose)` | where a led one is at this step |
+| `faces(body)` | everyone meets it, in the place of a solid that `moves` |
+| `leaves(body)` | it is out of the thing it came from, whose solids stop it from now on |
+| `push`, `sends`, `take` | an impulse at a place; a speed, from now or from a blow on; away with it |
+| `of(body)` | where it is, how fast it goes, what it weighs |
+
+Keep the numbers in the thing's `Body`, so that a jump brings them back. Bodies that are on their way when a round ends go on if the thing `carries()`.
+
+**3. Be told.** `met(w, strike)` is called for every blow one of its bodies gives or takes: what the other is, which part, where, how fast, how hard (`push`), how long, and
+when, in samples of this step. Return true if the thing itself says how that sounds. If not, both are heard by what they are ([`Rings.h`](../src/stellate88/table/Rings.h)). The other one is
+told of the same blow. An instrument's own fixed solids still hear of a ball by `meets` and of the rest by `knocked`.
+
+**4. Aim.** `Bodies::reaches(from, to, secs)` is how fast a thing has to leave to be there on the beat, and `sends(strike, v)` throws it from the moment of a blow, not from the
+end of the step. A marble let go like that strikes a bar within 0.01 ms of its time.
+
+**5. Draw what is told.** The status has a row for every body that is free: `[number, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r]`. A look says `body(P, b)`, and what it draws there stands
+where the engine has it. `b.form` is the name from `thing.spl`, empty for a ball. No look reckons a path.
+
+## Materials
+
+[`table/Materials.h`](../src/stellate88/table/Materials.h) has one line for each: density, stiffness along and across the grain, hardness, strength and how easily it splits, toughness, friction, spring, how rough it is and
+what it loses. These are handbook values, rounded. Mass, bounce, slide, the length of a blow, the pitch of a chip and what breaks all follow from that line. A new material is a new line and a word in `enum Of`.
+
+## Sound
+
+A strike has an impulse and a length, which is Hertz's: stiff, small and fast is short. Each side is then heard by its own modes, from its size and its material, and a
+short blow wakes high ones that a long one does not. What lies on something is damped by it. The table is a board of oak with 48 modes. A small ball has no mode one could hear; what one hears is
+the air it pushes as it turns round. Sliding and rolling are a row of small blows, one for each bump gone over, by how rough both are. There is no noise in any of it.
+
+One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud a pressure is on the way out. It was set so that marbles on the wood are about as loud as they were.
+
+## What it does, measured
+
+`tests/table/bodies.test.mjs`, native and in WebAssembly, both to the same bits:
+
+| | |
+| --- | --- |
+| A ball dropped from 50 cm | its first four blows are at most 0.12 ms off the formula, at 44.1, 48 and 96 kHz |
+| Aimed to land after 250 ms | it lands after 249.998 |
+| 60 bricks and balls in a heap | 131 µs a step native, about 200 in WebAssembly, on a shared machine: 7 % and 10 % of a core while all of them move, nothing once they lie still |
+| Put back from a picture | goes on to the same bits |
+| Memory asked for while it plays | none |
 
 ## What breaks
 

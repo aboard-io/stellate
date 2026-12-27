@@ -1,0 +1,165 @@
+// THE ONE ROAD FROM A CONTACT TO WHAT IS HEARD (docs/PHYSICS.md, "Sound"). Two things meet (Strike): how hard, for how long and where is
+// the engine's. What sounds is what each of them is:
+//
+//   its modes   a bar, a plate or a tube of that size and that stuff has its own frequencies, and each loses what the stuff loses. The blow
+//               wakes them, the higher the less the longer it lasts: felt wakes only the low ones, steel all of them. What lies on something
+//               is damped by it, what flies is not
+//   the start   what is pushed off so quickly pushes the air: a small hard ball has no mode that anyone can hear, and this is its click
+//   the table   is a board of oak three centimetres thick, with modes of its own, and is struck by all that comes down on it
+// A slide or a roll is a row of such blows, one from every bump gone over. Nothing here is noise.
+#pragma once
+#include "World.h"
+
+namespace s88 {
+namespace tabletop {
+
+class Rings {
+    static constexpr int VOICES = 32, MODES = 8, BOARD = 48, DUE = 96, CLICKS = 24;
+    static constexpr float AIR = 0.0012f, SOUND = 34300; // grams a cubic centimetre; cm a second
+    static constexpr float LOUD = 0.012f;                // what a pressure of one dyn a square centimetre, 30 cm off, is on the way out
+    struct Voice {
+        int who = -1, many = 0; float l = 1, r = 1, loud = 0; const void* like = nullptr; bool lies = false;
+        float re[MODES] = {}, im[MODES] = {}, c[MODES] = {}, s[MODES] = {}, hz[MODES] = {}, gain[MODES] = {}; uint32_t used = 0;
+    } voice[VOICES];
+    float bre[BOARD] = {}, bim[BOARD] = {}, bc[BOARD] = {}, bs[BOARD] = {}, bhz[BOARD] = {}, bgain[BOARD] = {}, bl[BOARD] = {}, br[BOARD] = {};
+    struct Click { float at = -1, all = 1, l = 0, r = 0; } click[CLICKS];
+    struct Due { int at = -1; Strike s; int who = -1; Vec size; float grams = 0; const Material* of = nullptr; bool lies = false; int what = 0; } due[DUE];
+    Vec mic[2];
+    float sr = 48000, board = 0;
+    uint32_t used = 0;
+    int nextClick = 0, lasted = STEP;
+
+    // how much of a push that lasts so long is left at that frequency (half a sine)
+    static float left(float hz, float secs) {
+        const float x = 2 * hz * secs;
+        if (std::fabs(x - 1) < 0.02f) return 0.7854f;
+        if (x > 9) return 1 / (x * x);
+        return std::fabs(s88m::cos(1.5707963f * x) / (1 - x * x)) + 0.02f / (1 + x * x);
+    }
+    void turn(float hz, float dies, float& c, float& s) const { const float a = 6.2831853f * hz / sr, k = s88m::exp(-dies / sr); c = s88m::cos(a) * k; s = s88m::sin(a) * k; }
+    // the modes of a bar, a plate or a tube: its longest side, the next and the thinnest, cm
+    void shape(Voice& v, Vec size, const Material& m, float grams, bool lies) {
+        float l = std::max({ size.x, size.y, size.z }), t = std::min({ size.x, size.y, size.z }), w = std::max(0.1f, size.x + size.y + size.z - l - t);
+        t = std::max(0.05f, t);
+        const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bend = 1.028f * t;
+        const float thick = 1 / std::sqrt(1 + 12 * t * t / (l * l)); // (what is as thick as it is long does not bend like a bar)
+        const float hz[MODES] = { bend * speed / (l * l) * thick, 2.757f * bend * speed / (l * l) * thick, bend * wide / (w * w), 5.404f * bend * speed / (l * l) * thick,
+            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bend * speed / (l * l) * thick, 2.757f * bend * wide / (w * w), 1.35f * t / (l * w) * std::sqrt(speed * wide) };
+        v.many = 0;
+        const float area = l * w;
+        for (int i = 0; i < MODES; ++i) {
+            const float f = hz[i];
+            if (!(f > 25 && f < 0.44f * sr && f < 15000)) continue;
+            const int k = v.many++;
+            const float dies = 3.14159265f * f * m.loses * (lies ? 6.f : 1.f) + (lies ? 25.f : 3.f);
+            v.hz[k] = f; turn(f, dies, v.c[k], v.s[k]);
+            // a push of one: how fast that mode moves then, how much air it moves, and what of that is left 30 cm off
+            const float ka = 6.2831853f * f / SOUND * std::sqrt(area) * 0.5f, sheds = ka * ka / (1 + ka * ka);
+            v.gain[k] = LOUD * 4 / std::max(0.5f, grams) * AIR * area * 6.2831853f * f / (12.566371f * 30) * sheds * (i & 1 ? 0.7f : 1.f);
+        }
+    }
+    void hears(Vec at, float& l, float& r) const { l = 30 / std::max(30.f, length(at - mic[0])); r = 30 / std::max(30.f, length(at - mic[1])); }
+    void wakes(const Due& d) {
+        Voice* v = nullptr;
+        for (Voice& q : voice) if (q.who == d.who) v = &q;
+        if (!v) { v = &voice[0]; for (Voice& q : voice) if (q.who < 0) { v = &q; break; } else if (q.loud < v->loud) v = &q; *v = {}; v->who = d.who; }
+        if (v->like != d.of || v->lies != d.lies || !v->many) { shape(*v, d.size, *d.of, d.grams, d.lies); v->like = d.of; v->lies = d.lies; }
+        hears(d.s.at, v->l, v->r);
+        const uint32_t n = uint32_t(int(d.s.at.x * 8)) * 31u + uint32_t(int(d.s.at.y * 8)) * 131u + uint32_t(int(d.s.at.z * 8)) * 911u;
+        for (int k = 0; k < v->many; ++k) { // (where it is hit decides how much of each it wakes: never the same share of two)
+            const float share = World::some(n + uint32_t(k) * 977u), a = v->gain[k] * d.s.push * left(v->hz[k], d.s.secs) * (0.25f + 0.75f * share);
+            v->im[k] += share > 0.5f ? a : -a;
+            v->loud = std::max(v->loud, std::fabs(a));
+        }
+    }
+    void table(const Strike& s) {
+        for (int k = 0; k < BOARD; ++k) {
+            const float a = LOUD * bgain[k] * s.push * left(bhz[k], s.secs);
+            const int m = 1 + k % 8, n = 1 + k / 8; // (which of its swellings the place is on)
+            const float where = s88m::sin(3.14159265f * float(m) * (0.5f + s.at.x / 220)) * s88m::sin(3.14159265f * float(n) * (0.5f + s.at.y / 130));
+            bim[k] += a * where;
+            board = std::max(board, std::fabs(a));
+        }
+        hears(s.at, bl[0], br[0]);
+    }
+public:
+    void provision(double rate) {
+        sr = float(rate);
+        const Material& m = made(Of::OAK); // a top of 220 by 130, 3 cm thick, of boards that run along it, on legs
+        const float t = 3, weighs = m.dense * t * 220 * 130;
+        const float along_ = m.stiff * 1e10f * t * t * t / 12, across_ = along_ * m.across, dense = m.dense * t;
+        for (int k = 0; k < BOARD; ++k) {
+            const float a = float(1 + k % 8) / 220, b_ = float(1 + k / 8) / 130, a2 = a * a, b2 = b_ * b_;
+            const float f = 1.5707963f * std::sqrt((along_ * a2 * a2 + across_ * b2 * b2 + 2 * std::sqrt(along_ * across_) * a2 * b2 * 0.6f) / dense) * (1 + 0.04f * (World::some(uint32_t(k) * 71u) - 0.5f));
+            bhz[k] = f; turn(std::min(f, 0.44f * sr), 18 + 3.14159265f * f * 0.035f, bc[k], bs[k]);
+            const float ka = 6.2831853f * f / SOUND * 20, sheds = ka * ka / (1 + ka * ka); // (a piece of it as large as one swelling)
+            bgain[k] = 4 / weighs * AIR * 1400 * 6.2831853f * f / (12.566371f * 30) * sheds;
+        }
+        reset();
+    }
+    void reset() { for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void listens(const Vec* m) { mic[0] = m[0]; mic[1] = m[1]; }
+    // the step before is over
+    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; }
+    // what met, on the side of one that it met: who (any number of its own), how large it is, cm, what it weighs and is made of, and whether it lies on something
+    void strike(const Strike& s, int who, Vec size, float grams, Of of, bool lies) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, who, size, grams, &made(of), lies, 0 }; return; } }
+    void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, nullptr, false, 1 }; return; } }
+    // a ball, or whatever is small: the air it pushes as it is sent off
+    void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, nullptr, false, 2 }; return; } }
+    void play(float* l, float* r, int n, int into) {
+        for (int from = 0; from < n;) {
+            int to = n;
+            for (Due& d : due) if (d.at >= 0) {
+                if (d.at > into + from) { to = std::min(to, d.at - into); continue; }
+                d.at = -1;
+                if (d.what == 0) wakes(d);
+                else if (d.what == 1) table(d.s);
+                else { // (its speed changes by push / grams in so many seconds: the pressure goes as the change of that)
+                    Click& c = click[nextClick++ % CLICKS];
+                    float a, b_; hears(d.s.at, a, b_);
+                    // (the air at its far side hears of it later: what is as wide as that cannot click any shorter)
+                    const float late = 3 * s88m::pow(d.size.x * 0.2387f, 1 / 3.f) / SOUND, secs = std::max(1.3f * std::sqrt(d.s.secs * d.s.secs + late * late), 2.5f / sr);
+                    c.all = secs * sr;
+                    const float jerk = d.s.push / std::max(0.1f, d.grams) * 6.2831853f / (secs * secs);
+                    const float p = LOUD * AIR * d.size.x / (12.566371f * 30 * SOUND) * jerk;
+                    c.at = 0; c.l = p * a; c.r = p * b_;
+                }
+            }
+            const int m = to - from;
+            float y[STEP];
+            for (Voice& v : voice) if (v.who >= 0) {
+                std::fill_n(y, m, 0.f);
+                float most = 0;
+                for (int k = 0; k < v.many; ++k) {
+                    float re = v.re[k], im = v.im[k]; const float c = v.c[k], s = v.s[k];
+                    for (int i = 0; i < m; ++i) { const float q = re * c - im * s; im = re * s + im * c; re = q; y[i] += im; }
+                    World::settle(re); World::settle(im); v.re[k] = re; v.im[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
+                }
+                v.loud = most;
+                for (int i = 0; i < m; ++i) { l[from + i] += y[i] * v.l; r[from + i] += y[i] * v.r; }
+                if (most < 1e-6f) v = {};
+            }
+            if (board > 0) {
+                std::fill_n(y, m, 0.f);
+                float most = 0;
+                for (int k = 0; k < BOARD; ++k) {
+                    float re = bre[k], im = bim[k]; const float c = bc[k], s = bs[k];
+                    for (int i = 0; i < m; ++i) { const float q = re * c - im * s; im = re * s + im * c; re = q; y[i] += im; }
+                    World::settle(re); World::settle(im); bre[k] = re; bim[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
+                }
+                board = most < 1e-6f ? 0 : most;
+                for (int i = 0; i < m; ++i) { l[from + i] += y[i] * bl[0]; r[from + i] += y[i] * br[0]; }
+            }
+            for (Click& c : click) if (c.at >= 0) for (int i = 0; i < m; ++i) {
+                if (c.at >= c.all) { c.at = -1; break; }
+                const float x = s88m::sin(6.2831853f * (c.at + 0.5f) / c.all);
+                l[from + i] += c.l * x; r[from + i] += c.r * x; c.at += 1;
+            }
+            from = to;
+        }
+    }
+    bool quiet() const { if (board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
+};
+
+} // namespace tabletop
+} // namespace s88
