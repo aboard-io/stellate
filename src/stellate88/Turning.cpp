@@ -1,4 +1,5 @@
 // A setting turned by hand (Turning.h): which ones there are, and their way there.
+#include "Camshaft.h"
 #include "Furnace.h"
 #include "Turning.h"
 #include "Engine.h"
@@ -102,6 +103,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
     if (type == INS_FURNACE) return furnace::steps(q);
+    if (type == INS_CAMSHAFT) return camshaft::steps(q);
     if (type == INS_SURGICAL) return q >= 80 ? q != 88 : q % 10 == 4 || q % 10 == 9; // (a band's channel and trigger; the page's switches, not its trim)
     unsigned m = 0;
     switch (type) {

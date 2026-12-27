@@ -107,7 +107,7 @@ struct Fx final : Unit {
     bool hisses() const {
         switch (slot.type) {
         case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
-        case INS_FURNACE: return false; // (its noise follows the sound)
+        case INS_FURNACE: case INS_CAMSHAFT: return false; // (its noise follows the sound)
         default: return slot.type > INS_POST;
         }
     }
@@ -132,7 +132,7 @@ int modeOf(int type, const Json& config) {
 }
 InsertSlot slotOf(int type, const Json& config, const float* set) {
     InsertSlot s; s.type = type; s.mode = modeOf(type, config);
-    if (type == INS_FURNACE) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
+    if (type == INS_FURNACE || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
     std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }
