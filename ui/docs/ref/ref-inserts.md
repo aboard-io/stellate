@@ -1900,7 +1900,7 @@ Table: Controls of MORTAR
 | **DAMP** | 0 to 100 | 0 | Takes the edge off harsh hats, by up to 10 dB at 10 kHz. |
 | **UNDER** | 0 to 100 | 0 | A low note under every kick, as loud as this much of it, to 150 percent. A bass note can wake it too. |
 | **NOTE** | 0 to 100 | 38 | The note it falls to, from C1 to C3. |
-| **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. The picture names the note that sounds. Off at 0, on at 100. |
+| **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. Note then says both, the one you chose and the one that sounds. Off at 0, on at 100. |
 | **RING** | 0 to 100 | 50 | How long the note rings, from 40 ms to 4 s. It is 60 dB down by then. |
 | **GLUE** | 0 to 100 | 100 | A light compressor over all of it. Off at 0, on at 100. |
 | **THRESHOLD** | 0 to 100 | 60 | The level where the glue takes hold, from −40 to 0 dB. |
