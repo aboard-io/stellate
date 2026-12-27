@@ -319,7 +319,7 @@ interface S88EditsApi {
   sectionBars(s: Song, k: number, bars: number): Op[];
   copySection(s: Song, k: number): Op[];
   copyCell(s: Song, k: number, t: number): Op[];
-  ghostSection(s: Song, k: number): Op[];
+  ghostSection(s: Song, k: number, at?: number): Op[];
   unlinkSection(s: Song, k: number): Op[];
   setCell(s: Song, k: number, t: number, p: number, alone?: boolean): Op[];
   setCellPad(s: Song, k: number, t: number, pad: number, alone?: boolean): Op[];

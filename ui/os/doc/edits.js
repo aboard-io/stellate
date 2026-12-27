@@ -507,12 +507,14 @@ E.removeSection = (s, k) => [O.remove(['sections'], k)];
 E.moveSection = (s, k, to) => to === k || to < 0 || to >= s.sections.length ? [] : [O.move(['sections'], k, 1, to)];
 E.sectionBars = (s, k, bars) => s.sections[k].bars === bars ? [] : [O.set(['sections', k, 'bars'], bars)];
 /** the same part once more, as the part AT (after itself, unless it is said) */
-E.ghostSection = (s, k, at = k + 1) => [O.insert(['sections'], at, clone(s.sections[k]))];
+E.ghostSection = (s, k, at = k + 1) => [madeOf(k, O.insert(['sections'], at, clone(s.sections[k])))];
+/** (which part it was made of, for the lines that go with it: score-follow.js) @param {number} k @param {any} op @returns {Op} */
+const madeOf = (k, op) => ({ ...op, of: k });
 E.copySection = (s, k) => {
   const sc = E.sceneOf(s, k);
   if (!sc || !E.sceneRoom(s) || s.sections.length >= 512) return [];
   const copy = Object.assign(clone(sc), { id: newId(s), name: NM().copyName(s, sc.name), color: 't' + (s.scenes.length % 8) });
-  return [O.insert(['scenes'], s.scenes.length, copy), O.insert(['sections'], k + 1, Object.assign(clone(s.sections[k]), { scene: copy.id }))];
+  return [O.insert(['scenes'], s.scenes.length, copy), madeOf(k, O.insert(['sections'], k + 1, Object.assign(clone(s.sections[k]), { scene: copy.id })))];
 };
 // A private pattern for this occurrence, even when the first occurrence has repeats.
 E.copyCell = (s, k, t) => {

@@ -1,7 +1,7 @@
 // AUTOMATION, REHEARSED: a filter opens over the eight bars of a verse, then it is drawn again as something else, then the second
 // verse has it too. The hand goes the shortest way that the page has. node tools/compose/automation.cjs    VERBOSE=1 WIDE=390
 'use strict';
-const { rehearse } = require('./song-jobs.cjs'), { given } = require('./arrange.cjs');
+const { rehearse } = require('./song-jobs.cjs'), { given, move } = require('./arrange.cjs');
 const SONG = [['INTRO', 8, 'DK'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL'], ['VERSE', 8, 'DBK'], ['CHORUS', 8, 'DBKL']], T = 2;
 const lineOf = (d, param = 'cutoff') => (d.song().automation || []).find(l => l.target.track === T && l.target.param === param);
 let AU = null;
@@ -49,6 +49,12 @@ const open = d => {
       point(d, id, AGAIN[0] - 0.25, 0.85);
       for (const [bar, v] of bumps) point(d, id, bar + by, v);
       return near(lineOf(d), { ...Object.fromEntries(bumps), 17: 0.85, 23: 0.85, ...Object.fromEntries(bumps.map(([b, v]) => [b + by, v])), 39: 0.85 });
+    }],
+    // the first verse opens the song, and what the filter does in it goes along
+    ['the verse goes first', () => {
+      move(d, 1, 0);
+      const l = lineOf(d), in1 = Object.fromEntries(bumps.slice(0, -1).map(([b, v]) => [b - 8, v]));
+      return near(l, { ...in1, 9: 0.15, 15: 0.15, 17: 0.85, 23: 0.85, ...Object.fromEntries(bumps.map(([b, v]) => [b + 16, v])) });
     }],
   ];
 };
