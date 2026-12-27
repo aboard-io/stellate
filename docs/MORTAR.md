@@ -22,9 +22,9 @@ Devices, Effects, Dynamics.
 | --- | --- | --- |
 | Drive | Kind, Drive | Valve, Tape or Clip, at four times the rate, averaged between samples (`Shaper.h`). What comes out is as loud as usual drums went in |
 | Punch | Attack, Sustain | Followers compared in dB, so no threshold: a quiet hit is shaped as a loud one |
-| Top | Crunch, Damp | Crunch bends only the middle and the top. Damp is a gentle shelf at 5 kHz |
+| Top | Crunch, Damp | Crunch bends only the middle and the top. Damp is a gentle shelf at 5 kHz: all of it is 13 dB off at 12 kHz |
 | Low note | Under, Note, In key, Ring | Woken by a kick, below |
-| Glue | Glue, Hold | 2.5:1 with a soft knee. It does not hear under 90 Hz, so the low note does not pump it |
+| Glue | Glue, Hold | 2.5:1 with a soft knee, 27 ms to take hold. It hears the kit before the low note is added, and little under 90 Hz. It makes up 6 dB at most |
 | End | Out, Mix | A clip that starts at 0.7 and never passes 0 dB. The dry sound waits as long as the wet one |
 
 ## How it tells a kick from a bass
@@ -33,22 +33,35 @@ A kick's pitch falls: each half turn of its wave is longer than the one before. 
 two lengths.
 
 1. It listens from 25 to 150 Hz. When that jumps to 1.5 times what it lately was, it starts to measure.
-2. It measures up to eight half turns, for 75 ms at most. They must grow one after the other, or fall at once to where they stay.
+2. It measures the last eight half turns, for 75 ms at most, and begins again when a hit twice as high comes meanwhile. They must grow one after the other, or fall at once to where they stay.
 3. The low band must be at least a quarter of the whole sound, and its turn 22 to 135 Hz. That leaves out snares and most toms.
 4. The first sound after silence, with an edge, may pass on less. If it is still as loud 0.12 s later and has not fallen, it was a
    bass, and the note lets go.
 
-The note starts at the pitch and the phase the kick has just then, and slides to its own in 22 ms. It is as loud as that kick's low
-end, times Under. Ring ends it: at that time there is none left.
+The next kick may come 60 ms after the start of the last.
+
+## How the note stays with the kick
+
+It starts at the pitch and the phase the kick has just then, as loud as that kick's low end, times Under. Ring ends it: at that time
+there is none left.
+
+1. **While the kick's low end is there, the note turns with it.** Its pitch and phase are put right each time the kick's low end goes
+   through nothing, so on a long kick it is not yet at Note.
+2. **When the note is the higher of the two,** the kick steps aside under 150 Hz and the note slides to its own pitch in 22 ms.
+3. **When a drum of several tones comes back half a turn round,** the note steps back in 2 ms, turns, and returns.
+4. **When what is there does not die away,** it is no kick, and the note no longer follows it.
 
 ## Measured
 
 | The detector | Found | Woken wrongly |
 | --- | --- | --- |
-| Beats on our kits | 202 of 216 kicks, about 26 ms after they start | 3 |
-| Pads alone | 95 of 99 kicks | 43 of 1056 others, nearly all a hand drum or world kit's bass drum; 29 of 171 toms |
-| 44 basses alone, about 528 notes | | 63. 32 are first notes out of silence, and 20 of those let go |
-| Kits under a loud bass | 162 of 315 kicks | 11 |
+| Beats on our kits | 204 of 216 kicks, about 26 ms after they start | 3 |
+| Pads alone | 98 of 99 kicks | 60 of 1056 others, nearly all a hand drum or world kit's bass drum; 36 of 171 toms |
+| 44 basses alone, about 528 notes | | 61, most of them first notes out of silence. 17 let go |
+| Kits under a loud bass | 167 of 315 kicks | 14 |
+| Six kicks 80, 120 or 160 ms apart | All, and none let go | |
+| A kick 20 to 65 ms after a thump that is none | 35 of 36 | |
+| A 55 Hz tone cut in, 24 phases | | 8, let go after 0.12 s |
 
 So on a whole mix it leaves the bass alone and misses about half of the kicks. It belongs on the kit.
 
@@ -56,22 +69,25 @@ So on a whole mix it leaves the bass alone and misses about half of the kicks. I
 | --- | --- |
 | Off, or Mix 0 | The sound bit for bit |
 | Late | 4 samples (3.75) at 44.1 and 48 kHz, 2 (2.13) at 96. The engine makes up for it |
-| The low note | 0 cents off, in phase with the kick, silent before it and after Ring |
-| Drive, any kind and amount, six kits | -0.4 to 0.1 LU on average. One kit: about 1 at 12 dB, up to 3 at 36 dB |
-| Crunch, all of it | -0.1 LU on average, one kit -1.4 to 0.9 |
-| Attack 12 dB up or down | 5.0 and -2.6 LU: punch is not held |
-| Sustain 24 dB up or down | 4.3 and -2.0 LU |
+| The low note | 6 cents off at most once it is free, silent before its kick and after Ring |
+| The low end with the note, against the kick alone: 2592 pairs of a falling sine and a note | Never more than 0.5 dB less |
+| The same, 12 of our kits' kicks, two notes at Under 50 | Ten never more than 1 dB less. Two drums whose own tones beat (room, standard): down to 5.6 dB less for about 20 ms, 4 to 10 dB under their top |
+| The glue, with the note and without | 0.00 dB apart |
+| Drive, any kind and amount, six kits | -0.7 to 0 LU on average. One kit: about 1 at 12 dB, up to 4 at 36 dB |
+| Crunch, all of it | 0.3 LU on average, one kit up to 0.5 |
+| Attack 12 dB up or down | 5.6 and -3.1 LU: punch is not held |
+| Sustain 24 dB up or down | 4.3 and -1.6 LU |
 | Folded sound: valve, tape, clip | -97, -92, -71 dB |
 | 230 random settings at 44.1, 48 and 96 kHz | Never over 0 dB, no bad number |
-| The 16 presets on two kits | Within 1.2 LU of the dry kit |
+| The 16 presets on two kits | Within 1.3 LU of the dry kit |
 | A hit on the page against the engine's | Within 2.3 dB, 70 places on ten settings (`tests/fixtures/mortar-hits.json`, from `mortar_lab hits`) |
 | Settings turned, 60 steps a second (`tools/turns.mjs`) | The steps are 47 dB or more under the sound. Out: 34, as the mix's gain (36) |
 
 | Nanoseconds a stereo sample, one core | MORTAR | FURNACE |
 | --- | ---: | ---: |
-| Nothing on | 60 to 66 | 61 to 69 |
-| As it starts | 95 to 105 | 152 to 198 |
-| Everything on | 162 to 178 | 250 to 430, three stages and a loop |
+| Nothing on | 44 to 82 | 57 to 74 |
+| As it starts | 82 to 114 | 152 to 188 |
+| Everything on | 152 to 185 | 324 to 412, three stages and a loop |
 
 So it is under half of the dearest FURNACE, but about 0.6 of one as it starts: more than was asked. Going up to four times the rate
 and back is most of that. It is priced at 400, against 480.

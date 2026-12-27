@@ -1886,7 +1886,7 @@ See also: [`insert.param`](cmd-insert.md#insert-param).
 
 ## MORTAR
 
-For a whole kit or a drum bus. The picture is one hit: grey as it came in, coloured as it goes out, with the low note under it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. Only a kick wakes the low note: a snare, a tom or a bass guitar does not. Drive and Crunch hold the loudness, so more is not simply louder.
+For a whole kit or a drum bus. The picture is one hit: grey as it came in, coloured as it goes out, with the low note under it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. The low note waits for a kick, whose pitch falls. A snare does not wake it, but a low tom can. Drive and Crunch hold the loudness, so more is not simply louder.
 
 Table: Controls of MORTAR
 

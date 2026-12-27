@@ -25,7 +25,7 @@ function driven(kind, db) {
 /** V: the settings in their units, by id. Gives { in, out }, each against the loudest of what came in */
 function hit(v) {
   const out = new Float32Array(STEPS), drive = driven(v.KIND, v.DRIVE);
-  const fall = 1 - Math.exp(-DT / 0.018), slow = 1 - Math.exp(-DT / 0.4), up = 1 - Math.exp(-DT / 0.012), back = 1 - Math.exp(-DT / 0.14), hold = 18;
+  const fall = 1 - Math.exp(-DT / 0.018), slow = 1 - Math.exp(-DT / 0.4), up = 1 - Math.exp(-DT / 0.027), back = 1 - Math.exp(-DT / 0.14), hold = 18;
   const down = o => (o < -4 ? 0 : o > 4 ? -0.6 * o : -0.6 * (o + 4) * (o + 4) / 16);
   let e1 = 0, e2 = 0, e3 = 0, wait = 0, gr = 0;
   for (let i = 0; i < STEPS; ++i) {
@@ -35,7 +35,7 @@ function hit(v) {
     const tail = clamp(db((e3 + eps) / (e1 + eps)), 0, v.SUSTAIN < 0 ? 36 : 24);
     const punch = v.ATTACK * (1 - Math.exp(-Math.max(0, Math.log((e1 + eps) / (e2 + eps))) / 0.7)) + v.SUSTAIN / 24 * tail;
     let y = drive(a) * gain(punch);
-    if (v.GLUE) { const want = down(db(y) - v.HOLD); gr += (want - gr) * (want < gr ? up : back); y *= gain(gr - down(-18 - v.HOLD)); }
+    if (v.GLUE) { const want = down(db(y) - v.HOLD); gr += (want - gr) * (want < gr ? up : back); y *= gain(gr - Math.max(-6, down(-18 - v.HOLD))); }
     out[i] = y * gain(v.OUTPUT) / LOUDEST;
   }
   return out;
@@ -56,15 +56,15 @@ function shape(face) {
     if (n.id === 'UNDER') return X.knobAt(s, r + dy / under * FULL * 100);
     return X.knobAt(s, r - dy / up * (HIGH - LOW));
   };
-  // ---- what is heard: from the start of a hit on, and past there the hit before
+  // ---- what is heard: from the start of a hit on
   const STEP = 64 / ((root.S88?.sampleRate?.() || 0) || 48000);
-  let now = null, was = null, slow = -90, top = -60, clock = -1e9;
+  let now = null, slow = -90, top = -60, clock = -1e9;
   function hear(kind, d) {
     if (kind !== 'level') return;
-    if (d.at < clock - 0.5) { now = was = null; } clock = d.at;
+    if (d.at < clock - 0.5) { now = null; } clock = d.at;
     for (let i = 0; i < d.in.length; ++i) {
       const v = d.in[i];
-      if (v > slow + 8 && v > top - 14 && v > -70 && (!now || now.in.length * STEP > 0.05)) { if (now) was = now; now = { in: [], out: [], key: [] }; }
+      if (v > slow + 8 && v > top - 14 && v > -70 && (!now || now.in.length * STEP > 0.05)) now = { in: [], out: [], key: [] };
       slow = v > slow ? slow + (v - slow) * 0.06 : Math.max(-90, slow - 0.12); top = Math.max(v, top - 0.004, -60);
       if (now && now.in.length * STEP < LONG) { now.in.push(v); now.out.push(d.out[i]); now.key.push(d.key ? d.key[i] : -200); }
     }
@@ -82,20 +82,15 @@ function shape(face) {
     // the note: a lobe for each half of a turn, while there is room to draw one
     const hz = 440 * Math.pow(2, (v.NOTE - 69) / 12), level = v.UNDER / 100, tone = t => { const a = level * rings(t, v.RING), wide = W / far / (t + SOON) / (2 * hz); const drawn = clamp((wide - 3) / 6, 0, 1); return ty(a * (1 - drawn * (1 - Math.abs(Math.sin(2 * Math.PI * hz * t))))); };
     const fine = Array.from({ length: Math.round(W * 2) + 1 }, (_, i) => time(i / (W * 2))), low = level > 0 && fine.map(t => [px(t), tone(t)]);
-    const live = (word === 'live' || word === 'test') && now;
+    const live = (word === 'live' || word === 'test') && now?.in.length;
     if (live) {
-      const full = now.in.length * STEP;
-      for (const [r, from, to] of [[was, full, LONG], [now, 0, full]]) if (r) {
-        const col = Array.from({ length: Math.round(W) + 1 }, () => null);
-        for (let i = Math.floor(from / STEP); i < r.in.length; ++i) { const c = Math.round(at01(i * STEP) * W), z = col[c] ||= [-200, -200, -200]; z[0] = Math.max(z[0], r.in[i]); z[1] = Math.max(z[1], r.out[i]); z[2] = Math.max(z[2], r.key[i]); }
-        // (soon after a hit a point is wider than a column: the line goes straight to the next)
-        const pts = []; col.forEach((z, c) => { if (z) pts.push([left + c, z]); });
-        if (pts.length < 2) continue;
-        const of1 = j => pts.map(([x, z]) => [x, py(z[j] - top)]), lobes = pts.map(([x, z]) => [x, ty(gain(z[2] - top))]), low = lobes.some(z => z[1] > base + 1);
-        const shape = z => line(z) + `V${f1(base)}H${f1(z[0][0])}Z`, parts = draw('fs-came', shape(of1(0))) + draw('fs-in', line(of1(0))) + draw('fs-does', shape(of1(1))) + draw('fs-out', line(of1(1))) + (low ? draw('fs-does strong', shape(lobes)) + draw('fs-out thin', line(lobes)) : '');
-        out.push(r === was ? `<g opacity=".3">${parts}</g>` : parts);
-      }
-      out.push(draw('fs-rule', line(made))); if (low) out.push(draw('fs-rule', line(ts.map(t => [px(t), ty(level * rings(t, v.RING))]))));
+      const cols = Array.from({ length: Math.round(W) + 1 }, () => null);
+      for (let i = 0; i < now.in.length; ++i) { const c = Math.round(at01(i * STEP) * W), z = cols[c] ||= [-200, -200, -200]; z[0] = Math.max(z[0], now.in[i]); z[1] = Math.max(z[1], now.out[i]); z[2] = Math.max(z[2], now.key[i]); }
+      // (soon after a hit a point is wider than a column: the line goes straight to the next)
+      const pts = []; cols.forEach((z, c) => { if (z) pts.push([left + c, z]); });
+      const of1 = j => pts.map(([x, z]) => [x, py(z[j] - top)]), lobes = pts.map(([x, z]) => [x, ty(gain(z[2] - top))]), shape = z => line(z) + `V${f1(base)}H${f1(z[0][0])}Z`;
+      out.push(draw('fs-came', shape(of1(0))), draw('fs-in', line(of1(0))), draw('fs-does', shape(of1(1))), draw('fs-out', line(of1(1))));
+      if (lobes.some(z => z[1] > base + 1)) out.push(draw('fs-does strong', shape(lobes)), draw('fs-out thin', line(lobes)));
     } else {
       out.push(draw('fs-came', shut(grey)), draw('fs-in', line(grey)), draw('fs-does', shut(made)), draw('fs-out', line(made)));
       if (low) out.push(draw('fs-does strong', shut(low)), draw('fs-out thin', line(low)));
@@ -107,9 +102,11 @@ function shape(face) {
       if (n.id === 'UNDER') at[n.role + n.k] = [px(0.034), Math.max(base + 16, ty(level * rings(0.034, v.RING)))];
       if (n.id === 'RING' && level > 0) at[n.role + n.k] = [px(v.RING), base + 16];
     }
+    // each is named where it is held, on the side with room
+    for (const n of handles) { const p = at[n.role + n.k]; if (p) { const end = p[0] > left + W - 90; out.push(`<text class="mo-name" x="${f1(p[0] + (end ? -15 : 15))}" y="${f1(p[1] + 5)}"${end ? ' text-anchor="end"' : ''}>${sheet.params[n.k].label}</text>`); } }
     return { html: out.join(''), at, text: '', word: live ? word : 'settings' };
   }
-  return { handles, hear, look, kinds: ['level'], reset() { now = was = null; clock = -1e9; slow = -90; top = -60; } };
+  return { handles, hear, look, kinds: ['level'], reset() { now = null; clock = -1e9; slow = -90; top = -60; } };
 }
 
 function board({ sheet, h, control, shown }) {

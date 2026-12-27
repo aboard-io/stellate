@@ -259,5 +259,8 @@
 /* (its three words say what Kind is; on a phone it has a row, and its name) */
 .mo-parts > :first-child .pick .ff-name span { display: none }
 @media (max-width: 720px) { .ff:has(.mo-parts) .ff-main { padding-inline: 12px } .ff:has(.mo-parts) .ff-pic { height: 330px } .mo-parts section { grid-column: 1 / -1 } .mo-set { column-gap: 3px } .mo-set .ff-c { font-size: 14px }
-  .mo-parts > :nth-child(-n+2) .ff-c { grid-column: 1 / -1 } .mo-parts > :first-child .pick .ff-name span { display: inline } }
-@container face (max-height: 520px) and (min-width: 720px) { .ff:has(.mo-parts) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .mo-parts { margin-top: 0; grid-template-columns: 1fr } .mo-parts section { grid-column: 1 } }
+  /* (the low note's stand under its picture) */
+  .mo-parts > :nth-child(4) { order: -1 } .mo-parts > :nth-child(-n+2) .ff-c { grid-column: 1 / -1 } .mo-parts > :first-child .pick .ff-name span { display: inline } }
+@container face (max-height: 520px) and (min-width: 720px) { .ff:has(.mo-parts) .ff-main > .ff-pic { height: calc(100cqh - 80px) } .mo-parts { margin-top: 0; grid-template-columns: 1fr; gap: 4px }
+  /* (a part's name stands before its row, so that Out and Mix are in sight) */
+  .mo-parts section { grid-column: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 6px } .mo-parts h3 { margin: 0; line-height: 36px } .mo-set { gap: 4px 6px } }

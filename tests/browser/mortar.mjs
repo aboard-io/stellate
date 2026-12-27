@@ -45,6 +45,12 @@ try {
     assert.deepEqual(await p.locator('.fs-mortar .fs-art *').evaluateAll((es, blue) => es.filter(e => [getComputedStyle(e).fill, getComputedStyle(e).stroke].includes(blue)).length, blue), 0); assert.match(blue, /29, 91, 255/);
     // what the engine says, drawn: in, out, and the note under them; and the settings alone when it says nothing
     await p.locator('.ff .fs-mortar[data-word="live"]').waitFor(); await p.waitForTimeout(900);
+    // live, the picture is the hit alone: none that is only reckoned, and none before it. Each dot has its name
+    assert.equal(await p.locator('.ff .fs-mortar .fs-rule').count(), 0); assert.equal(await p.locator('.ff .fs-mortar .fs-in').count(), 1);
+    assert.deepEqual((await p.locator('.ff .fs-mortar .mo-name').allTextContents()).sort(), ['Attack', 'Ring', 'Sustain', 'Under']);
+    // a desk shows every setting at once; on a phone the low note's are the first under the picture
+    const tops = await p.locator('.mo-parts section').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.getBoundingClientRect().top, e.getBoundingClientRect().bottom]));
+    if (touch) assert.equal([...tops].sort((a, b) => a[1] - b[1])[0][0], 'Low note'); else assert(tops.every(z => z[2] <= size.height), JSON.stringify(tops));
     assert(await p.locator('.fs-mortar .fs-in').count() >= 1 && await p.locator('.fs-mortar .fs-does.strong').count() >= 1);
     if (process.env.PICTURES) { await preset('Rumble under techno'); await p.mouse.move(5, 5); await p.evaluate(() => document.activeElement?.blur()); await p.waitForTimeout(1500); await p.screenshot({ path: `${process.env.PICTURES}/mortar-${name}.jpg`, quality: 60, type: 'jpeg' }); }
     await p.evaluate(() => { window.dead = true; }); await p.locator('.ff .fs-mortar[data-word="settings"]').waitFor();

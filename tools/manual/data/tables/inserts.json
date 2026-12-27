@@ -914,7 +914,7 @@
    ]
   },
   "MORTAR": {
-   "about": "For a whole kit or a drum bus. The picture is one hit: grey as it came in, coloured as it goes out, with the low note under it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. Only a kick wakes the low note: a snare, a tom or a bass guitar does not. Drive and Crunch hold the loudness, so more is not simply louder.",
+   "about": "For a whole kit or a drum bus. The picture is one hit: grey as it came in, coloured as it goes out, with the low note under it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. The low note waits for a kick, whose pitch falls. A snare does not wake it, but a low tom can. Drive and Crunch hold the loudness, so more is not simply louder.",
    "params": {
     "KIND": "What bends the sound, from soft to hard. Valve, Tape or Clip at 0, 50 or 100.",
     "DRIVE": "How hard the kit goes in, to 36 dB. It comes out as loud as before.",

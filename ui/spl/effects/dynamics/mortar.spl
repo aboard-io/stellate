@@ -57,20 +57,20 @@ effect "MORTAR"
   # (the picture gives the end of the note, RING, a handle too)
   live level hits
 
-  preset "Nobody notices" { DRIVE: "3dB", ATTACK: "0dB", HOLD: "-18dB", OUTPUT: "0.4dB" }
-  preset "Glue and warmth" { KIND: "Tape", DRIVE: "7dB", ATTACK: "1dB", SUSTAIN: "1dB", DAMP: "2dB", HOLD: "-22dB" }
-  preset "Snap it forward" { DRIVE: "3dB", ATTACK: "7dB", SUSTAIN: "-4dB", HOLD: "-14dB", OUTPUT: "-1.2dB" }
+  preset "Nobody notices" { DRIVE: "3dB", ATTACK: "0dB", HOLD: "-10dB", OUTPUT: "0dB" }
+  preset "Glue and warmth" { KIND: "Tape", DRIVE: "7dB", ATTACK: "1dB", SUSTAIN: "1dB", DAMP: "1dB", HOLD: "-18dB" }
+  preset "Snap it forward" { DRIVE: "3dB", ATTACK: "7dB", SUSTAIN: "-4dB", HOLD: "-12dB", OUTPUT: "-2.2dB" }
   preset "Dry the room" { DRIVE: "3dB", ATTACK: "-3dB", SUSTAIN: "-18dB", GLUE: "Off", OUTPUT: "2.2dB" }
-  preset "Open the room" { KIND: "Tape", DRIVE: "5dB", ATTACK: "-1dB", SUSTAIN: "13dB", HOLD: "-24dB", OUTPUT: "-1.4dB" }
-  preset "Dusty break" { KIND: "Tape", DRIVE: "12dB", ATTACK: "-1dB", SUSTAIN: "4dB", CRUNCH: "28%", DAMP: "15dB", HOLD: "-22dB", OUTPUT: "0.4dB" }
-  preset "Boom bap" { KIND: "Tape", DRIVE: "8dB", ATTACK: "5dB", SUSTAIN: "-8dB", CRUNCH: "35%", DAMP: "3dB", UNDER: "65%", NOTE: 33, RING: "0.25s", HOLD: "-18dB", OUTPUT: "0.3dB" }
-  preset "Trap low end" { KIND: "Clip", DRIVE: "4dB", ATTACK: "3dB", SUSTAIN: "-4dB", UNDER: "110%", NOTE: 29, KEY: "On", RING: "1.6s", GLUE: "Off", OUTPUT: "-2.7dB" }
-  preset "Rumble under techno" { KIND: "Clip", DRIVE: "9dB", ATTACK: "2dB", SUSTAIN: "5dB", DAMP: "2dB", UNDER: "140%", NOTE: 31, RING: "0.5s", HOLD: "-24dB", OUTPUT: "-1.8dB" }
-  preset "Weight for house" { DRIVE: "5dB", ATTACK: "0dB", SUSTAIN: "0dB", UNDER: "130%", NOTE: 33, KEY: "On", RING: "0.3s", HOLD: "-18dB", OUTPUT: "-0.3dB" }
-  preset "Garage band" { KIND: "Clip", DRIVE: "13dB", ATTACK: "1dB", SUSTAIN: "8dB", CRUNCH: "30%", HOLD: "-26dB", OUTPUT: "-1.5dB" }
-  preset "Tame the hats" { DRIVE: "2dB", ATTACK: "-2dB", DAMP: "18dB", GLUE: "Off", OUTPUT: "1.3dB" }
-  preset "Grit on top" { DRIVE: "0dB", ATTACK: "2dB", CRUNCH: "90%", GLUE: "Off" }
-  preset "Tight machine" { KIND: "Clip", DRIVE: "6dB", ATTACK: "8dB", SUSTAIN: "-22dB", CRUNCH: "25%", UNDER: "60%", NOTE: 36, RING: "0.12s", HOLD: "-16dB", OUTPUT: "-0.3dB" }
-  preset "Behind the band" { KIND: "Tape", DRIVE: "4dB", ATTACK: "-10dB", SUSTAIN: "5dB", DAMP: "10dB", HOLD: "-20dB", OUTPUT: "1.9dB" }
-  preset "Blown speaker" { KIND: "Clip", DRIVE: "18dB", ATTACK: "-3dB", SUSTAIN: "3dB", CRUNCH: "70%", DAMP: "14dB", HOLD: "-26dB", OUTPUT: "-0.3dB" }
+  preset "Open the room" { KIND: "Tape", DRIVE: "5dB", ATTACK: "-1dB", SUSTAIN: "13dB", HOLD: "-20dB", OUTPUT: "-1.4dB" }
+  preset "Dusty break" { KIND: "Tape", DRIVE: "12dB", ATTACK: "-1dB", SUSTAIN: "4dB", CRUNCH: "25%", DAMP: "8dB", HOLD: "-18dB", OUTPUT: "0.4dB" }
+  preset "Boom bap" { KIND: "Tape", DRIVE: "8dB", ATTACK: "5dB", SUSTAIN: "-8dB", CRUNCH: "35%", DAMP: "2dB", UNDER: "55%", NOTE: 33, RING: "0.25s", HOLD: "-16dB", OUTPUT: "-1dB" }
+  preset "Trap low end" { KIND: "Clip", DRIVE: "4dB", ATTACK: "3dB", SUSTAIN: "-4dB", UNDER: "75%", NOTE: 29, KEY: "On", RING: "1s", GLUE: "Off", OUTPUT: "-2.2dB" }
+  preset "Rumble under techno" { KIND: "Clip", DRIVE: "9dB", ATTACK: "2dB", SUSTAIN: "5dB", DAMP: "1dB", UNDER: "80%", NOTE: 31, RING: "0.5s", HOLD: "-20dB", OUTPUT: "-1.8dB" }
+  preset "Weight for house" { DRIVE: "5dB", ATTACK: "0dB", SUSTAIN: "0dB", UNDER: "50%", NOTE: 33, KEY: "On", RING: "0.3s", HOLD: "-16dB", OUTPUT: "-0.3dB" }
+  preset "Garage band" { KIND: "Clip", DRIVE: "13dB", ATTACK: "1dB", SUSTAIN: "8dB", CRUNCH: "30%", HOLD: "-20dB", OUTPUT: "-1.5dB" }
+  preset "Tame the hats" { DRIVE: "2dB", ATTACK: "-2dB", DAMP: "10dB", GLUE: "Off", OUTPUT: "1.3dB" }
+  preset "Grit on top" { DRIVE: "0dB", ATTACK: "2dB", CRUNCH: "80%", GLUE: "Off", OUTPUT: "-0.8dB" }
+  preset "Tight machine" { KIND: "Clip", DRIVE: "6dB", ATTACK: "8dB", SUSTAIN: "-22dB", CRUNCH: "25%", UNDER: "50%", NOTE: 36, RING: "0.12s", HOLD: "-15dB", OUTPUT: "-1dB" }
+  preset "Behind the band" { KIND: "Tape", DRIVE: "4dB", ATTACK: "-10dB", SUSTAIN: "5dB", DAMP: "5dB", HOLD: "-18dB", OUTPUT: "1.9dB" }
+  preset "Blown speaker" { KIND: "Clip", DRIVE: "18dB", ATTACK: "-3dB", SUSTAIN: "3dB", CRUNCH: "60%", DAMP: "7dB", HOLD: "-20dB", OUTPUT: "0.8dB" }
 end

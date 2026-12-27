@@ -135,6 +135,8 @@ bool Kick::run(double x) {
         if (!asking && over > 1.5 && e1 > 1e-3 && after > 0.06) { asking = true; armed = false; jump = snap = full = peak = since = longest = 0; many = -1; slid = 0; }
         if (asking) {
             since += 1;
+            // (what it measures was nothing much, and here is a hit twice as high: it begins again with this one)
+            if (many > 0 && since > 18e-3 * sr && a > 2 * *std::max_element(loud, loud + many)) { jump = over; snap = top; full = peak = since = longest = 0; many = -1; slid = 0; }
             const double ms = since * 1000 / sr;
             if (ms < 20) { jump = std::max(jump, over); snap = std::max(snap, top); }
             peak = std::max(peak, a); full = std::max(full, std::fabs(x));
