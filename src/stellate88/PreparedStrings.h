@@ -54,7 +54,7 @@ public:
     void strike(int key, float speed, float stays = 0); // 0..1, how hard a key is played. stays: something hit it, and it is down for so many seconds
     void press(int key, float seconds);        // a key put down without a sound, and held so long
     void dampers(int key, float from, float to); // which part of its string a damper covers, as shares of its length
-    void slack(float how) { loose = how; }     // it hangs out of square: so much of every damper's weight is off its string
+    void slack(float how) { if (how >= 0) loose = how < 1 ? how : 1; }     // it hangs out of square: so much of every damper's weight is off its string
     // which keys are held (a bit each, by note), how far the pedal is down, and whether the middle one is: it keeps up the dampers that were up as it went down
     void keys(const uint32_t* down, float pedal, bool keeps = false);
     // a hammer that is not the piano's: a ball of so many grams falling at so many metres a second
@@ -65,7 +65,7 @@ public:
     void finger(int which, int key, float at, float press); // press 0 takes it away. It may move along
     // what the hammers are covered with, where it is not felt: how many times as hard, force goes as the dent to which power, and how much of a blow it keeps
     struct Cover { double hard = 1, power = 0, keeps = 1; } cover;
-    void action(float hard, float over) { felt = hard; shift = over; } // the hammers' felt, 0..1, 0.5 as built; and how far the soft pedal has moved them over, to the right: off the left string of each three
+    void action(float hard, float over) { if (hard >= 0 && hard <= 1) felt = hard; if (over >= 0 && over <= 1) shift = over; } // the hammers' felt, 0..1, 0.5 as built; and how far the soft pedal has moved them over, to the right: off the left string of each three
 
     void shake(float how);                     // a blow on the case: what lies loose jumps
     // a blow on what the strings stand on, in newton seconds: the board sounds, and every string that has no felt on it hears it.
@@ -89,15 +89,16 @@ public:
 
 private:
     friend class Ruin;
+    static constexpr int LAIN = 12;
     static constexpr int GROUPS = STRINGS + 2; // the strings, and the two ways they swing sideways
-    static constexpr int MOST_PORTS = 6, PARTS = 64 + Ruin::WIRES, HAMMERS = 24, PLUCKS = 48, FINGERS = 4, FAR = 24;
+    static constexpr int MOST_PORTS = 6, PARTS = 64 + Ruin::WIRES, HAMMERS = 24, PLUCKS = KEYS * STRINGS, FINGERS = 4, FAR = 24;
     static constexpr int CASE = piano::OPEN_CASE, BODY = piano::OPEN_BODY, BOARD = piano::OPEN_BOARD;
 
     struct String {                            // a key
         piano::OpenKey o;
         int S = 0, P = 0, act = 0;             // strings, partials (a multiple of 8), and how many of them move now
         float *zr[GROUPS], *zi[GROUPS], *pr[GROUPS], *pi[GROUPS], *br[GROUPS], *bi[GROUPS]; // the partials, how each turns a sample, and how it would with no damper
-        float *er, *ei, *w, *gr, *gi, *sr1, *sr2, *si2, *off, *offSide, *keep, *hit; // the bridge, the force on it, a newton's push, the sideways shares, the damper, what leans on it sideways, the hammer's shape
+        float *er, *ei, *w, *gr, *gi, *sr1, *sr2, *si2, *off, *offSide, *dull, *keep, *hit; // the bridge, the force on it, a newton's push, the sideways shares, the damper, and what more a felt that lies takes, what leans on it sideways, the hammer's shape
         float far[FAR] = {};                   // what the bridge gives it of the others
         int hears = 8;                         // how many of its partials take that: a low string's go as high as a middle one's
         float chiHit = 0, restHit = 0;         // under the hammer: the partials not kept, as a spring, and their share of the bridge
@@ -106,6 +107,7 @@ private:
         float bloom = 0, bloomFall = 0, bloomNow = 0;
         float f = 0, panL = 0, panR = 0, see = 0;
         float damp = 1, fall = 0;              // how firmly the felt sits, and how much firmer in 16 samples while it settles
+        int lies = LAIN;                       // for how many twelfths of BEDS_S it has lain there
         float depth = 0, lift = 0, under = 1, weight = 1; // how far down its key is, how high its damper stands, and how much of the felt the pedal leaves on it
         float from = 0.1f, to = 0.14f, prop = 0; // where its damper lies, and how much of that is held off the string by what lies there
         float buzz = 0, bEnv = 0, b1x = 0, b1y = 0, b2x = 0, b2y = 0; // the string against the felt while it settles
@@ -148,6 +150,8 @@ private:
     float swings(const String& q) const;       // how much moves now
     void weigh();                              // once: what a middling blow leaves on each key
     void props(int key);
+    void bed(String& q);                       // what a felt that has bedded in takes of each partial, by where it lies
+    void hush();                               // the board, the case and the air have nothing left
     void put(const Laid& o, int object);
     void settle(Part& p);
     Part* spare();
@@ -163,7 +167,7 @@ private:
     float *hamPhi = nullptr, *plPhi = nullptr;
     Hammer ham[HAMMERS];
     Hammer& freeHammer();                         // one that is free, or the one that presses least
-    int next = 0, pull = 0;                    // (whose turn it is, where all are as busy)
+    int next = 0, pulls = 0;                   // whose turn it is, where all are as busy; and how many of the plucks may be going: none is beyond
     Pluck pl[PLUCKS];
     Finger fin[FINGERS];
     float pedal = 0, pedalWas = -1, loose = 0, felt = 0.5f, shift = 0, all = 0, heard = 0;
