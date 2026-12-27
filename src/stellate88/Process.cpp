@@ -1041,6 +1041,12 @@ SongGrid Engine::gridOf(const Track* tr) const {
     else g.from = double(sceneOrigin) * 16; // (a scene that goes round counts on: lanes of unlike length turn against one another)
     return g;
 }
+// Removed slots no longer have a song index or a modulation destination.
+static void fadeRemoved(const InsertRow& row,int k,float* l,float* r,int n,const Clock& clk) {
+    for(const auto& [at,place]:row.leaving) if(std::min(at,row.size())==k) {
+        if(auto p=place->proc.get(); p && p->fading()) p->process(InsertSlot{},l,r,n,clk,0);
+    }
+}
 void Engine::lendTrack(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode != MODE_DRUMS || !padSplit[t]) return;
@@ -1058,12 +1064,17 @@ void Engine::lendTrack(int t, int i0, int i1) {
         const PadStrip& ps = kit[size_t(p)].strip;
         float *pL = padOut(t, p) + i0, *pR = pL + maxBlock;
         clk.grid.late = 0;
-        for (int k = 0; k < ps.inserts.size(); ++k)
+        for (int k = 0; k <= ps.inserts.size(); ++k) {
+            fadeRemoved(ps.inserts,k,pL,pR,n,clk);
+            if(k==ps.inserts.size()) break;
             if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                 const int l = insertLatency(s, cur->song, sr);
                 procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, nullptr);
                 clk.grid.late += l;
+            } else if(auto ip=procOf(s); ip && ip->fading()) {
+                ip->process(InsertSlot{},pL,pR,n,clk,0);
             }
+        }
         padEq(t, p).process(ps.eq, pL, pR, n);
         float v[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
         if (tr.genT) for (int q = 0; q < 5; ++q) v[q] = trackMoved(t, padStripDest(p) + q, v[q]);
@@ -1487,12 +1498,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 float* pL = padOut(t, p);
                 float* pR = pL + maxBlock;
                 clk.grid.late = 0;
-                for (int k = 0; k < ps.inserts.size(); ++k)
+                for (int k = 0; k <= ps.inserts.size(); ++k) {
+                    fadeRemoved(ps.inserts,k,pL,pR,n,clk);
+                    if(k==ps.inserts.size()) break;
                     if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                         const int l = insertLatency(s, S, sr);
                         procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
                         clk.grid.late += l;
+                    } else if(auto ip=procOf(s); ip && ip->fading()) {
+                        ip->process(InsertSlot{},pL,pR,n,clk,0);
                     }
+                }
                 if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - padLate(t, ps.inserts) : 0);
                 padEq(t, p).process(ps.eq, pL, pR, n);
                 float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
@@ -1519,15 +1535,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
+            const Voice* wave=nullptr;
             tctx.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); tctx.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); tctx.sostenuto = rt.sostenuto;
             std::copy_n(rt.struck.down, 4, tctx.down);
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];
+                if(tr.labWaves && v.on && v.fadeStep<=0 &&
+                    (!wave || (v.held && !wave->held) || (v.held==wave->held && v.age>wave->age))) wave=&v;
                 if (v.on && v.held && v.fadeStep <= 0) { tctx.held = true; if (tctx.lowest < 0 || v.note < tctx.lowest) tctx.lowest = v.note; }
                 if (v.age > best) {
                     best = v.age;
                     tctx.note = v.note;
                     tctx.velocity = v.vel;
+                }
+            }
+            if(wave) {
+                tctx.waveOwner=true;
+                for(int j=0;j<4;j++) {
+                    tctx.waveHz[j]=wave->labHz[j];
+                    tctx.waveTurns[j]=wave->labTurns[j]-n*wave->labHz[j]/sr+patchOf(*wave).lfo[size_t(j)].phase/360;
                 }
             }
         }
@@ -1539,7 +1565,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (chanWatch) tapBank.captureChanPre(chanPl, aL[t], aR[t], n);
         if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
-        for (int k = 0; k < tr.inserts.size(); ++k) { // the inserts in series; each its own dice (the first's as when there was one)
+        for (int k = 0; k <= tr.inserts.size(); ++k) { // the inserts in series; each its own dice (the first's as when there was one)
+            fadeRemoved(tr.inserts,k,aL[t],aR[t],n,clk);
+            if(k==tr.inserts.size()) break;
             const InsertSlot& own = tr.inserts[size_t(k)];
             const bool passedBy = own.at->passedBy.load(std::memory_order_relaxed);
             struct Level { InsertPlace& of; bool on = false; ~Level() { if (!on) of.prog.store(-1, std::memory_order_relaxed); } } level { *own.at };
@@ -1583,7 +1611,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
                                           insWatch && tapBank.placeNeedsHits(insPl), insWatch && tapBank.placeNeedsPitch(insPl));
-                    const bool hostKey = inputKey && !t && !k && slot.type == INS_SURGICAL;
+                    const bool hostKey = inputKey && !t && !k && (slot.type == INS_SURGICAL || isLab(slot.type));
                     const float* keyPtr = hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
@@ -1615,7 +1643,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     continue;
                 }
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
-                for (int q = 0; q < insertKnobs(own.type); ++q) is.p[q] = tmove(t, insertDest(k, q), is.p[q]);
+                for (int q = 0; q < insertKnobs(own.type); ++q) {
+                    if (isLab(own.type) && lab::steps(own.type, q)) continue;
+                    is.p[q] = tmove(t, insertDest(k, q), is.p[q]);
+                }
                 is.mix = tmove(t, insertDest(k, DI_MIX), is.mix);
                 is.keyHp = tmove(t, insertDest(k, DI_KEYHP), is.keyHp);
                 run(is);
@@ -1893,7 +1924,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             for (int q = 0; q < 4; ++q) { const float own = G.inserts[0].p[q]; moved[q] += tmove(t, fxpDest(g) + q, own) - own; }
         }
         clk.grid.shuffle = 0;
-        for (int k = 0; k < G.inserts.size(); ++k) {
+        for (int k = 0; k <= G.inserts.size(); ++k) {
+            fadeRemoved(G.inserts,k,gL,gR,n,clk);
+            if(k==G.inserts.size()) break;
             InsertSlot turned;
             if (k == 0 && moves) { // (one that would make it later than the plan has it stays as it is: a LIMITER's look-ahead)
                 turned = G.inserts[0];
@@ -2064,7 +2097,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     // ---- the master's own inserts: the whole mix through each, before its level and the master's section
     clk.grid.shuffle = 0;
-    for (int k = 0, late = pdc.total; k < S.mix.inserts.size(); ++k) {
+    for (int k = 0, late = pdc.total; k <= S.mix.inserts.size(); ++k) {
+        fadeRemoved(S.mix.inserts,k,mainL,mainR,n,clk);
+        if(k==S.mix.inserts.size()) break;
         const InsertSlot& slot = S.mix.inserts[size_t(k)];
         InsertProc* const p = procOf(slot);
         const TapPlace place { TAP_PLACE_MASTER, 0, int16_t(k) };
@@ -2210,7 +2245,23 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // long blocks run in pieces. Each is given its own events where they are, still counted from the start of the whole block
     // (outBase is how far into it the piece begins), so none is copied and none can be left out for want of room
     int done = 0, mi = 0;
-    const int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
+    // Plan even the first block from the incoming song. Track routes
+    // can also move the first insert on a bus (FX A P1, etc.).
+    swapIn();
+    bool movingLab=cur && cur->song.labLane;
+    if(cur && n>16 && !movingLab) {
+        const auto& song=cur->song;
+        unsigned buses=0;
+        for(int t=0;t<song.nTracks && !movingLab;++t) {
+            movingLab=song.tracks[t].labMoves;
+            buses|=song.tracks[t].busMoves;
+        }
+        for(int g=0;buses && g<song.nBuses && !movingLab;++g) {
+            const auto& row=song.buses[g].inserts;
+            movingLab=(buses>>g&1) && row.has(0) && isLab(row[0].type);
+        }
+    }
+    const int most = movingLab ? std::min(maxBlock,16) : lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
     while (n - done > most) {
         const int end = done + most;
         const int m0 = mi;
@@ -2240,7 +2291,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     const double profT0 = profNowMs(); // (MEMORY's CPU: the whole block's work)
     prof.begin();
-    swapIn();
     // a song waiting for the bar (replaceSong): stopped, it is in now; playing, it takes over on the bar's first sample,
     // the block cut there (the arrangement's place kept in SONG; a looped scene loops on)
     if (waiting != nullptr) {

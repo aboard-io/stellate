@@ -124,7 +124,7 @@ void Reverb::decay(double rt60, double hf) {
     }
 }
 
-void Reverb::process(const float* inL, const float* inR, float* outL, float* outR, int n) {
+void Reverb::process(const float* inL, const float* inR, float* outL, float* outR, int n, bool endBlock) {
     const float sc = 0.35355339f; // 1/sqrt(8): the Hadamard matrix, orthonormal
     const float wv = float(wet), wd = float(width);
     // the taps that do not move, and each line's share of what comes in: set() has them, for the block
@@ -213,6 +213,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         outL[i] = ol;
         outR[i] = orr;
     }
+    if (!endBlock) return;
     // keep the oscillators on the unit circle and the filters out of denormals
     for (int k = 0; k < N; ++k) {
         const float m = 1.5f - 0.5f * (lfoC[k] * lfoC[k] + lfoS[k] * lfoS[k]);

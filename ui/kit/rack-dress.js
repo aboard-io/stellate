@@ -147,7 +147,7 @@ function panel(m, L, o) {
   const finish = look.metal || 'satin';
   return `<section class="rk-mod is-${own} ${PT().metal(finish)}${dark(look.plate) ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" data-face="${letters(m)}" style="width:${W}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--pt-pen:${T().pen(letters(m))}px;--paper:${look.plate};${o.stripe ? `--stripe:${o.stripe};` : ''}">${o.stripe ? '<b class="rkp-stripe"></b>' : ''}${screws}`
     + `<svg class="pt-ink rkp-ink" aria-hidden="true"><g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`
-    + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div>${lit}</section>`;
+    + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button>${o.lab ? `<button type="button" class="rk-lab" data-rk-lab="${esc(m.name)}">${esc(o.lab)}</button>` : ''}<div class="rk-body">${tables}${cells}</div>${lit}</section>`;
 }
 const near = (a, b) => { const c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), [x, y] = [c(a), c(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 80; };
 /** the cords, by what they carry; and those a plate would hide, which are given a dark edge */

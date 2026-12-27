@@ -1002,11 +1002,13 @@ private:
     float peaks[numTracks] = {};
     // ---- the inserts: a place for each effect the song has (InsertPlace.h), and no more. The song that plays points at them;
     // rows is the message thread's list of the newest song's, by which the next one's find where they stood
-    using Row = std::vector<std::shared_ptr<InsertPlace>>;
+    struct Row : std::vector<std::shared_ptr<InsertPlace>> {
+        InsertRow::Departures leaving; // also needed by a second edit during a fade
+    };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
     void seat(Song& S, bool atOnce);
     std::shared_ptr<ExternalHostSlot> outsideOf(const InsertSlot& s) const;
-    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce);
+    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
     static bool resetRow(InsertRow& r) { for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }

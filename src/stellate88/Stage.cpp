@@ -126,7 +126,10 @@ void StageSource::process(const StageSpace& S, float pan, float depth, bool on, 
         if (std::fabs(px - pan) < 0.01f) px = pan;
         if (std::fabs(pz - depth) < 0.01f) pz = depth;
         aim(S, px, pz);
-        if (fresh) { std::copy_n(to, GAINS, now); now[G_BLEND] = blend; std::copy_n(lagTo, 1 + WALLS, lag); fresh = false; }
+        if (fresh) { // Start the room send at the same direction as the direct sound.
+            side0 = dir;
+            std::copy_n(to, GAINS, now); now[G_BLEND] = blend; std::copy_n(lagTo, 1 + WALLS, lag); fresh = false;
+        }
         if (opened >= 1 || !on) blend = std::clamp(blend + (on ? dBlend : -dBlend), 0.f, 1.f);
         to[G_BLEND] = blend;
         const bool even = still && std::equal(to, to + G_USED, now) && std::equal(lag, lag + 1 + WALLS, lagTo);
@@ -244,10 +247,10 @@ void StageRoom::reset() {
     verb.reset();
     const float hall[4] = { 0.2f, 0.02f, 0.4f, 1 }; // (HALL's lines stay as long: a room that changes size under a sound would bend it)
     verb.set(FX_HALL, hall);
-    fresh = true; rt = 0; quiet = 1 << 30;
+    roomAt = 0; fresh = true; rt = 0; quiet = 1 << 30;
 }
 
-void StageRoom::restart() { verb.restart(); }
+void StageRoom::restart() { roomAt = 0; verb.restart(); }
 
 void StageRoom::begin(const float set[5], int n) {
     const float k = fresh ? 1.f : float(1 - s88m::exp(-double(n) / (0.03 * sr)));
@@ -265,10 +268,16 @@ void StageRoom::finish(float* L, float* R, int n) {
     float *l = in.data(), *r = l + block, *ol = out.data(), *orr = ol + block;
     float most = 0;
     for (int i = 0; i < n; ++i) most = std::max(most, std::max(std::fabs(l[i]), std::fabs(r[i])));
+    const double rest = (0.3 + 1.7 * double(rt)) * sr;
+    const bool waking = quiet > rest;
     quiet = most > 1e-7f ? 0 : std::min(quiet + n, 1 << 30);
-    if (double(quiet) > (0.3 + 1.7 * double(rt)) * sr) { std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f); return; } // (over a hundred decibels down: it rests)
+    if (quiet > rest) { std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f); return; } // (over a hundred decibels down: it rests)
+    // After silence, start the room's modulation with the signal. PDC
+    // can put the same first sample at a different offset in this block.
+    int first = 0;
+    if (waking) while (first < n && l[first] == 0 && r[first] == 0) ++first;
     const int mask = int(ahead[0].size()) - 1;
-    for (int i = 0; i < n; ++i) { // (its lows and its highs are what blurs a song: less of both)
+    for (int i = first; i < n; ++i) { // (its lows and its highs are what blurs a song: less of both)
         lag += std::clamp(lagTo - lag, -StageSource::SLIDE, StageSource::SLIDE);
         const int a = int(lag);
         const float u = lag - float(a);
@@ -285,8 +294,15 @@ void StageRoom::finish(float* L, float* R, int n) {
         w = (w + 1) & mask;
     }
     for (auto& z : tone) for (float& v : z) if (std::fabs(v) < 1e-15f) v = 0;
-    verb.process(l, r, ol, orr, n);
-    for (int i = 0; i < n; ++i) { L[i] += ol[i]; R[i] += orr[i]; }
+    // Normalize the oscillators every WHOLE samples of room time, even
+    // when the host splits a block at a note or an automation change.
+    for (int i = first; i < n;) {
+        const int count = std::min(n - i, WHOLE - roomAt);
+        roomAt = (roomAt + count) % WHOLE;
+        verb.process(l + i, r + i, ol + i, orr + i, count, roomAt == 0);
+        i += count;
+    }
+    for (int i = first; i < n; ++i) { L[i] += ol[i]; R[i] += orr[i]; }
     std::fill_n(l, n, 0.f); std::fill_n(r, n, 0.f);
 }
 

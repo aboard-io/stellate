@@ -42,7 +42,15 @@ double gapOf(int type, const mc::Prog* p) {
     }
 }
 
+// One declaration for all labs. The graph holds the complete plan in
+// config.p and assigns up to eight continuous addresses to live CV.
+int actualType(int type,const Json& config) {
+    if(!isLab(type)) return type;
+    const int t=insertTypeIndex(config["lab"].str(""));
+    return isLab(t)?t:INS_OFF;
+}
 struct Fx final : Unit {
+    int address[8]{};
     enum { InL, InR, Key, Mix, P1 };
     InsertProc ip; InsertSlot slot;
     const float* tuning = nullptr;
@@ -67,7 +75,10 @@ struct Fx final : Unit {
     }
     void run(const float* in) {
         slot.mix = real(in[Mix], slot.mix);
-        for (int i = 0; i < settings; ++i) slot.p[i] = real(in[P1 + i], slot.p[i]);
+        for (int i=0;i<settings;++i) {
+            int q=isLab(slot.type)?address[i]:i;
+            slot.p[q]=real(in[P1+i],slot.p[q]);
+        }
         Clock c; c.sr = sr; c.bpm = bpm; c.inc16 = step * 4; c.running = true; // (the beat runs on when the song is stopped)
         c.pos16 = (beat + step * (since - BLOCK)) * 4;
         FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = true;
@@ -109,7 +120,11 @@ struct Fx final : Unit {
         case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
         case INS_MORTAR: return false;
         case INS_FURNACE: return false; // (its noise follows the sound)
-        case INS_SAWMILL: case INS_CAMSHAFT: return false;
+        case INS_SAWMILL: case INS_CAMSHAFT:
+#define LAB(id,name,n,price,matrix,block) case INS_##id:
+#include "LabRegistry.inc"
+#undef LAB
+            return false;
         default: return slot.type > INS_AMP;
         }
     }
@@ -134,15 +149,41 @@ int modeOf(int type, const Json& config) {
 }
 InsertSlot slotOf(int type, const Json& config, const float* set) {
     InsertSlot s; s.type = type; s.mode = modeOf(type, config);
-    if (type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
+    if(isLab(type)) {
+        for(int q=0;q<insertKnobs(type);q++)
+            s.p[q]=std::clamp(float(config["p"][size_t(q)].num(insertUnset(type,q))),0.f,100.f);
+        for(int q=0;q<4;q++) s.labClock[q]=config["labClock"][size_t(q)].integer(0);
+        return s;
+    }
+    else if (type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
     std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }
 
 std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::string* why) {
     auto u = std::make_unique<Fx>();
-    const int type = declOf(d).type;
+    const int type = actualType(declOf(d).type,config);
     u->decl = &d; u->sr = sr; u->slot.type = type; u->settings = insertKnobs(type);
+    for(int q=0;q<u->settings;q++) u->slot.p[q]=insertUnset(type,q);
+    if(type==INS_OFF) {if(why) *why="Unknown lab";return nullptr;}
+    if(isLab(type)) {
+        u->slot=slotOf(type,config,nullptr);
+        u->slot.on=true;
+        u->settings=int(config["cv"].size());
+        if(u->settings>8 || lab::cost(type,u->slot.p)>1536) {
+            if(why) *why="The lab exceeds its CV or sound budget";
+            return nullptr;
+        }
+        for(int j=0;j<u->settings;++j) {
+            int q=config["cv"][size_t(j)].integer(-1);
+            if(q<0 || q>=insertKnobs(type) || lab::steps(type,q)) {
+                if(why) *why="A lab CV must address a continuous parameter";
+                return nullptr;
+            }
+            u->address[j]=q;
+            if(q==157) u->slot.labReturn=true;
+        }
+    }
     u->slot.mode = modeOf(type, config);
     u->slot.steps = config["steps"].integer(0xFFFF); // (a TRANCE GATE's)
     u->ip.prepare(sr, true, true, true);
@@ -166,17 +207,20 @@ const char* keep(const std::string& s) { static std::deque<std::string> all; all
 
 FxDecl declare(int type) {
     FxDecl f; Decl& d = f.d; f.type = type;
-    d.name = type == INS_USER ? "fx:program" : keep(std::string("fx:") + INSERT_NAMES[type]);
+    d.name = isLab(type) ? "fx:lab" : type == INS_USER ? "fx:program" : keep(std::string("fx:") + INSERT_NAMES[type]);
     d.tip = type == INS_USER ? "A microcode effect. config: its program" : "One of the machine's effects";
     const auto sound = [&](const char* n, const char* tip) { d.in.push_back({ n, "", -1, 1, 0, Rate::Audio, Curve::Lin, tip }); };
     sound("left", "What it hears"); sound("right", "Its right side: the left, until a cord is in it");
     sound("key", "Another sound it listens to");
     d.in.push_back({ "mix", "", 0, 100, 100, Rate::Audio, Curve::Lin, "From the sound as it came to the effect alone" });
-    for (int i = 0; i < insertKnobs(type); ++i) d.in.push_back({ keep("p" + std::to_string(i + 1)), "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
+    for (int i = 0; i < (isLab(type)?8:insertKnobs(type)); ++i) d.in.push_back({ keep("p" + std::to_string(i + 1)), "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
     d.out = { { "sound", "The effect, its left side" }, { "other", "Its right side" } };
-    d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(INS_COST[type])), 1, false };
+    // A rack can wire a choice above the first sixteen settings. Reserve its largest plan.
+    const int cycles = isLab(type) ? 1536 : INS_COST[type];
+    d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(cycles)), 1, false };
     d.life = Life::Instrument; d.make = make; d.spread = true;
     d.shape = [](const Json& c) {
+        if(c["lab"].isString()) return c.dump();
         const Json& p = c["program"];
         return std::to_string(c["mode"].integer(0)) + "/" + std::to_string(c["steps"].integer(0xFFFF)) + (p.isNull() ? "" : "|" + std::to_string(std::hash<std::string>()(p.dump())));
     };
@@ -188,7 +232,7 @@ FxDecl declare(int type) {
 const std::deque<FxDecl>& table() {
     static const std::deque<FxDecl> t = [] {
         std::deque<FxDecl> v;
-        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_EXT_HW && i != INS_NOTICE) v.push_back(declare(i)); // (the one is a cable to a box, and does nothing yet; the other is late by the tempo, which a rack is not told)
+        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_EXT_HW && i != INS_NOTICE && (!isLab(i) || i==INS_FUZZLAB)) v.push_back(declare(i)); // (the one is a cable to a box, and does nothing yet; the other is late by the tempo, which a rack is not told)
         return v;
     }();
     return t;
@@ -202,7 +246,8 @@ int fxSlots(int cycles) { return (cycles + 29) / 30; } // (a price is three cycl
 bool fxHeavy(const Decl& d, const Json& config, const float* set) {
     if (!d.spread) return false;
     if (!isFx(d)) return d.need.slots >= fxHeavySlots;
-    const int type = declOf(d).type;
+    const int type = actualType(declOf(d).type,config);
+    if (isLab(declOf(d).type)) return d.need.slots >= fxHeavySlots;
     static const Song none {};
     int cost;
     if (type == INS_USER) { const mc::Prog p = mc::fromJson(config["program"]); cost = p.ok ? p.cost : 0; }
@@ -211,9 +256,10 @@ bool fxHeavy(const Decl& d, const Json& config, const float* set) {
 }
 int fxLate(const Decl& d, const Json& config, const float* set, double sr) {
     if (!d.spread || !isFx(d)) return 0;
-    const int type = declOf(d).type;
+    const int type = actualType(declOf(d).type,config);
     static const Song none {};
     if (type == INS_USER) return BLOCK + microLatency(mc::fromJson(config["program"]), set, sr);
+    if(type==INS_OFF) return 0;
     InsertSlot s = slotOf(type, config, set); s.mix = 100;
     return BLOCK + insertLatency(s, none, sr);
 }
