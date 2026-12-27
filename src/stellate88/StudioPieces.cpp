@@ -60,10 +60,14 @@ void Studio::lookUp(Snapshot& s) {
         for (const auto& z : bnk.groups[size_t(g)].zones) for (const auto& c : z.cands) for (int k : c) own[size_t(k)].used = now;
     };
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) own[i].used = std::max(own[i].used, s.bank.samples[i].used);
+    bool asked[3] = {};
     const auto net = [&](int k) { // (0 THE SINGER's, 1 the man's, 2 VOX ML's)
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
-        if (pieces.on && !n.refused && (k < 2 ? singer::card(singer::Who(k)) == nullptr : !pnet::registry().vox4.loaded)) pieces.want(n.file, 0, 0, now), coming += k == 2 ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB);
+        if (!pieces.on || n.refused || (k < 2 ? singer::card(singer::Who(k)) != nullptr : pnet::registry().vox4.loaded)) return;
+        pieces.want(n.file, 0, 0, now);
+        if (!asked[k]) coming += k == 2 ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
+        asked[k] = true;
     };
     eachPatch(s.song, [&](const Patch& p) {
         if (const Op* o = singerOf(p)) { net(o->mixed || !singsLow(*o) ? 0 : 1); if (o->mixed) net(1); } // (men and women together: both)

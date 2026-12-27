@@ -59,6 +59,7 @@ bool there(size_t bytes, size_t piece, size_t rest) {
     if (cushion == nullptr) { tidy(); if (cushion == nullptr) return false; }
     const size_t top = size_t(reinterpret_cast<uintptr_t>(sbrk(0))), end = size();
     if (end - top > bytes + rest + MB) return true; // (ground that nothing has stood on yet)
+    if (end - top + size_t(mallinfo().keepcost) > bytes + rest + MB) return true; // (and what was given back beside it: one piece)
     return rehearse(bytes, std::max(piece, size_t(4 * KB)), rest);
 #else
     (void)piece; (void)rest;

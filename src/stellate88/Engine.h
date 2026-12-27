@@ -888,9 +888,8 @@ private:
     void sing(Voice& v, int k, bool released, const struct ChoirSetup& cs);
     struct Lenders;              // (EngineImpl.h)
     std::unique_ptr<Lenders> lent;
-    static constexpr int numGhosts = 2; // per track: stolen voices fading out
-    std::vector<Voice> ghosts;
-    std::vector<std::unique_ptr<VoiceBlock>> vblocks; // control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
+    std::vector<Voice> ghosts; // numTracks * numGhosts
+    std::vector<std::unique_ptr<VoiceBlock>> vblocks; // control blocks worked out ahead (VoiceSimd.cpp), the last for the reference
     std::vector<TrackRt> trk;
     KeyExprs keyExprs; // (every track's keys' own BEND, PRESSURE and SLIDE: Mpe.h)
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)

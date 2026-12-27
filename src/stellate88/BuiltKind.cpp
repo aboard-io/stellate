@@ -296,23 +296,35 @@ Slot* Pool::claim(const void* owner, uint64_t now) {
 }
 
 namespace {
-// the voices a song may ask of an instrument at once: the engine's voices on each track that plays it (8, and 8 more
-// when the track has layers), as many as it has operators of it in one sound
+// the voices a song may ask of an instrument at once, as the engine hands them out (Engine::noteOn): a drum's pad has one,
+// a track that is not POLY has one, a sound of so many circuits that many, any other the track's all (and the layers as many
+// again); each as often as one sound has the instrument in it. And those that a new note has pushed out, while they fade
 int voicesWanted(const Song& s, const std::string& key) {
     int total = 0;
     for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
         const Track& tr = s.tracks[size_t(t)];
-        int most = 0;
-        auto count = [&](const Patch& p) {
+        int most = 0; // (in one sound)
+        const auto in = [&](const Patch& p) {
             int n = 0;
             for (const Op& o : p.ops) if (o.type == OP_BUILT && descOf(o.inst, o.wave) == key) ++n;
             most = std::max(most, n);
+            return n;
         };
-        count(tr.patch);
-        for (const Patch& p : tr.kit) count(p);
-        for (const auto& sd : tr.sounds) { count(sd.patch); for (const Patch& p : sd.kit) count(p); for (const auto& l : sd.layers) count(l.patch); }
-        for (const auto& l : tr.layers) count(l.patch);
-        total += most * numVoices * (tr.layers.empty() ? 1 : 2);
+        int notes = 0, layers = 0;
+        if (tr.mode == MODE_DRUMS) {
+            int pads[maxPads] = {}; // (another kit's pad takes the voice of this one's)
+            const auto kit = [&](const std::vector<Patch>& k) { for (size_t p = 0; p < k.size() && p < size_t(maxPads); ++p) pads[p] = std::max(pads[p], in(k[p])); };
+            kit(tr.kit);
+            for (const auto& sd : tr.sounds) kit(sd.kit);
+            for (int n : pads) notes += n;
+        } else {
+            const auto sound = [&](const Patch& p) { notes = std::max(notes, in(p) * (tr.mode != MODE_POLY ? 1 : p.voices > 0 ? p.voices : numVoices)); };
+            sound(tr.patch);
+            for (const auto& sd : tr.sounds) sound(sd.patch);
+        }
+        for (const auto& l : tr.layers) layers = std::max(layers, in(l.patch) * numVoices);
+        for (const auto& sd : tr.sounds) for (const auto& l : sd.layers) layers = std::max(layers, in(l.patch) * numVoices);
+        total += notes + layers + most * numGhosts;
     }
     return std::min(maxVoices, total);
 }

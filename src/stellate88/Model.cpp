@@ -1059,6 +1059,7 @@ void prepareWords(Track& t, const Song& s) {
             t.lyricSung.push_back(int16_t(t.words.size()));
             t.words.push_back(wordFrom(out[0], texts[i]));
         }
+        t.words.done();
     }
     // SAY: continuous phrase from the pattern's words (or lyric fallback). Only pause on punctuation, not every word.
     Seg pause;

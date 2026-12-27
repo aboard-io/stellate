@@ -45,11 +45,11 @@ void Studio::publish(bool atBar) {
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
     last.reset();
-    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
     const size_t before = heap::used();
+    s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
     last = std::make_unique<Song>(s->song);
     songBytes = heap::used() - before;
-    heap::keep(2 * songBytes);
+    heap::keep(songBytes);
     s->bank = bnk;
     const std::set<int> out = unloaded();
     addCubes(s->song, out); // (14.9: the song's cubes, before the operators look their tables up)
@@ -88,10 +88,10 @@ bool Studio::lack(const char* kind, const std::string& what, const std::string& 
 
 // Is there room to read the song again, and hand a copy over? (heap::keep holds it.) If not, what plays goes on as it was
 bool Studio::editFits() {
-    if (songBytes == 0 || heap::spare(2 * songBytes)) { lacksNo("edit"); return true; }
+    if (songBytes == 0 || heap::spare(songBytes)) { lacksNo("edit"); return true; }
     eng->collectGarbage();
     letGo();
-    if (heap::spare(2 * songBytes)) { lacksNo("edit"); return true; }
+    if (heap::spare(songBytes)) { lacksNo("edit"); return true; }
     return lack("edit");
 }
 
@@ -111,7 +111,7 @@ bool Studio::makeRoom(size_t bytes, size_t piece) {
 
 size_t Studio::leftAll() const {
     size_t n = eng->leftAll();
-    for (const LeftOut& l : lacks) if (l.kind == "edit") n += 2 * songBytes;
+    for (const LeftOut& l : lacks) if (l.kind == "edit") n += songBytes;
     for (const auto& r : pieces.refused) n += r.need;
     return n;
 }
@@ -131,7 +131,7 @@ void Studio::askAgain() {
         return;
     }
     if (ticks % 30 != 0) return;
-    bool some = eng->leftFits() || (std::any_of(lacks.begin(), lacks.end(), [](const LeftOut& l) { return l.kind == "edit"; }) && heap::spare(2 * songBytes));
+    bool some = eng->leftFits() || (std::any_of(lacks.begin(), lacks.end(), [](const LeftOut& l) { return l.kind == "edit"; }) && heap::spare(songBytes));
     for (const auto& r : pieces.refused) some = some || heap::fits(r.need, r.need);
     if (!some) return;
     --tries;

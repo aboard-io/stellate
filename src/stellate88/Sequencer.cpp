@@ -674,7 +674,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         }
         const bool hers = singing && lay < 0 && lineOf(playsOn[t]) != nullptr && singerOf(sp) != nullptr;
         if (singing && lay < 0 && rank == 0) { // (THE SINGER hears of it now: SingerTrack.cpp)
-            const std::vector<Word>& words = S.tracks[size_t(ut)].words;
+            const Words& words = S.tracks[size_t(ut)].words;
             int chord[8] = { x.n }, notes = 1;               // (a group shares the chord: its notes from the top)
             for (int q = 0; q < bar.n && notes < 8; ++q) if (const MNote& y = bar.e[q]; std::fabs(y.t - x.t) < 1e-4f && y.n < x.n && std::find(chord, chord + notes, y.n) == chord + notes) chord[notes++] = y.n;
             std::sort(chord, chord + notes, std::greater<int>());

@@ -212,7 +212,7 @@ private:
     std::vector<LeftOut> lacks;    // what was asked for and refused here (the engine has its own list)
     bool lack(const char* kind, const std::string& what = "", const std::string& where = ""); // said once; false
     void lacksNo(const char* kind) { lacks.erase(std::remove_if(lacks.begin(), lacks.end(), [&](const LeftOut& l) { return l.kind == kind; }), lacks.end()); }
-    size_t songBytes = 0;          // what one copy of the song takes: an edit makes two
+    size_t songBytes = 0;          // what an edit makes: the song read again, and a copy of it
     bool editFits();
     bool songFits(const SongNeed& n);
     bool opened(const Json& song);

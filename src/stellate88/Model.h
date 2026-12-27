@@ -45,6 +45,7 @@ constexpr double PI = 3.14159265358979323846;
 
 constexpr int legacyTracks = 16, legacyFx = 3;
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
+constexpr int numGhosts = 2; // per track: stolen voices fading out
 constexpr int minPads = 8, maxPads = 16; // a DRUMS track's kit: 8 pads, or as many as 16 (a pad is a voice, so maxPads <= numVoices)
 static_assert(numTracks >= 1 && numTracks <= 32, "bit masks over the tracks are ints"); // (1: one instrument by itself, move/)
 constexpr int numFx = 8;
@@ -647,6 +648,25 @@ struct Word {
     std::string whole, wholePh; char src = 'R'; bool unknown = false; // (for the screen: the word it is part of, where its sound came from)
     NotePhonemes stream; // what VOICE reads (PhonemeStream.h)
 };
+// A track's words. Copies of a song share them (they are most of a sung song): written only as the song is read, by its one owner
+struct Words {
+    size_t size() const { return all ? all->size() : 0; }
+    bool empty() const { return size() == 0; }
+    const Word* data() const { return all ? all->data() : nullptr; }
+    const Word* begin() const { return data(); }
+    const Word* end() const { return data() + size(); }
+    const Word& operator[](size_t i) const { return (*all)[i]; }
+    void clear() { all.reset(); }
+    void push_back(Word w) {
+        if (!all) all = std::make_shared<std::vector<Word>>();
+        else if (all.use_count() > 1) all = std::make_shared<std::vector<Word>>(*all);
+        all->push_back(std::move(w));
+    }
+    void done() { if (all) all->shrink_to_fit(); }
+
+private:
+    std::shared_ptr<std::vector<Word>> all;
+};
 
 // A chord: its root and tones as pitch classes (0..11, C = 0), the bass (the root unless a slash chord), and the key
 // it is in, as semitones over the song's (a lifted sequence, or a chord's own transpose `tr`)
@@ -799,7 +819,7 @@ struct Track {
     std::vector<Patch> kit; // minPads to maxPads pads in DRUMS mode, as many in each of its sounds' kits (readTrackPatch)
     std::string lyric;
     std::vector<NoteExpr> exprs; // its notes' curves (NoteEv::x: Mpe.h)
-    std::vector<Word> words;  // what its notes sing (NoteEv::u), prepared for the audio thread
+    Words words;              // what its notes sing (NoteEv::u), prepared for the audio thread
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
     int into = -1;            // PLAYS INTO: the track whose instrument its notes play (songFromJson checks it); -1: its own
