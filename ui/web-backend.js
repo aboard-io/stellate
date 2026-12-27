@@ -350,14 +350,19 @@ async function boot() {
   B.begin('engine', 'ENGINE');
   const studio=!!document.body?.dataset?.script; // (the page that runs song scripts)
   if (!studio) M.bank('tables').catch(() => {}); // (on its way early)
-  const L = window.S88Loading?.start; // (how much of it has come: ui/kit/loading.js)
+  const L = window.S88Loading?.after, W = 's88engine.wasm'; // (how much of it has come: ui/kit/loading.js. The song is seen before it is here)
+  if (!studio) L?.need(W, 3300);
   const loaded = programs(ctx);
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=108', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return (L?.count('s88engine.wasm', r) || r).arrayBuffer(); }),
-    loaded]).catch(e => { window.S88Loading?.fail('page'); throw e; }); // (it did not come, which is not that it did not start)
-  L?.done('s88engine.wasm'); came();
-  B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
-  const size = wasm.byteLength, compiled = WebAssembly.compile(wasm);
-  program = await compiled;
+  if (phone && !studio) await window.S88Loading?.scripts; // (on a narrow line the page's own scripts come first, and the song is seen sooner)
+  let size = 0; // (compiled while it comes, where the browser can)
+  [program] = await Promise.all([fetch(W + '?v=108', { cache: 'no-store' }).then(async r => {
+    if (!r.ok) throw new Error(W + ': ' + r.status);
+    if (r.body && WebAssembly.compileStreaming && typeof TransformStream === 'function')
+      return WebAssembly.compileStreaming(new Response(r.body.pipeThrough(new TransformStream({ transform(b, c) { L?.at(W, size += b.length); c.enqueue(b); } })), { headers: { 'Content-Type': 'application/wasm' } }));
+    const wasm = await r.arrayBuffer(); size = wasm.byteLength; return WebAssembly.compile(wasm);
+  }), loaded]);
+  came();
+  B.set('engine', { detail: 'WASM ' + M.bytesText(size), bytes: size });
   const first = plug(ctx), ready = first.ready; node = first.node;
   const IO = /** @type {any} */ (window).S88MidiIO;
   if (IO) midiIO = IO.create({ // (to the node there is now: a revived one too)
@@ -377,14 +382,10 @@ async function boot() {
   const said = () => B.done('audio', ac.sampleRate + ' HZ' + (ac.state === 'running' ? '' : ', WAITING FOR A TAP'), { rate: ac.sampleRate, waiting: ac.state !== 'running' });
   said(); if (ctx.state !== 'running') ctx.addEventListener('statechange', () => { if (ac.state === 'running') B.set('audio', { detail: ac.sampleRate + ' HZ', waiting: false }); });
   await ready; // (the worklet compiled and instantiated the WebAssembly)
-  B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING'); L?.done('engine');
+  B.done('engine', 'WASM ' + M.bytesText(size) + ', RUNNING'); L?.done(W);
   if (studio) return;
-  // The ROMs (38 MB of samples and wave cubes) stream in behind: the machine starts on the engine alone, and the
-  // song is sent again once they are in, so sounds made from them are heard from then on.
-  // The Surface will restore a saved song or set up its empty tracks once the presets arrive.
-  const example = new URLSearchParams(location.search).get('demo') === 'river';
-  const initial = example ? await fetch('songs/river.json').then(r => r.ok ? r.text() : null).catch(() => null) : null;
-  await post({ type: 'call', cmd: 'setSong', args: [initial || JSON.stringify(M.initSong(4))] });
+  // The ROMs (38 MB of samples and wave cubes) stream in behind: the machine starts on the engine alone, with the song
+  // that the page has by then (firstSong, or the one that was kept), and the song is sent again once they are in, so sounds made from them are heard from then on.
   banked = loadBanks().then(() => { if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); } });
   banked.catch(e => { const tbl = B.line('tables'), id = tbl && tbl.state === 'busy' ? 'tables' : 'samples';
     B.fail(id, 'The sound banks could not be read: ' + String(e && e.message || e), 'Sounds made from samples and wave cubes will be silent. Reload to try again.'); });
@@ -887,9 +888,12 @@ const offThread = (/** @type {string} */ cmd, /** @type {any[]} */ args) => { //
   args[0] = Object.assign({}, o, { song: M.songForEngine() });
   return true;
 };
+/** what the page keeps itself: it waits for no engine */
+const KEPT = /^((list|save|delete)(Songs?|Presets?)|(create|load)Song|exportFile|importFiles?|clipboard[GS]et|keyFocus)$/;
 /** @type {EngineCall} */
 async function call(cmd, ...args) {
   if (cmd === 'play' || cmd === 'stop') comparison?.reset();
+  if (KEPT.test(cmd)) return platform[cmd](...args);
   await (booted || (booted = boot()));
   if (cmd === 'sungFind') return sungWork({ media: args[0]?.media, from: args[0]?.from, len: args[0]?.len }, node);
   if (platform[cmd]) return platform[cmd](...args);
@@ -1137,6 +1141,7 @@ window.S88Web = {
   async loadStudioBanks() {
     await Promise.all([M.loadLibrary(),loadBanks()]);
   },
+  firstSong: async () => (new URLSearchParams(location.search).get('demo') === 'river' && await fetch('songs/river.json').then(r => r.ok ? r.text() : null).catch(() => null)) || JSON.stringify(M.initSong(4)),
   ready: () => booted || (booted = boot()),
   banks: async () => { await (booted || (booted = boot())); await banked; }, // (the ROMs in the engine: the bridge waits on them before it reads the engine's samples)
   midi: (status, d1, d2) => node && send({ type: 'midi', status, d1, d2 }),
@@ -1179,6 +1184,7 @@ if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the R
 // takes longer, and the page shows how far it is.
 { const boots = boot(); booted = Promise.race([boots, here.then(() => within(30000, boots)), within(600000, boots)]); }
 booted.catch(e => {
+  window.S88Loading?.after.done('s88engine.wasm'); // (nobody waits for it now)
   window.dispatchEvent(new Event('s88soundfailed'));
   log.error('the engine could not start', e);
   const busy = (/** @type {string} */ k) => { const l = B.line(k); return !!l && l.state === 'busy'; };

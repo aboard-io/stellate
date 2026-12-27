@@ -1537,7 +1537,8 @@ M.sampleData = async s => {
   try { const x = await d; if (shown.has(s)) shown.set(s, x); return x; } catch (e) { shown.delete(s); throw e; }
 };
 // the library: samples.json (offset and len count samples; lo/hi and zone for multi-zone instruments) + samples.wav (16-bit)
-M.loadLibrary = async (base = '') => {
+M.loadLibrary = async (base = '') => { await M.loadSamples(base); await M.loadTables(base); M.libraryLoaded = true; };
+M.loadSamples = async (base = '') => {
   // (on the native machine the sound chips load their own, a line of the machine's: this is the screen's copy)
   const native = !!(window.S88Web && window.S88Web.native);
   BOOT.begin('samples', native ? 'SAMPLES, CPU A' : 'SAMPLE ROM');
@@ -1550,8 +1551,6 @@ M.loadLibrary = async (base = '') => {
   } catch (e) { M.samples = []; BOOT.fail('samples', 'The sample library (samples.wav) could not be read: ' + (e && /** @type {any} */ (e).message || e), 'Sounds made from samples will be silent. Reinstall, or reload to try again.'); }
   if (!M.samples.length) M.samples.push(synthSample('BLIP', 60, 0.3));
   else { const { bytes } = /** @type {BankFile} */ (lib); BOOT.done('samples', M.bytesText(bytes) + ', ' + M.samples.length + ' SAMPLES', { bytes, count: M.samples.length }); }
-  await M.loadTables(base);
-  M.libraryLoaded = true;
 };
 /** @param {string} name @param {number} root @param {number} secs @returns {Sample} */
 function synthSample(name, root, secs) {
@@ -1690,7 +1689,10 @@ M.tablePicture = (pcm, n, P) => {
   for (let i = 0; i < pic.length; ++i) { let s = 0; for (let k = 0; k < r; ++k) s += pcm[i * r + k]; pic[i] = Math.round(s / r); }
   return pic;
 };
-M.loadTables = async (base = '') => {
+// (the page has them when it is at rest, and whoever draws one sooner asks for them: they are read once)
+let tables = /** @type {Promise<void> | null} */ (null);
+M.loadTables = async (base = '') => { await (base ? readTables(base) : tables ||= readTables('').then(ok => { if (!ok) tables = null; })); };
+const readTables = async (/** @type {string} */ base) => {
   BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'Wave cube bank');
   try {
     const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
@@ -1708,7 +1710,8 @@ M.loadTables = async (base = '') => {
     }
     if (rom.length) { M.TABLE_ROM.forEach(b => { if (!rom.some(r => r.name === b.name)) rom.push(b); }); M.TABLE_ROM = rom; } // (the built-in sets and the generated ones after the ROM's own, as the engine has them)
     BOOT.done('tables', M.bytesText(bytes) + ', ' + M.TABLE_ROM.length + ' SETS', { bytes, count: M.TABLE_ROM.length });
-  } catch (e) { BOOT.done('tables', 'NOT FOUND, ' + M.TABLE_ROM.length + ' BUILT-IN SETS', { count: M.TABLE_ROM.length, warn: true }); } // (no ROM file: the built-in sets)
+    return true;
+  } catch (e) { BOOT.done('tables', 'NOT FOUND, ' + M.TABLE_ROM.length + ' BUILT-IN SETS', { count: M.TABLE_ROM.length, warn: true }); return false; } // (no ROM file: the built-in sets)
 };
 M.decodeFrame = b => { const s = atob(b), out = new Float32Array(256); for (let i = 0; i < 256 && i < s.length; ++i) { const c = s.charCodeAt(i); out[i] = (c > 127 ? c - 256 : c) / 127; } return out; };
 // a set's lattice: dims [nx, ny, nz] when they multiply to its frames, else a row [frames, 1, 1] (as the engine reads it)

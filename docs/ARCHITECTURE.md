@@ -71,7 +71,7 @@ place a person is comes after an `@`, read and written by [surface-where.js](../
 
 - A tab of the drawer: `S88Daw.plug(tab, …)` in a file of its own, `ui/daw-NAME.js` ([DAW.md](DAW.md)).
 - A room on the page: `S88Rooms.made.NAME` in `ui/room-NAME.js`, and its line in `ui/rooms.js`. Its address is `#room:NAME/in`.
-- A studio, lab or rack: its file in the list in `ui/room.html`, and its entry in the catalogue (`ui/sys-modules.js`).
+- A studio, lab or rack: its files in a group of `ui/room-parts.js`, and its entry in the catalogue (`ui/sys-modules.js`).
 
 ### What is let go
 
@@ -179,7 +179,7 @@ Run `node tests/vse88.test.mjs` to compare the two implementations in WebAssembl
 
 ## Web startup
 
-`ui/page.json` lists the page's scripts, and `ui/room.html` those of a room in a frame. The hidden page loads its packages from `ui/os/packages.json`.
+`ui/page.json` lists the page's scripts, and `ui/room-parts.js` those of each kind of room in a frame. The hidden page loads its packages from `ui/os/packages.json`.
 
 Only the scripts a song needs run as the page starts. Each of the others runs the first time something in it is used, at once, so whoever uses it need not know ([later.js](../ui/later.js)). `ui/later-index.js` says which wait and what each of them makes: its names, its commands, what menus and search show of them. [later.mjs](../tools/later.mjs) works that out by running every file and reading its text. A file that listens, plugs itself in or keeps a list stays at the start. [later.json](../tools/later.json) names those that must, and why.
 

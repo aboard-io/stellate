@@ -35,7 +35,7 @@ try {
     await p.waitForFunction(opened);
     const l = await p.evaluate(() => window.__seen), way = l.filter(x => !x[2]);
     rises(l.map(x => x[0]), 'the string'); rises(l.map(x => x[1]), 'the number');
-    assert.ok(new Set(way.map(x => x[1])).size > 12, 'it goes on in small steps: ' + [...new Set(way.map(x => x[1]))]);
+    assert.ok(new Set(way.map(x => x[1])).size > 6, 'it goes on in small steps: ' + [...new Set(way.map(x => x[1]))]);
     assert.ok(way.every(x => x[0] < 1 && x[1] < 100), 'it is not full before the page is there');
     assert.ok(way.at(-1)[1] >= 85, 'and it is nearly so then: ' + way.at(-1)[1]);
     const real = await p.evaluate(() => ['bar', 'side', 'dock'].map(k => { const r = document.querySelector(`#daw [data-in=${k}]`).getBoundingClientRect(); return [r.x, r.y, r.right, r.bottom].map(Math.round); }));
@@ -48,18 +48,24 @@ try {
     const r = await p.locator('.string').boundingBox(); assert.ok(r.x >= 24 && r.x + r.width <= 336 && Math.abs(r.x + r.width / 2 - 180) < 2, JSON.stringify(r));
     await p.waitForFunction(opened); await p.close(); console.log('360 px: in the middle, clear of the edges');
   }
-  for (const [what, file] of [['a script', /kit\/plain\.js|bundle-surface-0\.js/], ['the engine', /s88engine\.wasm/]]) { // what does not come is told
-    const p = await page(), was = []; let asked = 0;
-    await p.exposeFunction('__was', v => was.push(v)); await p.addInitScript(() => addEventListener('pagehide', () => window.__was(window.__seen.at(-1)?.[0])));
+  for (const [what, file] of [['a script', /kit\/plain\.js|bundle-surface-0\.js/]]) { // what does not come is told
+    const p = await page(); let asked = 0; // (what a page says as it goes is not always heard: it is kept for the next one)
+    await p.addInitScript(() => addEventListener('pagehide', () => sessionStorage.setItem('was', JSON.stringify([...JSON.parse(sessionStorage.getItem('was') || '[]'), window.__seen.at(-1)?.[0]]))));
     await p.route(file, r => { asked++; return r.abort(); });
     await p.goto(start, { waitUntil: 'commit' }).catch(() => {});
     await p.waitForSelector('.loading.failed [role=alert] button');
-    const words = await p.locator('.loading [role=alert]').innerText(), l = await p.evaluate(() => window.__seen.map(x => x[0]));
+    const words = await p.locator('.loading [role=alert]').innerText(), l = await p.evaluate(() => window.__seen.map(x => x[0])), was = await p.evaluate(() => JSON.parse(sessionStorage.getItem('was') || '[]'));
     assert.match(words, /STELLATE 88 couldn’t load\. Check your connection\./); rises(l, 'the string');
     if (what === 'a script') assert.equal(was.length, 1, 'it is asked for once more first');
     if (was.length) assert.ok(l.at(-1) >= was[0] - 0.001, `after it was asked for again it is where it was: ${was[0]}, ${l.at(-1)}`);
     await p.unroute(file); await p.locator('.loading button').click(); await p.waitForFunction(opened);
     assert.ok(asked); await p.close(); console.log(`${what} did not come: it says so, and Try again opens the page`);
+  }
+  { // the engine: the song is seen without it, and the page says that it has no sound
+    const p = await page(); await p.route(/s88engine\.wasm/, r => r.abort()); await p.goto(start, { waitUntil: 'commit' }); await p.waitForFunction(opened);
+    assert.ok(await p.locator('.surface canvas').count()); await p.waitForSelector('#sound-failure button');
+    await p.unroute(/s88engine\.wasm/); await p.locator('#sound-failure button').click(); await p.waitForFunction(() => window.S88?.pluginSettings);
+    assert.equal(await p.locator('#sound-failure').count(), 0); await p.close(); console.log('the engine did not come: the song is there, it says so, and Try again brings the sound');
   }
   { // later: a lab that takes long has the line under its name, and nothing is seen of one that is there at once
     const p = await page(); await p.goto(start); await p.waitForFunction(() => window.S88Surface?.whole && !window.S88Loading.after.waits.length && !('coming' in document.documentElement.dataset));

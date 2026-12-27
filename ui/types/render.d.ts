@@ -12,10 +12,10 @@ interface S88Meter {
   need(name: string, weight?: number, bytes?: number): void; at(name: string, bytes: number, size?: number): void; done(name: string): void;
   count(name: string, r: Response): Response; wait<T>(name: string, promise: Promise<T>, weight?: number): Promise<T>;
 }
-interface Window { S88Loading?: { start: S88Meter; after: S88Meter; open(): void; fail(why: 'page' | 'sound'): boolean }; }
+interface Window { S88Loading?: { start: S88Meter; after: S88Meter; open(): void; opened: Promise<void>; fail(): boolean; quiet(): Promise<void>; scripts: Promise<void>; scriptsHere(): void }; }
 /** the scripts that wait until they are used (ui/later.js) */
 interface S88LaterApi {
-  ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void; gently(files: string[]): Promise<void>;
+  ran(file: string): boolean; waits(file: string): boolean; need(file: string, by?: string): void; gently(files: string[]): Promise<void>; near(others?: string[]): void;
   knows(kind: string, id: string): boolean; bring(kind: string, id: string): void; brings(kind: string): void;
   commands(o: { put(spec: any): void; get(id: string): any }): any;
   hash(s: string): string; old: boolean; onNewer: null | (() => void); newer(what?: string): Error; same(): Promise<boolean>; sure(): Promise<void>; joins(of?: string): Promise<void>; guard(w: any): void;

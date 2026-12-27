@@ -87,7 +87,7 @@ const type = () => parseFloat(getComputedStyle(document.documentElement).fontSiz
 function fill(row, { id, icon: image, name, about = '' }) {
   const e = id && B.get(id);
   // (a command is called as the menus call it. Its id is what a script writes)
-  if (e?.shelf === 'commands') name = (W.S88Menu.of(e.name) || '').split(' > ').slice(-2).map(W.S88Menu.say).join(' › ') || e.says || name;
+  if (e?.shelf === 'commands') name = (e.menu ?? W.S88Menu.of(e.name) ?? '').split(' > ').slice(-2).map(W.S88Menu.say).join(' › ') || e.says || name;
   row.classList.add('row');
   row.classList.toggle('shelf', !!about);
   row.classList.toggle('playing', !!B.on && B.on === id);
@@ -134,23 +134,30 @@ function shelves() {
 const ORDER = ['sounds', 'effects', 'parts', 'songs', 'genres', 'racks', 'studios', 'learn', 'manual'];
 /** what is found, a group for each shelf (their order is ui/browse.js's) */
 const groups = hits => B.found(words, { hits, from, own: page.own(words), chapters: page.chapters(words) }).map(x => x.id === 'song'
-  ? { name: msg('app-in-this-song'), items: x.items } : { ...x, name: families.shelf(x.id).name });
+  ? { ...x, name: msg('app-in-this-song') } : { ...x, name: families.shelf(x.id).name });
+/** the groups that are listed, by their shelf */
+const kept = new Map();
 function found() {
   const hits = B.search(words), all = groups(hits);
   g.found = new Set(hits.map(e => e.id));
   status.textContent = all.length ? msg('library-items', { count: all.reduce((n, x) => n + x.items.length, 0) })
     : msg('app-nothing-found');
-  return all.map(({ name, items }, k) => {
-    const n = all.length === 1 || more === name ? MOST : B.few;
+  const were = new Map(kept);
+  kept.clear();
+  return all.map(({ id, name, items }) => {
+    const n = all.length === 1 || more === name ? MOST : B.few, head = 'found-' + id;
+    // (a group that shows what it did stays as it is: the manual's words come after the rest)
+    const says = JSON.stringify([name, items.length > n && items.length, items.slice(0, n).map(x => [x.id, x.name, x.says, x.use, isChosen(x)])]), was = were.get(id);
+    if (was?.says === says && was.first === items[0].item) { kept.set(id, was); return was.el; }
     const rows = items.slice(0, n).map(x => option({ ...x, about: '', on: isChosen(x) }, () => {
       if (!x.go || /^manual\./.test(x.id)) return press(x);
       endReplace();
       x.go();
     }));
     if (items.length > n) rows.push(restOf(name, items.length));
-    const head = 'found-' + k;
-    return h('div', { role: 'group', 'aria-labelledby': head },
-      h('h3', { id: head }, name), rows);
+    const el = h('div', { role: 'group', 'aria-labelledby': head }, h('h3', { id: head }, name), rows);
+    kept.set(id, { el, says, first: items[0].item });
+    return el;
   });
 }
 // The studios are one list, with the rooms of the song first, and so are the racks: a press goes into one, so each is two
@@ -230,6 +237,12 @@ addEventListener('pointerup', () => {
 }, true);
 for (const kind of ['pointercancel', 'dragend']) addEventListener(kind, lifted, true);
 
+/** NODES are what the list has: those that are in it already are not touched */
+function settle(nodes) {
+  for (const n of [...list.children]) if (!nodes.includes(n)) n.remove();
+  nodes.forEach((n, i) => { if (list.children[i] !== n) list.insertBefore(n, list.children[i] || null); });
+}
+
 /** the list of this file: the shelves until the columns are here, and what is found while there are words */
 function draw(first) {
   if (shut) return;
@@ -240,10 +253,11 @@ function draw(first) {
   if (!words) { g.found = null; status.textContent = ''; }
   list.hidden = !on;
   list.setAttribute('aria-busy', String(!view && node !== ROOT));
-  list.replaceChildren(...(words ? found() : halls() ? hallList() : on && node === ROOT ? shelves() : []));
+  if (!words) kept.clear();
+  settle(words ? found() : halls() ? hallList() : on && node === ROOT ? shelves() : []);
   el.classList.toggle('searching', !!words || ours());
   const rows = options(), here = rows.find(r => r.getAttribute('aria-selected') === 'true') || rows[0];
-  if (here) here.tabIndex = 0;
+  for (const r of rows) if ((r === here) !== !r.tabIndex) r.tabIndex = r === here ? 0 : -1;
   list.scrollTop = at;
   if (had) rows.find(r => r.dataset.id === had)?.focus({ preventScroll: true });
   heading();
@@ -757,13 +771,16 @@ function close() {
   page.room();
   if (el.contains(document.activeElement)) document.activeElement.blur();
 }
+/** a wide window has it from the start, and nobody has asked for it: its columns and what they list come at the first touch of it, or
+ *  when the page is at rest */
+const wanted = () => Promise.race([W.S88Loading.quiet(), ...['pointerover', 'focusin'].map(kind => new Promise(r => el.addEventListener(kind, r, { once: true })))]);
 /** it is on the page, with the lists as they were */
 function appear() {
   shut = false;
   document.body.classList.add('finding');
   view?.update(node);
   draw(true);
-  if (!view) ready().catch(() => {});
+  if (!view) wanted().then(ready).then(page.room).catch(() => {});
   page.dirty();
   page.room();
 }

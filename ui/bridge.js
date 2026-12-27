@@ -1584,34 +1584,41 @@ M.ready = (async () => {
   const data = typeof document !== 'undefined' && document.body?.dataset;
   const studio = data && (data.studio || data.script);
   // In a browser the library (the screen's copy of the ROMs) streams in behind: the machine starts without it
-  const lazy = !!(web && !web.native && web.banks), lib = studio ? null : M.loadLibrary();
-  const [settings] = await Promise.all([call('settings'), lazy ? null : lib]);
-  if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
-  if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
-  if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
-  // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
-  B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
-  // (a browser loads THE SINGERs' cards itself, and says how it went: web-backend.js)
-  if (juce || native) call('singer').then(r => { if (r && r.card === false) M.herCard = { state: 'missing', why: '' }; }, () => {});
-  B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS');
-  B.note('mxa', 'MXA-88', 'MIX AND MASTER');
-  T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
-  if (settings.sampleRate) rate = settings.sampleRate;
-  M.pluginSettings = settings;
-  pdcOn = settings.pdc !== false;
-  try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
-  if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');
+  const lazy = !!(web && !web.native && web.banks), lib = studio ? null : lazy ? M.loadSamples() : M.loadLibrary();
+  // (in a browser the song is seen before the engine has come: what the engine says of itself is taken when it does)
+  if (lazy && lib && web.firstSong) {
+    M.libraryLoaded = false;
+    M.loadSong(await web.firstSong());
+    call('settings').then(heard).then(() => Promise.all([lib, web.banks?.()])).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); })
+      .then(() => window.S88Loading?.quiet()).then(() => M.loadTables()).then(() => M.onTables?.()).catch(e => log.error('the samples and wave tables', e));
+    return M;
+  }
+  const [settings] = await Promise.all([call('settings'), lib]);
+  heard(settings);
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   // (the window was closed while something was looked at)
   if (juce) await call('backToOwn');
   await fetchSong();
-  if (lazy && lib) {
-    M.libraryLoaded = false;
-    Promise.all([lib, web.banks ? web.banks() : Promise.resolve()]).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); }, e => log.error('the samples and wave tables', e));
-    return M;
-  }
   await refreshSamples();
   M.libraryLoaded = true;
   return M;
+  /** the engine's settings @param {any} settings */
+  function heard(settings) {
+    if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
+    if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
+    if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
+    // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
+    B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
+    // (a browser loads THE SINGERs' cards itself, and says how it went: web-backend.js)
+    if (juce || native) call('singer').then(r => { if (r && r.card === false) M.herCard = { state: 'missing', why: '' }; }, () => {});
+    B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS');
+    B.note('mxa', 'MXA-88', 'MIX AND MASTER');
+    T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;
+    if (settings.sampleRate) rate = settings.sampleRate;
+    M.pluginSettings = settings;
+    pdcOn = settings.pdc !== false;
+    try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
+    if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');
+  }
 })();
 })();

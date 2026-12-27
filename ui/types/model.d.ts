@@ -372,6 +372,8 @@ interface S88Model {
   /** its floats, read if they have to be */
   sampleData(s: Sample): Promise<Float32Array | null>;
   loadLibrary(base?: string): Promise<void>;
+  /** the samples' list alone */ loadSamples(base?: string): Promise<void>;
+  /** the sets of waves have come */ onTables?: (() => void) | null;
   libraryLoaded?: boolean;
   sampleIndex(name: string): number;
   sampleOf(op: { sample?: string | number }): number;

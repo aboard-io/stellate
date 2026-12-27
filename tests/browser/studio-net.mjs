@@ -4,7 +4,7 @@ import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 const b=await chromium.launch();
 try {
-  const errors=[], p=await room(b,'lab:racks',{errors,viewport:{width:1280,height:900}}); /* (a room has the shared parts' files: ui/room.html) */ await p.frame.addScriptTag({url:'kit/net-sample.js'});
+  const errors=[], p=await room(b,'lab:racks',{errors,viewport:{width:1280,height:900}}); for (const url of ['kit/patch.js','kit/net.js','kit/net-sample.js']) await p.frame.addScriptTag({url});
   await p.evaluate(()=>{ const el=window.el=document.createElement('div'); el.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff'; document.body.append(el);
     window.spec={name:'net',units:S88NetSample,net:{v:2,slots:[{unit:'reed'},{unit:'bow'},{unit:'string'}],cables:[['note.press','reed.breath',.3]]},check:async n=>({ok:n.slots.length<4,why:'Too many',slots:n.slots.length}),on:(n,d)=>{ spec.net=n; window.done=d; S88Kit.update(el,spec); }}; S88Kit.mount(el,spec); });
   const net=()=>p.evaluate(()=>spec.net), press=async(...ks)=>{ for (const k of ks) { await p.locator('.kn-map [data-k="'+k+'"]').focus(); await p.keyboard.press('Enter'); } };

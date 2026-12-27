@@ -79,13 +79,13 @@ function level({ id, name, path, value, def, c, at, put = g.set(path, 'VOLUME') 
 }
 /** a name that is whole: a long one is written smaller */
 const whole = (text, wide = 11) => h('span', { style: text.length > wide ? { 'font-size': Math.max(76, 100 * wide / text.length) + '%' } : null }, text);
-/** every strip is made here. o: what is in each of its places, or nothing where it has none */
+/** every strip is made here. o: what is in each of its places, or nothing where it has none. (out, ins, snd and pan are made only if they are shown) */
 function strip(o, show) {
   const own = e => !e.target.closest('button, .rg'), blank = (n, cls = '') => h('div', { class: 'mxr ' + cls, style: { height: n + 'px' } });
   return h('div', { class: 'mxst' + (o.cls ? ' ' + o.cls : '') + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.title || o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
-  o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(deep)), show.snd && (o.snd || blank(wayDeep)),
-  o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...(o.midi ? [h('div', { class: 'mxf' }), h('div', { class: 'db' }, 'MIDI')] : level(o)),
+  o.out?.() || blank(row + 2, 'out'), show.ins && (o.ins?.() || blank(deep)), show.snd && (o.snd?.() || blank(wayDeep)),
+  o.pan?.() || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...(o.midi ? [h('div', { class: 'mxf' }), h('div', { class: 'db' }, 'MIDI')] : level(o)),
   h('button', { type: 'button', class: 'foot', 'data-k': 'st' + o.id, 'aria-pressed': String(!!o.on), title: o.title || o.name, onclick: e => { if (o.on && !e.detail) o.open(); else o.choose(); }, ondblclick: o.open }, icon(o.sign, 15), h('span', null, o.name)));
 }
 /** one channel of a phone: its fader, which says its name and its level, and M and S. Its sign opens the whole strip */
@@ -123,10 +123,10 @@ function track(t) {
   const tr = S().tracks[t], name = nice(tr.name), at = { t }, sound = SI.of(tr);
   // (notes only: the track that it plays has the sound, and all that is done to it)
   if (TR.midiInto(t) >= 0) return { id: 't' + t, name, title: name + ', ' + msg('midi-only'), cls: 'notesonly', midi: { t }, c: color(t), sign: 'midi', on: U.t === t && !U.bus, off: tr.mute, choose: () => TR.choose(t), open: () => TR.openAt('notes', t), more: el => g.trackMenu(el, t),
-    out: outTo('t' + t, name, nice(S().tracks[TR.midiInto(t)].name), el => TR.midiMenu(el, t)), keys: [TR.mute(t, name, tr), TR.solo(t, name, tr), TR.armed(t, name, tr)], path: ['tracks', t, 'level'] };
+    out: () => outTo('t' + t, name, nice(S().tracks[TR.midiInto(t)].name), el => TR.midiMenu(el, t)), keys: [TR.mute(t, name, tr), TR.solo(t, name, tr), TR.armed(t, name, tr)], path: ['tracks', t, 'level'] };
   return { id: 't' + t, name, c: color(t), sign: sound.id, on: U.t === t && !U.bus, off: tr.mute, choose: () => TR.choose(t), open: () => TR.openAt('sound', t), more: el => g.trackMenu(el, t),
-    out: outTo('t' + t, name, R.goesTo(at), el => R.outMenu(el, at, name)), ins: inserts(tr.inserts, at, name), snd: sends(at, name),
-    pan: pan('t' + t, name, ['tracks', t, 'pan'], tr.pan), keys: [TR.mute(t, name, tr), TR.solo(t, name, tr), TR.armed(t, name, tr)],
+    out: () => outTo('t' + t, name, R.goesTo(at), el => R.outMenu(el, at, name)), ins: () => inserts(tr.inserts, at, name), snd: () => sends(at, name),
+    pan: () => pan('t' + t, name, ['tracks', t, 'pan'], tr.pan), keys: [TR.mute(t, name, tr), TR.solo(t, name, tr), TR.armed(t, name, tr)],
     path: ['tracks', t, 'level'], value: tr.level, def: 80, at: t, kit: TR.isKit(t) && TR.kitKey(t, name, TR.kits.has(t) ? 'back1' : 'fwd', 'mxt' + t) };
 }
 const openDrum = (t, pad) => { U.pad = pad; TR.openAt('sound', t); };
@@ -135,8 +135,8 @@ function drum(t, pad) {
   const tr = S().tracks[t], at = { t, pad }, id = idOf(at), name = g.padsOf(tr)[pad], q = A.padStrip(tr, pad), kit = nice(tr.name), path = ['tracks', t, 'kit', pad, 'strip'];
   const to = cmd => (value, drag) => act('pad.' + cmd, { ...at, value: Math.round(value) }, drag), v = TR.padLevel(t, pad);
   return { id, name, title: msg('mixer-drum-of', { name, kit }), cls: 'ofkit', c: color(t), sign: W.S88DrumIcons.of(tr.kit[pad]), on: U.t === t && U.pad === pad && !U.bus && TR.kits.has(t), off: tr.mute || A.padBit(tr, 'padMute', pad) || A.padOff(tr, pad),
-    choose: () => TR.chooseDrum(t, pad), open: () => openDrum(t, pad), out: h('div', { class: 'mxr out' }, h('span', null, kit)),
-    ins: inserts(q.inserts, at, name), snd: sends(at, name), pan: pan(id, name, [...path, 'pan'], q.pan, to('pan')),
+    choose: () => TR.chooseDrum(t, pad), open: () => openDrum(t, pad), out: () => h('div', { class: 'mxr out' }, h('span', null, kit)),
+    ins: () => inserts(q.inserts, at, name), snd: () => sends(at, name), pan: () => pan(id, name, [...path, 'pan'], q.pan, to('pan')),
     keys: [TR.padMute(t, pad, name), TR.padSolo(t, pad, name)], path: v.path, value: v.value, def: v.def,
     // (the engine measures the drums that are mixed on their own: the others go straight into the kit)
     at: M.padStripPass(tr.kit[pad].strip) ? null : 'pad' + t + '.' + pad,
@@ -160,11 +160,11 @@ const through = (id, o) => ({ id, on: U.bus === id, choose: () => { U.bus = id; 
 /** the buses: what the tracks play into, and send to */
 const buses = () => (S().buses || []).map((q, i) => {
   const id = 'bus' + i, name = g.busName(id), at = { g: i }, key = (cls, cmd, text, said, on) => TR.key(cls, `mx${id}.${cmd}`, text, said, on, () => act('bus.' + cmd, at));
-  return through(id, { name, c: g.busColor(i), sign: 'mixer', off: q.mute, more: el => R.busMenu(el, i), out: outTo(id, name, R.goesTo(at), el => R.outMenu(el, at, name)), ins: inserts(q.inserts, at, name), snd: sends(at, name),
-    pan: pan(id, name, ['buses', i, 'pan'], q.pan), keys: [key('m', 'mute', msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute), key('s', 'solo', msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo)],
+  return through(id, { name, c: g.busColor(i), sign: 'mixer', off: q.mute, more: el => R.busMenu(el, i), out: () => outTo(id, name, R.goesTo(at), el => R.outMenu(el, at, name)), ins: () => inserts(q.inserts, at, name), snd: () => sends(at, name),
+    pan: () => pan(id, name, ['buses', i, 'pan'], q.pan), keys: [key('m', 'mute', msg('daw-mute-short'), msg('daw-mute-button', { name }), q.mute), key('s', 'solo', msg('daw-solo-short'), msg('daw-solo-button', { name }), q.solo)],
     path: ['buses', i, 'level'], value: q.level, def: 100, at: id });
 });
-const master = () => through('master', { name: msg('daw-master'), c: INK, sign: 'audio', out: h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
+const master = () => through('master', { name: msg('daw-master'), c: INK, sign: 'audio', out: () => h('div', { class: 'mxr out' }, h('span', null, msg('mixer-output'))), ins: () => inserts(S().mix?.inserts, { g: -1 }, msg('daw-master')), path: ['master'], value: S().master, def: 85, at: 'master' });
 /** the same of the buses and the master, for the strips that are kept */
 const keptBuses = () => buses().map((o, i) => ({ id: o.id, from: [TR.restOf(S()), TR.moved(), o.on, waysOf({ g: i })], make: () => o }));
 const keptMaster = () => ({ id: 'master', from: [TR.restOf(S()), TR.moved(), U.bus === 'master'], make: master });

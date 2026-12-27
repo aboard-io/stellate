@@ -93,6 +93,8 @@ function lesson() {
       // The screen can read the page's waveforms. Only a sampled voice
       // needs a copy in the guest, before its first notes are sent.
       const M = root.S88;
+      await up.S88.loadTables(); // (the page has them only when it is at rest)
+      signal.throwIfAborted();
       M.samples = up.S88.samples.map((/** @type {any} */ x) => ({ ...x }));
       M.TABLE_ROM = up.S88.TABLE_ROM.slice();
       M.libraryLoaded = true;

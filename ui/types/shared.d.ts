@@ -190,6 +190,7 @@ interface S88WebApi {
   context(): AudioContext | null;
   ready(): Promise<void>;
   /** THE SINGER's card, or the man's, fetched and put in: true when it is in */ loadSinger?(who?: 'woman' | 'man'): Promise<boolean>;
+  /** the song the page begins with, until it has the one that was kept */ firstSong?(): Promise<string>;
   /** the ROMs in the engine: they stream in behind the start */ banks?(): Promise<void>;
   midi(status: number, d1: number, d2: number): void;
   enableMidi(): Promise<boolean>;

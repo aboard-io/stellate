@@ -610,12 +610,13 @@ let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: 
 const songKey = () => String(S().id || '') + '|' + S().name;
 /** the song's film, as it is worked out from the song or kept in it */
 const project = () => { if (!rt.proj || vkey !== songKey()) { const same = rt.proj && vkey.split('|')[0] === String(S().id || ''); vkey = songKey(); if (!same) rt.proj = VE().filmProject(S()) || VE().createDefaultProject(); } VE().setShape(rt.proj.shape || 'WIDE'); return rt.proj; };
-function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; (async () => { try { await window.S88Later?.sure(); for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
+let videoComing = Promise.resolve();
+function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; videoComing = (async () => { try { await window.S88Later?.sure(); for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
   VE().plugIn();
   window.S88Video.host({ ui: V, runtime: rt, project, save: () => {}, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
 /** once the video is here: what a lab prints goes in it */
-const videoReady = async () => { for (let i = 0; i < 400 && !needVideo(); ++i) await new Promise(r => setTimeout(r, 50)); };
+const videoReady = () => { needVideo(); return videoComing; };
 const vBars = sc => Math.max(1, sc.bars || 4);
 function videoRow(W, ppb) {
   const row = h('div', { class: 'xrow vid', style: { width: W + 'px', height: '58px' } }), head = name(msg('rows-video'), hide('video')); if (!needVideo()) { row.append(h('p', { class: 'wait' }, msg('rows-loading-the-video'))); return { id: 'video', h: 58, head, row }; }

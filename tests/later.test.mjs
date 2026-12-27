@@ -8,10 +8,11 @@ import { hash, plan, write } from '../tools/later.mjs';
 
 // what may start with the page. A new file waits by itself if it only defines things; one that is here because it does more, or
 // because every song uses it, takes room from what is here already (node tools/later.mjs --report says which start, and why)
-const MOST = { files: 123, bytes: 3_020_000 };
+const MOST = { files: 122, bytes: 2_560_000 };
 
 const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + f.scan.size, 0);
 assert.equal(write(p) === fs.readFileSync(new URL('../ui/later-index.js', import.meta.url), 'utf8'), true, 'ui/later-index.js is out of date: node tools/later.mjs');
+assert.equal(p.menus === fs.readFileSync(new URL('../ui/os/menus.json', import.meta.url), 'utf8'), true, 'ui/os/menus.json is out of date: node tools/later.mjs');
 console.log('ok   the index of the scripts that wait is up to date');
 // a page with one file that waits: what stands in for its things is told from them by nothing
 {
