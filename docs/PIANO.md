@@ -2372,6 +2372,60 @@ is the same from df2d7798.
 - Should repeated notes differ from one strike to the next?
 - Is CONDITION 1 (as recorded) right?
 
+## The parts of the piano on the Table
+
+For whoever puts them into the physics engine (`docs/PHYSICS.md`: a form, a material, a bond with an area). Centimetres, in the thing's own place as `thing.spl` has it: x from the keys (-137) to the
+tail (137), y from the bass (-78) to the treble (78), height from the floor. Materials are the names of `ui/table/materials.json`; the strengths are those of `table/Matter.h`.
+**D** drawn: read from `case.bin`, `look.js` or `thing.spl`. **M** the sounding model's own number. **S** a source, below. **R** reckoned here from the others. **E** estimated: change it if you know better.
+
+### What moves as a body, or breaks
+
+| Part | Size | Material | Weight | Held by | Gives way |
+| --- | --- | --- | --- | --- | --- |
+| The whole | 274 x 156 x 101 D | | 480 kg S | three legs | |
+| Case, rim, beams, key bed | wall 10.6 thick, 61.8 to 100.6 high D | maplePly, spruce | 174 kg R: what is left of the whole | glued | not by anything on this table |
+| Lid | 223 x 157 x 2.2, 52 dm³ D | maplePly, blackLacquer | 38 kg R | hinges along the bass edge: y -78.4, height 100.1, x -65 to 89 D. It turns about x | hinge screws, about 1.5 kN each, five hinges E |
+| Lid's front leaf | 30 x 157 x 2.2 D | the same | 7.5 kg R | a hinge across the lid at x -86.1, height 102.2 D. Turned back it lies on the lid | as the lid's |
+| Long prop | 69 x 4 x 1.9 D | maple | 0.4 kg R | a pin at x -34, y 47.5, height 99.4 D; its upper end only stands in a cup under the lid | as a strut it would bear 5.9 kN R, and the lid puts 0.22 kN on it R. So it does not break: it is knocked **out of its cup**, by the lid lifted 1 cm or by a push across of about 90 N (friction 0.42) R |
+| Short prop | the same, to 13° D | maple | 0.15 kg E | the same | the same |
+| Lid falling from the long prop | 36° D | | 205 J, its edge at 5.2 m/s when it lands R | | the blow goes to the case: `Blow::wood` |
+| Music desk | 82 x 6 x 5 folded D | maplePly | 4 kg E | slides on two rails, lifted off by hand | not held upwards at all |
+| Fall (over the keys) | 123 x 13 x 1.8 D | maplePly | 2 kg R | a pin at each end | pins 1 kN E |
+| Leg, three | 13.6 x 13.6 x 54 on a castor 13.6 across, 11 high D | maple; castor brass | 8 kg R | a plate with four screws and a lock, at (-114, -67.4), (-114, 67.4), (99, -26) D | not the wood (that would take 46 kN m R) but its plate: about 600 N m E, which is **1 kN across at the castor** R |
+| Pedal box and rods | box 46 x 30 x 53, foot 16 x 39 D | maplePly, brass | 14 kg E | hangs from the key bed on two screwed posts, and two stays 0.55 thick to the back D | stays 1 kN, posts 3 kN E |
+| Pedal, three | 13 x 2.6 x 2.3 D | brass | 0.6 kg R | a pin 7 above the floor; a spring of 40 N at the toe E | bends, does not break |
+| Key, white | seen 15.4 x 2.3, the whole 45 long E, 2.2 x 2.2 thick | spruce, ivorySubstitute | 0.17 kg with its lead E | rests on a pin 25 behind its front D; 1 cm deep in front; a second pin keeps it straight | over the pin, where the hole leaves 60 %: 75 N m, **300 N at its front, or pulled up** R |
+| Key, black | seen 9.6 x 1.1, 2.5 high D | spruce, ebony | 0.17 kg E | the same | the same; its ebony comes off at 1 kN across E |
+| Hammer | shank 12.7 long, 0.5 to 0.6 thick; head 3.6 high D | maple, hammerFelt | head 6.7 g at A0, 13.0 at E3, 3.6 at C8 M | a pin at the shank's end; it is thrown and falls back on its check | the shank: 2.3 N m, **18 N at the head** when it is held or hit from the side R |
+| Damper | head 1 x 0.7, felt 1 x 1 on a wire 0.12 thick D | maple, damperFelt, iron | 20 g E | its wire goes through a guide; lies on the string by weight | the wire bends at 0.07 N m R and stays bent: that is a damper which no longer closes |
+| Plate | 243 x 146, 1 to 4 high D | castIron | 170 kg S | screws round the rim, and nosebolts | tension: 189 kN of strings M stand on it. It does not bend: a **bar** cracks, and then the piano is done for |
+
+Of its 480 kg, then: plate 170, lid and leaf 45, legs 24, pedal box 14, keys and hammers 18, board 9, strings and pins 20, desk and fall 6. The rest, 174, is the case. The keys and hammers together, and the strings and pins, are E.
+
+**The shank and the string.** What a hammer's head gets from its string is taken by the head's own mass, not by the shank. Do not put that force on the bond, or the first loud note breaks it. What breaks
+a shank is something in the way of it: a hand, an axe, a string that has come loose.
+
+### What stays the piano's
+
+| Part | What it is | Who has it |
+| --- | --- | --- |
+| Strings | 243 on 88 keys, 5 to 200 cm long, 650 N to 1300 N each M | `PreparedStrings` |
+| Board and bridges | spruce, 2.5 m² under everything and 1.7 m² that sounds, 0.8 thick E, 9 kg R | the same |
+| Hammer felt, damper felt, the pedals' travel | how hard, how far, how fast | the same; `PianoAct` |
+| What lies on the strings | screws, paper, chains | the same |
+| What a blow on the case sounds like | newton seconds and hardness in | `PianoBlow.h`, `Blow::wood` |
+| What is worn or gone | each string, hammer, damper, leg; the board's crack | `PianoWear.h`, `Put::worn` |
+
+### What each tells the other
+
+- **From the engine to the piano:** the lid's angle at every step (it filters what goes out and what is heard: today the four places of `LID`); a blow on a string (key, how far along, newton seconds, how hard, how wide) goes to
+  the strings as `met` does for any; a blow on the wood as newton seconds and hardness; a hammer, damper, key or leg that broke, to `Wear::takes` and `Wear::kicked`.
+- **From the piano to the engine:** each key's depth, each hammer's angle, each damper's height, which it already tells the page (the action's 176 bytes after the wear's; `PianoAct`). They are led bodies as long as they are whole, and free ones after.
+- **To take away then:** `Wear::falls` and its 0.30 s, `PianoLife::DROPS`, the rule that a leg goes after 36 J, and the sums in `look.js` which tilt the piano on its legs. The song's `worn` list stays: it says how a song begins.
+
+**Sources.** 480 kg is what `thing.spl` says, and what a search gave for a concert grand; the same search gave some 200 kN for all its strings, where ours come to 189. A concert grand's plate, 160 to 180 kg:
+the lectures on the piano at <https://www.speech.kth.se/music/5_lectures/conklin/thecastiron.html>. All three were read in the search's summary; the pages were not opened. Nothing found gave a lid's weight, a key's, or what breaks a shank.
+
 ## Sources
 
 - Askenfelt, A. and Jansson, E. V. "From touch to string vibrations", I: timing in the grand piano action, JASA 88
