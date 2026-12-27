@@ -120,7 +120,7 @@ function look(x, y) {
 }
 function tell(text, good = true) {
   const b = held.tag.querySelector('b');
-  if (b.textContent !== text) b.textContent = text;
+  if (b.textContent !== text) b.replaceChildren(...[P.lfos(text)].flat());
   held.tag.classList.toggle('no', !good);
 }
 
@@ -227,7 +227,7 @@ function beside(at, what, label) {
 }
 /** over a control of another track: whose the LFO is, and that track's own in its place */
 function offer({ src, t, pad }, one, at) {
-  const { to } = one, source = V.name(src), theirs = nameOfTrack(to.t), idle = !(V.sound(to).mod || []).some(r => r && r.amt && r.src === src);
+  const { to } = one, source = V.name(src), theirs = nameOfTrack(to.t), idle = !(V.sound(to).mod || []).some(r => V.uses(r, src));
   // (theirs moves nothing yet: it is to run as the one that was carried)
   const lfo = V.lfo(src) >= 0 && idle ? structuredClone(V.sound({ t, pad })?.lfo?.[V.lfo(src)] || {}) : {};
   const own = press(msg('mod-use-own', { source, track: theirs }), () => {

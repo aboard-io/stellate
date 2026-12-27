@@ -96,7 +96,7 @@ const CUBE_KEY = 's88.cubes';
 /** @type {Record<string, string>} */
 try { Object.assign(U.cubeView, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CUBE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
 /** the song's playhead at a bar, stopped or playing @param {number} [bar] */
-const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.transport) M.transport.mode = M.song.sections.length ? 'SONG' : 'PATTERN'; if (bar != null && M.locate) M.locate({ bar: Math.max(0, bar) }); };
+const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.transport) M.transport.mode = M.song.sections.length ? 'SONG' : 'PATTERN'; if (bar != null && M.locate) { bar = Math.max(0, bar); if (!A.playing()) U.arrange.stopBar = bar; M.locate({ bar }); } };
 // notes heard for a moment: the last ones let go before the next chord, so that they do not pile up
 /** @type {(() => void) | null} */ let letGo = null;
 /** @param {number} t @param {number[]} notes @param {number} ms @param {number} vel */

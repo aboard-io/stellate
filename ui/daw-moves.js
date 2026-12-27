@@ -22,7 +22,7 @@ const CAN = window.S88L10n.table(() => ([
 ]));
 
 window.S88DawMoves = g => {
-const { nice, color, edit } = g, C = window.S88C, sayDst = d => { const v = /^VID (\d+) (.+)$/.exec(String(d)); return v ? msg('moves-video', { index: v[1], setting: nice(v[2]).toLowerCase() }) : (CAN.find(c => c[1] === d) || [])[0] || nice(String(d)); };
+const { nice, color, edit } = g, C = window.S88C, sayDst = d => { const v = /^VID (\d+) (.+)$/.exec(String(d)); return v ? msg('moves-video', { index: v[1], setting: nice(v[2]).toLowerCase() }) : (CAN.find(c => c[1] === d) || [])[0] || nice(String(d)).replace(/^Lfo (\d)/i, (_, n) => msg('moving-wave', { index: +n })); };
 /** a sound's lanes: {kind: 'line', l} or {kind: 'wave', i, on: what it moves}. A wave that moves nothing is not one */
 let laneSong = null; const laneCache = new Map(); // (kept while the song is the same one: every change makes another)
 function lanes(t) {
@@ -34,7 +34,7 @@ function lanes(t) {
   const p = S().tracks[t].patch || {};
   const out = g.X.own(t).map(l => ({ kind: 'line', l,
     name: g.X.sayLane(l), off: l.on === 0 || l.on === false }));
-  if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); laneCache.set(t, out); return out; }
+  if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i] && M.destId(r.dst) !== 'OFF').map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); laneCache.set(t, out); return out; }
 const noise = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }, STEP = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
 /** a wave at a place in its cycles, -1 to 1: the engine's shapes (Synth.cpp, lfoValue). What is random there is random here too, not the same */
 function shape(l, c) { const n = Math.floor(c), p = c - n, st = l.steps || []; let y;
@@ -85,7 +85,7 @@ function far(c, it, x, y, iw, ih, w, U) { const l = lanes(it.t); c.fillStyle = `
   if (ih > 20) { c.font = '600 12px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; const left = Math.max(x, 0) + 8, words = l.length ? l.map(q => q.name).join(', ') : msg('moves-nothing-moves-yet'), tw = c.measureText(words).width; if (left + tw + 14 < x + iw) { c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.roundRect(left, y + ih / 2 - 9, tw + 12, 18, 5); c.fill(); c.fillStyle = '#4d5358'; c.fillText(words, left + 6, y + ih / 2 + 1); } c.textBaseline = 'alphabetic'; } }
 
 // ======================================================================= adding and taking away
-const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now, ...(list === M.MOD_SRCS && i && { 'aria-label': source(x) }) }, list === M.MOD_SRCS && i ? window.S88Movers.short(i) : nice(x))));
+const pick = (label, list, now, put, id) => h('select', { class: 'pl-pick', 'aria-label': list === M.MOD_SRCS && now ? label + ', ' + source(list[now]) : label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now, ...(list === M.MOD_SRCS && i && { 'aria-label': source(x) }) }, list === M.MOD_SRCS && i ? window.S88Movers.short(i) : nice(x))));
 /** what moves a setting, in the words of the Sound tab (ui/daw-moving.js) */
 const source = x => window.S88Moving.source(x);
 /** a wave's first controls: its shape, its time, how fast and how far */
@@ -100,9 +100,10 @@ function hands(t, i) {
 }
 /** a line drawn as one of the ready shapes, from the song's first bar to its last */
 const shapes = (el, l) => menu(el, [{ head: msg('moves-all-through-the-song') }, ...[['RISE', msg('moves-rises')], ['FALL', msg('moves-falls')], ['SWELL', msg('moves-up-and-back')], ['DROP', msg('moves-builds-then-drops')], ['WAVE', msg('moves-two-waves')]].map(([kind, label]) => ({ label, go: () => g.act('auto.preset', { id: l.id, kind }) }))], { label: msg('moves-shape') });
+const waveX = (t, q) => h('button', { type: 'button', class: 'pl-b pl-q lane-x', 'data-k': `wavex${t}.${q.i}`, 'aria-label': msg('fxface-remove', { name: q.name }), title: msg('fxface-remove', { name: q.name }), onclick: () => { dropWave(t, q.i); } }, icon('close', 13));
 /** a wave as a row of the DAW page */
 function row(t, q, W) { const c = h('canvas', { 'aria-hidden': 'true', style: { display: 'block', width: W + 'px', height: '48px' } }), d = Math.min(2, devicePixelRatio || 1); c.width = Math.min(16000, W * d); c.height = 48 * d; const x = c.getContext('2d'); x.scale(c.width / W, d); trace(x, t, q, color(t), 0, W / g.bars(), W, 3, 42, g.bars(), 1.6);
-  return { id: 'wave' + q.i, h: 48, head: h('div', { class: 'rh sub' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, [{ head: msg('moves-the-wave-on', { name: q.name }) }, h('div', { class: 'mvpop' }, hands(t, q.i)), '-', ...options(t, q)]) }, icon('more', 15)), h('button', { type: 'button', class: 'pl-b pl-q lane-x', 'data-k': `wavex${t}.${q.i}`, 'aria-label': msg('fxface-remove', { name: q.name }), title: msg('fxface-remove', { name: q.name }), onclick: () => { dropWave(t, q.i); } }, icon('close', 13))), row: h('div', { class: 'xrow wv', style: { width: W + 'px', height: '48px' } }, c) }; }
+  return { id: 'wave' + q.i, h: 48, head: h('div', { class: 'rh sub' }, h('b', null, P.lfos(q.name)), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, [{ head: msg('moves-the-wave-on', { name: q.name }) }, h('div', { class: 'mvpop' }, hands(t, q.i)), '-', ...options(t, q)]) }, icon('more', 15)), waveX(t, q)), row: h('div', { class: 'xrow wv', style: { width: W + 'px', height: '48px' } }, c) }; }
 /** a wave's finer settings: where it starts, how late, how round its steps are, and how strongly it moves each thing */
 function finer(t, i) {
   const P = ['tracks', t, 'patch'], D = P.concat('lfo', i), p = S().tracks[t].patch, c = color(t), F = Sch.patch.fields.lfo.item.fields;
@@ -125,11 +126,11 @@ function inCube(D, wave, knob) {
 /** what is moved by other things than a wave or a line: how hard a key is played, which key it is, a wheel. Each is a button
  * that says what moves what, over the lanes; its settings are in its menu, as a wave's are */
 function others(t) {
-  const tr = S().tracks[t], P = ['tracks', t, 'patch'], c = color(t), F = Sch.patch.fields.mod.item.fields;
+  const tr = S().tracks[t], path = ['tracks', t, 'patch'], c = color(t), F = Sch.patch.fields.mod.item.fields;
   if (tr.mode === 3 || tr.mode === 4) return [];
   const mine = r => r.src && !SRC.includes(r.src) && r.dst !== 'OFF';
   const settings = k => {
-    const at = P.concat('mod', k), r = S().tracks[t].patch.mod[k];
+    const at = path.concat('mod', k), r = S().tracks[t].patch.mod[k];
     const set = f => v => edit([O.set(at.concat(f), v)], 'WHAT MOVES IT');
     const list = (label, f) => h('label', { class: 'fld' }, pick(label, M.MOD_SRCS, r[f] || 0, set(f), at.concat(f).join('.')), h('b', null, label));
     const amount = g.K(msg('moves-amount'), at.concat('amt'), { min: F.amt.min, max: F.amt.max, def: 0, mid: true, color: c });
@@ -159,7 +160,7 @@ function grown(root) {
     H = clamp(Math.floor((full - (also.length ? 128 : 74)) / Math.max(1, list.length)) - 8, 118, 230);
     body.replaceChildren(also.length ? h('div', { class: 'mvall' }, also) : '', ...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
       if (q.kind === 'line') { const r = g.X.laneRow(q.l, W, H), slide = h('div', { class: 'mvslide' }, r.row); lines.push(slide); row.append(slide, h('div', { class: 'mvhead' }, r.head, h('button', { type: 'button', class: 'pl-b mvshape', style: { 'align-self': 'flex-start', 'margin-left': '4px' }, 'data-k': 'shape' + q.l.id, 'aria-haspopup': 'menu', onclick: e => shapes(e.currentTarget, q.l) }, msg('moves-shape'), icon('down', 12)), q === list[0] && h('small', null, msg('moves-press-to-add-a-point-drag')))); }
-      else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-options-for-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15))), hands(t, q.i))); }
+      else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, P.lfos(q.name)), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-options-for-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15)), waveX(t, q)), hands(t, q.i))); }
       return row; }), list.length || also.length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })));
     body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
   let rest = 0, rested = false;

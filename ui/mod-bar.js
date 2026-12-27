@@ -43,26 +43,24 @@ function chip(src) {
   for (const [on, off] of [['pointerenter', 'pointerleave'], ['focus', 'blur']]) { e.addEventListener(on, () => L.light(src)); e.addEventListener(off, () => L.light(null)); }
   let key = '', drawn = '';
   // (one that moves nothing stands still: it has a wave, and no place on it)
-  let used = false;
   const me = { e, src, show() {
     const { t, pad, tr } = whose(), p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
-    const n = none ? 0 : (p.mod || []).filter(r => r && r.src === src && r.amt && M.destId(r.dst) !== 'OFF').length;
+    const n = none ? 0 : (p.mod || []).filter(r => V.uses(r, src)).length;
     const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && JSON.stringify(l)].join('|');
     if (now === key) return;
     key = now;
     name.replaceChildren(...(i >= 0 ? [h('i', null, msg('mod-lfo') + ' '), String(i + 1)] : [V.name(src)]));
     count.textContent = n || '';
-    used = n > 0;
+    const used = n > 0;
     e.classList.toggle('idle', !used);
     if (!used) dot.style.display = 'none';
     e.setAttribute('aria-disabled', String(none));
     const of = pad >= 0 ? g.nice(M.song.tracks[t].kit[pad].name || '') : g.nice(tr?.name || '');
     e.setAttribute('aria-label', msg('mod-chip', { source: V.name(src), name: of, count: n }));
     e.title = none ? msg('mod-none-here') : msg('mod-chip-title', { source: V.name(src), name: of });
-    if (i >= 0) { path.setAttribute('d', wave(l)); drawn = ''; L.wake(); }
+    if (i >= 0) { path.setAttribute('d', wave(l)); drawn = ''; L.each(e, used ? draw : null); }
   } };
-  if (i >= 0) L.each(e, now => {
-    if (!used) return;
+  function draw(now) {
     const { t, pad } = whose(), l = V.sound({ t, pad })?.lfo?.[i] || M.DEFAULTS.lfo;
     // (nothing runs: there is no place on the wave to show)
     dot.style.display = now == null ? 'none' : '';
@@ -71,7 +69,7 @@ function chip(src) {
     // (chance has no shape of its own: its line is what it has given, up to now)
     if (chance && x.step !== drawn) { drawn = x.step; path.setAttribute('d', line(x.past)); }
     dot.setAttribute('transform', `translate(${(1 + (chance ? 1 : x.phase) * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
-  });
+  }
   chips.add(me);
   me.show();
   return e;
@@ -91,20 +89,20 @@ function bar() {
   const one = h('button', { type: 'button', class: 'mvchip one', 'data-k': 'movers.all', 'aria-haspopup': 'menu', onclick: e => sheet(e.currentTarget, true) }, h('span'));
   const mini = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path'), dot = document.createElementNS(NS, 'circle');
   mini.setAttribute('viewBox', `0 0 ${WIDE} ${HIGH}`); mini.setAttribute('aria-hidden', 'true'); dot.setAttribute('r', '3'); dot.style.display = 'none'; mini.append(path, dot); one.prepend(mini);
-  const first = () => { const { t, pad } = whose(), p = V.sound({ t, pad }), i = V.LFOS.findIndex(src => (p?.mod || []).some(r => r && r.src === src && r.amt)); return { t, pad, on: i >= 0, i: Math.max(0, i), l: p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo }; };
   let key = '';
-  L.each(one, now => {
-    // (nothing runs: there is no place on the wave to show)
-    const { t, pad, i, on } = first();
-    dot.style.display = now == null || !on ? 'none' : '';
-    if (now == null || !on) return;
-    const x = L.lfo(t, pad, i, now);
-    dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
-  });
   chips.add({ e: one, show() {
-    const { t, pad, i, l } = first(), now = [W.S88L10n.lang(), t, pad, i, JSON.stringify(l)].join('|');
+    const { t, pad, tr } = whose(), p = V.sound({ t, pad });
+    const i = tr?.mode === 4 ? -1 : V.LFOS.findIndex(src => p?.mod?.some(r => V.uses(r, src)));
+    const l = p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo, now = [W.S88L10n.lang(), t, pad, i, JSON.stringify(l)].join('|');
     if (now === key) return;
     key = now;
+    dot.style.display = 'none';
+    L.each(one, i < 0 ? null : time => {
+      dot.style.display = time == null ? 'none' : '';
+      if (time == null) return;
+      const x = L.lfo(t, pad, i, time);
+      dot.setAttribute('transform', `translate(${(1 + x.phase * (WIDE - 2)).toFixed(1)} ${(HIGH / 2 - x.value * (HIGH / 2 - 2)).toFixed(1)})`);
+    });
     path.setAttribute('d', wave(l));
     one.lastChild.textContent = '1\u20134';
     more.lastChild.textContent = msg('mod-more');
