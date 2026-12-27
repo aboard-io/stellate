@@ -19,7 +19,7 @@ let tutorial = {
     {
       goal: "Bring in the cello",
       why: "A3 sits a perfect fifth below E4, seven semitones. Use that open sound to leave the choice between A major and A minor until the piano returns.",
-      ask: "Press Show me for the cello on Lead. On A3, drag from step 9 to the end of step 24. That’s four beats.",
+      ask: "Press Show me for the cello on Lead. On A3, hold step 9 and drag to the end of step 24. That’s four beats.",
       at: "notes 1 4", focus: ["tab:clip", "notes"],
       check: {track: 4, notes: 1, on: [9], long: 16, below: 3},
       do: {say: "Write it for me", notes: [[9, "A3", 16]]},
@@ -52,7 +52,7 @@ let tutorial = {
     {
       goal: "Leave out the piano",
       why: "Leave the first two beats silent to bring the cello to the front without turning it up. On beat 3 you’ll hear the bow stroke on its own where you heard it under the piano before.",
-      ask: "Press Show me for Keys in part 2. Press Make this one different (in the menu of the length on a phone). Press the note, then Remove.",
+      ask: "Press Show me for Keys in part 2. Press Make unique (in the menu of the length on a phone). Press the note, then Remove.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 3, silent: false}, {part: 2, track: 3, silent: true}, {part: 2, track: 4, silent: false}],
       do: {say: "Do it for me", own: true, notes: []},
@@ -60,7 +60,7 @@ let tutorial = {
     },
     {
       goal: "Listen for the return",
-      ask: "Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
+      ask: "Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2, 3]},
       recap: "That return to the opening music gives you a simple form called ABA. The two A sections match.",
@@ -68,7 +68,7 @@ let tutorial = {
     {
       goal: "Try major and minor",
       why: "Save the third for beat 4 so the return starts just like the opening. C4 gives you a minor third above A3. Raise it a semitone to C♯4 and you’ll hear A major over the same bass.",
-      ask: "Press Show me for Keys in part 3, then Make this one different. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
+      ask: "Press Show me for Keys in part 3, then Make unique. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
       at: "notes 3 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 3, track: 3, notes: 1, from: 13, to: 16}, {part: 3, track: 3, own: true}],
       do: {say: "Write it for me", own: true, notes: [[1, "E4", 16], [13, "C4", 8, 84]]},
@@ -76,7 +76,7 @@ let tutorial = {
     },
     {
       goal: "Hear the complete duet",
-      ask: "Press Back to the start to listen for the new note. Press Play if playback is stopped.",
+      ask: "Press Back to start to listen for the new note. Press Play if playback is stopped.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2, 3]},
       recap: "The piano returns on beat 1 of part 3. You have to wait until beat 4 to hear which chord you chose.",

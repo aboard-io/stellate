@@ -316,7 +316,7 @@ files: [
 {"file":"os/core/tape-path.js","lines":486,"hash":"20bzt5lbvqo","names":{"S88TapePath":"o"}},
 {"file":"os/core/tape-heads.js","lines":152,"hash":"2gljzulo85x","names":{"S88TapeHeads":"o"}},
 {"file":"os/core/tape-time.js","lines":67,"hash":"1a766320lvx","names":{"S88TapeTime":"o"}},
-{"file":"os/core/ending.js","lines":50,"hash":"20ujxx0i61z","names":{"S88Ending":"o"}},
+{"file":"os/core/ending.js","lines":51,"hash":"1uazixmgq6n","names":{"S88Ending":"o"}},
 {"file":"os/core/filter-curves.js","lines":175,"hash":"1v5zm50kmm6","names":{"S88D.FILTER_FAMILIES":"a","S88D.filterFamily":"f","S88D.filterStart":"f","S88D.filterGain":"f","S88D.filterCurve":"f"}},
 {"file":"os/core/menu.js","lines":478,"hash":"1yezugzmsu","names":{"S88Menu":"o"}},
 {"file":"os/core/micro.js","lines":2723,"hash":"16ox1yltnsg","names":{"S88Micro":"o"}},
