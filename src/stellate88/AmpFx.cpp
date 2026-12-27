@@ -39,12 +39,12 @@ struct Curve {
     struct Last { double x = 0, whole = 0; bool any = false; };
     double whole(double x) const {
         const double p = (x - lo) * per;
-        if (p <= 0) return (x - lo) * y[0];
+        if (!(p > 0)) return (x - lo) * y[0]; // (what is not a number too: as a place in the table it is far outside it, on an Intel chip)
         if (p >= N) return sum[N] + (x - lo - N / per) * y[N];
         const int i = int(p); const double t = p - i;
         return sum[i] + (y[i] + 0.5 * (y[i + 1] - y[i]) * t) * t / per;
     }
-    double at(double x) const { const double p = std::clamp((x - lo) * per, 0.0, double(N)); const int i = std::min(int(p), N - 1); return y[i] + (y[i + 1] - y[i]) * (p - i); }
+    double at(double x) const { const double q = (x - lo) * per, p = q > 0 ? std::min(q, double(N)) : 0; const int i = std::min(int(p), N - 1); return y[i] + (y[i + 1] - y[i]) * (p - i); }
     float step(double x, Last& l) const {
         const double w = whole(x), d = x - l.x;
         const double out = !l.any ? at(x) : std::fabs(d) > 1e-4 ? (w - l.whole) / d : at(0.5 * (x + l.x));
