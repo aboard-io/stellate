@@ -95,7 +95,7 @@ try {
       // Shift adds and keeps straight, Alt copies, Cmd draws a box with any tool, Delete removes
       await put(N([2, 64, 2], [8, 67, 2]), 'roll.draw');
       await press(await at(3, 64)); await e.p.keyboard.down('Shift'); await press(await at(9, 67)); await e.p.keyboard.up('Shift'); assert.equal((await sel()).length, 2, 'Shift adds'); 
-      await drag(...await two([3, 64], [5, 65]), { mod: 'Shift' }); assert.deepEqual(await has(), [[4, 64, 2], [10, 67, 2]], 'Shift keeps it straight');
+      await e.p.evaluate(() => window.S88C.run('roll.select')); await drag(...await two([3, 64], [5, 65]), { mod: 'Shift' }); assert.deepEqual(await has(), [[4, 64, 2], [10, 67, 2]], 'Shift keeps it straight');
       await drag(...await two([5, 64], [5, 60]), { mod: 'Alt' }); assert.equal((await has()).length, 4, 'Alt copies');
       await put(N([2, 64, 2], [8, 67, 2]), 'roll.draw'); await drag(...await two([0.5, 70], [12, 62]), { mod: process.platform === 'darwin' ? 'Meta' : 'Control' }); assert.equal((await sel()).length, 2, 'a box with the pencil in hand'); assert.equal((await has()).length, 2);
       await e.p.keyboard.press('Delete'); await rest(); assert.deepEqual(await has(), [], 'Delete');

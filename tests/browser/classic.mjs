@@ -506,7 +506,7 @@ try {
     const words = () => q.locator('.pl-pop [role^=menuitem]').allTextContents(), lane = name => q.locator('.left .rh').filter({ hasText: name });
     await k(q, 'tr1.lanes').click();
     if (!await lane('Pan').count()) { if (await q.locator('.pl-pop').count() === 0) await k(q, 'tr1.addlane').click(); await q.locator('.pl-pop [role^=menuitem]').filter({ hasText: /^Pan$/ }).click(); }
-    await lane('Pan').getByRole('button').last().click();
+    await lane('Pan').locator('button:not(.lane-x)').last().click(); // (the very last puts the lane away)
     const dots = await words();
     await q.keyboard.press('Escape');
     await lane('Pan').locator('b').click({ button: 'right' });
