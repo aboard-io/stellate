@@ -588,6 +588,9 @@ function useRoom() {
   const kernel = w && ((w.S88LoopStudio || {}).kernel || (w.S88LessonRoom || {}).kernel);
   const made = kernel && structuredClone(kernel.S88.song);
   if (made) delete made.s85;
+  // (one whose state is the song's own says what it is set to)
+  const open = !made && e.host.open?.();
+  if (open) { B.use({ ...e, now: () => structuredClone(open) }, g.U.t); return; }
   B.use(made ? { ...e, now: () => ({ play: 0, song: made }) } : e, g.U.t);
 }
 /** the bar, the head of the dock and what a room has beside its name, as they are now */
@@ -1345,6 +1348,8 @@ async function start() {
       if (t != null) g.U.t = t;
       const its = window.S88RackPresets?.of(S(), g.U.t);
       finder.replace(kind || (its ? 'racks' : g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds'));
+      // (a phone shows one thing: the library, and not the dock, which goes to another track first)
+      if (small()) { g.paint(); requestAnimationFrame(() => { if (!finder.shut) app.run('place.open', { id: 'library' }); }); }
     },
   });
   g.U.toSounds = g.toSounds;

@@ -1168,6 +1168,116 @@ float Engine::trackMoved(int t, int d, float own) const {
     return clampf(destMove(D, ln >= 0 ? destFromLane(D, ln) : own, rt.glided(d)), D.lo, D.hi);
 }
 
+// the chord of a place of the song, for what asks for another than the block's own (FxCtx::chordAt)
+uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
+    const Engine& e = *static_cast<const Engine*>(engine);
+    const Song& S = e.cur->song;
+    long sceneBar = 0;
+    const int scene = S.scenes.empty() ? -1 : e.sceneFor(long(std::floor(pos16 / 16)), sceneBar);
+    if (scene < 0) return 0;
+    const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::fmod(pos16, 16.0) / 4); // (by the step, as a locked track's notes are: ui/os/doc/lock.js)
+    if (ch.n <= 0) return 0;
+    const auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; };
+    const int from = S.oct ? S.oct->home(ch.root) : ch.root;
+    uint16_t all = 0;
+    for (int q = 0; q < ch.n; ++q) all = uint16_t(all | 1u << half(from + ch.tones[q]));
+    root = half(from);
+    return all;
+}
+
+void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
+    const Song& S = cur->song;
+    std::fill(rod, rod + numTracks, 0.f);
+    float first = 0; // (a control of a track with no Fourth Hand of its own goes by the first of the song)
+    uint64_t own = 0;
+    int asked = 0;
+    ++fourthRound;
+    for (int t = 0; t < S.nTracks; ++t) for (const InsertSlot& s : S.tracks[size_t(t)].inserts) {
+        if (!s.fourth || !s.on) continue; // (muted, it goes on: what it plays has strips of their own)
+        InsertProc* proc = procOf(s);
+        fourth::Unit* unit = proc ? proc->fourthHand() : nullptr;
+        if (!unit) continue;
+        Clock clk;
+        clk.inc16 = 1 / s16(); clk.pos16 = playing ? p0 : clock16(); clk.bpm = bpmSong; clk.sr = sr; clk.running = playing;
+        StruckNotes keys;
+        FxCtx c;
+        for (int k = 0; k < nd; ++k) {
+            if (due[k].t != t || due[k].layer >= 0 || due[k].note >= 12) continue;
+            const int type = due[k].type & 7;
+            if (type == ev::ON) { keys.add(due[k].off, due[k].note, false); c.lowest = -1; }
+            else if (type == ev::OFF) c.lowest = fourth::Unit::LET;
+        }
+        // (and one played by hand or by a clip in this block: else what stands at its first sample would be missed)
+        const auto struck = [&](int in, int note, bool on) {
+            if (in >= n || note >= 12) return;
+            if (on) { keys.add(std::max(0, in), note, false); c.lowest = -1; }
+            else c.lowest = fourth::Unit::LET;
+        };
+        for (int k = 0; k < numLive; ++k)
+            if (liveQ[k].t == t && liveQ[k].at < sampleClock + uint64_t(n) && (liveQ[k].type == ev::ON || liveQ[k].type == ev::OFF))
+                struck(int(std::max(liveQ[k].at, sampleClock) - sampleClock), liveQ[k].note, liveQ[k].type == ev::ON);
+        for (int k = 0; k < nFf; ++k)
+            if (ffMidiBuf[size_t(k)].track == t && ffMidiBuf[size_t(k)].kind <= FreeMidiEvent::NoteOff)
+                struck(ffMidiBuf[size_t(k)].offset, ffMidiBuf[size_t(k)].note, ffMidiBuf[size_t(k)].kind == FreeMidiEvent::NoteOn);
+        for (int k = 0; k < numVoices && !c.held; ++k) { // (pressed before this block began)
+            const Voice& v = voices[size_t(t * numVoices + k)];
+            c.held = v.on && v.held && v.fadeStep <= 0 && v.note < 12;
+        }
+        c.struck = &keys;
+        c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = playing;
+        c.keyPc = ((S.key % 12) + 12) % 12;
+        c.scale = pack::scaleMask(S.steps);
+        c.chordAt = fourthChord;
+        c.chordOf = this;
+        c.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr;
+        fourth::Unit::Note note[fourth::Unit::NOTES];
+        const int notes = unit->ahead(*s.fourth, n, clk, c, note);
+        for (Posted& q : posted) if (q.whose == unit) q.round = fourthRound;
+        for (int k = 0; k < notes && asked < int(std::size(postAsk)); ++k) {
+            const auto& q = note[k];
+            if (q.to >= 0 && q.to != t && (q.to < S.nTracks || !q.vel)) {
+                // (a kit has its pads from key 36 on, as a keyboard has them)
+                const int key = q.to < S.nTracks && S.tracks[size_t(q.to)].mode == MODE_DRUMS ? S.tracks[size_t(q.to)].padOfKey(q.note) : q.note;
+                postAsk[asked] = { unit, q.in, asked, int16_t(q.to), uint8_t(key), uint8_t(q.vel) };
+                ++asked;
+            }
+        }
+        if (s.fourth->works.rod.arbor >= 0) {
+            if (!own) first = unit->rod();
+            if (!(own >> t & 1)) rod[t] = unit->rod();
+            own |= uint64_t(1) << t;
+        }
+    }
+    for (int t = 0; t < numTracks; ++t) if (!(own >> t & 1)) rod[t] = first;
+    // Several machines, or two parts of one, may hold the same key of a track. It goes up with the last of them
+    const auto let = [&](Posted& q, int in) {
+        if (q.whose == nullptr) return;
+        bool others = false;
+        for (const Posted& o : posted) others |= &o != &q && o.whose != nullptr && o.to == q.to && o.note == q.note;
+        if (!others && q.to < S.nTracks) {
+            if (numLive >= maxLive) { q.round = 0; return; } // (no room: in the next block)
+            pushLive(sampleClock + uint64_t(in), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
+        }
+        q.whose = nullptr;
+    };
+    for (Posted& q : posted) if (q.round != fourthRound) let(q, 0); // (its machine is gone, or is off)
+    std::sort(postAsk, postAsk + asked, [](const PostAsk& a, const PostAsk& b) { return a.in != b.in ? a.in < b.in : a.turn < b.turn; });
+    for (int k = 0; k < asked; ++k) {
+        const PostAsk& a = postAsk[k];
+        if (!a.vel) {
+            for (Posted& q : posted) if (q.whose == a.whose && q.to == a.to && q.note == a.note) { let(q, a.in); break; }
+            continue;
+        }
+        Posted* free = nullptr;
+        for (Posted& q : posted) if (q.whose == nullptr) { free = &q; break; }
+        if (free == nullptr || numLive + 3 > maxLive) continue;
+        // (one that another machine holds comes up too, and goes down again)
+        for (const Posted& q : posted) if (q.whose != nullptr && q.to == a.to && q.note == a.note) { pushLive(sampleClock + uint64_t(a.in), ev::OFF, a.to, a.note, 64, NOTE_POSTED); break; }
+        *free = { a.whose, fourthRound, a.to, a.note };
+        pushLive(sampleClock + uint64_t(a.in), ev::ON, a.to, a.note, a.vel, NOTE_POSTED);
+    }
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1321,6 +1431,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.steps);
+    songCtx.chordAt = fourthChord;
+    songCtx.chordOf = this;
     songCtx.tune = S.retuned ? S.tune.data() : hostTuned ? hostTune.data() : nullptr; // (the song's, or the DAW's: MTS-ESP)
     {
         long sceneBar = 0;
@@ -2310,6 +2422,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
         inOrder(due, nd);
     }
+    fourthAhead(due, nd, nFf, p0, n);
 
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);

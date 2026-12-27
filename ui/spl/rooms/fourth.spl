@@ -1,6 +1,6 @@
 # @title Plates that stand ready
-# @about What the Fourth Hand has on its plate when it is opened, tunes and beats made of gears, pins and hammers.
-# A plate has parts, a scale, a comb, a drive that turns arbor 1, felt and level (docs/FOURTH-HAND.md). Its volumes
+# @about What the Fourth Hand has on its plate when it is opened: tunes and beats made of gears, a box, hammers and air.
+# A plate has parts, a lock, a comb, a drive that turns arbor 1, felt and level (docs/FOURTH-HAND.md). Its volumes
 # are set so that one is as loud as another: tests/fourth-hand.test.mjs.
 
 # where a part stands: against another's gear, so many degrees round it, or on another's arbor
@@ -10,135 +10,286 @@ end
 def on(id)
   return {on: id}
 end
-# PART with where it stands
-def put(part, where)
-  for k in where
-    part[k] = where[k]
+# PART with all that MORE has
+def put(part, more)
+  for k in more
+    part[k] = more[k]
   end
   return part
 end
 def gear(id, teeth, where)
   return put({id: id, kind: "gear", teeth: teeth}, where)
 end
-# a turn of a wheel, to seven places
-def turned(at, way)
-  return round(at / way * 10000000) / 10000000
+# a mechanism of any other kind, with its own settings
+def works(id, kind, teeth, where, more)
+  return put(put({id: id, kind: kind, teeth: teeth}, where), more)
 end
-# a disc with a pin for each of ROWS: [the sixteenth it speaks on, a tongue from the lowest, how high in mm]. It has as many teeth as sixteenths
-def disc(id, teeth, where, low, rows)
-  let pins = [{id: i + 1, turn: turned(p[0], teeth), high: p[2], tongue: p[1]} for p in rows as i]
-  return put({id: id, kind: "pins", teeth: teeth, low: low, pins: pins}, where)
+# the music box: STEPS to a turn, and its notes: [step, key, how long, how hard]
+def box(id, teeth, where, steps, rows)
+  let notes = [{s: r[0], n: r[1], l: r[2], v: r[3]} for r in rows]
+  return works(id, "box", teeth, where, {len: steps, notes: notes})
 end
-# where a hammer falls: [the sixteenth, how high in mm]
-def falls(way, rows)
-  return [{id: i + 1, turn: turned(f[0], way), high: f[1]} for f in rows as i]
+# a hammer over WHAT it strikes: its pitch in Hz, how damped it is, and the steps of its turn: [step, how hard]
+def hammer(id, teeth, where, what, hz, pad, to, steps, rows)
+  let notes = [{s: r[0], v: r[1]} for r in rows]
+  return works(id, "hammer", teeth, where, {what: what, hz: hz, pad: pad, to: to, len: steps, notes: notes})
+end
+# the bellows: VOICES of the chord from the key LOW up, and its steps: [step, how long, how hard]
+def bellows(id, teeth, where, low, voices, to, steps, rows)
+  let notes = [{s: r[0], l: r[1], v: r[2]} for r in rows]
+  return works(id, "bellows", teeth, where, {low: low, voices: voices, to: to, len: steps, notes: notes})
 end
 
 let presets = {
-  # four chords from a cross and a snail; a two-bar tune under a figure of a bar and a half, so they meet again each
-  # six bars
+  # A tune over a slow bass, a bell that comes round in three beats against its four, and air under it. The notes are drawn to the chords of the song
   lullaby: {
     name: "Lullaby",
     parts: [
-      gear(2, 24, by(1, 63)), gear(3, 40, by(2, 0)),
-      disc(4, 32, by(3, 318), 48, [
-        [0, 7, 0.34], [6, 11, 0.2], [8, 9, 0.26], [12, 11, 0.16], [16, 7, 0.32], [20, 12, 0.2], [22, 11, 0.16],
-        [24, 9, 0.24], [28, 8, 0.15],
+      # a gear on the first wheel, and a wide one to make room
+      gear(2, 24, by(1, 41)),
+      gear(3, 40, by(2, 0)),
+      # the box: two bars
+      box(4, 32, by(3, 20), 32, [
+        [0, 48, 6, 95], [0, 72, 2, 55], [2, 76, 2, 38], [4, 79, 2, 46], [6, 84, 2, 40], [8, 60, 4, 70],
+        [8, 79, 2, 36], [10, 76, 2, 38], [12, 86, 2, 50], [14, 84, 2, 36], [16, 55, 6, 90], [16, 79, 2, 46],
+        [18, 76, 2, 36], [20, 84, 2, 44], [22, 79, 2, 36], [24, 60, 4, 68], [26, 76, 2, 40], [28, 74, 2, 38],
+        [30, 72, 2, 34],
       ]),
-      disc(5, 24, by(2, 75), 60, [
-        [0, 7, 0.16], [2, 9, 0.11], [4, 11, 0.14], [6, 14, 0.12], [8, 11, 0.11], [10, 9, 0.12], [12, 16, 0.15],
-        [14, 14, 0.11], [16, 11, 0.13], [18, 9, 0.11], [20, 14, 0.13], [22, 11, 0.11],
-      ]),
-      put({id: 6, kind: "cross", teeth: 16, slots: 4, out: 16, when: 0.9375, to: 105}, by(3, 81)),
-      put({id: 7, kind: "snail", teeth: 8, stairs: [0, -2, -4, -3]}, on(6)),
-      put({id: 8, kind: "cam", teeth: 32, what: "bell", hz: 784, pad: 30, to: 60, falls: falls(32, [
-        [4, 0.1], [26, 0.16],
-      ])}, by(3, 33)),
+      # a bell on 24 teeth: a bar and a half
+      hammer(5, 24, by(3, 87), "bell", 784, 30, 75, 24, [[4, 34], [18, 50]]),
+      # a slow wheel under a bellows: a breath every two bars
+      gear(6, 32, by(4, 8)),
+      bellows(7, 64, by(6, 359), 48, 3, 345, 64, [[0, 26, 80], [32, 26, 64]]),
     ],
-    scale: "MAJOR", comb: {stiff: 4}, drive: {fly: 55}, felt: 6, level: 62,
+    lock: "CHORD",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 55, error: 0, weight: 2.6},
+    felt: 5,
+    board: 50,
+    level: 62,
   },
+  # One disc, and a hand that keeps time
   tune: {
     name: "A tune",
     parts: [
-      gear(2, 24, by(1, 42)),
-      disc(3, 32, by(2, 90), 60, [
-        [0, 16, 0.34], [0, 12, 0.13], [4, 21, 0.26], [8, 19, 0.3], [8, 12, 0.12], [14, 16, 0.14], [16, 14, 0.32],
-        [16, 9, 0.13], [20, 16, 0.22], [24, 12, 0.3], [28, 9, 0.2],
+      gear(2, 24, by(1, 43)),
+      # the tune: two bars
+      box(3, 32, by(2, 32), 32, [
+        [0, 48, 6, 60], [0, 76, 2, 108], [2, 64, 2, 40], [4, 84, 2, 82], [6, 67, 2, 40], [8, 53, 6, 56],
+        [8, 81, 2, 95], [10, 69, 2, 40], [12, 72, 2, 60], [14, 76, 2, 46], [16, 55, 6, 60], [16, 74, 2, 100],
+        [18, 65, 2, 40], [20, 76, 2, 70], [22, 71, 2, 40], [24, 48, 6, 56], [24, 72, 2, 95], [26, 64, 2, 42],
+        [28, 69, 2, 64], [30, 67, 2, 46],
       ]),
-      gear(4, 36, by(2, 12)),
-      disc(5, 16, by(4, 60), 60, [
-        [0, 4, 0.3], [2, 7, 0.12], [4, 9, 0.2], [6, 7, 0.12], [8, 5, 0.28], [10, 9, 0.12], [12, 12, 0.2],
-        [14, 9, 0.12],
-      ]),
+      gear(4, 40, by(3, 15)),
+      # a tambourine, once a beat
+      hammer(5, 16, by(4, 34), "tambourine", 2600, 40, 60, 16, [[4, 44], [8, 30], [12, 52]]),
+      # a block on 12 teeth
+      hammer(6, 12, by(4, 322), "block", 700, 40, 330, 12, [[0, 34], [6, 26]]),
     ],
-    drive: {fly: 60}, level: 47,
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 55, error: 0, weight: 2.2},
+    felt: 5,
+    board: 50,
+    level: 54,
   },
+  # Twelve teeth against sixteen: three against four, on things that are struck
   three: {
     name: "Three against four",
     parts: [
-      gear(2, 24, by(1, 42)),
-      disc(3, 16, by(2, 90), 60, [[0, 0, 0.36], [4, 7, 0.3], [8, 12, 0.33], [12, 7, 0.3]]),
-      gear(4, 32, by(2, 18)),
-      disc(5, 12, by(4, 345), 60, [
-        [0, 19, 0.2], [1, 14, 0.11], [2, 16, 0.11], [3, 12, 0.1], [4, 21, 0.24], [5, 16, 0.11], [6, 14, 0.11],
-        [7, 12, 0.1], [8, 24, 0.24], [9, 16, 0.11], [10, 19, 0.11], [11, 12, 0.1],
+      gear(2, 24, by(1, 45)),
+      # the bass turns once a bar
+      box(3, 16, by(2, 35), 16, [
+        [0, 48, 4, 112], [4, 67, 2, 60], [6, 72, 2, 40], [8, 60, 4, 100], [10, 67, 2, 44], [12, 74, 2, 64],
+        [14, 72, 2, 40],
       ]),
-      put({id: 6, kind: "cam", teeth: 16, what: "drum", hz: 62, pad: 20, to: 60, falls: falls(16, [
-        [0, 0.3], [8, 0.14],
-      ])}, by(4, 69)),
+      gear(4, 48, by(3, 14)),
+      # a drum, once a bar
+      hammer(5, 16, by(4, 45), "skin", 62, 20, 30, 16, [[0, 95], [8, 50]]),
+      # three in the time of its four
+      hammer(6, 12, by(4, 344), "cowbell", 640, 30, 330, 12, [[0, 60], [4, 34], [8, 42]]),
+      # and a ride on 24
+      hammer(7, 24, by(4, 299), "ride", 400, 5, 330, 24, [[0, 54], [4, 34], [8, 40], [12, 54], [16, 34], [20, 40]]),
     ],
-    comb: {stiff: 1.4}, drive: {fly: 45}, felt: 12, level: 80,
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 1.6, held: 0},
+    drive: {fly: 55, error: 0, weight: 2.6},
+    felt: 12,
+    board: 50,
+    level: 66,
   },
+  # A whole kit, and a bass in a box. The tick is uneven, so every second sixteenth is late
   beat: {
     name: "A beat",
     parts: [
       gear(2, 24, by(1, 42)),
-      put({id: 3, kind: "cam", teeth: 16, what: "drum", hz: 58, pad: 25, to: 75, falls: falls(16, [
-        [0, 0.31], [3, 0.13], [4, 0.21], [8, 0.3], [10, 0.15], [12, 0.21], [15, 0.12],
-      ])}, by(2, 93)),
-      gear(4, 32, by(2, 27)),
-      disc(5, 16, by(4, 321), 48, [
-        [0, 0, 0.36], [0, 12, 0.13], [3, 3, 0.2], [6, 0, 0.24], [7, 10, 0.13], [10, 7, 0.28], [11, 12, 0.13],
-        [13, 3, 0.2], [14, 5, 0.24],
+      # the kick
+      hammer(3, 16, by(2, 76), "skin", 56, 25, 60, 16, [[0, 100], [7, 46], [10, 84]]),
+      gear(4, 48, by(2, 6)),
+      # the snare
+      hammer(5, 16, by(4, 62), "snare", 190, 30, 15, 16, [[4, 92], [12, 96], [15, 34]]),
+      gear(6, 32, by(4, 345)),
+      # hats, shut and open: one pair
+      hammer(7, 16, by(6, 65), "hat", 420, 20, 60, 16, [
+        [0, 60], [2, 34], [4, 54], [6, 34], [8, 60], [10, 34], [12, 54],
       ]),
-      disc(6, 16, by(4, 63), 48, [[2, 24, 0.26], [6, 24, 0.34], [10, 24, 0.26], [14, 24, 0.36]]),
+      hammer(8, 16, by(6, 343), "openhat", 420, 5, 345, 16, [[14, 60]]),
+      gear(9, 40, by(7, 29)),
+      # the bass
+      box(10, 16, by(9, 350), 16, [
+        [0, 48, 3, 114], [3, 51, 2, 62], [6, 48, 2, 74], [7, 58, 2, 40], [10, 55, 3, 88], [11, 60, 2, 40],
+        [13, 51, 2, 62], [14, 53, 2, 74],
+      ]),
     ],
-    drive: {fly: 20, error: 90}, felt: 52, level: 90,
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 20, error: 90, weight: 4},
+    felt: 45,
+    board: 50,
+    level: 67,
   },
-  # a figure and its answer: one comes round in 16, the other in half the sum of 1/16 and 1/15, so the answer comes a
-  # hair sooner each time
+  # Two trains, 16 and 15, meet in an adder: what it turns is a hair quicker than the bar, and slips along it
   apart: {
     name: "Drifting apart",
     parts: [
-      gear(2, 24, by(1, 42)),
-      disc(3, 16, by(2, 87), 45, [[0, 0, 0.26], [4, 5, 0.19], [8, 3, 0.23], [12, 7, 0.17], [14, 8, 0.13]]),
-      gear(4, 20, by(2, 15)), put({id: 5, kind: "adder", teeth: 16, teeth2: 16, out: 16, chain: 6}, by(4, 6)),
-      gear(6, 15, by(4, 297)),
-      disc(7, 16, by(5, 321), 57, [[2, 5, 0.15], [6, 8, 0.12], [10, 7, 0.14], [13, 10, 0.12]]),
-      put({id: 8, kind: "cam", teeth: 32, what: "drum", hz: 73, pad: 35, to: 15, falls: falls(32, [
-        [0, 0.17], [20, 0.1],
-      ])}, by(4, 78)),
+      gear(2, 24, by(1, 40)),
+      # sixteen teeth, and fifteen
+      gear(3, 20, by(2, 359)),
+      gear(4, 15, by(3, 45)),
+      # half of one and half of the other
+      works(5, "adder", 16, by(3, 344), {teeth2: 16, out: 16, chain: 4}),
+      # the box slips against the drum
+      box(6, 16, by(5, 48), 16, [
+        [0, 45, 4, 80], [2, 62, 2, 48], [4, 53, 2, 62], [6, 65, 2, 40], [8, 50, 4, 72], [10, 64, 2, 46],
+        [12, 57, 2, 56], [13, 67, 2, 40], [14, 58, 2, 44],
+      ]),
+      gear(7, 48, by(2, 78)),
+      # which stays in the bar
+      hammer(8, 32, by(7, 1), "tom", 92, 30, 30, 32, [[0, 58], [20, 36]]),
+      hammer(9, 16, by(8, 319), "block", 620, 20, 315, 16, [[4, 34], [12, 44]]),
     ],
-    scale: "PENTA MINOR", comb: {stiff: 6}, drive: {fly: 60}, felt: 4, level: 62,
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 55, error: 0, weight: 2.4},
+    felt: 4,
+    board: 50,
+    level: 40,
   },
+  # Ten teeth, sixteen, forty: a bell every five beats over a bass in four
   five: {
     name: "Five against eight",
     parts: [
-      gear(2, 20, by(1, 42)),
-      disc(3, 10, by(2, 84), 60, [[0, 7, 0.16], [2, 9, 0.12], [4, 8, 0.14], [6, 11, 0.13], [8, 9, 0.12]]),
-      gear(4, 28, by(2, 21)),
-      disc(5, 16, by(4, 318), 48, [[0, 0, 0.17], [6, 4, 0.15], [8, 7, 0.18], [14, 9, 0.13]]),
-      put({id: 6, kind: "cam", teeth: 16, what: "drum", hz: 60, pad: 30, to: 30, falls: falls(16, [
-        [0, 0.13], [10, 0.1],
-      ])}, by(4, 42)),
-      put({id: 7, kind: "cam", teeth: 40, what: "bell", hz: 880, pad: 50, to: 45, falls: falls(40, [
-        [4, 0.1], [20, 0.08], [30, 0.1],
-      ])}, by(4, 108)),
+      gear(2, 20, by(1, 39)),
+      gear(3, 40, by(2, 27)),
+      # the box
+      box(4, 16, by(3, 33), 16, [
+        [0, 48, 4, 60], [2, 67, 2, 44], [4, 69, 2, 38], [6, 55, 3, 54], [8, 68, 2, 42], [10, 60, 3, 62],
+        [12, 71, 2, 40], [14, 63, 2, 48],
+      ]),
+      # a drum in four
+      hammer(5, 16, by(3, 119), "skin", 60, 30, 120, 16, [[0, 60], [10, 44]]),
+      gear(6, 28, by(4, 15)),
+      # a cowbell in five
+      hammer(7, 10, by(6, 12), "cowbell", 720, 50, 0, 10, [[0, 40], [4, 24], [6, 30]]),
+      # and a bell every ten beats
+      hammer(8, 40, by(6, 286), "bell", 880, 40, 300, 40, [[4, 34], [20, 28], [30, 34]]),
     ],
-    scale: "DORIAN", comb: {stiff: 5}, drive: {fly: 60, error: 20}, felt: 7, level: 79,
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 55, error: 20, weight: 2.6},
+    felt: 5,
+    board: 50,
+    level: 68,
   },
+  # Two ovals push the turn on and hold it back. What the first wheel turns is straight; what the ovals turn leans
+  swing: {
+    name: "Leaning on the beat",
+    parts: [
+      gear(2, 24, by(1, 45)),
+      # the kick is straight
+      hammer(3, 16, by(2, 61), "skin", 58, 30, 60, 16, [[0, 70], [8, 60], [14, 30]]),
+      # the ovals: a turn each beat
+      gear(4, 32, by(2, 357)),
+      works(5, "oval", 8, by(4, 17), {lean: 22, out: 8, when: 0.25, to: 30}),
+      # a ride in eighths, and it leans
+      gear(6, 32, by(5, 339)),
+      hammer(7, 16, by(6, 51), "ride", 430, 5, 60, 16, [[0, 70], [4, 76], [6, 44], [8, 64], [12, 78], [14, 46]]),
+      # hats on two and four
+      hammer(8, 16, by(6, 291), "hat", 420, 20, 330, 16, [[4, 74], [12, 78]]),
+      # a bass that walks with it
+      gear(9, 32, by(7, 17)),
+      box(10, 32, by(9, 355), 32, [
+        [0, 48, 4, 96], [4, 52, 4, 82], [8, 55, 4, 90], [12, 57, 4, 82], [16, 58, 4, 94], [20, 57, 4, 80],
+        [24, 55, 4, 88], [28, 52, 3, 78], [30, 50, 2, 44],
+      ]),
+    ],
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 65, error: 0, weight: 4},
+    felt: 35,
+    board: 50,
+    level: 58,
+  },
+  # A clutch lets one turn in four through. The toms and the crash hang on it, so the fill comes each fourth bar
+  fourth: {
+    name: "Every fourth bar",
+    parts: [
+      gear(2, 24, by(1, 42)),
+      # the kick and the snare
+      hammer(3, 16, by(2, 77), "skin", 58, 20, 90, 16, [[0, 104], [6, 54], [8, 96], [11, 50]]),
+      gear(4, 48, by(2, 7)),
+      hammer(5, 16, by(4, 66), "snare", 190, 30, 75, 16, [[4, 96], [12, 100]]),
+      # hats
+      hammer(6, 16, by(4, 330), "hat", 420, 20, 345, 16, [
+        [0, 66], [2, 42], [4, 60], [6, 42], [8, 66], [10, 42], [12, 60], [14, 42],
+      ]),
+      # a chain to the far end
+      works(7, "chain", 16, by(4, 30), {far: 50, out: 16, to: 0}),
+      # the clutch: the last bar of each four
+      works(8, "clutch", 16, by(7, 346), {of: 4, hold: 1, from: 3, out: 16}),
+      gear(9, 32, by(8, 342)),
+      # two toms
+      hammer(10, 16, by(9, 71), "tom", 140, 20, 90, 16, [[8, 84], [9, 60], [10, 80], [11, 60]]),
+      hammer(11, 16, by(9, 323), "tom", 96, 20, 330, 16, [[12, 96], [13, 64], [14, 98], [15, 80]]),
+    ],
+    lock: "SCALE",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 55, error: 0, weight: 5},
+    felt: 30,
+    board: 50,
+    level: 71,
+  },
+  # Two bellows hold the chords in turn. A rod goes slowly to and fro: join it to any control of the workstation
+  breath: {
+    name: "Two breaths",
+    parts: [
+      gear(2, 32, by(1, 65)),
+      gear(3, 64, by(2, 0)),
+      # the first breath, and the second: each begins before the other is out, so there is no hole between them
+      bellows(4, 64, by(3, 351), 48, 4, 285, 64, [[0, 34, 112]]),
+      bellows(5, 64, by(4, 11), 55, 3, 330, 64, [[32, 34, 76]]),
+      # the rod: once in three bars
+      works(6, "rod", 48, by(4, 70), {when: 0, to: 105}),
+      # a few notes over it
+      gear(7, 16, by(5, 64)),
+      hammer(8, 40, by(2, 81), "bell", 1046, 20, 60, 40, [[6, 26], [22, 20], [31, 30]]),
+    ],
+    lock: "CHORD",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 70, error: 0, weight: 3},
+    felt: 0,
+    board: 50,
+    level: 90,
+  },
+  # Only the first wheel
   empty: {
     name: "Empty plate",
-    parts: [], scale: "MAJOR", comb: {stiff: 4}, felt: 8, level: 66,
+    parts: [],
+    lock: "OFF",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 55, error: 0, weight: 2},
+    felt: 5,
+    board: 50,
+    level: 66,
   },
 }

@@ -196,26 +196,24 @@ template <class Out> void Studio::tell(Out& o) const {
         o += '}';
     });
     // the Fourth Hand there: { pos, on, from, owed, stalled, load [each arbor], frames [[each arbor's turn, 65536ths] ...],
-    // parts [comb, shaft, slid, hammers ... a frame], events [at, meant, how, wheel, pin, lane, kind ...], ring [each comb], struck, out }
+    // parts [comb, shaft, hammers ..., bellows ... a frame], events [at, meant, how, wheel, pin, lane, kind ...], ring [each tongue], struck, out, rod }
     tracks(",\"fourth\":", [&](int t) { return s.fourth[t].on; }, [&](int t) {
         const fourth::Report& d = s.fourth[t];
-        constexpr int hammers = int(std::size(fourth::Frame {}.hammer)), wide = 3 + hammers, F = fourth::Report::FRAMES, E = fourth::Report::EVENTS;
+        constexpr int wide = fourth::PARTS, F = fourth::Report::FRAMES, E = fourth::Report::EVENTS;
         o += "{\"pos\":"; o.whereabouts(d.pos16); field(",\"on\":", d.turning); o += ",\"from\":"; o.whereabouts(d.from16);
-        field(",\"owed\":", d.owed); field(",\"stalled\":", d.stalled); field(",\"out\":", d.out);
+        field(",\"owed\":", d.owed); field(",\"stalled\":", d.stalled); field(",\"out\":", d.out); field(",\"rod\":", d.rod);
         list(",\"load\":", d.load, d.arbors);
         const int arbors = std::max(1, d.arbors);
         o += ",\"frames\":"; o.rows(d.frames * d.arbors, F * arbors, [&](int i) { num(d.frame[i / arbors].turn[i % arbors]); });
         o += ",\"parts\":"; o.rows(d.frames * wide, F * wide, [&](int i) {
-            const fourth::Frame& f = d.frame[i / wide];
-            const int k = i % wide;
-            num(k == 0 ? double(f.comb) : k == 1 ? double(f.shaft) : k == 2 ? double(f.slid) : double(f.hammer[k - 3]));
+            num(fourth::partOf(d.frame[i / wide], i % wide));
         });
         o += ",\"events\":"; o.rows(d.events * 7, E * 7, [&](int i) {
             const fourth::Event& e = d.event[i / 7];
             const int k = i % 7;
             o.whereabouts(k == 0 ? double(e.at) : k == 1 ? double(e.meant) : k == 2 ? double(e.how) : k == 3 ? double(e.wheel) : k == 4 ? double(e.pin) : k == 5 ? double(e.lane) : double(e.kind));
         });
-        list(",\"ring\":", &d.ring[0][0], int(sizeof d.ring));
+        list(",\"ring\":", d.ring, fourth::TONGUES);
         list(",\"struck\":", d.struck, int(std::size(d.struck)));
         o += '}';
     });
