@@ -12,6 +12,9 @@
 //                    the picture (go by what is between them: a handle too near another stands a little aside), V the settings as they were when it was taken hold of.
 //                    A handle's values move it as far as the hand moved. LOOSE: they cannot, so while it is held it is under the hand, on a thread, and then goes back to its place
 //     picks          one of several, along the top: { k: input, words: [...] }
+//     glass          its picture is light on a display (ui/kit/display.js, docs/DISPLAYS.md): { kind, wide: [x, y, w, h], small: [x, y, w, h], more(s) }, where on the picture the glass is at a desk and on a
+//                    phone. DRAW then gets the display's pen, and its places are the glass's; so are a grip's, which stands beside what it moves, a ring as every display has
+//     words(G)       what is written over the picture, as markup
 //     live(s)        whether what is drawn now is measured, or a drawing of the settings: it says LIVE when it is
 //   S88Pictured.fold(x)       the folder's curve (src/stellate88/Coast.h), for a picture of a wave
 //   S88Pictured.wound(wave, hz, n)  the last whole period of a wave, as N points
@@ -36,47 +39,50 @@ const state = (spec, v, size) => ({ w: size.w, h: size.pic, small: size.w === SM
 
 const pictures = new Map(); // (a panel in a list, or not yet under a hand: its picture as it stands)
 function print(spec, face, size) {
-  if (!root.document || !root.document.createElement || !root.HTMLCanvasElement) return '';
+  if (spec.glass || !root.document || !root.document.createElement || !root.HTMLCanvasElement) return '';
   const v = settings(spec, face), key = spec.unit + size.w + JSON.stringify(v); if (pictures.has(key)) return pictures.get(key);
   const c = root.document.createElement('canvas'); c.width = size.w; c.height = size.pic; const g = c.getContext && c.getContext('2d'); if (!g) return '';
   let url = ''; try { spec.draw(g, state(spec, v, size)); url = c.toDataURL('image/webp', .7); } catch { return ''; }
   if (pictures.size > 90) pictures.delete(pictures.keys().next().value); pictures.set(key, url); return url;
 }
 
-const sizeOf = G => ({ w: G.box[2], pic: G.box[3] });
+const sizeOf = G => ({ w: G.box[2], pic: G.box[3] }), DP = () => root.S88Display;
+/** the glass, in its housing */
+const glass = (spec, G) => { const at = G.phone ? spec.glass.small : spec.glass.wide; return DP().screen(at, ' data-pc-light') + DP().shine(at, 'is-flat') + DP().house('window', at); };
 function define(unit, spec) {
   spec.unit = unit; spec.known = new Map([...Object.values(spec.groups).flatMap(q => q[1].map(([k, t]) => [k, t])), ...Object.entries(spec.say || {})]);
   const X = WIDE[0] + 18, picks = face => {
     const q = spec.picks, k = q && face.module.knobs.find(x => x.node.endsWith('.i_' + q.k)); if (!k) return ''; const now = Math.round(k.value);
     return `<div class="pc-picks" role="group" aria-label="${esc(face.name + ' ' + q.name)}">${q.words.map((t, i) => `<button type="button" class="pc-pick${i === now ? ' is-in' : ''}" data-cl-pick="${k.node}.${k.param}" data-to="${i}" aria-pressed="${i === now}">${esc(t)}</button>`).join('')}</div>`;
   };
-  root.S88ClassicLay.define(unit, { name: '', noName: true, face: 'geo', ink: spec.word, knob: spec.cap, point: spec.point, key: '#f4efe6', keyInk: '#26201c', lit: spec.cap, litInk: spec.point, eyes: spec.eyes, groups: spec.groups,
+  root.S88ClassicLay.define(unit, { name: '', noName: true, face: 'geo', ink: spec.word, knob: spec.cap, point: spec.point, key: '#f4efe6', keyInk: '#26201c', lit: spec.cap, litInk: spec.point, made: !!spec.glass, eyes: spec.eyes, groups: spec.groups,
     desk: { w: WHOLE[0], h: WHOLE[1], draw: [0, 0, ...WIDE], areas: [[X, 20, WHOLE[0] - X - 16, WHOLE[1] - 36, spec.desk]] }, phone: { h: spec.tall, order: spec.order },
     body: (P, face, G) => { const [, , w, h] = G.box, url = print(spec, face, sizeOf(G));
-      return P.plate(0, 0, G.w, G.h, spec.plate, 'satin', 6, 'cl-body') + `<div class="pc-pic${G.phone ? ' is-small' : ''}" data-near style="left:0;top:0;width:${w}px;height:${h}px;background:${spec.back}${url ? ` url(${url}) 0 0/100% 100%` : ''}"><canvas aria-hidden="true"></canvas><span class="pc-is" hidden style="color:${spec.ink}">${esc(msg('rack-pictured-live'))}</span>${picks(face)}</div>`; },
+      return P.plate(0, 0, G.w, G.h, spec.plate, spec.glass ? 'paint' : 'satin', 6, 'cl-body') + `<div class="pc-pic${G.phone ? ' is-small' : ''}${spec.glass ? ' is-glass' : ''}" data-near style="left:0;top:0;width:${w}px;height:${h}px;background:${spec.back}${url ? ` url(${url}) 0 0/100% 100%` : ''}">${spec.glass ? glass(spec, G) : '<canvas aria-hidden="true"></canvas>'}${spec.words ? spec.words(G) : ''}<span class="pc-is" hidden style="color:${spec.ink}">${esc(msg('rack-pictured-live'))}</span>${picks(face)}</div>`; },
     tick: (box, track, face, hand, G) => alive(spec, box, track, face, G) });
 }
 /** handles that stand nearer to each other than a finger is wide are moved apart, and the one that is HELD stays where it is */
 function apart(list, s) {
-  const least = s.small ? APART.small : APART.wide, E = 24;
+  const least = s.small ? APART.small : APART.wide, [x0, y0, x1, y1] = s.within;
   for (let n = 0; n < 40; ++n) { let done = true;
     for (let i = 0; i < list.length; ++i) for (let j = i + 1; j < list.length; ++j) { const a = list[i], b = list[j]; let x = b.x - a.x, y = b.y - a.y, d = Math.hypot(x, y); if (d >= least - .3) continue; done = false; if (d < .5) { x = 0; y = 1; d = 1; }
       const by = (least - Math.min(d, least)) || 1, wa = s.hold === a.id ? 0 : s.hold === b.id ? 1 : .5; a.x -= x / d * by * wa; a.y -= y / d * by * wa; b.x += x / d * by * (1 - wa); b.y += y / d * by * (1 - wa); }
-    for (const q of list) { q.x = clamp(q.x, E, s.w - E); q.y = clamp(q.y, E, s.h - E); } if (done) break; }
+    for (const q of list) { q.x = clamp(q.x, x0, x1); q.y = clamp(q.y, y0, y1); } if (done) break; }
   return list;
 }
 
 /** the panel under the hand, and moving */
 function alive(spec, box, track, face, G) {
-  const pic = box.querySelector('.pc-pic'), canvas = pic && pic.querySelector('canvas'), g = canvas && canvas.getContext('2d'); if (!g) return () => {};
-  const size = sizeOf(G), s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node), pace = T().pace(canvas), own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
-  const key = k => head + '.i_' + k + '.v', list = new Map(); let entry = null, dirty = true, stroke = 0, said = '', was = 0, held = null; // (HELD: where the hand has a handle, and how far that one stood aside when it was taken)
+  const pic = box.querySelector('.pc-pic'), canvas = pic && pic.querySelector('canvas'), g = !spec.glass && canvas && canvas.getContext('2d'); if (!canvas || !spec.glass && !g) return () => {};
+  const size = sizeOf(G), at0 = spec.glass ? (G.phone ? spec.glass.small : spec.glass.wide) : [0, 0], lit = spec.glass && DP().view(canvas, spec.glass.kind, { w: at0[2], h: at0[3] }), s = state(spec, settings(spec, face), size), head = root.S88Wholes.headOf(face.node), pace = T().pace(canvas), own = () => (T().sounds(track) ? { t: track } : null), wave = T().wave(own), level = T().level(own), word = pic.querySelector('.pc-is');
+  s.within = lit ? [at0[0] + 22, at0[1] + 22, at0[0] + at0[2] - 22, at0[1] + at0[3] - 22] : [24, 24, s.w - 24, s.h - 24];
+  const key = k => head + '.i_' + k + '.v', list = new Map(); let entry = null, dirty = true, count = 0, stroke = 0, said = '', was = 0, held = null; // (HELD: where the hand has a handle, and how far that one stood aside when it was taken)
   /** the settings as the song has them */
-  const read = () => { const at = H().at(M().song, track), e = at && M().song.micro[at.design]; if (!e || e === entry) return; entry = e; list.clear(); for (const p of H().params(M().song, track)) if (p.key.startsWith(head + '.i_')) { const k = p.key.slice(head.length + 3, -2); list.set(k, p); s.v[k] = p.value / p.scale; } dirty = true; };
+  const read = () => { const at = H().at(M().song, track), e = at && M().song.micro[at.design]; if (!e || e === entry) return; entry = e; list.clear(); for (const p of H().params(M().song, track)) if (p.key.startsWith(head + '.i_')) { const k = p.key.slice(head.length + 3, -2); list.set(k, p); s.v[k] = p.value / p.scale; } dirty = true; ++count; };
   const text = k => { const p = list.get(k); return p ? CL().read({ dataset: { rkNode: head + '.i_' + k, rkParam: 'v' }, closest: () => box }, p.value) || String(p.value) : ''; };
   const say = k => spec.known.get(k) || spec.picks && spec.picks.k === k && spec.picks.name || k;
   const put = (set, id) => {
-    const to = {}; for (const [k, x] of Object.entries(set)) { const p = list.get(k), i = inputOf(spec.unit, k); if (!p) continue; const y = clamp(x, i.lo, i.hi); if (Math.abs(y - s.v[k]) < 1e-5 * (i.hi - i.lo)) continue; s.v[k] = y; to[p.key] = y * p.scale; } if (!Object.keys(to).length) return;
+    const to = {}; for (const [k, x] of Object.entries(set)) { const p = list.get(k), i = inputOf(spec.unit, k); if (!p) continue; const y = clamp(x, i.lo, i.hi); if (Math.abs(y - s.v[k]) < 1e-5 * (i.hi - i.lo)) continue; s.v[k] = y; to[p.key] = y * p.scale; ++count; } if (!Object.keys(to).length) return;
     root.S88Keep?.stale(box); root.S88C.exec('track.knobs', { t: track, set: to }, { label: face.name + ' ' + Object.keys(set).map(say).join(', '), merge: 'pictured ' + track + ' ' + face.name + ' ' + id + ' ' + stroke });
     const now = H().at(M().song, track); if (now) root.S88RackStudio.state.seen = M().song.micro[now.design]; read(); dirty = true;
   };
@@ -87,7 +93,7 @@ function alive(spec, box, track, face, G) {
   const place = p => { const r = pic.getBoundingClientRect(), k = r.width / s.w || 1; return { x: (p.clientX - r.left) / k, y: (p.clientY - r.top) / k }; };
   function make(q) {
     const el = root.document.createElement('div'); el.className = 'pc-grip'; el.dataset.pc = q.id;
-    el.innerHTML = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="11"/><path d="${q.glyph || 'M-4,0H4M0,-4V4'}"/></svg>` + q.keys.map((k, i) => `<span role="slider" tabindex="0" data-pc-key="${k}" aria-label="${esc(face.name + ' ' + say(k))}" aria-orientation="${i ? 'horizontal' : 'vertical'}"></span>`).join(''); pic.append(el);
+    el.innerHTML = `<svg viewBox="-12 -12 24 24" aria-hidden="true">${spec.glass ? DP().ring('', 10, 'pc-bead') + `<path class="dp-way" d="${q.glyph}"/>` : `<circle r="11"/><path d="${q.glyph || 'M-4,0H4M0,-4V4'}"/>`}</svg>` + q.keys.map((k, i) => `<span role="slider" tabindex="0" data-pc-key="${k}" aria-label="${esc(face.name + ' ' + say(k))}" aria-orientation="${i ? 'horizontal' : 'vertical'}"></span>`).join(''); pic.append(el);
     const hold = { el, q };
     el.addEventListener('pointerdown', ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); const done = () => { el.classList.remove('is-held'); read(); look(); hush(); }; if (!root.S88Hold.start(ev, { move: e => move(e), end: done, cancel: done })) return; read(); ++stroke; el.querySelector('span').focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-held'); s.hold = q.id; const from = place(ev), v0 = { ...s.v }, at = { x: hold.q.x, y: hold.q.y }; held = { x: at.x, y: at.y, by: [at.x - hold.q.own[0], at.y - hold.q.own[1]] }; tell(hold.q);
@@ -111,23 +117,25 @@ function alive(spec, box, track, face, G) {
     box_.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') end(true); if (ev.key === 'Escape') end(false); }); box_.addEventListener('blur', () => end(true));
   }
   function settle() {
-    const l = spec.grips(s); for (const q of l) { q.own = [q.x, q.y]; if (s.hold !== q.id || !held) continue; if (!q.loose) { q.x += held.by[0]; q.y += held.by[1]; continue; } q.x = held.x; q.y = held.y;
+    const l = spec.grips(s); if (lit) for (const q of l) { const drag = q.drag, inner = p => ({ x: p.x - at0[0], y: p.y - at0[1] }); q.x += at0[0]; q.y += at0[1]; q.drag = (p, from, v, s) => drag(inner(p), inner(from), v, s); } for (const q of l) { q.own = [q.x, q.y]; if (s.hold !== q.id || !held) continue; if (!q.loose) { q.x += held.by[0]; q.y += held.by[1]; continue; } q.x = held.x; q.y = held.y; if (!g) continue;
       g.save(); g.beginPath(); g.moveTo(...q.own); g.lineTo(q.x, q.y); g.lineWidth = 2; g.setLineDash([2, 5]); g.lineCap = 'round'; g.strokeStyle = spec.ink; g.stroke(); g.restore(); }
     for (const q of apart(l, s)) { let h = grips.get(q.id); if (h && h.q.keys.join() !== q.keys.join()) { h.el.remove(); h = null; } /* (it moves something else now) */ if (!h) grips.set(q.id, h = make(q)); h.q = q; h.el.style.transform = `translate(${(q.x - 23).toFixed(1)}px,${(q.y - 23).toFixed(1)}px)`; h.el.querySelectorAll('span').forEach(e => { const k = e.dataset.pcKey, i = inputOf(spec.unit, k), t = text(k); if (e.getAttribute('aria-valuetext') !== t) { e.setAttribute('aria-valuemin', i.lo); e.setAttribute('aria-valuemax', i.hi); e.setAttribute('aria-valuenow', +s.v[k].toPrecision(4)); e.setAttribute('aria-valuetext', t); } }); }
   }
   /** the picture, now */
   function look() {
+    if (lit) { settle(); lit.tick(count, s.on, pen => spec.draw(pen, s), !!s.hold); dirty = false; } else {
     const dense = Math.min(3, Math.max(1, pic.getBoundingClientRect().width / s.w * (root.devicePixelRatio || 1))), W = Math.round(s.w * dense), Hh = Math.round(s.h * dense); if (canvas.width !== W || canvas.height !== Hh) { canvas.width = W; canvas.height = Hh; }
-    g.setTransform(W / s.w, 0, 0, Hh / s.h, 0, 0); g.clearRect(0, 0, s.w, s.h); spec.draw(g, s); settle(); g.setTransform(1, 0, 0, 1, 0, 0); dirty = false;
+    g.setTransform(W / s.w, 0, 0, Hh / s.h, 0, 0); g.clearRect(0, 0, s.w, s.h); spec.draw(g, s); settle(); g.setTransform(1, 0, 0, 1, 0, 0); dirty = false; }
     const now = spec.live(s) ? 'live' : 'settings'; if (now !== said) { said = now; pic.dataset.now = now; word.hidden = now !== 'live'; }
   }
   read(); look(); let asleep = false;
   const tick = () => {
     read(); const ts = root.performance.now(), dt = pace.due(ts, !!s.hold); if (!dt) return; const on = !!T().sounds(track); spec.eyes.forEach((k, i) => { s.seen[k] = face.seen ? face.seen[i] : null; });
     const heard = on && s.seen[spec.eyes[0]] != null; s.dt = Math.min(.1, dt); s.still = T().still(); s.on = heard; s.bpm = M().song.bpm || 120; s.wave = heard ? wave.samples() : null; s.loud = heard ? level.rms() : 0; if (heard) s.t += s.dt;
-    if (heard) was = ts; if (!heard && !dirty && !s.hold && ts - was > 1200) { if (!asleep) { asleep = true; look(); } return; } asleep = false; look(); // (it draws while it sounds, a second after, and when it is moved)
+    if (heard) was = ts; if (!heard && !dirty && !s.hold && ts - was > 1200 && lit) { lit.tick(count, false, pen => spec.draw(pen, s)); return; }
+    if (!heard && !dirty && !s.hold && ts - was > 1200) { if (!asleep) { asleep = true; look(); } return; } asleep = false; look(); // (it draws while it sounds, a second after, and when it is moved)
   };
-  tick.pause = () => { wave.stop(); level.stop(); };
+  tick.pause = () => { wave.stop(); level.stop(); if (lit) lit.pause(); };
   return tick;
 }
 root.S88Pictured = { define, fold, wound, clamp, TAU, state, settings };

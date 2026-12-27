@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { chromium } from './site.mjs';
 import { room } from './room.mjs';
 /** the synths whose picture is a display, and the drum machines */
-const SYNTHS = ['chandelier', 'snapper', 'taproot', 'basement', 'cricket', 'tandem', 'triphammer'], DRUMS = ['mayfly'];
+const SYNTHS = ['chandelier', 'snapper', 'taproot', 'basement', 'cricket', 'tandem', 'triphammer', 'turnstile', 'promenade', 'vespers', 'bellwether'], DRUMS = ['mayfly'];
 const asked = process.argv.slice(2).filter(a => !/^http/.test(a)), ids = [...SYNTHS, ...DRUMS].filter(id => !asked.length || asked.includes(id)), only = process.env.ONLY;
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=metal', '--enable-gpu'] }), faults = [];
 const SIZES = { desk: { viewport: { width: 1440, height: 900 } }, phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } };
@@ -23,6 +23,7 @@ const look = (p, touch) => p.evaluate(touch => {
   const out = [], by = new Map(); for (const e of document.querySelectorAll('.cl-face .sc-grip, .cl-face .ch-grip')) { if (getComputedStyle(e).visibility === 'hidden') continue; const b = (e.querySelector('.sc-bead, .ch-bead, .sc-key') || e).getBoundingClientRect(), svg = e.ownerSVGElement, o = svg.getBoundingClientRect(); if (!by.has(svg)) by.set(svg, { w: o.width, h: o.height, l: [] }); by.get(svg).l.push({ name: e.dataset.sc || e.getAttribute('aria-label'), key: !e.querySelector('.sc-bead, .ch-bead'), x: b.left + b.width / 2 - o.left, y: b.top + b.height / 2 - o.top }); }
   // (one that is on the panel, and not on the glass, has its room beyond its drawing)
   for (const [svg, q] of by) out.push(...S88Reach.faults(q.l, { w: q.w, h: svg.closest('.ch-follow') ? 1e4 : q.h, touch }));
+  const pic = document.querySelector('.pc-pic.is-glass'), pc = [...document.querySelectorAll('.pc-pic.is-glass .pc-grip')]; if (pic) { const o = pic.getBoundingClientRect(); out.push(...S88Reach.faults(pc.map(e => { const b = e.querySelector('.pc-bead').getBoundingClientRect(); return { name: e.dataset.pc, x: b.left + b.width / 2 - o.left, y: b.top + b.height / 2 - o.top }; }), { w: o.width, h: o.height, touch })); }
   const cv = document.querySelector('.db-pic canvas'); if (cv && cv.hands) { const r = cv.getBoundingClientRect(), w = cv.parentNode.clientWidth; out.push(...S88Reach.faults(cv.hands().map(h => ({ name: h.id, x: h.x, y: h.y })), { w, h: cv.parentNode.clientHeight, k: r.width / w, touch })); }
   return out;
 }, touch);
@@ -36,7 +37,7 @@ const PARTS = {
   async light(id, bad) {
     const { p, c, errors } = await open(id, 'desk'), rest = async () => { let a = await frames(p); for (let i = 0; i < 40; ++i) { await p.waitForTimeout(250); const b = await frames(p); if (a === b) return true; a = b; } return false; };
     if (!await rest()) bad('it is drawn though nothing moves');
-    const e = drums(id) ? null : p.locator('.cl-face .sc-grip .sc-bead, .cl-face .ch-stage:not(.ch-follow) .ch-grip .ch-bead').first(), at = e ? await e.boundingBox() : await p.evaluate(() => { const cv = document.querySelector('.db-pic canvas'), r = cv.getBoundingClientRect(), k = r.width / cv.parentNode.clientWidth, h = cv.hands()[0]; return { x: r.x + h.x * k, y: r.y + h.y * k, width: 0, height: 0 }; }), off = e ? [0, 0] : await p.at(0, 0);
+    const e = drums(id) ? null : p.locator('.cl-face .sc-grip .sc-bead, .cl-face .ch-stage:not(.ch-follow) .ch-grip .ch-bead, .cl-face .pc-bead').first(), at = e ? await e.boundingBox() : await p.evaluate(() => { const cv = document.querySelector('.db-pic canvas'), r = cv.getBoundingClientRect(), k = r.width / cv.parentNode.clientWidth, h = cv.hands()[0]; return { x: r.x + h.x * k, y: r.y + h.y * k, width: 0, height: 0 }; }), off = e ? [0, 0] : await p.at(0, 0);
     const x = at.x + at.width / 2 + off[0], y = at.y + at.height / 2 + off[1], n = () => p.evaluate(() => S88Doc.history.length), n0 = await n(), a = await frames(p); await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 6; ++i) { await p.mouse.move(x + 2 * i, y - 2 * i); await p.waitForTimeout(50); } const b = await frames(p); await p.mouse.up(); if (b - a < 3) bad(`a pull is drawn ${b - a} times`); if (await n() !== n0 + 1) bad('a pull is one step'); await p.evaluate(() => S88Doc.undo());
     if (drums(id)) { await p.click('[data-db="next"]'); await p.waitForTimeout(300); } await play(p, id, true); await p.waitForTimeout(900); const s = await frames(p); await p.waitForTimeout(1000); const rate = await frames(p) - s, most = await p.evaluate(() => document.querySelectorAll('[data-dp-frames]').length) * 32; if (rate < 8 || rate > most) bad(`${rate} pictures in a second while it sounds`); await play(p, id, false); if (!await rest()) bad('it is drawn after it has stopped'); assert.deepEqual(errors, []); await c.close();
   },

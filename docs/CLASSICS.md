@@ -314,35 +314,35 @@ figure turns as it beats. The fourth line is its filter. TUNE puts them all stra
 | KEY TRACK, a decay at A3 over the same at A5 | 2.0 |
 
 **PROMENADE.** One oscillator and one under it, a filter of four stages, one envelope, six voices. Then the ensemble: up to three copies, a few
-ms late, walking to and fro. Its delays are in each voice and keep the song's time, so six voices walk in step, and together are one
-chorus for all of them. On the panel the walkers stand at their own delay on a rule of ms, sharp as they come nearer and flat as they go.
+ms late, their delay moving to and fro. Its delays are in each voice and keep the song's time, so six voices move in step, and together are one
+chorus for all of them. On the panel each copy's wave begins as late as it is on a rule of ms, sharp as it catches up and flat as it falls behind.
 
 | Measured (`promenade`) | Here |
 | --- | --- |
 | What folds back of a saw at 2489 Hz | -96 dB |
-| A walker, LATE 6 and STRIDE 2 | 4.00 to 8.00 ms |
-| Two voices' walkers, apart | 0 |
+| A copy, DELAY 6 and DEPTH 2 | 4.00 to 8.00 ms |
+| Two voices' copies, apart | 0 |
 | 5 ms late, standing still: 200 Hz over 100 Hz | 46 dB, a comb |
 
 **TURNSTILE.** Four oscillators, one ladder, one contour of each kind. One key has all four, two have two each, four have one each.
-Or each new key goes to the next oscillator, or all go to the last. AGAIN strikes the contours at every key. On the panel the numbers of the oscillators stand at the keys they have,
-and all their ways go through one gate, as open as the filter is. How the four are handed out when keys come and go is our own rule.
+Or each new key goes to the next oscillator, or all go to the last. RESTART strikes the contours at every key. On the panel the numbers of the oscillators stand at the keys they have,
+and all of them go through the one filter: on the panel it cuts the partials of all four at one edge. How the four are handed out when keys come and go is our own rule.
 
 | Measured (`turnstile`) | Here |
 | --- | --- |
 | Oscillators on the first key, with one, two, four down | 4, 2, 1 |
-| A second key, filter shut meanwhile: how much louder with AGAIN | 3.7 times |
+| A second key, filter shut meanwhile: how much louder with RESTART | 3.7 times |
 
 **VESPERS.** Twelve tones of one clock, each halved for the octaves under it, so every key can be down. Strings at three
 footages, two choirs through narrow bands, three lines of buckets a third of a turn apart. Ten bands listen at MIC and ten
-answer, each two band-passes a little apart, and what is above 5 kHz in a voice goes straight through while a key is down, for the consonants. The panel is ten windows whose slats are as open as their bands are now. A hand can set them, or AH, OH, OO and EE do.
+answer, each two band-passes a little apart, and what is above 5 kHz in a voice goes straight through while a key is down, for the consonants. The panel is ten tubes that glow as far up as their bands are open now. A hand can set them, or AH, OH, OO and EE do.
 
 | Measured (`vespers`) | Here |
 | --- | --- |
 | Its octaves, off two to one | 0 |
 | What folds back at E7 | -68 dB |
 | Forty-nine keys, everything as it stands: peak | 1.40 |
-| A whistle at each band opens its own shutter most | 10 of 10 |
+| A whistle at each band opens its own band most | 10 of 10 |
 | MIC silent | nothing is let through |
 
 **What they cost**, in wasm, six keys held, track and master and all, the best of forty quarter seconds, three times over: CHANDELIER 12.6 to 13.2 % of one core, 15.6 to 17.9 with

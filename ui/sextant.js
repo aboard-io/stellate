@@ -166,15 +166,18 @@ function mount(el, host) {
   // ---------------------------------------------------------------- the top, the operator in hand, the moves
   const btn = (k, label, go, o = {}) => h('button', { type: 'button', class: 'pl-b ' + (o.cls || ''), 'data-k': k, title: o.tip || null, 'aria-label': o.say || null, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, label);
   const another = f => { const seed = Math.floor(Math.random() * 9999) + 1; wanted = f; const was = s; if (does('make', { family: f, seed }, msg('sextant-do-make'))) { chosen = null; view = HOME; paint(); hear(SHORT.test(f) ? 900 : 1600); } return was; };
+  /** a slider of the browser's own under a finger: TAKE when it is taken, END when it is let go, BACK when it is taken back, REST when the finger is up. Gives whether it has been taken back, and the finger is still down */
+  const gripped = (e, { take, end, back, rest }) => {
+    let dead = false; e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.stopPropagation(); dead = !root.S88Hold.start(ev, { end, cancel: () => { dead = true; back(); } }); if (!dead) take(); });
+    for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { dead = false; rest(); }); return () => dead; };
   // how loud the high keys are against the low ones: not one of the voice's own numbers but its module's, and it stays where it is put
   const tilt = host.keys && (() => {
-    const e = h('input', { type: 'range', min: -100, max: 100, step: 1, 'data-k': 'keys', 'aria-label': msg('sextant-keys'), title: msg('sextant-keys-tip'), 'aria-valuetext': '' }); let base = null, stroke = 0, dead = false;
+    const e = h('input', { type: 'range', min: -100, max: 100, step: 1, 'data-k': 'keys', 'aria-label': msg('sextant-keys'), title: msg('sextant-keys-tip'), 'aria-valuetext': '' }); let base = null, stroke = 0;
     const see = () => { const v = Math.round(host.keys.get()); if (+e.value !== v) e.value = String(v); e.setAttribute('aria-valuetext', v ? msg(v > 0 ? 'sextant-keys-high' : 'sextant-keys-low', { n: Math.abs(v) }) : msg('sextant-keys-even')); };
     const put = v => { host.keys.set(v, stroke); see(); say(e.getAttribute('aria-valuetext')); };
     const end = () => { base = null; drag = null; if (playing) { clearTimeout(timer); timer = setTimeout(off, 500); } };
-    e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.stopPropagation(); dead = !root.S88Hold.start(ev, { end, cancel: () => { dead = true; end(); see(); } }); if (dead) return; base = host.keys.get(); ++stroke; drag = { id: -1, move: true }; });
-    e.addEventListener('input', () => { if (dead) { see(); return; } if (base == null) ++stroke; put(+e.value); }); e.addEventListener('dblclick', () => { ++stroke; put(0); });
-    for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { if (dead) { dead = false; see(); } });
+    const dead = gripped(e, { take: () => { base = host.keys.get(); ++stroke; drag = { id: -1, move: true }; }, end, back: () => { end(); see(); }, rest: see });
+    e.addEventListener('input', () => { if (dead()) { see(); return; } if (base == null) ++stroke; put(+e.value); }); e.addEventListener('dblclick', () => { ++stroke; put(0); });
     see(); const el = h('label', { class: 'sx-move sx-keys' }, h('span', null, msg('sextant-keys-lows')), e, h('span', null, msg('sextant-keys-highs'))); return Object.assign(el, { see });
   })();
   function paintTop() {
@@ -193,11 +196,11 @@ function mount(el, host) {
     if (inside && was) strip.querySelector(`[data-k="${root.CSS.escape(was)}"]`)?.focus({ preventScroll: true });
   }
   moves.append(...X().MOVES.map(m => {
-    const e = h('input', { type: 'range', min: -100, max: 100, step: 1, value: 0, 'data-k': 'move-' + m.id, 'aria-label': msg(m.less) + ', ' + msg(m.more), title: msg(m.say) }); let base = null, by = 0, dead = false; // (dead: taken back, and the finger is still down)
+    const e = h('input', { type: 'range', min: -100, max: 100, step: 1, value: 0, 'data-k': 'move-' + m.id, 'aria-label': msg(m.less) + ', ' + msg(m.more), title: msg(m.say) }); let base = null, by = 0;
     const rest = () => { e.value = '0'; e.style.setProperty('--at', '0'); };
-    const start = () => { if (base) return; base = Store.clone(s); drag = { id: -1, move: true }; on(); }, input = () => { if (dead) { rest(); return; } start(); by = +e.value / 100; e.style.setProperty('--at', String(by)); pull(X().moved(base, m.id, by), base); under(); };
+    const start = () => { if (base) return; base = Store.clone(s); drag = { id: -1, move: true }; on(); }, input = () => { if (dead()) { rest(); return; } start(); by = +e.value / 100; e.style.setProperty('--at', String(by)); pull(X().moved(base, m.id, by), base); under(); };
     const end = () => { if (!base) return; base = null; drag = null; settle(); rest(); if (playing) { clearTimeout(timer); timer = setTimeout(off, 700); } };
-    e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.stopPropagation(); dead = !root.S88Hold.start(ev, { end, cancel: () => { const was = base; base = null; dead = true; rest(); back(was); } }); if (!dead) start(); }); e.addEventListener('input', input); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { dead = false; rest(); });
+    const dead = gripped(e, { take: start, end, back: () => { const was = base; base = null; rest(); back(was); }, rest }); e.addEventListener('input', input);
     e.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (!d) return; ev.preventDefault(); ev.stopPropagation(); does('move', { what: m.id, by: d * (ev.shiftKey ? .5 : .15) }, msg(d > 0 ? m.more : m.less)); hear(700); }); 
     return h('label', { class: 'sx-move' }, h('span', null, msg(m.less)), e, h('span', null, msg(m.more))); }));
   const paint = () => { paintTop(); paintTabs(); paintOp(); seen = JSON.stringify(s); };

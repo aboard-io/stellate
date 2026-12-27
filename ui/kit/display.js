@@ -1,4 +1,4 @@
-// LIGHT ON A DISPLAY (docs/DISPLAYS.md): five kinds of display hardware, driven by lines, points and cells. None of them knows of a synth: a
+// LIGHT ON A DISPLAY (docs/DISPLAYS.md): kinds of display hardware, driven by lines, points and cells. None of them knows of a synth: a
 // face (ui/kit/classics/*.js) says what is lit, and this says what that looks like on the glass.
 //   const d = S88Display.make(kind, canvas, o)      W, H: the canvas's size in the panel's units (o.w, o.h). Null: nothing can be drawn
 //     'raster'  a green tube that is written in lines from side to side: dots of o.dot units (1.7), hidden lines, words of 5 by 7 dots
@@ -11,9 +11,15 @@
 //     'leds'    dies behind smoked glass, o.cols by o.rows, red and green in each (both: amber), in o.steps levels
 //     'grid'    vacuum fluorescent: dots in a grid, o.cols by o.rows (o.tall: only so far down), and o.segments, shapes that are there for good (path data, or { d, pen } for a line), behind a mesh
 //       d.show(put, secs)       PUT(cells, segments) writes levels, 0 to 1: cells[2 * (col + row * cols)] and the second colour after it; segments[2 * (n + 1)] likewise
+//     'sheet'   a sheet that glows evenly, and over it dark liquid crystal, square cells of o.dot units: the pen of a raster, and what it draws is dark. pen.glow: how bright the sheet is
+//     'pipes'   rods of clear acrylic on a black board, each carrying light from its first end to its second: d.show(draw, secs), with
+//         pen.rod(x, y, x, y, wide, level, [r, g, b])    a rod WIDE across, and an end of one where both points are the same. A later one lies on an earlier
+//     'flips'   a board of discs, o.cols by o.rows, black on one side and painted on the other (o.inks: a colour for each row), that a magnet turns over: d.show(put, secs), PUT(cells) says which, 1 or 0
+//     'neon'    tubes that glow as far up as they are driven: o.at: [[x, y], …] the top middle of each, o.wide by o.tall; PUT(cells) says how far, and how bright: cells[2 * n], cells[2 * n + 1]
 //     d.still = true: no afterglow, for a person who asks for less motion. d.off(): given back
 //   S88Display.view(canvas, kind, o)         the same on a panel: { tick(key, moving, put, free), pause() }, drawn only when there is something to draw
 //   S88Display.bulbs(canvas, { w, h, at: [[x, y], …], size })    small lamps with a thread that warms and cools: { show(levels, secs) }
+//   S88Display.gas(wide, tall)               where in such a tube the light begins and ends, from its top: { low, high }
 //   S88Display.house(kind, [x, y, w, h])     the housing round a display that is seen at X, Y, W by H: 'tube', 'scope', 'window', 'lens'
 //   S88Display.dots(text)                    [[col, row], …] of a word in the 5 by 7 letters, and its width as .wide
 //   S88Display.slide(ink), .slot(x, y, tall, ink), .cap(w, h, word, on, lit)     a fader and a key on the panel's metal, in a drawing
@@ -50,6 +56,19 @@ const SHADERS = /** @type {Record<string, string[]>} */ ({
   raster: [QUAD, HEAD + NOISE + `in vec2 uv; uniform sampler2D now,near,far; uniform vec2 res,px; uniform vec3 tint,hot; out vec4 o; void main(){ vec2 c=uv*2.-1., g=uv*res; float row=floor(g.y), y=fract(g.y)-.5, l=0.; for(int i=-1;i<=1;++i){ float t=texture(now,vec2(g.x,row+float(i)+.5)/res).r, s=.27+.10*min(t,1.2), d=y-float(i); l+=t*exp(-d*d/(2.*s*s)); }
     float h=texture(near,uv).r, w=texture(far,uv).r, n=grain(uv*px/1.5), line=.72+.28*cos(6.2832*y), edge=1.-.55*dot(c*c,c*c); vec3 glass=tint*vec3(.024,.030,.024)*edge*(.80+.20*n)*(.6+.55*line);
     vec3 col=glass+tint*(l*1.18*(.93+.14*n)+(h*.42+w*.55)*(.55+.45*line))+hot*smoothstep(.7,1.9,l)*.55; o=vec4(1.-exp(-col*1.3),1); }`],
+  // (light behind liquid crystal: what is written is dark, and throws a little shade on the sheet behind it)
+  sheet: [QUAD, HEAD + NOISE + `in vec2 uv; uniform sampler2D now; uniform vec2 res,px; uniform vec3 tint; uniform float glow; out vec4 o; float of(vec2 id){ return smoothstep(.10,.85,texelFetch(now,ivec2(clamp(id,vec2(0),res-1.)),0).r); }
+    void main(){ vec2 g=uv*res, id=floor(g), q=abs(g-id-.5); float aa=.9*res.x/px.x, cell=smoothstep(.47+aa,.47-aa,max(q.x,q.y)), dark=of(id)*mix(.45,1.,cell); vec2 s=uv+vec2(-.8,1.1)/res; float shade=smoothstep(.10,.85,texture(now,s).r); vec2 c=uv*2.-1.;
+    float n=grain(uv*px/1.6), sheet=(1.-.13*dot(c*c,c*c))*(.985+.03*n)*(1.-.035*(1.-cell)); vec3 base=tint*glow*sheet+vec3(.030,.034,.034); vec3 ink=vec3(.022,.060,.070)+tint*glow*.035; o=vec4(mix(base*(1.-.26*shade),ink,dark*.95),1); }`],
+  board: [QUAD, HEAD + NOISE + `in vec2 uv; uniform vec2 px; out vec4 o; void main(){ vec2 c=uv*2.-1.; float n=grain(uv*px/1.4), m=grain(uv*px/5.); vec3 col=vec3(.020,.022,.023)*(1.15-.35*dot(c*c,c*c)*.5)*(.80+.28*n+.12*m)+vec3(.012)*smoothstep(1.6,0.,length(c-vec2(-.7,.9))); o=vec4(col,1); }`],
+  // (a rod: its own body, clear and with the room in it; the light in it, and what of it falls on the board)
+  rod: [HEAD + `in vec4 seg; in vec2 e; in vec3 ink; uniform vec2 box; out vec2 xy; flat out vec3 q; flat out vec3 c; flat out vec2 n; void main(){ vec2 d=seg.zw-seg.xy; float l=length(d); vec2 t=l>1e-4?d/l:vec2(1,0); n=vec2(-t.y,t.x); float r=e.x*.5+max(9.,e.x*2.6); float a=(gl_VertexID&1)==0?-r:l+r, b=(gl_VertexID>>1)==0?-r:r; xy=vec2(a,b); q=vec3(l,e.x*.5,e.y); c=ink; vec2 p=(seg.xy+t*a+n*b)/box; gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1); }`,
+    HEAD + `in vec2 xy; flat in vec3 q; flat in vec3 c; flat in vec2 n; uniform float zoom; out vec4 o; void main(){ float x=clamp(xy.x,0.,q.x), d=length(vec2(xy.x-x,xy.y)), w=q.y, aa=.7/zoom, body=smoothstep(w+aa,w-aa,d), u=clamp(xy.y/w,-1.,1.), k=q.x>.01?x/q.x:1.;
+    vec3 N=vec3(n*u,sqrt(max(0.,1.-u*u))); float shine=pow(max(dot(N,normalize(vec3(-.45,-.62,.64))),0.),18.), rim=pow(abs(u),3.); vec3 clear_=vec3(.050,.056,.058)*(.55+.9*rim)+vec3(.42)*shine*.62;
+    float carried=mix(1.12,.72,k), end_=q.x>.01?smoothstep(w*1.5,0.,q.x-xy.x):1.; float core=exp(-u*u*9.); vec3 lit=c*q.z*(carried*(.40+.95*rim+.75*core)+.9*end_)+vec3(1.)*q.z*(.20*core*carried+.42*end_*(1.-.6*rim)); float far=max(0.,d-w), halo=exp(-far/(w*.55+1.6))*.34+exp(-far/(w*1.5+4.))*.10; float fade=smoothstep(max(9.,w*5.2),0.,far);
+    vec3 on=1.-exp(-(clear_+lit)*1.35); o=vec4(on*body+(1.-exp(-c*q.z*halo*fade*1.3))*(1.-body),body*.97); }`],
+  flips: [QUAD, HEAD + `in vec2 uv; uniform sampler2D now,inks,art; uniform vec2 res,px; out vec4 o; void main(){ vec2 g=vec2(uv.x,1.-uv.y)*res, id=floor(g), q=g-id; float a=texelFetch(now,ivec2(id),0).r*8., f=floor(a), pit=px.x/res.x; vec2 t=clamp(q,.02,.98); float lod=max(0.,log2(60./pit)-.35);
+    vec2 v=mix(textureLod(art,vec2((f+t.x)/9.,t.y),lod).rg,textureLod(art,vec2((min(8.,f+1.)+t.x)/9.,t.y),lod).rg,a-f); vec3 ink=texelFetch(inks,ivec2(0,int(id.y)),0).rgb; vec2 c=uv*2.-1.; float lamp=1.04-.16*dot(c*c,c*c)*.5+.05*(uv.y-uv.x); o=vec4((ink*v.r*1.06+vec3(.90,.93,.96)*v.g*.82)*lamp,1); }`],
   leds: [QUAD, HEAD + NOISE + `in vec2 uv; uniform sampler2D now; uniform vec2 res,px; out vec4 o; const vec3 A=vec3(1.,.075,.028), B=vec3(.26,1.,.05); vec3 of(vec2 v){ return A*v.r*1.05+B*v.g*.86; }
     void main(){ vec2 g=vec2(uv.x,1.-uv.y)*res, id=floor(g), q=g-id-.5; vec2 at=(id+.5)/res; vec2 v=texelFetch(now,ivec2(id),0).rg; float pit=px.x/res.x, r=length(q), aa=1.1/pit, die=smoothstep(.37+aa,.37-aa,r), cup=smoothstep(.45+aa,.45-aa,r);
     vec3 haze=of(textureLod(now,g/res,1.6).rg)*.10+of(textureLod(now,g/res,3.1).rg)*.085; float n=grain(uv*px/1.3);
@@ -93,17 +112,18 @@ function glass(cv, o, build, paint, tail = 0) {
 }
 const LOOK = /** @type {Record<string, any>} */ ({
   raster: { tint: [0.13, 1.0, 0.36], hot: [0.62, 0.9, 0.62], fades: 0.16, wide: 0.62 },
+  sheet: { tint: [0.46, 0.86, 0.76], hot: [0, 0, 0], fades: 0.075, wide: 0.62, paper: '#6cc9b8', ink: [0.05, 0.13, 0.15] },
   vector: { tint: [1.0, 0.56, 0.13], hot: [0.55, 0.62, 0.45], fades: 0.085, wide: 0.62 },
 });
 /** a tube: 'raster' or 'vector' @param {any} cv @param {string} kind @param {any} o */
 function tube(cv, kind, o) {
-  const L = { ...LOOK[kind], ...o }, dot = o.dot || 1.7, raster = kind === 'raster'; let segs = new Float32Array(24576), cuts = new Float32Array(16384), n = 0, m = 0, ops = /** @type {any[]} */ ([]);
+  const L = { ...LOOK[kind], ...o }, dot = o.dot || 1.7, raster = kind !== 'vector', sheet = kind === 'sheet'; let segs = new Float32Array(24576), cuts = new Float32Array(16384), n = 0, m = 0, ops = /** @type {any[]} */ ([]);
   /** room for that many numbers, as much again when it is full: a line that had none would not be drawn, and one behind it would show through */
   const roomy = (/** @type {Float32Array} */ a, /** @type {number} */ need) => { if (need <= a.length) return a; const b = new Float32Array(Math.max(need, a.length * 2)); b.set(a); return b; };
   const seg = (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ e, /** @type {number} */ s) => { if (!(e > 0)) return; segs = roomy(segs, 6 * n + 6); const last = ops[ops.length - 1]; if (last && last.beam) ++last.n; else ops.push({ beam: true, from: n, n: 1 }); let i = 6 * n++; segs[i++] = x0; segs[i++] = y0; segs[i++] = x1; segs[i++] = y1; segs[i++] = e; segs[i] = s; };
   const kept = /** @type {Map<string, { key: any, a: Float32Array, c: Float32Array, l: any[] }>} */ (new Map()), join = (/** @type {any} */ q) => { const last = ops[ops.length - 1]; if (q.beam && last && last.beam) last.n += q.n; else ops.push({ ...q }); }, least = raster ? dot * 0.42 : 0, W = (/** @type {any} */ q) => Math.max(least, q || L.wide), ROOT = 2.5066;
   const pen = {
-    w: o.w, h: o.h, dot,
+    w: o.w, h: o.h, dot, glow: 1,
     /** what stands still: drawn by DRAW once, and copied until KEY is another: its lines and what is dark under them, in the order that they were drawn in */
     keep(/** @type {string} */ name, /** @type {any} */ key, /** @type {() => void} */ draw) {
       let k = kept.get(name); if (!k || k.key !== key) { const n0 = n, m0 = m, all = ops; ops = []; draw(); k = { key, a: segs.slice(6 * n0, 6 * n), c: cuts.slice(2 * m0, 2 * m), l: ops.map(q => ({ ...q, from: q.from - (q.beam ? n0 : m0) })) }; kept.set(name, k); const made = ops; ops = all; made.forEach(join); return; }
@@ -136,6 +156,7 @@ function tube(cv, kind, o) {
       else { gl.useProgram(P.cut.p); gl.uniform2f(P.cut.u('box'), box[0], box[1]); gl.uniform1f(P.cut.u('left'), 1 - k.left); gl.bindVertexArray(it.ca); gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); gl.drawArrays(gl.TRIANGLE_STRIP, k.from, k.n); }
     }
     gl.bindVertexArray(it.none); const k = N.still ? 0 : Math.exp(-secs / L.fades); pass(P.keep, q.two, { now: q.now, was: q.one, k }); [q.one, q.two] = [q.two, q.one];
+    if (sheet) { const to = pen.glow, by = N.still ? 1 : 1 - Math.exp(-secs / 0.09); it.glow = it.glow == null || Math.abs(to - it.glow) < 0.01 ? to : it.glow + (to - it.glow) * by; pass(P[kind], null, { now: q.one, res: [q.one.w, q.one.h], px: [cv.width, cv.height], tint: L.tint, glow: it.glow }); return it.glow !== to; }
     pass(P.blur, q.n1, { now: q.one, by: [1 / q.n1.w, 0] }); pass(P.blur, q.n2, { now: q.n1, by: [0, 1 / q.n1.h] }); if (N.still || N.frames < 3 || N.frames & 1) { pass(P.blur, q.f1, { now: q.n2, by: [1 / q.f1.w, 0] }); pass(P.blur, q.f2, { now: q.f1, by: [0, 1 / q.f1.h] }); pass(P.blur, q.f1, { now: q.f2, by: [2 / q.f1.w, 0] }); pass(P.blur, q.f2, { now: q.f1, by: [0, 2 / q.f1.h] }); } // (the far glow is slow: every other time is enough)
     pass(P[kind], null, { now: q.one, near: q.n2, far: q.f2, box, res: [q.one.w, q.one.h], px: [cv.width, cv.height], tint: L.tint, hot: L.hot });
     return false;
@@ -171,20 +192,69 @@ function masks(/** @type {any} */ gl, /** @type {any[]} */ S, /** @type {number}
   return [0, 1].map(which => { const c = doc.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.scale(w / o.w, h / o.h); g.lineCap = g.lineJoin = 'round'; for (const more of which ? [10, 3] : [0]) S.forEach((d, i) => { const pen = d.pen || 0, p = new root.Path2D(pen ? d.d : d); g.fillStyle = g.strokeStyle = which ? `rgb(${i + 1},0,0)` : '#fff'; if (!pen) g.fill(p); g.lineWidth = pen + more; if (g.lineWidth) g.stroke(p); }); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); const t = texture(gl, [gl.R8, gl.RED, gl.UNSIGNED_BYTE, c], !which, !which); if (!which) gl.generateMipmap(gl.TEXTURE_2D); return t; });
 }
 
+/** rods that carry light @param {any} cv @param {any} o */
+function pipes(cv, o) {
+  let rods = new Float32Array(9 * 512), n = 0; const pen = { w: o.w, h: o.h, rod(/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ wide, /** @type {number} */ level, /** @type {number[]} */ ink) { if (9 * n + 9 > rods.length) { const b = new Float32Array(rods.length * 2); b.set(rods); rods = b; } rods.set([x0, y0, x1, y1, wide, level, ink[0], ink[1], ink[2]], 9 * n++); } };
+  return glass(cv, o, gl => {
+    const it = /** @type {any} */ ({ P: program(gl, 'rod'), back: program(gl, 'board'), va: gl.createVertexArray(), vb: gl.createBuffer(), none: gl.createVertexArray(), room: 0 }); gl.bindVertexArray(it.va); gl.bindBuffer(gl.ARRAY_BUFFER, it.vb);
+    for (const [k, size, at] of /** @type {any[]} */ ([['seg', 4, 0], ['e', 2, 16], ['ink', 3, 24]])) { const a = it.P.a(k); if (a < 0) continue; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 36, at); gl.vertexAttribDivisor(a, 1); } return it;
+  }, (gl, it, pass, draw) => {
+    n = 0; draw(pen); gl.bindVertexArray(it.none); pass(it.back, null, { px: [cv.width, cv.height] }); if (!n) return false; gl.bindBuffer(gl.ARRAY_BUFFER, it.vb); if (it.room < rods.byteLength) gl.bufferData(gl.ARRAY_BUFFER, it.room = rods.byteLength, gl.DYNAMIC_DRAW); gl.bufferSubData(gl.ARRAY_BUFFER, 0, rods, 0, 9 * n);
+    gl.useProgram(it.P.p); gl.uniform2f(it.P.u('box'), o.w, o.h); gl.uniform1f(it.P.u('zoom'), cv.width / o.w); gl.bindVertexArray(it.va); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.bindVertexArray(it.none); return false;
+  });
+}
+/** a picture of the kit's own, once for all: { i, on } @param {string} name */
+const picture = (name, had = /** @type {any} */ (picture).had || (/** @type {any} */ (picture).had = new Map())) => { let a = had.get(name); if (!a) { const i = new root.Image(); i.src = new URL('kit/parts/' + name + '.webp', doc.baseURI).href; a = { i, on: false, there: i.decode().then(() => { a.on = true; }, () => {}) }; had.set(name, a); } return a; };
+/** (a disc takes this long to turn over; no two quite the same) */
+const TURNS = 0.11;
+/** discs that are turned over @param {any} cv @param {any} o */
+function flips(cv, o) {
+  const { cols, rows } = o, all = cols * rows, want = new Float32Array(all), now = new Float32Array(all).fill(-1), bytes = new Uint8Array(all), A = picture('dp-flip'), quick = Float32Array.from({ length: all }, (_, i) => 0.7 + 0.6 * ((i * 7919 + (i >> 3) * 104729) % 997) / 997); let had = false;
+  const N = glass(cv, { most: 1.6e6, ...o }, gl => {
+    const it = /** @type {any} */ ({ P: program(gl, 'flips'), none: gl.createVertexArray(), t: texture(gl, [gl.R8, cols, rows, 0, gl.RED, gl.UNSIGNED_BYTE, null], false) }); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    it.inks = texture(gl, [gl.RGB8, 1, rows, 0, gl.RGB, gl.UNSIGNED_BYTE, Uint8Array.from(Array.from({ length: rows }, (_, r) => o.inks[Math.min(r, o.inks.length - 1)]).flat())], false); it.art = null; return it;
+  }, (gl, it, pass, put, secs, N) => {
+    want.fill(0); put(want); let turning = false; for (let i = 0; i < all; ++i) { const to = want[i] > 0.5 ? 1 : 0; if (now[i] < 0 || N.still) now[i] = to; else if (now[i] !== to) { const by = secs / TURNS * quick[i]; now[i] = to > now[i] ? Math.min(1, now[i] + by) : Math.max(0, now[i] - by); if (now[i] !== to) turning = true; } bytes[i] = Math.round(now[i] * 255); }
+    if (!A.on) { if (!had) { had = true; A.there.then(() => { N.dirty = true; }); } return turning; } gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    if (!it.art) { it.art = texture(gl, [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, A.i], true, true); gl.generateMipmap(gl.TEXTURE_2D); }
+    gl.bindVertexArray(it.none); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cols, rows, gl.RED, gl.UNSIGNED_BYTE, bytes); pass(it.P, null, { now: it.t, inks: it.inks, art: it.art, res: [cols, rows], px: [cv.width, cv.height] }); return turning;
+  });
+  return N;
+}
+/** where the light in a tube of gas begins and ends, from the top of a tube WIDE by TALL (the picture is 32 units by 128) */
+const gas = (/** @type {number} */ wide, /** @type {number} */ tall) => ({ low: tall - 21.5 * wide / 32, high: 15.5 * wide / 32 });
+/** tubes that glow part of the way up @param {any} cv @param {any} o */
+function neon(cv, o) {
+  const g = cv.getContext('2d'); if (!g) return null; const A = picture('dp-neon'), n = o.at.length, want = new Float32Array(2 * n), now = new Float32Array(2 * n), { wide: W, tall: H } = o, { low, high } = gas(W, H), R = W * 1.25; let back = /** @type {any} */ (null), z = 0, had = false;
+  // (from the wire outward: nearly white, the gas, and what it throws on the trough and the board)
+  const STOPS = [[0, 255, 226, 200, 1], [0.09, 255, 190, 140, 0.98], [0.17, 255, 112, 58, 0.86], [0.25, 255, 78, 34, 0.62], [0.29, 255, 70, 30, 0.24], [0.5, 255, 66, 28, 0.10], [1, 255, 60, 24, 0]], stops = (/** @type {any} */ q) => { for (const [at, r, b, c, a] of STOPS) q.addColorStop(at, `rgba(${r},${b},${c},${a})`); return q; };
+  const N = { still: false, frames: 0, dirty: true, broken: false, tail: 0, off() {}, show(/** @type {any} */ put, secs = 0.033) {
+    want.fill(0); put(want); let moves = false; for (let i = 0; i < 2 * n; ++i) { const to = clamp(want[i]), v = N.still ? to : to + (now[i] - to) * Math.exp(-secs / (i & 1 ? 0.06 : 0.03)); if (Math.abs(v - to) < 0.004) now[i] = to; else { now[i] = v; moves = true; } }
+    ++N.frames; N.dirty = false; const k = Math.min(3, (root.devicePixelRatio || 1) * 1.25); if (z !== k) { z = k; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); back = null; }
+    if (!A.on && !had) { had = true; A.there.then(() => { N.dirty = true; }); } if (!back && A.on) { back = doc.createElement('canvas'); back.width = cv.width; back.height = cv.height; const b = back.getContext('2d'); b.scale(z, z); const u = A.i.width / 32, K = W / 32, T = 34, F = 36; for (const [x, y] of o.at) for (const [s0, s1, d0, d1] of [[0, T, 0, T * K], [T, 128 - F, T * K, H - F * K], [128 - F, 128, H - F * K, H]]) b.drawImage(A.i, 0, s0 * u, A.i.width, (s1 - s0) * u, x - W / 2, y + d0, W, d1 - d0 + 0.3); }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); if (back) g.drawImage(back, 0, 0); g.globalCompositeOperation = 'lighter';
+    o.at.forEach((/** @type {number[]} */ [x, y], /** @type {number} */ i) => { const l = now[2 * i + 1]; if (l < 0.004) return; const foot = y + low, top = foot - Math.max(0.012, now[2 * i]) * (low - high); g.setTransform(z, 0, 0, z, x * z, 0); g.globalAlpha = l;
+      g.fillStyle = stops(g.createLinearGradient(0, 0, R, 0)); g.fillRect(0, top, R, foot - top); g.fillStyle = stops(g.createLinearGradient(0, 0, -R, 0)); g.fillRect(-R, top, R, foot - top);
+      // (its upper end is round, and its foot is on the collar, which stops it)
+      for (const [at, a, b] of [[top, Math.PI, 0], [foot, 0, Math.PI]]) { g.translate(0, at); if (at === foot) g.scale(1, 0.7); g.fillStyle = stops(g.createRadialGradient(0, 0, 0, 0, 0, R)); g.beginPath(); g.arc(0, 0, R, a, b); g.fill(); g.setTransform(z, 0, 0, z, x * z, 0); } });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return moves; } };
+  return N;
+}
+
 // ======================================================================= flat, where there is no WebGL2
 function flat(/** @type {any} */ cv, /** @type {string} */ kind, /** @type {any} */ o) {
-  const g = cv.getContext('2d'); if (!g) return null; const L = LOOK[kind], cellsOf = kind === 'leds' || kind === 'grid', want = cellsOf && new Float32Array(o.cols * o.rows * 2), sw = new Float32Array(512), dot = o.dot || 1.7, rgb = (/** @type {number[]} */ t, /** @type {number} */ a) => `rgba(${t.map(v => Math.round(255 * v)).join()},${clamp(a).toFixed(3)})`;
-  const draw = (/** @type {any} */ p, /** @type {number} */ level, /** @type {any} */ q = {}) => { g.strokeStyle = rgb(L.tint, level); g.lineWidth = 2 * (q.wide || L.wide); g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); if (q.shut) g.closePath(); g.stroke(); };
-  const pen = { w: o.w, h: o.h, dot, keep: (/** @type {string} */ _n, /** @type {any} */ _k, /** @type {() => void} */ put) => put(), line: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), trace: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), dot_(/** @type {number} */ x, /** @type {number} */ y, l = 1, wide = 1) { g.fillStyle = rgb(L.tint, l); g.fillRect(x - wide, y - wide, 2 * wide, 2 * wide); }, point: (/** @type {number} */ x, /** @type {number} */ y, l = 1, w = 1) => pen.dot_(x, y, l, w),
-    cut(/** @type {any} */ p, /** @type {number} */ foot) { g.fillStyle = '#05080a'; g.beginPath(); g.moveTo(p[0], foot); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.lineTo(p[p.length - 2], foot); g.fill(); },
-    word(/** @type {string} */ t, /** @type {number} */ x, /** @type {number} */ y, l = 1, /** @type {any} */ q = {}) { const w = dots(t), d = L && kind === 'raster' ? dot : (q.size || 10) / 7, x0 = x - (q.at === 'middle' ? w.wide / 2 : q.at === 'end' ? w.wide : 0) * d; for (const [c, r] of w) pen.dot_(x0 + (c + 0.5) * d, y + (r - 6.5) * d, l, d / 2); } };
-  const N = { still: false, frames: 0, dirty: true, tail: 0, off() {}, show(/** @type {any} */ put) { const z = root.devicePixelRatio || 1; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); g.scale(z, z); g.fillStyle = '#05080a'; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (!cellsOf) { put(pen); return false; } want.fill(0); sw.fill(0); put(want, sw); const a = o.w / o.cols, b = (o.tall || o.h) / o.rows, C = kind === 'leds' ? [[1, 0.2, 0.1], [0.4, 1, 0.2]] : [[0.3, 1, 0.85], [1, 0.5, 0.2]], of = (/** @type {any} */ v, /** @type {number} */ i) => { const a = clamp(v[i]), b = clamp(v[i + 1]), m = Math.max(a, b); return rgb(C[0].map((c, j) => (m ? Math.min(1, (c * a + C[1][j] * b) / m) : c)), 0.1 + 0.9 * m); }; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = of(want, 2 * i); g.fillRect((i % o.cols + 0.15) * a, (Math.floor(i / o.cols) + 0.15) * b, a * 0.7, b * 0.7); } (o.segments || []).forEach((/** @type {any} */ d, /** @type {number} */ i) => { g.fillStyle = g.strokeStyle = of(sw, 2 * (i + 1)); g.lineWidth = d.pen || 0; if (d.pen) g.stroke(new root.Path2D(d.d)); else g.fill(new root.Path2D(d)); }); return false; } };
+  const g = cv.getContext('2d'); if (!g) return null; const L = LOOK[kind], board = kind === 'flips', cellsOf = kind === 'leds' || kind === 'grid' || board, want = cellsOf && new Float32Array(o.cols * o.rows * 2), PAPER = L && L.paper || '#05080a', sw = new Float32Array(512), dot = o.dot || 1.7, rgb = (/** @type {number[]} */ t, /** @type {number} */ a) => `rgba(${t.map(v => Math.round(255 * v)).join()},${clamp(a).toFixed(3)})`;
+  const draw = (/** @type {any} */ p, /** @type {number} */ level, /** @type {any} */ q = {}) => { g.strokeStyle = rgb(L.ink || L.tint, level); g.lineWidth = 2 * (q.wide || L.wide); g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); if (q.shut) g.closePath(); g.stroke(); };
+  const pen = { w: o.w, h: o.h, dot, glow: 1, rod: (/** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ wide, /** @type {number} */ level, /** @type {number[]} */ ink) => { g.lineCap = 'round'; for (const [c, w] of [['#2a2e30', wide], [rgb(ink, level), wide * 0.7]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + 0.01, y1); g.stroke(); } }, keep: (/** @type {string} */ _n, /** @type {any} */ _k, /** @type {() => void} */ put) => put(), line: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), trace: (/** @type {any} */ p, l = 1, /** @type {any} */ q) => draw(p, l, q), dot_(/** @type {number} */ x, /** @type {number} */ y, l = 1, wide = 1) { g.fillStyle = rgb(L.ink || L.tint, l); g.fillRect(x - wide, y - wide, 2 * wide, 2 * wide); }, point: (/** @type {number} */ x, /** @type {number} */ y, l = 1, w = 1) => pen.dot_(x, y, l, w),
+    cut(/** @type {any} */ p, /** @type {number} */ foot) { g.fillStyle = PAPER; g.beginPath(); g.moveTo(p[0], foot); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.lineTo(p[p.length - 2], foot); g.fill(); },
+    word(/** @type {string} */ t, /** @type {number} */ x, /** @type {number} */ y, l = 1, /** @type {any} */ q = {}) { const w = dots(t), d = L && kind !== 'vector' ? dot : (q.size || 10) / 7, x0 = x - (q.at === 'middle' ? w.wide / 2 : q.at === 'end' ? w.wide : 0) * d; for (const [c, r] of w) pen.dot_(x0 + (c + 0.5) * d, y + (r - 6.5) * d, l, d / 2); } };
+  const N = { still: false, frames: 0, dirty: true, tail: 0, off() {}, show(/** @type {any} */ put) { const z = root.devicePixelRatio || 1; cv.width = Math.round(o.w * z); cv.height = Math.round(o.h * z); g.scale(z, z); g.fillStyle = PAPER; g.fillRect(0, 0, o.w, o.h); ++N.frames; N.dirty = false; if (!cellsOf) { put(pen); return false; } want.fill(0); sw.fill(0); put(want, sw); if (board) { const a = o.w / o.cols, b = o.h / o.rows; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = want[i] > 0.5 ? `rgb(${o.inks[Math.min(o.inks.length - 1, Math.floor(i / o.cols))]})` : '#17181a'; g.beginPath(); g.arc((i % o.cols + 0.5) * a, (Math.floor(i / o.cols) + 0.5) * b, a * 0.42, 0, 7); g.fill(); } return false; } const a = o.w / o.cols, b = (o.tall || o.h) / o.rows, C = kind === 'leds' ? [[1, 0.2, 0.1], [0.4, 1, 0.2]] : [[0.3, 1, 0.85], [1, 0.5, 0.2]], of = (/** @type {any} */ v, /** @type {number} */ i) => { const a = clamp(v[i]), b = clamp(v[i + 1]), m = Math.max(a, b); return rgb(C[0].map((c, j) => (m ? Math.min(1, (c * a + C[1][j] * b) / m) : c)), 0.1 + 0.9 * m); }; for (let i = 0; i < o.cols * o.rows; ++i) { g.fillStyle = of(want, 2 * i); g.fillRect((i % o.cols + 0.15) * a, (Math.floor(i / o.cols) + 0.15) * b, a * 0.7, b * 0.7); } (o.segments || []).forEach((/** @type {any} */ d, /** @type {number} */ i) => { g.fillStyle = g.strokeStyle = of(sw, 2 * (i + 1)); g.lineWidth = d.pen || 0; if (d.pen) g.stroke(new root.Path2D(d.d)); else g.fill(new root.Path2D(d)); }); return false; } };
   return N;
 }
 
 /** @param {string} kind @param {any} cv @param {any} o */
 function make(kind, cv, o) {
-  let d = null; try { d = (kind === 'leds' || kind === 'grid' ? cells(cv, kind, o) : tube(cv, kind, o)); } catch (e) { root.S88Faults?.warn('a display', e); }
+  let d = null; try { d = kind === 'leds' || kind === 'grid' ? cells(cv, kind, o) : kind === 'flips' ? flips(cv, o) : kind === 'pipes' ? pipes(cv, o) : kind === 'neon' ? neon(cv, o) : tube(cv, kind, o); } catch (e) { root.S88Faults?.warn('a display', e); }
   return d || flat(cv, kind, o);
 }
 
@@ -246,5 +316,5 @@ function hand(/** @type {any} */ g, /** @type {number} */ x, /** @type {number} 
   if (lit) { for (const [k, a] of [[1.95, 0.16], [1.45, 0.26], [1, 1]]) { g.globalAlpha = a; round(k); g.fill(); } g.strokeStyle = '#fff'; }
   g.lineWidth = lit ? 2 : 1.8; round(1); g.stroke(); g.lineWidth = lit ? 1.9 : 1.6; g.stroke(new root.Path2D(WAYS[w])); g.restore();
 }
-root.S88Display = { make, view, bulbs, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
+root.S88Display = { make, view, bulbs, gas, house, screen, shine, dots, ring, tab, slide, slot, cap, hand, strokes, FRAME, WAYS };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -5,7 +5,7 @@ picture of the sound. Open them under Racks, or put one into any rack from the m
 
 | | What it is | Engine | Face |
 | --- | --- | --- | --- |
-| **Bellwether** | A folded sine with analogue FM and digital FM at once | `UnitBellwether.cpp` | A dial with two hands |
+| **Bellwether** | A folded sine with analogue FM and digital FM at once | `UnitBellwether.cpp` | Two rods of light, end to end (`DISPLAYS.md`) |
 | **Roundelay** | Three folded sines in a ring, each moving the next | `UnitRoundelay.cpp` | A triangle and its strings |
 | **Brigade** | A bucket-brigade line, tuned and fed with itself | `UnitBrigade.cpp` | A ring of pails |
 | **Spindrift** | Two combs that move one another, blown or struck | `UnitSpindrift.cpp` | Two combs, face to face |
@@ -23,14 +23,14 @@ and fro. They differ in where they start. The digital operator starts with the k
 oscillator runs free, and is a little out of tune.
 
 - **At one pitch** they add as two hands do, end to end. Together they push by *a + d*, and the sound is bright. Opposed they push by
-  *|a − d|*, and it is plain. The free hand goes round at the speed of its beat, so the note opens and shuts by itself. With both
-  hands the same length it shuts altogether, once a turn.
+  *|a − d|*, and it is plain. The analogue one goes round at the speed of its beat, so the note opens and shuts by itself. With both
+  the same length it shuts altogether, once a turn.
 - **At two pitches** there is no turning. There are partials of the one, partials of the other, and partials of both together.
 - **Beyond the beat**, some ten turns a second and up, the turning is heard as roughness, and then as a third pitch.
 
-The dial draws this. The gold hand is the locked one, the copper hand stands on its tip and goes round. The distance from the
-middle to the end is how far the phase is pushed, and each ring it reaches is one more partial on either side. The line round the rim is
-the wave that is sounding. CROSS goes from the free hand alone, folded and behind a low-pass gate, to the locked one alone, struck.
+The face draws this. The warm rod is the digital operator; the red rod, the analogue oscillator, stands on its tip and goes round. The distance from the
+middle to the end is how far the phase is pushed. The small lights are the way that end goes in one note, and the ring round them is
+the wave that is sounding. CROSSFADE goes from analogue FM alone, folded and behind a low-pass gate, to digital FM alone, struck.
 
 ## The faces
 
