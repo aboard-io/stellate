@@ -1,0 +1,102 @@
+{
+  "id": "table/boot",
+  "sentence": "A clockwork leg that taps in time, and cannot leave it at that.",
+  "chain": {
+    "makes": "A sole on wood, and a kick",
+    "shapes": "A spring as long as a leg",
+    "stands": "Beside the leg of a piano"
+  },
+  "play": {
+    "how": "Stand it so that its toe points at a leg of the piano. A leg takes a few kicks.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        4
+      ],
+      [
+        4,
+        60,
+        4
+      ],
+      [
+        8,
+        55,
+        4
+      ],
+      [
+        12,
+        60,
+        4
+      ]
+    ]
+  },
+  "question": "What does the piano sound like on two legs?",
+  "defines": [
+    {
+      "what": "Its toe",
+      "listen": "It taps on the beat, not quite alike.",
+      "remove": {
+        "set": "TOE",
+        "to": 0
+      },
+      "then": "It stands there and thinks.",
+      "measure": {
+        "of": "loudness between two kicks",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The kick",
+      "listen": "The case booms, and what lies loose on the strings jumps.",
+      "remove": {
+        "set": "FORCE",
+        "to": 0
+      },
+      "then": "It nudges.",
+      "measure": {
+        "of": "loudness of the kick",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "How often",
+      "listen": "Every few bars the tune gets the better of it.",
+      "remove": {
+        "set": "EVERY",
+        "to": 100
+      },
+      "then": "One can almost forget it.",
+      "measure": {
+        "of": "how many kicks there are",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Do not wake it",
+      "why": "It sleeps until something knocks."
+    },
+    {
+      "name": "Only taps",
+      "why": "A drummer with one drum, and that is the floor."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/piano",
+      "why": "It has three legs, for now."
+    },
+    {
+      "id": "table/anvil",
+      "why": "It falls when this one kicks, if you ask it to."
+    }
+  ],
+  "history": "Walking machines of clockwork were sold as toys in the 1870s. They walked into things as well.",
+  "care": "It is a size forty-four."
+}

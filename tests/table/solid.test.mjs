@@ -27,7 +27,10 @@ const POSES = {
   quills: [0, 100].flatMap(DOWN => [0, 100].flatMap(PLACE => [0, 100].map(QUILLS => ({ set: { DOWN, PLACE, QUILLS }, told: [0.3, 1, 0.5, 0.4, 0, 0, 0, 60, 67] })))),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
-const ROPES = { airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'] }; // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
+const ROPES = { cello: ['stick', 'hair', 'frog', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft'], // (arms that play, over whatever they reach)
+  airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'],  // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
+  // (what a machine reaches out with over the thing it hits: it lands on that, and is not in its way)
+  mallets: ['eye', 'arm', 'head', 'back'], axe: ['eye', 'haft', 'butt', 'weight', 'blade'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass'], anvil: ['jib', 'stay', 'pulley', 'rope', 'ring', 'anvil'], boot: ['bone', 'coil', 'boot', 'sole', 'lace', 'bow'] };
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
 for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {

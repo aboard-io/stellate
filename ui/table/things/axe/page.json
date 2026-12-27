@@ -1,0 +1,102 @@
+{
+  "id": "table/axe",
+  "sentence": "An axe on a crank, which has all the time in the world.",
+  "chain": {
+    "makes": "One and a half kilos of steel, let go",
+    "shapes": "How fast it lands, and across how many strings",
+    "stands": "Before an instrument that nobody minds about"
+  },
+  "play": {
+    "how": "Stand it beside the piano, so that its blade falls across the strings. Set how often, and wait.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        4
+      ],
+      [
+        4,
+        60,
+        4
+      ],
+      [
+        8,
+        55,
+        4
+      ],
+      [
+        12,
+        60,
+        4
+      ]
+    ]
+  },
+  "question": "How many blows until you no longer know the tune?",
+  "defines": [
+    {
+      "what": "Force",
+      "listen": "At a high speed it goes through every string it lands on.",
+      "remove": {
+        "set": "FORCE",
+        "to": 0
+      },
+      "then": "It knocks, and the strings stay.",
+      "measure": {
+        "of": "how many strings are gone",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It moves on",
+      "listen": "It never lands twice in the same place before it has been everywhere.",
+      "remove": {
+        "set": "STEP",
+        "to": 0
+      },
+      "then": "It cuts the same few strings, and then the board.",
+      "measure": {
+        "of": "how many keys have lost a string",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its latch",
+      "listen": "You hear the latch a moment before the blow.",
+      "remove": {
+        "set": "NOISE",
+        "to": 0
+      },
+      "then": "There is no warning.",
+      "measure": {
+        "of": "loudness between two blows",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Chops the parsley",
+      "why": "Once a beat, and hardly any harm."
+    },
+    {
+      "name": "Startled",
+      "why": "It falls when anything else on the table falls."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/anvil",
+      "why": "Heavier, and it takes longer to think."
+    },
+    {
+      "id": "table/piano",
+      "why": "It can be mended by one press."
+    }
+  ],
+  "history": "In 1966 a sculptor's machine sawed and burned a piano before an audience in a museum garden. That had been meant to happen.",
+  "care": "Keep your fingers off the strings."
+}

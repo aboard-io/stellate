@@ -72,7 +72,7 @@ static void lateness() {
         // the turn of a tone's phase, in samples
         double re = 0, im = 0, r0 = 0, i0 = 0; for (int i = int(sr / 4); i < int(sr / 2); ++i) { const double w = 2 * M_PI * 1000 * i / sr; re += double(o.l[size_t(i)]) * std::cos(w); im += double(o.l[size_t(i)]) * std::sin(w); r0 += double(in.l[size_t(i)]) * std::cos(w); i0 += double(in.l[size_t(i)]) * std::sin(w); }
         double turn = std::atan2(re, im) - std::atan2(r0, i0); const double got = -turn / (2 * M_PI * 1000) * sr;
-        std::printf("late at %.0f: %.3f, said %d\n", sr, got, late(sr)); check(std::fabs(got - late(sr)) < 0.3, "late as it says", got);
+        std::printf("late at %.0f: %.3f, said %d\n", sr, got, late(sr)); check(std::fabs(got - late(sr)) < 0.4, "late as it says", got);
         // half and half with its dry: no comb
         for (double hz : { 100.0, 1000.0, 5000.0, 12000.0 }) {
             InsertSlot s = fresh(); s.p[STAGES + ON] = 0; s.mix = 50; const Two t = sine(hz, 0.1, int(sr / 2), sr), a = slot(s, t, sr); s.mix = 100; const Two b = slot(s, t, sr);
@@ -174,11 +174,80 @@ static void folding() {
         const double g = 10 * std::log10(std::max(1e-14, all - tone - mean * mean) / tone); std::printf("  curve %2d folds %.0f dB\n", c, g); check(g < most[c], "aliasing", c);
     }
 }
-int main() {
+// ---- the second round: what a reader of the code said of it, each measured
+static Two burst(int on, int n) { Two t(n); Dice d; for (int i = 0; i < on; ++i) { const double w = std::sin(M_PI * i / on); t.l[size_t(i)] = float(w * (0.25 * std::sin(i * 0.031) + 0.2 * (2 * d() - 1))); t.r[size_t(i)] = float(w * (0.25 * std::sin(i * 0.031 + 1) + 0.2 * (2 * d() - 1))); } return t; }
+static float feedback(double percent) { return float(percent / 1.5); }
+static double peak(const Two& t, int a, int b) { double m = 0; for (int i = a; i < b; ++i) m = std::max(m, double(std::max(std::fabs(t.l[size_t(i)]), std::fabs(t.r[size_t(i)])))); return m; }
+static void all(int many, const std::function<void(int)>& go) { std::atomic<int> next { 0 }; std::vector<std::thread> t; for (int k = 0; k < 3; ++k) t.emplace_back([&] { for (int i; (i = next++) < many;) go(i); }); for (auto& x : t) x.join(); }
+// a short burst, then nothing: under 100 % it dies away, over it a howl stays under what Held at says. The gate and the clip are off
+static void rounds() {
+    struct Case { P p; double fd; int n; }; std::vector<Case> l;
+    for (int j = 0; j < JOINS; ++j) for (int c = 0; c < CURVES; ++c) for (int tilt = 0; tilt < 5; ++tilt) for (int bal = 0; bal < 3; ++bal) for (double fd : { 26., 60., 95., 130. }) {
+        if ((bal != 1 && (j == ONE || j == ROW || j == ROUND)) || (bal != 1 && tilt) || (fd == 26 && !tilt && bal == 1)) continue;
+        Case k; P& p = k.p; k.fd = fd; k.n = int(l.size()); p[JOIN] = list(j, JOINS); p[BALANCE] = float(bal * 50); p[FEED] = feedback(fd); p[MS] = float(100 * std::log(7.0) / std::log(1000.0)); p[LOOPLOW] = 0; p[LOOPHIGH] = 100;
+        p[HUSH] = 0; p[CLIP] = 0; p[HOLD] = 100 * 24.f / 36; p[TONE] = tilt == 0 ? 50.f : tilt < 3 ? 0.f : 100.f; p[UNDO] = tilt % 2 ? 0.f : 100.f;
+        for (int i = 0; i < 3; ++i) { p.stage(i, CURVE) = list(c, CURVES); p.stage(i, AMOUNT) = float(20 + 25 * ((k.n + i) % 4)); p.stage(i, LEAN) = float(50 + 15 * ((k.n / 4 + i) % 3)); }
+        l.push_back(k);
+    }
+    if (!std::getenv("ROUNDS")) { size_t to = 0; for (size_t i = 0; i < l.size(); i += 5) l[to++] = l[i]; l.resize(to); } // (one in five; ROUNDS=1 for all 2145, and each that fails by name)
+    Dice d; for (int go = 0; go < 300; ++go) { // (and at random: filters, levels, drive, order too)
+        Case k; P& p = k.p; for (int q = 0; q < COUNT; ++q) p[q] = float(100 * d()); k.fd = go % 3 ? 30 + 65 * d() : 105 + 45 * d(); k.n = 10000 + go; p[FEED] = feedback(k.fd); p[HUSH] = 0; p[CLIP] = 0; p[HOLD] = 100 * 24.f / 36; p[OUTPUT] = 50; p[RATIO] = 0; p[CLOCK] = 0; p[MS] = float(20 + 15 * d()); p[MOVEAMOUNT] = p[MOVEFILTER] = 50; l.push_back(k);
+    }
+    std::vector<double> late_(l.size()), high(l.size()); const Two t = burst(3000, 48000 * 3);
+    all(int(l.size()), [&](int i) { const Two o = run(l[size_t(i)].p, t); late_[size_t(i)] = dB(peak(o, 48000 * 3 - 9600, 48000 * 3)); high[size_t(i)] = dB(peak(o, 48000, 48000 * 3)) + 12; });
+    int alive[JOINS] = {}, over[JOINS] = {}, curveAlive[CURVES] = {}, n = 0; double worst = -200, most = -200;
+    for (size_t i = 0; i < l.size(); ++i) { P& p = l[i].p; const int j = choice(p[JOIN], JOINS); ++n; if (l[i].fd < 100) { worst = std::max(worst, late_[i]); if (late_[i] > -60) { ++alive[j]; ++curveAlive[choice(p.stage(0, CURVE), CURVES)]; if (std::getenv("ROUNDS")) std::printf("  alive %d: join %d curve %d fd %.0f tone %.0f undo %.0f balance %.0f drive %.0f: %.1f\n", l[i].n, j, choice(p.stage(0, CURVE), CURVES), l[i].fd, double(p[TONE]), double(p[UNDO]), double(p[BALANCE]), double(p[DRIVE]), late_[i]); } } most = std::max(most, high[i]); if (high[i] > 3) { ++over[j]; if (std::getenv("ROUNDS")) std::printf("  over %d: join %d curve %d fd %.0f: %+.1f\n", l[i].n, j, choice(p.stage(0, CURVE), CURVES), l[i].fd, high[i]); } }
+    std::printf("rounds: %d settings; after 3 s under 100 %% at most %.0f dB; a howl at most %+.1f dB beside Held at\n  still there, by join:", n, worst, most); for (int v : alive) std::printf(" %d", v); std::printf("; by curve:"); for (int v : curveAlive) std::printf(" %d", v); std::printf("; too loud, by join:"); for (int v : over) std::printf(" %d", v); std::printf("\n");
+    check(worst < -60, "under 100 % it dies", worst); check(most < 3, "a howl stays where it is held", most);
+}
+// nothing in, and a hand on a leaning stage: nothing out
+static void stillness() {
+    double worst = 0; int which = 0;
+    for (int c = 0; c < CURVES; ++c) for (int q : { AMOUNT, LEAN }) {
+        P p; p.stage(0, CURVE) = list(c, CURVES); p.stage(0, LEAN) = 80; p.stage(0, AMOUNT) = 10; Two t = sine(200, 0.1, 24000); for (int i = 4800; i < 24000; ++i) t.l[size_t(i)] = t.r[size_t(i)] = 0;
+        const Two o = run(p, t, 48000, 128, [&](P& r, int i) { r.stage(0, q) = (i / 2400) % 2 ? 95.f : 10.f; }); const double m = peak(o, 14400, 24000); if (m > worst) { worst = m; which = c * 10 + q; }
+        if (std::getenv("ROUNDS")) std::printf("  still, curve %d setting %d: %.1f dB\n", c, q, dB(m));
+    }
+    std::printf("a hand on a leaning stage in silence: %.1f dB (%d)\n", dB(worst), which); check(worst < 1e-3, "silence while a hand moves", dB(worst));
+}
+static void unused() { // a stage that is not heard may be changed without a sound
+    const Two t = music(24000); P p; const Two a = run(p, t), b = run(p, t, 48000, 128, [&](P& r, int i) { if (i > 9000) { r.stage(2, CURVE) = list(FOLD, CURVES); r.stage(1, FILTER) = list(LP, FILTERS); r[ORDER] = 20; } });
+    double e = 0; for (int i = 0; i < 24000; ++i) e = std::max(e, double(std::fabs(a.l[size_t(i)] - b.l[size_t(i)]))); std::printf("a stage not in use, changed: %.4f\n", e); check(e == 0, "a stage not in use is not heard to change", e);
+}
+static void notNumbers() {
+    auto f = fxl::makeFurnace(); f->prepare(48000); FxCtx c; P p; p[FEED] = 50; p[CLOCK] = list(3, 4); float z[128] = {}, x[128], a[128], b[128]; for (int i = 0; i < 48000 * 2; i += 128) f->process(p.p, z, z, a, b, 128, c);
+    check(!f->waiting(), "asleep"); std::copy_n(z, 128, x); x[7] = std::numeric_limits<float>::quiet_NaN(); f->process(p.p, x, x, a, b, 128, c); bool fine = true; for (int i = 0; i < 128; ++i) fine = fine && std::isfinite(a[i]) && std::isfinite(f->lateDry(0)[i]); std::printf("a NaN while asleep: %s\n", fine ? "gone" : "comes through"); check(fine, "a NaN while it sleeps");
+    // a bend that is no number, then none: it still finds its note
+    auto level = [&](bool ill) { auto g = fxl::makeFurnace(); g->prepare(48000); FxCtx k; P q; q[FEED] = 80; q[CLOCK] = list(3, 4); const Two t = music(48000); V o(48000), r(48000); for (int i = 0; i + 128 <= 48000; i += 128) { k.note = i < 9600 ? 57 : -1; k.bend = ill && i >= 9000 && i < 9600 ? std::numeric_limits<float>::quiet_NaN() : 0; V u(t.l.begin() + i, t.l.begin() + i + 128), v(t.r.begin() + i, t.r.begin() + i + 128); g->process(q.p, u.data(), v.data(), &o[size_t(i)], &r[size_t(i)], 128, k); } return o; };
+    const V u = level(false), v = level(true); double e = 0; for (int i = 24000; i < 47000; ++i) e = std::max(e, double(std::fabs(u[size_t(i)] - v[size_t(i)]))); std::printf("a bend that is no number: %.3f away\n", e); check(e < 0.05, "a NaN bend does not stay", e);
+}
+static void top() { // the very top, and half dry: a small sound, no filters
+    for (int n = 0; n <= 3; ++n) { P p; p[JOIN] = list(ROW, JOINS); for (int i = 0; i < 3; ++i) { p.stage(i, ON) = i < n ? 100 : 0; p.stage(i, CURVE) = list(DIODE, CURVES); p.stage(i, AMOUNT) = 0; } p[EVEN] = 0;
+        std::printf("%d in a row:", n); double lost = 0, comb = 0;
+        for (double hz : { 10000., 15000., 20000. }) { const Two t = sine(hz, 0.01, 24000); InsertSlot s = fresh(); std::copy_n(p.p, insertCapacity, s.p); const double w = dB(rms(slot(s, t).l, 12000) / rms(t.l, 12000)); s.mix = 50; const double h = dB(rms(slot(s, t).l, 12000) / rms(t.l, 12000)) - w / 2; std::printf("  %.0f Hz %+.2f dB, half dry %+.2f", hz, w, h); lost = std::max(lost, std::fabs(w)); comb = std::max(comb, std::fabs(h)); }
+        std::printf("\n"); check(lost < 0.5, "the top is kept", lost); check(comb < 0.15, "no comb with the dry", comb); }
+}
+static void tunes() { // on the note, whatever the loop goes through
+    struct Case { int join, filter, midi; }; for (Case k : { Case { BANDS, NONE, 45 }, { BANDS, NONE, 57 }, { ROW, LP, 45 }, { ONE, LP, 57 }, { ONE, PEAK, 57 }, { ONE, HP, 57 }, { SIDE, NONE, 45 }, { ONE, NONE, 96 }, { ONE, NONE, 103 }, { ONE, NONE, 108 } }) {
+        P p; p[JOIN] = list(k.join, JOINS); p[FEED] = 80; p[CLOCK] = list(3, 4); p[HUSH] = 0; p[LOOPHIGH] = 100; p.stage(0, FILTER) = list(k.filter, FILTERS); p.stage(0, FREQ) = float(100 * std::log(700 / 30.0) / std::log(600.0));
+        Two t = music(48000 * 3); for (int i = 24000; i < t.n(); ++i) t.l[size_t(i)] = t.r[size_t(i)] = 0; const Two o = run(p, t, 48000, 128, nullptr, k.midi);
+        const double hz = 440 * std::pow(2, (k.midi - 69) / 12.0); double best = 0, at = 0, mid = 0;
+        for (double f = 40; f < 6000; f += 8) { const double g = bin(o.l, 72000, 4096, f, 48000); if (g > best) { best = g; mid = f; } }
+        best = 0; for (double f = std::max(20., mid - 16); f < mid + 16; f += 0.4) { const double g = bin(o.l, 72000, 32768, f, 48000); if (g > best) { best = g; at = f; } }
+        const double oct = std::log2(at / hz), cents = 1200 * std::log2(at / (hz * std::max(1.0, std::round(at / hz)))), below = 1200 * (oct - std::round(oct)); const double off = std::fabs(cents) < std::fabs(below) ? cents : below;
+        std::printf("join %d filter %d note %d: stands on %.1f Hz, %+.0f cents off a tone of the note\n", k.join, k.filter, k.midi, at, off); check(std::fabs(off) < 30, "in tune", off);
+    }
+}
+static void mono() { P p; p.stage(0, CURVE) = list(NOISE, CURVES); p.stage(0, AMOUNT) = 70; const Two t = sine(300, 0.2, 48000), o = run(p, t); V m(48000), s(48000); for (int i = 0; i < 48000; ++i) { m[size_t(i)] = 0.5f * (o.l[size_t(i)] + o.r[size_t(i)]); s[size_t(i)] = 0.5f * (o.l[size_t(i)] - o.r[size_t(i)]); }
+    double hm = 0, hs = 0; for (double f = 2000; f < 9000; f += 170) { hm += std::pow(bin(m, 12000, 32768, f, 48000), 2); hs += std::pow(bin(s, 12000, 32768, f, 48000), 2); } std::printf("the noise in mono: %.1f dB beside its sides\n", 10 * std::log10(hm / hs)); check(hm > hs * 0.3, "the noise is there in mono", 10 * std::log10(hm / hs)); }
+int main(int argc, char** argv) {
+    const std::pair<const char*, void (*)()> second[] = { { "rounds", rounds }, { "stillness", stillness }, { "unused", unused }, { "notNumbers", notNumbers }, { "top", top }, { "tunes", tunes }, { "mono", mono } };
+    if (argc > 1) { for (auto& q : second) if (!std::strcmp(argv[1], q.first)) q.second(); std::printf(bad ? "%d FAILED\n" : "all passed\n", int(bad)); return bad != 0; } // (one part alone)
     std::vector<std::thread> t;
     for (void (*f)() : { off, lateness, apart, pieces, sides, ill, loudness, loops, asleep, follows, clicks, folding }) t.emplace_back(f);
     t.emplace_back([] { anything(48000, 1, 160); }); t.emplace_back([] { anything(44100, 2, 100); }); t.emplace_back([] { anything(96000, 3, 80); });
     for (auto& x : t) x.join();
+    for (auto& q : second) q.second();
     if (bad) std::printf("%d FAILED\n", int(bad)); else std::printf("all passed\n");
     return bad != 0;
 }

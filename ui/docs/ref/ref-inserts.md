@@ -1886,25 +1886,25 @@ See also: [`insert.param`](cmd-insert.md#insert-param).
 
 ## MORTAR
 
-For a whole kit or a drum bus. The picture is one hit: grey as it came in, coloured as it goes out, with the low note under it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. The low note waits for a kick, whose pitch falls. A snare does not wake it, but a low tom can. Drive and Crunch hold the loudness, so more is not simply louder.
+For a whole kit or a drum bus. The picture is the last hit that is over: grey as it came in, coloured as it went out, with the low note under it. The faint line is what the settings make of a plain hit, and the points stand on it. Drag its front up or down for Attack and its rest for Sustain. Drag under the line for Under, and the end of the low note for Ring. The low note is struck by the kick itself, whose pitch falls, and leans to the kick's pitch for as long as the two sound together. A snare does not wake it, but a low tom can, and so can a plucked bass, so put it on the kit and not on the whole mix. The small bar shows how much the glue takes, to 12 dB. Drive and Crunch hold the loudness, so more is not simply louder.
 
 Table: Controls of MORTAR
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **KIND** | 0 to 100 | 0 | What bends the sound, from soft to hard. Valve, Tape or Clip at 0, 50 or 100. |
-| **DRIVE** | 0 to 100 | 17 | How hard the kit goes in, to 36 dB. It comes out as loud as before. |
-| **ATTACK** | 0 to 100 | 54 | The front of every hit, loud or soft, 12 dB down or up. |
-| **SUSTAIN** | 0 to 100 | 50 | What is left of each hit, 24 dB down or up. Down dries the kit, up opens the room. |
+| **DRIVE** | 0 to 100 | 15 | How hard the kit goes in, to 40 dB. It comes out as loud as before. |
+| **ATTACK** | 0 to 100 | 54 | The front of every hit, loud or soft, 12.5 dB down or up. |
+| **SUSTAIN** | 0 to 100 | 50 | What is left of each hit, 25 dB down or up. Down dries the kit, up opens the room. |
 | **CRUNCH** | 0 to 100 | 0 | Grit in the middle and the top. The low end stays clean. |
-| **DAMP** | 0 to 100 | 0 | Takes the edge off harsh hats, by up to 24 dB. |
+| **DAMP** | 0 to 100 | 0 | Takes the edge off harsh hats, by up to 10 dB at 10 kHz. |
 | **UNDER** | 0 to 100 | 0 | A low note under every kick, as loud as this much of it, to 150 percent. |
 | **NOTE** | 0 to 100 | 38 | The note it falls to, from C1 to C3. |
 | **KEY** | 0 to 100 | 0 | Take the song's key, where it is nearest to the note. Off at 0, on at 100. |
-| **RING** | 0 to 100 | 50 | How long the note rings, from 50 ms to 4 s. Then it is silent. |
+| **RING** | 0 to 100 | 50 | How long the note rings, from 40 ms to 4 s. It is 60 dB down by then. |
 | **GLUE** | 0 to 100 | 100 | A light compressor over all of it. Off at 0, on at 100. |
 | **THRESHOLD** | 0 to 100 | 60 | The level where the glue takes hold, from −40 to 0 dB. |
-| **OUTPUT** | 0 to 100 | 50 | How loud it comes out. |
+| **OUTPUT** | 0 to 100 | 50 | How loud it comes out, 25 dB down or up. |
 
 ```spl alone
 track.select t=2

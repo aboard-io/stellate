@@ -5,7 +5,7 @@
 //   soon(getSong, busy)             keep it a moment after the last change, when the page is at rest and BUSY() is not so
 //   flush()                         keep now what SOON has yet to keep
 //   textOf(song)                    its text, the same as JSON.stringify gives. Only the parts that are new since the last time are read
-//   async get()                     the song that was open last, or null
+//   async get()                     the song that was open last as it was kept (Doc.load brings it to today's form), or null
 //   async bring()                   the old page's last song, the first time only, or null: { song, video, done() }, done once it is safe here
 //   putSnapshot(song, meta)         append a rolling crash-recovery snapshot (up to 8, deduplicated)
 //   async getSnapshots()            list saved snapshots, newest first
@@ -24,7 +24,8 @@ const large = async (name, store, mode, f, make) => {
     try { return await new Promise((ok, no) => { const tx = db.transaction(store, mode), q = f(tx.objectStore(store)); tx.oncomplete = () => ok(q.result ?? null); tx.onerror = tx.onabort = () => no(tx.error); }); } finally { db.close(); }
   } catch { return null; }
 };
-const song = raw => { try { const s = typeof raw === 'string' ? JSON.parse(raw) : raw; return s && Array.isArray(s.tracks) && s.tracks.length ? window.S88Schema.migrate(s) : null; } catch { return null; } };
+/** a kept song, read, and brought to today's form unless what opens it does that */
+const song = (raw, today = true) => { try { const s = typeof raw === 'string' ? JSON.parse(raw) : raw; return s && Array.isArray(s.tracks) && s.tracks.length ? today ? window.S88Schema.migrate(s) : s : null; } catch { return null; } };
 // ---- the text of a song. A part that has not changed is the same object as before (ui/os/doc/ops.js), and so is its text: after one
 // change one track is read, however long the song is
 /** @type {WeakMap<object, { text: string, hash: string }>} */ const parts = new WeakMap();
@@ -94,7 +95,7 @@ function flush() {
   const job = due, s = job?.get(); due = null;
   if (s) put(s);
 }
-const get = async () => song(small.get(KEY) || await large('stellate_song', 'song', 'readonly', q => q.get(KEY)));
+const get = async () => song(small.get(KEY) || await large('stellate_song', 'song', 'readonly', q => q.get(KEY)), false);
 let lastSnapHash = '';
 // (in the large store: eight whole songs would fill the small one. One write after another, so none loses another's)
 let snapping = Promise.resolve();

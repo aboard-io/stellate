@@ -131,7 +131,7 @@ function board({ sheet, h, control, shown }) {
   groups[groups.length - 1].knobs.push('mix');
   const glue = groups.find(g => g.knobs.includes(sheet.params.find(q => q.id === 'GLUE').k));
   const add = e => { shown.push(e); return e; };
-  return { row: h('div', { class: 'mo-parts' }, groups.map(g => h('section', { class: g === glue ? 'mo-glue' : '', 'aria-label': words(sheet, g) }, h('h3', null, words(sheet, g)), h('div', { class: 'mo-set' }, g.knobs.map(k => add(control(k)))))) ) };
+  return h('div', { class: 'mo-parts' }, groups.map(g => h('section', { class: g === glue ? 'mo-glue' : '', 'aria-label': words(sheet, g) }, h('h3', null, words(sheet, g)), h('div', { class: 'mo-set' }, g.knobs.map(k => add(control(k)))))) );
 }
 // (which part a setting is in: the file's own groups, whose names it gives)
 const GROUP = { KIND: 0, DRIVE: 0, ATTACK: 1, SUSTAIN: 1, CRUNCH: 2, DAMP: 2, UNDER: 3, NOTE: 3, KEY: 3, RING: 3, GLUE: 4, THRESHOLD: 4, OUTPUT: 5 };

@@ -4,7 +4,7 @@ let genre = {
   name: "MADRIGAL", group: "RENAISSANCE",
   about: "Listen for the word the music is painting: a run, a sigh, a sudden dance", year: 1580,
   place: "Venice", tempo: [88, 108], key: ["G", "F"], scale: "dorian", tune_scale: "dorian",
-  tuning: "MEANTONE",
+  tuning: "MEANTONE MINOR",
   harmony: {
     voicing: "triads",
     verse: [1, 4, 7, 3, 6, 2, {chord: 5, as: "major"}, {chord: 1, as: "major"}],

@@ -3090,6 +3090,9 @@ tree-gate-time = Gate time
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-gated = Gated
 
+# Labs > The Table
+tree-gather = Gather
+
 # Choice for layer Interp
 tree-gauss = Gauss
 
@@ -3447,7 +3450,7 @@ tree-hiss = Hiss
 # Design > Genre
 tree-historical-score = Historical score
 
-# Song > Theory > Harmony
+# Labs > The Table
 tree-hit = Hit
 
 # Track > Pattern > Drums
@@ -5541,6 +5544,9 @@ tree-member = Member
 # Song > Limits
 tree-memory = Memory
 
+# Labs > The Table
+tree-mend = Mend
+
 # The effect Moth
 tree-mending = Mending
 
@@ -7506,6 +7512,9 @@ tree-pickup = Pickup
 # Track > Sound > Microphones
 tree-pickup-shape = Pickup shape
 
+# A layer of the kind Struck
+tree-pickups = Pickups
+
 # The top of the tree
 tree-picture = Picture
 
@@ -8442,13 +8451,16 @@ tree-rock = Rock
 # Tape > Table > Tape
 tree-rocked = Rocked
 
+# A layer of the kind Struck
+tree-rockers = Rockers
+
 # Tape > Table
 tree-rocks = Rocks
 
 # Track
 tree-role = Role
 
-# A layer of the kind Phys
+# Labs > The Table
 tree-roll = Roll
 
 # Studios > Room
@@ -8654,6 +8666,9 @@ tree-scanned = Scanned
 
 # A layer of the kind Phys
 tree-scanner = Scanner
+
+# Labs > The Table
+tree-scars = Scars
 
 # Track > Sound > Layer > Voice
 tree-scat = Scat
@@ -9816,6 +9831,9 @@ tree-tea = tea
 # Choice for video.motion.#.shapes.#.kind
 tree-teapot = Teapot
 
+# Labs > The Table
+tree-tear = Tear
+
 # Choice for video.channels.#.font
 tree-techno = Techno
 
@@ -10017,6 +10035,9 @@ tree-throat-singer = Throat singer
 # Loop
 tree-through = Through
 
+# Labs > The Table
+tree-throw = Throw
+
 # Song > File
 tree-throw-a-disk-away = Throw a disk away
 
@@ -10082,6 +10103,9 @@ tree-tin-whistle = Tin whistle
 
 # Choice for Struck model
 tree-tine = Tine
+
+# A layer of the kind Struck
+tree-tip = Tip
 
 # Picture
 tree-titles = Titles
@@ -10493,6 +10517,9 @@ tree-unpin = Unpin
 
 # Design
 tree-unplug = Unplug
+
+# Labs > The Table
+tree-unroll = Unroll
 
 # Tape > Table > Head > Set
 tree-unsteady = Unsteady

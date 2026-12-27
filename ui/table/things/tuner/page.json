@@ -1,0 +1,102 @@
+{
+  "id": "table/tuner",
+  "sentence": "A clockwork with a wrench that tightens strings until they are right, and then once more.",
+  "chain": {
+    "makes": "A wrench on a pin, and a plectrum",
+    "shapes": "How far it turns, and how often",
+    "stands": "Before the strings of a piano"
+  },
+  "play": {
+    "how": "Stand it before the piano's strings. It goes along them, one after the other. Set the wrench to go the other way and they sink.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        4
+      ],
+      [
+        4,
+        60,
+        4
+      ],
+      [
+        8,
+        55,
+        4
+      ],
+      [
+        12,
+        60,
+        4
+      ]
+    ]
+  },
+  "question": "When was it in tune?",
+  "defines": [
+    {
+      "what": "How far it turns",
+      "listen": "The note it plucks goes up each time.",
+      "remove": {
+        "set": "TWIST",
+        "to": 50
+      },
+      "then": "It only plucks.",
+      "measure": {
+        "of": "how far the strings are from where they were",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "How often at each",
+      "listen": "It never stops at the right one.",
+      "remove": {
+        "set": "EACH",
+        "to": 0
+      },
+      "then": "It goes on before much has happened.",
+      "measure": {
+        "of": "how many strings snap",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its pawl",
+      "listen": "Two clicks for every turn.",
+      "remove": {
+        "set": "NOISE",
+        "to": 0
+      },
+      "then": "One only hears the string.",
+      "measure": {
+        "of": "loudness of its own end",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Till it snaps",
+      "why": "Six turns at every pin. Few strings take five."
+    },
+    {
+      "name": "Lets them down",
+      "why": "Every string sinks, a little more each time round."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/piano",
+      "why": "It has a hundred and thirty pins."
+    },
+    {
+      "id": "table/axe",
+      "why": "Quicker."
+    }
+  ],
+  "history": "A piano's strings pull on its frame with some twenty tonnes. A tuner turns a pin by a few degrees.",
+  "care": "It means well."
+}

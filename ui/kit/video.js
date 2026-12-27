@@ -191,8 +191,13 @@ function lyrics(s, barFloat) {
   for (let wi = 0; wi < cur.words.length; wi++) {
     if (bf >= cur.words[wi].bar - 0.08) activeWordIdx = wi;
   }
+  // (words shown one by one: those too quick to read alone are shown together)
+  const least = 0.45 * (s.bpm || 120) / 240, until = (/** @type {number} */ i) => cur.words[i + 1] ? cur.words[i + 1].bar : nxt ? nxt.startBar : cur.endBar + 1;
+  let from = 0, group = '';
+  for (let i = 0; i < cur.words.length; i++) if (until(i) - cur.words[from].bar >= least || i === cur.words.length - 1) { if (activeWordIdx <= i) { group = cur.words.slice(from, i + 1).map(w => w.word).join(' '); break; } from = i + 1; }
   return {
     hasLyrics: true,
+    group,
     curLine: cur.words.map(w => w.word).join(' '),
     nextLine: (nxt && nxt !== cur) ? nxt.words.map(w => w.word).join(' ') : '',
     activeWordIdx,

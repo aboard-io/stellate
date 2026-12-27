@@ -46,8 +46,8 @@ module.exports = (H, assert) => {
       one('film.thingSet', { i: drop, id, set: { start: { x: 30 } } }, () => { assert.deepStrictEqual(Object.keys(S().sections[drop].picture.mine.things), [id], 'only what was changed is kept'); assert.strictEqual(of(drop).objects.find(o => o.id === id).start.x, 30); });
       one('film.put', { i: drop, thing: words }, () => assert(of(drop).objects.some(o => o.text === 'HELLO')));
       one('film.thingRemove', { i: drop, id: 'ring' }, () => assert(!of(drop).objects.some(o => o.id === 'ring')));
-      const was = of(drop).objects.find(o => o.id === 'shot2').clip;
-      one('film.look', { look: 'SPACE' }, () => { assert.strictEqual(look(), 'SPACE'); const l = of(drop).objects; assert(l.some(o => o.text === 'HELLO') && !l.some(o => o.id === 'ring') && l.find(o => o.id === id).start.x === 30, 'a hand\'s changes stay'); assert.notStrictEqual(l.find(o => o.id === 'shot2').clip, was); });
+      const was = of(drop).objects.find(o => o.id === 'shot2').name;
+      one('film.look', { look: 'SPACE' }, () => { assert.strictEqual(look(), 'SPACE'); const l = of(drop).objects; assert(l.some(o => o.text === 'HELLO') && !l.some(o => o.id === 'ring') && l.find(o => o.id === id).start.x === 30, 'a hand\'s changes stay'); assert.notStrictEqual(l.find(o => o.id === 'shot2').name, was); });
       const seed = S().film.seed; one('film.look', {}, () => assert.deepStrictEqual([look(), S().film.seed], ['SPACE', seed + 1], 'other pictures in the same look'));
       one('film.change', { i: 1, set: { mode: 'ZOOM' } }, () => assert.strictEqual(of(1).trans.mode, 'ZOOM'));
       one('film.words', { title: 'ONE', end: '' }, () => { assert.strictEqual(of(0).objects.find(o => o.id === 'title').text, 'ONE'); assert(!of(n - 1).objects.some(o => o.id === 'last'), 'no words, none there'); });
@@ -84,6 +84,28 @@ module.exports = (H, assert) => {
       assert.strictEqual(s.film.shape, shape); assert(l.every(q => q.why && q.objects.length)); assert(l.at(-1).objects.some(o => o.text === end)); assert.deepStrictEqual(W.S88Schema.validate(s), []);
       const secs = s.sections.reduce((n, x) => n + x.bars, 0) * 240 / s.bpm; if (shape) assert(Math.abs(secs - 30) < 1.5, secs + ' s'); else assert.strictEqual(s.sections.filter(x => x.picture).length, 1);
     }
+  };
+  T['film: words one at a time, no picture too long, and the last one there until the music has rung out'] = async () => {
+    const start = V.clone(M.song), F = A.film, Stock = A.filmStock, span = (sc, o) => [o.at || 0, o.len ? (o.at || 0) + o.len : sc.bars * 4];
+    try {
+      for (const genre of ['HOUSE', 'TECHNO', 'FUNK', 'COUNTRY', 'TRANCE', 'REGGAE']) {
+        await C.exec('song.load', { song: JSON.parse(JSON.stringify(await A.bandMake(genre, 2))), fresh: true }, { confirmed: true }); const s = /** @type {any} */ (M.song);
+        for (const look of F.LOOKS) {
+          C.exec('film.look', { look: look.id }); const l = s.sections.map((_, i) => F.shotAt(s, i));
+          for (const sc of l) {
+            const said = sc.objects.filter(o => o.kind === 'LYRICS' || (o.kind === 'TEXT' && o.text)).map(o => span(sc, o)).sort((a, b) => a[0] - b[0]); assert(said.every((q, i) => !i || q[0] >= said[i - 1][1]), genre + ' ' + look.id + ': words on words');
+            for (const o of sc.objects.filter(x => Stock.written(Stock.key(x)))) assert(!said.some(q => q[0] < span(sc, o)[1] && span(sc, o)[0] < q[1]), look.id + ': words on ' + Stock.key(o));
+          }
+          assert(!l.at(-1).objects.some(o => o.kind === 'BOX' && o.end.opacity > 90), 'not black at the end');
+          for (const sc of l) for (let beat = 0; beat < sc.bars * 4; ++beat) assert(sc.objects.some(o => o.layer === 3 && o.kind !== 'BOX' && span(sc, o)[0] <= beat && span(sc, o)[1] > beat), genre + ' ' + look.id + ': the back has a picture on every beat');
+        }
+      }
+      await C.exec('song.load', { song: JSON.parse(JSON.stringify(await A.bandMake('HOUSE', 1))), fresh: true }, { confirmed: true });
+      const from = F.parts(M.song).find(p => p.kind === 'PEAK').from, rest = () => JSON.stringify(M.song.sections.map((_, i) => F.shotAt(M.song, i)).slice(from)), was = rest();
+      C.exec('section.bars', { k: from - 1, bars: 12 }); assert.strictEqual(rest(), was, 'a longer build leaves the pictures after it');
+      const at = from + 1; C.exec('film.fx', { i: at, id: 'shot1', type: 'SPLIT' }); C.exec('film.fx', { i: at, id: 'shot1', type: 'MELT' }); assert.deepStrictEqual(F.shotAt(M.song, at).objects.find(o => o.id === 'shot1').fx.map(x => x.type), ['SPLIT', 'MELT'], 'no slot said: the next free one');
+      const f = { scenes: [{ bars: 4, objects: [{ at: 0, len: 0 }, { at: 8, len: 8 }] }, { bars: 4, objects: [] }] }; assert.strictEqual(F.held(f, 4, 1.2), 2); assert.deepStrictEqual([f.scenes.length, f.scenes[0].bars, f.scenes[0].objects[1].len], [1, 6, 0]);
+    } finally { Doc.load(start); }
   };
   T['film: a strip of its own is fitted to the parts, and a look takes its place'] = async () => {
     const start = V.clone(M.song), S = () => /** @type {any} */ (M.song);

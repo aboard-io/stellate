@@ -50,6 +50,41 @@ push(presets, chain({
   ],
 }))
 
+# ---- keys: the modelled clav through the effects funk played it through
+
+push(presets, chain({
+  name: "Clav through a wah chain", cat: "Chains", group: "Keys",
+  about: "Both pickups into a wah that opens as you dig in, then a small amplifier at its edge.",
+  role: "KEYS",
+  sound: {patch: "Biting clav"}, inserts: ["Auto-wah", "Edge amp"], width: 100, bpm: 100, len: 32,
+  notes: [
+    [0, 39, 2, 118], [2, 51, 1, 70], [3, 39, 1, 60], [4, 54, 1, 112], [5, 39, 1, 55], [6, 56, 1, 96], [7, 58, 2, 120], [10, 51, 1, 74], [11, 49, 1, 88], [12, 51, 1, 116], [14, 46, 1, 80], [15, 49, 1, 90],
+    [16, 39, 2, 118], [18, 51, 1, 70], [19, 39, 1, 60], [20, 54, 1, 112], [21, 39, 1, 55], [22, 58, 1, 100], [23, 61, 2, 122], [26, 58, 1, 78], [27, 56, 1, 90], [28, 54, 1, 112], [30, 51, 1, 84], [31, 49, 1, 92],
+  ],
+}))
+
+push(presets, chain({
+  name: "Phased clav chain", cat: "Chains", group: "Keys",
+  about: "The pickups against each other, a slow phaser turning through what is left.",
+  role: "KEYS",
+  sound: {patch: "Hollow clav"}, inserts: ["Track phaser"], width: 100, bpm: 92, len: 32,
+  notes: [
+    [0, 57, 2, 100], [0, 60, 2, 95], [0, 64, 2, 100], [3, 57, 1, 80], [3, 60, 1, 76], [3, 64, 1, 82], [6, 55, 1, 104], [6, 59, 1, 98], [6, 62, 1, 104], [10, 57, 1, 90], [10, 60, 1, 84], [10, 64, 1, 92], [12, 45, 2, 110], [15, 48, 1, 86],
+    [16, 50, 2, 104], [16, 57, 2, 96], [16, 60, 2, 100], [19, 50, 1, 78], [19, 57, 1, 74], [19, 60, 1, 80], [22, 52, 1, 106], [22, 59, 1, 98], [22, 62, 1, 104], [26, 45, 1, 88], [28, 57, 2, 112], [28, 60, 2, 104], [28, 64, 2, 112],
+  ],
+}))
+
+push(presets, chain({
+  name: "Muted clav and amp chain", cat: "Chains", group: "Keys",
+  about: "The mute part of the way in, quick figures into an amplifier starting to break up.",
+  role: "KEYS",
+  sound: {patch: "Muted clav"}, inserts: ["Edge amp"], width: 100, bpm: 108, len: 32,
+  notes: [
+    [0, 40, 1, 118], [1, 40, 1, 60], [2, 52, 1, 100], [3, 40, 1, 64], [4, 50, 1, 110], [6, 47, 1, 92], [7, 45, 1, 84], [8, 43, 1, 114], [9, 40, 1, 66], [10, 52, 1, 102], [12, 55, 1, 116], [13, 52, 1, 74], [14, 50, 1, 94], [15, 47, 1, 80],
+    [16, 40, 1, 118], [17, 40, 1, 60], [18, 52, 1, 100], [19, 40, 1, 64], [20, 57, 1, 112], [22, 55, 1, 94], [23, 52, 1, 86], [24, 50, 1, 114], [25, 47, 1, 70], [26, 45, 1, 98], [28, 43, 1, 112], [29, 45, 1, 82], [30, 46, 1, 100], [31, 47, 1, 108],
+  ],
+}))
+
 # ---- lead
 
 push(presets, chain({

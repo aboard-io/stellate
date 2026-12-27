@@ -1,5 +1,5 @@
 // The manual's search: words in, sections of the manual out, best first. Pure (tests/manual.test.mjs), and offline: the
-// text of every section is ui/docs/search.json, made by tools/docs_index.mjs, and is read at the first search.
+// text of every section is ui/docs/search.json, made by tools/docs_index.mjs, and is read at the first search (by ui/doc-search-worker.js).
 //
 // A section is found when it has every word asked for (the start of a word is enough: "rever" finds reverb). Where no
 // section has them all, those with the most of them are given, and a word found nowhere is tried with one letter wrong.
@@ -7,7 +7,7 @@
 // is what was typed. Words found side by side, as they were typed, count for more. Defines S88DocSearch.
 (function (root) {
 'use strict';
-const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const fold = s => { const t = String(s).toLowerCase(); return /[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t; };
 /** the words of a text, each with where it starts. note.add gives note.add, note and add */
 function words(text) {
   const out = [], t = fold(text), re = /[a-z0-9#]+(?:[._-][a-z0-9#]+)*/g; let m;
@@ -27,15 +27,13 @@ function near(a, b) {
 const FOR = { intro: 1.9, studio: 1.9, composer: 1.6, play: 1.6, modeler: 1.4, shared: 1.4 };
 const stem = w => (w.length > 4 ? w.replace(/(ies|es|s|ing|ed|e)$/, '') : w);
 
-/** index: ui/docs/index.json; sections: [chapter's place, heading's id, heading, text]. It stops between sections, for whoever has to share the time */
-function* making(index, sections) {
+/** index: ui/docs/index.json; sections: [chapter's place, heading's id, heading, text] */
+function make(index, sections) {
   const has = new Map(), size = new Float32Array(sections.length), titles = index.map(d => fold(d.title)), heads = sections.map(s => fold(s[2])); let total = 0;
-  for (const [n, [at, , head, text]] of sections.entries()) {
-    yield;
+  sections.forEach(([at, , head, text], n) => {
     const seen = new Map(), add = (t, k) => { for (const [w] of words(t)) seen.set(w, (seen.get(w) || 0) + k); };
     add(text, 1); add(head, 5); add(index[at].title, 2); let len = 0; for (const [w, k] of seen) { len += k; let l = has.get(w); if (!l) has.set(w, l = []); l.push(n, k); } size[n] = len; total += len;
-  }
-  yield;
+  });
   const vocab = [...has.keys()].sort(), mean = total / Math.max(1, sections.length);
   const from = w => { let lo = 0, hi = vocab.length; while (lo < hi) { const m = (lo + hi) >> 1; if (vocab[m] < w) lo = m + 1; else hi = m; } return lo; };
   /** the vocabulary a typed word stands for: [word, weight] */
@@ -69,20 +67,7 @@ function* making(index, sections) {
   }
   return { find, passage, size: sections.length };
 }
-/** all in one go */
-function make(index, sections) {
-  const steps = making(index, sections); let at;
-  do at = steps.next(); while (!at.done); return at.value;
-}
-/** the same a few ms at a time, beside a song that plays and a hand that types */
-async function gently(index, sections) {
-  const steps = making(index, sections); let at;
-  for (;;) {
-    const until = performance.now() + 5;
-    do at = steps.next(); while (!at.done && performance.now() < until);
-    if (at.done) return at.value;
-    await new Promise(go => setTimeout(go));
-  }
-}
-root.S88DocSearch = { make, gently, words, near };
+/** the places that Q is found at, best first @returns {{ name: string, title: string, head: string, at: string }[]} */
+const look = (engine, index, q) => engine.find(q, { limit: 60 }).list.map(x => ({ name: index[x.at].name, title: x.title, head: x.head, at: x.id }));
+root.S88DocSearch = { make, look, words, near };
 })(typeof window !== 'undefined' ? window : globalThis);

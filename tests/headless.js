@@ -159,6 +159,7 @@ function boot(opts = {}) {
   };
 
   require(R + 'model.js');
+  require(R + 'song-automation.js');
   require(R + 'bridge.js');
   global.VSE88 = require(R + 'vse88.js'); // (the video chip's module, as a page's script would give it)
   const run = opts.around ? (/** @type {string} */ f) => opts.around(f, () => require(R + f)) : (/** @type {string} */ f) => require(R + f); // (around: tools/later.mjs looks at what each file does)

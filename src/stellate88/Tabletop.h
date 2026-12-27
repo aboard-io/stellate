@@ -33,12 +33,15 @@ struct Spec {
     float raw[MOST_THINGS][MOST_DIALS] = {}; // the dials, 0..100
     std::vector<String> strings;     // sound first, in the order they are played; belts after
     std::vector<Lane> lanes;
+    uint32_t laned[tabletop::MOST_THINGS] = {}; // which dials of each thing have one
     Hand hand[HANDS];
     int order[MOST_THINGS] = {}, many = 0; // the slots in the order they sound in
     int chosen = -1;                 // whose keys the track's notes are
     int tape = -1;                   // the tape machine, where it stands on this table
     bool taped = false;              // a string goes to it: that is what it records
     bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
+    std::vector<Hole> holes[MOST_THINGS];    // each thing's roll and its wear (Put points into them)
+    std::vector<Put::Worn> worn[MOST_THINGS];
     Vec mic[2];
     float pourX = 0, pourY = 0, grams = 0;
     float level = 1, cloth = 0, bars = 4;
@@ -67,7 +70,11 @@ public:
     void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();
+    std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
+    // what is thrown, off the audio thread: every blow of its way, and how many seconds from now. rests: until it lies still
+    struct Flown { int slot = -1; float wait = 0; Blow blow; };
+    bool thrown(const Flown* list, int n, float rests);
     struct State;
 private:
     struct Reader;

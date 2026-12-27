@@ -24,6 +24,13 @@ module.exports = (H, assert) => {
       const next = T.state({ ...s, things: [{ slot: 20, kind: 'fan', x: spring.x + 2, y: spring.y, turn: 0, set: {} }, ...s.things] });
       assert(next.things.find(t => t.slot === spring.slot).x !== spring.x || next.things.find(t => t.slot === spring.slot).y !== spring.y); assert.deepEqual(wheels(next), was); assert(apart(next));
     },
+    'tabletop: what is thrown lies where it came to rest, a dozen at most, and is gathered, one undo for each'() {
+      run('use', { t: 1, preset: 'piano-prepared' }); const slot = now().things.find(t => t.kind === 'piano').slot, lies = [slot, -126, 4, 78.6, 0, 0.7071, 0, -0.7071];
+      run('throw', { what: 'brick', lies }); assert.deepEqual(JSON.parse(JSON.stringify(now().thrown)), [['brick', ...lies]]); assert.deepEqual(window.S88Schema.validate(M.song), []);
+      doc.undo(); assert(!now().thrown?.length); doc.redo(); for (let i = 0; i < 14; ++i) run('throw', { what: 'coin', lies: [-1, i * 3, 90, 0.1, 0, 0, 0, 1] });
+      assert.equal(now().thrown.length, 12); assert(now().thrown.every(q => q[0] === 'coin')); run('gather', { one: 0 }); assert.equal(now().thrown.length, 11); run('gather'); assert(!now().thrown?.length); doc.undo(); assert.equal(now().thrown.length, 11);
+      assert(!C.when('tabletop.throw', { what: 'piano' })); run('take', { slot }); assert(now().thrown.every(q => q[1] !== slot));
+    },
     'tabletop: put on a track, taken off, and one undo for each'() {
       const was = JSON.stringify(M.song.tracks); run('use', { t: 1 }); assert.equal(A.tabletopTrack(), 1); assert.equal(now().things.length, 3);
       assert.deepEqual(window.S88Schema.validate(M.song), []);
@@ -123,6 +130,18 @@ module.exports = (H, assert) => {
     async 'tabletop: a script sets it up'() {
       const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
       assert.equal(T.value(T.at(now(), 3), 'SPEED'), 12); assert(JSON.parse(T.spec(now(), M.song)).strings.some(q => q[0] === 1 && q[2] === 3));
+    },
+    async 'tabletop: a roll is cut from a track or from notes, torn, taken out; the piano is worn, mended and kept as it is'() {
+      run('use', { t: 1, preset: 'piano-prepared' }); const slot = now().things.find(t => t.kind === 'piano').slot, it = () => T.at(now(), slot);
+      assert(!C.can('tabletop.tear', { slot, at: 4 })); assert(C.whyNot('tabletop.tear', { slot, at: 4 })); run('roll', { slot, notes: [0, 60, 2, 90, 4, 64, 2, 90, 8, 0, 4, 100], name: 'Two notes' });
+      assert.equal(it().roll.length, 16); assert.equal(JSON.parse(T.spec(now())).things.find(t => t.slot === slot).roll.holes.length, 3); assert.deepEqual(window.S88Schema.validate(M.song), []);
+      run('tear', { slot, at: 5, key: 60, size: 40 }); assert(T.holes(it().roll).holes.length > 10); run('tear', { slot, at: 9, key: 60, size: 100 }); assert.equal(T.holes(it().roll).parts, 9); doc.undo(); assert.equal(T.holes(it().roll).parts, -1);
+      const from = M.song.tracks.findIndex((x, k) => k !== 1 && x.mode !== 4 && x.mode !== 3 && x.patterns?.some(p => p.notes?.length)); if (from >= 0) { run('roll', { slot, track: from }); assert(it().roll.notes.length >= 4); assert.equal(it().roll.notes.filter((v, i, l) => i % 4 === 1 && v === 0).length > 0, true, 'and its pedal'); }
+      assert(!C.can('tabletop.roll', { slot, track: 99 })); assert(!C.can('tabletop.roll', { slot, track: 1 }));
+      run('wear', { slot, what: 'string', which: 60, how: 2 }); run('wear', { slot, what: 'leg', which: 1, how: 100 }); assert.deepEqual(it().worn, [['string', 60, 2], ['leg', 1, 100]]); run('wear', { slot, what: 'string', which: 60, how: 0 }); assert.equal(it().worn.length, 1);
+      run('mend', {}); assert(!it().worn); assert.equal(it().mends, 1); assert(!it().roll?.tears?.length); doc.undo(); assert.equal(it().worn.length, 1);
+      const call = M.call; M.call = async name => (name === 'tabletopWorn' ? [0, 72, 1, 6, 0, 40] : null); try { await run('scars', { slot }); } finally { M.call = call; } assert.deepEqual(it().worn, [['string', 72, 1], ['crack', 0, 40]]);
+      run('unroll', { slot }); assert(!it().roll); for (const roll of [7, { notes: 'x' }, { notes: [NaN, 60, 1, 1] }, { notes: [0, 60, 2, 900], tears: [3, [1]], length: -4 }]) { const q = T.state({ ...now(), things: now().things.map(t => ({ ...t, roll, worn: [[], ['x', 1, 2], ['string', 999, 99]] })) }); assert(T.spec(q)); }
     },
   };
 };

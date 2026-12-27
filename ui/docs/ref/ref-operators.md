@@ -738,6 +738,10 @@ Table: Controls of STRUCK
 | **TREMOLO** (TINE, REED) | 0 to 127 | Sets the depth of the built-in tremolo. At 0 it is off. |
 | **4 FOOT** (HARPSICHORD) | 0 to 127 | Adds a second set of strings an octave higher. |
 | **OUT OF TUNE** (UPRIGHT, GRAND) | 0 to 127 | Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk. |
+| **PICKUPS** (CLAVINET) | 0 to 127 | Chooses the pickups of a clavinet: 0 the one under the strings, 25 the one over them, 50 both, 75 one against the other. |
+| **ROCKERS** (CLAVINET) | 0 to 127 | Chooses which of the four tone switches of a clavinet are down. At 0 all four are, and nothing is taken away. At 100 none is, and it is silent. |
+| **MUTE** (CLAVINET) | 0 to 127 | Slides the mute against the strings of a clavinet, from free to a dry knock. |
+| **TIP** (CLAVINET) | 0 to 127 | Sets the age of the rubber tip under each key of a clavinet. New rubber is hard and bright. Old rubber is soft, and sticks to the string as the key goes up. |
 
 ```spl alone
 track.select t=2

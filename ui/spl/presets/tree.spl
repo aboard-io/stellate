@@ -74,7 +74,7 @@ let tree = [
     {name: "Pitch", icon: "pitch", glyph: "steps", phrase: "line", home: 60, groups: ["Harmonizer", "Vocoder", "Ring and shift", "Correction"]},
     {name: "Rhythm", icon: "rhythm", glyph: "stutter", phrase: "held", home: 48, groups: ["Gate", "Chopper", "Grains", "Audience"]},
     {name: "Wear", icon: "wear", glyph: "vidTape", phrase: "chord", home: 60, groups: ["Tape", "Record", "Small speaker", "Crusher"]},
-    {name: "Chains", icon: "chains", glyph: "link", phrase: "chord", home: 60, groups: ["Guitar", "Lead", "Pad", "Drums", "Bass"]},
+    {name: "Chains", icon: "chains", glyph: "link", phrase: "chord", home: 60, groups: ["Keys", "Guitar", "Lead", "Pad", "Drums", "Bass"]},
   ]},
   {shelf: "Phrases", kinds: ["grooves", "mangles"], families: [
     {name: "Grooves", icon: "grooves", glyph: "pPattern", phrase: "beat", home: 36, groups: ["Straight dance", "Broken beat", "Band", "Afro and Latin"]},

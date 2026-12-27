@@ -130,7 +130,7 @@ function cube(o) {
   e.to = n => { const q = n.map(to); if (e.held && e.held() || q.every((x, i) => Math.abs(x - v[i]) < 1e-6)) return; v = q; show(); };
   /** follow the engine: the point where it reads now, with where it has been */
   e.follow = () => { if (!o.live || (e.held && e.held())) return; const n = o.live(); if (!n) { if (seen) { seen = null; trail = []; paint(); } return; } const q = n.map(to), key = q.map(a => a.toFixed(3)).join(); if (key === painted && seen) return; painted = key; seen = q; trail.push(q); if (trail.length > 26) trail.shift(); paint(); };
-  const ro = new ResizeObserver(() => paint()); ro.observe(cv);
+  let stood = false; const ro = new ResizeObserver(() => { if (cv.isConnected) { stood = true; paint(); } else if (stood) ro.disconnect(); }); ro.observe(cv); // (one that has gone is let go)
   if (o.live) cubes.add(e);
   show();
   return e;

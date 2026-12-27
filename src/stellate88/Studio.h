@@ -179,6 +179,11 @@ public:
     void idle();
     std::string statusJson(bool withTape) const { std::string o; statusInto(o, withTape); return o; }
     void statusInto(std::string& o, bool withTape) const; // (o's own room used again)
+    // the same as numbers: what has changed since the last (StudioStatus.cpp has how it is laid out), or null: nothing has
+    const uint32_t* statusPacket(bool withTape);
+    // whether nothing would come of making more sound: the transport stands, no voice, no machine that goes by itself, no work begun. The
+    // caller has heard silence for longer than any echo waits, and wakes the engine for whatever it is told (docs/REST.md)
+    bool resting() const;
 
     void publish(bool atBar = false);
 
@@ -217,6 +222,8 @@ private:
     bool editFits();
     bool songFits(const SongNeed& n);
     bool opened(const Json& song);
+    void handsAt(const Json& edits);
+    std::vector<LanePlace> hands; // (for the next song that is handed over)
     void handOver(std::unique_ptr<Snapshot> s); // to the engine; what it has no more use for, given back
     int tries = 0;                 // how often what was left out is still asked for again (idle), since a person changed the song
     void askAgain();
@@ -299,8 +306,10 @@ private:
     struct CubeJob;
     std::unique_ptr<CubeJob> cubeJob;
     int cubeLast = 0;
-    mutable std::vector<float> saidParams; // (the host's parameters as last written for the screen, and that text)
-    mutable std::string saidText;
+    template <class Out> void tell(Out& o) const; // (the one walk over the status)
+    struct Said;
+    std::shared_ptr<Said> said;                   // (the status as it was last told in numbers)
+    int cubing() const;                           // (the notes done of a cube being made; -1: none is)
     std::map<int, WaveSet> cubeSets; // the song's cubes' sets by media id, made once (their mips built off the audio thread)
     void stepCube();
     void addCubes(Song& s, const std::set<int>& out); // song.cubes as table sets (found by name, as drawn ones are)

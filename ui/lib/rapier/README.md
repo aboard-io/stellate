@@ -4,7 +4,8 @@
 
 `rapier.js` is `dist/rapier.mjs` of the npm package `@dimforge/rapier3d-compat`, untouched but for its name: some servers do not
 know `.mjs`. Its WebAssembly is inside it. It is 4.3 MB, 1.65 MB over the wire with gzip. It is a module: the Table fetches it
-with `import()` when it opens, so nothing else pays for it. [table/hands.js](../../table/hands.js) is the one user: what the
+with `import()` when it opens, so nothing else pays for it. It has two users. [table/throw.js](../../table/throw.js) works out what is
+thrown at the Table. With [table/hands.js](../../table/hands.js), what the
 hand shoves, drops and knocks over on the [Table](../../../docs/TABLE.md) goes as Rapier says. It decides nothing a song keeps:
 the places are written down by a command, and that has a rule of its own ([table/solid.js](../../table/solid.js)). It makes no
 sound either: the physics that is heard is the engine's (`src/stellate88/table/World.h`).

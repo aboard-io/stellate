@@ -12,7 +12,7 @@ const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 const ELSEWHERE = /^(level|whole)/;
 
 W.S88DawDevices = g => {
-const { U, nice, color, act, paint, TR, K, Z } = g, R = W.S88DawMixing(g), RK = W.S88DawRacks(g);
+const { U, nice, color, act, paint, TR, K, Z } = g, R = W.S88DawMixing(g); let RK = null; // (it waits for the first card)
 const button = (k, name, go, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, onclick: go, ...more }, name);
 const dots = (k, name, go) => button(k, icon('more', 16), e => go(e.currentTarget), { 'aria-label': msg('daw-menu-for', { name }), 'aria-haspopup': 'menu' });
 
@@ -27,15 +27,16 @@ function main(cards) {
   return [...shape.slice(0, 1), ...shape.slice(1).slice(-1), ...model, ...filter.slice(0, one ? 6 : 5 - model.length)];
 }
 function instrument(t) {
-  const tr = S().tracks[t], sound = SI.of(tr), all = g.soundCards().filter(q => q.id && !ELSEWHERE.test(q.id));
+  const tr = S().tracks[t], sound = SI.of(tr), every = g.soundCards(!U.wide);
   // (a recording first, and the way to a room after it)
-  if (tr.mode === 4) return g.soundCards().sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
+  if (tr.mode === 4) return every.sort((a, b) => (a.id === 'doors') - (b.id === 'doors'));
+  const all = every.filter(q => q.id && !ELSEWHERE.test(q.id));
   const title = tr.mode === 3 ? nice(tr.name) : tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(W.S88Hosts?.at(S(), t)?.name || tr.patch.name || tr.name), wide = !!U.wide;
   const small = innerWidth <= 820, acts = [!small && button('sound', msg('dev-replace'), () => U.toSounds(t), { title: msg('dev-replace-instrument') }),
     button('all', msg('dev-all'), () => { U.wide = !wide; paint(); }, { 'aria-expanded': String(wide), 'aria-label': msg('dev-all-of', { name: title }) }),
     dots('instrument.menu', title, el => menu(el, W.S88DawVoice.items(g, t, el), { label: title }))];
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
-  const plug = RK.card(t, { cls: 'inst', acts: acts.filter(e => e && e.dataset.k !== 'all') });
+  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && e.dataset.k !== 'all') });
   const own = { acts, actsW: small ? 130 : 190, icon: sound.id, name: title };
   const drum = tr.mode === 3, rack = all[0]?.most === 8, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
   // (the LFOs are always beside the sound that they move)

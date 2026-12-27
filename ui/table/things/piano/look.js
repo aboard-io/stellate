@@ -198,7 +198,7 @@ S88TableLook('piano', {
     };
   },
   /** what is made when it is first drawn. 'wait': the case is on its way */
-  more(K, name) { if (more[name]) return more[name](K); return case_ ? case_[name] || null : 'wait'; },
+  more(K, name) { return window.S88PianoLife.more(K, name, n => (more[n] ? more[n](K) : case_ ? case_[n] || null : 'wait')); },
   /** one of the things that lie, at 0 0 0 or standing so. All that a hand can take is blue */
   put(P, what, o) {
     const B = 'blue';
@@ -208,7 +208,8 @@ S88TableLook('piano', {
       else if (what === 'coin') P.part('coin', 'enamel', B); else if (what === 'paper') P.part('paper', 'paper', [0.20, 0.32, 0.58]); else if (what === 'chain') P.part('chain', 'enamel', B); else P.part('ball', 'enamel', B);
     });
   },
-  draw(P, t) {
+  draw(P, t) { window.S88PianoLife.stand(this, P, t); }, // (on the legs it has: ui/table/piano-life.js)
+  body(P, t, life) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
     const BLACK = [0.012, 0.012, 0.014], IRON = [0.50, 0.345, 0.135], px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
     P.part('case', 'enamel', BLACK); P.part('brass', 'metal', 'brass'); P.part('inside', 'wood', [0.27, 0.125, 0.055]); P.part('board', 'wood', [0.56, 0.385, 0.19]); P.part('plate', 'metal', IRON); P.part('fall', 'enamel', BLACK);
@@ -220,17 +221,18 @@ S88TableLook('piano', {
 
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
     for (let i = 0; i < KEYS; ++i) {
-      const k = LOW + i, raw = t.more(i), down = !!(raw & 64), up = !!(raw & 128), swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
+      const k = LOW + i, bad = life.key(k), raw = t.more(i), down = !!(raw & 64), up = !!(raw & 128), swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
       const dip = ease('k' + i, down ? 1 : 0, 26), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
       P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'dark' : 'enamel', dark ? [0.018, 0.017, 0.017] : [0.80, 0.775, 0.70], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (mid && !dark) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'wood', [0.50, 0.37, 0.21], { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)
       const met = q['h' + i] === 1; q['h' + i] = 0; const rise = met ? 1 : down ? 0.67 : 0; // (it meets the string for a few thousandths of a second: one picture. Then it is caught 1.5 cm under it while the key is down)
-      if (mid && (near || !t.shut)) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', 'felt', [0.68, 0.63, 0.52], { x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'wood', [0.56, 0.36, 0.18]); });
-      if (k <= LAST_DAMPER) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, up ? 1 : 0, 22); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'dark', [0.02, 0.02, 0.022], { size: [l, 1, 1] }); if (near) { P.part('pad', 'felt', [0.62, 0.58, 0.48], { size: [l, 1, 1] }); P.part('wire', 'steel', 'steel', { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
+      if (mid && (near || !t.shut) && bad.hammer) P.in({ x: STRIKE - 12.7, y: high(k, a) - 4.72, z: place(k, a)[2] + over_, tip: -0.37 * (1 - (q['r' + i] = (q['r' + i] || 0) + (rise - (q['r' + i] || 0)) * (met ? 1 : Math.min(1, t.dt * 28)))) }, () => { P.part('head', bad.bare > 0.6 ? 'wood' : 'felt', [0.68 - 0.24 * bad.bare, 0.63 - 0.36 * bad.bare, 0.52 - 0.38 * bad.bare], { x: k < 60 ? 0 : 12.7 * (k - 60) * 0.008, size: [k < 60 ? 1 : 1 - (k - 60) * 0.008, 1, 1] }); P.part('shank', 'wood', [0.56, 0.36, 0.18]); });
+      if (k <= LAST_DAMPER && bad.damper) { const l = lin([[21, 6.8], [40, 5.6], [60, 4.2], [90, 2.2]], k), x = STRIKE + 1.6 + l / 2, b = (x - s.x0) / (s.x1 - s.x0), off = ease('d' + i, up ? 1 : 0, 22); P.in({ x, y: high(k, b) + thick(k) / 2 + off * 0.7, z: s.z0 + (s.z1 - s.z0) * b, turn: lies(s) }, () => { P.part('damper', 'dark', [0.02, 0.02, 0.022], { size: [l, 1, 1] }); if (near) { P.part('pad', 'felt', [0.62, 0.58, 0.48], { size: [l, 1, 1] }); P.part('wire', 'steel', 'steel', { z: k < 34 ? 0.45 : k < 41 ? 0.18 : 0.135 }); } }); }
       if (wide_ < 0.012) continue; const w = Math.max(0.24 * Math.pow(wide_, 0.6), 1.7 / px * Math.min(1, wide_ * 6)), n = near ? strings(k) : 1, fine = thick(k);
-      for (let j = 0; j < n; ++j) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });
+      for (let j = 0; j < (bad.gone ? strings(k) - bad.gone : n); ++j) P.part('belly', 'string', wound(k) ? 'copper' : 'steel', { x: s.x0, y: high(k, 0.5) + 0.05 + j * 0.01, z: s.z0 + (j - (n - 1) / 2) * beside(k), turn: lies(s), size: [s.L, 1, w], glow: 0.2 + 0.8 * Math.min(1, wide_ * 1.6), how: [Math.min(1, fine / w)] });
     }
+    life.rest(px);
     const loft = i => t.more(KEYS + i) / 20;
     t.lies.forEach(([what, k, a], i) => { const h = ease('o' + i, loft(i), 30), free = what === 'coin' || what === 'paper' || what === 'chain' || what === 'ball', [x, y, z] = place(k, a / 100); this.put(P, what, { x, y: y + 0.06 + (free ? Math.min(3, h) : 0), z: z + (what === 'bolt' || what === 'screw' ? beside(k) / 2 : 0), turn: what === 'coin' ? 0.4 : what === 'bolt' ? k : 0, roll: free ? Math.min(0.12, h * 0.1) : what === 'eraser' ? 0.05 : 0.03, jump: Math.min(1, h) }); });
 
@@ -248,7 +250,8 @@ S88TableLook('piano', {
     PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
   },
   /** what is under a finger. up(h): where it is, h over the floor, as [x, z]; t.px: pixels to a centimetre there */
-  touch(up, t, only) {
+  touch(up_, t, only) {
+    const up = window.S88PianoLife.level(t.slot, up_);
     const px = t.px || 8, aside = (t.at ? t.at('SOFT') || 0 : 0) * 0.0028 /* (the soft pedal has moved the keys) */, n = lidAt(t.at ? t.at('LID') : 66.7), slack = 20 / px, off = (p, h) => { const o = up(p[1]); return o ? Math.hypot(o[0] - p[0], (o[1] - p[2]) * (h || 1)) : 1e9; };
     const on = () => {
       if (n === 0) return null;
@@ -262,6 +265,7 @@ S88TableLook('piano', {
     if (only === 'strings') return on();
     const hold = this.spot('lid', 0, { LID: n / 3 * 100 }); { const p = up(hold[1]); if (p && Math.abs(p[0] - hold[0]) < 13 + slack * 0.4 && Math.abs(p[1] - hold[2] - (n === 3 ? 0 : 3)) < Math.max(3, slack)) return { is: 'lid', now: n, h: hold[1] }; }
     if (n !== 0) {
+      const roll = t.roll && window.S88PianoLife.paper(up); if (roll) return roll;
       let best = null, d = Math.max(2.4, Math.min(slack, 5)); t.lies.forEach(([, k, a], i) => { const l = off(place(k, a / 100)); if (l < d) { d = l; best = i; } }); if (best != null) return { is: 'lies', one: best };
       const b = up(SHELF[1]); if (b && Math.abs(b[0] - SHELF[0]) < 5.6 && Math.abs(b[1]) < 38) return { is: 'tray', what: OBJECTS[clamp(Math.floor((b[1] + 37.6) / 9.4), 0, BAYS - 1)] };
     }

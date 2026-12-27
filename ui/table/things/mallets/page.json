@@ -1,0 +1,102 @@
+{
+  "id": "table/mallets",
+  "sentence": "A drum of pins that throws mallets at whatever stands before it, and finds the notes there.",
+  "chain": {
+    "makes": "A pin that lets go of a mallet",
+    "shapes": "What the head is made of, and what it hits",
+    "stands": "Before an instrument, in the teeth of a wheel or by itself"
+  },
+  "play": {
+    "how": "Stand it before a piano, or before the steel tongues. Tap a hole to put a pin in. Nearer the middle is a higher note.",
+    "range": [
+      36,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        4
+      ],
+      [
+        4,
+        60,
+        4
+      ],
+      [
+        8,
+        55,
+        4
+      ],
+      [
+        12,
+        60,
+        4
+      ]
+    ]
+  },
+  "question": "Which wears out first, the string or the tune?",
+  "defines": [
+    {
+      "what": "Heads",
+      "listen": "Felt is round and dark. Steel is bright, and hurts.",
+      "remove": {
+        "set": "HEADS",
+        "to": 0
+      },
+      "then": "It is soft again.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Force",
+      "listen": "The harder it hits, the sooner what it hits is out of tune.",
+      "remove": {
+        "set": "FORCE",
+        "to": 0
+      },
+      "then": "It strokes the strings, and they last.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "It looks for its notes",
+      "listen": "Each mallet leans over to where its note is.",
+      "remove": {
+        "set": "TEETH",
+        "to": 0
+      },
+      "then": "There is one mallet left, and one note.",
+      "measure": {
+        "of": "how many notes there are",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Steel, and no manners",
+      "why": "It plays the same tune. The piano will not."
+    },
+    {
+      "name": "Felt, politely",
+      "why": "So softly that a piano lasts a hundred years."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/comb",
+      "why": "The same drum, with a comb of its own."
+    },
+    {
+      "id": "table/piano",
+      "why": "It has the most notes to find."
+    }
+  ],
+  "history": "Clocks with carillons in church towers have been played by pinned drums since the fourteenth century.",
+  "care": "Lift the mallets before you move what they hit."
+}

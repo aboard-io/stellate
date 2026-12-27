@@ -4,7 +4,7 @@ let genre = {
   name: "GALLIARD", group: "RENAISSANCE",
   about: "Count six, and feel the jump: the fifth beat is missing, because the dancers are in the air",
   year: 1599, place: "London", tempo: [138, 160], meter: "3/4", key: ["G", "D"],
-  scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE",
+  scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE MINOR",
   harmony: {
     voicing: "triads",
     verse: [1, 1, 7, 7, 3, 1, {chord: 5, as: "major"}, {chord: 1, as: "major"}],

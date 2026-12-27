@@ -92,31 +92,32 @@ drum bus, not on a whole mix.**
 | A stroke 20 dB down, 150 ms after a loud one, at Sustain -25 dB | 5 dB less; by itself 1 |
 | Glue on and off over a loud tone | 0.01 dB over the louder of the two |
 | The glue, with the note and without | 0.00 dB apart |
-| Drive, any kind and amount, six kits | -0.7 to 0 LU on average. One kit: about 1 at 12 dB, up to 4 at 36 dB |
-| Crunch, all of it | 0.3 LU on average, one kit up to 0.5 |
-| Attack 12 dB up or down | 5.6 and -3.1 LU: punch is not held |
-| Sustain 24 dB up or down | 4.3 and -1.6 LU |
+| Drive, any kind and amount, six kits | -0.8 to 0 LU on average. One kit: up to 2 at 12 dB, up to 5 at 40 dB |
+| Crunch, all of it | 0.1 LU on average, one kit up to 0.8 |
+| Attack 12.5 dB up or down | 5.4 and -2.9 LU: punch is not held |
+| Sustain 25 dB up or down | 4.1 and -1.8 LU |
 | Folded sound: valve, tape, clip | -97, -92, -71 dB |
 | 230 random settings at 44.1, 48 and 96 kHz | Never over 0 dB, no bad number |
-| The 16 presets on two kits | Within 1.3 LU of the dry kit |
+| The 16 presets on two kits | Within 1.4 LU of the dry kit |
 | A hit on the page against the engine's | Within 2.3 dB, 70 places on ten settings (`tests/fixtures/mortar-hits.json`, from `mortar_lab hits`) |
-| Settings turned, 60 steps a second (`tools/turns.mjs`) | The steps are 47 dB or more under the sound. Out: 34, as the mix's gain (36) |
+| Settings turned, 60 steps a second (`tools/turns.mjs`) | The steps add nothing to what a smooth turn does. Drive: 47 dB under the sound, Out 33 |
 
 | Nanoseconds a stereo sample, one core | MORTAR | FURNACE |
 | --- | ---: | ---: |
-| Nothing on | 44 to 85 | 57 to 74 |
-| As it starts | 82 to 114 | 152 to 188 |
-| Everything on | 152 to 216 | 322 to 412, three stages and a loop |
+| Nothing on | 54 to 56 | 57 to 74 |
+| As it starts | 100 to 102 | 152 to 188 |
+| Everything on | 213 to 239 | 322 to 412, three stages and a loop |
 
-So it is under half of the dearest FURNACE, but about 0.6 of one as it starts: more than was asked. Going up to four times the rate
-and back is most of that. It is priced at 400, against 480.
+So it is about 0.6 of FURNACE, as it starts and with everything on: more than the half that was asked. Going up to four times the
+rate and back is most of that, and the low note is about 50. It is priced at 400, against 480.
 
 ## Not known
 
-A long, falling 808 is a kick by every sign it goes by, so it wakes the note. Put MORTAR on the kit, before such a bass joins.
+A long, falling 808 is a kick by every sign it goes by, so it strikes the note, and so do two in five of the bass notes that were
+tried. Put MORTAR on the kit, before a bass joins.
 
 Nobody has heard it. The presets were set by measurement: level, lows, middle, top and peaks against the dry kit. By that the
-closest pair is Tight machine and Dry the room on the room kit; on the club kit they are far apart.
+closest are Trap low end and Boom bap on the room kit, and Weight for house and Behind the band on the club kit.
 There is no Mac plug-in of it yet.
 
 The engine in `ui/` has to be built again before the page can sound it.

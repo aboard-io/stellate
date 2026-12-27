@@ -1,6 +1,7 @@
 // A hand at a piano on THE TABLE (ui/table/things/piano): its keys and pedals played, its strings touched, its lid opened, and things
 // carried onto the strings. What is under a finger is the look's to say (stand.touch). Several fingers play at once, so this has its
-// own list of them, and ui/table/page.js asks here first.
+// own list of them, and ui/table/page.js asks here first. Any other thing with keys and strings (its look has `touch`: the clavinet) is
+// played by the same fingers. What has no close view of its own (`close`, `spot`) is always near enough.
 //   from far off  a touch on the keys, the strings or the pedals sounds, and brings that part close: there a key is as wide as a finger.
 //                 The way back is the page's own. The keyboard under the picture goes there too, and along it
 //   a key         plays while it is held; drawn along the keyboard, the finger plays each key it comes to. Any number at once
@@ -14,11 +15,12 @@
 // Defines window.S88TablePiano.make({ run, says, hush, stand, room, table, choose, press, paint, kept }).
 (function (root) {
 'use strict';
+const ROLLS = 0.28; // cm: a finger that only rolls over a key's edge stays on the key it is on
 const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100]; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0;
-  const pianos = () => (o.table()?.things || []).filter(t => t.kind === 'piano'), look = () => stand.look('piano');
+  const pianos = () => (o.table()?.things || []).filter(t => stand.look(t.kind)?.touch), look = () => stand.look('piano');
   /** the piano under a point, and what of it: { t, q } */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
   const words = (what, key) => msg('tabletop-lying', { what: msg('tabletop-lays-' + what), note: M.noteName(key) });
@@ -29,7 +31,7 @@ function make(o) {
   // ---------------------------------------------------------------- near and far
   const seen = (slot, ...a) => room.at(stand.spot(slot, look().spot(...a))), apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   /** whether a part is close enough to be played with a finger */
-  const near = (slot, what) => (what === 'pedal' ? apart(seen(slot, 'pedal', 'SOFT'), seen(slot, 'pedal', 'SOSTENUTO')) >= 40 : what === 'key' ? apart(seen(slot, 'key', 60), seen(slot, 'key', 62)) >= 24 : apart(seen(slot, 'string', 60), seen(slot, 'string', 61)) >= 12);
+  const near = (slot, what) => (!stand.look(T.at(o.table(), slot)?.kind)?.spot ? true : what === 'pedal' ? apart(seen(slot, 'pedal', 'SOFT'), seen(slot, 'pedal', 'SOSTENUTO')) >= 40 : what === 'key' ? apart(seen(slot, 'key', 60), seen(slot, 'key', 62)) >= 24 : apart(seen(slot, 'string', 60), seen(slot, 'string', 61)) >= 12);
   const wide = slot => { void slot; return Math.min(124, room.state.w / WIDE * 2.35); };
   /** close to what was touched, with that still under the finger, as near as may be */
   const go = (slot, q, xy) => {
@@ -47,7 +49,7 @@ function make(o) {
   const rest = g => { if (g.rests || !g.on) return; g.rests = true; touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 60 }); o.says(g.at, msg('tabletop-finger-on', { note: M.noteName(g.on.key) })); };
   const lift = g => { if (g.rests) touch('finger', { slot: g.slot, key: g.on.key, along: Math.round(g.on.along), press: 0 }); g.rests = false; };
   const pluck = (g, q, how) => touch('pluck', { slot: g.slot, key: q.key, along: Math.round(q.along), how });
-  const drop = g => { clearTimeout(g.wait); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
+  const paper = root.S88PianoRoll.make(o), drop = g => { clearTimeout(g.wait); clearInterval(g.pulls); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
   const ears = slot => { if (o.table().chosen !== slot) run('tabletop.choose', { slot }); };
   /** a pedal goes down; what is done when it is let go is in up() */
   const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('tabletop.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
@@ -66,7 +68,7 @@ function make(o) {
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)
       const g = { ...q, slot: t.slot, from: xy, at: xy, last: xy, far, q, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (q.is === 'wood') { g.is = 'pan'; return true; }
       if (plays) ears(t.slot);
-      if (g.is === 'key') { g.vel = Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); }
+      if (g.is === 'roll') { g.at0 = q.at; paper.begin(g, xy); } else if (g.is === 'key') { g.vel = q.vel ?? Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); }
       else if (g.is === 'string') { g.on = q; if (far) { pluck(g, q, 62); g.done = true; } else g.wait = setTimeout(() => rest(g), RESTS); }
       else if (g.is === 'pedal') { g.pedal = down(t.slot, g.key, g.id); o.says(xy, T.dial(T.kind(t.kind), g.key).name); }
       else if (g.is === 'lid') { g.start = LIDS.reduce((b, v, i) => (Math.abs(v - T.value(t, 'LID')) < Math.abs(LIDS[b] - T.value(t, 'LID')) ? i : b), 0); g.now = LIDS[g.start]; }
@@ -80,9 +82,10 @@ function make(o) {
       const g = hands.get(ev.pointerId); if (!g) return false; const was = g.at; g.at = xy; const far = apart(xy, g.from);
       if (g.is === 'pinch') { if (!pinch) return true; const [a, b] = pinch, other = g === a ? b : a, mid = p => [(p[0] + other.at[0]) / 2, (p[1] + other.at[1]) / 2], m = mid(xy); room.pan(mid(was), m); room.pinch(m[0], m[1], Math.max(12, apart(xy, other.at)) / Math.max(12, apart(was, other.at)), 0); return true; }
       if (g.is === 'pan') { if (!g.moved) { if (far < FAR) return true; g.moved = true; g.flat = g.looks || Math.abs(xy[0] - g.from[0]) > Math.abs(xy[1] - g.from[1]) * 1.3; } const to = g.flat ? [xy[0], g.last[1]] : xy; room.pan(g.last, to); g.last = to; return true; }
+      if (g.is === 'roll') { paper.move(g, xy, far); return true; }
       if (g.went) return true; // (the picture went under the finger, and not the finger over the picture)
       if (g.is === 'lid') { if (far > FAR) g.moved = true; if (g.moved) lidTo(g, g.start + Math.round((g.from[1] - xy[1]) / 56)); return true; }
-      if (g.is === 'key') { const q = stand.touch(g.slot, xy[0], xy[1]); if (far > FAR) g.moved = true; if (q && q.is === 'key' && q.key !== g.key) { o.press(g.key, false); g.key = q.key; o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); } return true; }
+      if (g.is === 'key') { const q = stand.touch(g.slot, xy[0], xy[1]); if (far > FAR) g.moved = true; if (q && q.is === 'key' && q.key !== g.key && !(q.deep < ROLLS)) { o.press(g.key, false); g.key = q.key; o.press(g.key, true, null, g.vel); o.says(xy, M.noteName(g.key)); } return true; }
       if (g.is === 'string') {
         const q = stand.touch(g.slot, xy[0], xy[1], 'strings'), from = g.trail || was; if (!q) { g.trail = from; return true; } g.trail = null; // (over a gap: what is crossed there is plucked on the other side)
         if (g.rests) { if (q.key !== g.on.key) lift(g); g.rests = true; g.on = q; touch('finger', { slot: g.slot, key: q.key, along: Math.round(q.along), press: 60 }); o.says(xy, msg('tabletop-finger-on', { note: M.noteName(q.key) })); return true; }
@@ -110,9 +113,9 @@ function make(o) {
       return true;
     },
     end(ev) {
-      const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const tapped = ev.type === 'pointerup' && !g.moved, foot = g.pedal; if (ev.type === 'pointerup') g.pedal = null; drop(g);
+      const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const tapped = ev.type === 'pointerup' && !g.moved, foot = g.pedal, lay = g.rests; if (ev.type === 'pointerup') g.pedal = null; drop(g); if (g.is === 'roll') paper.end(g, ev.type === 'pointerup');
       if (g.is === 'pinch') { pinch = null; for (const [id, x] of hands) if (x.is === 'pinch') { x.is = 'pan'; x.moved = true; x.flat = false; x.last = x.at; void id; } return true; }
-      if (g.is === 'string' && tapped && !g.done && performance.now() - g.t0 < RESTS) pluck(g, g.on, 62);
+      if (g.is === 'string' && tapped && !g.done && !lay) pluck(g, g.on, 62); // (one that did not come to rest has plucked, however long a slow picture made it seem)
       if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (g.from[0] - a[0]) / (b[0] - a[0]) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); const n = k.STRINGS.reduce((a, b) => (Math.abs(k.keyAt(b.k) - z) < Math.abs(k.keyAt(a.k) - z) ? b : a)).k, to = k.place(n, 0.35); stand.close(g.slot, 'strings', [to[0], to[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
       if (g.is === 'pedal' && ev.type === 'pointerup') up(foot);
       if (g.is === 'lid' && tapped) lidTo(g, g.start === 2 ? 0 : g.start === 3 ? 2 : g.start + 1);
@@ -123,10 +126,11 @@ function make(o) {
       if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
     },
 
+    ruin: paper.ruin, retell: paper.retell,
     // ---------------------------------------------------------------- under the picture: the whole keyboard, small, with what is seen of it; and the pedals
     /** @returns {HTMLElement | null} */
     bar() {
-      const t = pianos()[0]; if (!t) return (bar = null); if (bar && bar.slot === t.slot) return bar.e;
+      const t = pianos().find(x => stand.look(x.kind).close); if (!t) return (bar = null); if (bar && bar.slot === t.slot) return bar.e;
       const k = look(), end = 61.1, at = z => (z + end) / (2 * end) * 100, keys = Array.from({ length: k.KEYS }, (_, i) => k.LOW + i);
       const pic = keys.filter(n => k.isBlack(n)).map(n => `<rect x="${at(k.keyAt(n) - 0.62).toFixed(2)}" width="1" height="62"/>`).join('') + keys.filter(n => !k.isBlack(n) && n > k.LOW).map(n => `<rect x="${at(k.keyAt(n) - 1.2).toFixed(2)}" width=".12" height="100" opacity=".5"/>`).join('');
       const glass = h('i'), strip = h('div', { class: 'tb-strip', role: 'slider', tabindex: 0, 'aria-label': msg('tabletop-keyboard'), title: msg('tabletop-keyboard-tip'), 'aria-valuemin': k.LOW, 'aria-valuemax': k.LOW + k.KEYS - 1, 'data-k': 'strip' }, h('b', { html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pic}</svg>` }), glass);
@@ -164,7 +168,7 @@ function make(o) {
         it ? byDrag(msg('tabletop-lies-along'), it[2], ...T.LAY, v => root.S88Units.percent(v), (along, g) => run('tabletop.carry', { slot: t.slot, one, along }, g), { def: 34, about: msg('tabletop-lies-along-tip') }) : null,
         it ? btn(msg('tabletop-lift'), 'bin', () => run('tabletop.lift', { slot: t.slot, one }), { k: 'lift' }) : null,
         list.length > 1 ? btn(msg('tabletop-lift-all'), null, () => run('tabletop.lift', { slot: t.slot }), { k: 'liftAll' }) : null);
-      e.classList.add('tb-lies'); return e;
+      e.classList.add('tb-lies'); return [e, ...paper.sets(t, { btn, set })];
     },
   };
 }

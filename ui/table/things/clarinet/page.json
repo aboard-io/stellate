@@ -1,0 +1,35 @@
+{
+  "id": "table/clarinet",
+  "sentence": "A clarinet that stands in a jar of water, with eight rubber fingers on it.",
+  "chain": {
+    "makes": "A cane reed that beats against the mouthpiece",
+    "shapes": "The pipe, down to its first open hole, and whatever is in it",
+    "stands": "On its bell in a glass jar, which can be filled"
+  },
+  "play": {
+    "how": "Play up and down and raise the water a little at a time. The low notes drown first, since their holes are the lowest.",
+    "range": [50, 88],
+    "riff": [[0, 50, 7], [8, 57, 3], [11, 62, 2], [14, 65, 6]]
+  },
+  "question": "Raise the water half way. Which notes still sound, and why those?",
+  "defines": [
+    { "what": "Water shuts the lowest holes", "listen": "A low note is dull and bubbles, a high one does not care.",
+      "remove": { "set": "WATER", "to": 0 }, "then": "The low notes open again.",
+      "measure": { "of": "loudness above 1000 Hz", "goes": "up" } },
+    { "what": "It is blown", "listen": "The harder, the brighter. Too soft and the reed only hisses.",
+      "remove": { "set": "BREATH", "to": 0 }, "then": "Nothing is left.",
+      "measure": { "of": "loudness between two blows", "goes": "down" } },
+    { "what": "The player can hum into it", "listen": "The hum and the reed beat against each other.",
+      "remove": { "set": "HUM", "to": 0 }, "then": "The note is clean.",
+      "measure": { "of": "how much the loudness changes in a bar", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Only the mouthpiece", "why": "Every note is the same one. It is what a pupil hears for the first month." },
+    { "name": "Upper half", "why": "The low fingers move and nothing hears them." }
+  ],
+  "relatives": [
+    { "id": "table/trombone", "why": "Also blown, also over water. Its bell is its only hole, so all its notes drown at once." }
+  ],
+  "history": "It got its lower holes one key at a time over a hundred years. Every one was a place for water to come in.",
+  "care": "Dry the pads."
+}

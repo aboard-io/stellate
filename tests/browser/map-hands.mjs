@@ -31,6 +31,8 @@ try {
   { // ---- with a mouse
     const p = await open({ viewport: { width: 1440, height: 900 } });
     assert.deepEqual(await names(p), [], 'from far off nothing can be turned by mistake');
+    // (a send that is used is a row of the channel)
+    await p.evaluate(() => S88App.editBy([S88Ops.set(['tracks', 1, 'sends', 0], 20)], 'a send'));
     await near(p, 't1.strip');
     const all = await names(p);
     assert(all.includes('near.lv1') && all.includes('near.send1.0') && all.includes('near.pn1'), 'a channel near by: ' + all);

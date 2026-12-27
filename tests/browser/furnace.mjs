@@ -34,6 +34,9 @@ async function drag(p, e, dx, dy) {
 try {
   await Promise.all([['desk', { width: 1440, height: 900 }, false], ['phone', { width: 390, height: 844 }, true]].map(async ([name, size, touch]) => {
     const { p, t, key, pic, settings, undo, set, keep } = await page(name, size, touch), start = await settings();
+    // a stage's dot is on its curve, and the parts are right under the picture, on the screen
+    const dot = await pic('curve1').evaluate(e => { const F = window.S88Furnace, r = e.getBoundingClientRect(), i = e.firstChild.getBoundingClientRect(), z = r.width / e.offsetWidth; return [(i.top + i.height / 2 - r.top) / z, e.offsetHeight * (0.5 - F.curve(1, 48 * .17, 0, 0.3) / 2.1)]; });
+    near(dot[0], dot[1], 3); if (touch) { const r = await p.locator('.ff .fn-tabs').boundingBox(); assert(r.y + r.height < size.height, 'the parts are on the screen'); }
     // the curve is held anywhere on it: up is how hard, sideways how lopsided; one gesture, one Undo
     await drag(p, pic('curve1'), 30, -40);
     let now = await settings(); assert(now[11] > start[11] + 5 && now[12] > start[12] + 3); assert.deepEqual(now.map((v, k) => (k === 11 || k === 12 ? 0 : v)), start.map((v, k) => (k === 11 || k === 12 ? 0 : v)));

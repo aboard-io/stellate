@@ -20,7 +20,9 @@ export type Measure = (text: string, weight: number) => number;
 export interface Drawer {
   readonly stats: Stats;
   measure: Measure;
-  draw(list: readonly Mark[], width: number, height: number, ground?: string): void;
+  /** same: so many of the first marks are those of the last time, in a window that is the same. They are drawn once, and what
+   * comes after them is drawn over a picture of them: for what moves over a map that stands still */
+  draw(list: readonly Mark[], width: number, height: number, ground?: string, same?: number): void;
   /** Colors go to the table and nothing else is made again. With other fonts every letter is, and what was measured is wrong */
   look(look: DrawLook): void;
   close(): void;
@@ -32,7 +34,7 @@ export interface Stats {
   /** what went to the graphics processor for the last frame: marks, letters, colors */
   bytes: { marks: number; letters: number; paints: number };
   /** in bytes, of what is held there */
-  memory: { letters: number; colored: number; pictures: number; marks: number };
+  memory: { letters: number; colored: number; pictures: number; marks: number; sheet: number };
   /** how often the context was lost, and how often the fonts changed what words measure */
   lost: number; fonts: number;
 }

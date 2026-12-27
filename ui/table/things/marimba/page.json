@@ -1,0 +1,108 @@
+{
+  "id": "table/marimba",
+  "sentence": "Three octaves of rosewood, four mallets, and a tube under every bar.",
+  "chain": {
+    "makes": "A mallet on a wooden bar",
+    "shapes": "The bar, and the tube of air under it",
+    "stands": "On its frame, low notes on the left"
+  },
+  "play": {
+    "how": "Play a line, then stick clay on one of its bars and play it again.",
+    "range": [
+      48,
+      84
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        2
+      ],
+      [
+        2,
+        64,
+        2
+      ],
+      [
+        4,
+        67,
+        2
+      ],
+      [
+        6,
+        72,
+        4
+      ],
+      [
+        10,
+        67,
+        2
+      ],
+      [
+        12,
+        55,
+        4
+      ]
+    ]
+  },
+  "question": "Fill the tubes a little at a time: which notes go quiet first, the high ones or the low ones?",
+  "defines": [
+    {
+      "what": "It has tubes",
+      "listen": "Each note is round and carries.",
+      "remove": {
+        "set": "TUBES",
+        "to": 0
+      },
+      "then": "Only the wood is left, thin and near.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its bars are let ring",
+      "listen": "A low bar hums on after the knock.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "They stop like a table top.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Its mallets are not all wool",
+      "listen": "There is a knock at the start of each note.",
+      "remove": {
+        "set": "HARD",
+        "to": 0
+      },
+      "then": "They only push.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Bare bars",
+      "why": "With the tubes shut it is a rack of firewood, in tune."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/vibraphone",
+      "why": "Bars over tubes, in metal."
+    },
+    {
+      "id": "table/tongues",
+      "why": "The bars with nothing under them."
+    }
+  ],
+  "history": "From southern Africa to Central America, with gourds before there were tubes.",
+  "care": "A sawn bar does not grow back. Undo does it here."
+}

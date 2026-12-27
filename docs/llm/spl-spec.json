@@ -9188,6 +9188,17 @@
       "slot",
       "value"
     ],
+    "tabletop.roll": [
+      "slot",
+      "track",
+      "notes",
+      "name",
+      "length",
+      "again",
+      "pedal",
+      "t",
+      "value"
+    ],
     "tabletop.use": [
       "t",
       "preset",

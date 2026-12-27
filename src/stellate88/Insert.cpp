@@ -1312,6 +1312,9 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
     }
     if (std::fabs(mo - to) < 1e-5f) mo = to;
     peak = pk;
+    constexpr float UNHEARD = 2e-6f;
+    sounds = sounds || pk > UNHEARD;
+    for (int i = 0; i < n && !sounds; ++i) sounds = std::fabs(L[i]) > UNHEARD || std::fabs(R[i]) > UNHEARD;
     tl0 = tl; tr0 = tr;
     for (int s = 0; s < numBuses; ++s) ts0[s] = sends[s];
     settled = held && gl == gl0 && gr == gr0 && gm == gm0 && mo == mo0 && std::equal(gs, gs + numBuses, gs0);

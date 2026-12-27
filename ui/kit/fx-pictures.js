@@ -226,7 +226,9 @@ const beatNow = () => { const m = M(), tr = m.transport; return tr && tr.playing
 /** ms: a picture that was made and has not come onto the page by then never will. The page often makes a card and keeps the one that is there */
 const COMES = 4000;
 let drags = 0, looking = 0;
-/** while there are pictures: each frame while it plays or something is dragged, ten times a second otherwise */
+let off = /** @type {(() => void) | null} */ (null);
+const watch = () => { const quick = look(); if (!looking) { off?.(); off = null; } return quick; };
+/** while there are pictures: with the page's clock (ui/kit/frames.js), each frame while it plays or something is dragged; where there is none, by its own */
 function look() {
   looking = 0;
   const now = root.performance.now();
@@ -235,6 +237,7 @@ function look() {
     else if (v.seen || now - (v.since ??= now) > COMES) v.end();
   }
   if (!views.size) { next(); return; } const quick = root.S88Plain.dragging || beatNow() >= 0;
+  if (root.S88Frames) { looking = 1; off ??= root.S88Frames.each(watch); return quick; }
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
 }
 /** @type {Map<string, {effect: string, data: any}>} the picture each place showed last */ const shown = new Map();
@@ -327,7 +330,7 @@ function view(o) {
   if (sizes.has(o.id)) { [w, ht] = sizes.get(o.id); show(); }
   ro.observe(el);
   if (!start) ready().then(() => { if (views.has(me)) show(); });
-  if (!looking) looking = root.setTimeout(look, 0);
+  if (!looking) looking = root.setTimeout(look, 0); else root.S88Frames?.stir();
   return el;
 }
 
@@ -336,7 +339,7 @@ function view(o) {
 function track(o) {
   /** @type {any} */ const me = { el: o.el, key: '', seen: false, show: o.show, end() { views.delete(me); o.end(); } };
   views.add(me);
-  if (!looking) looking = root.setTimeout(look, 0);
+  if (!looking) looking = root.setTimeout(look, 0); else root.S88Frames?.stir();
   const lately = memory(o.id || 'face');
   me.passed = (key, data) => { if (lately.passed(key, data)) o.show(); };
   function see(u) {

@@ -220,7 +220,7 @@ async function shape(name) {
   await watch('one Undo', () => page.evaluate(() => { S88C.exec('edit.undo'); }), { before: () => page.evaluate(() => { S88C.exec('track.mute', { t: 3 }); }), rest: 500 });
   await watch('open a room', () => page.evaluate(() => S88Surface.page.enter('room:harmony')), { before: shut, rest: 900, after: () => page.evaluate(() => S88Surface.page.leave()) });
   await watch('to the map', () => shell('map'), { rest: 1200, before: shut });
-  await watch('idle, the map', () => wait(1200), { times: 0, before: () => shell('map') });
+  await watch('idle, the map', () => wait(1200), { times: 0, before: async () => { await shell('map'); await wait(1500); } });
   await watch('playing, the map', () => wait(1500), { times: 0, before: async () => { await play(true); await wait(400); }, after: () => play(false) });
   await watch('back to the song', () => shell('classic'), { rest: 900 });
   await context.close();

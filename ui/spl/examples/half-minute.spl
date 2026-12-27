@@ -20,6 +20,7 @@ part(1, "BUILD", 4, [0, -1, -1, 0])
 part(2, "DROP", 6, [0, 0, -1, 0])
 part(3, "OUTRO", 2, [-1, 0, -1, 0])
 auto.add track=3 param="cutoff" name="FILTER" points=[{bar: 0, val: 0.25}, {bar: 4, val: 0.3}, {bar: 8, val: 0.95}, {bar: 14, val: 0.8}, {bar: 16, val: 0.2}]
+mix.gain value=8
 film.look look="MACHINE" seed=0
 film.shape shape="TALL"
 film.words title="HALF A MINUTE" end="THAT WAS IT"

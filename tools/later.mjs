@@ -1,5 +1,5 @@
 // WHICH SCRIPTS OF THE PAGE CAN WAIT until something in them is used, and what the page has to know of each until then: writes
-// ui/later-index.js, which ui/later.js reads.
+// ui/later-index.js, which ui/later.js reads. Beside it ui/os/menus.json: where each command is in the menus.
 //   node tools/later.mjs            writes it          --check  fails when it is out of date
 //   node tools/later.mjs --report   what starts with the page and why, the biggest first
 // Every file is read (what it does as it is loaded: its globals, the members it adds, what it calls), and the song's commands
@@ -17,7 +17,7 @@ import { loadList } from './os_files.mjs';
 /** @typedef {any} Any */
 /** what a text is, in a few letters, as the page tells it @type {(s: string) => string} */
 export const hash = (() => { const w = vm.createContext({}); vm.runInContext(fs.readFileSync(new URL('../ui/later.js', import.meta.url), 'utf8'), w); return w.S88Later.hash; })();
-const ROOT = fileURLToPath(new URL('..', import.meta.url)), UI = path.join(ROOT, 'ui/'), OUT = UI + 'later-index.js';
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), UI = path.join(ROOT, 'ui/'), OUT = UI + 'later-index.js', MENUS = UI + 'os/menus.json';
 const say = JSON.parse(fs.readFileSync(ROOT + 'tools/later.json', 'utf8'));
 /** the page's own scripts, after the song's commands: ui/page.json */
 export const pageList = /** @type {string[]} */ (JSON.parse(fs.readFileSync(UI + 'page.json', 'utf8')).files);
@@ -110,7 +110,7 @@ export function scan(file) {
 
 // ======================================================================= what the song's files add, seen as they are run in node
 /** @typedef {{ globals: Record<string, string>, members: [string, string, string][], changes: string[], commands: string[], needs: string[], keeps: Record<string, string[]> }} Seen */
-/** @returns {Promise<{ seen: Record<string, Seen>, cards: Map<string, Any>, sets: Map<string, string> }>} */
+/** @returns {Promise<{ seen: Record<string, Seen>, menus: string, cards: Map<string, Any>, sets: Map<string, string> }>} */
 async function watch() {
   const g = /** @type {Any} */ (globalThis), seen = /** @type {Record<string, Seen>} */ ({}), { boot } = createRequire(import.meta.url)('../tests/headless.js');
   /** every object the page's globals lead to, three steps deep, and what it holds */
@@ -137,6 +137,8 @@ async function watch() {
   } });
   await H.ready;
   if (H.errors.length) throw new Error('the commands did not start: ' + H.errors[0]);
+  // where each command is in the menus, for the page to say without making them all (ui/finder.js)
+  const menus = '{\n' + all().map(c => JSON.stringify(c.id) + ': ' + JSON.stringify(g.S88Menu.of(c.id) || '')).join(',\n') + '\n}\n';
   // where the commands that hold a value put it, with each kind of track and layer in front: # a number, * any name (an argument
   // of its own). One whose place depends on what it is given is asked with what it makes up for itself, and told by the
   // beginning of each place: up to the second name after the last number
@@ -160,14 +162,14 @@ async function watch() {
   // (a few places each: where there are more, by less of each)
   const few = (/** @type {string[]} */ l) => { while (l.length > 6 && l.some(w => w.split('.').length > 3)) { const most = Math.max(...l.map(w => w.split('.').length)); l = [...new Set(l.map(w => { const k = w.split('.'); return k.length < most ? w : [...k.slice(0, k.at(-1) === '**' ? -2 : -1), '**'].join('.'); }))]; } return l; };
   for (const [id, s] of had) sets.set(id, s.size ? few([...s]).sort().join(' ') : '**');
-  return { seen, cards: new Map(all().map(c => [c.id, c])), sets };
+  return { seen, menus, cards: new Map(all().map(c => [c.id, c])), sets };
 }
 
 // ======================================================================= who waits
 /** @typedef {{ file: string, os: boolean, scan: ReturnType<typeof scan>, seen?: Seen, why: string }} File */
 /** @returns {Promise<{ files: File[], cards: Map<string, Any>, owner: Map<string, string>, sets: Map<string, string> }>} */
 export async function plan() {
-  const { seen, cards, sets } = await watch(), os = loadList, page = pageList.filter(f => f.endsWith('.js') && !os.includes(f));
+  const { seen, menus, cards, sets } = await watch(), os = loadList, page = pageList.filter(f => f.endsWith('.js') && !os.includes(f));
   const files = /** @type {File[]} */ ([...os, ...page].map(file => ({ file, os: os.includes(file), scan: scan(file), seen: seen[file], why: say.start[file] || (say.used.includes(file) ? 'every song uses it' : '') })));
   // (what a file asked node for is not its own)
   for (const f of files) if (f.seen) for (const k of Object.keys(f.seen.globals)) if (!f.scan.writes.some(w => w[0] === k)) delete f.seen.globals[k];
@@ -187,12 +189,12 @@ export async function plan() {
     f.why ||= [...odd, ...over.map(c => 'changes ' + c)].join('; ');
   }
   for (const group of say.together) { const l = files.filter(f => group.includes(f.file)), held = l.find(f => f.why); if (l.length !== group.length) throw new Error('tools/later.json: no file ' + group.find((/** @type {string} */ g) => !l.some(f => f.file === g))); if (held) for (const f of l) f.why ||= 'belongs with ' + held.file; }
-  for (const f of [...Object.keys(say.start), ...say.used, ...say.next]) if (!files.some(x => x.file === f)) throw new Error('tools/later.json: ' + f + ' is not a script of the page');
-  return { files, cards, owner, sets };
+  for (const f of [...Object.keys(say.start), ...say.used, ...say.near, ...say.next]) if (!files.some(x => x.file === f)) throw new Error('tools/later.json: ' + f + ' is not a script of the page');
+  return { files, menus, cards, owner, sets };
 }
 
 // what a command says of itself that is only words: the rest of it is a function, or has one in it, and is read by running its file
-const WORDS = ['label', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'place', 'placeArg', 'toggles', 'shadows', 'screen'];
+const WORDS = ['label', 'words', 'danger', 'prompt', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'place', 'placeArg', 'toggles', 'shadows', 'screen'];
 const plain = (/** @type {Any} */ v) => { let ok = v !== undefined; const see = (/** @type {Any} */ x) => { if (typeof x === 'function') ok = false; else if (x && typeof x === 'object') Object.values(x).forEach(see); }; see(v); return ok; };
 
 /** the text of ui/later-index.js, one line for each file that waits, so branches join @param {Awaited<ReturnType<typeof plan>>} p */
@@ -220,14 +222,14 @@ export function write({ files, cards, owner, sets }) {
   for (const f of files) for (const [, n] of f.scan.text.matchAll(/'((?:[\w-]+\/)*[\w-]+\.m?js)'/g)) if (!all.has(n) && !/^(lib|vendor)\/|^(s88engine|later|later-index|sw)\.js$/.test(n) && fs.existsSync(UI + n)) late.add(n);
   // (every command's name in its order, the lists being in it: a file at the start by its own ids)
   const order = files.filter(f => f.seen?.commands.length).map(f => JSON.stringify(at.has(f.file) ? f.file : f.seen?.commands.join(' ')));
-  return `// Written by tools/later.mjs: the scripts that wait until they are used, and what the page knows of them until then (ui/later.js).\n(typeof window === 'undefined' ? globalThis : window).S88LaterIndex = {\nshapes: ${JSON.stringify(shapes)},\nlate: [\n${[...late].sort().map(f => JSON.stringify([f, hash(fs.readFileSync(UI + f, 'utf8'))])).join(',\n')}\n],\nnext: ${JSON.stringify(say.next)},\norder: [\n${order.join(',\n')}\n],\nfiles: [\n${rows.join(',\n')}\n] };\n`;
+  return `// Written by tools/later.mjs: the scripts that wait until they are used, and what the page knows of them until then (ui/later.js).\n(typeof window === 'undefined' ? globalThis : window).S88LaterIndex = {\nshapes: ${JSON.stringify(shapes)},\nlate: [\n${[...late].sort().map(f => JSON.stringify([f, hash(fs.readFileSync(UI + f, 'utf8'))])).join(',\n')}\n],\nnear: ${JSON.stringify(say.near)},\nnext: ${JSON.stringify(say.next)},\norder: [\n${order.join(',\n')}\n],\nfiles: [\n${rows.join(',\n')}\n] };\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const p = await plan(), kb = (/** @type {File[]} */ l) => l.length + ' files, ' + Math.round(l.reduce((a, f) => a + f.scan.size, 0) / 1024) + ' KB';
   if (process.argv.includes('--report')) for (const f of p.files.filter(f => f.why).sort((a, b) => b.scan.size - a.scan.size)) console.log(String(Math.round(f.scan.size / 1024)).padStart(4) + 'k ' + f.file + ': ' + f.why);
   const text = write(p), old = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-  if (process.argv.includes('--check')) { if (text !== old) { console.log('ui/later-index.js is out of date: node tools/later.mjs'); process.exit(1); } } else fs.writeFileSync(OUT, text);
+  if (process.argv.includes('--check')) { if (text !== old || p.menus !== fs.readFileSync(MENUS, 'utf8')) { console.log('ui/later-index.js is out of date: node tools/later.mjs'); process.exit(1); } } else { fs.writeFileSync(OUT, text); fs.writeFileSync(MENUS, p.menus); }
   console.log(`start: ${kb(p.files.filter(f => f.why))}   wait: ${kb(p.files.filter(f => !f.why))}   index ${Math.round(text.length / 1024)} KB`);
   process.exit(0);
 }

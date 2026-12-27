@@ -14,6 +14,7 @@
 // length (Pyle 2010's brassiness potential). The player: breath, lip (tension, a slot up or down), tongue, flutter;
 // mutes at the bell. The operator's memory holds the lines; the operator's envelope is the breath.
 #include "Bore.h"
+#include "Deeds.h"
 #include "Touch.h"
 #include "Family.h"
 #include "Fit.h"
@@ -199,6 +200,14 @@ struct Brass {
     radiation::Radiator radi; // (what the bell sends to the listener, by frequency)
     float hall = 1;
     Players section; // (PLAYERS: the others on the line)
+    // ---- on the Table (Deeds.h): what hands have done to it. Nothing of this is touched while `deeds` is null
+    const Deeds* deeds = nullptr;
+    Walls walls {};
+    int shook = 0;
+    double by = 0, byT = 0;         // how much longer the trip round is than the player means it to be (samples)
+    float small = 1, wall = 0, wallK = 0, rough = 0, shut = 0, shutT = 0, wetLp = 0; // the far end closed by water; what comes through that
+    double heldHz = 0, heldTrip = 1; // the resonance the lips have hold of when it is not the player's, the trip round then, and the note they took it for
+    int slotOf = -1; bool walled = false, wasWalled = false;
 };
 static_assert(sizeof(Brass) <= stateBytes, "the brass's state fits an operator's");
 
@@ -207,6 +216,7 @@ static_assert(sizeof(Brass) <= stateBytes, "the brass's state fits an operator's
 // the line's delay set so it lies on the note (three passes). s by the bilinear transform, so this is the model's own
 struct Tune { const Brass* S; double C, M; };
 Cx reflAt(const Brass& S, double wv) {
+    if (S.walled) return Cx { .965, 0 }; // (its end stands in water)
     const Cx z1 { s88m::cos(wv), -s88m::sin(wv) }, z2 { s88m::cos(2 * wv), -s88m::sin(2 * wv) };
     Cx r = bqResp(S.bellLp, z1, z2) * bqResp(S.cut, z1, z2) * S.ap0.resp(z1) * S.ap1.resp(z1) * S.ap2.resp(z1);
     const double b = double(S.loss.b);
@@ -300,6 +310,53 @@ void inRun(Brass& S, const Ctl& c, int was, const wind::Touch& u) {
     if (S.late < 0) S.late = 0;
     S.settle = S.run * (.0016f * -up + .0022f * u.toss(3)); // (up to 6 cents, gone in a tenth of a second)
     S.settleK = float(s88m::exp(-1 / (.03 * S.fs)));
+}
+
+// WHAT HANDS HAVE DONE TO IT (Deeds.h). The player has tuned the horn to the note, above; now the tubing is as the hand has it. The
+// trip round is longer or shorter by what the slide, the water and a part taken off make of it. The lips keep hold of a resonance while the
+// slide moves under them, as a player does who smears; a new note takes the resonance nearest to what is written.
+void handled(Brass& S, const Deeds& d, bool first, double boreHz, double lr0, double size, double target, bool fresh) {
+    const HornDef& H = *S.h;
+    const double whole = S.dT + NSEC * NLD, keep = std::clamp(double(d.keep), .12, 1.);
+    double trip = whole;
+    if (d.slide >= 0) trip *= s88m::pow(2.0, (double(d.slide) - S.vSemis) / 12);
+    trip = trip * keep - 2 * double(d.shorter) * .01 / C_AIR * S.fsV;
+    S.byT = std::clamp(trip, 12. + NSEC * NLD, MAXD + NSEC * NLD - 4) - whole;
+    if (first) S.by = S.byT;
+    S.shutT = clip(d.shut, 0, 1);
+    S.wallK = d.stuck ? 0.f : float(2 * PI * 12 / S.fsV);
+    if (first) S.shut = S.shutT;
+    if (d.mouth > 0) { // the end of a tube no wider than a finger: it turns nearly all of it back, and sends little out
+        const double fEnd = C_AIR / (2 * PI * .01 * double(d.mouth)) * .6;
+        S.bellLp.lowpass(std::min(fEnd, .42 * S.fsV), .7, S.fsV);
+        S.ap1.set(.42 * S.fsV, S.fsV); S.ap2.set(.42 * S.fsV, S.fsV);
+        S.cut.set(1, 0, 0, 1, 0, 0);
+    }
+    S.small = d.mouth > 0 ? 2.f : 1.f; // (heard close by)
+    // The lips go to a resonance that is there. Where they are is not worked out but looked up, in what the mouthpiece sees of the
+    // tube as it now is (zAt): a new note takes the peak nearest to what is written, and one that is held goes with its own
+    S.walled = S.shutT > .5f;
+    if (S.slot >= 1 && (S.walled || std::fabs(trip / whole - 1) > 1e-4)) {
+        const bool goes = S.slotOf == S.note && !fresh && S.heldHz > 0 && S.wasWalled == S.walled;
+        const double from = goes ? S.heldHz * S.heldTrip / trip : target;
+        if (!goes || std::fabs(trip - S.heldTrip) > .05) {
+            const double C = 1 / (2 * S.fsV * double(S.al)), M = 1 / (2 * S.fsV * double(S.be)), step = goes ? .03 : .12;
+            const int low = goes ? 5 : 75, far = goes ? 5 : 220; // (nine semitones down and two octaves up, or a little about where it was)
+            double best = 1e9, found = from, z0 = 0, z1 = 0;
+            for (int i = -low; i <= far; ++i) {
+                const double z2 = zAt(S, from * s88m::exp2(i * step / 12), trip, C, M);
+                if (i > -low + 1 && z1 > z0 && z1 >= z2) {
+                    const double off = (i - 1 + .5 * (z0 - z2) / (z0 - 2 * z1 + z2)) * step;
+                    if (std::fabs(off) < best) { best = std::fabs(off); found = from * s88m::exp2(off / 12); }
+                }
+                z0 = z1; z1 = z2;
+            }
+            S.heldHz = found; S.heldTrip = trip; S.slotOf = S.note; S.wasWalled = S.walled;
+        }
+        S.lipHzT = float(std::clamp(lr0, .6, 1.1) * S.heldHz / size);
+        if (first) S.lipHz = S.lipHzT;
+    } else S.slotOf = -1;
+    S.walls.set(d, S.dT + S.byT, 0, keep, size, S.fsV);
 }
 
 void control(Mem m, const Ctl& c, bool first, int model) {
@@ -611,7 +668,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         if (H.slide && SL < 0.6f) { S.tau = 0.95f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
     // ---- the mute (MUTE: open, straight, cup, harmon, a plunger) or the hand (the horn: out, in, stopped)
-    const float MU = c.brassMute >= 0 ? c.brassMute : clip(o.snap / 100, 0, 1);
+    const float MU = c.deeds && c.deeds->mute >= 0 ? c.deeds->mute : c.brassMute >= 0 ? c.brassMute : clip(o.snap / 100, 0, 1);
     // (a horn far above its range is short, and its own rate low: every filter stays under half of it)
     const double highest = .45 * fs;
     const auto hp = [fs, highest](Biquad& q, double f, double Q) { const double wv = 2 * PI * std::min(f, highest) / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
@@ -684,6 +741,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     { const double gc = ((H.fOpenB > 0 ? H.fOpenB : H.fOpen) * 4) / target;
       S.gainT = float((1 - 4 * under) * s88m::pow(past, 0.5) * (model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
     if (first) S.gain = S.gainT;
+    S.deeds = c.deeds;
+    if (S.deeds) handled(S, *S.deeds, first, boreHz, lr0, size, target, slur || light);
 }
 
 void start(Mem m, const Ctl& c, int model) {
@@ -791,6 +850,11 @@ float core(Brass& S, float* b, float pmod) {
         double off = 1;
         if (S.settle != 0 && !wait) { off += double(S.settle); S.settle *= S.settleK; if (std::fabs(S.settle) < 1e-6f) S.settle = 0; }
         if (S.ends != 0) off -= double(S.ends * S.off);
+        if (S.deeds) {
+            S.by += (S.byT - S.by) * .0008; S.shut += (S.shutT - S.shut) * .004f;
+            const double to = std::clamp(S.dA + S.by, 8., MAXD) / S.dA; off *= to;
+            S.walls.run([&](int k) -> float& { return b[BORE.base + ((S.w - k) & BORE.mask)]; }, S.shut > .5f ? 1.f : -1.f);
+        }
         const float xa = lagrange(b, BORE, S.w, S.dA * off);
         float xv = xa;
         if (S.moving) { const float h = S.hX > 1 ? 1 : S.hX; xv = xa + (lagrange(b, BORE, S.w, S.dB * off) - xa) * h; }
@@ -801,6 +865,11 @@ float core(Brass& S, float* b, float pmod) {
     float r = S.cut.run(lowRef);
     r = S.ap2.run(S.ap1.run(S.ap0.run(r)));
     r = -S.g * S.loss.run(r);
+    if (S.shut > 1e-4f) { // (water stands there: a wall, which does not turn the wave over. A slow push moves it, unless it is too deep for that)
+        S.wall += (float(xb) - S.wall) * S.wallK;
+        S.rough += (float(xb) - S.rough) * .16f; // (its face is never still, and scatters what is quick)
+        r += S.shut * (.95f * (S.rough - 2 * S.wall) - r);
+    }
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
     if (!wait) { S.lose -= S.lose * S.loseK; S.lost += (S.lose - S.lost) * S.lostK; }
     S.gain += (S.gainT - S.gain) * k; S.nlK += (S.nlKT - S.nlK) * k;
@@ -839,7 +908,8 @@ float core(Brass& S, float* b, float pmod) {
     const float qq = qh + shut + qT;
     // (the embouchure's push: the rest opening less closeK of the mouth's push, so loud notes shut for part of each
     // cycle, as Bromage, Campbell and Gilbert 2010 filmed; 0 the shipped lips to the bit)
-    const float x0e = S.closeK > 0 ? S.x0 - S.closeK * S.kap * pm : S.x0;
+    float x0e = S.closeK > 0 ? S.x0 - S.closeK * S.kap * pm : S.x0;
+    if (S.deeds && S.deeds->shake) x0e += S.deeds->shake[S.shook]; // (the mouthpiece is shaken against them)
     float xn = (2 * S.x - (1 - qq) * S.x1 - om2 * (S.x - x0e - S.kap * dp)) / (1 + qq);
     // the second mode: parted by the mouthpiece's pressure, its resonance r2 times the first's
     const float omB = om * S.r2, omB2 = omB * omB, qB = shut * S.r2 + omB / (2 * S.lipQ) + qT * S.r2;
@@ -877,6 +947,10 @@ float core(Brass& S, float* b, float pmod) {
         else { const float h3 = S.rA * (S.r3y + tx - S.r3x); S.r3x = tx; S.r3y = snap0(h3); tx += -S.radS * (h3 - tx); }
     }
     if (S.holdK > 0 && S.tn > 0.05) S.earErr = S.ear.run(pcN);
+    if (S.deeds) { // (under water the bell is heard through it: dull, and far softer. A hole speaks for itself)
+        S.wetLp += (tx - S.wetLp) * .06f;
+        tx = S.small * (tx + S.shut * (.4f * S.wetLp - tx)) + 1.2f * S.walls.heard();
+    }
     float out = tx;
     if (S.muted) out = S.m3.run(S.m2.run(S.m1.run(out))) * S.mG; // (a mute, or the horn's hand: its own radiation)
     else { out = S.dB0 * tx + S.dB1 * S.dX - S.dA1 * S.dY; S.dX = tx; S.dY = out = snap0(out); } // (the open bell's beam)
@@ -911,6 +985,7 @@ float core(Brass& S, float* b, float pmod) {
 
 float tick(Mem m, float pm) {
     Brass& S = state<Brass>(m);
+    if (S.deeds) { S.shook = S.deeds->clock ? *S.deeds->clock : 0; }
     if (S.sub == 0) { S.o0 = S.o1; S.o1 = core(S, m.buf, pm); if (S.N == 2) S.o1 = 0.5f * (S.o1 + core(S, m.buf, pm)); }
     const float f = float(S.sub + 1) / float(S.K);
     S.sub = S.sub + 1 >= S.K ? 0 : S.sub + 1;
@@ -923,6 +998,9 @@ float tick(Mem m, float pm) {
 bool done(Mem m) { const Brass& S = state<Brass>(m); return !S.held && S.quiet > int(S.sr * 0.05f); }
 
 } // namespace
+// (the slide as it goes there, not as it is told to)
+float slideOf(const void* state) { const Brass& S = *static_cast<const Brass*>(state); return S.deeds && S.deeds->slide >= 0 ? S.deeds->slide : float(S.vSemis + 12 * s88m::log2(std::max(1., S.dA + NSEC * NLD) / std::max(1., S.dT + NSEC * NLD))); }
+float lipsOf(const void* state) { const Brass& S = *static_cast<const Brass*>(state); return std::max(0.f, S.x + S.y); }
 const Model BRASS_TRUMPET = { "TRUMPET", startT, block, tick, false, done };
 const Model BRASS_FLUGEL = { "FLUGEL", startF, block, tick, false, done };
 const Model BRASS_TROMBONE = { "TROMBONE", startB, block, tick, false, done };

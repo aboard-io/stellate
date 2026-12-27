@@ -146,7 +146,7 @@ async function example() {
 function show() {
   if (dialog?.open) return;
   const { h } = root.S88Plain, page = surface(), g = page.page.g;
-  const count = root.S88.band.genres().length;
+  const count = root.S88Drawers.list('genres').length; // (by the list: what composes them waits until it is used)
   const go = id => {
     dialog.close(); dialog.remove(); dialog = null;
     if (id) {

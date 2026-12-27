@@ -324,6 +324,11 @@
     const x = shotAt(c.s, a);
     return x && x.objects && x.objects[placeOf(x, a.id)];
   };
+  /** which of a thing's effects is meant: the one said, or the next free one for a new one */
+  const slotOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+    const n = (clip(c, a)?.fx || []).length;
+    return Number.isInteger(a.slot) ? a.slot : a.type && a.type !== 'OFF' && n < SLOTS ? n : -1;
+  };
   const isClip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) =>
     hasThing(c, a) && clip(c, a).kind === 'CLIP';
   const base = { ...thing, writes: ['film', 'sections.*.picture'] };
@@ -436,7 +441,7 @@
         return at >= w.at + LEAST - 1e-9 && at <= w.end - LEAST + 1e-9;
       },
       whyNot: why('Put the line inside it first'),
-      tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did',
+      tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did: film.thingSwap puts another picture in one of them',
       gen: c => first(c, { at: 1 }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -724,39 +729,38 @@
     {
       ...base,
       id: 'film.fx',
-      args: { ...base.args, slot: 'int', type: 'str?', set: 'obj?' },
+      args: { ...base.args, slot: 'int?', type: 'str?', set: 'obj?' },
       label: 'EFFECT',
       icon: 'fx',
       noIcon: 'its name',
       when: (c, a) =>
         hasThing(c, a) &&
-        Number.isInteger(a.slot) &&
-        a.slot >= 0 &&
-        a.slot < SLOTS &&
+        slotOf(c, a) >= 0 &&
+        slotOf(c, a) < SLOTS &&
         (!a.type || a.type === 'OFF' || !!fxOf(a.type)) &&
-        (!!a.type || !!(clip(c, a).fx || [])[a.slot]) &&
+        (!!a.type || !!(clip(c, a).fx || [])[slotOf(c, a)]) &&
         (!a.set || !a.set.drive || DRIVES.includes(a.set.drive)),
       whyNot: (c, a) => {
         if (!hasThing(c, a)) return thing.whyNot(c, a);
         const o = clip(c, a), l = o.fx || [];
         if (a.type && a.type !== 'OFF' && !fxOf(a.type)) return `There is no effect ${a.type}. There are ${FX.map(f => f.id).join(', ')}`;
         if (a.set?.drive && !DRIVES.includes(a.set.drive)) return `drive is one of ${DRIVES.join(', ')}`;
-        if (!(a.slot >= 0 && a.slot < SLOTS)) return `A thing has four effects, slot 0 to 3. The next free one on ${o.id} is ${Math.min(l.length, SLOTS - 1)}`;
-        return `${o.id} has no effect in slot ${a.slot}. ${l.length ? 'It has ' + l.map((/** @type {any} */ x, /** @type {number} */ i) => i + ' ' + x.type).join(', ') : 'Say which one to put there (type)'}`;
+        if (!(slotOf(c, a) >= 0 && slotOf(c, a) < SLOTS)) return `A thing has four effects, slot 0 to 3. The next free one on ${o.id} is ${Math.min(l.length, SLOTS - 1)}`;
+        return `${o.id} has no effect in slot ${slotOf(c, a)}. ${l.length ? 'It has ' + l.map((/** @type {any} */ x, /** @type {number} */ i) => i + ' ' + x.type).join(', ') : 'Say which one to put there (type)'}`;
       },
       tip:
         'Put an effect on a thing: type is ' +
         FX.map(f => f.id).join(', ') +
-        ', or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: ' +
+        ', or OFF to take it away. slot: which of its four, 0 to 3, or none for the next free one. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: ' +
         DRIVES.join(', '),
       gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
           const o = l[k],
             list = o.fx || (o.fx = []),
-            at = Math.min(a.slot, list.length);
+            at = Math.min(slotOf(c, a), list.length);
           if (a.type === 'OFF') {
-            list.splice(a.slot, 1);
+            list.splice(at, 1);
             return;
           }
           const f = fxOf(a.type || (list[at] || {}).type),

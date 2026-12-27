@@ -1301,7 +1301,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_PIANO: o.pos = 58; o.posY = 66; o.posZ = 60; o.damp = 54; o.snap = 54; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
     case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
     case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break; // (GUITAR: Guitar.cpp; each as the recordings were played, first position)
-    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; break; // (STRUCK: StruckKeys.cpp; each knob's middle is the instrument as measured)
+    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; o.sub = 0; o.breath = 0; o.dens = 50; break; // (STRUCK: StruckKeys.cpp; each knob's middle is the instrument as measured)
     case OP_NET: o.pos = o.posY = o.posZ = 0; break; // (NET: a knob at nothing changes nothing)
     case OP_WILD: o.pos = 90; o.posY = 54; o.posZ = 16; o.dens = 0; o.detune = 40; o.damp = 10; o.cons = 9; o.breath = 10; o.snap = 0; o.sub = 0; break; // (WILD: Shout.cpp; one person says YEAH)
     case OP_HAND: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.cons = 0; o.dens = 0; o.snap = 0; o.sub = 0; break; // (HAND: HandKind.cpp; strokes by key, as they are played)
@@ -1660,6 +1660,7 @@ void Song::orderBuses() {
         const MixBus& from = buses[size_t(b)];
         for (int k = 0; k < nBuses; ++k) if (k != b && (from.sends[k] > 0 || from.out == k + 1)) into[k] |= 1u << b;
     }
+    for (const SongLane& l : autos) for (const auto& w : l.ways) if (laneOpensSend(w.to)) into[w.to.b] |= 1u << w.to.a; // (a lane may open it)
     for (int at = 0; at < nBuses; ++at) {
         int next = -1;
         for (int b = 0; b < nBuses && next < 0; ++b) if (((left >> b) & 1) && !(into[b] & left)) next = b;
@@ -2171,7 +2172,7 @@ static void readProgs(Song& s, const Json& j) {
 
 // parts of the song read again: tracks, the buses, the chords. False when other parts hang on what changed (how
 // many patterns or sounds a track has, a track that plays into another, a chord sequence's name): read it all then
-bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool buses, bool progs) {
+bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool buses, bool progs, bool lanes) {
     if (j["v"].integer(0) < songFormat || int(j["tracks"].size()) != s.nTracks) return false;
     for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0 || inum(j["tracks"][size_t(t)], "playsInto", -1) >= 0) return false;
     if (progs) {
@@ -2182,6 +2183,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         for (size_t k = 0; k < ids.size(); ++k) if (ids[k] != s.progs[k].id) return false;
     }
     if (buses) readBuses(s, j);
+    if (lanes) readLanes(s, j);
     std::array<float, 128> songTune {};
     const bool songOn = songTable(j, s.key, songTune);
     for (int t : tracks) {
@@ -2495,6 +2497,7 @@ Song songFromJson(const Json& j0) {
         }
     }
     linkTracks(s);
+    readLanes(s, j);
     return s;
 }
 
