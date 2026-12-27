@@ -15,4 +15,4 @@ control(i, "DECAY", "How long the string rings", 0.6, [move("string", "loss", 0.
 control(i, "GLIDE", "How fast the tract moves between vowels", 0.3, [move("tract", "glide", 0.005, 0.3, "exp")])
 keys_for(i, 33, 81)
 i.gain = 0.5
-design.instrument inst=i
+design.instrument instrument=i

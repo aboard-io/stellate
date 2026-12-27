@@ -14,6 +14,7 @@ namespace tabletop {
 // ------------------------------------------------------------------------------------------------ the song's text
 namespace {
 std::atomic<uint32_t> serials { 0 };
+uint32_t bits(float v) { uint32_t u; std::memcpy(&u, &v, sizeof u); return u; }
 float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
 int kindOf(const std::string& id) {
     for (int k = 0; k < KINDS; ++k) if (id == KIND[k].id) return k;
@@ -88,7 +89,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         for (const Json& q : t["lies"].items()) { // [which, over which key, how far along]
             if (p.laid >= MOST_LAID) break;
             const float key = float(q[1].num(60)), at = float(q[2].num(50));
-            p.lies[p.laid++] = { q[0].integer(0), std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f };
+            const int what = q[0].integer(0);
+            int nth = 0;
+            for (int i = 0; i < p.laid; ++i) nth += p.lies[i].what == what;
+            p.lies[p.laid++] = { what, std::clamp(key, 0.f, 127.f), std::clamp(at, 0.f, 100.f) * 0.01f, std::clamp(q[3].integer(nth), 0, 99) };
         }
         const Json& roll = t["roll"];
         if (roll["holes"].size()) { // [where, which key, how long, how hard], sorted
@@ -102,7 +106,8 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
             }
-            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = s.serial;
+            p.roll.holes = l.data(); p.roll.many = int(l.size()); p.roll.cut = 2166136261u;
+            for (const Hole& h : l) for (uint32_t v : { bits(h.at), bits(h.len), bits(h.how), uint32_t(h.key) }) p.roll.cut = (p.roll.cut ^ v) * 16777619u + (v >> 16); // (the same holes, the same roll, whatever else of the song has changed)
             p.roll.length = std::clamp(num(roll, "length", 64), 1.f, 65536.f); p.roll.from = std::clamp(num(roll, "from", 0), 0.f, 65536.f);
             p.roll.parts = num(roll, "parts", -1); p.roll.again = roll["again"].integer(0) != 0;
         }
@@ -504,7 +509,7 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) if (s.put[i].root == i && w.thing[i]) { w.self = i; w.rim[i] = {}; w.thing[i]->drive(w, w.rim[i].from, w.rim[i].to); }
         for (int i = 0; i < s.things; ++i) if (const int r = s.put[i].root; r != i) w.rim[i] = r < 0 ? World::Rim {} : World::Rim { w.rim[r].from * double(s.put[i].ratio), w.rim[r].to * double(s.put[i].ratio) };
         tellKnocks();
-        if (keeps && (dues || w.flying > 0)) hits(float(w.span / sr));
+        if (keeps && !w.silent && (dues || w.flying > 0)) hits(float(w.span / sr));
         if (!w.silent) rings.step(w.span);
         bodies.step(w);
         for (Loose& q : w.loose) if (q.on) {
@@ -652,7 +657,7 @@ struct Unit::State {
         bool moved = false;
         for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
         if (moved) idle = 0;
-        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
+        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; keys(s, c); jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
         else if (!clk.running && ran) idle = 0;
         w.running = clk.running;
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
@@ -709,9 +714,11 @@ struct Unit::State {
             i += m;
         }
     }
+    // which keys are down, for whom. A jump has to know it before it goes: what is not down now was let go on the way
+    void keys(const Spec& s, const FxCtx& c) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.chosen = s.chosen; }
     // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
     int noted(const Spec& s, const FxCtx& c, int i, int most) {
-        if (i == 0) { std::copy_n(c.down, 4, w.down); w.pedal = c.pedal; w.soft = c.soft; w.sostenuto = c.sostenuto; w.chosen = s.chosen; }
+        if (i == 0) keys(s, c);
         if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.self = s.chosen; t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
@@ -810,7 +817,15 @@ void Unit::report(Report& r) const {
         if (t->w.thing[i]) t->w.thing[i]->tell(r.told[i]);
     }
     r.whose = -1; r.many = 0;
-    for (int i = 0; i < t->w.things && r.whose < 0; ++i) if (t->w.thing[i]) if (const int n = t->w.thing[i]->more(r.more, MOST_MORE)) { r.whose = i; r.many = n; }
+    r.others = 0;
+    for (int i = 0; i < t->w.things; ++i) if (t->w.thing[i]) {
+        if (r.whose < 0) { if (const int n = t->w.thing[i]->more(r.more, MOST_MORE)) { r.whose = i; r.many = n; } continue; }
+        uint8_t own[MOST_MORE];
+        const int n = t->w.thing[i]->more(own, MOST_MORE);
+        if (n <= 0 || r.others + n + 2 > MOST_ALSO) continue;
+        r.also[r.others++] = uint16_t(i); r.also[r.others++] = uint16_t(n);
+        for (int k = 0; k < n; ++k) r.also[r.others++] = own[k];
+    }
     for (int i = 0; i < MOST_LOOSE; ++i) {
         const Loose& q = t->w.loose[i];
         const float v[6] = { q.on ? float(q.from) : -1.f, q.at.x, q.at.y, q.at.z, q.r, q.on ? t->bodies.of(q.body).rolled : 0.f };

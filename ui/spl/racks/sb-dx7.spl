@@ -7,7 +7,7 @@
 # @about Six sines in three pairs, one of each pair bending the other.
 use "east"
 
-track.select t=1
+track.select track=1
 let r = rack("DX7 6-OP")
 style(r, "east")
 let c = module(r, "PANEL")
@@ -29,7 +29,7 @@ def contour(m, decay, times)
 end
 # operator EVEN at RATIO pushing operator ODD; DEEP its push at full index, FAST and LONG their decays, FB its own feedback
 def pair(r, even, odd, ratio, tune, deep, fast, long, fb, push_all, decay)
-  let m = module(r, "OP " + str(even))
+  let m = module(r, f"OP {even}")
   let ph = node(m, "ph", "RAMP", {}, {}, {hz: "RATIO"})
   set(ph, "hz", ratio)
   let e = contour(m, decay, fast)
@@ -54,7 +54,7 @@ def pair(r, even, odd, ratio, tune, deep, fast, long, fb, push_all, decay)
   wire(shaped, by, 0)
   wire(push_all, by, 1)
   wire(by, depth, 0)
-  let n = module(r, "OP " + str(odd))
+  let n = module(r, f"OP {odd}")
   let cp = node(n, "ph", "RAMP", {}, {}, {hz: "RATIO"})
   set(cp, "hz", tune)
   let sum = node(n, "in", "ADD", {b: "PHASE"}, {}, {})
@@ -85,5 +85,5 @@ patch(vca.out, r.out)
 design.whole id="dx7"
 play(r, 2000)
 patch.value key="gain" value=0.00
-pattern.len value=16
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}, {s: 12, n: 72, l: 4, v: 100}]
+pattern.length value=16
+note.add notes=[[0, "C4", 4], [4, "E4", 4], [8, "G4", 4], [12, "C5", 4]]

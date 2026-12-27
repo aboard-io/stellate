@@ -82,7 +82,7 @@ use "broadcast"
 motion.new bars=4
 headline("CITY REPORT", 160, 100, 28, 8)
 let shape = song.video.motion[0].shapes[0]
-say shape.text + ", face " + shape.face
+say f"{shape.text}, face {shape.face}"
 ```
 
 ```result
@@ -115,7 +115,7 @@ motion.new bars=4
 headline("NEWS 8", 160, 100, 30, 8)
 settle(160, 100, -300, 2, 5)
 for k in song.video.motion[0].shapes[0].keys
-  say "" + k.t + ": " + k.x
+  say f"{k.t}: {k.x}"
 end
 ```
 
@@ -153,7 +153,7 @@ use "broadcast"
 motion.new bars=4
 bands(160, 100, 80, 5, 5)
 for shape in song.video.motion[0].shapes
-  say shape.kind + " colour " + shape.col + ", " + len(shape.keys) + " keys"
+  say f"{shape.kind} colour {shape.col}, {len(shape.keys)} keys"
 end
 ```
 
@@ -253,7 +253,7 @@ use "broadcast"
 motion.new bars=4
 fittedline("EVENING REPORT", "NEWS", 160, 150, 15, 180, 8)
 let shape = song.video.motion[0].shapes[0]
-say shape.text + " in " + shape.fit + " pixels"
+say f"{shape.text} in {shape.fit} pixels"
 ```
 
 ```result
@@ -286,7 +286,7 @@ use "broadcast"
 motion.new bars=4
 fittedheadline("NEWS AT TEN", 184, 110, 30, 188, 8)
 let shape = song.video.motion[0].shapes[0]
-say shape.text + " in " + shape.fit + " pixels"
+say f"{shape.text} in {shape.fit} pixels"
 ```
 
 ```result

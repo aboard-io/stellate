@@ -10980,9 +10980,6 @@ tree-transient = Transient
 # Arrange > Section
 tree-transition = Transition
 
-# Arrange > Remix
-tree-transition-length = Transition length
-
 # Track > Pattern > Notes
 tree-transpose = Transpose
 
@@ -11122,7 +11119,7 @@ tree-two-into-two = Two into two
 tree-two-pairs = Two pairs
 
 # Arrange > Section
-tree-tx-len = Tx len
+tree-tx-length = Tx length
 
 # Track > Sound > Pad strip > Insert
 tree-type = Type

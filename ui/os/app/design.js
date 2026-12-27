@@ -809,13 +809,13 @@ A.rackScript = p => {
   if (!dsp && tool === 'MUSIC EFFECT') out.push('design.unwire to="out" in=0', 'design.unwire to="out" in=1');
   if (!pixel && (tool === 'VIDEO EFFECT' || tool === 'WIPE')) out.push('for n in song.micro[len(song.micro) - 1].graph.nodes', '  if n.type != "OUT"', '    design.removeNode id=n.id', '  end', 'end');
   if (!dsp) out.push('design.rename value=' + q(p.name));
-  if (!pixel && !dsp) (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob k=' + i + ' value=' + q(k)); });
+  if (!pixel && !dsp) (g.knobs || []).forEach((k, i) => { if (k !== (tool === 'VOICE' ? VOICE_KNOBS : ['P1', 'P2', 'P3', 'P4'])[i]) out.push('design.knob knob=' + i + ' value=' + q(k)); });
   for (const [k, c] of Object.entries(g.controls || {}).sort((a,b) => (a[1].order ?? +a[0]) - (b[1].order ?? +b[0]))) {
     const range = c.scale === 'switch' ? '' : ' low=' + num(c.low) + ' high=' + num(c.high) + ' unit=' + q(c.unit);
-    out.push('design.control k=' + k + ' label=' + q(c.label) + (c.group ? ' group=' + q(c.group) : '') + ' scale=' + q(c.scale) + range + (c.start==null?'':' start='+c.start) + ' tip=' + q(c.tip));
+    out.push('design.control knob=' + k + ' label=' + q(c.label) + (c.group ? ' group=' + q(c.group) : '') + ' scale=' + q(c.scale) + range + (c.start==null?'':' start='+c.start) + ' tip=' + q(c.tip));
   }
   if (pixel || dsp) return out.join('\n')+'\n';
-  if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting k=' + i + ' value=' + v); });
+  if (tool === 'VOICE') (g.defaults || []).forEach((v, i) => { if (v !== (i ? 50 : 0)) out.push('design.setting setting=' + i + ' value=' + v); });
   for (const l of g.looks || []) out.push('design.look name=' + q(l.name) + ' style=' + q(l.style) + ' value=' + face(Object.fromEntries(Object.entries(l).filter(([k]) => k !== 'name' && k !== 'style'))) + (g.look === l.name ? ' wear=true' : ''));
   const juice = /** @type {any} */ (g).juice; if (juice != null) out.push('design.juice amount=' + num(juice));
   let mod = '';
@@ -824,7 +824,7 @@ A.rackScript = p => {
     if ((n.mod || '') !== mod) { mod = n.mod || ''; if (mod) out.push('', rem('---- ' + mod)); }
     if (n.type === 'IN' || n.type === 'OUT') out.push('design.move id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0));
     else if (n.type === 'BLOCK') { out.push(rem('(the block ' + (n.block ? n.block.name : '') + ': one of your own, added from ADD A NODE)')); continue; }
-    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (/** @type {any} */ (n).unit ? ' unit=' + q(/** @type {any} */ (n).unit) : '') + (/** @type {any} */ (n).port ? ' port=' + q(/** @type {any} */ (n).port) : '') + (/** @type {any} */ (n).config ? ' config=' + window.S88SongSpl.value(/** @type {any} */ (n).config, 0) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
+    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' module=' + q(n.mod) : '') + (n.jin ? ' inputs=' + face(n.jin) : '') + (n.jout ? ' outputs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (/** @type {any} */ (n).unit ? ' unit=' + q(/** @type {any} */ (n).unit) : '') + (/** @type {any} */ (n).port ? ' port=' + q(/** @type {any} */ (n).port) : '') + (/** @type {any} */ (n).config ? ' config=' + window.S88SongSpl.value(/** @type {any} */ (n).config, 0) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
     for (const [k, d] of Object.entries(/** @type {any} */ (n).dial || {})) out.push('design.dial id=' + q(n.id) + ' name=' + q(k) + (/** @type {any} */ (d).high == null ? '' : ' unit=' + q(/** @type {any} */ (d).unit) + ' low=' + /** @type {any} */ (d).low + ' high=' + /** @type {any} */ (d).high) + ['size', 'cap'].map(z => (/** @type {any} */ (d)[z] ? ' ' + z + '=' + q(/** @type {any} */ (d)[z]) : '')).join('') + (/** @type {any} */ (d).kind ? ' kind=' + q(/** @type {any} */ (d).kind) : '') + (/** @type {any} */ (d).curve ? ' curve=' + q(/** @type {any} */ (d).curve) : '') + (/** @type {any} */ (d).whole ? ' whole=true' : ''));
     if (n.type === 'EXPR' && n.f) out.push('design.formula id=' + q(n.id) + ' value=' + q(n.f));
     for (const d of T.params || []) if (n.p && n.p[d[0]] != null) out.push('design.param id=' + q(n.id) + ' name=' + q(d[0]) + ' value=' + num(n.p[d[0]]));

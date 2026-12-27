@@ -56,7 +56,7 @@ Table: Commands on this page
 ## mix.ab
 
 ```text
-mix.ab v=WHOLE
+mix.ab mix=WHOLE
 ```
 
 Changes between two mixes of the same song, A and B, so that you can compare them. The first use copies the mix, so A and B start the same.
@@ -65,15 +65,15 @@ Table: Arguments of mix.ab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The mix to hear: 0 is A and 1 is B. |
+| `mix` | whole number | Yes |  |  | The mix to hear: 0 is A and 1 is B. |
 
 > **Note:** The mix that you leave is kept as you left it.
 
 ```spl alone
-mix.ab v=0
-mix.ab v=1
-track.level t=1 value=100
-mix.ab v=0
+mix.ab mix=0
+mix.ab mix=1
+track.level track=1 value=100
+mix.ab mix=0
 ```
 
 ```result
@@ -93,8 +93,8 @@ Keeps the mix that you hear and forgets the other one.
 Needs: two mixes, from `mix.ab`.
 
 ```spl alone
-mix.ab v=0
-mix.ab v=1
+mix.ab mix=0
+mix.ab mix=1
 mix.abForget
 ```
 
@@ -105,7 +105,7 @@ See also: [`mix.ab`](cmd-mix.md#mix-ab).
 ## mix.aging
 
 ```text
-mix.aging id=TEXT [t=WHOLE]
+mix.aging id=TEXT [track=WHOLE]
 ```
 
 Plays a track through old gear, with inserts put in its empty places. Without a track, the first bus becomes a room or a tape echo.
@@ -115,14 +115,14 @@ Table: Arguments of mix.aging
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes | tape, film, disc, digital, machines, motion, room |  | The kind of gear: `"tape"`, `"film"`, `"disc"`, `"digital"`, `"machines"`, `"motion"` or `"room"`. With no track, `"room"` makes a room, and any other makes a tape echo. |
-| `t` | whole number | No |  |  | The track. Without it, the first bus is changed. |
+| `track` | whole number | No |  |  | The track. Without it, the first bus is changed. |
 
 Needs: a track with a free insert, when `t` is given. Changes: the inserts of the track, or the first bus.
 
 Errors: `mix.aging REFUSED` when `id` is not one of the seven, the track does not exist, or its inserts are all taken.
 
 ```spl alone
-mix.aging id="tape" t=2
+mix.aging id="tape" track=2
 say song.tracks[2].inserts[0].type
 ```
 
@@ -581,14 +581,17 @@ mix.flat
 Puts every track back to a level of 80, in the centre, with no sends.
 
 ```spl alone
-track.level t=1 value=100
-track.pan t=2 value=-30
+track.level track=1 value=100
+track.pan track=2 value=-30
 mix.flat
 ```
 
 ```result
+song.tracks[0].sends length: was 3, now 0
 song.tracks[1].level: was 100, now 80
+song.tracks[1].sends length: was 3, now 0
 song.tracks[2].pan: was -30, now 0
+and 6 more changes
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart), [`track.level`](cmd-track.md#track-level).
@@ -794,7 +797,7 @@ Table: Arguments of mix.path
 Errors: The pattern has 32 lanes, which is the most it holds.
 
 ```spl alone
-track.select t=5
+track.select track=5
 mix.path places=[{x: 10, y: 60, z: 20, t: 0}, {x: 64, y: 100, z: 60, t: 1000}, {x: 117, y: 60, z: 20, t: 2000}]
 ```
 
@@ -981,9 +984,9 @@ Needs: a track that sings words.
 > **Note:** A song that Compose writes with a sung lead has this already.
 
 ```spl alone
-track.select t=6
-note.add notes=[{s: 0, n: 60, l: 8}] words="stay"
-op.kind k=0 type="VOICE"
+track.select track=6
+note.add notes=[[0, "C4", 8]] words="stay"
+op.kind operator=0 type="VOICE"
 mix.voiceRoom
 ```
 
@@ -1014,7 +1017,7 @@ Table: Arguments of mix.wander
 Errors: The pattern has 32 lanes, which is the most it holds.
 
 ```spl alone
-track.select t=5
+track.select track=5
 mix.wander seed=4
 ```
 

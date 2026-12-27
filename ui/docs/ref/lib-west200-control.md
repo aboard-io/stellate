@@ -123,7 +123,7 @@ Returns: (map) A map of jacks: inputs `trig1` to `trig4`, and outputs `out1` to 
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SELF PLAYING")
 let osc = complex259(r, "COMPLEX")
 let fn = functions281(r, "FUNCS")
@@ -141,7 +141,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SELF PLAYING"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`function`](lib-west.md#function), [`envelope208`](lib-west200-control.md#envelope208), [`channel`](lib-west200-control.md#channel).
@@ -169,7 +169,7 @@ Returns: (map) A map of jacks: the input `trig`, and outputs `out`, 0 to 1, and 
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("DROP")
 let osc = complex208(r, "OSC")
 let env = envelope208(r, "ENV", 0.001, 0.15)
@@ -183,7 +183,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "DROP"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`functions281`](lib-west200-control.md#functions281), [`envelope280`](lib-west200-control.md#envelope280), [`envelope911`](lib-cabinet.md#envelope911).
@@ -210,7 +210,7 @@ Returns: (map) A map of jacks: the input `trig` and the output `out`, 0 to 1.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("LONG NOTE")
 let osc = complex259(r, "COMPLEX")
 let env = envelope280(r, "ENV", 0.05, 0.4, 1)
@@ -226,7 +226,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "LONG NOTE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`envelope208`](lib-west200-control.md#envelope208), [`env`](lib-racks.md#env).
@@ -253,7 +253,7 @@ Returns: (map) A map of jacks: the input `trig`, and outputs `pulse` and `ramp`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("RATTLE")
 let osc = complex208(r, "OSC")
 let clock = pulser208(r, "PULSER", 0.12)
@@ -269,7 +269,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "RATTLE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`seq208`](lib-west200-control.md#seq208), [`functions281`](lib-west200-control.md#functions281).
@@ -329,13 +329,13 @@ Returns: (map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("FIVE STEPS")
 let osc = complex259(r, "COMPLEX")
 let clock = pulser208(r, "PULSER", 0.2)
 let seq = seq245(r, "SEQ")
 for v in [0, 0.25, 0.583, 1, 0.833] as k
-  set("seq.a" + str(k + 1), "amt", v)
+  set(f"seq.a{k + 1}", "amt", v)
 end
 patch(clock.pulse, seq.pulsein)
 patch(seq.rowa, osc.pitch)
@@ -348,7 +348,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FIVE STEPS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`seq246`](lib-west200-control.md#seq246), [`pulser208`](lib-west200-control.md#pulser208), [`sequencer960`](lib-cabinet-sequence.md#sequencer960).
@@ -372,13 +372,13 @@ Returns: (map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SIXTEEN STEPS")
 let osc = complex259(r, "COMPLEX")
 let clock = pulser208(r, "PULSER", 0.125)
 let seq = seq246(r, "SEQ")
-for k in range(16)
-  set("seq.a" + str(k + 1), "amt", (k * 5 % 12) / 12)
+for k in 0..16
+  set(f"seq.a{k + 1}", "amt", (k * 5 % 12) / 12)
 end
 patch(clock.pulse, seq.pulsein)
 patch(seq.rowa, osc.pitch)
@@ -391,7 +391,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SIXTEEN STEPS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`seq245`](lib-west200-control.md#seq245), [`seq208`](lib-west200-control.md#seq208).
@@ -415,7 +415,7 @@ Returns: (map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ACCENTS")
 let osc = complex208(r, "OSC")
 let clock = pulser208(r, "PULSER", 0.15)
@@ -432,7 +432,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ACCENTS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`seq245`](lib-west200-control.md#seq245), [`pulser208`](lib-west200-control.md#pulser208).
@@ -458,7 +458,7 @@ Returns: (map) A map of jacks: inputs `in1a`, `in1b`, `in2a` and `in2b`, and out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("OPPOSITES")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.2, 1)
@@ -475,7 +475,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "OPPOSITES"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`cvmixer256`](lib-west200-control.md#cvmixer256), [`lag`](lib-east.md#lag), [`attenuator`](lib-east.md#attenuator).
@@ -499,7 +499,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("TWO MOVES")
 let osc = complex259(r, "COMPLEX")
 let fn = functions281(r, "FUNCS")
@@ -516,7 +516,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO MOVES"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`processor257`](lib-west200-control.md#processor257), [`matrix984`](lib-cabinet-control.md#matrix984).

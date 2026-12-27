@@ -40,7 +40,7 @@ let g = {name: "HOUSE", family: "HOUSE", place: "Chicago", bpm: 122, swingPercen
   mode: "AEO", subj: "AEO", follow: "DEG", chord: "SEVENS", cycles: [[0, 5, 2, 6]], hold: 0, chant: "", keys: "STAB", sent: "VARY", plan: "DANCE", secbars: 16,
   drums: {K: "x...x...x...x..."}, themes: ["1..15...1..13..."], who: ["BASS", "ORGAN", "SYNTH"]}
 for s in listen_room(g).lesson
-  say s.goal + ": " + s.ask
+  say f"{s.goal}: {s.ask}"
 end
 ```
 

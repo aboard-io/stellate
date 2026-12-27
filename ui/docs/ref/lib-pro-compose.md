@@ -36,7 +36,7 @@ Returns: a list of maps with `id`, `title`, `q` and `hint`.
 ```spl alone
 use "pro-compose"
 for s in pro_steps()
-  say s.id + ": " + s.title
+  say f"{s.id}: {s.title}"
 end
 ```
 
@@ -70,7 +70,7 @@ Returns: a list of recipes: 7 for drums, 7 for bass, 6 for keys and 10 for lead.
 ```spl alone
 use "pro-compose"
 for r in pro_role_recipes("bass")
-  say r.id + ": " + r.name
+  say f"{r.id}: {r.name}"
 end
 ```
 
@@ -99,7 +99,7 @@ Returns: a list of maps with `id`, `name`, `desc` and `sections`. A section has 
 ```spl alone
 use "pro-compose"
 for arc in pro_arc_presets()
-  say arc.name + ", " + len(arc.sections) + " sections"
+  say f"{arc.name}, {len(arc.sections)} sections"
 end
 say pro_arc_presets()[0].sections[2].rec
 ```
@@ -171,8 +171,8 @@ Returns: a list of notes for `note.add`. With no notes in the bar it is empty, e
 use "pro-compose"
 let motif = pro_starter_motif("lead", 9, "MINOR", "rising")
 let chords = [{root: 9, tones: [0, 3, 7]}, {root: 5, tones: [0, 4, 7]}, {root: 0, tones: [0, 4, 7]}, {root: 7, tones: [0, 4, 7]}]
-track.select t=5
-pattern.len value=64
+track.select track=5
+pattern.length value=64
 note.add notes=pro_build_section_notes("lead", motif, 4, 16, 9, "MINOR", chords, "develop")
 ```
 
@@ -203,7 +203,7 @@ Returns: a list of notes for `note.add`.
 
 ```spl alone
 use "pro-compose"
-track.select t=1
+track.select track=1
 note.add notes=pro_starter_motif("bass", 9, "MINOR", "pulse")
 ```
 

@@ -46,7 +46,7 @@ let errors = map([0, 1, -1, 2, -2, 0.5, 3, -0.5], round)
 for c in slice(clocks, 0, many.value) as i
   let off = i == 0 ? 0 : round([0, 1, -1, 1, -1, 0.5, 1, -0.5][i] * wrong.value)
   errors[i] = off
-  say c.name + (off == 0 ? " is right" : off > 0 ? " is " + str(off) + " fast" : " is " + str(0 - off) + " slow")
+  say c.name + (off == 0 ? " is right" : off > 0 ? f" is {off} fast" : f" is {0 - off} slow")
 end
 ```
 
@@ -61,7 +61,7 @@ def ticking(clocks, many, to)
   let out = []
   for c in slice(clocks, 0, many) as i
     let k = 0
-    for s in range(i * 8, to, c.every)
+    for s in i * 8..to by c.every
       push(out, {s: s, n: c.note - (k % 2) * 5, l: 1, v: 46 + c.size + (k % 2 == 0 ? 8 : 0)})
       k = k + 1
     end
@@ -77,11 +77,11 @@ song.init
 song.name value="ONLY THE CLOCKS"
 song.bpm value=120
 setup(2, 0, "CLOCKS", 74, [0, 0, 22])
-preset.load for="patch" name="Marimba, model" t=2
-track.select t=2
-pattern.len value=192
+preset.load for="patch" name="Marimba, model" track=2
+track.select track=2
+pattern.length value=192
 note.add notes=ticking(clocks, many.value, 192)
-section.bars k=0 bars=12
+section.bars section=0 bars=12
 ```
 
 Listen for the clocks as they come in, from the slowest to the fastest. Set the number of clocks to 1 or 2 to hear a clock by itself.
@@ -107,27 +107,27 @@ def shop(clocks, many)
   usual()
   preset.load for="fx" slot=2 name="Long hall"
   setup(2, 0, "CLOCKS", 66, [0, 0, 22])
-  preset.load for="patch" name="Marimba, model" t=2
-  track.pan t=2 value=-8
-  track.select t=2
-  pattern.len value=256
+  preset.load for="patch" name="Marimba, model" track=2
+  track.pan track=2 value=-8
+  track.select track=2
+  pattern.length value=256
   note.add notes=ticking(clocks, many, 246)
   setup(3, 0, "MUSIC BOX", 76, [16, 0, 34])
-  preset.load for="patch" name="Music box, sampled" t=3
-  track.pan t=3 value=14
-  track.select t=3
-  pattern.len value=256
+  preset.load for="patch" name="Music box, sampled" track=3
+  track.pan track=3 value=14
+  track.select track=3
+  pattern.length value=256
   note.add notes=wound("~@12 g5@4 e5@4 g5@2 a5@6 g5@4 e5@4 d5@2 c5@6 d5@4 e5@4 g5@2 e5@2 d5@4 c5@4 a4@10 c5@2 d5@4 e5@4 g5@2 a5@6 c6@4 a5@4 g5@2 e5@6 d5@4 c5@12 ~@4", 32, 92)
   setup(4, 0, "CELLO", 60, [0, 0, 30])
-  preset.load for="patch" name="Cello, sampled" t=4
-  track.select t=4
-  pattern.len value=256
+  preset.load for="patch" name="Cello, sampled" track=4
+  track.select track=4
+  pattern.length value=256
   note.add notes=wound("c3@16 a2@16 f2@16 c3@16 f2@8 g2@8 a2@16 f2@8 g2@8 c2@16", 32, 84)
 end
 song.init
 song.name value="THE MUSIC BOX"
 shop(clocks, many.value)
-section.bars k=0 bars=10
+section.bars section=0 bars=10
 ```
 
 Listen for the music box, which enters in the third bar.
@@ -147,9 +147,9 @@ def striking(hour, errors, many)
       at = at + (k == 3 ? 4 : 2)
     end
   end
-  for i in range(many)
+  for i in 0..many
     let start = 204 - errors[i]
-    for h in range(hour)
+    for h in 0..hour
       if i == 3
         push(bird, {s: start + h * 4, n: 79, l: 1, v: 100})
         push(bird, {s: start + h * 4 + 2, n: 76, l: 2, v: 88})
@@ -161,7 +161,7 @@ def striking(hour, errors, many)
   return {bells: bells, bird: bird}
 end
 let struck = striking(hour.value, errors, many.value)
-say str(len(struck.bells)) + " bells and " + str(len(struck.bird)) + " notes for the cuckoo"
+say f"{len(struck.bells)} bells and {len(struck.bird)} notes for the cuckoo"
 ```
 
 This cell writes no music. It prints how many notes the bells and the cuckoo have.
@@ -196,8 +196,8 @@ def picture_(clocks, many, hour, errors)
     paper(p[0], p[1], hands(c.size, hour, errors[i]), 3)
   end
   motion.at value=0
-  motion.air ch=1
-  vid.blend ch=1 value=4
+  motion.air layer=1
+  vid.blend layer=1 value=4
   # the pendulums behind, three bars round
   motion.scene value=1
   motion.new slot=1 bars=3 palette=inks
@@ -209,13 +209,13 @@ def picture_(clocks, many, hour, errors)
     let long = c.size + 14
     paper(p[0], p[1], [[-1, 0], [1, 0], [1, long], [5, long + 3], [5, long + 8], [0, long + 12], [-5, long + 8], [-5, long + 3], [-1, long]], 4)
     let k = 0
-    for s in range(0, 49, max(c.every, 2))
+    for s in 0..49 by max(c.every, 2)
       pose(s, p[0], p[1], 100, k % 2 == 0 ? 16 : -16)
       k = k + 1
     end
   end
   motion.at value=0
-  motion.air ch=3
+  motion.air layer=3
 end
 def bird_(many, hour, errors)
   motion.scene value=2
@@ -226,15 +226,15 @@ def bird_(many, hour, errors)
     paper(p[0], p[1], [[-9, 4], [-4, -5], [4, -7], [9, -3], [16, -1], [9, 2], [5, 6], [-4, 7]], 6)
     pose(0, p[0], p[1] - 26, 0, 0)
     pose(203 - errors[3], p[0], p[1] - 26, 0, 0)
-    for h in range(hour)
+    for h in 0..hour
       let s = 204 - errors[3] + h * 4
       pose(s, p[0], p[1] - 34, 130, h % 2 * 12 - 6)
       pose(s + 3, p[0], p[1] - 26, 0, 0)
     end
   end
   motion.at value=0
-  motion.air ch=0
-  vid.blend ch=0 value=4
+  motion.air layer=0
+  vid.blend layer=0 value=4
 end
 ```
 
@@ -248,18 +248,18 @@ This cell writes the whole song and the picture.
 song.init
 song.name value="THE CLOCK SHOP"
 shop(clocks, many.value)
-section.bars k=0 bars=16
+section.bars section=0 bars=16
 setup(5, 0, "THE HOUR", 74, [0, 0, 44])
-preset.load for="patch" name="Tubular bells, sampled" t=5
-track.select t=5
-pattern.len value=256
+preset.load for="patch" name="Tubular bells, sampled" track=5
+track.select track=5
+pattern.length value=256
 note.add notes=striking(hour.value, errors, many.value).bells
 if many.value > 3
   setup(6, 0, "CUCKOO", 70, [0, 0, 26])
-  preset.load for="patch" name="Clarinet, model" t=6
-  track.pan t=6 value=26
-  track.select t=6
-  pattern.len value=256
+  preset.load for="patch" name="Clarinet, model" track=6
+  track.pan track=6 value=26
+  track.select track=6
+  pattern.length value=256
   note.add notes=striking(hour.value, errors, many.value).bird
 end
 picture_(clocks, many.value, hour.value, errors)

@@ -129,7 +129,7 @@ function bind(el, o) {
     switch (d.clDo) {
       case 'pat-': go(p - 1); break; case 'pat+': go(p + 1); break;
       case 'new': { const n = tr.patterns.length; if (run(o, 'pattern.new', {}) !== false) go(n); break; }
-      case 'len': run(o, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] }); break;
+      case 'len': run(o, 'pattern.length', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] }); break;
       case 'page': state.page = (state.page + 1) % Math.ceil(pat.len / PER); break;
       case 'flam': state.flam = !state.flam; break;
       case 'clear': { state.wait.clear(); const k = state.voice; if (k !== ACCENT) run(o, 'drum.clear', { pad: k }, { label: 'CLEAR' }); else if (pat.notes.length) run(o, 'notes.set', { to: pat.notes.map((_, i) => [i, { a: 0 }]) }, { label: 'CLEAR' }); break; }

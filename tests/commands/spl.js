@@ -52,7 +52,7 @@ module.exports = (H, assert) => {
       assert.throws(() => X.build({ tracks: [{ name: 'A', playsInto: 1 }, { name: 'B', playsInto: 0 }] }), /plays into another track/);
       assert(!C.can('track.playsInto', { t: 1, value: 1 }) && /LEFT plays into RIGHT/.test(C.whyNot('track.playsInto', { t: 1, value: 1 })), 'what others play into cannot play into another');
       assert(!C.can('track.playsInto', { t: 0, value: 3 }) && !C.can('track.playsInto', { t: 0, value: 1 }) && !C.can('track.playsInto', { t: 0, value: 4 }), 'nor into one that does, itself, or a kit');
-      const r = await window.S88Spl.run('track.select t=4\ntrack.playsInto value="RIGHT"', A.splHost); assert(r.ok && into(4) === 1, 'the command, by name: ' + r.error);
+      const r = await window.S88Spl.run('track.select track=4\ntrack.playsInto value="RIGHT"', A.splHost); assert(r.ok && into(4) === 1, 'the command, by name: ' + r.error);
       assert.deepStrictEqual(E.handsOf(M.song, 1), [2, 4]);
       Doc.dispatch(E.moveTrack(M.song, 1, 3)); assert(M.song.tracks[3].name === 'RIGHT' && into(1) === 3 && into(4) === 3, 'moved: they follow');
       Doc.dispatch(E.duplicateTrack(M.song, 1)); assert(M.song.tracks[4].name === 'RIGHT' && into(1) === 4 && into(2) === 4 && into(5) === 4, 'a source copied: both play into it');
@@ -63,6 +63,13 @@ module.exports = (H, assert) => {
   };
   // what the demo songs' scripts lean on: a sung line in one note.add, SAME WORDS AS counted as vid.from counts, and
   // FOLLOW on a drum track (OFF from the start, OFF taken, the rest refused)
+  T['spl: a line that is nearly right is told how to write it'] = async () => {
+    const said = async (/** @type {string} */ src) => String((await window.S88Spl.run(src, A.splHost)).error);
+    for (const [src, want] of [['song.bpm 124', 'song.bpm is given its value by name: song.bpm value=124'], ['track.select "KEYS"', 'track.select is given its track by name: track.select track="KEYS"'],
+      ['tempo 124', 'What is tempo? The command is song.bpm'], ['volume 90', 'The command is track.level'], ['mute', 'The command is track.mute'], ['play', 'The command is transport.play'],
+      ['key.set value=1', 'There is no command key.set. Did you mean song.key?'], ['song.tempo value=9', 'Did you mean song.bpm?'], ['pattern.' + 'len value=32', 'Did you mean pattern.length?'], ['tarck.mute', 'Did you mean track.mute?'], ['insret.add', 'Did you mean insert.add?'],
+      ['song.zebra', 'There is no command song.zebra'], ['zebra', 'What is zebra?']]) { const e = await said(src); assert(e.endsWith(want), src + ': ' + e); }
+  };
   T['spl: note.add writes the words, track.wordsFrom counts tracks from 1, a drum track follows nothing'] = async () => {
     const start = V.clone(M.song);
     try {
@@ -70,10 +77,10 @@ module.exports = (H, assert) => {
       const drums = M.song.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0);
       assert(drums.length && drums.every(i => M.song.tracks[i].follow === 'OFF'), 'the empty machine\'s drum tracks follow nothing: ' + drums.map(i => M.song.tracks[i].follow));
       const r = await window.S88Spl.run([
-        'track.follow t=' + drums[0] + ' value=0',
-        'track.select t=2', 'pattern.len value=16',
+        'track.follow track=' + drums[0] + ' value=0',
+        'track.select track=2', 'pattern.length value=16',
         'note.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 4, n: 55, l: 2}, {s: 8, n: 64, l: 4, w: "home"}] words="wea- ther"',
-        'track.select t=3', 'note.add notes=[{s: 0, n: 48, l: 2}]', 'track.wordsFrom value=3',
+        'track.select track=3', 'note.add notes=[{s: 0, n: 48, l: 2}]', 'track.wordsFrom value=3',
       ].join('\n'), A.splHost);
       assert(r.ok, 'line ' + r.line + ': ' + r.error);
       const ns = M.song.tracks[2].patterns[M.song.tracks[2].cur].notes, w = ns.map(n => n.w || '');
@@ -85,7 +92,7 @@ module.exports = (H, assert) => {
       const byName = await window.S88Spl.run('track.wordsFrom value="' + M.song.tracks[2].name + '"', A.splHost);
       assert(byName.ok && M.song.tracks[3].wordsFrom === 2, 'a track by its name: ' + byName.error);
       assert(!C.can('track.follow', { t: drums[0], value: 1 }) && /drum track follows nothing/.test(C.whyNot('track.follow', { t: drums[0], value: 1 })), 'DEGREE on a drum track: refused, and why');
-      const bad = await window.S88Spl.run('track.select t=' + drums[0] + '\nnote.add notes=[{s: 0, n: 0}] words="la"', A.splHost);
+      const bad = await window.S88Spl.run('track.select track=' + drums[0] + '\nnote.add notes=[{s: 0, n: 0}] words="la"', A.splHost);
       assert(!bad.ok, 'words on a drum track: refused');
     } finally { A.setSong(start); H.frames(1); }
   };
@@ -178,7 +185,7 @@ module.exports = (H, assert) => {
   T['spl-editor: Loss controls share names, units and errors with the machine panels'] = async () => {
     const U=editor(), saved={...U.spl}, song=V.clone(M.song);
     const tab=s=>A.splComplete(s,s.length);
-    const lead='loss.set k=0 key="';
+    const lead='loss.set loop=0 key="';
     try {
       await C.exec('song.init',{},{confirmed:true});
       const before=JSON.stringify(M.song);
@@ -199,7 +206,7 @@ module.exports = (H, assert) => {
         assert(!r.ok && r.line===3 && !r.cmds,r.error);
         assert.equal(JSON.stringify(M.song),before);
       }
-      const r=await A.splRun('loss.length k=0 tracks=1 value="1 bar"\n'+
+      const r=await A.splRun('loss.length loop=0 tracks=1 value="1 bar"\n'+
         ['medium" value="Tape"', 'playback" value="50%"', 'speed" value="3.75 ips"',
          'copy" value="Freeze"', 'target" value="Playback"', 'amount" value="40%"',
          'period" value="3 beats"'].map(s=>lead+s).join('\n'));
@@ -219,26 +226,26 @@ module.exports = (H, assert) => {
   };
   T['spl-editor: capture lengths use the Record labels and catch mistakes before edits'] = async () => {
     const U=editor(), saved={...U.spl}, song=V.clone(M.song);
-    const lead='loss.length k=0 tracks=1 value="';
+    const lead='loss.length loop=0 tracks=1 value="';
     const tab=s=>A.splComplete(s,s.length);
     try {
       await C.exec('song.init',{},{confirmed:true});
       const before=JSON.stringify(M.song);
       assert.equal(tab(lead+'2 ba').insert,'rs');
       assert.equal(tab(lead+'5 bars').insert,'');
-      assert.equal(tab('insert.duration t=0 slot=0 value="1 ba').insert,'r');
+      assert.equal(tab('insert.duration track=0 slot=0 value="1 ba').insert,'r');
       for (let n=1;n<=64;n++) assert.equal(A.durationWords.get('loss.length')[A.durationName(n).toLowerCase()],n);
       assert.equal(tab(lead+'dotted 1/8').insert,'');
       assert.equal(tab('# '+lead+'2 ba').insert,'');
       assert.match(A.splCallHint(lead+'2 bars"',lead.length+7),/Loss +2 bars +32 steps/);
-      for (const invalid of [lead+'5 bars"',lead+'Free"','insert.duration t=0 slot=0 value="2 bars"']) {
+      for (const invalid of [lead+'5 bars"',lead+'Free"','insert.duration track=0 slot=0 value="2 bars"']) {
         const src='song.bpm value=72\nif 1\n  '+invalid+'\nend';
         assert.equal(A.splInspect(src).line,3);
         const r=await A.splRun(src);
         assert(!r.ok && r.line===3 && !r.cmds,r.error);
         assert.equal(JSON.stringify(M.song),before);
       }
-      const r=await A.splRun('let length="Dotted 1/8"\n'+lead+'2 bars"\nloop.length k=1 value=length');
+      const r=await A.splRun('let length="Dotted 1/8"\n'+lead+'2 bars"\nloop.length loop=1 value=length');
       assert(r.ok,r.error);
       assert.equal(M.song.loss[0].length,32);
       assert.equal(M.song.loss[1].inputSteps,3);

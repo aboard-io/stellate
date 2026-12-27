@@ -46,7 +46,7 @@ See also: [`theory.use`](cmd-theory.md#theory-use).
 ## theory.fit
 
 ```text
-theory.fit [t=WHOLE]
+theory.fit [track=WHOLE]
 ```
 
 Moves each note of the selected pattern to the nearest note of the scale. In a scale with one way up and another way down, a note goes by the direction of the tune.
@@ -55,14 +55,14 @@ Table: Arguments of theory.fit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a scale from the shelf.
 
 ```spl alone
 song.init
-track.select t=2
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 61, l: 4, v: 100}]
+track.select track=2
+note.add notes=[[0, "C4", 4], [4, "C#4", 4]]
 theory.use id="scale/north-india/bhupali"
 theory.fit
 ```

@@ -4,7 +4,7 @@
 # ---------------------------------------------------------------- frames: a cycle of 256 points, -1 to 1
 def sine()
   let out = []
-  for i in range(256)
+  for i in 0..256
     push(out, sin(i * 6.283185307179586 / 256))
   end
   return out
@@ -12,7 +12,7 @@ end
 
 def saw()
   let out = []
-  for i in range(256)
+  for i in 0..256
     push(out, 1 - i / 128)
   end
   return out
@@ -20,7 +20,7 @@ end
 
 def triangle()
   let out = []
-  for i in range(256)
+  for i in 0..256
     if i < 64
       push(out, i / 64)
     else
@@ -42,7 +42,7 @@ end
 def pulse_wave(width)
   let w = clamp(width, 0.01, 0.99) * 256
   let out = []
-  for i in range(256)
+  for i in 0..256
     if i < w
       push(out, 1)
     else
@@ -56,7 +56,7 @@ end
 def noise_wave(amount, dice)
   let s = abs(floor(dice)) % 2147483646 + 1
   let out = []
-  for i in range(256)
+  for i in 0..256
     s = (s * 16807) % 2147483647
     push(out, (s / 2147483647 * 2 - 1) * amount)
   end
@@ -68,7 +68,7 @@ def blend(a, b, t)
   let fa = cube_frame(a, "blend")
   let fb = cube_frame(b, "blend")
   let out = []
-  for i in range(256)
+  for i in 0..256
     push(out, fa[i] + (fb[i] - fa[i]) * t)
   end
   return out
@@ -79,7 +79,7 @@ def fold(w, amount)
   let f = cube_frame(w, "fold")
   let g = 1 + max(0, amount)
   let out = []
-  for i in range(256)
+  for i in 0..256
     let v = (f[i] * g + 1) % 4
     if v > 2
       v = 4 - v
@@ -97,7 +97,7 @@ def harmonics(levels)
   let out = list(256, 0)
   for a in levels as h
     if a != 0
-      for i in range(256)
+      for i in 0..256
         out[i] = out[i] + a * sin((h + 1) * i * 6.283185307179586 / 256)
       end
     end
@@ -109,11 +109,11 @@ end
 # function of T (0 to 1 across the frame) given by its name
 def curve(spec)
   let out = []
-  if type(spec) == "string" and not has(spec, " ") and len(spec) > 0 and index("-.0123456789", spec[0]) < 0
-    for i in range(256)
-      let v = call(spec, i / 256)
-      if type(v) != "number"
-        fail "curve: " + spec + " gave " + str(v) + " at " + str(i / 256) + ", not a number"
+  if type(spec) == "str" and not has(spec, " ") and len(spec) > 0 and index("-.0123456789", spec[0]) < 0
+    for i in 0..256
+      let v = spec(i / 256)
+      if type(v) != "num"
+        fail f"curve: {spec} gave {v} at {i / 256}, not a number"
       end
       push(out, v)
     end
@@ -135,7 +135,7 @@ def curve(spec)
   if len(pts) == 1
     return list(256, pts[0])
   end
-  for i in range(256)
+  for i in 0..256
     let u = i / 255 * (len(pts) - 1)
     let k = min(floor(u), len(pts) - 2)
     push(out, pts[k] + (pts[k + 1] - pts[k]) * (u - k))
@@ -148,7 +148,7 @@ def layer(a, b)
   let fa = cube_frame(a, "layer")
   let fb = cube_frame(b, "layer")
   let out = []
-  for i in range(256)
+  for i in 0..256
     push(out, fa[i] + fb[i])
   end
   return out
@@ -169,7 +169,7 @@ def cube_frame(v, where)
   if type(v) == "list" and len(v) == 256
     return v
   end
-  if type(v) == "string"
+  if type(v) == "str"
     if v == "sine"
       return sine()
     end
@@ -182,12 +182,12 @@ def cube_frame(v, where)
     if v == "square"
       return square()
     end
-    return cube_frame(call(v), where)
+    return cube_frame(v(), where)
   end
   if type(v) == "list"
-    fail where + ": a frame is 256 numbers, not " + str(len(v))
+    fail f"{where}: a frame is 256 numbers, not {len(v)}"
   end
-  fail where + ": a frame, a wave's name (\"saw\") or a function's name, not " + slice(str(v), 0, 40)
+  fail f"{where}: a frame, a wave's name (\"saw\") or a function's name, not {slice(str(v), 0, 40)}"
 end
 
 # (a frame scaled to a peak of 1, unless silent)

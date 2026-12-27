@@ -264,6 +264,7 @@ template <class Out> void Studio::tell(Out& o) const {
         field(",\"out\":", d.out); field(",\"thump\":", d.thump); o += ",\"pos\":"; o.whereabouts(d.pos16);
         constexpr int told = int(std::size(tabletop::Report {}.more));
         o.option(d.whose >= 0, "more", [&] { o.rows(1 + d.many, 1 + told, [&](int i) { num(i == 0 ? double(d.whose) : double(d.more[i - 1])); }); });
+        o.option(d.others > 0, "also", [&] { o.rows(d.others, tabletop::MOST_ALSO, [&](int i) { num(double(d.also[i])); }); });
         o += '}';
     }
     // a POST OFFICE there (docs/POST-OFFICE.md)

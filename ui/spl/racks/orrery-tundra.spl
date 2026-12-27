@@ -5,8 +5,8 @@
 # @about Low strings, bows trembling as the wind gets up.
 use "classics"
 
-track.select t=1
+track.select track=1
 orrery(rack("ORRERY TUNDRA"), {stack: 2, detune: 0.3, fine2: 0.07, cutoff: 620, shape: 1, chip: 2, resonance: 0.22, follow: 0.4, env_cut: 0.14, spread: 0.6, wide: 0.9, env1_delay: 0, env1_attack: 0.5, env1_decay: 2, env1_sustain: 0.6, env1_release: 0.7, env2_delay: 0, env2_attack: 0.22, env2_decay: 2, env2_sustain: 0.9, env2_release: 0.7, lfo1_rate: 11, lfo1_wave: 5, lfo1_start: 1, lfo1_depth: 0, lfo2_rate: 0.5, lfo2_wave: 5, lfo2_start: 1, lfo3_rate: 0.23, ramp1: 1.9}, [["ramp1", "lfo1_depth", 0.9], ["lfo1", "loudness", 0.7], ["lfo1", "cutoff", 0.1], ["lfo2", "lfo1_rate", 0.1], ["ramp1", "cutoff", 0.12], ["lfo2", "freq2", 0.05], ["lfo3", "cutoff", 0.1], ["voice", "pan", 0.3], ["velocity", "cutoff", 0.1], ["wheel", "lfo1_depth", 1]])
 patch.value key="gain" value=-1.61
-pattern.len value=32
-note.add notes=[{s: 0, n: 40, l: 15.7, v: 96}, {s: 0, n: 47, l: 15.7, v: 96}, {s: 0, n: 55, l: 15.7, v: 96}, {s: 0, n: 66, l: 15.7, v: 96}, {s: 16, n: 36, l: 7.7, v: 96}, {s: 16, n: 47, l: 7.7, v: 96}, {s: 16, n: 52, l: 7.7, v: 96}, {s: 16, n: 55, l: 7.7, v: 96}, {s: 24, n: 33, l: 7.7, v: 100}, {s: 24, n: 48, l: 7.7, v: 100}, {s: 24, n: 52, l: 7.7, v: 100}, {s: 24, n: 59, l: 7.7, v: 100}]
+pattern.length value=32
+note.add notes=[[0, "E2", 15.7, 96], [0, "B2", 15.7, 96], [0, "G3", 15.7, 96], [0, "F#4", 15.7, 96], [16, "C2", 7.7, 96], [16, "B2", 7.7, 96], [16, "E3", 7.7, 96], [16, "G3", 7.7, 96], [24, "A1", 7.7], [24, "C3", 7.7], [24, "E3", 7.7], [24, "B3", 7.7]]

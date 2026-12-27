@@ -17,7 +17,7 @@ end
 
 def any_line()
   return any_list(any_map({t: any_int(0, 15), d: any_int(1, 8), st: any_int(20, 40),
-        vel: any_number(0.1, 1)}))
+    vel: any_number(0.1, 1)}))
 end
 
 test "stretched, and squeezed to fill the bar"

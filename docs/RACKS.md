@@ -235,12 +235,12 @@ In SPL, omit `slots` to take the suggestions. With East already on track 2, one 
 its two oscillators.
 
 ```spl
-track.select t=1
+track.select track=1
 let pair = [{key: "mixer.g1.amt", from: 0, to: 100},
             {key: "mixer.g2.amt", from: 100, to: 0}]
 rack.instrument name="Two reeds" family="Keys" slots=[{name: "Blend", targets: pair}]
-track.knob t=1 key="Blend" value=75
-instrument.cc t=1 key="Blend" cc=73
+track.knob track=1 key="Blend" value=75
+instrument.cc track=1 key="Blend" controller=73
 auto.add track=1 param="host:Blend"
 ```
 
@@ -273,7 +273,7 @@ get a fader, an EQ, inserts and sends. *Buttons apart* is made that way. The mod
 stands in any rack; in a patch of your own it is the node `AUX OUT` (`n` 1 to 4, `amt`, L and R).
 
 - The bar shows **Out 1** to **Out 4** for the outputs with a cord in them. Choose a group, **New group** or **Main**. In a
-  script it is `track.auxOut t=1 k=0 value=1`; the song keeps it in the track's `auxOut`.
+  script it is `track.auxOut track=1 output=0 value=1`; the song keeps it in the track's `auxOut`.
 - **Main**, where each starts, is the rack's own output: nothing you patch goes silent. It is added to OUTPUT, before the
   track's filter. A group that is removed gives its outputs back to Main.
 - A cord in L alone, or in R alone, is heard in the middle.
@@ -352,7 +352,7 @@ Every rack file is a program: `ui/spl/racks/NAME.spl`. A module's word returns i
 ```
 use "cabinet-systems"
 
-track.select t=1
+track.select track=1
 let r = rack("MY CABINET")
 let c = cabinet15(r)
 patch(c.osc1.saw, c.mix.in1)

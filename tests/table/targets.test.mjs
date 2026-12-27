@@ -27,3 +27,9 @@ for (const [i, [x, y]] of spots.entries()) {
   assert(y >= 78 || x <= 146);
   for (const [a, b] of spots.slice(0, i)) assert(Math.abs(a - x) >= 44 || Math.abs(b - y) >= 44);
 }
+// Two things out of sight in one direction: neither's name lies over the other or its dot (a name stands towards the middle).
+for (const x of [30, 170, 200, 350]) {
+  const put = window.S88Table.targets(374, 470, null), NAME = 78, box = ([a, b]) => a > 187 ? [a - NAME - 22, a + 22, b] : [a - 22, a + NAME + 22, b];
+  const [p, q] = [put(x, 300, NAME), put(x, 300, NAME)].map(box);
+  assert(Math.abs(p[2] - q[2]) >= 44 || p[1] <= q[0] || q[1] <= p[0], `at ${x} one name lies over another`);
+}

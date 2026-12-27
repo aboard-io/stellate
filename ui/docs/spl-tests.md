@@ -208,7 +208,7 @@ The values depend on the name of the test and its file only, so a test has the s
 
 ```spl
 test "a square wave is heard, does not clip, and ends"
-  track.select t=2
+  track.select track=2
   let s = sound(1, [[0, "A3", 8]])
   expect s.silent is false
   expect s.peak < 1
@@ -266,7 +266,7 @@ One test with `scripts` or `presets` as its list holds for a whole folder, also 
 
 ```spl
 test "{name} is a mangle that is read" for name in scripts("mangles")
-  expect reads(script("mangles/" + name)) is none
+  expect reads(script(f"mangles/{name}")) is none
 end
 ```
 
@@ -313,18 +313,6 @@ Table: Uses of tools/spl-test.mjs
 | `--list` | Lists the tests |
 | `--json FILE` | Writes the results to a file |
 | `--seed N` | Uses the seed that a failure printed |
-
-## Errors
-
-Table: Messages of tests
-
-| Message | Cause |
-| --- | --- |
-| `TEST WITHOUT END` | The test has no `end` |
-| `A TEST GOES AT THE TOP, NOT INSIDE ANOTHER BLOCK` | The test stands in a function or a loop |
-| `TWO TESTS ARE CALLED "X"` | Two tests of the file have the same name |
-| `The test expects nothing. Say what must hold with expect` | No `expect` was reached, for instance in a loop over an empty list |
-| `EXPECT READS IS, IS NOT, NEAR ...` | The word after the value is not one of the [forms](#expectations) |
 
 ## Related topics
 

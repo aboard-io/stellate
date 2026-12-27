@@ -9,10 +9,34 @@ const A = window.S88App;
 const U = window.S88State.U;
 const P = window.S88Spl;
 
-// a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q, fx.type ...),
+// What a person calls a thing that a command calls by another word. (one that no word leads to is left without a guess)
+const MEANS = /** @type {Record<string, string>} */ (Object.assign(Object.create(null), { tempo: 'song.bpm', speed: 'song.bpm', volume: 'track.level', loudness: 'track.level', fader: 'track.level', gain: 'track.level',
+  metre: 'song.meter', meter: 'song.meter', signature: 'song.meter', panning: 'track.pan', instrument: 'preset.load', preset: 'preset.load', patch: 'preset.load', synth: 'preset.load',
+  notes: 'note.add', melody: 'phrase.put', phrase: 'phrase.put', chord: 'chord.add', chords: 'chord.add', reverb: 'insert.add', effect: 'insert.add', delay: 'insert.add', echo: 'insert.add', verse: 'section.add', chorus: 'section.add', bars: 'section.bars', record: 'transport.rec', drum: 'track.drums', drums: 'track.drums' }));
+const VERBS = /^(set|get|put|add|new|make|create|change|do|to)$/;
+/** the command one word is for: one that ends in it (level: track.level), the song's before a track's and so on */
+const forWord = (/** @type {string} */ w) => {
+  if (VERBS.test(w)) return '';
+  for (const family of ['song', 'track', 'transport', 'pattern', 'section', 'note', 'phrase', 'chord']) if (host.has(family + '.' + w)) return family + '.' + w;
+  return MEANS[w] && host.has(MEANS[w]) ? MEANS[w] : '';
+};
+/** the command that some words are for (tempo: song.bpm), or '' @param {string[]} words */
+const meant = words => words.map(w => forWord(w.toLowerCase())).reverse().find(Boolean) || '';
+/** a command for one there is not: its family's with nearly that name, what its words are for, or the nearest in letters @param {string} id */
+const instead = id => {
+  const all = C.all().map(c => c.id).filter(host.has), [family, ...rest] = id.split('.'), last = rest.join('.');
+  const ours = all.filter(x => x.startsWith(family + '.')).map(x => x.slice(family.length + 1));
+  const near = last && (ours.find(x => last.length > 2 && (x.startsWith(last) || last.startsWith(x))) || P.nearby(last, ours));
+  if (near) return family + '.' + near;
+  const put = VERBS.test(last) && ['add', 'put'].find(x => ours.includes(x)); if (put) return family + '.' + put;
+  const by = meant([family, last]); if (by) return by;
+  return ours.length ? '' : P.nearby(id, all);
+};
+// a choice by its name: VALUE="MIN" for a command that takes the choice's place in its list (chord.q ...),
 // as its control would give it (C.act: the place, or the item's own value); a name it has not got, left for the check
 /** @param {string} id @param {Record<string, any>} a */
 const named = (id, a) => {
+  if ((id === 'note.add' || id === 'notes.put') && Array.isArray(a.notes)) { const t = M.song.tracks[U.track]; return { ...a, notes: P.notesOf(a.notes, t?.mode === 3 ? (t.kit || []).map(p => p.name) : null) }; }
   if (typeof a.value !== 'string') return a;
   const times=A.durationWords.get(id);
   if (times) {
@@ -41,21 +65,38 @@ const notNumber = (id, a) => {
 /** @type {Parameters<S88SplApi['run']>[1]} */
 const host = {
   song: () => M.song,
-  suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
+  meant,
+  /** what a command is given with no name before it, and how to write it @param {string} id @param {string} said */
+  unnamed: (id, said) => {
+    const args = A.splArgs(id), one = args.find(([k]) => k === 'value') || args.find(([, type]) => !type.endsWith('?')) || args[0];
+    return one ? id + ' is given its ' + one[0] + ' by name: ' + id + ' ' + one[0] + '=' + said : id + ' takes nothing';
+  },
+  suggest: instead,
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
-  inspect: (id, keys) => (checked ||= P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([key]) => key) : null, () => A.splCommands()))(id, keys),
+  inspect: (id, keys) => (checked ||= P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([word]) => word) : null, () => A.splCommands()))(id, keys),
+  args: C.given,
   check: (id, args) => {
     if (id==='loss.set' && typeof args.key==='string') {
       const error=A.lossIssue(args.key,args.value);
       if (error) return [error];
     }
-    const values=named(id,args);
+    /** @type {any} */ let values; try { values=named(id,args); } catch (e) { return [/** @type {Error} */ (e).message]; }
     if (typeof values.value==='string' && A.durationWords.has(id)) return [A.durationError(id)];
-    const bad=C.checkArgs(id,values);
-    return bad.length ? bad : notNumber(id,values);
+    const bad=C.sayArgs(id,values);
+    if (bad.length) return bad;
+    const word=notNumber(id,values), far=word.length ? '' : C.pastRange(id,values);
+    return far ? [far] : word;
   },
   exec: (id, args, o) => C.exec(id, named(id, args), { confirmed: true, ...o }),
-  whyNot: (id, args) => C.whyNot(id, named(id,args)),
+  // (the graph first: that there is no track 9 says more than that a track must be chosen)
+  whyNot: (id, args) => {
+    const a=named(id,args), far=C.outOfReach(id,a) || C.whyNot(id,a);
+    if (far) return far;
+    const choices=typeof a.value==='string' && C.argsOf(id,a).find(x=>x.name==='value')?.choices;
+    if (!choices || !choices.length) return '';
+    const labels=choices.map((/** @type {any} */ x)=>String(x?.label ?? x)), hint=P.nearby(a.value,labels);
+    return 'value is '+JSON.stringify(a.value)+'. '+(hint ? 'Did you mean '+JSON.stringify(hint)+'?' : 'It is one of '+labels.slice(0,12).join(', ')+(labels.length>12 ? ' and '+(labels.length-12)+' more' : ''));
+  },
   // where the machine is: what a script may ask of the screen (the chosen track, its pattern, the page, the operator)
   here: () => { return { values:{},
     get notes() { return C.front().notes; },
@@ -72,6 +113,7 @@ const host = {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
     },
     get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op }; },
+  libs: async () => Object.keys(JSON.parse(await window.S88L.fetchText('docs/libraries.json') || '{}')),
   lib: async name => {
     // Import a factory effect as a function, retaining the original block for editing.
     // Restrict the generated identifier to factory filenames we actually ship.
@@ -90,7 +132,7 @@ A.splHost = host; // (the headless scripts' spl lines: src/machine/main.cpp)
 // section, but never attach an entire song generator to one of its moves.
 A.transitionScript = p => {
   if (!p.ok || !p.prog?.length) return false;
-  const last = p.prog[p.prog.length-1], k = last.args?.k;
+  const last = p.prog[p.prog.length-1], k = last.args?.section;
   return last.id === 'section.transition' && !!last.args.steps && k?.here && k.path.join('.') === 'section' &&
     !p.prog.slice(0,-1).some(s => s.cmd) && !Object.values(p.defs || {}).some(d => d.cmd);
 };
@@ -1238,7 +1280,7 @@ function backdropSource(scene) {
     ' font='+JSON.stringify(scene.font)+' look='+JSON.stringify(scene.look)+
     ' seed='+seed+' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
   const icon=A.vid.backdrops.find(p=>p.hint===gen)?.icon || 'pVid';
-  return iconLine(icon)+'\nvid.backdrop name='+JSON.stringify(name)+' gen="'+gen+'" seed='+seed+
+  return iconLine(icon)+'\nvid.backdrop name='+JSON.stringify(name)+' generator="'+gen+'" seed='+seed+
     ' speed='+speed+' knobs=['+knobs.join(', ')+']\n';
 }
 /** @type {ReturnType<typeof savedBackdrop>} */
@@ -1413,7 +1455,7 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
   const id=p.startsWith('wipes/') ? parseInt(p.slice(6),10) : -1;
   const family=A.splWipes[id];
   const installed=installedPixel(p), backdrop=savedBackdrop(p), patch=installed || backdrop?.picture;
-  const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition k=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
+  const source = p.startsWith('macros/') ? A.macroSource(p.slice(7)) : patch ? channelSource(patch) : backdrop ? backdropSource(backdrop.scene) : saved?.src || (tr?.source && A.transitionScript(P.parse(tr.source)) ? tr.source : '') || (tr?.steps ? 'section.transition section=here.section mode=' + JSON.stringify(tr.title || 'MOVE') + ' steps=[\n' +
     tr.steps.map(s => '  {op: ' + JSON.stringify(s.op) + ', parts: ' + Number(s.parts) + '}').join(',\n') + '\n]\n' : family ? window.S88L.fetchText('wipes/'+family+'.json') : dataKind(p) ? window.S88L.fetchText(p + '.json') : window.S88L.fetchText('spl/' + p + '.spl')); // (a ROM wipe, a transition, a backdrop is data, ui/wipes and the rest: Script shows it as the script that does it)
   return Promise.resolve(source).then(src => {
     if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
@@ -1519,13 +1561,14 @@ A.splTopics=()=>{
   return [...commandTopics.values()].filter(t=>t.count);
 };
 
+// What a script gives a command: [word, type], the words of ui/os/core/arg-words.js.
 // A value command can take value= even when its registry entry only
 // declares the arguments used to locate the control.
 A.splArgs=id=>{
   const spec=C.get(id), args={...spec?.args};
   if (spec?.value && !args.value) args.value='num';
   else if (spec?.prompt && !args.value) args.value='str';
-  return Object.entries(args).filter(([,type])=>!type.startsWith('fn'));
+  return Object.entries(args).filter(([,type])=>!type.startsWith('fn')).map(([key,type])=>[C.wordOf(id,key),type]);
 };
 A.splTemplate=(id,include=[])=>id+A.splArgs(id).filter(([key,type])=>!type.endsWith('?') || include.includes(key)).map(([name,type])=>{
   const first=type.replace(/\?$/,'').split('|')[0];
@@ -1627,8 +1670,8 @@ function channelSource(target) {
   const {program,ch,settings}=target;
   const graph=A.designText(program).replace(/^design\.rename .*\n/m,'');
   const used=new Set((program.px||[]).filter(q=>q[0]===1 && q[4]>=8 && q[4]<16).map(q=>q[4]-8));
-  const knobs=[...used].sort((a,b)=>a-b).map(j=>'vid.knob ch='+ch+' j='+j+' value='+settings[j]);
-  const src=graph+'vid.sel ch='+ch+'\ndesign.use\n'+knobs.join('\n')+'\n';
+  const knobs=[...used].sort((a,b)=>a-b).map(j=>'vid.knob layer='+ch+' knob='+j+' value='+settings[j]);
+  const src=graph+'vid.sel layer='+ch+'\ndesign.use\n'+knobs.join('\n')+'\n';
   return src.length<=20000 && readPixel(src) ? src : '';
 }
 /** @param {InstalledPixel} target @param {number} [sceneIndex] */
@@ -1729,7 +1772,7 @@ function readPixel(src) {
   if (!parsed.ok || !list || parsed.uses?.length || Object.keys(parsed.defs||{}).length) return null;
   if (list.length===1 && list[0].id==='vid.title') {
     try {
-      const a=window.S88Pix.literalArgs(list[0].args), card=A.vid.titleCard(M.song,a);
+      const a=C.argsIn('vid.title',window.S88Pix.literalArgs(list[0].args)), card=A.vid.titleCard(M.song,a);
       if (typeof card==='string') return null;
       return {ch:0,backdrop:'WORDS',title:card.text,seed:card.seed,program:{kind:'BACKDROP',name:'TITLE'},
         knobs:{...a.knobs,8:card.speed,9:A.vid.FONTS.indexOf(card.font),10:A.vid.LOOKS.indexOf(card.look)}};
@@ -1738,7 +1781,7 @@ function readPixel(src) {
   if (list.length===1 && list[0].id==='vid.backdrop') {
     const X=window.S88Pix;
     try {
-      const a=X.literalArgs(list[0].args);
+      const a=C.argsIn('vid.backdrop',X.literalArgs(list[0].args));
       if (X.backdropError(a)) return null;
       return {ch:0,backdrop:a.gen,seed:a.seed??1,program:{kind:'BACKDROP',name:a.name},knobs:{...a.knobs,8:a.speed}};
     } catch { return null; }
@@ -1748,7 +1791,7 @@ function readPixel(src) {
   const args=[];
   for (const s of list) {
     let a;
-    try { a=window.S88Pix.literalArgs(s.args); } catch { return null; }
+    try { a=C.argsIn(s.id,window.S88Pix.literalArgs(s.args)); } catch { return null; }
     if (host.check(s.id,a).length) return null;
     args.push(a);
   }

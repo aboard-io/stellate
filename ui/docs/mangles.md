@@ -140,23 +140,23 @@ def plain()
   song.scale value="MINOR"
   sequence(0, [["i", "MIN"], ["VI", "MAJ"], ["III", "MAJ"], ["VII", "MAJ"]])
   setup(1, 1, "LINE", 72, [20, 0, 12])
-  phrase.put t=1 bar=1 bars=1 text="a2@4 e3@2 a2@2 c3@4 b2@4"
+  phrase.put track=1 bar=1 bars=1 text="a2@4 e3@2 a2@2 c3@4 b2@4"
   setup(2, 0, "CHORDS", 66, [15, 0, 25])
-  phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4]@8 [g3,b3,d4]@8"
+  phrase.put track=2 bar=1 bars=1 text="[a3,c4,e4]@8 [g3,b3,d4]@8"
   drums(0, "DRUMS", "Club kit", 66, [0, 0, 8])
   beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 100, 72, 116, 0)
 end
 def put(t, kind, settings)
   plain()
-  track.select t=t
+  track.select track=t
   mangle.add type=kind
   let i = len(song.tracks[t].patterns[0].mangles) - 1
   for k in keys(settings)
-    mangle.param i=i k=k value=settings[k]
+    mangle.param slot=i setting=k value=settings[k]
   end
-  for other in range(3)
+  for other in 0..3
     if other != t
-      track.level t=other value=other == 0 ? 40 : 0
+      track.level track=other value=other == 0 ? 40 : 0
     end
   end
   say song.tracks[t].patterns[0].mangles[i]
@@ -245,17 +245,17 @@ let e3 = slider("e3", "Bell hits in 10", 0, 10, 3)
 use "euclid"
 song.init
 plain()
-track.level t=1 value=0
-track.level t=2 value=0
+track.level track=1 value=0
+track.level track=2 value=0
 drums(0, "THREE WHEELS", "Rhythm box kit", 80, [0, 0, 20])
 pattern.clear
 let wheels = [[e1.value, 16, 36], [e2.value, 12, 42], [e3.value, 10, 41]]
 for w in wheels as i
   mangle.add type="EUCLID"
-  mangle.param i=i k="steps" value=w[1]
-  mangle.param i=i k="hits" value=w[0]
-  mangle.param i=i k="note" value=[0, 6, 5][i]
-  say str(w[0]) + " in " + w[1] + ": " + picture(w[1], w[0], 0)
+  mangle.param slot=i setting="steps" value=w[1]
+  mangle.param slot=i setting="hits" value=w[0]
+  mangle.param slot=i setting="note" value=[0, 6, 5][i]
+  say f"{w[0]} in {w[1]}: {picture(w[1], w[0], 0)}"
 end
 ```
 
@@ -271,21 +271,21 @@ let drop = slider("drop", "Drop some at the end", 0, 100, 25)
 ```spl
 song.init
 plain()
-track.level t=1 value=0
-track.select t=2
+track.level track=1 value=0
+track.select track=2
 mangle.add type="ARP"
-mangle.param i=0 k="oct" value=2
+mangle.param slot=0 setting="oct" value=2
 mangle.add type="ECHO"
-mangle.param i=1 k="time" value=3
-mangle.param i=1 k="repeats" value=3
-mangle.param i=1 k="pitch" value=12
+mangle.param slot=1 setting="time" value=3
+mangle.param slot=1 setting="repeats" value=3
+mangle.param slot=1 setting="pitch" value=12
 if order.value
-  mangle.left i=1
+  mangle.left slot=1
 end
 mangle.add type="THIN"
-mangle.param i=2 k="chance" value=drop.value
+mangle.param slot=2 setting="chance" value=drop.value
 for m in song.tracks[2].patterns[0].mangles as i
-  say str(i + 1) + ". " + m.type
+  say f"{i + 1}. {m.type}"
 end
 ```
 
@@ -296,12 +296,12 @@ FOLLOW moves a line to the chord that plays. This line lasts one bar and was wri
 ```spl
 song.init
 put(1, "FOLLOW", {how: 0})
-section.bars k=0 bars=4
-track.level t=2 value=60
-track.select t=2
+section.bars section=0 bars=4
+track.level track=2 value=60
+track.select track=2
 pattern.clear
 mangle.add type="PROGRESSION"
-mangle.param i=0 k="style" value=2
+mangle.param slot=0 setting="style" value=2
 ```
 
 ### Writing a mangle
@@ -319,8 +319,8 @@ let how_late = slider("how_late", "How late, in steps", 0, 8, 1)
 ```spl
 song.init
 plain()
-track.level t=2 value=0
-track.select t=1
+track.level track=2 value=0
+track.select track=1
 mangle STRAY
   about "SOME NOTES GO UP THE SCALE AND COME LATE"
   knob OFTEN = 50
@@ -333,7 +333,7 @@ end
 let s = copy(song)
 s.tracks[1].patterns[0].mangles = [{type: "USER", on: 1, prog: len(s.micro) - 1, p: {k1: how_often.value, k2: how_far.value, k3: how_late.value}}]
 song.put value=s
-say "The song carries " + len(song.micro) + " program, " + song.micro[0].name + "."
+say f"The song carries {len(song.micro)} program, {song.micro[0].name}."
 ```
 
 The song carries the program with it. [Mangles in SPL](spl-mangles.md) describes the language in full.

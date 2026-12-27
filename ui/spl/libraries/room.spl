@@ -92,7 +92,7 @@ def accents(n)
 end
 
 # The pattern differs from where the step began in at least N steps (a note, a rest, a slide or an accent)
-def changed(n)
+def steps_changed(n)
   return {changed: n}
 end
 
@@ -243,7 +243,7 @@ def slowly(value)
   return {do: "glide", value: value}
 end
 # done when track T's fader is between LO and HI
-def between(t, lo, hi)
+def level_between(t, lo, hi)
   return {level: [t, lo, hi]}
 end
 # done when track T sits under track REF: its fader LO to HI below REF's
@@ -459,7 +459,7 @@ def arrange(order)
   return {do: "arrange", order: order, ms: 3500}
 end
 # what the order must be: rules, all of them
-def starts(name)
+def first(name)
   return {first: name}
 end
 def opens(names)
@@ -582,4 +582,3 @@ end
 def haspitches(n)
   return {pitches: n}
 end
-

@@ -22,16 +22,16 @@ let left = []
 for chord in chords
   let shape = shapes[randint(0, 5)]
   for k in shape
-    push(right, chord.tune[k] + "@2")
+    push(right, f"{chord.tune[k]}@2")
   end
-  push(left, chord.low + "@4 " + chord.two + "@4? " + chord.two + "@4?")
+  push(left, f"{chord.low}@4 {chord.two}@4? {chord.two}@4?")
 end
 # the last bar is not thrown: a waltz should end
 push(right, "c5@8 -@4")
 push(left, "c3@4 [e3,g3]@4? -@4")
 
 let example = {
-name: "A waltz by dice",
+  name: "A waltz by dice",
   said: "Musikalisches Würfelspiel, musical dice game",
   kind: "musical dice game",
   place: "Germany and Austria",

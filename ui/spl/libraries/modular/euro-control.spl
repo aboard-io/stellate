@@ -30,25 +30,25 @@ def slopes(r, name)
   let j = {}
   for k in [1, 2]
     let q = str(k)
-    let n = " " + q
-    let g = gatein(m, "t" + q, "TRIG" + n)
-    let c = node(m, "c" + q, "CONTROL", {in: "TIME CV" + n}, {}, {})
-    let up = octaves(m, "u" + q, c)
-    let f = node(m, "f" + q, "FUNC", {}, {out: "OUT" + n}, {mode: "MODE" + n})
+    let n = f" {q}"
+    let g = gatein(m, f"t{q}", f"TRIG{n}")
+    let c = node(m, f"c{q}", "CONTROL", {in: f"TIME CV{n}"}, {}, {})
+    let up = octaves(m, f"u{q}", c)
+    let f = node(m, f"f{q}", "FUNC", {}, {out: f"OUT{n}"}, {mode: f"MODE{n}"})
     dialed(f, "mode", 0, "ONCE/CYCLE/HOLD", 0, 2)
     let ports = [1, 2]
     for w in ["RISE", "FALL"] as i
       let v = pot(m, lower(w) + q, w + n, [[5, 400], [80, 900]][k - 1][i], "ms", 1, 10000)
       design.dial id=v name="v" unit="ms" low=1 high=10000 kind="knob"
-      let s = node(m, lower(w) + "s" + q, "Cx", {}, {}, {})
+      let s = node(m, f"{lower(w)}s{q}", "Cx", {}, {}, {})
       set(s, "b", 0.001)
       wire(v, s, 0)
-      wire(two(m, lower(w) + "x" + q, "Cx", s, up), f, ports[i])
+      wire(two(m, f"{lower(w)}x{q}", "Cx", s, up), f, ports[i])
     end
     wire(g, f, 0)
-    j["trig" + q] = jack(g, 0)
-    j["time" + q] = jack(c, 0)
-    j["out" + q] = jack(f, 0)
+    j[f"trig{q}"] = jack(g, 0)
+    j[f"time{q}"] = jack(c, 0)
+    j[f"out{q}"] = jack(f, 0)
   end
   return j
 end
@@ -118,10 +118,10 @@ def samplehold(r, name)
   let m = unit(r, name, "RANDOM", 20, 20, 20, "")
   let j = {}
   for k in ["1", "2"]
-    let h = node(m, "h" + k, "SH", {in: "IN " + k, trig: "TRIG " + k}, {out: "OUT " + k}, {})
-    j["in" + k] = jack(h, 0)
-    j["trig" + k] = jack(h, 1)
-    j["out" + k] = jack(h, 0)
+    let h = node(m, f"h{k}", "SH", {in: f"IN {k}", trig: f"TRIG {k}"}, {out: f"OUT {k}"}, {})
+    j[f"in{k}"] = jack(h, 0)
+    j[f"trig{k}"] = jack(h, 1)
+    j[f"out{k}"] = jack(h, 0)
   end
   return j
 end
@@ -147,13 +147,13 @@ def offsets(r, name)
   let m = unit(r, name, "UTILITY", 20, 25, 25, "")
   let j = {}
   for k in ["1", "2", "3"]
-    let a = att(m, "a" + k, "IN " + k, "AMOUNT " + k, 1)
-    let f = pot(m, "f" + k, "OFFSET " + k, 0, "%", -100, 100)
-    let o = node(m, "o" + k, "ADD", {}, {out: "OUT " + k}, {})
+    let a = att(m, f"a{k}", f"IN {k}", f"AMOUNT {k}", 1)
+    let f = pot(m, f"f{k}", f"OFFSET {k}", 0, "%", -100, 100)
+    let o = node(m, f"o{k}", "ADD", {}, {out: f"OUT {k}"}, {})
     wire(a, o, 0)
     wire(f, o, 1)
-    j["in" + k] = jack(a, 0)
-    j["out" + k] = jack(o, 0)
+    j[f"in{k}"] = jack(a, 0)
+    j[f"out{k}"] = jack(o, 0)
   end
   return j
 end
@@ -169,9 +169,9 @@ def glide(r, name)
   wire(i, s, 0)
   for q in ["UP", "DOWN"] as k
     let v = pot(m, lower(q), q, 0.08, "s", 0.001, 10)
-    let c = node(m, "c" + str(k), "CONTROL", {in: q + " CV"}, {}, {})
-    wire(two(m, "x" + str(k), "Cx", v, octaves(m, "o" + str(k), c)), s, k + 1)
-    j[lower(q) + "cv"] = jack(c, 0)
+    let c = node(m, f"c{k}", "CONTROL", {in: f"{q} CV"}, {}, {})
+    wire(two(m, f"x{k}", "Cx", v, octaves(m, f"o{k}", c)), s, k + 1)
+    j[f"{lower(q)}cv"] = jack(c, 0)
   end
   let d = formula(m, "d", "abs(A - B)", {})
   wire(i, d, 0)

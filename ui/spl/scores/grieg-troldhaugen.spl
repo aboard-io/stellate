@@ -302,33 +302,33 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # BARS 1-8
-  {scene: "s2", bars: 8}, # BARS 9-16
-  {scene: "s3", bars: 8}, # BARS 17-24
-  {scene: "s4", bars: 8}, # BARS 25-32
-  {scene: "s5", bars: 8}, # BARS 33-40
-  {scene: "s6", bars: 8}, # BARS 41-48
-  {scene: "s7", bars: 7}, # BARS 49-55
-  {scene: "s8", bars: 4}, # BARS 56-63
-  {scene: "s9", bars: 4}, # BARS 64-71
-  {scene: "s10", bars: 4}, # BARS 72-79
-  {scene: "s11", bars: 4}, # BARS 80-87
-  {scene: "s12", bars: 4}, # BARS 88-95
-  {scene: "s13", bars: 4}, # BARS 96-103
-  {scene: "s14", bars: 4}, # BARS 104-111
-  {scene: "s11", bars: 4}, # BARS 80-87
-  {scene: "s12", bars: 4}, # BARS 88-95
-  {scene: "s13", bars: 4}, # BARS 96-103
-  {scene: "s15", bars: 5}, # BARS 136-143
-  {scene: "s16", bars: 8}, # BARS 144-151
-  {scene: "s17", bars: 8}, # BARS 152-159
-  {scene: "s18", bars: 8}, # BARS 160-167
-  {scene: "s19", bars: 8}, # BARS 168-175
-  {scene: "s20", bars: 8}, # BARS 176-183
-  {scene: "s21", bars: 8}, # BARS 184-191
-  {scene: "s22", bars: 8}, # BARS 192-199
-  {scene: "s23", bars: 8}, # BARS 200-207
-  {scene: "s24", bars: 6}, # BARS 208-213
+  {scene: "s1", bars: 8},  # BARS 1-8
+  {scene: "s2", bars: 8},  # BARS 9-16
+  {scene: "s3", bars: 8},  # BARS 17-24
+  {scene: "s4", bars: 8},  # BARS 25-32
+  {scene: "s5", bars: 8},  # BARS 33-40
+  {scene: "s6", bars: 8},  # BARS 41-48
+  {scene: "s7", bars: 7},  # BARS 49-55
+  {scene: "s8", bars: 4},  # BARS 56-63
+  {scene: "s9", bars: 4},  # BARS 64-71
+  {scene: "s10", bars: 4},  # BARS 72-79
+  {scene: "s11", bars: 4},  # BARS 80-87
+  {scene: "s12", bars: 4},  # BARS 88-95
+  {scene: "s13", bars: 4},  # BARS 96-103
+  {scene: "s14", bars: 4},  # BARS 104-111
+  {scene: "s11", bars: 4},  # BARS 80-87
+  {scene: "s12", bars: 4},  # BARS 88-95
+  {scene: "s13", bars: 4},  # BARS 96-103
+  {scene: "s15", bars: 5},  # BARS 136-143
+  {scene: "s16", bars: 8},  # BARS 144-151
+  {scene: "s17", bars: 8},  # BARS 152-159
+  {scene: "s18", bars: 8},  # BARS 160-167
+  {scene: "s19", bars: 8},  # BARS 168-175
+  {scene: "s20", bars: 8},  # BARS 176-183
+  {scene: "s21", bars: 8},  # BARS 184-191
+  {scene: "s22", bars: 8},  # BARS 192-199
+  {scene: "s23", bars: 8},  # BARS 200-207
+  {scene: "s24", bars: 6},  # BARS 208-213
 ]
 
 # ---- 1 RIGHT HAND

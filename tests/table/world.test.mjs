@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { start, change, table, rms, db, peak, SR } from './harness.mjs';
+import { start, change, table, rms, db, peak, SR, T } from './harness.mjs';
 const told = (e, slot) => e.status().tabletop.things[slot].slice(3);
 
 test('a belt: what is switched off is turned by what is on, and stops when the belt is off', async () => {
@@ -29,6 +29,11 @@ test('a knock comes through the wood, and not through a cloth', async () => {
 test('what rolls is stopped by what stands in its way, and is the same twice', async () => {
   const go = async () => { const e = await start(table([['ball', 0, 0, { BAT: 100, PUSH: 70 }], ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }], ['fan', 70, 0, { SPEED: 0 }]], [[0, 0, 0, 0]], { bars: 16 })); e.render(9); return e.status().tabletop.loose; };
   const a = await go(), b = await go(); assert.deepEqual(a, b); assert.equal(a.length, 1); const [, x, y] = a[0]; assert(Math.hypot(x - 70, y) > 11, 'not inside it: ' + [x, y]); assert(Math.abs(x) < 1000);
+});
+test('every instrument tells its picture the many small things it has, however many stand there', async () => {
+  const e = await start(table([['marimba', 0, 0], ['clavinet', 200, 0], ['snare', -200, 0], ['out', 0, 200]], [[0, 0, 3, 0]], { chosen: 1 }), { note: 64 }); e.render(0.3);
+  const s = e.status().tabletop, down = Array.from(T.more(s, 1) || []).flatMap((v, i) => (v & 64 ? [29 + i] : []));
+  assert.deepEqual(down, [64]); assert.equal(T.more(s, 0).length >= 37, true); assert.equal(T.more(s, 2)?.length >= 20, true); assert.equal(T.more(s, 3), null);
 });
 test('water, a delayed impulse and contact with the four shapes', () => {
   mkdirSync('build', { recursive: true });

@@ -102,7 +102,7 @@ part(i, "h", "hamer", {}, [])
 part(i, "s", "string.wave", {}, [])
 excite(i, "h", "missing")
 control(i, "TOOLONGNAME", "tip", 0.5, [move("s", "loss", 0, 1, "exp")])
-design.instrument inst=i
+design.instrument instrument=i
 `, { rootDir: ROOT });
   assert(!badInst.ok);
   const codes = new Set(badInst.errors.map(e => e.code));
@@ -167,7 +167,7 @@ await T('verifier: passes real shipped effect, instrument, studio, and genre roo
 
 await T('effects: oversample blocks, and states and lines of a function, a repeat and a faster block', async () => {
   const body = src => 'effect X\n' + src + '\nend\n';
-  const good = parse(body('def comb(x, hz)\n  line loop = 0.03\n  state low = 0\n  low = low + 0.5 * (tapSamples(loop, sr / hz) - low)\n  write(loop, x + low * 0.8)\n  return low\nend\nlet s = 0\nrepeat 3 as i\n  state e = 0\n  e = e + 0.1 * (left - e)\n  s = s + comb(e, 200 * (i + 1))\nend\noversample 4\n  state d = 0\n  d = saturate(s * 3 + d * 0.1)\n  left = d\nend'));
+  const good = parse(body('def comb(x, hz)\n  line loop = 0.03\n  state low = 0\n  low = low + 0.5 * (tapSamples(loop, sr / hz) - low)\n  write(loop, x + low * 0.8)\n  return low\nend\nlet s = 0\nfor i in 0..3\n  state e = 0\n  e = e + 0.1 * (left - e)\n  s = s + comb(e, 200 * (i + 1))\nend\noversample 4\n  state d = 0\n  d = saturate(s * 3 + d * 0.1)\n  left = d\nend'));
   assert.deepStrictEqual(good.diagnostics, []);
   const block = good.ast.body[0].body.find(s => s.kind === 'OversampleStmt');
   assert.strictEqual(block.rate, 4);

@@ -58,9 +58,10 @@ Returns: a list of 18 strings.
 > **Note:** The place in this list is the value of the command `chord.q`.
 
 ```spl alone
+prog.write text="C Am F G"
 use "theory-tables"
 say chord_qualities()
-chord.q i=0 p=0 value=index(chord_qualities(), "MAJ7")
+chord.q chord=0 progression=0 value=index(chord_qualities(), "MAJ7")
 say song.progs[0].chords[0].q
 ```
 

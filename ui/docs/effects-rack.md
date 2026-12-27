@@ -172,31 +172,31 @@ use "widgets"
 def play_on_track(t, what, bar_, bars_)
   if what == "drums"
     drums(t, "DRUMS", "Acoustic kit, sampled", 78, [0, 0, 0])
-    pattern.len value=bars_ * 16
+    pattern.length value=bars_ * 16
     note.add notes=drum_grid({K: "x.....x.x.......", S: "....x..x.x..x...", H: "x.x.x.x.x.x.x.x."}, {X: 120, x: 104, hat: 74}, bar_ * 16)
   end
   if what == "line"
     setup(t, 1, "LINE", 72, [0, 0, 0])
-    preset.load for="patch" name="Fat saw bass" t=t
-    pattern.len value=bars_ * 16
+    preset.load for="patch" name="Fat saw bass" track=t
+    pattern.length value=bars_ * 16
     for n in [48, 48, 60, 55, 51, 55, 58, 60] as i
-      note.add notes=[{s: bar_ * 16 + i * 2, n: n, l: 2, v: 100}]
+      note.add notes=[[bar_ * 16 + i * 2, n, 2]]
     end
   end
   if what == "chords"
     setup(t, 0, "CHORDS", 72, [0, 0, 0])
-    preset.load for="patch" name="Poly synth" t=t
-    pattern.len value=bars_ * 16
+    preset.load for="patch" name="Poly synth" track=t
+    pattern.length value=bars_ * 16
     for n in [48, 60, 63, 67, 70]
-      note.add notes=[{s: bar_ * 16, n: n, l: 15, v: 88}]
+      note.add notes=[[bar_ * 16, n, 15, 88]]
     end
   end
   if what == "stab"
     setup(t, 0, "STAB", 76, [0, 0, 0])
-    preset.load for="patch" name="Synth pluck" t=t
-    pattern.len value=bars_ * 16
+    preset.load for="patch" name="Synth pluck" track=t
+    pattern.length value=bars_ * 16
     for n in [60, 63, 67, 72]
-      note.add notes=[{s: bar_ * 16, n: n, l: 1, v: 112}]
+      note.add notes=[[bar_ * 16, n, 1, 112]]
     end
   end
 end
@@ -206,9 +206,9 @@ def in_a_row(what, kinds)
   play_on_track(0, what, 0, bars_)
   for kind in kinds as i
     play_on_track(i + 1, what, i + 1, bars_)
-    insert.add t=i + 1 type=kind
+    insert.add track=i + 1 type=kind
   end
-  section.bars k=0 bars=bars_
+  section.bars section=0 bars=bars_
   say "Plain, then " + join(kinds, ", ")
 end
 # some settings are a choice from a short list: how many there are in each (0: a number from 0 to 100)
@@ -248,13 +248,13 @@ end
 def alone(what, kind, a, b, c, d, mix)
   song.bpm value=108
   play_on_track(1, what, 0, 1)
-  insert.add t=1 type=kind
+  insert.add track=1 type=kind
   let many = choices_of(kind)
   for v in [a, b, c, d] as k
-    insert.param t=1 slot=0 k=k value=many[k] > 0 ? round(v / 100 * (many[k] - 1)) : v
+    insert.param track=1 slot=0 setting=k value=many[k] > 0 ? round(v / 100 * (many[k] - 1)) : v
   end
-  insert.mix t=1 slot=0 value=mix
-  say kind + ": " + join(song.tracks[1].inserts[0].p, ", ") + ", mix " + mix
+  insert.mix track=1 slot=0 value=mix
+  say f"{kind}: " + join(song.tracks[1].inserts[0].p, ", ") + f", mix {mix}"
 end
 ```
 
@@ -658,19 +658,19 @@ if mouth.value == 0
   play_on_track(0, "drums", 0, 1)
 else
   singer(6, "SINGER", 1, 80, 0, [0, 0, 0])
-  pattern.len value=32
+  pattern.length value=32
   sing(line([[0, 60, 4], [4, 60, 4], [8, 63, 6], [14, 62, 2], [16, 60, 12]], 104), "sing it through a wire")
 end
 setup(3, 0, "CHORDS", 84, [0, 0, 30])
-preset.load for="patch" name="Poly synth" t=3
-pattern.len value=32
-note.add notes=[{s: 0, n: 48, l: 16, v: 100}, {s: 0, n: 60, l: 16, v: 90}, {s: 0, n: 63, l: 16, v: 90}, {s: 0, n: 67, l: 16, v: 90}, {s: 0, n: 72, l: 16, v: 90}, {s: 16, n: 44, l: 16, v: 100}, {s: 16, n: 56, l: 16, v: 90}, {s: 16, n: 60, l: 16, v: 90}, {s: 16, n: 63, l: 16, v: 90}, {s: 16, n: 68, l: 16, v: 90}]
-insert.add t=3 type="VOCODER"
-insert.key t=3 slot=0 value=mouth.value == 0 ? 1 : 7
-insert.param t=3 slot=0 k=0 value=hold_.value
-insert.param t=3 slot=0 k=1 value=teeth.value
+preset.load for="patch" name="Poly synth" track=3
+pattern.length value=32
+note.add notes=[[0, "C3", 16], [0, "C4", 16, 90], [0, "D#4", 16, 90], [0, "G4", 16, 90], [0, "C5", 16, 90], [16, "G#2", 16], [16, "G#3", 16, 90], [16, "C4", 16, 90], [16, "D#4", 16, 90], [16, "G#4", 16, 90]]
+insert.add track=3 type="VOCODER"
+insert.key track=3 slot=0 value=mouth.value == 0 ? 1 : 7
+insert.param track=3 slot=0 setting=0 value=hold_.value
+insert.param track=3 slot=0 setting=1 value=teeth.value
 if mouth.value == 1
-  track.level t=6 value=20
+  track.level track=6 value=20
 end
 ```
 
@@ -689,12 +689,12 @@ song.bpm value=108
 play_on_track(1, "drums", 0, 1)
 let chain = turn_round.value ? ["PLATE", "FUZZ", "COMPRESSOR"] : ["FUZZ", "COMPRESSOR", "PLATE"]
 for kind in chain as i
-  insert.add t=1 type=kind
+  insert.add track=1 type=kind
   if kind == "FUZZ"
-    insert.param t=1 slot=i k=0 value=grit_.value
+    insert.param track=1 slot=i setting=0 value=grit_.value
   end
   if kind == "PLATE"
-    insert.mix t=1 slot=i value=45
+    insert.mix track=1 slot=i value=45
   end
 end
 say join(chain, ", then ")
@@ -705,10 +705,10 @@ say join(chain, ", then ")
 The cell loads one of the effects of the shelf **Effects** into the first place of a track. [The presets library](ref/lib-presets.md) and [the Library](library.md) describe others.
 
 ```spl alone
-track.select t=2
-insert.add t=2 type="TRANCE GATE"
-preset.load for="insert" name="Gallop gate" t=2 slot=0
-say song.tracks[2].inserts[0].type + " with a preset"
+track.select track=2
+insert.add track=2 type="TRANCE GATE"
+preset.load for="insert" name="Gallop gate" track=2 slot=0
+say f"{song.tracks[2].inserts[0].type} with a preset"
 ```
 
 Table: Commands for inserts

@@ -275,7 +275,7 @@ Returns: 1 for the pads 3 and 4, and 0 for the others.
 
 ```spl alone
 use "presets"
-say map(range(8), hat_choke)
+say map(0..8, hat_choke)
 ```
 
 ```result
@@ -501,7 +501,7 @@ Returns: a list of notes at the velocity 100, 80 for the closed hat and 120 for 
 
 ```spl alone
 use "presets"
-track.select t=0
+track.select track=0
 note.add notes=lanes({K: "x...x...x...x...", H: "..x...x...x...X."})
 ```
 
@@ -529,7 +529,7 @@ Returns: a list of notes.
 
 ```spl alone
 use "presets"
-track.select t=1
+track.select track=1
 note.add notes=bass_line([[0, 0], [4, 12, 2, 1, 1], [8, 7, 4]])
 ```
 

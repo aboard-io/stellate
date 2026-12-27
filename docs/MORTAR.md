@@ -125,9 +125,12 @@ rate and back is most of that, and the low note is about 50. It is priced at 400
 A long, falling 808 is a kick by every sign it goes by, so it strikes the note, and so do half of the bass notes that were
 tried. Put MORTAR on the kit, before a bass joins.
 
-Round four was heard blind by one listener, and the faults it named are mended here (Punch rattled). This round has not been heard.
-Behind the band, Open the room, Dry the room and Tight machine have gentler settings since, set by measurement. Trap low end and
-Boom bap are close on the room kit. Crunch at 80% still lifts the top of quiet sounds by 3 dB: that is its character.
+It was heard blind in round three of the effects ([README](round-3/README.md)): dry 7.5 and 8.5, the presets 7 to 9, but for Rumble under
+techno (6.5) and Blown speaker (4, as it is meant). Rumble has since a longer ring (0.8 s), Tape for Clip, less drive and lighter glue, set
+by measurement: that has not been heard. Crunch at 80% still lifts the top of quiet sounds by 3 dB: that is its character.
+
+On the page: the upper picture has marks at 0, -12 and -24 dB against the loudest of what came in, the lower at 100% of the kick, and Glue
+says in dB what it takes. In key, Note says both notes, the one asked for and the one that sounds: G1 → D1.
 There is no Mac plug-in of it yet.
 
 The engine in `ui/` has to be built again before the page can sound it.

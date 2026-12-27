@@ -10,7 +10,7 @@ use "theory-tables"
 
 # a key number from a number or a name: 60 or "C4"
 def note_number(x)
-  if type(x) == "string"
+  if type(x) == "str"
     return pitch(x)
   end
   return x
@@ -34,7 +34,7 @@ def scale(name)
     if notes != none
       return notes
     end
-    fail "Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check " + str(name)
+    fail f"Choose a scale the machine knows, such as MAJOR, MINOR or DORIAN. Check {name}"
   end
   return all[k]
 end
@@ -54,7 +54,7 @@ end
 # COUNT notes of the scale going up from ROOT
 def scale_run(root, name, count)
   let out = []
-  for d in range(count)
+  for d in 0..count
     push(out, degree(root, name, d))
   end
   return out
@@ -73,7 +73,7 @@ end
 # the nearest key to P in the scale on ROOT, the lower one when two are as near
 def snap(p, root, name)
   let k = note_number(p)
-  for d in range(12)
+  for d in 0..12
     if in_scale(k - d, root, name)
       return k - d
     end
@@ -93,7 +93,7 @@ def chord_tones(quality)
     if notes != none
       return notes
     end
-    fail "Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check " + str(quality)
+    fail f"Choose a chord quality the machine knows, such as MAJ, MIN or 7. Check {quality}"
   end
   return all[k]
 end
@@ -124,7 +124,7 @@ def pitch_class(name)
   let w = lower(trim(name))
   let n = index("c d ef g a b", slice(w, 0, 1))
   if len(w) == 0 or n < 0
-    fail "Start with A to G, as in C or F#. Check " + str(name)
+    fail f"Start with A to G, as in C or F#. Check {name}"
   end
   for mark in slice(w, 1)
     if mark == "#" or mark == "♯"
@@ -161,7 +161,7 @@ end
 # degree D (from 0) of a seven-note scale as a numeral: upper case major, lower case minor, ° diminished
 def numeral(name, d)
   if len(scale(name)) != 7
-    fail "Numerals need a scale of seven notes. Check " + str(name)
+    fail f"Numerals need a scale of seven notes. Check {name}"
   end
   let third = degree(0, name, d + 2) - degree(0, name, d)
   let fifth = degree(0, name, d + 4) - degree(0, name, d)
@@ -170,7 +170,7 @@ def numeral(name, d)
     return n
   end
   if fifth == 6
-    return lower(n) + "°"
+    return f"{lower(n)}°"
   end
   return lower(n)
 end
@@ -198,7 +198,7 @@ def numeral_root(text, root, name)
       return note_number(root) + s[index(["I", "II", "III", "IV", "V", "VI", "VII"], r)] + shift
     end
   end
-  fail "Write a numeral from I to VII, as in V, ii or bVII. Check " + str(text)
+  fail f"Write a numeral from I to VII, as in V, ii or bVII. Check {text}"
 end
 
 # ---- musical navigation: chromatic steps, circle of fifths, diatonic steps, inversions, voice-leading & Neo-Riemannian transforms
@@ -256,7 +256,7 @@ def fifths_walk(root, count)
   let out = []
   let cur = note_number(root)
   let steps = abs(count)
-  for i in range(steps)
+  for i in 0..steps
     push(out, cur)
     if count >= 0
       cur = next_fifth(cur)
@@ -427,7 +427,7 @@ def chord_name(notes)
   let info = _triad_info(notes)
   let root_s = names[info.root % 12]
   if info.kind == "MIN"
-    return root_s + "m"
+    return f"{root_s}m"
   end
   return root_s
 end
@@ -473,4 +473,3 @@ def next_chord(notes, move)
   end
   return notes
 end
-

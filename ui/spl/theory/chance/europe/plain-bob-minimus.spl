@@ -13,9 +13,9 @@ def swap(l, a)
   l[a + 1] = q
 end
 
-for change in range(24)
+for change in 0..24
   for bell in row
-    push(words, bells[bell] + "@2")
+    push(words, f"{bells[bell]}@2")
   end
   if change % 2 == 0
     # both pairs
@@ -30,7 +30,7 @@ for change in range(24)
 end
 
 let example = {
-name: "Plain Bob Minimus",
+  name: "Plain Bob Minimus",
   said: "minimus means on four bells",
   kind: "change ringing",
   place: "England",

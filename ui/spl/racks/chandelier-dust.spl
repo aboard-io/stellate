@@ -5,8 +5,8 @@
 # @about What settles on it between parties: breath, and one soft wave.
 use "classics"
 
-track.select t=1
+track.select track=1
 chandelier(rack("CHANDELIER DUST"), {saw1: 0, tri1: 1, saw2: 0, tri2: 1, octave1: 2, octave2: 1, mix1: 0.6, mix2: 0.55, mix3: 0, noise: 0.42, cutoff: 1300, emphasis: 0.5, contour: 0.1, attack: 0.05, decay: 0.8, loud_attack: 0.12, loud_sustain: 0.7, loud_let_go: 1.4, wide: 0.9, unwell: 0.8, lfo: 4.2, lfo_depth: 0.09})
 patch.value key="gain" value=3.40
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(60, [[0, 6, [-5, 2]], [6, 4, [9]], [10, 6, [5]], [16, 6, [-7, 0]], [22, 3, [7]], [25, 7, [4]]])

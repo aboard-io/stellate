@@ -20,7 +20,7 @@ module.exports = (H, assert) => {
     sc = MA.scene(M.song); assert.deepStrictEqual(sc.shapes[1].keys.map(k => [k.t, k.x, k.y]), [[0, 40, 150], [16, 280, 150]]); assert.strictEqual(sc.shapes[1].keys[1].ease, 'BOTH');
     C.exec('motion.at', { value: 8 }); assert.strictEqual(MA.poseNow(M.song).x, 160, 'half way at the cursor');
     C.exec('motion.pose', { key: 'r', value: 45 }); assert.strictEqual(MA.scene(M.song).shapes[1].keys.length, 3, 'a number set between two keys is a key');
-    C.exec('motion.keyDel'); assert.strictEqual(MA.scene(M.song).shapes[1].keys.length, 2);
+    C.exec('motion.keyRemove'); assert.strictEqual(MA.scene(M.song).shapes[1].keys.length, 2);
     C.exec('motion.keyGo', { d: 1 }); assert.strictEqual(MA.at(M.song), 16); C.exec('motion.keyGo', { d: -1 }); assert.strictEqual(MA.at(M.song), 0);
     const f = t => hash(MA.render(M.song, 0, t).px); assert.notStrictEqual(f(0), f(8)); assert.notStrictEqual(f(8), f(16));
     // a path: the first one drawn is a move along it
@@ -29,7 +29,7 @@ module.exports = (H, assert) => {
     C.exec('motion.set', { key: 'pitch', value: 3 }); assert.strictEqual(MA.scene(M.song).shapes[0].pitch, 'PATH'); C.exec('motion.wait'); assert.strictEqual(MA.scene(M.song).shapes[0].keys[0].wait, 1);
     C.exec('motion.track', { value: 1 }); assert.strictEqual(MA.scene(M.song).track, 0); C.exec('motion.bars', { value: 4 }); C.exec('motion.loop'); C.exec('motion.bg', { value: 17 });
     sc = MA.scene(M.song); assert.deepStrictEqual([sc.bars, sc.loop, sc.bg], [4, 0, 17]);
-    C.exec('motion.raise', { d: 1 }); assert.deepStrictEqual(MA.scene(M.song).shapes.map(s => s.kind), ['BOX', 'TEXT']); C.exec('motion.del'); assert.deepStrictEqual(MA.scene(M.song).shapes.map(s => s.kind), ['BOX']);
+    C.exec('motion.raise', { d: 1 }); assert.deepStrictEqual(MA.scene(M.song).shapes.map(s => s.kind), ['BOX', 'TEXT']); C.exec('motion.removeShape'); assert.deepStrictEqual(MA.scene(M.song).shapes.map(s => s.kind), ['BOX']);
     V.undo(); assert.strictEqual(MA.scene(M.song).shapes.length, 2, 'undone');
     assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song is as its schema says');
     assert.deepStrictEqual(C.argErrors.filter(e => /motion|solid/.test(e)), []);
@@ -53,7 +53,7 @@ module.exports = (H, assert) => {
     sc = MA.scene(M.song); assert.deepStrictEqual(sc.camKeys.map(k => [k.t, k.yaw, k.az0]), [[0, 0, -40], [16, 90, 60]]); assert.strictEqual(sc.cam.yaw, 0, 'the scene\'s own camera is as it was');
     C.exec('motion.at', { value: 8 }); assert.strictEqual(C.bind('solid.cam', { key: 'yaw' }).get(), 45, 'half way round at the cursor'); C.exec('solid.camEase', { value: MO.EASES.indexOf('STEP') }); assert.strictEqual(MA.camAt(M.song).yaw, 0, 'a STEP holds');
     assert.notStrictEqual(hash(MA.render(M.song, 1, 4).px), hash(MA.render(M.song, 1, 20).px), 'the camera moved');
-    C.exec('motion.at', { value: 16 }); C.exec('solid.camKeyDel'); C.exec('motion.at', { value: 0 }); C.exec('solid.camKeyDel'); sc = MA.scene(M.song); assert(!sc.camKeys && sc.cam.yaw === 0, 'the camera\'s keys gone, the camera as it was at the cursor');
+    C.exec('motion.at', { value: 16 }); C.exec('solid.camKeyRemove'); C.exec('motion.at', { value: 0 }); C.exec('solid.camKeyRemove'); sc = MA.scene(M.song); assert(!sc.camKeys && sc.cam.yaw === 0, 'the camera\'s keys gone, the camera as it was at the cursor');
     assert.deepStrictEqual(window.S88Schema.validate(M.song), []); assert.deepStrictEqual(C.argErrors.filter(e => /motion|solid/.test(e)), []);
     C.exec('motion.remove');
   };
@@ -85,8 +85,8 @@ module.exports = (H, assert) => {
       vid.setCart(true); vid.setDisk(true);
       const base={...M.song,video:vid.defVideo()};
       const src='motion.new bars=2 palette=[[1,0,0,2],[2,15,15,15]]\nmotion.bg value=1\n'+
-        'motion.add kind="TEXT" font="SCRIPT" text="Late Show" h=24 col=2\n'+
-        'motion.at value=16\nmotion.key x=90 y=73 r=35 s=56\nmotion.air ch=0';
+        'motion.add kind="TEXT" font="SCRIPT" text="Late Show" height=24 colour=2\n'+
+        'motion.at value=16\nmotion.key x=90 y=73 turn=35 size=56\nmotion.air layer=0';
       const draft=await MA.draft(src,base,0); assert(draft.result.ok,draft.result.error);
       const song=draft.song, sc=MA.scene(song,0);
       assert.strictEqual(sc.shapes[0].text,'Late Show');

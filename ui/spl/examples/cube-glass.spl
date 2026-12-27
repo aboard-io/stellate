@@ -7,4 +7,4 @@ def glass(x, y, z)
   return fold(harmonics(h), z * 2)
 end
 let c = cube_as("GLASS", "wave", [4, 4, 2], glass)
-say "GLASS: a cube of " + str(len(c.frames)) + " waves"
+say f"GLASS: a cube of {len(c.frames)} waves"

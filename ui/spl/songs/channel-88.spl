@@ -51,7 +51,7 @@ let goodnightRoots = [29, 31, 36, 36]
 
 # ---- the drums, with a studio audience on the downbeats
 drums(0, "DRUMS", "Twelve-bit kit, sampled", 84, [0, 0, 10])
-preset.load for="insert" name="Audience laugh" t=0
+preset.load for="insert" name="Audience laugh" track=0
 let plain = {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}
 let push2 = {K: "x..x....x.x.....", S: "....x.......x...", C: "....x.......x...", H: "x.x.x.x.x.x.x.x.", O: "..............x."}
 let turn = {K: "x.......x.x.....", S: "....x.....x.xxXX", H: "x.x.x.x.x.......", T: "..........x.x..."}
@@ -68,9 +68,9 @@ pattern("GOOD NIGHT", 64, drumbars([spare, spare, {K: "x...............", B: "x.
 
 # ---- the bass, ducked every few bars for an announcement that never comes
 setup(1, 1, "BASS", 86, [0, 0, 0])
-preset.load for="patch" name="FM bass" t=1
-preset.load for="insert" name="Announcement duck" t=1
-track.follow t=1 value=0
+preset.load for="patch" name="FM bass" track=1
+preset.load for="insert" name="Announcement duck" track=1
+track.follow track=1 value=0
 let walk = [[0, 3, 110, 0], [6, 1, 90, 0], [8, 3, 98, 0], [12, 2, 90, 7], [14, 2, 88, 12]]
 let drive = [[0, 2, 112, 0], [3, 1, 86, 0], [4, 2, 96, 0], [6, 2, 90, 12], [8, 2, 106, 0], [11, 1, 86, 0], [12, 2, 96, 0], [14, 2, 92, 7]]
 let held = [[0, 14, 104, 0]]
@@ -89,10 +89,10 @@ pattern("GOOD NIGHT", 64, bassline(goodnightRoots, held))
 
 # ---- the pad: a chord a bar, wider than the room and a third-generation copy
 setup(2, 0, "PAD", 30, [0, 25, 30])
-preset.load for="patch" name="Chorus pad" t=2
-preset.load for="insert" name="Extra wide" t=2
-preset.load for="insert" name="Copied video tape" t=2
-track.follow t=2 value=0
+preset.load for="patch" name="Chorus pad" track=2
+preset.load for="insert" name="Extra wide" track=2
+preset.load for="insert" name="Copied video tape" track=2
+track.follow track=2 value=0
 let whole = [[0, 15, 80]]
 pattern("IDENT", 32, comp([C, G], whole, 0))
 pattern.new
@@ -113,10 +113,10 @@ fade("LEVEL", ramp(64, 38, 10))
 
 # ---- the bells: the station's chime, drops in the verse (each a dropped ball), the chords run up in the chorus
 setup(3, 0, "BELLS", 44, [14, 0, 22])
-preset.load for="patch" name="FM bell" t=3
-preset.load for="insert" name="Bouncing-ball echo" t=3
-track.pan t=3 value=28
-track.follow t=3 value=0
+preset.load for="patch" name="FM bell" track=3
+preset.load for="insert" name="Bouncing-ball echo" track=3
+track.pan track=3 value=28
+track.follow track=3 value=0
 let chime = [[0, 79, 4], [4, 76, 4], [8, 72, 8], [16, 74, 4], [20, 79, 12]]
 pattern("CHIME", 32, line(chime, 100))
 pattern.new
@@ -135,11 +135,11 @@ pattern("LAST CHIME", 64, line([[32, 79, 4], [36, 76, 4], [40, 72, 8], [48, 84, 
 # ---- the lead: a flute that answers the forecast's lines, and has the sponsor's last two bars; its echoes come back
 # in the wrong order
 setup(4, 1, "LEAD", 70, [0, 0, 24])
-preset.load for="patch" name="Flute, sampled" t=4
-preset.load for="insert" name="Shuffled echo" t=4
-insert.mix slot=0 t=4 value=30
-track.pan t=4 value=-22
-track.follow t=4 value=0
+preset.load for="patch" name="Flute, sampled" track=4
+preset.load for="insert" name="Shuffled echo" track=4
+insert.mix slot=0 track=4 value=30
+track.pan track=4 value=-22
+track.follow track=4 value=0
 let answers = [[26, 74, 2], [28, 76, 2], [30, 79, 2], [56, 76, 2], [58, 72, 2], [60, 69, 2], [62, 67, 2], [90, 74, 2], [92, 79, 2], [94, 81, 2], [112, 79, 4], [116, 76, 4], [120, 72, 8]]
 pattern("ANSWERS", 64, four(line(answers, 98), 0))
 pattern.new
@@ -149,9 +149,9 @@ pattern("JINGLE", 64, line([[32, 76, 4], [36, 79, 4], [40, 81, 8], [48, 79, 6], 
 
 # ---- the hits: an orchestra in a shoebox, on the chorus's odd bars and the last chord
 setup(5, 0, "HITS", 15, [0, 0, 0])
-preset.load for="patch" name="Orchestra hit, sampled" t=5
-preset.load for="insert" name="Boxed cathedral" t=5
-track.follow t=5 value=0
+preset.load for="patch" name="Orchestra hit, sampled" track=5
+preset.load for="insert" name="Boxed cathedral" track=5
+track.follow track=5 value=0
 pattern("IDENT", 32, [n(0, 60, 3, 112), n(0, 48, 3, 112)])
 pattern.new
 pattern("STABS", 64, [n(0, 53, 2, 110), n(32, 52, 2, 104)])
@@ -162,51 +162,51 @@ pattern("LAST", 64, [n(32, 60, 4, 112), n(32, 48, 4, 112)])
 
 # ---- the announcer: the BREATHER, a rental copy. Four lines of two bars, a syllable a note
 singer(6, "ANNOUNCER", 14, 96, -8, [0, 0, 14])
-preset.load for="insert" name="Video tape" t=6
+preset.load for="insert" name="Video tape" track=6
 pattern.name value="STAY TUNED"
-pattern.len value=64
+pattern.length value=64
 sing(line([[0, 43, 3], [4, 43, 3], [8, 45, 3], [12, 43, 3], [16, 45, 6], [24, 40, 6]], 100), "stay tuned for the wea- ther")
 sing(line([[32, 41, 3], [36, 41, 3], [40, 45, 3], [44, 41, 3], [48, 43, 6], [56, 43, 6]], 100), "right af- ter this mes- sage")
 pattern.new
 pattern.name value="ALL CLEAR"
-pattern.len value=64
+pattern.length value=64
 sing(line([[0, 43, 3], [4, 43, 3], [8, 48, 3], [12, 43, 3], [16, 45, 6], [24, 45, 6]], 100), "the schools are all o- pen")
 sing(line([[32, 41, 3], [36, 41, 3], [40, 45, 3], [44, 43, 3], [48, 43, 12]], 100), "the roads are all clear")
 pattern.new
 pattern.name value="SPONSOR"
-pattern.len value=64
+pattern.length value=64
 sing(line([[0, 45, 3], [4, 45, 3], [8, 45, 2], [10, 48, 2], [12, 45, 2], [14, 45, 2], [16, 41, 6], [24, 41, 6]], 100), "and now a word from our spon- sor")
 pattern.new
 pattern.name value="GOOD NIGHT"
-pattern.len value=64
+pattern.length value=64
 sing(line([[0, 41, 6], [8, 45, 8], [16, 43, 4], [20, 43, 4], [24, 43, 8], [32, 43, 4], [36, 40, 4], [40, 36, 20]], 100), "good night from chan- nel eigh- ty eight")
 
 # ---- the weather: COCAINE, fast and pushed sharp, each repeat clickier than the last. The chorus, four lines (the
 # karaoke fills a line of 26 letters word by word: each is written to fill one, so the screen breaks where the tune does)
 singer(7, "WEATHER", 16, 74, 10, [10, 0, 16])
-preset.load for="insert" name="Clicking ping-pong" t=7
-insert.mix slot=0 t=7 value=25
+preset.load for="insert" name="Clicking ping-pong" track=7
+insert.mix slot=0 track=7 value=25
 pattern.name value="FORECAST"
-pattern.len value=64
+pattern.length value=64
 sing(line([[0, 69, 2], [2, 69, 2], [4, 72, 4], [8, 69, 2], [10, 67, 2], [12, 69, 4], [16, 71, 10]], 100), "it is clear and it is cold")
 sing(line([[32, 71, 2], [34, 71, 2], [36, 76, 4], [40, 74, 6], [48, 72, 8]], 100), "bun- dle up to- night")
 pattern.new
 pattern.name value="EIGHTY EIGHT"
-pattern.len value=64
+pattern.length value=64
 sing(line([[0, 69, 2], [2, 69, 2], [4, 72, 4], [8, 69, 4], [12, 69, 4], [16, 74, 10]], 100), "clear and cold un- til dawn")
 sing(line([[36, 72, 4], [40, 72, 6], [48, 76, 4], [52, 74, 4], [56, 72, 8]], 100), "chan- nel eigh- ty eight")
 
 # ---- the arrangement: which pattern each track plays in each section (-1: silent)
 #                           DR BA PAD BEL LEAD HIT ANN WEA
-part(0, "IDENT", 2,        [0, 0, 0, 0, -1, 0, -1, -1])
-part(1, "STAY TUNED", 4,   [1, 1, 1, 1, -1, -1, 0, -1])
-part(2, "ALL CLEAR", 4,    [1, 1, 1, 1, -1, -1, 1, -1])
-part(3, "FORECAST", 4,     [2, 2, 2, 2, 0, 1, -1, 0])
+part(0, "IDENT", 2, [0, 0, 0, 0, -1, 0, -1, -1])
+part(1, "STAY TUNED", 4, [1, 1, 1, 1, -1, -1, 0, -1])
+part(2, "ALL CLEAR", 4, [1, 1, 1, 1, -1, -1, 1, -1])
+part(3, "FORECAST", 4, [2, 2, 2, 2, 0, 1, -1, 0])
 part(4, "EIGHTY EIGHT", 4, [2, 3, 3, 3, 1, 2, -1, 1])
-part(5, "SPONSOR", 4,      [3, 4, 4, -1, 2, -1, 2, -1])
+part(5, "SPONSOR", 4, [3, 4, 4, -1, 2, -1, 2, -1])
 again(6, 3, 4)
 again(7, 4, 4)
-part(8, "GOOD NIGHT", 4,   [4, 5, 5, 4, -1, 3, 3, -1])
+part(8, "GOOD NIGHT", 4, [4, 5, 5, 4, -1, 3, 3, -1])
 changes(3, 1)
 changes(4, 2)
 changes(5, 3)
@@ -214,39 +214,39 @@ changes(8, 2)
 
 # ---- the picture (VSE-88): four channels, the cues on the sections' bars
 # channel 4: the test card, as the station opens and through the sponsor's break
-vid.gen ch=3 value=0
-vid.preset ch=3 k=1
-vid.fader ch=3 value=255
+vid.gen layer=3 value=0
+vid.preset layer=3 preset=1
+vid.fader layer=3 value=255
 # channel 3: the globe of the news, its colours turned by the pad's chords
-vid.gen ch=2 value=11
-vid.preset ch=2 k=1
-vid.fader ch=2 value=255
-vid.blend ch=2 value=0
-vid.from ch=2 value=3
+vid.gen layer=2 value=11
+vid.preset layer=2 preset=1
+vid.fader layer=2 value=255
+vid.blend layer=2 value=0
+vid.from layer=2 value=3
 # channel 2: the station's name in chrome, keyed over, in at the ident and at good night
-vid.gen ch=1 value=7
-vid.text ch=1 value="CHANNEL 88/SIGN-OFF"
-vid.font ch=1 value=1
-vid.look ch=1 value=0
-vid.blend ch=1 value=4
-vid.fader ch=1 value=255
-vid.knob ch=1 j=0 value=0
-vid.knob ch=1 j=1 value=90
+vid.gen layer=1 value=7
+vid.text layer=1 value="CHANNEL 88/SIGN-OFF"
+vid.font layer=1 value=1
+vid.look layer=1 value=0
+vid.blend layer=1 value=4
+vid.fader layer=1 value=255
+vid.knob layer=1 knob=0 value=0
+vid.knob layer=1 knob=1 value=90
 # channel 1: the announcer's words as he sings them, a lower third (no text of its own: what its track sings)
-vid.gen ch=0 value=7
-vid.preset ch=0 k=3
-vid.font ch=0 value=4
-vid.look ch=0 value=3
-vid.blend ch=0 value=4
-vid.fader ch=0 value=255
-vid.from ch=0 value=7
-vid.trig ch=0 value=1
+vid.gen layer=0 value=7
+vid.preset layer=0 preset=3
+vid.font layer=0 value=4
+vid.look layer=0 value=3
+vid.blend layer=0 value=4
+vid.fader layer=0 value=255
+vid.from layer=0 value=7
+vid.trig layer=0 value=1
 # the forecast is karaoke: the weather's lines over the globe, sung a syllable at a time, with the pitch bars
 # (the seeds the four had when channel 4 was the top, before 43.2's turn: the same pictures)
-vid.seed ch=0 value=4
-vid.seed ch=1 value=3
-vid.seed ch=2 value=2
-vid.seed ch=3 value=1
+vid.seed layer=0 value=4
+vid.seed layer=1 value=3
+vid.seed layer=2 value=2
+vid.seed layer=3 value=1
 vid.kara
 vid.karaFrom value=8
 # the master: a television's lines, a little smear, a soft swell on each bar
@@ -274,5 +274,5 @@ cue(30, 1, 2, 16, 4)
 cue(30, 0, 2, 3, 2)
 cue(32, 2, 3, 9, 8)
 
-section.select k=0
-say "CHANNEL 88 SIGN-OFF: " + len(song.sections) + " SECTIONS, " + len(song.video.cues) + " CUES"
+section.select section=0
+say f"CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES"

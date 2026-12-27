@@ -74,7 +74,7 @@ Returns: a map with `value`, the number now.
 ```spl alone
 use "controls"
 let octaves = slider("oct", "Octaves", -2, 2, 1)
-say "Up " + octaves.value + " octave"
+say f"Up {octaves.value} octave"
 say octaves
 ```
 
@@ -107,7 +107,7 @@ Returns: a map with `value`, a list of 1 and 0.
 use "controls"
 let gate = steps("gate", "Gate", [1, 0, 1, 1])
 for on in gate.value as i
-  say "Step " + i + ": " + on
+  say f"Step {i}: {on}"
 end
 ```
 
@@ -142,7 +142,7 @@ Returns: a map with `value`, the place of the chosen name, and `selected`, the n
 ```spl alone
 use "controls"
 let wave = choice("wave", "Wave", ["SINE", "SAW", "SQUARE"], 1)
-say wave.selected + " is number " + wave.value
+say f"{wave.selected} is number {wave.value}"
 ```
 
 ```result
@@ -173,7 +173,7 @@ Returns: a map with `value`, the text now.
 ```spl alone
 use "controls"
 let name = field("name", "Name", 24, "MARA")
-say "HELLO " + name.value
+say f"HELLO {name.value}"
 ```
 
 ```result

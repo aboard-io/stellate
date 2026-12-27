@@ -56,7 +56,7 @@ Returns: (map) A map of jacks: inputs `pitch` in octaves, `fm`, `sync` and `pwm`
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("VIBRATO SAW")
 let osc = oscillator(r, "OSC", 1)
 let vib = lfo2(r, "LFO", 5.5, 0.01)
@@ -70,7 +70,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "VIBRATO SAW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`vco`](lib-racks.md#vco), [`vco921`](lib-cabinet.md#vco921), [`lfo2`](lib-east.md#lfo2).
@@ -96,7 +96,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the o
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("BASS")
 let osc = oscillator(r, "OSC", 1)
 let filter = ladder(r, "LADDER")
@@ -113,7 +113,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BASS 2"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`diode`](lib-east.md#diode), [`highpass`](lib-east.md#highpass), [`lowpass904a`](lib-cabinet-filters.md#lowpass904a).
@@ -139,7 +139,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("THIN SAW")
 let osc = oscillator(r, "OSC", 1)
 let thin = highpass(r, "HIGH PASS")
@@ -154,7 +154,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "THIN SAW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`ladder`](lib-east.md#ladder), [`highpass904b`](lib-cabinet-filters.md#highpass904b).
@@ -180,7 +180,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("NASAL")
 let osc = oscillator(r, "OSC", 1)
 let bank = filterbank(r, "BANK")
@@ -194,7 +194,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "NASAL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`filterbank914`](lib-cabinet-filters.md#filterbank914), [`fixedfilter907`](lib-cabinet-filters.md#fixedfilter907).
@@ -220,7 +220,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv` for the envelope and `accent
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("ACID")
 let osc = oscillator(r, "OSC", 1)
 let filter = diode(r, "DIODE")
@@ -238,7 +238,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ACID"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`ladder`](lib-east.md#ladder), [`velocity`](lib-east.md#velocity).
@@ -262,7 +262,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to 1.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("TOUCH")
 let osc = oscillator(r, "OSC", 1)
 let hard = velocity(r, "VELOCITY")
@@ -278,7 +278,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TOUCH"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`diode`](lib-east.md#diode), [`amp`](lib-east.md#amp).
@@ -305,7 +305,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to 1.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("ORGAN SWELL")
 let osc = oscillator(r, "OSC", 1)
 let shape = adsr(r, "ENV", 60, 200, 0.8)
@@ -321,7 +321,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ORGAN SWELL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`env`](lib-racks.md#env), [`envelope911`](lib-cabinet.md#envelope911), [`amp`](lib-east.md#amp).
@@ -345,7 +345,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("STAB")
 let osc = oscillator(r, "OSC", 1)
 let shape = adsr(r, "ENV", 1, 120, 0)
@@ -361,7 +361,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "STAB"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`vca`](lib-racks.md#vca), [`adsr`](lib-east.md#adsr), [`vca902`](lib-cabinet-filters.md#vca902).
@@ -387,7 +387,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("TWO OSCS")
 let a = oscillator(r, "OSC 1", 1)
 let b = oscillator(r, "OSC 2", 1.004)
@@ -403,7 +403,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO OSCS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`mixer`](lib-racks.md#mixer), [`mixercp3`](lib-cabinet-control.md#mixercp3), [`set`](lib-racks.md#set).
@@ -429,7 +429,7 @@ Returns: (map) A map of jacks: outputs `white` and `color`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("WIND")
 let hiss = noisesource(r, "NOISE")
 let shape = adsr(r, "ENV", 500, 800, 0.4)
@@ -445,7 +445,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "WIND"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`noise`](lib-racks.md#noise), [`noise903a`](lib-cabinet.md#noise903a).
@@ -471,7 +471,7 @@ Returns: (map) A map of jacks: outputs `tri` and `square`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("SWEEP")
 let osc = oscillator(r, "OSC", 1)
 let filter = ladder(r, "LADDER")
@@ -487,7 +487,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SWEEP"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`lfo`](lib-racks.md#lfo), [`lfo901`](lib-cabinet.md#lfo901).
@@ -511,7 +511,7 @@ Returns: (map) A map of jacks: inputs `x` and `y`, and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("METAL")
 let a = oscillator(r, "OSC 1", 1)
 let b = oscillator(r, "OSC 2", 2.76)
@@ -527,7 +527,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "METAL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`balanced`](lib-west.md#balanced), [`shifter1630`](lib-cabinet-filters.md#shifter1630).
@@ -553,7 +553,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("BURBLE")
 let osc = oscillator(r, "OSC", 1)
 let filter = ladder(r, "LADDER")
@@ -569,7 +569,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BURBLE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`random`](lib-racks.md#random), [`lag`](lib-east.md#lag), [`uncertainty`](lib-west.md#uncertainty).
@@ -595,7 +595,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("SLIDING DICE")
 let osc = oscillator(r, "OSC", 1)
 let dice = samplehold(r, "DICE", 0, 1)
@@ -611,7 +611,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SLIDING DICE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`samplehold`](lib-east.md#samplehold), [`attenuator`](lib-east.md#attenuator).
@@ -637,7 +637,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("SMALLER STEPS")
 let osc = oscillator(r, "OSC", 1)
 let dice = samplehold(r, "DICE", 0, 1)
@@ -654,7 +654,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SMALLER STEPS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`attenuators995`](lib-cabinet-control.md#attenuators995), [`set`](lib-racks.md#set).

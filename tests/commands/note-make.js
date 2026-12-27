@@ -5,7 +5,7 @@ module.exports = (H, assert) => {
   const pitched = () => M.song.tracks.findIndex(t => t.mode === 0), drums = () => M.song.tracks.findIndex(t => t.mode === 3);
   const at = (t, notes, len = 32) => {
     A.U.track = t; A.U.roll.editCell = { k: 0, t, p: 0, existing: true }; A.U.page = 'notes';
-    C.exec('pattern.len', { value: len }); C.exec('notes.put', { notes }); C.exec('sel.all');
+    C.exec('pattern.length', { value: len }); C.exec('notes.put', { notes }); C.exec('sel.all');
   };
   const show = (...f) => C.ctx().pat.notes.slice().sort((a, b) => E.noteStart(a) - E.noteStart(b) || a.n - b.n).map(n => f.length > 1 ? f.map(k => k === 'at' ? E.noteStart(n) : n[k]) : f[0] === 'at' ? E.noteStart(n) : n[f[0]]);
   const inC = () => { C.exec('song.key', { value: 0 }); C.exec('song.scale', { value: 'MAJOR' }); };
