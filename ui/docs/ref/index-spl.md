@@ -3024,13 +3024,17 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
 - [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
 - [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands
+- [tabletop.carry](cmd-tabletop.md#tabletop-carry), Table commands
 - [tabletop.choose](cmd-tabletop.md#tabletop-choose), Table commands
 - [tabletop.cloth](cmd-tabletop.md#tabletop-cloth), Table commands
+- [tabletop.finger](cmd-tabletop.md#tabletop-finger), Table commands
 - [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
 - [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
 - [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
+- [tabletop.lay](cmd-tabletop.md#tabletop-lay), Table commands
 - [tabletop.learn](cmd-tabletop.md#tabletop-learn), Table commands
 - [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
+- [tabletop.lift](cmd-tabletop.md#tabletop-lift), Table commands
 - [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
 - [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
@@ -3040,6 +3044,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.pin](cmd-tabletop.md#tabletop-pin), Table commands
 - [tabletop.pins](cmd-tabletop.md#tabletop-pins), Table commands
 - [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
+- [tabletop.pluck](cmd-tabletop.md#tabletop-pluck), Table commands
 - [tabletop.pour](cmd-tabletop.md#tabletop-pour), Table commands
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands

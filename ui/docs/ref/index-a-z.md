@@ -981,6 +981,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
 - [POST OFFICE](ref-inserts.md#post-office), Insert effects
 - [Precedence](../spl-expressions.md#precedence), Expressions
+- [Prepare a piano](../studios.md#prepare-a-piano), Studios and rooms
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
 - [PROGRESSION](ref-mangles.md#progression), Mangles
