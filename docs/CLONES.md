@@ -43,12 +43,12 @@ Each is a unit (`src/stellate88/Unit*.cpp`), a rack that mounts whole, with a ja
 
 | Ours | Its idea | What the drawing teaches | What its lamps say |
 | --- | --- | --- | --- |
-| SNAPPER | two filters are two jaws | the sound is what gets through between them. A jaw's peak is its teeth | each jaw lights as its filter nears singing |
-| BASEMENT | the sub is a cellar under a house | one oscillator, and its divided self below the ground line. The levels are lights in the rooms | the rooms, as loud as they are. The stairs are the steps |
-| CRICKET | an insect with a flat battery | the oscillators count a stair of 16. The battery sets how much the chips bend | the battery, and the legs at the oscillators' rates |
-| TANDEM | two riders on one frame | one key: both ride it. Two keys: the first takes the low one. The road is the filter, in three makes | which rider has which key |
-| TAPROOT | a tree and its undertones | each root's depth is its divider, 1 to 16 | the four counters' rings, and the root that just turned over |
-| TRIPHAMMER | a wheel of eight cams | a cam has a pitch and a force. A key trips the next one, or the wheel turns by itself | the cam, and the three blows falling |
+| SNAPPER | two filters are two edges of a band | the sound is what gets through between them, ribbon behind ribbon on a green tube (`docs/DISPLAYS.md`) | the note's partials, as high as the filters leave them |
+| BASEMENT | one oscillator, and all it can be at once | a line for each of its waves over the same four turns, on a white tube, and what comes out under them (`docs/DISPLAYS.md`) | what comes out, as the filter has it now |
+| CRICKET | two counters on a battery | rows of dies that count, each half as fast as the one over it: four of them added up are a saw of sixteen steps | the rows run as it sounds, and dim with the battery |
+| TANDEM | two oscillators on two keys | one against the other as a figure, still when they are in a whole ratio; beside it the filter, in three makes | the figure's turning is their beat; under it the key that each has |
+| TAPROOT | two tones and their undertones | each tone is rings on a field of dies, and one divided by 1 to 16 makes one ring in that many brighter | the four counters' marks as they come round, and a bulb over the step that is heard |
+| TRIPHAMMER | eight steps, each a blow | a mark for each as high as its pitch and as bright as its force. A key strikes the next one, or they run by themselves | the step, its blow as it dies away, and the pitch as it falls |
 
 ### The circuits
 
@@ -171,7 +171,7 @@ with a jack for each drum, and an example to listen to (`ui/spl/examples/drums-N
 
 | Machine | Its circuits | Its one idea |
 | --- | --- | --- |
-| MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A pond. A drum is a ring on the water, as wide as it is long; the six squares are six mayflies, and pulled apart they detune |
+| MAYFLY | Two rung resonators in the kick; toms that bend from the stroke; six squares for both hats and the cymbal, which steal from one another | A phosphor grid. A drum is rings, as wide as it is long and as close as it is high; over them stand the six square waves, and pulled apart they detune |
 | SIDEBOARD | Small resonators, noise through band-passes, three tones for the metal beat, a guiro that scrapes over notches | A map of marquetry in dyed veneers. Each rhythm is a place in it. The puck stands between them, and what is played is likelier the nearer it is |
 | JACQUARD | A coil and a capacitor for each drum. COIL is how full the core is driven, and a full core rings sharp | The card is the pattern. Flip it, turn it, shift it, or stack two and see which holes the light still gets through |
 | LOOKING GLASS | The drums are worked out by us, kept in 8 bits by a μ-law, read by a clock that TUNE turns, and held between readings. The hat's memory loops all the time | The spectrum with a mirror in it, at half the clock. Turn TUNE and the mirror moves, and the drum's reflection with it |

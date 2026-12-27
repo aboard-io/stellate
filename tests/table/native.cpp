@@ -47,7 +47,7 @@ struct Player {
             s88::Clock clock { (start + i) * inc, inc, 120, double(rate), running };
             s88::StruckNotes notes;
             if (note >= 0 && i <= strike && strike < i + n)
-                notes.add(strike - i, note, false);
+                notes.add(strike - i, note);
             s88::FxCtx ctx;
             ctx.velocity = 0.85f;
             ctx.held = note >= 0;

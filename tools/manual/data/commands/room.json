@@ -16,8 +16,8 @@
    },
    "notes": [
     "To learn music: `\"chords\"`, `\"melody\"`, `\"form\"`, `\"mix\"`, `\"ear\"`, `\"genres\"`, `\"genre-ears\"` and `\"fux\"`, which is counterpoint.",
-    "To shape a sound or a beat: `\"acid-line\"`, `\"breaks-resample\"`, `\"drum-and-bass\"`, `\"build-instrument\"`, `\"horns\"`, `\"piano-pedals\"`, `\"sing-a-line\"`, `\"east-coast\"`, `\"west-coast\"`, `\"west-200\"` and `\"cabinet\"`.",
-    "To play and explore: `\"cubes\"`, `\"tape\"`, `\"dj\"`, `\"chord-compass\"`, `\"harmony-lab\"`, `\"tonnetz-lattice\"`, `\"gravity-arp\"`, `\"life-sequencer\"`, `\"pendulum-clock\"`, `\"perform-desk\"`, `\"pocket-canvas\"`, `\"synth-drop-lab\"` and `\"dub-cartridge\"`."
+    "To shape a sound or a beat: `\"acid-line\"`, `\"breaks-resample\"`, `\"drum-and-bass\"`, `\"horns\"`, `\"piano-pedals\"` and `\"sing-a-line\"`.",
+    "To play and explore: `\"tape\"`, `\"dj\"`, `\"chord-compass\"`, `\"harmony-lab\"`, `\"tonnetz-lattice\"`, `\"perform-desk\"`, `\"synth-drop-lab\"` and `\"dub-cartridge\"`."
    ],
    "changes": "the song in the program, until you leave",
    "example": "room.open name=\"acid-line\"\nsay song.bpm",
@@ -494,7 +494,7 @@
   "studio.put": {
    "about": "Adds a tool from one of the studios to a track, as a USER insert. If the tool is there, the command takes it off.",
    "args": {
-    "name": "The tool: `\"TAPE LOOP\"`, `\"WOW AND FLUTTER\"`, `\"GENERATION LOSS\"`, `\"OSCILLATOR BANK\"`, `\"WOBBULATOR\"`, `\"RING MODULATOR\"`, `\"OCTAVE FILTERS\"`, `\"ECHO CHAMBER\"`, `\"PLATE\"` or `\"GRAIN CLOUD\"`.",
+    "name": "The tool: `\"TAPE LOOP\"`, `\"WOW AND FLUTTER\"`, `\"GENERATION LOSS\"`, `\"ECHO CHAMBER\"`, `\"PLATE\"` or `\"GRAIN CLOUD\"`.",
     "card": "The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains.",
     "tool": "The tool of that studio, counted from 0, with `card`.",
     "t": "The track, counted from 0. Without it, the tool goes on the selected track."

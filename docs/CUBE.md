@@ -962,10 +962,6 @@ scroll the shapes to scan them, and double-click for the center. One control dra
 harmony cube, the rhythm cube and the paths below have no page of their own: they are commands, and SPL's `cube` library.
 [Cubes](../ui/docs/cubes.md) in the manual is for players.
 
-The [Cubes lesson](../ui/spl/studios/cubes.spl) teaches the point, a path, wrap, STEP, the chord lattice, density, an
-LFO's shape and the chip's registers. Its checks are in room.spl: `point_moved`, `path_drawn`, `axis_wrapped`,
-`read_stepped`, `chords_walked`, `density_swept`, `lfo_bent`, `chip_ticked`.
-
 ## What is built: paths in the song
 
 **The library.** `song.paths` (schema S.libPath, at most 32) holds named, colored paths: places, loop, release, and a

@@ -523,7 +523,7 @@
   "design.studio": {
    "about": "Adds a tool from one of the studios to the song as a music effect, and opens it.",
    "args": {
-    "name": "The tool: \"TAPE LOOP\", \"WOW AND FLUTTER\", \"GENERATION LOSS\", \"OSCILLATOR BANK\", \"WOBBULATOR\", \"RING MODULATOR\", \"OCTAVE FILTERS\", \"ECHO CHAMBER\", \"PLATE\" or \"GRAIN CLOUD\".",
+    "name": "The tool: \"TAPE LOOP\", \"WOW AND FLUTTER\", \"GENERATION LOSS\", \"ECHO CHAMBER\", \"PLATE\" or \"GRAIN CLOUD\".",
     "card": "The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. It is used when there is no `name`.",
     "tool": "The tool of that studio, counted from 0."
    },

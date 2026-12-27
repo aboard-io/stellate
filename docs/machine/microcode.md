@@ -447,7 +447,7 @@ Tested by `tests/cabinet-racks.test.mjs`.
 
 `use "cabinet-systems"` gives a word for each cabinet, such as `cabinet15(r)`. It builds every panel in the order the cabinet had, and returns the modules by short names. The cabinet comes unpatched, except for the cables that ran behind the panels. Make one to a rack.
 
-[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played. The [Cabinet studio](../../ui/spl/studios/cabinet.spl) is a lesson: it pulls the cables out and has you put them back one at a time while the note goes round.
+[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played.
 
 ### 49.9 The rack view
 
@@ -461,7 +461,7 @@ Tested by `tests/west-racks.test.mjs`.
 
 ### 49.11 The West 200 cabinet
 
-`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set. The [West 200 studio](../../ui/spl/studios/west-200.spl) teaches it as the Cabinet studio does.
+`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set.
 
 ### 49.12 Colours, drift and the frequency shifter
 

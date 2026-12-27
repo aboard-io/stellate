@@ -1,0 +1,73 @@
+# PRODUCTION, part of SPL's standard library: steps for mixing, EQ, dynamics, space, and finishing lessons
+# (ui/spl/studios/theory-production/*.spl). The surface "production" (ui/os/app/production-room.js) loads a real
+# 4-track Stellate song (Drums, Bass, Keys, Lead) and drives real track EQ, faders, pans, sends, compressor,
+# limiter, drive, and master mix controls.
+#   use "room"
+#   use "production"
+
+# move production control K on track T (or "mix" for master bus) into [LO, HI]; TO is where Show me takes it
+def pr_set(goal, ask, track, k, lo, hi, to, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: [k], view: view,
+    to: {track: track, k: k, v: to},
+    show: [{do: "answer"}],
+    check: {pr_within: {track: track, k: k, lo: lo, hi: hi}},
+    recap: recap
+  }
+end
+
+# A/B compare by bypassing and re-engaging processing on track T
+def pr_ab(goal, ask, track, n, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: ["eqLow", "eqMid", "eqHigh", "compThresh", "drive"], view: view,
+    show: [{do: "bypass"}],
+    check: {pr_ab: n},
+    recap: recap
+  }
+end
+
+# solo track T to listen to it in isolation, then restore the full mix
+def pr_solo(goal, ask, track, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: ["level", "pan", "eqMid", "eqMidF"], view: view,
+    show: [{do: "solo"}],
+    check: {pr_soloed: track},
+    recap: recap
+  }
+end
+
+# check the mix in mono to verify phase and low-end balance
+def pr_mono(goal, ask, recap, view)
+  return {
+    goal: goal, ask: ask, track: 0, move: ["width", "monoBass", "pan"], view: view,
+    show: [{do: "mono"}],
+    check: {pr_mono: true},
+    recap: recap
+  }
+end
+
+# free exploration: adjust at least N controls on the current track or bus
+def pr_balance(goal, ask, track, ks, n, recap, view)
+  return {
+    goal: goal, ask: ask, track: track, move: ks, view: view,
+    show: [],
+    check: {pr_moved: n},
+    recap: recap
+  }
+end
+
+# final step: add/apply what you mixed
+def pr_keep(ask, view, recap)
+  return {
+    goal: "Keep your mix", ask: ask, track: 0, keep: true, view: view, move: ["level", "pan", "send"],
+    show: [],
+    check: {pr_kept: true},
+    recap: recap
+  }
+end
+
+# attach starting parameter preset overrides to a step: [{track, k, v}, ...]
+def pr_with(s, setup)
+  s.setup = setup
+  return s
+end

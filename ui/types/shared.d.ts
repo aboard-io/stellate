@@ -28,31 +28,6 @@ interface MenuItem {
 interface CubePlace { x: number; y: number; z: number; time?: number; sync?: number; smooth?: number }
 /** a path as a cube shows it: its places, its loop and release points, where the engine has it */
 interface CubePath { places: CubePlace[]; loop?: number; rel?: number; col?: Colour; live?: number[] | null; song?: boolean; axis?: 'x' | 'y' | 'z'; name?: string }
-/** how a path is changed: each through its command (the region names it), a drag's many one undo step (merge) */
-interface CubePathEdit {
-  cmds: string[];
-  /** a place put in at index at (none, or fixed: none is ever added) */
-  add?(at: number, p: number[], merge?: string): void;
-  move(i: number, p: number[], merge?: string): void;
-  /** place i taken off (none, or fixed: none is ever taken off) */
-  del?(i: number): void;
-  /** as many places as there are, always (an envelope's stages): no place added or taken off, no leg handles; a click on
-   * empty space edits nothing */
-  fixed?: boolean;
-  /** the loop and release points (none: no flags drawn) */
-  point?(key: 'loop' | 'rel', i: number, merge?: string): void;
-  /** a place's time (none: the ribbon's times are not dragged) */
-  time?(i: number, ms: number, merge?: string): void;
-  smooth?(i: number, on: boolean): void;
-  /** the path as its tools know it (A.pathTools): a sound's own by its slot n, the library's by its place i. None: no tools */
-  tools?: { n?: number; i?: number };
-  /** told when a place is selected (a page that keeps its own selection: CHORDS' chord) */
-  select?(i: number): void;
-  /** the place's time in ms, its note length read at the tempo */
-  ms?(p: CubePlace): number;
-  /** places fixed (lattice 'marks'): place i moved to be place to (RIBBON, dragged along), one undo step */
-  order?(i: number, to: number, merge?: string): void;
-}
 type VseStats = { layers?: number[]; cost: number; next: number; budget: number; drawn: number; frame: number; vram: number };
 /** the chip's calls (a backend's: the WebAssembly module's, or a port's) */
 interface VseChip {

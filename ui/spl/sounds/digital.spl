@@ -1,0 +1,15 @@
+# @title FM, tables and cubes
+# @about The Synth Book's pages: fm, tables and cubes. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "FM, tables and cubes", kind: "sound",
+  about: "Waves worked out from numbers: one that bends another, and tables to travel through.",
+  pages: {
+    "corner-to-corner": {
+      title: "Four waves, one stick", sound: "op:VECTOR.JOYSTICK",
+      say: "Four waves stand in the corners of a square, and a stick says how much of each is heard. Move it slowly and the sound never jumps. It only changes its mind.",
+      dials: {x: "Left and right", y: "Up and down", sprd: "Spread"},
+      draw: [["square", "x", "y"], ["wave", "x"]],
+      riff: "C3+G3+E4= A2+E3+C4=",
+    },
+  },
+}

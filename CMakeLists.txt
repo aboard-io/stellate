@@ -32,7 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Octave.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Lanes.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/Aquarium.cpp src/stellate88/Moth.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/Stage.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Mortar.cpp src/stellate88/Sawmill.cpp src/stellate88/Camshaft.cpp
+  src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/Stage.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Mortar.cpp src/stellate88/Sawmill.cpp src/stellate88/Camshaft.cpp
   src/stellate88/Prof.cpp src/stellate88/Taps.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Section.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Choir.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
@@ -46,7 +46,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/FourthHand.cpp) # the Fourth Hand 
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp src/stellate88/PostOffice.cpp) # the grains' (57.11, 71.1)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/PreparedStrings.cpp) # its strings, open to a hand: the piano on the Table
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
@@ -335,9 +335,6 @@ add_test(NAME s88weather COMMAND s88weather WORKING_DIRECTORY ${CMAKE_BINARY_DIR
 add_executable(s88pitchtest tests/s88pitch.cpp)
 target_link_libraries(s88pitchtest PRIVATE s88_engine)
 add_test(NAME s88pitchtest COMMAND s88pitchtest WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-add_executable(s88moth tests/s88moth.cpp)
-target_link_libraries(s88moth PRIVATE s88_engine)
-add_test(NAME s88moth COMMAND s88moth WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88notice tests/s88notice.cpp)
 target_link_libraries(s88notice PRIVATE s88_engine)
 add_test(NAME s88notice COMMAND s88notice WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
@@ -351,13 +348,7 @@ add_test(NAME s88room COMMAND s88room WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (
 add_executable(s88rows tests/s88rows.cpp)
 target_link_libraries(s88rows PRIVATE s88_engine)
 add_test(NAME s88rows COMMAND s88rows WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (a row of inserts as long as anybody likes)
-add_executable(s88aquarium tests/s88aquarium.cpp)
-target_link_libraries(s88aquarium PRIVATE s88_engine)
-add_test(NAME s88aquarium COMMAND s88aquarium WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
-add_executable(s88post tests/s88post.cpp)
-target_link_libraries(s88post PRIVATE s88_engine)
-add_test(NAME s88post COMMAND s88post WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (THE POST OFFICE: its rules, its six mistakes, any block size, the note next door)
 add_test(NAME s88tape COMMAND s88tape WORKING_DIRECTORY ${CMAKE_BINARY_DIR}) # (the Tape Table)
 add_executable(s88tapeheads tests/s88tapeheads.cpp)
 target_link_libraries(s88tapeheads PRIVATE s88_engine)

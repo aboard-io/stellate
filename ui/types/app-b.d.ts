@@ -2,6 +2,11 @@
 // The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/remix.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
 interface S88AppApi {
+  /** the lessons of each part of Learn, in the order they are taught (ui/kit/shelf.js) */
+  lessonOrder?: Record<string, string[]> | null;
+  /** the lessons on modelled instruments and on mixing (os/app/acoustics-room.js, production-room.js) */
+  acousticsRoom: any;
+  productionRoom: any;
   /** the games of ui/spl/games as their rooms read them (tools/spl_games.mjs), and Stoats (ui/os/app/stoats.js) */
   games: Record<string, string>; stoats: any;
   /** a bar of a track as a sheet, Third Copy's desk and Advance Notice's wall (ui/os/app/sheets.js, copier.js, notice.js) */
@@ -324,7 +329,7 @@ interface S88AppApi {
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
-  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any; fork: any;
+  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
   scriptAudition(src:string):EffectDraft|null;
@@ -663,13 +668,6 @@ interface S88AppApi {
   /** the MELODY studio (os/app/melody.js): the grid's rows, the bars' chords, the tune, and what the step looks at */
   roomMelody(): any;
   melodyCells: { BAR: number, CELL: number, CPB: number };
-  /** the CUBES studio's step (os/app/room-surfaces.js): its cube (wave, harmony, rhythm, chip), the view it is about, the
-   * keys' cube oscillator, the chip's ticks, and how far each check has come */
-  roomCube(): { kind: string, view: string, id: string, op: Operator | null, chip: { ms: number[][], n: number, loop: number } | null, hits: number, moved: number, walk: number, swept: number, lfo: Lfo | null, bent: number } | null;
-  /** the region id of the cube the CUBES step shows */
-  roomCubeId(): string;
-  /** the chip's cube registers edited as a path through the keys' cube: a place a tick on all three */
-  roomChipEdit(): CubePathEdit;
   /** the melody lessons' surface (os/app/line-room.js): the line as it stands, where the music is in it, how its notes bend, and what of it goes in a song */
   lineRoom: { now(): any; at(): number | null; flash(): Record<string, number>; how(): LineHow; msStep(): number; changes(): number; made(): { id: string, thing: any } };
   /** the chord lessons' surface (os/app/chords-room.js): the chords as they stand, each in its place, where the music is, what you did */

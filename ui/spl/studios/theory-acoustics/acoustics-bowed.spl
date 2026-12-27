@@ -1,0 +1,23 @@
+# @title Bowed strings
+# @icon T_PHYS
+# @order 2
+# @about How a bow keeps a string moving: its place, pressure and speed
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Bowed strings",
+  surface: "acoustics",
+  family: "bowed",
+  tempo: 72,
+  models: ["Violin, model", "Cello, model"],
+  lesson: [
+    ac_at(ac_range("Bow near the bridge", "Move Place down below a quarter. The cello gets louder, with more edge.", "Cello, model", "posY", 0, 31, 10, "Close to the bridge the high partials come out. Players call it sul ponticello.", "Where the bow sits"), {posY: 100}),
+    ac_at(ac_range("Bow up the string", "Move Place up above three quarters. The tone gets much quieter.", "Cello, model", "posY", 96, 127, 114, "Away from the bridge the bow loses its hold. Over the fingerboard it is called sul tasto, and it sounds soft and distant.", "Where the bow sits"), {posY: 18}),
+    ac_at(ac_range("Lean on the bow", "Raise Bow above half. The note catches sooner.", "Cello, model", "pos", 64, 120, 96, "The hair grips the string, drags it, and lets it slip, once for every vibration. A light bow takes longer to get hold.", "How hard the bow presses"), {pos: 4}),
+    ac_at(ac_range("Draw the bow faster", "Raise Speed above 85 percent. Halfway, the bow stands still.", "Cello, model", "posZ", 108, 127, 120, "A faster bow pulls the string further each time, so the note gets louder.", "How fast the bow moves"), {posZ: 84}),
+    ac_at(ac_range("Let the open strings ring", "Raise Open above three quarters. The other strings answer.", "Violin, model", "breath", 75, 100, 92, "A string left free rings along when another plays a note it shares.", "Strings that ring along"), {breath: 5}),
+    ac_compare("Violin and cello", "Play the same tune on both.", "Violin, model", ["Violin, model", "Cello, model"], "The bigger body has lower resonances, so it favours lower partials.", "The size of the body"),
+    ac_keep("Keep your bowed string.", "Cello, model", "Place, pressure and speed: a player balances all three in every note.")
+  ]
+}

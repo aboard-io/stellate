@@ -123,7 +123,6 @@ bool knobSteps(int type, int q) {
     case INS_SPONSOR: m = 5; break;
     case INS_GRANULAR: m = 64; break;
     case INS_AMP: m = 32; break;
-    case INS_POST: m = 0x1FC1; break;
     case INS_WEATHER: m = 48; break;
     case INS_PITCHFIX: m = 0x87; break;
     default: break;

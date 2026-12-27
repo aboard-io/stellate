@@ -94,7 +94,7 @@
   ],
   "relatives": [
     {
-      "to": "synth/analog/tr808",
+      "to": "synth/analog/sixteen-voice-drums",
       "why": "drums that are rung, and never turned up in pitch"
     },
     {

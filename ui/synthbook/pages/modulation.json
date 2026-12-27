@@ -1,0 +1,3 @@
+{
+"flanger": {"title":"Flanger","sound":"effect:FLANGER","input":"noise","say":"The sound and a copy of it a few thousandths of a second late, added together. Where they disagree there is a hole, and the holes slide as the delay moves. Try it on noise, where nothing hides them.","dials":{"rate":"Speed","depth":"Depth","feedback":"Feedback","manual":"Delay","mix":"Mix"},"draw":[["sway","rate","depth"],["comb","manual","feedback"]]}
+}

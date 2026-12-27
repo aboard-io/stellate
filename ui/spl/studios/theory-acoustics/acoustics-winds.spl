@@ -1,0 +1,23 @@
+# @title Wind and brass tubes
+# @icon T_BRASS
+# @order 3
+# @about What starts the air moving, and how the tube shapes it
+use "room"
+use "acoustics"
+
+let room = {
+  title: "Wind and brass tubes",
+  surface: "acoustics",
+  family: "winds",
+  tempo: 96,
+  models: ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"],
+  lesson: [
+    ac_compare("Four tubes", "Play the same tune on all four.", "Clarinet, model", ["Clarinet, model", "Flute, model", "Trumpet, model", "French horn, model"], "A clarinet is shut at the reed, so its low notes favour odd harmonics. The others give the whole series.", "The shape of the tube"),
+    ac_at(ac_range("Blow harder", "Raise Breath above 80 percent. The trumpet gets louder and brighter together.", "Trumpet, model", "pos", 102, 127, 118, "Hard blowing steepens the wave inside the tube, and a steep wave is full of high partials.", "Breath"), {pos: 56}),
+    ac_at(ac_range("Bite the reed", "Raise Lip above 90 percent. The note chokes.", "Clarinet, model", "posY", 115, 127, 124, "The reed has to open and shut to let puffs of air in. Held shut, it stops the note.", "Lip"), {posY: 50}),
+    ac_at(ac_range("Put a mute in", "Set Mute between a quarter and 45 percent. The trumpet goes quiet and thin.", "Trumpet, model", "snap", 25, 45, 34, "A mute blocks most of the bell. The low partials suffer most, so what is left sounds thin.", "Mute"), {snap: 0}),
+    ac_at(ac_range("Stop the horn", "Raise Hand above 90 percent. The horn turns small and metallic.", "French horn, model", "snap", 90, 100, 96, "A horn player keeps a hand in the bell. Pushed right in, it changes the sound completely.", "The hand in the bell"), {snap: 20}),
+    ac_explore("Shape your flute", "Move at least two controls.", "Flute, model", ["pos", "posY", "damp", "snap"], 2, "The player is part of the instrument: breath, lip and tongue all change the tube.", "Your flute"),
+    ac_keep("Keep your wind instrument.", "Flute, model", "Something makes the air pulse, and the tube chooses which pulses last.")
+  ]
+}

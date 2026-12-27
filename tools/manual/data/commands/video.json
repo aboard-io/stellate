@@ -1798,14 +1798,26 @@
    "about": "Adds, changes or removes a picture effect on one thing. The effect can pulse with the beat or follow the loudness of the music.",
    "args": {
     "slot": "The place in the list of effects, counted from 0. The effects act in order.",
-    "type": "The built-in effects are `\"JPEG\"`, `\"TABLES\"`, `\"DRIFT\"`, `\"ORDER\"`, `\"MELT\"`, `\"TAPE\"`, `\"SYNC\"`, `\"FIELDS\"`, `\"SPLIT\"`, `\"STUCK\"`, `\"SMEAR\"`, `\"TUNNEL\"`, `\"MIRROR\"`, `\"DITHER\"` and `\"KEY\"`. Use `\"OFF\"` to remove an effect. Leave out `type` to adjust the effect there.",
-    "set": "`amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `\"KEY\"`. `off:true` bypasses the effect. Set `drive` to `\"HELD\"` for steady strength, `\"BEAT\"` or `\"BAR\"` for a pulse, or `\"SOUND\"` to follow the sound level. `\"RISE\"` and `\"FALL\"` increase or decrease the strength over the length of the thing."
+    "type": "The effects of film are `\"SCRATCH\"`, `\"SLIP\"`, `\"BURN\"`, `\"GATE\"` and `\"STRIPS\"`. Those that damage the signal are `\"TEAR\"`, `\"FREEZE\"` and `\"BEND\"`. The others are `\"JPEG\"`, `\"TABLES\"`, `\"DRIFT\"`, `\"ORDER\"`, `\"MELT\"`, `\"TAPE\"`, `\"SYNC\"`, `\"FIELDS\"`, `\"SPLIT\"`, `\"STUCK\"`, `\"SMEAR\"`, `\"TUNNEL\"`, `\"MIRROR\"`, `\"DITHER\"` and `\"KEY\"`. Use `\"OFF\"` to remove an effect. Leave out `type` to adjust the effect there.",
+    "set": "`amount` sets the strength from 0 to 100. The controls `a` and `b` depend on the effect and run from 0 to 100. `seed` chooses a random pattern from 1 to 9999. `colour` picks the colour to remove with `\"KEY\"`. `off:true` bypasses the effect. Set `drive` to `\"HELD\"` for steady strength, `\"BEAT\"` or `\"BAR\"` for a pulse, or `\"SOUND\"` to follow the sound level. `\"RISE\"` and `\"FALL\"` increase or decrease the strength over the length of the thing. An effect with settings of its own has them in `set`, by name. `moves` says what moves a setting, as in `visualLab.moves`."
    },
    "ranges": {
-    "slot": "0 to 3"
+    "slot": "0 to 15"
    },
    "notes": "The list has no gaps. A new effect goes in the first free slot if you give a higher number. Removing one moves the rest up.",
    "example": "film.put scene=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.fx scene=0 id=0 slot=0 type=\"SPLIT\" set={amount:70}\nfilm.fx scene=0 id=0 slot=0 set={drive:\"BEAT\"}"
+  },
+  "film.fxMove": {
+   "about": "Puts an effect of a thing in another place. The effects act in order.",
+   "args": {
+    "slot": "The effect, counted from 0.",
+    "to": "Its new place, counted from 0."
+   },
+   "needs": "two effects on the thing",
+   "example": "film.put scene=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.fx scene=0 id=0 slot=0 type=\"BEND\"\nfilm.fx scene=0 id=0 slot=1 type=\"TEAR\"\nfilm.fxMove scene=0 id=0 slot=0 to=1",
+   "see": [
+    "film.fx"
+   ]
   },
   "film.grade": {
    "about": "Adjusts the light and colour of one thing before its effects. Set `colour` to `-100` for black and white.",

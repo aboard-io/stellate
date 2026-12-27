@@ -326,25 +326,12 @@ void Engine::runCommand(const Command& c) {
             if (row != nullptr && row->has(k)) if (InsertProc* p = procOf((*row)[size_t(k)])) p->listen(c.d);
         }
         break;
-    case Command::MothLamp:
-        if (InsertProc* p = insertOf(c.a, c.b)) {
-            const InsertSlot& slot = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (!c.c || (slot.on && slot.type == INS_MOTH)) p->lamp(c.c);
-        }
-        break;
-    case Command::TapGlass:
-        if (InsertProc* p = insertOf(c.a, c.b)) {
-            const InsertSlot& sl = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (sl.on && sl.type == INS_AQUARIUM) p->tapGlass();
-        }
-        break;
     case Command::FourthTouch:
         if (c.b < 0) { if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) { const float in[3] = { float(c.c), float(c.x), float(c.d) / 100 }; trk[size_t(c.a)].nets.hear(cur->song.tracks[size_t(c.a)].nets, c.a, c.u, in, 3); } break; }
         if (InsertProc* p = insertOf(c.a, c.b)) if (fourth::Unit* f = p->fourthHand()) f->touch(c.c >= 0, c.c, c.x, float(c.d) / 100); break;
     case Command::TableHand: // (d: the key, and how far along in thousandths. x: how hard)
         if (InsertProc* p = insertOf(c.a, c.b & 255)) if (tabletop::Unit* u = p->tabletopHand()) u->hand(c.b >> 8, c.c, c.d >> 10, float(c.d & 1023) / 1000, c.x);
         break;
-    case Command::Post: if (InsertProc* p = insertOf(c.a, c.b)) p->postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
@@ -1415,8 +1402,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
-        PostedNotes nextDoor; // (what a POST OFFICE here leaves with another track)
-        tctx.next = &nextDoor;
         tctx.struck = &rt.struck;
         if (t == room) { tctx.stands = stands; tctx.standing = standing; }
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
@@ -1434,9 +1419,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
             }
         }
-        st.aquarium[t] = {};
         st.weather[t] = {};
-        st.moth[t] = {};
         const bool tWatch = tapBank.trackWatched(t);
         const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
         const bool chanWatch = tWatch && tapBank.placeWatched(chanPl);
@@ -1451,12 +1434,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int16_t(k) };
             const bool insWatch = tWatch && tapBank.placeWatched(insPl);
             InsertProc* const ip = procOf(own); // (none for an empty slot)
-            if (ip != nullptr && !own.on && own.type == INS_MOTH) {
-                // The last few milliseconds of the cut close in place.
-                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                ip->process(own, aL[t], aR[t], n, clk, 0);
-                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
-            } else if (ip != nullptr && own.type == INS_PITCHFIX
+            if (ip != nullptr && own.type == INS_PITCHFIX
                        && !(ip->inPath(own, playing) && own.fits && !passedBy)) {
                 // Off, it goes on hearing, and leaves without a click.
                 InsertSlot off = own;
@@ -1499,14 +1477,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
-                    if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
-                        st.aquarium[t] = ip->aquariumNow();
-                        st.aquarium[t].slot = k;
-                    }
-                    if (slot.type == INS_MOTH && st.moth[t].slot < 0) {
-                        st.moth[t] = ip->mothNow();
-                        st.moth[t].slot = k;
-                    }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = ip->weatherNow();
                         st.weather[t].slot = k;
@@ -1567,17 +1537,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         {
             float gr = 0;
             st.drone[t].on = false;
-            // (pressed as a key would be, on its sample. Not recorded, and never on the track it came from)
-            for (int k = 0; k < nextDoor.n; ++k) {
-                const PostedNote& q = nextDoor.at[k];
-                if (q.to < 0 || q.to >= S.nTracks || q.to == t) continue;
-                const uint64_t on = sampleClock + uint64_t(std::max(double(n), q.in));
-                if (numLive + 2 > maxLive) continue; // (the key down and its key up, or neither)
-                pushLive(on, ev::ON, q.to, q.note, q.vel, NOTE_POSTED);
-                pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
-            }
-            st.post[t].on = false;
-            for (const InsertSlot& s : tr.inserts) if (s.on && !st.post[t].on) if (const post::Report* q = procOf(s) ? procOf(s)->postReport() : nullptr) if (q->on) st.post[t] = *q;
             for (const InsertSlot& s : tr.inserts) if (s.drone) if (const drone::Unit* d = procOf(s) ? procOf(s)->droneUnit() : nullptr) {
                 d->report(st.drone[t]);
                 const bool seen = tWatch && tapBank.placeNeeds(chanPl, TAP_DRONE); // (from the next block on, and no longer than it is watched)

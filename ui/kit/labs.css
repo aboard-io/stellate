@@ -40,43 +40,11 @@
 .lab .lab-step .p-btn { width: var(--btn-h); padding: 0; font-size: 18px; }
 .lab-step-n { display: grid; place-items: center; min-width: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* the Visual Lab */
-.vl-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; width: 100%; }
-.vl-sw { height: 36px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(24, 30, 34, .18); background: var(--c); cursor: pointer; }
-.vl-sw.active { outline: 3px solid var(--ink); outline-offset: 1px; }
-.vl-sheet { padding: 12px; border: var(--b1); border-radius: var(--r); background: var(--rec); overflow: hidden; }
-.vl-sheet .lab-stage { height: auto; aspect-ratio: 32 / 20; }
-.vl-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
-.vl-pic { display: flex; border: var(--b1); border-radius: var(--r); background: var(--surf); min-width: 0; }
-.vl-pic[hidden] { display: none; }
-.vl-pic button { border: 0; background: none; color: var(--ink); cursor: pointer; }
-.vl-pic button:hover { background: var(--rec); }
-.vl-watch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; font: 600 var(--ctrl-fs)/1.25 var(--sans); text-align: left; }
-.vl-watch .k-ico { width: 24px; height: 24px; }
-.vl-strip { display: flex; height: 6px; margin-top: 6px; } .vl-strip i { flex: 1; max-width: 14px; }
-.vl-code { width: 38px; display: grid; place-items: center; border-left: var(--b1) !important; }
-.lab .vl-find { width: 260px; max-width: 100%; min-height: var(--btn-h); box-sizing: border-box; padding: 0 6px; border: var(--b1); border-radius: var(--r); background: var(--surf); color: var(--ink); font: 400 14px var(--sans); }
-
 /* the solar system's rings */
-.lab-sol-rows { display: grid; gap: 6px; }
-.lab-sol-row { display: grid; grid-template-columns: minmax(84px, 1fr) auto auto; gap: 12px; align-items: end; }
-.lab-sol-row .p-btn[aria-pressed] { justify-content: flex-start; }
 .lab .lab-sol-row .p-btn.active { background: var(--surf); color: var(--ink); }
 .lab .lab-sol-row .p-btn[aria-pressed="false"] { color: var(--mut); text-decoration: line-through; background: var(--rec); }
-.lab-dot { width: 12px; height: 12px; background: var(--c); border-radius: 50%; flex: none; }
-[aria-pressed="false"] > .lab-dot { background: none; box-shadow: inset 0 0 0 2px var(--mut); }
 
 /* the harp */
-.lab-harp { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); height: clamp(198px, 34vh, 342px); border: var(--b1); border-radius: var(--r); background: var(--screen-bg); touch-action: none; }
-.lab-harp-str { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font: 600 12px var(--sans); }
-.lab-harp-str::before { content: ""; position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); height: var(--l); background: var(--ink); }
-.lab-harp-str span { position: absolute; left: 0; right: 0; top: calc(var(--l) + 6px); }
-.lab-harp-str:hover { background: var(--rec); }
-.lab-harp-str.hit::before { background: var(--blue); width: calc(var(--w) + 2px); }
-.lab-chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.lab-chord { display: grid; gap: 6px; place-content: center; justify-items: center; min-height: 84px; border: 0; border-radius: var(--r); box-shadow: var(--lift); border-bottom: 5px solid var(--c); background: var(--up); color: var(--ink); font: 600 18px var(--sans); cursor: pointer; }
-.lab-chord small { font: 400 12px var(--sans); color: var(--mut); }
-.lab-chord:hover, .lab-chord.hit { background: var(--rec); }
 
 /* the subway */
 .lab-sub-map { display: block; width: 100%; height: auto; max-height: 50vh; border: var(--b1); border-radius: var(--r); background: var(--screen-bg); }
@@ -95,11 +63,10 @@
 @media (max-width: 600px) {
   .lab-pick, .lab-pick.three, .lab-pick.ten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lab-chords { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
-  .lab-pick-name, .lab .vl-find { min-height: var(--tap); }
- .lab-piano { height: 84px; } .vl-sw { height: var(--tap); } .vl-code { width: 44px; }
+  .lab-pick-name { min-height: var(--tap); }
+ .lab-piano { height: 84px; }
 }
 @media (pointer: coarse) and (max-width: 600px) { .lab-sol-row { grid-template-columns: 1fr 1fr; } .lab-sol-row > :first-child { grid-column: 1 / -1; } }
 

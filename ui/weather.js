@@ -341,6 +341,7 @@ function mount(el, host) {
     if (line === lastLine) return;
     lastLine = line;
     const ink = root.S88Sketch.handWrite(line, 194, 25, {
+      hand: true, // (it is a letter on paper, whatever the Synth Book's drawings are)
       classPrefix: 'wx', size: 18, strokeWidth: 1.1, align: 'middle', rotate: -0.7, stroke: '#2a201b',
     });
     sky.replaceChildren(h('span', { class: 'wx-read' }, line),

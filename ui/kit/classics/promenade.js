@@ -20,7 +20,7 @@ function alive(box, track, face, hand, G) {
   const people = [0, 1, 2].map(i => { const g = q(`[data-pr-walker="${i}"]`), legs = [...g.querySelectorAll('[data-pr-leg]')]; return { i, g, legs, body: g.querySelector('[data-pr-body]'), text: g.querySelector('text'), path: q(`[data-pr-path="${i}"]`), ms: 0, was: null, cents: 0, said: '' }; }), late = q('[data-pr-late]'), stride = q('[data-pr-stride]'), apart = q('[data-pr-apart]'), reach = q('[data-pr-reach]');
   q('[data-pr-says]').textContent = msg('panel-behind'); q('.is-first').parentNode.querySelectorAll('[data-pr-leg]').forEach((l, i) => put(l, { d: `M0,-15L${i ? 4 : -4},0` }));
   const grips = [h.grip(late, { x: { k: 'late', place: at, back: D.ms, step: 0.05, key: 0.25 }, name: msg('panel-late'), says: () => msg('panel-ms', { n: h.val.late.toFixed(1) }), home: { late: 4.5 } }),
-    h.grip(stride, { x: { k: 'stride', place: v => at(h.val.late + v), back: x => D.ms(x) - h.val.late, step: 0.05, key: 0.1 }, name: msg('panel-stride'), says: () => msg('panel-ms', { n: h.val.stride.toFixed(1) }), home: { stride: 1.8 } }),
+    h.grip(stride, { x: { k: 'stride', place: v => at(Math.min(FAR, h.val.late + v)), back: x => D.ms(x) - h.val.late, step: 0.05, key: 0.1 }, name: msg('panel-stride'), says: () => msg('panel-ms', { n: h.val.stride.toFixed(1) }), home: { stride: 1.8 } }),
     h.grip(apart, { y: { k: 'apart', per: -1 / ROW, step: 0.01, key: -0.05 }, name: msg('panel-apart'), says: () => tenths('apart'), home: { apart: 0.9 } })];
   const rowOf = w => LINE + across(w, Math.round(h.val.walkers)) * (D.BASE + h.val.apart * ROW);
   function stand() {
