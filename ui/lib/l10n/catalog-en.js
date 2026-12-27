@@ -10619,6 +10619,7 @@ tabletop-gather = Pick everything up
 tabletop-gather-tip = Take away what was thrown.
 tabletop-why-no-throw = It cannot be thrown: its physics did not load.
 tabletop-the-roll = Its roll
+tabletop-mend-player-tip = New chain, new cam, every screw tight.
 tabletop-ruin = What is left of it
 tabletop-whole = Nothing is broken.
 tabletop-roll-holes = { $name }, { $count ->
@@ -10652,6 +10653,7 @@ tabletop-left-legs = { $count ->
     [one] 1 leg gone
    *[other] { $count } legs gone
 }
+tabletop-left-worn = Worn { $much }
 tabletop-left-board = The board is cracked by { $much }
 tabletop-why-no-roll = It takes no roll of paper
 tabletop-why-no-paper = There is no paper in it

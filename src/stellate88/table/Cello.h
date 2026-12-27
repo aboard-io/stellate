@@ -280,9 +280,9 @@ public:
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
         if (part != BOW && part != STOPS) return false;
         while (note >= 0 && note < OPEN[0]) note += 12;
-        const int s = note < 0 ? 1 : stringOf(note); // (the bow's frog, right of the strings; the neck, where that note is: look.js)
+        const int s = note < 0 ? 1 : stringOf(note); // (the bow's frog, left of the strings as one looks at it: a player's right; the neck, where that note is: look.js)
         to = float(OPEN[s]);
-        at = w.put[me].place(part == BOW ? Vec { 35, 15, 45 + 0.152f * w.put[me].dial[D::PLACE] } : Vec { (float(s) - 1.5f) * 0.9f, 4, 41 + 69 * s88m::exp2(-float(std::max(0, note - OPEN[s])) / 12) });
+        at = w.put[me].place(part == BOW ? Vec { -35, 15, 45 + 0.152f * w.put[me].dial[D::PLACE] } : Vec { (float(s) - 1.5f) * 0.9f, 4, 41 + 69 * s88m::exp2(-float(std::max(0, note - OPEN[s])) / 12) });
         return true;
     }
     int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }

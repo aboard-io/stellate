@@ -17,7 +17,7 @@
     {
       "slot": 1,
       "kind": "bow",
-      "x": 38,
+      "x": -38,
       "y": 36,
       "turn": 0,
       "set": {},
@@ -105,9 +105,9 @@
     {
       "slot": 2,
       "kind": "fingers",
-      "x": -34,
+      "x": 34,
       "y": 30,
-      "turn": 318,
+      "turn": 222,
       "set": {},
       "roll": {
         "name": "A tune",

@@ -303,7 +303,9 @@ inline const Solid paper_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 9.f, 2.f },
     { Solid::CYLINDER, 1.6f, -14.6f, 2.f, 1.f, 104.f },
     { Solid::CYLINDER, 1.6f, 14.6f, 2.f, 1.f, 104.f },
-    { Solid::BOX, 0.f, 0.f, 74.f, 2.4f, 28.f, 28.f },
+    { Solid::BOX, 0.f, 0.f, 74.f, 2.4f, 32.f, 28.f },
+    { Solid::CYLINDER, 0.f, 0.f, 102.f, 1.3f, 4.6f },
+    { Solid::BOX, -1.f, 15.f, 93.4f, 8.f, 1.8f, 2.4f },
 };
 inline const Solid pegwheel_parts[] = {
     { Solid::CYLINDER, 8.2f, 0.f, 0.f, 7.4f, 14.f },
@@ -588,7 +590,7 @@ inline const Kind KIND[KINDS] = {
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr },
     { "paper", dials::paper::LIST, 7, 16.f, 34.f, 108.f, 2600.f, 1, 1,
-      paper_parts, 4, []() -> Thing* { return new Sheet(); } },
+      paper_parts, 6, []() -> Thing* { return new Sheet(); } },
     { "pegwheel", dials::pegwheel::LIST, 9, 36.f, 19.f, 17.f, 1500.f, 0, 1,
       pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,

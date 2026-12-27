@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import { start, change, table, rms, db, peak, SR, T } from './harness.mjs';
 const told = (e, slot) => e.status().tabletop.things[slot].slice(3);
 
@@ -37,7 +37,11 @@ test('every instrument tells its picture the many small things it has, however m
 });
 test('water, a delayed impulse and contact with the four shapes', () => {
   mkdirSync('build', { recursive: true });
-  execFileSync('c++', ['-std=c++20', 'tests/table/world.cpp', '-o', 'build/table-world']);
+  // (the engine's own maths, built as CMakeLists.txt builds it)
+  const at = 'third_party/musl-math', out = 'build/table-maths', files = readdirSync(at).filter(f => f.endsWith('.c'));
+  mkdirSync(out, { recursive: true });
+  execFileSync('cc', ['-c', '-std=gnu99', '-O2', '-ffp-contract=off', '-fno-builtin', '-I../../' + at, '-include', `../../${at}/s88m_prefix.h`, '-w', ...files.map(f => `../../${at}/${f}`)], { cwd: out });
+  execFileSync('c++', ['-std=c++20', 'tests/table/world.cpp', ...files.map(f => `${out}/${f.slice(0, -2)}.o`), '-o', 'build/table-world']);
   assert.equal(String(execFileSync('build/table-world')).trim(), 'ok');
 });
 

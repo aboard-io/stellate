@@ -136,7 +136,7 @@ function make(o) {
       if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
     },
 
-    ruin: paper.ruin, retell: paper.retell,
+    ruin: paper.ruin, retell: paper.retell, /** a player's own: its paper, how worn it is, and mending */ sets: paper.sets,
     // ---------------------------------------------------------------- under the picture: the whole keyboard, small, with what is seen of it; and the pedals
     /** @returns {HTMLElement | null} */
     bar() {

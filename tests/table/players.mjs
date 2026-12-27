@@ -2,8 +2,8 @@
 import { T, table, start, change, SR } from './harness.mjs';
 
 /** where each stands beside its instrument, which is in the middle, and looking which way */
-export const PLACES = { foot: ['kick', -10, 57, 270], sticks: ['snare', -42, -6, 0], slide: ['trombone', -42, 8, 0], bow: ['cello', 38, 36, 0], fingers: ['piano', -172, 0, 0], picks: ['guitar', 0, 34, 270] };
-export const STOPS = { cello: [-34, 30, 318], guitar: [-34, 26, 325], clarinet: [-36, 20, 330], piano: [-172, 0, 0] };
+export const PLACES = { foot: ['kick', -10, 57, 270], sticks: ['snare', -42, -6, 0], slide: ['trombone', -42, 8, 0], bow: ['cello', -38, 36, 0], fingers: ['piano', -172, 0, 0], picks: ['guitar', 0, 34, 270] };
+export const STOPS = { cello: [34, 30, 222], guitar: [-34, 26, 325], clarinet: [-36, 20, 330], piano: [-172, 0, 0] };
 /** players: [[kind, its dials in their units, its notes [[at, key, long, how]], where]]. The instrument is slot 0, they are 1, 2, ... */
 export const with_ = (what, players, dials = {}, more = {}) => {
   const asks = (kind, set) => Object.fromEntries(Object.entries(set).map(([id, v]) => [id, T.asked(T.dial(T.kind(kind), id), v)]));
