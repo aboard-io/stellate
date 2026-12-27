@@ -30,7 +30,7 @@ In Node, `tests/headless.js` loads the same packages.
 
 | Part | Code |
 | --- | --- |
-| The places, the shells they stand in, addresses | [surface.js](../ui/surface.js) and `surface-places.js` ([SHELLS.md](SHELLS.md)), over [Zoom Atlas](LIBRARY.md) |
+| The places, the shells they stand in, addresses | [surface.js](../ui/surface.js) and `surface-places.js` ([SHELLS.md](SHELLS.md)), over [Zoom Atlas](LIBRARY.md). What a frame costs: [DRAWING.md](DRAWING.md) |
 | The library, and its map | `finder.js`, `surface-atlas.js` and `library-source.js` |
 | The rows of the song, the bar and the drawer | `ui/daw.js` and `ui/daw-*.js` ([DAW.md](DAW.md)) |
 | What the library lists, and hearing and using each thing | [browse.js](../ui/browse.js), [audition.js](../ui/audition.js) |

@@ -61,7 +61,7 @@ function mountMap(box, app) {
     }
     for (const how of /** @type {const} */ (['live', 'ruler'])) for (const q of now) if (q[how]) more = lively(q, how, shown, win, unit, api.draw.measure, out) || more;
     more = used(now, shown, win, unit) || more;
-    if (more) requestAnimationFrame(() => map.wake());
+    if (more) requestAnimationFrame(() => map.lively());
     return now.length ? out.concat(overlaid(now, { shown, win, unit: api.model.unit * app.look.scale, look: app.look, way,
       measure: api.draw.measure, sign: app.signOf })) : [];
   };
@@ -78,7 +78,7 @@ function mountMap(box, app) {
       if (!e) uses.set(name, e = el.appendChild(h('div', { class: 'atlas-uses' })));
       e.hidden = !['free', 'approach'].includes(map?.lock.state ?? '');
       if (e.hidden) continue;
-      e.style.zoom = String(unit);
+      if (e.style.zoom !== String(unit)) e.style.zoom = String(unit);
       try {
         more = !!q.controls(e, placesOf(shown, win, unit)) || more;
       } catch (x) {
