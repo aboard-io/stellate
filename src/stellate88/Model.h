@@ -117,8 +117,8 @@ enum PlaceRender { PLACE_OFF, PLACE_PHONES, PLACE_SPEAKERS, PLACE_COUNT };
 struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
     bool here = false, on = false;
     int bus = 0;       // where it stands: 0 the whole song, 1.. a bus. Whoever plays straight into it can stand there
-    float size = 40, walls = 40, ear = 30, mix = 100;
-    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : mix; }
+    float size = 40, walls = 40, ear = 30, mix = 100, level = 50; // (level: 50 as it comes, 12 dB each way)
+    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : level; }
 };
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
 enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO, FX_PINGPONG, FX_ENSEMBLE, FX_FLANGER, FX_PHASER, FX_CRUSHER, FX_DRIVE,

@@ -409,6 +409,12 @@ window.S88App.splFiles = {
     "trance-gate",
     "turnstile"
   ],
+  "films": [
+    "afterimage",
+    "lunar-relay",
+    "return-path",
+    "switchyard"
+  ],
   "examples": [
     "answer",
     "chord-harp",
@@ -1389,6 +1395,7 @@ window.S88App.splFiles = {
     "euro-tools",
     "euro-units",
     "euro-voices",
+    "films",
     "fm",
     "games",
     "genre-ears",
@@ -3392,6 +3399,7 @@ window.S88App.splLibraries = {
   "dsp": {"funcs":{},"fields":{},"uses":[]},
   "effects": {"funcs":{"effect_build":["p"],"turn_on":["t","slot","name","amount"],"turn":["name","amount"]},"fields":{},"uses":[]},
   "euclid": {"funcs":{"euclid":["steps","n","rot"],"onsets":["steps","n","rot"],"picture":["steps","n","rot"]},"fields":{},"uses":[]},
+  "films": {"funcs":{"loops":["t","studies"],"found":["t","name","gain"],"metal":["t"],"sweep":["t"],"pulses":["t"],"printed":["t"],"deck":["name"],"echo":["decks","time","feedback","level"],"tape":["t","media","name","bar","steps","s"],"score":["decks","tapes","bars","cues","fade"],"found_sounds":["t"],"negative":["k","bg","s"],"strip":["k","frames"],"mark":["f","tool","wide","xs","ys"],"drawn_line":["f","tool","wide","x"],"contact":["s"],"fault":["how","amount","drive","chance"],"words":["title","line","colour","wide","at","long","fade"],"still":["x","y","w","h","opacity"]},"fields":{"strip":["kind","name","scene","every"],"mark":["tool","wide","at","x","y"],"still":["x","y","w","h","scale","rot","rx","ry","opacity"]},"uses":["songs","hundred"]},
   "fm": {"funcs":{"char_code":["c"],"name10":["s"],"op6":["o"],"fm6":["v"],"ratios4":[],"op4":["o"],"fm4":["v"],"fm_patch":["p","kind","numbers"]},"fields":{},"uses":["presets"]},
   "games": {"funcs":{"game_build":["text"]},"fields":{},"uses":[]},
   "genre-ears": {"funcs":{"listen_room":["g"]},"fields":{},"uses":["genre-room"]},
@@ -4139,6 +4147,26 @@ window.S88App.splMetadata = {
     "insert": "VINYL",
     "icon": "fx:VINYL",
     "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
+  },
+  "films/afterimage": {
+    "title": "Afterimage",
+    "about": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+    "icon": "vidWaves"
+  },
+  "films/lunar-relay": {
+    "title": "Lunar Relay",
+    "about": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+    "icon": "studioTape"
+  },
+  "films/return-path": {
+    "title": "Return Path",
+    "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+    "icon": "vidDiamond"
+  },
+  "films/switchyard": {
+    "title": "Switchyard",
+    "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+    "icon": "studioTape"
   },
   "instruments/gm-128": {
     "title": "GM-128 Universal Synth",

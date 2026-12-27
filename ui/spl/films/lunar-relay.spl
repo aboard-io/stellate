@@ -1,0 +1,85 @@
+# @title Lunar Relay
+# @about Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.
+# @icon studioTape
+# 96 BPM, twenty bars, five cues of four bars. The first eight tracks make the loops and are silent: what is heard is their
+# tape, on the three decks. Change a loop, then print it again: the clips keep their places.
+use "films"
+
+song.name value="LUNAR RELAY"
+song.bpm value=96
+song.key value=9
+song.scale value="MINOR"
+mix.gain value=5
+tracks(1)
+
+# ---- the sounds: three found ones, and five studies on the Hundred. Each is printed as soon as it is made
+let found = found_sounds(0)
+track.add mode=0
+let chance = [30, 80, 12, 67, 21, 92, 44, 10]
+let level = [90, 35, 65, 55, 80, 30, 55, 20]
+let tapes = loops(3, [
+  ["UPLINK", "A1", {tempo: 96, random: 18, base: 33, ratio: 1.5, wave: 8, mod: 32, attack: 180, decay: 930, rows: [[0, 12, 7, 14, 0, 19, 7, 12], level, chance]}, 9],
+  ["BEACON", "A2", {tempo: 96, random: 18, base: 45, ratio: 2.01, wave: 8, mod: 32, attack: 38, decay: 540, rows: [[12, 14, 19, 23, 21, 19, 14, 7], level, chance]}, 6],
+  ["ORBIT", "A1", {tempo: 96, random: 18, base: 33, ratio: 1.25, wave: 8, mod: 32, attack: 115, decay: 820, rows: [[5, 12, 9, 16, 5, 21, 12, 9], level, chance]}, 6],
+  ["ECLIPSE", "A2", {tempo: 96, random: 18, base: 45, ratio: 3.01, wave: 8, mod: 32, attack: 80, decay: 880, rows: [[21, 16, 12, 7, 9, 14, 16, 12], level, chance]}, 5],
+  ["RETURN", "A1", {tempo: 96, random: 18, base: 33, ratio: 2, wave: 8, mod: 32, attack: 200, decay: 950, rows: [[0, 7, 12, 19, 12, 7, 0, 0], level, chance]}, 5],
+])
+
+# ---- five cues of four bars
+for name in ["UPLINK", "BEACON", "ORBIT", "ECLIPSE", "RETURN"] as k
+  part(k, name, 4, [0, 0, 0, 0, 0, 0, 0, 0])
+end
+
+# ---- the tape. A row a cue, and in it a piece for each deck:
+# [loop, speed, copies, level, backwards, sixteenths late]. Loops 0 to 4 are the studies, 5 the metal, 6 the sweep, 7 the noise
+let decks = [deck("DECK 1"), deck("DECK 2"), deck("DECK 3")]
+echo(decks, 45, 76, 24)
+# (an entry of the score is in seconds: 5 s are 32 sixteenths, 2 s are 12.8)
+score(decks, tapes + found, 4, [
+  [[0, 0.5, 2, 82, true, 0], [6, 0.25, 1, 24, false, 0], [1, 1, 2, 32, false, 32]],
+  [[0, 0.5, 2, 85, false, 0], [1, 1, 4, 55, true, 0], [5, 0.5, 2, 29, false, 12.8]],
+  [[2, 0.5, 2, 91, false, 0], [3, 1, 4, 58, false, 0], [1, 2, 7, 26, true, 4]],
+  [[2, 0.5, 2, 86, true, 0], [3, 0.5, 2, 64, true, 0], [6, 0.25, 1, 32, true, 12.8]],
+  [[4, 0.5, 2, 81, false, 0], [1, 1, 2, 38, true, 0], [5, 0.25, 1, 23, false, 12.8]],
+], 2)
+
+# ---- the film: four strips of 64 frames, two at a time on one print
+let ground = "#060b22"
+let strips = [
+  negative(0, ground, {kind: "TORUS3D", style: "CHROME", colour: "#82dbff", count: 1, gap: 15, wide: 54, tilt: 0, turn: 180}),
+  negative(1, ground, {kind: "SPHERE3D", style: "HIDDEN", colour: "#ffc37d", count: 1, gap: 15, wide: 28, tilt: 15, turn: 180}),
+  negative(2, ground, {kind: "TORUS3D", style: "CHROME", colour: "#658bff", count: 3, gap: 15, wide: 30, tilt: 30, turn: 180}),
+  negative(3, ground, {kind: "PYRAMID3D", style: "POSTER", colour: "#e4b1fc", count: 1, gap: 15, wide: 47, tilt: 45, turn: 180}),
+]
+# [strip, its frames, strip over it, its frames, light, across, how, the fault]
+let prints = [
+  [0, 64, 1, 57, 32, -5, "Double exposure", 18], [1, 64, 2, 48, 60, -2, "Double exposure", 64], [2, 64, 3, 60, 65, 0, "Double exposure", 94],
+  [3, 64, 1, 32, 45, 2, "Difference", 83], [0, 64, 2, 67, 27, 5, "Double exposure", 35],
+]
+let faults = ["Slide", "Smear", "Hold", "Slide", "Smear"]
+let wipes = ["", "SIGNAL SMEAR", "ROW TEAR", "BLOCK HOLD", "SIGNAL SMEAR"]
+let scenes = []
+for p in prints as k
+  # a hole punched in every second frame, going round the picture, and a line scratched by hand every half bar
+  let marks = []
+  for i in 0..32
+    let f = i * 2
+    let turn = f * 3.14159 / 32
+    if f % 8 == 0
+      push(marks, drawn_line(f, "SCRATCH", 1, 18 + (f * 17 + k * 33) % 345))
+    end
+    push(marks, mark(f, "PUNCH", 2, [ (192 + 141 * sin(turn * 2 + k)) / 3.84], [ (108 + 80 * cos(turn * 3)) / 2.16]))
+  end
+  let film = contact({a: [p[0], p[1]], b: [p[2], p[3]], light: p[4], across: p[5], how: p[6], marks: marks, late: [[0.5, 23], [1, 11.5], [1.5, 7.7]], fault: fault(faults[k], p[7] * 0.39, "BAR", k + 1), weave: 10, rate: 6.4})
+  let enters = {mode: "CUT", beats: 1}
+  if k > 0
+    enters = {mode: wipes[k], beats: 2.25, amount: 0.48}
+  end
+  push(scenes, {id: f"cue{k + 1}", name: song.scenes[k].name, bars: 4, bg: ground, color: strips[p[0]].color, trans: enters, objects: [film]})
+end
+scenes[0].objects[0].fadeIn = 0.6
+scenes[4].objects[0].fadeOut = 3
+scenes[0].objects = scenes[0].objects + words("LUNAR RELAY", "02 / REVERSE + DOUBLE EXPOSURE", "#ffce83", 67, 0, 8, [0, 2])
+scenes[4].objects = scenes[4].objects + words("LUNAR RELAY", "02 / END OF THE REEL", "#ffce83", 67, 10, 6, [1.5, 3])
+film.load film={master: {trails: 0, bloom: 0, vignette: 0, scan: false, guides: false, showLyrics: false}, scenes: scenes + strips}
+section.select section=0

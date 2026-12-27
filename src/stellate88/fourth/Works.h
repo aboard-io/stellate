@@ -25,9 +25,9 @@ struct Link {
     int8_t a = -1, b = -1, to = -1;
     uint8_t slots = 4, hold = 1;         // a cross's arms, or the turns a clutch counts, and how many of them it holds
     float ra = 8, rb = 8, when = 0, ka = 0.5f, kb = 0.5f, lean = 0; // lean: how far an oval's axle is from its middle, 0 to 0.5
-    float grip = 4;                      // a clutch: the most its faces pass on, force 8 mm out, when its spring has them shut
+    float grip = 16;                     // a clutch: the most its faces pass on, force 8 mm out, when its spring has them shut
     double base = 0, stiff = 40, soft = 0.01; // base: what is driven, at the start, turns. stiff, soft: its teeth, force for a mm and for a mm/s
-    double heart = 0, face = 0;          // a clutch that slips: how its heart piece draws, and its faces rub
+    double heart = 0, face = 0;          // a clutch that slips: how its heart piece draws, and its faces rub (or a star on its hub)
 };
 // what is driven by a way of its own, and not by a ratio
 inline bool ways(LinkKind k) { return k == CROSS || k == OVAL || k == CLUTCH; }

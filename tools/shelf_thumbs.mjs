@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { chromium, root } from '../tests/browser/site.mjs';
 import { room } from '../tests/browser/room.mjs';
 const missing = process.argv.includes('--missing'), want = new RegExp(process.argv.slice(2).find(a => !a.startsWith('--')) || '.'), out = root + 'ui/kit/shelf/', W = 480, H = 300; mkdirSync(out, { recursive: true });
-const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }), first = await room(ctx, 'room:script');
+const b = await chromium.launch({ args: process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu'] : [] }), ctx = await b.newContext({ viewport: { width: 1280, height: 860 } }), first = await room(ctx, 'room:script');
 /** the rooms that open: [name of the photograph, id on the page] */
 const list = await first.page.evaluate(() => { const B = window.S88Surface.page.g.browse, S = window.S88Shelf; return B.shelves.flatMap(s => s.families).flatMap(f => f.items).filter(e => e.src && e.src.uid && S.pictured(e.src)).map(e => [S.thumb(e.src), e.id]); });
 // (the page's own rooms, which the map shows)

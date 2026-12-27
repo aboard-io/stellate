@@ -381,8 +381,6 @@ assert.equal(preview.target(flute, tracks, 0), 1);
 assert.equal(preview.target(flute, tracks.slice(0, 1), 0), -1);
 
 const model = need('../ui/lib/atlas/model.js');
-const commands = need('../ui/lib/atlas/commands.js');
-const math = need('../ui/lib/atlas/math.js');
 for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   const aspect = size.w < size.h ? .56 : 1.8;
   let song = H.M.song;
@@ -400,7 +398,6 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   });
   const m = model.create({
     source: catalog, measure: t => t.length * .56, still: () => true,
-    commands: [preview.gesture(commands, math)],
     traits: n => n.more & 2 || n.id.startsWith('song') ? { zoom: 'none' } : null
   });
   let time = 0;
@@ -537,9 +534,11 @@ for (const kind of ['inserts', 'fx']) {
   assert(preview.put(e, sample, destination, false));
   const track = H.M.song.tracks[destination];
   if (shared) {
-    const k = H.M.song.buses.length - 1;
-    assert.equal(k, original.buses.length, 'a bus of its own');
-    assert.deepEqual([H.M.song.buses[k].inserts[0], H.M.song.buses[k].level], [unit, 37]);
+    // A song that has this effect on a bus already keeps the one bus.
+    const same = original.buses.findIndex(b => b.inserts?.[0]?.type === unit.type);
+    const k = same < 0 ? original.buses.length : same;
+    assert.equal(H.M.song.buses.length, original.buses.length + (same < 0 ? 1 : 0), 'one bus for one effect');
+    assert.deepEqual(H.M.song.buses[k].inserts[0], unit);
     assert(track.sends[k] > 0);
   } else assert.deepEqual(track.inserts.at(-1), unit);
   undoOne();

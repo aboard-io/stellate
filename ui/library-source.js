@@ -238,6 +238,7 @@ function shelves(options, msg) {
     .filter(f => named(f) && f.items.some(named));
   const sound = groups('sounds'), song = groups('songs');
   const printed = song.filter(f => f.items[0].src?.kind === 'repertoire');
+  const reels = song.filter(f => f.items[0].src?.kind === 'film');
   const list = [];
   // First what is made for the shelf, then its families as the library has them.
   function shelf(key, families, first) {
@@ -261,9 +262,10 @@ function shelves(options, msg) {
   shelf('effects', groups('effects'));
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
-  if (disks.some(named) || mine || printed.length) {
+  if (disks.some(named) || mine || printed.length || reels.length) {
     const all = shelf('songs', [], () => {
       const out = songs(song, disks, msg);
+      for (const f of reels) out.push(family('lib/songs', f.id, folders.title(f.name), f.items.filter(named)));
       const easy = f => !!f.items[0].src.raw.beginner;
       for (const [key, name, list] of [
         ['@beginner', 'folder-beginner', beginner(printed.filter(easy), folders.title)],
@@ -271,7 +273,7 @@ function shelves(options, msg) {
       ]) if (list.length) out.push(within('lib/songs/' + key, msg(name), list, 'studyNotes'));
       return out;
     });
-    all.total = printed.reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
+    all.total = [...printed, ...reels].reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
   }
   const styles = groups('genres');
   if (styles.length) {

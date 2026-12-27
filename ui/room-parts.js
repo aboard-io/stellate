@@ -30,8 +30,9 @@ const GROUPS = {
   sketch: ['west-distributor.js', 'synthbook-sheet.js'],
   modeld: ['model-d-dsp.js', 'model-d.js'],
   synthbook: ['kit/sketch-scene.js', 'synthbook/leaf.js', 'synthbook/page.js', 'synthbook.js'],
+  light: ['kit/display.js', 'kit/display-boards.js'], // (light on displays: docs/DISPLAYS.md)
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
-    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/display.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
+    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
     ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
       'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'fourthhand', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
@@ -55,7 +56,7 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { loop: ['steps'], fourth: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], rack: ['drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+const NEEDS = { loop: ['steps'], fourth: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], unruly: ['light'], sextant: ['light'], rack: ['light', 'drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
   track: ['studio'], table: ['tape', 'print', 'previews'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {

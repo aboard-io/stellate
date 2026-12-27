@@ -13,7 +13,7 @@ const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'stud
   'Classical and early': 'studyNotes', Screen: 'filmFront' };
 const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
-  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.beginner', 'Beginner', 'studyNotes'], ['songs.scores', 'Scores', 'studyNotes']] },
+  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.films', 'Films', 'studioTape'], ['songs.band', 'Bands', 'pBand'], ['songs.beginner', 'Beginner', 'studyNotes'], ['songs.scores', 'Scores', 'studyNotes']] },
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
     ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.experiments', 'Experiments', 'studioFlask']] },
   { id: 'room', name: 'Room', icon: 'cube16', kids: [['room.first', 'Begin here', 'hand'], ['room.bands', 'Bands in a room', 'pBand'], ['room.clockwork', 'Clockwork', 'gear'], ['room.tape', 'Tape loops', 'studioTape'], ['room.film', 'Film and glass', 'filmFront'],
@@ -125,6 +125,7 @@ function place(it) {
   const at = (node, head = '') => ({ node, head });
   switch (it.kind) {
     case 'song': return at((it.raw && it.raw.kind) === 'band' ? 'songs.band' : 'songs.demo');
+    case 'film': return at('songs.films');
     case 'repertoire': { const s = SCORE.get(String((it.raw && it.raw.family) || '').toUpperCase()); return s ? { ...(it.raw.beginner ? at('songs.beginner', it.raw.beginner) : at('songs.scores', surname(it.raw.composer))), set: it.raw.set || '' } : at('more'); }
     case 'custom_genre': return at('genres.yours');
     case 'genre': { const n = TRADITION.get(String((it.raw && it.raw.tradition) || '').toUpperCase()); return at(n ? 'genres.' + slug(n) : 'more'); }

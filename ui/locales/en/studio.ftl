@@ -425,6 +425,8 @@ clip-control-fade-in = Fade in
 clip-control-fade-out = Fade out
 clip-control-level = Level
 clip-control-pitch = Pitch
+clip-control-speed = Tape speed
+clip-speed = × { $times }
 
 ## Clips
 
@@ -1104,6 +1106,8 @@ folder-christmas-carols = Christmas carols
 folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
 folder-demo-songs = Demo songs
+# Songs that were made with their pictures.
+folder-films = Films
 # Distortion.
 folder-drive = Drive
 folder-drones = Drones
@@ -4477,6 +4481,7 @@ visual-scene = Scene
 visual-scenes = Scenes of the video
 visual-second = Second strip
 visual-second-same = The same picture
+visual-every = Beats, then again
 visual-slant = Slant
 visual-speed = Speed
 visual-steps = Steps
@@ -6984,6 +6989,8 @@ stage-ear = Listener
 stage-ear-tip = How far from the stage you listen
 stage-mix = Amount
 stage-mix-tip = How strongly the places are heard. At 0 each sound has its pan and nothing else
+stage-level = Level
+stage-level-tip = How loud the stage is. The places set it so that a song stays as loud as it was
 stage-place = Put at a place
 stage-place-tip = Put a sound at a place: x from -100 left to 100 right, depth from 0 front to 100 back
 stage-depth = Depth
@@ -7018,3 +7025,4 @@ screen-why-none = There is no such television in the room
 screen-why-straight = Choose a head for it to read the tape by first
 screen-why-no-tape = Record a loop first
 screen-why-waits = A picture it needs has not come yet
+stage-lane-level = Stage level

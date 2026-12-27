@@ -14,7 +14,7 @@ The name: a yard is where all of these are found together, and it is a word ever
 | Flower, stone, string | Stand still. A flower bends; a string is a slope to roll down | When they are struck, or a finger runs over them |
 
 Twelve starts: eight give back the old rooms (balls, swings, the garden in four weathers, the harp, the rings), one lets balls fall on stones and strings, and three
-mix them (a moon that drops balls, a swing in a garden, all of it).
+mix them (a moon that drops balls, a swing in a garden, all of it). It opens with the four rings. The harp and the dawn have planets too: a low part that comes back, whose note changes every four bars.
 
 ## Its own time
 
@@ -25,6 +25,11 @@ mix them (a moon that drops balls, a swing in a garden, all of it).
 - **Write notes** puts what was just played in the song as an ordinary pattern: one step of Undo.
 - **Play with the song** makes it the source of a track's notes, as the other sequencers do. It needs no room open for that,
   and what is exported has it too: sound, stems, MIDI, the score, film and projects.
+- **Flams** (60 ms): two notes that are closer than this and not together sound like a mistake, so the second is soft and a third is left out.
+  **At once** (8): one more note than this is left out.
+- A note struck again within 180 ms is the ring of the one before, so a ball that rattles to rest is one note. A hop that short rises 4 cm, a
+  seventh of the ball, and has under 1% of the energy of a fall from 5 m. A planet's marks and a finger's strokes are always played.
+- Its own voice is as loud as a song: -14 to -23 dB RMS over the starts, peaks under -1 (`tests/yard-level.test.mjs`).
 - When nothing moves any more it stops by itself. When a phone puts the sound to sleep it sleeps too, and goes on from there.
 - Notes keep to the app's own Lock. Its button is the same one a track has. In its own voice a lock that lies
   between the keys sounds at its own pitch, and so do the notes that are written. Played live through a track it sounds the nearest key.
@@ -43,5 +48,5 @@ Any setting, of the world or of a thing, can have an LFO: four in all.
 
 `ui/os/core/lab-yard.js` is the state in the song and its settings. `yard-world.js` is the world: Rapier, 120 steps to the beat, the same start
 the same notes. `yard-player.js` is the clock and the sound. `ui/os/app/yard.js` has the commands (`yard.*`), `yard-stand.js` what stands on a track.
-`ui/yard.js`, `yard-art.js` and `yard.css` are the page. Starts: `ui/spl/rooms/yard.spl`. Tests: `tests/commands/yard.js`, `tests/browser/yard.mjs`.
+`ui/yard.js`, `yard-art.js` and `yard.css` are the page. Starts: `ui/spl/rooms/yard.spl`. Tests: `tests/commands/yard.js`, `tests/browser/yard.mjs`, `tests/yard-level.test.mjs`.
 Pictures: [motion-lab](motion-lab).

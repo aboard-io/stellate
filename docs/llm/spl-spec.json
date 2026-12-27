@@ -704,6 +704,33 @@
         "picture"
       ]
     },
+    "films": {
+      "uses": [
+        "songs",
+        "hundred"
+      ],
+      "exports": [
+        "contact",
+        "deck",
+        "drawn_line",
+        "echo",
+        "fault",
+        "found",
+        "found_sounds",
+        "loops",
+        "mark",
+        "metal",
+        "negative",
+        "printed",
+        "pulses",
+        "score",
+        "still",
+        "strip",
+        "sweep",
+        "tape",
+        "words"
+      ]
+    },
     "fm": {
       "uses": [
         "presets"
@@ -3406,6 +3433,10 @@
       "clip",
       "by",
       "was"
+    ],
+    "clip.speed": [
+      "clip",
+      "value"
     ],
     "clip.split": [
       "clip",
@@ -8951,6 +8982,9 @@
       "track",
       "pad",
       "g"
+    ],
+    "stage.level": [
+      "value"
     ],
     "stage.mix": [
       "value"
