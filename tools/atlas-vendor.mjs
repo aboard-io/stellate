@@ -49,12 +49,17 @@ export function vendor(from) {
   if (git('status', '--porcelain').toString().trim()) throw Error(from + ' has changes that are not committed');
   const { name, version } = JSON.parse(git('show', 'HEAD:package.json').toString());
   if (name !== 'zoom-atlas') throw Error(from + ' is not the library');
-  const list = git('ls-files').toString().trim().split('\n')
+  // (a part that has a repository of its own, such as the command graph, is copied as that one has it, at the commit that is asked for)
+  const parts = git('ls-files', '--stage').toString().split('\n').filter(l => l.startsWith('160000')).map(l => l.split('\t')[1]);
+  const inPart = (/** @type {string} */ p, /** @type {string[]} */ ...a) => execFileSync('git', ['-C', path.join(from, p), ...a], { maxBuffer: 1 << 28 });
+  for (const p of parts) if (!fs.existsSync(path.join(from, p, '.git'))) throw Error(`${p} is not there: git submodule update --init in ${from}`);
+  const all = [...git('ls-files').toString().trim().split('\n').filter(f => !parts.includes(f)), ...parts.flatMap(p => inPart(p, 'ls-files').toString().trim().split('\n').filter(f => f !== '.gitignore').map(f => p + '/' + f))];
+  const list = all
     .filter(f => !NOT.test(f) && (WHOLE.some(w => w.test(f)) || HERE.test(f) && fs.existsSync(at(f))));
   const old = release();
   /** @type {Record<string, string>} */ const files = {};
   for (const f of list.sort()) {
-    const data = git('show', 'HEAD:' + f);
+    const part = parts.find(p => f.startsWith(p + '/')), data = part ? inPart(part, 'show', 'HEAD:' + f.slice(part.length + 1)) : git('show', 'HEAD:' + f);
     files[f] = sum(data);
     fs.mkdirSync(path.dirname(at(f)), { recursive: true });
     fs.writeFileSync(at(f), data);

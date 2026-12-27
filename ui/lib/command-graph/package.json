@@ -25,5 +25,15 @@
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "types": "tsc -p ."
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ftrain/command-graph.git"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
   }
 }

@@ -936,6 +936,19 @@ interface Command<S = any, A = any, C = Context<S>> {
   /** true, or why not, in words. Without it, always */
   can?(ctx: C, args: A): true | string;
   does(ctx: C, args: A): Done<S>;
+  // ---- help (`createHelp`). All of it may be left out
+  /** what else people call it, for `find` */
+  words?: readonly string[];
+  /** inputs that show it, each with what it is for. They are checked against `input` */
+  examples?: readonly Example<A>[];
+  /** what to do first, when `can` says no, so that it can be done */
+  needs?(ctx: C, args: A): readonly Call[];
+  /** what goes well after it, best first */
+  next?(ctx: C, args: A): readonly Hint[];
+  /** the commands that this one does a row of at once: whoever repeats one of them hears of this */
+  spares?: readonly string[];
+  /** it only goes about, and makes nothing: a view, a selection */
+  goes?: boolean;
 }
 /** JSON Schema, as much of it as is read here. One thing is stricter: a name that `properties` does not have is
  * refused, unless `additionalProperties` is true, so that a slip is found. What is left out gets its `default` */

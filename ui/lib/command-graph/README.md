@@ -89,9 +89,16 @@ hand.play(log);                              // the same again, in a window of a
 ```
 
 A place is in the thing's own terms, never in pixels. Give it the code that your page runs, not a copy of it, and what the hand does in a test is
-what it does on the page. In the page itself, `hand.saw(motion, f)` writes what the real pointer did in the same words.
+what it does on the page.
 
-The types, with what each part is for, are in `index.d.ts`. `npx tsc -p .` checks the code and the types, as strictly as
-TypeScript can. `npm test` runs the tests; `node test/page.browser.js` those of the page rules, with Playwright.
+In the page itself the real pointer writes the same log. `hand.saw(motion, f)` is a motion that is over at once. A drag takes a while, and commands
+come of it on the way: `const m = hand.begin(motion)` when it starts, and `m.end({ to })` when it is let go, make one line of all that. `m.drop()`
+forgets it. A stroke that is not straight has the places on its way: `hand.drag('rows', from, to, keys, via)`. A command that comes late, because
+something had to load, is told to the motion that asked for it.
+
+The types, with what each part is for, are in `index.d.ts`. After `npm install`, `npm run types` checks the code as strictly as TypeScript can,
+and `npm test` runs the tests. `node test/page.browser.js` tests the page rules, and wants Playwright beside it.
+
+Zoom Atlas has this as a git submodule in `ui/lib/command-graph`, for its pages are served with no build.
 
 The key check with reasons and the walk over a real page are ideas of TinyLittleOffice. The engine comes from Zoom Atlas. MIT

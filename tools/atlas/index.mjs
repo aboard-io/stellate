@@ -180,7 +180,7 @@ function globToRegex(g) {
  */
 function discoverFiles(root, realRoot) {
   try {
-    const raw = execFileSync('git', ['ls-files', '-z'], {
+    const raw = execFileSync('git', ['ls-files', '-z', '--recurse-submodules'], {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 1 << 26,
