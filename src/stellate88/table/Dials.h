@@ -330,6 +330,18 @@ struct needleplate {
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
+struct paper {
+    enum { KIND, TAUT, GAP, FAR, TEARS, HEARS, LOUD };
+    static constexpr Dial LIST[] = {
+        { "KIND", CHOICE, 0.f, 3.f, 33.3f },
+        { "TAUT", EXP, 40.f, 900.f, 45.f },
+        { "GAP", EXP, 0.01f, 1.f, 30.f },
+        { "FAR", EXP, 1.f, 60.f, 25.f },
+        { "TEARS", LINEAR, 0.f, 100.f, 20.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 60.f },
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct pegwheel {
     enum { COUNT, GEAR, WORN, STRIKES, TUNE, RING, HARD, LEVEL, HAMMER };
     static constexpr Dial LIST[] = {

@@ -31,3 +31,15 @@ What the two reviews of round 3 said of the trombone, the clarinet and the playe
 
 - The lower joint is 20.5 cm. A clarinet of about 1930 in a museum has 23.6 (and an upper one of 18.7, where this has 21.2). Its holes are set by the notes here, and the C sharp hole, which is on the upper joint, stands 32.7 cm up: so the joint can move by 1 cm and no more. Left as it is.
 - The jump cannot know a note's end: he may blow up to a second too long in a jump that begins in the middle of one.
+
+# Paper
+
+A sheet before a comb (`ui/table/things/paper`, `src/stellate88/table/Sheet.h`; the roll of paper in the engine has the name Paper already). It stands
+beside the bell on its own stand: **Trombone into paper** is its start.
+
+- The sheet is three light pieces with the comb close behind. Sound pushes it, and only where it reaches the teeth is there a buzz. Under that the partials over a pure
+  tone are 150 dB down; over it they are 8 dB down, and what lies between them 60 dB under those. There is no noise source in it.
+- Tissue buzzes first, then writing paper, foil the brightest, card last, which dulls what is behind it. It hears the air with no string.
+- It tears by how hard it slaps: a third at a time, and what is torn off is silent. That comes from the sound, so a jump brings a new sheet, as a new round does.
+- A slap swallows most of its own blow. With a springier one the buzz was chaotic: the same song came out otherwise in blocks of another size.
+- The kinds' numbers (weight aside) are set by hand and not measured.
