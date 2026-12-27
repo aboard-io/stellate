@@ -50,7 +50,7 @@ late: [
 ["room-reference-audio.js","1iqqtf0q4wq"],
 ["room-reference.js","bx59c5q3tr"],
 ["room-remix.js","bo3k80wrre"],
-["room-score.js","vvb8e25rp1"],
+["room-score.js","4sjh18elxx"],
 ["room-script.js","2e9ohcyaowk"],
 ["room-theory.js","102853uydwr"],
 ["room-tuning.js","1yk5vhuel9w"],
