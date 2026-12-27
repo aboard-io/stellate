@@ -375,7 +375,7 @@ C.defs('global', [
       layChords(d, x.chords.flatMap((/** @type {any[]} */ l, /** @type {number} */ i) => l.map((q, j) => ({ s: x.a + i * x.m.bar + j * x.m.bar / l.length, l: x.m.bar / l.length, chord: { ...window.S88Chords.fromText(q.name, 1, c.s)[0] } }))));
       return done({ ops: d.ops }, `${named(x)}: ${x.chords.map((/** @type {any[]} */ l) => l.map(q => q.name).join(' ')).join(' | ')}`);
     } },
-  { id: 'score.chord', args: { bars: 'str|int', chords: 'str?', style: 'str?' }, label: 'CHANGE THE CHORDS', icon: 'chord', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog'], tip: 'Another chord under a bar, or another way to play it. The left hand follows, and what you changed in it by hand keeps its shape',
+  { id: 'score.chord', args: { bars: 'str|int', chords: 'str?', style: 'str?' }, label: (c, a) => (a?.chords && a.bars ? `${a.chords} IN BAR${/-/.test(String(a.bars)) ? 'S' : ''} ${a.bars}` : 'CHANGE THE CHORDS'), icon: 'chord', writes: ['tracks', 'scenes', 'sections', 'progs', 'prog'], tip: 'Another chord under a bar, or another way to play it. The left hand follows, and what you changed in it by hand keeps its shape',
     words: ['swap', 'replace', 'reharmonise', 'other chord', 'base', 'left hand', 'adjust', 'style', 'pattern'], examples: [{ say: 'E minor in bar 4', args: { bars: 4, chords: 'Em' } }, { say: 'bars 5 to 8 as a waltz', args: { bars: '5-8', style: 'waltz' } }],
     when: (c, a) => !rebase(c.s, a).why, whyNot: (c, a) => rebase(c.s, a).why, gen: (c, r) => ({ bars: 1 + Math.floor(r() * 4), ...r() < 0.6 ? { chords: some(r, ['C', 'Em', 'D7', 'F']) } : { style: some(r, Acc.STYLES) } }),
     run: (c, a) => { const r = relay(c.s, a); return done(r, !r.why ? `${named(r.x)}: ${r.x.next.slice(r.x.from - 1, r.x.to).map((/** @type {any[]} */ l) => l.map(q => q.name).join(' ')).join(' | ')}${a.style ? ', ' + a.style : ''}` : ''); } },
@@ -424,7 +424,7 @@ C.hints('score', c => {
   // (nothing is there: something to write over comes first, rough, and each bar of it can be changed later)
   if (!right.length && !left.length && begins(s)) return [base(s)];
   const rub = rubs(s);
-  if (rub) l.push({ command: 'score.chord', args: { bars: rub.bar, chords: rub.chord }, why: `Bar ${rub.bar}: the tune leans on ${rub.note}, which ${rub.was} does not have. ${rub.chord} does` });
+  if (rub) l.push({ command: 'score.chord', args: { bars: rub.bar, chords: rub.chord }, why: `The tune leans on ${rub.note}, which ${rub.was} does not have` });
   if (bare) l.push({ command: 'score.under', args: { bars: say(bare) }, why: `${have(bare)} a tune and nothing under it` });
   if (alone) l.push({ command: 'score.write', args: { bar: alone[0] }, ask: ['right'], why: `${have(alone)} a left hand and no tune` });
   // (a bar that is still being written is not one to go on from)
@@ -452,5 +452,19 @@ C.hints('score', c => {
 function relative(s) { const k = keyOf(s), minor = P.scaleOf(0, k.scale).includes(3); return M.NOTE_NAMES[(k.key + (minor ? 3 : 9)) % 12] + (minor ? ' major' : ' minor'); }
 /** hear it from a bar on @param {any} s @param {number} bar */
 const hear = (s, bar) => ({ command: 'transport.from', args: { bar: (bar - 1) * Q.metre(s).bar / 16 }, why: `Hear it from bar ${bar}` });
-A.score = { about, line, write: writing };
+/** what lies under the tune: the chord and the style of each bar, and the chords of the key by how much of the tune they have. null: nothing was laid @param {any} s */
+function under(s) {
+  const h = Q.hands(s, U.track), m = Q.metre(s);
+  if (h.left < 0 || h.right < 0) return null;
+  const bars = named1(s, m), k = keyOf(s);
+  if (!bars.some(l => l.length)) return null;
+  const st = styles(s), tune = Q.notes(s, h.right, 0, Q.long(s));
+  return { styles: Acc.STYLES, bars: bars.map((l, b) => ({ name: l.map(c => c.name).join(' '), style: st[b] })),
+    near(/** @type {number} */ b) {
+      const mine = tune.filter((/** @type {any} */ n) => n.s < (b + 1) * m.bar && n.s + n.l > b * m.bar && n.s % m.beat === 0), own = P.scaleOf(0, k.scale).length === 7 ? Acc.inKey(k.key, k.scale) : [];
+      const l = [...bars[b].filter(c => !own.some((/** @type {any} */ o) => o.name === c.name)), ...own];
+      return l.map(c => ({ name: c.name, all: mine.length > 0 && mine.every((/** @type {any} */ n) => c.tones.some((/** @type {number} */ t) => (c.root + t - n.n) % 12 === 0)) }));
+    } };
+}
+A.score = { about, line, write: writing, base: under };
 })();

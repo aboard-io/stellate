@@ -28,6 +28,13 @@ function whose(tab) {
   const p = tr.patterns?.[g.patAt(U.k, t)];
   return { ...sound, name: tr.mode === 4 || !p ? name : msg('dock-two', { of: name, name: g.nice(p.name) }) };
 }
+/** a piece for two hands: which of them is in front stands with whose the clip is. Null for anything else */
+function hands() {
+  const s = song(), q = s.tracks[U.t]?.mode !== 3 && U.tab === 'notes' && W.S88Piece.hands(s, U.t);
+  if (!q || q.left < 0 || q.right < 0) return null;
+  const now = q.left === U.t ? 'left' : 'right';
+  return { now, pick: () => W.S88Plain.choice(msg('notes-hand'), [['right', msg('notes-hand-right')], ['left', msg('notes-hand-left')]], now, v => { if (v !== now) g.toOther?.(); }) };
+}
 function go(tab) {
   if (tab === 'tracks') return page.song();
   if (tab === 'browser') return page.browser(true);
@@ -35,7 +42,8 @@ function go(tab) {
 }
 function draw(el) {
   const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole();
-  const key = [W.S88L10n.lang(), tab, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
+  const two = !phone && tab === 'clip' && hands();
+  const key = [W.S88L10n.lang(), two && two.now, tab, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
   if (el.dataset.is === key) return;
   const had = el.contains(document.activeElement) && document.activeElement.dataset.k;
   el.dataset.is = key;
@@ -51,7 +59,7 @@ function draw(el) {
     all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
   } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, onclick: () => go(id) }, name)));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
-  movers.before(tabs, phone ? '' : it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name)) : h('span', { class: 'dkof' }));
+  movers.before(tabs, phone ? '' : it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name), two && two.pick()) : h('span', { class: 'dkof' }));
   movers.after(...(phone ? [] : [
     h('span', { class: 'sp' }),
     tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
@@ -63,7 +71,7 @@ function draw(el) {
 /** on a phone, whose they are is a line over the clip and over the devices */
 function said() {
   const tab = now(), it = page.isPhone() && (tab === 'clip' || tab === 'devices') && whose(tab);
-  return it ? h('div', { class: 'dkof dkline', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 14)), h('b', null, it.name)) : null;
+  return it ? h('div', { class: 'dkof dkline', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 14)), h('b', null, it.name), tab === 'clip' && hands()?.pick()) : null;
 }
 return {
   now, OF, said,

@@ -4,7 +4,7 @@
 //   const d = await desk(); d.tool('roll.draw'); d.note(0, 67, 2); d.go(1, 3); console.log(d.weigh())
 'use strict';
 const { begin } = require('./session.cjs');
-const KEYS = 64, ROLL = { x: 64, y: 520, w: 1376, h: 300 }, STEP = 14, ROW = 15; // (the grid's window, and its scale before anybody zooms: ui/daw-notes.js measure)
+const KEYS = 64, ROLL = { x: 325, y: 740, w: 1097, h: +(process.env.HIGH || 195) }, STEP = 14, ROW = 15; // (the grid's window, and its scale before anybody zooms: ui/daw-notes.js measure)
 /** where in a sixteenth a hand aims: 0 its left edge, 0.5 its middle */ const AIM = +(process.env.AIM ?? 0.5);
 const TOOLS = ['roll.select', 'roll.draw', 'roll.brush', 'roll.eraser', 'roll.scissors', 'roll.glue', 'roll.loudness'];
 
@@ -26,7 +26,7 @@ async function desk(H) {
   /** 'right', 'left', or '' */
   const which = () => { const h = window.S88Piece.hands(S(), U.t); return h.left < 0 || h.right < 0 ? '' : h.left === U.t ? 'left' : 'right'; };
   let left = 0, top = null, space = null, hands = null, made = '';
-  const rows = () => window.S88DawNoteSpace.rowsOf({ notes: pat().notes, other: other(), drum: tr().mode === 3, pads: 16, fold: R().fold | 0, pad: U.pad, inKey: n => M.inScale(n, S()) }).rows;
+  const rows = () => window.S88DawNoteSpace.rowsOf({ notes: pat().notes, other: other(), drum: tr().mode === 3, pads: 16, fold: +(process.env.FOLD ?? (R().fold | 0)), pad: U.pad, inKey: n => M.inScale(n, S()) }).rows;
   const sw = () => Math.max((ROLL.w) / pat().len, R().zoom.notes.x || STEP), RH = () => R().zoom.notes.y || ROW;
   const sel = () => R().selKey === U.t + ':' + pi() ? R().sel : [];
   /** the editor is made for the pattern in front, and first seen as the page shows it: the notes in the middle, or the middle of the keys */

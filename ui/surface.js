@@ -642,8 +642,11 @@ function wholeRows(surface) {
   const [bar, , head, usual] = Places.shells({ type: big, grown: grown() }).classic.rows;
   const fixed = (bar + head) * big, all = innerHeight - fixed;
   // (the shells give the bar, the head and the dock three fifths of the window at most)
-  const most = innerHeight * 0.6 - fixed, room = all - (keptView.sizes?.work ?? usual) * big;
+  const most = innerHeight * 0.6 - fixed;
   const top = surface.getBoundingClientRect().top - surface.scrollTop;
+  // (a short song leaves room under its tracks. Nobody has given the dock a size: it has that room too, and the notes are read without scrolling)
+  const last = [...surface.querySelectorAll('.arr .head[data-t]')].at(-1)?.getBoundingClientRect().bottom - top + 54 * big;
+  const work = keptView.sizes?.work ? keptView.sizes.work * big : Math.max(usual * big, Math.min(most, all - last) || 0), room = all - work;
   const ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top);
   const may = ends.filter(e => all - e <= most);
   // (a song that ends above it has nothing to cut)

@@ -71,7 +71,8 @@
 .dkof > i { flex: none; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--c); color: #fff }
 .dkof b { font-weight: 700; overflow: hidden; text-overflow: ellipsis }
 .over-draw { position: absolute; z-index: 1; inset-inline: 0; top: 0; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
-.dkline { height: 30px; margin: 0; padding: 0 12px; background: var(--pl-page, #fff) } .dkline > i { width: 18px; height: 18px; border-radius: 6px }
+.pl .dkof > .pl-seg { flex: none; margin-inline-start: auto } .pl .dkof > .pl-seg button { min-height: 30px; padding: 0 9px }
+.dkline { min-height: 30px; margin: 0; padding: 0 12px; background: var(--pl-page, #fff) } .dkline > i { width: 18px; height: 18px; border-radius: 6px }
 #daw .named > .pane.draw { top: 32px; height: calc(100% - 30px) }
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 3px; margin-inline-end: 6px }

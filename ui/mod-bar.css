@@ -17,7 +17,7 @@
 .pl .mvchip.carried { background: #e3f1fa; box-shadow: inset 0 0 0 2px var(--moves) }
 .dockhead .mvchip.one { display: none }
 /* (whose things are open has one width, so that what is after it stays where it is in every tab; and the tabs are never squeezed) */
-.dockhead > .dkof { flex: none; width: 174px; box-sizing: border-box }
+.dockhead > .dkof:has(> .pl-seg) { width: 282px !important } .dockhead > .dkof { flex: none; width: 174px; box-sizing: border-box }
 .dockhead > :is(.dktabs, .dktools) { flex: none }
 @container dock (max-width: 1170px) { .dockhead > .dkof { width: 126px } }
 @container dock (max-width: 1110px) { .pl .dockhead .mvchip.lfo { padding-inline: 6px 12px } .dockhead .mvchip.lfo i { display: none } }
