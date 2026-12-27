@@ -20,7 +20,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await p.waitForTimeout(400);
     await p.evaluate(() => { location.hash = '#chords'; });
     await p.waitForTimeout(1500);
-    const said = await p.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[aria-label],[title]')].map(e => e.getAttribute('aria-label') + ' ' + e.title)]
+    const said = await p.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('[aria-label],[title]')].map(e => e.getAttribute('aria-label') + ' ' + (e.getAttribute('title') || ''))]
       .join('\n').split('\n').filter(x => /undefined|\bNaN\b|\[object/.test(x)));
     assert.deepEqual(said, [], `${name} at ${w}`);
   }
