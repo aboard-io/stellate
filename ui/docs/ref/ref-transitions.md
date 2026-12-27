@@ -7,7 +7,7 @@ Lists the transitions, which change the whole mix for a short time to lead into 
 A transition takes the sound that is playing and plays it back changed. You place one at the end of a section, and it runs up to the first beat of the next one. **LENGTH** sets how long it is, from a quarter of a bar to 8 bars.
 
 ```spl alone
-section.transition k=0 mode="STUTTER"
+section.transition section=0 mode="STUTTER"
 ```
 
 ```result

@@ -340,7 +340,7 @@ See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.sync`](cmd-loop.md#dj-sync), [G
 ## dj.nudge
 
 ```text
-dj.nudge deck=WHOLE dir=WHOLE
+dj.nudge deck=WHOLE way=WHOLE
 ```
 
 Pushes a deck a little ahead or holds it back a little, to bring its beat in line with the other one.
@@ -350,7 +350,7 @@ Table: Arguments of dj.nudge
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
-| `dir` | whole number | Yes |  |  | The direction: 1 is ahead and -1 is back. |
+| `way` | whole number | Yes |  |  |  |
 
 Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
 
@@ -539,7 +539,7 @@ See also: [`loop.learn`](cmd-loop.md#loop-learn), [`loop.cycle`](cmd-loop.md#loo
 ## loop.clear
 
 ```text
-loop.clear [k=WHOLE]
+loop.clear [loop=WHOLE]
 ```
 
 Erases a loop, so that it can record again.
@@ -548,7 +548,7 @@ Table: Arguments of loop.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command erases the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that is not empty. Changes: the looper, not the song.
 
@@ -567,7 +567,7 @@ Does the next thing to the selected loop, as a footswitch does. An empty loop re
 Changes: the looper, not the song.
 
 ```spl alone
-loop.pick k=0
+loop.pick loop=0
 loop.cycle
 ```
 
@@ -578,7 +578,7 @@ See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.dub`](cmd-loop.md#loop-dub)
 ## loop.double
 
 ```text
-loop.double [k=WHOLE]
+loop.double [loop=WHOLE]
 ```
 
 Makes a loop twice as long by repeating it, so that you can add a longer layer.
@@ -587,7 +587,7 @@ Table: Arguments of loop.double
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -598,7 +598,7 @@ See also: [`loop.half`](cmd-loop.md#loop-half), [`loop.dub`](cmd-loop.md#loop-du
 ## loop.dub
 
 ```text
-loop.dub [k=WHOLE]
+loop.dub [loop=WHOLE]
 ```
 
 Records the audio input on top of a loop as it plays.
@@ -607,7 +607,7 @@ Table: Arguments of loop.dub
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -618,7 +618,7 @@ See also: [`loop.fade`](cmd-loop.md#loop-fade), [`loop.undo`](cmd-loop.md#loop-u
 ## loop.fade
 
 ```text
-loop.fade k=WHOLE value=NUMBER
+loop.fade loop=WHOLE value=NUMBER
 ```
 
 Sets how much of the older layers a loop keeps each time you record over it. With a low value, old layers fade away.
@@ -627,13 +627,13 @@ Table: Arguments of loop.fade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `value` | number | Yes |  |  | The amount in percent. 100 keeps the old layers as they are. |
 
 Changes: the looper, not the song.
 
 ```spl alone
-loop.fade k=0 value=70
+loop.fade loop=0 value=70
 ```
 
 The song does not change.
@@ -643,7 +643,7 @@ See also: [`loop.dub`](cmd-loop.md#loop-dub), [`loss.set`](cmd-loop.md#loss-set)
 ## loop.half
 
 ```text
-loop.half [k=WHOLE]
+loop.half [loop=WHOLE]
 ```
 
 Makes a loop half as long by keeping its first half.
@@ -652,7 +652,7 @@ Table: Arguments of loop.half
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -663,7 +663,7 @@ See also: [`loop.double`](cmd-loop.md#loop-double), [`loop.length`](cmd-loop.md#
 ## loop.keep
 
 ```text
-loop.keep [k=WHOLE]
+loop.keep [loop=WHOLE]
 ```
 
 Puts a loop on the selected AUDIO track as a clip, so that the song keeps it. `loop.bar` sets the place.
@@ -672,7 +672,7 @@ Table: Arguments of loop.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command keeps the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: an AUDIO track, selected, and a loop that holds a recording.
 
@@ -701,7 +701,7 @@ See also: [`loop.cc`](cmd-loop.md#loop-cc).
 ## loop.length
 
 ```text
-loop.length k=WHOLE value=WHOLE
+loop.length loop=WHOLE value=WHOLE
 ```
 
 Sets how long a loop records from the audio input before it starts to play.
@@ -710,11 +710,11 @@ Table: Arguments of loop.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes |  |  | The length: a name such as `"2 bars"`, or a number of steps up to 64. The value 0 lets you stop the recording by hand. |
 
 ```spl alone
-loop.length k=0 value="2 bars"
+loop.length loop=0 value="2 bars"
 ```
 
 ```result
@@ -726,7 +726,7 @@ See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loss.length`](cmd-loop.md#loss-l
 ## loop.level
 
 ```text
-loop.level k=WHOLE value=NUMBER
+loop.level loop=WHOLE value=NUMBER
 ```
 
 Sets how loud a loop is.
@@ -735,13 +735,13 @@ Table: Arguments of loop.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `value` | number | Yes |  |  | The level in percent. 100 is as loud as it was recorded. |
 
 Changes: the looper, not the song.
 
 ```spl alone
-loop.level k=0 value=80
+loop.level loop=0 value=80
 ```
 
 The song does not change.
@@ -769,7 +769,7 @@ See also: [`loop.trim`](cmd-loop.md#loop-trim), [`loop.track`](cmd-loop.md#loop-
 ## loop.pick
 
 ```text
-loop.pick k=WHOLE
+loop.pick loop=WHOLE
 ```
 
 Selects a loop. The other `loop` commands act on it when they have no `k`.
@@ -778,12 +778,12 @@ Table: Arguments of loop.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 
 Changes: the looper, not the song.
 
 ```spl alone
-loop.pick k=1
+loop.pick loop=1
 ```
 
 The song does not change.
@@ -793,7 +793,7 @@ See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.cycle`](cmd-loop.md#loop-cy
 ## loop.play
 
 ```text
-loop.play [k=WHOLE]
+loop.play [loop=WHOLE]
 ```
 
 Plays a loop from the next bar. If the loop is recording, the recording ends at the bar and the loop plays.
@@ -802,7 +802,7 @@ Table: Arguments of loop.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop plays. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that holds a recording, or that is recording. Changes: the looper, not the song.
 
@@ -813,7 +813,7 @@ See also: [`loop.stop`](cmd-loop.md#loop-stop), [`loop.rec`](cmd-loop.md#loop-re
 ## loop.rec
 
 ```text
-loop.rec [k=WHOLE]
+loop.rec [loop=WHOLE]
 ```
 
 Records the audio input into an empty loop, from the next bar.
@@ -822,13 +822,13 @@ Table: Arguments of loop.rec
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop records. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: an empty loop. Use `loop.clear` first if it holds a recording. Changes: the looper, not the song.
 
 ```spl alone
-loop.length k=0 value="2 bars"
-loop.rec k=0
+loop.length loop=0 value="2 bars"
+loop.rec loop=0
 ```
 
 The song does not change.
@@ -838,7 +838,7 @@ See also: [`loop.length`](cmd-loop.md#loop-length), [`loop.play`](cmd-loop.md#lo
 ## loop.redo
 
 ```text
-loop.redo [k=WHOLE]
+loop.redo [loop=WHOLE]
 ```
 
 Puts back the layer that `loop.undo` took off.
@@ -847,7 +847,7 @@ Table: Arguments of loop.redo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a layer that `loop.undo` took off. Changes: the looper, not the song.
 
@@ -858,7 +858,7 @@ See also: [`loop.undo`](cmd-loop.md#loop-undo).
 ## loop.reverse
 
 ```text
-loop.reverse [k=WHOLE]
+loop.reverse [loop=WHOLE]
 ```
 
 Plays a loop backwards, or forwards again.
@@ -867,7 +867,7 @@ Table: Arguments of loop.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -878,7 +878,7 @@ See also: [`loop.half`](cmd-loop.md#loop-half), [`tape.reverse`](cmd-loop.md#tap
 ## loop.stop
 
 ```text
-loop.stop [k=WHOLE]
+loop.stop [loop=WHOLE]
 ```
 
 Stops a loop at the next bar. The recording stays.
@@ -887,7 +887,7 @@ Table: Arguments of loop.stop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop stops. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that plays or records. Changes: the looper, not the song.
 
@@ -898,7 +898,7 @@ See also: [`loop.play`](cmd-loop.md#loop-play), [`loop.clear`](cmd-loop.md#loop-
 ## loop.track
 
 ```text
-loop.track k=WHOLE value=WHOLE
+loop.track loop=WHOLE value=WHOLE
 ```
 
 Sends a loop through the inserts of a track.
@@ -907,14 +907,14 @@ Table: Arguments of loop.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes |  |  | The track, counted from 0. The value -1 sends the loop to the master strip. |
 
 Needs: a loop that records the audio input, not one that `loss.source` feeds from the tracks. Changes: the looper, not the song.
 
 ```spl alone
-insert.add t=2 type="TAPE"
-loop.track k=0 value=2
+insert.add track=2 type="TAPE"
+loop.track loop=0 value=2
 ```
 
 The song does not change.
@@ -948,7 +948,7 @@ See also: [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.rec`](cmd-loop.md#l
 ## loop.undo
 
 ```text
-loop.undo [k=WHOLE]
+loop.undo [loop=WHOLE]
 ```
 
 Takes off the last layer that you added to a loop. If it has no added layers, the recording itself comes off.
@@ -957,7 +957,7 @@ Table: Arguments of loop.undo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
+| `loop` | whole number | No |  |  |  |
 
 Needs: a loop that holds a recording. Changes: the looper, not the song.
 
@@ -968,7 +968,7 @@ See also: [`loop.redo`](cmd-loop.md#loop-redo), [`loop.dub`](cmd-loop.md#loop-du
 ## loss.age
 
 ```text
-loss.age k=WHOLE
+loss.age loop=WHOLE
 ```
 
 Starts to wear a loop out. You hear only this loop, and each pass is a tape copy of the one before.
@@ -977,7 +977,7 @@ Table: Arguments of loss.age
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 
 Needs: a loop that the tracks feed and that holds a recording. Changes: the loop and the song's settings for it.
 
@@ -996,8 +996,8 @@ Records all the empty loops that the tracks feed at the same moment.
 Needs: at least 2 empty loops with a send from a track. Changes: the looper, not the song.
 
 ```spl alone
-loss.send k=0 t=1 value=100
-loss.send k=1 t=2 value=100
+loss.send loop=0 track=1 value=100
+loss.send loop=1 track=2 value=100
 loss.capture
 ```
 
@@ -1022,7 +1022,7 @@ Table: Arguments of loss.dry
 Needs: a loop that the tracks feed.
 
 ```spl alone
-loss.send k=0 t=2 value=100
+loss.send loop=0 track=2 value=100
 loss.dry value=30
 ```
 
@@ -1035,7 +1035,7 @@ See also: [`loss.listen`](cmd-loop.md#loss-listen), [`loop.level`](cmd-loop.md#l
 ## loss.grid
 
 ```text
-loss.grid k=WHOLE [tracks=WHOLE]
+loss.grid loop=WHOLE [tracks=WHOLE]
 ```
 
 Chooses whether a loop starts on the next beat or on the next bar. Each call changes from one to the other.
@@ -1044,14 +1044,14 @@ Table: Arguments of loss.grid
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `tracks` | whole number | No |  |  | The value 1 also makes the loop take its sound from the tracks. |
 
 Needs: a loop that the tracks feed, or `tracks=1`.
 
 ```spl alone
-loss.send k=0 t=2 value=100
-loss.grid k=0
+loss.send loop=0 track=2 value=100
+loss.grid loop=0
 ```
 
 ```result
@@ -1063,7 +1063,7 @@ See also: [`loss.length`](cmd-loop.md#loss-length), [`loss.capture`](cmd-loop.md
 ## loss.length
 
 ```text
-loss.length k=WHOLE value=WHOLE [tracks=WHOLE]
+loss.length loop=WHOLE value=WHOLE [tracks=WHOLE]
 ```
 
 Sets the length of a loop that the tracks feed.
@@ -1072,15 +1072,15 @@ Table: Arguments of loss.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes |  |  | The length: a name such as `"2 bars"`, or a number of steps from 1 to 64. |
 | `tracks` | whole number | No |  |  | The value 1 also makes the loop take its sound from the tracks. |
 
 Needs: a loop that the tracks feed, or `tracks=1`.
 
 ```spl alone
-loss.send k=0 t=2 value=100
-loss.length k=0 value="3 beats"
+loss.send loop=0 track=2 value=100
+loss.length loop=0 value="3 beats"
 ```
 
 ```result
@@ -1092,7 +1092,7 @@ See also: [`loss.grid`](cmd-loop.md#loss-grid), [`loop.length`](cmd-loop.md#loop
 ## loss.listen
 
 ```text
-loss.listen k=WHOLE key=TEXT
+loss.listen loop=WHOLE key=TEXT
 ```
 
 Turns one way of listening to a loop on or off.
@@ -1101,14 +1101,14 @@ Table: Arguments of loss.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `key` | string | Yes |  |  | The way: `"solo"` plays only this loop and needs a recording in it, `"monitor"` plays the sound that goes into the loop, and `"bypass"` silences the loop as it goes round. |
 
 Needs: a loop that the tracks feed.
 
 ```spl alone
-loss.send k=0 t=2 value=100
-loss.listen k=0 key="monitor"
+loss.send loop=0 track=2 value=100
+loss.listen loop=0 key="monitor"
 ```
 
 ```result
@@ -1120,7 +1120,7 @@ See also: [`loss.dry`](cmd-loop.md#loss-dry), [`loss.set`](cmd-loop.md#loss-set)
 ## loss.phase
 
 ```text
-loss.phase k=WHOLE
+loss.phase loop=WHOLE
 ```
 
 Starts the LFO of a loop again from the beginning of its cycle.
@@ -1129,14 +1129,14 @@ Table: Arguments of loss.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 
 Needs: an LFO with a target. Set one with `loss.set`. Changes: the looper, not the song.
 
 ```spl alone
-loss.send k=0 t=2 value=100
-loss.set k=0 key="target" value="Filter"
-loss.phase k=0
+loss.send loop=0 track=2 value=100
+loss.set loop=0 key="target" value="Filter"
+loss.phase loop=0
 ```
 
 The song does not change.
@@ -1146,7 +1146,7 @@ See also: [`loss.set`](cmd-loop.md#loss-set).
 ## loss.reset
 
 ```text
-loss.reset k=WHOLE
+loss.reset loop=WHOLE
 ```
 
 Throws away the copies of a loop and goes back to the first recording.
@@ -1155,7 +1155,7 @@ Table: Arguments of loss.reset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 
 Needs: a loop that has made copies. Changes: the looper, not the song.
 
@@ -1166,7 +1166,7 @@ See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.set`](cmd-loop.md#loss-set)
 ## loss.send
 
 ```text
-loss.send k=WHOLE t=WHOLE value=NUMBER
+loss.send loop=WHOLE track=WHOLE value=NUMBER
 ```
 
 Sets how much of a track goes into a loop. The loop then takes its sound from the tracks.
@@ -1175,13 +1175,13 @@ Table: Arguments of loss.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `loop` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  |  |
 | `value` | number | Yes |  |  | The amount in percent. |
 
 ```spl alone
-loss.send k=0 t=2 value=100
-loss.send k=0 t=3 value=60
+loss.send loop=0 track=2 value=100
+loss.send loop=0 track=3 value=60
 ```
 
 ```result
@@ -1193,7 +1193,7 @@ See also: [`loss.source`](cmd-loop.md#loss-source), [`loss.capture`](cmd-loop.md
 ## loss.set
 
 ```text
-loss.set k=WHOLE key=TEXT value=WHOLE
+loss.set loop=WHOLE key=TEXT value=WHOLE
 ```
 
 Sets the machine that copies a loop, or one of its controls. The machine decides what each copy loses.
@@ -1202,7 +1202,7 @@ Table: Arguments of loss.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 | `key` | string | Yes |  |  | The control: `"medium"` is the machine, `"copy"` is how it copies, and `"listen"` is the copy that you hear. The notes list the others. |
 | `value` | whole number | Yes |  |  | The setting, by name as the page shows it or as a number. |
 
@@ -1217,10 +1217,10 @@ Needs: a loop that the tracks feed, and the machine that has the control.
 > **Note:** The LFO of every machine has `target`, `amount`, `period`, `shape` and `offset`.
 
 ```spl alone
-loss.send k=0 t=2 value=100
-loss.set k=0 key="medium" value="Tape"
-loss.set k=0 key="copy" value="Recopy"
-loss.set k=0 key="wow" value="25%"
+loss.send loop=0 track=2 value=100
+loss.set loop=0 key="medium" value="Tape"
+loss.set loop=0 key="copy" value="Recopy"
+loss.set loop=0 key="wow" value="25%"
 ```
 
 ```result
@@ -1232,7 +1232,7 @@ See also: [`loss.age`](cmd-loop.md#loss-age), [Ageing and loss](../aging.md).
 ## loss.source
 
 ```text
-loss.source k=WHOLE
+loss.source loop=WHOLE
 ```
 
 Feeds a loop from the tracks, or from the audio input again.
@@ -1241,12 +1241,12 @@ Table: Arguments of loss.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `loop` | whole number | Yes |  |  |  |
 
 Needs: a loop that is not recording.
 
 ```spl alone
-loss.source k=0
+loss.source loop=0
 ```
 
 ```result
@@ -1266,7 +1266,7 @@ Stops every loop that the tracks feed, and any recording that is not finished. S
 Needs: a loop that the tracks feed.
 
 ```spl alone
-loss.send k=0 t=2 value=100
+loss.send loop=0 track=2 value=100
 loss.stopAll
 ```
 
@@ -1374,7 +1374,7 @@ See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.wear`](cmd-loop.m
 ## tape.grab
 
 ```text
-tape.grab back=NUMBER len=NUMBER
+tape.grab back=NUMBER length=NUMBER
 ```
 
 Keeps a piece of what you have heard as a sample. The program always remembers the last 30 seconds of the mix.
@@ -1384,12 +1384,12 @@ Table: Arguments of tape.grab
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `back` | number | Yes |  |  | How long ago the piece starts, in seconds. |
-| `len` | number | Yes |  |  | The length of the piece, in seconds. It must be more than 0.05. |
+| `length` | number | Yes |  |  |  |
 
 Changes: the sample library.
 
 ```spl alone
-tape.grab back=8 len=2
+tape.grab back=8 length=2
 ```
 
 The song does not change.
@@ -1426,7 +1426,7 @@ See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.gap`](cmd-loop.md#tape-gap)
 ## tape.move
 
 ```text
-tape.move [strip=WHOLE] i=WHOLE to=WHOLE
+tape.move [strip=WHOLE] piece=WHOLE to=WHOLE
 ```
 
 Moves a piece of the tape to another place and joins it there.
@@ -1436,7 +1436,7 @@ Table: Arguments of tape.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
-| `i` | whole number | Yes |  |  | The piece, counted from 0. |
+| `piece` | whole number | Yes |  |  |  |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
 
 Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
@@ -1445,7 +1445,7 @@ Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape
 room.open name="tape"
 tape.cut at=0.25
 tape.cut at=0.5
-tape.move i=2 to=0
+tape.move piece=2 to=0
 ```
 
 The song does not change.
@@ -1455,7 +1455,7 @@ See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.out`](cmd-loop.md#tape-out)
 ## tape.out
 
 ```text
-tape.out [strip=WHOLE] i=WHOLE
+tape.out [strip=WHOLE] piece=WHOLE
 ```
 
 Takes a piece out of the tape and joins the ends.
@@ -1465,14 +1465,14 @@ Table: Arguments of tape.out
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
-| `i` | whole number | Yes |  |  | The piece, counted from 0. |
+| `piece` | whole number | Yes |  |  |  |
 
 Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
 
 ```spl alone
 room.open name="tape"
 tape.cut at=0.5
-tape.out i=1
+tape.out piece=1
 ```
 
 The song does not change.
@@ -1520,7 +1520,7 @@ See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.fresh`](cmd-loop.
 ## tape.reel
 
 ```text
-tape.reel dir=WHOLE
+tape.reel way=WHOLE
 ```
 
 Turns a reel of the tape by hand. The tape starts to play if it is stopped.
@@ -1529,13 +1529,13 @@ Table: Arguments of tape.reel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | whole number | Yes |  |  | The direction: 1 plays the tape forwards and -1 plays it backwards. |
+| `way` | whole number | Yes |  |  |  |
 
 Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
 room.open name="tape"
-tape.reel dir=-1
+tape.reel way=-1
 ```
 
 The song does not change.
@@ -1818,7 +1818,7 @@ See also: [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.record`]
 ## tapeTable.clean
 
 ```text
-tapeTable.clean [k=WHOLE]
+tapeTable.clean [head=WHOLE]
 ```
 
 Takes the oxide off a head, or off all of them.
@@ -1827,14 +1827,14 @@ Table: Arguments of tapeTable.clean
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The head, counted from 0. There are 4. Without it, all of them. |
+| `head` | whole number | No |  |  |  |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table and the heads.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headState k=0 value="DIRTY"
-tapeTable.clean k=0
+tapeTable.headState head=0 value="DIRTY"
+tapeTable.clean head=0
 ```
 
 ```result
@@ -1914,7 +1914,7 @@ See also: [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.cut`](cm
 ## tapeTable.dist
 
 ```text
-tapeTable.dist k=WHOLE value=NUMBER
+tapeTable.dist thing=WHOLE value=NUMBER
 ```
 
 Sets how far over the tape a magnet hangs.
@@ -1923,14 +1923,14 @@ Table: Arguments of tapeTable.dist
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0.2 to 8 |  | The distance in centimetres. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="PENDULUM"
-tapeTable.dist k=4 value=2
+tapeTable.dist thing=4 value=2
 ```
 
 ```result
@@ -2012,7 +2012,7 @@ See also: [`tapeTable.bars`](cmd-loop.md#tapetable-bars).
 ## tapeTable.every
 
 ```text
-tapeTable.every k=WHOLE value=NUMBER
+tapeTable.every thing=WHOLE value=NUMBER
 ```
 
 Sets how often a hammer or a lumpy wheel strikes, a pinch closes, a magnet swings or a log turns, in time with the song.
@@ -2021,7 +2021,7 @@ Table: Arguments of tapeTable.every
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes |  |  | The time in sixteenths: 4 is a beat. 0 goes by its own seconds. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
@@ -2029,7 +2029,7 @@ Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape 
 ```spl alone
 tapeTable.use value="STUMBLE"
 tapeTable.add kind="HAMMER"
-tapeTable.every k=6 value=0
+tapeTable.every thing=6 value=0
 ```
 
 ```result
@@ -2068,7 +2068,7 @@ See also: [`tapeTable.even`](cmd-loop.md#tapetable-even), [`tapeTable.every`](cm
 ## tapeTable.flick
 
 ```text
-tapeTable.flick k=WHOLE vx=NUMBER vy=NUMBER
+tapeTable.flick thing=WHOLE speedX=NUMBER speedY=NUMBER
 ```
 
 Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.
@@ -2077,15 +2077,15 @@ Table: Arguments of tapeTable.flick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `vx` | number | Yes |  |  | The speed to the right, in centimetres a second. |
-| `vy` | number | Yes |  |  | The speed to the front, in centimetres a second. |
+| `thing` | whole number | Yes |  |  |  |
+| `speedX` | number | Yes |  |  |  |
+| `speedY` | number | Yes |  |  |  |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="MARBLES"
-tapeTable.flick k=4 vx=80 vy=-40
+tapeTable.flick thing=4 speedX=80 speedY=-40
 ```
 
 ```result
@@ -2151,7 +2151,7 @@ See also: [`tapeTable.section`](cmd-loop.md#tapetable-section).
 ## tapeTable.headAt
 
 ```text
-tapeTable.headAt k=WHOLE value=NUMBER
+tapeTable.headAt head=WHOLE value=NUMBER
 ```
 
 Moves a head along the tape. A head that plays bends in pitch as it moves.
@@ -2160,14 +2160,14 @@ Table: Arguments of tapeTable.headAt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `head` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headAt k=0 value=0.5
+tapeTable.headAt head=0 value=0.5
 ```
 
 ```result
@@ -2179,7 +2179,7 @@ See also: [`tapeTable.from`](cmd-loop.md#tapetable-from), [`tapeTable.grid`](cmd
 ## tapeTable.headKind
 
 ```text
-tapeTable.headKind k=WHOLE value=TEXT
+tapeTable.headKind head=WHOLE value=TEXT
 ```
 
 Sets what a head does.
@@ -2188,14 +2188,14 @@ Table: Arguments of tapeTable.headKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `head` | whole number | Yes |  |  |  |
 | `value` | string | Yes |  |  | `"PLAY"` hears the tape, `"RECORD"` writes on it and `"ERASE"` wipes it. `"LOSS"` plays only what was lost since the play head before it. `"OFF"` lifts the head. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headKind k=3 value="LOSS"
+tapeTable.headKind head=3 value="LOSS"
 ```
 
 ```result
@@ -2207,7 +2207,7 @@ See also: [`tapeTable.grid`](cmd-loop.md#tapetable-grid), [`tapeTable.headAt`](c
 ## tapeTable.headLevel
 
 ```text
-tapeTable.headLevel k=WHOLE value=NUMBER
+tapeTable.headLevel head=WHOLE value=NUMBER
 ```
 
 Sets how loud a head is, or how hard it writes or wipes.
@@ -2216,14 +2216,14 @@ Table: Arguments of tapeTable.headLevel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `head` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The level. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headLevel k=0 value=60
+tapeTable.headLevel head=0 value=60
 ```
 
 ```result
@@ -2235,7 +2235,7 @@ See also: [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headKi
 ## tapeTable.headPan
 
 ```text
-tapeTable.headPan k=WHOLE value=NUMBER
+tapeTable.headPan head=WHOLE value=NUMBER
 ```
 
 Sets where a head is heard from left to right.
@@ -2244,14 +2244,14 @@ Table: Arguments of tapeTable.headPan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `head` | whole number | Yes |  |  |  |
 | `value` | number | Yes | -100 to 100 |  | The place. Negative values are left. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headPan k=1 value=-40
+tapeTable.headPan head=1 value=-40
 ```
 
 ```result
@@ -2263,7 +2263,7 @@ See also: [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.he
 ## tapeTable.headSet
 
 ```text
-tapeTable.headSet k=WHOLE what=TEXT value=NUMBER
+tapeTable.headSet head=WHOLE what=TEXT value=NUMBER
 ```
 
 Sets one fault of a head, or its bias.
@@ -2272,7 +2272,7 @@ Table: Arguments of tapeTable.headSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `head` | whole number | Yes |  |  |  |
 | `what` | string | Yes |  |  | The fault: `"worn"`, `"dirt"`, `"cakes"`, `"tilt"`, `"magnet"`, `"loose"`, `"crack"`, `"left"`, `"right"`, `"hum"`, `"mains"`, `"cross"`, `"bias"`, `"dc"`, `"unsteady"` or `"drive"`. |
 | `value` | number | Yes | 0 to 1 |  | How much, from 0 to 1. `"tilt"` goes from -2 to 2 degrees, `"bias"` from 0 to 2 with 1 as lined up, `"drive"` from 0 to 24 dB, and `"mains"` is 50 or 60. For `"left"` and `"right"`, 1 is a good side. |
 
@@ -2280,7 +2280,7 @@ Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape 
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headSet k=0 what="tilt" value=0.6
+tapeTable.headSet head=0 what="tilt" value=0.6
 ```
 
 ```result
@@ -2292,7 +2292,7 @@ See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
 ## tapeTable.headState
 
 ```text
-tapeTable.headState k=WHOLE value=TEXT
+tapeTable.headState head=WHOLE value=TEXT
 ```
 
 Sets what is wrong with a head, or how its bias is set, all at once.
@@ -2301,14 +2301,14 @@ Table: Arguments of tapeTable.headState
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
+| `head` | whole number | Yes |  |  |  |
 | `value` | string | Yes |  |  | For a play head: `"GOOD"`, `"WORN"`, `"DIRTY"`, `"CROOKED"`, `"MAGNETISED"`, `"LOOSE"`, `"CRACKED"`, `"ONE SIDE"`, `"HUMMING"`, `"LEAKING"` or `"OLD TIMER"`. For a record head: `"LINED UP"`, `"UNDER-BIASED"`, `"OVER-BIASED"`, `"NO BIAS"`, `"DC BIAS"`, `"UNSTEADY"` or `"TOO LOUD"`. For an erase head: `"WIPES CLEAN"`, `"WEAK"` or `"MAGNET"`. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.headState k=0 value="LOOSE"
+tapeTable.headState head=0 value="LOOSE"
 ```
 
 ```result
@@ -2320,7 +2320,7 @@ See also: [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.clea
 ## tapeTable.height
 
 ```text
-tapeTable.height k=WHOLE value=NUMBER [snap=TRUE]
+tapeTable.height thing=WHOLE value=NUMBER [snap=TRUE]
 ```
 
 Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.
@@ -2329,7 +2329,7 @@ Table: Arguments of tapeTable.height
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes |  |  | The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it. |
 | `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says. |
 
@@ -2337,7 +2337,7 @@ Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape 
 
 ```spl alone
 tapeTable.use value="CEILING"
-tapeTable.height k=2 value=150
+tapeTable.height thing=2 value=150
 ```
 
 ```result
@@ -2559,7 +2559,7 @@ See also: [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](
 ## tapeTable.material
 
 ```text
-tapeTable.material k=WHOLE value=TEXT
+tapeTable.material thing=WHOLE value=TEXT
 ```
 
 Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.
@@ -2568,14 +2568,14 @@ Table: Arguments of tapeTable.material
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | string | Yes |  |  | `"PINE"`, `"BIRCH"`, `"OAK"`, `"SANDPAPER"`, `"STONE"`, `"GLASS"`, `"FELT"`, `"IRON"`, `"TIN"`, `"ICE"` or `"HONEY"`. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.material k=3 value="TIN"
+tapeTable.material thing=3 value="TIN"
 ```
 
 ```result
@@ -2615,7 +2615,7 @@ See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.secs`](cmd
 ## tapeTable.move
 
 ```text
-tapeTable.move k=WHOLE x=NUMBER y=NUMBER [snap=TRUE]
+tapeTable.move thing=WHOLE x=NUMBER y=NUMBER [snap=TRUE]
 ```
 
 Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.
@@ -2624,7 +2624,7 @@ Table: Arguments of tapeTable.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `x` | number | Yes |  |  | The place across the table in centimetres. 0 is the middle. |
 | `y` | number | Yes |  |  | The place down the table in centimetres. 0 is the middle. |
 | `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says. |
@@ -2633,7 +2633,7 @@ Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape 
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.move k=3 x=10 y=-26
+tapeTable.move thing=3 x=10 y=-26
 ```
 
 ```result
@@ -2672,7 +2672,7 @@ See also: [`tapeTable.more`](cmd-loop.md#tapetable-more), [`tapeTable.move`](cmd
 ## tapeTable.period
 
 ```text
-tapeTable.period k=WHOLE value=NUMBER
+tapeTable.period thing=WHOLE value=NUMBER
 ```
 
 Sets how long one swing of a magnet takes.
@@ -2681,14 +2681,14 @@ Table: Arguments of tapeTable.period
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0.2 to 120 |  | The time in seconds. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="PENDULUM"
-tapeTable.period k=4 value=5
+tapeTable.period thing=4 value=5
 ```
 
 ```result
@@ -2700,7 +2700,7 @@ See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.on`](cmd-l
 ## tapeTable.place
 
 ```text
-tapeTable.place k=WHOLE value=NUMBER
+tapeTable.place thing=WHOLE value=NUMBER
 ```
 
 Moves a magnet, a hammer or a pinch along the tape.
@@ -2709,14 +2709,14 @@ Table: Arguments of tapeTable.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="PENDULUM"
-tapeTable.place k=4 value=0.4
+tapeTable.place thing=4 value=0.4
 ```
 
 ```result
@@ -2728,7 +2728,7 @@ See also: [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.period`](cmd-l
 ## tapeTable.press
 
 ```text
-tapeTable.press k=WHOLE value=NUMBER
+tapeTable.press thing=WHOLE value=NUMBER
 ```
 
 Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is.
@@ -2737,14 +2737,14 @@ Table: Arguments of tapeTable.press
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The pressure. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.press k=3 value=80
+tapeTable.press thing=3 value=80
 ```
 
 ```result
@@ -2756,7 +2756,7 @@ See also: [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.place`
 ## tapeTable.pull
 
 ```text
-tapeTable.pull cm=NUMBER [hold=TRUE]
+tapeTable.pull length=NUMBER [hold=TRUE]
 ```
 
 Pulls the tape by hand. You hear it go by, and it wears as it goes.
@@ -2765,7 +2765,7 @@ Table: Arguments of tapeTable.pull
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cm` | number | Yes |  |  | How far, in centimetres along the path. Less than 0 pulls it back. |
+| `length` | number | Yes |  |  |  |
 | `hold` | true or false | No |  |  | `true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go. |
 
 Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
@@ -2872,7 +2872,7 @@ See also: [`tapeTable.rock`](cmd-loop.md#tapetable-rock).
 ## tapeTable.rough
 
 ```text
-tapeTable.rough k=WHOLE value=NUMBER
+tapeTable.rough thing=WHOLE value=NUMBER
 ```
 
 Sets how sharp the bark of a log is.
@@ -2881,14 +2881,14 @@ Table: Arguments of tapeTable.rough
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The amount. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.rough k=3 value=30
+tapeTable.rough thing=3 value=30
 ```
 
 ```result
@@ -3038,7 +3038,7 @@ See also: [`tapeTable.section`](cmd-loop.md#tapetable-section), [`tapeTable.seed
 ## tapeTable.size
 
 ```text
-tapeTable.size k=WHOLE value=NUMBER
+tapeTable.size thing=WHOLE value=NUMBER
 ```
 
 Sets how thick a post or a log is. The tape goes round it, so the length of the path changes.
@@ -3047,14 +3047,14 @@ Table: Arguments of tapeTable.size
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes |  |  | The size, from 2.5 to 13. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.size k=3 value=8
+tapeTable.size thing=3 value=8
 ```
 
 ```result
@@ -3093,7 +3093,7 @@ See also: [`tapeTable.send`](cmd-loop.md#tapetable-send), [`tapeTable.size`](cmd
 ## tapeTable.spin
 
 ```text
-tapeTable.spin k=WHOLE value=NUMBER
+tapeTable.spin thing=WHOLE value=NUMBER
 ```
 
 Sets how fast a log turns.
@@ -3102,14 +3102,14 @@ Table: Arguments of tapeTable.spin
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | -60 to 60 |  | The speed in turns a minute. Negative values turn it the other way. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.spin k=3 value=-2
+tapeTable.spin thing=3 value=-2
 ```
 
 ```result
@@ -3121,7 +3121,7 @@ See also: [`tapeTable.size`](cmd-loop.md#tapetable-size), [`tapeTable.speed`](cm
 ## tapeTable.strength
 
 ```text
-tapeTable.strength k=WHOLE value=NUMBER
+tapeTable.strength thing=WHOLE value=NUMBER
 ```
 
 Sets how strong a magnet is.
@@ -3130,14 +3130,14 @@ Table: Arguments of tapeTable.strength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The strength. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="PENDULUM"
-tapeTable.strength k=4 value=60
+tapeTable.strength thing=4 value=60
 ```
 
 ```result
@@ -3149,7 +3149,7 @@ See also: [`tapeTable.speed`](cmd-loop.md#tapetable-speed), [`tapeTable.spin`](c
 ## tapeTable.swing
 
 ```text
-tapeTable.swing k=WHOLE value=NUMBER
+tapeTable.swing thing=WHOLE value=NUMBER
 ```
 
 Sets how far a magnet swings to each side.
@@ -3158,14 +3158,14 @@ Table: Arguments of tapeTable.swing
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 8 |  | The distance in centimetres. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="PENDULUM"
-tapeTable.swing k=4 value=3
+tapeTable.swing thing=4 value=3
 ```
 
 ```result
@@ -3177,7 +3177,7 @@ See also: [`tapeTable.spin`](cmd-loop.md#tapetable-spin), [`tapeTable.strength`]
 ## tapeTable.take
 
 ```text
-tapeTable.take k=WHOLE
+tapeTable.take thing=WHOLE
 ```
 
 Takes a thing off the table. Two posts or logs must stay to hold the tape.
@@ -3186,13 +3186,13 @@ Table: Arguments of tapeTable.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.take k=0
+tapeTable.take thing=0
 ```
 
 ```result
@@ -3231,7 +3231,7 @@ See also: [`tapeTable.swing`](cmd-loop.md#tapetable-swing), [`tapeTable.take`](c
 ## tapeTable.turn
 
 ```text
-tapeTable.turn k=WHOLE value=NUMBER
+tapeTable.turn thing=WHOLE value=NUMBER
 ```
 
 Turns a log by hand, so other bark meets the tape.
@@ -3240,14 +3240,14 @@ Table: Arguments of tapeTable.turn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
+| `thing` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 360 |  | The angle. |
 
 Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
 
 ```spl alone
 tapeTable.use value="BARK"
-tapeTable.turn k=3 value=90
+tapeTable.turn thing=3 value=90
 ```
 
 ```result

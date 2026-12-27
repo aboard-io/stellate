@@ -105,7 +105,7 @@ Table: Numbers
 
 | Write | Not |
 | --- | --- |
-| `for s in range(0, 4 * bar, 8)` | `for s in range(0, 64, 8)` |
+| `for s in 0..4 * bar by 8` | `for s in 0..64 by 8` |
 | `pitch("C3")` | `48` |
 | `song.key value="Bb"` | `song.key value=10` |
 

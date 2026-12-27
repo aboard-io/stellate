@@ -21,11 +21,12 @@ Table: Commands on this page
 | [`auto.curve`](#auto-curve) | Sets the shape of the line from one point to the next. |
 | [`auto.mode`](#auto-mode) | Chooses whether a song lane replaces a setting or adds to it. |
 | [`auto.point`](#auto-point) | Adds a point to a song lane, or moves one. |
-| [`auto.pointDel`](#auto-pointdel) | Deletes a point from a song lane. |
+| [`auto.pointRemove`](#auto-pointremove) | Deletes a point from a song lane. |
 | [`auto.points`](#auto-points) | Draws a whole song lane at once, in place of the points it had. |
 | [`auto.preset`](#auto-preset) | Replaces the points of a song lane with a common shape over the whole song. |
 | [`auto.rec`](#auto-rec) | Turns the recording of movements on or off. |
 | [`auto.remove`](#auto-remove) | Deletes a song lane. |
+| [`auto.repeat`](#auto-repeat) | What this lane does in one part, in every other part of that name too. |
 | [`auto.toggle`](#auto-toggle) | Turns a song lane off, or on again. |
 | [`lane.add`](#lane-add) | Adds a lane to the pattern of the selected track. |
 | [`lane.automate`](#lane-automate) | Adds a lane for a setting of a track to its current pattern, if the pattern has no such lane, and selects the lane. |
@@ -49,7 +50,7 @@ Table: Commands on this page
 ## auto.add
 
 ```text
-auto.add [track=WHOLE] [pad=WHOLE] [param=TEXT] [module=TEXT] [label=TEXT] [lo=NUMBER] [hi=NUMBER] [name=TEXT] [points=LIST]
+auto.add [track=WHOLE] [pad=WHOLE] [param=TEXT] [module=TEXT] [label=TEXT] [low=NUMBER] [high=NUMBER] [name=TEXT] [points=LIST]
 ```
 
 Adds a song lane for a setting. It starts with a rise over the whole song. If the song has a lane for the same setting, no second one is added.
@@ -63,8 +64,8 @@ Table: Arguments of auto.add
 | `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`, `"vid.hue"` or `"vid.bright"`. Without it, the setting is `"cutoff"`. |
 | `module` | string | No |  |  | The part of the song the lane is in when it is no track: `"master"`, a bus or a send. |
 | `label` | string | No |  |  | A name for the lane, up to 24 characters. Without it, the name is the track and the setting. |
-| `lo` | number | No |  |  | The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has. |
-| `hi` | number | No |  |  | The value of the setting where the lane is at 1. Without it, the lane covers the range the setting has. |
+| `low` | number | No |  |  |  |
+| `high` | number | No |  |  |  |
 | `name` | string | No |  |  | The name of the lane, up to 24 characters. Without it, the track and the setting. |
 | `points` | list | No |  |  | The points to start from: each a map with `bar`, `val` and, if wanted, `curve`. Without them, the lane rises over the song. |
 
@@ -164,7 +165,7 @@ See also: [`auto.toggle`](cmd-automation.md#auto-toggle), [`auto.clear`](cmd-aut
 ## auto.point
 
 ```text
-auto.point id=TEXT bar=NUMBER val=NUMBER [curve=TEXT] [index=WHOLE]
+auto.point id=TEXT bar=NUMBER value=NUMBER [curve=TEXT] [index=WHOLE]
 ```
 
 Adds a point to a song lane, or moves one.
@@ -175,7 +176,7 @@ Table: Arguments of auto.point
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
 | `bar` | number | Yes |  |  | The place of the point, in bars from the start of the song. It can have a fraction, so 2.5 is half way through the third bar. |
-| `val` | number | Yes |  |  | The value, from 0 to 1. |
+| `value` | number | Yes |  |  |  |
 | `curve` | string | No |  |  | The shape of the line to the next point: `"linear"`, `"exp"`, `"log"`, `"smooth"` or `"step"`. |
 | `index` | whole number | No |  |  | The point to move, counted from 0. Without it, the command adds a point. |
 
@@ -183,7 +184,7 @@ Table: Arguments of auto.point
 
 ```spl alone
 auto.add track=2 param="cutoff"
-auto.point id="a1" bar=4 val=0.9 curve="smooth"
+auto.point id="a1" bar=4 value=0.9 curve="smooth"
 say song.automation[0].points
 ```
 
@@ -191,17 +192,17 @@ say song.automation[0].points
 [{bar: 0, val: 0.25, curve: "exp"}, {bar: 4, val: 0.9, curve: "smooth"}, {bar: 8, val: 0.95, curve: "linear"}]
 ```
 
-See also: [`auto.pointDel`](cmd-automation.md#auto-pointdel), [`auto.curve`](cmd-automation.md#auto-curve), [`auto.preset`](cmd-automation.md#auto-preset).
+See also: [`auto.pointRemove`](cmd-automation.md#auto-pointremove), [`auto.curve`](cmd-automation.md#auto-curve), [`auto.preset`](cmd-automation.md#auto-preset).
 
-## auto.pointDel
+## auto.pointRemove
 
 ```text
-auto.pointDel id=TEXT index=WHOLE
+auto.pointRemove id=TEXT index=WHOLE
 ```
 
 Deletes a point from a song lane.
 
-Table: Arguments of auto.pointDel
+Table: Arguments of auto.pointRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -212,8 +213,8 @@ Needs: a lane with at least 2 points. The last one cannot be deleted.
 
 ```spl alone
 auto.add track=2 param="cutoff"
-auto.point id="a1" bar=4 val=0.9
-auto.pointDel id="a1" index=1
+auto.point id="a1" bar=4 value=0.9
+auto.pointRemove id="a1" index=1
 ```
 
 ```result
@@ -256,7 +257,7 @@ See also: [`auto.point`](cmd-automation.md#auto-point), [`auto.preset`](cmd-auto
 ## auto.preset
 
 ```text
-auto.preset id=TEXT kind=TEXT
+auto.preset id=TEXT kind=TEXT [cycles=WHOLE]
 ```
 
 Replaces the points of a song lane with a common shape over the whole song.
@@ -267,6 +268,7 @@ Table: Arguments of auto.preset
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
 | `kind` | string | Yes |  |  | The shape: `"RISE"`, `"FALL"`, `"SWELL"`, `"DROP"` or `"WAVE"`. Any other word gives RISE. |
+| `cycles` | whole number | No |  |  |  |
 
 ```spl alone
 auto.add track=2 param="send"
@@ -328,6 +330,23 @@ song.automation length: was 1, now 0
 
 See also: [`auto.clear`](cmd-automation.md#auto-clear), [`auto.toggle`](cmd-automation.md#auto-toggle).
 
+## auto.repeat
+
+```text
+auto.repeat id=TEXT cycles=WHOLE
+```
+
+What this lane does in one part, in every other part of that name too.
+
+Table: Arguments of auto.repeat
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The song lane, such as `"a1"`. |
+| `cycles` | whole number | Yes |  |  |  |
+
+See also: [`auto.rec`](cmd-automation.md#auto-rec), [`auto.remove`](cmd-automation.md#auto-remove), [`auto.toggle`](cmd-automation.md#auto-toggle).
+
 ## auto.toggle
 
 ```text
@@ -356,7 +375,7 @@ See also: [`auto.mode`](cmd-automation.md#auto-mode), [`auto.remove`](cmd-automa
 ## lane.add
 
 ```text
-lane.add dst=TEXT
+lane.add target=TEXT
 ```
 
 Adds a lane to the pattern of the selected track. It is empty until you draw in it.
@@ -365,14 +384,14 @@ Table: Arguments of lane.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dst` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
+| `target` | string | Yes |  |  |  |
 
 Errors: The pattern has 32 lanes, which is the most it holds.
 
 ```spl alone
-track.select t=2
-lane.add dst="CUTOFF"
-lane.line j=0 s0=0 s1=15 v0=20 v1=110
+track.select track=2
+lane.add target="CUTOFF"
+lane.line lane=0 from=0 to=15 low=20 high=110
 ```
 
 ```result
@@ -388,7 +407,7 @@ See also: [`lane.set`](cmd-automation.md#lane-set), [`lane.line`](cmd-automation
 ## lane.automate
 
 ```text
-lane.automate dst=TEXT t=WHOLE
+lane.automate target=TEXT track=WHOLE
 ```
 
 Adds a lane for a setting of a track to its current pattern, if the pattern has no such lane, and selects the lane.
@@ -397,11 +416,11 @@ Table: Arguments of lane.automate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dst` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `target` | string | Yes |  |  |  |
+| `track` | whole number | Yes |  |  |  |
 
 ```spl alone
-lane.automate t=2 dst="CUTOFF"
+lane.automate track=2 target="CUTOFF"
 ```
 
 ```result
@@ -413,7 +432,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [`auto.add`](cmd-automation.
 ## lane.clear
 
 ```text
-lane.clear j=WHOLE
+lane.clear lane=WHOLE
 ```
 
 Empties every step of a lane. The lane stays.
@@ -422,13 +441,13 @@ Table: Arguments of lane.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.line j=0 s0=0 s1=15 v0=20 v1=120
-lane.clear j=0
+track.select track=1
+lane.add target="CUTOFF"
+lane.line lane=0 from=0 to=15 low=20 high=120
+lane.clear lane=0
 ```
 
 ```result
@@ -444,7 +463,7 @@ See also: [`lane.remove`](cmd-automation.md#lane-remove), [`lane.set`](cmd-autom
 ## lane.draw
 
 ```text
-lane.draw dst=TEXT [vals=LIST] [points=LIST]
+lane.draw target=TEXT [values=LIST] [points=LIST]
 ```
 
 Draws the whole lane that moves one setting in the pattern of the selected track, and adds the lane if there is none.
@@ -453,8 +472,8 @@ Table: Arguments of lane.draw
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dst` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
-| `vals` | list | No |  |  | A value for each step, 0 to 127, or -1 for none. |
+| `target` | string | Yes |  |  |  |
+| `values` | list | No |  |  |  |
 | `points` | list | No |  |  | A list as long as the pattern: a value, 0 to 127, at each step that has a handle, and -1 at the others. The lane glides from each handle to the next, and from the last back to the first. |
 
 Needs: a pattern with room for a lane: it holds 32. Changes: the lanes of the pattern.
@@ -464,8 +483,8 @@ Errors: `lane.draw REFUSED` when neither `vals` nor `points` is given, when the 
 > **Note:** With `vals` on a lane that exists, only its values change. With `points`, the lane is made again as a glide.
 
 ```spl alone
-track.select t=2
-lane.draw dst="CUTOFF" points=[20, -1, -1, -1, 100, -1, -1, -1, 60, -1, -1, -1, -1, -1, -1, -1]
+track.select track=2
+lane.draw target="CUTOFF" points=[20, -1, -1, -1, 100, -1, -1, -1, 60, -1, -1, -1, -1, -1, -1, -1]
 say song.tracks[2].patterns[0].lanes[0].vals
 ```
 
@@ -478,7 +497,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [`lane.line`](cmd-automation
 ## lane.dst
 
 ```text
-lane.dst dst=TEXT j=WHOLE
+lane.dst target=TEXT lane=WHOLE
 ```
 
 Changes the setting that a lane moves. The values stay.
@@ -487,13 +506,13 @@ Table: Arguments of lane.dst
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dst` | string | Yes |  |  | The setting that the lane moves, such as `"CUTOFF"` or `"SEND A"`. |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
+| `target` | string | Yes |  |  |  |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
-lane.add dst="CUTOFF"
-lane.dst j=0 dst="SEND A"
+track.select track=2
+lane.add target="CUTOFF"
+lane.dst lane=0 target="SEND A"
 ```
 
 ```result
@@ -505,7 +524,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [`lane.intensity`](cmd-autom
 ## lane.humanize
 
 ```text
-lane.humanize [amount=WHOLE] j=WHOLE seed=WHOLE
+lane.humanize [amount=WHOLE] lane=WHOLE seed=WHOLE
 ```
 
 Moves each value of a lane a small random amount up or down.
@@ -515,14 +534,14 @@ Table: Arguments of lane.humanize
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `amount` | whole number | No |  |  | The most that a value can move. Without it, the most is 8. |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `lane` | whole number | Yes |  |  |  |
 | `seed` | whole number | Yes |  |  | A number that chooses the changes. The same seed gives the same lane. |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.line j=0 s0=0 s1=15 v0=60 v1=60
-lane.humanize j=0 seed=2 amount=12
+track.select track=1
+lane.add target="CUTOFF"
+lane.line lane=0 from=0 to=15 low=60 high=60
+lane.humanize lane=0 seed=2 amount=12
 ```
 
 ```result
@@ -538,7 +557,7 @@ See also: [`lane.randomize`](cmd-automation.md#lane-randomize), [`lane.smooth`](
 ## lane.intensity
 
 ```text
-lane.intensity j=WHOLE value=NUMBER
+lane.intensity lane=WHOLE value=NUMBER
 ```
 
 Sets how strong the shape of a lane is.
@@ -547,14 +566,14 @@ Table: Arguments of lane.intensity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
+| `lane` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The amount in percent. For GLIDE, it is the part of each step that the slide takes. For CURVE, it goes from straight lines to round ones. For RISE and FALL, it is the depth of each ramp. STEP does not use it. |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.shape j=0 value="GLIDE"
-lane.intensity j=0 value=80
+track.select track=1
+lane.add target="CUTOFF"
+lane.shape lane=0 value="GLIDE"
+lane.intensity lane=0 value=80
 ```
 
 ```result
@@ -566,7 +585,7 @@ See also: [`lane.on`](cmd-automation.md#lane-on), [`lane.dst`](cmd-automation.md
 ## lane.invert
 
 ```text
-lane.invert j=WHOLE
+lane.invert lane=WHOLE
 ```
 
 Turns a lane upside down: each value becomes 127 minus itself.
@@ -575,13 +594,13 @@ Table: Arguments of lane.invert
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.line j=0 s0=0 s1=15 v0=20 v1=120
-lane.invert j=0
+track.select track=1
+lane.add target="CUTOFF"
+lane.line lane=0 from=0 to=15 low=20 high=120
+lane.invert lane=0
 ```
 
 ```result
@@ -597,7 +616,7 @@ See also: [`lane.ramp`](cmd-automation.md#lane-ramp).
 ## lane.length
 
 ```text
-lane.length j=WHOLE value=WHOLE
+lane.length lane=WHOLE value=WHOLE
 ```
 
 Sets how many steps a lane has before it repeats. A lane with a different length from the pattern falls on different notes each time.
@@ -606,13 +625,13 @@ Table: Arguments of lane.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
+| `lane` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes |  |  | The length in steps, up to 256. The value 0 makes the lane as long as the pattern. |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.length j=0 value=12
+track.select track=1
+lane.add target="CUTOFF"
+lane.length lane=0 value=12
 ```
 
 ```result
@@ -621,12 +640,12 @@ song.tracks[1].patterns[0].lanes[0].steps: added 12
 song.tracks[1].patterns[0].lanes[0].tail: added [-1,-1,-1,-1]
 ```
 
-See also: [`lane.play`](cmd-automation.md#lane-play), [`lane.shape`](cmd-automation.md#lane-shape), [`pattern.len`](cmd-pattern.md#pattern-len).
+See also: [`lane.play`](cmd-automation.md#lane-play), [`lane.shape`](cmd-automation.md#lane-shape), [`pattern.length`](cmd-pattern.md#pattern-length).
 
 ## lane.line
 
 ```text
-lane.line j=WHOLE s0=WHOLE s1=WHOLE v0=WHOLE v1=WHOLE
+lane.line lane=WHOLE from=WHOLE to=WHOLE low=WHOLE high=WHOLE
 ```
 
 Draws a straight line between two steps in a lane.
@@ -635,16 +654,16 @@ Table: Arguments of lane.line
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
-| `s0` | whole number | Yes |  |  | The first step, counted from 0. |
-| `s1` | whole number | Yes |  |  | The last step, counted from 0. |
-| `v0` | whole number | Yes |  |  | The value at the first step, from 0 to 127. |
-| `v1` | whole number | Yes |  |  | The value at the last step, from 0 to 127. |
+| `lane` | whole number | Yes |  |  |  |
+| `from` | whole number | Yes |  |  |  |
+| `to` | whole number | Yes |  |  |  |
+| `low` | whole number | Yes |  |  |  |
+| `high` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.line j=0 s0=0 s1=15 v0=20 v1=120
+track.select track=1
+lane.add target="CUTOFF"
+lane.line lane=0 from=0 to=15 low=20 high=120
 say song.tracks[1].patterns[0].lanes[0].vals
 ```
 
@@ -657,7 +676,7 @@ See also: [`lane.set`](cmd-automation.md#lane-set), [`lane.ramp`](cmd-automation
 ## lane.on
 
 ```text
-lane.on j=WHOLE
+lane.on lane=WHOLE
 ```
 
 Turns a lane off, or on again. A lane that is off keeps its values.
@@ -666,12 +685,12 @@ Table: Arguments of lane.on
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.on j=0
+track.select track=1
+lane.add target="CUTOFF"
+lane.on lane=0
 ```
 
 ```result
@@ -683,7 +702,7 @@ See also: [`lane.remove`](cmd-automation.md#lane-remove), [`lane.intensity`](cmd
 ## lane.play
 
 ```text
-lane.play j=WHOLE v=WHOLE
+lane.play lane=WHOLE mode=WHOLE
 ```
 
 Chooses how a lane repeats.
@@ -692,13 +711,13 @@ Table: Arguments of lane.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
-| `v` | whole number | Yes |  |  | The way: 0 is LOOP, 1 is ONCE and 2 is PING-PONG, which plays forwards and then backwards. |
+| `lane` | whole number | Yes |  |  |  |
+| `mode` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.play j=0 v=2
+track.select track=1
+lane.add target="CUTOFF"
+lane.play lane=0 mode=2
 ```
 
 ```result
@@ -710,7 +729,7 @@ See also: [`lane.length`](cmd-automation.md#lane-length), [`lane.shape`](cmd-aut
 ## lane.ramp
 
 ```text
-lane.ramp j=WHOLE
+lane.ramp lane=WHOLE
 ```
 
 Makes the whole lane an even rise, from its lowest value to its highest.
@@ -719,13 +738,13 @@ Table: Arguments of lane.ramp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.randomize j=0 seed=3
-lane.ramp j=0
+track.select track=1
+lane.add target="CUTOFF"
+lane.randomize lane=0 seed=3
+lane.ramp lane=0
 ```
 
 ```result
@@ -741,7 +760,7 @@ See also: [`lane.line`](cmd-automation.md#lane-line), [`lane.invert`](cmd-automa
 ## lane.randomize
 
 ```text
-lane.randomize j=WHOLE seed=WHOLE
+lane.randomize lane=WHOLE seed=WHOLE
 ```
 
 Fills a lane with random values, between the lowest and the highest that it has.
@@ -750,13 +769,13 @@ Table: Arguments of lane.randomize
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `lane` | whole number | Yes |  |  |  |
 | `seed` | whole number | Yes |  |  | A number that chooses the values. The same seed gives the same lane. |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.randomize j=0 seed=11
+track.select track=1
+lane.add target="CUTOFF"
+lane.randomize lane=0 seed=11
 ```
 
 ```result
@@ -772,7 +791,7 @@ See also: [`lane.humanize`](cmd-automation.md#lane-humanize), [`lane.smooth`](cm
 ## lane.remove
 
 ```text
-lane.remove j=WHOLE
+lane.remove lane=WHOLE
 ```
 
 Deletes a lane and the values in it.
@@ -781,12 +800,12 @@ Table: Arguments of lane.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
-lane.add dst="PAN"
-lane.remove j=0
+track.select track=2
+lane.add target="PAN"
+lane.remove lane=0
 ```
 
 ```result
@@ -798,7 +817,7 @@ See also: [`lane.clear`](cmd-automation.md#lane-clear), [`lane.on`](cmd-automati
 ## lane.set
 
 ```text
-lane.set j=WHOLE s=WHOLE v=WHOLE
+lane.set lane=WHOLE step=WHOLE value=WHOLE
 ```
 
 Sets the value of one step in a lane.
@@ -807,15 +826,15 @@ Table: Arguments of lane.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
-| `s` | whole number | Yes |  |  | The step, counted from 0. |
-| `v` | whole number | Yes |  |  | The value, from 0 to 127. The value -1 empties the step. |
+| `lane` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.set j=0 s=0 v=100
-lane.set j=0 s=8 v=40
+track.select track=1
+lane.add target="CUTOFF"
+lane.set lane=0 step=0 value=100
+lane.set lane=0 step=8 value=40
 ```
 
 ```result
@@ -827,7 +846,7 @@ See also: [`lane.line`](cmd-automation.md#lane-line), [`lane.clear`](cmd-automat
 ## lane.shape
 
 ```text
-lane.shape j=WHOLE value=NUMBER
+lane.shape lane=WHOLE value=NUMBER
 ```
 
 Chooses how a lane moves from one step to the next.
@@ -836,13 +855,13 @@ Table: Arguments of lane.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. |
+| `lane` | whole number | Yes |  |  |  |
 | `value` | string | Yes | STEP, GLIDE, CURVE, RISE, FALL |  | The shape. STEP holds each value, GLIDE moves in a straight line, and CURVE moves smoothly. RISE climbs to the value in each step, and FALL drops away from it. |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.shape j=0 value="GLIDE"
+track.select track=1
+lane.add target="CUTOFF"
+lane.shape lane=0 value="GLIDE"
 ```
 
 ```result
@@ -854,7 +873,7 @@ See also: [`lane.smooth`](cmd-automation.md#lane-smooth), [`lane.line`](cmd-auto
 ## lane.smooth
 
 ```text
-lane.smooth j=WHOLE
+lane.smooth lane=WHOLE
 ```
 
 Makes the differences between steps next to each other smaller.
@@ -863,13 +882,13 @@ Table: Arguments of lane.smooth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
+| `lane` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=1
-lane.add dst="CUTOFF"
-lane.randomize j=0 seed=3
-lane.smooth j=0
+track.select track=1
+lane.add target="CUTOFF"
+lane.randomize lane=0 seed=3
+lane.smooth lane=0
 ```
 
 ```result

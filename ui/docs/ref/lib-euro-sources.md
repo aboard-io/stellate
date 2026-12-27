@@ -58,7 +58,7 @@ Table: Knobs of keyed
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = keyed(r, "KEYS")
 let osc = oscillator(r, "OSC", 1)

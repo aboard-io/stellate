@@ -1085,7 +1085,7 @@ end
 ```
 
 ```result
-Line 2: AN EFFECT IS NUMBERS ONLY
+Line 2: An effect is numbers only
 ```
 
 A line can be written once for each sample.
@@ -1127,7 +1127,7 @@ end
 ```
 
 ```result
-Line 3: THE KNOBS, LINES AND STATES COME FIRST
+Line 3: The knobs, lines and states come first
 ```
 
 `repeat` needs a fixed number, because the compiler writes the turns out.
@@ -1142,7 +1142,7 @@ end
 ```
 
 ```result
-Line 3: REPEAT IN AN EFFECT: A NUMBER, 0 TO 64 (IT IS WRITTEN OUT)
+Line 3: Repeat in an effect: a number, 0 to 64 (it is written out)
 ```
 
 ## Related topics

@@ -56,7 +56,7 @@ Returns: (map) A map of jacks: inputs `pitch` in octaves, `fm`, `sync` and `pwm`
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("VIBRATO SAW")
 let osc = oscillator(r, "OSC", 1)
 let vib = lfo2(r, "LFO", 5.5, 0.01)
@@ -96,7 +96,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the o
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("BASS")
 let osc = oscillator(r, "OSC", 1)
 let filter = ladder(r, "LADDER")
@@ -139,7 +139,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("THIN SAW")
 let osc = oscillator(r, "OSC", 1)
 let thin = highpass(r, "HIGH PASS")
@@ -180,7 +180,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("NASAL")
 let osc = oscillator(r, "OSC", 1)
 let bank = filterbank(r, "BANK")
@@ -220,7 +220,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv` for the envelope and `accent
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("ACID")
 let osc = oscillator(r, "OSC", 1)
 let filter = diode(r, "DIODE")
@@ -262,7 +262,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to 1.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("TOUCH")
 let osc = oscillator(r, "OSC", 1)
 let hard = velocity(r, "VELOCITY")
@@ -305,7 +305,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to 1.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("ORGAN SWELL")
 let osc = oscillator(r, "OSC", 1)
 let shape = adsr(r, "ENV", 60, 200, 0.8)
@@ -345,7 +345,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("STAB")
 let osc = oscillator(r, "OSC", 1)
 let shape = adsr(r, "ENV", 1, 120, 0)
@@ -387,7 +387,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("TWO OSCS")
 let a = oscillator(r, "OSC 1", 1)
 let b = oscillator(r, "OSC 2", 1.004)
@@ -429,7 +429,7 @@ Returns: (map) A map of jacks: outputs `white` and `color`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("WIND")
 let hiss = noisesource(r, "NOISE")
 let shape = adsr(r, "ENV", 500, 800, 0.4)
@@ -471,7 +471,7 @@ Returns: (map) A map of jacks: outputs `tri` and `square`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("SWEEP")
 let osc = oscillator(r, "OSC", 1)
 let filter = ladder(r, "LADDER")
@@ -511,7 +511,7 @@ Returns: (map) A map of jacks: inputs `x` and `y`, and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("METAL")
 let a = oscillator(r, "OSC 1", 1)
 let b = oscillator(r, "OSC 2", 2.76)
@@ -553,7 +553,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("BURBLE")
 let osc = oscillator(r, "OSC", 1)
 let filter = ladder(r, "LADDER")
@@ -595,7 +595,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("SLIDING DICE")
 let osc = oscillator(r, "OSC", 1)
 let dice = samplehold(r, "DICE", 0, 1)
@@ -637,7 +637,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "east"
-track.select t=2
+track.select track=2
 let r = rack("SMALLER STEPS")
 let osc = oscillator(r, "OSC", 1)
 let dice = samplehold(r, "DICE", 0, 1)

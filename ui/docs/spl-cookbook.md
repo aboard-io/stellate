@@ -584,7 +584,7 @@ Place tracks from left to right in equal distances.
 use "songs"
 song.init
 song.bpm value=90
-let voices_ = [2, 3, 4, 5]
+let voices_ = [2, 3, 5, 6]
 let pans = ramp(len(voices_), 15, 85)
 for t in voices_ as i
   preset.load for="patch" name="Kalimba, sampled" track=t

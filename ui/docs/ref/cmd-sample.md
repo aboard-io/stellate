@@ -113,7 +113,7 @@ Table: Arguments of sample.codec
 Needs: a SAMPLE operator.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.use group="CELLO"
 sample.codec value=2
 ```
@@ -141,7 +141,7 @@ Table: Arguments of sample.era
 Needs: a SAMPLE operator. Changes: the operator, and the bits and the rate of the whole sound.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.use group="CELLO"
 sample.era value=3
 ```
@@ -196,7 +196,7 @@ Table: Arguments of sample.interp
 Needs: a SAMPLE operator.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.use group="CELLO"
 sample.interp value=0
 ```
@@ -261,7 +261,7 @@ Puts the chosen instrument on the selected operator or pad, and plays a note.
 Needs: a chosen instrument.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.audition group="CELLO"
 sample.play
 ```
@@ -300,7 +300,7 @@ Puts the slices on the selected operator, one on each key from C4 up.
 Needs: slices from `sample.chop`, and a track that is not in DRUMS.
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.audition group="CELLO"
 sample.chop how="8 PARTS"
 sample.toKeys
@@ -308,7 +308,7 @@ sample.toKeys
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
-song.tracks[2].patch.ops[0].sample: was "", now 129
+song.tracks[2].patch.ops[0].sample: was "", now 128
 song.tracks[2].patch.ops[0].rrMode: was 1, now 0
 song.tracks[2].patch.ops[0].slice: was -1, now -2
 and 3 more changes
@@ -333,7 +333,7 @@ See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.chop`](cmd-sa
 ## sample.use
 
 ```text
-sample.use [group=TEXT] [t=WHOLE] [pad=WHOLE] [op=WHOLE]
+sample.use [group=TEXT] [track=WHOLE] [pad=WHOLE] [operator=WHOLE]
 ```
 
 Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad.
@@ -343,12 +343,12 @@ Table: Arguments of sample.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `group` | string | No |  |  | The name of the instrument, such as `"CELLO"`. Without it, the chosen one. |
-| `t` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
+| `track` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | The pad of a drum track, from 0. Without it, the selected one. |
-| `op` | whole number | No |  |  | The operator, from 0. Without it, the selected one. |
+| `operator` | whole number | No |  |  |  |
 
 ```spl alone
-track.select t=2
+track.select track=2
 sample.use group="CELLO"
 ```
 

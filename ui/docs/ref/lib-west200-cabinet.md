@@ -42,7 +42,7 @@ Returns: (map) The modules. Row one is `keys`, `fn1`, `fn2`, `any`, `det` and `e
 
 ```spl alone
 use "west200-cabinet"
-track.select t=2
+track.select track=2
 let r = rack("STRUCK BAR")
 let c = cabinet200(r)
 norepeats()
@@ -84,7 +84,7 @@ Returns: (map) The modules `keys`, `pulser`, `seq`, `env`, `dice`, `osc`, `gates
 
 ```spl alone
 use "west200-cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BONGOS")
 let c = suitcase208(r, 0.14)
 patch(c.pulser.pulse, c.dice.pulsein)

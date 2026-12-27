@@ -147,7 +147,7 @@ use "cube-harmony"
 song.scale value="MAJOR"
 set_progression(0, [[0, 0, 0], [0, 3, 1], [2, 3, 0], [1, 1, 0]])
 for chord in song.progs[0].chords
-  say chord.deg + " " + chord.q
+  say f"{chord.deg} {chord.q}"
 end
 ```
 
@@ -185,7 +185,7 @@ song.scale value="MAJOR"
 let home = [0, 0, 0]
 for move in ["P", "R", "L", "UP"]
   let chord = chord_at(harmony_move(home, move))
-  say move + ": " + chord.deg + " " + chord.q
+  say f"{move}: {chord.deg} {chord.q}"
 end
 ```
 
@@ -221,7 +221,7 @@ set_progression(0, [[0, 0, 0]])
 walk_chord(0, 0, "R")
 walk_chord(0, 1, "L")
 for chord in song.progs[0].chords
-  say chord.deg + " " + chord.q
+  say f"{chord.deg} {chord.q}"
 end
 ```
 
@@ -253,7 +253,7 @@ Errors: `song.modulate REFUSED` for another word.
 use "cube-harmony"
 song.scale value="MAJOR"
 modulate("RELATIVE")
-say "Key " + song.key + ", " + song.scale
+say f"Key {song.key}, {song.scale}"
 ```
 
 ```result

@@ -113,7 +113,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4` and `cv1` to `cv4`, and out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("WOOD")
 let keyb = keys218(r, "KEYS")
 let osc = complex259(r, "COMPLEX")
@@ -154,7 +154,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("PLUCK")
 let osc = complex208(r, "OSC")
 let env = envelope208(r, "ENV", 0.001, 0.05)
@@ -196,7 +196,7 @@ Returns: (map) A map of jacks: inputs `input`, `freq` in octaves and `q`, and ou
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("VOWEL SWEEP")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.4, 0.8)
@@ -238,7 +238,7 @@ Returns: (map) A map of jacks: inputs `input`, `shift` at 500 Hz a unit, and `ca
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("BELL")
 let osc = complex259(r, "COMPLEX")
 let sh = shifter285(r, "SHIFTER")
@@ -279,7 +279,7 @@ Returns: (map) A map of jacks: the input `input` and the outputs `out`, `odd` an
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ODD BANDS")
 let osc = complex259(r, "COMPLEX")
 let spec = spectral296(r, "BANDS")
@@ -319,7 +319,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ECHO")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.001, 0.1)
@@ -361,7 +361,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SPRING MIX")
 let duo = osc258(r, "DUAL")
 let mix = mixer207(r, "MIXER")

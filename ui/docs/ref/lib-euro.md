@@ -70,7 +70,7 @@ Returns: (map) The rack, as `rack` returns it.
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let way = output2(r, "OUTPUT")
@@ -612,7 +612,7 @@ Table: Parameters of turn
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let f = ladder(r, "LADDER")

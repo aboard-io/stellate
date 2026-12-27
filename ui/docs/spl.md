@@ -304,7 +304,8 @@ say words
 say join(words, ", ")
 say upper(words[0])
 say has(line_, "g4")
-say format("{n} bars of {what}", {n: 8, what: "rest"})
+let n = 8
+say f"{n} bars of rest"
 ```
 
 ```result
@@ -366,7 +367,7 @@ for t in tones
 ```
 
 ```result
-Line 2: FOR WITHOUT END
+Line 2: This for has no end
 ```
 
 `fail` stops a script with a message of your own.

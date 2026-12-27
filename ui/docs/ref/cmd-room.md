@@ -43,7 +43,7 @@ Table: Commands on this page
 | [`room.melody.bed`](#room-melody-bed) | Puts the next set of chords under the tune. |
 | [`room.melody.clear`](#room-melody-clear) | Takes every note out of the tune. |
 | [`room.melody.copy`](#room-melody-copy) | Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8. |
-| [`room.melody.len`](#room-melody-len) | Makes the selected note longer or shorter by an eighth note. |
+| [`room.melody.length`](#room-melody-length) | Makes the selected note longer or shorter by an eighth note. |
 | [`room.melody.minor`](#room-melody-minor) | Changes the tune and its chords from major to minor on the same home note, or back. |
 | [`room.melody.pick`](#room-melody-pick) | Selects a note of the tune, so that you can move it or change its length. |
 | [`room.melody.roll`](#room-melody-roll) | Writes two to four random notes in the first bar, as a start for the tune. |
@@ -57,6 +57,7 @@ Table: Commands on this page
 | [`room.play`](#room-play) | Plays the pattern of the studio in a loop, or stops it. |
 | [`room.roll`](#room-roll) | Writes a new random line for the bass that you chose, in the style of the studio. |
 | [`room.show`](#room-show) | Makes the studio do the step of the lesson once, while you watch and listen. |
+| [`room.stay`](#room-stay) | Stay on this step, and hear it as long as you like. NEXT goes on. |
 | [`room.step`](#room-step) | Goes to one step of the lesson. |
 | [`room.try`](#room-try) | Ends the demonstration, so that you can try the step yourself. |
 | [`studio.keys`](#studio-keys) | Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains. |
@@ -87,7 +88,7 @@ Leaves the studio and puts its sound on the selected track of your song.
 Needs: a studio that was opened from a song.
 
 ```spl alone
-track.select t=1
+track.select track=1
 room.open name="acid-line"
 room.apply
 ```
@@ -167,7 +168,7 @@ See also: [`room.block.take`](cmd-room.md#room-block-take), [`room.form.play`](c
 ## room.block.take
 
 ```text
-room.block.take i=WHOLE
+room.block.take block=WHOLE
 ```
 
 Takes a section out of the song in the form studio.
@@ -176,14 +177,14 @@ Table: Arguments of room.block.take
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The section, counted from 0. |
+| `block` | whole number | Yes |  |  |  |
 
 Needs: the form studio, with a section in the place.
 
 ```spl alone
 room.open name="form"
 room.block name="VERSE"
-room.block.take i=0
+room.block.take block=0
 ```
 
 The song does not change.
@@ -193,7 +194,7 @@ See also: [`room.block`](cmd-room.md#room-block).
 ## room.chord
 
 ```text
-room.chord d=WHOLE
+room.chord degree=WHOLE
 ```
 
 Puts a chord in the next empty place of the chords studio. The studio has 4 places.
@@ -202,7 +203,7 @@ Table: Arguments of room.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The step of the scale, counted from 0, so 0 is the home chord, 3 is the fourth and 4 is the fifth. |
+| `degree` | whole number | Yes |  |  |  |
 
 Needs: the chords studio, from `room.open name="chords"`.
 
@@ -213,7 +214,7 @@ See also: [`room.chord.clear`](cmd-room.md#room-chord-clear), [`room.chords.play
 ## room.chord.clear
 
 ```text
-room.chord.clear i=WHOLE
+room.chord.clear chord=WHOLE
 ```
 
 Takes a chord out of its place in the chords studio.
@@ -222,7 +223,7 @@ Table: Arguments of room.chord.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The place, counted from 0 to 3. |
+| `chord` | whole number | Yes |  |  |  |
 
 Needs: a chord in the place.
 
@@ -281,7 +282,7 @@ Needs: a change that you made in this step.
 
 ```spl alone
 room.open name="acid-line"
-room.part t=1
+room.part part=1
 room.roll
 room.compare
 ```
@@ -320,7 +321,7 @@ See also: [`room.floppy`](cmd-room.md#room-floppy), [SPL, a tour](../spl.md), [T
 ## room.ear.pick
 
 ```text
-room.ear.pick i=WHOLE
+room.ear.pick choice=WHOLE
 ```
 
 Answers the question in the ear studio.
@@ -329,7 +330,7 @@ Table: Arguments of room.ear.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The answer, counted from 0 in the order that the screen shows them. |
+| `choice` | whole number | Yes |  |  |  |
 
 Needs: a question that has finished playing. Changes: the lesson, not the song.
 
@@ -530,7 +531,7 @@ See also: [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-s
 ## room.melody.bars
 
 ```text
-room.melody.bars n=WHOLE
+room.melody.bars bars=WHOLE
 ```
 
 Sets the length of the tune. If you make it shorter, bars 5 to 8 are kept for later.
@@ -539,13 +540,13 @@ Table: Arguments of room.melody.bars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes | 4 or 8 |  | The length in bars: 4 or 8. |
+| `bars` | whole number | Yes |  |  |  |
 
 Needs: the melody studio, from `room.open name="melody"`.
 
 ```spl alone
 room.open name="melody"
-room.melody.bars n=8
+room.melody.bars bars=8
 ```
 
 ```result
@@ -626,19 +627,19 @@ song.sections[0].bars: was 4, now 8
 
 See also: [`room.melody.bars`](cmd-room.md#room-melody-bars).
 
-## room.melody.len
+## room.melody.length
 
 ```text
-room.melody.len d=WHOLE
+room.melody.length by=WHOLE
 ```
 
 Makes the selected note longer or shorter by an eighth note.
 
-Table: Arguments of room.melody.len
+Table: Arguments of room.melody.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The direction: 1 is longer and -1 is shorter. |
+| `by` | whole number | Yes |  |  |  |
 
 Needs: a note, put in or selected.
 
@@ -646,8 +647,8 @@ Needs: a note, put in or selected.
 room.open name="melody"
 room.melody.roll
 room.melody.clear
-room.melody.tap s=0 n=64 l=4
-room.melody.len d=1
+room.melody.tap step=0 pitch=64 length=4
+room.melody.length by=1
 ```
 
 ```result
@@ -684,7 +685,7 @@ See also: [`room.melody.bed`](cmd-room.md#room-melody-bed), [`prog.parallel`](cm
 ## room.melody.pick
 
 ```text
-room.melody.pick s=WHOLE
+room.melody.pick step=WHOLE
 ```
 
 Selects a note of the tune, so that you can move it or change its length.
@@ -693,7 +694,7 @@ Table: Arguments of room.melody.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step where the note starts, counted from 0. |
+| `step` | whole number | Yes |  |  |  |
 
 Needs: a note that starts at the step. Changes: the screen, not the song.
 
@@ -701,13 +702,13 @@ Needs: a note that starts at the step. Changes: the screen, not the song.
 room.open name="melody"
 room.melody.roll
 room.melody.clear
-room.melody.tap s=0 n=64
-room.melody.pick s=0
+room.melody.tap step=0 pitch=64
+room.melody.pick step=0
 ```
 
 The song does not change.
 
-See also: [`room.melody.step`](cmd-room.md#room-melody-step), [`room.melody.len`](cmd-room.md#room-melody-len).
+See also: [`room.melody.step`](cmd-room.md#room-melody-step), [`room.melody.length`](cmd-room.md#room-melody-length).
 
 ## room.melody.roll
 
@@ -733,7 +734,7 @@ See also: [`room.melody.tap`](cmd-room.md#room-melody-tap), [`room.melody.copy`]
 ## room.melody.step
 
 ```text
-room.melody.step d=WHOLE
+room.melody.step by=WHOLE
 ```
 
 Moves the selected note up or down one step of the scale.
@@ -742,7 +743,7 @@ Table: Arguments of room.melody.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The direction: 1 is up and -1 is down. |
+| `by` | whole number | Yes |  |  |  |
 
 Needs: a note, put in or selected.
 
@@ -750,20 +751,20 @@ Needs: a note, put in or selected.
 room.open name="melody"
 room.melody.roll
 room.melody.clear
-room.melody.tap s=0 n=64
-room.melody.step d=1
+room.melody.tap step=0 pitch=64
+room.melody.step by=1
 ```
 
 ```result
 song.tracks[3].patterns[0].notes[0].n: was 64, now 65
 ```
 
-See also: [`room.melody.len`](cmd-room.md#room-melody-len), [`room.melody.pick`](cmd-room.md#room-melody-pick).
+See also: [`room.melody.length`](cmd-room.md#room-melody-length), [`room.melody.pick`](cmd-room.md#room-melody-pick).
 
 ## room.melody.tap
 
 ```text
-room.melody.tap s=WHOLE n=WHOLE [l=WHOLE]
+room.melody.tap step=WHOLE pitch=WHOLE [length=WHOLE]
 ```
 
 Puts a note in the tune of the melody studio. The same place a second time takes the note out.
@@ -772,9 +773,9 @@ Table: Arguments of room.melody.tap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step where the note starts, counted from 0. There are 16 in a bar. |
-| `n` | whole number | Yes |  |  | The key number, where 60 is middle C. |
-| `l` | whole number | No |  |  | The length in steps. Without it, the note is an eighth note, which is 2 steps. |
+| `step` | whole number | Yes |  |  |  |
+| `pitch` | whole number | Yes |  |  |  |
+| `length` | whole number | No |  |  |  |
 
 Needs: the melody studio, from `room.open name="melody"`.
 
@@ -782,8 +783,8 @@ Needs: the melody studio, from `room.open name="melody"`.
 room.open name="melody"
 room.melody.roll
 room.melody.clear
-room.melody.tap s=0 n=64
-room.melody.tap s=4 n=67 l=4
+room.melody.tap step=0 pitch=64
+room.melody.tap step=4 pitch=67 length=4
 ```
 
 ```result
@@ -875,7 +876,7 @@ See also: [`room.leave`](cmd-room.md#room-leave), [`room.edit`](cmd-room.md#room
 ## room.part
 
 ```text
-room.part t=WHOLE
+room.part part=WHOLE
 ```
 
 Chooses which part of the studio you work on, such as the drums or the bass.
@@ -884,13 +885,13 @@ Table: Arguments of room.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track of the part, counted from 0. In `"acid-line"`, 0 is the drum machine and 1 is the first bass. |
+| `part` | whole number | Yes |  |  |  |
 
 Needs: a studio with parts. Changes: the screen, not the song.
 
 ```spl alone
 room.open name="acid-line"
-room.part t=1
+room.part part=1
 ```
 
 The song does not change.
@@ -900,7 +901,7 @@ See also: [`room.pick`](cmd-room.md#room-pick), [`room.roll`](cmd-room.md#room-r
 ## room.pick
 
 ```text
-room.pick s=WHOLE
+room.pick step=WHOLE
 ```
 
 Selects a step of the pattern in a studio, so that the next key sets its pitch.
@@ -909,14 +910,14 @@ Table: Arguments of room.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step of the pattern, counted from 0 to 15. |
+| `step` | whole number | Yes |  |  |  |
 
 Needs: a studio that is open. Changes: the screen, not the song.
 
 ```spl alone
 room.open name="acid-line"
-room.part t=1
-room.pick s=4
+room.part part=1
+room.pick step=4
 ```
 
 The song does not change.
@@ -954,7 +955,7 @@ Needs: a bass part, chosen with `room.part`.
 
 ```spl alone
 room.open name="acid-line"
-room.part t=1
+room.part part=1
 room.roll
 ```
 
@@ -978,10 +979,20 @@ This command has no example here. The demonstration takes several seconds to pla
 
 See also: [`room.try`](cmd-room.md#room-try), [`room.lesson`](cmd-room.md#room-lesson).
 
+## room.stay
+
+```text
+room.stay
+```
+
+Stay on this step, and hear it as long as you like. NEXT goes on.
+
+See also: [`room.roll`](cmd-room.md#room-roll), [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-step), [`room.try`](cmd-room.md#room-try).
+
 ## room.step
 
 ```text
-room.step k=WHOLE
+room.step step=WHOLE
 ```
 
 Goes to one step of the lesson.
@@ -990,13 +1001,13 @@ Table: Arguments of room.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The step of the lesson, counted from 0. |
+| `step` | whole number | Yes |  |  |  |
 
 Needs: a lesson that has the step.
 
 ```spl alone
 room.open name="acid-line"
-room.step k=2
+room.step step=2
 ```
 
 The song does not change.
@@ -1020,7 +1031,7 @@ See also: [`room.show`](cmd-room.md#room-show), [`room.next`](cmd-room.md#room-n
 ## studio.keys
 
 ```text
-studio.keys [name=TEXT] [card=WHOLE] [k=WHOLE] [t=WHOLE] [group=TEXT]
+studio.keys [name=TEXT] [card=WHOLE] [keyboard=WHOLE] [track=WHOLE] [group=TEXT]
 ```
 
 Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains.
@@ -1031,12 +1042,12 @@ Table: Arguments of studio.keys
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | No |  |  | The sound: `"VARISPEED"` or `"GRAINS"`. |
 | `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape and 2 is grains. |
-| `k` | whole number | No |  |  | The sound of that studio, counted from 0, with `card`. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the sound goes on the selected track. |
+| `keyboard` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  |  |
 | `group` | string | No |  |  | The name of the recording. Without it, the command uses the one that `sample.audition` chose. |
 
 ```spl alone
-studio.keys name="GRAINS" t=3
+studio.keys name="GRAINS" track=3
 ```
 
 ```result
@@ -1044,7 +1055,7 @@ song.tracks[3].patch.cut: was 110, now 127
 song.tracks[3].patch.res: was 10, now 0
 song.tracks[3].patch.ops[0].type: was "TABLE", now "SPECTRA"
 song.tracks[3].patch.ops[0].wave: was 0, now 3
-and 8 more changes
+and 9 more changes
 ```
 
 See also: [`studio.put`](cmd-room.md#studio-put), [Samples](../samples.md).
@@ -1052,7 +1063,7 @@ See also: [`studio.put`](cmd-room.md#studio-put), [Samples](../samples.md).
 ## studio.put
 
 ```text
-studio.put [name=TEXT] [card=WHOLE] [tool=WHOLE] [t=WHOLE]
+studio.put [name=TEXT] [card=WHOLE] [tool=WHOLE] [track=WHOLE]
 ```
 
 Adds a tool from one of the studios to a track, as a USER insert. If the tool is there, the command takes it off.
@@ -1064,12 +1075,12 @@ Table: Arguments of studio.put
 | `name` | string | No |  |  | The tool: `"TAPE LOOP"`, `"WOW AND FLUTTER"`, `"GENERATION LOSS"`, `"OSCILLATOR BANK"`, `"WOBBULATOR"`, `"RING MODULATOR"`, `"OCTAVE FILTERS"`, `"ECHO CHAMBER"`, `"PLATE"` or `"GRAIN CLOUD"`. |
 | `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains. |
 | `tool` | whole number | No |  |  | The tool of that studio, counted from 0, with `card`. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the tool goes on the selected track. |
+| `track` | whole number | No |  |  |  |
 
 Errors: The track has 3 inserts, which is the most it holds. The track is an AUDIO track, which has no inserts. The song has 64 designs, which is the most it holds.
 
 ```spl alone
-studio.put name="TAPE LOOP" t=2
+studio.put name="TAPE LOOP" track=2
 ```
 
 ```result

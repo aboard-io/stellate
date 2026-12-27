@@ -47,7 +47,7 @@ Errors: Refused when the rack has four heavy effects and this is a fifth, and wh
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let e = effect(r, "HALL", "HALL")
@@ -84,7 +84,7 @@ Table: Parameters of turned
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let e = effect(r, "HALL", "HALL")
@@ -124,7 +124,7 @@ Returns: (map) The jack.
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let slow = lfo4(r, "LFO")
@@ -162,7 +162,7 @@ Table: Parameters of mode
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let e = effect(r, "ROOM", "CONVOLVER")

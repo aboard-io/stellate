@@ -368,7 +368,7 @@ use "nothere"
 ```
 
 ```result
-Line 1: NO LIBRARY NOTHERE
+Line 1: There is no library nothere
 ```
 
 `npm run spl:check` gives its errors with the name of the file and the line.

@@ -58,7 +58,7 @@ say pitch("F#")
 ```
 
 ```result
-Line 33: Give the octave after the name, as in F#3 or Bb4. Check F# (IN PITCH, LINE 23)
+Line 2: Give the octave after the name, as in F#3 or Bb4. Check F# (in pitch, line 23)
 ```
 
 ## Names without an octave
@@ -164,7 +164,7 @@ phrase.put track=2 text="c4 e4 h4"
 ```
 
 ```result
-Line 1: phrase.put REFUSED: WORD 6: NOT A NOTE: H4
+Line 1: phrase.put cannot run here: WORD 6: NOT A NOTE: h4
 ```
 
 The numbers count letters and signs, with the last one that was read.

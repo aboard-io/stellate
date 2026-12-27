@@ -314,18 +314,6 @@ Table: Uses of tools/spl-test.mjs
 | `--json FILE` | Writes the results to a file |
 | `--seed N` | Uses the seed that a failure printed |
 
-## Errors
-
-Table: Messages of tests
-
-| Message | Cause |
-| --- | --- |
-| `TEST WITHOUT END` | The test has no `end` |
-| `A TEST GOES AT THE TOP, NOT INSIDE ANOTHER BLOCK` | The test stands in a function or a loop |
-| `TWO TESTS ARE CALLED "X"` | Two tests of the file have the same name |
-| `The test expects nothing. Say what must hold with expect` | No `expect` was reached, for instance in a loop over an empty list |
-| `EXPECT READS IS, IS NOT, NEAR ...` | The word after the value is not one of the [forms](#expectations) |
-
 ## Related topics
 
 - [Tools](spl-tools.md): the Script room and the programs for a terminal.

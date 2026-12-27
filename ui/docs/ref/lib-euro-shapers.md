@@ -247,7 +247,7 @@ Table: Knobs of lowpassgate
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let c = clocks(r, "CLOCK")
 let osc = oscillator(r, "OSC", 1)
@@ -305,7 +305,7 @@ Table: Knobs of amplifiers
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = keyed(r, "KEYS")
 let e = envelope(r, "ENV")
@@ -410,7 +410,7 @@ Table: Knobs of ring
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let osc2 = oscillator(r, "OSC 2", 1.4)
@@ -461,7 +461,7 @@ Table: Knobs of mixer4
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let low = oscillator(r, "LOW OSC", 0.5)
@@ -527,7 +527,7 @@ Table: Knobs of stereomixer
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let high = oscillator(r, "HIGH OSC", 1.5)
@@ -899,7 +899,7 @@ Table: Knobs of scope
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let s = scope(r, "SCOPE")
@@ -954,7 +954,7 @@ Table: Knobs of output2
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let way = output2(r, "OUTPUT")
@@ -1009,7 +1009,7 @@ Table: Knobs of auxout
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = keyed(r, "KEYS")
 let d = kick(r, "KICK")
@@ -1021,7 +1021,7 @@ patch(d.out, out.l1)
 patch(h.out, out.l2)
 play(r, 300)
 group.add
-track.auxOut t=2 k=1 value=1
+track.auxOut track=2 output=1 value=1
 ```
 
 ```result

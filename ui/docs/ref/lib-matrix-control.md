@@ -71,7 +71,7 @@ Table: Knobs of envelopes1003
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -136,7 +136,7 @@ Table: Knobs of envelopes1033
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -213,7 +213,7 @@ Table: Knobs of envelopes1046
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -289,7 +289,7 @@ Table: Parameters of shape
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -358,7 +358,7 @@ Table: Knobs of hold1036
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -423,7 +423,7 @@ Table: Knobs of sequencer1027
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -463,7 +463,7 @@ Table: Parameters of steps
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -544,7 +544,7 @@ Table: Knobs of mixsequencer1050
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -617,7 +617,7 @@ Table: Knobs of voice1045
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let one = voice1045(r, "VOICE")
@@ -668,7 +668,7 @@ Table: Knobs of keyboard
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -737,7 +737,7 @@ Table: Knobs of stereomix
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -796,7 +796,7 @@ Table: Knobs of output
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)

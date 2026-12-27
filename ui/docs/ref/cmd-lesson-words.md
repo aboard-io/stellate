@@ -41,7 +41,7 @@ Table: Commands on this page
 ## signs.across
 
 ```text
-signs.across k=WHOLE by=WHOLE
+signs.across sign=WHOLE by=WHOLE
 ```
 
 Moves a note of a tablature to the string beside it, at the fret where it sounds the same.
@@ -50,7 +50,7 @@ Table: Arguments of signs.across
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The sign, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | 1 for the string below, -1 for the string above. |
 
 Needs: an open lesson on writing music down.
@@ -62,7 +62,7 @@ See also: [Music of the world](../theory.md).
 ## signs.draw
 
 ```text
-signs.draw kind=TEXT x=NUMBER y=NUMBER w=NUMBER [to=NUMBER]
+signs.draw kind=TEXT x=NUMBER y=NUMBER width=NUMBER [to=NUMBER]
 ```
 
 Draws a shape on the page of a drawn score.
@@ -74,7 +74,7 @@ Table: Arguments of signs.draw
 | `kind` | string | Yes |  |  | `line`, `dots` or `block`. |
 | `x` | number | Yes |  |  | Where it starts, in steps. |
 | `y` | number | Yes |  |  | How high it is on the page. |
-| `w` | number | Yes |  |  | How wide it is, in steps. |
+| `width` | number | Yes |  |  |  |
 | `to` | number | No |  |  | How high a line ends. |
 
 Needs: an open lesson on writing music down.
@@ -100,7 +100,7 @@ See also: [Music of the world](../theory.md).
 ## signs.lift
 
 ```text
-signs.lift k=WHOLE by=WHOLE
+signs.lift sign=WHOLE by=WHOLE
 ```
 
 Writes a neume higher or lower on its lines.
@@ -109,7 +109,7 @@ Table: Arguments of signs.lift
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The sign, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | How many places higher. A number below 0 is lower. |
 
 Needs: an open lesson on writing music down.
@@ -121,7 +121,7 @@ See also: [Music of the world](../theory.md).
 ## signs.long
 
 ```text
-signs.long k=WHOLE [by=WHOLE] [to=WHOLE]
+signs.long sign=WHOLE [by=WHOLE] [to=WHOLE]
 ```
 
 Makes a sign half as long, or twice as long.
@@ -130,7 +130,7 @@ Table: Arguments of signs.long
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The sign, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 | `by` | whole number | No |  |  | 1 for twice as long, -1 for half as long. |
 | `to` | whole number | No |  |  | The length in steps, in place of `by`. |
 
@@ -143,7 +143,7 @@ See also: [Music of the world](../theory.md).
 ## signs.mark
 
 ```text
-signs.mark k=WHOLE
+signs.mark sign=WHOLE
 ```
 
 Marks a sign as the strong beat or the gong, or takes the mark away.
@@ -152,7 +152,7 @@ Table: Arguments of signs.mark
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The sign, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 
 Needs: an open lesson on writing music down.
 
@@ -163,7 +163,7 @@ See also: [Music of the world](../theory.md).
 ## signs.octave
 
 ```text
-signs.octave k=WHOLE by=WHOLE
+signs.octave sign=WHOLE by=WHOLE
 ```
 
 Puts a sign an octave higher or lower.
@@ -172,7 +172,7 @@ Table: Arguments of signs.octave
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The sign, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | 1 for higher, -1 for lower. |
 
 Needs: an open lesson on writing music down.
@@ -184,7 +184,7 @@ See also: [Music of the world](../theory.md).
 ## signs.rub
 
 ```text
-signs.rub k=WHOLE
+signs.rub sign=WHOLE
 ```
 
 Takes a drawn shape off the page.
@@ -193,7 +193,7 @@ Table: Arguments of signs.rub
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The drawn shape, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 
 Needs: an open lesson on writing music down.
 
@@ -225,7 +225,7 @@ See also: [Music of the world](../theory.md).
 ## signs.shift
 
 ```text
-signs.shift k=WHOLE [x=WHOLE] [y=WHOLE]
+signs.shift shape=WHOLE [x=WHOLE] [y=WHOLE]
 ```
 
 Moves a drawn shape along the page, or up and down.
@@ -234,7 +234,7 @@ Table: Arguments of signs.shift
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The drawn shape, counted from 0. |
+| `shape` | whole number | Yes |  |  |  |
 | `x` | whole number | No |  |  | How many steps later. A number below 0 is sooner. |
 | `y` | whole number | No |  |  | How far up. A number below 0 is down. |
 
@@ -247,7 +247,7 @@ See also: [Music of the world](../theory.md).
 ## signs.split
 
 ```text
-signs.split k=WHOLE [sign=TEXT]
+signs.split place=WHOLE [sign=TEXT]
 ```
 
 Splits a bar of a chart between two chords.
@@ -256,7 +256,7 @@ Table: Arguments of signs.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The bar, counted from 0. |
+| `place` | whole number | Yes |  |  |  |
 | `sign` | string | No |  |  | The second chord, such as `5`. Without it, the lesson gives one. |
 
 Needs: an open lesson on writing music down.
@@ -288,7 +288,7 @@ See also: [Music of the world](../theory.md).
 ## signs.tilt
 
 ```text
-signs.tilt k=WHOLE by=WHOLE
+signs.tilt sign=WHOLE by=WHOLE
 ```
 
 Raises or lowers the end of a drawn line.
@@ -297,7 +297,7 @@ Table: Arguments of signs.tilt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The drawn shape, counted from 0. |
+| `sign` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | How far up. A number below 0 is down. |
 
 Needs: an open lesson on writing music down.
@@ -329,7 +329,7 @@ See also: [Music of the world](../theory.md).
 ## signs.write
 
 ```text
-signs.write k=WHOLE sign=TEXT
+signs.write place=WHOLE sign=TEXT
 ```
 
 Writes a sign in a place on the page.
@@ -338,7 +338,7 @@ Table: Arguments of signs.write
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The sign, counted from 0. |
+| `place` | whole number | Yes |  |  |  |
 | `sign` | string | Yes |  |  | The sign, as the notation has it: a number, a letter, a fret, a shape or a chord. |
 
 Needs: an open lesson on writing music down.
@@ -350,7 +350,7 @@ See also: [Music of the world](../theory.md).
 ## verse.flip
 
 ```text
-verse.flip k=WHOLE [t=WHOLE]
+verse.flip syllable=WHOLE [track=WHOLE]
 ```
 
 Changes a syllable from the chest voice to the head voice, or back.
@@ -359,8 +359,8 @@ Table: Arguments of verse.flip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `syllable` | whole number | Yes |  |  |  |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 
@@ -385,7 +385,7 @@ See also: [Music of the world](../theory.md).
 ## verse.long
 
 ```text
-verse.long k=WHOLE by=WHOLE [t=WHOLE]
+verse.long syllable=WHOLE by=WHOLE [track=WHOLE]
 ```
 
 Holds a syllable longer or shorter. The syllables after it make room.
@@ -394,9 +394,9 @@ Table: Arguments of verse.long
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `syllable` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | How many steps longer. A number below 0 is shorter. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 
@@ -407,7 +407,7 @@ See also: [Music of the world](../theory.md).
 ## verse.move
 
 ```text
-verse.move k=WHOLE by=WHOLE [t=WHOLE]
+verse.move syllable=WHOLE by=WHOLE [track=WHOLE]
 ```
 
 Starts one syllable sooner or later. The syllable before it makes room.
@@ -416,9 +416,9 @@ Table: Arguments of verse.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `syllable` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | How many steps later. A number below 0 is sooner. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 
@@ -429,7 +429,7 @@ See also: [Music of the world](../theory.md).
 ## verse.notes
 
 ```text
-verse.notes k=WHOLE by=WHOLE [t=WHOLE]
+verse.notes syllable=WHOLE by=WHOLE [track=WHOLE]
 ```
 
 Spreads a syllable over more notes, or fewer. The syllable stays as long as it was.
@@ -438,9 +438,9 @@ Table: Arguments of verse.notes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `syllable` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | How many notes more. A number below 0 is fewer. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 
@@ -451,7 +451,7 @@ See also: [Music of the world](../theory.md).
 ## verse.pitch
 
 ```text
-verse.pitch k=WHOLE by=WHOLE [j=WHOLE] [t=WHOLE]
+verse.pitch syllable=WHOLE by=WHOLE [part=WHOLE] [track=WHOLE]
 ```
 
 Sings a syllable, or one of its notes, higher or lower.
@@ -460,10 +460,10 @@ Table: Arguments of verse.pitch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `syllable` | whole number | Yes |  |  |  |
 | `by` | whole number | Yes |  |  | How many keys higher. A number below 0 is lower. |
-| `j` | whole number | No |  |  | The note of the syllable, counted from 0. Without it, all its notes move. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `part` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 
@@ -474,7 +474,7 @@ See also: [Music of the world](../theory.md).
 ## verse.say
 
 ```text
-verse.say k=WHOLE word=TEXT [t=WHOLE]
+verse.say syllable=WHOLE word=TEXT [track=WHOLE]
 ```
 
 Sings another syllable in this place.
@@ -483,9 +483,9 @@ Table: Arguments of verse.say
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `syllable` | whole number | Yes |  |  |  |
 | `word` | string | Yes |  |  | The syllable, in English. End it with `-` when the word goes on. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 
@@ -577,7 +577,7 @@ See also: [Music of the world](../theory.md).
 ## verse.weigh
 
 ```text
-verse.weigh k=WHOLE [to=WHOLE] [t=WHOLE]
+verse.weigh syllable=WHOLE [to=WHOLE] [track=WHOLE]
 ```
 
 Makes a syllable short or long. A long syllable lasts as long as two short ones.
@@ -586,9 +586,9 @@ Table: Arguments of verse.weigh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The syllable, counted from 0. |
+| `syllable` | whole number | Yes |  |  |  |
 | `to` | whole number | No |  |  | 1 for short, 2 for long, 3 for overlong in a line that has them. Without it, the syllable changes. |
-| `t` | whole number | No |  |  | The singer, counted from 0. Without it, the first. |
+| `track` | whole number | No |  |  |  |
 
 Needs: an open lesson on words and singing.
 

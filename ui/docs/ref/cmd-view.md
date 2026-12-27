@@ -15,10 +15,10 @@ Table: Commands on this page
 | [`feedback.add`](#feedback-add) | Keeps a comment about the screen in front, or about one thing on it. |
 | [`feedback.choose`](#feedback-choose) | Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. |
 | [`feedback.close`](#feedback-close) | Closes a comment that is done with. |
-| [`feedback.delete`](#feedback-delete) | Takes a comment out of the list. |
 | [`feedback.edit`](#feedback-edit) | Changes the words of a comment. |
 | [`feedback.list`](#feedback-list) | Opens the list of comments, with their answers. |
 | [`feedback.notes`](#feedback-notes) | Gives every comment that is not deleted: its id, its words, the thing it is about, its state and its answers. |
+| [`feedback.remove`](#feedback-remove) | Takes a comment out of the list. |
 | [`feedback.reopen`](#feedback-reopen) | Opens a closed or a deleted comment again. |
 | [`go.all`](#go-all) | Goes out until all of it is in the window. |
 | [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
@@ -34,6 +34,7 @@ Table: Commands on this page
 | [`library.hear`](#library-hear) | Plays something from the library and leaves the song as it is. |
 | [`library.hush`](#library-hush) | Stops what `library.hear` plays. |
 | [`library.keep`](#library-keep) | Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE. |
+| [`library.point`](#library-point) | Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off. |
 | [`library.use`](#library-use) | Puts a sound, a kit or an effect from the library on a track. |
 | [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
@@ -125,26 +126,6 @@ This command has no example here. It needs the page, which has the comments.
 
 See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
 
-## feedback.delete
-
-```text
-feedback.delete id=TEXT
-```
-
-Takes a comment out of the list.
-
-Table: Arguments of feedback.delete
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
-
 ## feedback.edit
 
 ```text
@@ -194,6 +175,26 @@ This command has no example here. It needs the page, which has the comments.
 
 See also: [`feedback.list`](cmd-view.md#feedback-list).
 
+## feedback.remove
+
+```text
+feedback.remove id=TEXT
+```
+
+Takes a comment out of the list.
+
+Table: Arguments of feedback.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which has the comments.
+
+See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
+
 ## feedback.reopen
 
 ```text
@@ -212,7 +213,7 @@ Needs: the page, open.
 
 This command has no example here. It needs the page, which has the comments.
 
-See also: [`feedback.close`](cmd-view.md#feedback-close), [`feedback.delete`](cmd-view.md#feedback-delete).
+See also: [`feedback.close`](cmd-view.md#feedback-close), [`feedback.remove`](cmd-view.md#feedback-remove).
 
 ## go.all
 
@@ -351,7 +352,7 @@ See also: [`go.all`](cmd-view.md#go-all).
 ## library.alike
 
 ```text
-library.alike [id=TEXT] [t=WHOLE] [pad=WHOLE] [clip=WHOLE] [toward=TEXT] [kind=TEXT] [max=WHOLE]
+library.alike [id=TEXT] [track=WHOLE] [pad=WHOLE] [clip=WHOLE] [toward=TEXT] [kind=TEXT] [max=WHOLE]
 ```
 
 Finds the sounds of the library that sound most like one sound. The nearest is first.
@@ -361,7 +362,7 @@ Table: Arguments of library.alike
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | No |  |  | The sound to compare with: its id or its name in the library. |
-| `t` | whole number | No |  |  | Compare with the sound of this track, counted from 0. Without it, and without `id`, the selected track. |
+| `track` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | Compare with this pad of the drum track, counted from 0. |
 | `clip` | whole number | No |  |  | Compare with this clip of the audio track, counted from 0. |
 | `toward` | string | No |  |  | Look further in one direction: `brighter`, `darker`, `shorter`, `longer`, `rougher`, `smoother`, `higher` or `lower`. |
@@ -371,7 +372,7 @@ Table: Arguments of library.alike
 > **Note:** The comparison is by ear: each sound has been played and measured, and its name does not count. A program that runs the command gets the list.
 
 ```spl alone
-track.select t=2
+track.select track=2
 library.alike id="patches:poly-synth" max=5
 ```
 
@@ -430,7 +431,7 @@ See also: [`sound.keep`](cmd-sound.md#sound-keep).
 ## library.hear
 
 ```text
-library.hear id=TEXT
+library.hear id=TEXT [point=TRUE]
 ```
 
 Plays something from the library and leaves the song as it is. The same one again stops it.
@@ -440,6 +441,7 @@ Table: Arguments of library.hear
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id or its name. |
+| `point` | true or false | No |  |  |  |
 
 Needs: the page, open.
 
@@ -478,7 +480,7 @@ Table: Arguments of library.keep
 Needs: a pattern with notes, on a track that is not an audio track. Changes: the library of this browser, not the song.
 
 ```spl alone
-track.select t=1
+track.select track=1
 phrase.put text="c2 . eb . g . bb ."
 library.keep value="NIGHT BASS"
 ```
@@ -487,10 +489,26 @@ The song does not change.
 
 See also: [`groove.save`](cmd-transport.md#groove-save).
 
+## library.point
+
+```text
+library.point [on=TRUE]
+```
+
+Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off.
+
+Table: Arguments of library.point
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  |  |
+
+See also: [`library.hush`](cmd-view.md#library-hush), [`library.keep`](cmd-view.md#library-keep), [`library.use`](cmd-view.md#library-use).
+
 ## library.use
 
 ```text
-library.use id=TEXT [t=WHOLE] [pad=WHOLE] [clip=WHOLE]
+library.use id=TEXT [track=WHOLE] [pad=WHOLE] [clip=WHOLE] [add=TRUE]
 ```
 
 Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.
@@ -500,14 +518,15 @@ Table: Arguments of library.use
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id, as `library.find` gives it, or its name when only one thing has that name. |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | Put the sound on this pad of a drum track, counted from 0. |
 | `clip` | whole number | No |  |  | Put a recording in the place of this clip of an audio track, counted from 0. |
+| `add` | true or false | No |  |  |  |
 
 > **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.
 
 ```spl alone
-library.use id="patches:poly-synth" t=1
+library.use id="patches:poly-synth" track=1
 ```
 
 ```result
@@ -628,7 +647,7 @@ Errors: `patch.set REFUSED` when the track has no sound of its own, or a field i
 > **Note:** A place that already has the value is left as it is.
 
 ```spl alone
-track.select t=2
+track.select track=2
 patch.set fields=[["cut", 40], ["res", 30]]
 say song.tracks[2].patch.cut
 ```
@@ -655,7 +674,7 @@ Table: Arguments of patch.value
 | `value` | number | Yes |  |  | The new value. A number out of range becomes the nearest end of the range of that setting. |
 
 ```spl alone
-track.select t=1
+track.select track=1
 patch.value key="cut" value=60
 patch.value key="res" value=45
 ```

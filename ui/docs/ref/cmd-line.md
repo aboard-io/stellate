@@ -117,7 +117,7 @@ Needs: an open melody lesson.
 
 ```spl alone
 room.open name="melody-phrase"
-room.step k=2
+room.step step=2
 line.lay name="Call"
 ```
 
@@ -134,7 +134,7 @@ See also: [`line.hear`](cmd-line.md#line-hear), [`line.keep`](cmd-line.md#line-k
 ## line.low
 
 ```text
-line.low d=WHOLE
+line.low degree=WHOLE
 ```
 
 Holds a note of the scale under the line.
@@ -143,13 +143,13 @@ Table: Arguments of line.low
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The note, counted from 1. 0 holds none. |
+| `degree` | whole number | Yes |  |  |  |
 
 Needs: an open melody lesson.
 
 ```spl alone
 room.open name="melody-up-and-down"
-line.low d=1
+line.low degree=1
 ```
 
 The song does not change.
@@ -159,7 +159,7 @@ See also: [`line.keep`](cmd-line.md#line-keep), [`line.lay`](cmd-line.md#line-la
 ## line.note
 
 ```text
-line.note i=WHOLE [d=WHOLE] [on=TRUE] [long=TRUE] [from=WHOLE] [grace=TEXT]
+line.note note=WHOLE [by=WHOLE] [on=TRUE] [long=TRUE] [from=WHOLE] [grace=TEXT]
 ```
 
 Changes one note of the line: its pitch, whether it sounds, whether it waits, the note it slides from, or its ornament.
@@ -168,8 +168,8 @@ Table: Arguments of line.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The place of the note in the line, counted from 1. |
-| `d` | whole number | No |  |  | The note of the scale, counted from 1. |
+| `note` | whole number | Yes |  |  |  |
+| `by` | whole number | No |  |  |  |
 | `on` | true or false | No |  |  | `false` leaves the note out. |
 | `long` | true or false | No |  |  | `true` makes the note wait. |
 | `from` | whole number | No |  |  | The note of the scale that it slides from. |
@@ -179,7 +179,7 @@ Needs: an open melody lesson.
 
 ```spl alone
 room.open name="melody-up-and-down"
-line.note i=1 d=3
+line.note note=1 by=3
 ```
 
 The song does not change.
@@ -216,7 +216,7 @@ See also: [`line.low`](cmd-line.md#line-low), [`line.note`](cmd-line.md#line-not
 ## line.play
 
 ```text
-line.play d=WHOLE
+line.play degree=WHOLE
 ```
 
 Plays a note of the scale of the lesson.
@@ -225,13 +225,13 @@ Table: Arguments of line.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The note, counted from 1. 0 is the last note below the first. |
+| `degree` | whole number | Yes |  |  |  |
 
 Needs: an open melody lesson.
 
 ```spl alone
 room.open name="melody-up-and-down"
-line.play d=1
+line.play degree=1
 ```
 
 The song does not change.
@@ -241,7 +241,7 @@ See also: [`line.note`](cmd-line.md#line-note), [`line.pick`](cmd-line.md#line-p
 ## line.set
 
 ```text
-line.set what=TEXT value=NUMBER [d=WHOLE]
+line.set what=TEXT value=NUMBER [by=WHOLE]
 ```
 
 Sets how the line is played: the length of its slides, the speed of its ornaments, how late the second player is, or the pitch of one note.
@@ -252,7 +252,7 @@ Table: Arguments of line.set
 | --- | --- | --- | --- | --- | --- |
 | `what` | string | Yes |  |  | `"slide"` in milliseconds, `"rate"` in times a second, `"behind"` in milliseconds, or `"pitch"` in cents above the first note. |
 | `value` | number | Yes |  |  | The value. |
-| `d` | whole number | No |  |  | For `"pitch"`, the note of the scale. |
+| `by` | whole number | No |  |  |  |
 
 Needs: an open melody lesson.
 

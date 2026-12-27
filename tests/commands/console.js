@@ -122,10 +122,10 @@ module.exports = (H, assert) => {
       assert(said().join('|') === 'PASS 0|PASS 1|PASS 2', 'the block ran with the name the line before made: ' + said().join('|'));
       assert(/for i in 0..n\nsay/.test(U.console.hist[U.console.hist.length - 1]), 'the block is one line of the history');
       await run('undo'); assert(M.song.bpm === bpm, 'undo, as a word');
-      await run('nosuch.cmd'); assert(U.console.log.some(e => e.k === 'err' && /NO COMMAND/.test(e.s)), 'an error is said');
+      await run('nosuch.cmd'); assert(U.console.log.some(e => e.k === 'err' && /There is no command/.test(e.s)), 'an error is said');
       await run('? song.bpm'); assert(said().some(s => /^TEMPO: \d+/.test(s)), '? says what it is now: ' + said().join('|'));
       await run('? scene.launch'); assert(said().some(s => /SAY WHICH: scene=/.test(s)), '? asks for what is missing');
-      await run('help track'); assert(said().some(s => /^track\.mute t=int/.test(s)), 'help lists a part\'s commands with their arguments');
+      await run('help track'); assert(said().some(s => /^track\.mute track=int/.test(s)), 'help lists a part\'s commands with their arguments');
       await run('alias zz = song.bpm value=133'); await run('zz'); assert(M.song.bpm === 133, 'a short form of one\'s own');
       await run('alias zz ='); await run('!' + U.console.hist.length); assert(said().some(s => /^= /.test(s)), '!n runs a line again');
     } finally { A.consoleReset(); A.setSong(start); H.frames(1); }
@@ -221,8 +221,8 @@ module.exports = (H, assert) => {
       const nsec = M.song.sections.length; assert((await run('phrase.fugue')).ok && M.song.sections.length === nsec && M.song.tracks[t].patterns.filter(q => q.name === 'FUGUE 2').length === 1, 'again: the same patterns and sections, none added');
       assert((await run('phrase.fugue stage=3')).ok && M.song.sections.length === nsec - 1 && pat(t).len === 48, 'a shorter one: the section it no longer needs taken away');
       // what cannot be done says why, at the line
-      assert(!(await run('phrase.put text="c4 zz"')).ok && U.console.log.some(e => e.k === 'err' && /REFUSED.*NOT A NOTE/.test(e.s)), 'a word that is no note: ' + said().join('|'));
-      assert(!(await run('phrase.move how="sideways"')).ok && U.console.log.some(e => e.k === 'err' && /HOW IS UP/.test(e.s)), 'a move it has not got');
+      assert(!(await run('phrase.put text="c4 zz"')).ok && U.console.log.some(e => e.k === 'err' && /cannot run here.*NOT A NOTE/.test(e.s)), 'a word that is no note: ' + said().join('|'));
+      assert(!(await run('phrase.move how="sideways"')).ok && U.console.log.some(e => e.k === 'err' && /how IS up/.test(e.s)), 'a move it has not got');
       assert(!(await run('phrase.put text="c4" bar=5')).ok, 'past the pattern\'s four bars');
     } finally { A.consoleReset(); U.console.cur = null; U.console.links = null; A.setSong(start); H.frames(1); }
   };

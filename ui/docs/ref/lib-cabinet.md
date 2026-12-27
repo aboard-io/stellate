@@ -86,7 +86,7 @@ Returns: (map) A map of jacks: inputs `freq1` and `freq2` in octaves, `linfm`, `
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("921")
 let osc = vco921(r, "VCO", 1)
 let slow = lfo901(r, "LFO", 0.5)
@@ -128,7 +128,7 @@ Returns: (map) A map of jacks: inputs `freq1` and `freq2` in octaves and `width`
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BANK OF TWO")
 let drv = driver921a(r, "DRIVER")
 let a = bank921b(r, "OSC 1", drv, 1)
@@ -173,7 +173,7 @@ Returns: (map) A map of jacks: inputs `freqin`, `widthin`, `linfm` and `sync`, a
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BY HAND")
 let drv = driver921a(r, "DRIVER")
 let osc = osc921b(r, "OSC", 1)
@@ -214,7 +214,7 @@ Returns: (map) A map of jacks: the same as `osc921b` returns.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("THREE OCTAVES")
 let drv = driver921a(r, "DRIVER")
 let low = bank921b(r, "OSC 1", drv, 0.5)
@@ -256,7 +256,7 @@ Returns: (map) A map of jacks: inputs `ratecv` in octaves and `reset`, which sta
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SLOW FILTER")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -296,7 +296,7 @@ Returns: (map) A map of jacks: outputs `white` and `pink`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SURF")
 let sea = noise903a(r, "NOISE")
 let swell = envelope911(r, "ENV", 900, 600, 0.5, 900)
@@ -338,7 +338,7 @@ Returns: (map) A map of jacks: outputs `pitch`, which carries the TRANSPOSE knob
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("HELD")
 let keyb = keyboard951(r, "KEYBOARD")
 let osc = vco921(r, "VCO", 1)
@@ -381,7 +381,7 @@ Returns: (map) A map of jacks: outputs `pitch` in octaves and `gate`, 1 while th
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SIREN")
 let rib = ribbon956(r, "RIBBON", 0)
 let osc = vco921(r, "VCO", 1)
@@ -425,7 +425,7 @@ Returns: (map) A map of jacks: the input `trigger` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BRASS")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -469,7 +469,7 @@ Returns: (map) A map of jacks: inputs `trig1` and `trig2`, which the key fires u
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("LATE FIFTH")
 let osc = vco921(r, "VCO", 1.5)
 let late = trigdelay911a(r, "DELAY", 0.3, 0.6)
@@ -515,7 +515,7 @@ Returns: (map) A map of jacks: the input `input`, and outputs `out`, the loudnes
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("AUTO WAH")
 let osc = vco921(r, "VCO", 1)
 let hum = follower912(r, "FOLLOWER", 20, 0.1)

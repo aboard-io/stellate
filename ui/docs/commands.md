@@ -209,14 +209,14 @@ Table: Answers and remedies
 | `X REFUSED` | The command cannot be done now, or the thing named does not exist. | Check the names of presets and inserts, letter by letter. |
 | `Unknown command "x"` | The console does not know the word. | Type `help`. |
 
-[Errors of commands](spl-commands.md#errors-of-commands) has the full rules, and [Error messages](spl-errors.md) has each message with an example. A command can also do nothing without an answer, when a [value is out of range](spl-commands.md#values-and-ranges).
+[Commands in a script](spl-commands.md) has the full rules, and [Error messages](spl-errors.md) has each message with an example.
 
 ```text wrong
 track.level level=60
 ```
 
 ```result
-Line 1: TRACK.LEVEL: TAKES NO LEVEL
+Line 1: track.level takes no level. It takes track, value
 ```
 
 ## Related topics

@@ -7,8 +7,8 @@ Lists every control that a route or a lane can move, by group.
 A destination is the control at the far end of a route. The source adds to its setting, and the amount sets how far. The range in the table is the range of the control, and the result stays inside it. A control with a word under **Needs** does something only when the sound has that part.
 
 ```spl alone
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-mod.wire src="VELOCITY" dst="OP A LEVEL" amt=60
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+mod.wire source="VELOCITY" target="OP A LEVEL" amount=60
 ```
 
 ```result

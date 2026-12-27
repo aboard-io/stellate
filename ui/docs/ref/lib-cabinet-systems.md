@@ -44,7 +44,7 @@ Table: Parameters of unpatch
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("BARE LADDER")
 let c = cabinet35(r)
 unpatch(c.lp.cv3)
@@ -105,7 +105,7 @@ Table: Parameters of cabdrift
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("OLD 15")
 let c = cabinet15(r)
 cabdrift(c, 12, ["921 VCO"])
@@ -141,7 +141,7 @@ Returns: (map) The modules: `drv`, `osc1`, `osc2`, `vco`, `noise`, `mix`, `lp`, 
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("FIFTEEN")
 let c = cabinet15(r)
 patch(c.osc1.saw, c.mix.in1)
@@ -184,7 +184,7 @@ Returns: (map) The modules: `drv`, `osc1` to `osc3`, `vco1`, `vco2`, `lfo` and `
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("THIRTY FIVE")
 let c = cabinet35(r)
 patch(c.osc1.saw, c.mix.in1)
@@ -228,7 +228,7 @@ Returns: (map) The modules. Row one is `keys`, `rib`, `seq`, `seq2`, `sw`, `face
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("FIFTY FIVE")
 let c = cabinet55(r, 6)
 seqrow("a", [0, 0.583, 1, 0.25, 0, 1, 0.583, 1.25])
@@ -266,7 +266,7 @@ Table: Parameters of seqrow
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("ROW")
 let c = cabinet55(r, 8)
 seqrow("a", [0, 0, 1, 0, 0.583, 0, 1, 0.25])
@@ -335,7 +335,7 @@ Table: Parameters of ladderalone
 
 ```spl alone
 use "cabinet-systems"
-track.select t=2
+track.select track=2
 let r = rack("LADDER ONLY")
 let c = cabinet35(r)
 ladderalone(c, 6, 0.7)

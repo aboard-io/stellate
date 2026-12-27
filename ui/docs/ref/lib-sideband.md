@@ -40,7 +40,7 @@ Returns: a map of nodes: `up`, `down`, and the carrier as `sin` and `cos`. Use `
 
 ```spl alone
 use "sideband"
-track.select t=2
+track.select track=2
 let r = rack("SHIFTED SAW")
 let osc = vco(r, "VCO")
 let m = module(r, "SHIFTER")

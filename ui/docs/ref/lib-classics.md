@@ -57,7 +57,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 let c = classic(rack("PLAIN"), "silverfish", "SILVERFISH", {cutoff: 700}, ["cutoff"], 1500)
 say c.m.name
 ```
@@ -84,7 +84,7 @@ Table: Parameters of keys_play
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 keys_play({keep: 1, priority: 1, glide: 80})
 ```
 
@@ -131,7 +131,7 @@ Table: Knobs of silverfish
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 silverfish(rack("BASS"), {cutoff: 520, resonance: 0.78})
 note.add notes=acid(36, "0 0/ 12! . 3 - 0 10!")
 ```
@@ -206,7 +206,7 @@ Table: Knobs of walnut
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 walnut(rack("LEAD"), {cutoff: 900, emphasis: 0.4})
 note.add notes=acid(48, "0 . 7 . 3 - 12 .")
 ```
@@ -295,7 +295,7 @@ Table: Knobs of quintet
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 quintet(rack("BRASS"), {attack: 0.05})
 note.add notes=chords(48, [[0, 6, [0, 7, 12, 16]], [8, 6, [-3, 4, 9, 12]]])
 ```
@@ -401,7 +401,7 @@ Table: Knobs of fieldcase
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 fieldcase(rack("CASE"), {}, [["held", "fm3_noise"]])
 note.add notes=acid(36, "0 - - . 7 - - .")
 ```
@@ -453,7 +453,7 @@ Table: Knobs of wave_cube
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 wave_cube(rack("CUBE"), "VOWEL CUBE", {x: 0.3, wander: 0.5, round: 8})
 note.add notes=chords(48, [[0, 14, [0, 7, 15]]])
 ```
@@ -526,7 +526,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 orrery(rack("ORRERY"), {cutoff: 900}, [["lfo1", "cutoff", 0.3]])
 ```
 
@@ -618,7 +618,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 drone_lab(rack("DRONE LAB"), "cab55", {space: 0.4})
 ```
 
@@ -652,7 +652,7 @@ Returns: (map) `r`, the rack, and `m`, the module.
 
 ```spl alone
 use "classics"
-track.select t=2
+track.select track=2
 fourth_hand(rack("FOURTH HAND"), "beat", {wood: 0.5})
 ```
 
@@ -690,7 +690,7 @@ use "classics"
 use "s85"
 let sounds = [sound85("LEAD", 11), sound85("BASS", 14), sound85("ROBOT", 13), sound85("PLAIN KIT", 13)]
 let bar = pattern85(16, notes85(2, "a4 c5 e5@2"), notes85(2, "a2 a3 a2 a3"), [], hits85(16, "K.h.S.h."))
-track.select t=1
+track.select track=1
 eighty_five(rack("STELLATE 85"), piece85("ONE BAR", 120, sounds, [bar], [0]), "CHIP", {})
 ```
 

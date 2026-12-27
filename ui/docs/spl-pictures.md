@@ -340,7 +340,7 @@ motion.add kind="BOX"
 ```
 
 ```result
-Line 2: motion.add REFUSED: NO SCENE HERE YET. NEW SCENE MAKES ONE
+Line 2: motion.add cannot run here: No scene here yet. NEW SCENE makes one
 ```
 
 The second part of a node has to be one of the kinds.
@@ -351,7 +351,7 @@ design.pixel name="A" nodes=[["x", "WOB", 0, 0], ["out", "OUT", 9, 9, {"v": "x"}
 ```
 
 ```result
-Line 2: design.pixel REFUSED: UNKNOWN PIXEL NODE AT X.
+Line 2: design.pixel cannot run here: Unknown pixel node at x.
 ```
 
 A wipe has no time.
@@ -362,7 +362,7 @@ design.pixel name="A" wipe=true nodes=[["x", "TIME", 0, 0], ["out", "OUT", 9, 9,
 ```
 
 ```result
-Line 2: design.pixel REFUSED: A WIPE IS DRAWN ONCE: IT READS NO TIME
+Line 2: design.pixel cannot run here: A WIPE is drawn once: it reads no TIME
 ```
 
 Two nodes cannot wait for each other.
@@ -373,7 +373,7 @@ design.pixel name="A" nodes=[["x", "ADD", 0, 0, {"a": "y"}], ["y", "ADD", 0, 0, 
 ```
 
 ```result
-Line 2: design.pixel REFUSED: A LOOP: A PIXEL CANNOT READ WHAT IT BECOMES
+Line 2: design.pixel cannot run here: A loop: a pixel cannot read what it becomes
 ```
 
 ## Related topics

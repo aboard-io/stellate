@@ -269,7 +269,7 @@ function validateDsp(src) {
         const rhs = clean.includes('=') ? clean.slice(clean.indexOf('=') + 1).trim() : '';
         if (rhs) {
           const ep = root.S88Spl.parse('let __x = ' + rhs);
-          if (ep && !ep.ok && !/WHAT IS|UNKNOWN/.test(String(ep.error || '').toUpperCase())) {
+          if (ep && !ep.ok && !/WHAT IS|UNKNOWN|THERE IS NO/.test(String(ep.error || '').toUpperCase())) {
             return { ok: false, line: i + 1, error: ep.error || 'Expression error' };
           }
         }

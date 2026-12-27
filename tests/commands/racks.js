@@ -123,7 +123,7 @@ module.exports = (H, assert) => {
     // (only the right side plugged: heard on both, as only the left is)
     const r = g0(); wire(r, 'a', 'out', 1); assert.strictEqual(feeds(r, 'out'), 'a'); assert(MC.compile(/** @type {any} */ (r)).ok);
     // (an ordinary design still refuses two)
-    const d = g0(); d.nodes.forEach(n => { delete n.mod; }); d.wires = [{ from: 'a', out: 0, to: 'out', in: 0 }, { from: 'b', out: 0, to: 'out', in: 0 }]; assert(/TWO CABLES/.test(MC.compile(/** @type {any} */ (d)).error || ''));
+    const d = g0(); d.nodes.forEach(n => { delete n.mod; }); d.wires = [{ from: 'a', out: 0, to: 'out', in: 0 }, { from: 'b', out: 0, to: 'out', in: 0 }]; assert(/two cables/i.test(MC.compile(/** @type {any} */ (d)).error || ''));
   };
   // the same patch by its commands, written back as a script, and run: the same cables; and both sides of the song hear it
   T['racks: shared jacks and a cable to itself are written as a script that patches them again'] = async () => {

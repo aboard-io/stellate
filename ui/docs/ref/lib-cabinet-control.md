@@ -46,7 +46,7 @@ Returns: (map) A map of jacks: inputs `ratecv` in octaves and `reset`, and outpu
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("EIGHT STEPS")
 let osc = vco921(r, "VCO", 1)
 let seq = seq960(r, "SEQ", 6)
@@ -87,7 +87,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2` and `in3`, the output `out`, 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("24 STEPS")
 let osc = vco921(r, "VCO", 1)
 let seq = seq960(r, "SEQ", 8)
@@ -131,7 +131,7 @@ Returns: (map) A map of jacks: the input `input`, and outputs `gate`, on while t
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("REPEATER")
 let osc = vco921(r, "VCO", 1)
 let slow = lfo901(r, "LFO", 4)
@@ -175,7 +175,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and outputs `out` and `inv
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("STACK")
 let a = vco921(r, "VCO 1", 1)
 let b = vco921(r, "VCO 2", 1.005)
@@ -215,7 +215,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in3`, and outputs `out1` to `out
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("GENTLE VIBRATO")
 let osc = vco921(r, "VCO", 1)
 let slow = lfo901(r, "LFO", 5)
@@ -257,7 +257,7 @@ Returns: (map) A map of jacks: the input `input`, and outputs `out1` to `out4`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("ONE ENVELOPE")
 let osc = vco921(r, "VCO", 1)
 let env1 = envelope911(r, "ENV", 5, 300, 0.4, 200)
@@ -304,7 +304,7 @@ Returns: (map) A map of jacks: inputs `ina` to `ind`, and outputs `out1` to `out
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("MATRIX")
 let a = vco921(r, "VCO 1", 1)
 let b = vco921(r, "VCO 2", 2)

@@ -294,7 +294,7 @@ end
 ```
 
 ```result
-Line 1: A MANGLE SETS WHAT THE NOTE BECOMES: NOTE = ..., VEL, SHIFT, LEN OR COPIES
+Line 1: A mangle sets what the note becomes: note = ..., vel, shift, len or copies
 ```
 
 A formula takes whole numbers. Write `vel / 2`.
@@ -306,7 +306,7 @@ end
 ```
 
 ```result
-Line 2: WHOLE NUMBERS ONLY: 0.5
+Line 2: Whole numbers only: 0.5
 ```
 
 Each of the five names is set once.
@@ -319,7 +319,7 @@ end
 ```
 
 ```result
-Line 3: NOTE IS SET TWICE
+Line 3: note is set twice
 ```
 
 `and` is a function: write `(index > 2) * (index < 6)`.
@@ -331,7 +331,7 @@ end
 ```
 
 ```result
-Line 2: A ) WANTED BEFORE AND
+Line 2: A ) wanted before and
 ```
 
 A mangle that makes notes has no note to read.
@@ -344,7 +344,7 @@ end
 ```
 
 ```result
-Line 3: MAKING NOTES, THERE IS NO NOTE GOING PAST: NO VEL
+Line 3: Making notes, there is no note going past: no vel
 ```
 
 ## Related topics

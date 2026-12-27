@@ -146,12 +146,12 @@ Returns: (map) A map of jacks: inputs `ratecv` in octaves, `shift` and `reset`. 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("ARPEGGIO")
 let osc = vco921(r, "VCO", 1)
 let seq = sequencer960(r, "SEQ", 8)
 for v in [0, 0.25, 0.583, 1, 0, 0.583, 0.25, 1] as k
-  set("seq.a", "v" + str(k + 1), v)
+  set("seq.a", f"v{k + 1}", v)
 end
 patch(seq.rowa, osc.freq1)
 patch(osc.saw, r.out)
@@ -189,7 +189,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2`, `in3`, `shift`, `reset` and 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("THREE ROWS")
 let osc = vco921(r, "VCO", 1)
 let seq = sequencer960(r, "SEQ", 8)
@@ -230,7 +230,7 @@ Table: Parameters of chained
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("16 STEPS")
 let osc = vco921(r, "VCO", 1)
 let seq = sequencer960(r, "SEQ", 8)
@@ -275,7 +275,7 @@ Returns: (map) A map of jacks: inputs `trig1`, `trig2` and `env1` to `env3`, and
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("ROUTED")
 let osc = vco921(r, "VCO", 1)
 let pan = triggers993(r, "TRIGGERS")
@@ -318,7 +318,7 @@ Returns: (map) A map of jacks: inputs `ina` and `inb`, and outputs `a1` to `a3` 
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SPLIT")
 let osc = vco921(r, "VCO", 1)
 let many = multiples994(r, "MULTIPLES")

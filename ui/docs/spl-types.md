@@ -102,7 +102,7 @@ title[0] = "N"
 ```
 
 ```result
-Line 2: ONLY A LIST OR A MAP HAS PARTS TO SET
+Line 2: Only a list or a map has parts to set
 ```
 
 Length counts the units in which the browser stores text. Most characters are one unit. An emoji and some rare characters are two or more.
@@ -171,7 +171,7 @@ tones[2] = 67
 ```
 
 ```result
-Line 2: NO PLACE 2 IN A LIST OF 2
+Line 2: There is no place 2 in a list of 2
 ```
 
 [`list`](ref/functions.md#list) makes a list of a given length, and [`range`](ref/functions.md#range) makes a list of numbers at equal distances. `+` joins two lists into a new one.
@@ -376,7 +376,7 @@ let tempo = num("fast")
 ```
 
 ```result
-Line 1: NOT A NUMBER: fast
+Line 1: This is no number: fast
 ```
 
 `num` gives 0 for an empty string and for `none`, 1 for `true`, and reads `"0x10"` as 16. Test the string before the conversion when these answers matter.

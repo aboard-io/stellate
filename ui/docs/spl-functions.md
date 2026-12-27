@@ -65,7 +65,7 @@ end
 ```
 
 ```result
-Line 1: MAX IS RESERVED (ONE OF SPL'S OWN FUNCTIONS): PICK ANOTHER NAME
+Line 1: max is one of SPL's own functions: pick another name
 ```
 
 ## Parameters
@@ -80,7 +80,7 @@ say octave(60)
 ```
 
 ```result
-Line 4: OCTAVE TAKES 2, GOT 1. Try octave(n, up)
+Line 4: octave takes 2, not 1. Try octave(n, up)
 ```
 
 A parameter can have a default value, which the function uses when the call leaves that value out. A call can also name a parameter.
@@ -146,7 +146,7 @@ say degree(4)
 ```
 
 ```result
-Line 3: NO NAME KEY
+Line 3: There is no name key
 ```
 
 A function cannot change a name of the script either. It returns a value, and the script assigns it.
@@ -191,7 +191,7 @@ say r.high - r.low
 12
 ```
 
-`return` outside a function is an error: `RETURN OUTSIDE A FUNCTION`.
+`return` outside a function is an error: `return is only for inside a def`.
 
 ## Functions that call themselves
 
@@ -221,7 +221,7 @@ say f(0)
 ```
 
 ```result
-Line 2: CALLS 256 DEEP AT MOST
+Line 2: Functions call each other 256 deep at most
 ```
 
 The next cells build a melody in this way. The function puts a smaller copy of a shape on each note of the shape. The slider sets how deep it goes.
@@ -325,7 +325,7 @@ say call(abs, -1)
 ```
 
 ```result
-Line 1: CALL WANTS A FUNCTION'S NAME, NOT ABS
+Line 1: There is no function call. In SPL it is f(x)
 ```
 
 A function can be chosen while the script runs, because its name is a string.
@@ -376,7 +376,7 @@ map([1, 2], quiet)
 ```
 
 ```result
-Line 4: MAP RUNS NO FUNCTION THAT RUNS A COMMAND: QUIET
+Line 4: map runs no function that runs a command: quiet
 ```
 
 A function that calls such a function is refused in the same way. Use a `for` loop:
@@ -394,24 +394,6 @@ say song.tracks[1].level
 ```result
 20
 ```
-
-## Errors of functions
-
-Table: Messages about functions
-
-| Message | Cause |
-| --- | --- |
-| `DEF WANTS A NAME` | No plain name after `def` |
-| `DEF F(A, B)` | The brackets are missing, or a comma between two parameters is |
-| `A FUNCTION'S INPUTS ARE NAMES` | A parameter is not a name |
-| `A TWICE` | Two parameters have one name |
-| `F IS MADE TWICE` | Two functions have one name |
-| `F TAKES 2, GOT 1. Try f(a, b)` | The wrong number of values |
-| `NO FUNCTION F` | No function has the name |
-| `NO NAME X` | A name of the script was used inside the function. It must be given in the brackets. |
-| `CALLS 256 DEEP AT MOST` | Too many calls inside one another |
-| `CALL WANTS A FUNCTION'S NAME, NOT X` | `call` was given something else |
-| `MAP RUNS NO FUNCTION THAT RUNS A COMMAND: F` | A function with commands, given to `map` or its relations |
 
 ## Related topics
 

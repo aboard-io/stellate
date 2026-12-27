@@ -229,7 +229,7 @@ loop.length loop=0 value="a while"
 ```
 
 ```result
-Line 1: CHOOSE 1 TO 64 STEPS. TRY "1/8", "3 BEATS" OR "2 BARS". USE "FREE" TO STOP BY HAND.
+Line 1: Choose 1 to 64 steps. Try "1/8", "3 beats" or "2 bars". Use "Free" to stop by hand.
 ```
 
 ## Related topics

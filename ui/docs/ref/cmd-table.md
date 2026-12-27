@@ -19,11 +19,9 @@ Table: Commands on this page
 | [`table.aimAt`](#table-aimat) | Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on. |
 | [`table.copy`](#table-copy) | Copies the set shown to a new set of the song, which you can then edit. |
 | [`table.cube`](#table-cube) | Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. |
-| [`table.delFrame`](#table-delframe) | Deletes the selected frame. |
-| [`table.delete`](#table-delete) | Deletes the set shown from the song. |
 | [`table.draw`](#table-draw) | Replaces a frame with 256 numbers given as text. |
 | [`table.drawFrame`](#table-drawframe) | Selects a frame. |
-| [`table.dupFrame`](#table-dupframe) | Puts a copy of the selected frame after it, and selects the copy. |
+| [`table.duplicateFrame`](#table-duplicateframe) | Puts a copy of the selected frame after it, and selects the copy. |
 | [`table.frame`](#table-frame) | Selects a frame of the set. |
 | [`table.frameOp`](#table-frameop) | Changes the whole of the selected frame in one step. |
 | [`table.harmonics`](#table-harmonics) | Replaces a frame with a wave made of harmonics, each at a level you give. |
@@ -35,6 +33,8 @@ Table: Commands on this page
 | [`table.place`](#table-place) | Moves the selected operator to a place between the frames. |
 | [`table.playFrom`](#table-playfrom) | Sets the place in the set where the selected operator starts, on a frame. |
 | [`table.put`](#table-put) | Writes a whole set from a script. |
+| [`table.remove`](#table-remove) | Deletes the set shown from the song. |
+| [`table.removeFrame`](#table-removeframe) | Deletes the selected frame. |
 | [`table.rename`](#table-rename) | Names the set shown. |
 | [`table.set`](#table-set) | Chooses the wavetable set that the other commands act on. |
 | [`table.shape`](#table-shape) | Replaces the selected frame with a plain wave. |
@@ -60,7 +60,7 @@ table.shape name="SAW"
 song.tables[0].frames[1]: was "AAMGCQwQExYZHB8iJSgrLjEzNjk8P0FER0lMTlFTVVhaXF5gYmRm..., now "f359fHt6eXh3dnV0c3JxcG9ubWxramloZ2ZlZGNiYWBfXl1cW1pZ...
 ```
 
-See also: [`table.dupFrame`](cmd-table.md#table-dupframe), [`table.delFrame`](cmd-table.md#table-delframe), [`table.new`](cmd-table.md#table-new).
+See also: [`table.duplicateFrame`](cmd-table.md#table-duplicateframe), [`table.removeFrame`](cmd-table.md#table-removeframe), [`table.new`](cmd-table.md#table-new).
 
 ## table.aim
 
@@ -71,7 +71,7 @@ table.aim
 Starts AIM, where each click on a frame adds a leg to the path of the selected operator. Used again, it ends AIM.
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=30
 table.aim
 ```
@@ -83,7 +83,7 @@ See also: [`table.aimAt`](cmd-table.md#table-aimat), [`morph.clear`](cmd-sound.m
 ## table.aimAt
 
 ```text
-table.aimAt f=WHOLE
+table.aimAt frame=WHOLE
 ```
 
 Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.
@@ -92,14 +92,14 @@ Table: Arguments of table.aimAt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `frame` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=30
 table.use
-table.aimAt f=7
-table.aimAt f=2
+table.aimAt frame=7
+table.aimAt frame=2
 ```
 
 ```result
@@ -129,7 +129,7 @@ table.copy
 song.tables length: was 0, now 1
 ```
 
-See also: [`table.new`](cmd-table.md#table-new), [`table.rename`](cmd-table.md#table-rename), [`table.delete`](cmd-table.md#table-delete).
+See also: [`table.new`](cmd-table.md#table-new), [`table.rename`](cmd-table.md#table-rename), [`table.remove`](cmd-table.md#table-remove).
 
 ## table.cube
 
@@ -142,7 +142,7 @@ Records the sound of the selected track at 8 keys and 4 velocities, and keeps th
 Needs: a track in POLY or MONO, and fewer than 16 recorded cubes in the song. Changes: the song's list `cubes`.
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.cube
 ```
 
@@ -154,52 +154,10 @@ song.cubes: changed
 
 See also: [`audio.cube`](cmd-audio.md#audio-cube), [`sample.resample`](cmd-sample.md#sample-resample), [Cubes](../cubes.md).
 
-## table.delFrame
-
-```text
-table.delFrame
-```
-
-Deletes the selected frame.
-
-Needs: a row of 2 frames or more. A cube keeps all its frames.
-
-```spl alone
-table.set value=30
-table.delFrame
-```
-
-```result
-song.tables length: was 0, now 1
-```
-
-See also: [`table.dupFrame`](cmd-table.md#table-dupframe), [`table.delete`](cmd-table.md#table-delete).
-
-## table.delete
-
-```text
-table.delete
-```
-
-Deletes the set shown from the song.
-
-Needs: a set of the song.
-
-```spl alone
-table.new
-table.delete
-```
-
-```result
-song.tables length: was 1, now 0
-```
-
-See also: [`table.new`](cmd-table.md#table-new), [`table.delFrame`](cmd-table.md#table-delframe).
-
 ## table.draw
 
 ```text
-table.draw data=TEXT f=WHOLE
+table.draw data=TEXT frame=WHOLE
 ```
 
 Replaces a frame with 256 numbers given as text. The page uses it when you draw with the mouse.
@@ -209,7 +167,7 @@ Table: Arguments of table.draw
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `data` | string | Yes |  |  | The 256 numbers in base64, each one a byte from -127 to 127. |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `frame` | whole number | Yes |  |  |  |
 
 > **Note:** From a script, `table.put` is simpler to use: it takes numbers.
 
@@ -217,7 +175,7 @@ Table: Arguments of table.draw
 table.new
 let high = join(list(42, "f39/"))
 let low = join(list(42, "gYGB"))
-table.draw f=0 data=high + "f3+B" + low + "gQ=="
+table.draw frame=0 data=f"{high}f3+B{low}gQ=="
 ```
 
 ```result
@@ -229,7 +187,7 @@ See also: [`table.put`](cmd-table.md#table-put), [`table.harmonics`](cmd-table.m
 ## table.drawFrame
 
 ```text
-table.drawFrame f=WHOLE
+table.drawFrame frame=WHOLE
 ```
 
 Selects a frame.
@@ -238,21 +196,21 @@ Table: Arguments of table.drawFrame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `frame` | whole number | Yes |  |  |  |
 
 ```spl alone
 table.set value=30
-table.drawFrame f=2
+table.drawFrame frame=2
 ```
 
 The song does not change.
 
 See also: [`table.frame`](cmd-table.md#table-frame).
 
-## table.dupFrame
+## table.duplicateFrame
 
 ```text
-table.dupFrame
+table.duplicateFrame
 ```
 
 Puts a copy of the selected frame after it, and selects the copy.
@@ -261,7 +219,7 @@ Needs: a row of fewer than 8 frames.
 
 ```spl alone
 table.new
-table.dupFrame
+table.duplicateFrame
 ```
 
 ```result
@@ -273,7 +231,7 @@ See also: [`table.addFrame`](cmd-table.md#table-addframe), [`table.moveFrame`](c
 ## table.frame
 
 ```text
-table.frame f=WHOLE
+table.frame frame=WHOLE
 ```
 
 Selects a frame of the set. The drawing commands act on it.
@@ -282,11 +240,11 @@ Table: Arguments of table.frame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `frame` | whole number | Yes |  |  |  |
 
 ```spl alone
 table.set value=30
-table.frame f=3
+table.frame frame=3
 ```
 
 The song does not change.
@@ -322,7 +280,7 @@ See also: [`table.shape`](cmd-table.md#table-shape), [`table.draw`](cmd-table.md
 ## table.harmonics
 
 ```text
-table.harmonics f=WHOLE hs=LIST
+table.harmonics frame=WHOLE levels=LIST
 ```
 
 Replaces a frame with a wave made of harmonics, each at a level you give.
@@ -331,12 +289,12 @@ Table: Arguments of table.harmonics
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
-| `hs` | list | Yes |  |  | The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on. |
+| `frame` | whole number | Yes |  |  |  |
+| `levels` | list | Yes |  |  |  |
 
 ```spl alone
 table.new
-table.harmonics f=0 hs=[1, 0, 0.33, 0, 0.2]
+table.harmonics frame=0 levels=[1, 0, 0.33, 0, 0.2]
 ```
 
 ```result
@@ -348,7 +306,7 @@ See also: [`table.shape`](cmd-table.md#table-shape), [`table.put`](cmd-table.md#
 ## table.morphTo
 
 ```text
-table.morphTo f=WHOLE
+table.morphTo frame=WHOLE
 ```
 
 Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. Outside AIM it starts a new path.
@@ -357,13 +315,13 @@ Table: Arguments of table.morphTo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `frame` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=30
 table.use
-table.morphTo f=7
+table.morphTo frame=7
 ```
 
 ```result
@@ -387,7 +345,7 @@ Needs: a row, with the selected frame not the last.
 
 ```spl alone
 table.set value=30
-table.frame f=0
+table.frame frame=0
 table.moveFrame
 ```
 
@@ -395,7 +353,7 @@ table.moveFrame
 song.tables length: was 0, now 1
 ```
 
-See also: [`table.frame`](cmd-table.md#table-frame), [`table.dupFrame`](cmd-table.md#table-dupframe).
+See also: [`table.frame`](cmd-table.md#table-frame), [`table.duplicateFrame`](cmd-table.md#table-duplicateframe).
 
 ## table.new
 
@@ -434,7 +392,7 @@ Table: Arguments of table.newCube
 Needs: fewer than 64 sets in the song.
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=30
 table.newCube size=2
 ```
@@ -449,7 +407,7 @@ See also: [`table.put`](cmd-table.md#table-put), [`morph.aimPoint`](cmd-sound.md
 ## table.open
 
 ```text
-table.open t=WHOLE
+table.open track=WHOLE
 ```
 
 Selects a track and the set of its first TABLE operator.
@@ -458,12 +416,12 @@ Table: Arguments of table.open
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 
 Needs: a track with a TABLE operator that is not in DRUMS.
 
 ```spl alone
-table.open t=2
+table.open track=2
 ```
 
 The song does not change.
@@ -484,7 +442,7 @@ Table: Arguments of table.place
 | `y` | whole number | No | 0 to 127 |  | The place along Y in a cube. Without it, Y stays. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=36
 table.place x=64 y=20
 ```
@@ -500,7 +458,7 @@ See also: [`table.playFrom`](cmd-table.md#table-playfrom), [`op.value`](cmd-op.m
 ## table.playFrom
 
 ```text
-table.playFrom f=WHOLE
+table.playFrom frame=WHOLE
 ```
 
 Sets the place in the set where the selected operator starts, on a frame.
@@ -509,12 +467,12 @@ Table: Arguments of table.playFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `f` | whole number | Yes |  |  | The frame, counted from 0. |
+| `frame` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=30
-table.playFrom f=3
+table.playFrom frame=3
 ```
 
 ```result
@@ -528,7 +486,7 @@ See also: [`table.place`](cmd-table.md#table-place), [`table.morphTo`](cmd-table
 ## table.put
 
 ```text
-table.put name=TEXT frames=LIST [dims=LIST]
+table.put name=TEXT frames=LIST [sides=LIST]
 ```
 
 Writes a whole set from a script. A set of the song that has the name already is replaced.
@@ -539,7 +497,7 @@ Table: Arguments of table.put
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The name of the set, 1 to 10 characters. It cannot be the name of a set of the program. |
 | `frames` | list | Yes |  |  | The frames, 1 to 64 of them. Each is a list of 256 numbers from -1 to 1. |
-| `dims` | list | No |  |  | The sides of a cube, as `[x, y, z]`, with at most 4 frames a side. Without it, the frames are a row. |
+| `sides` | list | No |  |  |  |
 
 ```spl alone
 def saw(i)
@@ -548,7 +506,7 @@ end
 def square(i)
   return i < 128 ? 1 : -1
 end
-table.put name="TWO WAVES" frames=[map(range(256), saw), map(range(256), square)]
+table.put name="TWO WAVES" frames=[map(0..256, saw), map(0..256, square)]
 ```
 
 ```result
@@ -556,6 +514,48 @@ song.tables length: was 0, now 1
 ```
 
 See also: [`table.new`](cmd-table.md#table-new), [`table.harmonics`](cmd-table.md#table-harmonics), [`cube.make`](cmd-op.md#cube-make), [Cubes](../cubes.md#build-your-own).
+
+## table.remove
+
+```text
+table.remove
+```
+
+Deletes the set shown from the song.
+
+Needs: a set of the song.
+
+```spl alone
+table.new
+table.remove
+```
+
+```result
+song.tables length: was 1, now 0
+```
+
+See also: [`table.new`](cmd-table.md#table-new), [`table.removeFrame`](cmd-table.md#table-removeframe).
+
+## table.removeFrame
+
+```text
+table.removeFrame
+```
+
+Deletes the selected frame.
+
+Needs: a row of 2 frames or more. A cube keeps all its frames.
+
+```spl alone
+table.set value=30
+table.removeFrame
+```
+
+```result
+song.tables length: was 0, now 1
+```
+
+See also: [`table.duplicateFrame`](cmd-table.md#table-duplicateframe), [`table.remove`](cmd-table.md#table-remove).
 
 ## table.rename
 
@@ -599,7 +599,7 @@ Table: Arguments of table.set
 | `value` | whole number | Yes |  |  | The place in the list of sets, counted from 0. A number past the end gives the last set. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=36
 ```
 
@@ -641,7 +641,7 @@ table.use
 Puts the set shown on the selected operator. An operator of another kind becomes a TABLE operator.
 
 ```spl alone
-track.select t=2
+track.select track=2
 table.set value=36
 table.use
 ```

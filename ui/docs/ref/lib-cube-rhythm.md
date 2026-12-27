@@ -324,7 +324,7 @@ Returns: a map with `at`, the place, and `miss`, how many hits of the place fall
 
 ```spl alone
 use "cube-rhythm"
-track.select t=0
+track.select track=0
 note.add notes=[{s: 0, n: 0}, {s: 6, n: 0}, {s: 10, n: 0}]
 say bar_place(0, here.pattern, 0)
 ```
@@ -352,10 +352,10 @@ Table: Parameters of rhythm_make
 
 ```spl alone
 use "cube-rhythm"
-track.select t=0
+track.select track=0
 rhythm_make(0, [32, 0, 0])
 for note in song.tracks[0].patterns[here.pattern].notes
-  say "Kick on step " + note.s
+  say f"Kick on step {note.s}"
 end
 ```
 
@@ -387,9 +387,9 @@ Table: Parameters of rhythm_make_from
 
 ```spl alone
 use "cube-rhythm"
-track.select t=0
+track.select track=0
 rhythm_make_from(3, [56, 0, 0], "EUCLID 7", "SYNC")
-say "" + len(song.tracks[0].patterns[here.pattern].notes) + " hats"
+say f"{len(song.tracks[0].patterns[here.pattern].notes)} hats"
 ```
 
 ```result
@@ -417,10 +417,10 @@ Errors: `rhythm.density REFUSED` when every step of the row plays, or when there
 
 ```spl alone
 use "cube-rhythm"
-track.select t=0
+track.select track=0
 rhythm_make(0, [32, 0, 0])
 sweep_density(0, 1)
-say "" + len(song.tracks[0].patterns[here.pattern].notes) + " kicks"
+say f"{len(song.tracks[0].patterns[here.pattern].notes)} kicks"
 ```
 
 ```result
@@ -449,11 +449,11 @@ Errors: `rhythm.feel REFUSED` when the pattern has no notes or a feel has anothe
 
 ```spl alone
 use "cube-rhythm"
-track.select t=0
+track.select track=0
 rhythm_make(3, [127, 0, 0])
 feel_mix("STRAIGHT", "SWING", 60)
 let notes = song.tracks[0].patterns[here.pattern].notes
-say "Step 1 is " + notes[1].o + " hundredths of a step late, velocity " + notes[1].v
+say f"Step 1 is {notes[1].o} hundredths of a step late, velocity {notes[1].v}"
 ```
 
 ```result
@@ -478,7 +478,7 @@ Table: Parameters of part_clock
 
 ```spl alone
 use "cube-rhythm"
-track.select t=1
+track.select track=1
 part_clock("FREE")
 say song.tracks[1].clock
 ```

@@ -406,7 +406,7 @@ See also: [`course.check`](cmd-lesson.md#course-check), [`course.find`](cmd-less
 ## course.mend
 
 ```text
-course.mend [k=WHOLE]
+course.mend [mistake=WHOLE]
 ```
 
 Moves one note of your line to a pitch that clears a mark. Undo takes the change back.
@@ -415,7 +415,7 @@ Table: Arguments of course.mend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The suggestion to use, counted from 0. Without it, the command uses the one that the card shows. |
+| `mistake` | whole number | No |  |  |  |
 
 Needs: a check that found a note it knows how to move.
 
@@ -478,7 +478,7 @@ See also: [`course.resume`](cmd-lesson.md#course-resume), [`course.skip`](cmd-le
 ## course.place
 
 ```text
-course.place s=WHOLE n=WHOLE
+course.place step=WHOLE pitch=WHOLE
 ```
 
 Puts a note of your line on the grid of the counterpoint studio. The same note a second time takes it out.
@@ -487,14 +487,14 @@ Table: Arguments of course.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step, counted from 0. It must be one that the exercise uses, such as the start of a bar. |
-| `n` | whole number | Yes |  |  | The key number, from 0 to 127, where 60 is middle C. |
+| `step` | whole number | Yes |  |  |  |
+| `pitch` | whole number | Yes |  |  |  |
 
 Needs: the counterpoint studio, from `room.open name="fux"`.
 
 ```spl alone
 room.open name="fux"
-course.place s=0 n=69
+course.place step=0 pitch=69
 ```
 
 ```result
@@ -542,8 +542,8 @@ Needs: a cello part that was changed.
 ```spl alone
 course.open name="counterpoint"
 course.skip
-track.select t=1
-note.remove i=0
+track.select track=1
+note.remove note=0
 course.restore
 ```
 

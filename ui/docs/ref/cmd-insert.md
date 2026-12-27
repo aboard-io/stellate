@@ -68,7 +68,7 @@ Table: Commands on this page
 ## aquarium.set
 
 ```text
-aquarium.set [t=WHOLE] key=TEXT value=WHOLE
+aquarium.set [track=WHOLE] key=TEXT value=WHOLE
 ```
 
 Sets one control of the first aquarium that is on. If all are off, sets the first one.
@@ -77,15 +77,15 @@ Table: Arguments of aquarium.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `key` | string | Yes |  |  | Choose `sink`, `bubbles`, `hunger`, `water` or `mix`. |
 | `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
 
 Needs: an AQUARIUM on the track. Changes: the insert.
 
 ```spl alone
-aquarium.use t=0
-aquarium.set t=0 key="sink" value=60
+aquarium.use track=0
+aquarium.set track=0 key="sink" value=60
 ```
 
 ```result
@@ -97,7 +97,7 @@ See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`insert.param`](cmd-ins
 ## aquarium.tap
 
 ```text
-aquarium.tap [t=WHOLE]
+aquarium.tap [track=WHOLE]
 ```
 
 Rings the glass of the first aquarium that is on. The fish dive and the echoes bend down. A tap leaves the song unchanged.
@@ -106,13 +106,13 @@ Table: Arguments of aquarium.tap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a track with AQUARIUM switched on.
 
 ```spl alone
-aquarium.use t=0
-aquarium.tap t=0
+aquarium.use track=0
+aquarium.tap track=0
 ```
 
 The song does not change.
@@ -122,7 +122,7 @@ See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`aquarium.set`](cmd-ins
 ## aquarium.use
 
 ```text
-aquarium.use [t=WHOLE] [preset=TEXT]
+aquarium.use [track=WHOLE] [preset=TEXT]
 ```
 
 Adds AQUARIUM to a track or switches it on. A preset sets all the controls.
@@ -131,13 +131,13 @@ Table: Arguments of aquarium.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `preset` | string | No |  |  | Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows. |
 
 Needs: a free place or an AQUARIUM on the track. Changes: the inserts on the track.
 
 ```spl alone
-aquarium.use t=0 preset="feeding"
+aquarium.use track=0 preset="feeding"
 ```
 
 ```result
@@ -149,7 +149,7 @@ See also: [`aquarium.set`](cmd-insert.md#aquarium-set), [`aquarium.tap`](cmd-ins
 ## insert.add
 
 ```text
-insert.add [t=WHOLE] type=TEXT [slot=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.add [track=WHOLE] type=TEXT [slot=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Adds an insert after the ones that are already there.
@@ -158,11 +158,11 @@ Table: Arguments of insert.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `type` | string | Yes |  |  | The kind of insert, such as `"COMPRESSOR"` or `"TAPE ECHO"`. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Errors: No track, group or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.
@@ -170,8 +170,8 @@ Errors: No track, group or loop is named. The message is SAY WHICH TRACK: T=2. A
 > **Note:** A pad cannot have a CHOPPER.
 
 ```spl alone
-insert.add t=2 type="TAPE ECHO"
-insert.mix t=2 slot=0 value=45
+insert.add track=2 type="TAPE ECHO"
+insert.mix track=2 slot=0 value=45
 ```
 
 ```result
@@ -183,7 +183,7 @@ See also: [`insert.type`](cmd-insert.md#insert-type), [`insert.param`](cmd-inser
 ## insert.bypass
 
 ```text
-insert.bypass [slot=WHOLE] [t=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.bypass [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Turns an insert off, or on again. Its settings stay.
@@ -193,14 +193,14 @@ Table: Arguments of insert.bypass
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add t=2 type="PHASER"
-insert.bypass t=2 slot=0
+insert.add track=2 type="PHASER"
+insert.bypass track=2 slot=0
 ```
 
 ```result
@@ -212,7 +212,7 @@ See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.remove`](cmd-insert
 ## insert.copy
 
 ```text
-insert.copy [slot=WHOLE] [t=WHOLE] [to=WHOLE] [toT=WHOLE] [pad=WHOLE] [g=WHOLE]
+insert.copy [slot=WHOLE] [track=WHOLE] [to=WHOLE] [toTrack=WHOLE] [pad=WHOLE] [bus=WHOLE]
 ```
 
 Copies an insert to another place or another track.
@@ -222,16 +222,16 @@ Table: Arguments of insert.copy
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `to` | whole number | No |  |  | The place for the copy, counted from 0. Without it, the copy goes after the last insert. |
-| `toT` | whole number | No |  |  | The track for the copy, counted from 0. Without it, the copy stays on the same track. |
+| `toTrack` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 
 ```spl alone
-insert.add t=2 type="ENSEMBLE"
-insert.param t=2 slot=0 k=1 value=70
-insert.copy t=2 slot=0 toT=3
+insert.add track=2 type="ENSEMBLE"
+insert.param track=2 slot=0 setting=1 value=70
+insert.copy track=2 slot=0 toTrack=3
 ```
 
 ```result
@@ -243,7 +243,7 @@ See also: [`insert.move`](cmd-insert.md#insert-move), [`insert.add`](cmd-insert.
 ## insert.duration
 
 ```text
-insert.duration [t=WHOLE] [pad=WHOLE] [g=WHOLE] slot=WHOLE value=WHOLE
+insert.duration [track=WHOLE] [pad=WHOLE] [bus=WHOLE] slot=WHOLE value=WHOLE
 ```
 
 Sets the length of the loop in a TAPE LOOP insert to a note length.
@@ -252,17 +252,17 @@ Table: Arguments of insert.duration
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `value` | whole number | Yes |  |  | The length: a name such as `"1/8"`, `"1 beat"` or `"1 bar"`, or a number of steps from 1 to 16, where 4 steps are a beat. The value 0 sets the length in milliseconds with the LENGTH knob. |
 
 Needs: a TAPE LOOP insert, from `studio.put`.
 
 ```spl alone
-studio.put name="TAPE LOOP" t=2
-insert.duration t=2 slot=0 value="3 beats"
+studio.put name="TAPE LOOP" track=2
+insert.duration track=2 slot=0 value="3 beats"
 ```
 
 ```result
@@ -278,7 +278,7 @@ See also: [`studio.put`](cmd-room.md#studio-put), [`insert.param`](cmd-insert.md
 ## insert.fir
 
 ```text
-insert.fir k=WHOLE [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.fir tap=WHOLE [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Sets one of the 8 numbers that shape the tone of a FIR ECHO. The mode becomes OWN.
@@ -287,19 +287,19 @@ Table: Arguments of insert.fir
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The number to set, counted from 0 to 7. |
+| `tap` | whole number | Yes |  |  |  |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number | Yes |  |  | The value, from -128 to 127. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a FIR ECHO.
 
 ```spl alone
-insert.add t=2 type="FIR ECHO"
-insert.fir t=2 slot=0 k=0 value=90
+insert.add track=2 type="FIR ECHO"
+insert.fir track=2 slot=0 tap=0 value=90
 ```
 
 ```result
@@ -312,7 +312,7 @@ See also: [`insert.mode`](cmd-insert.md#insert-mode).
 ## insert.gate
 
 ```text
-insert.gate k=WHOLE [slot=WHOLE] [t=WHOLE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.gate step=WHOLE [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Turns one step of a gate on or off. The 16 steps make the rhythm that the sound is cut to.
@@ -321,19 +321,19 @@ Table: Arguments of insert.gate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The step, counted from 0 to 15. |
+| `step` | whole number | Yes |  |  |  |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: an insert with steps, such as a TRANCE GATE.
 
 ```spl alone
-insert.add t=3 type="TRANCE GATE"
-insert.gate t=3 slot=0 k=1
-insert.gate t=3 slot=0 k=5
+insert.add track=3 type="TRANCE GATE"
+insert.gate track=3 slot=0 step=1
+insert.gate track=3 slot=0 step=5
 ```
 
 ```result
@@ -345,7 +345,7 @@ See also: [`insert.param`](cmd-insert.md#insert-param), [The effects rack](../ef
 ## insert.key
 
 ```text
-insert.key [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE]
+insert.key [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE]
 ```
 
 Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down.
@@ -355,16 +355,16 @@ Table: Arguments of insert.key
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number | Yes | 0 to the end of the list |  | The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order of the song. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 
 Needs: an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER.
 
 ```spl alone
-insert.add t=1 type="COMPRESSOR"
-insert.key t=1 slot=0 value=1
+insert.add track=1 type="COMPRESSOR"
+insert.key track=1 slot=0 value=1
 say song.tracks[1].inserts[0].key
 ```
 
@@ -377,7 +377,7 @@ See also: [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.param`](cmd-ins
 ## insert.keyHp
 
 ```text
-insert.keyHp [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE]
+insert.keyHp [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE]
 ```
 
 Takes the low sounds out of the control sound of an insert, so that bass does not set it off. What you hear does not lose its bass.
@@ -387,16 +387,16 @@ Table: Arguments of insert.keyHp
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number | Yes |  |  | The strength of the filter, from 0 to 127. 0 is no filter. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 
 Needs: an insert with a control input that measures how loud the sound is, such as a COMPRESSOR.
 
 ```spl alone
-insert.add t=2 type="COMPRESSOR"
-insert.keyHp t=2 slot=0 value=50
+insert.add track=2 type="COMPRESSOR"
+insert.keyHp track=2 slot=0 value=50
 ```
 
 ```result
@@ -408,7 +408,7 @@ See also: [`insert.key`](cmd-insert.md#insert-key).
 ## insert.lay
 
 ```text
-insert.lay t=WHOLE slot=WHOLE i=WHOLE
+insert.lay track=WHOLE slot=WHOLE path=WHOLE
 ```
 
 Moves the first three settings of an insert along a path that the song keeps.
@@ -417,28 +417,18 @@ Table: Arguments of insert.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `i` | whole number | Yes |  |  | The path in the song's list, counted from 0. |
+| `path` | whole number | Yes |  |  |  |
 
 Needs: a path in the song, and an insert on a track with at least 3 settings.
-
-```spl alone
-prog.keep p=0
-insert.add t=2 type="FILTER"
-insert.lay t=2 slot=0 i=0
-```
-
-```result
-song.tracks[2].patterns[0].lanes length: was 0, now 3
-```
 
 See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md#prog-keep), [Cubes](../cubes.md).
 
 ## insert.makeRoom
 
 ```text
-insert.makeRoom [t=WHOLE] key=WHOLE [keyPad=WHOLE]
+insert.makeRoom [track=WHOLE] [key=WHOLE] [keyPad=WHOLE]
 ```
 
 Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.
@@ -447,14 +437,14 @@ Table: Arguments of insert.makeRoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. |
-| `key` | whole number | Yes |  |  | The track that needs the room, by its number. |
+| `track` | whole number | No |  |  |  |
+| `key` | whole number | No |  |  | The track that needs the room, by its number. |
 | `keyPad` | whole number | No |  |  | One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip. |
 
 Errors: The two tracks are the same. The message is Choose another track to make room for. All 3 places are full.
 
 ```spl alone
-insert.makeRoom t=2 key=0
+insert.makeRoom track=2 key=0
 ```
 
 ```result
@@ -467,7 +457,7 @@ See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.
 ## insert.mix
 
 ```text
-insert.mix [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.mix [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Sets how much of the effect you hear against the sound that came in.
@@ -477,15 +467,15 @@ Table: Arguments of insert.mix
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number | Yes |  |  | The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add t=2 type="HALL"
-insert.mix t=2 slot=0 value=25
+insert.add track=2 type="HALL"
+insert.mix track=2 slot=0 value=25
 ```
 
 ```result
@@ -497,7 +487,7 @@ See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.bypass`](cmd-in
 ## insert.mode
 
 ```text
-insert.mode [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.mode [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER.
@@ -507,17 +497,17 @@ Table: Arguments of insert.mode
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number | Yes |  |  | The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes.
 
 ```spl alone
-insert.add t=2 type="FILTER"
-insert.mode t=2 slot=0 value="HIGH"
+insert.add track=2 type="FILTER"
+insert.mode track=2 slot=0 value="HIGH"
 ```
 
 ```result
@@ -529,7 +519,7 @@ See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.fir`](cmd-inser
 ## insert.move
 
 ```text
-insert.move [slot=WHOLE] [t=WHOLE] [to=WHOLE] [toT=WHOLE] [pad=WHOLE] [g=WHOLE]
+insert.move [slot=WHOLE] [track=WHOLE] [to=WHOLE] [toTrack=WHOLE] [pad=WHOLE] [bus=WHOLE]
 ```
 
 Moves an insert to another place or another track. The order matters: a DRIVE before an ECHO does not sound like a DRIVE after it.
@@ -539,16 +529,16 @@ Table: Arguments of insert.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `to` | whole number | No |  |  | The new place, counted from 0. Without it, the insert goes after the last one. |
-| `toT` | whole number | No |  |  | The new track, counted from 0. Without it, the insert stays on the same track. |
+| `toTrack` | whole number | No |  |  |  |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 
 ```spl alone
-insert.add t=2 type="ECHO"
-insert.add t=2 type="DRIVE"
-insert.move t=2 slot=1 to=0
+insert.add track=2 type="ECHO"
+insert.add track=2 type="DRIVE"
+insert.move track=2 slot=1 to=0
 ```
 
 ```result
@@ -564,7 +554,7 @@ See also: [`insert.copy`](cmd-insert.md#insert-copy), [The effects rack](../effe
 ## insert.param
 
 ```text
-insert.param k=WHOLE [slot=WHOLE] [t=WHOLE] value=NUMBER [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.param setting=WHOLE [slot=WHOLE] [track=WHOLE] value=NUMBER [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Sets one setting of an insert.
@@ -573,18 +563,18 @@ Table: Arguments of insert.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO. |
+| `setting` | whole number | Yes |  |  |  |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add t=1 type="COMPRESSOR"
-insert.param t=1 slot=0 k=0 value=40
-insert.param t=1 slot=0 k=1 value=60
+insert.add track=1 type="COMPRESSOR"
+insert.param track=1 slot=0 setting=0 value=40
+insert.param track=1 slot=0 setting=1 value=60
 ```
 
 ```result
@@ -596,7 +586,7 @@ See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.mode`](cmd-insert.m
 ## insert.path
 
 ```text
-insert.path t=WHOLE slot=WHOLE places=LIST
+insert.path track=WHOLE slot=WHOLE places=LIST
 ```
 
 Moves the first three settings of an insert along a path in each pass of the pattern. The movement is 3 lanes in the pattern.
@@ -605,15 +595,15 @@ Table: Arguments of insert.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` set the first, second and third settings, from 0 to 127. The `t` is the time in milliseconds. |
 
 Needs: an insert on a track, with at least 3 settings.
 
 ```spl alone
-insert.add t=2 type="FILTER"
-insert.path t=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]
+insert.add track=2 type="FILTER"
+insert.path track=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]
 ```
 
 ```result
@@ -625,7 +615,7 @@ See also: [`insert.wander`](cmd-insert.md#insert-wander), [`insert.lay`](cmd-ins
 ## insert.prog
 
 ```text
-insert.prog [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.prog [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Chooses the design that a USER insert runs. A design is an effect made with the `design` commands or an [`effect` block](../effects.md).
@@ -635,18 +625,18 @@ Table: Arguments of insert.prog
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number | Yes |  |  | The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a USER insert.
 
 ```spl alone
 design.new factory=0
-insert.add t=2 type="USER"
-insert.prog t=2 slot=0 value=-1
+insert.add track=2 type="USER"
+insert.prog track=2 slot=0 value=-1
 ```
 
 ```result
@@ -658,7 +648,7 @@ See also: [`studio.put`](cmd-room.md#studio-put), [`insert.add`](cmd-insert.md#i
 ## insert.program
 
 ```text
-insert.program prog=WHOLE|MAP [t=WHOLE] [slot=WHOLE] [p=LIST] [g=WHOLE] [loss=WHOLE]
+insert.program program=WHOLE|MAP [track=WHOLE] [slot=WHOLE] [knobs=LIST] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Plays a track through an effect written in SPL. The effect goes in the first empty place, or the one named.
@@ -667,11 +657,11 @@ Table: Arguments of insert.program
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `prog` | whole number or map | Yes |  |  | The program: the number of one of the song's designs, or the whole program as a map. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `program` | whole number or map | Yes |  |  |  |
+| `track` | whole number | No |  |  |  |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `p` | list | No | 0 to 127 for each |  | Its knobs, each 0 to 127. Without them, the ones the program starts with. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `knobs` | list | No |  |  |  |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Needs: a design that is a working music effect. Changes: the inserts, and the programs of the song when `prog` is a map.
@@ -680,7 +670,7 @@ Errors: `insert.program REFUSED` when no track, group or loop is named, the prog
 
 ```spl alone
 design.new factory=0
-insert.program t=2 prog=0 p=[40, 50, 60, 70]
+insert.program track=2 program=0 knobs=[40, 50, 60, 70]
 say song.tracks[2].inserts[0].type
 ```
 
@@ -693,7 +683,7 @@ See also: [`insert.add`](cmd-insert.md#insert-add), [`design.new`](cmd-design.md
 ## insert.remove
 
 ```text
-insert.remove [slot=WHOLE] [t=WHOLE] [keep=TRUE] [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.remove [slot=WHOLE] [track=WHOLE] [keep=TRUE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Takes an insert out. The ones after it move up a place.
@@ -703,15 +693,15 @@ Table: Arguments of insert.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `keep` | true or false | No |  |  | `true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add t=2 type="DRIVE"
-insert.remove t=2 slot=0
+insert.add track=2 type="DRIVE"
+insert.remove track=2 slot=0
 ```
 
 ```result
@@ -723,7 +713,7 @@ See also: [`insert.bypass`](cmd-insert.md#insert-bypass), [`insert.move`](cmd-in
 ## insert.type
 
 ```text
-insert.type [slot=WHOLE] [t=WHOLE] value=WHOLE|TEXT [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.type [slot=WHOLE] [track=WHOLE] value=WHOLE|TEXT [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
 Changes an insert to another kind in the same place. It keeps its mix, and its other settings go back to the start.
@@ -733,15 +723,15 @@ Table: Arguments of insert.type
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `t` | whole number | No |  |  | The track, counted from 0. |
+| `track` | whole number | No |  |  |  |
 | `value` | whole number or string | Yes |  |  | The new kind, by name or by its place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
+| `bus` | whole number | No |  |  |  |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add t=1 type="DRIVE"
-insert.type t=1 slot=0 value="FUZZ"
+insert.add track=1 type="DRIVE"
+insert.type track=1 slot=0 value="FUZZ"
 ```
 
 ```result
@@ -756,7 +746,7 @@ See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.
 ## insert.wander
 
 ```text
-insert.wander t=WHOLE slot=WHOLE [seed=WHOLE]
+insert.wander track=WHOLE slot=WHOLE [seed=WHOLE]
 ```
 
 Moves the first three settings of an insert along a random path, once in each pass of the pattern.
@@ -765,15 +755,15 @@ Table: Arguments of insert.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 | `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `seed` | whole number | No |  |  | A number that chooses the path. The same seed gives the same path, and without it each call gives a new one. |
 
 Needs: an insert on a track, with at least 3 settings.
 
 ```spl alone
-insert.add t=2 type="PHASER"
-insert.wander t=2 slot=0 seed=8
+insert.add track=2 type="PHASER"
+insert.wander track=2 slot=0 seed=8
 ```
 
 ```result
@@ -785,7 +775,7 @@ See also: [`insert.path`](cmd-insert.md#insert-path), [`insert.lay`](cmd-insert.
 ## moth.lamp
 
 ```text
-moth.lamp [t=WHOLE] hz=WHOLE
+moth.lamp [track=WHOLE] frequency=WHOLE
 ```
 
 Leads the first working moth to a frequency. Release the lamp to follow the sound again. This leaves the song unchanged.
@@ -794,14 +784,14 @@ Table: Arguments of moth.lamp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
-| `hz` | whole number | Yes |  |  | A whole number from 63 to 16000 Hz. Send 0 to release. |
+| `track` | whole number | No |  |  |  |
+| `frequency` | whole number | Yes |  |  |  |
 
 Needs: a track with MOTH switched on.
 
 ```spl alone
-moth.use t=0
-moth.lamp t=0 hz=2400
+moth.use track=0
+moth.lamp track=0 frequency=2400
 ```
 
 The song does not change.
@@ -811,7 +801,7 @@ See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-
 ## moth.set
 
 ```text
-moth.set [t=WHOLE] key=TEXT value=WHOLE
+moth.set [track=WHOLE] key=TEXT value=WHOLE
 ```
 
 Adjusts the first working moth. If all are off, adjusts the first one.
@@ -820,15 +810,15 @@ Table: Arguments of moth.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `key` | string | Yes |  |  | Choose `flutter`, `appetite`, `fray`, `mending` or `mix`. |
 | `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
 
 Needs: a MOTH on the track. Changes: the insert.
 
 ```spl alone
-moth.use t=0
-moth.set t=0 key="appetite" value=72
+moth.use track=0
+moth.set track=0 key="appetite" value=72
 ```
 
 ```result
@@ -840,7 +830,7 @@ See also: [`moth.use`](cmd-insert.md#moth-use), [`insert.param`](cmd-insert.md#i
 ## moth.use
 
 ```text
-moth.use [t=WHOLE] [preset=TEXT]
+moth.use [track=WHOLE] [preset=TEXT]
 ```
 
 Adds MOTH or switches it on. A preset replaces its settings.
@@ -849,13 +839,13 @@ Table: Arguments of moth.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `preset` | string | No |  |  | Choose `brushed`, `best`, `night` or `lace`. Omit it to keep the settings or start with Best jumper. |
 
 Needs: a free place or a MOTH on the track. Changes: the inserts on the track.
 
 ```spl alone
-moth.use t=0 preset="lace"
+moth.use track=0 preset="lace"
 ```
 
 ```result
@@ -887,7 +877,7 @@ See also: [`notice.stop`](cmd-insert.md#notice-stop).
 ## notice.listen
 
 ```text
-notice.listen [t=WHOLE] [bar=WHOLE] [bars=WHOLE]
+notice.listen [track=WHOLE] [bar=WHOLE] [bars=WHOLE]
 ```
 
 Listens to some bars of a track for hits, for [Advance Notice](#lab:advance-notice). The song stays as it is.
@@ -896,7 +886,7 @@ Table: Arguments of notice.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `bar` | whole number | No |  |  | The first bar of the song to listen to, counted from 1. |
 | `bars` | whole number | No |  |  | How many bars, 1 to 4. Leave it out for one. |
 
@@ -909,7 +899,7 @@ See also: [`notice.hear`](cmd-insert.md#notice-hear), [`notice.print`](cmd-inser
 ## notice.live
 
 ```text
-notice.live [t=WHOLE]
+notice.live [track=WHOLE]
 ```
 
 Adds the insert ADVANCE NOTICE to a track with the settings of the room. It waits for each hit, and the mixer holds the rest of the song back by as much.
@@ -918,12 +908,12 @@ Table: Arguments of notice.live
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a free place on the track. Changes: the inserts on the track.
 
 ```spl alone
-notice.live t=0
+notice.live track=0
 ```
 
 ```result
@@ -935,7 +925,7 @@ See also: [`ADVANCE NOTICE`](ref-inserts.md#advance-notice), [`notice.print`](cm
 ## notice.print
 
 ```text
-notice.print [t=WHOLE] [from=WHOLE] [to=WHOLE]
+notice.print [track=WHOLE] [from=WHOLE] [to=WHOLE]
 ```
 
 Works out the shadow of a track and puts it on an audio track of its own, beside the hits. They stay as they are. The settings follow their automation from bar to bar.
@@ -944,7 +934,7 @@ Table: Arguments of notice.print
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `from` | whole number | No |  |  | The first bar, counted from 1. Leave it out for the first of the song. |
 | `to` | whole number | No |  |  | The last bar. Leave it out for the last of the song. |
 
@@ -1026,7 +1016,7 @@ See also: [`notice.set`](cmd-insert.md#notice-set).
 ## post.bell
 
 ```text
-post.bell [t=WHOLE]
+post.bell [track=WHOLE]
 ```
 
 Rings the bell on the counter. The bell is posted like a note and comes back later.
@@ -1035,12 +1025,12 @@ Table: Arguments of post.bell
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a post office on a track.
 
 ```spl alone
-post.use t=0
+post.use track=0
 post.bell
 ```
 
@@ -1051,7 +1041,7 @@ See also: [`post.use`](cmd-insert.md#post-use), [`post.put`](cmd-insert.md#post-
 ## post.do
 
 ```text
-post.do id=TEXT [t=WHOLE]
+post.do id=TEXT [track=WHOLE]
 ```
 
 Makes one of the six mistakes now, whatever MISTAKES is set to.
@@ -1061,14 +1051,14 @@ Table: Arguments of post.do
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The mistake: `SAW`, `RETURN`, `NEXTDOOR`, `SNAIL`, `CLOSING` or `LOST`. |
-| `t` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a post office on a track.
 
 > **Note:** `SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens. `LOST` needs a letter that has fallen behind the wall, which takes a while.
 
 ```spl alone
-post.use t=0
+post.use track=0
 post.bell
 post.do id="SAW"
 ```
@@ -1080,7 +1070,7 @@ See also: [`post.nextDoor`](cmd-insert.md#post-nextdoor), [`POST OFFICE`](ref-in
 ## post.move
 
 ```text
-post.move row=WHOLE col=WHOLE toRow=WHOLE toCol=WHOLE [t=WHOLE]
+post.move row=WHOLE column=WHOLE toRow=WHOLE toColumn=WHOLE [track=WHOLE]
 ```
 
 Moves what is in one pigeonhole to another, which changes when it is heard and from which side.
@@ -1090,20 +1080,20 @@ Table: Arguments of post.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `row` | whole number | Yes |  |  | The row the letter is in, from 0 at the top. |
-| `col` | whole number | Yes |  |  | The hole the letter is in, from 0. |
+| `column` | whole number | Yes |  |  |  |
 | `toRow` | whole number | Yes |  |  | The row it goes to, from 0 at the top. |
-| `toCol` | whole number | Yes |  |  | The hole it goes to, from 0. |
-| `t` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
+| `toColumn` | whole number | Yes |  |  |  |
+| `track` | whole number | No |  |  |  |
 
 Needs: a post office on a track.
 
 > **Note:** Nothing happens if the hole is empty.
 
 ```spl alone
-post.use t=0
+post.use track=0
 post.bell
-post.put row=1 col=6
-post.move row=1 col=6 toRow=3 toCol=7
+post.put row=1 column=6
+post.move row=1 column=6 toRow=3 toColumn=7
 ```
 
 The song does not change.
@@ -1113,7 +1103,7 @@ See also: [`post.put`](cmd-insert.md#post-put), [`post.snail`](cmd-insert.md#pos
 ## post.nextDoor
 
 ```text
-post.nextDoor [track=WHOLE] [t=WHOLE]
+post.nextDoor [from=WHOLE] [track=WHOLE]
 ```
 
 Chooses the track whose instrument plays the notes that are left with the wrong neighbour. Without a track, no other track is touched.
@@ -1122,16 +1112,16 @@ Table: Arguments of post.nextDoor
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| `from` | whole number | No |  |  |  |
 | `track` | whole number | No |  |  | The track next door, counted from 0. Leave it out for none. |
-| `t` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
 
 Needs: a post office on a track. Changes: the NEXT DOOR setting of the insert.
 
 > **Note:** The notes are played on the other track and never written into the song.
 
 ```spl alone
-post.use t=0
-post.nextDoor t=0 track=2
+post.use track=0
+post.nextDoor track=0 from=2
 ```
 
 ```result
@@ -1143,7 +1133,7 @@ See also: [`post.do`](cmd-insert.md#post-do), [`insert.param`](cmd-insert.md#ins
 ## post.put
 
 ```text
-post.put row=WHOLE col=WHOLE [t=WHOLE]
+post.put row=WHOLE column=WHOLE [track=WHOLE]
 ```
 
 Puts a copy of the newest note in a pigeonhole. It is heard when Len comes to that hole.
@@ -1153,17 +1143,17 @@ Table: Arguments of post.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `row` | whole number | Yes |  |  | The row, from 0 at the top. Rows go from the right-hand speaker at the top to the left-hand one at the bottom. |
-| `col` | whole number | Yes |  |  | The hole along the row, from 0. Each is an eighth of a round. |
-| `t` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
+| `column` | whole number | Yes |  |  |  |
+| `track` | whole number | No |  |  |  |
 
 Needs: a post office on a track.
 
 > **Note:** If nothing has been posted yet, the bell goes in the hole.
 
 ```spl alone
-post.use t=0
+post.use track=0
 post.bell
-post.put row=1 col=6
+post.put row=1 column=6
 ```
 
 The song does not change.
@@ -1173,7 +1163,7 @@ See also: [`post.move`](cmd-insert.md#post-move), [`post.bell`](cmd-insert.md#po
 ## post.snail
 
 ```text
-post.snail row=WHOLE col=WHOLE [t=WHOLE]
+post.snail row=WHOLE column=WHOLE [track=WHOLE]
 ```
 
 Puts the snail in a pigeonhole, where it eats the highs of what it finds.
@@ -1183,16 +1173,16 @@ Table: Arguments of post.snail
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `row` | whole number | Yes |  |  | The row, from 0 at the top. |
-| `col` | whole number | Yes |  |  | The hole along the row, from 0. |
-| `t` | whole number | No |  |  | The track of the post office. Without it, the selected track, or the first track that has one. |
+| `column` | whole number | Yes |  |  |  |
+| `track` | whole number | No |  |  |  |
 
 Needs: a post office on a track.
 
 > **Note:** It moves on from there by itself. At a MISTAKES setting of 0 it eats nothing.
 
 ```spl alone
-post.use t=0
-post.snail row=2 col=5
+post.use track=0
+post.snail row=2 column=5
 ```
 
 The song does not change.
@@ -1202,7 +1192,7 @@ See also: [`post.move`](cmd-insert.md#post-move), [`post.do`](cmd-insert.md#post
 ## post.use
 
 ```text
-post.use [t=WHOLE]
+post.use [track=WHOLE]
 ```
 
 Opens a post office on a track: an insert called POST OFFICE that delivers every note later, in time with the song.
@@ -1211,12 +1201,12 @@ Table: Arguments of post.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  |  |
 
 Needs: an empty place among the inserts of the track. Changes: the track's list of inserts.
 
 ```spl alone
-post.use t=0
+post.use track=0
 ```
 
 ```result
@@ -1228,7 +1218,7 @@ See also: [`post.bell`](cmd-insert.md#post-bell), [`post.nextDoor`](cmd-insert.m
 ## weather.set
 
 ```text
-weather.set [t=WHOLE] key=TEXT value=WHOLE
+weather.set [track=WHOLE] key=TEXT value=WHOLE
 ```
 
 Sets one control of the weather on a track.
@@ -1237,15 +1227,15 @@ Table: Arguments of weather.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  |  |
 | `key` | string | Yes |  |  | The control: `wind`, `rain`, `fog`, `thunder`, `distance`, `step` or `mix`. |
 | `value` | whole number | Yes |  |  | 0 to 100. For `distance` it is 1 or 2 seconds, and for `step` it is 4, 8 or 16, a note length. |
 
 Needs: a WEATHER on the track. Changes: the insert.
 
 ```spl alone
-weather.use t=0
-weather.set t=0 key="rain" value=40
+weather.use track=0
+weather.set track=0 key="rain" value=40
 ```
 
 ```result
@@ -1257,7 +1247,7 @@ See also: [`weather.use`](cmd-insert.md#weather-use), [`insert.param`](cmd-inser
 ## weather.umbrella
 
 ```text
-weather.umbrella [t=WHOLE] side=TEXT
+weather.umbrella [track=WHOLE] side=TEXT
 ```
 
 Holds the umbrella over one boot, so that new rain sounds on the other side.
@@ -1266,7 +1256,7 @@ Table: Arguments of weather.umbrella
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  |  |
 | `side` | string | Yes |  |  | The boot to cover: `left` or `right`. `auto` lets the forecaster choose. |
 
 Needs: a WEATHER on the track. Changes: the insert.
@@ -1274,8 +1264,8 @@ Needs: a WEATHER on the track. Changes: the insert.
 > **Note:** A drop that is already falling keeps its side.
 
 ```spl alone
-weather.use t=0
-weather.umbrella t=0 side="left"
+weather.use track=0
+weather.umbrella track=0 side="left"
 ```
 
 ```result
@@ -1287,7 +1277,7 @@ See also: [`weather.use`](cmd-insert.md#weather-use), [`weather.set`](cmd-insert
 ## weather.use
 
 ```text
-weather.use [t=WHOLE] [preset=TEXT]
+weather.use [track=WHOLE] [preset=TEXT]
 ```
 
 Puts the weather on a track: an insert called WEATHER. With a preset it also sets the controls.
@@ -1296,13 +1286,13 @@ Table: Arguments of weather.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `track` | whole number | No |  |  |  |
 | `preset` | string | No |  |  | Where the controls start: `pier`, `drizzle`, `channel` or `storm`. Without it, a new one starts as `pier`, and one that is there is switched on as it was. |
 
 Needs: an empty place among the inserts of the track, or a WEATHER on it. Changes: the track's list of inserts.
 
 ```spl alone
-weather.use t=0 preset="drizzle"
+weather.use track=0 preset="drizzle"
 ```
 
 ```result

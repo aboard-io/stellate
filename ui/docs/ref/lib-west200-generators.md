@@ -52,7 +52,7 @@ Returns: (map) A map of jacks: inputs `start`, `advance`, `stop` and `timecv` in
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("CURVE")
 let osc = complex259(r, "COMPLEX")
 let f = functions248(r, "CURVE")
@@ -124,7 +124,7 @@ Returns: (map) A map of jacks: inputs `pitch` and `modpitch` in octaves, `fm`, `
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("TWO FOLDS")
 let osc = complex261(r, "COMPLEX")
 let fn = functions281(r, "FUNCS")
@@ -197,7 +197,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in3`, and outputs `env1` to `env
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("FOLLOW")
 let duo = osc258(r, "DUAL")
 let osc = complex259(r, "COMPLEX")
@@ -239,7 +239,7 @@ Returns: (map) A map of jacks: the input `input`, the output `out`, and the list
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("RESONANCES")
 let osc = complex259(r, "COMPLEX")
 let comb = comb295(r, "COMB")
@@ -279,7 +279,7 @@ Returns: (map) A map of jacks: inputs `in1`, `freq1`, `in2` and `freq2`, and out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("TWO BANDS")
 let osc = complex259(r, "COMPLEX")
 let pair = filters291(r, "PAIR")
@@ -321,7 +321,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and outputs `busa`, `busb`
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("OUTPUTS")
 let duo = osc258(r, "DUAL")
 let face = interface227(r, "OUTPUTS")
@@ -396,7 +396,7 @@ Returns: (map) A map of jacks: the input `pulsein`, which the key fires until it
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("NEW PITCH")
 let osc = complex208(r, "OSC")
 let clock = pulser208(r, "PULSER", 0.2)
@@ -436,7 +436,7 @@ Returns: (map) A map of jacks: inputs `input` and `invert`. The outputs are `out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("HOT SINE")
 let osc = complex208(r, "OSC")
 let pre = detector208(r, "PREAMP")
@@ -475,7 +475,7 @@ Returns: (map) A map of jacks: the preamplifier has `input`, `pre`, `detected` a
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ONE PANEL")
 let osc = complex259(r, "COMPLEX")
 let d = dodeca212(r, "DODECA")

@@ -33,16 +33,16 @@ Table: Commands on this page
 | [`remix.dice`](#remix-dice) | Chooses a new seed at random for the transition pads. |
 | [`remix.edit`](#remix-edit) | Chooses how SPLICER puts the pieces of a bar back together. |
 | [`remix.hold`](#remix-hold) | Chooses how a transition pad works: while you hold it, or from one press to the next. |
-| [`remix.len`](#remix-len) | Sets the length of the transitions that the pads play. |
+| [`remix.length`](#remix-length) | Sets the length of the transitions that the pads play. |
 | [`remix.mix`](#remix-mix) | Sets how much of the transition you hear against the sound without it. |
 | [`remix.seed`](#remix-seed) | Sets the number that chooses the pattern of SHUFFLE, SCRATCH, AUTO, CHOPPER and SPLICER. |
 | [`remix.slice`](#remix-slice) | Sets the size of the pieces that STUTTER, SHUFFLE, CHOPPER and SPLICER cut. |
 | [`remix.target`](#remix-target) | Chooses what the transition pads act on: the whole mix or one track. |
-| [`scene.delete`](#scene-delete) | Deletes a scene and every section that plays it. |
 | [`scene.launch`](#scene-launch) | Plays a scene. |
 | [`scene.newProg`](#scene-newprog) | Gives a scene a chord sequence of its own. |
 | [`scene.now`](#scene-now) | Puts the patterns of a scene on the tracks without playing it. |
 | [`scene.prog`](#scene-prog) | Chooses the chord sequence that a scene plays. |
+| [`scene.remove`](#scene-remove) | Deletes a scene and every section that plays it. |
 | [`scene.rename`](#scene-rename) | Names a scene. |
 | [`section.add`](#section-add) | Makes a scene from the patterns that the tracks play now, and adds a section of 4 bars for it after the selected section. |
 | [`section.append`](#section-append) | Adds a section of 4 bars at the end of the song for a scene that is already there. |
@@ -60,7 +60,7 @@ Table: Commands on this page
 | [`section.select`](#section-select) | Selects a section. |
 | [`section.transition`](#section-transition) | Puts a transition at the end of a section: an effect on the whole mix that leads into the next one. |
 | [`section.txAmount`](#section-txamount) | Sets how strong the transition of a section is. |
-| [`section.txLen`](#section-txlen) | Sets the length of a transition, and where in the section it starts. |
+| [`section.txLength`](#section-txlength) | Sets the length of a transition, and where in the section it starts. |
 | [`section.txMix`](#section-txmix) | Sets how much of the transition of a section is heard over the song. |
 | [`section.unlink`](#section-unlink) | Gives a section a scene of its own when several sections share one. |
 
@@ -122,7 +122,7 @@ See also: [`section.add`](cmd-arrange.md#section-add), [`scene.now`](cmd-arrange
 ## form.go
 
 ```text
-form.go i=WHOLE
+form.go scene=WHOLE
 ```
 
 Plays a scene. While `form.take` records, the scene also becomes a section of the song.
@@ -131,10 +131,10 @@ Table: Arguments of form.go
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 
 ```spl alone
-form.go i=0
+form.go scene=0
 ```
 
 The song does not change.
@@ -174,7 +174,7 @@ Table: Arguments of form.wander
 Needs: at least 2 scenes.
 
 ```spl alone
-section.copy k=0 vary=1
+section.copy section=0 vary=1
 form.wander seed=5
 say len(song.sections)
 ```
@@ -251,7 +251,7 @@ place.air
 Turns the effect of air on or off for the selected track. With it, a track far away loses its high sounds. It is on in a new track.
 
 ```spl alone
-track.select t=5
+track.select track=5
 place.air
 ```
 
@@ -270,7 +270,7 @@ place.doppler
 Turns the Doppler effect on or off for the selected track. With it, the pitch of the track bends as it moves closer or farther away.
 
 ```spl alone
-track.select t=5
+track.select track=5
 place.doppler
 ```
 
@@ -291,7 +291,7 @@ Moves the selected track once round the listener in each pass of its pattern. Th
 Errors: The pattern has 32 lanes, which is the most it holds.
 
 ```spl alone
-track.select t=5
+track.select track=5
 place.orbit
 ```
 
@@ -319,7 +319,7 @@ Table: Arguments of place.path
 Errors: The pattern has 32 lanes, which is the most it holds.
 
 ```spl alone
-track.select t=5
+track.select track=5
 place.path places=[{x: 0, y: 30, z: 64, t: 0}, {x: 64, y: 90, z: 80, t: 1000}, {x: 127, y: 30, z: 64, t: 2000}]
 ```
 
@@ -363,7 +363,7 @@ place.reset
 Puts the selected track back in front of the listener, 2 metres away.
 
 ```spl alone
-track.select t=2
+track.select track=2
 place.value key="az" value=90
 place.reset
 ```
@@ -385,7 +385,7 @@ Stops the movement of the selected track by deleting its position lanes. The tra
 Needs: a movement in the pattern, from `place.orbit` or `place.path`.
 
 ```spl alone
-track.select t=5
+track.select track=5
 place.orbit
 place.still
 ```
@@ -413,7 +413,7 @@ Table: Arguments of place.value
 
 ```spl alone
 place.render value="PHONES"
-track.select t=2
+track.select track=2
 place.value key="az" value=-45
 place.value key="dist" value=4
 ```
@@ -493,7 +493,7 @@ See also: [`remix.seed`](cmd-arrange.md#remix-seed), [`remix.slice`](cmd-arrange
 ## remix.hold
 
 ```text
-remix.hold v=WHOLE
+remix.hold hold=WHOLE
 ```
 
 Chooses how a transition pad works: while you hold it, or from one press to the next.
@@ -502,25 +502,25 @@ Table: Arguments of remix.hold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The way: 1 is HOLD and 0 is LATCH. |
+| `hold` | whole number | Yes |  |  |  |
 
 Changes: the pads, not the song.
 
 ```spl alone
-remix.hold v=0
+remix.hold hold=0
 ```
 
 The song does not change.
 
-## remix.len
+## remix.length
 
 ```text
-remix.len value=WHOLE
+remix.length value=WHOLE
 ```
 
 Sets the length of the transitions that the pads play.
 
-Table: Arguments of remix.len
+Table: Arguments of remix.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -529,12 +529,12 @@ Table: Arguments of remix.len
 Changes: the pads, not the song.
 
 ```spl alone
-remix.len value=1
+remix.length value=1
 ```
 
 The song does not change.
 
-See also: [`section.txLen`](cmd-arrange.md#section-txlen).
+See also: [`section.txLength`](cmd-arrange.md#section-txlength).
 
 ## remix.mix
 
@@ -632,38 +632,10 @@ The song does not change.
 
 See also: [`remix.mix`](cmd-arrange.md#remix-mix).
 
-## scene.delete
-
-```text
-scene.delete i=WHOLE
-```
-
-Deletes a scene and every section that plays it. The patterns stay on their tracks.
-
-Table: Arguments of scene.delete
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
-
-Needs: at least 2 scenes. The last one cannot be deleted.
-
-```spl alone
-section.copy k=0 vary=1
-scene.delete i=1
-say len(song.scenes)
-```
-
-```result
-1
-```
-
-See also: [`section.remove`](cmd-arrange.md#section-remove).
-
 ## scene.launch
 
 ```text
-scene.launch i=WHOLE [light=TRUE]
+scene.launch scene=WHOLE [light=TRUE]
 ```
 
 Plays a scene. During playback the change comes at the start of a bar.
@@ -672,11 +644,11 @@ Table: Arguments of scene.launch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 | `light` | true or false | No |  |  | `true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is. |
 
 ```spl alone
-scene.launch i=0
+scene.launch scene=0
 ```
 
 The song does not change.
@@ -686,7 +658,7 @@ See also: [`section.launch`](cmd-arrange.md#section-launch), [`form.go`](cmd-arr
 ## scene.newProg
 
 ```text
-scene.newProg k=WHOLE [open=TRUE]
+scene.newProg scene=WHOLE [open=TRUE]
 ```
 
 Gives a scene a chord sequence of its own. The new sequence is a copy of the one it plays now.
@@ -695,11 +667,11 @@ Table: Arguments of scene.newProg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The scene, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 | `open` | true or false | No |  |  | `true`, or leaving it out, opens the new sequence on the CHORDS page. `false` makes it and leaves the page as it is. |
 
 ```spl alone
-scene.newProg k=0
+scene.newProg scene=0
 say len(song.progs)
 ```
 
@@ -707,12 +679,12 @@ say len(song.progs)
 2
 ```
 
-See also: [`scene.prog`](cmd-arrange.md#scene-prog), [`prog.dup`](cmd-chord.md#prog-dup).
+See also: [`scene.prog`](cmd-arrange.md#scene-prog), [`prog.duplicate`](cmd-chord.md#prog-duplicate).
 
 ## scene.now
 
 ```text
-scene.now i=WHOLE
+scene.now scene=WHOLE
 ```
 
 Puts the patterns of a scene on the tracks without playing it.
@@ -721,7 +693,7 @@ Table: Arguments of scene.now
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 
 Needs: a scene. Changes: the pattern each track has in front.
 
@@ -729,7 +701,7 @@ Errors: `scene.now REFUSED` when there is no such scene.
 
 ```spl alone
 section.add blank=true bars=2
-scene.now i=1
+scene.now scene=1
 ```
 
 ```result
@@ -741,7 +713,7 @@ See also: [`scene.launch`](cmd-arrange.md#scene-launch), [`section.launch`](cmd-
 ## scene.prog
 
 ```text
-scene.prog k=WHOLE p=WHOLE
+scene.prog scene=WHOLE progression=WHOLE
 ```
 
 Chooses the chord sequence that a scene plays.
@@ -750,12 +722,12 @@ Table: Arguments of scene.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The scene, counted from 0. |
-| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
+| `progression` | whole number | Yes |  |  |  |
 
 ```spl alone
-prog.library lib=2
-scene.prog k=0 p=1
+prog.library sequence=2
+scene.prog scene=0 progression=1
 ```
 
 ```result
@@ -764,10 +736,38 @@ song.scenes[0].prog: added "p2"
 
 See also: [`scene.newProg`](cmd-arrange.md#scene-newprog), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`chords`](lib-classics.md#chords).
 
+## scene.remove
+
+```text
+scene.remove scene=WHOLE
+```
+
+Deletes a scene and every section that plays it. The patterns stay on their tracks.
+
+Table: Arguments of scene.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `scene` | whole number | Yes |  |  |  |
+
+Needs: at least 2 scenes. The last one cannot be deleted.
+
+```spl alone
+section.copy section=0 vary=1
+scene.remove scene=1
+say len(song.scenes)
+```
+
+```result
+1
+```
+
+See also: [`section.remove`](cmd-arrange.md#section-remove).
+
 ## scene.rename
 
 ```text
-scene.rename i=WHOLE value=TEXT
+scene.rename scene=WHOLE value=TEXT
 ```
 
 Names a scene.
@@ -776,11 +776,11 @@ Table: Arguments of scene.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 | `value` | string | Yes |  |  | The name, up to 24 characters. |
 
 ```spl alone
-scene.rename i=0 value="VERSE"
+scene.rename scene=0 value="VERSE"
 ```
 
 ```result
@@ -818,7 +818,7 @@ See also: [`section.append`](cmd-arrange.md#section-append), [`section.copy`](cm
 ## section.append
 
 ```text
-section.append i=WHOLE
+section.append scene=WHOLE
 ```
 
 Adds a section of 4 bars at the end of the song for a scene that is already there.
@@ -827,11 +827,11 @@ Table: Arguments of section.append
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 
 ```spl alone
-section.append i=0
-section.bars k=1 bars=16
+section.append scene=0
+section.bars section=1 bars=16
 ```
 
 ```result
@@ -853,9 +853,9 @@ Needs: at least 2 sections.
 > **Note:** A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN. None of them plays over sung words. A transition starts after the last word, and is shorter if it must be. Where there is no room, a FILTER DROP takes its place, or nothing.
 
 ```spl alone
-section.copy k=0 vary=1
-scene.rename i=0 value="VERSE"
-scene.rename i=1 value="CHORUS"
+section.copy section=0 vary=1
+scene.rename scene=0 value="VERSE"
+scene.rename scene=1 value="CHORUS"
 section.autoTx
 ```
 
@@ -869,7 +869,7 @@ See also: [`section.transition`](cmd-arrange.md#section-transition), [`scene.ren
 ## section.bars
 
 ```text
-section.bars bars=WHOLE k=WHOLE
+section.bars bars=WHOLE section=WHOLE
 ```
 
 Sets the length of a section.
@@ -879,10 +879,10 @@ Table: Arguments of section.bars
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bars` | whole number | Yes |  |  | The length in bars, from 1 to 256. |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 
 ```spl alone
-section.bars k=0 bars=16
+section.bars section=0 bars=16
 ```
 
 ```result
@@ -894,7 +894,7 @@ See also: [`section.append`](cmd-arrange.md#section-append), [`form.wander`](cmd
 ## section.copy
 
 ```text
-section.copy k=WHOLE [vary=WHOLE]
+section.copy section=WHOLE [vary=WHOLE]
 ```
 
 Adds a copy of a section after it, with a new scene. A change to the scene of the copy does not change the first one.
@@ -903,11 +903,11 @@ Table: Arguments of section.copy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `vary` | whole number | No |  |  | A track, counted from 0, whose pattern is copied too. Without it, both scenes use the same patterns. |
 
 ```spl alone
-section.copy k=0 vary=1
+section.copy section=0 vary=1
 say song.scenes[1].name
 ```
 
@@ -915,12 +915,12 @@ say song.scenes[1].name
 LOOP 2
 ```
 
-See also: [`section.ghost`](cmd-arrange.md#section-ghost), [`section.unlink`](cmd-arrange.md#section-unlink), [`pattern.dup`](cmd-pattern.md#pattern-dup).
+See also: [`section.ghost`](cmd-arrange.md#section-ghost), [`section.unlink`](cmd-arrange.md#section-unlink), [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate).
 
 ## section.fitMeter
 
 ```text
-section.fitMeter k=WHOLE
+section.fitMeter section=WHOLE
 ```
 
 Makes every pattern of a section as long as one bar of the time signature.
@@ -929,15 +929,15 @@ Table: Arguments of section.fitMeter
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 
 Needs: a section. Changes: the lengths of the patterns of the scene.
 
 Errors: `section.fitMeter REFUSED` when there is no such section.
 
 ```spl alone
-song.meter num=3 den=4
-section.fitMeter k=0
+song.meter beats=3 unit=4
+section.fitMeter section=0
 say song.tracks[2].patterns[0].len
 ```
 
@@ -950,7 +950,7 @@ See also: [`song.meter`](cmd-song.md#song-meter), [`pattern.double`](cmd-pattern
 ## section.ghost
 
 ```text
-section.ghost k=WHOLE
+section.ghost section=WHOLE
 ```
 
 Repeats a section after itself with the same scene. A change to the scene changes both sections.
@@ -959,10 +959,10 @@ Table: Arguments of section.ghost
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 
 ```spl alone
-section.ghost k=0
+section.ghost section=0
 ```
 
 ```result
@@ -974,7 +974,7 @@ See also: [`section.copy`](cmd-arrange.md#section-copy), [`section.unlink`](cmd-
 ## section.launch
 
 ```text
-section.launch k=WHOLE
+section.launch section=WHOLE
 ```
 
 Plays the song from the start of a section. During playback the change comes at the next bar.
@@ -983,11 +983,11 @@ Table: Arguments of section.launch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 
 ```spl alone
-section.append i=0
-section.launch k=1
+section.append scene=0
+section.launch section=1
 ```
 
 The song does not change.
@@ -997,7 +997,7 @@ See also: [`scene.launch`](cmd-arrange.md#scene-launch), [`arrange.locate`](cmd-
 ## section.move
 
 ```text
-section.move k=WHOLE to=WHOLE
+section.move section=WHOLE to=WHOLE [copy=TRUE]
 ```
 
 Moves a section to another place in the song.
@@ -1006,12 +1006,13 @@ Table: Arguments of section.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `to` | whole number | Yes |  |  | The new place, counted from 0. |
+| `copy` | true or false | No |  |  |  |
 
 ```spl alone
 section.add
-section.move k=1 to=0
+section.move section=1 to=0
 ```
 
 ```result
@@ -1026,7 +1027,7 @@ See also: [`section.scene`](cmd-arrange.md#section-scene), [`section.remove`](cm
 ## section.own
 
 ```text
-section.own k=WHOLE [tracks=LIST] [patterns=LIST] [here=TRUE] [name=TEXT] [bars=WHOLE]
+section.own section=WHOLE [tracks=LIST] [patterns=LIST] [here=TRUE] [name=TEXT] [bars=WHOLE]
 ```
 
 Makes a section after this one whose patterns are its own: copies of the section's patterns, or the patterns given. A change then stays in that section.
@@ -1035,7 +1036,7 @@ Table: Arguments of section.own
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `tracks` | list | No |  |  | The tracks that get patterns of their own, counted from 0. Without it, the tracks that play a pattern in the section. |
 | `patterns` | list | No |  |  | The pattern for each of those tracks, as a map with its `notes`. Without it, copies of the section's patterns. |
 | `here` | true or false | No |  |  | `true` makes this section itself the one with patterns of its own, in place of a new section after it. |
@@ -1047,7 +1048,7 @@ Needs: a section, with room for a scene and for a pattern on each track. Changes
 Errors: `section.own REFUSED` when the song holds 64 scenes or 512 sections, or a track holds 64 patterns.
 
 ```spl alone
-section.own k=0 name="COPY" bars=4
+section.own section=0 name="COPY" bars=4
 say len(song.sections)
 ```
 
@@ -1060,7 +1061,7 @@ See also: [`section.copy`](cmd-arrange.md#section-copy), [`cell.copyNotes`](cmd-
 ## section.pc
 
 ```text
-section.pc k=WHOLE t=WHOLE v=WHOLE
+section.pc section=WHOLE track=WHOLE sound=WHOLE
 ```
 
 Changes the sound of a track when a section starts. The track keeps that sound until another section changes it.
@@ -1069,17 +1070,17 @@ Table: Arguments of section.pc
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `v` | whole number | Yes |  |  | The sound: 0 is the sound of the track, and 1 and up are the other sounds that it keeps. The value -1 makes no change here. |
+| `section` | whole number | Yes |  |  |  |
+| `track` | whole number | Yes |  |  |  |
+| `sound` | whole number | Yes |  |  |  |
 
 Needs: a track that keeps more than one sound, for a value above 0. Add one with `sound.add`.
 
 ```spl alone
-track.select t=1
+track.select track=1
 sound.add
-section.append i=0
-section.pc k=1 t=1 v=1
+section.append scene=0
+section.pc section=1 track=1 sound=1
 ```
 
 ```result
@@ -1091,7 +1092,7 @@ See also: [`sound.add`](cmd-sound.md#sound-add), [`section.select`](cmd-arrange.
 ## section.remove
 
 ```text
-section.remove k=WHOLE [own=TRUE]
+section.remove section=WHOLE [own=TRUE]
 ```
 
 Takes a section out of the song. Its scene stays, so you can use it again.
@@ -1100,24 +1101,24 @@ Table: Arguments of section.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `own` | true or false | No |  |  | `true` takes the scene and the patterns that nothing else plays away too. |
 
 ```spl alone
-section.ghost k=0
-section.remove k=1
+section.ghost section=0
+section.remove section=1
 ```
 
 ```result
 song.sections length: was 2, now 1
 ```
 
-See also: [`scene.delete`](cmd-arrange.md#scene-delete), [`section.scene`](cmd-arrange.md#section-scene).
+See also: [`scene.remove`](cmd-arrange.md#scene-remove), [`section.scene`](cmd-arrange.md#section-scene).
 
 ## section.scene
 
 ```text
-section.scene k=WHOLE i=WHOLE [add=TRUE]
+section.scene section=WHOLE scene=WHOLE [add=TRUE]
 ```
 
 Changes the scene that a section plays, or adds a section for the scene.
@@ -1126,15 +1127,15 @@ Table: Arguments of section.scene
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
+| `scene` | whole number | Yes |  |  |  |
 | `add` | true or false | No |  |  | Whether to add a new section at the place `k` and move the later ones along. Without it, section `k` changes its scene. |
 
 > **Note:** A new section is as long as the last use of the scene. If no section uses the scene, it is 4 bars.
 
 ```spl alone
-section.copy k=0 vary=1
-section.scene k=1 i=0
+section.copy section=0 vary=1
+section.scene section=1 scene=0
 ```
 
 ```result
@@ -1146,7 +1147,7 @@ See also: [`section.append`](cmd-arrange.md#section-append), [`section.copy`](cm
 ## section.select
 
 ```text
-section.select k=WHOLE [show=TRUE]
+section.select section=WHOLE [show=TRUE]
 ```
 
 Selects a section. Commands such as `section.add` put new sections after it.
@@ -1155,14 +1156,14 @@ Table: Arguments of section.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `show` | true or false | No |  |  | Whether to show the section. Without it, the page stays as it is. |
 
 Changes: the screen, not the song.
 
 ```spl alone
-section.append i=0
-section.select k=1 show=true
+section.append scene=0
+section.select section=1 show=true
 ```
 
 The song does not change.
@@ -1172,7 +1173,7 @@ See also: [`section.launch`](cmd-arrange.md#section-launch).
 ## section.transition
 
 ```text
-section.transition k=WHOLE mode=TEXT [steps=LIST] [source=TEXT]
+section.transition section=WHOLE mode=TEXT [steps=LIST] [source=TEXT]
 ```
 
 Puts a transition at the end of a section: an effect on the whole mix that leads into the next one. An empty name takes it out.
@@ -1181,7 +1182,7 @@ Table: Arguments of section.transition
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `mode` | string | Yes |  |  | The kind of transition, from the list below, or `""` for none. With `steps`, it is a name of your own in capitals, up to 15 characters. |
 | `steps` | list | No |  |  | A list of 1 to 16 parts, each `{op, parts}`. The `op` is an operation from the second list, and `parts` is its share of the length, from 1 to 16. |
 | `source` | string | No |  |  | The text of a script to keep with the transition, so that you can edit it later. |
@@ -1190,23 +1191,23 @@ Table: Arguments of section.transition
 
 > **Note:** The operations are STUTTER, SLOWDOWN, SPEEDUP, HALF, DOUBLE, REVERSE, SHUFFLE, SCRATCH, GATE, BUILD, ECHOOUT, FILTERDROP, PICKUP, AUTO, CHOPPER, SPLICER, DRY and REST. AUTO and SPLICER must be the only step.
 
-> **Note:** A new transition lasts 1 bar. Change it with `section.txLen`.
+> **Note:** A new transition lasts 1 bar. Change it with `section.txLength`.
 
 ```spl alone
-section.append i=0
-section.transition k=0 mode="BUILD CUT" steps=[{op: "BUILD", parts: 6}, {op: "REST", parts: 2}]
+section.append scene=0
+section.transition section=0 mode="BUILD CUT" steps=[{op: "BUILD", parts: 6}, {op: "REST", parts: 2}]
 ```
 
 ```result
 song.sections[0].transition: added a map
 ```
 
-See also: [`section.txLen`](cmd-arrange.md#section-txlen), [`section.autoTx`](cmd-arrange.md#section-autotx).
+See also: [`section.txLength`](cmd-arrange.md#section-txlength), [`section.autoTx`](cmd-arrange.md#section-autotx).
 
 ## section.txAmount
 
 ```text
-section.txAmount k=WHOLE value=NUMBER
+section.txAmount section=WHOLE value=NUMBER
 ```
 
 Sets how strong the transition of a section is.
@@ -1215,7 +1216,7 @@ Table: Arguments of section.txAmount
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The strength, in percent. |
 
 Needs: a section with a transition. Changes: the transition of the section.
@@ -1223,8 +1224,8 @@ Needs: a section with a transition. Changes: the transition of the section.
 Errors: `section.txAmount REFUSED` when the section has no transition. `section.transition` gives it one.
 
 ```spl alone
-section.transition k=0 mode="BUILD"
-section.txAmount k=0 value=60
+section.transition section=0 mode="BUILD"
+section.txAmount section=0 value=60
 say song.sections[0].transition.amount
 ```
 
@@ -1234,19 +1235,19 @@ say song.sections[0].transition.amount
 
 See also: [`section.txMix`](cmd-arrange.md#section-txmix), [`section.transition`](cmd-arrange.md#section-transition).
 
-## section.txLen
+## section.txLength
 
 ```text
-section.txLen k=WHOLE [value=WHOLE] [beat=WHOLE] [beats=WHOLE]
+section.txLength section=WHOLE [value=WHOLE] [beat=WHOLE] [beats=WHOLE]
 ```
 
 Sets the length of a transition, and where in the section it starts.
 
-Table: Arguments of section.txLen
+Table: Arguments of section.txLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `value` | whole number | No |  |  | The length: 0 is 1/4 bar, 1 is 1/2 bar, 2 is 1 bar, 3 is 2 bars, 4 is 4 bars and 5 is 8 bars. |
 | `beat` | whole number | No |  |  | The beat of the section where the transition starts, counted from 0. A negative number puts it at the end again. Without it, the start does not change. |
 | `beats` | whole number | No |  |  | The length in beats. Use this in place of `value` for other lengths. |
@@ -1254,9 +1255,9 @@ Table: Arguments of section.txLen
 Needs: a transition in the section, and either `value` or `beats`.
 
 ```spl alone
-section.append i=0
-section.transition k=0 mode="BUILD"
-section.txLen k=0 beats=6
+section.append scene=0
+section.transition section=0 mode="BUILD"
+section.txLength section=0 beats=6
 ```
 
 ```result
@@ -1269,7 +1270,7 @@ See also: [`section.transition`](cmd-arrange.md#section-transition).
 ## section.txMix
 
 ```text
-section.txMix k=WHOLE value=NUMBER
+section.txMix section=WHOLE value=NUMBER
 ```
 
 Sets how much of the transition of a section is heard over the song.
@@ -1278,7 +1279,7 @@ Table: Arguments of section.txMix
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 |  | The share, in percent. |
 
 Needs: a section with a transition. Changes: the transition of the section.
@@ -1286,8 +1287,8 @@ Needs: a section with a transition. Changes: the transition of the section.
 Errors: `section.txMix REFUSED` when the section has no transition. `section.transition` gives it one.
 
 ```spl alone
-section.transition k=0 mode="BUILD"
-section.txMix k=0 value=40
+section.transition section=0 mode="BUILD"
+section.txMix section=0 value=40
 say song.sections[0].transition.mix
 ```
 
@@ -1300,7 +1301,7 @@ See also: [`section.txAmount`](cmd-arrange.md#section-txamount), [`section.trans
 ## section.unlink
 
 ```text
-section.unlink k=WHOLE
+section.unlink section=WHOLE
 ```
 
 Gives a section a scene of its own when several sections share one. The other sections keep the old scene.
@@ -1309,13 +1310,13 @@ Table: Arguments of section.unlink
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The section, counted from 0. |
+| `section` | whole number | Yes |  |  |  |
 
 Needs: a scene that at least 2 sections play.
 
 ```spl alone
-section.ghost k=0
-section.unlink k=1
+section.ghost section=0
+section.unlink section=1
 ```
 
 ```result

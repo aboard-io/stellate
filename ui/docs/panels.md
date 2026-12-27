@@ -285,7 +285,7 @@ let k = knob("k", "Knob", 0, 100)
 ```
 
 ```result
-Line 2: KNOB TAKES 5, GOT 4. Try knob(key, label, low, high, initial)
+Line 2: knob takes 5, not 4. Try knob(key, label, low, high, initial)
 ```
 
 ## Related topics

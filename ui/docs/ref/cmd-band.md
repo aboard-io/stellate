@@ -199,7 +199,7 @@ See also: [`band.newSong`](cmd-band.md#band-newsong), [`voices`](lib-course.md#v
 ## band.member
 
 ```text
-band.member m=WHOLE
+band.member member=WHOLE
 ```
 
 Takes a player out of the band for the next song, or brings the player back. At least one player stays.
@@ -208,14 +208,14 @@ Table: Arguments of band.member
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `m` | whole number | Yes |  |  | The player: 0 is DRUMS, 1 is BASS, 2 is KEYS and 3 is LEAD. |
+| `member` | whole number | Yes |  |  |  |
 
 Changes: the band, not the song.
 
 ```spl alone
-band.member m=3
+band.member member=3
 band.newSong genre="HOUSE"
-band.member m=3
+band.member member=3
 ```
 
 The song does not change.

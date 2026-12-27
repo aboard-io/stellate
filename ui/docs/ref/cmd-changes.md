@@ -60,7 +60,7 @@ See also: [Music of the world](../theory.md).
 ## changes.hit
 
 ```text
-changes.hit s=WHOLE
+changes.hit step=WHOLE
 ```
 
 Adds or removes a stroke in the bossa nova pattern.
@@ -69,7 +69,7 @@ Table: Arguments of changes.hit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  | The step, from 0 to 31. |
+| `step` | whole number | Yes |  |  |  |
 
 Needs: an open chord lesson.
 
@@ -114,7 +114,7 @@ See also: [Music of the world](../theory.md).
 ## changes.move
 
 ```text
-changes.move [voice=WHOLE] by=WHOLE [i=WHOLE] [scale=TRUE]
+changes.move [voice=WHOLE] by=WHOLE [place=WHOLE] [scale=TRUE]
 ```
 
 Moves the chord or one note in it.
@@ -125,7 +125,7 @@ Table: Arguments of changes.move
 | --- | --- | --- | --- | --- | --- |
 | `voice` | whole number | No |  |  | The note to move, counting from zero. Omit it to move the chord. |
 | `by` | whole number | Yes |  |  | How far to move, up to 12 semitones in either direction. Negative numbers move down. |
-| `i` | whole number | No |  |  | The chord position, counting from zero. Leave it out to use the selection. |
+| `place` | whole number | No |  |  |  |
 | `scale` | true or false | No |  |  | Set to true to move a whole chord in scale steps. |
 
 Needs: an open chord lesson.
@@ -158,7 +158,7 @@ See also: [Music of the world](../theory.md).
 ## changes.partial
 
 ```text
-changes.partial k=WHOLE
+changes.partial partial=WHOLE
 ```
 
 Adds or removes a partial of the low note. At least one partial must sound.
@@ -167,7 +167,7 @@ Table: Arguments of changes.partial
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The partial number, from 1 to 16. |
+| `partial` | whole number | Yes |  |  |  |
 
 Needs: an open chord lesson.
 
@@ -178,7 +178,7 @@ See also: [Music of the world](../theory.md).
 ## changes.put
 
 ```text
-changes.put word=TEXT [i=WHOLE]
+changes.put word=TEXT [place=WHOLE]
 ```
 
 Puts a chord in the progression and selects the next empty place if there is one.
@@ -188,7 +188,7 @@ Table: Arguments of changes.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `word` | string | Yes |  |  | A Roman numeral such as IV or V7. |
-| `i` | whole number | No |  |  | The chord position, counting from zero. Leave it out to use the selection. |
+| `place` | whole number | No |  |  |  |
 
 Needs: an open chord lesson.
 
@@ -199,7 +199,7 @@ See also: [Music of the world](../theory.md).
 ## changes.select
 
 ```text
-changes.select i=WHOLE
+changes.select place=WHOLE
 ```
 
 Selects a chord. In a listening exercise, choosing its position gives your answer.
@@ -208,7 +208,7 @@ Table: Arguments of changes.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The chord position, counting from zero. |
+| `place` | whole number | Yes |  |  |  |
 
 Needs: an open chord lesson.
 
@@ -239,7 +239,7 @@ See also: [Music of the world](../theory.md).
 ## changes.version
 
 ```text
-changes.version i=WHOLE
+changes.version version=WHOLE
 ```
 
 Plays another version so you can compare the chords.
@@ -248,7 +248,7 @@ Table: Arguments of changes.version
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The version to hear, counting from zero. |
+| `version` | whole number | Yes |  |  |  |
 
 Needs: an open chord lesson.
 

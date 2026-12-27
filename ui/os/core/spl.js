@@ -133,7 +133,7 @@
       }
       const op = at(RE_OP, s, i);
       if (op) { out.push({ t: 'op', v: op[0] }); i += op[0].length; continue; }
-      err(s[i] === '&' ? 'In SPL it is and: a > 1 and b > 1' : s[i] === '!' ? 'In SPL it is not: not a' : 'What is ' + s[i] + '?');
+      err(s[i] === '&' ? 'In SPL it is and: a > 1 and b > 1' : s[i] === '!' ? 'In SPL it is not: not a' : s[i] === ';' ? 'Each statement has a line of its own, with no ;' : 'What is ' + s[i] + '?');
     }
     return out;
   }
@@ -355,7 +355,7 @@
       if (rhs.k === 'arrop') return { k: 'dcall', f: { k: 'var', n: rhs.f }, args: [lhs, rhs.xs, rhs.fn], line };
       return { ...rhs, args: [lhs].concat(rhs.args), line: rhs.line || line };
     }
-    throw spErr(line, 'What follows |> is a function: xs |> sort');
+    throw spErr(line, 'What follows | is a function: xs | sort');
   }
   /** parse parameter declarations shared by def, dsp, and lambdas
    * @param {any[]} tk @param {number} start @param {number} line @param {boolean} allowDefaults @param {boolean} allowTypes */
@@ -368,7 +368,7 @@
       if (reserved(t)) throw spErr(t.line || line, reserved(t));
       if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(t?.line || line, 'What a function is given is named: def f(a, b)');
       const pn = t.v;
-      if (ps.includes(pn)) throw spErr(t.line || line, pn + ' twice');
+      if (ps.includes(pn)) throw spErr(t.line || line, 'Two inputs are called ' + pn);
       ++i;
       let type = null;
       if (allowTypes && tk[i]?.t === 'op' && tk[i].v === ':') {
@@ -419,7 +419,7 @@
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
-    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'Expected ' + v); ++p; };
+    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'Here a ' + v + ' is wanted' + (peek() && peek().line === (tk[p-1]?.line || line) ? ', not ' + String(peek().v) : '')); ++p; };
     /** parse positional and named call arguments (inside parentheses, after '(') */
     function callArgs() {
       /** @type {any[]} */ const args = [];
@@ -1536,7 +1536,7 @@
     deep: (/** @type {number} */ L) => spErr(L, 'Functions call each other ' + MAX_DEPTH + ' deep at most'),
     // a library's function that failed says where in the library, and the error is the call's line
     // (an error of JavaScript's own, not SPL's, is given the line the run was at)
-    wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = er.message + ' (in ' + lib + ', line ' + er.line + ')'; er.lib = 1; er.line = L; } return er; },
+    wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = er.message + ' (in ' + lib + ', line ' + er.line + ')'; er.lib = 1; } if (er) er.line = L; /* the line of the last call out of the script, whatever the library calls inside */ return er; },
     // a command: there, and not past the bound, before its arguments; then checked, run, and what it said
     cmd0: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id) => {
       if (!R.h.has(id)) {
@@ -1551,7 +1551,7 @@
       const { args: a, error } = h.args ? h.args(id, given) : { args: C?.argsIn && C.get(id) ? C.argsIn(id, given) : given }; if (error) throw spErr(L, error);
       const bad = h.check(id, a); if (bad.length) throw spErr(L, bad[0]);
       const done = (/** @type {any} */ r) => {
-        if (r === false) { const why = h.whyNot(id, a); throw spErr(L, id + (why ? ' cannot run here: ' + why : ' cannot run here')); }
+        if (r === false) { const why = h.whyNot(id, a); throw spErr(L, String(why).startsWith(id + ':') ? why : id + (why ? ' cannot run here: ' + why : ' cannot run here')); }
         if (r === 'asked') throw spErr(L, id + ' asks for a value. Give it value=');
       };
       const r = h.exec(id, a);
@@ -2168,7 +2168,7 @@
       if (loading.has(lib)) return { lib, env: Object.create(null), ns: Object.create(null), nsObj: {}, nsKeys: [], flatMap: Object.create(null), hasExport: false };
       if (Object.keys(libInfo).length >= MAX_LIBS) throw spErr(line, MAX_LIBS + ' libraries at most');
       loading.add(lib);
-      let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') throw spErr(line, 'There is no library ' + lib);
+      let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') { const hint = host.libs ? nearby(lib, await host.libs()) : ''; throw spErr(line, 'There is no library ' + lib + (hint ? '. Did you mean ' + hint + '?' : '')); }
       let lp = LIBS.get(text); if (!lp) { lp = parse(text); if (LIBS.size >= 64) LIBS.clear(); LIBS.set(text, lp); }
       if (!lp.ok) throw spErr(line, 'The library ' + lib + ', line ' + lp.line + ': ' + lp.error);
       if ((lp.prog || []).length) throw spErr(line, 'The library ' + lib + ' does more than def and use');
@@ -2448,7 +2448,7 @@
 
   // Suggest only an unambiguous single insertion, deletion, substitution or
   // adjacent swap. Preserve the spelling of the declaration in the hint.
-  /** @param {string} name @param {string[]} pool */
+  /** @param {string} name @param {Iterable<string>} pool */
   function nearby(name, pool) {
     const a = name.toLowerCase();
     if (a.length < 3) return '';
@@ -2478,7 +2478,7 @@
     if (!m || !line) return message;
     if (OTHERS[m[2].toLowerCase()]) return 'There is no ' + m[1] + ' ' + m[2] + '. In SPL it is ' + OTHERS[m[2].toLowerCase()];
     const s = scope(src.split('\n').slice(0, line - 1).join('\n'));
-    const hint = nearby(m[2], m[1] === 'function' ? s.funcs.concat(funcs) : s.names.concat(s.local ? [] : names));
+    const hint = nearby(m[2], m[1] === 'function' ? s.funcs.concat(funcs) : [...s.names, ...(s.local ? [] : names)]);
     if (hint && hint.toUpperCase() === m[2].toUpperCase()) return 'There is no ' + m[1] + ' ' + m[2] + ' here. A function sees what it is given: put it in the brackets'; // (it is made outside this function)
     return hint ? 'There is no ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }

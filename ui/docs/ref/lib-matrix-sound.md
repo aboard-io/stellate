@@ -76,7 +76,7 @@ Table: Knobs of osc1004
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -143,7 +143,7 @@ Table: Knobs of osc1023
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let pair = osc1023(r, "PAIR", 1, 1.005)
@@ -199,7 +199,7 @@ Table: Knobs of noise1016
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let n = noise1016(r, "NOISE")
@@ -261,7 +261,7 @@ Table: Knobs of filtamp1006
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -327,7 +327,7 @@ Table: Knobs of filter1047
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -385,7 +385,7 @@ Table: Knobs of modamp1005
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)

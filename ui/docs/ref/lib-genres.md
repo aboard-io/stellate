@@ -1910,7 +1910,7 @@ Returns: `none`.
 
 ```spl alone
 use "genres"
-track.select t=2
+track.select track=2
 note.add notes=[{s: 0, n: 60, l: 4, v: 96}, {s: 8, n: 67, l: 4, v: 96}]
 fromsong()
 tempo(140, 0)
@@ -1920,7 +1920,7 @@ say song.bpm
 ```
 
 ```result
-UNTITLED 3
+UNTITLED 1
 140
 ```
 

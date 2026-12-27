@@ -46,7 +46,7 @@ song.bpm 120
 ```
 
 ```result
-Line 1: A COMMAND'S ARGUMENTS ARE NAME=VALUE
+Line 1: What a command is given has a name: track.level track=0 value=70
 ```
 
 A command name is not a value. It cannot be kept in a variable, and it cannot be built from a string.
@@ -73,7 +73,7 @@ song.bmp value=96
 ```
 
 ```result
-Line 1: NO COMMAND song.bmp. Did you mean song.bpm?
+Line 1: There is no command song.bmp. Did you mean song.bpm?
 ```
 
 ```text wrong
@@ -81,7 +81,7 @@ track.select track="2"
 ```
 
 ```result
-Line 1: TRACK.SELECT: T IS "2", NOT INT
+Line 1: track.select: there is no track "2". It is one of DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE, TEXTURE
 ```
 
 ```text wrong
@@ -89,7 +89,7 @@ note.add
 ```
 
 ```result
-Line 1: NOTE.ADD: NEEDS NOTES
+Line 1: note.add needs notes=: the notes: each {s, n, l, v}: step, MIDI note, length in steps, velocity 1 to 127
 ```
 
 ```text wrong
@@ -97,7 +97,7 @@ note.add notes=[{n: 60}] t=2
 ```
 
 ```result
-Line 1: NOTE.ADD: TAKES NO T
+Line 1: note.add takes no t. It takes mono, notes, words
 ```
 
 The last message is common. The command works on the selected track, and has no argument to name one. Put `track.select track=2` before it.
@@ -106,15 +106,14 @@ An argument that is written twice has its last value.
 
 ## Values and ranges
 
-Commands that set one value take it as `value`. A number outside the range is brought to the nearest end of the range.
+Commands that set one value take it as `value`. A number outside the range stops the script, and the message has the range.
 
-```spl alone
+```text wrong
 song.bpm value=5000
-say song.bpm
 ```
 
 ```result
-300
+Line 1: song.bpm: value is 5000. It goes from 1 to 1000
 ```
 
 A setting with a list of choices takes the name of the choice, as the program shows it. Write it in capital letters: some settings accept small letters too, and some do not.
@@ -148,7 +147,7 @@ insert.add track=2 type="NOPE"
 ```
 
 ```result
-Line 1: insert.add REFUSED: NO INSERT CALLED NOPE
+Line 1: insert.add cannot run here: No insert called NOPE
 ```
 
 The words after `REFUSED` are the reason. Some commands give none.
@@ -158,7 +157,7 @@ track.select track=99
 ```
 
 ```result
-Line 1: track.select REFUSED
+Line 1: track.select: there is no track 99. It is one of 0 DRUMS, 1 BASS, 2 KEYS, 3 PAD, 4 PERC, 5 LEAD, 6 VOICE, 7 TEXTURE
 ```
 
 When a refusal has no reason, check these points in order.
@@ -237,7 +236,7 @@ track.rename track=2
 ```
 
 ```result
-Line 1: track.rename ASKS FOR A VALUE: GIVE IT VALUE=
+Line 1: track.rename asks for a value. Give it value=
 ```
 
 ## Commands that take time
@@ -265,22 +264,6 @@ say len(song.tracks[2].patterns[0].notes)
 ```result
 8
 ```
-
-## Errors of commands
-
-Table: Messages about commands
-
-| Message | Cause |
-| --- | --- |
-| `A COMMAND'S ARGUMENTS ARE NAME=VALUE` | A value without a name, or a comma |
-| `NO COMMAND X` | No command has the name. A near name follows when there is one. |
-| `X: TAKES NO Y` | The command has no argument `y` |
-| `X: NEEDS Y` | The argument `y` was left out |
-| `X: Y IS V, NOT T` | The value of `y` has the wrong type |
-| `X REFUSED` | The command cannot run now |
-| `X REFUSED: REASON` | The same, with the reason |
-| `X ASKS FOR A VALUE: GIVE IT VALUE=` | The command needs a text |
-| `MORE THAN 5000 COMMANDS` | The run has too many commands |
 
 ## Related topics
 

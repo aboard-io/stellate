@@ -83,7 +83,7 @@ Returns: (map) A map of jacks: inputs `pitcha`, `fma` and `shapea`, the output `
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("PAIR")
 let duo = osc258(r, "DUAL")
 let mix = mix3(r, "MIX")
@@ -155,7 +155,7 @@ Returns: (map) A map of jacks: inputs `pitch` in octaves, `fm`, `am`, `timbre` a
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("FOLDING")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.3, 1.5)
@@ -193,7 +193,7 @@ Returns: (map) A map of jacks: the same as `complex259` returns.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SUITCASE VOICE")
 let osc = complex208(r, "OSC")
 let lp = gates208(r, "GATES")
@@ -235,7 +235,7 @@ Returns: (map) A map of jacks: inputs `pulsein` and `sample`. The outputs are `n
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("CHANCE")
 let osc = complex259(r, "COMPLEX")
 let dice = uncertainty266(r, "DICE")
@@ -276,7 +276,7 @@ Returns: (map) A map of jacks: outputs `pitch`, `pressure`, `pulse` and `gate`. 
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("STRUCK")
 let keyb = keys218(r, "KEYS")
 let osc = complex259(r, "COMPLEX")

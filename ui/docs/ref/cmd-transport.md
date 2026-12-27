@@ -76,7 +76,7 @@ Table: Commands on this page
 ## follow.adopt
 
 ```text
-follow.adopt [t=WHOLE]
+follow.adopt [track=WHOLE]
 ```
 
 Makes a track follow the chords of the song, and rewrites its notes so that it sounds the same as before where it can.
@@ -85,13 +85,13 @@ Table: Arguments of follow.adopt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, every melodic track that does not follow. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a track that does not follow the chords.
 
 ```spl alone
 follow.none
-follow.adopt t=2
+follow.adopt track=2
 ```
 
 ```result
@@ -161,14 +161,6 @@ Table: Arguments of groove.save
 | `value` | string | Yes |  |  | The name of the groove. A groove of yours with the same name is replaced. |
 
 Changes: the presets of this browser, not the song.
-
-```spl alone
-track.select t=0
-note.add notes=[{s: 0, n: 36}, {s: 4, n: 38}, {s: 8, n: 36}, {s: 12, n: 38}]
-groove.save value="PLAIN BEAT"
-```
-
-The song does not change.
 
 See also: [`library.keep`](cmd-view.md#library-keep), [`preset.load`](cmd-sound.md#preset-load).
 
@@ -317,7 +309,7 @@ See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-tran
 ## keys.hear
 
 ```text
-keys.hear notes=LIST [t=WHOLE] [ms=NUMBER] [vel=WHOLE]
+keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE]
 ```
 
 Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago.
@@ -327,16 +319,16 @@ Table: Arguments of keys.hear
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `notes` | list | Yes |  |  | The notes, as MIDI numbers: 60 is middle C. |
-| `t` | whole number | No |  |  | The track. Without it, the selected track. |
-| `ms` | number | No | 1 or more |  | How long they sound, in milliseconds. The default is 260. |
-| `vel` | whole number | No | 1 to 127 |  | How hard, 1 to 127. The default is 100. |
+| `track` | whole number | No |  |  |  |
+| `length` | number | No |  |  |  |
+| `velocity` | whole number | No |  |  |  |
 
 Errors: `keys.hear REFUSED` when there are no notes or the track does not exist.
 
 > **Note:** The song does not change.
 
 ```spl alone
-keys.hear notes=[60, 64, 67] ms=300
+keys.hear notes=[60, 64, 67] length=300
 ```
 
 The song does not change.
@@ -369,7 +361,7 @@ See also: [Modulation](../modulation.md).
 ## keys.note
 
 ```text
-keys.note [key=TEXT] n=WHOLE [on=TRUE] [tap=TRUE]
+keys.note [key=TEXT] pitch=WHOLE [on=TRUE] [tap=TRUE]
 ```
 
 Plays a note on the selected track, as a key of the computer keyboard does.
@@ -379,13 +371,13 @@ Table: Arguments of keys.note
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | No |  |  | The key that was pressed, which the keyboard on the screen shows as down. |
-| `n` | whole number | Yes |  |  | The note as a MIDI number: 60 is middle C. |
+| `pitch` | whole number | Yes |  |  |  |
 | `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
 | `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
 
 ```spl alone
-track.select t=2
-keys.note n=60 tap=true
+track.select track=2
+keys.note pitch=60 tap=true
 ```
 
 The song does not change.
@@ -402,7 +394,7 @@ Moves the computer keyboard down an octave, to 3 octaves below its usual place a
 
 ```spl alone
 keys.octDown
-keys.note n=48 tap=true
+keys.note pitch=48 tap=true
 keys.octUp
 ```
 
@@ -420,7 +412,7 @@ Moves the computer keyboard up an octave, to 3 octaves above its usual place at 
 
 ```spl alone
 keys.octUp
-keys.note n=72 tap=true
+keys.note pitch=72 tap=true
 keys.octDown
 ```
 
@@ -431,7 +423,7 @@ See also: [`keys.octDown`](cmd-transport.md#keys-octdown), [`keys.note`](cmd-tra
 ## keys.play
 
 ```text
-keys.play n=WHOLE [on=TRUE] [tap=TRUE] [vel=WHOLE] [own=TRUE]
+keys.play pitch=WHOLE [on=TRUE] [tap=TRUE] [velocity=WHOLE] [own=TRUE]
 ```
 
 Plays a note on the selected track with the velocity you give, as the keyboard on the screen does.
@@ -440,15 +432,15 @@ Table: Arguments of keys.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The note as a MIDI number: 60 is middle C. |
+| `pitch` | whole number | Yes |  |  |  |
 | `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
 | `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
-| `vel` | whole number | No | 1 to 127 |  | The velocity. Without it, 100. |
+| `velocity` | whole number | No |  |  |  |
 | `own` | true or false | No |  |  | `true` plays the selected track alone and passes over the key zones. |
 
 ```spl alone
-track.select t=2
-keys.play n=64 vel=70 tap=true
+track.select track=2
+keys.play pitch=64 velocity=70 tap=true
 ```
 
 The song does not change.
@@ -464,9 +456,9 @@ play.duetAnswer
 Plays an answer to your phrase in the duet studio, in the style that is chosen.
 
 ```spl alone
-track.select t=2
-play.duetNote deg=0
-play.duetNote deg=2
+track.select track=2
+play.duetNote degree=0
+play.duetNote degree=2
 play.duetAnswer
 ```
 
@@ -484,7 +476,7 @@ Empties your phrase and the answer in the duet studio.
 
 ```spl alone
 play.duetClear
-play.duetNote deg=4
+play.duetNote degree=4
 ```
 
 The song does not change.
@@ -502,11 +494,11 @@ Writes your phrase and its answer into the current pattern of the selected track
 Needs: a track that is not an audio track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 play.duetClear
-play.duetNote deg=0
-play.duetNote deg=2
-play.duetNote deg=4
+play.duetNote degree=0
+play.duetNote degree=2
+play.duetNote degree=4
 play.duetKeep
 ```
 
@@ -519,7 +511,7 @@ See also: [`play.duetNote`](cmd-transport.md#play-duetnote), [`play.duetAnswer`]
 ## play.duetNote
 
 ```text
-play.duetNote deg=WHOLE
+play.duetNote degree=WHOLE
 ```
 
 Plays a note of the scale and adds it to your phrase in the duet studio. After 6 notes, the next one starts a new phrase.
@@ -528,13 +520,13 @@ Table: Arguments of play.duetNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deg` | whole number | Yes | 0 to 12 |  | The note, counted in steps of the scale from the key: 0 is the key and 7 the octave in a scale of seven notes. |
+| `degree` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
+track.select track=2
 play.duetClear
-play.duetNote deg=0
-play.duetNote deg=4
+play.duetNote degree=0
+play.duetNote degree=4
 ```
 
 The song does not change.
@@ -575,7 +567,7 @@ Writes the melody of the garden studio into the current pattern of the selected 
 Needs: a track that is not an audio track.
 
 ```spl alone
-track.select t=2
+track.select track=2
 play.gardenCapture
 ```
 
@@ -676,7 +668,7 @@ See also: [`play.pocketVoice`](cmd-transport.md#play-pocketvoice), [`play.pocket
 ## play.pocketOct
 
 ```text
-play.pocketOct d=WHOLE
+play.pocketOct by=WHOLE
 ```
 
 Moves the notes of the pocket studio by an octave, up to 2 octaves from their usual place.
@@ -685,11 +677,11 @@ Table: Arguments of play.pocketOct
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes | -1 or 1 |  | 1 goes up an octave and -1 goes down. |
+| `by` | whole number | Yes |  |  |  |
 
 ```spl alone
-play.pocketOct d=1
-play.pocketOct d=-1
+play.pocketOct by=1
+play.pocketOct by=-1
 ```
 
 The song does not change.
@@ -742,7 +734,7 @@ See also: [`transport.toggle`](cmd-transport.md#transport-toggle), [`play.solarC
 ## play.solarChord
 
 ```text
-play.solarChord [dir=WHOLE]
+play.solarChord [way=WHOLE]
 ```
 
 Goes to another chord of the song in the orbits studio, and plays it.
@@ -751,13 +743,15 @@ Table: Arguments of play.solarChord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | whole number | No | -1 or 1 |  | 1 is the next chord and -1 the one before. Without it, the next. |
+| `way` | whole number | No |  |  |  |
 
 ```spl alone
-play.solarChord dir=1
+play.solarChord way=1
 ```
 
-The song does not change.
+```result
+song.progs[0].chords length: was 0, now 4
+```
 
 See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`chords`](lib-classics.md#chords).
 
@@ -772,7 +766,7 @@ Writes the orbits into the song: each track that is not muted gets a rhythm of e
 Changes: the notes in the current pattern of each track that has an orbit, in place of the old ones.
 
 ```spl alone
-play.solarOrbit t=1 radius=0.8 steps=5
+play.solarOrbit track=1 radius=0.8 steps=5
 play.solarCommit
 ```
 
@@ -789,7 +783,7 @@ See also: [`play.solarOrbit`](cmd-transport.md#play-solarorbit), [`play.solarCho
 ## play.solarOrbit
 
 ```text
-play.solarOrbit t=WHOLE [radius=NUMBER] [steps=WHOLE]
+play.solarOrbit track=WHOLE [radius=NUMBER] [steps=WHOLE]
 ```
 
 Moves the orbit of a track in the orbits studio. A wide orbit is lower and has more of send effect A.
@@ -798,14 +792,14 @@ Table: Arguments of play.solarOrbit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 | `radius` | number | No | 0.22 to 0.94 |  | The size of the orbit. Under 0.4 the notes go up an octave, and over 0.72 they go down one. Without it, the size stays. |
 | `steps` | whole number | No | 1 to 12 |  | The number of notes in one turn. Without it, the size decides: a small orbit has more. |
 
 Changes: the send of the track to effect A. The notes change with `play.solarCommit`.
 
 ```spl alone
-play.solarOrbit t=2 radius=0.8 steps=5
+play.solarOrbit track=2 radius=0.8 steps=5
 ```
 
 ```result
@@ -831,7 +825,7 @@ Table: Arguments of play.stageCue
 Changes: the mute, the level and the first send of the tracks.
 
 ```spl alone
-track.select t=5
+track.select track=5
 play.stageCue cue="SOLO"
 ```
 
@@ -848,7 +842,7 @@ See also: [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`track.mute`
 ## play.stageEnergy
 
 ```text
-play.stageEnergy t=WHOLE
+play.stageEnergy track=WHOLE
 ```
 
 Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. After solo comes silent again.
@@ -857,12 +851,12 @@ Table: Arguments of play.stageEnergy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 
 Changes: the mute and the level of the track.
 
 ```spl alone
-play.stageEnergy t=2
+play.stageEnergy track=2
 say song.tracks[2].level
 ```
 
@@ -875,7 +869,7 @@ See also: [`play.stageCue`](cmd-transport.md#play-stagecue), [`track.level`](cmd
 ## play.stagePos
 
 ```text
-play.stagePos t=WHOLE x=NUMBER y=NUMBER
+play.stagePos track=WHOLE x=NUMBER y=NUMBER
 ```
 
 Places a player on the stage of the bandstand studio. A player at the back is softer and has more of send effect A.
@@ -884,14 +878,14 @@ Table: Arguments of play.stagePos
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `track` | whole number | Yes |  |  |  |
 | `x` | number | Yes | -1 to 1 |  | The place from left to right: -1 is the left, 0 the middle and 1 the right. |
 | `y` | number | Yes | 0.04 to 0.96 |  | The distance: 0.04 is the front of the stage and 0.96 the back. |
 
 Changes: the pan, the level and the first send of the track.
 
 ```spl alone
-play.stagePos t=2 x=-0.5 y=0.3
+play.stagePos track=2 x=-0.5 y=0.3
 ```
 
 ```result
@@ -905,7 +899,7 @@ See also: [`track.pan`](cmd-track.md#track-pan), [`play.stageCue`](cmd-transport
 ## play.storyCaption
 
 ```text
-play.storyCaption k=WHOLE [text=TEXT]
+play.storyCaption scene=WHOLE [text=TEXT]
 ```
 
 Writes the line of text on a panel of the storyboard studio.
@@ -914,11 +908,11 @@ Table: Arguments of play.storyCaption
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 | `text` | string | No |  |  | The text, up to 64 characters. Without it, a window asks for it. |
 
 ```spl alone
-play.storyCaption k=0 text="The street before anyone is awake"
+play.storyCaption scene=0 text="The street before anyone is awake"
 ```
 
 The song does not change.
@@ -936,7 +930,7 @@ Writes the four panels of the storyboard studio into the song: four chords, four
 Changes: the first chord sequence, the scenes and the sections. Scenes and sections that are missing are added.
 
 ```spl alone
-play.storyMood k=2 mood="TWIST"
+play.storyMood scene=2 mood="TWIST"
 play.storyKeep
 ```
 
@@ -950,7 +944,7 @@ See also: [`play.storyMood`](cmd-transport.md#play-storymood), [Arranging a song
 ## play.storyMood
 
 ```text
-play.storyMood k=WHOLE mood=TEXT
+play.storyMood scene=WHOLE mood=TEXT
 ```
 
 Changes the chord of a panel in the storyboard studio, and plays it.
@@ -959,17 +953,17 @@ Table: Arguments of play.storyMood
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. It has the chord at that place in the first sequence. |
+| `scene` | whole number | Yes |  |  |  |
 | `mood` | string | Yes | BRIGHTER, DARKER, TWIST |  | `"BRIGHTER"` makes the chord major, or adds a note to a major one. `"DARKER"` makes it minor, and `"TWIST"` replaces it with a chord from outside the usual ones. |
 
 Changes: one chord of the first chord sequence of the song.
 
 ```spl alone
-play.storyMood k=1 mood="DARKER"
+play.storyMood scene=1 mood="DARKER"
 ```
 
 ```result
-song.progs[0].chords[1].q: was "MAJ", now "M7"
+song.progs[0].chords length: was 0, now 4
 ```
 
 See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.storyKeep`](cmd-transport.md#play-storykeep), [`chords`](lib-classics.md#chords).
@@ -977,7 +971,7 @@ See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.storyK
 ## play.storySelect
 
 ```text
-play.storySelect k=WHOLE
+play.storySelect scene=WHOLE
 ```
 
 Chooses a panel of the storyboard studio and plays its chord.
@@ -986,10 +980,10 @@ Table: Arguments of play.storySelect
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. |
+| `scene` | whole number | Yes |  |  |  |
 
 ```spl alone
-play.storySelect k=2
+play.storySelect scene=2
 ```
 
 The song does not change.
@@ -1062,7 +1056,7 @@ See also: [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subw
 ## play.subwayStop
 
 ```text
-play.subwayStop i=WHOLE
+play.subwayStop stop=WHOLE
 ```
 
 Plays the chord of a station and adds it to the end of the route. A route holds 8 stops, and the ninth removes the first.
@@ -1071,18 +1065,18 @@ Table: Arguments of play.subwayStop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes | 0 to 9 |  | The station, counted from 0. In order, their chords stand on steps 1, 6, 4, 5, 2 and 3 of the scale. Then come a flat 6, a flat 7, a minor 4, and the first chord again with an added ninth. |
+| `stop` | whole number | Yes |  |  |  |
 
 ```spl alone
 play.subwayClear
-play.subwayStop i=0
-play.subwayStop i=8
-play.subwayStop i=3
+play.subwayStop stop=0
+play.subwayStop stop=8
+play.subwayStop stop=3
 play.subwayCommit
 ```
 
 ```result
-song.progs[0].chords length: was 4, now 3
+song.progs[0].chords length: was 0, now 3
 ```
 
 See also: [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subwayClear`](cmd-transport.md#play-subwayclear), [`play.subwayLine`](cmd-transport.md#play-subwayline).
@@ -1174,7 +1168,7 @@ See also: [`transport.play`](cmd-transport.md#transport-play), [`scene.launch`](
 ## transport.loopBars
 
 ```text
-transport.loopBars from=NUMBER to=NUMBER [label=TEXT] [kind=TEXT] [sec=WHOLE] [bar=WHOLE] [chord=WHOLE]
+transport.loopBars from=NUMBER to=NUMBER [label=TEXT] [kind=TEXT] [section=WHOLE] [bar=WHOLE] [chord=WHOLE]
 ```
 
 Plays from one bar to another over and over.
@@ -1187,7 +1181,7 @@ Table: Arguments of transport.loopBars
 | `to` | number | Yes |  |  | The bar it turns back at. It is after `from`. |
 | `label` | string | No |  |  | What to call the loop. |
 | `kind` | string | No |  |  | What is looped, such as a section or a chord. |
-| `sec` | whole number | No |  |  | The section it stands for, counted from 0. |
+| `section` | whole number | No |  |  |  |
 | `bar` | whole number | No |  |  | The bar it stands for, counted from 0. |
 | `chord` | whole number | No |  |  | The chord it stands for, counted from 0. |
 

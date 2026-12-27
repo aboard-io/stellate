@@ -54,7 +54,7 @@ repeat 4
 ```
 
 ```result
-Line 1: REPEAT WITHOUT END
+Line 1: This repeat has no end
 ```
 
 ```text wrong
@@ -63,7 +63,7 @@ end
 ```
 
 ```result
-Line 2: END WITH NOTHING TO END
+Line 2: This end has nothing to end
 ```
 
 ## Let
@@ -92,17 +92,8 @@ let tempo = 90
 ```
 
 ```result
-Line 2: TEMPO IS ALREADY A NAME: SET IT WITHOUT LET
+Line 2: tempo is already a name: set it without let
 ```
-
-Table: Errors of let
-
-| Message | Cause |
-| --- | --- |
-| `X IS ALREADY A NAME: SET IT WITHOUT LET` | The name was made before in this scope. |
-| `X IS A RESERVED WORD: PICK ANOTHER NAME` | The name belongs to the language. |
-| `LET WANTS A NAME` | What follows `let` is not a plain name, as in `let a.b = 1`. |
-| `LET WANTS =` | The sign `=` is missing. |
 
 ## Assignment
 
@@ -141,7 +132,7 @@ bar.accent.level = 1
 ```
 
 ```result
-Line 2: NOTHING AT ACCENT
+Line 2: There is nothing at accent
 ```
 
 ```text wrong
@@ -149,7 +140,7 @@ temp = 120
 ```
 
 ```result
-Line 1: NO NAME TEMP: LET MAKES ONE
+Line 1: There is no name temp. Make it with let
 ```
 
 `song` and `here` cannot be assigned, and neither can their parts. The song is changed by [commands](spl-commands.md) only.
@@ -159,7 +150,7 @@ song.bpm = 96
 ```
 
 ```result
-Line 1: THE SONG CHANGES BY ITS COMMANDS, NOT BY =
+Line 1: The song changes by its commands, not by =: song.bpm value=120
 ```
 
 A copy of a part can be changed, but the song does not follow it.
@@ -213,36 +204,29 @@ An `if` does not make a scope. A name made inside one still exists after the `en
 
 For a choice between two values, the [conditional](spl-expressions.md#the-conditional) is shorter: `let feel = bpm < 90 ? "slow" : "fast"`.
 
-Table: Errors of if
-
-| Message | Cause |
-| --- | --- |
-| `ELSE WITHOUT IF`, `ELIF WITHOUT IF` | There is no open `if`, or a line comes after the `else` of the same `if`. |
-| `IF WITHOUT END` | The block is not ended. |
-
 ## Repeat
 
 ```text
-repeat COUNT [ as NAME ]
+repeat COUNT
   STATEMENTS
 end
 ```
 
-`repeat` runs its statements a number of times. The name after `as` holds the number of the present time round, counted from 0.
+`repeat` runs its statements a number of times. To count as well, use `for`.
 
 ```spl alone
-for i in 0..3
-  say f"bar {i + 1}"
+let n = 1
+repeat 3
+  n = n * 2
 end
+say n
 ```
 
 ```result
-bar 1
-bar 2
-bar 3
+8
 ```
 
-The count is worked out once, before the first time. A fraction is rounded down, and a count of 0 runs nothing. The largest count is 1,048,576. A value given to the name inside the loop lasts until the end of that time round and does not change the count.
+The count is worked out once, before the first time. A fraction is rounded down, and a count of 0 runs nothing. The largest count is 1,048,576.
 
 ```text wrong
 repeat -1
@@ -251,7 +235,7 @@ end
 ```
 
 ```result
-Line 1: REPEAT WANTS A NUMBER, 0 OR MORE
+Line 1: repeat wants a number, 0 or more
 ```
 
 ## For
@@ -324,7 +308,7 @@ end
 ```
 
 ```result
-Line 1: FOR WANTS A LIST, A STRING OR A MAP
+Line 1: for goes through a list, a text or a map
 ```
 
 ## While
@@ -378,7 +362,7 @@ break
 ```
 
 ```result
-Line 1: BREAK OUTSIDE A LOOP
+Line 1: break is only for inside a loop
 ```
 
 A loop outside a `def` does not count for the statements inside it, so `break` in a function needs a loop in that function.
@@ -427,7 +411,7 @@ say 1, 2
 ```
 
 ```result
-Line 1: MORE THAN WANTED: , 2
+Line 1: This does not belong at the end of the line: , 2
 ```
 
 ## Fail
@@ -487,7 +471,7 @@ No other expression can stand alone in a script.
 ```
 
 ```result
-Line 1: WHAT IS 1?
+Line 1: What is 1?
 ```
 
 > **Note:** The last line of a cell in this manual can be an expression of any kind. The page shows its value: a list of notes as a staff, a list of numbers as a curve. This is a convenience of the page, and a script in a file does not have it.

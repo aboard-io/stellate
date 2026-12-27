@@ -29,7 +29,7 @@ say countr
 ```
 
 ```result
-Line 2: NO NAME COUNTR. Did you mean counter?
+Line 2: There is no name countr. Did you mean counter?
 ```
 
 ## Precedence
@@ -81,7 +81,7 @@ say 1 < x < 5
 ```
 
 ```result
-Line 2: < WANTS NUMBERS
+Line 2: < wants numbers, not true
 ```
 
 ## Arithmetic
@@ -138,7 +138,7 @@ say 4 * "2"
 ```
 
 ```result
-Line 1: * WANTS NUMBERS
+Line 1: * wants numbers, not "2"
 ```
 
 ```text wrong
@@ -146,7 +146,7 @@ say 1 + none
 ```
 
 ```result
-Line 1: + WANTS NUMBERS
+Line 1: + wants numbers, not none
 ```
 
 ```text wrong
@@ -154,7 +154,7 @@ say -"4"
 ```
 
 ```result
-Line 1: MINUS WANTS A NUMBER
+Line 1: - wants a number
 ```
 
 Division by zero is an error for both `/` and `%`.
@@ -165,7 +165,7 @@ say 16 / steps
 ```
 
 ```result
-Line 2: DIVIDED BY 0
+Line 2: This divides by 0
 ```
 
 ## Comparison
@@ -197,7 +197,7 @@ say "4" < 5
 ```
 
 ```result
-Line 1: < WANTS NUMBERS
+Line 1: < wants numbers, not "4"
 ```
 
 ## Logic
@@ -267,7 +267,7 @@ say 1 > 0 ? "yes"
 ```
 
 ```result
-Line 1: WANTED :
+Line 1: Here a : is wanted
 ```
 
 ## Reading a part
@@ -311,7 +311,7 @@ say "c4 e4"[0]
 ```
 
 ```result
-Line 1: MORE THAN WANTED: [ 0 ]
+Line 1: This does not belong at the end of the line: [ 0 ]
 ```
 
 ```spl alone
@@ -395,7 +395,7 @@ say m.play(1)
 ```
 
 ```result
-Line 2: CALL WANTS A FUNCTION'S NAME, NOT NONE
+Line 2: Only a function can be called, not none
 ```
 
 A built-in function reads a missing value as `none` and ignores a value too many. A function made with `def` needs the exact number. [Functions](spl-functions.md) describes both.
@@ -425,7 +425,7 @@ say {1: "one"}
 ```
 
 ```result
-Line 1: A MAP'S NAMES ARE WORDS OR "STRINGS"
+Line 1: A map's names are words, or text in quotes: {a: 1, "b c": 2}
 ```
 
 ```text wrong
@@ -433,7 +433,7 @@ say {a: 1 b: 2}
 ```
 
 ```result
-Line 1: WANTED ,
+Line 1: Here a , is wanted
 ```
 
 ## An expression with a control

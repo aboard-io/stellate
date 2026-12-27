@@ -50,7 +50,7 @@ Table: Parameters of matrixrack
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -152,7 +152,7 @@ Table: Parameters of sound
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -190,7 +190,7 @@ Table: Parameters of control
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -231,7 +231,7 @@ Table: Parameters of linked
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("TWO CABINETS")
 let c = maincabinet(r)
 sequencewing(r, c)

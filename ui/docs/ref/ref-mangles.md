@@ -27,7 +27,7 @@ Table: Controls of EUCLID
 | **LENGTH** | 1 to 16 | 1 | Sets the length of each note in steps. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="EUCLID"
 ```
 
@@ -57,7 +57,7 @@ Table: Controls of GROOVE
 | **BELL** | 0 to 15 | 7 | Sets the pad for the bell. |
 
 ```spl alone
-track.select t=0
+track.select track=0
 mangle.add type="GROOVE"
 ```
 
@@ -84,7 +84,7 @@ Table: Controls of ARP
 | **LATCH** | OFF, ON | OFF | Keeps the last notes going after the keys are up. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="ARP"
 ```
 
@@ -113,7 +113,7 @@ Table: Controls of PROGRESSION
 > **Note:** The text names the chords. SONG follows the chord track, and you can also write numerals such as i VI III VII or names such as Dm7.
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="PROGRESSION"
 ```
 
@@ -143,7 +143,7 @@ Table: Controls of ACID
 | **ROOT** | 24 to 72 | 36 | Sets the note near which the line starts. |
 
 ```spl alone
-track.select t=1
+track.select track=1
 mangle.add type="ACID"
 ```
 
@@ -171,7 +171,7 @@ Table: Controls of THEME
 > **Note:** The letters a to i are the steps below step 1. On a drum track the text is a row of hits for each drum.
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="THEME"
 ```
 
@@ -194,7 +194,7 @@ Table: Controls of FOLLOW
 | **HOW** | DEGREE, SEMITONE | DEGREE | Sets how the notes move. DEGREE moves them in the scale, and SEMITONE keeps the exact shape. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="FOLLOW"
 ```
 
@@ -217,7 +217,7 @@ Table: Controls of SCALE
 | **HOW** | SNAP, DROP | SNAP | Sets what happens to a note outside the scale. SNAP moves it to the nearest note, and DROP removes it. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="SCALE"
 ```
 
@@ -242,7 +242,7 @@ Table: Controls of CHORD
 | **SPREAD** | 0 to 2 | 0 | Opens the chord over more octaves. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="CHORD"
 ```
 
@@ -266,7 +266,7 @@ Table: Controls of HARMONY
 | **CHANCE** | 0 to 100 | 100 | Sets how many notes get a second voice, in percent. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="HARMONY"
 ```
 
@@ -290,7 +290,7 @@ Table: Controls of STRUM
 | **DIRECTION** | DOWN, UP, ALTERNATE | DOWN | Sets the order: low to high, high to low, or each in turn. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="STRUM"
 ```
 
@@ -314,7 +314,7 @@ Table: Controls of OCTAVE
 | **RANGE** | -2 to 2 | 1 | Sets how many octaves they move. At 0 each one moves up or down by one. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="OCTAVE"
 ```
 
@@ -338,7 +338,7 @@ Table: Controls of SLIDE
 | **ACCENT** | 0 to 100 | 25 | Sets how many notes are accented, in percent. |
 
 ```spl alone
-track.select t=1
+track.select track=1
 mangle.add type="SLIDE"
 ```
 
@@ -364,7 +364,7 @@ Table: Controls of VELOCITY
 | **RANDOM** | 0 to 100 | 0 | Varies each note by chance. At 100 the change is up to half its velocity. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="VELOCITY"
 ```
 
@@ -390,7 +390,7 @@ Table: Controls of HUMANIZE
 > **Note:** Notes played live can only be late, since they have not been played before the key is down.
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="HUMANIZE"
 ```
 
@@ -414,7 +414,7 @@ Table: Controls of THIN
 | **KEEP BEATS** | OFF, ON | ON | Keeps every note that falls on a beat. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="THIN"
 ```
 
@@ -439,7 +439,7 @@ Table: Controls of ROLL
 | **DECAY** | 0 to 100 | 30 | Sets how much softer each hit is than the one before, in percent. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="ROLL"
 ```
 
@@ -467,7 +467,7 @@ Table: Controls of ECHO
 > **Note:** An echo from an effect repeats the finished sound. This one repeats the notes, so it can change their pitch.
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="ECHO"
 ```
 
@@ -492,7 +492,7 @@ Table: Controls of DEVELOP
 | **ON BAR** | 1 to 16 | 4 | Sets which bar of the cycle changes. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="DEVELOP"
 ```
 
@@ -517,7 +517,7 @@ Table: Controls of JOIN
 | **VELOCITY** | FIRST, LOUDEST | FIRST | Sets the velocity of the joined note, from the first note or the loudest. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="JOIN"
 ```
 
@@ -543,7 +543,7 @@ Table: Controls of SPLIT
 | **GATE** | 10 to 100 | 80 | Sets the length of each piece, in percent. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle.add type="SPLIT"
 ```
 
@@ -569,7 +569,7 @@ Table: Controls of USER
 | **K4** | 0 to 127 | 64 | Sets the fourth setting, `k4` in the program. |
 
 ```spl alone
-track.select t=2
+track.select track=2
 mangle "FALL AWAY"
   vel = vel * fade(20, index) / 1000
 end

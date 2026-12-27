@@ -137,9 +137,9 @@ const WORDS = {
   },
   '?': w => {
     const id = w[0]; if (!id || !host.has(id)) return err(id ? 'NO COMMAND ' + id : '? COMMAND ARGS: WHAT IT IS, WHAT IT IS NOW, WHETHER IT CAN RUN');
-    const a = fill(id, pairs(w.slice(1))), ar = /** @type {Record<string, string>} */ ((C.get(id) || {}).args || {});
+    const a = fill(id, C.argsIn(id, pairs(w.slice(1)))), ar = /** @type {Record<string, string>} */ ((C.get(id) || {}).args || {});
     const miss = Object.keys(ar).filter(k => a[k] === undefined && !ar[k].endsWith('?') && k !== 'value' && !/^fn/.test(ar[k]));
-    if (miss.length) { out(sig(id)); return err('SAY WHICH: ' + miss.map(k => k + '=').join(' ')); }
+    if (miss.length) { out(sig(id)); return err('SAY WHICH: ' + miss.map(k => C.wordOf(id, k) + '=').join(' ')); }
     let d; try { d = C.describe(id, a); } catch (e) { return err(id + ': ' + /** @type {Error} */ (e).message); }
     out(sig(id)); out(String(d.label || id).toUpperCase() + (d.text != null ? ': ' + d.text : d.on != null ? ': ' + (d.on ? 'ON' : 'OFF') : '') + (d.opts ? ' (' + d.opts.join(', ') + ')' : d.min != null ? ' (' + d.min + ' TO ' + d.max + ')' : ''));
     if (d.tip) out(d.tip);

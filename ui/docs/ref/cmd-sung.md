@@ -31,7 +31,7 @@ Table: Commands on this page
 ## sung.find
 
 ```text
-sung.find [t=WHOLE] [k=WHOLE]
+sung.find [track=WHOLE] [clip=WHOLE]
 ```
 
 Finds the notes in a recording. A new listen replaces the notes and their edits in the part it hears.
@@ -40,8 +40,8 @@ Table: Arguments of sung.find
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 
 Needs: a clip whose recording is here. Changes: the notes of the clip.
 
@@ -54,7 +54,7 @@ See also: [`sung.stop`](cmd-sung.md#sung-stop), [`sung.snap`](cmd-sung.md#sung-s
 ## sung.harmony
 
 ```text
-sung.harmony [t=WHOLE] [k=WHOLE] [by=WHOLE] [name=TEXT]
+sung.harmony [track=WHOLE] [clip=WHOLE] [by=WHOLE] [name=TEXT]
 ```
 
 Copies the clip to a new track and moves its notes by steps of the scale.
@@ -63,8 +63,8 @@ Table: Arguments of sung.harmony
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `by` | whole number | No |  |  | How far, in steps of the scale. 2 is a third above, and less than 0 is below. |
 | `name` | string | No |  |  | The name of the new track. |
 
@@ -77,7 +77,7 @@ See also: [`sung.match`](cmd-sung.md#sung-match).
 ## sung.join
 
 ```text
-sung.join [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT]
+sung.join [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT]
 ```
 
 Joins notes that are beside each other into one.
@@ -86,8 +86,8 @@ Table: Arguments of sung.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: a clip whose notes were found, and a chosen note. Changes: the list of notes.
@@ -99,7 +99,7 @@ See also: [`sung.split`](cmd-sung.md#sung-split).
 ## sung.match
 
 ```text
-sung.match [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] from=WHOLE [octave=TRUE] [was=LIST]
+sung.match [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] from=WHOLE [octave=TRUE] [was=LIST]
 ```
 
 Moves each sung note to the note that another track plays at that time.
@@ -108,8 +108,8 @@ Table: Arguments of sung.match
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `from` | whole number | Yes |  |  | The track to follow, counted from 0. |
 | `octave` | true or false | No |  |  | Goes to the nearest octave of the other note. |
@@ -124,7 +124,7 @@ See also: [`sung.notes`](cmd-sung.md#sung-notes), [`sung.harmony`](cmd-sung.md#s
 ## sung.move
 
 ```text
-sung.move [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [by=NUMBER] [cents=NUMBER] [steps=WHOLE] [to=NUMBER] [snap=TEXT] [was=LIST]
+sung.move [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [by=NUMBER] [cents=NUMBER] [steps=WHOLE] [to=NUMBER] [snap=TEXT] [was=LIST]
 ```
 
 Moves notes up or down, or to a pitch.
@@ -133,8 +133,8 @@ Table: Arguments of sung.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `by` | number | No |  |  | How far, in semitones. Less than 0 is down. |
 | `cents` | number | No |  |  | How far, in cents. |
@@ -152,7 +152,7 @@ See also: [`sung.snap`](cmd-sung.md#sung-snap), [`sung.time`](cmd-sung.md#sung-t
 ## sung.notes
 
 ```text
-sung.notes [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [to=WHOLE] [name=TEXT]
+sung.notes [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [to=WHOLE] [name=TEXT]
 ```
 
 Writes the sung notes as notes of a pattern on another track.
@@ -161,8 +161,8 @@ Table: Arguments of sung.notes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `to` | whole number | No |  |  | The track that gets the notes, counted from 0. Without it, a new one. |
 | `name` | string | No |  |  | The name of the new track. |
@@ -176,7 +176,7 @@ See also: [`sung.match`](cmd-sung.md#sung-match), [`sung.harmony`](cmd-sung.md#s
 ## sung.quantise
 
 ```text
-sung.quantise [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [grid=NUMBER] [amount=NUMBER]
+sung.quantise [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [grid=NUMBER] [amount=NUMBER]
 ```
 
 Moves the starts of notes to the grid.
@@ -185,8 +185,8 @@ Table: Arguments of sung.quantise
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `grid` | number | No |  |  | The grid, in sixteenths. Without it, 2. |
 | `amount` | number | No |  |  | How far to go, in percent. |
@@ -202,7 +202,7 @@ See also: [`sung.time`](cmd-sung.md#sung-time).
 ## sung.remove
 
 ```text
-sung.remove [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT]
+sung.remove [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT]
 ```
 
 Takes notes out of the list. Their sound stays, as it was sung.
@@ -211,8 +211,8 @@ Table: Arguments of sung.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: a clip whose notes were found, and a chosen note. Changes: the list of notes.
@@ -224,7 +224,7 @@ See also: [`sung.find`](cmd-sung.md#sung-find), [`sung.reset`](cmd-sung.md#sung-
 ## sung.reset
 
 ```text
-sung.reset [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT]
+sung.reset [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT]
 ```
 
 Restores the original pitch, timing, loudness and voice settings.
@@ -233,8 +233,8 @@ Table: Arguments of sung.reset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: chosen notes, a list of notes or `notes=all`. Changes: only the chosen notes, or every note the clip plays with `notes=all`.
@@ -248,7 +248,7 @@ See also: [`sung.snap`](cmd-sung.md#sung-snap).
 ## sung.select
 
 ```text
-sung.select [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT]
+sung.select [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT]
 ```
 
 Chooses notes for the commands that follow. An empty list chooses none.
@@ -257,8 +257,8 @@ Table: Arguments of sung.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 
 Needs: a clip whose notes were found.
@@ -270,7 +270,7 @@ See also: [`sung.move`](cmd-sung.md#sung-move), [`sung.set`](cmd-sung.md#sung-se
 ## sung.set
 
 ```text
-sung.set [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [drift=NUMBER] [vib=NUMBER] [bend=NUMBER] [gain=NUMBER] [throat=NUMBER]
+sung.set [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [drift=NUMBER] [vibrato=NUMBER] [bend=NUMBER] [gain=NUMBER] [throat=NUMBER]
 ```
 
 Sets how much of a note's own movement stays, its level and the size of the throat.
@@ -279,11 +279,11 @@ Table: Arguments of sung.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `drift` | number | No |  |  | How much of the slow wander stays, in percent. |
-| `vib` | number | No |  |  | How much of the vibrato stays, in percent. 200 is twice as much. |
+| `vibrato` | number | No |  |  |  |
 | `bend` | number | No |  |  | How much of the slide in from the note before stays, in percent. |
 | `gain` | number | No |  |  | The level, in decibels. |
 | `throat` | number | No |  |  | The size of the throat, in semitones. Less than 0 is a larger one. |
@@ -297,7 +297,7 @@ See also: [`sung.snap`](cmd-sung.md#sung-snap).
 ## sung.snap
 
 ```text
-sung.snap [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [to=TEXT] [key=WHOLE] [scale=TEXT] [amount=NUMBER] [drift=NUMBER] [was=LIST]
+sung.snap [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [to=TEXT] [key=WHOLE] [scale=TEXT] [amount=NUMBER] [drift=NUMBER] [was=LIST]
 ```
 
 Puts notes on the nearest right pitch, all the way or a part of it.
@@ -306,8 +306,8 @@ Table: Arguments of sung.snap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `to` | string | No |  |  | What is right: `key`, `scale` or `semitone`. Without it, the key and the scale of the song. |
 | `key` | whole number | No |  |  | The key, 0 to 11 from C. Without it, the key of the song. |
@@ -325,7 +325,7 @@ See also: [`sung.move`](cmd-sung.md#sung-move), [`sung.reset`](cmd-sung.md#sung-
 ## sung.split
 
 ```text
-sung.split [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [at=NUMBER]
+sung.split [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [at=NUMBER]
 ```
 
 Cuts a note in two. Each part finds its own pitch.
@@ -334,8 +334,8 @@ Table: Arguments of sung.split
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `at` | number | No |  |  | Where to cut, in sixteenths from the start of the song. Without it, the middle. |
 
@@ -348,7 +348,7 @@ See also: [`sung.join`](cmd-sung.md#sung-join).
 ## sung.stop
 
 ```text
-sung.stop [t=WHOLE] [k=WHOLE]
+sung.stop [track=WHOLE] [clip=WHOLE]
 ```
 
 Stops the listening. The clip stays as it was.
@@ -357,8 +357,8 @@ Table: Arguments of sung.stop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 
 This command has no example here. It needs a recording of a voice, and a script in the manual has none.
 
@@ -367,7 +367,7 @@ See also: [`sung.find`](cmd-sung.md#sung-find).
 ## sung.time
 
 ```text
-sung.time [t=WHOLE] [k=WHOLE] [notes=LIST|TEXT] [start=NUMBER] [end=NUMBER] [by=NUMBER] [was=LIST]
+sung.time [track=WHOLE] [clip=WHOLE] [notes=LIST|TEXT] [start=NUMBER] [end=NUMBER] [by=NUMBER] [was=LIST]
 ```
 
 Moves notes in time, or one end of a note.
@@ -376,8 +376,8 @@ Table: Arguments of sung.time
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Without it, the command acts on the selected track. |
-| `k` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 | `notes` | list or string | No |  |  | The notes, as a list of numbers counted from 0, or `all`. Without it, the chosen notes. |
 | `start` | number | No |  |  | Where the note starts, in sixteenths from the start of the song. |
 | `end` | number | No |  |  | Where the note ends, in sixteenths from the start of the song. |

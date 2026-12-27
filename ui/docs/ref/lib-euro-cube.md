@@ -111,7 +111,7 @@ Table: Knobs of cubemix
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let x = cubemix(r, "CUBE MIX")
@@ -210,7 +210,7 @@ Table: Knobs of trackin
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let t = trackin(r, "TRACK IN")
 let osc = oscillator(r, "OSC", 1)
@@ -261,7 +261,7 @@ Table: Knobs of slotsin
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let s = slotsin(r, "SLOTS")
 let f = ladder(r, "LADDER")

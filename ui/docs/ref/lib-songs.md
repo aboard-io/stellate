@@ -170,7 +170,7 @@ Errors: note.add REFUSED when the lines hold no hit.
 
 ```spl alone
 use "songs"
-track.select t=0
+track.select track=0
 beat("MAIN", {K: "x...x...x...x...", S: "....X.......X...", H: "..x...x...x...x."}, 104, 78, 122, true)
 ```
 
@@ -266,8 +266,8 @@ Errors: lane.add REFUSED: A PATTERN HOLDS 32 LANES AT MOST. A name that is not k
 
 ```spl alone
 use "songs"
-track.select t=1
-lane("CUTOFF", range(0, 128, 8))
+track.select track=1
+lane("CUTOFF", 0..128 by 8)
 ```
 
 ```result
@@ -299,7 +299,7 @@ Returns: `none`.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 note.add notes=line([[0, 60, 4], [8, 64, 4]], 96)
 sub(8, 8, 60, 72, 3, [line([[0, 67, 2], [4, 72, 4]], 100)])
 ```
@@ -330,7 +330,7 @@ Returns: `none`.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 fade("LEVEL", ramp(16, 100, 0))
 say song.tracks[2].patterns[0].lanes[0].play
 ```
@@ -395,7 +395,7 @@ Returns: a note for `note.add`.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 note.add notes=[n(0, 60, 4, 96), n(4, 64, 4, 80)]
 ```
 
@@ -426,7 +426,7 @@ Returns: a note with `g: 1`.
 
 ```spl alone
 use "songs"
-track.select t=1
+track.select track=1
 note.add notes=[n(0, 36, 4, 110), slide(4, 48, 2, 96)]
 ```
 
@@ -455,7 +455,7 @@ Returns: a list of notes.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 note.add notes=line([[0, 60, 4], [4, 64, 4], [8, 67, 8]], 96)
 ```
 
@@ -484,8 +484,8 @@ Returns: a list of notes, their steps counted from the start of the pattern.
 
 ```spl alone
 use "songs"
-track.select t=0
-pattern.len value=32
+track.select track=0
+pattern.length value=32
 note.add notes=kit(0, {K: "x...x..."}) + kit(1, {K: "x...x...", S: "............X.XX"})
 ```
 
@@ -515,7 +515,7 @@ Returns: a list of notes.
 use "songs"
 let main = {K: "x...x...x...x...", H: "..x...x...x...x."}
 let turn = {K: "x...x...x...x...", S: "........x.x.XXXX"}
-track.select t=0
+track.select track=0
 pattern("DRUMS", 64, drumbars([main, main, main, turn]))
 ```
 
@@ -546,7 +546,7 @@ Returns: a list of notes.
 
 ```spl alone
 use "songs"
-track.select t=1
+track.select track=1
 pattern("BASS", 32, bassline([36, 41], [[0, 4, 100, 0], [8, 4, 90, 12]]))
 ```
 
@@ -579,7 +579,7 @@ Returns: a list of notes.
 ```spl alone
 use "songs"
 let chords = [[60, 64, 67], [57, 60, 64]]
-track.select t=2
+track.select track=2
 pattern("KEYS", 32, comp(chords, [[0, 2, 90], [6, 2, 70], [10, 4, 80]], 0))
 ```
 
@@ -644,7 +644,7 @@ Errors: note.add REFUSED when there are no notes.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 pattern("THEME", 32, line([[0, 60, 4], [16, 64, 4]], 96))
 ```
 
@@ -654,7 +654,7 @@ song.tracks[2].patterns[0].len: was 16, now 32
 song.tracks[2].patterns[0].notes length: was 0, now 2
 ```
 
-See also: [`line`](lib-room.md#line), [`four`](lib-genres.md#four), [`pattern.len`](cmd-pattern.md#pattern-len).
+See also: [`line`](lib-room.md#line), [`four`](lib-genres.md#four), [`pattern.length`](cmd-pattern.md#pattern-length).
 
 ## sing
 
@@ -675,7 +675,7 @@ Returns: `none`.
 
 ```spl alone
 use "songs"
-track.select t=6
+track.select track=6
 sing(line([[0, 60, 4], [4, 64, 4], [8, 62, 8]], 96), "wea- ther man")
 for note in song.tracks[6].patterns[0].notes
   say note.w
@@ -704,7 +704,7 @@ Returns: `none`.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 note.add notes=[n(0, 60, 16, 96), n(0, 64, 16, 96), n(0, 67, 16, 96)]
 arp()
 ```
@@ -866,7 +866,7 @@ Returns: a list of whole numbers, 127 at most.
 
 ```spl alone
 use "songs"
-track.select t=2
+track.select track=2
 say lane_levels([0, 50, 100], 80)
 fade("LEVEL", lane_levels(ramp(16, 0, 100), song.tracks[2].level))
 ```

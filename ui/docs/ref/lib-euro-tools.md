@@ -352,7 +352,7 @@ Table: Knobs of manytoone
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let s = manytoone(r, "MANY TO ONE")
@@ -408,7 +408,7 @@ Table: Knobs of onetomany
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let s = onetomany(r, "ONE TO MANY")
@@ -461,7 +461,7 @@ Table: Knobs of handdown
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let s = sequencer8(r, "SEQ")
 let h = handdown(r, "HAND DOWN")
@@ -636,7 +636,7 @@ Table: Knobs of ratchet
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let t = ratchet(r, "RATCHET")
 let h = hats(r, "HATS")
@@ -688,7 +688,7 @@ Table: Knobs of divider
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let d = divider(r, "DIVIDER")
 let k = kick(r, "KICK")

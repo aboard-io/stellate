@@ -102,7 +102,7 @@ Table: Parameters of shape_env
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let e = envelope(r, "ENV")
 let osc = oscillator(r, "OSC", 1)
@@ -549,7 +549,7 @@ Table: Knobs of logic
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let c = clocks(r, "CLOCK")
 let l = logic(r, "LOGIC")
@@ -602,7 +602,7 @@ Table: Knobs of follower
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = kick(r, "KICK")
 let f = follower(r, "FOLLOWER")

@@ -70,7 +70,7 @@ Table: Parameters of turn
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("MAIN")
 let c = maincabinet(r)
 plainvoice(c, [c.osc1.saw])
@@ -108,7 +108,7 @@ Returns: (map) The modules by short names: `keys`, `osc1`, `osc2`, `noise`, `rin
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("MAIN")
 let c = maincabinet(r)
 plainvoice(c, [c.osc1.saw, c.osc2.square])
@@ -142,7 +142,7 @@ Table: Parameters of sequencewing
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("MAIN")
 let c = maincabinet(r)
 sequencewing(r, c)
@@ -180,7 +180,7 @@ Table: Parameters of voicewing
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("MAIN")
 let c = maincabinet(r)
 voicewing(r, c)
@@ -218,7 +218,7 @@ Table: Parameters of plainvoice
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("MAIN")
 let c = maincabinet(r)
 plainvoice(c, [c.osc1.saw, c.osc2.pulse])

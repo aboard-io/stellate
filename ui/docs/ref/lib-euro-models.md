@@ -46,7 +46,7 @@ Returns: (map) The jacks `trig`, `force`, `tension`, `damping` and `out`, and `k
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let m = unit(r, "GLASS", "MODEL", 30, 80, 60, "#cfe1ee")
 let g = struck(m, [1, 2.3, 4.2], [1, 0.5, 0.3], [1, 1.5, 2], 0.1, 0)
@@ -344,7 +344,7 @@ Table: Knobs of pipe
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let k = keyed(r, "KEYS")
 let p = pipe(r, "PIPE")

@@ -72,7 +72,7 @@ Table: Commands on this page
 ## env.add
 
 ```text
-env.add where=TEXT k=WHOLE
+env.add where=TEXT operator=WHOLE
 ```
 
 Adds a point after the chosen one, 100 ms later and at the same level.
@@ -82,15 +82,15 @@ Table: Arguments of env.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points, with fewer than 16 of them.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.pick where="op" k=0 i=0
-env.add where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
+env.pick where="op" operator=0 point=0
+env.add where="op" operator=0
 ```
 
 ```result
@@ -103,7 +103,7 @@ See also: [`env.remove`](cmd-modulation.md#env-remove), [`env.point`](cmd-modula
 ## env.beats
 
 ```text
-env.beats where=TEXT k=WHOLE
+env.beats where=TEXT operator=WHOLE
 ```
 
 Puts the times of an envelope's points in the song's beats, or back in milliseconds. At the tempo of the song it sounds the same.
@@ -113,16 +113,16 @@ Table: Arguments of env.beats
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator. |
-| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope with points. Changes: the envelope.
 
 Errors: `env.beats REFUSED` when the envelope has no points.
 
 ```spl alone
-track.select t=2
-env.kind where="op" k=0 kind="LOOP"
-env.beats where="op" k=0
+track.select track=2
+env.kind where="op" operator=0 kind="LOOP"
+env.beats where="op" operator=0
 ```
 
 ```result
@@ -137,7 +137,7 @@ See also: [`env.kind`](cmd-modulation.md#env-kind).
 ## env.invert
 
 ```text
-env.invert where=TEXT k=WHOLE
+env.invert where=TEXT operator=WHOLE
 ```
 
 Turns an envelope upside down, so that it falls where it rose. Used again, it turns it back.
@@ -147,14 +147,14 @@ Table: Arguments of env.invert
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.invert where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
+env.invert where="op" operator=0
 ```
 
 ```result
@@ -166,7 +166,7 @@ See also: [`env.mseg`](cmd-modulation.md#env-mseg), [`mod.amt`](cmd-modulation.m
 ## env.kind
 
 ```text
-env.kind where=TEXT [k=WHOLE] kind=TEXT
+env.kind where=TEXT [operator=WHOLE] kind=TEXT
 ```
 
 Changes an envelope into another kind, as near to its old shape as that kind can be.
@@ -176,7 +176,7 @@ Table: Arguments of env.kind
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, layers |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"layers"` the envelope of every operator that sounds. |
-| `k` | whole number | No |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `operator` | whole number | No |  |  |  |
 | `kind` | string | Yes | ADSR, DAHDSR, AD, CURVE, LOOP, DRAWN |  | The kind: four stages, with a delay and a hold, a hit, bent, going round, or drawn. |
 
 Needs: a sound with that envelope. Changes: the envelope.
@@ -184,8 +184,8 @@ Needs: a sound with that envelope. Changes: the envelope.
 Errors: `env.kind REFUSED` when the kind has no such name, or there is no such envelope.
 
 ```spl alone
-track.select t=2
-env.kind where="op" k=0 kind="LOOP"
+track.select track=2
+env.kind where="op" operator=0 kind="LOOP"
 ```
 
 ```result
@@ -201,7 +201,7 @@ See also: [`env.put`](cmd-modulation.md#env-put), [`env.shape`](cmd-modulation.m
 ## env.le
 
 ```text
-env.le where=TEXT k=WHOLE
+env.le where=TEXT operator=WHOLE
 ```
 
 Makes the chosen point the end of the loop. Used again on the same point, it removes the end.
@@ -211,15 +211,15 @@ Table: Arguments of env.le
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.pick where="op" k=0 i=1
-env.le where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
+env.pick where="op" operator=0 point=1
+env.le where="op" operator=0
 ```
 
 ```result
@@ -231,7 +231,7 @@ See also: [`env.ls`](cmd-modulation.md#env-ls), [`env.loop`](cmd-modulation.md#e
 ## env.loop
 
 ```text
-env.loop where=TEXT k=WHOLE value=NUMBER
+env.loop where=TEXT operator=WHOLE value=NUMBER
 ```
 
 Sets how an envelope repeats between the start and the end of its loop.
@@ -241,15 +241,15 @@ Table: Arguments of env.loop
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 | `value` | string | Yes | NONE, REPEAT, ALTERNATE, HOLD |  | `"NONE"` plays it once. `"REPEAT"` goes from the end to the start again. `"ALTERNATE"` goes back and forth. `"HOLD"` waits at the last point. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.loop where="op" k=0 value="REPEAT"
+track.select track=2
+env.mseg where="op" operator=0
+env.loop where="op" operator=0 value="REPEAT"
 ```
 
 ```result
@@ -261,7 +261,7 @@ See also: [`env.ls`](cmd-modulation.md#env-ls), [`env.le`](cmd-modulation.md#env
 ## env.ls
 
 ```text
-env.ls where=TEXT k=WHOLE
+env.ls where=TEXT operator=WHOLE
 ```
 
 Makes the chosen point the start of the loop. Used again on the same point, it removes the start.
@@ -271,15 +271,15 @@ Table: Arguments of env.ls
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.pick where="op" k=0 i=0
-env.ls where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
+env.pick where="op" operator=0 point=0
+env.ls where="op" operator=0
 ```
 
 ```result
@@ -291,7 +291,7 @@ See also: [`env.le`](cmd-modulation.md#env-le), [`env.loop`](cmd-modulation.md#e
 ## env.mseg
 
 ```text
-env.mseg where=TEXT k=WHOLE
+env.mseg where=TEXT operator=WHOLE
 ```
 
 Turns an envelope into points that you can move, with a curve between them and a loop. Used again, it goes back to attack, decay, sustain and release.
@@ -301,11 +301,11 @@ Table: Arguments of env.mseg
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
 ```
 
 ```result
@@ -318,7 +318,7 @@ See also: [`env.point`](cmd-modulation.md#env-point), [`env.add`](cmd-modulation
 ## env.pick
 
 ```text
-env.pick where=TEXT k=WHOLE i=WHOLE
+env.pick where=TEXT operator=WHOLE point=WHOLE
 ```
 
 Chooses the point that the other point commands act on.
@@ -328,15 +328,15 @@ Table: Arguments of env.pick
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
-| `i` | whole number | Yes |  |  | The point, counted from 0. |
+| `operator` | whole number | Yes |  |  |  |
+| `point` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.pick where="op" k=0 i=0
+track.select track=2
+env.mseg where="op" operator=0
+env.pick where="op" operator=0 point=0
 ```
 
 The song does not change.
@@ -346,7 +346,7 @@ See also: [`env.point`](cmd-modulation.md#env-point), [`env.add`](cmd-modulation
 ## env.point
 
 ```text
-env.point where=TEXT k=WHOLE i=WHOLE key=TEXT value=NUMBER
+env.point where=TEXT operator=WHOLE point=WHOLE key=TEXT value=NUMBER
 ```
 
 Changes one point of an envelope.
@@ -356,17 +356,17 @@ Table: Arguments of env.point
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
-| `i` | whole number | Yes |  |  | The point, counted from 0. |
+| `operator` | whole number | Yes |  |  |  |
+| `point` | whole number | Yes |  |  |  |
 | `key` | string | Yes |  |  | `"t"` for the time to reach the point, `"l"` for its level, `"c"` for the curve on the way to it. |
 | `value` | number | Yes | 0 to 30000 for `"t"`, 0 to 100 for `"l"`, -100 to 100 for `"c"` |  | The time in milliseconds, or the level or the curve in percent. A curve of 0 is a straight line. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.point where="op" k=0 i=1 key="l" value=40
+track.select track=2
+env.mseg where="op" operator=0
+env.point where="op" operator=0 point=1 key="l" value=40
 ```
 
 ```result
@@ -378,7 +378,7 @@ See also: [`env.pick`](cmd-modulation.md#env-pick), [`env.add`](cmd-modulation.m
 ## env.put
 
 ```text
-env.put where=TEXT k=WHOLE env=MAP
+env.put where=TEXT operator=WHOLE envelope=MAP
 ```
 
 Sets an envelope whole: its times, or its points.
@@ -388,16 +388,16 @@ Table: Arguments of env.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
-| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
-| `env` | map | Yes |  |  | The envelope: a map with `a`, `d`, `s` and `r`, the times in milliseconds, or its points. What it does not give stays. |
+| `operator` | whole number | Yes |  |  |  |
+| `envelope` | map | Yes |  |  |  |
 
 Needs: a sound with that envelope. Changes: the envelope.
 
 Errors: `env.put REFUSED` when `where` is not one of the three, or there is no such operator.
 
 ```spl alone
-track.select t=2
-env.put where="menv" k=0 env={a: 20, d: 400}
+track.select track=2
+env.put where="menv" operator=0 envelope={a: 20, d: 400}
 say song.tracks[2].patch.menv
 ```
 
@@ -410,7 +410,7 @@ See also: [`env.shape`](cmd-modulation.md#env-shape).
 ## env.remove
 
 ```text
-env.remove where=TEXT k=WHOLE
+env.remove where=TEXT operator=WHOLE
 ```
 
 Removes the chosen point.
@@ -420,15 +420,15 @@ Table: Arguments of env.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points, with 2 of them or more.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.pick where="op" k=0 i=0
-env.remove where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
+env.pick where="op" operator=0 point=0
+env.remove where="op" operator=0
 ```
 
 ```result
@@ -441,7 +441,7 @@ See also: [`env.add`](cmd-modulation.md#env-add), [`env.pick`](cmd-modulation.md
 ## env.shape
 
 ```text
-env.shape where=TEXT k=WHOLE [shape=TEXT]
+env.shape where=TEXT operator=WHOLE [shape=TEXT]
 ```
 
 Draws an envelope as one of the ready shapes. Without a shape, it goes back to the times a, d, s and r.
@@ -451,7 +451,7 @@ Table: Arguments of env.shape
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
-| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `operator` | whole number | Yes |  |  |  |
 | `shape` | string | No | pluck, swell, tail30, pulse, bounce, clap, reverse, sway, duck, stair |  | A ready shape: `"pluck"`, `"swell"`, `"tail30"`, `"pulse"`, `"bounce"`, `"clap"`, `"reverse"`, `"sway"`, `"duck"` or `"stair"`. |
 
 Needs: a sound with that envelope. Changes: the envelope.
@@ -459,8 +459,8 @@ Needs: a sound with that envelope. Changes: the envelope.
 Errors: `env.shape REFUSED` when the shape has no such name, or there is no such operator.
 
 ```spl alone
-track.select t=2
-env.shape where="op" k=0 shape="pluck"
+track.select track=2
+env.shape where="op" operator=0 shape="pluck"
 ```
 
 ```result
@@ -476,7 +476,7 @@ See also: [`env.put`](cmd-modulation.md#env-put).
 ## env.sus
 
 ```text
-env.sus where=TEXT k=WHOLE
+env.sus where=TEXT operator=WHOLE
 ```
 
 Makes the chosen point the one where the envelope waits while the key is down. Used again on the same point, it removes the wait.
@@ -486,15 +486,15 @@ Table: Arguments of env.sus
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
-| `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an envelope that `env.mseg` turned into points.
 
 ```spl alone
-track.select t=2
-env.mseg where="op" k=0
-env.pick where="op" k=0 i=0
-env.sus where="op" k=0
+track.select track=2
+env.mseg where="op" operator=0
+env.pick where="op" operator=0 point=0
+env.sus where="op" operator=0
 ```
 
 ```result
@@ -506,7 +506,7 @@ See also: [`env.loop`](cmd-modulation.md#env-loop), [`env.pick`](cmd-modulation.
 ## env.value
 
 ```text
-env.value k=WHOLE key=TEXT where=TEXT value=NUMBER
+env.value operator=WHOLE key=TEXT where=TEXT value=NUMBER
 ```
 
 Sets one of the four values of an envelope: attack, decay, sustain or release.
@@ -515,14 +515,14 @@ Table: Arguments of env.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator for `"op"` and `"morph"`: 0 for A to 3 for D. With `"menv"`, give 0. |
+| `operator` | whole number | Yes |  |  |  |
 | `key` | string | Yes |  |  | `"a"` for the attack, `"d"` for the decay, `"s"` for the sustain level, `"r"` for the release. |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, `"menv"` for the MOD ENV, or `"morph"` for the envelope that moves a TABLE operator through its set. |
 | `value` | number | Yes | 0 to 10000 for `"a"`, 1 to 10000 for `"d"` and `"r"`, 0 to 100 for `"s"` |  | The time in milliseconds, or the level in percent for `"s"`. |
 
 ```spl alone
-track.select t=2
-env.value where="op" k=0 key="a" value=250
+track.select track=2
+env.value where="op" operator=0 key="a" value=250
 ```
 
 ```result
@@ -534,7 +534,7 @@ See also: [`env.mseg`](cmd-modulation.md#env-mseg), [`op.value`](cmd-op.md#op-va
 ## filter.lay
 
 ```text
-filter.lay i=WHOLE
+filter.lay path=WHOLE
 ```
 
 Makes the filter follow a path of the song's library: X moves the cutoff, Y the resonance and Z the envelope amount.
@@ -543,14 +543,14 @@ Table: Arguments of filter.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The path in the library, counted from 0. |
+| `path` | whole number | Yes |  |  |  |
 
 Needs: a path in the library, and fewer than 4 paths on the sound.
 
 ```spl alone
-track.select t=2
+track.select track=2
 paths.new name="RISE"
-filter.lay i=0
+filter.lay path=0
 ```
 
 ```result
@@ -581,7 +581,7 @@ Table: Arguments of filter.record
 Needs: fewer than 4 paths on the sound. Changes: the filter's three values, the paths of the sound, the song's library of paths, and three routes.
 
 ```spl alone
-track.select t=2
+track.select track=2
 filter.record places=[{x: 40, y: 20, z: 64, t: 0}, {x: 100, y: 60, z: 64, t: 1000}, {x: 40, y: 20, z: 64, t: 2000}]
 ```
 
@@ -598,7 +598,7 @@ See also: [`filter.wander`](cmd-modulation.md#filter-wander), [`filter.lay`](cmd
 ## filter.type
 
 ```text
-filter.type value=WHOLE [which=WHOLE] [cut=NUMBER] [res=NUMBER] [shape=NUMBER]
+filter.type value=WHOLE [which=WHOLE] [cutoff=NUMBER] [resonance=NUMBER] [shape=NUMBER]
 ```
 
 Chooses the type of a filter. The cutoff, the resonance and SHAPE go where that type is heard, when they are not there already.
@@ -609,8 +609,8 @@ Table: Arguments of filter.type
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes | 0 to 40 |  | The type, by its number in the list of filters. 0 is OFF. |
 | `which` | whole number | No | 1, 2 |  | 1 is the filter of the sound, and 2 its second filter. Without it, 1. |
-| `cut` | number | No | 0 to 127 |  | The cutoff to give it. |
-| `res` | number | No | 0 to 127 |  | The resonance to give it. |
+| `cutoff` | number | No |  |  |  |
+| `resonance` | number | No |  |  |  |
 | `shape` | number | No | 0 to 127 |  | The SHAPE to give it. |
 
 Needs: a track that is not AUDIO. Changes: the filter of the sound.
@@ -618,8 +618,8 @@ Needs: a track that is not AUDIO. Changes: the filter of the sound.
 Errors: `filter.type REFUSED` when there is no such type.
 
 ```spl alone
-track.select t=2
-filter.type value=3 cut=70 res=60
+track.select track=2
+filter.type value=3 cutoff=70 resonance=60
 ```
 
 ```result
@@ -647,7 +647,7 @@ Table: Arguments of filter.wander
 Needs: fewer than 4 paths on the sound. Changes: the filter's three values, the paths of the sound, the song's library of paths, and three routes.
 
 ```spl alone
-track.select t=2
+track.select track=2
 filter.wander seed=7
 ```
 
@@ -664,7 +664,7 @@ See also: [`filter.record`](cmd-modulation.md#filter-record), [`cube.wander`](cm
 ## lfo.delay
 
 ```text
-lfo.delay k=WHOLE value=NUMBER
+lfo.delay lfo=WHOLE value=NUMBER
 ```
 
 Sets how long an LFO takes to come in after a note starts.
@@ -673,13 +673,13 @@ Table: Arguments of lfo.delay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 5000 ms |  | The time until the LFO is at its full depth. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="PITCH" amt=5
-lfo.delay k=0 value=600
+track.select track=2
+mod.wire source="LFO 1" target="PITCH" amount=5
+lfo.delay lfo=0 value=600
 ```
 
 ```result
@@ -691,7 +691,7 @@ See also: [`lfo.depth`](cmd-modulation.md#lfo-depth), [`lfo.retrig`](cmd-modulat
 ## lfo.depth
 
 ```text
-lfo.depth k=WHOLE value=NUMBER
+lfo.depth lfo=WHOLE value=NUMBER
 ```
 
 Sets how much of an LFO reaches all of its routes.
@@ -700,13 +700,13 @@ Table: Arguments of lfo.depth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 % |  | The amount. 100 is all of it. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-lfo.depth k=0 value=50
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+lfo.depth lfo=0 value=50
 ```
 
 ```result
@@ -718,7 +718,7 @@ See also: [`mod.amt`](cmd-modulation.md#mod-amt), [`lfo.delay`](cmd-modulation.m
 ## lfo.glide
 
 ```text
-lfo.glide k=WHOLE value=NUMBER
+lfo.glide lfo=WHOLE value=NUMBER
 ```
 
 Sets how much of each step an LFO spends on the way from the last one.
@@ -727,15 +727,15 @@ Table: Arguments of lfo.glide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 100 % |  | The part of the step. 0 jumps, and 100 glides for the whole step. |
 
 Needs: an LFO on DRAWN (11) or GLIDE S&H (12).
 
 ```spl alone
-track.select t=2
-lfo.shape k=0 value=12
-lfo.glide k=0 value=60
+track.select track=2
+lfo.shape lfo=0 value=12
+lfo.glide lfo=0 value=60
 ```
 
 ```result
@@ -747,7 +747,7 @@ See also: [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.shape`](cmd-modulation
 ## lfo.phase
 
 ```text
-lfo.phase k=WHOLE value=NUMBER
+lfo.phase lfo=WHOLE value=NUMBER
 ```
 
 Where in its turn the LFO starts, in degrees.
@@ -756,7 +756,7 @@ Table: Arguments of lfo.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 360 |  |  |
 
 See also: [`lfo.depth`](cmd-modulation.md#lfo-depth), [`lfo.glide`](cmd-modulation.md#lfo-glide), [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd).
@@ -764,7 +764,7 @@ See also: [`lfo.depth`](cmd-modulation.md#lfo-depth), [`lfo.glide`](cmd-modulati
 ## lfo.point
 
 ```text
-lfo.point k=WHOLE i=WHOLE [at=NUMBER] [level=NUMBER] [bend=NUMBER]
+lfo.point lfo=WHOLE step=WHOLE [at=NUMBER] [level=NUMBER] [bend=NUMBER]
 ```
 
 Move a point of the shape, or bend the line that leads to it: at is its place in the turn, 0 to 1000.
@@ -773,8 +773,8 @@ Table: Arguments of lfo.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  |  |
 | `at` | number | No |  |  |  |
 | `level` | number | No |  |  |  |
 | `bend` | number | No |  |  |  |
@@ -784,7 +784,7 @@ See also: [`lfo.glide`](cmd-modulation.md#lfo-glide), [`lfo.phase`](cmd-modulati
 ## lfo.pointAdd
 
 ```text
-lfo.pointAdd k=WHOLE at=NUMBER [level=NUMBER]
+lfo.pointAdd lfo=WHOLE at=NUMBER [level=NUMBER]
 ```
 
 Put a point on the shape, at a place in the turn, 0 to 1000.
@@ -793,7 +793,7 @@ Table: Arguments of lfo.pointAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `at` | number | Yes |  |  |  |
 | `level` | number | No |  |  |  |
 
@@ -802,7 +802,7 @@ See also: [`lfo.phase`](cmd-modulation.md#lfo-phase), [`lfo.point`](cmd-modulati
 ## lfo.pointRemove
 
 ```text
-lfo.pointRemove k=WHOLE i=WHOLE
+lfo.pointRemove lfo=WHOLE step=WHOLE
 ```
 
 Take a point off the shape.
@@ -811,15 +811,15 @@ Table: Arguments of lfo.pointRemove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  |  |
 
 See also: [`lfo.point`](cmd-modulation.md#lfo-point), [`lfo.pointAdd`](cmd-modulation.md#lfo-pointadd), [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy).
 
 ## lfo.pos
 
 ```text
-lfo.pos k=WHOLE value=NUMBER
+lfo.pos lfo=WHOLE value=NUMBER
 ```
 
 Moves an LFO through its set of shapes. Between two shapes it plays a blend of both.
@@ -828,14 +828,14 @@ Table: Arguments of lfo.pos
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 127 |  | The place in the set, where 0 is the first shape. |
 
 Needs: an LFO on a set of shapes. DRAWN and the random shapes have no place in one.
 
 ```spl alone
-track.select t=2
-lfo.pos k=0 value=30
+track.select track=2
+lfo.pos lfo=0 value=30
 ```
 
 ```result
@@ -848,7 +848,7 @@ See also: [`lfo.posY`](cmd-modulation.md#lfo-posy), [`lfo.table`](cmd-modulation
 ## lfo.posY
 
 ```text
-lfo.posY k=WHOLE value=NUMBER
+lfo.posY lfo=WHOLE value=NUMBER
 ```
 
 Moves an LFO along the second side of its set.
@@ -857,15 +857,15 @@ Table: Arguments of lfo.posY
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 127 |  | The place along the Y axis. |
 
 Needs: an LFO on a set that has a second side, such as a cube.
 
 ```spl alone
-track.select t=2
-lfo.table k=0 value="ANALOG CUBE"
-lfo.posY k=0 value=64
+track.select track=2
+lfo.table lfo=0 value="ANALOG CUBE"
+lfo.posY lfo=0 value=64
 ```
 
 ```result
@@ -877,7 +877,7 @@ See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.table`](cmd-modulation.m
 ## lfo.posZ
 
 ```text
-lfo.posZ k=WHOLE value=NUMBER
+lfo.posZ lfo=WHOLE value=NUMBER
 ```
 
 Where the LFO stands along its set's third side, for a set that has one.
@@ -886,7 +886,7 @@ Table: Arguments of lfo.posZ
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 127 |  |  |
 
 See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy), [`lfo.put`](cmd-modulation.md#lfo-put), [`lfo.rate`](cmd-modulation.md#lfo-rate).
@@ -894,7 +894,7 @@ See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md
 ## lfo.put
 
 ```text
-lfo.put k=WHOLE lfo=MAP
+lfo.put lfo=WHOLE settings=MAP
 ```
 
 Sets several settings of an LFO at once. What it does not give stays.
@@ -903,8 +903,8 @@ Table: Arguments of lfo.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 3 |  | The LFO, counted from 0: 0 is LFO 1. |
-| `lfo` | map | Yes |  |  | The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others. |
+| `lfo` | whole number | Yes |  |  | The settings, by name: `shape`, `rate`, `depth`, `delay`, `div`, `glide` and others. |
+| `settings` | map | Yes |  |  |  |
 
 Needs: a track that is not AUDIO. Changes: the LFO of the sound.
 
@@ -913,8 +913,8 @@ Errors: `lfo.put REFUSED` when `k` is not 0 to 3, or the track is AUDIO.
 > **Note:** An LFO is heard only when a route uses it.
 
 ```spl alone
-track.select t=2
-lfo.put k=0 lfo={shape: 1, rate: 40}
+track.select track=2
+lfo.put lfo=0 settings={shape: 1, rate: 40}
 say song.tracks[2].patch.lfo[0].rate
 ```
 
@@ -927,7 +927,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire).
 ## lfo.rate
 
 ```text
-lfo.rate k=WHOLE value=NUMBER
+lfo.rate lfo=WHOLE value=NUMBER
 ```
 
 Sets the speed of a free LFO.
@@ -936,15 +936,15 @@ Table: Arguments of lfo.rate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | -64 to 127 |  | The speed on a scale from about 0.02 Hz at the bottom to about 80 Hz at the top. |
 
 > **Note:** It has no effect while `lfo.sync` gives the LFO a note length.
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-lfo.rate k=0 value=70
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+lfo.rate lfo=0 value=70
 ```
 
 ```result
@@ -956,7 +956,7 @@ See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.shape`](cmd-modulation
 ## lfo.record
 
 ```text
-lfo.record k=WHOLE places=LIST [name=TEXT]
+lfo.record lfo=WHOLE places=LIST [name=TEXT]
 ```
 
 Keeps a movement of an LFO's place in its set as a path that loops. The page uses it when you record a drag.
@@ -965,15 +965,15 @@ Table: Arguments of lfo.record
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `places` | list | Yes |  |  | The movement: a list of 2 or more maps with `x`, `y` and `z` from 0 to 127, and `t`, the time in milliseconds. |
 | `name` | string | No |  |  | The name of the new path in the song's library. Without it, the program chooses one. |
 
 Needs: fewer than 4 paths on the sound.
 
 ```spl alone
-track.select t=2
-lfo.record k=0 places=[{x: 0, t: 0}, {x: 100, t: 600}, {x: 30, t: 1200}]
+track.select track=2
+lfo.record lfo=0 places=[{x: 0, t: 0}, {x: 100, t: 600}, {x: 30, t: 1200}]
 ```
 
 ```result
@@ -989,7 +989,7 @@ See also: [`lfo.wander`](cmd-modulation.md#lfo-wander), [`filter.record`](cmd-mo
 ## lfo.retrig
 
 ```text
-lfo.retrig k=WHOLE
+lfo.retrig lfo=WHOLE
 ```
 
 Chooses whether an LFO starts its cycle again with each note. The command switches between the two, and a new sound has it on.
@@ -998,11 +998,11 @@ Table: Arguments of lfo.retrig
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
-lfo.retrig k=0
+track.select track=2
+lfo.retrig lfo=0
 ```
 
 ```result
@@ -1014,7 +1014,7 @@ See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.uni`](cmd-modulation.m
 ## lfo.runs
 
 ```text
-lfo.runs k=WHOLE how=TEXT
+lfo.runs lfo=WHOLE how=TEXT
 ```
 
 Whether the LFO starts with each note, turns once, runs free, or is one for all the notes.
@@ -1023,7 +1023,7 @@ Table: Arguments of lfo.runs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `how` | string | Yes |  |  |  |
 
 See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`lfo.retrig`](cmd-modulation.md#lfo-retrig), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.skew`](cmd-modulation.md#lfo-skew).
@@ -1031,7 +1031,7 @@ See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`lfo.retrig`](cmd-modul
 ## lfo.shape
 
 ```text
-lfo.shape k=WHOLE value=NUMBER
+lfo.shape lfo=WHOLE value=NUMBER
 ```
 
 Chooses the shape of an LFO.
@@ -1040,13 +1040,13 @@ Table: Arguments of lfo.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. 0 is LFO 1. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 13 |  | 0 SINE, 1 TRIANGLE, 2 SAW UP, 3 SAW DOWN, 4 SQUARE, 5 PULSE, 6 SAMPLE & HOLD, 7 SMOOTH RANDOM, 8 STEPS, 9 BOUNCE, 10 EXPO RISE, 11 DRAWN, 12 GLIDE S&H, 13 CUBE. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-lfo.shape k=0 value=4
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+lfo.shape lfo=0 value=4
 ```
 
 ```result
@@ -1059,7 +1059,7 @@ See also: [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.
 ## lfo.skew
 
 ```text
-lfo.skew k=WHOLE value=NUMBER
+lfo.skew lfo=WHOLE value=NUMBER
 ```
 
 The middle of the turn, earlier or later. A square's width.
@@ -1068,7 +1068,7 @@ Table: Arguments of lfo.skew
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | -100 to 100 |  |  |
 
 See also: [`lfo.runs`](cmd-modulation.md#lfo-runs), [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.steps`](cmd-modulation.md#lfo-steps).
@@ -1076,7 +1076,7 @@ See also: [`lfo.runs`](cmd-modulation.md#lfo-runs), [`lfo.shape`](cmd-modulation
 ## lfo.step
 
 ```text
-lfo.step i=WHOLE k=WHOLE value=WHOLE
+lfo.step step=WHOLE lfo=WHOLE value=WHOLE
 ```
 
 Sets the level of one step of a drawn LFO. An LFO on another shape becomes DRAWN.
@@ -1085,14 +1085,14 @@ Table: Arguments of lfo.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes | 0 to 15, or to 31 with 32 steps |  | The step, counted from 0. |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `step` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes | -100 to 100 |  | The level. |
 
 ```spl alone
-track.select t=2
-lfo.step k=0 i=4 value=100
-lfo.step k=0 i=12 value=-60
+track.select track=2
+lfo.step lfo=0 step=4 value=100
+lfo.step lfo=0 step=12 value=-60
 ```
 
 ```result
@@ -1104,7 +1104,7 @@ See also: [`lfo.steps`](cmd-modulation.md#lfo-steps), [`lfo.glide`](cmd-modulati
 ## lfo.steps
 
 ```text
-lfo.steps k=WHOLE n=WHOLE
+lfo.steps lfo=WHOLE steps=WHOLE
 ```
 
 Sets how many steps a drawn LFO has. The steps drawn already are stretched to fit.
@@ -1113,12 +1113,12 @@ Table: Arguments of lfo.steps
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
-| `n` | whole number | Yes | 16 or 32 |  | 16 or 32. |
+| `lfo` | whole number | Yes |  |  |  |
+| `steps` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
-lfo.steps k=0 n=32
+track.select track=2
+lfo.steps lfo=0 steps=32
 ```
 
 ```result
@@ -1131,7 +1131,7 @@ See also: [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.shape`](cmd-modulation
 ## lfo.sync
 
 ```text
-lfo.sync k=WHOLE value=NUMBER
+lfo.sync lfo=WHOLE value=NUMBER
 ```
 
 Ties the length of an LFO's cycle to the tempo, or leaves it free.
@@ -1140,7 +1140,7 @@ Table: Arguments of lfo.sync
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 20 |  | 0 FREE. From 1 the lengths grow: 1 is 1/32, 3 is 1/16, 6 is 1/8, 9 is 1/4, 12 is 1/2 and 14 is a bar. 15 to 20 are 2, 3, 4, 8, 16 and 32 bars. |
 
 > **Note:** The numbers between are the triplets and the dotted notes. The triplets are 2 for 1/16T, 5 for 1/8T, 8 for 1/4T and 11 for 1/2T.
@@ -1148,9 +1148,9 @@ Table: Arguments of lfo.sync
 > **Note:** The dotted notes are 4 for 1/16, 7 for 1/8, 10 for 1/4 and 13 for 1/2.
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-lfo.sync k=0 value=9
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+lfo.sync lfo=0 value=9
 ```
 
 ```result
@@ -1162,7 +1162,7 @@ See also: [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.retrig`](cmd-modulatio
 ## lfo.table
 
 ```text
-lfo.table k=WHOLE value=NUMBER
+lfo.table lfo=WHOLE value=NUMBER
 ```
 
 Chooses the wavetable set that an LFO reads its shape from. The shape becomes CUBE for every set but LFO SHAPES.
@@ -1171,12 +1171,12 @@ Table: Arguments of lfo.table
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | a set in the list |  | The place of the set in the list of [wavetable sets](ref-wavetables.md), counted from 0, or its name in quotes. |
 
 ```spl alone
-track.select t=2
-lfo.table k=0 value="ANALOG CUBE"
+track.select track=2
+lfo.table lfo=0 value="ANALOG CUBE"
 ```
 
 ```result
@@ -1189,7 +1189,7 @@ See also: [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.shape`](cmd-modulation.m
 ## lfo.uni
 
 ```text
-lfo.uni k=WHOLE
+lfo.uni lfo=WHOLE
 ```
 
 Switches an LFO between two ranges: from -1 to 1 around the value, or from 0 to 1 on one side of it.
@@ -1198,11 +1198,11 @@ Table: Arguments of lfo.uni
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 
 ```spl alone
-track.select t=2
-lfo.uni k=0
+track.select track=2
+lfo.uni lfo=0
 ```
 
 ```result
@@ -1214,7 +1214,7 @@ See also: [`mod.amt`](cmd-modulation.md#mod-amt), [`lfo.depth`](cmd-modulation.m
 ## lfo.wait
 
 ```text
-lfo.wait k=WHOLE value=NUMBER
+lfo.wait lfo=WHOLE value=NUMBER
 ```
 
 How long after the note the LFO begins.
@@ -1223,7 +1223,7 @@ Table: Arguments of lfo.wait
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `lfo` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 5000 |  |  |
 
 See also: [`lfo.table`](cmd-modulation.md#lfo-table), [`lfo.uni`](cmd-modulation.md#lfo-uni), [`lfo.wander`](cmd-modulation.md#lfo-wander).
@@ -1231,7 +1231,7 @@ See also: [`lfo.table`](cmd-modulation.md#lfo-table), [`lfo.uni`](cmd-modulation
 ## lfo.wander
 
 ```text
-lfo.wander k=WHOLE [seed=WHOLE]
+lfo.wander lfo=WHOLE [seed=WHOLE]
 ```
 
 Makes a path that wanders slowly around an LFO's place in its set, and routes it to the LFO's shape.
@@ -1240,14 +1240,14 @@ Table: Arguments of lfo.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The LFO, 0 to 3. |
+| `lfo` | whole number | Yes |  |  |  |
 | `seed` | whole number | No |  |  | A number that chooses the path. The same number gives the same path. Without it, the time chooses. |
 
 Needs: fewer than 4 paths on the sound. Changes: the paths of the sound, the song's library of paths, and one or more routes.
 
 ```spl alone
-track.select t=2
-lfo.wander k=0 seed=7
+track.select track=2
+lfo.wander lfo=0 seed=7
 ```
 
 ```result
@@ -1263,7 +1263,7 @@ See also: [`lfo.record`](cmd-modulation.md#lfo-record), [`filter.wander`](cmd-mo
 ## mod.add
 
 ```text
-mod.add g=WHOLE
+mod.add group=WHOLE
 ```
 
 Adds a route from LFO 1 to the first destination of a group, with an amount of 0.
@@ -1272,19 +1272,18 @@ Table: Arguments of mod.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `g` | whole number | Yes |  |  | The group of destinations, counted from 0, in the order of [the list of destinations](ref-destinations.md). |
+| `group` | whole number | Yes |  |  |  |
 
 Needs: a free route.
 
 ```spl alone
-track.select t=2
-mod.add g=6
+track.select track=2
+mod.add group=6
 ```
 
 ```result
 song.tracks[2].patch.mod[0].src: was 0, now 2
 song.tracks[2].patch.mod[0].dst: was "OFF", now "PATCH LEVEL"
-song.tracks[2].patch.mod[0].via: removed
 ```
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.group`](cmd-modulation.md#mod-group), [`mod.amt`](cmd-modulation.md#mod-amt).
@@ -1292,7 +1291,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.group`](cmd-modulation
 ## mod.amt
 
 ```text
-mod.amt k=WHOLE value=NUMBER
+mod.amt route=WHOLE value=NUMBER
 ```
 
 Sets how far a route moves its destination.
@@ -1301,13 +1300,13 @@ Table: Arguments of mod.amt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The route, counted from 0. |
+| `route` | whole number | Yes |  |  |  |
 | `value` | number | Yes | -100 to 100 |  | The amount. Less than 0 moves the destination the other way. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-mod.amt k=0 value=-30
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+mod.amt route=0 value=-30
 ```
 
 ```result
@@ -1319,7 +1318,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lfo.depth`](cmd-modulation
 ## mod.dst
 
 ```text
-mod.dst k=WHOLE value=TEXT
+mod.dst route=WHOLE value=TEXT
 ```
 
 Sets the destination of a route.
@@ -1328,13 +1327,13 @@ Table: Arguments of mod.dst
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The route, counted from 0. |
+| `route` | whole number | Yes |  |  |  |
 | `value` | string | Yes |  |  | The name of the destination, such as `"RESONANCE"`. [Modulation destinations](ref-destinations.md) lists them. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-mod.dst k=0 value="RESONANCE"
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+mod.dst route=0 value="RESONANCE"
 ```
 
 ```result
@@ -1346,7 +1345,7 @@ See also: [`mod.src`](cmd-modulation.md#mod-src), [`mod.group`](cmd-modulation.m
 ## mod.group
 
 ```text
-mod.group k=WHOLE value=WHOLE
+mod.group route=WHOLE value=WHOLE
 ```
 
 Sets the destination of a route to the first one of a group.
@@ -1355,13 +1354,13 @@ Table: Arguments of mod.group
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The route, counted from 0. |
+| `route` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes | a group in the list |  | The group, counted from 0, in the order of [the list of destinations](ref-destinations.md). |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-mod.group k=0 value=6
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+mod.group route=0 value=6
 ```
 
 ```result
@@ -1379,8 +1378,8 @@ mod.init
 Resets the four LFOs, the MOD ENV and all the routes of the sound. The operators and the filter stay as they are.
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
 mod.init
 ```
 
@@ -1395,7 +1394,7 @@ See also: [`mod.remove`](cmd-modulation.md#mod-remove), [`sound.init`](cmd-sound
 ## mod.modulate
 
 ```text
-mod.modulate dst=TEXT t=WHOLE [src=WHOLE] [stay=TRUE]
+mod.modulate target=TEXT track=WHOLE [source=WHOLE] [stay=TRUE]
 ```
 
 Adds a route from an LFO to a destination. The amount is 25, or 10 cents for a pitch.
@@ -1404,22 +1403,21 @@ Table: Arguments of mod.modulate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dst` | string | Yes |  |  | The destination, by its name, such as `"CUTOFF"`. |
-| `t` | whole number | Yes |  |  | The track, counted from 0. The command selects it. |
-| `src` | whole number | No |  |  | The source, by its number. Without it, the first LFO that no route uses. |
+| `target` | string | Yes |  |  |  |
+| `track` | whole number | Yes |  |  |  |
+| `source` | whole number | No |  |  |  |
 | `stay` | true or false | No |  |  | `true` stays on the page shown. |
 
 Needs: a free route.
 
 ```spl alone
-mod.modulate dst="CUTOFF" t=2
+mod.modulate target="CUTOFF" track=2
 ```
 
 ```result
 song.tracks[2].patch.mod[0].src: was 0, now 2
 song.tracks[2].patch.mod[0].dst: was "OFF", now "CUTOFF"
 song.tracks[2].patch.mod[0].amt: was 0, now 25
-song.tracks[2].patch.mod[0].via: removed
 ```
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.amt`](cmd-modulation.md#mod-amt).
@@ -1427,7 +1425,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.amt`](cmd-modulation.m
 ## mod.remove
 
 ```text
-mod.remove k=WHOLE
+mod.remove route=WHOLE
 ```
 
 Removes a route. The other routes keep their numbers.
@@ -1436,18 +1434,17 @@ Table: Arguments of mod.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The route, counted from 0. |
+| `route` | whole number | Yes |  |  |  |
 
 Needs: a route that has a destination.
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-mod.remove k=0
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+mod.remove route=0
 ```
 
 ```result
-song.tracks[2].patch.mod[0].via: removed
 song.tracks[2].patch.mod[0].src: was 2, now 0
 song.tracks[2].patch.mod[0].dst: was "CUTOFF", now "OFF"
 song.tracks[2].patch.mod[0].amt: was 40, now 0
@@ -1458,7 +1455,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.init`](cmd-modulation.
 ## mod.src
 
 ```text
-mod.src k=WHOLE value=NUMBER
+mod.src route=WHOLE value=NUMBER
 ```
 
 Sets the source of a route.
@@ -1467,13 +1464,13 @@ Table: Arguments of mod.src
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The route, counted from 0. |
+| `route` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 29 |  | 0 OFF, 1 MOD ENV, 2 LFO 1, 3 LFO 2, 4 GLOBAL LFO, 5 VELOCITY, 6 KEY, 7 MOD WHEEL, 8 RANDOM, 9 AMP ENV, 10 LANE, 11 SINGER, 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE. 16 to 27 are the X, Y and Z of paths 1 to 4. 28 is SLIDE, where a finger is along its key. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
-mod.src k=0 value=1
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
+mod.src route=0 value=1
 ```
 
 ```result
@@ -1485,7 +1482,7 @@ See also: [`mod.dst`](cmd-modulation.md#mod-dst), [`mod.via`](cmd-modulation.md#
 ## mod.sweep
 
 ```text
-mod.sweep k=WHOLE
+mod.sweep operator=WHOLE
 ```
 
 Makes an operator move through its cube by itself, each side at a slow rate of its own. Used again, it takes the routes away.
@@ -1494,15 +1491,15 @@ Table: Arguments of mod.sweep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. |
+| `operator` | whole number | Yes |  |  |  |
 
 Needs: an operator. Changes: the LFOs and the routes of the sound.
 
 Errors: `mod.sweep REFUSED` when there is no such operator.
 
 ```spl alone
-track.select t=2
-mod.sweep k=0
+track.select track=2
+mod.sweep operator=0
 ```
 
 ```result
@@ -1515,7 +1512,7 @@ See also: [`op.point`](cmd-op.md#op-point), [`mod.wire`](cmd-modulation.md#mod-w
 ## mod.via
 
 ```text
-mod.via k=WHOLE value=NUMBER
+mod.via route=WHOLE value=NUMBER
 ```
 
 Sets a second source that scales a route. With the mod wheel, the route comes in as the wheel goes up.
@@ -1524,13 +1521,13 @@ Table: Arguments of mod.via
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The route, counted from 0. |
+| `route` | whole number | Yes |  |  |  |
 | `value` | number | Yes | 0 to 29 |  | The second source, by its number, as in `mod.src`. 0 is none, and 7 is the mod wheel. |
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="PITCH" amt=5
-mod.via k=0 value=7
+track.select track=2
+mod.wire source="LFO 1" target="PITCH" amount=5
+mod.via route=0 value=7
 ```
 
 ```result
@@ -1542,7 +1539,7 @@ See also: [`mod.src`](cmd-modulation.md#mod-src), [`mod.amt`](cmd-modulation.md#
 ## mod.wire
 
 ```text
-mod.wire src=WHOLE|TEXT dst=TEXT amt=NUMBER [one=TRUE] [lfo=MAP]
+mod.wire source=WHOLE|TEXT target=TEXT amount=NUMBER [one=TRUE] [lfo=MAP]
 ```
 
 Makes a route from a source to a destination. When a route joins the two already, it takes the new amount.
@@ -1551,17 +1548,17 @@ Table: Arguments of mod.wire
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `src` | whole number or string | Yes |  |  | The source, by its name, such as `"LFO 1"`, `"VELOCITY"` or `"MOD WHEEL"`, or by its number. |
-| `dst` | string | Yes |  |  | The destination, by its name, such as `"CUTOFF"`, `"PITCH"` or `"PAN"`. |
-| `amt` | number | Yes | -100 to 100 |  | The amount. Less than 0 turns the movement upside down. |
+| `source` | whole number or string | Yes |  |  |  |
+| `target` | string | Yes |  |  |  |
+| `amount` | number | Yes |  |  |  |
 | `one` | true or false | No |  |  | `true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes. |
 | `lfo` | map | No |  |  | Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO. |
 
 Needs: a free route: a sound has 32.
 
 ```spl alone
-track.select t=2
-mod.wire src="LFO 1" dst="CUTOFF" amt=40
+track.select track=2
+mod.wire source="LFO 1" target="CUTOFF" amount=40
 ```
 
 ```result

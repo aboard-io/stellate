@@ -24,7 +24,7 @@ Table: Controls of HALL
 | **WIDTH** | 0 to 100 | Sets how wide the effect is. |
 
 ```spl alone
-fx.type k=0 value=1
+fx.type effect=0 value=1
 ```
 
 ```result
@@ -48,7 +48,7 @@ Table: Controls of PLATE
 | **WIDTH** | 0 to 100 | Sets how wide the effect is. |
 
 ```spl alone
-fx.type k=0 value=2
+fx.type effect=0 value=2
 ```
 
 ```result
@@ -72,7 +72,7 @@ Table: Controls of ROOM
 | **WIDTH** | 0 to 100 | Sets how wide the effect is. |
 
 ```spl alone
-fx.type k=0 value=3
+fx.type effect=0 value=3
 ```
 
 ```result
@@ -96,7 +96,7 @@ Table: Controls of GATED
 | **WIDTH** | 0 to 100 | Sets how wide the effect is. |
 
 ```spl alone
-fx.type k=0 value=4
+fx.type effect=0 value=4
 ```
 
 ```result
@@ -120,7 +120,7 @@ Table: Controls of ECHO
 | **WOW** | 0 to 100 | Bends the pitch of the repeats up and down slowly. |
 
 ```spl alone
-fx.type k=1 value=5
+fx.type effect=1 value=5
 ```
 
 ```result
@@ -145,7 +145,7 @@ Table: Controls of PING-PONG
 | **SPREAD** | 0 to 100 | Sets how far to the sides the repeats are. At 0 they are all in the middle. |
 
 ```spl alone
-fx.type k=0 value=6
+fx.type effect=0 value=6
 ```
 
 ```result
@@ -168,7 +168,7 @@ Table: Controls of ENSEMBLE
 | **TONE** | 0 to 100 | Sets how bright the copies are, from 2 to 18 kHz. |
 
 ```spl alone
-fx.type k=0 value=7
+fx.type effect=0 value=7
 ```
 
 ```result
@@ -192,7 +192,7 @@ Table: Controls of FLANGER
 | **MANUAL** | 0 to 100 | Sets the delay the sweep moves around, from 1 to 7 ms. |
 
 ```spl alone
-fx.type k=0 value=8
+fx.type effect=0 value=8
 ```
 
 ```result
@@ -216,7 +216,7 @@ Table: Controls of PHASER
 | **STAGES** | 0 to 100 | Sets the number of stages, from 2 to 10 in steps of 2. Two stages make one notch. |
 
 ```spl alone
-fx.type k=0 value=9
+fx.type effect=0 value=9
 ```
 
 ```result
@@ -240,7 +240,7 @@ Table: Controls of CRUSHER
 | **TONE** | 0 to 100 | Sets a low-pass filter after the crusher, from 1.2 to 17.2 kHz. |
 
 ```spl alone
-fx.type k=0 value=10
+fx.type effect=0 value=10
 ```
 
 ```result
@@ -264,7 +264,7 @@ Table: Controls of DRIVE
 | **LEVEL** | 0 to 100 | Sets the output level, from silence at 0 to 1.4 times at 100. |
 
 ```spl alone
-fx.type k=0 value=11
+fx.type effect=0 value=11
 ```
 
 ```result
@@ -288,7 +288,7 @@ Table: Controls of TAPE ECHO
 | **WOW** | 0 to 100 | Sets how unsteady the tape is. |
 
 ```spl alone
-fx.type k=0 value=12
+fx.type effect=0 value=12
 ```
 
 ```result
@@ -311,7 +311,7 @@ Table: Controls of SHIMMER
 | **WIDTH** | 0 to 100 | Sets how wide the effect is. |
 
 ```spl alone
-fx.type k=0 value=13
+fx.type effect=0 value=13
 ```
 
 ```result
@@ -335,7 +335,7 @@ Table: Controls of REVERSE
 | **WIDTH** | 0 to 100 | Sets how wide the effect is. |
 
 ```spl alone
-fx.type k=0 value=14
+fx.type effect=0 value=14
 ```
 
 ```result
@@ -359,7 +359,7 @@ Table: Controls of SPRING
 | **BOING** | 0 to 100 | 30 | Drives the springs harder and adds a ring at 110 Hz, as when the tank is kicked. |
 
 ```spl alone
-fx.type k=0 value=15
+fx.type effect=0 value=15
 ```
 
 ```result
@@ -388,7 +388,7 @@ Table: Controls of HARMONIZER
 > **Note:** A slot does not know the notes of the tracks. **HARMONY** measures the interval from the root of the key.
 
 ```spl alone
-fx.type k=0 value=16
+fx.type effect=0 value=16
 ```
 
 ```result
@@ -415,7 +415,7 @@ Table: Controls of ROTARY
 | **BALANCE** | 0 to 100 | 50 | Sets the balance between the drum at 0 and the horn at 100. |
 
 ```spl alone
-fx.type k=0 value=17
+fx.type effect=0 value=17
 ```
 
 ```result
@@ -441,7 +441,7 @@ Table: Controls of SPACE
 | **TONE** | 0 to 100 | 60 | Sets how bright the chorus is, from 3 to 12 kHz. |
 
 ```spl alone
-fx.type k=0 value=18
+fx.type effect=0 value=18
 ```
 
 ```result
@@ -468,7 +468,7 @@ Table: Controls of RESONATOR
 | **DAMPING** | 0 to 100 | 40 | Makes the highs of the ring die away sooner, which is darker. |
 
 ```spl alone
-fx.type k=0 value=19
+fx.type effect=0 value=19
 ```
 
 ```result

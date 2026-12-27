@@ -10,7 +10,7 @@ use "instrument"
 
 A part has one of three jobs. An exciter starts the sound, such as `"hammer"`, `"reed"` or `"bow"`. A resonator rings, such as `"string.wave"`, `"bar"` or `"tube"`. A radiator sends it out, such as `"body"`, `"bell"` or `"room"`.
 
-Make the map with `instrument`, add parts, join them, say how a key plays them with `play`, and end with `design.instrument inst=i`. The operator becomes a BUILT operator. Everything here fills in the map and checks nothing. The checks come with `design.instrument`, which refuses an unknown kind or a setting out of range.
+Make the map with `instrument`, add parts, join them, say how a key plays them with `play`, and end with `design.instrument instrument=i`. The operator becomes a BUILT operator. Everything here fills in the map and checks nothing. The checks come with `design.instrument`, which refuses an unknown kind or a setting out of range.
 
 The [parts library](lib-parts.md) builds the same map from plain words in fewer lines. Start there, and come here for a join it does not have.
 
@@ -99,7 +99,7 @@ part(i, "mallet", "mallet", {}, [])
 part(i, "bar", "bar", {}, [])
 excite(i, "mallet", "bar")
 play(i, ["mallet"], ["bar"], 0.3, 1, 0.05)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -209,7 +209,7 @@ part(i, "bell", "bell", {cutoff: 1500}, [])
 between(i, "reed", "mouth", "bore")
 radiate(i, "bore", "bell")
 play(i, ["reed"], [], 0.5, 0.9, 0)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -248,7 +248,7 @@ tuned(i, "tract", "tract", {}, 0)
 excite(i, "hammer", "string")
 tie(i, "string.1", "tract", 0.0015)
 play(i, ["hammer"], ["string"], 0.3, 1, 0.1)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -321,7 +321,7 @@ tuned(i, "board", "board", {}, 0)
 unison(i, "hammer", ["s1", "s2"])
 bridge(i, "board", ["s1.1", "s2.1"])
 play(i, ["hammer"], ["s1", "s2"], 0.2, 0.9, 0.05)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -393,7 +393,7 @@ part(i, "body", "body", {}, [])
 excite(i, "pick", "string")
 radiate(i, "string", "body")
 play(i, ["pick"], ["string"], 0.3, 1, 0.05)
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -470,7 +470,7 @@ play(i, ["mallet"], ["bar"], 0.3, 1, 0.1)
 part(i, "room", "room", {}, [])
 radiate(i, "bar", "room")
 control(i, "ROOM", "How much of the room is heard", 0.3, [move("room", "mix", 0, 0.5, "linear")])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result
@@ -571,7 +571,7 @@ tuned(i, "tract", "tract", {}, 0)
 excite(i, "reed", "tract")
 play(i, ["reed"], [], 0.6, 0.9, 0)
 lane(i, "VOWEL", "tract", [[0, "UW", 0], [0.4, "AA", 0], [0.8, "IY", 0]])
-design.instrument inst=i
+design.instrument instrument=i
 ```
 
 ```result

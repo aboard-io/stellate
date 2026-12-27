@@ -165,8 +165,8 @@ Returns: a list of 256 numbers.
 ```spl alone
 use "cube-frames"
 let rough = layer("sine", noise_wave(0.2, 7))
-table.put name="ROUGH" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]
-say song.tables[0].name + ": " + len(song.tables[0].frames) + " frames"
+table.put name="ROUGH" frames=[sine(), gain(rough, 0.8)] sides=[2, 1, 1]
+say f"{song.tables[0].name}: {len(song.tables[0].frames)} frames"
 ```
 
 ```result
@@ -257,7 +257,7 @@ Errors: `harmonics: a list of 1 to 64 levels, the fundamental first` when the li
 ```spl alone
 use "cube-frames"
 let organ = harmonics([1, 0.8, 0.6, 0.5, 0, 0.3])
-table.put name="PIPES" frames=[sine(), organ] dims=[2, 1, 1]
+table.put name="PIPES" frames=[sine(), organ] sides=[2, 1, 1]
 say len(organ)
 ```
 

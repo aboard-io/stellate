@@ -68,7 +68,7 @@ Table: Commands on this page
 ## design.add
 
 ```text
-design.add type=TEXT [x=WHOLE] [y=WHOLE] [id=TEXT] [mod=TEXT] [ins=MAP|TEXT] [outs=MAP|TEXT] [knobs=MAP|TEXT] [face=TEXT] [row=WHOLE] [unit=TEXT] [port=TEXT] [config=MAP]
+design.add type=TEXT [x=WHOLE] [y=WHOLE] [id=TEXT] [module=TEXT] [inputs=MAP|TEXT] [outputs=MAP|TEXT] [knobs=MAP|TEXT] [face=TEXT] [row=WHOLE] [unit=TEXT] [port=TEXT] [config=MAP]
 ```
 
 Adds a node to the open design and selects it.
@@ -81,9 +81,9 @@ Table: Arguments of design.add
 | `x` | whole number | No | 0 to 2000 |  | The place from the left edge of the board. Left out, near the middle. |
 | `y` | whole number | No | 0 to 2000 |  | The place from the top edge of the board. Left out, near the middle. |
 | `id` | string | No |  |  | A name for the node, up to 24 letters, digits, dots and underscores. Left out, a name made from its type. |
-| `mod` | string | No |  |  | The module of the rack that the node belongs to. Up to 16 characters. Left out, a module of its own. |
-| `ins` | map or string | No |  |  | The inputs that show as jacks on the module, a map from each input to the name on its jack, such as `{in: "AUDIO"}`. Left out, none. |
-| `outs` | map or string | No |  |  | The outputs that show as jacks on the module, as a map of the same kind. Left out, none. |
+| `module` | string | No |  |  |  |
+| `inputs` | map or string | No |  |  |  |
+| `outputs` | map or string | No |  |  |  |
 | `knobs` | map or string | No |  |  | The settings that show as knobs on the module, as a map of the same kind. Left out, none. |
 | `face` | string | No |  |  | The style in which the rack draws the module, such as "east". Left out, a plain face. |
 | `row` | whole number | No |  |  | The row of the rack that the module stands in, up to 32. Left out, the first row. |
@@ -196,7 +196,7 @@ See also: [`design.block.add`](cmd-design.md#design-block-add), [`design.block.r
 ## design.case
 
 ```text
-design.case [rows=WHOLE] [hp=WHOLE] [depth=WHOLE] [plus=WHOLE] [minus=WHOLE] [five=WHOLE]
+design.case [rows=WHOLE] [width=WHOLE] [depth=WHOLE] [plus=WHOLE] [minus=WHOLE] [five=WHOLE]
 ```
 
 Puts the open rack in a Eurorack case. The Studio then draws the case, and counts what its modules need of room and current.
@@ -206,7 +206,7 @@ Table: Arguments of design.case
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `rows` | whole number | No | 1 to 6 |  | How many rows the case has. Left out, 2. |
-| `hp` | whole number | No | 20 to 208 |  | How wide each row is, in HP. Left out, 84. |
+| `width` | whole number | No |  |  |  |
 | `depth` | whole number | No | 20 to 120 |  | How deep the case is, in millimeters. Left out, 45. |
 | `plus` | whole number | No | 0 to 5000 |  | The current that +12 V gives, in milliamperes for each row. Left out, 600. |
 | `minus` | whole number | No | 0 to 5000 |  | The current that -12 V gives, in milliamperes for each row. Left out, 600. |
@@ -217,7 +217,7 @@ Needs: an open voice design.
 ```spl alone
 design.tool value=5
 design.new
-design.case rows=1 hp=104
+design.case rows=1 width=104
 ```
 
 ```result
@@ -230,7 +230,7 @@ See also: [`design.place`](cmd-design.md#design-place), [`eurorack`](lib-euro.md
 ## design.control
 
 ```text
-design.control k=WHOLE [start=WHOLE] label=TEXT [group=TEXT] [scale=TEXT] [low=NUMBER] [high=NUMBER] [unit=TEXT] [tip=TEXT]
+design.control knob=WHOLE [start=WHOLE] label=TEXT [group=TEXT] [scale=TEXT] [low=NUMBER] [high=NUMBER] [unit=TEXT] [tip=TEXT]
 ```
 
 Describes a knob as the panel of the design shows it: its label, its group, its range and its unit. The sound does not change.
@@ -239,7 +239,7 @@ Table: Arguments of design.control
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `knob` | whole number | Yes |  |  |  |
 | `start` | whole number | No | 0 to 255 |  | Where the knob of a picture design starts. Left out, it stays. Other designs refuse it. |
 | `label` | string | Yes |  |  | The label, up to 16 characters. |
 | `group` | string | No |  |  | The name of the group the knob stands in. Up to 16 characters. Left out, none. |
@@ -255,7 +255,7 @@ Errors: Refused when `high` is not above `low`, or when an "exp" range starts at
 
 ```spl alone
 design.open tool=5 value=0
-design.control k=0 label="Bend" group="Shape" low=0 high=100 unit="%"
+design.control knob=0 label="Bend" group="Shape" low=0 high=100 unit="%"
 ```
 
 ```result
@@ -285,7 +285,7 @@ Needs: an open voice design.
 ```spl alone
 design.tool value=5
 design.new
-design.add type="GAIN" id="level" mod="LEVEL" knobs={amt: "LEVEL"}
+design.add type="GAIN" id="level" module="LEVEL" knobs={amt: "LEVEL"}
 let low = {"level.amt": 0.2}
 let high = {"level.amt": 1}
 design.cube value={corners: [low, high, low, high, low, high, low, high], at: [0.5, 0, 0]}
@@ -327,7 +327,7 @@ Needs: an open voice design.
 ```spl alone
 design.tool value=5
 design.new
-design.add type="GAIN" id="level" mod="LEVEL" knobs={amt: "LEVEL"}
+design.add type="GAIN" id="level" module="LEVEL" knobs={amt: "LEVEL"}
 design.dial id="level" name="amt" unit="%" low=0 high=100 cap="black"
 ```
 
@@ -463,7 +463,7 @@ See also: [`design.hear`](cmd-design.md#design-hear).
 ## design.instrument
 
 ```text
-design.instrument inst=MAP [k=WHOLE]
+design.instrument instrument=MAP [voice=WHOLE]
 ```
 
 Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. The operator then plays by the physics of those parts.
@@ -472,8 +472,8 @@ Table: Arguments of design.instrument
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `inst` | map | Yes |  |  | The instrument, a map made with the `instrument` or the `parts` library. |
-| `k` | whole number | No | 0 to 3 |  | The operator, counted from 0. Left out, the selected operator. |
+| `instrument` | map | Yes |  |  |  |
+| `voice` | whole number | No |  |  |  |
 
 Needs: a selected synth track.
 
@@ -484,8 +484,8 @@ use "parts"
 let i = build("BOWED PLATE", [bow({force: 1}), plate({}), air({})])
 touch(i, 0.02, 1)
 knob(i, "BOW", "How hard the bow presses", "bow.force", 0.6, 1.6)
-track.select t=1
-design.instrument inst=i
+track.select track=1
+design.instrument instrument=i
 ```
 
 ```result
@@ -527,7 +527,7 @@ See also: [`design.param`](cmd-design.md#design-param).
 ## design.knob
 
 ```text
-design.knob k=WHOLE [start=WHOLE] value=TEXT
+design.knob knob=WHOLE [start=WHOLE] value=TEXT
 ```
 
 Names a knob of the open design.
@@ -536,7 +536,7 @@ Table: Arguments of design.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `knob` | whole number | Yes |  |  |  |
 | `start` | whole number | No | 0 to 127 |  | Where the knob starts in a mangler. Left out, it stays. Other designs leave it unused. |
 | `value` | string | Yes |  |  | The name, up to 10 characters. It turns into capitals. |
 
@@ -544,7 +544,7 @@ Needs: an open design with a board.
 
 ```spl alone
 design.open tool=5 value=0
-design.knob k=0 value="BEND"
+design.knob knob=0 value="BEND"
 ```
 
 ```result
@@ -643,7 +643,7 @@ See also: [`design.side`](cmd-design.md#design-side), [`design.slider`](cmd-desi
 ## design.model
 
 ```text
-design.model unit=TEXT mod=TEXT id=TEXT [patch=WHOLE] [config=MAP] [x=WHOLE] [y=WHOLE] [face=TEXT] [row=WHOLE]
+design.model unit=TEXT module=TEXT id=TEXT [patch=WHOLE] [config=MAP] [x=WHOLE] [y=WHOLE] [face=TEXT] [row=WHOLE]
 ```
 
 Adds a module that is one of the models of the engine, such as a bow, a string or a whole NEURON sound. It gets a knob and a jack for each input of the model.
@@ -653,7 +653,7 @@ Table: Arguments of design.model
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". An effect is `fx:` and its name, as in "fx:HALL". |
-| `mod` | string | Yes |  |  | The name on the faceplate. |
+| `module` | string | Yes |  |  |  |
 | `id` | string | Yes |  |  | What the names of its nodes start with. Up to 16 letters, digits and underscores. |
 | `patch` | whole number | No |  |  | For the unit "nest": which NEURON sound of the library it is, counted from 0. For an effect with modes: which mode. |
 | `config` | map | No |  |  | The settings of the model that no knob holds, as a map. |
@@ -669,8 +669,8 @@ Needs: an open voice design.
 ```spl alone
 design.tool value=5
 design.new
-design.case rows=1 hp=84
-design.model unit="bow" mod="BOW" id="bow"
+design.case rows=1 width=84
+design.model unit="bow" module="BOW" id="bow"
 ```
 
 ```result
@@ -683,7 +683,7 @@ See also: [`model`](lib-euro-units.md#model), [Modular racks](../racks.md), [Mod
 ## design.module
 
 ```text
-design.module lib=TEXT fn=TEXT
+design.module library=TEXT function=TEXT
 ```
 
 Adds a module from a library to the rack of the open voice design. A second module of the same kind gets a number after its name.
@@ -692,14 +692,14 @@ Table: Arguments of design.module
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lib` | string | Yes |  |  | The library, such as "east". |
-| `fn` | string | Yes |  |  | The function of that library that makes the module, such as "oscillator". |
+| `library` | string | Yes |  |  |  |
+| `function` | string | Yes |  |  |  |
 
 Needs: an open voice design.
 
 ```spl alone
 design.open tool=5 value=0
-design.module lib="east" fn="oscillator"
+design.module library="east" function="oscillator"
 ```
 
 ```result
@@ -744,7 +744,7 @@ See also: [`design.add`](cmd-design.md#design-add), [`design.select`](cmd-design
 ## design.net
 
 ```text
-design.net net=MAP [k=WHOLE]
+design.net net=MAP [voice=WHOLE]
 ```
 
 Gives the selected operator a patch of units, cables and joints, and makes it a NET operator.
@@ -754,7 +754,7 @@ Table: Arguments of design.net
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `net` | map | Yes |  |  | The patch, a map with the lists `slots`, `cables` and `joints`. |
-| `k` | whole number | No |  |  | The operator, counted from 0. Without it, the selected operator. |
+| `voice` | whole number | No |  |  |  |
 
 > **Note:** For a patch to start from, use `net={v: 2, slots: [{unit: "shout"}, {unit: "string"}], joints: [["shout.mouth", "string.contact", "turn"]]}`.
 
@@ -837,7 +837,7 @@ Needs: a voice design with a case.
 ```spl alone
 design.tool value=5
 design.new
-design.case rows=1 hp=84
+design.case rows=1 width=84
 design.own value="# @module BUZZ\ndef buzz(r, name)\n  let m = module(r, name)\n  return m\nend"
 ```
 
@@ -938,7 +938,7 @@ See also: [`design.palette`](cmd-design.md#design-palette), [`design.new`](cmd-d
 ## design.place
 
 ```text
-design.place mod=TEXT [row=WHOLE] [x=WHOLE] [depth=WHOLE] [plus=WHOLE] [minus=WHOLE] [five=WHOLE] [group=TEXT] [plate=TEXT]
+design.place module=TEXT [row=WHOLE] [x=WHOLE] [depth=WHOLE] [plus=WHOLE] [minus=WHOLE] [five=WHOLE] [group=TEXT] [plate=TEXT]
 ```
 
 Sets where a module stands in the case, and what it needs of room and current.
@@ -947,7 +947,7 @@ Table: Arguments of design.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mod` | string | Yes |  |  | The module, by the name on its faceplate. |
+| `module` | string | Yes |  |  |  |
 | `row` | whole number | No |  |  | The row, counted from 0 at the top. |
 | `x` | whole number | No |  |  | How far it is from the left edge of the case, in HP. |
 | `depth` | whole number | No |  |  | How deep the module is, in millimeters. |
@@ -962,9 +962,9 @@ Needs: a voice design with a case. Without one, the command changes nothing.
 ```spl alone
 design.tool value=5
 design.new
-design.case rows=1 hp=84
-design.add type="NOISE" id="tone" mod="TONE" outs={out: "OUT"}
-design.place mod="TONE" row=0 x=12 depth=30
+design.case rows=1 width=84
+design.add type="NOISE" id="tone" module="TONE" outputs={out: "OUT"}
+design.place module="TONE" row=0 x=12 depth=30
 ```
 
 ```result
@@ -976,7 +976,7 @@ See also: [`design.case`](cmd-design.md#design-case), [`unit`](lib-euro.md#unit)
 ## design.preview
 
 ```text
-design.preview [k=WHOLE] [value=WHOLE] [hit=TRUE] [side=TRUE] [note=WHOLE] [hold=WHOLE] [velocity=WHOLE] [dry=TRUE] [band=WHOLE]
+design.preview [note=WHOLE] [value=WHOLE] [hit=TRUE] [side=TRUE] [pitch=WHOLE] [hold=WHOLE] [velocity=WHOLE] [dry=TRUE] [band=WHOLE]
 ```
 
 Plays a test sound through a music effect that is written in SPL, before the effect goes on a track. A knob that is turned at the same time changes the script of the design.
@@ -985,11 +985,11 @@ Table: Arguments of design.preview
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The knob to turn, counted from 0. Left out, none. |
+| `note` | whole number | No | 0 to 127 |  | The note of the test sound. Left out, as before. |
 | `value` | whole number | No | 0 to 100 |  | Where to turn the knob. |
 | `hit` | true or false | No |  |  | `true` sends one short hit. `false` sends a sound that lasts. Left out, the one that suits the effect. |
 | `side` | true or false | No |  |  | `true` also feeds the side input of the effect. Left out, as before. |
-| `note` | whole number | No | 0 to 127 |  | The note of the test sound. Left out, as before. |
+| `pitch` | whole number | No |  |  |  |
 | `hold` | whole number | No | 0 to 100 |  | How long the note is held, in percent of the test sound. Left out, as before. |
 | `velocity` | whole number | No | 1 to 127 |  | How hard the note is struck. Left out, as before. |
 | `dry` | true or false | No |  |  | `true` plays the test sound without the effect, to compare. |
@@ -1030,7 +1030,7 @@ See also: [`design.edit`](cmd-design.md#design-edit), [`design.open`](cmd-design
 ## design.program
 
 ```text
-design.program prog=MAP
+design.program progression=MAP
 ```
 
 Adds a music effect that a script has already compiled to the instructions of the effect chip.
@@ -1039,14 +1039,14 @@ Table: Arguments of design.program
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `prog` | map | Yes |  |  | The program, a map with `name`, `knobs`, `defaults`, `lines`, `init` and `code`. |
+| `progression` | map | Yes |  |  |  |
 
 Errors: Refused with the reason when the program does not pass the check of the chip.
 
 > **Note:** An `effect` block in a script makes such a program. Few scripts write one by hand.
 
 ```spl alone
-design.program prog={mc: 4, name: "HALF", knobs: ["LEVEL", "P2", "P3", "P4"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: []}
+design.program progression={mc: 4, name: "HALF", knobs: ["LEVEL", "P2", "P3", "P4"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: []}
 ```
 
 ```result
@@ -1158,7 +1158,7 @@ Errors: Refused when all twelve are used.
 ```spl alone
 design.tool value=5
 design.new
-design.add type="GAIN" id="level" mod="LEVEL" knobs={amt: "LEVEL"}
+design.add type="GAIN" id="level" module="LEVEL" knobs={amt: "LEVEL"}
 design.ride id="level" name="amt"
 ```
 
@@ -1213,7 +1213,7 @@ See also: [`design.param`](cmd-design.md#design-param), [`design.move`](cmd-desi
 ## design.setting
 
 ```text
-design.setting k=WHOLE value=WHOLE
+design.setting setting=WHOLE value=WHOLE
 ```
 
 Sets where a knob of a voice design stands. The first knob is the shape a note starts with, and the other three are built into the wave.
@@ -1222,14 +1222,14 @@ Table: Arguments of design.setting
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 3 |  | The knob, counted from 0. |
+| `setting` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes |  |  | The place of the knob. |
 
 Needs: an open voice design.
 
 ```spl alone
 design.open tool=5 value=0
-design.setting k=0 value=70
+design.setting setting=0 value=70
 ```
 
 ```result
@@ -1243,7 +1243,7 @@ See also: [`design.knob`](cmd-design.md#design-knob), [`design.use`](cmd-design.
 ## design.side
 
 ```text
-design.side id=TEXT dir=TEXT port=WHOLE side=TEXT
+design.side id=TEXT way=TEXT port=WHOLE side=TEXT
 ```
 
 Sets where a jack has its slider in a rack of matrix lines.
@@ -1253,7 +1253,7 @@ Table: Arguments of design.side
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The node, by its name. |
-| `dir` | string | Yes |  |  | "in" for an input or "out" for an output. |
+| `way` | string | Yes |  |  |  |
 | `port` | whole number | Yes |  |  | Which input or output of the node, counted from 0. |
 | `side` | string | Yes |  |  | "above" for the lines that carry sound, "below" for the lines that carry control, or "both". |
 
@@ -1263,8 +1263,8 @@ Needs: an open voice design.
 design.tool value=5
 design.new
 design.matrix
-design.add type="NOISE" id="tone" mod="TONE" outs={out: "OUT"}
-design.side id="tone" dir="out" port=0 side="above"
+design.add type="NOISE" id="tone" module="TONE" outputs={out: "OUT"}
+design.side id="tone" way="out" port=0 side="above"
 ```
 
 ```result
@@ -1276,7 +1276,7 @@ See also: [`design.matrix`](cmd-design.md#design-matrix), [`design.slider`](cmd-
 ## design.signal
 
 ```text
-design.signal [n=WHOLE] [sweep=TRUE]
+design.signal [signal=WHOLE] [sweep=TRUE]
 ```
 
 Repeats the test sound of an effect or a voice through the chip, or stops it.
@@ -1285,7 +1285,7 @@ Table: Arguments of design.signal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | No | 0 to 127 |  | The note to play. Left out, the test sound as it is. |
+| `signal` | whole number | No |  |  |  |
 | `sweep` | true or false | No |  |  | `true` slides the pitch from low to high. Left out, one pitch. |
 
 Needs: a test sound open on the design page.
@@ -1297,7 +1297,7 @@ See also: [`design.preview`](cmd-design.md#design-preview), [`design.hear`](cmd-
 ## design.slider
 
 ```text
-design.slider id=TEXT dir=TEXT port=WHOLE side=TEXT line=WHOLE
+design.slider id=TEXT way=TEXT port=WHOLE side=TEXT line=WHOLE
 ```
 
 Moves the slider of a jack to a line. Jacks at the same line are joined.
@@ -1307,7 +1307,7 @@ Table: Arguments of design.slider
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The node, by its name. |
-| `dir` | string | Yes |  |  | "in" for an input or "out" for an output. |
+| `way` | string | Yes |  |  |  |
 | `port` | whole number | Yes |  |  | Which input or output of the node, counted from 0. |
 | `side` | string | Yes |  |  | "above" or "below". |
 | `line` | whole number | Yes |  |  | The line, counted from 1. 0 is off. |
@@ -1320,9 +1320,9 @@ Errors: Refused when the jack has no slider on that side.
 design.tool value=5
 design.new
 design.matrix
-design.add type="NOISE" id="tone" mod="TONE" outs={out: "OUT"}
-design.side id="tone" dir="out" port=0 side="above"
-design.slider id="tone" dir="out" port=0 side="above" line=1
+design.add type="NOISE" id="tone" module="TONE" outputs={out: "OUT"}
+design.side id="tone" way="out" port=0 side="above"
+design.slider id="tone" way="out" port=0 side="above" line=1
 ```
 
 ```result
@@ -1387,7 +1387,7 @@ See also: [`design.studioPiece`](cmd-design.md#design-studiopiece), [`design.use
 ## design.studioPiece
 
 ```text
-design.studioPiece card=WHOLE k=WHOLE
+design.studioPiece card=WHOLE piece=WHOLE
 ```
 
 Loads a piece from one of the studios into the script editor. Running the script builds the piece on an empty song.
@@ -1397,10 +1397,10 @@ Table: Arguments of design.studioPiece
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `card` | whole number | Yes |  |  | The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. |
-| `k` | whole number | Yes |  |  | The piece of that studio, counted from 0. |
+| `piece` | whole number | Yes |  |  |  |
 
 ```spl alone
-design.studioPiece card=0 k=0
+design.studioPiece card=0 piece=0
 ```
 
 The song does not change.
@@ -1547,7 +1547,7 @@ Needs: an open design without an error, and room for it: a pattern holds 16 mang
 
 ```spl alone
 design.open tool=2 value=16
-track.select t=1
+track.select track=1
 design.use
 ```
 

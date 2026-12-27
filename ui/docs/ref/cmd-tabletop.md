@@ -56,7 +56,7 @@ Table: Commands on this page
 ## tabletop.add
 
 ```text
-tabletop.add kind=TEXT [x=NUMBER] [y=NUMBER] [turn=NUMBER] [t=WHOLE]
+tabletop.add kind=TEXT [x=NUMBER] [y=NUMBER] [turn=NUMBER] [track=WHOLE]
 ```
 
 Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.
@@ -69,12 +69,12 @@ Table: Arguments of tabletop.add
 | `x` | number | No |  |  | Centimetres to the right of the middle. |
 | `y` | number | No |  |  | Centimetres towards you from the middle. |
 | `turn` | number | No |  |  | Which way it looks, in degrees. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.add kind="fan" x=60 y=0
 ```
 
@@ -89,7 +89,7 @@ See also: [`tabletop.tie`](cmd-tabletop.md#tabletop-tie), [`tabletop.take`](cmd-
 ## tabletop.bars
 
 ```text
-tabletop.bars value=WHOLE [t=WHOLE]
+tabletop.bars value=WHOLE [track=WHOLE]
 ```
 
 Sets how often everything goes back to where it was put. This is what makes a song the same each time it is played.
@@ -99,12 +99,12 @@ Table: Arguments of tabletop.bars
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | whole number | Yes |  |  | 1, 2, 4, 8, 16, 32 or 64 bars. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.bars value=8
 ```
 
@@ -117,7 +117,7 @@ See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add), [`tabletop.bring`](cmd
 ## tabletop.bring
 
 ```text
-tabletop.bring preset=TEXT [t=WHOLE]
+tabletop.bring preset=TEXT [track=WHOLE]
 ```
 
 Stands all the things of a starting table beside what is on the Table already. This is how the clockwork drum machine joins other things.
@@ -127,12 +127,12 @@ Table: Arguments of tabletop.bring
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `preset` | string | Yes |  |  | The starting table, such as `drums`. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.bring preset="drums"
 ```
 
@@ -146,7 +146,7 @@ See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use), [`tabletop.shift`](cmd
 ## tabletop.carry
 
 ```text
-tabletop.carry slot=WHOLE one=WHOLE [key=NUMBER] [along=NUMBER] [t=WHOLE]
+tabletop.carry slot=WHOLE one=WHOLE [key=NUMBER] [along=NUMBER] [track=WHOLE]
 ```
 
 Moves what lies on a piano's strings, along its string or to another.
@@ -159,12 +159,12 @@ Table: Arguments of tabletop.carry
 | `one` | whole number | Yes |  |  | Which of the things that lie there, counted from 0. |
 | `key` | number | No |  |  | Over which note, 36 to 84. |
 | `along` | number | No |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with something on a piano's strings. Changes: the piano.
 
 ```spl alone
-tabletop.use t=0 preset="piano-prepared"
+tabletop.use track=0 preset="piano-prepared"
 tabletop.carry slot=0 one=0 along=40
 ```
 
@@ -177,7 +177,7 @@ See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.lift`](cmd-
 ## tabletop.choose
 
 ```text
-tabletop.choose slot=WHOLE [t=WHOLE]
+tabletop.choose slot=WHOLE [track=WHOLE]
 ```
 
 Gives the notes of the track to this thing.
@@ -187,12 +187,12 @@ Table: Arguments of tabletop.choose
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.choose slot=1
 ```
 
@@ -203,7 +203,7 @@ See also: [`tabletop.bring`](cmd-tabletop.md#tabletop-bring), [`tabletop.carry`]
 ## tabletop.cloth
 
 ```text
-tabletop.cloth [value=TRUE] [t=WHOLE]
+tabletop.cloth [value=TRUE] [track=WHOLE]
 ```
 
 Lays a cloth on the Table, or takes it off. With a cloth no knock goes from one thing to another.
@@ -213,12 +213,12 @@ Table: Arguments of tabletop.cloth
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | true or false | No |  |  | `true` or `false`. Leave it out to change it over. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.cloth value=true
 ```
 
@@ -231,7 +231,7 @@ See also: [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.choose`
 ## tabletop.finger
 
 ```text
-tabletop.finger slot=WHOLE key=WHOLE along=NUMBER [press=NUMBER] [t=WHOLE]
+tabletop.finger slot=WHOLE key=WHOLE along=NUMBER [press=NUMBER] [track=WHOLE]
 ```
 
 Rests a finger on a string of a piano. It stops the string, or leaves an overtone where the finger is on a half or a third of it. The song does not change.
@@ -244,12 +244,12 @@ Table: Arguments of tabletop.finger
 | `key` | whole number | Yes |  |  | Which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, 1 to 100. |
 | `press` | number | No |  |  | How firmly, 1 to 100. `0` lifts the finger. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a piano on it. Changes: nothing.
 
 ```spl alone
-tabletop.use t=0 preset="piano-prepared"
+tabletop.use track=0 preset="piano-prepared"
 tabletop.finger slot=0 key=48 along=50
 ```
 
@@ -260,7 +260,7 @@ See also: [`tabletop.pluck`](cmd-tabletop.md#tabletop-pluck).
 ## tabletop.forget
 
 ```text
-tabletop.forget [slot=WHOLE] [key=TEXT] [t=WHOLE]
+tabletop.forget [slot=WHOLE] [key=TEXT] [track=WHOLE]
 ```
 
 Forgets moves that were kept, of one dial, of one thing, or all of them.
@@ -271,12 +271,12 @@ Table: Arguments of tabletop.forget
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for all. |
 | `key` | string | No |  |  | The dial's name. Leave it out for all of the thing's dials. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.gesture slot=1 key="SPEED" list=[0,20,16,80]
 tabletop.forget
 ```
@@ -290,7 +290,7 @@ See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture).
 ## tabletop.from
 
 ```text
-tabletop.from value=TEXT [t=WHOLE]
+tabletop.from value=TEXT [track=WHOLE]
 ```
 
 Chooses whether the track's own sound is played into the Table, or only its notes.
@@ -300,12 +300,12 @@ Table: Arguments of tabletop.from
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | string | Yes |  |  | `TRACK` for its sound, `KEYS` for its notes alone. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.from value="KEYS"
 ```
 
@@ -318,7 +318,7 @@ See also: [`tabletop.choose`](cmd-tabletop.md#tabletop-choose).
 ## tabletop.gesture
 
 ```text
-tabletop.gesture slot=WHOLE key=TEXT list=LIST [t=WHOLE]
+tabletop.gesture slot=WHOLE key=TEXT list=LIST [track=WHOLE]
 ```
 
 Keeps the moves of a dial with their places in the song, so that they are made again each time. Moves kept before between the first and the last place are replaced.
@@ -330,12 +330,12 @@ Table: Arguments of tabletop.gesture
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `key` | string | Yes |  |  | The dial's name in capitals. |
 | `list` | list | Yes |  |  | Places and values by turns: a place in sixteenths from the start of the song, then the dial from 0 to 100. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.gesture slot=1 key="SPEED" list=[0,20,16,80,32,20]
 ```
 
@@ -348,7 +348,7 @@ See also: [`tabletop.forget`](cmd-tabletop.md#tabletop-forget).
 ## tabletop.lay
 
 ```text
-tabletop.lay slot=WHOLE what=TEXT key=NUMBER along=NUMBER [t=WHOLE]
+tabletop.lay slot=WHOLE what=TEXT key=NUMBER along=NUMBER [track=WHOLE]
 ```
 
 Lays something on a piano's strings, or stands it between them. A piano holds twelve.
@@ -361,12 +361,12 @@ Table: Arguments of tabletop.lay
 | `what` | string | Yes |  |  | `bolt`, `screw`, `eraser`, `felt`, `coin`, `paper`, `chain` or `ball`. |
 | `key` | number | Yes |  |  | Over which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a piano on it. Changes: the piano.
 
 ```spl alone
-tabletop.use t=0 preset="piano-prepared"
+tabletop.use track=0 preset="piano-prepared"
 tabletop.lay slot=0 what="coin" key=67 along=45
 ```
 
@@ -379,7 +379,7 @@ See also: [`tabletop.carry`](cmd-tabletop.md#tabletop-carry), [`tabletop.lift`](
 ## tabletop.learn
 
 ```text
-tabletop.learn track=WHOLE [bar=WHOLE] [t=WHOLE]
+tabletop.learn from=WHOLE [bar=WHOLE] [track=WHOLE]
 ```
 
 Pegs the wheels with one bar of a drum track. How hard and how early each note is comes along.
@@ -388,35 +388,18 @@ Table: Arguments of tabletop.learn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `from` | whole number | Yes |  |  |  |
 | `bar` | whole number | No |  |  | Which bar of its pattern, counted from 0. The first if you leave it out. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  | The drum track, counted from 0. |
 
 Needs: a Table with a peg wheel, and a drum track with notes. Changes: the wheels.
-
-```spl alone
-track.select t=0
-for s in [0, 7, 10]
-  drum.hit pad=0 s=s
-end
-tabletop.use t=1 preset="drums"
-tabletop.learn track=0
-```
-
-```result
-song.tracks[1].host.state.things[0].set.BEAT: was 22, now 0
-song.tracks[1].host.state.things[1].set.GEAR: added 71.4
-song.tracks[1].host.state.things[1].set.HAMMER: added 100
-song.tracks[1].host.state.things[1].pins length: was 4, now 3
-and 12 more changes
-```
 
 See also: [`tabletop.pattern`](cmd-tabletop.md#tabletop-pattern), [`tabletop.printAll`](cmd-tabletop.md#tabletop-printall).
 
 ## tabletop.level
 
 ```text
-tabletop.level value=NUMBER [t=WHOLE]
+tabletop.level value=NUMBER [track=WHOLE]
 ```
 
 Sets how loud the whole Table is.
@@ -426,12 +409,12 @@ Table: Arguments of tabletop.level
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | A percentage, from 0 to 200. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.level value=80
 ```
 
@@ -444,7 +427,7 @@ See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.learn`](cmd
 ## tabletop.lift
 
 ```text
-tabletop.lift slot=WHOLE [one=WHOLE] [t=WHOLE]
+tabletop.lift slot=WHOLE [one=WHOLE] [track=WHOLE]
 ```
 
 Takes one thing off a piano's strings, or all of them. The string is a piano's again.
@@ -455,12 +438,12 @@ Table: Arguments of tabletop.lift
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | Which piano. |
 | `one` | whole number | No |  |  | Which of the things that lie there, counted from 0. Leave it out for all of them. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with something on a piano's strings. Changes: the piano.
 
 ```spl alone
-tabletop.use t=0 preset="piano-prepared"
+tabletop.use track=0 preset="piano-prepared"
 tabletop.lift slot=0 one=0
 ```
 
@@ -473,7 +456,7 @@ See also: [`tabletop.lay`](cmd-tabletop.md#tabletop-lay), [`tabletop.carry`](cmd
 ## tabletop.light
 
 ```text
-tabletop.light value=NUMBER [t=WHOLE]
+tabletop.light value=NUMBER [track=WHOLE]
 ```
 
 Sets how bright the lamp over the Table is. It changes nothing in the sound.
@@ -483,12 +466,12 @@ Table: Arguments of tabletop.light
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | From 0 to 100. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.light value=40
 ```
 
@@ -501,7 +484,7 @@ See also: [`tabletop.level`](cmd-tabletop.md#tabletop-level), [`tabletop.lift`](
 ## tabletop.mic
 
 ```text
-tabletop.mic k=WHOLE [x=NUMBER] [y=NUMBER] [z=NUMBER] [t=WHOLE]
+tabletop.mic mic=WHOLE [x=NUMBER] [y=NUMBER] [z=NUMBER] [track=WHOLE]
 ```
 
 Moves one of the two microphones. They hear what is tied to nothing, later and softer the farther off it is. The first is heard on the left.
@@ -510,17 +493,17 @@ Table: Arguments of tabletop.mic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | 0 for the left one, 1 for the right. |
+| `mic` | whole number | Yes |  |  |  |
 | `x` | number | No |  |  | Centimetres to the right of the middle. |
 | `y` | number | No |  |  | Centimetres towards you from the middle. |
 | `z` | number | No |  |  | How high it hangs, from 5 to 220 centimetres. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
-tabletop.mic k=0 x=-60 y=40
+tabletop.use track=0
+tabletop.mic mic=0 x=-60 y=40
 ```
 
 ```result
@@ -533,7 +516,7 @@ See also: [`tabletop.untie`](cmd-tabletop.md#tabletop-untie).
 ## tabletop.move
 
 ```text
-tabletop.move slot=WHOLE x=NUMBER y=NUMBER [t=WHOLE]
+tabletop.move slot=WHOLE x=NUMBER y=NUMBER [track=WHOLE]
 ```
 
 Moves a thing. Nothing can stand in anything else, so it goes to the nearest free place.
@@ -545,12 +528,12 @@ Table: Arguments of tabletop.move
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `x` | number | Yes |  |  | Centimetres to the right of the middle. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.move slot=1 x=20 y=-10
 ```
 
@@ -564,7 +547,7 @@ See also: [`tabletop.turn`](cmd-tabletop.md#tabletop-turn).
 ## tabletop.off
 
 ```text
-tabletop.off [t=WHOLE]
+tabletop.off [track=WHOLE]
 ```
 
 Takes the Table off its track, with everything on it. The track plays as it did before.
@@ -573,12 +556,12 @@ Table: Arguments of tabletop.off
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.off
 ```
 
@@ -591,7 +574,7 @@ See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use).
 ## tabletop.pattern
 
 ```text
-tabletop.pattern name=TEXT [t=WHOLE]
+tabletop.pattern name=TEXT [track=WHOLE]
 ```
 
 Puts the drum pattern of a kind of music on the peg wheels. Each wheel takes the part of what it strikes. If a part has no wheel, a wheel with nothing to do gets something else to strike.
@@ -601,12 +584,12 @@ Table: Arguments of tabletop.pattern
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The genre's name, in capitals or not: `HOUSE`, `samba`. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the wheels, and how far out of beat the drive is.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.pattern name="FUNK"
 ```
 
@@ -623,7 +606,7 @@ See also: [`tabletop.learn`](cmd-tabletop.md#tabletop-learn), [`tabletop.pegs`](
 ## tabletop.pegs
 
 ```text
-tabletop.pegs wheels=ANY [t=WHOLE]
+tabletop.pegs wheels=ANY [track=WHOLE]
 ```
 
 Sets the pegs of several wheels at once, and how many steps each has. The train closes up again round wheels that change size.
@@ -633,12 +616,12 @@ Table: Arguments of tabletop.pegs
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `wheels` | any value | Yes |  |  | For each slot, `pins` as in `tabletop.pins`, and `count` for the number of steps if it changes. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the wheels.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.pegs wheels={"1": {"pins": [[0, 90], [5, 70]], "count": 12}}
 ```
 
@@ -655,7 +638,7 @@ See also: [`tabletop.pins`](cmd-tabletop.md#tabletop-pins), [`tabletop.pattern`]
 ## tabletop.pin
 
 ```text
-tabletop.pin slot=WHOLE step=NUMBER [high=NUMBER] [t=WHOLE]
+tabletop.pin slot=WHOLE step=NUMBER [high=NUMBER] [track=WHOLE]
 ```
 
 Puts a peg into a wheel at a step. A peg already there gets the new height. The higher the peg, the farther the hammer falls and the harder it strikes.
@@ -667,12 +650,12 @@ Table: Arguments of tabletop.pin
 | `slot` | whole number | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | Which step, counted from 0. A peg can stand between two steps: `4.3` is a little late. |
 | `high` | number | No |  |  | How high the peg is, from 1 to 100. 80 if you leave it out. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.pin slot=1 step=10 high=60
 ```
 
@@ -685,7 +668,7 @@ See also: [`tabletop.unpin`](cmd-tabletop.md#tabletop-unpin), [`tabletop.slide`]
 ## tabletop.pins
 
 ```text
-tabletop.pins slot=WHOLE list=LIST [t=WHOLE]
+tabletop.pins slot=WHOLE list=LIST [track=WHOLE]
 ```
 
 Sets all of a wheel's pegs at once.
@@ -696,12 +679,12 @@ Table: Arguments of tabletop.pins
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The wheel's slot. |
 | `list` | list | Yes |  |  | Each peg as `[step, height]`, the step from 0 and the height from 1 to 100. An empty list takes them all out. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.pins slot=1 list=[[0, 95], [7, 50], [10, 80]]
 ```
 
@@ -714,7 +697,7 @@ See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin), [`tabletop.pegs`](cmd-
 ## tabletop.place
 
 ```text
-tabletop.place [things=LIST] [mics=LIST] [t=WHOLE]
+tabletop.place [things=LIST] [mics=LIST] [track=WHOLE]
 ```
 
 Puts many things and microphones where they are to stand, all at once and as one step to undo. It is what a hand leaves when it shoves things about. Whatever would stand in something else goes to the nearest free place.
@@ -725,12 +708,12 @@ Table: Arguments of tabletop.place
 | --- | --- | --- | --- | --- | --- |
 | `things` | list | No |  |  | A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees. |
 | `mics` | list | No |  |  | A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.place things=[[1,20,-10,45]]
 ```
 
@@ -745,7 +728,7 @@ See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move), [`tabletop.turn`](cm
 ## tabletop.pluck
 
 ```text
-tabletop.pluck slot=WHOLE key=WHOLE along=NUMBER [how=NUMBER] [t=WHOLE]
+tabletop.pluck slot=WHOLE key=WHOLE along=NUMBER [how=NUMBER] [track=WHOLE]
 ```
 
 Plucks a string of a piano with a finger. It is heard, and the song does not change.
@@ -758,12 +741,12 @@ Table: Arguments of tabletop.pluck
 | `key` | whole number | Yes |  |  | Which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, 1 to 100. |
 | `how` | number | No |  |  | How hard, 1 to 100. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a piano on it. Changes: nothing.
 
 ```spl alone
-tabletop.use t=0 preset="piano-prepared"
+tabletop.use track=0 preset="piano-prepared"
 tabletop.pluck slot=0 key=55 along=30 how=60
 ```
 
@@ -774,7 +757,7 @@ See also: [`tabletop.finger`](cmd-tabletop.md#tabletop-finger).
 ## tabletop.pour
 
 ```text
-tabletop.pour x=NUMBER y=NUMBER grams=NUMBER [t=WHOLE]
+tabletop.pour x=NUMBER y=NUMBER grams=NUMBER [track=WHOLE]
 ```
 
 Pours water at one place on the Table at the start of each round. Move a thing under it to hear what changes.
@@ -786,12 +769,12 @@ Table: Arguments of tabletop.pour
 | `x` | number | Yes |  |  | Centimetres to the right of the middle. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle. |
 | `grams` | number | Yes |  |  | How much water falls, up to 1000 grams. Use 0 to stop pouring. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0 preset="harp-window"
+tabletop.use track=0 preset="harp-window"
 tabletop.pour x=0 y=0 grams=20
 ```
 
@@ -804,7 +787,7 @@ See also: [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.pluck`]
 ## tabletop.preset
 
 ```text
-tabletop.preset slot=WHOLE name=TEXT [t=WHOLE]
+tabletop.preset slot=WHOLE name=TEXT [track=WHOLE]
 ```
 
 Sets all the dials of a thing at once.
@@ -815,12 +798,12 @@ Table: Arguments of tabletop.preset
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `name` | string | Yes |  |  | One of the thing's presets, such as `Slow and close`. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.preset slot=1 name="Slow and close"
 ```
 
@@ -836,7 +819,7 @@ See also: [`tabletop.set`](cmd-tabletop.md#tabletop-set).
 ## tabletop.print
 
 ```text
-tabletop.print [slot=WHOLE] [t=WHOLE]
+tabletop.print [slot=WHOLE] [track=WHOLE]
 ```
 
 Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track.
@@ -846,12 +829,12 @@ Table: Arguments of tabletop.print
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a thing on it that strikes. Changes: the tracks: a new one, last.
 
 ```spl alone
-tabletop.use t=0 preset="ball"
+tabletop.use track=0 preset="ball"
 tabletop.print
 ```
 
@@ -865,7 +848,7 @@ See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture).
 ## tabletop.printAll
 
 ```text
-tabletop.printAll [t=WHOLE]
+tabletop.printAll [track=WHOLE]
 ```
 
 Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck.
@@ -874,12 +857,12 @@ Table: Arguments of tabletop.printAll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the tracks: a new one, last.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.printAll
 ```
 
@@ -893,7 +876,7 @@ See also: [`tabletop.print`](cmd-tabletop.md#tabletop-print), [`tabletop.learn`]
 ## tabletop.set
 
 ```text
-tabletop.set slot=WHOLE key=TEXT value=NUMBER [t=WHOLE]
+tabletop.set slot=WHOLE key=TEXT value=NUMBER [track=WHOLE]
 ```
 
 Sets one dial of a thing. Every dial goes from 0 to 100, whatever its own unit is.
@@ -905,12 +888,12 @@ Table: Arguments of tabletop.set
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `key` | string | Yes |  |  | The dial's name in capitals, such as `SPEED`. |
 | `value` | number | Yes |  |  | From 0 to 100. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.set slot=1 key="SPEED" value=40
 ```
 
@@ -923,7 +906,7 @@ See also: [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.gestu
 ## tabletop.shift
 
 ```text
-tabletop.shift slot=WHOLE x=NUMBER y=NUMBER [t=WHOLE]
+tabletop.shift slot=WHOLE x=NUMBER y=NUMBER [track=WHOLE]
 ```
 
 Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.
@@ -935,12 +918,12 @@ Table: Arguments of tabletop.shift
 | `slot` | whole number | Yes |  |  | The slot of any wheel in the train. |
 | `x` | number | Yes |  |  | Centimetres to the right of the middle, for that wheel. |
 | `y` | number | Yes |  |  | Centimetres towards you from the middle, for that wheel. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.shift slot=0 x=20 y=-10
 ```
 
@@ -957,7 +940,7 @@ See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 ## tabletop.slide
 
 ```text
-tabletop.slide slot=WHOLE step=NUMBER to=NUMBER [high=NUMBER] [t=WHOLE]
+tabletop.slide slot=WHOLE step=NUMBER to=NUMBER [high=NUMBER] [track=WHOLE]
 ```
 
 Slides a peg round its wheel, earlier or later. It stops for no step, so it is how one blow is made to lean.
@@ -970,12 +953,12 @@ Table: Arguments of tabletop.slide
 | `step` | number | Yes |  |  | Where the peg is, counted from 0. |
 | `to` | number | Yes |  |  | Where it goes. Past the last step it comes round to the first. |
 | `high` | number | No |  |  | A new height, from 1 to 100. Leave it out to keep the old one. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.slide slot=1 step=8 to=8.25
 ```
 
@@ -988,7 +971,7 @@ See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin).
 ## tabletop.string
 
 ```text
-tabletop.string string=WHOLE value=NUMBER [t=WHOLE]
+tabletop.string string=WHOLE value=NUMBER [track=WHOLE]
 ```
 
 Sets how much of the sound a string carries.
@@ -999,12 +982,12 @@ Table: Arguments of tabletop.string
 | --- | --- | --- | --- | --- | --- |
 | `string` | whole number | Yes |  |  | The string, counted from 0. |
 | `value` | number | Yes |  |  | From 0 to 100. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.string string=0 value=60
 ```
 
@@ -1017,7 +1000,7 @@ See also: [`tabletop.tie`](cmd-tabletop.md#tabletop-tie).
 ## tabletop.take
 
 ```text
-tabletop.take slot=WHOLE [t=WHOLE]
+tabletop.take slot=WHOLE [track=WHOLE]
 ```
 
 Takes a thing off the Table. What was led into it is led on to where it led.
@@ -1027,12 +1010,12 @@ Table: Arguments of tabletop.take
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.take slot=1
 ```
 
@@ -1047,7 +1030,7 @@ See also: [`tabletop.add`](cmd-tabletop.md#tabletop-add).
 ## tabletop.tie
 
 ```text
-tabletop.tie from=WHOLE to=WHOLE [fromEnd=WHOLE] [toEnd=WHOLE] [level=NUMBER] [belt=TRUE] [t=WHOLE]
+tabletop.tie from=WHOLE to=WHOLE [fromEnd=WHOLE] [toEnd=WHOLE] [level=NUMBER] [belt=TRUE] [track=WHOLE]
 ```
 
 Draws a string that leads the sound of one thing into another, or a belt between two that turn. A string that comes back round to where it began is heard a moment late, so that it cannot run away.
@@ -1062,12 +1045,12 @@ Table: Arguments of tabletop.tie
 | `toEnd` | whole number | No |  |  | Which of the other's ways in, counted from 0. |
 | `level` | number | No |  |  | How much it carries, from 0 to 100. |
 | `belt` | true or false | No |  |  | `true` for a belt. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.untie string=0
 tabletop.tie from=0 to=1
 ```
@@ -1081,7 +1064,7 @@ See also: [`tabletop.untie`](cmd-tabletop.md#tabletop-untie), [`tabletop.string`
 ## tabletop.turn
 
 ```text
-tabletop.turn slot=WHOLE value=NUMBER [t=WHOLE]
+tabletop.turn slot=WHOLE value=NUMBER [track=WHOLE]
 ```
 
 Turns a thing where it stands. A fan blows the way it looks.
@@ -1092,12 +1075,12 @@ Table: Arguments of tabletop.turn
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
 | `value` | number | Yes |  |  | Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.turn slot=1 value=90
 ```
 
@@ -1108,7 +1091,7 @@ See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move).
 ## tabletop.unpin
 
 ```text
-tabletop.unpin slot=WHOLE step=NUMBER [t=WHOLE]
+tabletop.unpin slot=WHOLE step=NUMBER [track=WHOLE]
 ```
 
 Takes the peg out of a wheel at a step.
@@ -1119,12 +1102,12 @@ Table: Arguments of tabletop.unpin
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The wheel's slot. |
 | `step` | number | Yes |  |  | The peg's step, counted from 0. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
 ```spl alone
-tabletop.use t=0 preset="drums"
+tabletop.use track=0 preset="drums"
 tabletop.unpin slot=1 step=0
 ```
 
@@ -1137,7 +1120,7 @@ See also: [`tabletop.pin`](cmd-tabletop.md#tabletop-pin), [`tabletop.pins`](cmd-
 ## tabletop.untie
 
 ```text
-tabletop.untie string=WHOLE [t=WHOLE]
+tabletop.untie string=WHOLE [track=WHOLE]
 ```
 
 Takes a string or a belt off. A thing that leads nowhere is heard by the two microphones, across the air.
@@ -1147,12 +1130,12 @@ Table: Arguments of tabletop.untie
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `string` | whole number | Yes |  |  | The string, counted from 0 in the order they were tied. |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+| `track` | whole number | No |  |  |  |
 
 Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-tabletop.use t=0
+tabletop.use track=0
 tabletop.untie string=1
 ```
 
@@ -1165,7 +1148,7 @@ See also: [`tabletop.tie`](cmd-tabletop.md#tabletop-tie), [`tabletop.mic`](cmd-t
 ## tabletop.use
 
 ```text
-tabletop.use [t=WHOLE] [preset=TEXT] [notes=TRUE]
+tabletop.use [track=WHOLE] [preset=TEXT] [notes=TRUE]
 ```
 
 Puts [the Table](#lab:table) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
@@ -1174,14 +1157,14 @@ Table: Arguments of tabletop.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `track` | whole number | No |  |  |  |
 | `preset` | string | No |  |  | What it starts from, such as `first`, a fan with the track's sound led through it, or `air`, where the fan is heard across the room. |
 | `notes` | true or false | No |  |  | `true` for a table that is played by the track's notes and not sent its sound. |
 
 Needs: a track. Changes: the track's instrument.
 
 ```spl alone
-tabletop.use t=0 preset="first"
+tabletop.use track=0 preset="first"
 ```
 
 ```result

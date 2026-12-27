@@ -27,11 +27,10 @@ Table: Commands on this page
 | [`paint.colour`](#paint-colour) | Sets one color of the picture's palette. |
 | [`paint.copyColour`](#paint-copycolour) | Copies the red, green and blue of one color to another place of the palette. |
 | [`paint.cycleAdd`](#paint-cycleadd) | Adds a color cycle: a run of colors that move along by one place again and again, so that still pixels seem to flow. |
-| [`paint.cycleDel`](#paint-cycledel) | Removes a color cycle from the picture. |
 | [`paint.cycleFrom`](#paint-cyclefrom) | Moves a color cycle to the run between the background color and the drawing color. |
 | [`paint.cycleRange`](#paint-cyclerange) | Selects a color cycle. |
+| [`paint.cycleRemove`](#paint-cycleremove) | Removes a color cycle from the picture. |
 | [`paint.cycleSet`](#paint-cycleset) | Changes one setting of a color cycle. |
-| [`paint.delFrame`](#paint-delframe) | Deletes the shown frame from the picture. |
 | [`paint.fg`](#paint-fg) | Sets the color that the tools draw in. |
 | [`paint.frame`](#paint-frame) | Chooses the frame of the picture that is shown and painted on. |
 | [`paint.freeMask`](#paint-freemask) | Releases every protected color, so that painting can change any pixel. |
@@ -70,6 +69,7 @@ Table: Commands on this page
 | [`paint.photo.take`](#paint-photo-take) | Takes the shown frame as the photo, so that the photo settings can change it. |
 | [`paint.pick`](#paint-pick) | Takes the drawing color from a pixel of the picture. |
 | [`paint.protect`](#paint-protect) | Protects every pixel that has the drawing color, so that painting cannot change it. |
+| [`paint.removeFrame`](#paint-removeframe) | Deletes the shown frame from the picture. |
 | [`paint.slot`](#paint-slot) | Chooses the picture that the other `paint` commands work on. |
 | [`paint.spread`](#paint-spread) | Fills the palette places between two colors with an even gradient from one to the other. |
 | [`paint.stroke`](#paint-stroke) | Draws on the shown frame with a tool, as a drag of the mouse does. |
@@ -94,7 +94,7 @@ Needs: a picture with fewer than 64 frames, and room in the clip memory.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.stroke points=[[40, 100], [280, 100]] tool="LINE" colour=1
 paint.addFrame
 ```
 
@@ -103,12 +103,12 @@ song.video.clips[0].n: was 1, now 2
 song.video.clips[0].fd length: was 1, now 2
 ```
 
-See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.beats`](cmd-paint.md#paint-beats).
+See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.removeFrame`](cmd-paint.md#paint-removeframe), [`paint.beats`](cmd-paint.md#paint-beats).
 
 ## paint.air
 
 ```text
-paint.air ch=WHOLE
+paint.air layer=WHOLE
 ```
 
 Shows the picture on a video layer all the time, as the picture the layer plays when no cue changes it.
@@ -117,14 +117,14 @@ Table: Arguments of paint.air
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
+| `layer` | whole number | Yes |  |  |  |
 
 Needs: a picture in the selected slot. Changes: the layer's generator becomes CLIP, its slot becomes the selected slot, and its fader goes to 255.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
-paint.air ch=2
+paint.stroke points=[[60, 60], [260, 140]] tool="SOLIDOVAL" colour=2
+paint.air layer=2
 ```
 
 ```result
@@ -153,7 +153,7 @@ Needs: a picture in the slot.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.stroke points=[[40, 100], [280, 100]] tool="LINE" colour=1
 paint.addFrame
 paint.beats value=2
 ```
@@ -223,8 +223,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.fg value=6
 paint.brushColour
 ```
@@ -246,8 +246,8 @@ Needs: a picked-up brush that stays within 320 pixels when it is doubled.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.brushDouble
 ```
 
@@ -268,8 +268,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.brushFlipX
 ```
 
@@ -290,8 +290,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.brushFlipY
 ```
 
@@ -312,8 +312,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.brushHalve
 ```
 
@@ -334,8 +334,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.brushHandle
 ```
 
@@ -356,8 +356,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.fg value=2
 paint.brushOutline
 ```
@@ -379,8 +379,8 @@ Needs: a picked-up brush.
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
-paint.grab pts=[[40, 30], [71, 53]]
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
 paint.brushTurn
 ```
 
@@ -413,7 +413,7 @@ See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.protect`](cmd-paint.md#pa
 ## paint.colour
 
 ```text
-paint.colour k=WHOLE value=WHOLE
+paint.colour colour=WHOLE value=WHOLE
 ```
 
 Sets one color of the picture's palette. Every pixel in that color changes with it.
@@ -422,12 +422,12 @@ Table: Arguments of paint.colour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes | 0 to 255 |  | The place in the palette. |
+| `colour` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes | 0 to 4095 |  | Red times 256, plus green times 16, plus blue, each from 0 to 15. |
 
 ```spl alone
 paint.slot value=0
-paint.colour k=6 value=15 * 256 + 8 * 16 + 2
+paint.colour colour=6 value=15 * 256 + 8 * 16 + 2
 ```
 
 ```result
@@ -487,40 +487,12 @@ paint.cycleAdd
 song.video: added a map
 ```
 
-See also: [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.spread`](cmd-paint.md#paint-spread).
-
-## paint.cycleDel
-
-```text
-paint.cycleDel [k=WHOLE]
-```
-
-Removes a color cycle from the picture. The colors stay where they are.
-
-Table: Arguments of paint.cycleDel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
-
-Needs: a picture with a color cycle.
-
-```spl alone
-paint.slot value=0
-paint.cycleAdd
-paint.cycleDel k=0
-```
-
-```result
-song.video.clips[0].cycle length: was 1, now 0
-```
-
-See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
+See also: [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cycleRemove`](cmd-paint.md#paint-cycleremove), [`paint.spread`](cmd-paint.md#paint-spread).
 
 ## paint.cycleFrom
 
 ```text
-paint.cycleFrom [k=WHOLE]
+paint.cycleFrom [cycle=WHOLE]
 ```
 
 Moves a color cycle to the run between the background color and the drawing color.
@@ -529,7 +501,7 @@ Table: Arguments of paint.cycleFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
+| `cycle` | whole number | No |  |  |  |
 
 Needs: a picture with a color cycle, and two different colors.
 
@@ -538,7 +510,7 @@ paint.slot value=0
 paint.cycleAdd
 paint.bg value=64
 paint.fg value=79
-paint.cycleFrom k=0
+paint.cycleFrom cycle=0
 ```
 
 The song does not change.
@@ -571,10 +543,38 @@ The song does not change.
 
 See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleSet`](cmd-paint.md#paint-cycleset).
 
+## paint.cycleRemove
+
+```text
+paint.cycleRemove [cycle=WHOLE]
+```
+
+Removes a color cycle from the picture. The colors stay where they are.
+
+Table: Arguments of paint.cycleRemove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cycle` | whole number | No |  |  |  |
+
+Needs: a picture with a color cycle.
+
+```spl alone
+paint.slot value=0
+paint.cycleAdd
+paint.cycleRemove cycle=0
+```
+
+```result
+song.video.clips[0].cycle length: was 1, now 0
+```
+
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
+
 ## paint.cycleSet
 
 ```text
-paint.cycleSet [k=WHOLE] key=TEXT value=WHOLE
+paint.cycleSet [cycle=WHOLE] key=TEXT value=WHOLE
 ```
 
 Changes one setting of a color cycle.
@@ -583,7 +583,7 @@ Table: Arguments of paint.cycleSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
+| `cycle` | whole number | No |  |  |  |
 | `key` | string | Yes |  |  | "lo" the first color, "hi" the last color, "rate" the speed, "beat" what the speed counts, "rev" the direction or "on". |
 | `value` | whole number | Yes |  |  | "lo", "hi" and "rate" run from 0 to 255. "beat" is 0 for steps a second or 1 for steps a beat. "rev" is 0 for up or 1 for down. "on" is 0 or 1. |
 
@@ -592,7 +592,7 @@ Needs: a picture with a color cycle.
 ```spl alone
 paint.slot value=0
 paint.cycleAdd
-paint.cycleSet k=0 key="rate" value=4
+paint.cycleSet cycle=0 key="rate" value=4
 ```
 
 ```result
@@ -600,30 +600,6 @@ song.video.clips[0].cycle[0].rate: was 8, now 4
 ```
 
 See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
-
-## paint.delFrame
-
-```text
-paint.delFrame
-```
-
-Deletes the shown frame from the picture.
-
-Needs: a picture with two frames or more.
-
-```spl alone
-paint.slot value=0
-paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
-paint.addFrame
-paint.delFrame
-```
-
-```result
-song.video.clips[0].n: was 2, now 1
-song.video.clips[0].fd length: was 2, now 1
-```
-
-See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.clear`](cmd-paint.md#paint-clear).
 
 ## paint.fg
 
@@ -667,7 +643,7 @@ Errors: A number past the last frame is taken as the last frame.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.stroke points=[[40, 100], [280, 100]] tool="LINE" colour=1
 paint.addFrame
 paint.frame value=0
 ```
@@ -697,7 +673,7 @@ See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.invertMask`](cm
 ## paint.grab
 
 ```text
-paint.grab pts=LIST
+paint.grab points=LIST
 ```
 
 Copies a box of the picture and makes it the brush. The brush keeps its own colors and leaves out the background.
@@ -706,14 +682,14 @@ Table: Arguments of paint.grab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | Two opposite corners of the box, each a list of x and y in pixels. |
+| `points` | list | Yes |  |  |  |
 
 Needs: a picture in the selected slot.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
-paint.grab pts=[[55, 55], [95, 85]]
+paint.stroke points=[[60, 60], [90, 80]] tool="SOLIDBOX" colour=2
+paint.grab points=[[55, 55], [95, 85]]
 ```
 
 The song does not change.
@@ -723,7 +699,7 @@ See also: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.mode`](cmd-paint.md
 ## paint.gun
 
 ```text
-paint.gun gun=WHOLE value=WHOLE
+paint.gun channel=WHOLE value=WHOLE
 ```
 
 Sets how much red, green or blue the drawing color has. Every pixel in that color changes with it.
@@ -732,13 +708,13 @@ Table: Arguments of paint.gun
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `gun` | whole number | Yes |  |  | 0 red, 1 green or 2 blue. |
+| `channel` | whole number | Yes |  |  |  |
 | `value` | whole number | Yes | 0 to 15 |  | The amount. |
 
 ```spl alone
 paint.slot value=0
 paint.fg value=6
-paint.gun gun=0 value=15
+paint.gun channel=0 value=15
 ```
 
 ```result
@@ -844,8 +820,8 @@ Errors: Refused when the flight needs more than 64 frames or more clip memory th
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
-paint.grab pts=[[55, 55], [95, 85]]
+paint.stroke points=[[60, 60], [90, 80]] tool="SOLIDBOX" colour=2
+paint.grab points=[[55, 55], [95, 85]]
 paint.move.preset value=1
 paint.move.steps value=8
 paint.move.draw
@@ -996,7 +972,7 @@ See also: [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.st
 ## paint.move.place
 
 ```text
-paint.move.place pts=LIST
+paint.move.place points=LIST
 ```
 
 Sets the place where the flight starts or lands, both x and y at once.
@@ -1005,10 +981,10 @@ Table: Arguments of paint.move.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
+| `points` | list | Yes |  |  |  |
 
 ```spl alone
-paint.move.place pts=[[160, 100]]
+paint.move.place points=[[160, 100]]
 ```
 
 The song does not change.
@@ -1351,7 +1327,7 @@ Needs: a photo from `paint.photo.import` or `paint.photo.take`.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.stroke points=[[60, 60], [260, 140]] tool="SOLIDOVAL" colour=2
 paint.photo.take
 paint.photo.drop
 ```
@@ -1392,7 +1368,7 @@ Needs: a photo from `paint.photo.import` or `paint.photo.take`.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.stroke points=[[60, 60], [260, 140]] tool="SOLIDOVAL" colour=2
 paint.photo.take
 paint.photo.set key="bright" value=-20
 paint.photo.keep
@@ -1425,7 +1401,7 @@ Needs: a photo from `paint.photo.import` or `paint.photo.take`.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.stroke points=[[60, 60], [260, 140]] tool="SOLIDOVAL" colour=2
 paint.photo.take
 paint.photo.set key="contrast" value=40
 ```
@@ -1446,7 +1422,7 @@ Needs: a picture in the selected slot.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.stroke points=[[60, 60], [260, 140]] tool="SOLIDOVAL" colour=2
 paint.photo.take
 ```
 
@@ -1457,7 +1433,7 @@ See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.keep`
 ## paint.pick
 
 ```text
-paint.pick pts=LIST
+paint.pick points=LIST
 ```
 
 Takes the drawing color from a pixel of the picture.
@@ -1466,14 +1442,14 @@ Table: Arguments of paint.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
+| `points` | list | Yes |  |  |  |
 
 Needs: a picture in the selected slot.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
-paint.pick pts=[[75, 70]]
+paint.stroke points=[[60, 60], [90, 80]] tool="SOLIDBOX" colour=2
+paint.pick points=[[75, 70]]
 ```
 
 The song does not change.
@@ -1496,6 +1472,30 @@ paint.protect
 The song does not change.
 
 See also: [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.clear`](cmd-paint.md#paint-clear).
+
+## paint.removeFrame
+
+```text
+paint.removeFrame
+```
+
+Deletes the shown frame from the picture.
+
+Needs: a picture with two frames or more.
+
+```spl alone
+paint.slot value=0
+paint.stroke points=[[40, 100], [280, 100]] tool="LINE" colour=1
+paint.addFrame
+paint.removeFrame
+```
+
+```result
+song.video.clips[0].n: was 2, now 1
+song.video.clips[0].fd length: was 2, now 1
+```
+
+See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.clear`](cmd-paint.md#paint-clear).
 
 ## paint.slot
 
@@ -1541,8 +1541,8 @@ Needs: two colors at least two places apart.
 
 ```spl alone
 paint.slot value=0
-paint.colour k=32 value=0
-paint.colour k=47 value=15 * 256 + 12 * 16
+paint.colour colour=32 value=0
+paint.colour colour=47 value=15 * 256 + 12 * 16
 paint.spread from=32 to=47
 ```
 
@@ -1559,7 +1559,7 @@ See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.colour`](cmd-
 ## paint.stroke
 
 ```text
-paint.stroke pts=LIST [tool=TEXT] [fg=WHOLE] [frame=WHOLE]
+paint.stroke points=LIST [tool=TEXT] [colour=WHOLE] [frame=WHOLE]
 ```
 
 Draws on the shown frame with a tool, as a drag of the mouse does.
@@ -1568,9 +1568,9 @@ Table: Arguments of paint.stroke
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | A list of points, each a list of x and y in pixels. DRAW follows them all. Shapes such as BOX and LINE use the first and the last. |
+| `points` | list | Yes |  |  |  |
 | `tool` | string | No |  |  | The tool, as in `paint.tool`. Left out, the selected tool. |
-| `fg` | whole number | No | 0 to 255 |  | The color to draw in. Left out, the drawing color. |
+| `colour` | whole number | No |  |  |  |
 | `frame` | whole number | No |  |  | The frame to draw on, counted from 0. Left out, the shown frame. |
 
 > **Note:** In an empty slot it makes a new picture. An oval is drawn out from its middle.
@@ -1578,7 +1578,7 @@ Table: Arguments of paint.stroke
 ```spl alone
 paint.slot value=0
 paint.brush value=3
-paint.stroke pts=[[20, 150], [80, 90], [150, 130], [300, 40]] tool="DRAW" fg=6
+paint.stroke points=[[20, 150], [80, 90], [150, 130], [300, 40]] tool="DRAW" colour=6
 ```
 
 ```result
@@ -1590,7 +1590,7 @@ See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.fg`](cmd-paint.md#pai
 ## paint.swap
 
 ```text
-paint.swap [a=WHOLE] [b=WHOLE]
+paint.swap [from=WHOLE] [to=WHOLE]
 ```
 
 Exchanges two places of the palette, and the pixels that use them. The picture looks the same.
@@ -1599,15 +1599,15 @@ Table: Arguments of paint.swap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `a` | whole number | No | 0 to 255 |  | The first color. Left out, the drawing color. |
-| `b` | whole number | No | 0 to 255 |  | The second color. Left out, the background color. |
+| `from` | whole number | No |  |  |  |
+| `to` | whole number | No |  |  |  |
 
 Needs: a picture in the selected slot, and two different colors.
 
 ```spl alone
 paint.slot value=0
-paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
-paint.swap a=2 b=33
+paint.stroke points=[[60, 60], [90, 80]] tool="SOLIDBOX" colour=2
+paint.swap from=2 to=33
 ```
 
 ```result

@@ -31,7 +31,7 @@ end
 ```
 
 ```result
-Line 1: WHAT IS RACK?
+Line 1: What is rack?
 ```
 
 ## The form of a block
@@ -121,7 +121,7 @@ end
 ```
 
 ```result
-Line 2: NO NAME NOPE. Did you mean note?
+Line 2: There is no name nope. Did you mean note?
 ```
 
 ```text wrong
@@ -130,7 +130,7 @@ end
 ```
 
 ```result
-Line 1: EFFECT NAME
+Line 1: It is written effect "NAME"
 ```
 
 ## Details at the top of a file

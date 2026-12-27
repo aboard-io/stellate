@@ -38643,6 +38643,13 @@
    "max": 180
   },
   {
+   "id": "8d7360899f",
+   "text": "Put a note just before a slide. Try step.slide step=2 on the third step and step.accent step=5 on the sixth.",
+   "at": [
+    "courses/bass:153 card(text)"
+   ]
+  },
+  {
    "id": "8d8408c73f",
    "text": "Hold a chord",
    "at": [
@@ -58667,13 +58674,6 @@
     "effects/stiff-string:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "d621b6e6be",
-   "text": "Put a note just before a slide. Try step.slide s=2 on the third step and step.accent s=5 on the sixth.",
-   "at": [
-    "courses/bass:153 card(text)"
-   ]
   },
   {
    "id": "d626011564",

@@ -151,7 +151,7 @@ Table: Parameters of notes
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let s = sequencer8(r, "SEQ")
 let osc = oscillator(r, "OSC", 1)
@@ -243,7 +243,7 @@ Table: Knobs of triggers8
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let t = triggers8(r, "TRIGGERS")
 let k = kick(r, "KICK")
@@ -302,7 +302,7 @@ Table: Knobs of triggers16
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let t = triggers16(r, "TRIGGERS")
 let h = hats(r, "HATS")
@@ -339,7 +339,7 @@ Table: Parameters of beats
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let t = triggers8(r, "TRIGGERS")
 let k = kick(r, "KICK")
@@ -397,7 +397,7 @@ Table: Knobs of spreadbeats
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let s = spreadbeats(r, "SPREAD")
 let k = kick(r, "KICK")
@@ -449,7 +449,7 @@ Table: Knobs of switch4
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let s = switch4(r, "SWITCH")

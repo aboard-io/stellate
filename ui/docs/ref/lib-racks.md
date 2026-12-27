@@ -66,7 +66,7 @@ Returns: (map) The rack. `r.keys` is the phase of the note, 0 to 1 in each cycle
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("ONE SAW")
 let osc = vco(r, "VCO")
 patch(osc.saw, r.out)
@@ -101,7 +101,7 @@ Table: Parameters of row
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("TWO ROWS")
 let osc = vco(r, "VCO")
 row(r)
@@ -202,7 +202,7 @@ Table: Parameters of patch
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("FILTERED SAW")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -238,7 +238,7 @@ Table: Parameters of play
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("PLUCK")
 let osc = vco(r, "VCO")
 let shape = env(r, "ENV", 2, 250, 0)
@@ -505,7 +505,7 @@ Returns: (map) A map of jacks: `k1`, `k2`, `k3` and `k4`, one for each name. Eac
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("KNOBS")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -548,7 +548,7 @@ Returns: (map) A map of jacks: inputs `key` and `pwm`, which moves the width of 
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("PULSE")
 let osc = vco(r, "VCO")
 let wob = lfo(r, "LFO", 0.01, 0.3)
@@ -589,7 +589,7 @@ Returns: (map) A map of jacks: outputs `saw`, `pulse` and `sine`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("FAT")
 let a = vco(r, "VCO 1")
 let b = vco_free(r, "VCO 2", 1.005)
@@ -631,7 +631,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv` for an envelope, `mod` for a
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("ZAP")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -676,7 +676,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to 1.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("SWELL")
 let osc = vco(r, "VCO")
 let shape = env(r, "ENV", 400, 300, 0.7)
@@ -716,7 +716,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("GATED")
 let osc = vco(r, "VCO")
 let shape = env(r, "ENV", 5, 100, 0.8)
@@ -756,7 +756,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2` and `in3`, and the output `ou
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("SAW AND HISS")
 let osc = vco(r, "VCO")
 let hiss = noise(r, "NOISE")
@@ -796,7 +796,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("HAT")
 let hiss = noise(r, "NOISE")
 let shape = env(r, "ENV", 1, 60, 0)
@@ -840,7 +840,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("WAH")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -882,7 +882,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("SAMPLE AND HOLD")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -924,7 +924,7 @@ Returns: (map) A map of jacks: inputs `key` and `fm`, which deepens the push, an
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("BELL")
 let osc = complex(r, "COMPLEX")
 let hit = func(r, "HIT", 1, 600)
@@ -964,7 +964,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, which folds further, and
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("FOLDED")
 let osc = vco(r, "VCO")
 let fold = folder(r, "FOLD")
@@ -1006,7 +1006,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("BONGO")
 let osc = complex(r, "COMPLEX")
 let gate = lpg(r, "GATE")
@@ -1050,7 +1050,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to the velocity.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("BLIP")
 let osc = vco(r, "VCO")
 let hit = func(r, "HIT", 2, 120)

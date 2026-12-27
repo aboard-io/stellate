@@ -47,7 +47,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the o
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("DARK SAW")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -88,7 +88,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv` and `cv2`, and the output `o
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("THIN PULSE")
 let osc = vco921(r, "VCO", 1)
 let hp = highpass904b(r, "HIGH PASS")
@@ -132,7 +132,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BAND")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -173,7 +173,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("AH")
 let osc = vco921(r, "VCO", 1)
 let ah = fixedbank(r, "AH", [["b1", "700", 700, 1], ["b2", "1100", 1100, 1], ["b3", "2600", 2600, 1]])
@@ -213,7 +213,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BODY")
 let osc = vco921(r, "VCO", 1)
 let bank = filterbank914(r, "BANK")
@@ -251,7 +251,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SMALL BODY")
 let osc = vco921(r, "VCO", 1)
 let bank = fixedfilter907(r, "FIXED")
@@ -291,7 +291,7 @@ Returns: (map) A map of jacks: inputs `input`, `expcv` in octaves and `lincv` at
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("CLANG")
 let osc = vco921(r, "VCO", 1)
 let shift = shifter1630(r, "SHIFTER")
@@ -331,7 +331,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("OPEN AND SHUT")
 let osc = vco921(r, "VCO", 1)
 let env1 = envelope911(r, "ENV", 5, 200, 0.5, 200)
@@ -373,7 +373,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SPRINGS")
 let osc = vco921(r, "VCO", 1)
 let rev = reverb905(r, "REVERB")

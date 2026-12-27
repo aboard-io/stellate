@@ -15,8 +15,8 @@ Plays one repeating wave or a noise. It is the usual source for a sound that a f
 Models: SINE, TRIANGLE, SAW, PULSE, TRI&SAW, PULSE&SAW, WHITE NOISE, METAL, PULSE&TRI, PULSE&TRI&SAW, HALF SINE, ABS SINE, TRI TO SAW, PARABOLIC, EXPO, LOG, STEPS 4, STEPS 8, STEPS 16, ORGAN, FORMANT, BITWISE, ALU, FOLDED SINE, SUPERSAW, ADDITIVE, PINK NOISE, BROWN NOISE, BLUE NOISE, VIOLET NOISE, GREY NOISE, VELVET NOISE, CRACKLE, DIGITAL NOISE, LOOP NOISE, S&H NOISE.
 
 ```spl alone
-track.select t=2
-op.kind k=1 type="OSC"
+track.select track=2
+op.kind operator=1 type="OSC"
 ```
 
 ```result
@@ -34,8 +34,8 @@ See also: [`op.shape`](cmd-op.md#op-shape), [Oscillator waves](ref-waves.md), [F
 Plays a sine that can feed back into itself, which adds harmonics up to a rough saw. It is the operator to use for changing another one, since a pure wave gives a clear result.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM"
+track.select track=2
+op.kind operator=0 type="FM"
 ```
 
 ```result
@@ -49,8 +49,8 @@ See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.m
 Plays a wave set and moves through its frames as the note sounds.
 
 ```spl alone
-track.select t=2
-op.kind k=1 type="TABLE"
+track.select track=2
+op.kind operator=1 type="TABLE"
 ```
 
 ```result
@@ -66,8 +66,8 @@ Plays a sine read at an uneven speed, which bends it toward brighter waves. The 
 Models: SAW, SQUARE, PULSE, DOUBLE SINE, SAW-PULSE, RESO 1, RESO 2, RESO 3.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="PD"
+track.select track=2
+op.kind operator=0 type="PD"
 ```
 
 ```result
@@ -85,8 +85,8 @@ Plays a string started by a burst of noise, a soft push, a pick or a bow, which 
 Models: NOISE, SOFT, PICK, BOWED.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="PLUCK"
+track.select track=2
+op.kind operator=0 type="PLUCK"
 ```
 
 ```result
@@ -100,8 +100,8 @@ See also: [`op.kind`](cmd-op.md#op-kind), [`GUITAR`](ref-operators.md#guitar), [
 Plays a recording from the library or one of your own at the pitch of the note.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="SAMPLE"
+track.select track=2
+op.kind operator=0 type="SAMPLE"
 ```
 
 ```result
@@ -115,8 +115,8 @@ See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice), 
 Sings the words of the track with one to four singers.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="VOICE"
+track.select track=2
+op.kind operator=0 type="VOICE"
 ```
 
 ```result
@@ -124,7 +124,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "VOICE"
 song.tracks[2].patch.ops[0].cons: was 100, now 50
 song.tracks[2].patch.ops[0].breath: was 0, now 50
 song.tracks[2].patch.ops[0].voiceType: was 1, now 2
-and 4 more changes
+and 3 more changes
 ```
 
 See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.type`](cmd-voice.md#voice-type), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
@@ -136,8 +136,8 @@ Plays one of twelve synthesized drums.
 Models: BOOM KICK, CLUB KICK, BOOM SNARE, CLUB SNARE, TOM, CONGA, RIM, CLAP, CLOSED HAT, OPEN HAT, CYMBAL, COWBELL, CLAVES, MARACAS, CLUB TOM, CLUB RIM, CLUB CLAP, CLUB CLOSED, CLUB OPEN, CRASH, RIDE.
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="DRUM"
+track.select track=2
+op.kind operator=0 type="DRUM"
 ```
 
 ```result
@@ -205,8 +205,8 @@ Table: Controls of PHYS
 | **NOISE** (REED, JET) | 0 to 127 | Sets how much breath is in the tone. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="PHYS"
+track.select track=2
+op.kind operator=0 type="PHYS"
 ```
 
 ```result
@@ -235,8 +235,8 @@ Table: Controls of ADD
 | **SPEED** (RESYNTH) | 0 to 127 | Sets how fast the sound moves through the recording. At 0 it holds one moment. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="ADD"
+track.select track=2
+op.kind operator=0 type="ADD"
 ```
 
 ```result
@@ -280,8 +280,8 @@ Table: Controls of SPECTRA
 | **AMOUNT** (CROSS) | 0 to 127 | Moves from the plain tone to the tone with the shape of the recording on it. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="SPECTRA"
+track.select track=2
+op.kind operator=0 type="SPECTRA"
 ```
 
 ```result
@@ -308,8 +308,8 @@ Table: Controls of VECTOR
 | **BLEND** (SEQUENCE, SHUFFLE) | 0 to 127 | Sets how the steps change, from a hard cut to a smooth blend. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="VECTOR"
+track.select track=2
+op.kind operator=0 type="VECTOR"
 ```
 
 ```result
@@ -337,8 +337,8 @@ Table: Controls of SPLICE
 | **START** | 0 to 127 | Sets the place in the recording where the attack starts. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="SPLICE"
+track.select track=2
+op.kind operator=0 type="SPLICE"
 ```
 
 ```result
@@ -370,8 +370,8 @@ Table: Controls of SHAPER
 | **TIMBRE** (COMPLEX) | 0 to 127 | Sets the wave before the folder, from sine through triangle to square. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="SHAPER"
+track.select track=2
+op.kind operator=0 type="SHAPER"
 ```
 
 ```result
@@ -407,8 +407,8 @@ Table: Controls of FORMANT
 | **SAMPLE** (LPC SAMPLE) | 0 to 127 | Picks the speech it follows. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FORMANT"
+track.select track=2
+op.kind operator=0 type="FORMANT"
 ```
 
 ```result
@@ -432,8 +432,8 @@ Table: Controls of CHAOS
 | **SMOOTH** (LOGISTIC, BOOMERANG) | 0 to 127 | Glides between the steps, which darkens the tone. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="CHAOS"
+track.select track=2
+op.kind operator=0 type="CHAOS"
 ```
 
 ```result
@@ -458,8 +458,8 @@ Table: Controls of FM6
 | **TIME** | 0 to 127 | Makes every envelope of the voice slower or faster. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
+track.select track=2
+op.kind operator=0 type="FM6"
 ```
 
 ```result
@@ -485,8 +485,8 @@ Table: Controls of FM4
 | **TIME** | 0 to 127 | Makes every envelope of the voice slower or faster. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="FM4"
+track.select track=2
+op.kind operator=0 type="FM4"
 ```
 
 ```result
@@ -516,8 +516,8 @@ Table: Controls of PIANO
 | **LID** | 0 to 127 | Sets the lid, from open at 0 to shut at 100. A shut lid is darker. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="PIANO"
+track.select track=2
+op.kind operator=0 type="PIANO"
 ```
 
 ```result
@@ -553,8 +553,8 @@ Table: Controls of WIND
 | **PULSE** (12 models) | 0 to 127 | Sets the depth of a vibrato made by the breath. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="WIND"
+track.select track=2
+op.kind operator=0 type="WIND"
 ```
 
 ```result
@@ -589,8 +589,8 @@ Table: Controls of BRASS
 | **PLAYERS** | 0 to 127 | Sets how many players share the line, from one to four. Each comes in and drifts a little apart. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="BRASS"
+track.select track=2
+op.kind operator=0 type="BRASS"
 ```
 
 ```result
@@ -669,8 +669,8 @@ Table: Controls of BUILT
 | **ROOM** (SLAP TUBE, BOWED PLATE, WIND HARP, PREPARED) | 0 to 127 | Sets how much of the room is heard. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="BUILT"
+track.select track=2
+op.kind operator=0 type="BUILT"
 ```
 
 ```result
@@ -702,8 +702,8 @@ Table: Controls of GUITAR
 | **SYMPATHY** | 0 to 127 | Sets how much the other open strings ring along. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="GUITAR"
+track.select track=2
+op.kind operator=0 type="GUITAR"
 ```
 
 ```result
@@ -740,8 +740,8 @@ Table: Controls of STRUCK
 | **OUT OF TUNE** (UPRIGHT, GRAND) | 0 to 127 | Sets how far the strings of each piano key have slipped apart, from tuned to honky-tonk. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="STRUCK"
+track.select track=2
+op.kind operator=0 type="STRUCK"
 ```
 
 ```result
@@ -769,8 +769,8 @@ Table: Controls of NET
 | **Z** (8 models) | 0 to 127 | Turns the third knob of the patch. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="NET"
+track.select track=2
+op.kind operator=0 type="NET"
 ```
 
 ```result
@@ -924,8 +924,8 @@ Table: Controls of WILD
 | **AGE** (TUTTI) | 0 to 127 | Goes from a clean hall to an old record in an old sampler, which is flat, loud and nearly in one ear. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="WILD"
+track.select track=2
+op.kind operator=0 type="WILD"
 ```
 
 ```result
@@ -969,8 +969,8 @@ Table: Controls of HAND
 | **SONG KEY** (TABLA, PAKHAWAJ, MRIDANGAM) | 0 to 127 | Over 50, the drum is tuned to the key of the song. |
 
 ```spl alone
-track.select t=2
-op.kind k=0 type="HAND"
+track.select track=2
+op.kind operator=0 type="HAND"
 ```
 
 ```result

@@ -54,7 +54,7 @@ See also: [`hear.add`](cmd-hear.md#hear-add).
 ## hear.part
 
 ```text
-hear.part n=WHOLE [on=TRUE]
+hear.part part=WHOLE [on=TRUE]
 ```
 
 Puts one of the eight tones inside a tone in, or takes it out.
@@ -63,7 +63,7 @@ Table: Arguments of hear.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The tone, 1 to 8. |
+| `part` | whole number | Yes |  |  |  |
 | `on` | true or false | No |  |  | With `true` it is heard, with `false` it is not. Without it, the tone changes over. |
 
 Needs: an open sound lesson.
@@ -75,7 +75,7 @@ See also: [`hear.set`](cmd-hear.md#hear-set).
 ## hear.pick
 
 ```text
-hear.pick i=WHOLE
+hear.pick choice=WHOLE
 ```
 
 Plays the sound in one of the ways that the step offers.
@@ -84,7 +84,7 @@ Table: Arguments of hear.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The place of the way in the row, from 0. |
+| `choice` | whole number | Yes |  |  |  |
 
 Needs: an open sound lesson.
 
@@ -95,7 +95,7 @@ See also: [`hear.set`](cmd-hear.md#hear-set).
 ## hear.set
 
 ```text
-hear.set k=TEXT value=NUMBER
+hear.set setting=TEXT value=NUMBER
 ```
 
 Moves a setting of the sound that the step is about.
@@ -104,7 +104,7 @@ Table: Arguments of hear.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | string | Yes |  |  | The short name of the setting, such as `b` for the second tone. |
+| `setting` | string | Yes |  |  |  |
 | `value` | number | Yes |  |  | The new value, in the unit of the setting. |
 
 Needs: an open sound lesson.

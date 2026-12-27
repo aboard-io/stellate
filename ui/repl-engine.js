@@ -104,7 +104,7 @@ const CMD_SPECS = [
   { cmd: 'stats', cat: 'SESSION', syntax: 'stats', get desc() { return msg('repl-cmd-stats'); }, example: 'stats', takesArgs: false },
   { cmd: 'clear', cat: 'SESSION', syntax: 'clear', get desc() { return msg('repl-cmd-clear'); }, example: 'clear', takesArgs: false },
   { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', get desc() { return msg('repl-cmd-let'); }, example: 'let root = 60', takesArgs: true },
-  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> as <i> ... end', get desc() { return msg('repl-cmd-repeat'); }, example: 'for i in 0..4 say i end', takesArgs: true },
+  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> ... end', get desc() { return msg('repl-cmd-repeat'); }, example: 'repeat 4 say "tick" end', takesArgs: true },
   { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', get desc() { return msg('repl-cmd-for'); }, example: 'for n in [60,64,67] say n end', takesArgs: true },
   { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', get desc() { return msg('repl-cmd-def'); }, example: 'def dbl(x) return x * 2 end', takesArgs: true },
   { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', get desc() { return msg('repl-cmd-test'); }, example: 'test "a fifth" expect 60 + 7 is 67 end', takesArgs: true },
@@ -2334,7 +2334,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { prefill: null, adjust: null };
       }
       // Try evaluating as a bare SPL expression (no `say` required)
-      const isStmtErr = /WHAT IS|UNKNOWN/i.test(String(res.error || ''));
+      const isStmtErr = /What is |There is no .* in SPL/.test(String(res.error || ''));
       if (isStmtErr && !looksLikeBlock && !line.includes('\n')) {
         const exprRes = await sess.run('say (' + line + ')');
         if (exprRes && exprRes.ok && exprRes.out && exprRes.out.length) {

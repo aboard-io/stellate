@@ -9,9 +9,9 @@ A lane is a row of values drawn under a pattern, one for each step, from 0 to 12
 A lane that writes a control replaces its setting while the lane plays. The table, vowel and FM lanes move the sound about its own setting instead, and 64 leaves it alone. The BEND lane adds its value to the setting, and 0 leaves it alone. The second half of the table has the gestures of the modelled instruments.
 
 ```spl alone
-lane.add dst="CUTOFF"
-lane.set j=0 s=0 v=30
-lane.set j=0 s=8 v=110
+lane.add target="CUTOFF"
+lane.set lane=0 step=0 value=30
+lane.set lane=0 step=8 value=110
 ```
 
 ```result

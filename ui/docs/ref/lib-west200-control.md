@@ -123,7 +123,7 @@ Returns: (map) A map of jacks: inputs `trig1` to `trig4`, and outputs `out1` to 
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SELF PLAYING")
 let osc = complex259(r, "COMPLEX")
 let fn = functions281(r, "FUNCS")
@@ -169,7 +169,7 @@ Returns: (map) A map of jacks: the input `trig`, and outputs `out`, 0 to 1, and 
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("DROP")
 let osc = complex208(r, "OSC")
 let env = envelope208(r, "ENV", 0.001, 0.15)
@@ -210,7 +210,7 @@ Returns: (map) A map of jacks: the input `trig` and the output `out`, 0 to 1.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("LONG NOTE")
 let osc = complex259(r, "COMPLEX")
 let env = envelope280(r, "ENV", 0.05, 0.4, 1)
@@ -253,7 +253,7 @@ Returns: (map) A map of jacks: the input `trig`, and outputs `pulse` and `ramp`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("RATTLE")
 let osc = complex208(r, "OSC")
 let clock = pulser208(r, "PULSER", 0.12)
@@ -329,13 +329,13 @@ Returns: (map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("FIVE STEPS")
 let osc = complex259(r, "COMPLEX")
 let clock = pulser208(r, "PULSER", 0.2)
 let seq = seq245(r, "SEQ")
 for v in [0, 0.25, 0.583, 1, 0.833] as k
-  set("seq.a" + str(k + 1), "amt", v)
+  set(f"seq.a{k + 1}", "amt", v)
 end
 patch(clock.pulse, seq.pulsein)
 patch(seq.rowa, osc.pitch)
@@ -372,13 +372,13 @@ Returns: (map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("SIXTEEN STEPS")
 let osc = complex259(r, "COMPLEX")
 let clock = pulser208(r, "PULSER", 0.125)
 let seq = seq246(r, "SEQ")
-for k in range(16)
-  set("seq.a" + str(k + 1), "amt", (k * 5 % 12) / 12)
+for k in 0..16
+  set(f"seq.a{k + 1}", "amt", (k * 5 % 12) / 12)
 end
 patch(clock.pulse, seq.pulsein)
 patch(seq.rowa, osc.pitch)
@@ -415,7 +415,7 @@ Returns: (map) A map of jacks: inputs `pulsein` and `reset`, and outputs `rowa`,
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("ACCENTS")
 let osc = complex208(r, "OSC")
 let clock = pulser208(r, "PULSER", 0.15)
@@ -458,7 +458,7 @@ Returns: (map) A map of jacks: inputs `in1a`, `in1b`, `in2a` and `in2b`, and out
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("OPPOSITES")
 let osc = complex259(r, "COMPLEX")
 let env = envelope208(r, "ENV", 0.2, 1)
@@ -499,7 +499,7 @@ Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
 
 ```spl alone
 use "west200"
-track.select t=2
+track.select track=2
 let r = rack("TWO MOVES")
 let osc = complex259(r, "COMPLEX")
 let fn = functions281(r, "FUNCS")

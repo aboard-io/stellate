@@ -146,7 +146,7 @@ C.given = (id, args) => {
     if (names) {
       const at = names.flatMap((/** @type {any} */ n, /** @type {number} */ i) => same(n, v) ? [i] : []);
       if (at.length > 1) return { args: a, error: `${id}: ${word}s ${at.join(' and ')} are both called ${v}. Use the number` };
-      if (!at.length) { const hint = near(v, names); return { args: a, error: `${id}: there is no ${word} ${JSON.stringify(v)}. ` + (hint ? `Did you mean ${JSON.stringify(hint)}?` : names.some(Boolean) ? 'There is ' + some(names) : 'There are none yet') }; }
+      if (!at.length) { const hint = near(v, names); return { args: a, error: `${id}: there is no ${word} ${JSON.stringify(v)}. ` + (hint ? `Did you mean ${JSON.stringify(hint)}?` : names.some(Boolean) ? 'It is one of ' + some(names) : 'There are none yet') }; }
       a[k] = at[0];
     } else if (Array.isArray(choices)) {
       const label = (/** @type {any} */ o) => o && typeof o === 'object' ? o.label : o, i = choices.findIndex(o => same(label(o), v));
@@ -180,7 +180,7 @@ C.outOfReach = (id, a) => {
     if (typeof max === 'number' && v > max || typeof min === 'number' && v < min) {
       if (!about.of) return `${id}: ${word} is ${v}. It goes from ${min ?? 'anywhere'}` + (max == null ? ' up' : ' to ' + max);
       const names = NAMES[about.of]?.(ctx, a) || [], n = names.length || (typeof max === 'number' ? max + 1 : 0);
-      return `${id}: there is no ${word} ${v}. ` + (names.some(Boolean) ? `There is ` + some(names.map((/** @type {any} */ x, /** @type {number} */ i) => `${i} ${x || ''}`.trim())) : n > 0 ? `They go from ${min ?? 0} to ${max}` : 'There are none yet');
+      return `${id}: there is no ${word} ${v}. ` + (names.some(Boolean) ? `It is one of ` + some(names.map((/** @type {any} */ x, /** @type {number} */ i) => `${i} ${x || ''}`.trim())) : n > 0 ? `They go from ${min ?? 0} to ${max}` : 'There are none yet');
     }
   }
   return '';

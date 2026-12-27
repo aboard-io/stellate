@@ -47,7 +47,7 @@ Returns: (map) A map of jacks: inputs `pitch` in octaves, `index` for more push 
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("COMPLEX")
 let osc = complexosc(r, "OSC")
 let env = function(r, "SHAPE", 5, 600)
@@ -85,7 +85,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("PLUCKED WOOD")
 let osc = complexosc(r, "OSC")
 let lp = gate(r, "GATE")
@@ -129,7 +129,7 @@ Returns: (map) A map of jacks: the input `trig`, and outputs `out` and `done`, w
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("PULSING")
 let osc = complexosc(r, "OSC")
 let lp = gate(r, "GATE")
@@ -173,7 +173,7 @@ Returns: (map) A map of jacks: outputs `noise`, `smooth` and `stepped`.
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("DICE MELODY")
 let osc = complexosc(r, "OSC")
 let dice = uncertainty(r, "DICE", 6)
@@ -211,7 +211,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("FOLD A SINE")
 let osc = complexosc(r, "OSC")
 let fold = wavefolder(r, "FOLD")
@@ -253,7 +253,7 @@ Returns: (map) A map of jacks: inputs `carrier` and `signal`, and the output `ou
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("CLANG")
 let osc = complexosc(r, "OSC")
 let ring = balanced(r, "RING")
@@ -292,7 +292,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2` and `in3`, and the output `ou
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("SINE AND FOLD")
 let osc = complexosc(r, "OSC")
 let mix = mix3(r, "MIX")

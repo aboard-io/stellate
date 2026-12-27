@@ -15,7 +15,7 @@ let a = 1; let b = 2
 ```
 
 ```result
-Line 1: WHAT IS ;?
+Line 1: Each statement has a line of its own, with no ;
 ```
 
 White space is a space, a tab or a carriage return. It separates words and has no other meaning. A line can be indented by any amount, and an empty line has no effect.
@@ -59,7 +59,7 @@ let total = 1 +
 ```
 
 ```result
-Line 1: AN EXPRESSION ENDS TOO SOON
+Line 1: Something is missing at the end of this line
 ```
 
 A long command is continued by a bracket in one of its values.
@@ -113,7 +113,7 @@ let café = 1
 ```
 
 ```result
-Line 1: WHAT IS é?
+Line 1: What is é?
 ```
 
 A dotted name is several names joined by dots with no space, as in `song.bpm`. At the start of a statement it names a [command](spl-commands.md). In an expression it reads [a part of a map](spl-expressions.md#reading-a-part).
@@ -136,7 +136,7 @@ let end = 16
 ```
 
 ```result
-Line 1: END IS A RESERVED WORD: PICK ANOTHER NAME
+Line 1: end is a word of SPL's own: pick another name
 ```
 
 A reserved word can be the name of a part of a map, both in the map and after a dot.
@@ -192,7 +192,7 @@ say 0x10
 ```
 
 ```result
-Line 1: MORE THAN WANTED: x10
+Line 1: This does not belong at the end of the line: x10
 ```
 
 A letter directly after a number is an error of the same kind. The part of the text that could not be read is named in the message.
@@ -202,7 +202,7 @@ let note = 4c
 ```
 
 ```result
-Line 1: MORE THAN WANTED: c
+Line 1: This does not belong at the end of the line: c
 ```
 
 ## String literals
@@ -250,7 +250,7 @@ say 'hello'
 ```
 
 ```result
-Line 1: WHAT IS '?
+Line 1: What is '?
 ```
 
 ## Text that stands for music
@@ -277,7 +277,7 @@ say c4
 ```
 
 ```result
-Line 1: NO NAME C4
+Line 1: There is no name c4
 ```
 
 ## Operators and signs
@@ -312,7 +312,7 @@ let a = 2 ^ 3
 ```
 
 ```result
-Line 1: WHAT IS ^?
+Line 1: What is ^?
 ```
 
 ## Where a comma may stand
@@ -330,20 +330,6 @@ say max(1, 2,)
 {a: 1, b: 2}
 2
 ```
-
-## Errors in reading words
-
-Table: Messages that come from this chapter's rules
-
-| Message | Cause |
-| --- | --- |
-| `WHAT IS X?` | `X` is not a sign of the language, or a statement begins with something that cannot begin one. |
-| `Add " at the end of the text.` | A string has no closing quote on its line. |
-| `Add ) to close (` | A bracket is still open where the script ends. The same message names `[` and `{`. |
-| `Remove the extra )` | A closing bracket has no partner. |
-| `MORE THAN WANTED: X` | A statement was complete, and `X` stood after it. |
-
-[Error messages](spl-errors.md) has every message, with a script that causes it.
 
 ## Related topics
 
