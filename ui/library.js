@@ -47,16 +47,15 @@ function named(list, name) {
 // ---- the index
 let lib = null, coming = null;
 const lists = Object.create(null), byKind = Object.create(null);
-let byId = new Map(), family = new Map(), text = new Map();
+let byId = new Map(), family = new Map(), text = new WeakMap(); // (text: what the search reads of an item, made when it is first searched)
 function use(data) {
-  lib = data; byId = new Map(); family = new Map(); text = new Map();
+  lib = data; byId = new Map(); family = new Map();
   for (const k of Object.keys(byKind)) delete byKind[k];
   for (const s of data.tree) for (const f of s.families) for (const k of s.kinds) family.set(k + '/' + f.name, { shelf: s.shelf, family: f });
   for (const it of data.items) {
     const at = family.get(it.kind + '/' + it.family) || {};
     if (at.family) { it.shelf = at.shelf; it.icon = it.icon || at.family.icon; it.glyph = it.glyph || at.family.glyph; it.phrase = it.phrase || at.family.phrase; if (it.home == null) it.home = at.family.home; }
     byId.set(it.id, it); (byKind[it.kind] = byKind[it.kind] || []).push(it);
-    text.set(it, [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ')), fold(it.about)]);
   }
   return data;
 }
@@ -76,7 +75,8 @@ const passes = (it, f) => (!f.shelf || it.shelf === f.shelf)
 // every word must be found: in the name counts most, then where it stands, its tags, what is said of it
 const WORTH = [8, 4, 3, 1];
 function score(it, words) {
-  const at = text.get(it); let sum = 0;
+  let at = text.get(it), sum = 0;
+  if (!at) text.set(it, at = [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ')), fold(it.about)]);
   for (const w of words) {
     let best = 0;
     at.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, WORTH[i] * (p === 0 || /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); });
