@@ -473,6 +473,7 @@ files: [
 {"file":"daw-sung.js","lines":458,"hash":"1cmqd01lzkj","names":{"S88Plain.ICONS.wave":"p","S88Web.onSungPart":"f","S88DawSung":"f"}},
 {"file":"daw-performance.js","lines":70,"hash":"4kb8lydsto","names":{"S88Performance":"o"}},
 {"file":"daw-effects.js","lines":256,"hash":"xo2jtuih7f","names":{"S88DawEffects":"o"}},
+{"file":"daw-blank.js","lines":30,"hash":"1zf0wmstsdc","names":{"S88DawBlank":"f"}},
 {"file":"audition.js","lines":138,"hash":"1am3lmmqn5o","names":{"S88Audition":"o"}},
 {"file":"daw-note-place.js","lines":136,"hash":"pdoamccek1","names":{"S88DawNotePlace":"f"}},
 {"file":"daw-writing.js","lines":382,"hash":"wop4a7zcn7","names":{"S88DawWriting":"f"}},

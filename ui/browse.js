@@ -7,6 +7,7 @@
 //   shelves                    [{ id, name, icon, about, n, families: [{ id, name, items }] }]
 //   get(id)                    an entry: { id, shelf, family, name, about, icon, says, item?, hear, use, open, verb }
 //   search(words)              entries, best first
+//   found(words, {from, own, chapters})   the same as the finder lists them: [{ id, items }], a group for each shelf
 //   hear(e), use(e, t)         heard on an engine of its own; put on sound T, or opened as the song
 //   stop()                     stop what is being heard; on: the id of what is
 // An entry can be heard, used or opened when it says so: hear, use and open are true or false.
@@ -350,6 +351,16 @@ function search(q, shelf) {
   for (const [e, h] of straw()) { if (shelf && e.shelf !== shelf) continue; let sum = 0; for (const w of words) { let best = 0; h.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, [12, 4, 1][i] * (p === 0 ? 3 : /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); }); if (!best) { sum = 0; break; } sum += best; } if (sum) out.push([sum + (h[0] === words.join(' ') ? 100 : 0) - (e.shelf === 'commands' ? 6 : 0), e]); }
   return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
+/** what is found as it is listed, a group for each shelf that has some: [{ id, items }]. from: the shelf that was open, which comes first.
+ *  own: what the song has of it (id 'song'). chapters: the manual's */
+function found(q, { from = '', own = [], chapters = [], hits = search(q) } = {}) {
+  const of = id => hits.filter(e => e.shelf === id), out = [{ id: 'song', items: own }];
+  for (const { id } of shelves) if (id !== 'commands') out.push({ id, items: of(id) });
+  out.push({ id: 'manual', items: chapters }, { id: 'commands', items: of('commands') });
+  const i = out.findIndex(x => x.id === from);
+  if (i > 0) out.unshift(...out.splice(i, 1));
+  return out.filter(x => x.items.length);
+}
 // (a sound or a song kept anywhere in the page is in the library at once)
 for (const k of ['saveUser', 'saveSong', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
 root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
@@ -363,7 +374,7 @@ function drum(id) {
 const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}) }) : use(e, t, { pad, clip })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
-  ready: all.ready, get shelves() { return shelves; }, get: all.get, search, ...byName,
+  ready: all.ready, get shelves() { return shelves; }, get: all.get, search, found, /** of a group, at first */ few: 6, ...byName,
   sample: heardAs, audition: hear, watchHearing, stop, cancelUse, circuitOps, again, get on() { return on; },
   family: id => shelves.flatMap(s => s.families).find(f => f.id === id) || null
 };

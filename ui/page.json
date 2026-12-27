@@ -57,6 +57,7 @@
   "daw-hands.js",
   "daw-tracks.js",
   "daw-effects.js",
+  "daw-blank.js",
   "daw.js",
   "audition.js",
   "browse.js",

@@ -9,6 +9,10 @@
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
+    },
+    "find": {
+      "jobs": "Find a sound, a song or a command by a vague idea of it, and take it in",
+      "play": ["tools/compose/finder.cjs"]
     }
   },
   "wanted": {
@@ -17,7 +21,6 @@
     "mix": "Get a rough mix, duck the bass under the kick, put a voice in a space",
     "sound": "Find a sound, change it to fit the song, make it move with an LFO",
     "automation": "Open a filter over eight bars, then draw it again differently",
-    "find": "Find a sound, a song or a command by a vague idea of it, and take it in",
     "words": "Write a verse, set it to a tune, change a line",
     "record": "Play a part in, keep the best take, mend its timing",
     "remix": "Take a song from one genre toward another",
