@@ -45,7 +45,7 @@ try {
     await p.evaluate(t => { for (const n of [48, 55, 60]) window.S88.noteOff(t, n); }, t); await p.waitForFunction(() => !document.querySelector('[data-cl-voice-lamp].is-lit'), null, { timeout: 15000 }); await p.page.close();
   });
   await part('west', async () => {
-    const p = await room(await context(), 'lab:west-distributor', { errors }); await p.waitForSelector('.wd-svg'); await p.waitForTimeout(500);
+    const p = await room(await context(), 'lab:synthbook', { errors }); await p.waitForSelector('.bk-card'); await p.evaluate(() => window.S88C.exec('synthbook.record', { value: 'page:west-distributor', stay: true })); await p.locator('.bk-sketch').click(); await p.waitForSelector('.wd-svg'); await p.waitForTimeout(500);
     const look = () => { const r = window.S88WestDistributor.runtime.rt; return { vu: +r.vu.toFixed(2), volts: r.volts.flat(), lpg: r.lpg.slice(), out: r.outLevel.slice(), leads: r.leadVolt.slice(), fast: r.fast.slice(), hand: r.hand.map(h => h && [h.x, h.y]) }; };
     const idle = await still(p, look, 'the Distributor, off'); assert(idle.vu === 0 && [...idle.volts, ...idle.lpg, ...idle.out].every(v => v === 0)); await keep(p, '.paper', 'west-off');
     for (let c = 1; c <= 4; ++c) await set(p, 'west', 'rate' + c, 0.05); await p.locator('.paper-bar [data-wd-btn=power]').click(); await p.waitForFunction(() => window.S88RackPlayer.of('west').on && window.S88WestDistributor.runtime.rt.vu > 0.02, null, { timeout: 60000 });

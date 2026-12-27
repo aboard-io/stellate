@@ -190,7 +190,7 @@ To make a damaged change between two scenes:
 
 **Reopen print** brings back the settings and the marks of a print.
 
-[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds, and [West Coast modular](#lab:buchla-100/in) is a rack whose loops it can use. **Keep mix** keeps a sound that Film Lab and Glitch Lab can use with a picture. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
+[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds. **Keep mix** keeps a sound that Film Lab and Glitch Lab can use with a picture. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
 
 ## In SPL
 

@@ -44,7 +44,7 @@ const same = (was, now, what) => {
 
 try {
   // ---- one of each kind, by its address, from the map and from the song
-  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'rack:fourth-hand', 'rack:sextant', 'rack:stellate-85', 'lab:buchla-100', 'lab:weather'];
+  const KINDS = ['rack:west-208', 'rack:model-d', 'rack:orrery', 'rack:eurorack', 'rack:matrix-cabinet', 'rack:cabinet-15', 'rack:boom', 'rack:wave-cube', 'rack:drone-lab', 'rack:fourth-hand', 'rack:sextant', 'rack:stellate-85', 'lab:weather'];
   for (const from of ['#map', '#song']) {
     const p = await open(from);
     for (const id of KINDS) {

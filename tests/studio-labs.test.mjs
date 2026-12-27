@@ -65,7 +65,7 @@ test('stopAll stops every lab that is loaded, and the ones drawn here', () => {
   assert.doesNotThrow(() => SL.stopAll());
   assert.equal(SL.runtime.solar.playing, false);
   assert.deepEqual([...SL.stopped].sort(), [
-    'DroneLab', 'FourthHand', 'Handwriting', 'LifeLab', 'ModelD',
+    'DroneLab', 'FourthHand', 'Handwriting', 'LifeLab',
     'Stoats', 'Synthbook', 'Table', 'TapeTable', 'workshop'
   ]);
 });
