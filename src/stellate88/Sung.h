@@ -181,23 +181,40 @@ struct SungVoice {
         }
         // the envelope on its grid: each corner read at the warped frequency (piecewise linear through the formants)
         const float step = (ERB_HI - ERB_LO) / float(NE - 1);
+        // (where each point lies among the blend's formants is the same for every corner: found once)
+        int piece[NE];
+        float along[NE], over[NE], hz[NE], part[NE];
         for (int g = 0; g < NE; ++g) {
             const float f = fx.gridHz[g];
-            float e = 0;
-            for (int i = 0; i < n; ++i) {
-                const int16_t* F = FORM(t, cn[i].v, cn[i].p, cn[i].s);
-                float fw;
-                if (f <= T[0]) fw = f * float(F[0]) / std::max(1.f, T[0]);
-                else if (f >= T[3]) fw = float(F[3]) + (f - T[3]) * (10000 - float(F[3])) / std::max(1.f, 10000 - T[3]);
-                else { int j = 0; while (j < 2 && f > T[j + 1]) ++j; fw = float(F[j]) + (f - T[j]) * float(F[j + 1] - F[j]) / std::max(1.f, T[j + 1] - T[j]); }
-                const float u = std::clamp((erbOf(fw) - ERB_LO) / step, 0.f, float(NE - 1) - 1e-3f);
-                const int gi = int(u);
-                const float q = u - float(gi);
-                const int8_t* E = ENV(t, cn[i].v, cn[i].p, cn[i].s);
-                e += cn[i].w * 0.5f * (float(E[gi]) + float(E[gi + 1] - E[gi]) * q);
-                if (t == 0 && cn[i].s == 3) e += cn[i].w * BREATHY_BASS_LIFT * std::clamp((f - 500) / 500, 0.f, 1.f) * std::clamp((7000 - f) / 1000, 0.f, 1.f);
+            int j = 0;
+            if (f <= T[0]) { along[g] = f; over[g] = std::max(1.f, T[0]); }
+            else if (f >= T[3]) { j = 4; along[g] = f - T[3]; over[g] = std::max(1.f, 10000 - T[3]); }
+            else { while (j < 2 && f > T[j + 1]) ++j; along[g] = f - T[j]; over[g] = std::max(1.f, T[j + 1] - T[j]); ++j; }
+            piece[g] = j;
+            env[g] = 0;
+        }
+        const float* erb = erbTable();
+        for (int i = 0; i < n; ++i) {
+            const int16_t* F = FORM(t, cn[i].v, cn[i].p, cn[i].s);
+            const int8_t* E = ENV(t, cn[i].v, cn[i].p, cn[i].s);
+            const float from[5] = { 0, float(F[0]), float(F[1]), float(F[2]), float(F[3]) };
+            const float wide[5] = { float(F[0]), float(F[1] - F[0]), float(F[2] - F[1]), float(F[3] - F[2]), 10000 - float(F[3]) };
+            for (int g = 0; g < NE; ++g) hz[g] = wide[piece[g]];
+            for (int g = 0; g < NE; ++g) hz[g] = along[g] * hz[g] / over[g];
+            for (int g = 0; g < NE; ++g) { // (erbOf)
+                const float u = std::clamp((from[piece[g]] + hz[g]) * 0.1f, 0.f, 1200.f);
+                const int k = int(u);
+                part[g] = erb[k] + (erb[k + 1] - erb[k]) * (u - float(k));
             }
-            env[g] = e;
+            for (int g = 0; g < NE; ++g) part[g] = std::clamp((part[g] - ERB_LO) / step, 0.f, float(NE - 1) - 1e-3f);
+            const float half = cn[i].w * 0.5f;
+            const bool lift = t == 0 && cn[i].s == 3;
+            for (int g = 0; g < NE; ++g) {
+                const int gi = int(part[g]);
+                const float q = part[g] - float(gi), f = fx.gridHz[g];
+                env[g] += half * (float(E[gi]) + float(E[gi + 1] - E[gi]) * q);
+                if (lift) env[g] += cn[i].w * BREATHY_BASS_LIFT * std::clamp((f - 500) / 500, 0.f, 1.f) * std::clamp((7000 - f) / 1000, 0.f, 1.f);
+            }
         }
         // the envelope sharpened (docs/VOICE.md 5.2): a harmonic swept by the vibrato rose and fell 1..2 dB less than
         // the singers'. SHARP times its difference from its own smoothing (a triangle SHARP_W steps either side) added
