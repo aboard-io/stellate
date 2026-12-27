@@ -27,7 +27,7 @@ function mount(el, host = {}) {
   const { S88: M, S88C: K, S88Plain: P, S88Fourth: F, S88FourthPlate: Pl, S88FourthPlayer: Player, S88FourthArt: Art, S88LabStore: Store, S88Hold: Hold } = root, { h } = P, { W, H } = Pl;
   let rack = host.rack || null; const hosted = host.hosted || null, args = a => (hosted ? { ...a, t: hosted.t } : a);
   const hold = rack ? { now: () => rack.st(), push: s => rack.push(s, dragging != null || P.dragging), stop() {} }
-    : Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved: s => { state = s; fresh(); } });
+    : Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved: s => { if (s.preset !== state.preset) chosen = null; state = s; if (!chosen) paintCard(); fresh(); } });
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   /** chosen: the part in hand; open: the machine's own settings are; dragging: what a hand is doing @type {any} */
   let chosen = null, open = false, plain = !!host.plain, dragging = null, over = null, state = hold.now();

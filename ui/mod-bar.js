@@ -37,6 +37,8 @@ function waved() {
   disc.setAttribute('r', '3'); disc.setAttribute('cy', String(HIGH)); dot.style.display = 'none';
   return { pic, path, dot, put: (phase, value) => { dot.style.transform = window.S88Frames.over((1 + phase * (WIDE - 2)) / WIDE, 0.5 + value * (HIGH / 2 - 2) / HIGH); } };
 }
+/** the rod of a Fourth Hand is there where the track's machine has one */
+const ROD = 30, rodded = tr => !!tr?.host?.state?.parts?.some?.(p => p.kind === 'rod');
 function chip(src) {
   const i = V.lfo(src), { pic, path, dot, put } = waved();
   if (i < 0) { path.setAttribute('d', SIGNS[src] || ''); dot.remove(); }
@@ -54,7 +56,8 @@ function chip(src) {
   let key = '', drawn = '';
   // (one that moves nothing stands still: it has a wave, and no place on it)
   const me = { e, src, show() {
-    const { t, pad, tr } = whose(), p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
+    const { t, pad, tr } = whose(); if (src === ROD) e.style.display = rodded(tr) ? '' : 'none';
+    const p = V.sound({ t, pad }), l = p?.lfo?.[i] || M.DEFAULTS.lfo, none = !p || tr.mode === 4;
     const n = none ? 0 : (p.mod || []).filter(r => V.uses(r, src)).length;
     const now = [W.S88L10n.lang(), t, pad, tr?.name, n, none, i >= 0 && W.S88Moving?.chosen(t, pad) === i, i >= 0 && JSON.stringify(l)].join('|');
     if (now === key) return;
@@ -88,7 +91,7 @@ function chip(src) {
 function sheet(at, all) {
   const { t, pad, tr } = whose(), of = pad >= 0 ? tr.kit[pad].name : tr.name;
   const box = h('div', { class: 'mvsheet mvbar' }, h('h4', null, msg('mod-move-of', { name: g.nice(of || '') })),
-    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.map(chip)));
+    all && h('div', { class: 'mvset' }, V.LFOS.map(chip)), h('div', { class: 'mvset' }, V.OTHERS.filter(src => src !== ROD || all).map(chip)));
   P.menu(at, [box], { label: msg('mod-chips') });
 }
 
@@ -118,12 +121,19 @@ function bar() {
     more.lastChild.textContent = msg('mod-more');
     for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
   } });
-  const el = h('div', { class: 'mvbar', role: 'group' }, V.LFOS.map(chip), more, one);
+  const el = h('div', { class: 'mvbar', role: 'group' }, V.LFOS.map(chip), chip(ROD), more, one);
   for (const c of chips) c.show();
   return el;
 }
+/** show the chip of SRC, once the page it is on is there, and say TEXT: a phone has them all in one sheet */
+function point(src, text, times = 0) {
+  const seen = k => [...document.querySelectorAll(`.mvbar [data-k="${k}"]`)].find(e => e.getClientRects().length), chip = seen('mover.' + src), all = seen('movers.all');
+  if (!chip && !all) { if (times < 20) setTimeout(() => point(src, text, times + 1), 150); return; }
+  if (chip) chip.focus(); else sheet(all, true);
+  g.say(text);
+}
 return {
-  bar, drag: D,
+  bar, drag: D, point: (src, text) => setTimeout(() => point(src, text), 450),
   paint() { for (const c of chips) if (c.e.isConnected) c.show(); else chips.delete(c); },
 };
 };

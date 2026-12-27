@@ -39,8 +39,8 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   /** the page that the room is in, where the song's own places are; or null */
   const up = () => { try { const w = root.parent !== root && root.parent; return (w && w.S88Surface && w.S88Surface.page) || null; } catch { return null; } };
   const trackName = (/** @type {number} */ t) => { const u = up(), tr = M.song.tracks[t]; return tr ? (u ? u.g.nice(tr.name) : tr.name) : ''; };
-  /** what waits in the page is done once it has been drawn there */
-  const there = (/** @type {any} */ u, /** @type {(q: any) => void} */ go) => { u.leave(); root.parent.requestAnimationFrame(() => go(u.g)); };
+  /** out of the room, to something in the page. At once: what this room would wait with goes when it does */
+  const there = (/** @type {any} */ u, /** @type {(q: any) => void} */ go) => { u.leave(); go(u.g); };
   function newTrack(/** @type {any} */ p) {
     const n = M.song.tracks.length; let ok = false;
     if (K.exec('track.add', { mode: 0 }) !== false && M.song.tracks.length > n) ok = g.does('plays', { part: p.id, track: n }) !== false;
@@ -50,10 +50,9 @@ root.S88FourthCard = (/** @type {any} */ g) => {
     if (g.rack) return null; // (in a rack there is no track beside it)
     const mine = g.track(), has = p.voice != null && M.song.tracks[p.voice], own = msg('fourth-own-sound');
     const list = (/** @type {any} */ at) => P.menu(at, [
-      { label: own, on: !has, go: () => g.does('plays', { part: p.id }) }, '-',
+      { label: own, on: !has, go: () => g.does('plays', { part: p.id }) }, up() && { label: msg('fourth-new-sound'), go: () => newTrack(p) }, '-',
       ...M.song.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t !== mine && { label: trackName(t), on: p.voice === t, go: () => g.does('plays', { part: p.id, track: t }) }).filter(Boolean),
-      up() && { label: msg('fourth-new-sound'), go: () => newTrack(p) },
-    ], { label: msg('fourth-do-plays') });
+    ].filter(Boolean), { label: msg('fourth-do-plays') });
     return h('div', { class: 'fh-plays' }, h('span', null, msg('fourth-do-plays')), button(has ? trackName(p.voice) : own, 'down', list, { menu: true, k: 'plays', tip: msg('fourth-do-plays-tip') }),
       has && up() && button(msg('fourth-other-sound'), null, () => there(up(), q => q.toSounds(p.voice)), { k: 'other' }));
   }
@@ -76,7 +75,7 @@ root.S88FourthCard = (/** @type {any} */ g) => {
       now: () => g.stepOf(id), begin: () => g.done, press: done((/** @type {number} */ i) => set(i, { v: note(i) ? 0 : 95 })), put: done((/** @type {number} */ i, /** @type {boolean} */ on) => set(i, { v: on ? 95 : 0 })),
       level: done((/** @type {number} */ i, /** @type {number} */ v) => set(i, { v })), ...(p().kind === 'bellows' ? { long: done((/** @type {number} */ i, /** @type {number} */ l) => set(i, { l: Math.min(l, p().len - i) })) } : {}),
     });
-    root.requestAnimationFrame(() => row && row.paint(true));
+    row.id = id; root.requestAnimationFrame(() => row && find(row.id) && row.paint(true));
     return h('div', { class: 'fh-steps' + (p().len > 32 ? ' many' : '') }, row.el);
   }
   /** each as it lies on the plate */
@@ -89,10 +88,7 @@ root.S88FourthCard = (/** @type {any} */ g) => {
   function joins(/** @type {any} */ _p) {
     if (g.rack || !up()) return null; const t = g.track();
     if (t == null) return h('div', { class: 'fh-join' }, h('p', null, msg('fourth-rod-track')), button(msg('fourth-do-keep'), 'plus', () => { if (g.does('keep') !== false) g.say(msg('fourth-kept')); }, { k: 'rod-keep' }));
-    const go = () => there(up(), q => {
-      q.TR.openAt('sound', t); const d = root.parent.document;
-      root.parent.setTimeout(() => { const chip = [...d.querySelectorAll('.mvbar [data-k="movers.more"], .mvbar [data-k="movers.all"]')].find(e => e.getClientRects().length); if (chip) chip.click(); q.say(msg('fourth-rod-hint')); }, 350);
-    });
+    const go = () => { const q = up().g; q.openPlace('t' + t + '.sound'); q.movers.point(30, msg('fourth-rod-hint')); };
     return h('div', { class: 'fh-join' }, h('p', null, msg('fourth-rod-hint')), button(msg('fourth-rod-to'), 'link', go, { k: 'rod-to' }));
   }
 
@@ -139,6 +135,6 @@ root.S88FourthCard = (/** @type {any} */ g) => {
       }),
       h('section', { 'aria-label': msg('fourth-tray') }, h('h3', null, msg('fourth-tray')), h('div', { class: 'fh-kinds' }, F.KINDS.map((/** @type {string} */ k) => button(msg('fourth-kind-' + k), 'plus', () => g.dropIn(k), { k: 'new-' + k })))));
   };
-  return { part, machine, plain, lock, button, put, get, notes, up, nameOf, steps: () => { if (row && row.el.isConnected) row.paint(); }, shown: (/** @type {string} */ key) => { const x = F.setting(g.state, key); return x.name + ': ' + x.show(get(key)); } };
+  return { part, machine, plain, lock, button, put, get, notes, up, nameOf, steps: () => { if (row && row.el.isConnected && find(row.id)) row.paint(); }, shown: (/** @type {string} */ key) => { const x = F.setting(g.state, key); return x.name + ': ' + x.show(get(key)); } };
 };
 })(window);

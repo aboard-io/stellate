@@ -74,7 +74,7 @@
   .fh-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; } .fh .fh-bit { padding: 3px 0; min-height: 60px; } .fh-bit canvas { width: 40px; height: 40px; }
   .fh-say { padding: 6px; gap: 6px; } .fh-line { font-size: 14px; line-height: 18px; }
   .fh-card { position: static; width: 100%; max-height: 66%; border-radius: 12px 12px 0 0; }
-  .fh:has(.fh-card:not([hidden])) .fh-say { display: none; }
+  .fh:has(.fh-card:not([hidden])) .fh-say:not(:has(.hot)) { display: none; }
 }
 
 /* in a rack (ui/kit/classics/fourthhand.js): the whole bench under its palette, at a size of its own whatever the window is */
