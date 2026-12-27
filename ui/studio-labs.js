@@ -6,7 +6,6 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
@@ -44,10 +43,8 @@ const APPS = [
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-a-picture-and-what-is-done-to-it'); } },
-  { id: 'solar', get title() { return msg('studio-labs-solar-system'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-four-rings-of-different-lengths-turning'); } },
+  { id: 'motion', cat: 'LABS', col: 'green', get title() { return msg('yard-title'); }, get about() { return msg('yard-about'); } },
   { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },
-  { id: 'gravity', get title() { return msg('studio-labs-gravity-pendulum'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-balls-that-play-a-note-when'); } },
-  { id: 'garden', get title() { return msg('studio-labs-garden-pocket'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-plant-notes-for-fireflies-to-find'); } },
   { id: 'subway', get title() { return msg('studio-labs-harmonic-subway'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-chords-as-stations-ride-a-line'); } },
   { id: 'bandstand', get title() { return msg('studio-labs-the-bandstand'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-your-tracks-on-a-stage-left'); } },
   { id: 'racks', get title() { return msg('studio-labs-tape-racks'); }, cat: 'RACKS', col: 'red', get about() { return msg('studio-labs-make-a-track-sound-old-or'); } },
@@ -120,67 +117,13 @@ function run(app, cvs, on, step, paint) {
 
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
-function euclidSteps(hits, steps, rot = 0) {
-  const n = Math.max(1, Math.round(steps || 8));
-  const k = clamp(Math.round(hits || 0), 0, n);
-  if (k === 0) return [];
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const a = Math.floor((i * k) / n);
-    const b = Math.floor(((i + 1) * k) / n);
-    if (b > a) out.push((i + (rot || 0) + n) % n);
-  }
-  return out;
-}
-
 // ============================================================================
 // RUNTIME STATE & AUDIO/ANIMATION LIFECYCLE
 // ============================================================================
-const START_BALLS = () => [{ x: 0.28, y: 0.32, vx: 0.34, vy: 0.42, deg: 0 }, { x: 0.66, y: 0.48, vx: -0.28, vy: 0.36, deg: 4 }, { x: 0.48, y: 0.22, vx: 0.22, vy: -0.34, deg: 6 }];
 const runtime = {
   raf: 0,
   timers: [],
   activeApp: '',
-  solar: {
-    playing: false,
-    angle: 0,
-    chordIdx: 0,
-    planets: [
-      { name: 'Kick', hits: 4, steps: 16, r: 0.16, col: '#FF4B4B', muted: false, lastStep: -1, isDrum: true, pad: 0 },
-      { name: 'Bass', hits: 3, steps: 8, r: 0.26, col: '#FFB800', muted: false, lastStep: -1, noteOff: -12 },
-      { name: 'Keys', hits: 5, steps: 16, r: 0.36, col: '#00A859', muted: false, lastStep: -1, noteOff: 0 },
-      { name: 'Lead', hits: 7, steps: 12, r: 0.44, col: '#1D5BFF', muted: false, lastStep: -1, noteOff: 12 },
-    ],
-  },
-  gravity: {
-    sub: 'arena', // arena | pendulum
-    playing: false,
-    t: 0,
-    deg: 0, // (the next ball's note)
-    balls: START_BALLS(),
-    pendulums: [
-      { period: 2, deg: 0, col: '#FFB800', lastSide: 0 },
-      { period: 3, deg: 2, col: '#00A859', lastSide: 0 },
-      { period: 4, deg: 4, col: '#38BDF8', lastSide: 0 },
-      { period: 5, deg: 5, col: '#A78BFA', lastSide: 0 },
-      { period: 7, deg: 6, col: '#FF4B4B', lastSide: 0 },
-    ],
-  },
-  garden: {
-    sub: 'garden', // garden | pocket
-    weather: 'DAWN',
-    playing: false,
-    items: [ // (the higher it stands the higher it sounds)
-      { x: 0.25, y: 0.35, kind: 'stone', lastHit: 0 },
-      { x: 0.52, y: 0.55, kind: 'reed', lastHit: 0 },
-      { x: 0.74, y: 0.22, kind: 'stone', lastHit: 0 },
-      { x: 0.38, y: 0.72, kind: 'reed', lastHit: 0 },
-    ],
-    flies: [
-      { x: 0.2, y: 0.4, vx: 0.16, vy: 0.12 }, { x: 0.7, y: 0.6, vx: -0.14, vy: 0.15 }, { x: 0.45, y: 0.25, vx: 0.13, vy: -0.16 }, { x: 0.85, y: 0.45, vx: -0.17, vy: -0.11 }, { x: 0.12, y: 0.8, vx: 0.15, vy: -0.13 },
-    ],
-    tool: 'stone',
-  },
   subway: {
     route: [0, 3, 1, 2],
     line: 'GOLD',
@@ -203,6 +146,7 @@ function stopLabs(keep = '') {
     'tape-table': root.S88TapeTable,
     unruly: ['frogs', 'tide', 'purl', 'proof'].includes(keep) ? null : root.S88Unruly, // (one page for the four)
     'stoats': root.S88Stoats,
+    'motion': root.S88YardRoom,
     'handwriting': root.S88Handwriting,
     'table': root.S88Table,
     'fourth-hand': root.S88FourthHand,
@@ -222,180 +166,10 @@ function stopLabs(keep = '') {
       else lab.stop();
     } catch (e) { root.S88Faults.error('', e); }
   }
-  runtime.solar.playing = false;
-  runtime.gravity.playing = runtime.garden.playing = false;
 }
 
 
-// ============================================================================
-// 4. SOLAR SYSTEM: four rings of different lengths, each a ball that plays the notes it passes
-// ============================================================================
-const SOLAR_CHORDS = [{ label: 'I', name: 'C', semis: [0, 4, 7] }, { label: 'vi', name: 'Am', semis: [9, 12, 16] }, { label: 'IV', name: 'F', semis: [5, 9, 12] }, { label: 'V', name: 'G', semis: [7, 11, 14] }];
 const melodic = host => (host && host.melodicTrack ? host.melodicTrack() : 0);
-
-function mountSolar(container, host) {
-  const K = LK(), s = runtime.solar, ch = () => SOLAR_CHORDS[s.chordIdx % 4];
-  const say = () => { cvs.setAttribute('aria-label', msg('studio-labs-rings', { chord: ch().name, rings: root.S88L10n.list(s.planets.map(p => (p.muted ? msg('studio-labs-ring-off', { name: p.name.toLowerCase() }) : msg('studio-labs-ring', { name: p.name.toLowerCase(), hits: p.hits, steps: p.steps }))), { type: 'unit' }) })); cvs.dirty = true; };
-  const chord = (i, tell) => { s.chordIdx = i % 4; chords.set(s.chordIdx); say(); if (host && host.playNote) ch().semis.forEach(sm => host.playNote(melodic(host), 60 + sm, 380, 90)); if (tell) root.S88Kit.announce('Chord ' + ch().name); };
-  const chords = K.seg('Chord', SOLAR_CHORDS.map((c, i) => [i, c.name, '', c.label]), s.chordIdx % 4, i => chord(i));
-  const cvs = K.stage({ name: '', cursor: false, press: (x, y) => { const w = cvs.clientWidth, h = cvs.clientHeight; if (Math.hypot((x - 0.5) * w, (y - 0.5) * h) < 34) chord(s.chordIdx + 1, true); }, key: () => chord(s.chordIdx + 1, true) });
-  const play = K.button('', () => { s.playing = !s.playing; lit(); }, { main: true }), lit = () => play.set(s.playing ? 'Stop rings' : 'Play rings', s.playing ? 'stop' : 'play', s.playing);
-  const rows = s.planets.map(p => {
-    const name = p.name.toLowerCase(), on = K.h('button.p-btn', { title: msg('studio-labs-silences-it-or-lets-it-play'), 'aria-pressed': String(!p.muted), onclick: () => { p.muted = !p.muted; on.setAttribute('aria-pressed', String(!p.muted)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.name);
-    const hits = K.stepper(name + ' notes', p.hits, 1, p.steps, n => { p.hits = n; say(); }), steps = K.stepper(name + ' steps', p.steps, 4, 16, n => { p.steps = n; p.hits = Math.min(p.hits, n); hits.set(p.hits, n); say(); });
-    return { el: K.h('div.lab-sol-row', null, on, K.group(msg('studio-labs-notes'), hits), K.group(msg('studio-labs-in-steps'), steps)), set: () => { steps.set(p.steps); hits.set(p.hits, p.steps); } };
-  });
-  lit(); say();
-  page(container, K.bar(play,
-    K.button(msg('studio-labs-shuffle'), () => { s.planets.forEach(p => { p.steps = 4 + Math.floor(Math.random() * 13); p.hits = 1 + Math.floor(Math.random() * Math.min(8, p.steps)); }); rows.forEach(r => r.set()); say(); }, { icon: 'random', title: msg('studio-labs-every-ring-another-count') }),
-    K.button(msg('studio-labs-keep-in-song'), () => {
-      const notes = s.planets.filter(p => !p.isDrum && !p.muted).flatMap(p => euclidSteps(p.hits, p.steps, 0).map(st => ({ s: Math.round((st / p.steps) * 16) % 16, n: 60 + p.noteOff + ch().semis[st % 3], l: 2, v: 98 })));
-      if (host && host.commitNotes) host.commitNotes('SOLAR ' + ch().label, notes.filter((n, i) => notes.findIndex(m => m.s === n.s && m.n === n.n) === i), 16);
-    }, { icon: 'down', title: msg('studio-labs-adds-the-bass-keys-and-lead') })),
-    K.h('div.lab-cols', null, cvs, K.h('div.lab-side', null, K.group(msg('studio-labs-chord'), chords), K.h('div.lab-sol-rows', null, ...rows.map(r => r.el)))));
-  run('solar', cvs, () => s.playing, dt => {
-    s.angle += dt * 1.5;
-    s.planets.forEach(p => {
-      const now = Math.floor(((s.angle * (16 / Math.max(4, p.steps))) % (Math.PI * 2)) / (Math.PI * 2) * p.steps);
-      if (now !== p.lastStep && !p.muted && euclidSteps(p.hits, p.steps, 0).includes(now)) { p.hit = performance.now(); if (p.isDrum && host && host.playDrum) host.playDrum(p.pad, 108); else if (host && host.playNote) host.playNote(melodic(host), 60 + p.noteOff + ch().semis[now % 3], 220, 92); }
-      p.lastStep = now;
-    });
-  }, () => {
-    const f = K.fit(cvs); if (!f) return; const { g, w, h } = f, c = K.ink(), cx = w / 2, cy = h / 2, most = Math.min(w, h) / 2 - 22; g.fillStyle = c.bg; g.fillRect(0, 0, w, h);
-    s.planets.forEach((p, i) => { // (the ball goes round its ring and sounds at each square)
-      const rad = 46 + (most - 46) * (i + 1) / 4, turn = 2 * Math.PI / p.steps, eu = euclidSteps(p.hits, p.steps, 0), at = s.angle * (16 / Math.max(4, p.steps)), y = a => [cx + Math.sin(a) * rad, cy - Math.cos(a) * rad];
-      g.strokeStyle = c.line; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.stroke();
-      for (let k = 0; k < p.steps; ++k) { const on = eu.includes(k), [px, py] = y(k * turn), r = on ? 6 : 2; g.fillStyle = on && !p.muted ? p.col : c.mut; g.globalAlpha = p.muted ? 0.35 : 1; g.fillRect(px - r, py - r, 2 * r, 2 * r); if (on) { g.strokeStyle = c.ink; g.lineWidth = 1; g.strokeRect(px - r, py - r, 2 * r, 2 * r); } }
-      const [bx, by] = y(at), ring = performance.now() - (p.hit || 0) < 160; g.fillStyle = p.col; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, by, ring ? 14 : 10, 0, Math.PI * 2); g.fill(); g.stroke(); g.globalAlpha = 1;
-    });
-    g.fillStyle = '#FFB800'; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 30, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#111'; g.font = '700 17px ' + LK().face(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch().name, cx, cy + 1);
-    if (cvs.matches(':focus-visible')) { g.strokeStyle = c.ink; g.beginPath(); g.arc(cx, cy, 35, 0, Math.PI * 2); g.stroke(); }
-  });
-}
-
-// ============================================================================
-// 6. GRAVITY: balls that sound where they bounce, and pendulums that sound as they pass the middle
-// ============================================================================
-const BALL_COLS = ['#FFB800', '#F97316', '#2DD4BF', '#EC4899', '#38BDF8', '#84CC16', '#A78BFA'];
-const degree = d => 60 + MAJOR_SCALE[((d % 7) + 7) % 7];
-/** a ball moved on by one sixtieth of a second; true when it met a side */
-function fall(b, n = 1) {
-  b.vy += 0.008 * n; b.x += b.vx * 0.016 * n; b.y += b.vy * 0.016 * n; let hit = false;
-  if (b.x < 0.03 || b.x > 0.97) { b.vx *= -1; b.x = clamp(b.x, 0.03, 0.97); hit = true; }
-  if (b.y < 0.05 || b.y > 0.93) { b.vy *= -0.98; b.y = clamp(b.y, 0.05, 0.93); hit = true; }
-  return hit;
-}
-function mountGravity(container, host) {
-  const K = LK(), g = runtime.gravity, arena = g.sub === 'arena', MOST = 12, name = d => K.noteName(degree(d)).replace(/\d/, '');
-  const tabs = K.seg('Kind', [['arena', 'Balls'], ['pendulum', 'Pendulums']], g.sub, id => { g.sub = id; mountGravity(container, host); container.querySelector('.lab-bar [aria-checked=true]').focus({ preventScroll: true }); });
-  const say = () => { cvs.setAttribute('aria-label', arena ? msg('studio-labs-balls-playing', { count: g.balls.length, notes: root.S88L10n.list(g.balls.map(b => name(b.deg)), { type: 'unit' }) }) : msg('studio-labs-pendulums', { list: root.S88L10n.list(g.pendulums.map(p => (p.off ? msg('studio-labs-pendulum-off', { count: p.period, note: name(p.deg) }) : msg('studio-labs-pendulum', { count: p.period, note: name(p.deg) }))), { type: 'unit' }) })); if (arena) { count.textContent = msg('studio-labs-balls-of', { count: g.balls.length, most: MOST }); add.disabled = g.balls.length >= MOST; } cvs.dirty = true; };
-  const drop = (x, y, tell) => { if (g.balls.length >= MOST) return; g.balls.push({ x, y, vx: (Math.random() - 0.5) * 0.7, vy: -0.35 - Math.random() * 0.3, deg: g.deg }); say(); if (tell) root.S88Kit.announce('Ball ' + name(g.deg) + ', ' + g.balls.length + ' of ' + MOST); };
-  const cvs = K.stage({ name: '', cursor: arena, press: arena ? (x, y) => drop(x, y) : null, key: arena ? (x, y) => drop(x, y, true) : null }), count = K.h('span.lab-say'), add = K.button(msg('studio-labs-add-ball'), () => drop(0.2 + Math.random() * 0.6, 0.25), { icon: 'plus' });
-  const what = arena ? 'balls' : 'pendulums', play = K.button('', () => { g.playing = !g.playing; lit(); }, { main: true }), lit = () => play.set((g.playing ? 'Stop ' : 'Play ') + what, g.playing ? 'stop' : 'play', g.playing);
-  const reset = K.button(msg('studio-labs-start-over'), () => { if (arena) g.balls = START_BALLS(); g.t = 0; say(); }, { icon: 'left' });
-  lit(); say();
-  page(container, K.bar(play, reset, K.h('span.lab-gap'), tabs),
-    arena ? K.h('div.lab-bar.low', null, K.group(msg('studio-labs-next-ball'), K.seg('Next ball', MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
-      : K.group(msg('studio-labs-which-swing'), ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: msg('studio-labs-beats-there-and-back', { count: p.period }), onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), msg('studio-labs-beats-and-note', { count: p.period, note: name(p.deg) })); return b; })), cvs);
-  run('gravity', cvs, () => g.playing, dt => {
-    const note = (d, ms, vel) => host && host.playNote && host.playNote(melodic(host), degree(d), ms, vel);
-    if (arena) g.balls.forEach(b => { if (fall(b, dt * 60)) { b.hit = performance.now(); note(b.deg, 180, 82); } });
-    else { g.t += dt * 1.5; g.pendulums.forEach(p => { const side = Math.sin(g.t * 6 / p.period) >= 0 ? 1 : -1; if (side !== p.lastSide && p.lastSide && !p.off) { p.hit = performance.now(); note(p.deg, 260, 86); } p.lastSide = side; }); }
-  }, () => {
-    const f = K.fit(cvs); if (!f) return; const { g: G, w, h } = f, c = K.ink(), lately = x => performance.now() - (x.hit || 0) < 160; G.fillStyle = c.bg; G.fillRect(0, 0, w, h); G.textAlign = 'center'; G.textBaseline = 'middle'; G.font = '700 12px ' + LK().face();
-    const disc = (x, y, r, col, text, x2) => { G.fillStyle = col; G.strokeStyle = c.ink; G.lineWidth = lately(x2) ? 4 : 1.5; G.beginPath(); G.arc(x, y, r, 0, Math.PI * 2); G.fill(); G.stroke(); G.fillStyle = '#111'; G.fillText(text, x, y + 1); };
-    if (arena) {
-      g.balls.forEach(b => { // where it is going: the next second and a half, and where it will sound
-        const q = { x: b.x, y: b.y, vx: b.vx, vy: b.vy }; G.fillStyle = BALL_COLS[b.deg % 7]; G.strokeStyle = c.ink; G.lineWidth = 1;
-        for (let i = 1; i <= 100; ++i) { const hit = fall(q); if (hit) G.strokeRect(q.x * w - 5, q.y * h - 5, 10, 10); if (i % 5 === 0) G.fillRect(q.x * w - 1.5, q.y * h - 1.5, 3, 3); }
-      });
-      g.balls.forEach(b => disc(b.x * w, b.y * h, 15, BALL_COLS[b.deg % 7], name(b.deg), b));
-      if (cvs.at) K.cross(G, cvs.at.x * w, cvs.at.y * h, 17);
-    } else {
-      const top = 22; G.strokeStyle = c.ink; G.lineWidth = 2; G.beginPath(); G.moveTo(0, top); G.lineTo(w, top); G.stroke();
-      g.pendulums.forEach((p, i) => {
-        const x = ((i + 0.5) / g.pendulums.length) * w, arm = (h - top - 34) * (0.55 + i * 0.11), reach = Math.min(0.55, Math.asin(Math.min(1, (w / g.pendulums.length / 2 - 19) / arm))), a = reach * Math.sin(g.t * 6 / p.period + (g.t ? 0 : 0.9)), bx = x + Math.sin(a) * arm, by = top + Math.cos(a) * arm;
-        G.globalAlpha = p.off ? 0.35 : 1; G.strokeStyle = c.line; G.lineWidth = 1; G.setLineDash([3, 4]); G.beginPath(); G.moveTo(x, top); G.lineTo(x, top + arm); G.stroke(); G.setLineDash([]); G.beginPath(); G.arc(x, top, arm, Math.PI / 2 - reach, Math.PI / 2 + reach); G.stroke();
-        G.strokeStyle = c.mut; G.lineWidth = 2; G.beginPath(); G.moveTo(x, top); G.lineTo(bx, by); G.stroke(); disc(bx, by, 17, p.col, name(p.deg), p); G.globalAlpha = 1;
-      });
-    }
-  });
-}
-
-// ============================================================================
-// 7. SOUND GARDEN & POCKET PLAY
-// ============================================================================
-// the weather: how many fireflies, how fast they go, how long a note rings and how far up it sounds
-const WEATHER = { DAWN: { flies: 2, speed: 1, ring: 340, up: 0, sky: '#FCE9C6', ground: '#D9E3B4' }, RAIN: { flies: 4, speed: 2, ring: 160, up: 0, sky: '#D3DEE9', ground: '#B7CBBE' }, DUSK: { flies: 2, speed: 0.55, ring: 900, up: -12, sky: '#DCCFEA', ground: '#B9B4CF' }, BLOOM: { flies: 5, speed: 1.2, ring: 340, up: 12, sky: '#D7F0F2', ground: '#BFE0A8' } };
-const gardenNote = it => (it.kind === 'stone' ? 60 : 48) + MAJOR_SCALE[clamp(Math.floor((1 - it.y) * 7), 0, 6)];
-function gardenGround(g, w, h, kind) {
-  const W = WEATHER[kind]; g.fillStyle = W.sky; g.fillRect(0, 0, w, h); g.fillStyle = W.ground; g.fillRect(0, h * 0.86, w, h);
-  if (kind === 'RAIN') { g.strokeStyle = '#7F9BB5'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < w * h / 1500 + 8; ++i) { const x = (i * 97.3) % w, y = (i * 61.7) % (h * 0.84), n = Math.min(10, h / 6); g.moveTo(x, y); g.lineTo(x - n * 0.3, y + n); } g.stroke(); }
-  else if (kind === 'BLOOM') { const n = Math.round(w / 24); for (let i = 0; i < n; ++i) { const x = (i + 0.5) * w / n, y = h * (0.9 + 0.05 * (i % 2)), r = Math.min(4, h / 16); g.fillStyle = ['#EC4899', '#FFB800', '#FFFFFF'][i % 3]; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }
-  else { const r = Math.min(26, h * 0.2); g.fillStyle = kind === 'DAWN' ? '#F5B342' : '#F4F1EA'; g.beginPath(); g.arc(w * 0.84, h * (kind === 'DAWN' ? 0.86 : 0.24), r, kind === 'DAWN' ? Math.PI : 0, 2 * Math.PI); g.fill(); }
-}
-function plant(g, x, y, r, kind, text, lit) {
-  g.fillStyle = kind === 'stone' ? '#8FB4FF' : '#5FCB92'; g.strokeStyle = '#111'; g.lineWidth = lit ? 4 : 1.5; g.beginPath();
-  if (kind === 'stone') { [[-1, 0.55], [-0.75, -0.5], [0.1, -0.85], [0.9, -0.3], [1, 0.6]].forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](x + a * r, y + b * r)); g.closePath(); }
-  else { g.moveTo(x, y + r * 1.6); g.lineTo(x, y + r * 0.7); g.rect(x - r * 0.9, y - r, r * 1.8, r * 1.7); }
-  g.fill(); g.stroke(); if (text) { g.fillStyle = '#111'; g.font = '700 11px ' + LK().face(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, y + 1); }
-}
-const GARDEN_TABS = [['garden', 'Garden', 'vidFlower'], ['pocket', 'Harp', 'mg:STRUM']];
-
-function mountGarden(container, host) {
-  const K = LK(), gd = runtime.garden;
-  const tabs = K.seg('Kind', GARDEN_TABS, gd.sub, id => { gd.sub = id; gd.playing = false; clearRafAndTimers(); mountGarden(container, host); container.querySelector('.lab-bar [aria-checked=true]').focus({ preventScroll: true }); });
-  if (gd.sub === 'pocket') { harp(container, host, tabs); return; }
-  const MOST = 24, W = () => WEATHER[gd.weather], sound = it => { it.lastHit = Date.now(); if (host && host.playNote) host.playNote(melodic(host), gardenNote(it) + W().up, W().ring, 82); };
-  const near = (x, y) => gd.items.findIndex(it => Math.hypot((it.x - x) * cvs.clientWidth, (it.y - y) * cvs.clientHeight) < 20);
-  const say = () => { cvs.setAttribute('aria-label', (gd.items.length ? msg('studio-labs-garden', { weather: gd.weather.toLowerCase(), plants: root.S88L10n.list(gd.items.map(it => msg('studio-labs-garden-plant', { kind: it.kind, note: K.noteName(gardenNote(it)) })), { type: 'unit' }) }) : msg('studio-labs-garden-empty', { weather: gd.weather.toLowerCase() }))); clear.disabled = !gd.items.length; cvs.dirty = true; };
-  const act = (x, y, tell) => {
-    const i = near(x, y); let what = '';
-    if (gd.tool === 'dig') { if (i >= 0) { what = 'Dug up ' + K.noteName(gardenNote(gd.items[i])); gd.items.splice(i, 1); } }
-    else if (i >= 0) sound(gd.items[i]);
-    else if (gd.items.length < MOST) { const it = { x, y: clamp(y, 0.06, 0.94), kind: gd.tool, lastHit: 0 }; gd.items.push(it); sound(it); what = it.kind + ' ' + K.noteName(gardenNote(it)); }
-    say(); if (tell && what) root.S88Kit.announce(what);
-  };
-  const cvs = K.stage({ name: '', grid: [24, 14], press: (x, y) => act(x, y), key: (x, y) => act(x, y, true) });
-  const play = K.button('', () => { gd.playing = !gd.playing; lit(); }, { main: true }), lit = () => play.set(gd.playing ? 'Stop garden' : 'Play garden', gd.playing ? 'stop' : 'play', gd.playing);
-  const clear = K.button(msg('studio-labs-clear'), () => { gd.items = []; say(); }, { icon: 'trash' });
-  const weather = K.picker('Weather', Object.keys(WEATHER).map(k => ({ id: k, name: k, paint: (g, w, h) => { gardenGround(g, w, h, k); for (let i = 0; i < WEATHER[k].flies; ++i) { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(w * (0.12 + i * 0.15), h * (0.35 + 0.22 * (i % 2)), 3.5, 0, 7); g.fill(); g.stroke(); } } })), gd.weather, k => { gd.weather = k; say(); });
-  lit(); say(); const sky = K.group(msg('studio-labs-weather'), weather); sky.classList.add('full');
-  page(container, K.bar(play, K.h('span.lab-gap'), tabs),
-    K.h('div.lab-cols', null, sky, K.group(msg('studio-labs-tool'), K.seg('Tool', [['stone', 'Stone', '', 'Plants a high note'], ['reed', 'Reed', '', 'Plants a low note'], ['dig', 'Dig up', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)), cvs);
-  run('garden', cvs, () => gd.playing, dt => {
-    gd.flies.slice(0, W().flies).forEach(f => {
-      f.x += f.vx * 0.9 * dt * W().speed; f.y += f.vy * 0.9 * dt * W().speed; if (f.x < 0.03 || f.x > 0.97) { f.vx *= -1; f.x = clamp(f.x, 0.03, 0.97); } if (f.y < 0.05 || f.y > 0.95) { f.vy *= -1; f.y = clamp(f.y, 0.05, 0.95); }
-      gd.items.forEach(it => { if (Math.hypot(f.x - it.x, f.y - it.y) < 0.045 && Date.now() - it.lastHit > 350) sound(it); });
-    });
-  }, () => {
-    const f = K.fit(cvs); if (!f) return; const { g, w, h } = f; gardenGround(g, w, h, gd.weather);
-    gd.items.forEach(it => plant(g, it.x * w, it.y * h, 16, it.kind, K.noteName(gardenNote(it) + W().up), Date.now() - it.lastHit < 220));
-    gd.flies.slice(0, W().flies).forEach(q => { // each firefly, and the way it is going
-      g.strokeStyle = '#111'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.moveTo(q.x * w, q.y * h); g.lineTo((q.x + q.vx * 0.7) * w, (q.y + q.vy * 0.7) * h); g.stroke(); g.setLineDash([]);
-      g.fillStyle = '#FFB800'; g.lineWidth = 1.5; g.beginPath(); g.arc(q.x * w, q.y * h, 7, 0, Math.PI * 2); g.fill(); g.stroke();
-    });
-    if (cvs.at) K.cross(g, cvs.at.x * w, cvs.at.y * h, 18);
-    if (!gd.playing && gd.items.some(it => Date.now() - it.lastHit < 400)) cvs.dirty = true; // (a plant touched lights and goes out)
-  });
-}
-const POCKET_CHORDS = [['C', 'I', [60, 64, 67], '#FFB800'], ['G', 'V', [67, 71, 74], '#38BDF8'], ['Am', 'vi', [57, 60, 64], '#A78BFA'], ['F', 'IV', [65, 69, 72], '#2DD4BF']];
-function harp(container, host, tabs) {
-  const K = LK(), flash = b => { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180); };
-  // pressed: the note at once; the keyboard's press comes as a click with no pointer before it
-  const pressed = (b, act) => { b.addEventListener('pointerdown', e => { if (!e.button) act(); }); b.addEventListener('click', e => { if (!e.detail) act(); }); };
-  const strings = K.h('div.lab-harp.k-rove', { role: 'toolbar', 'aria-label': msg('studio-labs-harp-strings') }); let over = null;
-  for (let i = 0; i < 8; ++i) {
-    const n = 60 + MAJOR_SCALE[i % 7] + (i >= 7 ? 12 : 0), b = K.h('button.lab-harp-str', { 'aria-label': msg('studio-labs-string', { note: K.noteName(n) }), style: { '--l': (82 - i * 6) + '%', '--w': (4 - i * 0.35).toFixed(1) + 'px' } }, K.h('span', null, K.noteName(n)));
-    b._pluck = () => { flash(b); if (host && host.playNote) host.playNote(melodic(host), n, 420, 96); }; b.addEventListener('click', e => { if (!e.detail) b._pluck(); }); strings.append(b);
-  }
-  const under = e => { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('.lab-harp-str'); if (b !== over) { over = b; if (b && b._pluck) b._pluck(); } };
-  strings.addEventListener('pointerdown', e => { if (e.button) return; strings.setPointerCapture(e.pointerId); over = null; under(e); });
-  strings.addEventListener('pointermove', e => { if (strings.hasPointerCapture(e.pointerId)) under(e); });
-  const chords = K.h('div.lab-chords.k-rove', { role: 'toolbar', 'aria-label': msg('studio-labs-chords') }, POCKET_CHORDS.map(([name, , notes, col]) => { const b = K.h('button.lab-chord', { style: { '--c': col } }, name, K.h('small', null, notes.map(n => K.noteName(n).replace(/\d/, '')).join(' '))); pressed(b, () => { flash(b); notes.forEach(n => host && host.playNote && host.playNote(melodic(host), n, 520, 92)); }); return b; }));
-  page(container, K.bar(K.h('span.lab-say', null, msg('studio-labs-drag-across-the-strings-to-strum')), K.h('span.lab-gap'), tabs), strings, chords);
-}
 
 // ============================================================================
 // 8. HARMONIC SUBWAY: chords as stations, a route of up to eight
@@ -529,10 +303,8 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
-  else if (id === 'solar') mountSolar(container, host);
+  else if (id === 'motion') root.S88YardRoom.mount(container, host); // (ui/yard.js)
   else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)
-  else if (id === 'gravity') mountGravity(container, host);
-  else if (id === 'garden') mountGarden(container, host);
   else if (id === 'subway') mountSubway(container, host);
   else if (id === 'bandstand') mountBandstand(container, host);
   else if (id === 'racks') mountRacks(container, host);
@@ -543,7 +315,6 @@ root.S88StudioLabs = {
   SUBWAY_STATIONS,
   RACKS_CATALOG,
   LOSS_PRESETS,
-  euclidSteps,
   stopAll,
   mountStudioStage,
   runtime,

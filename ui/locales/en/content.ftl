@@ -736,6 +736,30 @@ proof-p-primes = Primes
 proof-p-root = Square root
 # A preset of the sequencer PROOF.
 proof-p-infinity = Infinity
+# A start of the lab THE YARD.
+yard-p-balls = Three balls
+# A start of the lab THE YARD.
+yard-p-landing = Where they land
+# A start of the lab THE YARD.
+yard-p-swings = Five pendulums
+# A start of the lab THE YARD.
+yard-p-dawn = Garden, dawn
+# A start of the lab THE YARD.
+yard-p-rain = Garden, rain
+# A start of the lab THE YARD.
+yard-p-dusk = Garden, dusk
+# A start of the lab THE YARD.
+yard-p-bloom = Garden, bloom
+# A start of the lab THE YARD.
+yard-p-harp = Harp
+# A start of the lab THE YARD.
+yard-p-rings = Four rings
+# A start of the lab THE YARD.
+yard-p-moon = A moon drops balls
+# A start of the lab THE YARD.
+yard-p-shaken = A swing in the garden
+# A start of the lab THE YARD.
+yard-p-all = All of it
 # What stands on the Fourth Hand's plate to begin with.
 fourth-start-lullaby = Lullaby
 # What stands on the Fourth Hand's plate to begin with.

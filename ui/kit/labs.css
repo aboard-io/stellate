@@ -41,25 +41,10 @@
 .lab-step-n { display: grid; place-items: center; min-width: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* the solar system's rings */
-.lab-sol-rows { display: grid; gap: 6px; }
-.lab-sol-row { display: grid; grid-template-columns: minmax(84px, 1fr) auto auto; gap: 12px; align-items: end; }
-.lab-sol-row .p-btn[aria-pressed] { justify-content: flex-start; }
 .lab .lab-sol-row .p-btn.active { background: var(--surf); color: var(--ink); }
 .lab .lab-sol-row .p-btn[aria-pressed="false"] { color: var(--mut); text-decoration: line-through; background: var(--rec); }
-.lab-dot { width: 12px; height: 12px; background: var(--c); border-radius: 50%; flex: none; }
-[aria-pressed="false"] > .lab-dot { background: none; box-shadow: inset 0 0 0 2px var(--mut); }
 
 /* the harp */
-.lab-harp { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); height: clamp(198px, 34vh, 342px); border: var(--b1); border-radius: var(--r); background: var(--screen-bg); touch-action: none; }
-.lab-harp-str { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font: 600 12px var(--sans); }
-.lab-harp-str::before { content: ""; position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); height: var(--l); background: var(--ink); }
-.lab-harp-str span { position: absolute; left: 0; right: 0; top: calc(var(--l) + 6px); }
-.lab-harp-str:hover { background: var(--rec); }
-.lab-harp-str.hit::before { background: var(--blue); width: calc(var(--w) + 2px); }
-.lab-chords { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.lab-chord { display: grid; gap: 6px; place-content: center; justify-items: center; min-height: 84px; border: 0; border-radius: var(--r); box-shadow: var(--lift); border-bottom: 5px solid var(--c); background: var(--up); color: var(--ink); font: 600 18px var(--sans); cursor: pointer; }
-.lab-chord small { font: 400 12px var(--sans); color: var(--mut); }
-.lab-chord:hover, .lab-chord.hit { background: var(--rec); }
 
 /* the subway */
 .lab-sub-map { display: block; width: 100%; height: auto; max-height: 50vh; border: var(--b1); border-radius: var(--r); background: var(--screen-bg); }
@@ -86,7 +71,6 @@
 @media (max-width: 600px) {
   .lab-pick, .lab-pick.three, .lab-pick.ten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lab-chords { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
   .lab-pick-name { min-height: var(--tap); }

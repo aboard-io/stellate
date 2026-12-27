@@ -69,7 +69,7 @@ Not instruments, and why:
 
 | | |
 |---|---|
-| Ear, Counterpoint, Form, the Tape, Splice and Grain studies, Genre Ears, Genres, Solar, Life, Visuals | they teach or show. There is no sound of theirs to play |
+| Ear, Counterpoint, Form, the Tape, Splice and Grain studies, Genre Ears, Genres, Life, Visuals | they teach or show. There is no sound of theirs to play |
 | Mix, Tape, DJ, Loss | they work on a whole song or a recording, not on notes |
 | `tool-*` | effects. They go in a track's inserts |
 | Chord Compass | it sends chords to the song's own tracks |
