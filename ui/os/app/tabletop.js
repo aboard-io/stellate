@@ -67,14 +67,14 @@ const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is
 const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @type {any} */ t) => pegged(t) && !!T.dial(T.kind(t.kind), 'STRIKES'), wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined, like = pegged) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(like); };
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['tabletop.use', { preset: 'drums' }] : null) };
 /** the program's genres that have a drummer */
-const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.map((/** @type {any} */ g) => M.band.stellateGenre(g.name)).filter((/** @type {any} */ g) => g && Object.values(g.drums || {}).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
+const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.filter((/** @type {any} */ g) => Object.values(M.band.drumsOf(g.name)).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
 const kept = /** @type {{ of: any, list: any[] }} */ ({ of: null, list: [] });
 A.tabletopBeats = beats;
 /** act.beat on the table a.t of what LANES are, or why not @param {any} c @param {any} a @param {any} is */
 const beat = (c, a, is) => { const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; if (typeof is === 'string') return { why: is }; const next = T.acts.beat(read(c.s, t), is, loop(c.s)); return typeof next === 'string' ? { why: next } : { t, next }; };
 /** a genre's bar: what is written big is struck hard, and what falls between the beats a little softer */
 const beating = (/** @type {any} */ c, /** @type {any} */ a) => {
-  const g = beats().find((/** @type {any} */ q) => q.name.toLowerCase() === String(a.name || '').toLowerCase()); if (!g) return beat(c, a, msg('tabletop-why-no-beat'));
+  const named = beats().find((/** @type {any} */ q) => q.name.toLowerCase() === String(a.name || '').toLowerCase()), g = named && M.band.stellateGenre(named.name); if (!g) return beat(c, a, msg('tabletop-why-no-beat'));
   const p = M.band.pulse(g.meter), every = p.starts || [0], high = (/** @type {string} */ ch, /** @type {number} */ i) => clamp_((ch === 'X' || ch === '#' ? 96 : /[go?,]/.test(ch) ? 30 : 74) - (every.includes(i) ? 0 : i % 2 ? 22 : 9));
   const lanes = Object.fromEntries(Object.entries(g.drums).map(([k, l]) => [k, [...String(l)].slice(0, p.steps).map((ch, i) => (/[.\s-]/.test(ch) ? null : [i, high(ch, i)])).filter(Boolean)]));
   return beat(c, a, { lanes, count: p.steps, over: p.transport, swing: g.feel?.div === 8 ? 50 : g.feel?.swing || 50 + (g.swing || 0) / 4 });

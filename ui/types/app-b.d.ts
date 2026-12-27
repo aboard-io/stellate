@@ -194,7 +194,7 @@ interface BandList {
   compare(before: SongData, after: SongData): BandSeedDifference | null;
   lineup(rec: GenreRow): BandLineup;
   genres(): GenreRow[]; shownOf(list: GenreRow[]): GenreRow[]; COLS: GenreCol[]; famCol(f: string): string;
-  genreRec(name: string): GenreRow | null; select(name: string): void; ROLES: string[]; AMOUNTS: number[]; amount(): number;
+  genreRec(name: string): GenreRow | null; isStudy(name: string): boolean; select(name: string): void; ROLES: string[]; AMOUNTS: number[]; amount(): number;
   aboutOf(rec: GenreRow | null | undefined): string; bandOf(rec: GenreRow | null | undefined): string[]; lastStep(): string | null;
   LENGTHS: string[]; bandMembers(): number[]; bandLength(): string; yearText(g: GenreRow): string;
 }

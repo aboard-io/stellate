@@ -52,17 +52,19 @@ async function mine(add) {
       del: () => root.S88Hosts.forget(x.name), saved: x
     });
   }
-  if (root.S88Rooms) try { await root.S88Rooms.need('room-script.js'); for (const n of root.S88Scripts.all()) add('scripts', 'Yours', { id: 'spl:mine/' + n, open: true, name: n, says: msg('browse-script'), icon: 'studyCode', del: () => root.S88Scripts.drop(n) }); } catch { /* (none are listed) */ }
+  if (root.S88Rooms) try { await need('scripts-kept.js'); for (const n of root.S88Scripts.all()) add('scripts', 'Yours', { id: 'spl:mine/' + n, open: true, name: n, says: msg('browse-script'), icon: 'studyCode', del: () => root.S88Scripts.drop(n) }); } catch { /* (none are listed) */ }
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
 async function remove(e) { if (!e.del) return false; stop(); await e.del(); await again(); return true; }
 /** the lists made again: something was kept or thrown away */
-async function again() { byId = new Map(); hay = new Map(); coming = make(); await coming; if (g.shelvesChanged) g.shelvesChanged(); }
+async function again() { if (!coming) return; byId = new Map(); hay = null; coming = make(); await coming; if (g.shelvesChanged) g.shelvesChanged(); }
 root.addEventListener?.('s88instruments', () => {
   if (coming) again();
 });
-let shelves = [], byId = new Map(), hay = new Map(), coming = null;
+// (until the lists are read, the shelves by their names, with nothing on them)
+let shelves = SHELVES.map(([id, name, icon, about]) => ({ id, name, icon, about, families: [], n: 0 })), byId = new Map(), coming = null;
+let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
 // ---- what a sound needs before it can be put on a track
@@ -306,7 +308,7 @@ async function use(e, t, at = {}) {
 
 // ---- the lists
 async function make() {
-  const [idx, scripts, scores, genres] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), getJson('genres.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
+  const [idx, scripts, scores, genres] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
   const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.micro = []; idx.loss = [];
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!byId.has(e.id)) { byId.set(e.id, e); all.push(e); } return e; };
@@ -320,7 +322,7 @@ async function make() {
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
     add(LIB[i.shelf] || 'parts', fam, { id: i.id, name: called(i), about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
-  const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres.genres || genres });
+  const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres });
   for (const it of cat.all) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   for (const i of worn) if (byId.has('aging:' + i.ref)) byId.set(i.id, byId.get('aging:' + i.ref));
@@ -329,12 +331,19 @@ async function make() {
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: msg('browse-do-it') }); }
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
-  for (const e of all) hay.set(e, [e.name.toLowerCase(), (e.says + ' ' + e.family + ' ' + ((e.item || {}).tags || []).join(' ')).toLowerCase(), (e.about + ' ' + (e.src && e.src.raw ? [e.src.raw.place, e.src.raw.tradition, e.src.raw.composer].join(' ') : '')).toLowerCase()]);
+  hay = null;
 }
+/** @returns {Map<any, string[]>} */
+const straw = () => {
+  if (hay) return hay;
+  hay = new Map();
+  for (const e of byId.values()) if (!hay.has(e)) hay.set(e, [e.name.toLowerCase(), (e.says + ' ' + e.family + ' ' + ((e.item || {}).tags || []).join(' ')).toLowerCase(), (e.about + ' ' + (e.src && e.src.raw ? [e.src.raw.place, e.src.raw.tradition, e.src.raw.composer].join(' ') : '')).toLowerCase()]);
+  return hay;
+};
 /** every word must be found: in the name counts most, then its family and tags, then what is said of it */
 function search(q, shelf) {
   const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean), out = []; if (!words.length) return out;
-  for (const [e, h] of hay) { if (shelf && e.shelf !== shelf) continue; let sum = 0; for (const w of words) { let best = 0; h.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, [12, 4, 1][i] * (p === 0 ? 3 : /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); }); if (!best) { sum = 0; break; } sum += best; } if (sum) out.push([sum + (h[0] === words.join(' ') ? 100 : 0) - (e.shelf === 'commands' ? 6 : 0), e]); }
+  for (const [e, h] of straw()) { if (shelf && e.shelf !== shelf) continue; let sum = 0; for (const w of words) { let best = 0; h.forEach((t, i) => { const p = t.indexOf(w); if (p >= 0) best = Math.max(best, [12, 4, 1][i] * (p === 0 ? 3 : /[^a-z0-9]/.test(t[p - 1]) ? 2 : 1)); }); if (!best) { sum = 0; break; } sum += best; } if (sum) out.push([sum + (h[0] === words.join(' ') ? 100 : 0) - (e.shelf === 'commands' ? 6 : 0), e]); }
   return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
 }
 // (a sound or a song kept anywhere in the page is in the library at once)
@@ -347,7 +356,7 @@ function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
   return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
-const all = { ready: () => coming || (coming = make()), get: id => byId.get(id) || drum(id), search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
+const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}) }) : use(e, t, { pad, clip })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, ...byName,

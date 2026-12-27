@@ -81,6 +81,7 @@ async function build(only) {
       bad.push('ui/presets/' + kind + '.json is not what its scripts make: line ' + (i + 1) + '\n  scripts: ' + String(a[i]).slice(0, 120) + '\n  file:    ' + String(b[i]).slice(0, 120));
     } else { fs.writeFileSync(f, t); bad.push('wrote ui/presets/' + kind + '.json'); }
   }
+  if (!argv.includes('--check')) (await import('./drawers.mjs')).drawers(true); // (what the page reads of them)
   const n = KINDS.reduce((s, k) => s + out[k].length, 0);
   if (argv.includes('--check')) {
     if (bad.length) { process.stderr.write(bad.join('\n') + '\n'); process.exit(1); }

@@ -11,7 +11,7 @@ const band = () => root.S88 && root.S88.band, wholes = new Map();
 const say = () => { const B = band(); wholes.clear(); if (B && B.setWrittenGenres) B.setWrittenGenres(Object.values(book.written).map(w => w.genre)); };
 const store = () => { try { root.localStorage.setItem(KEEP, JSON.stringify(book.written)); return true; } catch (e) { return false; } };
 
-/** the factory's genres (genres.json), then what was written here before */
+/** the factory's genres (genres.json, or the band's genreBook()), then what was written here before */
 function load(doc) {
   book.factory = new Map((doc.genres || []).map(g => [slug(g.name), g]));
   book.places = new Map((doc.genres || []).map(g => [g.name, [g.x, g.y]]));
@@ -28,7 +28,7 @@ const ids = () => [...new Set([...book.factory.keys(), ...Object.keys(book.writt
 function of(name) {
   const id = slug(name); if (wholes.has(id)) return wholes.get(id);
   const r = record(id); if (!r) return null;
-  const m = G.read(r); wholes.set(id, m); return m;
+  const m = G.read(root.S88Drawers ? root.S88Drawers.whole(r) : r); wholes.set(id, m); return m;
 }
 const written = id => Object.hasOwn(book.written, id), own = id => written(id) && !book.factory.has(id);
 /** a genre's script: the one written here, or as it came */

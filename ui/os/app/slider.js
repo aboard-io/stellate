@@ -92,7 +92,7 @@ function knownGenre(name) {
   const band = L.band();
   if (!n || band.stub) return false;
   const g = band.genre(n);
-  return !!g && !A.band.genreRec(n)?.study;
+  return !!g && !A.band.isStudy(n);
 }
 
 /** @param {string | null | undefined} id */
@@ -170,7 +170,7 @@ function refreshAccount() {
 }
 
 const pickGenre = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => {
-  const gl = L.band().genres().filter((/** @type {any} */ g) => !A.band.genreRec(g.name)?.study);
+  const gl = L.band().genres().filter((/** @type {any} */ g) => !A.band.isStudy(g.name));
   return gl.length ? gl[rnd(r, gl.length)].name : 'JAZZ';
 };
 

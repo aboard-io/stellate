@@ -115,6 +115,7 @@ function phrase(it) {
 }
 async function load(it) {
   if (!lib.files.includes(it.kind)) return null;
+  const D = root.S88Drawers; if (D && D.NAMES.includes(it.kind)) return D.whole(named(await D.ready(it.kind), it.name)) || null;
   lists[it.kind] = lists[it.kind] || getJson('presets/' + it.kind + '.json');
   return named(await lists[it.kind], it.name) || null;
 }

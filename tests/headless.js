@@ -155,7 +155,7 @@ function boot(opts = {}) {
   require(R + 'bridge.js');
   global.VSE88 = require(R + 'vse88.js'); // (the video chip's module, as a page's script would give it)
   for (const f of OS) {
-    if (f === 'stellate.js') { const B = require(R + f), J = n => JSON.parse(fs.readFileSync(R + n)); if (B.setGenres) B.setGenres(J('genres.json')); if (B.usePresets) B.usePresets({ patches: J('presets/patches.json'), kits: J('presets/kits.json') }); continue; }
+    if (f === 'stellate.js') { const B = require(R + f); B.setGenres(B.genreBook()); B.usePresets(B.fromDrawers()); continue; }
     require(R + f);
   }
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;

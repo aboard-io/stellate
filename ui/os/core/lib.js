@@ -106,6 +106,10 @@ L.fetchBytes = url => /** @type {Promise<Uint8Array | null>} */ (cache['bytes:' 
 })()));
 L.KINDS = { patches: 'presets/patches.json', kits: 'presets/kits.json', fx: 'presets/fx.json', inserts: 'presets/inserts.json', mangles: 'presets/mangles.json', grooves: 'presets/grooves.json', consoles: 'presets/consoles.json', mics: 'presets/mics.json', masters: 'presets/masters.json', speakers: 'presets/speakers.json', ops: 'presets/ops.json', voices: '' }; // (ops: OPERATOR SOUNDS, one operator's settings) // (voices: the engine's, built in by app/voice.js)
 L.presets = {}; // kind -> [{name, cat, ...}] once loaded
+// (the sounds, the kits and the operators are in drawers, ui/drawers.js: their list is there for whoever reads it, and a sound is unpacked when it is wanted)
+const DRAWN = ['patches', 'kits', 'ops'], Drawers = window.S88Drawers;
+for (const kind of DRAWN) Object.defineProperty(L.presets, kind, { configurable: true, enumerable: true, get() { try { return Drawers.list(kind); } catch (e) { return (L.builtin[kind] || []).slice(); } },
+  set(value) { Object.defineProperty(L.presets, kind, { value, configurable: true, enumerable: true, writable: true }); } });
 L.user = {}; // kind -> [{name, json}]
 /** @type {Record<string, Promise<unknown>>} */
 const presetWait = {}; // kind -> a promise: the presets and the ones saved here are in
@@ -113,11 +117,12 @@ const presetWait = {}; // kind -> a promise: the presets and the ones saved here
 L.presetNamed = (/** @type {string} */ kind, /** @type {string} */ name) => window.S88Library.named(L.presets[kind] || [], name);
 // (the built-in ones stand in for a file that is missing, and are not there otherwise)
 L.loadPresets = kind => {
+  if (DRAWN.includes(kind)) { presetWait[kind] ||= Promise.all([Drawers.ready(kind).catch((/** @type {any} */ e) => { delete presetWait[kind]; window.S88Faults?.warn('presets did not load: ' + kind, e); }), L.refreshUser(kind).catch(() => {})]); return L.presets[kind]; }
   if (!L.presets[kind]) { L.presets[kind] = L.KINDS[kind] ? [] : (L.builtin[kind] || []).slice(); // (no file: the built-in ones at once)
     presetWait[kind] = Promise.all([(L.KINDS[kind] ? L.fetchJSON(L.KINDS[kind]) : Promise.resolve(null)).then(v => { if (Array.isArray(v)) L.presets[kind] = v; else L.presets[kind] = (L.builtin[kind] || []).slice(); }), L.refreshUser(kind).catch(() => {})]); }
   return L.presets[kind];
 };
-L.presetsReady = kind => { L.loadPresets(kind); return presetWait[kind]; };
+L.presetsReady = kind => { if (DRAWN.includes(kind)) return Drawers.ready(kind).catch(() => {}).then(() => { L.loadPresets(kind); return presetWait[kind]; }); L.loadPresets(kind); return presetWait[kind]; };
 L.refreshUser = async kind => { const v = await L.api('listPresets', kind); L.user[kind] = Array.isArray(v) ? v : []; };
 L.saveUser = async (kind, name, obj) => { await L.api('savePreset', kind, name, JSON.stringify(obj)); await L.refreshUser(kind); };
 L.songIndex = null;

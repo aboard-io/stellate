@@ -243,6 +243,7 @@ function barWith(g, song, t, pad) {
 /** a phrase, on the sound of a track that has nothing to play yet, or on a plain one where it has no sound either */
 async function phraseOn(tr) {
   const { S88Ops: O, S88Audition: Au, S88Library: Lib } = W, sounds = tr && tr.mode !== 4 && (tr.mode === 3 || tr.patch?.name !== 'INIT');
+  if (!sounds) await Lib.ready();
   const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => O.set(['tracks', 0, k], O.clone(tr[k])))
     : await W.S88SoundKinds.itemOps(0, Lib.get('patches:poly-synth'));
   return Au.sample(typeof ops === 'function' ? ops : () => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });

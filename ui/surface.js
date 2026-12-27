@@ -484,7 +484,9 @@ async function chapter(id, box, at) {
 let asked = null; // what is entered: { id, name, at }
 /** a room, a studio, a lesson or a chapter, by its id or its card in the library */
 function enter(e) {
+  const said = typeof e === 'string' ? e : e.id;
   if (typeof e === 'string') e = B.get(e) || { id: e };
+  if (!whole && !/^room:/.test(said) && !(/^manual\./.test(said) ? chapters.has(said.slice(7)) : B.get(said))) return void once(() => enter(typeof e === 'string' ? e : { ...B.get(said), ...e }));
   if (room?.id === e.id) {
     if (shown() === e.id) return void W.S88Rooms.go(e.view || '');
     leave(); // (it has moved on to another thing since)
@@ -793,8 +795,22 @@ addEventListener('hashchange', () => {
   arrive(location.hash.slice(1));
 });
 
-/** to a hash of the page, without its #. False when there is no such place */
+/** to a hash of the page, without its #. False when there is no such place. One in a list that has not been read is gone to once it has */
 function arrive(hash) {
+  const there = reach(hash);
+  return there !== false || whole ? there : later(hash, () => reach(hash));
+}
+/** what a place is looked for in is read first. Nowhere, if another is asked for meanwhile @returns {Promise<any>} */
+async function later(hash, go) {
+  waiting = hash;
+  await everythingRead();
+  if (waiting !== hash) return false;
+  waiting = '';
+  const there = go();
+  address();
+  return there;
+}
+function reach(hash) {
   sought = null;
   if (hash === 'map') return shell('map');
   if (/^map\//.test(hash)) return toWorld('#' + hash);
@@ -802,9 +818,13 @@ function arrive(hash) {
   offMap();
   const to = decodeURIComponent(Where.split(hash).place).replace(/\/in$/, '');
   if (room && shown() !== to) leave();
-  return visit(hash);
+  return seek(hash);
 }
 function visit(address) {
+  const there = seek(address);
+  return there !== false || whole ? there : later(address, () => seek(address));
+}
+function seek(address) {
   // (a song or a sound that came in the address)
   if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => settled()); return true; }
   const q = Where.split(address || ''), at = decodeURIComponent(q.at);
@@ -945,7 +965,7 @@ A.nav = {
   },
   found: (count, names) => count ? msg('library-found', { count, names }) : msg('app-nothing-found'),
   /** (on the map the library is there too) */
-  places: q => mapped() && q.trim() ? data.find(q).then(l => [...places(q), ...l]) : places(q),
+  places: q => !whole ? everythingRead().then(() => A.nav.places(q)) : mapped() && q.trim() ? data.find(q).then(l => [...places(q), ...l]) : places(q),
   where() {
     // (the library beside the song is not where one is)
     const beside = !mapped() && !small(), is = id => beside && id === 'library' ? null : id;
@@ -1098,17 +1118,10 @@ function chapterAt(name, at) {
 const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
 let reading = null;
 // Titles and headings are in the index. Only an open article owns its prose.
-const book = () => reading ||= readBook().catch(e => W.S88Faults.error('the manual\'s contents did not load', e));
+const book = () => reading ||= readBook().catch(e => { reading = null; W.S88Faults.error('the manual\'s contents did not load', e); });
 async function readBook() {
   const index = await g.indexReady;
-  g.readChapter = c => {
-    const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
-    return fetch('docs/' + path + '.md').then(r => {
-      if (!r.ok) throw new Error(r.statusText);
-      return r.text();
-    });
-  };
-  if (!index) return;
+  if (!index) { reading = null; return; }
   g.book = await g.bookReady;
   for (const c of index) chapters.set(c.name, c);
   finder.paint();
@@ -1244,6 +1257,7 @@ const finderPage = () => ({
   /** it was opened or closed */
   room() {
     if (!app) return;
+    if (!finder.shut) everythingRead();
     const on = opened().includes('library');
     if (!finder.shut && !on) open('library'); else if (finder.shut && on) close('library');
     bar();
@@ -1299,8 +1313,16 @@ async function start() {
     },
   });
   g.U.toSounds = g.toSounds;
-  g.bookReady = json('docs/book.json');
-  g.indexReady = json('docs/index.json').then(l => g.index = l);
+  // (the manual's contents, once they are asked for. What did not come is asked for again)
+  const kept = {}, from = (k, f) => ({ configurable: true, get: () => kept[k] ||= json(f).then(l => { if (!l) kept[k] = null; else if (k === 'indexReady') g.index = l; return l; }) });
+  Object.defineProperties(g, { bookReady: from('bookReady', 'docs/book.json'), indexReady: from('indexReady', 'docs/index.json') });
+  g.readChapter = c => {
+    const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
+    return fetch('docs/' + path + '.md').then(r => {
+      if (!r.ok) throw new Error(r.statusText);
+      return r.text();
+    });
+  };
   W.S88MidiKnobs.dress(g);
   g.moves = W.S88DawMoves(g);
   g.marks = W.S88DawMarks(g);
@@ -1330,7 +1352,7 @@ async function start() {
   // (the map was what one was on: what was open on it is opened there again)
   if (launch.map) shell('map');
   if (!launch.address) follow();
-  if (launch.address && !arrive(launch.address)) { waiting = launch.address; follow(); }
+  if (launch.address && reach(launch.address) === false) { waiting = launch.address; follow(); }
   await app.ready;
   putSizes();
   besides();
@@ -1342,19 +1364,30 @@ async function start() {
   W.S88L10n.onChange(renew);
   KM()?.onChange(({ preset }) => KM().announce(msg('app-shortcut-announcement', { preset })));
   W.S88DawClips.picture.watch(byItself); // (a recording's sound, read in after the song)
-  await B.ready();
-  plant();
-  finder.paint();
-  if (waiting && arrive(waiting)) waiting = '';
   launch.ready();
-  await book();
-  plant();
+  setTimeout(soundsToo, 1500);
+  if (!waiting) return;
   const last = waiting;
+  if (!/^(map\/)?((at|in)\/)?manual\b/.test(last)) {
+    await shelves();
+    if (waiting === last && reach(last) !== false) waiting = '';
+  }
+  if (waiting !== last) return address();
+  await everythingRead();
+  if (waiting !== last) return;
   waiting = '';
-  if (last) arrive(last);
+  reach(last);
   address();
-  S88Surface.whole = whole = true;
 }
+/** the library's sounds and genres, packed as they are, so that one is there when it is chosen, without a network too */
+const soundsToo = () => W.S88Drawers.NAMES.reduce((before, k) => before.then(() => W.S88Drawers.ready(k)), Promise.resolve())
+  .then(() => ['patches', 'kits', 'ops'].forEach(k => W.S88L.loadPresets(k)), () => setTimeout(soundsToo, 20000));
+// ---- the library's lists and the manual's contents. A song needs neither: they are read when something opens that shows them, or
+// when a place is asked for that only they know. Until then their shelves are there by name
+let shelved = null, all = null;
+const shelves = () => shelved ||= B.ready().then(() => { plant(); finder.paint(); }, e => { shelved = null; W.S88Faults.error('the library did not load', e); g.say(msg('library-did-not-load')); });
+const everythingRead = () => whole ? Promise.resolve() : all ||= Promise.all([shelves(), book()]).then(() => { all = null; if (!shelved || !reading) return; plant(); whole = true; finder.paint(); });
+const once = go => everythingRead().then(() => { if (whole) go(); });
 function make() {
   const Atlas = W.S88AtlasLibrary, box = $('#daw');
   sized();
@@ -1371,7 +1404,8 @@ function make() {
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
-  app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); });
+  app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); if (mapped()) everythingRead(); });
+  if (mapped()) everythingRead();
 }
 /** what the library says of itself, in the language of the page */
 const words = () => ({
@@ -1428,7 +1462,9 @@ function renew() {
 }
 
 const S88Surface = W.S88Surface = {
-  open: start, ready: false, whole: false, visit, arrive, spot,
+  open: start, ready: false, visit, arrive, spot,
+  /** the library and the manual are read. To ask is to have them read */
+  get whole() { if (ready) everythingRead(); return whole; },
   /** the shell and its places, by the library's own names */
   get app() { return app; },
   get room() { return room ? { id: room.id, at: W.S88Rooms.view(), on: !!room.on } : null; },

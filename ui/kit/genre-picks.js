@@ -11,7 +11,7 @@ const K = root.S88Kit;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const band = () => root.S88 && root.S88.band;
 /** @type {Map<string, any>} */ const records = new Map();
-const record = it => { let g = records.get(it.id); if (!g) { g = (band().stellateGenre(it.id)) || {}; records.set(it.id, g); } return g; };
+const record = it => { let g = records.get(it.id); if (!g) { g = (band().stellateGenre(it.id)) || {}; records.set(it.id, g); if (records.size > 48) records.delete(records.keys().next().value); } return g; };
 
 // ---- the shelves: a record's `tradition` is one of 124, too many to look through, so they stand on 16
 const SHELVES = [

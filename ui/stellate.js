@@ -57,16 +57,16 @@ const world88 = () => { const W = /** @type {any} */ (typeof window !== 'undefin
 /** @type {Record<string, string>} */
 const STAND = {};
 /** @param {BandGenre} g */
-function learnScales(g) {
-  for (const id of [g?.mode, g?.subj, ...(g?.sections || []).map(s => s.own?.scale)]) {
-    if (typeof id !== 'string' || id[0] !== '=' || id in MODES) continue;
-    const keys = /** @type {number[] | null} */ (scales88().keys(id)); if (!keys) continue;
-    // the machine's own name for it, or for the one nearest: the song's scale (its notes are then written as they sound)
-    const far = (/** @type {number[]} */ l) => keys.reduce((n, k) => n + Math.min(...l.map(x => Math.abs(x - k))), 0) + Math.abs(l.length - keys.length) * 0.5;
-    /** @type {any} */ (MODES)[id] = keys; /** @type {any} */ (SCALE_NAME)[id] = world88().nearest(scales88().record(id), /** @type {Record<string, number[]>} */ (S88.SCALES || SCALE_STEPS));
-    // (chords count seven degrees: a shorter scale stands on the church mode that holds most of it)
-    if (keys.length !== 7) STAND[id] = /** @type {BandModeName[]} */ (['ION', 'AEO', 'DOR', 'MIX', 'PHR', 'LYD', 'HAR']).reduce((a, b) => far(MODES[b]) < far(MODES[a]) ? b : a);
-  }
+const learnScales = g => { for (const id of [g?.mode, g?.subj, ...(g?.sections || []).map(s => s.own?.scale)]) learnScale(id); };
+/** @param {unknown} id */
+function learnScale(id) {
+  if (typeof id !== 'string' || id[0] !== '=' || id in MODES) return;
+  const keys = /** @type {number[] | null} */ (scales88().keys(id)); if (!keys) return;
+  // the machine's own name for it, or for the one nearest: the song's scale (its notes are then written as they sound)
+  const far = (/** @type {number[]} */ l) => keys.reduce((n, k) => n + Math.min(...l.map(x => Math.abs(x - k))), 0) + Math.abs(l.length - keys.length) * 0.5;
+  /** @type {any} */ (MODES)[id] = keys; /** @type {any} */ (SCALE_NAME)[id] = world88().nearest(scales88().record(id), /** @type {Record<string, number[]>} */ (S88.SCALES || SCALE_STEPS));
+  // (chords count seven degrees: a shorter scale stands on the church mode that holds most of it)
+  if (keys.length !== 7) STAND[id] = /** @type {BandModeName[]} */ (['ION', 'AEO', 'DOR', 'MIX', 'PHR', 'LYD', 'HAR']).reduce((a, b) => far(MODES[b]) < far(MODES[a]) ? b : a);
 }
 /** what people call a scale @param {string} id */
 B.scaleLabel = id => scales88().label(id) || SCALE_NAME[/** @type {BandModeName} */ (id)] || id;
@@ -102,7 +102,22 @@ function rng(seed) {
 const coin = (r, pct) => r() * 100 < pct;
 
 // ======================================================================= the genres and the presets
-let GENRES = /** @type {BandGenre[]} */ ([]), BY = /** @type {Map<string, BandGenre>} */ (new Map());
+// A genre is some 3 KB, and there are hundreds: what is on its drawer (its name, kind, tempo, scale, drums, place) is here for every
+// one, and the rest is unpacked when one is asked for (ui/drawers.js). GENRES: them all, as they came. BY.get(name): one,
+// whole, as it is while the man is good in a few only (withoutHim). The last few asked for are kept
+let GENRES = /** @type {BandGenre[]} */ ([]), NAMES = /** @type {Map<string, BandGenre>} */ (new Map());
+const LAST = /** @type {Map<string, BandGenre>} */ (new Map());
+const whole = (/** @type {any} */ g) => (typeof S88Drawers === 'undefined' ? g : S88Drawers.whole(g));
+const BY = {
+  has: (/** @type {string} */ name) => NAMES.has(name),
+  /** @param {string | null | undefined} name @returns {BandGenre | undefined} */
+  get(name) {
+    const n = /** @type {string} */ (name); let g = LAST.get(n);
+    if (!g) { const as = NAMES.get(n); if (!as) return undefined; g = /** @type {BandGenre} */ (withoutHim(whole(as))); if (LAST.size > 31) LAST.delete(/** @type {string} */ (LAST.keys().next().value)); }
+    else LAST.delete(n);
+    LAST.set(n, g); return g;
+  },
+};
 // the factory's genres (ui/genres.json), then yours (GENRE DESIGN's, kept as presets): one list, a factory name never
 // taken by one of yours
 // WRITTEN: the Studio's genre scripts (ui/genre-book.js), new ones and factory ones you have changed
@@ -135,27 +150,40 @@ function cycleKit(tr, c) {
   for (const d of c.kit) { const [kit, pad] = d.from.split('/'), p = (named(PRESETS.kits, kit)?.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === pad.toUpperCase()); if (!p || !tr.kit) continue;
     tr.kit[d.lane] = Object.assign(clone(p), { name: d.name, note: clamp((p.note == null ? 36 + d.lane : p.note) + d.by, 0, 127) }); }
 }
-const mergeGenres = () => { listedGenres = null; for (const g of [...OWN, ...FACTORY, ...WRITTEN]) learnScales(g); const all = new Map([...OWN, ...FACTORY, ...WRITTEN].map(g => [g && g.name, g])), order = [...FACTORY, ...OWN, ...WRITTEN].map(g => g && g.name); GENRES = /** @type {BandGenre[]} */ ([...new Set(order)].filter(Boolean).map(n => withoutHim(all.get(n)))); BY = new Map(GENRES.map(g => [g.name, g])); return GENRES.length; };
+const mergeGenres = () => {
+  listedGenres = null; LAST.clear();
+  const all = new Map([...OWN, ...FACTORY, ...WRITTEN].map(g => [g && g.name, g])), order = [...FACTORY, ...OWN, ...WRITTEN].map(g => g && g.name);
+  GENRES = /** @type {BandGenre[]} */ ([...new Set(order)].filter(Boolean).map(n => all.get(n))); NAMES = new Map(GENRES.map(g => [g.name, g])); return GENRES.length;
+};
 B.studies = [];
+/** the program's genres as setGenres takes them, from their drawer */
+B.genreBook = () => ({ genres: S88Drawers.list('genres'), scales: S88Drawers.about('genres').scales, studies: S88Drawers.list('studies') });
+/** its sounds, as usePresets takes them */
+B.fromDrawers = () => ({ get patches() { return S88Drawers.list('patches'); }, get kits() { return S88Drawers.list('kits'); } });
 B.setGenres = doc => {
   FACTORY = Array.isArray(doc) ? doc : doc?.genres || [];
+  // (a scale is learnt by its name. What the drawer says of them saves a look into every genre)
+  if (!Array.isArray(doc) && doc?.scales) doc.scales.forEach(learnScale); else FACTORY.forEach(learnScales);
   B.studies = Array.isArray(doc) ? [] : doc?.studies || [];
   return mergeGenres();
 };
 // the name its idioms go by: a genre of yours keeps those of the one it came from (`as`)
 /** @param {BandGenreRef} g @returns {string} */
 const idiom = g => /** @type {{ as?: string }} */ (g).as || g.name || '';
-B.setOwnGenres = list => { OWN = (list || []).map(g => Object.assign({}, g, { own: 1 })); mergeGenres(); return OWN.length; };
-B.setWrittenGenres = list => { WRITTEN = list || []; mergeGenres(); return WRITTEN.length; };
+B.setOwnGenres = list => { OWN = (list || []).map(g => Object.assign({}, g, { own: 1 })); OWN.forEach(learnScales); mergeGenres(); return OWN.length; };
+B.setWrittenGenres = list => { WRITTEN = list || []; WRITTEN.forEach(learnScales); mergeGenres(); return WRITTEN.length; };
 B.isFactoryGenre = name => FACTORY.some(g => g.name === name);
 /** where a genre's script is, by its file's name: house, genres/house/house */
 B.genreFile = id => { const g = FACTORY.find(x => x.name.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') === id); return g && g.folder ? 'genres/' + g.folder + '/' + id : ''; };
 B.genres = () => listedGenres || (listedGenres = genreRows());
 B.genre = name => BY.has(/** @type {string} */ (name)) ? deepen(clone(/** @type {BandGenre} */ (BY.get(/** @type {string} */ (name))))) : null;   // (with what the arranger derives for it: section 28)
 B.stellateGenre = name => BY.has(name) ? clone(/** @type {BandGenre} */ (BY.get(name))) : null;   // (as Stellate made it)
+/** the drums it is written with, without unpacking it @param {string} name */
+B.drumsOf = name => NAMES.get(name)?.drums || {};
 /** @type {BandPresets} */
 let PRESETS = { patches: [], kits: [] };
-B.usePresets = p => { PRESETS = { patches: (p && p.patches) || [], kits: (p && p.kits) || [] }; NAMED.clear(); };
+// (asked for when a sound is: a page need not have them to play a song)
+B.usePresets = p => { PRESETS = { get patches() { return (p && p.patches) || []; }, get kits() { return (p && p.kits) || []; } }; NAMED.clear(); };
 B.presets = () => PRESETS;
 // a preset by name, in any case (the same rule as ui/library.js, which this file does without so that it can be loaded alone)
 /** @type {Map<unknown, Map<string, any>>} */ const NAMED = new Map();
@@ -341,8 +369,8 @@ B.library = (key, scale) => {
   const at = (key | 0) + ':' + (scale || []).join(',') + ':' + GENRES.length;
   if (LIB && LIB.at === at) return LIB.list;
   const list = /** @type {BandLibRec[]} */ ([]), drums = /** @type {Map<string, BandLibRec>} */ (new Map());
-  GENRES.forEach(g => {
-    const txt = lanesText(g.drums);
+  GENRES.forEach(({ name: called }) => {
+    const g = /** @type {BandGenre} */ (BY.get(called)), txt = lanesText(g.drums);
     if (txt) {
       const signature = g.meter + ':' + txt, had = drums.get(signature);
       if (had) /** @type {string[]} */ (had.genres).push(g.name);
@@ -4531,8 +4559,8 @@ B.inferGenre = song => {
   const sounds = new Set(/** @type {(string | null | undefined)[]} */ ([]).concat(...song.tracks.map(t => [t.sound, t.patch && t.patch.name].filter(Boolean))));
   const scale = song.scale || 'MINOR', bpm = song.bpm || 120, swing = (song.swing || 50) - 50;
   let best = /** @type {{ s: number, g: BandGenre } | null} */ (null);
-  for (const g of GENRES) {
-    let s = Math.abs(bpm - g.bpm) / 12 + Math.abs(swing * 4 - (g.swing | 0)) / 40;
+  for (const { name } of GENRES) {
+    const g = /** @type {BandGenre} */ (BY.get(name)); let s = Math.abs(bpm - g.bpm) / 12 + Math.abs(swing * 4 - (g.swing | 0)) / 40;
     if ((SCALE_NAME[g.mode] || 'MINOR') !== scale) s += 1.2;
     const nokit = (g.flags || []).includes('NOKIT') || B.isChant(g);
     if (kit && B.kitFor(g) === kit) s -= 1.5;
@@ -4545,7 +4573,7 @@ B.inferGenre = song => {
 };
 // a genre's place in Stellate's genre space (x, y in genres.json): the target's neighbourhood
 /** @param {string} name @returns {number[]} */
-const posOf = name => { const g = BY.get(name); return g ? [g.x || 0, g.y || 0] : [0, 0]; };
+const posOf = name => { const g = NAMES.get(name); return g ? [g.x || 0, g.y || 0] : [0, 0]; };
 // what a genre's member plays: from a song the band builds in it
 /** @param {BandPatternNote[]} notes @returns {Omit<BandStats, 'perBar'>} */
 function statsOf(notes) {
@@ -4740,7 +4768,7 @@ B.moreLike = (song0, o) => {
   // song with more tracks than the band's four takes them from here)
   const tp = posOf(T.g.name), near10 = GENRES.slice().sort((x, y) => Math.hypot(x.x - tp[0], x.y - tp[1]) - Math.hypot(y.x - tp[0], y.y - tp[1])).slice(0, 10);
   const fam = GENRES.filter(x => B.tagOf(x) === B.tagOf(T.g) || x.name === T.g.name || near10.includes(x));
-  const famSounds = [0, 1, 2, 3].map(m => [...new Set(fam.map(x => B.soundFor(x, m)))].filter(n => m === 0 ? named(PRESETS.kits, n) : named(PRESETS.patches, n)));
+  const famSounds = [0, 1, 2, 3].map(m => [...new Set(fam.map(x => B.soundFor(/** @type {BandGenre} */ (BY.get(x.name)), m)))].filter(n => m === 0 ? named(PRESETS.kits, n) : named(PRESETS.patches, n)));
   info.family = B.tagOf(T.g);
   const firstOf = [0, 1, 2, 3].map(m => mem.indexOf(m));
   // the levels: a song's faders sit against its master gain (the leveller's); the target's against its own
@@ -5372,7 +5400,7 @@ B.NOT_DEVELOP = { THEME: 'the theme as written', GROOVE: 'the drummer\'s theme a
 // A genre's scale: its mode's name on the machine (SCALE_NAME: every mode genres.json uses; PMAJ, which the composer
 // writes as ION, is PENTA MAJOR). A song's genres: what it was built as (song.band.genre), MORE LIKE's target.
 B.scaleOfGenre = name => {
-  const g = BY.get(name); if (!g) return null;
+  const g = NAMES.get(name); if (!g) return null;
   return g.scale || SCALE_NAME[g.mode] || SCALE_NAME.AEO;
 };
 // the seven degrees a chord's numeral counts in (the engine's, src/stellate88/Chords.cpp: the scale's own when it has
@@ -5543,10 +5571,10 @@ else if (typeof fetch === 'function') {
   // (a file is read once for the whole page: the same shelf as L.fetchJSON, ui/os/core/lib.js)
   const page = /** @type {any} */ (window), shelf = page.S88Files = page.S88Files || {};
   const file = (/** @type {string} */ f) => shelf[f] || (shelf[f] = fetch(here + f).then(r => r.ok ? r.json() : null).catch(() => null));
+  B.usePresets(B.fromDrawers());
   B.ready = Promise.all([
-    file('genres.json').then((/** @type {any} */ v) => v && B.setGenres(v)),
+    Promise.all(['genres', 'studies'].map(S88Drawers.labels)).then(() => B.setGenres(B.genreBook())),
     file('cast.json').then((/** @type {any} */ v) => v && B.setCast(v)),
-    Promise.all(['patches', 'kits'].map(k => file('presets/' + k + '.json'))).then(([patches, kits]) => B.usePresets({ patches: patches || [], kits: kits || [] })),
   ]).catch(() => 0);
 }
 })(typeof window !== 'undefined' ? window : globalThis);

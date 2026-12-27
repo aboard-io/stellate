@@ -91,7 +91,7 @@ function prepare(g) {
     if (first) show();
     else if (resume) {
       if (last.shelf != null && surface().finder.shut) g.find(last.shelf);
-      if (last.lesson && g.browse.get('tut:' + last.lesson)) g.enter('tut:' + last.lesson);
+      if (last.lesson) g.browse.ready().then(() => { if (g.browse.get('tut:' + last.lesson)) g.enter('tut:' + last.lesson); }).catch(() => {});
     }
     addEventListener('pagehide', save);
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
@@ -132,7 +132,7 @@ async function example() {
 function show() {
   if (dialog?.open) return;
   const { h } = root.S88Plain, page = surface(), g = page.page.g;
-  const count = g.browse.shelves.find(s=>s.id==='genres').families.reduce((n,f)=>n+f.items.length,0);
+  const count = root.S88.band.genres().length;
   const go = id => {
     dialog.close(); dialog.remove(); dialog = null;
     if (id) {

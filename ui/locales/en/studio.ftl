@@ -3591,6 +3591,7 @@ writing-written-as = Written as
 
 ## Library on the map
 library-this-song = This song
+library-did-not-load = The library did not load. Open it to try again
 library-select = Select { $name }
 library-put-in-scene = Add to this scene
 library-put-in-slot = Put in a clip slot

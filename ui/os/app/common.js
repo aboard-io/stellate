@@ -280,13 +280,13 @@ A.presetPicker = (cx = {}) => {
   // the factory files' own shapes, read as one: an effect's slot (fx), a chain's modes (tracks: 'MONO' ... 'ALL'), a
   // groove's pattern (drums on a drum track, the bass line elsewhere)
   const shape = (/** @type {PickRec} */ p) => {
-    const o = Object.assign({}, p);
+    const o = window.S88Drawers.also(p, {});
     if (!o.slot && o.fx) o.slot = o.fx;
     if (!o.modes && typeof o.tracks === 'string' && o.tracks !== 'ALL') o.modes = [o.tracks];
     if (!o.pattern && (o.drums || o.bass)) { o.pattern = drum ? o.drums : o.bass; o.mode = drum ? 3 : 1; }
     return o;
   };
-  const rom = (/** @type {string} */ kind) => /** @type {PickRec[]} */ (L.loadPresets(kind) || []).map(p => shape(Object.assign({ src: 'ROM' }, p)));
+  const rom = (/** @type {string} */ kind) => /** @type {PickRec[]} */ (L.loadPresets(kind) || []).map(p => shape(window.S88Drawers.also(p, { src: 'ROM' })));
   const modeOk = (/** @type {PickRec} */ p) => { const ms = p.modes ? p.modes.map(x => typeof x === 'string' ? ({ POLY: 0, MONO: 1, DRUMS: 3 })[x] : x) : p.mode != null ? [p.mode] : null; return !ms || ms.includes(tr.mode === 2 ? 1 : tr.mode); };
   // a drum sound: every pad of every kit, and the patches filed as drums
   const pads = () => rom('kits').concat(users('kits')).filter(k => Array.isArray(k.kit)).flatMap(k => (k.kit || []).map((q, i) => /** @type {PickRec} */ ({ name: k.name + ' · ' + (q.name || 'PAD ' + (i + 1)), cat: k.name, src: k.src, patch: q })));
@@ -294,9 +294,9 @@ A.presetPicker = (cx = {}) => {
   let kind;
   /** @type {PickRec[]} */
   let list;
-  if (want === 'kit') { kind = 'kits'; list = rom('kits').concat(users('kits')).filter(p => p.kit); }
+  if (want === 'kit') { kind = 'kits'; list = rom('kits').concat(users('kits')).filter(p => 'kit' in p); }
   else if (want === 'pad') { kind = 'patches'; list = pads().concat(rom('patches'), users('patches').map(shape)).filter(p => p.patch && (p.cat && (/DRUM|PERC|KIT/i.test(p.cat) || p.name.includes(' · ')))); }
-  else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => p.patch && !/^(DRUMS?|PERC)$/i.test(p.cat || '')); }
+  else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => 'patch' in p && !/^(DRUMS?|PERC)$/i.test(p.cat || '')); }
   else if (want === 'insert') { kind = 'inserts'; list = rom('inserts').concat(users('inserts')).filter(p => p.insert); }
   else if (want === 'fx') { kind = 'fx'; list = rom('fx').concat(users('fx').map(shape)).filter(p => p.slot); }
   else if (want === 'mangles') { // (a set fits when this track can run every mangle in it; cx.all: the ones that do not too, marked)

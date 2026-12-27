@@ -490,7 +490,7 @@ interface BandApi {
   arrangeStudy(name: string, genre: string, seed: number, contour: number[], profile?: BandEnergyProfile | null, entries?: BandEnergyEntries | null): BandSong;
   /** a genre's family of arrangements ('HOUSE_ACID', 'JAZZ_BOSSA', ...), by the words of its name and tags */
   classifyArchetype(g: Pick<BandGenre, 'name'> & Partial<BandGenre>): string;
-  setGenres(doc: { genres?: BandGenre[]; studies?: BandStudy[] } | BandGenre[] | null | undefined): number;
+  setGenres(doc: { genres?: BandGenre[]; studies?: BandStudy[]; scales?: string[] } | BandGenre[] | null | undefined): number;
   /** your own genres (GENRE DESIGN's) after the factory's; one with a factory genre's name is left out */
   setOwnGenres(list: BandGenre[] | null | undefined): number;
   setWrittenGenres(list: BandGenre[] | null | undefined): number;
@@ -498,6 +498,11 @@ interface BandApi {
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
+  /** the drums a genre is written with */
+  drumsOf(name: string): Record<string, string>;
+  /** the program's genres and sounds from their drawers (ui/drawers.js), as setGenres and usePresets take them */
+  genreBook(): { genres: BandGenre[]; scales: string[]; studies: any[] };
+  fromDrawers(): BandPresets;
   genreFile(id: string): string; scaleLabel(id: string): string;
   usePresets(p: Partial<BandPresets> | null | undefined): void;
   presets(): BandPresets;

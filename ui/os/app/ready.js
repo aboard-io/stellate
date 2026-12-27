@@ -11,8 +11,11 @@ A.ready = () => going || (going = (async () => {
   if (!M.song) M.newSong();
   U.transport = X.initial({ armed: false, sync: false });
   Doc.load(M.song);
-  await Promise.all(['patches', 'kits', 'ops', 'inserts', 'fx', 'grooves', 'mangles', 'consoles', 'mics', 'masters', 'speakers', 'habits'].map(k => L.presetsReady(k)));
+  // (a song has its sounds in it. The page reads the library's once it can be played: ui/surface.js)
+  const page = !!(/** @type {any} */ (window).S88Surface), sounds = page ? [] : ['patches', 'kits', 'ops'];
+  await Promise.all([...sounds, 'inserts', 'fx', 'grooves', 'mangles', 'consoles', 'mics', 'masters', 'speakers', 'habits'].map(k => L.presetsReady(k)));
   if (M.band && M.band.ready) await M.band.ready;
+  if (!page) await Promise.all(['genres', 'studies'].map(window.S88Drawers.ready));
   return true;
 })());
 /** once a frame, whoever shows it: automation, the panels' reactions, a room's lesson, the song's video @param {number} now */

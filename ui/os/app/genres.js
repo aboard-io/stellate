@@ -13,7 +13,16 @@ const { bandApi, clamp, ROLES, FAM_COL, AMOUNTS, recCache, bandOf, aboutOf, sele
 // (the list's state: one object, so the page's drawing and the core's commands share it)
 /** @type {GenreList} */
 const GS = { G0: null, famList: [], famIdx: {}, byName: new Map(), fileGenres: null };
-L.fetchJSON('genres.json').then(v => { const a = v && (Array.isArray(v) ? v : /** @type {{ genres?: GenreRow[] }} */ (v).genres); if (Array.isArray(a) && a.length) { GS.fileGenres = a; GS.G0 = null; } });
+const Drawers = window.S88Drawers; // (what a list shows of a genre is at hand. The rest of it, some 3 KB, is unpacked when it is asked for)
+Drawers.labels('genres').then((/** @type {GenreRow[]} */ a) => { if (a.length) { GS.fileGenres = a; GS.G0 = null; } }).catch(() => {});
+/** what each seat plays, as the band casts it: found out when it is asked for, once */
+const cast = /** @type {PropertyDescriptor & ThisType<GenreRow>} */ ({ configurable: true, enumerable: true, set(value) { Object.defineProperty(this, 'sounds', { value, configurable: true, enumerable: true, writable: true }); },
+  get() {
+    const band = bandApi(), g = /** @type {BandGenre} */ (band.genre(this.name)), sounds = (band.castOf?.(g)?.sounds || g.sounds || []).slice();
+    if (!Object.keys(g.drums || {}).length) sounds[0] = '';
+    if (band.chantKind?.(this.name) === 'plain') sounds[1] = '';
+    this.sounds = sounds; return sounds;
+  } });
 /** @returns {GenreRow[]} */
 function genres() {
   const band = bandApi();
@@ -25,33 +34,26 @@ function genres() {
   const out = list.map(g => {
     const f = /** @type {Partial<GenreRow>} */ (file.get(String(g.name).toUpperCase()) || {});
     /** @type {GenreRow} */
-    const rec = Object.assign({}, f, g);
+    const rec = Object.assign(Drawers.also(f, {}), g);
     rec.family = String(rec.tradition || g.family || f.family || g.plan || 'OTHER').toUpperCase();
     rec.name = String(g.name).toUpperCase();
     rec.parent = rec.tradition ? null : f.parent || g.parent || null;
     rec.mode = g.mode || f.mode;
     if (!band.stub && band.castOf) {
-      const resolved = band.genre(rec.name);
-      if (resolved) {
-        rec.mode = resolved.mode;
-        rec.subj = resolved.subj;
-        rec.scale = band.scaleOfGenre?.(rec.name) || '';
-        rec.melody = band.SCALE_NAME?.[resolved.subj] || band.scaleLabel?.(resolved.subj) || '';
-        rec.sounds = band.castOf(resolved)?.sounds?.slice() || rec.sounds;
-        if (rec.sounds && !Object.keys(resolved.drums || {}).length) rec.sounds[0] = '';
-        if (rec.sounds && band.chantKind?.(rec.name) === 'plain') rec.sounds[1] = '';
-      }
+      rec.scale = band.scaleOfGenre?.(rec.name) || '';
+      rec.melody = band.SCALE_NAME?.[/** @type {string} */ (g.subj)] || band.scaleLabel?.(/** @type {string} */ (g.subj)) || '';
+      Object.defineProperty(rec, 'sounds', cast);
     }
     return rec;
   });
   for (const s of band.studies || []) {
     if (out.some(g => g.name === s.name)) continue;
-    const { parts, melody, ...meta } = s;
-    const hands = Object.values(parts).some(p => p.notes.some(n => n[3] === 1));
+    const meta = Object.fromEntries(Object.entries(Object.getOwnPropertyDescriptors(s)).filter(([k]) => k !== 'parts' && k !== 'melody'));
     const related = out.find(g => g.name === s.related);
     if (related) (related.references ||= []).push(s.name);
-    out.push({ ...meta, hands, study: true, scale: band.SCALE_NAME?.[s.mode], sounds: ['', '', '', s.instrument],
-      tags: [s.title, s.author, s.related || '', 'REPERTOIRE', 'SCORE'], swing: 0 });
+    // (whose hands play it is in its notes, looked at when one asks)
+    out.push(/** @type {GenreRow} */ (/** @type {any} */ (Object.assign(Object.defineProperties({ get hands() { return Object.values(s.parts).some(p => p.notes.some(n => n[3] === 1)); } }, meta), { study: true, scale: band.SCALE_NAME?.[s.mode], sounds: ['', '', '', s.instrument],
+      tags: [s.title, s.author, s.related || '', 'REPERTOIRE', 'SCORE'], swing: 0 }))));
   }
   GS.famList = [...new Set(out.map(g => g.family))].sort(); GS.famIdx = {}; GS.famList.forEach((f, i) => { GS.famIdx[f] = i; });
   GS.byName = new Map(out.map(g => [g.name, g])); recCache.clear();
@@ -66,15 +68,18 @@ const genreRec = name => {
   if (!r || !GS.G0) genres();
   const references = GS.byName.get(name)?.references;
   if (r && references) r = { ...r, references };
-  r = r || GS.byName.get(name) || null; if (r) recCache.set(name, r); return r;
+  r = r || GS.byName.get(name) || null; if (r) { recCache.set(name, r); if (recCache.size > 32) recCache.delete(/** @type {string} */ (recCache.keys().next().value)); } return r;
 };
+/** a piece to study, and no genre @param {string} name */
+const isStudy = name => { genres(); return !!GS.byName.get(name)?.study; };
 const famCol = (/** @type {string} */ f) => FAM_COL[(GS.famIdx[f] || 0) % FAM_COL.length];
 // a whole new song for the genre at a seed (its own tracks and sounds, effects, tempo, scenes and chords)
 /** @param {string} name @param {number} seed @param {ReturnType<typeof buildOpts> | null} options @param {number} [staff] @returns {Promise<SongData>} */
 async function makeSong(name, seed, options, staff) {
+  await Promise.all(['genres', 'patches', 'kits'].concat(isStudy(name) ? 'studies' : []).map(Drawers.ready));
   const band = bandApi();
   const study = band.studies?.find(s => s.name === name);
-  if (study && band.openStudy && genreRec(name)?.study) return band.openStudy(study, seed, staff);
+  if (study && band.openStudy && isStudy(name)) return band.openStudy(study, seed, staff);
   // a blank song of just the band (drums, bass, keys, lead) for the composer to fill: nothing of the old one stays
   const blank = A.INIT.song(); blank.tracks = [blank.tracks[0], blank.tracks[1], blank.tracks[2], blank.tracks[5]].map((t, i) => Object.assign(t, { name: ROLES[i], midiCh: i + 1 }));
   blank.scenes[0].pats = [0, 0, 0, 0];
@@ -180,7 +185,7 @@ function lineup(rec) {
   }
   return cast;
 }
-A.band = { compare, lineup, genres, shownOf, COLS, famCol, genreRec, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
+A.band = { compare, lineup, genres, shownOf, COLS, famCol, genreRec, isStudy, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
   { id: 'band.hand', args: { staff: 'int' }, label: (c, a) => a.staff ? 'PLAY LEFT HAND' : 'PLAY RIGHT HAND', icon: 'play',
@@ -210,7 +215,7 @@ C.defs('band', [
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => newSong(a.genre).then(() => null) },
   { id: 'band.another', args: {}, label: 'ANOTHER', icon: 'dice', when: () => known(U.band.genre), tip: () => 'The ' + (U.band.genre || '') + ' song of the next seed, ' + (U.band.seed % 9999 + 1),
     gen: () => ({}), run: () => { U.band.seed = U.band.seed % 9999 + 1; return newSong(/** @type {string} */ (U.band.genre)).then(() => null); } },
-  { id: 'band.mixIn', args: { genre: 'str' }, label: (c, a) => 'MIX IN ' + (a.genre || ''), icon: 'star', when: (c, a) => known(a.genre) && !genreRec(a.genre)?.study,
+  { id: 'band.mixIn', args: { genre: 'str' }, label: (c, a) => 'MIX IN ' + (a.genre || ''), icon: 'star', when: (c, a) => known(a.genre) && !isStudy(a.genre),
     whyNot: () => 'Choose a band genre to mix into this song',
     tip: (c, a) => 'This song ' + amount() + '% toward ' + (a.genre || 'the genre') + ', from the next bar',
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => mixIn(a.genre).then(() => null) },

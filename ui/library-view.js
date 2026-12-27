@@ -49,9 +49,12 @@ function sign(name, size) {
 /** without the song that is open in it, if { song: false } */
 function catalog(options, pictures, own = {}) {
   const patches = new Map((W.S88L.loadPresets('patches') || [])
-    .map(p => [p.name.toUpperCase(), p.patch || p]));
-  const patchOf = e => e.item?.kind === 'patches'
-    ? patches.get((e.item.name || e.name).toUpperCase()) : null;
+    .map(p => [p.name.toUpperCase(), p]));
+  const patchOf = e => {
+    const p = e.item?.kind === 'patches'
+      ? patches.get((e.item.name || e.name).toUpperCase()) : null;
+    return p ? p.patch || p : p;
+  };
   const images = new Map();
   function picture(e) {
     if (!e) return '';

@@ -166,5 +166,6 @@ if (require.main === module) (async () => {
     process.stderr.write(genres.length + ' genres and ' + index.studies.length + ' studies from their scripts equal ui/genres.json (' + (Date.now() - t0) + ' ms)\n'); process.exit(0);
   }
   if (text !== had) fs.writeFileSync(OUT, text);
+  (await import('./drawers.mjs')).drawers(true); // (what the page reads of them)
   process.stderr.write((text === had ? 'ui/genres.json is as the scripts make it: ' : 'wrote ui/genres.json: ') + genres.length + ' genres and ' + index.studies.length + ' studies (' + (Date.now() - t0) + ' ms)\n'); process.exit(0);
 })().catch(e => { process.stderr.write(String(e && e.message || e) + '\n'); process.exit(2); });
