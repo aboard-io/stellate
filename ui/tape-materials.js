@@ -100,6 +100,7 @@ vec4 made(int mat, vec3 at, vec3 n, vec3 g, vec3 v, vec3 o, vec2 q, vec3 col, fl
   Stuff s = Stuff(col, .4, 0., 0., 0., .05, vec3(0.), vec3(0.), vec3(0.), 1.); float edge = 1. - abs(dot(n, v)), smear = clamp(how.x, 0., 1.);
   if (mat == ${NUMBER.wood}) { float ring; s.base = grown(o, col, seed, ring); s.rough = mix(.46, .60, ring); s.coat = .55; s.coatRough = .30; }
   else if (mat == ${NUMBER.enamel}) { s.rough = .5; s.coat = 1.; s.coatRough = .035 + .4 * smear; } // lacquer: colour under a clear skin
+  else if (mat == 100) { s.rough = .68; s.coat = 0.; } // a panel that has a picture on it (ui/tape-room.js, PRINT): satin
   else if (mat == 3) { float m = ns(o.xy * 1.7 + o.z) * ns(o.yz * 4.1 + 3.); s.base = col * mix(.94, 1.12, m); s.rough = .42; s.coat = .8; s.coatRough = .20; } // bakelite
   else if (mat == ${NUMBER.rubber}) { s.rough = .82; s.sheen = mix(col, vec3(.35), .35) * .55; }
   else if (mat == ${NUMBER.paper}) { s.base = col * mix(.93, 1.05, ns(o.xz * 5. + o.y)); s.rough = 1.; s.through = col * .16; s.rough = mix(s.rough, 1., smear); }

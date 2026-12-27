@@ -513,6 +513,35 @@ std::shared_ptr<const Resynth> resynthFrom(const Json& j) {
     return r;
 }
 
+// A knob of a patch that a rod turns (Model.h, netTurn): the patch at each place of the knob's way. moves: [[where in the patch, [its value at each
+// place]], ...], as ui/os/core/hosts.js writes them. Kept, since a song is read again at every edit
+std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> turnedNets(const std::string& net, const Json& moves) {
+    using List = std::vector<std::shared_ptr<const std::string>>;
+    static std::mutex mu; static std::vector<std::pair<std::string, std::shared_ptr<const List>>> kept;
+    const size_t many = std::min<size_t>(64, moves[0][1].size());
+    if (many < 2) return nullptr;
+    const std::string key = net + moves.dump();
+    const std::lock_guard<std::mutex> lock(mu);
+    for (const auto& q : kept) if (q.first == key) return q.second;
+    bool ok = false; Json j = Json::parse(net, &ok); if (!ok) return nullptr;
+    auto l = std::make_shared<List>();
+    for (size_t k = 0; k < many; ++k) {
+        for (const Json& m : moves.items()) {
+            Json* at = &j;
+            for (const Json& step : m[0].items()) {
+                if (step.isString()) at = at->isObject() ? at->find(step.str()) : nullptr;
+                else { const int i = step.integer(-1); at = at->isArray() && i >= 0 && size_t(i) < at->size() ? &at->at(size_t(i)) : nullptr; }
+                if (!at) return nullptr;
+            }
+            *at = m[1][k];
+        }
+        l->push_back(std::make_shared<const std::string>(j.dump()));
+    }
+    if (kept.size() >= 16) kept.erase(kept.begin());
+    kept.emplace_back(key, l);
+    return l;
+}
+
 Op opFrom(const Json& j) {
     Op o;
     if (!j.isObject()) return o;
@@ -624,6 +653,7 @@ Op opFrom(const Json& j) {
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
+    if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
     if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
@@ -1598,7 +1628,10 @@ void resolveTables(Song& s, const TableRom* rom) {
         return find(name);
     };
     const auto either = [&](const std::string& name, bool drones) -> const WaveSet* { if (!drones || rom == nullptr || rom->sets.empty()) return drones ? nullptr : find(name); const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
-    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) o.net = netWaves(o.net, either); };
+    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) {
+        o.net = netWaves(o.net, either);
+        if (o.netTurn) { auto l = std::make_shared<std::vector<std::shared_ptr<const std::string>>>(*o.netTurn); for (auto& q : *l) q = netWaves(q, either); o.netTurn = l; }
+    } };
     for (auto& tr : s.tracks) {
         for (int g = 0; g <= int(tr.sounds.size()); ++g) { nets(tr.sound(g)); for (auto& p : tr.kitOf(g)) nets(p); }
         for (auto& l : tr.layers) nets(l.patch);

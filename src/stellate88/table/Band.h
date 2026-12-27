@@ -3,6 +3,7 @@
 //   the players   each a track of the song that stands at one thing (Stand). Its keys go down and come up on their sample, and it has its own
 //                 pedals, bend and breath (World::Player). The Table's own track plays the chosen thing, if nobody else stands there
 //   the near      microphone of a player is 30 cm from the thing and turned to it. What it hears goes into that track, before its effects
+//   a synth       (Synth.h) sounds as its track does: that is taken to its loudspeaker, and the track keeps what the near microphone hears of it
 //   the walls     four and a ceiling: each source is heard by the pair once more from every one of them, from where it would stand behind it
 //   the ears      of a thing that is moved by sound and does not listen by itself (World::heard). Far softer than an instrument, held to a
 //                 limit, and once nobody plays they shut: whatever goes round among things that hear each other dies away
@@ -43,6 +44,9 @@ public:
             World::Player& p = w.player[s.slot];
             if (!p.on && !p.was) std::copy_n(s.notes->down, 4, p.keys);
             p.on = true; p.pedal = s.pedal; p.soft = s.soft; p.sostenuto = s.sostenuto; p.bend = s.bend; p.breath = s.breath;
+            p.mute = s.mute; p.l = p.r = nullptr;
+            voiced[k] = w.put[s.slot].sized && s.L; // (it is a synth: what its track plays is what it sounds like)
+            if (voiced[k]) { p.l = s.L; p.r = s.R; }
             if (s.mute) for (uint32_t& d : p.keys) d = 0;
             on[k] = up[k] = 0;
         }
@@ -51,7 +55,7 @@ public:
         w.turn(w.self);
     }
     // the keys that go down or come up at sample i of the block, and how many samples there are to the next. whom: who played
-    int play(World& w, int from, int i, int most, uint32_t& whom) {
+    int play(World& w, int from, int i, int most, Some& whom) {
         int next = most;
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
@@ -67,7 +71,7 @@ public:
                 if (at < 0 || s.mute || note < 0 || note > 127) continue;
                 if (lifts) { p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
                 p.note = note; p.keys[note >> 5] |= 1u << (note & 31); moved = true;
-                w.turn(s.slot); alone = 0; whom |= 1u << s.slot;
+                w.turn(s.slot); alone = 0; whom |= tabletop::some(s.slot);
                 if (Thing* t = w.thing[s.slot]) t->key(w, note, q.now[on[k] - 1].vel);
             }
             if (moved) tell(w, s.slot);
@@ -75,19 +79,26 @@ public:
         return next;
     }
     // is one of its keys down that was not struck at this very sample
-    uint32_t holds(const World& w, int from, int i) const {
-        uint32_t to = 0;
+    Some holds(const World& w, int from, int i) const {
+        Some to = 0;
         for (int k = 0; k < many; ++k) {
             const StruckNotes& q = *stand[k].notes;
             bool now = false;
             for (int j = 0; j < q.n; ++j) now = now || q.now[j].at == from + i;
-            if (!now && w.player[stand[k].slot].held()) to |= 1u << stand[k].slot;
+            if (!now && w.player[stand[k].slot].held()) to |= tabletop::some(stand[k].slot);
         }
         return to;
     }
     // after a block's last sample: as the track has them (more may have been struck in it than it could tell of)
     void settle(World& w) { for (int k = 0; k < many; ++k) if (!stand[k].mute) std::copy_n(stand[k].notes->down, 4, w.player[stand[k].slot].keys); }
     int players() const { return many; }
+    // the synths whose tracks sound somewhere in these samples of the block
+    Some sounds(int at, int n) const {
+        Some who = 0;
+        for (int k = 0; k < many; ++k) if (voiced[k])
+            for (int x = at; x < at + n; ++x) if (std::fabs(stand[k].L[x]) + std::fabs(stand[k].R[x]) >= 1e-6f) { who |= tabletop::some(stand[k].slot); break; }
+        return who;
+    }
 
     // ---- the sound. At the beginning of a step: what can be heard where
     void look(World& w, const RoomIs& room, const Vec* mic, const bool* asks) {
@@ -103,7 +114,7 @@ public:
                 const float cm = length(w.source(j) - me), g = Air::level(cm);
                 gain[i][j] = g; far[i][j] = w.air[j].delay(cm, sr);
                 if (top[j] * g < LEAST) continue;
-                reach[i] |= 1u << j; most = std::max(most, top[j] * g);
+                reach[i] |= tabletop::some(j); most = std::max(most, top[j] * g);
             }
             if (asks[i] && most * EAR * shut >= LEAST) listens[i] = EAR * shut;
         }
@@ -144,6 +155,7 @@ public:
         for (int x = 0; x < n; ++x) g[x] = nearNow += (want - nearNow) * 0.002f;
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
+            if (voiced[k]) { std::fill_n(s.L + at, n, 0.f); std::fill_n(s.R + at, n, 0.f); } // (it has been through its loudspeaker by now)
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
             Ear& own = ear[s.slot][s.slot];
@@ -195,8 +207,8 @@ private:
     int many = 0, on[MOST_THINGS] = {}, up[MOST_THINGS] = {};
     Stand stand[MOST_THINGS];
     float top[MOST_THINGS] = {}, listens[MOST_THINGS] = {}, gain[MOST_THINGS][MOST_THINGS] = {}, far[MOST_THINGS][MOST_THINGS] = {};
-    uint32_t reach[MOST_THINGS] = {};
-    bool echoes[MOST_THINGS] = {}, aloud[MOST_THINGS] = {};
+    Some reach[MOST_THINGS] = {};
+    bool voiced[MOST_THINGS] = {}, echoes[MOST_THINGS] = {}, aloud[MOST_THINGS] = {};
     Ear ear[MOST_THINGS][MOST_THINGS], wall[MOST_THINGS][SIDES][2];
 };
 

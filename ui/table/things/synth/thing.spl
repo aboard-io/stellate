@@ -1,0 +1,23 @@
+# A synth in the room: the case and the panel of the rack its track plays, and a loudspeaker beside it (src/stellate88/table/Synth.h).
+# @title Synth
+# @about The instrument of the track that stands at it, with its knobs and its keys, heard from a loudspeaker of its own.
+thing synth v1
+  knob LEVEL = 50
+  native synth
+  stands 60 38 14
+  weighs 9000
+  solid box 0 0 0 60 38 14
+  price 0.5
+  control LEVEL "Loud" linear 0 100 "%" "How loud its loudspeaker is in the room. In the middle it is as loud as the track."
+  main LEVEL
+  group "Loudspeaker" LEVEL
+  out "Its loudspeaker"
+  handle LEVEL up
+  preset "As it is" LEVEL 50
+  preset "Loud in the room" LEVEL 80
+  preset "Far down" LEVEL 15
+  when knocked "The spring in its loudspeaker rings."
+  when blown "Nothing."
+  when wet "Nothing. Keep it dry all the same."
+  when tied "What comes out goes down the string as well as into the air."
+  when alone "It waits for its track to play."

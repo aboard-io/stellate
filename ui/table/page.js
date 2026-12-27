@@ -126,6 +126,7 @@ function mount(el, host) {
   const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
   const addTo = {
     instruments: at => crew.kinds(at), // (each with a player, who has a track; and the same without one)
+    synths: () => crew.synths(), // (the song's own, each as itself)
     machines: () => { const l = MACHINES.filter(id => C.when('room.bring', { preset: id })).map(id => ({ label: T.START.find(p => p.id === id).name, go: () => { run('room.bring', { preset: id }); if (room) whole(); } })); return l.length ? [{ head: msg('tabletop-machines') }, ...l, { head: msg('room-one-by-one') }] : []; },
     rooms: () => crew.rooms(),
     tape: () => parts.shelf(), // (what stands by the tape, once there is one)
@@ -167,7 +168,7 @@ function mount(el, host) {
     return h('div', { class: 'tb-row' + (T.dial(T.kind(t.kind), 'HAMMER') && !(T.value(t, 'HAMMER') > 0) ? ' up' : '') }, bare_ ? null : who(t), row);
   };
   const toggle = (slot, i, q, high, merge) => { const t = T.at(table(), slot); if (q && (high == null || noted(t, q[1]) === noted(t, high))) run('room.unpin', { slot, step: q[0] }, merge); else run('room.pin', { slot, step: q ? q[0] : i, high: high ?? (noted(t, 50) ? t.pins.reduce((b, p) => (Math.abs(p[0] - i) < Math.abs(b[0] - i) ? p : b), [99, 50])[1] : i % 4 ? 66 : 84) }, merge); };
-  /** what a cam's rod moves, in words */ const rod = (s, t) => { const q = T.leans(s, t), o = q && T.at(s, q.slot); return !q ? null : ' ' + (o ? msg('tabletop-leans', { dial: T.dial(T.kind(o.kind), q.key).name, thing: name(o) }) : msg('tabletop-leans-nothing')); };
+  /** what a cam's rod moves, in words */ const rod = (s, t) => { const q = T.leans(s, t), o = q && T.at(s, q.slot); return !q ? null : ' ' + (o ? msg('tabletop-leans', { dial: q.knob ? crew.knob(q.slot, q.key) : T.dial(T.kind(o.kind), q.key).name, thing: name(o) }) : msg('tabletop-leans-nothing')); };
   const pegSet = (s, only) => { const all_ = wheels(s), narrow = plain || box.clientWidth < 640, l = plain && !only ? [] : narrow && only ? [only] : all_; if (!all_.length) return null; const beats = (plain && only ? [] : only ? [only] : all_).some(t => T.dial(T.kind(t.kind), 'STRIKES')); const e = set(msg('tabletop-pegs-title'), h('div', { class: 'tb-tools' }, !beats ? null : btn(msg('tabletop-patterns'), 'down', patterns, { menu: true, k: 'patterns', tip: msg('tabletop-pattern-tip') }), !beats ? null : btn(msg('tabletop-learn'), 'down', learn, { menu: true, k: 'learn', tip: msg('tabletop-learn-tip'), off: !drums().length }), !beats ? null : btn(msg('tabletop-print-all'), null, () => run('room.printAll'), { k: 'printAll', tip: msg('tabletop-print-all-tip') }), only ? btn(msg('tabletop-clear'), 'bin', () => run('room.pins', { slot: only.slot, list: [] }), { k: 'clear', off: !only.pins.length }) : null), narrow && only && !plain ? h('div', { class: 'tb-chips' }, all_.map(who)) : null, ...l.map(t => pegRow(t, narrow && only))); e.classList.add('tb-drums'); return e; };
   const drums = () => M.song.tracks.map((x, t) => ({ x, t })).filter(({ t }) => C.when('room.learn', { track: t }));
   const learn = at => P.menu(at, drums().map(({ x, t }) => ({ label: x.name, go: () => run('room.learn', { track: t }) })), { label: msg('tabletop-learn') });
@@ -209,7 +210,7 @@ function mount(el, host) {
   /** all there is to one thing */
   const thingSets = (s, t) => {
     const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]], lone = t.kind === 'tape'; // (the tape's own controls come before what is done with any thing)
-    const acts = h('div', null, crew.at(t),
+    const acts = h('div', null, crew.at(t), crew.panel(t), crew.turns(t), crew.hears(t),
       t.kind==='scope' ? btn(k.title,'pVid',()=>run('scope.open',{scope:t.slot}),{k:'scope-panel'}) :
       ['videosynth','monitor'].includes(t.kind)
         ? btn(root.S88VideoScore.words.open, 'pVid', async () => { await root.S88RoomParts.need('videoPanel'); if (live && T.at(table(), t.slot)) root.S88VideoPanel.open(t.slot, run); }, { k: 'video-panel' })
@@ -228,6 +229,7 @@ function mount(el, host) {
     (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), t.kind === 'screen' && T.meant(T.dial(k, 'HEAD'), T.value(t, 'HEAD')) > 0 ? set(msg('screen-clip-set'), btn(msg('screen-clip'), 'save', () => run('room.clip', { slot: t.slot }), { tip: msg('screen-clip-tip'), k: 'clip', off: !C.can('room.clip', { slot: t.slot }) })) : null, k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('room.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     lone ? set('', acts) : null,
     plain ? set(msg('tabletop-where'), byDrag(msg('tabletop-across'), t.x, -400, 400, cm, (x, g) => run('room.move', { slot: t.slot, x, y: t.y }, g), { def: 0 }), byDrag(msg('tabletop-toward'), t.y, -400, 400, cm, (y, g) => run('room.move', { slot: t.slot, x: t.x, y }, g), { def: 0 }), byDrag(msg('tabletop-faces'), t.turn, 0, 359, v => Math.round(v) + '°', (value, g) => run('room.turn', { slot: t.slot, value }, g))) : null,
+    plain ? crew.speaker(t) : null,
     h('dl', { class: 'tb-five' }, ...['knocked', 'blown', 'wet', 'tied', 'alone'].map(w => [h('dt', null, msg('tabletop-when-' + w)), h('dd', null, k.when[w])]))].flat().filter(Boolean);
   };
   const stringSet = (s, i) => { const q = s.strings[i];
@@ -264,7 +266,7 @@ function mount(el, host) {
   /** begin with a whole table, and look at it */
   const begin_ = preset => { sel = ''; run('room.use', { t: here(), preset }); laid(); if (room) { follow(); /* (what is seen from its best side is the new room, not the one before) */ room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; } paint(); };
   const PREVIEW = T.state(T.START[0]), bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
-  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
+  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   /** while something is held only the picture follows; the controls are made again after */
   const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
@@ -331,7 +333,7 @@ function mount(el, host) {
   };
   const worn = slot => { const n = M.status?.tabletop, more = T.more(n, slot); return more || (n?.things[slot] && !T.kind(T.at(table(), slot)?.kind)?.lays) ? { told: n.things[slot]?.slice(3) || [], more: more || [] } : T.asWorn(T.at(table(), slot)); };
   const hands_ = room && { run, say, keep: (...a) => keep(...a), worn, says, stand, room, table, choose: id => choose(id, true), press, kept: () => kept(), deeper, twice: slot => { if (nearTo !== slot && stand.hasNear(slot)) goTo('g' + slot); }, paint: soon, hush: () => { long.hidden = true; }, linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); } }; let lingers = 0;
-  const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [piano, grips]; // (a hand at a piano, and at any other instrument)
+  const piano = room && root.S88TablePiano.make(hands_), grips = room && root.S88TableGrip.make(hands_), held_ = [root.S88RoomHand.make(hands_), piano, grips]; // (a hand at a piano, and at any other instrument)
   tray = room && root.S88TableThrow.make({ run, room, table, says, stage, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }); if (tray) stage.append(tray.box);
   parts = root.S88TableTape.make({ run, btn, set, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: () => { kept_moves(); soon(); }, canvas, stage, hush: () => { long.hidden = true; } });
   const begin = ev => {
@@ -508,7 +510,7 @@ function mount(el, host) {
   watching.observe(canvas);
   const frame = ms => {
     if (!live) return; if (!box.isConnected) { stop(); return; } wants = root.requestAnimationFrame(frame); if (document.hidden) return;
-    if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || !inView || stage.hidden || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
+    if (M.song !== was) { was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || !inView || stage.hidden || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
     // A start may name the thing to look through. Otherwise come close only to a lone instrument.
     if (opens && s) {

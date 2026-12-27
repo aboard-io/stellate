@@ -177,6 +177,8 @@ const jacks = g => {
 };
 
 // ---- made
+/** the MODEL of the one instrument of G that has an input for a sound, and nothing in it, or null @param {any} g */
+const earOf = g => { const l = list(g), x = l.length === 1 ? l[0] : null; return x && !g.cube && x.whole.jacks.some((/** @type {any} */ j) => j.port === 'in') && !g.nodes.some((/** @type {any} */ n) => n.type === 'KEY' || n.type === 'MODEL IN' && n.port === 'in' && g.wires.some((/** @type {any} */ w) => w.to === n.id)) ? x : null; };
 /** the jacks every one has put on the module of MODEL N, and its own @param {any} g @param {any} n @param {Whole} w */
 const plate = (g, n, w) => {
   if (w.machine) return;
@@ -288,5 +290,5 @@ const adopt = g => {
   }
   return g;
 };
-root.S88Wholes = { ALL, SEP, adopt, lab, faced, renamed, waves: WAVES, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
+root.S88Wholes = { earOf, ALL, SEP, adopt, lab, faced, renamed, waves: WAVES, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
 })();

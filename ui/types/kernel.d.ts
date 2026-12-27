@@ -76,6 +76,7 @@ interface Track {
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
+  /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;
   lossSends?: number[];
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */

@@ -98,9 +98,10 @@ const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 `, Studio = root.S88TapeStudio, LIT = Studio.LIT;
 const Batch = root.S88TapeBatch, Made = root.S88TapeMaterials, SEEN = LIT.replace(Studio.AROUND, Made.SEEN);
+const PRINT = 100; // (the material that is a picture: room.picture. It has light of its own if its glow says so)
 const SOLID_V = `${Batch.VERT}${Made.MOVED}uniform mat4 vp, lvp; out vec3 at, nn, gg; out vec4 own; out vec2 q; out vec4 ls; flat out int mat; flat out vec3 col, how, sort;
 void main() { readPart(); mat = PART.mat; col = PART.col; sort = vec3(PART.glow, PART.seed, PART.who); how = PART.how; own = vec4(along(p), 0.); q = uv; gg = PART.turn * grain; nn = PART.turn * (n / (PART.size * PART.size)); m0 = m1 = m2 = m3 = vec4(0.);
-  if (mat >= ${Made.FIRST}) { stuffOf(mat); gg = laid(p, n, grain, uv, own); }
+  if (mat >= ${Made.FIRST} && mat != ${PRINT}) { stuffOf(mat); gg = laid(p, n, grain, uv, own); }
   vec4 w = vec4(PART.turn * moved(p, n, mat == ${Made.NUMBER.skin} || int(m0.x) == ${Made.KIND.skin}, how) + PART.at, 1.); at = w.xyz; ls = lvp * w; gl_Position = vp * w; }`;
 const PLAIN_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out vec3 at, nn; out vec2 q; out vec4 ls;
 void main() { vec4 w = model * vec4(p, 1.); at = w.xyz; nn = mat3(model) * n; q = uv; ls = lvp * w; gl_Position = vp * w; }`;
@@ -116,6 +117,7 @@ void main() {
     base = mix(vec3(.013, .011, .012), vec3(.042, .029, .024), g); rough = .42 + .2 * g; gloss = .12; n = normalize(n + vec3(0., 0., (g - .5) * .03));
     float away = length(at.xz) / glow; vec3 c = light(at, n, v, base, rough, 0., sh) * smoothstep(reach * 1.12, reach * .3, length(at.xz / vec2(1.25, 1.))) * fade + vec3(.0010, .0011, .0017) * (.25 + 1.5 * cloud * cloud) * smoothstep(7., .6, away);
     float f = .90 - .34 * pow(1. - max(dot(n, v), 0.), 2.); o = vec4(tone(c), mix(1., f, smoothstep(reach, reach * .5, length(at.xz)) * crisp)); return; }
+  if (mat == ${PRINT}) { vec4 p = texture(bark, q); if (glow > 0.) { o = vec4(tone(p.rgb * col * glow + light(at, n, v, vec3(.006), .12, 0., sh) * .045), 1.); return; } o = made(mat, at, n, normalize(gg - n * dot(gg, n) + vec3(1e-4)), v, own.xyz, q, p.rgb * col, 0., how, sort.y, sh, open_(at, n, sort.z)); return; }
   if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); float close = open_(at, n, sort.z); o = mat >= ${Made.FIRST} ? stuff(at, n, g, v, own, q, col, glow, how, sort.y, sh, close) : made(mat, at, n, g, v, own.xyz, q, col, glow, how, sort.y, sh, close); return; } // (ui/tape-materials.js)
   if (mat == 2 || mat == 4 || mat == 5) { // bark: pine, birch, oak
     if (q.y > 1.5) { float r = q.x + (ns(at.xz * .8) - .5) * .05, ring = .5 + .5 * sin(r * 78. + ns(at.xz * 2.) * 2.); base = mix(vec3(.50, .33, .18), vec3(.72, .54, .33), ring * .7 + .3 * ns(at.xz * 9.)) * mix(1., .4, smoothstep(.86, .98, q.x)); rough = .85; }
@@ -206,7 +208,13 @@ function make(canvas) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50 };
-  const barks = {}, logs = new Map();
+  const barks = {}, logs = new Map(), pictures = new Set();
+  /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
+  const picture = c => {
+    const q = { tex: gl.createTexture(), again(from) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, q.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, from); gl.generateMipmap(gl.TEXTURE_2D); }, drop() { gl.deleteTexture(q.tex); q.tex = null; pictures.delete(q); } };
+    q.again(c); const fine = gl.getExtension('EXT_texture_filter_anisotropic'); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    if (fine) gl.texParameteri(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8); pictures.add(q); return q;
+  };
   const build = () => {
     root.S88RoomOptics?.release(gl); if (batch) batch.end(); batch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
     P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(PLAIN_V, RING_F), foot: program(FOOT_V, FOOT_F) };
@@ -229,7 +237,7 @@ function make(canvas) {
     spotVao = gl.createVertexArray(); spotBuf = gl.createBuffer(); gl.bindVertexArray(spotVao); gl.bindBuffer(gl.ARRAY_BUFFER, spotBuf); [[0, 0], [1, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null); spotMade = 0;
     footVao = gl.createVertexArray(); const corner = gl.createBuffer(); footBuf = gl.createBuffer(); gl.bindVertexArray(footVao); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, footBuf); [[1, 0], [2, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
-    for (const k of Object.keys(barks)) barks[k].tex = null; S.tapeKey = '';
+    for (const k of Object.keys(barks)) barks[k].tex = null; for (const q of pictures) q.tex = null; S.tapeKey = '';
   };
   build();
   const lost = e => e.preventDefault(), back = () => { build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
@@ -560,7 +568,7 @@ function make(canvas) {
     /** where it is all seen from: [x, how high, y] */
     eye: () => { const e = standing(S.view).eye; return [S.view.x + e[0], e[1], S.view.y + e[2]]; },
     /** the line of sight through a point of the canvas: { from: [x, h, y], dir } */ ray: (x, y) => { const q = sight(x, y); return { from: [S.view.x + q.from[0], q.from[1], S.view.y + q.from[2]], dir: q.dir }; },
-    draw, render, pick, floor, marks, state: S, gl,
+    draw, render, pick, floor, marks, picture, state: S, gl,
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */
@@ -591,8 +599,8 @@ function make(canvas) {
       if (ask[3] < 0) S.close = [fract((ask[1] + ask[2]) / 2 + 1), (ask[2] - ask[1]) / 2, 0];
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
-    /** a picture for a part to show: { tex, put(canvas), end() } */
-    picture: () => { const p = { tex: texture(1, 1, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, new Uint8Array([4, 4, 6, 255]), gl.CLAMP_TO_EDGE), put: canvas => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); }, end: () => gl.deleteTexture(p.tex) }; return p; },
+    /** a moving picture for a part to show: { tex, put(canvas), end() } */
+    film: () => { const p = { tex: texture(1, 1, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, new Uint8Array([4, 4, 6, 255]), gl.CLAMP_TO_EDGE), put: canvas => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); }, end: () => gl.deleteTexture(p.tex) }; return p; },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
     /** what is to be made again by others when the picture's context has come back */
     renewed: fn => { S.renewed = fn; },

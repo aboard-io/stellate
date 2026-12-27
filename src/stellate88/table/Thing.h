@@ -16,7 +16,9 @@ namespace s88 {
 namespace tabletop {
 
 constexpr int STEP = 16;          // samples between two steps of movement
-constexpr int MOST_THINGS = 24;   // that stand on one table
+constexpr int MOST_THINGS = 64;   // that stand on one table
+using Some = uint64_t;           // some of them, a bit each
+constexpr Some some(int slot) { return Some(1) << slot; }
 constexpr int MOST_LOOSE = 16;    // that roll about on it
 constexpr int MOST_STRINGS = 48;
 constexpr int MOST_DIALS = 24;    // that one thing has

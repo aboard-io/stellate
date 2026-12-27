@@ -250,6 +250,7 @@ function build(M) {
     manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
     voiceOf: int(-1, maxT - 1, -1),
+    stands: int(-1, 63, -1), // the synth in the room that shows its rack or its drum machine, and is heard for it (-1: none; docs/ROOM-SYNTHS.md)
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n bus n), the sends taken before the fader,
@@ -582,6 +583,7 @@ function build(M) {
   /** @param {any} t @param {number} i @param {string[]} errs */
   const trackHolds = (t, i, errs) => {
     if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
+    if (t.host?.id === 'tabletop' && t.host.state?.things?.length > 64) errs.push(`tracks.${i}.host.state.things: ${t.host.state.things.length} things, and a table holds 64`);
     if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
   };
   /** @param {any[]} patterns @param {number} i @param {string[]} errs */

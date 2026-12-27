@@ -103,9 +103,11 @@ function bind(el, o) {
     if (!root.S88Hold.start(ev, { move: e => { const at = where(e); if (at) paint(at.k, at.s); }, end: up, cancel: () => { state.wait = wait; up(); } })) return;
     drag = { on: !isOn(k, s), done: new Set(), merge: 'drums ' + o.track + ' ' + (o.unit || '') + ' ' + Date.now() }; paint(k, s);
   };
+  /** the step under a hand. (Off the window, behind a synth in the room, the browser finds nothing: then by where each lies) */
+  const stepAt = e => { const q = document.elementFromPoint(e.clientX, e.clientY); return q ? q.closest('[data-cl-step]') : !box.closest('.rs-stage') ? null : [...box.querySelectorAll('[data-cl-step]')].find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); };
   const press = ev => {
     const b = ev.target.closest('[data-cl-step]');
-    if (b && !b.disabled) { own(b); b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: d.dataset.clPad == null ? state.voice : +d.dataset.clPad, s: +d.dataset.clStep }; }); return; }
+    if (b && !b.disabled) { own(b); b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const d = stepAt(e); return d && { k: d.dataset.clPad == null ? state.voice : +d.dataset.clPad, s: +d.dataset.clStep }; }); return; }
     if (map && map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
   };
   // (a finger that goes up or down over a bench's steps scrolls the page; across, or when it has rested, it draws. TUNE is pulled up and down, so there it has the step at once)

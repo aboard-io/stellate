@@ -432,6 +432,9 @@ struct Op {
     // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
     std::shared_ptr<const std::string> net;
     std::shared_ptr<graph::Use> netUse;
+    // a knob of it that a rod in the room turns (docs/ROOM-SYNTHS.md): the patch as it is all along the knob's way, and where the knob stands, 0..1
+    std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> netTurn;
+    float netTurnAt = 0;
     int netSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numBuses = split directly to a bus

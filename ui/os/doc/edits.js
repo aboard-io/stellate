@@ -230,7 +230,9 @@ E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
-  return remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
+  // (with the track that is the room goes the place of everybody who stands in it: they play their own sounds again)
+  const left = s.tracks[i].host?.id !== 'tabletop' ? [] : s.tracks.flatMap((/** @type {any} */ x, /** @type {number} */ t) => [...(x.stands == null ? [] : [O.set(['tracks', t, 'stands'], undefined)]), ...(x.host?.id === 'stand' ? [O.set(['tracks', t, 'host'], null)] : [])]);
+  return left.concat(remapKeys(s, map), remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 // A copied voice must have a private program and table, even for layered racks.
 /** @param {any} s @param {any} copy @returns {Op[] | null} */
@@ -265,6 +267,7 @@ E.duplicateTrack = (s, i) => {
   const names = remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map)), c = clone(O.applyAll(s, names).tracks[i]);
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
+  delete c.stands; // (one plays a synth in the room, and its copy is heard as any track is)
   delete c.voiceOf; // (a copy of an echo is a track like any other)
   const designs = copyDesigns(s, c);
   if (!designs) return [];

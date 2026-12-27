@@ -75,6 +75,7 @@ public:
     void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();
+    float knob(int slot) const; // how far a rod has turned the knob of the rack that stands there, -1..1. On the audio thread
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
     // what is thrown, off the audio thread: every blow of its way, and how many seconds from now. rests: until it lies still

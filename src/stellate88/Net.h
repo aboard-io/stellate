@@ -52,7 +52,11 @@ struct Use {
     std::shared_ptr<const std::string> text;
     int seat = -1; // which of its track's shared instruments is its own (-1: none, and its effects are silent)
     float level = 1; float knob[15] = {};
-    bool sameAs(const Use& u) const { return u.pool == pool && std::fabs(u.level - level) < 1e-6f && std::equal(knob, knob + 15, u.knob) && ((!u.text && !text) || (u.text && text && *u.text == *text)); }
+    // a knob that a rod in the room turns: its numbers at each place of the knob's way, and as they are now, which only the audio thread writes, before any voice
+    std::vector<std::shared_ptr<const Numbers>> turned; std::shared_ptr<Numbers> now; float turnAt = 0;
+    void turn(float by); // by: how far the rod has it from where the song has it, -1..1
+    const Numbers* numbers() const { return now ? now.get() : num.get(); }
+    bool sameAs(const Use& u) const { return u.pool == pool && turned == u.turned && turnAt == u.turnAt && std::fabs(u.level - level) < 1e-6f && std::equal(knob, knob + 15, u.knob) && ((!u.text && !text) || (u.text && text && *u.text == *text)); }
     bool knows(const Pool* p) const { if (peers) for (const auto& q : *peers) if (q.get() == p) return true; return false; }
 };
 struct Registry {
