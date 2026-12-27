@@ -40,7 +40,7 @@ In Node, `tests/headless.js` loads the same packages.
 | What shared parts and commands ask of the page | [home.js](../ui/home.js) |
 | Controls, colours, icons | [kit/plain.js](../ui/kit/plain.js), `ui/kit/plain.css`, `ui/kit/icons.js` |
 | What follows the song or a hand, each frame | [kit/frames.js](../ui/kit/frames.js): one clock, which rests when nothing moves |
-The song's rows and the mixer's strips are kept from one edit to the next (`kept` in ui/daw-tracks.js): each says all that it is made from, so whatever it shows anew goes in that list. tests/browser/rows-kept.mjs finds what was left out, and tests/browser/speed.mjs has the limits of what the page may cost.
+| What an edit has not changed | `kept` in [daw-tracks.js](../ui/daw-tracks.js): a row of the song or a strip of the mixer lists all that it is made from, and is made again when that is another thing. [rows-kept.mjs](../tests/browser/rows-kept.mjs) finds what a list has left out; [speed.mjs](../tests/browser/speed.mjs) has the limits of what the page may cost |
 | What is still coming, as the page starts and later | the string in `ui/index.html`, [kit/loading.js](../ui/kit/loading.js), the end of `ui/surface.css` |
 
 - The scripts a song needs download together and run in order. The rest run when they are first used ([Web startup](#web-startup)). A room's own files are fetched when it opens.
