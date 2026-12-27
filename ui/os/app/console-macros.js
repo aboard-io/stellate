@@ -29,6 +29,7 @@ function clear() {
   steps.length = 0;
   overflow = false;
   name = '';
+  own.recording = false;
 }
 K.reset.push(() => { clear(); session.clear(); });
 
@@ -111,7 +112,9 @@ function questions(edits) {
     const c = /** @type {CommandArg} */ (s.control), v = s.args[c.name];
     const key = s.id.split('.').pop() + (answers.size + 1);
     let low = c.min ?? 0, high = c.max ?? 100;
-    let label = C.labelOf(s.id, s.args);
+    // (what the control is called where it was turned)
+    const short = C.get(s.id)?.short;
+    let label = typeof short === 'function' ? short(C.ctx(), s.args) : C.labelOf(s.id, s.args);
     if (s.id.startsWith('insert.')) {
       const x = A.insList(M.song, s.args)[s.args.slot];
       const param = x && window.S88D.insertParams(x, M.song)[s.args.k];
@@ -119,20 +122,43 @@ function questions(edits) {
       low = param?.min ?? low;
       high = param?.max ?? high;
     }
-    const args = [key, msg('macro-question', { label }), Math.min(low, v), Math.max(high, v), v];
+    const args = [key, window.S88Settings.nice(label), Math.min(low, v), Math.max(high, v), v];
     lines.push('let ' + key + ' = slider(' + args.map(x => JSON.stringify(x)).join(', ') + ')');
     answers.set(s, key + '.value');
   }
   return { lines, answers };
 }
 
-/** @param {Required<FrontPlace>} first */
-function source(first) {
-  const edits = compact(), { lines, answers } = questions(edits);
+/** the tracks that a step changed @param {MacroStep} s */
+const changed = s => {
+  const named = s.types.filter(x => x.of === 'tracks' && s.args[x.name] >= 0).map(x => s.args[x.name]);
+  if (named.length) return named;
+  return s.op?.path[0] === 'tracks' ? [s.op.path[1]] : [];
+};
+/** The chosen track is the one chosen at Record. A person may also press Record first and choose then:
+ * when all that was done is on one other track, that is the one. @param {Required<FrontPlace>} at @param {MacroStep[]} edits */
+function chosenFirst(at, edits) {
+  const on = new Set(edits.flatMap(changed));
+  return on.size !== 1 || on.has(at.track) ? at : { ...at, track: [...on][0], notes: [] };
+}
+
+/** A chain of effects recorded on one track goes after those that another has. The place of the first that was added
+ * (null: none was) @param {Required<FrontPlace>} first @param {MacroStep[]} edits */
+function chainFrom(first, edits) {
+  const add = edits.find(s => s.id === 'insert.add' && onTrack(s) && changed(s)[0] === first.track);
+  return add && add.args.slot >= 0 ? add.args.slot : null;
+}
+/** an effect of a track, not of a drum, a group or the mix @param {MacroStep} s */
+const onTrack = s => s.id.startsWith('insert.') && s.args.pad == null && s.args.g == null && s.args.loss == null;
+
+/** @param {Required<FrontPlace>} from */
+function source(from) {
+  const edits = compact(), { lines, answers } = questions(edits), first = chosenFirst(from, edits);
   const body = /** @type {string[]} */ ([]);
   const track = (/** @type {number} */ i) => i === first.track ? 'chosen' :
     'here.tracks[' + JSON.stringify(M.song.tracks[i]?.name) + ']';
   let aim = '', selected = '';
+  const chain = chainFrom(first, edits);
   for (const s of edits) {
     const { id, args, front, types } = s;
     const implicit = !types.some(x => x.of === 'tracks' && args[x.name] != null) &&
@@ -154,7 +180,9 @@ function source(first) {
     for (const [k, v] of Object.entries(args)) {
       const of = types.find(x => x.name === k)?.of;
       const note = of === 'notes' && front.track === first.track ? first.notes.indexOf(v) : -1;
-      const expr = note >= 0 ? 'chosen_notes[' + note + ']' :
+      const later = chain != null && k === 'slot' && onTrack(s) && changed(s)[0] === first.track ? v - chain : -1;
+      const expr = later >= 0 ? 'next_effect' + (later ? '+' + later : '') :
+        note >= 0 ? 'chosen_notes[' + note + ']' :
         of === 'tracks' && v >= 0 ? track(v) :
         of === 'sections' && v === first.section ? 'here.section' :
         answers.has(s) && k === s.control?.name ? answers.get(s) : P.literalText(v);
@@ -164,6 +192,7 @@ function source(first) {
   }
   if (body.some(l => l.includes('=chosen_notes'))) lines.push('let chosen_notes = here.notes');
   if (body.some(l => /=chosen\b/.test(l))) lines.push('let chosen = here.track');
+  if (chain != null) lines.push('let next_effect = len(song.tracks[chosen].inserts)');
   return lines.concat(body).join('\n') + '\n';
 }
 
@@ -207,6 +236,7 @@ C.defs('global', [
       name = a.name || '';
       D.listeners.push(history);
       off = C.heard(record, true);
+      own.recording = true;
     } },
   { id: 'macro.stop', label: msg('macro-stop'), tip: msg('macro-stop-tip'),
     icon: 'stop', args: { name: 'str?' },

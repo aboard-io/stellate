@@ -740,6 +740,7 @@ interface S88AppApi {
 
 interface Window {
   S88Scripts: {
+    recording: boolean;
     read(key: string): Record<string, string>;
     write(key: string, data: Record<string, string>): boolean;
     all(): string[];

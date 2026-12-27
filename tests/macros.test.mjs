@@ -73,12 +73,16 @@ C.front({ track: other });
 await replay('Heat', () => assert.deepEqual(C.ctx().tr.inserts, M.song.tracks[t].inserts));
 await replay('Heat', () => assert.equal(C.ctx().tr.inserts[0].p[0], 22), { [controls[0].key]: 22 });
 
-// A conflict on the third insert rolls back the first two and their settings.
-press('insert.add', { t: other, slot: 2, type: 'FUZZ' });
+// A chain goes after the effects that a track has.
+press('insert.add', { t: other, type: 'FUZZ' });
+await replay('Heat', () => assert.deepEqual(C.ctx().tr.inserts.map(x => x.type), ['FUZZ', ...effects]));
+
+// What cannot be done at the end takes back all that was done before it.
+press('macro.edit', { name: 'Heat then not', text: chain + 'insert.add t=chosen slot=0 type="FUZZ"\n' });
 press('track.level', { t: other, value: 55 });
 press('edit.undo');
 const before = song(), history = D.history.slice(), redo = D.future.slice();
-const failed = await C.run('macro.run', { name: 'Heat' });
+const failed = await C.run('macro.run', { name: 'Heat then not' });
 assert.equal(failed.ok, false);
 assert.match(failed.why, /there is an insert/i);
 assert.equal(song(), before);

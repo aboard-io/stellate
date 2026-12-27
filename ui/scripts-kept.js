@@ -21,6 +21,8 @@ const forgetDraft = n => {
   if (Object.hasOwn(drafts, id)) { delete drafts[id]; write(DRAFT, drafts); }
 };
 root.S88Scripts = {
+  /** edits are being recorded (ui/os/app/console-macros.js says so) */
+  recording: false,
   read, write,
   all: () => Object.keys(read(MINE)).sort(),
   get(n) { const d = read(MINE); return Object.hasOwn(d, n) ? d[n] : undefined; },

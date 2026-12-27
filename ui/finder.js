@@ -31,41 +31,30 @@ const field = W.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellche
 const likes = h('button', { type: 'button', class: 'pl-b pl-q likes', 'aria-haspopup': 'menu', onclick: ev => likeMenu(ev.currentTarget) });
 const back = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => up() }, icon('back1', 18));
 const way = h('nav', { class: 'way' });
-const top = h('div', { class: 'where-in' }, back, way);
 const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
 const hint = h('p', { class: 'swap', id: 'finder-replace', role: 'status', hidden: true });
-const record = h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'macro-record',
+const record = h('button', { type: 'button', class: 'pl-b pl-q scripting', 'data-k': 'macro-record',
   onclick: toggleRecording });
+// (Record stands with the scripts that it makes)
+const top = h('div', { class: 'where-in' }, back, way, record);
 function showRecording() {
-  const on = W.S88C.when('macro.cancel');
+  const on = !!W.S88Scripts.recording;
   if (record.getAttribute('aria-pressed') === String(on)) return;
   record.setAttribute('aria-pressed', String(on));
   record.title = msg(on ? 'macro-stop' : 'macro-start');
   record.setAttribute('aria-label', record.title);
-  record.replaceChildren(icon(on ? 'stop' : 'rec', 17));
+  record.replaceChildren(h('i', { class: 'dot' }), msg('macro-sign'));
 }
 function toggleRecording() {
   const C = W.S88C;
-  if (!C.when('macro.cancel')) {
-    C.front({ track: g.U.t, section: g.U.k });
-    if (C.exec('macro.start')) { showRecording(); close(); g.say(msg('macro-start-tip')); }
-    return;
-  }
-  const save = name => {
-    if (!C.exec('macro.stop', { name })) return;
-    showRecording();
-    close();
-    g.enter('spl:mine/' + name);
-  };
-  menu(record, [
-    { label: msg('macro-stop'), go: () => g.ask(record, msg('script-name'), '', save) },
-    { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); showRecording(); } }
-  ], { label: msg('macro-stop') });
+  if (W.S88Scripts.recording) { g.scriptStop(record); return; }
+  C.front({ track: g.U.t, section: g.U.k });
+  if (C.exec('macro.start')) { showRecording(); close(); g.paint(); }
 }
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field, record), likes, hint, top, body, status);
+  h('div', { class: 'top' }, field), likes, hint, top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
@@ -592,6 +581,7 @@ function choose(id, byHand) {
   auto = byHand && chosen?.hear && B.on !== chosen.id && !(isWhole(chosen) && g.playing()) ? 'hear' : '';
 }
 function setNode(id) {
+  record.hidden = !/^lib\/scripts(\/|$)/.test(id);
   if (!/^lib\/(sounds|racks)(\/|$)/.test(id)) endReplace();
   node = id;
 }

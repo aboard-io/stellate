@@ -5427,15 +5427,7 @@
       "g",
       "value"
     ],
-    "insert.param": [
-      "k",
-      "slot",
-      "t",
-      "value",
-      "pad",
-      "g",
-      "loss"
-    ],
+    "insert.param": [],
     "insert.path": [
       "t",
       "slot",

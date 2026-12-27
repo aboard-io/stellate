@@ -49,12 +49,14 @@ function draw() {
   // (a room with music of its own has the bar: what is only the song's stands still meanwhile)
   const its = g.inHand?.(), idle = its ? { disabled: '' } : {};
   const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
-  const hearing = !!A.reference?.monitor?.on, fresh = !!A.capture.fresh(), wide = el.clientWidth;
-  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
+  const hearing = !!A.reference?.monitor?.on, fresh = !!A.capture.fresh(), script = !!W.S88Scripts.recording, wide = el.clientWidth;
+  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, script, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
   if (now === drawn) return;
   drawn = now;
   const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
   const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
+  // (an edit is being recorded as a script: the sign stands until it is kept or let go)
+  const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
   const left = h('div', null,
     !small && !map && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
     // (the Map has no browser: the song's name stands where it does in Song)
@@ -83,8 +85,9 @@ function draw() {
     button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped), ...idle }),
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
     // (on a phone it has the place of the bar and beat)
-    small && mine || lcd);
+    small && (scripting || mine) || lcd);
   const right = h('div', null,
+    !small && scripting,
     !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
       wide > 940 && h('span', { class: 'lr' }, loud(), meters())],
     wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu', ...idle }),
