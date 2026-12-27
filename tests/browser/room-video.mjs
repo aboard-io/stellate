@@ -440,7 +440,8 @@ try {
       assert.deepEqual([await drawn(0), await drawn(1)], [1, 2], 'nothing drawn past the end of the first');
       await turned('blend');
       await ed('layer').selectOption({ index: 2 });
-      const o = await thing(1);
+      // (each part has its own picture: the one that is changed is the short one's)
+      const o = await thing(0);
       assert.deepEqual([o.at, o.len, o.layer], [14, 4, 2]);
     },
     'From leaves To alone while a film opens': async () => {
