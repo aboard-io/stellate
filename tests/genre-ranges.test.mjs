@@ -29,11 +29,14 @@ function strokes(g) {
   return l;
 }
 
+/** where THE SINGER sings a part that is one person's, whatever the sound is called: his range or hers (docs/SINGER.md) */
+const hers = (g, sound) => { const by = /^(Lead singer|Soprano|Cantor), sung$/.test(sound) && B.vocalStyleFor(B.genre(g.name), sound)?.by; return by === 'man' ? [38, 58] : by ? [55, 76] : null; };
+
 for (const g of genres) {
   const song = B.build(null, { genre: g.name, seed: 1 });
   const four = song.band.members.map((t, m) => ({ track: t, seat: SEATS[m], main: true }));
   for (const { track, seat, main } of [...four, ...(song.band.added || [])]) {
-    const t = song.tracks[track], r = t && B.RANGES[t.sound], what = g.name + ' ' + seat;
+    const t = song.tracks[track], r = t && (hers(g, t.sound) || B.RANGES[t.sound]), what = g.name + ' ' + seat;
     if (!r || t.mode === 3 || (main && /, sung$/.test(t.sound))) continue;
     // (one model stands for every size of a saron: an octave asked for is the next size)
     const m = SEATS.indexOf(seat), x = (g.extras || []).find(x => x.name.toLowerCase() === seat);

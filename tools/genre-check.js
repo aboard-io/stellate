@@ -33,10 +33,19 @@ function shape(r) {
 // ---- what a song is made of
 const barsOf = (B, song, t) => { const l = B.flatten(song, t); return Array.from({ length: song.band.bars }, (_, b) => l[b] || []); };
 const padOf = (tr, n) => String(tr.kit?.[n]?.name || '').toLowerCase();
+/** What a seat's part is in the script where the cast has somebody else for it (`him` in ui/cast.json): a reading is about the music, and
+ * that has a singer whether or not ours is good enough yet. By track: the words of the one stood in for */
+function standIns(B, song) {
+  const g = B.genre(song.band.genre), was = B.genreAsWritten(song.band.genre), out = new Map(); if (!g || !was) return out;
+  const put = (t, sound, name) => { if (t >= 0) out.set(t, [sound, name, ...(/, sung$/.test(sound) ? ['singer'] : [])].filter(Boolean).map(s => s.toLowerCase())); };
+  for (const m of [1, 2, 3]) { const a = B.soundFor(was, m); if (a !== B.soundFor(g, m)) { const t = song.band.members[m]; put(t, a.replace('PATCH:', ''), m === 3 ? was.who?.[2] : song.tracks[t]?.name); } }
+  (was.extras || []).forEach((x, i) => { if (x.sound !== g.extras[i].sound) put(seatOf(song, x.name.toLowerCase()), x.sound, x.who || x.name); });
+  return out;
+}
 /** the tracks: {name, sound, seat, bars, sung, kit, most: the notes it strikes at once, words: what `has` and `lacks` may name} */
 function players(B, song) {
   const cycle = Shelf.get(song.theory?.rhythm || song.theory?.guide), from = p => String(cycle?.kit?.find(d => d.name.toLowerCase() === p)?.from || '').split('/')[1] || '';   // (a shelf rhythm's stroke names, and the drums they are struck on)
-  const kits = B.presets().kits, M = song.band.members;
+  const kits = B.presets().kits, M = song.band.members, stands = standIns(B, song);
   return song.tracks.map((tr, t) => {
     const bars = barsOf(B, song, t), notes = bars.flat(), kit = !!tr.kit && tr.mode === 3 || kits.some(k => k.name === tr.sound), used = [...new Set(notes.map(n => n.n))];
     const pads = kit ? used.map(n => padOf(tr, n) || String(kits.find(k => k.name === tr.sound)?.pads[n] || '').toLowerCase()) : [];
@@ -45,6 +54,7 @@ function players(B, song) {
     const doubles = song.band.added?.some(a => a.track === t && a.plays === 'fifths');
     const chords = doubles ? 0 : [...at.values()].filter(s => s.size > 2).length / Math.max(1, at.size), words = [tr.sound, tr.name, ...pads, ...pads.map(from)].filter(Boolean).map(s => String(s).toLowerCase());
     if (sung) words.push('singer'); if (chords > 0.1) words.push('chords'); if (M[1] === t) words.push('bass'); if (kit && pads.includes('kick') && pads.some(p => /snare/.test(p))) words.push('drum kit');
+    if (stands.has(t)) words.splice(0, words.length, ...stands.get(t), ...words.filter(w => w === 'bass' || w === 'chords'));
     return { t, name: tr.name, sound: tr.sound, seat: M.indexOf(t), bars, notes, kit, sung, chords, words, tr };
   }).filter(p => p.notes.length);
 }

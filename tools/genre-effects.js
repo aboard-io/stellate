@@ -15,6 +15,8 @@ function inspect(song) {
     const p = tr.patterns[row[t]];
     return p && (p.notes.length || p.subs?.length);
   }));
+  // (a piano has no notes of its own: its two hands play into it, and the sound is there)
+  song.tracks.forEach((tr, t) => { if (enabled[t] && tr.playsInto >= 0) enabled[tr.playsInto] = !song.tracks[tr.playsInto].mute; });
   const sends = new Set(), chains = [], pads = [], mods = new Set(), writers = new Map();
   if (dsp.bypassed) issues.add('DSP bypass');
   song.tracks.forEach((tr, t) => {
