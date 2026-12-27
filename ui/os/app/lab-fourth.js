@@ -92,10 +92,11 @@ A.labCommands('fourth', { track: true, what: msg('fourth-the') }, [
         for (const e of all) {
           // (what stands in this round and sounds nearer to the next is written before its first step: the pattern goes round)
           const near = Math.floor(Math.max(0, e.at) + 0.5), round = near >= len ? len : 0, q = near - round, k = e.kind === 2 ? 0 : e.kind === 4 ? 1 : e.kind === 6 ? 2 : -1, p = F.find(s, e.part);
-          if (k < 0 || !p || e.meant < -1e-6 || e.meant > len - 1e-6 || q >= len) continue;
+          // (a round begins a hair before its first step, so that what falls just there is in one round and not in two, or none)
+          if (k < 0 || !p || e.meant < -0.05 || e.meant >= len - 0.05 || q >= len) continue;
           // (as an instrument that it plays is told of it, FourthHand.cpp posts(): as loud, as long, and of the chord where its pin stands)
           const over = all.find((/** @type {any} */ x) => x.kind === (k === 2 ? 7 : 8) && x.part === e.part && x.pin === e.pin && x.meant === e.meant && x.at >= e.at);
-          const lasts = Math.max(0.01, Math.min(256, Math.round(((over ? over.at : len) - e.at) * 100) / 100)), stands = Math.max(0, e.at - e.meant > 0.25 ? e.at : e.meant) + 1e-6; // (of the first round's chords)
+          const lasts = Math.max(0.01, Math.min(256, Math.round(((over ? over.at : len) - e.at) * 100) / 100)), stands = (e.meant < -0.02 ? e.meant + len : Math.max(0, e.at - e.meant > 0.25 ? e.at : e.meant)) + 1e-6; // (of the first round's chords)
           const o = Math.max(-50, Math.min(50, Math.round((e.at - round - q) * 100))), put = (/** @type {number} */ key, /** @type {number} */ l, /** @type {number} */ v) => lists[k].push(M.note({ s: q, o, n: key, l, v: Math.round(Math.max(1, Math.min(127, v))) }));
           if (k === 0) put(drawn(s, low + e.lane, stands), lasts, 127 * (e.how * (comb.held ? 1 : (1 + comb.stiff) / comb.stiff) + comb.gap) / 0.4);
           else if (k === 1) put(struck.indexOf(p.what), 1, 127 * Math.sqrt(e.how / 640));

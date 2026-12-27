@@ -161,31 +161,35 @@ L.initPatch = () => D.initPatch();
 L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.patch))) : D.initPatch();
 
 // ======================================================================= the PNG round trip
-// the takes and cubes a song points at (its AUDIO tracks' clips, song.cubes), by id; and the same pointed at new ids
-L.mediaOf = song => { const ids = new Set(); for (const t of (song && song.tracks) || []) if (t.mode === 4) for (const c of t.clips || []) if (c.media > 0) ids.add(c.media);
-  for (const t of song?.tracks || []) if (t.freeze) ids.add(t.freeze.media);
-  for (const cb of (song && song.cubes) || []) if (cb && cb.media > 0) ids.add(cb.media);
-  for (const lp of (song && song.loops) || []) if (lp) {
-    for (const id of [lp.media,lp.firstMedia,lp.latestMedia]) if (id && id>0) ids.add(id);
+/** @param {RawSong | null | undefined} song */
+function* recordings(song) {
+  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO]) {
+    if (!t) continue;
+    if (t.freeze) yield t.freeze;
+    yield* t.clips || [];
+    for (const c of t.comps || []) yield* c.lanes || [];
   }
-  const tape = song && song.tapeTable && song.tapeTable.tape; if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
-  return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
-L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media];
-  for (const t of song.tracks || []) if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media];
-  for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
-  for (const lp of song.loops || []) if (lp) {
-    if (map[lp.media]) lp.media = map[lp.media];
-    if (lp.firstMedia && lp.latestMedia) {
-      if (map[lp.firstMedia] && map[lp.latestMedia]) {
-        lp.firstMedia = map[lp.firstMedia]; lp.latestMedia = map[lp.latestMedia];
-      } else {
-        delete lp.firstMedia; delete lp.latestMedia; delete lp.passCount; delete lp.passPhase;
-      }
+  yield* song?.cubes || [];
+  yield* song?.loops || [];
+  yield song?.tapeTable?.tape;
+}
+const mediaKeys = ['media', 'firstMedia', 'latestMedia', 'worn'];
+L.mediaOf = song => {
+  const ids = new Set();
+  for (const c of recordings(song)) if (c)
+    for (const k of mediaKeys) if (c[k] > 0) ids.add(c[k]);
+  return [...ids].sort((a, b) => a - b);
+};
+L.remapMedia = (song, map) => {
+  for (const c of recordings(song)) if (c) {
+    if (c.firstMedia && c.latestMedia && !(map[c.firstMedia] && map[c.latestMedia])) {
+      delete c.firstMedia; delete c.latestMedia; delete c.passCount; delete c.passPhase;
     }
+    if (c.worn && !map[c.worn]) delete c.worn;
+    for (const k of mediaKeys) if (map[c[k]]) c[k] = map[c[k]];
   }
-  const tape = song.tapeTable && song.tapeTable.tape;
-  if (tape) { if (map[tape.media]) tape.media = map[tape.media]; if (map[tape.worn]) tape.worn = map[tape.worn]; else delete tape.worn; }
-  return song; };
+  return song;
+};
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
 // Save a separate, self-contained disk without renaming the open song or adding an undo step.
 L.saveSongCopy = async () => {

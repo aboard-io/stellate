@@ -8472,6 +8472,9 @@
       "pad",
       "g"
     ],
+    "stage.level": [
+      "value"
+    ],
     "stage.mix": [
       "value"
     ],
@@ -10325,6 +10328,39 @@
     ],
     "vid.zoom": [
       "layer",
+      "value"
+    ],
+    "videosynth.keep": [
+      "slot",
+      "name"
+    ],
+    "videosynth.move": [
+      "slot",
+      "key",
+      "by",
+      "deep",
+      "track",
+      "lfo",
+      "lane"
+    ],
+    "videosynth.patch": [
+      "slot",
+      "socket",
+      "from"
+    ],
+    "videosynth.preset": [
+      "slot",
+      "name",
+      "item"
+    ],
+    "videosynth.set": [
+      "slot",
+      "key",
+      "value"
+    ],
+    "videosynth.source": [
+      "slot",
+      "key",
       "value"
     ],
     "videotape.clear": [],

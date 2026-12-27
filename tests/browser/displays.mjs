@@ -45,6 +45,28 @@ const PARTS = {
   async less(id, bad) { const { p, c, errors } = await open(id, 'phone', { reducedMotion: 'reduce' }); if (await frames(p) < 1) bad('less motion: nothing is lit'); if (drums(id)) { await p.click('[data-db="next"]'); await p.waitForTimeout(300); } await play(p, id, true); await p.waitForTimeout(900); const a = await frames(p); await p.waitForTimeout(1000); const n = await frames(p) - a; if (n > 40) bad(`less motion: ${n} pictures in a second`); await play(p, id, false); assert.deepEqual(errors, []); await c.close(); },
   async none(id, bad) { const { p, c, errors } = await open(id, 'desk', {}, () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; }); if (await lit(p) < 60) bad('no WebGL: nothing is lit'); assert.deepEqual(errors, []); await c.close(); },
   async broken(id, bad) { const { p, c, errors } = await open(id, 'desk', {}, () => { const g = WebGL2RenderingContext.prototype.getProgramParameter; WebGL2RenderingContext.prototype.getProgramParameter = function (o, k) { return k === this.LINK_STATUS ? false : g.call(this, o, k); }; }); if (await lit(p) < 60) bad('a shader that is not made: nothing is lit'); const seen = () => p.evaluate(() => document.querySelector('.dp-light').toDataURL().length + ' ' + document.querySelector('.dp-light').toDataURL().slice(-400)), a = await seen(); await (PAGE.includes(id) ? p.click('[data-k="new"]') : BEAT.includes(id) ? p.click('[data-db="next"]') : put(p, 1)); await p.waitForTimeout(500); if (await seen() === a) bad('a shader that is not made: it is not drawn again'); assert.deepEqual(errors, []); await c.close(); },
+  // (hidden and shown again, and a context the browser took away for good: it is lit without being touched)
+  async back(id, bad) {
+    const { p, c, errors } = await open(id, 'desk');
+    const eye = async () => { // (as it is seen: a canvas of WebGL reads as empty between two frames)
+      const shot = (await p.locator('.dp-light').first().screenshot()).toString('base64');
+      return p.evaluate(async b64 => {
+        const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode();
+        const v = document.createElement('canvas'); v.width = 90; v.height = 60; const g = v.getContext('2d'); g.drawImage(i, 0, 0, 90, 60);
+        const d = g.getImageData(0, 0, 90, 60).data, tones = new Set(); for (let k = 0; k < d.length; k += 4) tones.add((d[k] >> 3) + '.' + (d[k + 1] >> 3) + '.' + (d[k + 2] >> 3));
+        return tones.size;
+      }, shot);
+    }, first = await eye(), there = async (part = 2) => await eye() > first / part;
+    const show = on => p.evaluate(on => { document.querySelector('.cl-face').style.display = on ? '' : 'none'; }, on);
+    for (let i = 0; i < 2; ++i) {
+      await show(false); await p.waitForTimeout(2200);
+      await show(true); await p.waitForTimeout(900);
+      if (!await there()) bad(`hidden and shown again, round ${i + 1}: nothing is lit`);
+    }
+    await p.evaluate(() => { for (const v of document.querySelectorAll('.cl-face canvas')) v.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(); });
+    await p.waitForTimeout(2600); if (!await there(6)) bad('its context taken away: nothing is lit');
+    assert.deepEqual(errors, []); await c.close();
+  },
   // (one hand plays while the other turns: with real fingers, a handle and both wheels. A wheel that is taken back is where it was, and the one for the pitch always in its middle)
   async two(id, bad) {
     if (id !== 'chandelier') return; const { p, c, errors } = await open(id, 'desk', { hasTouch: true }), cdp = await c.newCDPSession(p.page), val = k => p.evaluate(k => S88Hosts.params(S88.song, S88RackStudio.state.track).find(x => (x.node || '').endsWith('.i_' + k)).value, k), mid = async s => { const b = await p.locator(s).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };

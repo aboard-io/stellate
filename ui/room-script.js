@@ -200,7 +200,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
   }
   async function listen() {
     if (hearing) { hearing = false; result = null; player.stop(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
-    let r; try { r = await runApart(g, ed.value, values, () => gone); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await player.play('script', r.song); } settle('hear', r);
+    let r; try { r = await runApart(g, ed.value, values, () => gone); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await player.play('script', r.song, r.media); } settle('hear', r);
   }
   const tested = () => /^\s*test\s+"/m.test(ed.value);
   async function test() {
@@ -210,7 +210,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     try { r = await root.S88Songs.test(ed.value); } catch (x) { r = { ok: false, bad: 0, error: x.message, out: [] }; }
     settle('test', r.count ? { ...r, ok: true } : r);
   }
-  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values, () => gone); if (gone) return; if (hearing && r.ok) await player.play('script', r.song); settle('hear', r); } else if (last) run(true); }, 140); };
+  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values, () => gone); if (gone) return; if (hearing && r.ok) await player.play('script', r.song, r.media); settle('hear', r); } else if (last) run(true); }, 140); };
   const panel = async (cmd, a) => { const was = A.scriptPanel(); C.exec(cmd, a); for (let i = 0; i < 60 && A.scriptPanel() === was && cmd !== 'spl.action'; ++i) await new Promise(r => setTimeout(r, 25)); if (cmd === 'spl.action' && ['apply', 'loop'].includes(a.action)) { result = { what: 'kept', ok: true, out: [], said: [{ text: msg('script-the-notes-are-kept-in-this'), t: g.U.t, tab: 'notes' }] }; } draw(); };
   /** one control a script declares */
   const control = (c, set) => { const v = values[c.key] ?? c.value ?? c.low ?? 0, lab = c.label || c.key;

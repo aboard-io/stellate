@@ -1,4 +1,4 @@
-// THE ROOM OF THE FOUR UNRULY SEQUENCERS (docs/UNRULY.md): one page, four machines. The picture is the machine (ui/unruly-art.js); a hand moves
+// THE ROOM OF THE FOUR UNRULY SEQUENCERS (docs/UNRULY.md): one page, four machines. The picture is the machine, light on a display (ui/unruly-art.js); a hand moves
 // what is in it while it plays, and the track that is chosen plays it in place of its own patterns until it is kept. Nothing is written
 // before that. Every act is a command (ui/os/app/unruly.js), so what a hand does here a script can do.
 // Defines window.S88Unruly { mount(element, id, host), stop(), page }.
@@ -12,7 +12,7 @@ function stop() { if (!page) return; const p = page; page = null; p.off(); }
 
 function mount(el, id, host) {
   if (page && page.id === id && el.contains(page.box)) return; stop();
-  const { S88: M, S88App: A, S88C: C, S88Plain: P, S88LabStore: Store, S88SeqKit: K } = root, { h } = P, U = A.unruly, Art = root.S88UnrulyArt[id], lab = Store.get(id), [title, help, picture] = ABOUT[id], calm = root.matchMedia('(prefers-reduced-motion: reduce)');
+  const { S88Display: D, S88: M, S88App: A, S88C: C, S88Plain: P, S88LabStore: Store, S88SeqKit: K } = root, { h } = P, U = A.unruly, Arts = root.S88UnrulyArt, Art = Arts[id], lab = Store.get(id), [title, help, picture] = ABOUT[id], calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   let s, t = (n => (n >= 0 && M.song.tracks[n].mode !== 3 ? n : [M.song.tracks.findIndex(q => q.mode === 0), M.song.tracks.findIndex((q, i) => q.mode !== 3 && U.track(i) >= 0), n, U.track()].find(i => i >= 0) ?? -1))(U.track(host?.selectedTrack?.())), // (a kit when it is asked for)
     chosen = id === 'proof' ? 0 : null, hold = null, pulled = null, goes = true, to = '', heard = false, half = 0, drawn = '', frame = 0;
   const lp = Store.page(id, { moved: x => { s = x; if (!hold) paint(); drawn = ''; M.commit?.(); } }); s = lp.now();
@@ -39,12 +39,21 @@ function mount(el, id, host) {
 
   // ---------------------------------------------------------------- the picture
   const cvs = h('canvas', { class: 'un-pic', tabindex: 0, role: 'application', 'data-k': 'picture', 'aria-label': msg(picture), 'aria-description': msg(help) }), line = h('p', { class: 'un-line', role: 'status' }), top = h('div', { class: 'un-top' }), rest_ = h('div', { class: 'un-top un-rest' }), open = h('div', { class: 'un-open', hidden: true }), hand = h('div', { class: 'un-hand' }), sets = h('div', { class: 'un-sets' });
-  const box = h('section', { class: 'pl un', 'data-machine': id, 'aria-label': msg(title) }, top, rest_, h('div', { class: 'un-stage' }, cvs, open, line), hand, h('h3', null, msg('unruly-settings')), sets); el.replaceChildren(box);
-  const look = () => { const n = now(); return { s, r: n.r, t: n.t, e: n.e, chosen, hold, pull: pulled, name: k => (n.e.pads ? String(k + 1) : M.noteName(k)), calm: calm.matches }; };
+  const stage = h('div', { class: 'un-stage' }, cvs, open, line), box = h('section', { class: 'pl un', 'data-machine': id, 'aria-label': msg(title) }, top, rest_, stage, hand, h('h3', null, msg('unruly-settings')), sets); el.replaceChildren(box);
+  const look = () => { const n = now(); return { s, r: n.r, t: n.t, e: n.e, chosen, hold, near, pull: pulled, name: k => (n.e.pads ? String(k + 1) : M.noteName(k)), calm: calm.matches }; };
+  // the lights: the picture's display and the notes' own under it, in one housing. Another size is another display, and the last one stays until it is lit
+  let lamps = /** @type {any} */ (null), turn = 0, over_ = '', near = null; const dark = l => { if (l) { l.main.pause(); l.foot?.pause(); } };
+  function lights(w, H, x) {
+    const key = w + ' ' + H; if (lamps && lamps.key === key) return lamps; const want = Art.light(w, H, x), P0 = cvs.offsetLeft, at = [P0, P0, w, H], low = [P0, P0 + H - Arts.FOOT, w, Arts.FOOT], node = h('div', { class: 'un-glass', 'aria-hidden': 'true' }), old = lamps;
+    node.innerHTML = D.house(want.house, at) + D.screen([P0, P0, w, want.h]) + (Art.foot ? `<i class="un-gap" style="left:${P0}px;top:${P0 + want.h}px;width:${w}px;height:${H - want.h}px"></i>` + D.screen(low) : '') + D.shine(at, 'is-flat'); if (old) { dark(old); old.last?.node.remove(); old.last = null; } stage.prepend(node); const [a, b] = node.querySelectorAll('canvas'); lamps = { key, node, last: old, main: D.view(a, want.kind, want.o), foot: b ? D.view(b, 'grid', Arts.footed(w).o) : null }; return lamps;
+  }
   function draw() {
-    const w = cvs.clientWidth; if (!w || t < 0) return; const x = look(), H = Math.round(Art.height(w, x)), key = [w, H, x.t == null ? '' : calm.matches ? Math.floor(x.t) : x.t.toFixed(2), x.r.from, drawn ? 1 : 0].join(); if (key === drawn && !hold) return; const z = Math.min(2, root.devicePixelRatio || 1);
-    if (cvs.width !== Math.round(w * z) || cvs.height !== Math.round(H * z)) { cvs.width = Math.round(w * z); cvs.height = Math.round(H * z); cvs.style.height = H + 'px'; } const g = cvs.getContext('2d'); g.setTransform(z, 0, 0, z, 0, 0); Art.draw(g, w, H, x); drawn = [w, H, x.t == null ? '' : calm.matches ? Math.floor(x.t) : x.t.toFixed(2), x.r.from, 1].join();
-    if (id === 'proof') { const q = chosen, l = x.r.film.lines, is = q > 0 && q < l.length - 1; if (open.hidden === is) open.hidden = !is; if (is) open.style.top = Art.top(q, w, x) + Art.tall(q, w, x) - Art.ROOM + 'px'; }
+    const w = cvs.clientWidth; if (!w || t < 0) return; const x = look(), H = Math.round(Art.height(w, x)), z = Math.min(2, root.devicePixelRatio || 1); if (!drawn) { ++turn; drawn = '1'; }
+    if (cvs.width !== Math.round(w * z) || cvs.height !== Math.round(H * z)) { cvs.width = Math.round(w * z); cvs.height = Math.round(H * z); cvs.style.height = H + 'px'; over_ = ''; }
+    const l = lights(w, H, x), when = x.t == null ? '' : Art.flows ? x.t : Math.floor(x.t * 4), by = !!hold; l.main.tick(turn + ' ' + when, x.t != null && !!Art.flows || by, lit => Art.put(lit, w, H, x), by); l.foot?.tick(turn + ' ' + (x.t == null ? '' : Math.floor(x.t * 2)), by, lit => Art.foot(lit, w, H, x), by);
+    if (l.last && l.main.frames) { l.last.node.remove(); l.last = null; }
+    const mark = [turn, near && JSON.stringify(near), Art.mark(w, H, x)].join('|'); if (mark !== over_ || hold) { over_ = mark; const g = cvs.getContext('2d'); g.setTransform(z, 0, 0, z, 0, 0); g.clearRect(0, 0, w, H); Art.over(g, w, H, x); }
+    if (id === 'proof') { const q = chosen, l = x.r.film.lines, is = q > 0 && q < l.length - 1; if (open.hidden === is) open.hidden = !is; if (is) open.style.top = cvs.offsetTop + Art.top(q, w, x) + Art.tall(q, w, x) - Art.ROOM + 'px'; }
     if (x.t != null && id === 'tide') water(x);
   }
   let told = ''; const water = x => { const l = x.r.film.level, k = Math.floor(x.t), up = l[Math.min(l.length - 1, k + 1)] > l[k], hi = Math.max(...l), lo = Math.min(...l), is = l[k] > hi - (hi - lo) * .12 ? 'tide-high' : l[k] < lo + (hi - lo) * .12 ? 'tide-low' : up ? 'tide-coming' : 'tide-going'; if (is !== told) { told = is; line.setAttribute('aria-live', 'off'); say(msg(is)); } };
@@ -65,7 +74,9 @@ function mount(el, id, host) {
   };
   // (one hand, one step; Escape or a second finger, and none of it has been: ui/kit/hold.js)
   const over = () => { hold = null; pulled = null; s = lp.now(); paint(); }, move = ev => { const p = point(ev); if (!hold.far && Math.hypot(p.x - hold.p.x, p.y - hold.p.y) < 7) return; hold.far = true; P.dragging = true; hold.d.move?.(p); drawn = ''; }, end = () => { const k = hold; hold = null; s = lp.now(); if (k.far) k.d.up?.(); else k.d.tap?.(); over(); };
-  cvs.addEventListener('pointerdown', ev => { if (ev.button || hold) return; const p = point(ev), q = under(p); if (!q || !root.S88Hold.start(ev, { move, end, cancel: over, waits: true })) return; hold = { id: ev.pointerId, p, d: null, far: false }; hold.d = DOWN[q.kind](q, p); cvs.setPointerCapture(ev.pointerId); if (q.kind !== 'line' && q.kind !== 'ground') ev.preventDefault(); });
+  cvs.addEventListener('pointerdown', ev => { if (ev.button || hold) return; const p = point(ev), q = under(p); if (!q || !root.S88Hold.start(ev, { move, end, cancel: over, waits: true })) return; near = null; hold = { id: ev.pointerId, p, q, d: null, far: false }; hold.d = DOWN[q.kind](q, p); cvs.setPointerCapture(ev.pointerId); if (q.kind !== 'line' && q.kind !== 'ground') ev.preventDefault(); });
+  // (what a pointer would take is lit: a finger has no such moment)
+  const nears = q => { if (JSON.stringify(q) !== JSON.stringify(near)) near = q; }; cvs.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse' || hold) return; const q = under(point(ev)); nears(q && ['thing', 'perch', 'wave', 'cast', 'stitch', 'axiom'].includes(q.kind) && !(q.kind === 'axiom' && q.i < 0) ? q : null); }); cvs.addEventListener('pointerleave', () => nears(null));
   // (a finger that scrolls the page goes past what is not a thing)
   cvs.addEventListener('touchstart', ev => { const f = ev.touches[0], q = f && under(point(f)); if (q && !['line', 'ground', 'sea', 'heron'].includes(q.kind)) ev.preventDefault(); }, { passive: false });
   cvs.addEventListener('keydown', ev => {
@@ -112,7 +123,7 @@ function mount(el, id, host) {
   const pace = root.S88True.pace(cvs); let ran = playing();
   const tick = ms => { if (!box.isConnected) { stop(); return; } frame = requestAnimationFrame(tick); if (root.document.hidden) return; if (ran !== playing()) { ran = playing(); paintTop(); drawn = ''; } listen(); if (hold || pace.due(ms, true)) { try { draw(); } catch (e) { stop(); throw e; } } };
   const song = why => { if (why === 'load') { heard = false; t = U.track(); paint(); } }; root.S88Doc.listeners.push(song); const see = new ResizeObserver(() => { drawn = ''; }); see.observe(cvs);
-  page = { id, box, look, get track() { return t; }, off() { cancelAnimationFrame(frame); clearTimeout(quiet); see.disconnect(); lp.stop(); const l = root.S88Doc.listeners, i = l.indexOf(song); if (i >= 0) l.splice(i, 1); rest(); U.listen(); M.flush?.(); P.closeMenu?.(); } };
+  page = { id, box, look, get track() { return t; }, off() { cancelAnimationFrame(frame); dark(lamps); clearTimeout(quiet); see.disconnect(); lp.stop(); const l = root.S88Doc.listeners, i = l.indexOf(song); if (i >= 0) l.splice(i, 1); rest(); U.listen(); M.flush?.(); P.closeMenu?.(); } };
   paint(); frame = requestAnimationFrame(tick);
 }
 root.addEventListener?.('pagehide', stop);

@@ -13,7 +13,7 @@
 const Store = root.S88LabStore, K = root.S88SeqKit, W = root.S88YardWorld; if (!Store || !W) return; const TICK = 8, LATE = 0.25, KEPT = 4096;
 const M = () => root.S88, song = () => M().song, state = () => Store.state('yard'), now = () => root.performance.now(), bpmOf = (/** @type {any} */ s, /** @type {number} */ b) => (s.follow ? M().transport.playing && M().transport.bpm || song().bpm || 120 : W.value(s, 'tempo', b));
 /** @type {any} */ const P = { on: false, busy: false, say: '', heard: new Set(), changed: new Set() }, tell = () => { for (const f of [...P.changed]) f(); };
-/** @type {any} */ let w = null; /** @type {any} */ let still = null; /** @type {any} */ let was = null; let beats = 0, last = 0, timer = 0, calm = 0; /** @type {any} */ let keep; /** @type {any[]} */ let due = []; /** @type {any[]} */ let log = [];
+/** @type {any} */ let w = null; /** @type {any} */ let still = null; /** @type {any} */ let was = null; let beats = 0, last = 0, timer = 0, calm = 0; /** @type {any} (made when it starts) */ let keep = null; /** @type {any[]} */ let due = []; /** @type {any[]} */ let log = [];
 /** beats in a bar of the song */
 const bar = (s = song()) => { const m = s.meter || { num: 4, den: 4 }; return m.num * 4 / m.den; };
 
