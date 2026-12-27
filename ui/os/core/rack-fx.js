@@ -105,7 +105,7 @@ const ofType = (/** @type {Any} */ t) => ({
   mix: t.mix != null ? t.mix : 100, key: !!t.keyed || !!t.key,
   // P: its settings as they are, for one whose price they change (MULTIMODE's DRIVE). Else as it starts
   cost: (/** @type {number} */ mode, /** @type {number[]} */ p = t.params.map((/** @type {Any} */ q) => q.def)) =>
-    t.name === 'FUZZLAB' ? 1536 : t.name === 'FILTERLAB' ? 960 :
+    t.name === 'FUZZLAB' ? 1536 : t.name === 'FILTERLAB' ? 996 :
       M().insertCost({ micro: [] }, { type: t.name, mode, p }),
 });
 const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
@@ -149,7 +149,7 @@ const turns = (/** @type {Any} */ q) => !q.list || q.list.length === 2;
 /** its settings with their nodes' names; MIX the last, where the effect has none itself @param {Any} d */
 const settings = d => {
   let left = JACKS;
-  const list = d.settings.map((/** @type {Any} */ q) => ({ ...q, node: 'i_' + slug(q.id), jack: turns(q) && left-- > 0 }));
+  const list = d.settings.map((/** @type {Any} */ q, /** @type {number} */ i) => ({ ...q, node: 'i_' + slug(q.id), jack: !M().LABS?.[d.name]?.fields[i][3] && turns(q) && left-- > 0 }));
   if (d.mix != null) list.push({ id: 'mix', port: 'mix', name: 'MIX', def: d.mix, list: null, node: 'i_mix', jack: true, tell: percent });
   return list;
 };
@@ -280,6 +280,48 @@ const face = n => {
   return { cols: [...knobs, ...(wide ? [[cv], sound] : [[cv, ...sound]])] };
 };
 
+// Display five knobs. Leave the other named ports and any cables in the graph.
+/** @param {Any} m */
+function front(m) {
+  const d=ofNode(m.fx);
+  if (!d || !M().LABS?.[d.name]) return m;
+  const visible=settings(d).filter((/** @type {Any} */ q, /** @type {number} */ i)=>i<4 || q.id==='mix');
+  return {...m, knobs:m.knobs.filter((/** @type {Any} */ k)=>visible.some((/** @type {Any} */ q)=>k.node.endsWith('.'+q.node)))};
+}
+/** Read or edit an isolated graph copy, including a preset as a single edit.
+ * @param {Any} g @param {string} mod @param {Any} [edit] */
+function labSlot(g,mod,edit) {
+  const nodes=g?.nodes.filter((/** @type {Any} */ n)=>n.mod===mod);
+  const model=nodes?.find((/** @type {Any} */ n)=>n.type==='MODEL');
+  const d=ofNode(model);
+  if (!d || !M().LABS?.[d.name]) return null;
+  const ports=new Map(nodes.filter((/** @type {Any} */ n)=>n.type==='MODEL IN').map((/** @type {Any} */ n)=>[n.port,n]));
+  const x=M().insert({type:d.name});
+  const list=settings(d);
+  for (const [i,q] of list.entries()) {
+    const value=ports.get(q.id)?.p?.v ?? q.def;
+    if (q.id==='mix') x.mix=value;
+    else x.p[i]=value;
+  }
+  if (!edit) return x;
+  if (edit.p) x.p=edit.p.slice();
+  if (edit.k!=null) x.p[edit.k]=edit.value;
+  if (edit.mix!=null) x.mix=edit.mix;
+  if (x.p.length!==d.settings.length || M().labCost(d.name,x.p)>1536) return null;
+  for (const [i,q] of list.entries()) {
+    const v=q.id==='mix'?x.mix:x.p[i];
+    const n=ports.get(q.id);
+    if (n) n.p.v=v;
+    else if (v!==q.def) {
+      // Rack saved before the extra fields were added.
+      const id=model.id.replace(/\.model$/,'.'+q.node);
+      const next=S().add(g,MC().NODES,{type:'MODEL IN',id,mod,x:model.x,y:model.y,knobs:{v:q.name}});
+      next.port=q.id; next.p={v};
+    }
+  }
+  return x;
+}
+
 // ================================================================ in the drawer
 /** a line of capitals as a sentence @param {string} s */
 const sentence = s => {
@@ -291,5 +333,5 @@ const defs = song => all(song).map((/** @type {Any} */ d) => ({
   lib: 'euro-effects', fn: 'effect', title: 'EURO ' + d.name, args: [JSON.stringify(d.name)], group: 'EFFECT',
   kind: d.kind, about: sentence(d.about || d.name), heavy: slotsOf(d.cost(0)) >= HEAVY,
 }));
-root.S88RackFx = { KINDS, HEAVY, MOST, FULL, CROWDED, isFx, once, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
+root.S88RackFx = { front, labSlot, KINDS, HEAVY, MOST, FULL, CROWDED, isFx, once, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
 })();

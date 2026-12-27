@@ -7,7 +7,7 @@ def layout()
 end`;
 const l = await layout(trial);
 assert.deepEqual(l.paths[2], ['input','split','part0','sum','output']);
-assert.equal(l.fields.length-l.matrix,96);
+assert.equal(l.fields.length-l.matrix,97);
 assert.match(pathCode(l.paths),/split\(\); part\(0\); sum/);
 await assert.rejects(layout(trial.replace('PUSH:','NOPE:')),/keys/);
 assert.throws(()=>pathCode([['input','unknown','output']]));

@@ -675,7 +675,11 @@ const sendPlayed = () => {
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
-  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, refused);
+  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {
+    // A rejected transport (including a failed worklet boot) never returned
+    // a memory refusal. The backend reports its own startup error.
+    sent = null;
+  });
   if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
   sent = song && (song.v || 0) >= 3 ? song : null;
 };

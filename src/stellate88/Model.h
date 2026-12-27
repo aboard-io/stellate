@@ -593,7 +593,7 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_FUZZLAB ? 156 : type == INS_FILTERLAB ? 142 : type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_FUZZLAB ? 160 : type == INS_FILTERLAB ? 143 : type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,

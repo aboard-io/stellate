@@ -18,7 +18,15 @@ export def layout()
                 ["Thin radio", {KIND1: K.choice(3), KIND2: K.choice(23), OFFSET2: 54, RESONANCE: 48}],
                 ["Nasal lead", {KIND1: K.choice(18), KIND2: K.choice(0), DRIVE: 12}],
                 ["Hollow keys", {KIND1: K.choice(20), KIND2: K.choice(0), CUTOFF: 36, RESONANCE: 62}],
-                ["Slow rise", {KIND1: K.choice(8), KIND2: K.choice(0), SRC1: 5, DST1: 0, DEPTH1: 64, RISE1: 82}]]
+                ["Slow rise", {KIND1: K.choice(8), KIND2: K.choice(0), SRC1: 5, DST1: 0, DEPTH1: 64, RISE1: 82}],
+                ["Single filter", {KIND2: 0, CUTOFF: 60.0254, RESONANCE: 30, SAFE: 0, EVEN: 0}],
+                ["Sweep in time", {KIND2: 0, CUTOFF: 55, RESONANCE: 40, SRC1: 1, DST1: 0, DEPTH1: 62, RATE1: 46.6}],
+                ["Vowel centre", {KIND1: K.choice(17), KIND2: 0}],
+                ["Four poles", {KIND1: K.choice(8), KIND2: 0}],
+                ["Current feedback", {KIND1: K.choice(12), KIND2: 0}],
+                ["Ringing teeth", {KIND1: K.choice(20), KIND2: 0}],
+                ["Steep window", {KIND1: K.choice(38), KIND2: K.choice(24)}],
+                ["Flat", {KIND1: 0, KIND2: 0, SAFE: 0}]]
   let frame = F.make(front, parts, ["Series", "Parallel", "By band"], sounds)
   frame.solvers = K.solvers()
   return frame

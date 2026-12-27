@@ -23,6 +23,21 @@ const list = FX.all();
 /** the settings of effect D as the engine is given them, where they start */
 const starts = d => Object.fromEntries(d.settings.map(q => [q.port, q.def * (q.by || 1)]));
 
+test('lab front, Mix and the full board address the same rack ports', async () => {
+  for (const type of ['FILTERLAB','FUZZLAB']) {
+    const {graph}=await effect(type);
+    const m=R.rackOf(graph).modules.find(m=>m.name==='FX');
+    assert.equal(FX.front(m).knobs.length,5);
+    const x=FX.labSlot(graph,'FX'), wires=clone(graph.wires);
+    assert.deepEqual(x.p,M.insert({type}).p);
+    x.p[1]=70; x.p[16]=32; x.p[M.LABS[type].matrix+96]=75; x.mix=47;
+    assert.ok(FX.labSlot(graph,'FX',x));
+    assert.deepEqual(FX.labSlot(graph,'FX'),x);
+    assert.deepEqual(graph.wires,wires);
+    assert.equal(FX.front(R.rackOf(graph).modules.find(m=>m.name==='FX')).knobs[1].value,70);
+  }
+});
+
 test('the two effect labs run on a rack cord', async () => {
   for (const type of ['FILTERLAB', 'FUZZLAB']) {
     const x = await effect(type), song = await mount(x), e = await playing(song);

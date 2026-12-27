@@ -236,7 +236,7 @@ const int INS_COST[INS_COUNT] = {
     400, // MORTAR: about half of its curves at work (tools/mortar_lab.cpp, cost)
     24, // SAWMILL: pieces as they are; more when they are turned or pitched (sawmill::cost)
     355, // CAMSHAFT: by the lanes that are in use (camshaft::cost)
-    364, 296, // FUZZLAB and FILTERLAB as they start (lab::cost)
+    484, 336, // FUZZLAB and FILTERLAB as they start (lab::cost)
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };

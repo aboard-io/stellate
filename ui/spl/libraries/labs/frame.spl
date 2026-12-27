@@ -30,7 +30,12 @@ export def make(front, parts, joins, recipes)
                      ["EVEN", "Even", 100, ["Off", "On"]],
                      ["ORDER", "Order", 0, "index"]]
   let matrix = len(fields)
-  fields = fields + M.routes()
+  fields = fields + M.routes() + [["CHANNEL", "Channel", 0, ["Stereo", "Left", "Right", "Mid", "Side"]]]
+  if len(parts) == 4
+    fields = fields + [["RETURN", "Return", 0, "linear", 0, 95, "%"],
+                       ["TUNE", "Tune", 78, "exp", 1, 1000, "Hz"],
+                       ["POLARITY", "Polarity", 0, ["Normal", "Inverted"]]]
+  end
   if not (len(fields) <= 160)
     fail "Check len(fields) <= 160"
   end

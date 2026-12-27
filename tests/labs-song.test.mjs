@@ -12,7 +12,7 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  assert.equal(sheet.presets.length,12);
+  assert.equal(sheet.presets.length,type==='FUZZLAB'?24:20);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
@@ -37,6 +37,48 @@ for (const type of Object.keys(M.LABS)) {
   const ctx={sheet, x:get, full:()=>get().p.slice(), host:{paint(){},run:(id,args)=>C.exec(id,{...at,...args})},
     refresh:()=>shown.forEach(c=>c.show())};
   const board=B.board({ctx,sheet,h,shown,control:k=>({k,show(){}}),status:s=>assert.equal(s,'')});
+  ctx.choose(1);
+  assert.equal(ctx.selected,1);
+  const tabs=board.children[1].children[0];
+  const group=tabs.children.find(e=>e.class==='lab-order');
+  assert.match(group.children[0].children[0],/^B ·/);
+  group.children.find(e=>e.children[0]==='Earlier').onclick();
+  assert.ok(get().p[sheet.lab.matrix-1]>0);
+  D.undo();
+  const atRoute=sheet.lab.matrix;
+  // Exercise the pointer handler against a picture handle and a plain slider.
+  const chip=board.children[0].children.at(-1).children[3];
+  const hold=window.S88Hold, oldDocument=global.document;
+  let gesture;
+  window.S88Hold={start:(e,g)=>{gesture=g;}};
+  ctx.host.id='tracks.0.inserts.0';
+  board.closest=()=>({contains:()=>true});
+  chip.addEventListener=chip.removeEventListener=()=>{};
+  function drag(dataset,cancel=false) {
+    const target={dataset,classList:{add(){},remove(){}}};
+    global.document={elementFromPoint:()=>({closest:()=>target})};
+    chip.onpointerdown({clientX:10,clientY:10});
+    gesture.move({clientX:80,clientY:110});
+    if (cancel) gesture.cancel(); else gesture.end();
+  }
+  drag({song:'tracks.0.inserts.1.p.18'});
+  drag({k:ctx.host.id+'.p.18'},true);
+  assert.equal(get().p[atRoute],0);
+  drag({k:ctx.host.id+'.p.0'});
+  assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,0,60]);
+  D.undo();
+  drag({song:ctx.host.id+'.p.18'});
+  global.document=oldDocument;
+  window.S88Hold=hold;
+  assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,18,60]);
+  assert.deepEqual(ctx.localReach(18,50),[30,70]);
+  board.dropWave(3,'mix');
+  assert.deepEqual(get().p.slice(atRoute+3,atRoute+6),[3,99,60]);
+  board.dropWave(2,atRoute+2);
+  assert.equal(get().p[atRoute+7],64);
+  board.dropWave(1,9);
+  assert.equal(get().p[atRoute+9],0,'part choice stays discrete');
+  D.undo(); D.undo(); D.undo();
   ctx.more(true);
   const pane=board.children[1].children[1];
   const add=()=>pane.children.find(e=>e.children?.[0]==='Add route').onclick();

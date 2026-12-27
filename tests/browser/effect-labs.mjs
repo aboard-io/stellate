@@ -1,26 +1,16 @@
-// S88_ENGINE_DIR=build/mine node tests/browser/effect-labs.mjs
+// node tests/browser/effect-labs.mjs
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
-// Give site.mjs an origin and fulfil every request locally, without opening a socket.
-process.argv[2] = 'http://localhost/';
+// Worklet module fetches can bypass page.route. Serve the actual files at the origin.
+process.env.S88_ENGINE_DIR = 'build/mine';
 const { chromium, home } = await import('./site.mjs');
 const b = await chromium.launch(), errors = [];
 async function shoot(type, width, height) {
   const p = await b.newPage({ viewport: { width, height }, hasTouch: width < 500 });
   p.setDefaultTimeout(8000);
   p.on('pageerror', err => { errors.push(err.message); console.error(String(err.stack).slice(0,420)); });
-  await p.route('**/*', route => {
-    const url = new URL(route.request().url());
-    if (url.origin !== 'http://localhost') return route.abort();
-    const name = decodeURIComponent(url.pathname.slice(1)) || 'index.html';
-    const root = resolve(/^s88engine\.(js|wasm)$/.test(name) ? process.env.S88_ENGINE_DIR || 'ui' : 'ui');
-    const path = resolve(root, name);
-    if (!path.startsWith(root + sep) || !existsSync(path)) return route.fulfill({ status: 404, body: '' });
-    return route.fulfill({ path, headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } });
-  });
   await p.goto(home());
-  await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 45000 });
+  await p.waitForFunction(() => window.S88Surface?.whole && !!window.S88Web, null, { timeout: 45000 });
+  await p.evaluate(()=>window.S88Web.ready());
   const t = await p.evaluate(type => {
     const t = S88.song.tracks.findIndex(x => x.mode === 0), g = S88Surface.page.g;
     while (S88.song.tracks[t].inserts?.length && S88C.exec('insert.remove',{t,slot:0}) !== false);
@@ -29,6 +19,10 @@ async function shoot(type, width, height) {
     g.paint();
     return t;
   }, type);
+  await p.waitForFunction(async ({t,type})=>{
+    const song=JSON.parse(await S88.call('getSong'));
+    return song.tracks[t]?.inserts?.[0]?.type===type;
+  },{t,type},{polling:150});
   const shot = async name => {
     await p.waitForTimeout(400);
     await p.screenshot({ path: 'build/shots/' + type.toLowerCase() + '-' + width + '-' + name + '.png' });
@@ -37,6 +31,24 @@ async function shoot(type, width, height) {
     await p.locator('[data-k="tracks.' + t + '.inserts.0.open"]').first().click();
     await p.locator('.lab .rg').first().waitFor();
     await shot('preset');
+    const lab=p.locator('.ff:has(.lab)');
+    if (type==='FILTERLAB') {
+      assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
+      await lab.locator('.fs-grip[data-song$=".18"]').click();
+    } else await lab.locator('.lab-marks button').nth(1).click();
+    await lab.locator('.lab-tabs [aria-pressed=true]').filter({hasText:'B ·'}).waitFor();
+    for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-front .rg').first()]) {
+      const from=await lab.locator('.lab-waves button').nth(2).boundingBox(), to=await target.boundingBox();
+      await p.mouse.move(from.x+from.width/2,from.y+from.height/2);
+      await p.mouse.down();
+      await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10});
+      await p.mouse.up();
+      assert.equal(await p.evaluate(t=>{
+        const x=S88.song.tracks[t].inserts[0];
+        return x.p[S88.LABS[x.type].matrix];
+      },t),3);
+      await p.evaluate(()=>S88Doc.undo());
+    }
     await p.locator('.ff-wider').click();
     await p.locator('.lab-pane.matrix').waitFor();
     await p.locator('.lab-pane.matrix button').filter({ hasText: 'Add route' }).click();

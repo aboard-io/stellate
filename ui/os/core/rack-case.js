@@ -71,6 +71,7 @@ function setOut(c, boxes, x, y, w, cells, marks) {
 function layout(m, dialOf, o = {}) {
   const EDGE = o.pad == null ? 4 : o.pad, face = o.face || {}, staged = !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[1] === 'stage')), top = staged ? 25 : BANK, marks = /** @type {any[]} */ ([]), posts = /** @type {number[]} */ ([]), cells = /** @type {any[]} */ ([]);
   const FULL = o.cell ? BODY - 2 : BODY + 2;
+  if (m.fx) m=root.S88RackFx.front(m);
   const parts = m.knobs.map((/** @type {any} */ k) => { const d = dialOf(k); return { kind: d.kind, name: k.name, knob: k, dial: d, size: d.kind === 'knob' && o.size ? o.size(k) : 'sm' }; }).concat(m.jacks.map((/** @type {any} */ j) => ({ kind: 'jack', name: j.name, jack: j, lit: !!(face.lamps && face.lamps.some((/** @type {any} */ l) => l[0].test(j.name) && l[1] !== 'set')) })));
   const groups = new Map();
   for (const p of parts) {

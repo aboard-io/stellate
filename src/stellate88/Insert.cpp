@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "LabBlocks.h"
 #include "Camshaft.h"
 #include "Furnace.h"
 #include "Mortar.h"
@@ -569,7 +570,8 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
         return;
     }
-    if (type == INS_OFF || (target == 0 && wet < 1e-4f)) {
+    const bool localMix=isLab(s.type) && lab::Movement::movesMix(s.p+(s.type==INS_FUZZLAB?60:46));
+    if (type == INS_OFF || (target == 0 && wet < 1e-4f && !localMix)) {
         if (fxl::isLib(type) && libs[fxl::place(type)]) libs[fxl::place(type)]->missed();
         wet = 0; type = s.type; return; }
     const float wk = float(1 - s88m::exp(-1 / (0.01 * sr)));
@@ -1090,15 +1092,17 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         libs[i]->process(s.p, xl, xr, tw[0], tw[1], m, cc);
         if (tapSink) libs[i]->setTapSink(nullptr, 0);
         if (c.next) for (int q = left; q < c.next->n; ++q) c.next->at[q].in += i0; // (a POST OFFICE's note for next door, from the block's start)
+        const auto* offset=isLab(s.type) ? libs[i]->mixOffset() : nullptr;
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         if (std::fabs(s.gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(s.gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {
-            wet += (target - wet) * wk;
-            if (std::fabs(target - wet) < 1e-4f) wet = target; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
-            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
+            const float goal=offset ? clampf(target+offset[j],0,1) : target;
+            wet += (goal - wet) * wk;
+            if (std::fabs(goal - wet) < 1e-4f) wet = goal; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
+            thru += ((goal > 0 ? 1.f : 0.f) - thru) * wk;
             const float a = dl ? dl[j] : xl[j], b = dr ? dr[j] : xr[j]; // (beside a late wet, a dry as late: MIX does not comb)
             if (isLab(type)) {
-                if (target > 0 && thru > .9999f) thru = 1;
+                if (goal > 0 && thru > .9999f) thru = 1;
                 if (wet == 0) { thru = 0; continue; }
                 if (wet == 1) { xl[j] = tw[0][j]; xr[j] = tw[1][j]; continue; }
             }

@@ -175,7 +175,7 @@ FxDecl declare(int type) {
     for (int i = 0; i < insertKnobs(type); ++i) d.in.push_back({ keep("p" + std::to_string(i + 1)), "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
     d.out = { { "sound", "The effect, its left side" }, { "other", "Its right side" } };
     // A rack can wire a choice above the first sixteen settings. Reserve its largest plan.
-    const int cycles = type == INS_FUZZLAB ? 1536 : type == INS_FILTERLAB ? 960 : INS_COST[type];
+    const int cycles = type == INS_FUZZLAB ? 1536 : type == INS_FILTERLAB ? 996 : INS_COST[type];
     d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(cycles)), 1, false };
     d.life = Life::Instrument; d.make = make; d.spread = true;
     d.shape = [](const Json& c) {

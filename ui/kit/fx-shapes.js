@@ -168,6 +168,10 @@ function view(face) {
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
     const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : ''), 'data-song': face.id + '.p.' + n.k });
+    if (n.part!=null) {
+      e.addEventListener('pointerdown',()=>face.choose(n.part));
+      e.addEventListener('focus',()=>face.choose(n.part));
+    }
     e.append(h('i'));
     P.valued(e, { label: q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,

@@ -411,10 +411,26 @@ effect FUZZLAB
   knob DST32 = 0
   knob DEPTH32 = 50
   control DEPTH32 "Depth 32" linear -100 100 "%"
+  knob CHANNEL = 0
+  control CHANNEL "Channel" choice 0 4 ""
+  mark CHANNEL 0 "Stereo"
+  mark CHANNEL 25 "Left"
+  mark CHANNEL 50 "Right"
+  mark CHANNEL 75 "Mid"
+  mark CHANNEL 100 "Side"
+  knob RETURN = 0
+  control RETURN "Return" linear 0 95 "%"
+  knob TUNE = 78
+  control TUNE "Tune" exp 1 1000 "Hz"
+  knob POLARITY = 0
+  control POLARITY "Polarity" choice 0 1 ""
+  mark POLARITY 0 "Normal"
+  mark POLARITY 100 "Inverted"
   main DRIVE
   picture curve
   handle DRIVE across
   handle BITE up
+  live level
   group "Path" JOIN CUT BALANCE MID TOP
   group "Part 1" KIND1 BAND1 AMOUNT1 LEAN1 WEIGHT1 BLEND1 LEVEL1
   group "Part 2" KIND2 BAND2 AMOUNT2 LEAN2 WEIGHT2 BLEND2 LEVEL2
@@ -425,17 +441,30 @@ effect FUZZLAB
   group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
   group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
   group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
+  group "Routing" CHANNEL RETURN TUNE POLARITY
   preset "Warm the take" {}
   preset "Mix polish" {DRIVE: 29, TONE: 53, BITE: 50, TOUCH: 50, SAFE: 0}
   preset "Keep the bottom" {DRIVE: 33, BITE: 50, TOUCH: 50, JOIN: 50, CUT: 33, KIND1: 11, BAND1: 33, AMOUNT1: 25, BLEND1: 65, KIND2: 79, BAND2: 33, AMOUNT2: 80, SAFE: 0, EVEN: 0}
   preset "Kit together" {KIND1: 11, KIND2: 89, AMOUNT2: 35, KIND3: 93, AMOUNT3: 35}
   preset "Broken speaker" {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86}
-  preset "Answer the pluck" {KIND1: 36, AMOUNT1: 24, SRC1: 7, DST1: 11, DEPTH1: 66}
+  preset "Answer the pluck" {KIND1: 4, RETURN: 76, TUNE: 68.05}
   preset "Snare wire" {JOIN: 75, KIND1: 14, BAND1: 33, AMOUNT1: 31}
   preset "Room microphones" {JOIN: 25, BALANCE: 28, KIND2: 18, AMOUNT2: 22}
   preset "Three guitars" {KIND1: 57, AMOUNT1: 18, KIND2: 86}
   preset "Open combo" {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 82}
   preset "Keys on old tape" {KIND1: 64, KIND2: 100, AMOUNT2: 22}
   preset "Glass bell" {KIND1: 21, KIND2: 43, AMOUNT2: 42}
+  preset "Soft edge" {KIND1: 4}
+  preset "Pinched gate" {KIND1: 54, AMOUNT1: 28}
+  preset "Coupled pair" {KIND1: 57, AMOUNT1: 22}
+  preset "Reactive pair" {KIND1: 75, AMOUNT1: 20}
+  preset "Bright air" {KIND1: 68, AMOUNT1: 18}
+  preset "Bass growl" {KIND1: 71, AMOUNT1: 24}
+  preset "Fold back" {KIND1: 21, AMOUNT1: 24}
+  preset "One side" {KIND1: 25, AMOUNT1: 25}
+  preset "Old converter" {KIND1: 50, AMOUNT1: 42}
+  preset "Small radio" {KIND1: 82, AMOUNT1: 30, KIND2: 18, AMOUNT2: 24, KIND3: 79, AMOUNT3: 72}
+  preset "Worn groove" {KIND1: 100, AMOUNT1: 12, KIND2: 64}
+  preset "Side warmth" {CHANNEL: 100}
   native "FUZZLAB"
 end

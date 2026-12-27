@@ -334,6 +334,8 @@
 .lab { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: calc(2 * var(--mod)) }
 .lab-pane, .lab-tabs { grid-template-columns: repeat(2,minmax(0,1fr)) }
 .lab-tabs { display: flex; flex-wrap: wrap }
+.lab-order { display: inline-flex; gap: 2px; max-width: 100%; border-radius: var(--pl-r); background: #cee6f4 }
+.pl .lab-order .pl-b { padding-inline: 8px !important }
 .lab .pl-b, .lab .pl-pick { min-width: 0; height: var(--unit) }
 .lab .pl-b[aria-pressed=true] { color: #fff; background: #0b75b8 }
 .lab-wire { grid-column: 1/-1; align-items: center; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto }
@@ -359,4 +361,23 @@
   .lab-compare { order: 9 }
   .pl .ff:has(.lab) .ff-preset { flex: 1 1 0; min-width: var(--tap); margin-inline: 0; padding-inline: 6px !important }
   .pl .ff:has(.lab) .ff-head .pl-b { padding-inline: 6px }
+}
+.lab-waves, .lab-marks { display: flex; align-items: center; gap: 3px }
+.pl .lab-waves button { flex: 1; touch-action: none; padding-inline: 0 !important; color: #0b75b8; cursor: grab }
+.lab-marks { position: absolute; left: 36px; top: 0 }
+.pl .lab-marks button { background: var(--pl-face); min-width: 45px; height: 45px; border-radius: 6px; color: #0b75b8; font-weight: 700 }
+.pl .lab-marks button[aria-pressed=true] { color: white; background: #0b75b8 }
+.ff .lab-target { outline: 3px solid #0b75b8; outline-offset: -2px }
+.lab-pane .ff-c.pick:has(.ff-seg) { grid-column: 1/-1 }
+.lab-pane.matrix .ff-c.line { grid-column: 1/-1 }
+.pl .lab .ff-c.line { grid-template-columns: minmax(0,1fr) 26px; column-gap: 0 }
+.pl .lab .ff-c.line .ff-name { min-width: 0 }
+.pl .lab .rg { padding-inline-end: 7px }
+.pl .lab .rg b { padding-inline-start: 7px }
+.pl .lab-waves .pl-b { min-width: 0 }
+@media (max-width: 720px) {
+  .pl .lab .rg { font-size: 14px }
+  .pl .lab .rg output { font-size: 14px }
+  .lab-pane > .ff-c.line:only-child, .lab-pane > .ff-c.line:last-child:nth-child(odd) { grid-column: 1/-1 }
+  .ff:has(.lab) .ff-main > .ff-say { order: -1 }
 }

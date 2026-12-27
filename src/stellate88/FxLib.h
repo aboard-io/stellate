@@ -46,6 +46,8 @@ struct Fx {
     // look-ahead (LIMITER) delays it in place, so MIX lines up
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
     // the sound in, as late as the wet is, when the wet is late (it runs a curve: Shaper.h); a channel of up to 256
+    // Per-sample offset from a local wave, in Mix units (0..1).
+    virtual const float* mixOffset() const { return nullptr; }
     virtual const float* lateDry(int) const { return nullptr; }
     // (a POST OFFICE: what a hand does there, on the audio thread; and what its page draws)
     virtual void act(int /*what*/, int /*a*/, int /*b*/) {}

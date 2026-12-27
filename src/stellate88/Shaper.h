@@ -155,6 +155,19 @@ struct Near {
         return (s[0] + s[1]) + (s[2] + s[3]);
     }
 
+    // Stateful curves need all four time steps even when the input stands still.
+    // Centre each step as in run(), but advance the circuit exactly once per step.
+    template<class Tick> double circuit(double x, Tick tick) {
+        if (!met) { met = true; x1 = x2 = x3 = x4 = px = x; v0 = v1 = v2 = {}; }
+        const simd::d4 q = U0*x + U1*x1 + U2*x2 + U3*x3 + U4*x4;
+        simd::d4 mean;
+        for (int j=0;j<4;++j) { mean[j] = tick(.5*(px+q[j])); px=q[j]; }
+        const auto s = mean*D0 + v0*D1 + v1*D2 + v2*D3;
+        x4=x3; x3=x2; x2=x1; x1=x;
+        v2=v1; v1=v0; v0=mean;
+        return (s[0]+s[1])+(s[2]+s[3]);
+    }
+
 private:
     static constexpr int STILL = 9;
     static constexpr simd::d4 U0 { 0.138584296421, 0.357788163488, 0.650686558334, 1 }, U1 { 1.03012301118, 0.868561009913, 0.514724041378, 0 }, U2 { -0.243062081465, -0.334152540833, -0.24835587391, 0 },

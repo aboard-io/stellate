@@ -45,6 +45,14 @@ function field(ctx, k) {
   return q;
 }
 
+// Last 16 values of the insert status row, exported by the lab host.
+function position(sheet,row,k) {
+  if (!row || row.length!==sheet.params.length+19 || row.at(-1)!==(sheet.lab.kind==='filter'?2:4)) return;
+  if (k>=0 && k<4) return row.at(k-16);
+  if (k>=11 && k<sheet.lab.sources && (k-11)%7<2)
+    return row.at(-12+2*Math.floor((k-11)/7)+(k-11)%7);
+}
+
 function board({ h, ctx, sheet, control, shown, status, wider }) {
   const { host } = ctx, { sources, matrix } = sheet.lab;
   const count = (sources - 9) / 7, last = count === 2 ? 1 : 23;
@@ -56,6 +64,8 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
     const c = control(k);
     front.append(c); shown.push(c);
   }
+  const waves = h('div', { class: 'lab-waves' });
+  front.append(waves);
   const pane = h('div', { class: 'lab-pane' }), tabs = h('div', { class: 'lab-tabs' });
   const el = h('div', { class: 'lab' }, front, h('div', { class: 'lab-detail' }, tabs, pane));
   let selected = 0, page = 'parts', key = '', local = true, src = 1, dst = 0, via = 0, controls = [];
@@ -86,6 +96,63 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
     status(''); key = ''; host.paint(); ctx.refresh();
   };
   const choose = tab => { page = tab; key = ''; show(); };
+  ctx.choose = i => { selected = i; choose('parts'); ctx.refresh(); };
+  // Destination codes 64..95 are depths, 99 is Mix. Keep stored field
+  // numbers and song paths independent of the order on the screen.
+  const codeOf = k => {
+    if (k === 'mix') return 99;
+    if (!sheet.params[k] || sheet.lab.fields[k][3]) return -1;
+    if (k < matrix) return k;
+    if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
+    return matrix+k-(matrix+97);
+  };
+  const rows = sequence(32).map(i => matrix + 3*i);
+  function connect(from, to, by=0) {
+    const p=ctx.full();
+    const k=rows.find(k => p[k]%8===from && p[k+1]===to) ?? rows.find(k=>!p[k]);
+    if (k==null) return status(msg('full'));
+    change(v=>{ if (!v[k]) v[k+2]=60; v[k]=from+by*8; v[k+1]=to; });
+  }
+  el.dropWave = (from,k) => {
+    const to=codeOf(k);
+    if (from>=1 && from<=4 && to>=0) connect(from,to);
+  };
+  ctx.localReach = (k,v) => {
+    const p=ctx.full(), to=codeOf(k);
+    let span=0;
+    for (const r of rows) if (p[r] && p[r+1]===to) span+=Math.abs(p[r+2]*2-100);
+    return span ? [clamp(v-span),clamp(v+span)] : null;
+  };
+  for (const i of [1,2,3,4]) {
+    const chip=btn('∿'+i,()=>{ src=i; openMatrix(true); });
+    chip.setAttribute('aria-label',wave(i));
+    chip.onpointerdown=e=>{
+      if (e.button) return;
+      const face=el.closest('.ff'), id=host.id+'.';
+      let hit=null, dragged=false;
+      const move=q=>{
+        if (!dragged && Math.hypot(q.clientX-e.clientX,q.clientY-e.clientY)<5) return;
+        dragged=true;
+        hit?.classList.remove('lab-target');
+        hit=document.elementFromPoint(q.clientX,q.clientY)?.closest('[role=slider]');
+        if (!face.contains(hit)) hit=null;
+        hit?.classList.add('lab-target');
+      };
+      const end=cancel=>{
+        if (!dragged) return;
+        const suppress=q=>q.stopImmediatePropagation();
+        chip.addEventListener('click',suppress,{once:true,capture:true});
+        setTimeout(()=>chip.removeEventListener('click',suppress,true),0);
+        hit?.classList.remove('lab-target');
+        const path=hit?.dataset.song || hit?.dataset.k || '';
+        if (cancel || !path.startsWith(id)) return;
+        const field=path.slice(id.length);
+        el.dropWave(i,field==='mix'?'mix':Number(field.replace(/^p\./,'')));
+      };
+      W.S88Hold.start(e,{move,end:()=>end(false),cancel:()=>end(true)});
+    };
+    waves.append(chip);
+  }
   ctx.more = more => choose(more ? 'matrix' : 'parts');
   function openMatrix(lab) {
     local = lab;
@@ -97,7 +164,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
   function show() {
     ctx.selected = selected;
     const p = ctx.full(), seq = order(count, Math.round(p[matrix - 1] * last / 100));
-    const trackWires = page === 'matrix' && !local ? sheet.params.slice(0, matrix).flatMap((q, k) =>
+    const trackWires = page === 'matrix' && !local ? sheet.params.flatMap((q, k) =>
       sheet.lab.fields[k][3] ? [] : ctx.moves.routes(k).map(([r,i]) => [k,i,r.src,r.via])) : [];
     const now = [page, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
     if (key !== now) {
@@ -105,13 +172,25 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
       const add = k => { const c = control(k); controls.push(c); return c; };
       tabs.replaceChildren();
       const tab = (label, active, go) => {
-        const b = btn(label, go); b.setAttribute('aria-pressed', String(active)); tabs.append(b);
+        const b = btn(label, go); b.setAttribute('aria-pressed', String(active)); return b;
       };
       for (const i of seq) {
         const k = 9 + 7 * i, title = W.S88FxShapes.markAt(sheet.params[k], p[k]);
-        tab(String.fromCharCode(65 + i) + ' · ' + title, page === 'parts' && i === selected, () => { selected = i; choose('parts'); });
+        const active = page === 'parts' && i === selected;
+        const part = tab(String.fromCharCode(65 + i) + ' · ' + title, active, () => ctx.choose(i));
+        if (!active) { tabs.append(part); continue; }
+        const group = h('div', { class:'lab-order' }, part);
+        for (const d of [-1, 1]) {
+          const from = seq.indexOf(i), to = from + d;
+          if (to < 0 || to >= count) continue;
+          group.append(btn(msg(d < 0 ? 'earlier' : 'later'), () => change(v => {
+            [seq[from], seq[to]] = [seq[to], seq[from]];
+            v[matrix - 1] = Math.round(100 * sequence(last + 1).find(n => String(order(count, n)) === String(seq)) / last);
+          })));
+        }
+        tabs.append(group);
       }
-      tab(msg('path'), page === 'path', () => choose('path'));
+      tabs.append(tab(msg('path'), page === 'path', () => choose('path')));
       pane.replaceChildren();
       pane.classList.toggle('matrix', page === 'matrix');
       if (page === 'path') {
@@ -122,6 +201,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
           if (count === 4 && p[4] === 100) pane.append(add(8));
         } else if (p[4]) pane.append(add(6));
         for (let k = matrix - 5; k < matrix - 1; ++k) pane.append(add(k));
+        for (let k=matrix+96;k<p.length;++k) pane.append(add(k));
         pane.append(h('span', null, msg('cost', { n: W.S88.labCost(ctx.x().type, p) })));
       } else if (page === 'parts') {
         const k = 9 + 7 * selected;
@@ -132,18 +212,11 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
           const simple = count === 4 && (part === 14 || part >= 22);
           for (const j of simple ? [2, 5, 6] : [2, 3, 4, 5, 6]) pane.append(add(k + j));
         }
-        for (const d of [-1, 1]) {
-          const i = seq.indexOf(selected), j = i + d;
-          if (j < 0 || j >= count) continue;
-          pane.append(btn(msg(d < 0 ? 'earlier' : 'later'), () => change(v => {
-            [seq[i], seq[j]] = [seq[j], seq[i]];
-            v[matrix - 1] = Math.round(100 * sequence(last + 1).find(n => String(order(count, n)) === String(seq)) / last);
-          })));
-        }
       } else {
         const sourcesList = sequence(7).map(i => [i + 1, wave(i + 1)]);
-        const dests = sheet.params.flatMap((q, i) => i >= matrix || sheet.lab.fields[i][3] || (local && i >= sources && i < sources + 18) ? [] :
-          [[i, (i >= 9 && i < sources ? String.fromCharCode(65 + Math.floor((i - 9) / 7)) + ' · ' : '') + q.label]]);
+        const dests = sheet.params.flatMap((q, i) => sheet.lab.fields[i][3] || (i>=matrix && i<matrix+96 && !p[i-2]) ? [] :
+          [[local ? codeOf(i) : i, (i >= 9 && i < sources ? String.fromCharCode(65 + Math.floor((i - 9) / 7)) + ' · ' : '') + q.label]]);
+        if (local) dests.push([99,'Mix']);
         if (!dests.some(([k]) => k === dst)) dst = 0;
         const MV = W.S88Movers, track = MV.ALL.map(n => [n, MV.name(n)]);
         if (!local && !track.some(([k]) => k === src)) src = track[0][0];
@@ -153,12 +226,10 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
         pane.append(pick(msg('source'), local ? sourcesList : track, src, n => { src = n; choose('matrix'); }),
           pick(msg('destination'), dests, dst, n => { dst = n; choose('matrix'); }));
         if (local) pane.append(pick(msg('via'), [[0, msg('via') + ' · ' + msg('none')], ...sourcesList], via, n => { via = n; }));
-        const rows = sequence(32).map(i => matrix + 3 * i);
+
         const plus = btn(msg('add'), () => {
           if (!local) { ctx.moves.add(dst, src); host.paint(); choose('matrix'); return; }
-          const k = rows.find(k => p[k] % 8 === src && p[k + 1] === dst) ?? rows.find(k => !p[k]);
-          if (k == null) return status(msg('full'));
-          change(v => { if (!v[k]) v[k + 2] = 60; v[k] = src + via * 8; v[k + 1] = dst; });
+          connect(src,dst,via);
         });
         plus.disabled = !local && (!!ctx.drafts || !ctx.moves.dest(dst));
         pane.append(plus);
@@ -185,7 +256,7 @@ function board({ h, ctx, sheet, control, shown, status, wider }) {
     }
     for (const c of controls) c.show();
   }
-  shown.push({ show });
+  shown.push({ show, position: row => controls.forEach(c=>c.position?.(row)) });
   return el;
 }
 
@@ -195,6 +266,9 @@ function decode(type, text) {
   const prefix = '# ' + type + ' 1\nlet sound = ';
   if (text.length > 8192 || !text.startsWith(prefix)) throw Error(type);
   const a = JSON.parse(text.slice(prefix.length));
+  const spec=W.S88.LABS[type];
+  if (Array.isArray(a) && a.length===spec.matrix+98)
+    a.push(...spec.fields.slice(spec.matrix+96).map(q=>q[2]));
   if (!Array.isArray(a) || a.length !== W.S88.LABS[type].fields.length + 2 ||
       !a.every(v => Number.isFinite(v) && v >= 0 && v <= 100) || ![0, 1].includes(a[1])) throw Error(type);
   return { type, mix: a[0], on: a[1], p: a.slice(2) };
@@ -232,18 +306,49 @@ function library(ctx, status) {
       { label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }]), '-'];
 }
 
-// Settings only. For a nonlinear or time-dependent solver show its centres
-// instead of claiming an impulse response. Linear cuts use the TPT mapping.
+// Live spectra and pairs of peak readings come from the insert taps.
+// Stopped faces use an engine probe, with a settings sketch while it arrives.
 function shape(face) {
   const filter = face.sheet.lab.kind === 'filter', small = face.small;
-  let w = 1, h = 1;
+  let w = 1, h = 1, peaks=null, last=null, when=0, spectrum=null, marks=[];
+  const trail=[];
+  function hear(kind,d) {
+    if (kind==='spectrum') spectrum=[d.in.slice(),d.out.slice()];
+    if (kind==='level') {
+      peaks=[Math.max(...d.in),Math.max(...d.out)];
+      if (!filter) {
+        trail.push(peaks);
+        if (trail.length>18) trail.shift();
+      }
+    }
+  }
+  function meter(word) {
+    const loc=face.place;
+    if (!word || !loc) return null;
+    const id=loc.t ?? (loc.group<0 ? -1-W.S88.MAX_GROUPS : -1-loc.group);
+    const row=W.S88.status?.mix?.insertNow?.find(r=>r[0]===id && r[1]===loc.slot);
+    if (row!==last) { last=row; when=performance.now(); }
+    return row && performance.now()-when<250 && row.length===face.sheet.params.length+19 &&
+      row.at(-1)===(filter?2:4) ? row.slice(-16) : null;
+  }
   const handles = (filter ? [0, 1, 18, 19] : [0, 2]).map(k => {
     const across = k === 0 || k === 18;
-    return { k, role: across ? 'x' : 'y', drag: (dx, dy, v) => clamp(v + (across ? dx / w * (k === 18 ? 59.79 : 100) : -dy / h * (k === 19 ? 50 : 100))) };
+    return { k, part: filter ? +(k>=18) : null, role: across ? 'x' : 'y', drag: (dx, dy, v) => clamp(v + (across ? dx / w * (!filter ? -100/.39 : k === 18 ? 59.79 : 100) : -dy / h * (k === 19 ? 50 : 100))) };
   });
-  function look(width, height) {
-    const p = face.p(), at = {}, a = small ? 2 : 36, b = small ? 2 : 18;
-    w = Math.max(1, width - a - b); h = Math.max(1, height - b - (small ? 2 : 30));
+  function look(width, height, word, track) {
+    const measured=meter(word), p=face.p().slice();
+    const live=word && peaks && Math.max(...peaks)>-90;
+    const test=!small && !live && track && face.unit && track.see(face.unit({view:filter?'response':'transfer'}));
+    if (measured) {
+      for (let k=0;k<4;k++) p[k]=measured[k];
+      for (let i=0;i<(filter?2:4);i++) {
+        p[11+7*i]=measured[4+2*i]; p[12+7*i]=measured[5+2*i];
+      }
+      if (filter) p[0]+=measured[12]*(p[3]-50)/50*4*10.0343;
+      else p[0]+=measured[12]*(p[3]-50)/50*25;
+    }
+    const at = {}, a = small ? 2 : 36, b = small ? 2 : filter ? 18 : 48;
+    w = Math.max(1, width - a - (small?2:18)); h = Math.max(1, height - b - (small ? 2 : 30));
     const X = u => a + u * w, Y = v => b + (1 - v) * h;
     const line = (d, c = 'fs-in') => '<path class="' + c + '" d="' + d + '"/>';
     const graph = fn => line(sequence(181).map(i => (i ? 'L' : 'M') + X(i / 180).toFixed(2) + ' ' + Y(clamp(100 * fn(i / 180)) / 100).toFixed(2)).join(' '), 'fs-out');
@@ -260,7 +365,12 @@ function shape(face) {
       const simple = !p[4] && sections.every(s => s.kind <= 4);
       const hz = t => Math.tan(Math.PI * 20 * 1000 ** t / 48000);
       html += line('M' + a + ' ' + Y(.8) + 'h' + w);
-      if (simple) html += graph(t => {
+      if (live && spectrum) {
+        for (const [j,bins] of spectrum.entries())
+          html+=line(Array.from(bins,(v,i)=>(i?'L':'M')+X((i+.5)/bins.length).toFixed(1)+' '+Y(clamp(100+v*100/90)/100).toFixed(1)).join(' '),j?'fs-out thin':'fs-in');
+      } else if (test?.curves?.length) {
+        html+=line(test.hz.map((f,i)=>(i?'L':'M')+X(clamp(100*Math.log(f/20)/Math.log(1000))/100)+' '+Y(clamp(80+test.curves[0][i]*100/60)/100)).join(' '),'fs-out');
+      } else if (simple) html += graph(t => {
         let gain = 1;
         for (const s of sections) if (s.kind) {
           const r = hz(t) / hz(s.f), d = 2 - 1.92 * s.r;
@@ -270,29 +380,54 @@ function shape(face) {
       });
       for (const [i, s] of sections.entries()) if (s.kind) {
         const x = X(s.f), y = Y(s.r);
+        if (i===(face.selected?.()||0)) {
+          text=String.fromCharCode(65+i)+' · '+W.S88FxShapes.markAt(face.sheet.params[9+7*i],p[9+7*i]);
+          html+='<circle class="fs-out thin" fill="none" cx="'+x+'" cy="'+y+'" r="14"/>';
+        }
         html += line('M' + x + ' ' + Y(0) + 'V' + y, 'fs-out thin');
-        html += label(x, y - 13, i ? 'B' : 'A');
-        at[i ? 'x18' : 'x0'] = [x,y]; at[i ? 'y19' : 'y1'] = [x + (s.f > .8 ? -42 : 42), y];
+        const right=x+(s.f>.8?-46:46), name=i?'B':'A', top=y<26?y+24:y-14;
+        html+=label(x,top,name)+label(right,top,name+' Q');
+        at[i ? 'x18' : 'x0']=[x,y]; at[i ? 'y19' : 'y1']=[right,y];
       }
       html += label(16, b+6, '100%') + label(16, Y(0), '0%') + label(X(0), height-8, '20') +
         label(X(.5), height-8, msg('frequency')) + label(X(.98), height-8, '20k');
     } else {
       const i = face.selected?.() || 0, k = 9 + 7*i;
+      marks.forEach((m,j)=>m.setAttribute('aria-pressed',String(i===j)));
       const curve = kind(k)-1, db = Math.min(48,p[k+2]*.48+(p[0]*.48-12)*p[k+4]/100), bite = p[2]/50-1;
       text = String.fromCharCode(65+i) + ' · ' + W.S88FxShapes.markAt(face.sheet.params[k],p[k]);
       const lean = Math.min(1,Math.max(-1,p[k+3]/50-1+.45*bite*Math.abs(bite)*p[k+4]/100));
       html += line('M'+a+' '+Y(0)+'L'+X(1)+' '+b);
       const fn = u => .5 + .5 * W.S88Furnace.curve(curve,db,lean,2*u-1);
-      if (curve>=0 && curve<13) html += graph(fn);
-      const knee = .56 + .39*(1-p[0]/100);
+      if (test?.y) html+=line(test.y.map((y,i)=>(i?'L':'M')+X(i/(test.y.length-1))+' '+Y(clamp(50+50*y)/100)).join(' '),'fs-out');
+      else if (curve>=0 && curve<13) html += graph(fn);
+      if (live) for (const [j,[input,output]] of trail.entries()) {
+        const point=db=>.5+.5*Math.min(1,10**(db/20));
+        html+='<circle cx="'+X(point(input))+'" cy="'+Y(point(output))+'" r="3" fill="var(--f)" opacity="'+((j+1)/trail.length)+'"/>';
+      }
+      if (!small && p[157]) text+=' · ↺ '+Math.round(1000**(p[158]/100))+' Hz';
+      const knee = .56 + .39*clamp(100-p[0])/100;
       at.x0 = [X(knee),Y(curve>=0 && curve<13 ? clamp(fn(knee)*100)/100 : .7)];
       at.y2 = [X(.5),Y(p[2]/100)];
       html += label(16, b+6, '+1') + label(16,Y(.5),msg('out')) + label(16,Y(0),'−1') +
         label(a,height-8,'−1') + label(X(.5),height-8,msg('in')) + label(X(1),height-8,'+1');
     }
-    return { html, at, word: 'settings', text };
+    if (live) for (const [j,db] of peaks.entries()) {
+      const u=clamp(100+db*100/60)/100;
+      html+=line('M'+(width-12+j*7)+' '+Y(0)+'V'+Y(u),j?'fs-out':'fs-in');
+    }
+    return { html, at, word: live ? word : test ? 'test' : 'settings', text };
   }
-  return { handles, look, kinds: [], hear() {} };
+  function mount(el) {
+    if (small || filter) return;
+    const {h}=W.S88Plain;
+    marks=sequence(4).map(i=>h('button',{
+      type:'button', onclick:()=>face.choose(i), 'aria-label':face.sheet.params[9+7*i].label
+    }, String.fromCharCode(65+i)));
+    el.append(h('div',{class:'lab-marks'},marks));
+  }
+  return { handles, look, mount, kinds: filter?['level','spectrum']:['level'], hear,
+    moving: word=>!!word, reset(){ peaks=last=spectrum=null; trail.length=0; } };
 }
-W.S88Labs = { field, groups, board, shape, library, encode, decode };
+W.S88Labs = { field, groups, board, shape, position, library, encode, decode };
 })(window);

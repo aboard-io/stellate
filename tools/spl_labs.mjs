@@ -39,7 +39,7 @@ async function build() {
     const slug = name.toLowerCase(), type = name.toUpperCase(), key = slug+'-about';
     const {fields,paths,sources,matrix,solvers,bank} = await layout('use "'+slug+'"');
     const ids = fields.map(f=>f[0]), discrete = fields.map(f=>Array.isArray(f[3]) || f[3]==='index');
-    if (new Set(ids).size!==fields.length || fields.length!==matrix+96) throw Error(name);
+    if (new Set(ids).size!==fields.length || fields.length!==matrix+96+(solvers?1:4)) throw Error(name);
     const about = strings.match(new RegExp('^'+key+' = (.*)$','m'))[1];
     const lines = ['# Generated from libraries/labs by tools/spl_labs.mjs', '# @title '+name, '# @insert '+type,
       '# @icon fx:'+(solvers?'FILTER':'DRIVE'), '# @about '+about, 'effect '+type,
@@ -52,10 +52,11 @@ async function build() {
       } else if (scale!=='index') lines.push('  control '+id+' "'+label+'" '+scale+' '+lo+' '+hi+' "'+unit+'"');
     }
     lines.push('  main '+ids[0], '  picture '+(solvers?'filter':'curve'), '  handle '+ids[0]+' across',
-      '  handle '+ids[solvers?1:2]+' up', '  group "Path" '+ids.slice(4,9).join(' '));
+      '  handle '+ids[solvers?1:2]+' up', solvers?'  live spectrum level':'  live level', '  group "Path" '+ids.slice(4,9).join(' '));
     for (let i=9;i<sources;i+=7) lines.push('  group "Part '+(1+(i-9)/7)+'" '+ids.slice(i,i+7).join(' '));
     lines.push('  group "Movement" '+ids.slice(sources,matrix).join(' '));
-    for (let i=matrix;i<fields.length;i+=24) lines.push('  group "Routes '+(1+(i-matrix)/24)+'" '+ids.slice(i,i+24).join(' '));
+    for (let i=matrix;i<matrix+96;i+=24) lines.push('  group "Routes '+(1+(i-matrix)/24)+'" '+ids.slice(i,i+24).join(' '));
+    lines.push('  group "Routing" '+ids.slice(matrix+96).join(' '));
     for (const [title,values] of bank) lines.push('  preset "'+title+'" {'+Object.entries(values).map(([id,v])=>id+': '+v).join(', ')+'}');
     lines.push('  native "'+type+'"','end','');
     write('ui/spl/effects/'+kind+'/'+slug+'.spl', lines.join('\n'));

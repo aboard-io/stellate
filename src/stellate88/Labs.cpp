@@ -3,13 +3,13 @@
 #include "LabBlocks.h"
 #include "Filter.h"
 #include "LabFilters.h"
-#include "Shaper.h"
+#include "LabDrive.h"
 #include "Furnace.h"
 #include <array>
 
 namespace s88::lab {
 #include "LabPaths.inc"
-static_assert(std::size(Fuzzlab::defaults)==156 && std::size(Filterlab::defaults)==142);
+static_assert(std::size(Fuzzlab::defaults)==160 && std::size(Filterlab::defaults)==143);
 float start(int type,int q) {
     if (q<0 || q>=insertKnobs(type)) return 50;
     return type==INS_FILTERLAB ? Filterlab::defaults[q] : Fuzzlab::defaults[q];
@@ -23,10 +23,10 @@ int cost(int type,const float* p) {
     bool filter = type==INS_FILTERLAB;
     int matrix = filter ? Filterlab::matrix : Fuzzlab::matrix;
     int mode = choice(p[4],filter?2:4);
-    int total = 84 + 64*std::max(0,mode-1);
+    int total = (filter?124:204) + 64*std::max(0,mode-1);
     for (int k=9;k<matrix-23;k+=7) {
         int kind = choice(p[k],filter?int(std::size(Filterlab::solver))-1:28);
-        if (kind) total += filter ? (kind<=4 ? 106 : 340) : kind==12 || kind==13 ? 460 : 280;
+        if (kind) total += filter ? (kind<=4 ? 106 : 340) : (kind==12 || kind==13 || kind==16 || kind==17) ? 460 : 280;
     }
     for (int r=matrix;r<matrix+96;r+=3) if (p[r]>=.5) total+=4;
     return total;
@@ -36,19 +36,25 @@ struct Section {
     isd::Filter filter;
     float history[2*isd::XFilter::LINE]{};
     Near near[2];
+    Drive circuit[2];
+    Match alignment[5]; // blended input, other lanes, matched dry
+    bool converts() const { return (kind>=1 && kind<=13) || (kind>=15 && kind<=21); }
     Circuits analogue[2];
     double g=0, res=0, shape=0;
-    Stereo slow, hold, dc;
-    double env=0, phase=0, gain=1, bias=0, amount=0, level=1, mix=1, coefficient=0;
+    Stereo hold, dc;
+    double env=0, phase=0, gain=1, bias=0, amount=0, level=1, mix=1;
     int kind=0, band=0, counter=0;
     uint32_t dice=1;
     Section() { filter.xf.lend(history); }
     void reset() {
         filter.reset();
+        for (auto& c:circuit) c={};
+        for (auto& m:alignment) m={};
+        for (auto& n:near) n.calm();
         for (auto& a:analogue) a.reset();
-        for (auto& n:near) n.reset();
+
         env = phase = 0;
-        slow = hold = dc = {};
+        hold = dc = {};
         counter = 0;
         dice = 1;
     }
@@ -65,10 +71,9 @@ struct Section {
     }
     Stereo bend(Stereo x,double sr) {
         if (kind==22 || kind==23 || kind==24) return filtered(x);
-        slow = (slow+(x-slow)*coefficient).flush();
         const double peak=std::max(std::abs(x.l),std::abs(x.r));
         env = clean(env+(peak-env)*std::min(1.,(peak>env?150.:9.)/sr));
-        const double d = amount/48;
+        const double d = std::max(0.,amount/48);
         switch (kind) {
         case 14: case 28: { // rate hold and quantisation, with optional stepped transport
             if (--counter<=0) {
@@ -84,36 +89,50 @@ struct Section {
             phase += 55/sr;
             phase -= std::floor(phase);
             return x+Stereo{1,1}*(d*env*s88m::sin(6.283185307179586*phase));
-        case 15: x = x*(env/(env+.04)); break;
-        case 16: x = x+slow*.6; break;
-        case 17: x = x*(1/(1+env*2)); break;
-        case 18: x = blend(x,slow,.3); break;
-        case 19: x = x-slow; break;
-        case 20: x = slow*2; break;
-        case 21: x = x-slow*.4; break;
         }
-        int curve = kind<=13 ? kind-1 : kind==21 ? furnace::DIODE :
-            kind==17 || kind==16 ? furnace::VALVE : kind==15 ? furnace::HARD : furnace::TAPE;
-        if (kind==11) {
-            dice = 1664525u*dice+1013904223u;
-            x = x*(1+d*(double(dice)/2147483648.-1));
-        }
-        Stereo y{furnace::nearBend(near[0],curve,amount,bias,x.l),
-                 furnace::nearBend(near[1],curve,amount,bias,x.r)};
-        dc = (dc+(y-dc)*(31.41592654/sr)).flush();
-        y = (y-dc)*gain;
-        return kind==19 || kind==20 ? xOriginal+y*.4 : y;
+        auto one=[&](int ch,double v) {
+            if (kind>=15) return near[ch].circuit(v,[&](double sample) {
+                return circuit[ch].run(kind,sample,gain,bias,.25/sr);
+            });
+            if (kind==11) {
+                dice=1664525u*dice+1013904223u;
+                v*=1+d*(double(dice)/2147483648.-1);
+            }
+            return furnace::nearBend(near[ch],kind-1,amount,bias,v);
+        };
+        Stereo y{one(0,x.l),one(1,x.r)};
+        dc=(dc+(y-dc)*(31.41592654/sr)).flush();
+        return y-dc;
     }
-    Stereo xOriginal;
 };
 
 template<class Layout> struct Host final : fxl::Fx {
     static constexpr bool filter = std::is_same_v<Layout,Filterlab>;
     static constexpr int count = filter ? 2 : 4, sources = Layout::sources, matrix = Layout::matrix;
+    static constexpr int extra=matrix+96, size=std::size(Layout::defaults);
     Section stages[count];
-    double sr=48000, v[matrix]{}, g[3]{}, peak=0, in=1, out=1, balance=0, tone=1, corner=0;
+    Return loop;
+    Even match;
+    int channel=0;
+    bool even=false;
+    double initial=1;
+    float shift=0, shifts[256]{};
+    const float* mixOffset() const override { return shifts; }
+    bool waiting() const override { return loop.tail>0; }
+    int meters(float* m) const override {
+        // Effective front controls and the local offsets after all modulation.
+        for (int k=0;k<4;++k) m[k]=float(v[k]);
+        for (int i=0;i<count;++i) {
+            m[4+2*i]=float(v[11+7*i]);
+            m[5+2*i]=float(v[12+7*i]);
+        }
+        m[12]=float(movement.src[7]); m[13]=float(match.gain);
+        m[14]=float(channel); m[15]=filter?2:4;
+        return 16;
+    }
+    double sr=48000, v[matrix+3]{}, g[3]{}, peak=0, in=1, out=1, balance=0, tone=1, corner=0;
     int mode=0, order[count]{}, left=0;
-    float saved[matrix+96]{}, dry[2][256]{};
+    float saved[size]{}, dry[2][256]{};
     bool fresh=true, pending=false, safe=false;
     Tree wetTree, dryTree;
     Movement movement;
@@ -121,12 +140,15 @@ template<class Layout> struct Host final : fxl::Fx {
     Stereo original, wet, matched, lanes[4], pre, post;
     void prepare(double rate) override {
         sr=rate;
+        match.prepare(sr);
+        if (!filter) { loop.prepare(sr); Match::taps(); }
         for (auto& s:stages) for (auto& a:s.analogue) a.prepare(sr);
         corner = 1-s88m::exp(-6283.185307/sr);
         if (!filter) furnace::shape(furnace::GLASS,1,0,0); // initialise the shared table off audio
         reset();
     }
     void clear() {
+        loop.reset(); match.reset();
         wetTree = dryTree = {};
         pre = post = {};
         for (auto& s:stages) s.reset();
@@ -138,20 +160,27 @@ template<class Layout> struct Host final : fxl::Fx {
     void missed() override { reset(); }
     const float* lateDry(int c) const override { return dry[c]; }
     void control(const float* p,bool held) {
-        movement.tick(p+sources,sr,peak,held || peak>.025);
+        float modulators[18];
+        for (int i=0;i<18;++i) modulators[i]=fresh ? p[sources+i] : float(v[sources+i]);
+        movement.tick(modulators,sr,peak,held || peak>.025);
         peak=0;
-        double target[matrix];
+        double target[matrix+3]{};
         std::copy_n(p,matrix,target);
-        movement.route(p+matrix,target,matrix,Layout::discrete);
+        // Destination codes after Order refer to the appended continuous fields.
+        if constexpr(!filter) { target[matrix]=p[extra+1]; target[matrix+1]=p[extra+2]; }
+        shift=float(movement.route(p+matrix,target,matrix+(filter?0:2),Layout::discrete,matrix));
         const double slew=1-s88m::exp(-16/(.01*sr));
-        for (int k=0;k<matrix;++k)
-            v[k] = fresh || Layout::discrete[k] ? target[k] : v[k]+(target[k]-v[k])*slew;
+        for (int k=0;k<matrix+(filter?0:2);++k)
+            v[k] = fresh || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
         mode=choice(v[4],filter?2:4);
         balance=norm(v[6]);
         in=db((v[sources+18]-50)*.48);
         out=db((v[sources+19]-50)*.36);
         safe=v[sources+20]>=50;
-        const bool even=v[sources+21]>=50;
+        even=v[sources+21]>=50;
+        channel=choice(p[extra],4);
+        if constexpr(!filter) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
+        initial=1;
         const double follow=movement.src[7]*(v[3]-50)/50;
         if (filter) in*=db(v[2]*.24);
         else tone=db((v[1]-50)*.18);
@@ -188,19 +217,21 @@ template<class Layout> struct Host final : fxl::Fx {
                 const double weight=norm(q[4]), bite=(v[2]-50)/50;
                 s.amount=std::clamp(q[2]*.48+weight*(v[0]*.48-12+follow*12),-12.,48.);
                 s.bias=std::clamp((q[3]-50)/50+.45*bite*std::abs(bite)*weight,-1.,1.);
-                s.gain=even ? db(-std::clamp(s.amount*.94,-12.,12.)) : 1;
-                s.coefficient=1-s88m::exp(-6283.185307/sr);
+                s.gain=db(s.amount);
+                if (s.converts()) initial*=1+s.mix*(db(-s.amount*.94)-1);
                 if (s.kind>=22 && s.kind<=24)
                     s.filter.set(s.kind==23 ? isd::FILTER_HIGH : isd::FILTER_LP12,
                         std::min(.45*sr,scale(q[2],40,19200)),.3,sr,false,fresh?0:16);
             }
         }
-        if (filter && even) out/=db(v[2]*.18);
+        initial=filter ? db(-v[2]*.18) : std::clamp(initial,.251188643,3.981071706);
         fresh=false;
     }
     void input() {
         matched=original;
         wet=original*in;
+        if (channel==1 || channel==3) wet.r=0;
+        if (channel==2 || channel==4) wet.l=0;
         if constexpr(!filter) {
             pre=(pre+(wet-pre)*corner).flush();
             wet=pre+(wet-pre)*tone;
@@ -220,8 +251,14 @@ template<class Layout> struct Host final : fxl::Fx {
         Section& s=stages[order[i]];
         if (!s.kind) return;
         Stereo& x=mode==0 ? wet : lanes[mode==1 ? i%2 : s.band];
-        s.xOriginal=x;
+
         Stereo y=filter ? s.filtered(x) : s.bend(x,sr);
+        if (!filter && s.converts()) {
+            matched=s.alignment[4].run(matched);
+            if (!mode) x=s.alignment[0].run(x);
+            else for (int j=0;j<std::max(mode,2);++j)
+                lanes[j]=s.alignment[j].run(lanes[j]);
+        }
         x=blend(x,y*s.level,s.mix);
     }
     void sum() { wet=lanes[0]; for (int i=1;i<mode;++i) wet=wet+lanes[i]; }
@@ -231,6 +268,11 @@ template<class Layout> struct Host final : fxl::Fx {
             post=(post+(wet-post)*corner).flush();
             wet=post+(wet-post)*(.2+.8/tone);
         }
+        Stereo reference=matched;
+        if (channel==1 || channel==3) reference.r=0;
+        if (channel==2 || channel==4) reference.l=0;
+        if (even) wet=wet*match.run(reference,wet,sr,initial);
+        if constexpr(!filter) wet=loop.run(wet);
         wet=wet*out;
         auto limit=[&](double x) {
             x=clean(x);
@@ -238,26 +280,34 @@ template<class Layout> struct Host final : fxl::Fx {
             return std::copysign(.8+.2*s88m::tanh(5*(std::abs(x)-.8)),x);
         };
         wet={limit(wet.l),limit(wet.r)};
+        if (channel==1 || channel==3) wet.r=matched.r;
+        if (channel==2 || channel==4) wet.l=matched.l;
+        if (channel>=3) {
+            auto decode=[](Stereo x) -> Stereo { return {x.l+x.r,x.l-x.r}; };
+            wet=decode(wet); matched=decode(matched);
+        }
     }
     void process(const float* p,float* l,float* r,float* yl,float* yr,int n,const FxCtx& c) override {
         const int type=filter ? INS_FILTERLAB : INS_FUZZLAB;
         if (cost(type,p)>1536) p=fresh ? Layout::defaults : saved;
         pending=false;
-        for (int k=0;k<matrix+96;++k) {
-            if (!fresh && Layout::discrete[k] && k<matrix && saved[k]!=p[k]) pending=true;
+        for (int k=0;k<size;++k) {
+            if (!fresh && Layout::discrete[k] && (k<matrix || k>=extra) && saved[k]!=p[k]) pending=true;
         }
-        if (!pending && p!=saved) std::copy_n(p,matrix+96,saved);
+        if (!pending && p!=saved) std::copy_n(p,size,saved);
         for (int i=0;i<n;++i) {
             if (fade.advance(pending,sr)) {
                 clear();
-                std::copy_n(p,matrix+96,saved);
+                std::copy_n(p,size,saved);
                 pending=false; fresh=true; left=0;
             }
             original={l[i],r[i]};
             peak=std::max({peak,std::abs(original.l),std::abs(original.r)});
             if (!left) { control(saved,c.held); left=16; }
-            --left;
+            --left; shifts[i]=shift;
+            if (channel>=3) original={(l[i]+double(r[i]))*.5,(l[i]-double(r[i]))*.5};
             Layout::play(mode,*this);
+            original={l[i],r[i]};
             wet=blend(original,wet,fade.wet);
             matched=blend(original,matched,fade.wet);
             yl[i]=float(wet.l); yr[i]=float(wet.r);

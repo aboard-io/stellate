@@ -14,12 +14,24 @@ export def layout()
                 ["Keep the bottom", {DRIVE: 33, BITE: 50, TOUCH: 50, JOIN: 50, CUT: 33, KIND1: 11, BAND1: 33, AMOUNT1: 25, BLEND1: 65, KIND2: 79, BAND2: 33, AMOUNT2: 80, EVEN: 0, SAFE: 0}, 75],
                 ["Kit together", {KIND1: 11, KIND2: 89, AMOUNT2: 35, KIND3: 93, AMOUNT3: 35}],
                 ["Broken speaker", {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86}],
-                ["Answer the pluck", {KIND1: 36, AMOUNT1: 24, SRC1: 7, DST1: 11, DEPTH1: 66}],
+                ["Answer the pluck", {KIND1: 4, RETURN: 76, TUNE: 68.05}],
                 ["Snare wire", {JOIN: 75, KIND1: 14, BAND1: 33, AMOUNT1: 31}],
                 ["Room microphones", {JOIN: 25, KIND2: 18, AMOUNT2: 22, BALANCE: 28}],
                 ["Three guitars", {KIND1: 57, AMOUNT1: 18, KIND2: 86}],
                 ["Open combo", {KIND1: 61, AMOUNT1: 12, KIND2: 86, AMOUNT2: 82}],
                 ["Keys on old tape", {KIND1: 64, KIND2: 100, AMOUNT2: 22}],
-                ["Glass bell", {KIND1: 21, KIND2: 43, AMOUNT2: 42}]]
+                ["Glass bell", {KIND1: 21, KIND2: 43, AMOUNT2: 42}],
+                ["Soft edge", {KIND1: 4}],
+                ["Pinched gate", {KIND1: 54, AMOUNT1: 28}],
+                ["Coupled pair", {KIND1: 57, AMOUNT1: 22}],
+                ["Reactive pair", {KIND1: 75, AMOUNT1: 20}],
+                ["Bright air", {KIND1: 68, AMOUNT1: 18}],
+                ["Bass growl", {KIND1: 71, AMOUNT1: 24}],
+                ["Fold back", {KIND1: 21, AMOUNT1: 24}],
+                ["One side", {KIND1: 25, AMOUNT1: 25}],
+                ["Old converter", {KIND1: 50, AMOUNT1: 42}],
+                ["Small radio", {KIND1: 82, AMOUNT1: 30, KIND2: 18, AMOUNT2: 24, KIND3: 79, AMOUNT3: 72}],
+                ["Worn groove", {KIND1: 100, AMOUNT1: 12, KIND2: 64}],
+                ["Side warmth", {CHANNEL: 100}]]
   return F.make(front, parts, ["Series", "Parallel", "2 bands", "3 bands", "4 bands"], sounds)
 end

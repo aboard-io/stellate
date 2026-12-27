@@ -143,7 +143,7 @@ function control(ctx, k, big) {
   }
   let drawn = '';
   function show() {
-    const v = read(), reach = pick ? null : ctx.moves.reach(k, v), list = ctx.moves.routes(k), key = JSON.stringify([list.map(([r, i]) => [r.src, r.amt, i]), reach]);
+    const v = read(), reach = pick ? null : ctx.localReach?.(k,v) || ctx.moves.reach(k, v), list = ctx.moves.routes(k), key = JSON.stringify([list.map(([r, i]) => [r.src, r.amt, i]), reach]);
     sees(v); if (key === drawn) return; drawn = key;
     by.replaceChildren(...list.map(([r, i]) => h('button', { type: 'button', 'data-k': id + '.by.' + i, 'aria-label': msg('fxface-moves', { source: sourceName(r.src), name }), onclick: e => { if (!ctx.drafts) mover(e.currentTarget, i); } }, P().lfos(sourceName(r.src)))));
     if (pick) return;
@@ -153,7 +153,9 @@ function control(ctx, k, big) {
   }
   el.position = row => {
     if (pick) return;
-    const way = ctl.querySelector('.rg-way'), v = row?.[k === 'mix' ? 2 : k + 3]; let dot = way.querySelector('.ff-position');
+    const way = ctl.querySelector('.rg-way');
+    const effective = sheet.lab ? root.S88Labs.position(sheet,row,k) : undefined;
+    const v = effective ?? row?.[k === 'mix' ? 2 : k + 3]; let dot = way.querySelector('.ff-position');
     if (!Number.isFinite(v) || !way.querySelector('.ff-reach')) { dot?.remove(); return; }
     if (!dot) way.append(dot = h('s', { class: 'ff-position' }));
     dot.style.left = clamp(v, 0, 100) + '%';
@@ -241,7 +243,7 @@ function picture(ctx, small, say) {
       }
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
-    }, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
+    }, place: host.rack ? null : host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
     p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...(sheet.rows.length && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
@@ -427,7 +429,7 @@ function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;
   const add = e => { if (e && e.show) shown.push(e); return e; };
   const preset = h('button', { type: 'button', class: 'pl-b pl-q ff-preset', 'data-k': host.id + '.preset', 'aria-haspopup': 'menu', onclick: e => presets(e.currentTarget) }, h('span'), icon('down', 13));
-  const compare = sheet.lab && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
+  const compare = sheet.lab && !host.whole && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
     onclick: () => beginCompare(ctx.x()) }, msg('fxface-compare'));
   const ab = h('div', { class: 'ff-seg ff-ab', role: 'group', 'aria-label': msg('fxface-compare') }, ['a', 'b'].map(v => h('button', { type: 'button', 'data-k': host.id + '.' + v, onclick: () => flip(v) }, v.toUpperCase())));
   let listening = false, sequence = 0;
@@ -623,7 +625,7 @@ function face(host, o = {}) {
       ...(c ? [
         { label: msg('fxface-stop-comparing'), go: () => finish(true) },
         { label: msg('fxface-cancel'), go: () => finish(false) }
-      ] : [{ label: msg('fxface-compare'), go: () => beginCompare(x) }])], { label: msg('fxface-preset') });
+      ] : host.rack ? [] : [{ label: msg('fxface-compare'), go: () => beginCompare(x) }])], { label: msg('fxface-preset') });
   }
   function finish(keep) {
     const c = ctx.drafts;
@@ -689,7 +691,7 @@ const wants = () => { try { return root.localStorage.getItem(KEPT) === 'face'; }
 const keep = v => { try { root.localStorage.setItem(KEPT, v); } catch { /* (a page that may keep nothing) */ } };
 function open(host, o = {}) {
   close(); const was = doc.activeElement, x = host.get(); if (!x) return null; keep('face');
-  const inside = root.S88FxFace.inside?.();
+  const inside = !host.rack && root.S88FxFace.inside?.();
   const el = face(host, { moved: place, inside: !!inside }); el.classList.toggle('inside', !!inside); (inside || doc.querySelector('.pl') || doc.body).append(el);
   function place() { const over = o.over?.() || 0; el.style.setProperty('--foot', over + 'px'); }
   now = { el, host, kind: x.type + '.' + (x.prog ?? ''), back: was && was.dataset ? was.dataset.k : null }; place();

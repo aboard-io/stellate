@@ -48,6 +48,10 @@ for (const type of ['FILTERLAB','FUZZLAB']) {
   const y=structuredClone(x);
   y.p.splice(mat,3,1,0,65);
   assert.notDeepEqual(await render([y]),wet,'local wave');
+  const movingMix=structuredClone(x);
+  movingMix.mix=0;
+  movingMix.p.splice(mat,3,1,99,75);
+  assert.notDeepEqual(await render([movingMix]),dry,'local wave opens Mix');
   const isolated=await render([{...y,mix:0},x]); const alone=await render([{...x,mix:0},x]);
   assert.ok(isolated.every((v,i)=>v===alone[i]), 'no effect on next lab');
   const mod=held('tone',{lfo:[{rate:64,shape:0,depth:100}],mod:[{src:2,dst:'INSERT 1 P1',amt:32}]});

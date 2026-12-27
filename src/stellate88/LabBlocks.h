@@ -81,15 +81,27 @@ struct Movement {
         double t = std::clamp((ear-.015849)/(.251189-.015849),0.,1.);
         src[7] = t*t*(3-2*t);
     }
-    void route(const float* rows, double* values, int count, const bool* steps) const {
+    double depths[32]{};
+    static bool movesMix(const float* rows) {
+        for (int i=0;i<32;++i,rows+=3) if (rows[0]>=.5 && rows[1]>=98.5 && rows[1]<99.5) return true;
+        return false;
+    }
+    double route(const float* rows, double* values, int count, const bool* steps,int end=100) {
+        double mix=0, next[32]{};
+
         for (int i=0;i<32;++i,rows+=3) {
             int code = int(std::clamp(rows[0],0.f,100.f)+.5f), k = int(std::clamp(rows[1],0.f,100.f)+.5f);
             int via = code/8;
-            if (!(code%8) || via>7 || k>=count || steps[k]) continue;
+            if (!(code%8) || via>7) continue;
             double v = !via ? 1 : via<=4 ? .5+.5*src[via] : src[via];
-            values[k] += src[code%8]*v*(200*norm(rows[2])-100);
+            const double amount=src[code%8]*v*(200*norm(rows[2]+depths[i])-100);
+            if (k==99) mix+=amount*.01;
+            else if (k>=64 && k<96) next[k-64]+=amount;
+            else if (k<count && (k>=end || !steps[k])) values[k]+=amount;
         }
+        std::copy_n(next,32,depths); // feedback takes one control interval
         for (int k=0;k<count;++k) values[k] = std::clamp(values[k],0.,100.);
+        return std::clamp(mix,-1.,1.);
     }
 };
 
