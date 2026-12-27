@@ -1,0 +1,6 @@
+loop, desk: done | motions 13, idle 7, refused 0, switches 13, scrolls 1, travel 5995, no help 17 of 17
+loop, phone: done | motions 13, idle 7, refused 0, switches 13, scrolls 1, travel 3487, no help 17 of 17
+clockwork, desk: done | motions 12, idle 3, refused 0, switches 6, scrolls 1, travel 8012, no help 12 of 12
+clockwork, phone: done | motions 14, idle 4, refused 0, switches 8, scrolls 2, travel 6294, no help 13 of 13
+time, desk: done | motions 12, idle 8, refused 0, switches 14, scrolls 0, travel 6814, no help 18 of 18
+time, phone: done | motions 13, idle 8, refused 0, switches 14, scrolls 1, travel 3675, no help 18 of 18

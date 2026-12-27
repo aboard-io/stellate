@@ -10,6 +10,10 @@
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two",
       "play": ["tools/compose/chords.cjs"]
     },
+    "table": {
+      "jobs": "Lay a tape loop on the table, set a clockwork to it, get both in time with the song",
+      "play": ["tools/compose/table.cjs"]
+    },
     "patching": {
       "jobs": "Patch a voice from an empty rack; find why it is silent; make it move by itself",
       "play": ["tools/compose/patching.cjs"],
@@ -28,7 +32,6 @@
     "record": "Play a part in, keep the best take, mend its timing",
     "remix": "Take a song from one genre toward another",
     "live": "Play a set live from clips and a controller",
-    "table": "Lay a tape loop on the table, set a clockwork to it, get it in time",
     "learning": "Do a first lesson knowing nothing, then use it in a song of one's own",
     "first": "Open the app for the first time and have eight bars playing"
   }
