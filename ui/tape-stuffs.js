@@ -36,7 +36,7 @@ const OF = {
  cork: { number: 63, is: 'cork', colour: [0.43, 0.265, 0.135], density: 180, along: 0.02, across: 0.013, loss: 0.15, slope: 0, hard: 1, wet: 0.9, swell: 1, stiffens: 1.7, ruin: 'dents' },
  gut: { number: 64, is: 'plain', colour: [0.62, 0.45, 0.225], density: 1320, along: 6, across: 2, loss: 0.024, slope: 0.1, hard: 60, wet: 0.4, swell: 20, stiffens: 1.5, ruin: 'tears' },
  nylon: { number: 65, is: 'plain', colour: [0.7, 0.71, 0.7], density: 1070, along: 5.5, across: 2, loss: 0.02, slope: 0, hard: 100, wet: 0.7, swell: 3, stiffens: 1.5, ruin: 'tears' },
- polyester: { number: 66, is: 'skin', colour: [0.8, 0.8, 0.775], density: 1390, along: 4.3, across: 4.3, loss: 0.015, slope: 0.1, hard: 120, wet: 1, swell: 0.1, stiffens: 1.5, ruin: 'dents tears' },
+ polyester: { number: 66, is: 'skin', colour: [0.56, 0.555, 0.52], density: 1390, along: 4.3, across: 4.3, loss: 0.015, slope: 0.1, hard: 120, wet: 1, swell: 0.1, stiffens: 1.5, ruin: 'dents tears' },
  calfskin: { number: 67, is: 'skin', colour: [0.7, 0.575, 0.385], density: 1200, along: 3, across: 3, loss: 0.04, slope: 0.1, hard: 40, wet: 0.3, swell: 20, stiffens: 1.5, ruin: 'tears' },
  rubber: { number: 68, is: 'plain', colour: [0.045, 0.043, 0.043], density: 1100, along: 0.005, across: 0.005, loss: 0.1, slope: 0.1, hard: 3, wet: 1, swell: 0, stiffens: 1.6, ruin: 'wears' },
  celluloid: { number: 69, is: 'plain', colour: [0.24, 0.085, 0.022], density: 1380, along: 2.1, across: 2.1, loss: 0.03, slope: 0, hard: 100, wet: 1, swell: 1, stiffens: 1.5, ruin: 'cracks' },
@@ -83,7 +83,7 @@ const DRAWN = [
  [[8, 0.92, 0, 0], [0.3023, 0.2075, 0.1852, 0.13], [0, 0.2, 0, 0.12], [0.75, 0, 0, 0.2]], // cork
  [[9, 0.45, 0, 0], [0.6774, 0.5778, 0.4889, 0.1], [0.3, 0.28, 0.35, 0], [0.4, 0, 0, 0]], // gut
  [[9, 0.3, 0, 0], [0.8571, 0.8732, 0.8857, 0.3], [0.5, 0.12, 0.55, 0], [0.05, 0, 0, 0]], // nylon
- [[10, 0.55, 0, 0], [0.925, 0.925, 0.929, 0.03], [0.35, 0.32, 0.55, 0.1], [0.12, 0, 0, 0]], // polyester
+ [[10, 0.55, 0, 0], [0.8929, 0.9009, 0.9135, 0.03], [0.35, 0.32, 0.55, 0.1], [0.12, 0, 0, 0]], // polyester
  [[10, 0.62, 0, 0], [0.6571, 0.5478, 0.4286, 2.4], [0.2, 0.38, 0.75, 0.25], [0.75, 0, 0, 0]], // calfskin
  [[9, 0.82, 0, 0], [0.8, 0.814, 0.814, 0.2], [0, 0.2, 0, 0.45], [0.2, 0, 0, 0]], // rubber
  [[9, 0.3, 0, 0], [0.125, 0.1176, 0.2727, 0.55], [0.8, 0.07, 0.4, 0], [1, 0, 0, 0]], // celluloid

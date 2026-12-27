@@ -88,7 +88,7 @@
    "density": 1320, "along": 6, "across": 2, "loss": 0.024, "slope": 0.1, "hard": 60, "wet": 0.4, "swell": 20, "ruin": "tears", "from": { "woodhouse": "density along", "gut": "wet", "estimated": "across loss slope hard swell" } },
   "nylon": { "is": "plain", "colour": [0.70, 0.71, 0.70], "dark": [0.60, 0.62, 0.62], "rough": 0.30, "coat": 0.5, "coatRough": 0.12, "through": 0.55, "grain": 0.3, "mark": 0.05,
    "density": 1070, "along": 5.5, "across": 2, "loss": 0.02, "slope": 0, "hard": 100, "wet": 0.7, "swell": 3, "ruin": "tears", "from": { "woodhouse": "density along", "ashby": "across hard wet swell", "estimated": "loss slope" } },
-  "polyester": { "is": "skin", "colour": [0.80, 0.80, 0.775], "dark": [0.74, 0.74, 0.72], "rough": 0.55, "coat": 0.35, "coatRough": 0.32, "through": 0.55, "sheen": 0.1, "grain": 0.03, "mark": 0.12,
+  "polyester": { "is": "skin", "colour": [0.56, 0.555, 0.52], "dark": [0.50, 0.50, 0.475], "rough": 0.55, "coat": 0.35, "coatRough": 0.32, "through": 0.55, "sheen": 0.1, "grain": 0.03, "mark": 0.12,
    "density": 1390, "along": 4.3, "across": 4.3, "loss": 0.015, "slope": 0.1, "hard": 120, "wet": 1, "swell": 0.1, "ruin": "dents tears", "from": { "film": "density along across", "ashby": "hard wet swell", "estimated": "loss slope" } },
   "calfskin": { "is": "skin", "colour": [0.70, 0.575, 0.385], "dark": [0.46, 0.315, 0.165], "rough": 0.62, "coat": 0.20, "coatRough": 0.38, "through": 0.75, "sheen": 0.25, "grain": 2.4, "mark": 0.75,
    "density": 1200, "along": 3, "across": 3, "loss": 0.04, "slope": 0.1, "hard": 40, "wet": 0.3, "swell": 20, "ruin": "tears", "from": { "estimated": "density along across loss slope hard wet swell" } },
