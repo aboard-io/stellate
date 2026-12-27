@@ -5,8 +5,8 @@
 (function (root) {
 'use strict';
 const { fold, clamp, TAU, define } = root.S88Pictured, msg = (id, o) => root.S88L10n.t(id, o);
-const HUE = ['#ff8f6b', '#f2c14e', '#9fd06a'], PALE = '#f7ecf2', HOW = ['mod', 'fold', 'ring', 'gate'], JOIN = ['12', '23', '31'], GLYPH = ['M-7,0C-5,-7 -2,-7 0,0S5,7 7,0', 'M-7,4L-3,-5L0,4L3,-5L7,4', 'M-5,-5L5,5M5,-5L-5,5', 'M-6,5V-5H6V5M-6,0H6'], PLACE = [.24, .41, .59, .76];
-const corners = s => (s.small ? [[195, 116], [318, 326], [72, 326]] : [[495, 112], [752, 384], [238, 384]]), middle = s => { const c = corners(s); return [(c[0][0] + c[1][0] + c[2][0]) / 3, (c[0][1] + c[1][1] + c[2][1]) / 3 + (s.small ? -6 : 0)]; };
+const HUE = ['#ff8f6b', '#f2c14e', '#9fd06a'], PALE = '#f7ecf2', HOW = ['mod', 'fold', 'ring', 'gate'], JOIN = ['12', '23', '31'], GLYPH = ['M-7,0C-5,-7 -2,-7 0,0S5,7 7,0', 'M-7,4L-3,-5L0,4L3,-5L7,4', 'M-5,-5L5,5M5,-5L-5,5', 'M-6,5V-5H6V5M-6,0H6'], PLACE = [.23, .41, .59, .77];
+const corners = s => (s.small ? [[190, 72], [334, 386], [46, 386]] : [[350, 104], [606, 462], [94, 462]]), middle = s => { const c = corners(s); return [(c[0][0] + c[1][0] + c[2][0]) / 3, (c[0][1] + c[1][1] + c[2][1]) / 3 + (s.small ? -6 : 0)]; };
 const JUST = [1, 16 / 15, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 7 / 5, 3 / 2, 8 / 5, 5 / 3, 7 / 4, 15 / 8], ratio = (s, i) => { if (Math.round(s.v.play) === 0) return 1; const st = s.v['step' + (i + 1)]; if (s.v.just < .5) return 2 ** (st / 12); const n = Math.round(st), o = Math.floor(n / 12); return 2 ** o * JUST[n - 12 * o] * 2 ** ((st - n) / 12); };
 /** how strong what goes into voice I is now, as SPIN has it */
 const strength = (s, i) => { const v = s.v, d = v.spin, at = s.seen.around == null ? .25 : s.seen.around; return 2 * v.round * (1 - d + d * (.5 + .5 * Math.sin(TAU * (at - (i + 2) / 3 + .25))) * (1 + .5 * d)); };
@@ -30,8 +30,9 @@ function draw(g, s) {
     for (let n = 0; n < N; ++n) { const t = n / N, one = tt => { const x = Math.sin(TAU * r * tt), sn = Math.sin(TAU * tt + md * x); let w = fold(clamp(G * (1 + bd * (.5 + 1.5 * x)), -12, 12) * sn + off); w *= (1 - rg) + rg * 1.414 * x; const lid = Math.max(0, x); return w * ((1 - op) + op * 1.6 * lid * (2 - lid)); }; let w = one(t); if (t > .88) { const f = (t - .88) / .12; w = w * (1 - f) + one(t - 1) * f; } y.push(w); top = Math.max(top, Math.abs(w)); } // (closed on itself: the end leans over to the beginning)
     const size = big * (.5 + .5 * v['level' + (i + 1)]) * (gates[i] == null ? .92 : .62 + .5 * light), spin = s.still ? 0 : s.t * (.35 + .1 * i) * (i === 1 ? -1 : 1), path = k => { g.beginPath(); for (let n = 0; n <= N; ++n) { const a = TAU * n / N + spin - Math.PI / 2, q = size * k * (.7 + .3 * y[n % N] / top); if (n) g.lineTo(c[i][0] + q * Math.cos(a), c[i][1] + q * Math.sin(a)); else g.moveTo(c[i][0] + q * Math.cos(a), c[i][1] + q * Math.sin(a)); } g.closePath(); };
     path(1); g.fillStyle = HUE[i]; g.globalAlpha = (.14 + .5 * (gates[i] == null ? .25 : light)) * (.25 + .75 * v['level' + (i + 1)]); g.fill(); g.globalAlpha = 1; g.lineWidth = 2.5; g.strokeStyle = HUE[i]; g.stroke();
-    const st = v['step' + (i + 1)], t = play === 0 ? '' : (st > 0 ? '+' : st < 0 ? '−' : '') + (Math.round(Math.abs(st) * 10) / 10); g.fillStyle = PALE; g.font = (s.small ? 13 : 15) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(t, c[i][0] + (i === 0 ? big * 1.02 + 14 : i === 1 ? big * .95 + 8 : -big * .95 - 8), c[i][1] + (i === 0 ? 4 : -big * .5)); }
-  if (!s.small) { g.textAlign = 'left'; g.font = '13px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(247,236,242,.85)'; msg('rack-round-strings').split('|').forEach((t, i) => { g.fillText(t, 48, 92 + 25 * i); }); g.strokeStyle = 'rgba(247,236,242,.85)'; g.lineWidth = 1.6; GLYPH.forEach((d, i) => { g.save(); g.translate(30, 88 + 25 * i); g.stroke(new root.Path2D(d)); g.restore(); }); }
+    const st = v['step' + (i + 1)], t = play === 0 ? '' : (st > 0 ? '+' : st < 0 ? '−' : '') + (Math.round(Math.abs(st) * 10) / 10); g.fillStyle = PALE; g.font = '600 15px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(t, c[i][0] + (i ? 0 : big + 24), c[i][1] + (i ? big + 22 : 4)); }
+  // the four strings by name: a word each
+  g.textAlign = 'left'; g.font = '14px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(247,236,242,.9)'; g.strokeStyle = PALE; g.lineWidth = 1.6; msg('rack-round-strings').split('|').forEach((t, i) => { const y = (s.small ? 22 : 34) + 24 * i, x = s.small ? 20 : 32; g.fillText(t, x + 17, y + 5); g.save(); g.translate(x, y); g.stroke(new root.Path2D(GLYPH[i])); g.restore(); });
 }
 const grips = s => {
   const v = s.v, c = corners(s), m = middle(s), list = [];
@@ -40,8 +41,11 @@ const grips = s => {
   list.push({ id: 'hub', x: m[0] + (v.spin - .5) * 30, y: m[1] - (v.round - .5) * 30, keys: ['round', 'spin'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was) => ({ round: was.round + (from.y - p.y) / 110, spin: was.spin + (p.x - from.x) / 110 }) });
   return list;
 };
-define('roundelay', { title: 'Roundelay', back: '#33203a', plate: '#cdbcc9', ink: PALE, word: '#2a1a2c', cap: '#5b3355', point: '#f7ecf2',
+const [A, B, C] = HUE.map(cap => ({ cap, point: '#2a1a2c' }));
+define('roundelay', { back: '#33203a', plate: '#cdbcc9', ink: PALE, word: '#2a1a2c', cap: '#5b3355', point: PALE, tall: 500,
   eyes: ['gate1', 'gate2', 'gate3', 'around'], live: s => s.seen.gate1 != null, draw, grips, picks: { k: 'play', name: 'play', words: ['Thick', 'Chord', 'Canon'] },
-  main: [['after', 'WAIT'], ['beats', 'BEATS ROUND'], ['fold1', 'FOLD 1'], ['fold2', 'FOLD 2'], ['fold3', 'FOLD 3'], ['volume', 'VOLUME']],
-  more: [['PITCH', [['step1', 'STEP 1'], ['step2', 'STEP 2'], ['step3', 'STEP 3'], ['tune', 'TUNE'], ['spread', 'SPREAD']]], ['LOUDNESS', [['level1', 'LEVEL 1'], ['level2', 'LEVEL 2'], ['level3', 'LEVEL 3'], ['wide', 'WIDE'], ['touch', 'TOUCH']]], ['ALL ROUND', [['round', 'ROUND'], ['spin', 'SPIN']]], ['WAVE', [['symmetry', 'SYMMETRY'], ['just', 'JUST']]], ['THE GATES', [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE']]]] });
+  groups: { pitch: ['PITCH', [['step1', 'STEP 1', A], ['step2', 'STEP 2', B], ['step3', 'STEP 3', C], ['tune', 'TUNE'], ['spread', 'SPREAD'], ['just', 'JUST']]], fold: ['WAVE', [['fold1', 'FOLD 1', A], ['fold2', 'FOLD 2', B], ['fold3', 'FOLD 3', C], ['symmetry', 'SYMMETRY']]],
+    loud: ['LOUDNESS', [['level1', 'LEVEL 1', A], ['level2', 'LEVEL 2', B], ['level3', 'LEVEL 3', C], ['wide', 'WIDE'], ['volume', 'VOLUME']]], round: ['ROUND', [['round', 'ROUND'], ['spin', 'SPIN'], ['beats', 'BEATS'], ['after', 'WAIT']]],
+    gates: ['GATES', [['attack', 'ATTACK'], ['decay', 'DECAY'], ['sustain', 'SUSTAIN'], ['release', 'RELEASE'], ['touch', 'TOUCH']]] },
+  desk: ['pitch', 'fold', 'loud', 'round', 'gates'], order: ['pitch fold loud round gates'] });
 })(typeof window !== 'undefined' ? window : globalThis);

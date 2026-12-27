@@ -36,7 +36,7 @@ test('out of tune by as much as is said; a string that is gone leaves less; with
   const go = async worn => { const e = await start(piano({ worn }), { note: 72 }); return { b: e.render(1.4), e }; }, whole = await go([]), flat = await go([['tune', 72, -200]]), one = await go([['string', 72, 2]]), none = await go([['string', 72, 3]]);
   const at = (q, c) => much(q.b, hz(72) * 2 ** (c / 1200), 0.2); assert(at(whole, 0) > 5 * at(whole, -200)); let best = 0, m = 0; for (let c = -260; c <= 40; c += 5) { const v = at(flat, c); if (v > m) { m = v; best = c; } } assert(best < -130 && best > -220, 'it is ' + best + ' cents flat');
   const a = level(whole.b, 0.2, 1), b = level(one.b, 0.2, 1), c = level(none.b, 0.5, 1.2); assert(b < a + 3 && b > a - 16, `${a} dB, with one string ${b}`); assert(c < a - 30, `${a} dB, with none ${c}`); assert(peak(none.b) > 2e-3, 'its hammer still knocks');
-  assert.equal(look(one.e, 72 - LOW) & 3, 2);
+  assert.equal(look(one.e, 72 - LOW) & 3, 3, 'its first two are gone');
 });
 test('no felt is brighter; no damper rings on; a cracked board has less bass', async () => {
   const go = async (worn, note = 48) => { const e = await start(piano({ worn }), { note: null }); e.render(0.05); e.call('noteOn', 0, note, 90); const b = e.render(0.7); e.call('noteOff', 0, note); return [b, e.render(1)]; };
@@ -48,11 +48,24 @@ test('no felt is brighter; no damper rings on; a cracked board has less bass', a
 test('its roll wears it, by as much as it is told, and never when it is told not to; mended it is whole', async () => {
   const many = { length: 16, again: 1, notes: Array.from({ length: 32 }, (_, i) => [i / 2, 48 + i % 4, 0.3, 127]).flat() }, worn = async (WEAR, secs = 24) => { const e = await start(piano({ roll: many }, { WEAR }, { bars: 64 }), { note: null, bars: 64 }); for (let i = 0; i < secs; ++i) e.render(1); return [e, e.call('tabletopWorn', 0, 0, 0)]; };
   const [[, none], [e, some], [, more]] = await Promise.all([worn(0), worn(50), worn(100)]); assert.deepEqual(none, []); const sum = l => l.reduce((s, v, i) => s + (i % 3 === 2 ? Math.abs(v) : 0), 0); assert(sum(some) > 0 && sum(more) > 2 * sum(some), `${sum(some)} ${sum(more)}`);
-  change(e, piano({ roll: many, mends: 1 }, { WEAR: 0 }, { bars: 64 })); e.render(0.05); assert.deepEqual(e.call('tabletopWorn', 0, 0, 0), [], 'one press');
+  change(e, piano({ roll: many, mends: 1 }, { WEAR: 0 }, { bars: 64 })); e.render(0.05); assert(sum(e.call('tabletopWorn', 0, 0, 0)) < 1, 'one press: ' + e.call('tabletopWorn', 0, 0, 0)); // (its dial is still on its way down)
 });
 test('what is said of it and what it says are one list', async () => {
   const worn = [['string', 60, 2], ['tune', 61, -40], ['fray', 62, 50], ['felt', 63, 80], ['damper', 64, 1], ['hammer', 65, 1], ['crack', 0, 40], ['leg', 1, 100]], e = await start(piano({ worn }), { note: null }); e.render(0.05); const l = e.call('tabletopWorn', 0, 0, 0), back = [];
   for (let i = 0; i < l.length; i += 3) back.push([T.WORN[l[i]], l[i + 1], l[i + 2]]); const is = x => JSON.stringify([...x].sort()); assert.equal(is(back), is(worn)); assert.equal(told(e)[2], 2); assert.equal(told(e)[3], 1);
+});
+
+test('written down and read again it is the same piano: which strings went, what each is tuned to, and never too much of it for what holds it up', async () => {
+  const some = (i, n) => (i * 7919 + n * 104729) % 1000 / 1000, worn = [['crack', 0, 63.4], ['leg', 0, 41], ['leg', 2, 100]];
+  for (let k = LOW; k < LOW + KEYS; ++k) { const n = k < 29 ? 1 : k < 34 ? 2 : 3, mask = Math.floor(some(k, 1) * 7) & (2 ** n - 1); if (mask) worn.push(['string', k, [0, 1, 10, 2, 12, 13, 14, 3][mask]]); for (let s = 0; s < n; ++s) if (!(mask >> s & 1)) worn.push(['tune' + (s + 1), k, -5 - Math.floor(some(k, 3 + s) * 400)]); worn.push(['fray', k, Math.floor(some(k, 7) * 90) + 1], ['felt', k, Math.floor(some(k, 8) * 99) + 1], ['damper', k, 1], ['hammer', k, 1], ['wire', k, 1 + Math.floor(some(k, 9) * 250)]); }
+  const say = e => { const l = e.call('tabletopWorn', 0, 0, 0), out = []; for (let i = 0; i < l.length; i += 3) out.push([T.WORN[l[i]], l[i + 1], Math.round(l[i + 2] * 10) / 10]); return out; };
+  const s = piano({ worn }), a = await start(s, { note: null }); a.render(0.05); const one = say(a); assert(one.length > 600, one.length + ' things to say'); assert.deepEqual(one.slice(0, 3), [['crack', 0, 63.4], ['leg', 0, 41], ['leg', 2, 100]]);
+  const b = await start(piano({ worn: one }), { note: null }); b.render(0.05); assert.deepEqual(say(b), one); const more = e => Array.from(e.status().tabletop.more.slice(1 + BASE)); assert.deepEqual(more(b), more(a)); assert.deepEqual([...T.asWorn(piano({ worn: one }).things[0]).more.slice(BASE)], more(a));
+  const each = s.things[0].worn.filter(q => q[0] !== 'tune1' && q[0] !== 'tune2' && q[0] !== 'tune3' && q[0] !== 'string'), is = x => JSON.stringify([...x].sort()); assert.equal(is(one.filter(q => !q[0].startsWith('tune') && q[0] !== 'string')), is(each));
+});
+test('one string of three out of tune stays the one it was', async () => {
+  const go = async worn => { const e = await start(piano({ worn }), { note: 60 }), b = e.render(1.2), l = e.call('tabletopWorn', 0, 0, 0), again = []; for (let i = 0; i < l.length; i += 3) again.push([T.WORN[l[i]], l[i + 1], l[i + 2]]); return [b, again]; };
+  const [a, said] = await go([['tune2', 60, -70], ['string', 60, 12]]), [b] = await go(said), [c] = await go([['tune', 60, -70], ['string', 60, 1]]); assert.deepEqual(said, [['string', 60, 12], ['tune2', 60, -70]]); same(a, b); assert(Math.abs(level(a, 0.6, 1.1) - level(c, 0.6, 1.1)) > 0.2 || peak({ L: a.L.map((v, i) => v - c.L[i]), R: a.R }) > 1e-3, 'and it is another than one that is only as far out all told');
 });
 
 test('the page draws a worn piano as the engine would tell it, before anything has sounded', async () => {

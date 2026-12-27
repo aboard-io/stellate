@@ -5,7 +5,7 @@
 (function (W) {
 'use strict';
 const down = new Set(); // the fingers on the glass, by pointer
-/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any } | null} */
+/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any, ripe?: { x: number, y: number, go: () => void } | null } | null} */
 let now = null;
 let several = false, clearing = 0;
 const free = new Set();
@@ -43,6 +43,15 @@ function cancel() {
   was.cancel?.();
 }
 
+// A finger that has hold of something and rests may be about to drag it, or may want its menu. Only what it does next says which: when
+// it goes on, it drags. When it goes up where it was, what it held is as it was, and GO is called. False: nothing is held that a drag would change
+const STILL = 8; // px
+function ripen(/** @type {{ clientX: number, clientY: number }} */ e, /** @type {() => void} */ go) {
+  if (!now || !W.S88Plain.dragging) return false;
+  now.ripe = { x: e.clientX, y: e.clientY, go };
+  return true;
+}
+
 // (heard on the window, since what was pressed may be drawn again meanwhile)
 const ON = { capture: true };
 // A finger waiting to claim a control (over) must not start a new hold after cancellation.
@@ -64,9 +73,17 @@ W.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
   W.clearTimeout(clearing);
   abandon();
 }, ON);
-W.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => { if (now && e.pointerId === now.id) now.move?.(e); }, ON);
+W.addEventListener('pointermove', (/** @type {PointerEvent} */ e) => {
+  if (!now || e.pointerId !== now.id) return;
+  if (now.ripe && Math.hypot(e.clientX - now.ripe.x, e.clientY - now.ripe.y) > STILL) now.ripe = null;
+  now.move?.(e);
+}, ON);
 for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/** @type {PointerEvent} */ e) => {
-  if (now && e.pointerId === now.id) { if (kind === 'pointerup') finish(e); else cancel(); }
+  if (now && e.pointerId === now.id) {
+    const go = kind === 'pointerup' && now.ripe?.go;
+    if (kind === 'pointerup' && !go) finish(e); else cancel();
+    if (go) go();
+  }
   if (!down.delete(e.pointerId) || down.size) return;
   // (the last of several fingers is no press either: all that hear it go up are told so first)
   W.clearTimeout(clearing);
@@ -151,6 +168,13 @@ const LONG = 500; // ms: a finger that rests so long asks for the menu, as the r
 function rests(el, go) {
   let timer = 0, x = 0, y = 0, last = -1e9;
   const forget = () => { W.clearTimeout(timer); timer = 0; }, ask = () => { forget(); if (performance.now() - last < 700) return; last = performance.now(); if (now) cancel(); go(); };
+  const menu = () => {
+    const eat = (/** @type {Event} */ ev) => { ev.preventDefault(); ev.stopPropagation(); };
+    W.addEventListener('click', eat, ON);
+    const off = () => { free.delete(off); W.setTimeout(() => W.removeEventListener('click', eat, ON), 60); };
+    free.add(off);
+    ask();
+  };
   el.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; e.preventDefault(); ask(); });
   el.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || !e.isPrimary) return;
@@ -158,11 +182,7 @@ function rests(el, go) {
     forget();
     timer = W.setTimeout(() => {
       if (several || down.size > 1 || !el.isConnected) return;
-      const eat = (/** @type {Event} */ ev) => { ev.preventDefault(); ev.stopPropagation(); };
-      W.addEventListener('click', eat, ON);
-      const off = () => { free.delete(off); W.setTimeout(() => W.removeEventListener('click', eat, ON), 60); };
-      free.add(off);
-      ask();
+      if (!ripen(e, menu)) menu();
     }, LONG);
   });
   el.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x, e.clientY - y) > SURE) forget(); });
@@ -171,7 +191,7 @@ function rests(el, go) {
 
 W.S88Hold = {
   over, rests,
-  start, finish, cancel,
+  start, finish, cancel, ripen,
   /** more fingers than one are down, or were until just now */
   get several() { return several || down.size > 1; },
   get held() { return !!now; },

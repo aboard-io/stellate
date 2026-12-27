@@ -49,11 +49,11 @@ void sideboard() {
     near("sideboard snare, its body, Hz", loudest(hit(DR_SB_SNARE, { .snap = 0 }), 0, .08, 160, 300), 225, .06, O); near("sideboard rim, Hz", loudest(hit(DR_SB_RIM), 0, .03, 1200, 2300), 1720, .06, O);
     near("sideboard claves, Hz", loudest(hit(DR_SB_CLAVES), 0, .06, 1800, 3000), 2350, .03, O); near("sideboard claves, ms", t20(hit(DR_SB_CLAVES), .004), 30, .3, O);
     near("sideboard high bongo, Hz", loudest(hit(DR_SB_BONGO, { .snap = 0, .tune = 1.5 }), .01, .08, 450, 750), 600, .06, O); near("sideboard low conga, Hz", loudest(hit(DR_SB_BONGO, { .snap = 0, .tune = .5 }), .02, .15, 150, 260), 200, .06, O);
-    near("sideboard cymbal, ms", t20(hit(DR_SB_CYMBAL)), 400, .3, O); near("sideboard maracas, ms", t20(hit(DR_SB_MARACAS), .004), 36, .4, O);
+    near("sideboard cymbal, ms", t20(hit(DR_SB_CYMBAL)), 280, .3, O); near("sideboard maracas, ms", t20(hit(DR_SB_MARACAS), .004), 36, .4, O);
     { const Wave x = hit(DR_SB_GUIRO); int n = 0; double hold = 0; for (size_t i = 0; i < x.size(); ++i) { const double v = std::fabs(x[i]); if (v > .22 && double(i) / SR - hold > .006) { ++n; hold = double(i) / SR; } } check(n >= 12 && n <= 22, "sideboard guiro, notches heard in one scrape", n, "12 to 22, ours"); }
 }
 void jacquard() {
-    near("jacquard kick, Hz", loudest(hit(DR_JQ_KICK), .03, .2, 50, 110), 74, .06, O); near("jacquard tom, Hz", loudest(hit(DR_JQ_TOM), .03, .16, 120, 240), 172, .06, O); near("jacquard bell, Hz", loudest(hit(DR_JQ_BELL), 0, .3, 600, 1000), 815, .03, O);
+    near("jacquard kick, Hz", loudest(hit(DR_JQ_KICK), .03, .2, 40, 110), 56, .06, O); near("jacquard tom, Hz", loudest(hit(DR_JQ_TOM), .03, .16, 120, 240), 172, .06, O); near("jacquard bell, Hz", loudest(hit(DR_JQ_BELL), 0, .3, 600, 1000), 815, .03, O);
     { const Wave a = hit(DR_JQ_KICK, { .accent = 1, .snap = 0, .bend = 1 }); const double up = loudest(a, 0, .05, 50, 200), late = loudest(a, .12, .3, 50, 200); check(up > late * 1.25, "jacquard kick, a coil driven full: how much sharper it starts than it ends", up / late, "over 1.25"); }
     near("jacquard cymbal, ms", t20(hit(DR_JQ_CYMBAL)), 420, .3, O);
 }

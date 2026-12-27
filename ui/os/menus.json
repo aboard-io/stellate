@@ -187,6 +187,7 @@
 "insert.prog": "Track > Effect > Prog",
 "insert.gate": "Track > Effect > Gate step",
 "insert.fir": "Track > Effect > FIR",
+"insert.row": "Track > Effect > Lane of steps",
 "track.send": "Track > Send",
 "track.pan": "Track > Level > Place",
 "track.eq": "Track > Tone",

@@ -89,12 +89,12 @@ Table: The menu of effects
 | **Space** | Reverbs, such as **Hall 16**, **Plate** and **Spring**. |
 | **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
 | **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
-| **Rhythm** | Effects that cut a sound up in time, such as **Trance gate** and **Chopper**. |
+| **Rhythm** | Effects that cut a sound up in time, such as **Trance gate**, **Chopper**, **Sawmill** and **Camshaft**. |
 | **Filter** | EQs and filters, such as **Surgical EQ**, **Filter** and **Wah**. |
 | **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
 | **Drive** | Distortions, such as **Drive**, **Furnace** and **Amp**. |
 | **Wear** | The sound of old equipment, such as **Tape**, **Crusher** and **Vinyl**. |
-| **Dynamics** | Effects that change the loudness, such as **Compressor** and **Noise gate**. |
+| **Dynamics** | Effects that change the loudness, such as **Compressor**, **Mortar** and **Noise gate**. |
 
 To find an effect in the menu, type a part of its name, or what it does, such as `reverb`. The effect circuits of the Library are found in this way too. The arrow keys go from one effect to the next, and Return adds one.
 
@@ -144,6 +144,7 @@ Table: Where to start
 | Put a part further away | **Room**, **Hall**, **Plate** |
 | Fill the gaps between notes | **Echo**, **Ping-pong** |
 | Give a held chord a rhythm | **Trance gate**, **Tremolo** |
+| Repeat a piece of a bar, or play its slices in a new order | **Sawmill** |
 | Remove noise between notes | **Noise gate** |
 | Lower a part when another plays | **Compressor** with [a side chain](mixing.md#lowering-one-track-when-another-plays) |
 | Make a part sound like an amplifier | **Amp** |

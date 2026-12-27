@@ -1255,6 +1255,7 @@ window.S88App.splFiles = {
     "amp-tremolo",
     "autopan",
     "band-shuffle",
+    "camshaft",
     "chaos-vocoder",
     "chopper",
     "compressor",
@@ -1286,6 +1287,7 @@ window.S88App.splFiles = {
     "machine-echo",
     "magnetic-tape",
     "mid-side",
+    "mortar",
     "noise-gate",
     "one-cell",
     "ota-filter",
@@ -1312,6 +1314,7 @@ window.S88App.splFiles = {
     "plucked-string",
     "pump",
     "ring-mod",
+    "sawmill",
     "smoother",
     "sponsor-duck",
     "stiff-string",
@@ -3161,6 +3164,7 @@ window.S88App.splPaths = {
   "effects/duck": "effects/dynamics/duck",
   "effects/key-swell": "effects/dynamics/key-swell",
   "effects/look-comp": "effects/dynamics/look-comp",
+  "effects/mortar": "effects/dynamics/mortar",
   "effects/noise-gate": "effects/dynamics/noise-gate",
   "effects/pump": "effects/dynamics/pump",
   "effects/smoother": "effects/dynamics/smoother",
@@ -3181,6 +3185,7 @@ window.S88App.splPaths = {
   "effects/zdf-ladder": "effects/filter/zdf-ladder",
   "effects/amp-tremolo": "effects/modulation/amp-tremolo",
   "effects/autopan": "effects/modulation/autopan",
+  "effects/camshaft": "effects/modulation/camshaft",
   "effects/chopper": "effects/modulation/chopper",
   "effects/ensemble": "effects/modulation/ensemble",
   "effects/flanger": "effects/modulation/flanger",
@@ -3189,6 +3194,7 @@ window.S88App.splPaths = {
   "effects/patch-tremolo": "effects/modulation/patch-tremolo",
   "effects/pitch-ring": "effects/modulation/pitch-ring",
   "effects/ring-mod": "effects/modulation/ring-mod",
+  "effects/sawmill": "effects/modulation/sawmill",
   "effects/trance-gate": "effects/modulation/trance-gate",
   "effects/tremolo": "effects/modulation/tremolo",
   "effects/vhs": "effects/modulation/vhs",
@@ -3826,6 +3832,12 @@ window.S88App.splMetadata = {
     "icon": "fx:COMPRESSOR",
     "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
   },
+  "effects/mortar": {
+    "title": "Mortar",
+    "insert": "MORTAR",
+    "icon": "fx:MORTAR",
+    "about": "Make a kit one thing: drive it, shape its hits, and put a low note under the kick."
+  },
   "effects/noise-gate": {
     "title": "Noise Gate",
     "insert": "NOISE GATE",
@@ -3942,6 +3954,12 @@ window.S88App.splMetadata = {
     "icon": "fx:AUTOPAN",
     "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
   },
+  "effects/camshaft": {
+    "title": "Camshaft",
+    "insert": "CAMSHAFT",
+    "icon": "fx:CAMSHAFT",
+    "about": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it."
+  },
   "effects/chopper": {
     "title": "Chopper",
     "insert": "CHOPPER",
@@ -3986,6 +4004,12 @@ window.S88App.splMetadata = {
     "insert": "RING MOD",
     "icon": "fx:RING MOD",
     "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
+  },
+  "effects/sawmill": {
+    "title": "Sawmill",
+    "insert": "SAWMILL",
+    "icon": "fx:SAWMILL",
+    "about": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order."
   },
   "effects/trance-gate": {
     "title": "Trance Gate",

@@ -6,7 +6,7 @@
 use "monos"
 
 track.select t=1
-snapper(rack("SNAPPER"), {})
+snapper(rack("SNAPPER"), {lp_peak: 0.3})
 patch.value key="gain" value=3.40
 pattern.len value=16
 note.add notes=acid(36, "0 . 0 12 . 0 . 3 0 . 7 0 . 10 12 .")

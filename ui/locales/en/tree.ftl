@@ -837,6 +837,9 @@ tree-beat = Beat
 # Track > Sound > Filter > Envelope
 tree-beats = Beats
 
+# The effect Sawmill
+tree-beats-in = Beats in
+
 # Labs > Proof
 tree-because = Because
 
@@ -1113,6 +1116,9 @@ tree-camera-key = Camera key
 # Picture > Solid
 tree-camera-tween = Camera tween
 
+# Choice for tracks.#.patch.strip.inserts.#.type
+tree-camshaft = Camshaft
+
 # Program > Script
 tree-cancel-recording = Cancel recording
 
@@ -1208,6 +1214,9 @@ tree-change-the-rule = Change the rule
 
 # Picture > Film
 tree-change-thing = Change thing
+
+# The effect Sawmill
+tree-changes = Changes
 
 # Picture
 tree-channel = Channel
@@ -1653,11 +1662,20 @@ tree-crowd = Crowd
 # Choice for Net model
 tree-crowd-piano = Crowd piano
 
+# The effect Mortar
+tree-crunch = Crunch
+
 # Track > Sound > Old converters
 tree-crush = Crush
 
 # Choice for Filter
 tree-crush-24 = Crush 24
+
+# The effect Camshaft
+tree-crush-amount = Crush amount
+
+# The effect Camshaft
+tree-crush-steps = Crush steps
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-crusher = Crusher
@@ -1721,6 +1739,9 @@ tree-cutoff = Cutoff
 
 # Track > Sound > Notes
 tree-cuts-off = Cuts off
+
+# The effect Sawmill
+tree-cuts-on = Cuts on
 
 # Picture > Clip
 tree-cycle = Cycle
@@ -1898,6 +1919,9 @@ tree-dhol = Dhol
 
 # Design
 tree-dial = Dial
+
+# The effect Sawmill
+tree-dice = Dice
 
 # Band
 tree-dice-game = Dice game
@@ -2232,11 +2256,17 @@ tree-eccentric = Eccentric
 # Picture > Master
 tree-echo = Echo
 
+# The effect Camshaft
+tree-echo-amount = Echo amount
+
 # Picture > Master
 tree-echo-mix = Echo mix
 
 # Choice for sections.#.transition.mode
 tree-echo-out = Echo out
+
+# The effect Camshaft
+tree-echo-steps = Echo steps
 
 # Choice for sections.#.transition.steps.#.op
 tree-echoout = Echoout
@@ -2457,8 +2487,11 @@ tree-fade-out = Fade out
 # Picture > Channel
 tree-fader = Fader
 
-# Choice for tracks.#.patterns.#.lanes.#.shape
+# The effect Camshaft
 tree-fall = Fall
+
+# The effect Sawmill
+tree-falls = Falls
 
 # Choice for Voice type
 tree-falsetto = Falsetto
@@ -2538,11 +2571,17 @@ tree-filter-2-resonance = Filter 2 resonance
 # Choice for tracks.#.patch.mod.#.dst
 tree-filter-2-shape = Filter 2 shape
 
+# The effect Camshaft
+tree-filter-amount = Filter amount
+
 # Choice for sections.#.transition.mode
 tree-filter-drop = Filter drop
 
 # Track > Sound > Filter
 tree-filter-shape = Filter shape
+
+# The effect Camshaft
+tree-filter-steps = Filter steps
 
 # Track > Sound > Filter
 tree-filter-type = Filter type
@@ -2564,6 +2603,9 @@ tree-find-loop = Find loop
 
 # Chords
 tree-find-the-chords = Find the chords
+
+# The effect Sawmill
+tree-find-the-hit = Find the hit
 
 # Track > Sound > From a recording
 tree-find-the-nearest-instrument = Find the nearest instrument
@@ -3093,7 +3135,7 @@ tree-garden-tool = Garden tool
 # Studios > Play
 tree-garden-weather = Garden weather
 
-# Choice for sections.#.transition.mode
+# The effect Sawmill
 tree-gate = Gate
 
 # Track > Effect
@@ -3104,6 +3146,9 @@ tree-gate-time = Gate time
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-gated = Gated
+
+# Labs > The Table
+tree-gather = Gather
 
 # Choice for layer Interp
 tree-gauss = Gauss
@@ -3411,6 +3456,9 @@ tree-hear-the-chord = Hear the chord
 # Track > Sound > From a recording
 tree-hear-the-notes = Hear the notes
 
+# The effect Sawmill
+tree-heard = Heard
+
 # Song > Theory
 tree-hearing = Hearing
 
@@ -3465,7 +3513,7 @@ tree-hiss = Hiss
 # Design > Genre
 tree-historical-score = Historical score
 
-# Song > Theory > Harmony
+# Labs > The Table
 tree-hit = Hit
 
 # Track > Pattern > Drums
@@ -3649,22 +3697,202 @@ tree-insert-1-p10 = Insert 1 P10
 tree-insert-1-p100 = Insert 1 P100
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p101 = Insert 1 P101
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p102 = Insert 1 P102
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p103 = Insert 1 P103
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p104 = Insert 1 P104
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p105 = Insert 1 P105
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p106 = Insert 1 P106
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p107 = Insert 1 P107
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p108 = Insert 1 P108
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p109 = Insert 1 P109
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p11 = Insert 1 P11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p110 = Insert 1 P110
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p111 = Insert 1 P111
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p112 = Insert 1 P112
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p113 = Insert 1 P113
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p114 = Insert 1 P114
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p115 = Insert 1 P115
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p116 = Insert 1 P116
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p117 = Insert 1 P117
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p118 = Insert 1 P118
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p119 = Insert 1 P119
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p12 = Insert 1 P12
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p120 = Insert 1 P120
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p121 = Insert 1 P121
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p122 = Insert 1 P122
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p123 = Insert 1 P123
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p124 = Insert 1 P124
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p125 = Insert 1 P125
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p126 = Insert 1 P126
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p127 = Insert 1 P127
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p128 = Insert 1 P128
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p129 = Insert 1 P129
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p13 = Insert 1 P13
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p130 = Insert 1 P130
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p131 = Insert 1 P131
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p132 = Insert 1 P132
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p133 = Insert 1 P133
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p134 = Insert 1 P134
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p135 = Insert 1 P135
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p136 = Insert 1 P136
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p137 = Insert 1 P137
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p138 = Insert 1 P138
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p139 = Insert 1 P139
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p14 = Insert 1 P14
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p140 = Insert 1 P140
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p141 = Insert 1 P141
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p142 = Insert 1 P142
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p143 = Insert 1 P143
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p144 = Insert 1 P144
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p145 = Insert 1 P145
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p146 = Insert 1 P146
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p147 = Insert 1 P147
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p148 = Insert 1 P148
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p149 = Insert 1 P149
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p15 = Insert 1 P15
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p150 = Insert 1 P150
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p151 = Insert 1 P151
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p152 = Insert 1 P152
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p153 = Insert 1 P153
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p154 = Insert 1 P154
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p155 = Insert 1 P155
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p156 = Insert 1 P156
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p157 = Insert 1 P157
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p158 = Insert 1 P158
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p159 = Insert 1 P159
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p16 = Insert 1 P16
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p160 = Insert 1 P160
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p17 = Insert 1 P17
@@ -3955,22 +4183,202 @@ tree-insert-2-p10 = Insert 2 P10
 tree-insert-2-p100 = Insert 2 P100
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p101 = Insert 2 P101
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p102 = Insert 2 P102
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p103 = Insert 2 P103
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p104 = Insert 2 P104
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p105 = Insert 2 P105
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p106 = Insert 2 P106
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p107 = Insert 2 P107
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p108 = Insert 2 P108
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p109 = Insert 2 P109
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p11 = Insert 2 P11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p110 = Insert 2 P110
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p111 = Insert 2 P111
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p112 = Insert 2 P112
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p113 = Insert 2 P113
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p114 = Insert 2 P114
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p115 = Insert 2 P115
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p116 = Insert 2 P116
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p117 = Insert 2 P117
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p118 = Insert 2 P118
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p119 = Insert 2 P119
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p12 = Insert 2 P12
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p120 = Insert 2 P120
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p121 = Insert 2 P121
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p122 = Insert 2 P122
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p123 = Insert 2 P123
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p124 = Insert 2 P124
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p125 = Insert 2 P125
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p126 = Insert 2 P126
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p127 = Insert 2 P127
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p128 = Insert 2 P128
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p129 = Insert 2 P129
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p13 = Insert 2 P13
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p130 = Insert 2 P130
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p131 = Insert 2 P131
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p132 = Insert 2 P132
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p133 = Insert 2 P133
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p134 = Insert 2 P134
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p135 = Insert 2 P135
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p136 = Insert 2 P136
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p137 = Insert 2 P137
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p138 = Insert 2 P138
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p139 = Insert 2 P139
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p14 = Insert 2 P14
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p140 = Insert 2 P140
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p141 = Insert 2 P141
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p142 = Insert 2 P142
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p143 = Insert 2 P143
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p144 = Insert 2 P144
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p145 = Insert 2 P145
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p146 = Insert 2 P146
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p147 = Insert 2 P147
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p148 = Insert 2 P148
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p149 = Insert 2 P149
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p15 = Insert 2 P15
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p150 = Insert 2 P150
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p151 = Insert 2 P151
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p152 = Insert 2 P152
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p153 = Insert 2 P153
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p154 = Insert 2 P154
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p155 = Insert 2 P155
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p156 = Insert 2 P156
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p157 = Insert 2 P157
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p158 = Insert 2 P158
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p159 = Insert 2 P159
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p16 = Insert 2 P16
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p160 = Insert 2 P160
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p17 = Insert 2 P17
@@ -4261,22 +4669,202 @@ tree-insert-3-p10 = Insert 3 P10
 tree-insert-3-p100 = Insert 3 P100
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p101 = Insert 3 P101
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p102 = Insert 3 P102
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p103 = Insert 3 P103
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p104 = Insert 3 P104
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p105 = Insert 3 P105
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p106 = Insert 3 P106
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p107 = Insert 3 P107
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p108 = Insert 3 P108
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p109 = Insert 3 P109
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p11 = Insert 3 P11
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p110 = Insert 3 P110
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p111 = Insert 3 P111
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p112 = Insert 3 P112
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p113 = Insert 3 P113
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p114 = Insert 3 P114
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p115 = Insert 3 P115
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p116 = Insert 3 P116
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p117 = Insert 3 P117
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p118 = Insert 3 P118
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p119 = Insert 3 P119
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p12 = Insert 3 P12
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p120 = Insert 3 P120
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p121 = Insert 3 P121
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p122 = Insert 3 P122
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p123 = Insert 3 P123
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p124 = Insert 3 P124
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p125 = Insert 3 P125
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p126 = Insert 3 P126
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p127 = Insert 3 P127
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p128 = Insert 3 P128
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p129 = Insert 3 P129
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p13 = Insert 3 P13
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p130 = Insert 3 P130
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p131 = Insert 3 P131
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p132 = Insert 3 P132
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p133 = Insert 3 P133
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p134 = Insert 3 P134
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p135 = Insert 3 P135
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p136 = Insert 3 P136
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p137 = Insert 3 P137
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p138 = Insert 3 P138
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p139 = Insert 3 P139
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p14 = Insert 3 P14
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p140 = Insert 3 P140
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p141 = Insert 3 P141
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p142 = Insert 3 P142
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p143 = Insert 3 P143
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p144 = Insert 3 P144
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p145 = Insert 3 P145
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p146 = Insert 3 P146
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p147 = Insert 3 P147
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p148 = Insert 3 P148
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p149 = Insert 3 P149
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p15 = Insert 3 P15
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p150 = Insert 3 P150
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p151 = Insert 3 P151
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p152 = Insert 3 P152
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p153 = Insert 3 P153
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p154 = Insert 3 P154
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p155 = Insert 3 P155
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p156 = Insert 3 P156
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p157 = Insert 3 P157
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p158 = Insert 3 P158
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p159 = Insert 3 P159
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p16 = Insert 3 P16
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p160 = Insert 3 P160
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p17 = Insert 3 P17
@@ -4911,6 +5499,9 @@ tree-last-key = Last key
 # The effect Post office
 tree-last-round = Last round
 
+# The effect Sawmill
+tree-lasts = Lasts
+
 # Choice for tracks.#.autoMode
 tree-latch = Latch
 
@@ -5025,11 +5616,20 @@ tree-let-go-of-the-theory = Let go of the theory
 # Labs > Synth book
 tree-let-the-pin-go = Let the pin go
 
+# The effect Sawmill
+tree-lets-go = Lets go
+
 # Choice for video.motion.#.shapes.#.kind
 tree-letter = Letter
 
 # Track
 tree-level = Level
+
+# The effect Camshaft
+tree-level-amount = Level amount
+
+# The effect Camshaft
+tree-level-steps = Level steps
 
 # Track > Sound
 tree-lfo = LFO
@@ -5559,7 +6159,7 @@ tree-member = Member
 # Song > Limits
 tree-memory = Memory
 
-# Labs > Purl
+# Labs > The Table
 tree-mend = Mend
 
 # The effect Moth
@@ -5741,6 +6341,9 @@ tree-morph-to-a-point = Morph to a point
 
 # Library > Wave cubes
 tree-morph-to-here = Morph to here
+
+# Choice for tracks.#.patch.strip.inserts.#.type
+tree-mortar = Mortar
 
 # Choice for labs.mishear.line.#
 tree-moss = moss
@@ -6693,6 +7296,9 @@ tree-ota-24 = Ota 24
 # Choice for tracks.#.role
 tree-other = Other
 
+# The effect Sawmill
+tree-other-sizes = Other sizes
+
 # Choice for Guitar model
 tree-oud = Oud
 
@@ -7278,11 +7884,17 @@ tree-pakhawaj = Pakhawaj
 # Design
 tree-palette = Palette
 
-# Choice for tracks.#.patch.mod.#.dst
+# The effect Camshaft
 tree-pan = Pan
+
+# The effect Camshaft
+tree-pan-amount = Pan amount
 
 # Choice for Wind model
 tree-pan-pipes = Pan pipes
+
+# The effect Camshaft
+tree-pan-steps = Pan steps
 
 # Track > Pattern > Sub
 tree-panel = Panel
@@ -7524,6 +8136,9 @@ tree-pickup = Pickup
 # Track > Sound > Microphones
 tree-pickup-shape = Pickup shape
 
+# A layer of the kind Struck
+tree-pickups = Pickups
+
 # The top of the tree
 tree-picture = Picture
 
@@ -7575,6 +8190,9 @@ tree-pipe-organ = Pipe organ
 # Track > Sound > Layer
 tree-pitch = Pitch
 
+# The effect Camshaft
+tree-pitch-amount = Pitch amount
+
 # Picture > Sing along
 tree-pitch-bars = Pitch bars
 
@@ -7595,6 +8213,9 @@ tree-pitch-ratio = Pitch ratio
 
 # Track > Free clip
 tree-pitch-semi = Pitch semi
+
+# The effect Camshaft
+tree-pitch-steps = Pitch steps
 
 # The effect Furnace
 tree-pivot = Pivot
@@ -7727,6 +8348,9 @@ tree-plays-here = Plays here
 
 # Track
 tree-plays-into = Plays into
+
+# The effect Sawmill
+tree-plays-it = Plays it
 
 # A layer of the kind Struck
 tree-plectrum = Plectrum
@@ -8313,6 +8937,9 @@ tree-repeat = Repeat
 # Track > Pattern > Chosen notes
 tree-repeat-notes = Repeat notes
 
+# The effect Sawmill
+tree-repeat-now = Repeat now
+
 # Page > Pointer
 tree-repeat-pointer-actions = Repeat pointer actions
 
@@ -8466,13 +9093,16 @@ tree-rock = Rock
 # Tape > Table > Tape
 tree-rocked = Rocked
 
+# A layer of the kind Struck
+tree-rockers = Rockers
+
 # Tape > Table
 tree-rocks = Rocks
 
 # Track
 tree-role = Role
 
-# Labs > Frogs
+# Labs > The Table
 tree-roll = Roll
 
 # Studios > Room
@@ -8486,6 +9116,12 @@ tree-roller = Roller
 
 # Studios
 tree-room = Room
+
+# The effect Camshaft
+tree-room-amount = Room amount
+
+# The effect Camshaft
+tree-room-steps = Room steps
 
 # Song > Tuning
 tree-root = Root
@@ -8652,6 +9288,9 @@ tree-saw-down = Saw down
 # Choice for Lfo.shape
 tree-saw-up = Saw up
 
+# Choice for tracks.#.patch.strip.inserts.#.type
+tree-sawmill = Sawmill
+
 # Choice for Built model
 tree-saxoflute = Saxoflute
 
@@ -8678,6 +9317,9 @@ tree-scanned = Scanned
 
 # A layer of the kind Phys
 tree-scanner = Scanner
+
+# Labs > The Table
+tree-scars = Scars
 
 # Track > Sound > Layer > Voice
 tree-scat = Scat
@@ -8729,6 +9371,9 @@ tree-sdk-components = Sdk components
 
 # Choice for Wild model
 tree-sea = Sea
+
+# The effect Sawmill
+tree-seam = Seam
 
 # A layer of the kind Wild
 tree-seats = Seats
@@ -9009,6 +9654,9 @@ tree-sibilance = Sibilance
 # Tape > Table > Thing
 tree-side = Side
 
+# The effect Sawmill
+tree-side-to-side = Side to side
+
 # Choice for Lfo.shape
 tree-sine = Sine
 
@@ -9071,6 +9719,9 @@ tree-sleigh-bells = Sleigh bells
 
 # Track > Sound > Layer > Which recording
 tree-slice = Slice
+
+# The effect Sawmill
+tree-slices = Slices
 
 # Labs > The Table
 tree-slide = Slide
@@ -9837,6 +10488,9 @@ tree-tape-echo = Tape echo
 # Track > Effect
 tree-tape-loop = Tape loop
 
+# The effect Sawmill
+tree-tape-stop = Tape stop
+
 # Arrange > Automation
 tree-target = Target
 
@@ -9845,6 +10499,9 @@ tree-tea = tea
 
 # Choice for video.motion.#.shapes.#.kind
 tree-teapot = Teapot
+
+# Labs > The Table
+tree-tear = Tear
 
 # Choice for video.channels.#.font
 tree-techno = Techno
@@ -10047,6 +10704,9 @@ tree-throat-singer = Throat singer
 # Loop
 tree-through = Through
 
+# Labs > The Table
+tree-throw = Throw
+
 # Song > File
 tree-throw-a-disk-away = Throw a disk away
 
@@ -10115,6 +10775,9 @@ tree-tin-whistle = Tin whistle
 
 # Choice for Struck model
 tree-tine = Tine
+
+# A layer of the kind Struck
+tree-tip = Tip
 
 # Picture
 tree-titles = Titles
@@ -10479,6 +11142,9 @@ tree-ukulele = Ukulele
 # Track > Weather
 tree-umbrella = Umbrella
 
+# The effect Mortar
+tree-under = Under
+
 # Song
 tree-undo = Undo
 
@@ -10524,6 +11190,9 @@ tree-unpin = Unpin
 # Design
 tree-unplug = Unplug
 
+# Labs > The Table
+tree-unroll = Unroll
+
 # Tape > Table > Head > Set
 tree-unsteady = Unsteady
 
@@ -10532,6 +11201,9 @@ tree-unstep = Unstep
 
 # Labs > The Table
 tree-untie = Untie
+
+# The effect Sawmill
+tree-until = Until
 
 # Track > Sound > Layer > Voice
 tree-unvoiced = Unvoiced

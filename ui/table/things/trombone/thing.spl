@@ -1,4 +1,4 @@
-# A trombone over a tank of water, with a hammer beside it. Its sound is in the engine
+# A trombone over a tank of water, with a hammer beside it and a wheel behind it. Its sound is in the engine
 # (src/stellate88/Brass.cpp, Deeds.h, src/stellate88/table/Trombone.h).
 # @title Trombone
 # @about A trombone that hangs bell down over a tank. Play it, pull its slide, drown it, drill it, hit it.
@@ -11,20 +11,39 @@ thing trombone v1
   knob WATER = 0
   knob HAMMER = 0
   knob SWING = 60
+  knob WHEEL = 0
   knob LOUD = 50
   native trombone
   stands 86 38 178
   weighs 220000
-  solid box 7.5 0 0 67 36 142
-  solid box 23.9 0 141 2.4 36.4 2.4
-  solid box -9.5 -7 141 7.4 15.4 36
-  solid box -11.5 0 141 12.8 3 29
-  solid box -16 0 140.8 9.4 9.4 21.2
-  solid box 0 0 141 17.6 3 36
-  solid box -4.6 -2.2 158 5.2 4.8 5.2
-  solid box 23.4 0 141 4.8 6.8 9.4
-  solid box 38.8 13 141 8.8 6 13.6
-  solid cylinder 41.6 13 0 1 146
+  solid box 7.5 0 0 67 35.6 1.8
+  solid box 7.5 17 1.8 66 0.9 140.4
+  solid box 7.5 -17.6 1.8 66 2 178
+  solid box -25 0 1.8 0.9 34 140.4
+  solid box 40 0 1.8 0.9 34 140.4
+  solid box -1.8 0 140.6 3.4 36 3.4
+  solid box -1.8 12.7 137.6 4 4.6 6
+  solid cylinder 7 0 113.6 11.6 3.6
+  solid cylinder 7 0 117.2 6.6 3.4
+  solid cylinder 7 0 120.6 4.4 6
+  solid cylinder 7 0 126.6 2.6 43
+  solid cylinder -16 0 64 1.3 78
+  solid cylinder -7 0 64 1.3 106
+  solid box -11.5 0 58.6 11.6 3.4 9
+  solid box -11.5 0 121.6 12 7 5
+  solid box -11.5 0 132.6 11.6 3.4 7
+  solid box 0 0 154 16 2.8 24
+  solid box -4.6 -2.2 157 5.2 5.4 6
+  solid box -16 0 140.6 9.4 9.4 21.4
+  solid box -14.5 -6.6 160 6 16 10.8
+  solid cylinder -11.5 -13.2 1.6 1.4 175
+  solid box -9 -6.6 148.8 6.4 14.6 2.4
+  solid box -9 -6.6 162.8 6.4 14.6 2.4
+  solid box -11.5 -6.6 122 4 14.6 4
+  solid box 18 -14 153 21 6 21
+  solid box 38.8 13 149 8.8 6 5.6
+  solid cylinder 41.6 13 0 1.1 147
+  solid box 36 -1 150 1.2 29 2
   price 2.6
   takes hole "Hole" 2 12 "mm" "Drilled through the wall of the tube. What is low gets out there."
   takes dent "Dent" 5 95 "%" "How much of the tube is pressed shut."
@@ -53,16 +72,22 @@ thing trombone v1
   mark HAMMER 80 "Off beats"
   mark HAMMER 100 "1/8"
   control SWING "Swing" linear 0 100 "%" "How hard the hammer comes down."
+  control WHEEL "Wheel" choice 0 3 "" "An eccentric with two rods: one lifts the water, the other draws the slide. The breath kicks its valve open."
+  mark WHEEL 0 "Still"
+  mark WHEEL 33.3 "4 bars"
+  mark WHEEL 66.7 "2 bars"
+  mark WHEEL 100 "1 bar"
   control LOUD "Loudness" exp 0.4 6.4 "x" "How loud the trombone is on the table."
   main WATER
-  preset "A trombone" BREATH 60 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 0
-  preset "Under water" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 60 HAMMER 0
-  preset "Played while it is hit" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 80 SWING 75
-  preset "Hit while it drowns" BREATH 78 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 72 HAMMER 60 SWING 85
-  preset "Only the mouthpiece" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 100 WATER 0 HAMMER 0
+  preset "A trombone" BREATH 60 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 0 WHEEL 0
+  preset "Under water" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 60 HAMMER 0 WHEEL 0
+  preset "Played while it is hit" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 0 HAMMER 80 SWING 75 WHEEL 0
+  preset "Hit while it drowns" BREATH 78 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 72 HAMMER 60 SWING 85 WHEEL 0
+  preset "The wheel turns" BREATH 84 LIPS 50 SLIDE 0 MUTE 0 PARTS 0 WATER 38 HAMMER 80 SWING 46 WHEEL 66.7
+  preset "Only the mouthpiece" BREATH 66 LIPS 50 SLIDE 0 MUTE 0 PARTS 100 WATER 0 HAMMER 0 WHEEL 0
   group "The player" BREATH LIPS SLIDE
   group "The horn" MUTE PARTS LOUD
-  group "What happens to it" WATER HAMMER SWING
+  group "What happens to it" WATER HAMMER SWING WHEEL
   in "What the player sings into it"
   out "The trombone"
   handle WATER up

@@ -140,6 +140,7 @@ function build(M) {
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
     fir: arr(int(-128, 127, 0), 0, 8), // (section 62: FIR ECHO's OWN taps)
+    rows: arr(str(480, ''), 0, 7), // (CAMSHAFT's lanes, a text each; none: those it starts with)
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
   // the strip EQ (14.1): 0..127 each; gains 64 flat (0 -15 dB, 127 +15 dB); the frequencies and Q on log scales through

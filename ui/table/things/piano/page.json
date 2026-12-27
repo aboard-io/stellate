@@ -32,5 +32,6 @@
     { "id": "table/harp", "why": "Strings that a wind and a tape can play." }
   ],
   "history": "Composers have laid screws, rubber and paper on piano strings since about 1940, at first to have a percussion orchestra in a room too small for one.",
-  "care": "Take the bolts out before the tuner comes."
+  "care": "Take the bolts out before the tuner comes.",
+  "near": {"at": [-116, 78, 0], "wide": 130, "high": 60, "from": -90, "down": 38, "phone": {"wide": 62}}
 }

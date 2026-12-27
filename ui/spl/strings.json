@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10109,
+ "count": 10117,
  "strings": [
   {
    "id": "001698d357",
@@ -500,13 +500,6 @@
    "text": "In a real track each part is 16 or 32 bars long, and it starts and ends with drums so that a DJ can join it to the next.",
    "at": [
     "studios/form-drop:18 keeping_piece(recap)"
-   ]
-  },
-  {
-   "id": "0215f9dd32",
-   "text": "Press Show me. Press Make this one different before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
-   "at": [
-    "tutorials/bigger:63 map:ask"
    ]
   },
   {
@@ -1751,6 +1744,13 @@
    "text": "Patch a cable from 266 UNCERTAINTY FLUCT 1 to 259 COMPLEX 1 FM CV.",
    "at": [
     "studios/west-200:74 step(ask)"
+   ]
+  },
+  {
+   "id": "07075e3924",
+   "text": "Press Show me for Keys in part 3, then Make unique. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
+   "at": [
+    "tutorials/return:71 map:ask"
    ]
   },
   {
@@ -3260,13 +3260,6 @@
    ]
   },
   {
-   "id": "0c938c150d",
-   "text": "Press Show me, then Make this one different. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
-   "at": [
-    "tutorials/drop:87 map:ask"
-   ]
-  },
-  {
    "id": "0c98ff82d1",
    "text": "Drag the TONE orb across the lattice",
    "at": [
@@ -4051,6 +4044,13 @@
    ]
   },
   {
+   "id": "0f20758834",
+   "text": "Press Back to start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
+   "at": [
+    "tutorials/drop:95 map:ask"
+   ]
+  },
+  {
    "id": "0f277463d5",
    "text": "Hold each root for 12 steps. Use the last four to lead to the next root.",
    "at": [
@@ -4563,13 +4563,6 @@
    "text": "Full",
    "at": [
     "studios/sound-rough:20 one_way(label)"
-   ]
-  },
-  {
-   "id": "10d12228b9",
-   "text": "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is in the menu of the length). Press the bass note, then Remove.",
-   "at": [
-    "tutorials/drop:51 map:ask"
    ]
   },
   {
@@ -5544,6 +5537,13 @@
    "text": "Frozen grain buffer, glistening modal bells.",
    "at": [
     "presets/recipes:97 map:about"
+   ]
+  },
+  {
+   "id": "145f39c32c",
+   "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
+   "at": [
+    "tutorials/minuet:122 map:ask"
    ]
   },
   {
@@ -6856,13 +6856,6 @@
    ]
   },
   {
-   "id": "197bc029b5",
-   "text": "Press Show me, then Make this one different. Hold the notes of the last three bars and drag them to E2, D2, then G2.",
-   "at": [
-    "tutorials/minuet:122 map:ask"
-   ]
-  },
-  {
    "id": "197e0e14dc",
    "text": "8-mode bronze partials, FM clang.",
    "at": [
@@ -8074,6 +8067,13 @@
    "text": "How long can you wait for the refrain? Every song has its own answer.",
    "at": [
     "studios/form-verse:17 making_own(recap)"
+   ]
+  },
+  {
+   "id": "1d8ef31da3",
+   "text": "Write one note per beat in bars 2 and 3. Use nearby light rows. In bar 4 play F#4 on step 37. Hold A4 on step 41 and drag it to the end.",
+   "at": [
+    "tutorials/minuet:62 map:ask"
    ]
   },
   {
@@ -9797,6 +9797,14 @@
    "max": 180
   },
   {
+   "id": "239c71df04",
+   "text": "Make a kit one thing: drive it, shape its hits, and put a low note under the kick.",
+   "at": [
+    "effects/mortar:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "23a378ebda",
    "text": "Two saws through two diode filters, each with its own knobs: a line and its answer.",
    "at": [
@@ -10013,6 +10021,13 @@
    "text": "Your waltz",
    "at": [
     "studios/chance-dice:17 counting(goal)"
+   ]
+  },
+  {
+   "id": "24416c0c1f",
+   "text": "Press Back to start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
+   "at": [
+    "tutorials/bigger:80 map:ask"
    ]
   },
   {
@@ -10792,13 +10807,6 @@
    "text": "WEST 277 DELAY",
    "at": [
     "libraries/west200-shapers:193 @module"
-   ]
-  },
-  {
-   "id": "26cab8d742",
-   "text": "Press Show me for Drums in the middle part. Press Make this one different. Press ⋯ beside the kick and choose Clear the row.",
-   "at": [
-    "tutorials/drop:60 map:ask"
    ]
   },
   {
@@ -11621,13 +11629,6 @@
    "text": "Give it its place",
    "at": [
     "studios/colour-layers:14 placing_octave(goal)"
-   ]
-  },
-  {
-   "id": "29c1688541",
-   "text": "Press Back to the start to listen for the new note. Press Play if playback is stopped.",
-   "at": [
-    "tutorials/return:79 map:ask"
    ]
   },
   {
@@ -14288,6 +14289,13 @@
    ]
   },
   {
+   "id": "323269f3af",
+   "text": "Press Back to start to listen for the new note. Press Play if playback is stopped.",
+   "at": [
+    "tutorials/return:79 map:ask"
+   ]
+  },
+  {
    "id": "323f311e53",
    "text": "Snare",
    "at": [
@@ -15019,6 +15027,13 @@
    ]
   },
   {
+   "id": "34d22fa588",
+   "text": "Press Show me. Press Make unique before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
+   "at": [
+    "tutorials/bigger:63 map:ask"
+   ]
+  },
+  {
    "id": "34da76ee9d",
    "text": "Where the fingers go",
    "at": [
@@ -15643,14 +15658,6 @@
    "text": "Reed air & chiff",
    "at": [
     "instruments/neural-reed-synth:17 control(tip)"
-   ]
-  },
-  {
-   "id": "36fd53937a",
-   "text": "Press Back to the start to listen from part 1 into part 2. Press Play if playback is stopped.",
-   "at": [
-    "tutorials/acid:129 map:ask",
-    "tutorials/rock:131 map:ask"
    ]
   },
   {
@@ -16394,6 +16401,13 @@
    "text": "THE SEVENTH",
    "at": [
     "courses/harmony:139 phase(title)"
+   ]
+  },
+  {
+   "id": "393f812c62",
+   "text": "Press Show me, then Make unique. Keep the first A1. Add A1 on 7 and 11, C2 on 15, then A1 on 19 and 23. Scroll right for G1 on 27 and 31.",
+   "at": [
+    "tutorials/drop:87 map:ask"
    ]
   },
   {
@@ -18455,13 +18469,6 @@
    "text": "Pick one held note. Does it blend into the new chord or stand out more clearly?",
    "at": [
     "studios/melody:46 tunehear(recap)"
-   ]
-  },
-  {
-   "id": "4061f028ef",
-   "text": "Press Show me for the guitar in part 1. Press Make this one different (in the menu of the length on a phone). Press each note, then Remove, or use the button below to clear them all.",
-   "at": [
-    "tutorials/rock:115 map:ask"
    ]
   },
   {
@@ -24692,6 +24699,13 @@
    ]
   },
   {
+   "id": "568782aa3c",
+   "text": "Level, filter, crush, pitch, pan and two throws, played step by step in time with the song.",
+   "at": [
+    "effects/camshaft:7 about"
+   ]
+  },
+  {
    "id": "568bbcd6ca",
    "text": "CZ-101",
    "at": [
@@ -29182,6 +29196,13 @@
    ]
   },
   {
+   "id": "6557f924b1",
+   "text": "Drive, punch, crunch, a low note under the kick, and glue, for a whole kit.",
+   "at": [
+    "effects/mortar:7 about"
+   ]
+  },
+  {
    "id": "655a808288",
    "text": "Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.",
    "at": [
@@ -29961,6 +29982,13 @@
    "text": "A recorded drum kit, close and dry.",
    "at": [
     "presets/acoustic:11 map:about"
+   ]
+  },
+  {
+   "id": "67f33d8500",
+   "text": "Press Show me for Drums in the middle part. Press Make unique. Press ⋯ beside the kick and choose Clear the row.",
+   "at": [
+    "tutorials/drop:60 map:ask"
    ]
   },
   {
@@ -30935,13 +30963,6 @@
    ]
   },
   {
-   "id": "6b0b71288a",
-   "text": "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
-   "at": [
-    "tutorials/acid:113 map:ask"
-   ]
-  },
-  {
    "id": "6b0bc689b3",
    "text": "Turnstile",
    "at": [
@@ -31718,6 +31739,14 @@
    "at": [
     "studios/words-lining:16 writing(ask)"
    ]
+  },
+  {
+   "id": "6dc41104f2",
+   "text": "Camshaft",
+   "at": [
+    "effects/camshaft:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6dc7910157",
@@ -33376,6 +33405,13 @@
    ]
   },
   {
+   "id": "731a37a577",
+   "text": "Press Show me for Bass in the middle part. Press Make unique (on a phone it is in the menu of the length). Press the bass note, then Remove.",
+   "at": [
+    "tutorials/drop:51 map:ask"
+   ]
+  },
+  {
    "id": "7328c63814",
    "text": "Borrowed the other way: a major chord to end a minor piece. European church music did it long ago, and the name for it is a Picardy third.",
    "at": [
@@ -33640,13 +33676,6 @@
    ]
   },
   {
-   "id": "741f6921c7",
-   "text": "Press Show me for the cello on Lead. On A3, drag from step 9 to the end of step 24. That’s four beats.",
-   "at": [
-    "tutorials/return:22 map:ask"
-   ]
-  },
-  {
    "id": "7427a18d6e",
    "text": "Five or six notes are enough. Tuvan singers imitate wind, water and birds with them.",
    "at": [
@@ -33833,6 +33862,13 @@
    "text": "A recorded palm-muted electric guitar with an echo.",
    "at": [
     "presets/guitar:303 map:about"
+   ]
+  },
+  {
+   "id": "74d9030b0e",
+   "text": "Press Show me for the third part, then Make unique. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
+   "at": [
+    "tutorials/drop:78 map:ask"
    ]
   },
   {
@@ -34273,6 +34309,7 @@
    "id": "766a669d64",
    "text": "Mortar",
    "at": [
+    "effects/mortar:1 @title",
     "pictures/brickwork:72 design.control label="
    ],
    "max": 16
@@ -36591,6 +36628,14 @@
    "text": "Hollow square lead with subtle pulse octave and clean vibrato for GM 81.",
    "at": [
     "presets/gm-synth:149 map:about"
+   ]
+  },
+  {
+   "id": "7e3c583f84",
+   "text": "Press Back to start to listen from part 1 into part 2. Press Play if playback is stopped.",
+   "at": [
+    "tutorials/acid:129 map:ask",
+    "tutorials/rock:131 map:ask"
    ]
   },
   {
@@ -39460,6 +39505,13 @@
    ]
   },
   {
+   "id": "88a9c09244",
+   "text": "Press Show me, then Make unique. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
+   "at": [
+    "tutorials/minuet:131 map:ask"
+   ]
+  },
+  {
    "id": "88b4950d09",
    "text": "Hold a strong word",
    "at": [
@@ -40679,13 +40731,6 @@
    ]
   },
   {
-   "id": "8c99c328c9",
-   "text": "Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
-   "at": [
-    "tutorials/return:63 map:ask"
-   ]
-  },
-  {
    "id": "8c9a2e0912",
    "text": "The track times an oscillator, or its left channel times its right",
    "at": [
@@ -41003,13 +41048,6 @@
     "libraries/studios:152 map:labels"
    ],
    "max": 14
-  },
-  {
-   "id": "8d9caf7c95",
-   "text": "Press Show me, then Make this one different. Hold the notes of the last three bars and drag them to C4, C4, then B3.",
-   "at": [
-    "tutorials/minuet:131 map:ask"
-   ]
   },
   {
    "id": "8d9ee41228",
@@ -42165,13 +42203,6 @@
     "studios/melody-bhupali:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "9180d0631a",
-   "text": "Keep the volume where it is. Press Back to the start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
-   "at": [
-    "tutorials/bigger:12 map:ask"
-   ]
   },
   {
    "id": "9183b806eb",
@@ -45248,6 +45279,13 @@
    ]
   },
   {
+   "id": "9b9a9d3f30",
+   "text": "Press Show me for the bass in part 2, then Make unique (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
+   "at": [
+    "tutorials/acid:113 map:ask"
+   ]
+  },
+  {
    "id": "9ba37bf515",
    "text": "Click the grid to write your bass motif note by note. Highlighted rows are chord tones (R = root) and scale notes.",
    "at": [
@@ -45343,13 +45381,6 @@
     "racks/bellwether-undone:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9bee91138a",
-   "text": "Write one note per beat in bars 2 and 3. Use nearby light rows. In bar 4 play F#4 on step 37. Drag A4 from step 41 to the end.",
-   "at": [
-    "tutorials/minuet:62 map:ask"
-   ]
   },
   {
    "id": "9bf58089da",
@@ -47095,13 +47126,6 @@
    ]
   },
   {
-   "id": "a200f939b9",
-   "text": "Press Back to the start. If playback is stopped, press Play. Count one, two, three with a little weight on one. Listen for the part that sounds unfinished.",
-   "at": [
-    "tutorials/minuet:139 map:ask"
-   ]
-  },
-  {
    "id": "a20795e9b0",
    "text": "A wave in the sound",
    "at": [
@@ -48755,13 +48779,6 @@
    ]
   },
   {
-   "id": "a7ebd53316",
-   "text": "Press Back to the start. If playback is stopped, press Play. Close your eyes and listen through all three parts. Notice when you start to move.",
-   "at": [
-    "tutorials/drop:95 map:ask"
-   ]
-  },
-  {
    "id": "a7f39d19b1",
    "text": "Play 2-3 on the rim. Hit two and three first, then one, the and of two, and four. Add two or more tom hits per bar.",
    "at": [
@@ -49305,6 +49322,13 @@
     "racks/walnut-chime:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a9c1b23ca1",
+   "text": "Press Show me, then Make unique (in the length menu on a phone). Hold the notes in bars 2 and 3 and drag them to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Hold G4 on step 37 and drag it to the end.",
+   "at": [
+    "tutorials/minuet:113 map:ask"
+   ]
   },
   {
    "id": "a9c1e419bb",
@@ -50873,13 +50897,6 @@
     "pictures/spiral:73 design.control tip="
    ],
    "max": 140
-  },
-  {
-   "id": "af1e166273",
-   "text": "Press Show me, then Make this one different (in the length menu on a phone). Drag the notes in bars 2 and 3 to E5, D5, C5, then D5, A4, F#4. Remove both notes in bar 4. Drag G4 from step 37 to the end.",
-   "at": [
-    "tutorials/minuet:113 map:ask"
-   ]
   },
   {
    "id": "af23514c86",
@@ -55304,13 +55321,6 @@
    ]
   },
   {
-   "id": "be09cf173c",
-   "text": "Press Show me for Keys in part 3, then Make this one different. Write C4 at the start of beat 4, the thirteenth square. Then try C#4 instead, and keep the one you like.",
-   "at": [
-    "tutorials/return:71 map:ask"
-   ]
-  },
-  {
    "id": "be13ffcaa7",
    "text": "Pentatonic",
    "at": [
@@ -57634,6 +57644,13 @@
     "theory/gongan:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c635b6e9be",
+   "text": "The last bar, cut in time with the song and played again: repeats, or slices in a new order.",
+   "at": [
+    "effects/sawmill:7 about"
+   ]
   },
   {
    "id": "c6375bc405",
@@ -63341,13 +63358,6 @@
    ]
   },
   {
-   "id": "d917e2bf9a",
-   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
-   "at": [
-    "tutorials/drop:78 map:ask"
-   ]
-  },
-  {
    "id": "d919229809",
    "text": "Add the bass and the tenor to the lead.",
    "at": [
@@ -64123,6 +64133,13 @@
    "text": "Bb Dm Gm Cm F Bb Gm A7 F# Gm F G7 F",
    "at": [
     "scores/schubert-ave-maria:19 map:text"
+   ]
+  },
+  {
+   "id": "dbf857d120",
+   "text": "Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice when the piano comes back.",
+   "at": [
+    "tutorials/return:63 map:ask"
    ]
   },
   {
@@ -65838,6 +65855,14 @@
    ]
   },
   {
+   "id": "e1c3fdad21",
+   "text": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it.",
+   "at": [
+    "effects/camshaft:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e1caad8c25",
    "text": "Turn MOUTH up past the middle.",
    "at": [
@@ -66699,6 +66724,13 @@
     "racks/orrery-perihelion:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e4cfbce9d5",
+   "text": "Press Show me for Keys in part 2. Press Make unique (in the menu of the length on a phone). Press the note, then Remove.",
+   "at": [
+    "tutorials/return:55 map:ask"
+   ]
   },
   {
    "id": "e4df7ab42d",
@@ -67872,6 +67904,14 @@
    ]
   },
   {
+   "id": "e890e0b358",
+   "text": "Sawmill",
+   "at": [
+    "effects/sawmill:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e8964746be",
    "text": "The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE",
    "at": [
@@ -68520,6 +68560,13 @@
    ]
   },
   {
+   "id": "ea7fd9fe71",
+   "text": "Keep the volume where it is. Press Back to start to listen through all three parts. Press Play if playback is stopped. Notice the first kick after the break.",
+   "at": [
+    "tutorials/bigger:12 map:ask"
+   ]
+  },
+  {
    "id": "ea816a716c",
    "text": "Change six words. Keep a rhyme on beat 4.",
    "at": [
@@ -68531,6 +68578,13 @@
    "text": "The example includes both kinds of parallel motion. Choose Show to locate them.",
    "at": [
     "courses/harmony:84 card(text)"
+   ]
+  },
+  {
+   "id": "ea8ef56983",
+   "text": "Press Show me for the guitar in part 1. Press Make unique (in the menu of the length on a phone). Press each note, then Remove, or use the button below to clear them all.",
+   "at": [
+    "tutorials/rock:115 map:ask"
    ]
   },
   {
@@ -68685,6 +68739,13 @@
    "text": "Reverse the example to play 2-3 clave. Add two tom hits per bar.",
    "at": [
     "courses/drums:142 guide(prompt)"
+   ]
+  },
+  {
+   "id": "eb185337fa",
+   "text": "Press Back to start. If playback is stopped, press Play. Count one, two, three with a little weight on one. Listen for the part that sounds unfinished.",
+   "at": [
+    "tutorials/minuet:139 map:ask"
    ]
   },
   {
@@ -70560,6 +70621,13 @@
    ]
   },
   {
+   "id": "f1cc6aecf9",
+   "text": "Press Show me for the cello on Lead. On A3, hold step 9 and drag to the end of step 24. That’s four beats.",
+   "at": [
+    "tutorials/return:22 map:ask"
+   ]
+  },
+  {
    "id": "f1cd3d69cb",
    "text": ". Pick out the drums, bass, keys and lead in turn. Mute one part to hear the others.",
    "at": [
@@ -72271,13 +72339,6 @@
    ]
   },
   {
-   "id": "f78db97c42",
-   "text": "Press Back to the start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
-   "at": [
-    "tutorials/bigger:80 map:ask"
-   ]
-  },
-  {
    "id": "f78fb2cbe8",
    "text": "the model shapes its own decay: each string's own fall over a small solid body",
    "at": [
@@ -73285,6 +73346,14 @@
    ]
   },
   {
+   "id": "fac7b79f8f",
+   "text": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order.",
+   "at": [
+    "effects/sawmill:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fac7dbf30b",
    "text": "A stereo delay with a gently wandering tape speed.",
    "at": [
@@ -73862,13 +73931,6 @@
    "text": "A recorded violin with late vibrato.",
    "at": [
     "presets/strings:22 map:about"
-   ]
-  },
-  {
-   "id": "fcebdefb6c",
-   "text": "Press Show me for Keys in part 2. Press Make this one different (in the menu of the length on a phone). Press the note, then Remove.",
-   "at": [
-    "tutorials/return:55 map:ask"
    ]
   },
   {

@@ -187,20 +187,14 @@ sextant-smooth = Smooth
 
 sextant-plate = The six operators
 sextant-plate-help = A disc on the floor is heard. A disc that leans on another bends it. Drag a disc to change that. Keys 1 to 6 choose one.
-sextant-floor = The floor: what stands on it is heard
 sextant-partials = The partials it makes
 sextant-envelopes = How loud and how bright it is
 sextant-envelopes-help = Keys 1 to 4 choose a stage. Left and right change its rate, up and down its level.
 sextant-ask = Ask for more
 sextant-kind = New sound of a kind
 sextant-make-kind = A new sound: { $family }
-sextant-help = Press New sound. Then pull a slider, or drag one disc onto another.
-sextant-tap = Tap a disc for its ratio, level and envelope.
 sextant-leans = Operator { $op } bends { $on }.
 sextant-stands = Operator { $op } is heard.
-sextant-is-heard = Operator { $op } is heard. Its level is loudness.
-sextant-is-bender = Operator { $op } bends others. Its level is brightness.
-sextant-made = This is { $name }. Play it.
 sextant-in-tune = { $n ->
     [one] { $n } harmonic
    *[other] { $n } harmonics

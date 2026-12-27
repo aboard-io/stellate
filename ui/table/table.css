@@ -95,3 +95,5 @@
 
 /* the note a comb's pin plucks, in its step */
 .tb-pegs em { position: absolute; inset: auto 0 3px; font-weight: 600; font-size: 11px; line-height: 1; font-style: normal; text-align: center; color: #fff; pointer-events: none; }
+/* near a thing: its name is the way back. On a narrow screen it stands on the picture, so that the bar over it stays one line */
+@media (max-width: 700px) { .tb .tb-title { position: absolute; z-index: 4; left: 12px; top: calc(var(--tap, 44px) + 26px); background: rgba(24, 21, 20, .74); color: #fff; box-shadow: none; } }

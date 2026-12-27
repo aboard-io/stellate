@@ -558,7 +558,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f) + held;
         a *= lent(f, sigmaStr(cs, fs), grid(P.G, fs) * cs.w, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
-        const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
+        const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit + (deeds ? double(deeds->aslant) : 0.)) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
         double hr = 1, hi = 0;
         if (nB) respond(a, sv, f, hr, hi, true);
         ampN[np] = a * sf * std::sqrt(hr * hr + hi * hi); fN[np] = f; sigV[np] = sv; ++np;

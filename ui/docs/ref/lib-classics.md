@@ -21,6 +21,11 @@ Table: Functions of classics
 | [`silverfish`](#silverfish) | Makes SILVERFISH, a bass machine of one oscillator and one filter. |
 | [`walnut`](#walnut) | Makes WALNUT, a synthesizer of three oscillators for one note at a time. |
 | [`quintet`](#quintet) | Makes QUINTET, a synthesizer of five voices. |
+| [`sided`](#sided) | An instrument with two sides, played POLY by VOICES in turn, or by all of them on one key with unison: WORD is its unit and its title. |
+| [`chandelier`](#chandelier) | Six arms of three oscillators; with unison all eighteen are on the one key. |
+| [`promenade`](#promenade) | Six voices of one oscillator, and up to three who walk beside them. |
+| [`turnstile`](#turnstile) | Four oscillators through one filter: it stands once for its track, and hears which keys are down. |
+| [`vespers`](#vespers) | Every key at once from one clock, and ten shutters; MIC takes whatever is to speak. |
 | [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
 | [`wave_cube`](#wave-cube) | Makes WAVE CUBE, an instrument that plays one point in a set of waves. |
 | [`orrery_movers`](#orrery-movers) | Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel. |
@@ -30,6 +35,7 @@ Table: Functions of classics
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
 | [`drone_lab`](#drone-lab) | Makes the whole Drone Lab in a rack. |
 | [`fourth_hand`](#fourth-hand) | Makes the whole Fourth Hand in a rack. |
+| [`sextant`](#sextant) | The Sextant, whole: six operators that bend one another, a voice for each key. |
 | [`eighty_five`](#eighty-five) | Makes the whole STELLATE 85 in a rack. |
 
 ## classic
@@ -305,6 +311,86 @@ song.tracks[2].patterns[0].notes length: was 0, now 8
 ```
 
 See also: [`chords`](lib-classics.md#chords), [`walnut`](lib-classics.md#walnut).
+
+## sided
+
+```text
+sided(r, word, title, at, rides, hold, voices)
+```
+
+An instrument with two sides, played POLY by VOICES in turn, or by all of them on one key with unison: WORD is its unit and its title.
+
+Table: Parameters of sided
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `word` |  |  |
+| `title` |  |  |
+| `at` |  |  |
+| `rides` |  |  |
+| `hold` |  |  |
+| `voices` |  |  |
+
+## chandelier
+
+```text
+chandelier(r, at)
+```
+
+Six arms of three oscillators; with unison all eighteen are on the one key.
+
+Table: Parameters of chandelier
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## promenade
+
+```text
+promenade(r, at)
+```
+
+Six voices of one oscillator, and up to three who walk beside them.
+
+Table: Parameters of promenade
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## turnstile
+
+```text
+turnstile(r, at)
+```
+
+Four oscillators through one filter: it stands once for its track, and hears which keys are down.
+
+Table: Parameters of turnstile
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## vespers
+
+```text
+vespers(r, at)
+```
+
+Every key at once from one clock, and ten shutters; MIC takes whatever is to speak.
+
+Table: Parameters of vespers
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
 
 ## fieldcase
 
@@ -665,6 +751,22 @@ and 6 more changes
 ```
 
 See also: [`drone_lab`](lib-classics.md#drone-lab), [`eighty_five`](lib-classics.md#eighty-five).
+
+## sextant
+
+```text
+sextant(r, sound, at)
+```
+
+The Sextant, whole: six operators that bend one another, a voice for each key. SOUND is one of its own: "glass-tines", "harbour-bell", "ring-road" and twenty-nine more (docs/SEXTANT.md). AT: {bright, feedback, metal, time, wheel, level}, each from -1 to 1.
+
+Table: Parameters of sextant
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `sound` |  |  |
+| `at` |  |  |
 
 ## eighty_five
 

@@ -651,12 +651,14 @@
   /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
   /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
   // the kinds a face draws from the sound as it plays, or from the settings: nothing is probed for these
-  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes', 'surgical', 'furnace'];
+  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes', 'surgical', 'furnace', 'mortar', 'sawmill', 'camshaft'];
   const kindsSaid = PICTURES.concat(DRAWN).slice(0, -1).join(', ') + ' or ' + DRAWN[DRAWN.length - 1];
   // the jobs of the built-in effects (docs/PLUGIN-STANDARD.md, 5): a picture takes its family's color
   const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure', 'synth'];
   // what the engine can be asked to measure while a face is on the screen (M.watch)
   const LIVE = ['gain', 'level', 'spectrum', 'hits', 'pitch'];
+  // a row's steps: a number or . for a rest, ?60 by chance, _ tied to the next, / gliding to it
+  const ROW = /^ *(?:(?:\.|-?\d+(?:\.\d+)?)(?:\?\d{1,3})?_?\/?(?: +|$)){0,32}$/;
   const PRESETS = 24, OUT = 6; // (settings on the face itself; More holds the rest)
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
@@ -834,7 +836,7 @@
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|beside|handle|native|family|main|live|listen|preset|input)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|beside|handle|native|family|main|live|listen|preset|input|row)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
@@ -948,7 +950,7 @@
         if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= 100) throw bad(l.line, '100 KNOBS AT MOST');
+          if (knobs.length >= 160) throw bad(l.line, '160 KNOBS AT MOST');
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
@@ -1141,6 +1143,13 @@
       } });
       return true;
     }
+    if (w === 'row') { // a lane of steps, and where it starts: row LEVEL "Level" "100 . 70?50 40/"
+      const m = /^row\s+(\w{1,12})\s+"([^"]{1,16})"\s+"([^"]{0,480})"$/i.exec(t), rows = face.rows ??= [];
+      if (!m || !ROW.test(m[3])) throw bad(line, 'Use row LEVEL "Level" "100 . 70?50 40/", with 32 steps at most.');
+      if (rows.length >= 8 || rows.some(r => r.id === m[1].toUpperCase())) throw bad(line, 'Give each row its own name, 8 at most.');
+      rows.push({ id: m[1].toUpperCase(), label: m[2], text: m[3] });
+      return true;
+    }
     if (w === 'preset') {
       const m = /^preset\s+"([^"]{1,28})"\s*\{([^}]*)\}$/i.exec(t), presets = face.presets ??= [];
       if (!m || !m[1].trim()) throw bad(line, 'Use preset "Name" { DEPTH: 70, LENGTH: "55%" }.');
@@ -1148,8 +1157,15 @@
       if (presets.length >= PRESETS) throw bad(line, PRESETS + ' presets at most.');
       const pairs = [...m[2].matchAll(/\s*(\w+)\s*:\s*(?:"([^"]*)"|(-?[\d.]+))\s*(?:,|$)/g)];
       if (pairs.map(q => q[0]).join('').trim() !== m[2].trim()) throw bad(line, 'Write a preset as { DEPTH: 70, LENGTH: "55%" }.');
-      const preset = { name: m[1], values: /** @type {Record<number,number>} */ ({}) };
+      const preset = /** @type {{ name: string, values: Record<number,number>, rows?: string[] }} */ ({ name: m[1], values: {} });
       presets.push(preset);
+      // (a row by its name; those not named are empty)
+      if (face.rows) preset.rows = face.rows.map(r => {
+        const i = pairs.findIndex(q => q[1].toUpperCase() === r.id); if (i < 0) return '';
+        const text = pairs.splice(i, 1)[0][2];
+        if (text == null || !ROW.test(text)) throw bad(line, r.id + ': use its steps, like "100 . 70?50 40/".');
+        return text;
+      });
       named.push({ line, names: pairs.map(q => q[1]), put: ks => ks.forEach((k, i) => {
         const [, name, words, number] = pairs[i], c = face.controls[k];
         const given = words == null ? { value: Number(number) } : markValue(c, words) ?? window.S88Spl.knobValue(c, words);
@@ -1202,7 +1218,7 @@
       group: out.includes(k) ? '' : groups.find(g => g.knobs.includes(k))?.label || '' }));
     return { name: face.title || read.name, about: read.about, family: face.family || '', main, out, groups, params,
       picture: face.picture || null, beside: face.beside || null, live: face.live || [], listen: face.listen ?? null,
-      input: face.input || null, presets: face.presets || [], native: face.native || '' };
+      input: face.input || null, presets: face.presets || [], rows: face.rows || [], native: face.native || '' };
   }
 
   /**

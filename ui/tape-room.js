@@ -512,11 +512,17 @@ function make(canvas) {
   const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g); };
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
-    near: (pts, yaw, pitch) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1), true),
+    near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1), !slowly),
+    /** closer by so much about a place [x, how high, y], which comes to stand at this point of the canvas */
+    about: (p, x, y, by) => {
+      const v = S.goal || S.view, g = { ...within({ ...v, d: v.d / by }), h: 0 }, f = frameOf(v), e = standing(v).eye, q = [v.x + e[0] - p[0], e[1] - p[1], v.y + e[2] - p[2]];
+      const { from, dir } = sight(x, y, g), far = Math.max(LEAST / 2, dot(q, f.dir) * g.d / v.d), eye = p.map((a, i) => a - dir[i] * far); look({ ...g, x: eye[0] - from[0], h: eye[1] - from[1], y: eye[2] - from[2] }, true);
+    },
     /** a second look, or null: { rect: [left, top, wide, high] px of the canvas, at: [x, y, how high], yaw, pitch, wide: cm across } */
     window: q => { S.window = q; },
     /** where it is all seen from: [x, how high, y] */
     eye: () => { const e = standing(S.view).eye; return [S.view.x + e[0], e[1], S.view.y + e[2]]; },
+    /** the line of sight through a point of the canvas: { from: [x, h, y], dir } */ ray: (x, y) => { const q = sight(x, y); return { from: [S.view.x + q.from[0], q.from[1], S.view.y + q.from[2]], dir: q.dir }; },
     draw, pick, floor, marks, state: S, gl,
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
@@ -536,8 +542,6 @@ function make(canvas) {
     turn: (yaw, pitch) => { const v = S.goal || S.view; S.follow = false; S.goal = null; S.view = within({ ...v, yaw, pitch }); },
     all: straight => { S.quick = false; S.follow = true; S.straight = straight ? performance.now() + 700 : 0; /* (a table just chosen is strung a moment after) */ if (S.table) { string(); S.goal = straight ? best() : allOf(); S.most = Math.max(400, S.goal.d * 2.5); S.fitted = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h; } },
     go: list => { S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : guest(list[0])?.pts || guest(list[0])?.h > 120 ? 0.9 : 0.34)); },
-    /** close enough that these places [x, h, y] fill the picture. false: it is as near as that already */
-    closer: places => { const v = S.goal || S.view, g = within(holding(places.map(([x, h, y]) => [x, y, h]), v, 0.95)); if (!(g.d < v.d * 0.8)) return false; look(g); return true; },
     /** what to ask the engine for next: the whole tape, a long one in eight parts, and what of it is by the view's middle */
     asks: () => {
       const len = S.path ? S.path.length : 1; if (len < 1200) { S.close[1] = 0; return [BINS, 0, 1, 0]; }

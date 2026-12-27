@@ -29,7 +29,7 @@ export function settings(M) {
   const bus = more => ({ ...M.newBus(0), ...more }), out = [], add = (name, s, path, lo, hi, o = {}) => out.push({ name, song: s, path, lo, hi, ...o });
   const smooth = q => !q.list;
   for (const T of M.INSERT_TYPES) {
-    if (T.idle || ['OFF', 'USER', 'SURGICAL EQ', 'FURNACE', 'PITCH FIX'].includes(T.name)) continue;
+    if (T.idle || ['OFF', 'USER', 'SURGICAL EQ', 'FURNACE', 'SAWMILL', 'CAMSHAFT', 'PITCH FIX'].includes(T.name)) continue;
     const x = () => ({ type: T.name, p: T.params.map(q => q.def), mix: T.mix ?? 100, mode: 0, on: 1, ...(T.name === 'VOCODER' ? { key: 1 } : {}) });
     const s = p => { const S = song({ inserts: [{ ...x(), p }] }); if (T.name === 'VOCODER') S.tracks.push({ ...structuredClone(S.tracks[0]), inserts: [], level: 0 }); if (S.tracks[1]) S.scenes[0].pats = [0, 0]; return S; };
     const def = T.params.map(q => q.def);
@@ -38,7 +38,7 @@ export function settings(M) {
       add('MULTIMODE DRIVE', s([55, 45, 50, 0]), ['tracks', 0, 'inserts', 0, 'p', 3], 0, 100);
       continue;
     }
-    T.params.forEach((q, i) => { if (smooth(q)) add(`${T.name} ${q.label}`, s(def), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
+    T.params.forEach((q, i) => { if (smooth(q) && !(T.name === 'MORTAR' && [0, 7, 8, 10].includes(i))) add(`${T.name} ${q.label}`, s(def), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
     add(`${T.name} MIX`, s(def), ['tracks', 0, 'inserts', 0, 'mix'], 0, 100);
   }
   { // SURGICAL EQ: its first band (on, a bell), and its trim

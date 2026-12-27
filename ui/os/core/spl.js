@@ -167,15 +167,25 @@
     return c.scale==='exp'?c.low*Math.pow(c.high/c.low,t):
       c.scale==='powers'?c.low*2**((c.high>c.low?1:-1)*Math.round(t*Math.abs(Math.log2(c.high/c.low)))):
       c.scale==='choice'?c.low+Math.round(t*(c.high-c.low)):
-      c.scale==='steps'?c.low+Math.floor(t*(c.high-c.low+0.99)):c.low+t*(c.high-c.low);
+      c.scale==='steps'?c.low+Math.round(t*(c.high-c.low)):c.low+t*(c.high-c.low);
   }
   /** @param {string} unit */
   function knobUnits(unit) {
     return unit==='ms'?['ms','s']:unit==='Hz'?['Hz','kHz']:[unit];
   }
+  /** a setting that goes in whole steps: "F1" where it is a note, else the step and its unit ("-5st", "3/16")
+   * @param {FaceControl} c @param {string} text */
+  function stepValue({low,high,unit},text) {
+    const said=String(text).trim(), note=unit==='note' && /^([A-G])(#|b)?(-?\d)$/.exec(said), plain=/^([+-]?\d+)\s*(.*)$/.exec(said);
+    const at=note?[9,11,0,2,4,5,7]['ABCDEFG'.indexOf(note[1])]+(note[2]==='#'?1:note[2]?-1:0)+12*(Number(note[3])+1):
+      unit!=='note' && plain && plain[2].toLowerCase()===String(unit||'').toLowerCase()?Number(plain[1]):NaN;
+    if (!(at>=low && at<=high)) return {error:unit==='note'?'Use a note in quotes, such as "C2".':'Use '+low+unit+' to '+high+unit+' in quotes or a whole number from 0 to 100.'};
+    return {value:Math.round(100*(at-low)/(high-low))};
+  }
   /** @param {FaceControl} c @param {string} text */
   function knobValue(c,text) {
     const {low,high,unit,scale}=c||{};
+    if (scale==='steps' && high>low && high-low<=100) return stepValue(c,text);
     if (!unit || typeof unit!=='string' || !Number.isFinite(low) || !Number.isFinite(high) || !Number.isFinite(high-low) || !(high>low) ||
         (scale!=='linear' && !(scale==='exp' && low>0 && Number.isFinite(high/low))))
       return {error:'Use a whole number from 0 to 100 for this knob.'};

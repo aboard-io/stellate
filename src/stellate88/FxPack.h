@@ -57,6 +57,7 @@ struct FxCtx {
     int trackCount = 0;
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample
     bool running = false;
+    double late = 0;                        // how many samples behind that place the sound going in is (upstream's latency)
     int keyPc = 0;                          // the song's key, a pitch class
     uint16_t scale = 0xAB5;                 // the scale: bit i, i semitones above the key (MAJOR when unknown)
     int chordRoot = -1;                     // the chord track now: its root (a pitch class), -1 none
@@ -72,6 +73,8 @@ struct FxCtx {
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;
+    const SongGrid* grid = nullptr;         // where the song is (Tempo.h), and
+    const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
     const StruckNotes* struck = nullptr;    // the track's notes at their samples (PostOffice.h), and
     int struckFrom = 0;                     // where among those samples this call begins
     PostedNotes* next = nullptr;            // where one may leave a note for another track, or nullptr

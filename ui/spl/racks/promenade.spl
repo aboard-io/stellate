@@ -6,7 +6,7 @@
 use "classics"
 
 track.select t=1
-promenade(rack("PROMENADE"), {cutoff: 950, resonance: 0.08, env_amount: 0.18, attack: 0.12, decay: 1.6, sustain: 0.65, let_go: 1.1, sub: 0.45})
+promenade(rack("PROMENADE"), {stride: 1.2, cutoff: 950, resonance: 0.08, env_amount: 0.18, attack: 0.12, decay: 1.6, sustain: 0.65, let_go: 1.1, sub: 0.45})
 patch.value key="gain" value=-5.20
 pattern.len value=32
 note.add notes=chords(48, [[0, 7, [-12, 3, 7, 10, 14]], [8, 7, [-14, 2, 5, 9, 12]], [16, 7, [-16, 0, 3, 7, 15]], [24, 7, [-17, -1, 2, 7, 14]]])

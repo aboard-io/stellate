@@ -1,4 +1,4 @@
-# A clarinet on its bell in a jar of water, played by a reed on a bellows and eight rubber fingers. Its sound is in the engine
+# A clarinet on its bell in a jar of water, played by a reed on a bellows and nine rubber fingers. Its sound is in the engine
 # (src/stellate88/Reed.cpp, Deeds.h, src/stellate88/table/Clarinet.h).
 # @title Clarinet
 # @about A clarinet that stands in a jar. Play it, flood it, drill it, stuff it, take it apart.
@@ -13,23 +13,49 @@ thing clarinet v1
   native clarinet
   stands 26 24 90
   weighs 9000
-  solid cylinder 0 0 0 11.4 2
-  solid cylinder 0 0 1.8 10.4 62
-  solid cylinder -11.4 0 0 0.9 69
-  solid cylinder -11.4 0 68 2.4 2
-  solid box -9.4 0 64 5.2 1.6 3.4
-  solid cylinder 0 -11 0 1 88.4
-  solid box 0 -7 84.8 1.6 9.6 2.4
-  solid cylinder 0 0 62 2.4 10
-  solid box 0 3 64 14.4 6 8
-  solid box 0 0 69.6 8.4 8.4 14.2
+  solid cylinder 0 0 0 11.4 1.8
+  solid cylinder 9.60 0.00 1.8 1.5 61
+  solid cylinder 9.13 2.97 1.8 1.5 61
+  solid cylinder 7.77 5.64 1.8 1.5 61
+  solid cylinder 5.64 7.77 1.8 1.5 61
+  solid cylinder 2.97 9.13 1.8 1.5 61
+  solid cylinder 0.00 9.60 1.8 1.5 61
+  solid cylinder -2.97 9.13 1.8 1.5 61
+  solid cylinder -5.64 7.77 1.8 1.5 61
+  solid cylinder -7.77 5.64 1.8 1.5 61
+  solid cylinder -9.13 2.97 1.8 1.5 61
+  solid cylinder -9.60 0.00 1.8 1.5 61
+  solid cylinder -9.13 -2.97 1.8 1.5 61
+  solid cylinder -7.77 -5.64 1.8 1.5 61
+  solid cylinder -5.64 -7.77 1.8 1.5 61
+  solid cylinder -2.97 -9.13 1.8 1.5 61
+  solid cylinder -0.00 -9.60 1.8 1.5 61
+  solid cylinder 2.97 -9.13 1.8 1.5 61
+  solid cylinder 5.64 -7.77 1.8 1.5 61
+  solid cylinder 7.77 -5.64 1.8 1.5 61
+  solid cylinder 9.13 -2.97 1.8 1.5 61
+  solid cylinder 0 0 1.8 4 12
+  solid cylinder 0 0 13.8 3.1 55
+  solid cylinder 6.4 4.6 1.8 1 65
+  solid cylinder -6.4 4.6 1.8 1 65
+  solid cylinder 4.6 -4.8 1.8 1 65
+  solid box 3.4 2 34 8 8 14
+  solid box -3.4 2 21 10 8 16.6
+  solid box 0 -4 44 8 5 5
+  solid box 0 -3.4 63 15 18 5
+  solid cylinder -12.2 0 0 1.1 70
+  solid cylinder -12.2 0 68 2.8 2.4
+  solid box -10.2 0 64 6 1.8 4
+  solid cylinder 0 -11.6 0 1.1 88.6
+  solid box 0 -7.4 85 1.8 10 2.4
+  solid box 0 0 68 8.6 8.6 17
   price 3
   takes hole "Hole" 1 9 "mm" "Drilled through the wood. The pipe ends there, nearly, for whatever is low."
   takes marble "Marbles" 1 12 "" "Glass, and nearly as wide as the pipe."
   takes rag "Rag" 1 20 "cm" "Stuffed up the pipe, so far."
   control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
   control LIPS "Lips" linear 0 100 "%" "How tight they hold the reed. At the end it chokes."
-  control REED "Reed" linear 0 100 "%" "Soft or hard."
+  control REED "Reed" linear 0 100 "%" "A soft one buzzes and is a little flat. A hard one is round and dark."
   control HUM "Hum" linear 0 100 "%" "The player hums while blowing, and the note growls."
   control PARTS "Parts" choice 0 3 "" "How much of it is there."
   mark PARTS 0 "Whole"

@@ -1037,6 +1037,14 @@ void Engine::Near::held(int track, uint64_t* keys) const {
     if (track < 0 || track >= e.cur->song.nTracks) return;
     for (int i = 0; i < numVoices; ++i) { const Voice& v = e.voices[size_t(track * numVoices + i)]; if (v.on && v.held && v.note >= 0 && v.note < 128) keys[v.note >> 6] |= 1ull << (v.note & 63); }
 }
+SongGrid Engine::gridOf(const Track* tr) const {
+    const Song& S = cur->song;
+    SongGrid g; g.swing = S.swing; g.swingDiv = S.swingDiv; g.shuffle = tr != nullptr ? tr->shuffle : 0;
+    if (!playing) return g;
+    if (mode == 1) { g.start = double(S.loop[0]) * 16; g.length = double(S.loop[1] - S.loop[0]) * 16; }
+    else g.from = double(sceneOrigin) * 16; // (a scene that goes round counts on: lanes of unlike length turn against one another)
+    return g;
+}
 void Engine::lendTrack(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode != MODE_DRUMS || !padSplit[t]) return;
@@ -1046,15 +1054,20 @@ void Engine::lendTrack(int t, int i0, int i1) {
     sendsAt(sl, sr2, i0);
     Clock clk;
     clk.inc16 = 1 / s16(); clk.pos16 = playing ? spanP0 + i0 / spanSps : free16 + i0 * clk.inc16; clk.bpm = bpmSong; clk.sr = sr; clk.running = playing;
+    clk.grid = gridOf(&tr);
     const bool off = shut(t);
     const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
     for (int p = 0; p < padsMade(t); ++p) {
         if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrip(t, p).reset(); continue; }
         const PadStrip& ps = kit[size_t(p)].strip;
         float *pL = padOut(t, p) + i0, *pR = pL + maxBlock;
+        clk.grid.late = 0;
         for (int k = 0; k < ps.inserts.size(); ++k)
-            if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s))
-                procOf(s)->routed(insertDry.data(), insertLatency(s, cur->song, sr), s, pL, pR, n, clk, padDice(t, p, k), nullptr, nullptr);
+            if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
+                const int l = insertLatency(s, cur->song, sr);
+                procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, nullptr);
+                clk.grid.late += l;
+            }
         padEq(t, p).process(ps.eq, pL, pR, n);
         float v[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
         if (tr.genT) for (int q = 0; q < 5; ++q) v[q] = trackMoved(t, padStripDest(p) + q, v[q]);
@@ -1174,6 +1187,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     clk.bpm = bpmSong;
     clk.sr = sr;
     clk.running = playing;
+    clk.grid = gridOf(nullptr);
     if (tapBank.active()) tapBank.setClock(clk.pos16, clk.inc16);
     const float* color = consoleRamp.render(consoleControl.data(), n, S.mix.consoleOn ? S.mix.consoleDrive : 0.f, sr);
     std::fill_n(mainL, n, 0.f);
@@ -1300,6 +1314,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
         aR[t] = aL[t] + maxBlock;
         aMuted[t] = quiet(t);
+        clk.grid.shuffle = tr.shuffle;
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS && !lends(t)) {
             const std::vector<Patch>& kit = tr.kitOf(rt.snd);
@@ -1310,9 +1325,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const PadStrip& ps = kit[size_t(p)].strip;
                 float* pL = padOut(t, p);
                 float* pR = pL + maxBlock;
+                clk.grid.late = 0;
                 for (int k = 0; k < ps.inserts.size(); ++k)
-                    if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s))
-                        procOf(s)->routed(insertDry.data(), insertLatency(s, S, sr), s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
+                    if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
+                        const int l = insertLatency(s, S, sr);
+                        procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
+                        clk.grid.late += l;
+                    }
                 if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - padLate(t, ps.inserts) : 0);
                 padEq(t, p).process(ps.eq, pL, pR, n);
                 float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
@@ -1378,6 +1397,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 Part<PdcLine>* kl = &own.at->key;
                 const int kd = pdc.comp ? late : 0;
+                clk.grid.late = late;
                 late += insertLatency(own, S, sr);
                 if (auto es = outsideOf(own)) {
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
@@ -1434,7 +1454,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (insWatch && insertWide(own.type) && st.insertNowCount < 8) {
                         auto& now = st.insertNow[st.insertNowCount++];
                         now.track = t; now.slot = k; now.mix = own.mix;
-                        now.count = insertCapacity;
+                        now.count = insertKnobs(own.type);
                         std::copy_n(own.p, now.count, now.p);
                         ip->bandMeters(now.p + now.count);
                         now.count += 16;
@@ -1449,7 +1469,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (insWatch && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
                     now.track = t; now.slot = k; now.mix = is.mix;
-                    now.count = insertWide(own.type) ? insertCapacity : 16;
+                    now.count = insertWide(own.type) ? insertKnobs(own.type) : 16;
                     std::copy_n(is.p, now.count, now.p);
                     if (insertWide(own.type)) {
                         ip->bandMeters(now.p + now.count);
@@ -1717,6 +1737,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             moves = true;
             for (int q = 0; q < 4; ++q) { const float own = G.inserts[0].p[q]; moved[q] += tmove(t, fxpDest(g) + q, own) - own; }
         }
+        clk.grid.shuffle = 0;
         for (int k = 0; k < G.inserts.size(); ++k) {
             InsertSlot turned;
             if (k == 0 && moves) { // (one that would make it later than the plan has it stays as it is: a LIMITER's look-ahead)
@@ -1730,6 +1751,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const bool gInsWatch = gWatch && tapBank.placeWatched(gInsPl);
             if (runs(slot) && !(busHush && slot.type == INS_USER)) {
                 const int kd = late;
+                clk.grid.late = late;
                 late += pdc.comp ? insertLatency(slot, S, sr) : 0;
                 const bool gNeedSink = (gInsWatch && tapBank.placeNeedsSink(gInsPl)) || gChanNeedSink;
                 TapGrSink* sink = gNeedSink && slot.type != INS_OFF ? &tapBank.grSink() : nullptr;
@@ -1747,7 +1769,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.track = -1 - g;
                     now.slot = k;
                     now.mix = slot.mix;
-                    now.count = insertCapacity;
+                    now.count = insertKnobs(slot.type);
                     std::copy_n(slot.p, now.count, now.p);
                     p->bandMeters(now.p + now.count);
                     now.count += 16;
@@ -1873,6 +1895,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)
     if (caught(mainL, mainR, n)) { healAll(); ++st.healed; } // (nothing above caught it: every line that keeps a past)
     // ---- the master's own inserts: the whole mix through each, before its level and the master's section
+    clk.grid.shuffle = 0;
     for (int k = 0, late = pdc.total; k < S.mix.inserts.size(); ++k) {
         const InsertSlot& slot = S.mix.inserts[size_t(k)];
         InsertProc* const p = procOf(slot);
@@ -1884,6 +1907,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (sink) sink->reset(clk.pos16, clk.inc16, tapBank.placeNeedsKey(place), tapBank.placeNeedsHits(place), tapBank.placeNeedsPitch(place));
         if (runs(slot) && !(busHush && slot.type == INS_USER)) {
             key = keyOf(slot, mainL, mainR, &slot.at->key, late);
+            clk.grid.late = late;
             FxCtx mctx = songCtx;
             mctx.side = sideOf(slot, &slot.at->key, late);
             p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, mainL, mainR, n, clk, hash32(S.seed, 90u, 0x1A5u + uint32_t(k)), &mctx, key, sink);
@@ -1897,7 +1921,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (watch) tapBank.capturePost(place, mainL, mainR, n, key, sink);
         if (watch && insertWide(slot.type) && p != nullptr && st.insertNowCount < 8) {
             auto& now = st.insertNow[st.insertNowCount++];
-            now.track = -1 - numBuses; now.slot = k; now.mix = slot.mix; now.count = insertCapacity;
+            now.track = -1 - numBuses; now.slot = k; now.mix = slot.mix; now.count = insertKnobs(slot.type);
             std::copy_n(slot.p, now.count, now.p);
             p->bandMeters(now.p + now.count);
             now.count += 16;

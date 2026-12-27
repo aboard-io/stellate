@@ -6,7 +6,7 @@
 'use strict';
 const { wound, clamp, TAU, define } = root.S88Pictured, msg = (id, o) => root.S88L10n.t(id, o);
 const INK = '#26302e', TIN = '#6f7f7a', WATER = '#e8743c', PALE = '#f2ede2', FAR = '#b4552b';
-const lay = s => (s.small ? { x: 195, y: 236, R: 116, pail: 30 } : { x: 495, y: 276, R: 172, pail: 42 });
+const lay = s => (s.small ? { x: 190, y: 210, R: 112, pail: 30 } : { x: 350, y: 334, R: 186, pail: 44 });
 const spot = (L, u, r) => [L.x + r * Math.sin(TAU * u), L.y - r * Math.cos(TAU * u)];
 /** the stroke's own shape, as wide as it is hard, where nothing has been played yet */
 const stroke = (v, u) => { const w = 1 - .86 * v.hard; return u < w ? (1 - v.grit) * Math.sin(TAU * u / w) + v.grit * Math.sin(Math.PI * u / w) * Math.sin(TAU * u / w * 5.3 + 1) : 0; };
@@ -30,13 +30,12 @@ function draw(g, s) {
   // the stroke over the first pail, the bow at the left and the breath at the right
   const wide = (1 - .86 * v.hard) * (s.small ? 92 : 150), y0 = L.y - L.R - h / 2 - 10; g.beginPath(); for (let i = 0; i <= 60; ++i) { const t = i / 60, x = L.x + (t - .5) * wide, y = y0 - (s.small ? 26 : 34) * Math.sin(Math.PI * t) + v.grit * 6 * Math.sin(i * 2.7) * Math.sin(Math.PI * t); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.lineTo(L.x - wide / 2, y0); g.closePath(); g.fillStyle = INK; g.globalAlpha = .82; g.fill(); g.globalAlpha = 1;
   const [bx, by] = bow(s), wag = s.on && !s.still ? Math.sin(s.t * 3) * 9 * v.bow : 0, long = s.small ? 62 : 104; g.lineWidth = 3; g.strokeStyle = '#7a4a24'; g.beginPath(); g.moveTo(bx - 9, by - long + wag); g.quadraticCurveTo(bx - 20, by + wag, bx - 9, by + long + wag); g.stroke(); g.lineWidth = 1.5; g.strokeStyle = INK; g.beginPath(); g.moveTo(bx - 9, by - long + wag); g.lineTo(bx - 9, by + long + wag); g.stroke();
-  const [ax, ay] = air(s); g.lineWidth = 2; g.strokeStyle = '#5c6b66'; for (let i = 0; i < 5; ++i) { const y = ay + (i - 2) * (s.small ? 13 : 20), l = (s.small ? 22 : 46) * (.35 + v.air) * (1 - .14 * Math.abs(i - 2)), f = s.on && !s.still ? 5 * Math.sin(s.t * 5 + i * 1.7) * v.air : 0; g.globalAlpha = .25 + .75 * v.air; g.beginPath(); g.moveTo(ax + 24 + l, y); g.bezierCurveTo(ax + 16 + l * .7, y - 7 + f, ax + 14 + l * .4, y + 7 + f, ax + 12, y); g.stroke(); } g.globalAlpha = 1;
+  const [ax, ay] = air(s); g.lineWidth = 2; g.strokeStyle = '#5c6b66'; for (let i = 0; i < 5; ++i) { const y = ay + (i - 2) * (s.small ? 13 : 20), l = (s.small ? 22 : 34) * (.35 + v.air) * (1 - .14 * Math.abs(i - 2)), f = s.on && !s.still ? 5 * Math.sin(s.t * 5 + i * 1.7) * v.air : 0; g.globalAlpha = .25 + .75 * v.air; g.beginPath(); g.moveTo(ax + 24 + l, y); g.bezierCurveTo(ax + 16 + l * .7, y - 7 + f, ax + 14 + l * .4, y + 7 + f, ax + 12, y); g.stroke(); } g.globalAlpha = 1;
   // the clock, in the middle
-  g.textAlign = 'center'; g.fillStyle = INK; const kHz = s.seen.clock == null ? null : 2 ** s.seen.clock, count = Math.round(2 ** (s.seen.pails == null ? 5 + 5 * v.pails : s.seen.pails)); g.font = `600 ${s.small ? 17 : 24}px Inter, system-ui, sans-serif`; if (kHz != null) g.fillText(msg('rack-pails-clock', { rate: kHz < 10 ? kHz.toFixed(1) : String(Math.round(kHz)) }), L.x, L.y - 2); g.font = `${s.small ? 12 : 14}px Inter, system-ui, sans-serif`; g.fillText(msg('rack-pails-count', { count: String(count) }), L.x, L.y + (kHz != null ? (s.small ? 15 : 20) : 4));
-  if (!s.small) { g.textAlign = 'left'; g.font = '13px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(38,48,46,.85)'; msg('rack-pails-says').split('|').forEach((t, i) => g.fillText(t, 24, 420 + 18 * i)); }
+  g.textAlign = 'center'; g.fillStyle = INK; const kHz = s.seen.clock == null ? null : 2 ** s.seen.clock, count = Math.round(2 ** (s.seen.pails == null ? 5 + 5 * v.pails : s.seen.pails)); g.font = `600 ${s.small ? 17 : 24}px Inter, system-ui, sans-serif`; if (kHz != null) g.fillText(msg('rack-pails-clock', { rate: kHz < 10 ? kHz.toFixed(1) : String(Math.round(kHz)) }), L.x, L.y - 2); g.font = `${s.small ? 13 : 15}px Inter, system-ui, sans-serif`; g.fillText(msg('rack-pails-count', { count: String(count) }), L.x, L.y + (kHz != null ? (s.small ? 15 : 20) : 4));
 }
-const bow = s => { const L = lay(s), near = L.x - L.R - L.pail / 2 - 6, far = s.small ? 26 : 150; return [far + (near - far) * s.v.bow * .92, L.y]; };
-const air = s => { const L = lay(s), near = L.x + L.R + L.pail / 2 + 4, far = s.small ? s.w - 26 : 850; return [far + (near - far) * s.v.air * .92, L.y]; };
+const bow = s => { const L = lay(s), near = L.x - L.R - L.pail / 2 - 6, far = s.small ? 26 : 44; return [far + (near - far) * s.v.bow * .92, L.y]; };
+const air = s => { const L = lay(s), near = L.x + L.R + L.pail / 2 + 4, far = s.small ? s.w - 26 : 644; return [far + (near - far) * s.v.air * .92, L.y]; };
 const grips = s => {
   const L = lay(s), v = s.v, r2 = L.R * .6, [sx, sy] = spot(L, v.place, r2 * (.72 + .5 * v.second)), [bx, by] = bow(s), [ax, ay] = air(s), y0 = L.y - L.R - L.pail / 2 - 10;
   return [
@@ -44,11 +43,13 @@ const grips = s => {
     { id: 'bow', x: bx, y: by, keys: ['bow'], glyph: 'M-3,-7V7M3,-7V7', drag: (p, from, was) => ({ bow: was.bow + (p.x - from.x) / 120 }) },
     { id: 'air', x: ax, y: ay, keys: ['air'], glyph: 'M-6,-3C-3,-7 0,1 6,-3M-6,4C-3,0 0,8 6,4', drag: (p, from, was) => ({ air: was.air + (from.x - p.x) / 120 }) },
     { id: 'second', x: sx, y: sy, keys: ['place', 'second'], glyph: 'M-5,2A6,6 0 1 1 4,5M4,5L5,1M4,5L0,5', drag: (p, from, was, st) => { // (taken round and round, up to four times)
-      const k = st.keep, a = Math.atan2(p.x - L.x, L.y - p.y) / TAU, near = k.arm && k.arm.was === was ? k.arm.at : was.place, r = Math.hypot(p.x - L.x, p.y - L.y), r0 = Math.hypot(from.x - L.x, from.y - L.y); let to = near + ((a - near) % 1 + 1.5) % 1 - .5; if (r < 14) to = near; to = clamp(to, 0, 4); k.arm = { was, at: to }; return { place: to, second: was.second + (r - r0) / 80 }; } },
+      const k = st.keep, a = was.place + (Math.atan2(p.x - L.x, L.y - p.y) - Math.atan2(from.x - L.x, L.y - from.y)) / TAU, near = k.arm && k.arm.was === was ? k.arm.at : was.place, r = Math.hypot(p.x - L.x, p.y - L.y), r0 = Math.hypot(from.x - L.x, from.y - L.y); let to = near + ((a - near) % 1 + 2.5) % 1 - .5; if (r < 14) to = near; to = clamp(to, 0, 4); k.arm = { was, at: to }; return { place: to, second: was.second + (r - r0) / 80 }; } },
   ];
 };
-define('brigade', { title: 'Brigade', back: '#ccd6ce', plate: '#e6e2d6', ink: INK, word: INK, cap: '#54635f', point: '#f2ede2',
-  eyes: ['level', 'note', 'clock', 'pails', 'lets_out', 'sway'], live: s => !!(s.wave && s.seen.note), draw, grips,
-  main: [['tone', 'TONE'], ['ring', 'RING'], ['pails', 'PAILS'], ['breath', 'BREATHING'], ['sway', 'SWAY'], ['volume', 'VOLUME']],
-  more: [['THE STROKE', [['hard', 'HARD'], ['grit', 'GRIT'], ['bow', 'BOW'], ['air', 'AIR'], ['touch', 'TOUCH']]], ['THE PAILS', [['leak', 'LEAK'], ['droop', 'SPILL'], ['hiss', 'HISS'], ['over', 'TURNED OVER'], ['tune', 'TUNE']]], ['THE SECOND LINE', [['second', 'HOW MUCH'], ['place', 'PERIODS'], ['apart', 'MS'], ['sway_hz', 'SWAYS']]], ['TIME', [['attack', 'ATTACK'], ['release', 'RELEASE']]]] });
+const PAIL = { cap: WATER, point: INK }, LINE = { cap: FAR };
+define('brigade', { back: '#ccd6ce', plate: '#e6e2d6', ink: INK, word: INK, cap: '#54635f', point: PALE, tall: 366,
+  eyes: ['level', 'note', 'clock', 'pails', 'lets_out', 'sway'], live: s => !!(s.wave && s.seen.note), draw, grips, say: { place: 'PERIODS', second: 'HOW MUCH' },
+  groups: { stroke: ['STROKE', [['hard', 'HARD'], ['grit', 'GRIT'], ['bow', 'BOW'], ['air', 'AIR'], ['touch', 'TOUCH']]], pails: ['PAILS', [['pails', 'PAILS', PAIL], ['leak', 'LEAK', PAIL], ['droop', 'SPILL', PAIL], ['hiss', 'HISS', PAIL], ['over', 'OVER', PAIL]]],
+    second: ['SECOND LINE', [['second', 'LEVEL', LINE], ['place', 'PERIODS', LINE], ['apart', 'MS', LINE], ['sway', 'SWAY', LINE], ['sway_hz', 'SWAYS', LINE]]], out: ['OUT', [['tone', 'TONE'], ['ring', 'RING'], ['breath', 'BREATH'], ['tune', 'TUNE'], ['volume', 'VOLUME']]], time: ['TIME', [['attack', 'ATTACK'], ['release', 'RELEASE']]] },
+  desk: ['stroke', 'pails', 'second', 'out', 'time'], order: ['stroke pails second out time'] });
 })(typeof window !== 'undefined' ? window : globalThis);

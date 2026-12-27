@@ -96,7 +96,13 @@
 .rk-kbd .is-down { background: var(--blue); }
 .rk-page :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* a narrow place, a phone or a window over the song: one octave of keys a finger can play */
-@container rack (max-width: 600px) { .rk-kbd { --n: 8 !important; } .rk-kbd button:nth-child(n+14) { display: none; } }
+@container rack (max-width: 600px) { .rk-kbd { --n: 8 !important; } .rk-kbd button:nth-child(n+14) { display: none; }
+  /* under a panel as long as this the keys stay on the screen, a finger wide each; what is done to them is under them, at the panel's end */
+  .rk-page:has(.is-laid.is-phone) .rk-keys { position: sticky; bottom: -56px; z-index: 6; flex-wrap: wrap; justify-content: center; padding: 6px 4px; background: var(--pl-bg, var(--paper, #fff)); }
+  .rk-page:has(.is-laid.is-phone) .rk-kbd { order: -1; flex: 0 0 100%; height: 68px; }
+  .rk-page:has(.is-laid.is-phone) .rk-kbd .rk-w { margin: 0 0.5px; }
+  .rk-page:has(.is-laid.is-phone) .rk-keys > .p-btn { min-width: 64px; height: 44px; }
+}
 
 .rk-page .rk-make {
   display: block;

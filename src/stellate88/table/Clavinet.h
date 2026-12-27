@@ -5,10 +5,10 @@
 //   a key     goes down and its rubber tip pins the string to the anvil: it rings between there and the bridge. Up, the string is one
 //             long one again, and the yarn at its other end stops it
 //   a string  that is plucked while its key is down rings on. With the key up the yarn has it, and it is a short dull knock
-//   a blow    on the keys plays those that are under it. On the strings it plucks them. On the case it shakes what rings
-//   a wrench  turns the pin of a string, and it stays there until the round begins again
+//   a blow    on the keys plays those that are under it, white or black. On the strings it plucks them. On the case it shakes what rings
+//   a wrench  turns the pin that is under it, at the front, and it stays there until the round begins again. Elsewhere it finds nothing
 #pragma once
-#include "World.h"
+#include "Played.h"
 #include "../ClavHarp.h"
 #include "../Kinds.h"
 #include "../Model.h"
@@ -23,8 +23,29 @@ class Clavinet : public Thing {
 public:
     // cm, x from the player to the back, y from the bass to the treble (look.js has the same; the harp itself is in ClavHarp.h). The keys,
     // where they turn, how high the strings and the keys are
-    static constexpr float FRONT = -18.5f, BACK = -5, HINGE = 4, OVER = 8.5f, TOP = 12.6f, APART = clavharp::APART, ANVIL = clavharp::ANVIL;
+    static constexpr float FRONT = -18.5f, BACK = -5, HINGE = 4, OVER = 8.5f, TOP = 12.6f, LEGS = 60, APART = clavharp::APART, ANVIL = clavharp::ANVIL;
     static float across(float key) { return clavharp::across(key); }
+    // the keys as a hand meets them: the white ones side by side, and between them the black ones, short, higher, and not quite in the middle
+    static constexpr float WHITE = 2.35f, SHARPS = BACK - 9, HALF = 0.62f, RAISED = 1.1f, PINS = -15.6f;
+    static bool black(int note) { return 0x54a >> (note % 12) & 1; }
+    static float middle(int note) {
+        static constexpr int8_t AT[12] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 };
+        static constexpr float SKEW[12] = { 0, -0.28f, 0, 0.28f, 0, 0, -0.34f, 0, 0, 0, 0.34f, 0 };
+        return (float(note / 12 * 7 + AT[note % 12] - 34) + (black(note) ? 0.5f : 0.f)) * WHITE + SKEW[note % 12];
+    }
+    // the key that is under a place, -1 beside them. Behind the board each is a channel over its own string, and those are all as wide
+    static int keyAt(float x, float y) {
+        if (x > BACK) { const int i = int(std::floor(y / APART + (KEYS - 1) * 0.5f + 0.5f)); return i < 0 || i >= KEYS ? -1 : i; }
+        int best = -1; float d = WHITE * 0.5f + 0.1f;
+        for (int i = 0; i < KEYS; ++i) {
+            const float off = std::fabs(y - middle(LOW + i));
+            if (black(LOW + i)) { if (x > SHARPS && off < HALF) return i; }
+            else if (off < d) { d = off; best = i; }
+        }
+        return best;
+    }
+    // where the pin of a string stands: at the front, under the keys
+    static float pinAt(int note) { return across(float(note)); } // (from the rail behind the yarn each string goes to a pin under its own key)
 
 private:
     struct Body {
@@ -41,11 +62,13 @@ private:
         float buf[kind::memLen];
         int key = -1;              // which string, -1 none
         bool open = false, goes = false; // plucked with its key up; struck again, and on its way out
-        float fade = 1;
+        float fade = 1, loud = 1, even = 1, want = 1; // how loud, and how far the panel lifts it
         double hz = 440;
         uint32_t born = 0;
+        int wait = 0;              // samples until it begins, or until it begins to go
     };
     std::vector<Voice> voices;
+    Tails tails;                   // the ends of those whose place another took
     Op op;
     double sr = 48000;
     uint32_t born = 0, grain = 0;
@@ -54,6 +77,11 @@ private:
 
     bool down(int i) const { const int n = LOW + i; return (bits[n >> 5] >> (n & 31) & 1) || b.hold[i] > 0; }
     void pressed(const World& w) { for (int k = 0; k < 4; ++k) bits[k] = w.chosen == w.self ? w.down[k] : 0; }
+    // How hard a tip comes down for how hard its key was struck: the lever and the rubber take the edge off both ends. A soft one
+    // still pins its string, and a hard one bites without barking
+    static float touch(float how) { constexpr float USUAL = 100 / 127.f; return USUAL + (how - USUAL) * (how > USUAL ? 0.5f : 0.66f); }
+    // Two pickups set against each other hear little, the less the nearer they are to being in one place: the panel makes up for it
+    float evens(int i) const { return against ? 1.0f + 2.1f * clavharp::place(float(LOW + i)) : 1.f; }
     static const kind::Model& model() { return kind::STRUCK_CLAVINET; }
     kind::Ctl ctl(const Voice& v, bool held) {
         op.breath = std::max(mute, b.rest[v.key] > 0 ? 45 + 50 * b.rest[v.key] : 0.f);
@@ -62,28 +90,35 @@ private:
         c.pos = c.posY = c.posZ = 0.5f;
         return c;
     }
-    float mute = 0;
-    // a string set going: by its tip (at < 0), or plucked so far along it from the anvil
-    void sound(World& w, int i, float how, float at) {
+    float mute = 0, fuller = 0, low = 0, slow = 0, lows = 0; // fuller: how much of the lows the panel gives back, low: those
+    bool against = false;
+    // a string set going: by its tip (at < 0), or plucked so far along it from the anvil. when: samples into the step, -1 at once
+    void sound(World& w, int i, float how, float at, float when = -1) {
         ++b.strokes;
         b.swing[i] = std::max(b.swing[i], std::min(1.f, 0.25f + 0.75f * how));
-        if (w.silent || voices.empty()) return;
+        const int wait = std::clamp(int(when), 0, STEP - 1);
+        if (w.silent || (when >= 0 && w.unheard(wait)) || voices.empty()) return;
         Voice *to = nullptr;
-        for (Voice& v : voices) if (v.key == i && !v.goes) v.goes = true; // (its string is taken by the new stroke)
+        for (Voice& v : voices) if (v.key == i && !v.goes) { v.goes = true; v.wait = wait; } // (its string is taken by the new stroke)
         for (Voice& v : voices) if (v.key < 0) { to = &v; break; }
         if (!to) for (Voice& v : voices) if (!to || (v.goes && !to->goes) || (v.goes == to->goes && !down(v.key) && down(to->key)) || (v.goes == to->goes && down(v.key) == down(to->key) && v.born < to->born)) to = &v;
+        if (to->key >= 0 && to->fade > 1e-3f) { // (its place is taken: what it still had dies away beside the new one)
+            Voice& v = *to; const kind::Ctl c = ctl(v, !v.open && down(v.key));
+            tails.take(0, [&](int n) { if (n % STEP == 0) model().block({ v.buf, v.st }, c); return model().tick({ v.buf, v.st }, 0) * v.fade * v.loud * v.even; });
+        }
         std::memset(to->st, 0, sizeof to->st);
         std::memset(to->buf, 0, sizeof to->buf);
-        to->key = i; to->goes = false; to->fade = 1; to->born = ++born; to->open = at >= 0 && !down(i);
+        to->key = i; to->goes = false; to->fade = 1; to->born = ++born; to->wait = wait; to->open = at >= 0 && !down(i);
         to->hz = World::hertz(float(LOW + i) + b.off[i] * 0.01f);
         kind::Ctl c = ctl(*to, true);
-        c.vel = std::clamp(how, 0.02f, 1.f);
+        c.vel = std::clamp(at < 0 ? touch(how) : how, 0.02f, 1.f);
+        to->loud = at < 0 ? std::min(1.f, 0.55f + 0.57f * how) : 1; to->even = to->want = evens(i);
         c.seed = c.dice = (b.strokes * 7919u + uint32_t(i) * 31u) | 1u;
         c.loose = 0.8f; // (no two strokes are quite alike)
         if (at >= 0) { c.pos = 0.36f; c.posY = std::clamp(0.15f + 1.4f * std::min(at, 1 - at), 0.f, 1.f); }
         model().start({ to->buf, to->st }, c);
+        if (w.into) model().block({ to->buf, to->st }, c); // (the rest of a step that has begun)
     }
-    int keyAt(float y) const { return int(std::floor(y / APART + (KEYS - 1) * 0.5f + 0.5f)); }
     // the string nearest to a place, and how far along it from the anvil; -1 off them
     int stringAt(float x, float y, float& at) const {
         int best = -1; float d = 1;
@@ -95,34 +130,39 @@ private:
         return best;
     }
     // something comes down there: on keys, on strings or on the case
-    void lands(World& w, Vec p, float force, float wide, float secs) {
-        if (std::fabs(p.y) < 57 && p.x > FRONT - 1 && p.x < 18.5f) {
-            if (p.x < HINGE + 0.6f && std::fabs(p.y) < across(LOW + KEYS - 1) + 1.5f) { // (as much of the keyboard as it covers: a fist is a cluster)
-                const int from = std::clamp(keyAt(p.y - wide * 0.5f), 0, KEYS - 1), to = std::clamp(keyAt(p.y + wide * 0.5f), 0, KEYS - 1);
-                for (int i = from; i <= to; ++i) { b.hold[i] = std::max(b.hold[i], secs); sound(w, i, force, -1); }
-                return;
+    void lands(World& w, Vec p, float force, float wide, float secs, float when = -1) {
+        const float half = wide * 0.5f;
+        const int under = p.x > FRONT - 1 && p.x < HINGE + 0.6f ? keyAt(p.x, p.y) : -1;
+        if (under >= 0) {
+            const auto goes = [&](int i) { b.hold[i] = std::max(b.hold[i], secs); sound(w, i, force, -1, when); };
+            goes(under);
+            // (and as much of the keyboard as it covers: a fist is a cluster. What is narrow stays on the key that it met)
+            for (int i = 0; half > 1.2f && i < KEYS; ++i) if (i != under) {
+                const bool channel = p.x > BACK;
+                if (std::fabs(p.y - (channel ? across(float(LOW + i)) : middle(LOW + i))) < half && (channel || !black(LOW + i) || p.x + half > SHARPS)) goes(i);
             }
-            float at = 0.5f;
-            const int i = stringAt(p.x, p.y, at);
-            if (i >= 0) {
-                const int half = std::min(3, int(wide * 0.5f / APART));
-                for (int k = std::max(0, i - half); k <= std::min(KEYS - 1, i + half); ++k) {
-                    sound(w, k, force, at);
-                    if (force > 0.7f) b.off[k] = std::clamp(b.off[k] - 18 * (force - 0.7f) * World::some(b.strokes * 31u), -300.f, 300.f); // (its pin gives a little)
-                }
-                b.jolt = std::min(1.f, b.jolt + 0.4f * force);
-                return;
-            }
+            return;
         }
-        jolted(w, force);
+        float at = 0.5f;
+        const int i = p.x < 18.5f && p.x > HINGE ? stringAt(p.x, p.y, at) : -1;
+        if (i >= 0) {
+            const int side = std::min(3, int(half / APART));
+            for (int k = std::max(0, i - side); k <= std::min(KEYS - 1, i + side); ++k) {
+                sound(w, k, force, at, when);
+                if (force > 0.7f) b.off[k] = std::clamp(b.off[k] - 18 * (force - 0.7f) * World::some(b.strokes * 31u), -300.f, 300.f); // (its pin gives a little)
+            }
+            b.jolt = std::min(1.f, b.jolt + 0.4f * force);
+            return;
+        }
+        jolted(w, force, when);
     }
-    void jolted(World& w, float how) {
+    void jolted(World& w, float how, float when = -1) {
         b.jolt = std::min(1.f, b.jolt + how);
-        if (w.silent) return;
-        shake = std::min(1.f, shake + how);
-        for (int k = 0; k < 3 && how > 0.08f; ++k) { // (the strings nobody plays knock against their yarn)
-            const int i = int(World::some(b.strokes * 97u + uint32_t(k)) * KEYS) % KEYS;
-            if (!down(i)) sound(w, i, 0.35f * how, 0.4f);
+        if (!w.silent && !(when >= 0 && w.unheard(int(when)))) shake = std::min(1.f, shake + how);
+        const uint32_t n = ++b.strokes;
+        for (uint32_t k = 0; k < 3 && how > 0.08f; ++k) { // (the strings nobody plays knock against their yarn)
+            const int i = int(World::some(n * 97u + k) * KEYS) % KEYS;
+            if (!down(i)) sound(w, i, 0.35f * how, 0.4f, when);
         }
     }
     static float forceOf(float grams, float speed) { return std::clamp(std::sqrt(grams * speed * speed / 1.6e6f), 0.03f, 1.f); }
@@ -131,10 +171,10 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override {
-        sr = rate; voices.assign(VOICES, Voice {}); going = float(s88m::exp(-1 / (0.004 * rate)));
+        sr = rate; voices.assign(VOICES, Voice {}); going = float(s88m::exp(-1 / (0.004 * rate))); tails.rest(); slow = float(1 - std::exp(-1 / (0.004 * rate))); lows = float(1 - std::exp(-6.2831853 * 240 / rate));
         op.type = OP_STRUCK; op.wave = 3; op.damp = 50;
     }
-    void reset() override { for (Voice& v : voices) v.key = -1; shake = loud = 0; born = grain = 0; }
+    void reset() override { for (Voice& v : voices) v.key = -1; tails.rest(); shake = loud = low = 0; fuller = 0; born = grain = 0; }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.off, KEYS, 0.f); b.strokes = 0; }
 
@@ -149,8 +189,9 @@ public:
         b.jolt *= 1 - 9 * w.dt; World::settle(b.jolt);
         b.wet *= 1 - w.dt / 25; World::settle(b.wet);
         // ---- the panel, as the model has it
-        mute = w.dial(D::MUTE);
+        mute = w.dial(D::MUTE) * (1 - 0.0034f * w.dial(D::MUTE)); // (all the way in, a thud of a seventh of a second: its note is still in it)
         const auto on = [&](int k) { return w.dial(k) > 0.5f; };
+        against = on(D::BOTH) && on(D::OTHER);
         op.cons = float((on(D::BOTH) ? 2 : 0) + (on(D::OTHER) ? 1 : 0)) * 25 + 10;
         const int up = (on(D::SOFT) ? 8 : 0) + (on(D::MEDIUM) ? 4 : 0) + (on(D::TREBLE) ? 2 : 0) + (on(D::BRILLIANT) ? 1 : 0);
         op.sub = float(15 - up) * 6.25f + (up < 15 ? 3 : 0);
@@ -172,20 +213,35 @@ public:
     bool struck(World& w, const Blow& q) override {
         const Vec p = w.me().local(q.at);
         if (q.with == WRENCH) { // (a quarter turn of a pin is half a semitone)
-            float at = 0; int i = stringAt(p.x, p.y, at);
-            if (i < 0) i = std::clamp(keyAt(p.y), 0, KEYS - 1);
+            int i = q.key >= LOW && q.key < LOW + KEYS ? q.key - LOW : -1; float d = 0.75f;
+            for (int k = 0; i < 0 && k < KEYS && std::fabs(p.x - PINS) < 1.9f; ++k) if (const float off = std::fabs(p.y - pinAt(LOW + k)); off < d) { d = off; i = k; }
+            if (i < 0) return true;
             b.off[i] = std::clamp(b.off[i] + 50 * q.twist, -300.f, 300.f);
+            if (b.swing[i] < 0.05f) sound(w, i, 0.22f, 0.4f, q.when); // (the string creaks over the rail: under the yarn, a short knock with its new note in it)
             return true;
         }
-        lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f);
+        if (std::fabs(q.way.z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
+        else lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f, q.when);
         return true;
     }
     bool spot(const World& w, int me, int note, Vec& at) const override {
         if (note < LOW || note >= LOW + KEYS) return false;
         const Put& p = w.put[me];
-        const float x = BACK - 4, y = across(float(note)), c = s88m::cos(p.turn), s = s88m::sin(p.turn);
-        at = { p.x + x * c - y * s, p.y + x * s + y * c, TOP };
+        const bool high = black(note);
+        const float x = high ? BACK - 5 : FRONT + 3, y = middle(note), c = s88m::cos(p.turn), s = s88m::sin(p.turn);
+        at = { p.x + x * c - y * s, p.y + x * s + y * c, LEGS + TOP + (high ? RAISED : 0.f) };
         return true;
+    }
+    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override {
+        const Put& p = w.put[me];
+        const Vec q = p.local(near);
+        const float c = s88m::cos(p.turn), s = s88m::sin(p.turn);
+        int n = 0;
+        for (int note = LOW; note < LOW + KEYS && n < most; ++note) {
+            const float y = pinAt(note);
+            if (std::hypot(PINS - q.x, y - q.y) < far) to[n++] = { { p.x + PINS * c - y * s, p.y + PINS * s + y * c, LEGS + TOP }, note, 0 };
+        }
+        return n;
     }
     void knocked(World& w, float how) override { if (how > 0.02f) jolted(w, 0.6f * how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams / 40); }
@@ -199,6 +255,8 @@ public:
         if (w.into == 0) pressed(w); // (a key may have gone down since the step was taken)
         if (w.into == 0) for (Voice& v : voices) if (v.key >= 0) {
             if (v.fade < 1e-4f || model().done({ v.buf, v.st })) { v.key = -1; continue; }
+            v.want = evens(v.key);
+            v.hz = World::hertz(float(LOW + v.key) + b.off[v.key] * 0.01f); // (its pin may have been turned)
             model().block({ v.buf, v.st }, ctl(v, !v.open && down(v.key)));
         }
         for (int i = 0; i < n; ++i) {
@@ -206,17 +264,22 @@ public:
             const float push = 6 * shake * (World::some(++grain) - 0.5f); // (a blow on the case shakes the harp)
             float y = 0;
             for (Voice& v : voices) if (v.key >= 0) {
-                if (v.goes) v.fade *= going;
-                y += model().tick({ v.buf, v.st }, push) * v.fade;
+                if (v.wait > 0) { --v.wait; if (!v.goes) continue; }
+                else if (v.goes) v.fade *= going;
+                v.even += (v.want - v.even) * slow;
+                y += model().tick({ v.buf, v.st }, push) * v.fade * v.loud * v.even;
             }
+            tails.tick([&](int, float z) { y += z; });
+            fuller += ((against ? 1.4f : 0.f) - fuller) * slow; low += (y - low) * lows; y += fuller * low;
             y *= gain;
             if (std::fabs(y) > 1.6f) y = std::copysign(1.6f + 1.4f * s88m::tanh((std::fabs(y) - 1.6f) / 1.4f), y);
             loud = std::max(loud * 0.9997f, std::fabs(y));
             out.l[0][i] = out.r[0][i] = y;
         }
         if (loud < 1e-6f) loud = 0;
+        if (std::fabs(low) < 1e-9f) low = 0;
     }
-    bool quiet() const override { for (const Voice& v : voices) if (v.key >= 0) return false; return true; }
+    bool quiet() const override { for (const Voice& v : voices) if (v.key >= 0) return false; return tails.still(); }
     int tell(float* to) const override {
         int many = 0; for (int i = 0; i < KEYS; ++i) many += down(i);
         to[0] = std::min(1.f, loud); to[1] = float(many); to[2] = b.jolt; to[3] = b.wet;
