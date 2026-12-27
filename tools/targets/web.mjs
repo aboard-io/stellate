@@ -104,7 +104,7 @@ function write({ root: ROOT, out: OUT, was, target }) {
   // which release the site has, for a page that has been open a while (S88Later.same), and which files are its own by name
   fs.writeFileSync(path.join(OUT, 'build.txt'), [version, ...files.filter(f => NAMED.test(f)), ''].join('\n')); files.push('build.txt');
   // The worker caches each chapter and the search index on first use.
-  const assets = ['./', ...files.filter(f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/(gm|archive)\.|\.js\.map$|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
+  const assets = ['./', ...files.filter(f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/(gm|archive)\.|\.js\.map$/.test(f))]; // (the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
   const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav$|^banks\//.test(f))); // (the sound banks' parts: the worker fetches each by itself, past those the page has just had)
   const worker = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
     .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)

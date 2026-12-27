@@ -1,0 +1,169 @@
+// THE BODIES OF THE TABLE (docs/PHYSICS.md): all that moves, falls, rolls, hangs and meets, in one physics engine behind this header.
+// A thing says in thing.spl what bodies it is made of (a Form: its solids, and what they are made of), puts them there when a round begins,
+// and is told of every blow (Thing::met). It never reckons a fall, a bounce or a blow itself.
+//
+//   steps     500 a second on the engine's clock, whatever the sample rate, and each is taken two or three milliseconds before it is heard.
+//             So a blow is known to its own sample (Strike::when), and a machine can aim for a beat (reaches, sends)
+//   the same  to the last bit, in the browser, in the plug-ins and in a render. All of it lies in one stretch of memory, taken before
+//             anything sounds. A picture of that stretch is a place in the song to come back to (keep, back)
+//   rest      what lies still costs nothing, and wakes when something touches it
+// Centimetres, grams, seconds, z up. A push (an impulse) is in gram centimetres a second: 100000 are a newton second.
+#pragma once
+#include "Matter.h"
+#include "Solid.h"
+#include <memory>
+#include <vector>
+
+namespace s88 {
+namespace tabletop {
+
+class World;
+struct Put;
+
+struct Turn { float x = 0, y = 0, z = 0, w = 1; };           // which way a body lies: a quaternion
+inline Vec cross(Vec a, Vec b) { return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x }; }
+inline Vec along(Turn q, Vec v) { const Vec u { q.x, q.y, q.z }, t = cross(u, v) * 2; return v + t * q.w + cross(u, t); }
+inline Turn after(Turn a, Turn b) { return { a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z }; } // (b first, then a)
+inline Turn about(Vec axis, float angle) { const float s = s88m::sin(angle * 0.5f); return { axis.x * s, axis.y * s, axis.z * s, s88m::cos(angle * 0.5f) }; } // (axis: of length 1)
+struct Pose { Vec at; Turn turn; };
+
+struct Part { Solid solid; Of of; };
+struct Form { const char* name; const Part* part; int parts; }; // one body, as thing.spl's `body` says. Its own middle is 0 0 0
+enum class Held : uint8_t { STILL, LED, FREE };                // it stays where it is put; it goes where it is led, whatever is in its way; it goes as it is pushed
+
+constexpr int MOST_BODIES = 96;    // on one table, over the solids of the things that stand there
+constexpr int MOST_JOINTS = 96;
+
+// what a machine hits with: the instrument is told of the blow in these words (Thing::struck), and the engine says how hard, how fast, where and when
+struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last = -1; int on_ = -1; }; // (Blow has what each of them means)
+
+// what a body is doing now
+struct Moving {
+    bool on = false, awake = false, alone = false, faces = false; // alone: one ball, which is reckoned finer than the rest. faces: Bodies::faces
+    Held held = Held::FREE;
+    int slot = -1, form = -1, kind = 0;                       // whose; which of its forms, for the picture
+    Pose is;
+    Vec v, spin;
+    float arm = 0;                                            // how long the arm is that it sits on
+    float grams = 0, r = 0, drag = 0, bounce = -1, rolled = 0, lost = 0; // r: a ball's, else 0. drag: how much the wind has of it. bounce: its own, if not its stuff's
+    const Form* like = nullptr;
+    float big = 1;                                            // so much larger than its form says
+    bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
+    bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
+    Head head;
+};
+
+// Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
+struct Strike {
+    int body = -1, other = -1;        // the bodies. other: -1 where it is the solids of what stands in `slot`, or the table itself (slot -1)
+    int slot = -1, part = 0, on = 0;  // whose the other is; which part of the body, and which of the other
+    Of of = Of::OAK, stuff = Of::OAK; // what those are made of: the body's, the other's
+    Vec at, normal;                   // where, and which way the other's surface looks there
+    Vec from, v;                      // where the body's middle was at that moment, and how fast it came
+    float speed = 0, push = 0;        // how fast they closed, cm a second; how hard it was, gram cm a second
+    float grams = 0, secs = 0, r = 0; // how much was behind it; how long it lasted; how round it is where it touched
+    float wide = 0;                   // how far apart the places are at which it touches, cm
+    float when = 0;                   // samples into the step
+    float ago = 0;                    // seconds: how far the engine is ahead of it by now
+    bool rub = false;                 // one bump of what slides or rolls: only to be heard
+};
+
+class Bodies {
+public:
+    static constexpr double DT = 0.002;
+    static constexpr float G = 981;
+
+    Bodies(); ~Bodies();
+    Bodies(const Bodies&) = delete;
+
+    // ---- a thing's own bodies. All of it for whoever's turn it is (World::self); places are on the table
+    // its number, or -1 where there is no room. late: so many samples into this step
+    int put(const World& w, const Form& f, Pose at, Held how = Held::FREE, Vec v = {}, Vec spin = {}, float late = 0, float big = 1);
+    int ball(const World& w, float r, float grams, Of of, Vec at, Vec v = {}, Vec spin = {}, float late = 0);
+    void take(int body);
+    void gather(int slot);                                    // all that are its own
+    const Moving& of(int body) const { return now->body[body]; }
+    bool there(int body) const { return body >= 0 && body < MOST_BODIES && now->body[body].on; }
+    void lead(int body, Pose to) { Lead& q = now->lead[body]; q.to = to; q.on = true; } // LED: where it is at this step. Told in every step in which it moves
+    void sends(int body, Vec v, Vec spin);                    // from now on
+    void sends(const Strike& s, Vec v);                       // from that blow on, whatever the blow itself had made of it
+    void push(int body, Vec impulse, Vec at);
+    void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
+    int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
+    void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
+    void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
+    void drags(int body, float how, float bounce = -1, int kind = 0); // what the wind has of it, how it bounces, what it is called in the picture
+    // ---- machines (Swing.h has an arm and a rope made of these)
+    void weighs(int body, float grams, float arm = 0);        // whatever its stuff would make of its size. arm: at the end of one so long, that is stiff and has a weight of its own
+    void balanced(int body, float gravity);                   // how much of the earth it feels: an arm with a weight at its other end, nothing
+    void upright(int body);                                   // it does not turn: a rope with a swivel, a rail
+    void hits(int body, const Head& h);                       // it is what a machine hits with. It does not meet the machine's other ones
+    void hinge(int body, Vec at, Vec axis);                   // to the table, as it is now: from here on that is no angle
+    void springs(int body, float hertz, float damping, float to, float least = -9); // of its hinge: so stiff, towards that angle. No hertz: it swings freely. least: a stop that it does not turn back over
+    void rope(int body, Vec from, float length);              // it hangs on one from there, no farther than that
+    void sleeps(int body);                                    // it lies or hangs still already
+    bool again(int body, int slot, double time, float secs);  // it hit that slot so short a time ago that this is the same blow, still going on: another edge of it
+    void loose(int body);                                     // neither of those
+    void flies(const World& w, int body, Pose at, Vec v, Vec spin); // at the engine's own next step it is there, and goes so
+    double ahead(const World& w) const;                       // seconds from the beginning of this step of the table's to that one of the engine's
+    bool touches(int body, Pose at) const;                    // if it stood there, would it be in something that does not give way
+    // A thing that knows its own surface better than its solids do (Thing::face) gets a tile in it where a machine aims: that is what the head meets there,
+    // and the solids of that slot let it by. slot: whose. The number of the tile, which is the machine's to take away
+    void past(int head, int slot);                            // and by those alone. -1: by nobody's
+    int tile(const World& w, int head, int slot, Vec at, Vec normal);
+    void wake(Vec at, float far, float hop = 0);              // a knock there: what lies near wakes, and hops so fast
+    // so much later, falling, it is there: how fast it has to leave
+    static Vec reaches(Vec from, Vec to, float secs) { const Vec d = (to - from) * (1 / secs); return { d.x, d.y, d.z + 0.5f * G * secs }; }
+
+    // ---- the table's own, below here
+    bool any() const { return now->many > 0; }
+    bool free() const { return now->free > 0; }               // does anything go its own way
+    bool still() const { return !now->moving && !now->waits; }
+    int many() const { return now->many; }
+    void rate(double sr_) { sr = sr_; }
+    bool built(int slot) const { for (const Moving& m : now->body) if (m.on && m.slot == slot && m.held != Held::FREE) return true; return false; }
+    // all as it stands before the first step of a round, with nothing of anybody's there
+    void bare(const World& w);
+    void seam(double round) { now->next -= round; for (int i = 0; i < now->waits; ++i) now->wait[i].time -= round; } // (a round was so many seconds long, and time counts from nothing again)
+    void step(World& w);                                      // moves, and tells of what falls into this step
+    size_t size() const;                                      // of a picture of it, now
+    void keep(unsigned char* to) const;
+    void back(const unsigned char* from);
+    size_t room() const;                                      // how much of its memory was ever used, for the tests
+    int ticks = 0;                                            // steps taken since it was made, for the tests
+
+private:
+    struct Engine;
+    struct Lead { Pose to, was; bool on = false; int goes = 0; }; // where it is; where it was at the last step of the engine's; whether it was told since, and in how many more steps it must be led to where it stands
+    struct Waits { double time = 0; Strike s; };
+    static constexpr int MOST_WAITS = 192;
+    struct Stands { const void* kind = nullptr; float x = 0, y = 0, turn = 0, arm = 0, rim = 0; };
+    // all that moves, over what the engine itself has: plain, and copied with it
+    struct Now {
+        Moving body[MOST_BODIES];
+        uint64_t id[MOST_BODIES] = {}, joint[MOST_BODIES] = {}, stand[25] = {};
+        Lead lead[MOST_BODIES];
+        Stands stands[24];
+        Waits wait[MOST_WAITS];
+        int waits = 0, many = 0, free = 0, high = 0;            // (high: past the last one that is there)
+        long led = 0;                                         // the step of the table's in which that was
+        double next = 0;                                      // when the next step of the engine's begins, seconds since the round did
+        bool moving = false, fresh = true;
+        uint32_t bumps = 0;
+    };
+    std::unique_ptr<Now> now;
+    std::unique_ptr<Engine> engine;
+    std::vector<unsigned char> none, plain;                   // pictures: with nothing in it, and with what stands on the table
+    double sr = 48000;
+    Stands plainly[24]; bool has = false;
+
+    bool stands(const World& w, int slot, bool always);
+    int add(const World& w, Moving m, uint64_t id, float late);
+    void tick(World& w);
+    void meets(const World& w, const Moving* was);
+    void waits(double time, const Strike& s);
+    void tell(World& w, const Strike& s);
+};
+
+} // namespace tabletop
+} // namespace s88

@@ -61,7 +61,6 @@
   ["^lib/atlas/(peer|talk|people)|/jam", "Working together"],
   ["^lib/atlas/", "the Map's drawing"],
   ["^lib/excalibur/", "Excalibur, the library that draws games"],
-  ["^lib/rapier/", "Rapier, a library for things that move"],
   ["^(lib|vendor)/", "a library"],
   ["^(surface|rooms|home|index\\.html|right-click|keymaps)", "the page"],
   ["^sw\\.js", "the offline copy"],

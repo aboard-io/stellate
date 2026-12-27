@@ -22,6 +22,19 @@ thing piano v2
   faces 270
   stands 274 156 101
   weighs 480000
+  of maplePly
+  # the lid turns about its bass edge; the leaf before it lies there only when it is shut
+  body lid
+    part box -70 77.3 0 32 154.6 2
+    part box -46 70.4 0 16 140.8 2
+    part box -30 64.0 0 16 128.1 2
+    part box -13 58.0 0 18 115.9 2
+    part box 9 53.1 0 26 106.3 2
+    part box 41 49.1 0 38 98.2 2
+    part box 80 45.3 0 40 90.5 2
+    part box 118.5 39.5 0 37 79.0 2
+  body leaf
+    part box -101 78.2 0 30 156 2
   solid box -127.5 0 61.8 19 156 13.6
   solid box -126 -70.3 61.8 22.5 16 19.4
   solid box -126 70.3 61.8 22.5 16 19.4

@@ -242,7 +242,7 @@ template <class Out> void Studio::tell(Out& o) const {
         list(",\"struck\":", d.struck, int(std::size(d.struck)));
         o += '}';
     });
-    o += ",\"tabletop\":"; // THE TABLE (docs/TABLE.md): { t, things: [slot -> [loud, windX, windY, what it tells...]], loose: [[from, x, y, z, r, rolled]], out, thump, pos }
+    o += ",\"tabletop\":"; // THE TABLE (docs/TABLE.md): { t, things: [slot -> [loud, windX, windY, what it tells...]], loose: [[from, x, y, z, r, rolled]], bodies: [[number, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r]], out, thump, pos }
     if (s.tabletopTrack < 0 || !s.tabletop.on) o += "null";
     else {
         const tabletop::Report& d = s.tabletop;
@@ -257,6 +257,10 @@ template <class Out> void Studio::tell(Out& o) const {
         int n = 0;
         for (int k = 0; k < most; ++k) if (d.loose[k][0] >= 0) there[size_t(n++)] = k;
         o += ",\"loose\":"; o.rows(n, most, [&](int i) { list("", d.loose[there[size_t(i)]], 6); });
+        std::array<int, size_t(tabletop::MOST_BODIES)> bodies {};
+        int m = 0;
+        for (int k = 0; k < tabletop::MOST_BODIES; ++k) if (d.body[k][0] >= 0) bodies[size_t(m++)] = k;
+        o += ",\"bodies\":"; o.rows(m, tabletop::MOST_BODIES, [&](int i) { list("", d.body[bodies[size_t(i)]], 14); });
         field(",\"out\":", d.out); field(",\"thump\":", d.thump); o += ",\"pos\":"; o.whereabouts(d.pos16);
         constexpr int told = int(std::size(tabletop::Report {}.more));
         o.option(d.whose >= 0, "more", [&] { o.rows(1 + d.many, 1 + told, [&](int i) { num(i == 0 ? double(d.whose) : double(d.more[i - 1])); }); });

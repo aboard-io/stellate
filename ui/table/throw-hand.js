@@ -1,20 +1,16 @@
 // THROWING, as it is seen and done by hand: the tray of things to throw, the one that is held, the one that flies and those that lie
-// about. What they do on their way is ui/table/throw.js's, and every throw is the command tabletop.throw.
+// about. What they do on their way is the engine's, and every throw is the command tabletop.throw.
 //   S88TableThrow.make(o) -> { box, paint, begin, move, end, busy, off }: the page's hand for it
-//   .look what the stand draws them with. .shown(way) what has just been thrown. .flying() where it is by now, or null
+//   .look what the stand draws them with. .flying() is anything in the air
 (function () {
 'use strict';
-const root = /** @type {any} */ (window), Throw = root.S88TableThrow, { load, KINDS, WHAT, roof: roofOf, placed, spun, poseOf } = Throw;
+const root = /** @type {any} */ (window), Throw = root.S88TableThrow, { KINDS, roof: roofOf, spun, poseOf } = Throw;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
-Throw.roofs = (/** @type {any} */ t) => { const l = root.S88TableStand?.LOOKS.piano; return l && t.kind === 'piano' ? root.S88PianoLife.roofs(l, clamp(Math.round(root.S88Tabletop.value(t, 'LID') / 100 * 3), 0, 3)) : []; };
-
-Throw.hangs = (/** @type {any} */ t) => { const now = root.S88?.status?.tabletop?.things?.[t.slot], off = now ? now[5] : root.S88Tabletop.asWorn(t).told[2]; return root.S88PianoLife.hangs(off | 0); };
-
 // ======================================================================= the picture
-/** @type {any} */ let flight = null, /** @type {any} */ held = null;
+/** @type {any} */ let held = null;
 const secs = () => performance.now() / 1000, matrix = (/** @type {any} */ p, /** @type {any} */ q) => { const { x, y, z, w } = q; return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, p.x, p.y, p.z, 1]); };
-/** where the one that flies is by now, or null when it lies */
-const flying = () => { if (!flight) return null; const f = (secs() - flight.t0) * 60, p = flight.path, n = p.length / 7, i = Math.floor(f); if (i >= n - 1) { flight = null; return null; } const u = f - i, at = (/** @type {number} */ e) => p[i * 7 + e] + (p[i * 7 + 7 + e] - p[i * 7 + e]) * u; let d = 0; for (let e = 3; e < 7; ++e) d += p[i * 7 + e] * p[i * 7 + 7 + e]; const s = d < 0 ? -1 : 1, q = [3, 4, 5, 6].map(e => p[i * 7 + e] * (1 - u) + s * p[i * 7 + 7 + e] * u), l = Math.hypot(...q) || 1; return { x: at(0), y: at(1), z: at(2), q: { x: q[0] / l, y: q[1] / l, z: q[2] / l, w: q[3] / l } }; };
+/** what was thrown, as the engine has it: a row for each (StudioStatus.cpp). Its slot is -1 while it is in the air, and else -2 less which of the song's it is */
+const rows = () => (root.S88?.status?.tabletop?.bodies || []).filter((/** @type {any[]} */ b) => b[1] < 0 && b[2] >= 0), flying = () => rows().some((/** @type {any[]} */ b) => b[1] === -1);
 /** burnt clay: three holes right through it, and no face of it quite even */
 const clay = () => {
   const m = { v: /** @type {number[]} */ ([]), i: /** @type {number[]} */ ([]) }, W = 21.5, H = 6.5, D = 10.2, R0 = 1.75, N = 32, some = (/** @type {number} */ n) => { const s = Math.sin(n * 127.1) * 43758.5; return s - Math.floor(s) - 0.5; }; let n = 0;
@@ -38,9 +34,11 @@ const look = {
   }),
   draw(/** @type {any} */ P, /** @type {any} */ t) {
     const { T, state, frame } = t, one = (/** @type {string} */ what, /** @type {any} */ p) => { P.M = frame(matrix(p, p.q)); const B = 'blue';
-      if (what === 'brick') { P.part('brick', 'card', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'damperFelt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'bronze', 'copper'); P.part('rim', 'enamel', B); }
+      if (what === 'brick') { P.part('brick', 'card', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'damperFelt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'bronze'); P.part('rim', 'enamel', B); }
       else if (what === 'mallet') { P.part('handle', 'beech'); P.part('wrap', 'rubber', B); P.part('maul', 'beech'); P.part('hoop', 'brass'); } else { P.part('haft', 'beech'); P.part('grip', 'rubber', B); P.part('blade', 'springSteel'); } };
-    const now = flying(), list = state.thrown || []; list.forEach((/** @type {any} */ q, /** @type {number} */ i) => { if (held && held.one === i) return; const p = now && flight && i === list.length - 1 ? now : placed(T, state, q); if (p) one(q[0], p); });
+    const now = rows(), late = Math.max(0, Math.min(0.06, t.late || 0)), list = state.thrown || [];
+    if (now.length) for (const [, slot, which, x, y, z, qx, qy, qz, qw, vx, vy, vz] of now) { if (!(held && held.one === -2 - slot)) one(KINDS[which], { x: x + vx * late, y: z + vz * late, z: y + vy * late, q: Throw.turned({ x: qx, y: qy, z: qz, w: qw }) }); }
+    else list.forEach((/** @type {any} */ q, /** @type {number} */ i) => { const p = held && held.one === i ? null : T.lying(state, q); if (p) one(q[0], p); });
     if (held && held.at) one(held.what, held.at);
   },
 };
@@ -49,7 +47,7 @@ const look = {
 const ICON = { brick: 'M3 8h18v9H3zM8 11v3M12 11v3M16 11v3', ball: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M6 6.500c4 3 4 8 0 11M18 6.500c-4 3-4 8 0 11', coin: 'M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 9v6', mallet: 'M11 3h9v7h-9zM13 10L4 21', axe: 'M5 21L16 5M11 4c4-3 8-1 10 4l-7 4z' };
 /** @param {any} o { run, room, stand, table, solids, says, hush, chosen, paint, host } */
 function make(o) {
-  const T = root.S88Tabletop, C = root.S88C, P = root.S88Plain, { h } = P, msg = root.S88L10n.t, { room } = o; let g = /** @type {any} */ (null), let_go = -1; load();
+  const T = root.S88Tabletop, C = root.S88C, P = root.S88Plain, { h } = P, msg = root.S88L10n.t, { room } = o; let g = /** @type {any} */ (null), let_go = -1;
   /** over what is under the finger, as high as a hand carries: [x, y, z] */
   const over = (/** @type {number[]} */ xy) => { const s = o.table(); let z = 14, p = room.floor(xy[0], xy[1], z); for (let i = 0; p && i < 3; ++i) { const up = roofOf(T, s, p[0], p[1]) + 13; if (Math.abs(up - z) < 1) break; z = i < 2 ? up : Math.max(z, up); p = room.floor(xy[0], xy[1], z); } return p && [p[0], p[1], z]; };
   const carry = (/** @type {number[]} */ xy) => { const p = over(xy); if (!p || !g) return; const now = secs(); if (!g.z) g.z = p[2]; g.z += (p[2] - g.z) * 0.4; const f = room.floor(xy[0], xy[1], g.z) || p; g.trail.push([now, f[0], f[1]]); while (g.trail.length > 2 && now - g.trail[0][0] > 0.09) g.trail.shift(); held = { what: g.what, one: g.one, at: { x: f[0], y: g.z, z: f[1], q: g.q } }; };
@@ -81,11 +79,11 @@ function make(o) {
     /** a finger on something that lies about takes it up again @returns {boolean} */
     begin(/** @type {any} */ ev, /** @type {number[]} */ xy, /** @type {any} */ canvas) {
       const s = o.table(); if (g || ev.button || ev.altKey || !s?.thrown?.length) return false; let best = -1, d = ev.pointerType === 'touch' ? 24 : 12;
-      s.thrown.forEach((/** @type {any} */ q, /** @type {number} */ i) => { const p = placed(T, s, q); if (!p) return; const a = room.at([p.x, p.y, p.z]); if (!(a[2] > 0.5)) return; for (const c of [[0, 0, 0], ...Throw.corners(q[0])]) { const v = spun(p.q, c), b = room.at([p.x + v[0] * 0.7, p.y + v[1] * 0.7, p.z + v[2] * 0.7]), l = Math.hypot(b[0] - xy[0], b[1] - xy[1]); if (l < d) { d = l; best = i; } } });
-      return best >= 0 && start(ev, s.thrown[best][0], best, canvas, placed(T, s, s.thrown[best])?.q);
-    }, move, end, busy: () => !!g || !!flying(),
+      s.thrown.forEach((/** @type {any} */ q, /** @type {number} */ i) => { const p = T.lying(s, q); if (!p) return; const a = room.at([p.x, p.y, p.z]); if (!(a[2] > 0.5)) return; for (const c of [[0, 0, 0], ...Throw.corners(q[0])]) { const v = spun(p.q, c), b = room.at([p.x + v[0] * 0.7, p.y + v[1] * 0.7, p.z + v[2] * 0.7]), l = Math.hypot(b[0] - xy[0], b[1] - xy[1]); if (l < d) { d = l; best = i; } } });
+      return best >= 0 && start(ev, s.thrown[best][0], best, canvas, T.lying(s, s.thrown[best])?.q);
+    }, move, end, busy: () => !!g || flying(),
     off() { g = null; held = null; },
   };
 }
-Object.assign(Throw, { make, look, shown: (/** @type {any} */ way) => { flight = { ...way, t0: secs() }; }, flying });
+Object.assign(Throw, { make, look, flying });
 })();

@@ -26,6 +26,7 @@
 //   t.rim, for what is a gear: { at (how far its rim has gone, in steps), sign (1 or -1, which way round), steps, r (cm), arm, teeth (the
 //   angle its teeth stand at when `at` is 0), pace, jam }; t.pins [[step, height]]; t.dice(n) the engine's own chance, 0..1
 //   t.lies [[what, over which key, how far along]] what is laid on it; t.more(i) the engine's other numbers of it, 0..255 (its more());
+//   t.body(i) its own i-th body as the engine has it, { x, y, z, tip, fast } in its own frame, or null while the engine says nothing
 //   t.roll the paper in a piano (T.holes gives its holes); t.stroke(secs) where a machine's arm is, 1 up and 0 as it lands
 //   t.keep an object of its own for what goes smoothly between them, and t.dt the seconds since it was last drawn
 //   t.taken the dial that a finger is choosing where many are crowded, for that one to be drawn lighter
@@ -39,6 +40,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const Solid = root.S88TableSolid, LOOKS = {}, look = (name, l) => { LOOKS[name] = l; };
 
 // ---------------------------------------------------------------- what a look is made with
+/** which way a body of the engine's lies (a quaternion on the table: x, y, and z up), as the room has it (x, height, y) */
+const lies = (x, y, z, w) => new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * z - w * y), 2 * (x * y + w * z), 0, 2 * (x * z + w * y), 1 - 2 * (x * x + y * y), 2 * (y * z - w * x), 0, 2 * (x * y - w * z), 2 * (y * z + w * x), 1 - 2 * (x * x + z * z), 0, 0, 0, 0, 1]);
 const at = (x = 0, y = 0, z = 0) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
 const size = (x = 1, y = x, z = x) => new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
 /** about the upright (from x to z), nose up (from x to y), and over (from y to z) */
@@ -215,6 +218,10 @@ function make(room, T) {
     return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
+      body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot)[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
+      },
       stroke(falls) {
         const q = e.keep ||= {}, whole = n[6] || 0; if (q.word !== heard) { q.word = heard; q.left = n[5]; } else q.left = Math.max(0, (q.left ?? -1) - (again ? 0 : dt));
         if (!(n[5] >= 0)) return 1 - clamp(e.v[8] || 0, 0, 1); const f = Math.min(falls, whole * 0.4 || falls), l = q.left; if (l < f) return 1 - ((f - l) / f) ** 2;
@@ -251,7 +258,7 @@ function make(room, T) {
         const k = kindOf(t); const g = given(t, step); if (small(t.x, t.y, Math.max(...T.sizeOf(t)) * 0.6, k.size[2] / 2)) continue;
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
-      if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
+      if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - heard, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
       state.strings.forEach((q, i) => {
         const a = thing(q[0]), b = thing(q[2]); let c;
@@ -272,6 +279,11 @@ function make(room, T) {
       if (now && now.loose) for (const [from, x, y, z, r, rolled] of now.loose) {
         if (small(x, y, r * 2, z)) continue; const t = thing(from), l = t && lookOf(t.kind).loose; P.meshes = t ? { ...meshes(t.kind), ball: own.ball } : own; P.own = LOOSE; P.M = at(x - X, lift + z, y - Z);
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
+      }
+      // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
+      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r] of now.bodies) if (slot >= 0) {
+        const t = thing(slot), l = t && lookOf(t.kind).body; if (!l) continue; const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r }, gave[slot]);
       }
       for (const [k, c] of cords) if (c.seen !== seen) { c.mesh.drop(); cords.delete(k); }
       return list;

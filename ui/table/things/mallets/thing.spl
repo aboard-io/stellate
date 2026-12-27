@@ -21,7 +21,17 @@ thing mallets v1
   solid cylinder 0 0 6 2 126
   solid box 4.2 0 6 12.6 19 35
   solid box 2.2 0 41 7 24.6 93
-  price 0.5
+  body felt
+  part sphere 0 0 -1.2 1.2 of hammerFelt
+  body rubber
+  part sphere 0 0 -0.9 0.9 of rubber
+  body wood
+  part sphere 0 0 -0.8 0.8 of beech
+  body brass
+  part sphere 0 0 -0.7 0.7 of brass
+  body steel
+  part sphere 0 0 -0.6 0.6 of springSteel
+  price 1
   control COUNT "Steps round" choice 12 32 "" "How many steps the drum has."
   control GEAR "Turns" choice 0 7 "" "A gear inside turns the drum slower or faster than the teeth."
   mark GEAR 0 "¼"

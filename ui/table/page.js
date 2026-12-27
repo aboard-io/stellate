@@ -469,7 +469,7 @@ function mount(el, host) {
   const stirs = (n, ms) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
     const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches].join(); let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || A.playing() || A.tapeNow()?.state === 'PLAY' || A.tapeNow()?.state === 'REC'; last = is;
-    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose]); if (now !== told) moves = true; told = now; heard = n; }
+    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
     if (moves) stirred = ms; return ms - stirred < 2000;
   };
   /** what the engine says of the tape, where the tape stands: a marble's own place is moved with it */

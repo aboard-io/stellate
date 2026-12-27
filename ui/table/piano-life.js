@@ -5,7 +5,6 @@
 //   more(K, name, given)    a shape: one of these here, or a part of one of the look's own without what is gone. given(name): that one whole
 //   level(slot, up)         up() of a piano that hangs over: a place on the piano, not in the room
 //   paper(up)               where on its paper a finger is: { is: 'roll', at, key, across }, or null
-//   roofs(look, lid)        its lid as solids that something thrown can meet (ui/table/throw.js)
 // Defines window.S88PianoLife.
 (function () {
 'use strict';
@@ -115,13 +114,5 @@ const under = up => { // (where the line of sight goes through the slope of the 
   return Math.abs(u) < 9.6 && Math.abs(z) < SIDE + 4 ? { is: 'roll', at: u, key: clamp(Math.round(z / APART + LOW + (KEYS - 1) / 2), LOW, LOW + KEYS - 1), across: z } : null;
 };
 
-/** the lid as boxes [x, y, z (its middle), long, thick, deep, how it leans]; 0 shut, 1 and 2 open on its short and its long prop, 3 off */
-const roofs = (look, lid) => {
-  if (lid > 2) return []; const a = [0, 0.227, 0.628][lid], out = [];
-  for (let x = lid ? -86 : -118; x < 134; x += 20) { const w = Math.min(20, 137 - x), deep = look.bend(x + w / 2) + 78.4; if (deep < 4) continue; out.push([x + w / 2, 100.6 + Math.sin(a) * deep / 2, -78.4 + Math.cos(a) * deep / 2, w, 1.8, deep, -a]); }
-  return out;
-};
-/** the piano on the legs it has: { lean, gone(one of its solids) }, for what is thrown at it. off: a bit for each leg that went */
-const hangs = off => { const t = { told: [0, 0, off], dt: 0 }, l = stands(t, Object.fromEntries(FEET.map((_, i) => ['leg' + i, off >> i & 1]))); return { lean: off ? l : null, gone: q => q[3] < 9 && FEET.some((f, i) => off >> i & 1 && Math.hypot(q[1] - f[0], q[2] - f[1]) < 1) }; };
-root.S88PianoLife = { hangs, gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
+root.S88PianoLife = { gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, WORN, WORSE, desk: DESK, over };
 })();

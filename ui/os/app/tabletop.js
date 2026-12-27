@@ -270,14 +270,17 @@ C.defs('tabletop', [
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null && a.notes == null || !cutting(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => cutting(c, a).why || '',
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, again: true, length: 16, notes: Array.from({ length: 8 }, (_, i) => [i * 2, 48 + Math.floor(r() * 24), 1.5, 90]).flat() }; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = cutting(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
-  // ---- thrown (ui/table/throw.js works out where it goes, the engine what is heard of it, and the song keeps where it lies)
+  // ---- thrown (the engine says where it goes and what is heard of it: ui/table/throw.js. Once it lies still the song keeps where)
   act('throw', { what: 'str', slot: 'int|str?', to: 'list?', from: 'list?', way: 'list?', one: 'int?', lies: 'list?' }, () => null, { noGen: true, opts: () => T.THROWS.map((/** @type {string} */ w) => ({ label: msg('tabletop-throws-' + w), value: w })),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const d = doing(c, 'throw', a), Throw = /** @type {any} */ (window).S88TableThrow, song = M.song; if (!d.next) return null; if (a.lies) return [O.set(['tracks', d.t, 'host', 'state'], d.next)];
-      if (!Throw.ready()) return Throw.load().then((/** @type {boolean} */ ok) => { if (!ok) throw new Error(msg('tabletop-why-no-throw')); if (M.song !== song) throw new Error(msg('tabletop-why-changed')); return C.exec('tabletop.throw', { ...a, t: d.t }); });
-      const spot = (/** @type {any} */ q, /** @type {number} */ n) => Array.isArray(q) && q.length >= n && q.every(Number.isFinite) ? q : null; const s = read(c.s, d.t), slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot, is = Throw.fly(T, s, loop(c.s), { ...(spot(a.from, 3) && spot(a.way, 3) ? {} : Throw.aim(T, s, { what: a.what, slot, to: spot(a.to, 2) })), what: a.what, ...(spot(a.from, 3) && spot(a.way, 3) ? { from: a.from, way: a.way } : {}), one: a.one, q: a.one != null ? Throw.placed(T, s, s.thrown[a.one])?.q : null });
-      const i = /** @type {any} */ (M).hosts?.partOf?.(d.t, 0) ?? -1; if (i >= 0 && M.call) M.call('tabletopThrown', i, 0, is.blows.flat(), is.secs); Throw.shown?.(is);
-      return [O.set(['tracks', d.t, 'host', 'state'], T.acts.throw(s, { ...a, slot, lies: is.rest }, loop(c.s)))];
+      const i = /** @type {any} */ (M).hosts?.partOf?.(d.t, 0) ?? -1; if (i < 0 || !M.call) throw new Error(msg('tabletop-why-no-throw'));
+      const spot = (/** @type {any} */ q, /** @type {number} */ n) => Array.isArray(q) && q.length >= n && q.every(Number.isFinite) ? q : null, s = read(c.s, d.t), slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
+      const way = spot(a.from, 3) && spot(a.way, 3) ? { from: a.from, way: a.way } : Throw.aim(T, s, { what: a.what, slot, to: spot(a.to, 2) });
+      return Throw.throws((/** @type {string} */ what, /** @type {any[]} */ ...more) => Promise.resolve(M.call(what, i, 0, ...more)), T, s, { ...way, what: a.what, one: a.one }).then((/** @type {any} */ lies) => {
+        if (M.song !== song) throw new Error(msg('tabletop-why-changed')); if (!lies) return a.one != null ? C.exec('tabletop.gather', { one: a.one, t: d.t }) : null; // (it went off the table)
+        return C.exec('tabletop.throw', { t: d.t, what: a.what, lies, ...(a.one != null ? { one: a.one } : {}) });
+      });
     } }),
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
   act('unroll', { slot: 'int' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),

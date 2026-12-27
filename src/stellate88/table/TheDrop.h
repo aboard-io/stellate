@@ -42,6 +42,7 @@ class TheDrop : public Thing {
         float shake = 0, wet = 0;
         int hit = -1;                // the sample of this step it lands on
         int state = HANGS, on = 0, byHand = 0;
+        int body = -1; Vec at;       // it, as the table's bodies have it, and where that was led to
         int struck = 0, fresh = 1;   // the notes played, as twelve bits, and whether the next begins a new chord
     } b;
 
@@ -118,8 +119,16 @@ public:
         b.shake *= 1 - std::min(1.f, w.dt * 7);
         if (b.shake < 1e-3f) b.shake = 0;
         b.wet = std::max(0.f, b.wet - w.dt / 24);
+        if (const Vec to = there(w); b.body >= 0 && length(to - b.at) > 1e-3f) { b.at = to; w.bodies->lead(b.body, { to, about({ 0, 0, 1 }, w.me().turn) }); }
         byHandAt = b.byHand ? b.land : PAST;
         wouldBe = at + STEP * w.inc16;
+    }
+
+    Vec there(const World& w) const { Vec p = w.me().place({ 0, 0, b.z }); p.x += b.x; p.y += b.y; return p; }
+    void builds(World& w) override {
+        b.at = there(w);
+        b.body = w.bodies->put(w, forms::the_drop::LIST[forms::the_drop::PIANO], { b.at, about({ 0, 0, 1 }, w.me().turn) }, Held::LED);
+        w.bodies->faces(b.body);
     }
 
     // ---- the five questions
@@ -141,7 +150,7 @@ public:
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams / 400); }
     // what rolls passes beneath it. What it comes down on is pressed out at the side
     bool meets(World& w, Loose& q) override {
-        if (b.z > q.at.z + q.r) return true;
+        if (b.state == HANGS || b.state == WAITS) return false;
         const float dx = q.at.x - w.me().x, dy = q.at.y - w.me().y, d = std::sqrt(dx * dx + dy * dy);
         if (d > HALF - 6) return false;
         const float c = d > 0.1f ? dx / d : 1, s = d > 0.1f ? dy / d : 0;

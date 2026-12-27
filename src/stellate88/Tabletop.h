@@ -46,6 +46,8 @@ struct Spec {
     std::vector<Hole> holes[MOST_THINGS];    // each thing's roll and its wear (Put points into them)
     std::vector<Put::Worn> worn[MOST_THINGS];
     Vec mic[2];
+    struct Lies { int what = 0; Pose at; bool operator==(const Lies& o) const { return !std::memcmp(this, &o, sizeof o); } };
+    std::vector<Lies> thrown;        // what was thrown and lies about (Thrown.h), as it lies
     float pourX = 0, pourY = 0, grams = 0;
     float level = 1, cloth = 0, bars = 4;
     int key = 0; uint32_t scale = 0xAB5;
@@ -59,6 +61,7 @@ struct Report {
     int things = 0;
     float told[MOST_THINGS][MOST_TOLD] = {}, loud[MOST_THINGS] = {}, wind[MOST_THINGS][2] = {};
     float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
+    float body[MOST_BODIES][14] = {}; // the bodies that things are made of (Bodies.h): number (-1 none), slot, which of its forms (-1 a ball), x, y, z, which way it lies (x, y, z, w), how fast it goes (x, y, z), r
     float thump = 0, out = 0;
     double pos16 = 0;
     int whose = -1, many = 0;        // the first thing that has more to tell, and that (Thing::more)
@@ -77,9 +80,11 @@ public:
     void reset();
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
-    // what is thrown, off the audio thread: every blow of its way, and how many seconds from now. rests: until it lies still
-    struct Flown { int slot = -1; float wait = 0; Blow blow; };
-    bool thrown(const Flown* list, int n, float rests);
+    // What is thrown, off the audio thread: from where, how fast, and how it turns. one: it lay there already, as that one of the song's. Its number, 0 where
+    // too much is in the air. And how it is by now: it flies, it lies (at, and on whom: a slot, -1 the table), or it is gone
+    uint32_t toss(int what, Pose at, Vec v, Vec spin, int one);
+    struct Lain { enum { NONE, ASKED, FLIES, LIES, GONE } is = NONE; Pose at; int on = -1; };
+    Lain lain(uint32_t toss) const;
     struct State;
 private:
     struct Reader;

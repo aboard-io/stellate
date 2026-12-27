@@ -1,0 +1,155 @@
+# One physics for everything on the Table
+
+One engine owns every body: its mass, shape, touch, friction, joints, motors and falls, in the browser, in a plug-in and in an export. What
+vibrates stays ours. The engine says who touched whom, where, how hard, how fast it slid and when, and that is what our strings, skins, bars and boards get.
+
+## The choice: Box3D 0.1.0
+
+C17, MIT, by the author of Box2D. In `third_party/box3d`, with a few lines changed ([its README](../third_party/box3d/README.md)).
+
+Six scenes, the same for each engine, 500 steps a second, sizes in centimetres and grams (`tools/physics-trial`). Emscripten 7.0.4 and clang 18, one thread, no fused
+multiplying. Times are microseconds for one step in WebAssembly in node, native in brackets, on a shared Linux machine: good for comparing, not for promising.
+
+| | Box3D 0.1.0 | Jolt 5.6.0 | Bullet 3.25 | ReactPhysics3D 0.10.2 | Rapier 0.36.1 (Rust) |
+| --- | --- | --- | --- | --- | --- |
+| Licence | MIT | MIT | zlib | zlib | Apache-2.0 |
+| Added to the wasm, kB (zipped) | 382 (161) | 1226 (311) | 357 (148) | 533 (186) | 1574 (645) |
+| Memory in these scenes, MB | 0.9 | 5.0, of which 4 a buffer we chose | 4.7 | 5.1 | 1.1 |
+| Chain of 52 links, two wheels, crank and beater | 188 (126) | 219 (146) | 246 (192) | 271 (151) | 727 (166) |
+| 60 marbles on a drum | 26 (15) | 22 (14) | 113 (112) | 42 (31) | 92 (18) |
+| 40 boards, 66 bonds, a hammer | 34 (19) | 60 (43) | 126 (113) | 70 (39) | 270 (77) |
+| Every place of every step the same, native and wasm | all six | all six | four of six | all six | all six |
+| Steps in which it asked for memory | seldom, as its lists grow | most, of its allocator | some | none: pools | all |
+| Memory can be ours | yes | yes | yes | yes | in Rust |
+| A touch tells: point, normal, speed, slide | yes | yes | yes | yes | yes |
+| and its impulse | yes, solved | only an estimate, before solving | yes, solved | no: it is private | yes, solved |
+| A joint tells its load | force and torque | force and torque | force and torque | force and torque | force and torque |
+| The lid falls on its prop and lies still | yes | yes | yes at 500 a second; at 1000 it burst its hinges | hinges did not hold | yes |
+| The chain stays on its wheels | yes | yes | no | hinges did not hold | no |
+| A stick bounces to rest | 11 blows, 0.60 s | rattles until 1.0 s | never still | never still | rattles until 2.9 s |
+| 9 kg axe at 12 m/s on 2 mm; marble at 20 m/s | both stopped | both stopped | the marble went through | the marble went through | both stopped |
+
+What decided it:
+
+- **It is right where we can check it.** The lid reaches its prop at 2.34 rad/s, where a rod would come at 2.29. A marble of 5.36 g at 20 m/s that keeps 0.75 of its speed
+  gives 0.189 N s: 0.188 on paper. A bar on one weld loads it with 251136 dyn and 2009088 dyn cm, which is its weight and its lever to the last digit. What breaks will hang on that number.
+- **The impulse is the solved one.** Sound needs that. Jolt offers a guess made before the step is solved, good for one pair and not for a pile.
+- **It is small, quick and the same everywhere**, with no switch to set for that.
+- **A unit may be a centimetre.** Its tolerance is 0.005 units: 5 mm in metres, which would swallow a plectrum, and 0.05 mm in centimetres.
+
+What speaks against it, plainly:
+
+- Its author calls it alpha and builds it for 64-bit desktops. There is one release. We hold that release; we do not follow it.
+- It counted every impulse twice as it came. We found that because the axe hit harder than it could. There may be more of that kind, so each thing that
+  goes over is checked against its momentum.
+- No soft bodies. Jolt and Bullet have them. A rope is a row of bodies; felt and rubber are a spring at the touch and not a mesh. If we need cloth, this is the wrong engine.
+- No gear or pulley joint. Wheels of the clockwork are led by the song's clock anyway.
+- A closed chain of 52 links costs 9 % of a core by itself. So a chain that only hands on a turning is not made of links; it becomes links when it comes off.
+- Two hinges in one line share a load as they like (137 N told where the two should have about 220 together). That holds for every engine here. Put a strength on one joint, or on the bonds below, and not on one of a pair.
+
+Two remarks for fairness. ReactPhysics3D takes a joint between light bodies for unsolvable and lets go of it silently; in metres and kilograms it may hold, but not with things this small.
+Bullet and Rapier were tuned less than Box3D. Jolt is the one to go to if Box3D disappoints: everything on our side goes through one header, so that is one file.
+
+Only read about, not built: PhysX (BSD, many times this size), MuJoCo (Apache, made for robots), ODE and Newton (older and no smaller), nudge and qu3e (too little: no motors or few shapes).
+
+**None of them makes a sound.** What we found instead are libraries and papers that stand between an engine and a bank of modes, as Phya does with Bullet. So the road is the one we planned:
+the engine's touches drive our own models.
+
+## How it is used
+
+- **Pace.** 500 steps a second on the engine's clock, two sub-steps each, whatever the sample rate is. A step is taken before its sound is due, so a touch within it has a time to the
+  sample: how far apart the two were, over how fast they closed.
+- **Memory.** One block for each Table that has bodies, given out by an allocator of ours. The audio thread asks nobody else. All that moves is in that block, so a jump puts
+  back a copy of it, and the round goes on to the same bits.
+- **What rests sleeps.** Sleeping bodies cost nothing.
+- **A body's place** is told to the page as it is, and the page draws it.
+- **A hand** that throws gives the engine a body and how fast it goes (`table/Thrown.h`). A hand that pushes what stands there has to answer within a picture, and before anything sounds: for that the
+  page has the same engine in a module of its own (`wasm/hand.cpp`, 0.18 MB gzipped, built by `sh wasm/hand.sh`). Rapier, which did both, is gone, and 1.65 MB with it.
+
+## The ground: what to build against
+
+[`table/Bodies.h`](../src/stellate88/table/Bodies.h) is the whole of it; nothing else includes Box3D. [`Marbles.h`](../src/stellate88/table/Marbles.h) is the example: read it beside this.
+**A thing writes no fall, no bounce, no blow and no breakage of its own.** If the header lacks what you need, ask for it here.
+
+**1. Say what it is made of**, in `thing.spl`. The tool writes these as forms the engine has.
+
+| Line | Says |
+| --- | --- |
+| `of oak` | what its solids are made of, if one does not say otherwise |
+| `solid box … of iron` | and this one |
+| `body stair` | something of it that goes its own way, or that only its own bodies meet |
+| `part box X Y LOW W D HIGH of rosewood` | the parts of that body, after it: the four shapes of `solid`, from the body's own middle |
+| `solid … moves` | this one is not fixed: the thing leads a body in its place |
+
+**2. Put them there.** `builds(w)` is called after `begin`, for what the thing always has. What it lets go in between, it puts there in `step`.
+
+| | |
+| --- | --- |
+| `w.bodies->put(w, forms::marbles::LIST[forms::marbles::STAIR], pose, Held::LED)` | a body: `STILL`, `LED` (it goes where it is led, whatever is in its way) or `FREE`. Its number, or -1 where there is no room for more |
+| `w.bodies->ball(w, r, grams, Of::GLASS, at, v)` | a ball, reckoned finer than the rest: each of its bounces is right to a tenth of a millisecond |
+| `lead(body, pose)` | where a led one is at this step |
+| `faces(body)` | everyone meets it, in the place of a solid that `moves` |
+| `leaves(body)` | it is out of the thing it came from, whose solids stop it from now on |
+| `push`, `sends`, `take` | an impulse at a place; a speed, from now or from a blow on; away with it |
+| `of(body)` | where it is, how fast it goes, what it weighs |
+
+Keep the numbers in the thing's `Body`, so that a jump brings them back. Bodies that are on their way when a round ends go on if the thing `carries()`.
+
+**3. Be told.** `met(w, strike)` is called for every blow one of its bodies gives or takes: what the other is, which part, where, how fast, how hard (`push`), how long, and
+when, in samples of this step. Return true if the thing itself says how that sounds. If not, both are heard by what they are ([`Rings.h`](../src/stellate88/table/Rings.h)). The other one is
+told of the same blow. An instrument's own fixed solids still hear of a ball by `meets` and of the rest by `knocked`.
+
+**4. Aim.** `Bodies::reaches(from, to, secs)` is how fast a thing has to leave to be there on the beat, and `sends(strike, v)` throws it from the moment of a blow, not from the
+end of the step. A marble let go like that strikes a bar within 0.01 ms of its time.
+
+**5. Draw what is told.** The status has a row for every body that is free: `[number, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r]`. A look says `body(P, b)`, and what it draws there stands
+where the engine has it. `b.form` is the name from `thing.spl`, empty for a ball. No look reckons a path.
+
+## Materials
+
+One table for the ear, the eye and the hand. What a material weighs, how stiff, how hard and how lossy it is, is in `table/Materials.h`, which `tools/materials.mjs` writes
+from `ui/table/materials.json`, with the source of each number. Here, [`table/Matter.h`](../src/stellate88/table/Matter.h) adds a line for each with what moving and breaking need beside that: strength along the
+grain and across it, toughness, friction, spring, and how rough it is. `made(Of::ROSEWOOD)` is both. The names are the same everywhere: in `thing.spl`, in a look, in the engine.
+
+Mass, bounce, slide, the length of a blow, the pitch of a chip and what breaks all follow from those two lines. A new material is one line in each.
+
+## Machines that hit
+
+A machine never reckons a blow. It has a head on an arm (`Swing`) or a weight on a rope (`Drop`), both in [`table/Swing.h`](../src/stellate88/table/Swing.h), and says where it aims, how fast, and when it is to land.
+
+- **`Swing`**: a body on a hinge, with a weight at its other end, so that it neither gains nor loses on its way. `comes(w, which, seconds, speed, aim)` is called in every step while a stroke is
+  known to come. It finds the angle at which the head would touch, and lets go so that it is there on the beat. Afterwards a spring takes it back, and a stop keeps it from going over the top.
+- **`Drop`**: a body on a rope. It is wound up, let go as long before the beat as it takes to fall, and lands with whatever speed that gave it.
+- **What it says of itself**: `Bodies::hits(body, head)`: how sharp and how wide it is, and of what. `World::strikes` puts that together with what the contact was and tells the instrument
+  (`Thing::struck`, a `Blow`). So an instrument need not know what hit it, and what gets in the way is hit instead.
+- **Tiles**: a thing that knows its own surface better than its solids do (`Thing::face`: the grand, whose strings lie open) gets a tile in that surface where a head aims.
+
+In a look, `t.body(i)` is where the engine has the machine's own i-th body.
+
+## Sound
+
+A strike has an impulse and a length, which is Hertz's: stiff, small and fast is short. Each side is then heard by its own modes, from its size and its material, and a
+short blow wakes high ones that a long one does not. What lies on something is damped by it. The table is a board of oak with 48 modes. A small ball has no mode one could hear; what one hears is
+the air it pushes as it turns round. Sliding and rolling are a row of small blows, one for each bump gone over, by how rough both are. There is no noise in any of it.
+
+One number in it was set by ear and not by a book: `LOUD` in `Rings.h`, how loud a pressure is on the way out. It was set so that marbles on the wood are about as loud as they were.
+
+## What it does, measured
+
+`tests/table/bodies.test.mjs`, native and in WebAssembly, both to the same bits:
+
+| | |
+| --- | --- |
+| A ball dropped from 50 cm | its first four blows are at most 0.12 ms off the formula, at 44.1, 48 and 96 kHz |
+| Aimed to land after 250 ms | it lands after 249.998 |
+| 60 bricks and balls in a heap | 131 µs a step native, about 200 in WebAssembly, on a shared machine: 7 % and 10 % of a core while all of them move, nothing once they lie still |
+| Put back from a picture | goes on to the same bits |
+| Memory asked for while it plays | none |
+
+## What breaks
+
+Pieces of one thing are one body as long as they hold, which is cheap and still. Between them are bonds, with an area and a strength from the material. When something hits the thing hard, the
+load on each bond is worked out from the blow, and those over their strength give. What no longer hangs together becomes bodies of its own.
+
+For the loads we take the stress solver of [Blast](https://github.com/NVIDIA-Omniverse/PhysX) (BSD-3, about 1,800 lines, no other library): it does this one thing, and knows no physics engine.
+Real joints (a hinge, a screw, a prop) are the engine's, and break by the load it tells.

@@ -21,7 +21,9 @@ thing boot v1
   solid box 1 -2.6 6 9 4.6 58
   solid box 4.4 7 0 28.4 11.8 32
   solid box 1 2.2 41 18 13.2 22
-  price 0.5
+  body boot
+  part box 0 0 -4 24 9 8 of leather
+  price 1
   control EVERY "Every" choice 0 5 "" "How often it kicks."
   mark EVERY 0 "A bar"
   mark EVERY 20 "2 bars"

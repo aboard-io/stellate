@@ -17,7 +17,7 @@ class PreparedPiano : public Thing {
     static constexpr int SAID = KEYS + MOST_LAID + 3 + (KEYS + 7) / 8, ACTION = SAID + PianoLife::SAID, ALL = ACTION + KEYS;
     static_assert(MOST_LAID == prepared::MOST_OBJECTS && MOST_MORE >= ALL);
     prepared::Strings s;
-    struct Body { float wet = 0; PianoLife::Body life {}; } b;
+    struct Body { float wet = 0, lean = 0; int lid = -1, leaf = -1; PianoLife::Body life {}; } b;
     PianoLife life;                                  // what it plays by itself, and what becomes of it
     PianoBlow blow;                                  // and what a blow says beside its strings
     int fingers[FINGERS] = { -1, -1, -1, -1 };       // which key each finger that rests on a string is on
@@ -230,7 +230,25 @@ public:
     void begin(World& w) override { b = {}; life.begin(w, b.life); }
     void seam(World& w) override { b = {}; life.begin(w, b.life); } // (what is worn is as the song says again, and what sounds rings on)
 
+    // the lid, as a body: it turns about its bass edge, and is not there when it is taken off
+    static constexpr float LEAN[4] = { 0, 0.227f, 0.628f, 0.628f };
+    static Pose lies(const World& w, float lean) { return { w.me().place({ 0, -78.4f, SHUT - 2 }), after(about({ 0, 0, 1 }, w.me().turn), about({ 1, 0, 0 }, lean)) }; }
+    void lids(World& w) {
+        const int is = lid(w);
+        const auto has = [&](int& body, int form, bool there) {
+            if ((body >= 0) == there) return;
+            if (!there) { w.bodies->take(body); body = -1; }
+            else if ((body = w.bodies->put(w, forms::piano::LIST[form], lies(w, b.lean), Held::LED)) >= 0) w.bodies->faces(body);
+        };
+        const float more = LEAN[is] - b.lean, most = 2.5f * w.dt; // (nobody throws it open)
+        b.lean += std::clamp(more, -most, most);
+        has(b.lid, forms::piano::LID, is < 3); has(b.leaf, forms::piano::LEAF, is == 0);
+        if (std::fabs(more) > 1e-5f && b.lid >= 0) w.bodies->lead(b.lid, lies(w, b.lean));
+    }
+    void builds(World& w) override { b.lid = b.leaf = -1; b.lean = LEAN[lid(w)]; lids(w); }
+
     void step(World& w) override {
+        lids(w);
         b.wet *= 1 - w.dt / 20;
         World::settle(b.wet);
         prepared::Laid list[MOST_LAID];
@@ -257,23 +275,8 @@ public:
             life.down(b.life, mine ? w.down : none, down);
             s.keys(down, foot[2], foot[1] > 0.5f);
         } else stood = false;
-        for (Loose& q : w.loose) if (q.on && q.v.z < 0) { // (open, it is a roof that leans)
-            const Vec l = p.local(q.at);
-            const float up = roof(l.x, l.y, lid(w));
-            if (up < 0 || q.at.z > up + q.r || q.at.z < up - 5) continue;
-            q.at.z = up + q.r;
-            if (q.v.z < -25 && !w.silent) hit({ TOPLID }, q.grams, -q.v.z, 0.3f);
-            q.v.z *= -0.5f * q.bounce;
-        }
         if (lid(w) == 0) { // (shut, it is a table: what falls stays on it, and its strings are out of reach)
             for (int& f : fingers) if (f >= 0) { s.finger(int(&f - fingers), f, 0.5f, 0); f = -1; }
-            for (Loose& q : w.loose) if (q.on && q.v.z < 0 && q.at.z < SHUT + q.r && q.at.z > SHUT - 6) {
-                const Vec l = p.local(q.at);
-                if (l.x < -116 || !inside(l.x, l.y)) continue;
-                q.at.z = SHUT + q.r;
-                if (q.v.z < -25 && !w.silent) hit({ TOPLID }, q.grams, -q.v.z, 0.3f);
-                q.v.z *= -0.55f * q.bounce;
-            }
         }
     }
     void key(World& w, int note, float how) override { if (!w.silent) s.strike(note, how); }
@@ -338,8 +341,9 @@ public:
         const Vec p = w.me().local(q.at);
         if (w.silent || q.v.z > -25) return false;
         Place at_ = part({ p.x, p.y, std::max(p.z, 61.f) }, lid(w));
-        if (at_.part == TOPLID) return false; // (dealt with, over it)
-        hit(at_, q.grams, -q.v.z, 0.4f, q.r * 0.8f, p.y);
+        const float up = roof(p.x, p.y, lid(w));
+        if (at_.part == TOPLID || (up > 0 && p.z > up - 4)) at_ = { TOPLID };
+        hit(at_, q.grams, -q.v.z, at_.part == TOPLID ? 0.3f : 0.4f, q.r * 0.8f, p.y);
         return false;
     }
     // hit by a machine: docs/TABLE-THINGS.md, "A blow"
