@@ -52,7 +52,7 @@ microphone: its sound goes where the string goes, once.
 a block late, and there is nothing for the delay compensation to know.
 
 **Hearing.** Every ear reads what was in the air a step ago or more, and all publish together, so the order of things does not matter. An
-ear is far softer than an instrument, and what comes in is held to a limit: a round of things that hear each other dies away. Under -70 dB
+ear is far softer than an instrument, and what comes in is held to a limit: a round of things that hear each other dies away. Under -90 dB
 an ear is shut.
 
 **The room itself.** Width, depth, height and one of four walls (curtain, wood, plaster, stone). Each instrument is heard by the pair once
