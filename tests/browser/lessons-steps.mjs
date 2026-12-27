@@ -4,7 +4,7 @@
 //   node tests/browser/lessons-steps.mjs [name ...]     SHOTS=folder a picture of every step   PHONE=1 on a phone   NOTES=1 what was written
 import { chromium, devices } from './site.mjs';
 import { room as opened } from './room.mjs';
-const ALL = ['mix', 'acid-line', 'breaks-resample', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'];
+const ALL = ['mix', 'acid-line', 'breaks-resample', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'];
 const names = process.argv.slice(2).length ? process.argv.slice(2) : ALL, { SHOTS, PHONE, NOTES } = process.env;
 // (a few steps count what a hand did, and a showing is no hand: these are done by the commands the hand runs)
 const HANDS = { 'drum-and-bass 2': [['dnb.slice', { k: 0 }], ['dnb.slice', { k: 2 }], ['dnb.slice', { k: 4 }], ['dnb.slice', { k: 6 }]], 'tape 9': [['tape.gap', { value: 0.5 }], ['tape.feedback', { value: 0.9 }]], 'genre-ears 7': [['room.another', {}]], 'cubes 7': Array(5).fill(['rhythm.density', { d: -1 }]) };

@@ -20,7 +20,7 @@ module.exports = (H, assert) => {
           for (const x of s.show || []) { if (x.from) jack(x.from); if (x.to) jack(x.to); if (x.knob) knob(String(x.module), x.knob, x.value); } });
         C.exec('room.leave');
       }
-    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); }
   };
   T['rooms: a step that is done is heard before the next one, stays done after an undo, and waits for the hand and for STAY'] = () => inRoom('form', async () => {
     const real = Date.now; let at = real();
@@ -58,7 +58,7 @@ module.exports = (H, assert) => {
       assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'the line kept in the song');
       await C.exec('room.open', { name: 'east-coast' }); C.exec('room.leave'); H.frames(1);
       assert.strictEqual(U.room.id, '', 'left'); assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'LEAVE puts back the song you had: the line still there');
-    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
+    } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: MODULAR puts a rack on the operator LIVE, and ADD MODULE adds one from the libraries'] = async () => {
     const start = V.clone(M.song), design = { ...U.design };
