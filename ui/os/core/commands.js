@@ -50,6 +50,7 @@ Doc.listeners.push((why,ops,recorded) => {
   if (copies && cell.pendingCopy) {
     const pending=cell.pendingCopy, copy=copies.get(pending), saved=recorded[ops.indexOf(pending)];
     if (copy && saved) {
+      Doc.noted.add(saved);
       copies.set(saved,copy);
       delete cell.pendingCopy;
       return;

@@ -39,6 +39,8 @@ Doc.rules = []; Doc.onRefused = null; // (who says why not)
 Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // A listener can associate transient screen state with a recorded operation.
 // The forward operations keep their identity through grouping, undo and redo.
+// One that something hangs on is NOTED, and stays: the others of a gesture give way to those that write the same place after them.
+Doc.noted = new WeakSet();
 // played: the song changed by playing itself (a lane that moves a setting), many times a second, and nothing was done to it.
 // look: a room was opened, or closed as it was found (Doc.look below), and nothing was done to the song.
 // others: what this is to somebody who plays along, where that is not OPS: nothing of what is only looked at, and all of it
@@ -244,7 +246,7 @@ Doc.dispatch = (ops, o = {}) => {
   else if (base && !trial && was !== base) others = O.diff(base, was).concat(ops);
   if (recorded.length) {
     const top = history[history.length - 1];
-    if (o.merge && top && !look && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = step.concat(top.inv); }
+    if (o.merge && top && !look && top.merge === o.merge) goesOn(top, recorded, step);
     else others = record({ label: o.label || 'EDIT', ops: recorded, inv: step, merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded, step: history[history.length - 1] });
     trim();
@@ -255,6 +257,18 @@ Doc.dispatch = (ops, o = {}) => {
   changed(o.source || 'user', ops, recorded, { played: !!o.played, look: taking, others });
   return true;
 };
+/** a gesture that goes on: RECORDED, and STEP which undoes it, are part of the step TOP. Where they write the very places that the
+ * last ones wrote, they take their place, and what undoes the first ones undoes them all: a long turn of a knob is one operation
+ * forward and one back @param {HistoryEntry} top @param {Op[]} recorded @param {Op[]} step */
+function goesOn(top, recorded, step) {
+  const { ops, inv } = top, from = ops.length - recorded.length, last = ops.slice(Math.max(0, from));
+  const again = from >= 0 && ops.length === inv.length && step.length === recorded.length && last.every((op, i) => !Doc.noted.has(op) && samePlace(op, recorded[i]));
+  top.ops = (again ? ops.slice(0, from) : ops).concat(recorded);
+  if (!again) top.inv = step.concat(inv);
+}
+/** @param {Op} a @param {Op} b */
+const samePlace = (a, b) => a.op === 'set' && b.op === 'set' && a.value !== undefined && b.value !== undefined
+  && a.path.length === b.path.length && a.path.every((k, i) => k === b.path[i]);
 // what belongs to a step already made, and was not ready then (the levels of a song that plays): no step of its own, so
 // that step's undo and redo have it too
 Doc.settle = (ops, step) => {

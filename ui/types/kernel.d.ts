@@ -242,6 +242,8 @@ interface S88DocApi {
   redo(): string | null;
   canUndo(): boolean;
   canRedo(): boolean;
+  /** the recorded operations that a listener has tied something to: a merge leaves them in their step */
+  noted: WeakSet<Op>;
   clearHistory(): void;
   fromEngine(ops: Op[], label?: string): boolean;
   engineSong(song: any, label?: string, take?: number): boolean;

@@ -882,7 +882,7 @@ window.S88Doc.listeners.push((why, applied, recorded) => {
     const fork = forks.get(op);
     if (!fork) return;
     if (!replay) {
-      if (recorded[k]) forks.set(recorded[k],fork);
+      if (recorded[k]) { window.S88Doc.noted.add(recorded[k]); forks.set(recorded[k],fork); }
       return;
     }
     const {from,to,where} = fork, sel = A.deskSel();
