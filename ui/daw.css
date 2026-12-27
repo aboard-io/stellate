@@ -87,7 +87,9 @@ body.pl { background: var(--pl-ground) }
 .ch-line .ch-type[aria-invalid=true] { border-color: #b3261e }
 .ch-line .ch-says { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 18px; color: #4a5554 }
 .ch-line .ch-says.bad { color: #a01c15; font-weight: 600 }
-.pl-menu .ch-line, [role=menu] .ch-line { padding: 6px 12px; width: min(480px, 86vw) }
+.pl-pop .ch-line { padding: 6px 12px; width: 420px; max-width: calc(100vw - 24px); box-sizing: border-box }
+.pl-pop .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px }
+.pl-pop .ch-line .pl-b { height: var(--tap, 42px); background: #e6eaea; border-radius: 6px }
 @media (max-width: 640px) { .ch-line label { grid-template-columns: minmax(0, 1fr); gap: 3px } .ch-line .ch-type { font-size: 16px } }
 .pl .chd-n { position: absolute; inset: 0; padding: 0; color: inherit; font: inherit; text-align: center; user-select: none; -webkit-user-select: none }
 /* (the part ends before this chord does) */
