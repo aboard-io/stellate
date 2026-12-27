@@ -124,7 +124,7 @@ export function glass(files, more = {}) {
   const hand = (kind = 'mouse') => {
     const id = kind === 'mouse' ? 1 : ++ids + 10; let on = null, x = 0, y = 0, down = false, first = true;
     const say = (type, o = {}) => doc.send(on, new Said(type, { pointerId: id, pointerType: kind, isPrimary: first, button: 0, clientX: x, clientY: y, shiftKey: false, ...o }));
-    const touch = type => { if (kind === 'touch') doc.send(on, new Said(type, { touches: [...fingers].map(f => f.point()), changedTouches: [me.point()] })); };
+    const touch = type => { if (kind === 'touch') doc.send(on, new Said(type, { touches: [...fingers].map(f => f.point()), targetTouches: [...fingers].filter(f => f.point().target === on).map(f => f.point()), changedTouches: [me.point()] })); };
     const me = { point: () => ({ identifier: id, target: on, clientX: x, clientY: y }), get x() { return x; }, get y() { return y; }, get isDown() { return down; },
       down(e, a, b, o) { on = e; x = a; y = b; down = true; if (kind === 'touch') { first = !fingers.size; fingers.add(me); } say('pointerdown', o); touch('touchstart'); return me; },
       /** it goes there, by several small steps as a hand does */
