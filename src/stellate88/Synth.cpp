@@ -448,7 +448,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.body = {};
     for (int q = 0; q < 4; ++q) { v.n9Prev[q] = 0; v.n9Env[q] = v.n9InEnv[q] = 0; }
     for (int k = 0; k < 4; ++k) // (LFO 3 and 4 only when routed: a patch without them throws the dice as before)
-        if (P.lfoUsed[k] && (P.lfo[size_t(k)].retrig || P.lfo[size_t(k)].once)) { v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
+        if ((P.lfoUsed[k] || (tr.labWaves&(1u<<k))) && (P.lfo[size_t(k)].retrig || P.lfo[size_t(k)].once)) { v.labTurns[k]=v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
     const float w = P.width / 100;
     v.panOff = P.panMode == 1 ? (rt.altPan = -rt.altPan) * w * 0.8f : P.panMode == 2 ? srand(t) * w : P.panMode == 3 ? clampf(float(note - 60) / 24, -1, 1) * w : 0;
     const float macroAge = tr.mode == MODE_DRUMS ? tr.patch.age : 0;
@@ -1013,19 +1013,23 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             if (T.from != cardOrigin) { T.turns = 0; T.at = T.from = cardOrigin; }
             const double turns = T.turns + double(int64_t(now - T.at)) / sr * hz;
             if (now > T.at) { T.turns = turns; T.at = now; }
+            v.labTurns[k]=turns;
             v.lfoPh[k] = turns - std::floor(turns);
             const int64_t turn = int64_t(std::floor(turns + double(L.phase) / 360));
             hold[k & 1] = lfoThrow(turn, k); hold[(k & 1) + 2] = lfoThrow(turn - 1, k);
         }
         const uint8_t bit = uint8_t(1 << k);
+        const double oldPhase=v.lfoPh[k];
         const float y = lfoValue(L, hz, ph, hold, k & 1, v.lfoT, shared ? 0 : dt, throwOf(v), v.lfoPosAdd[k], dt, v.lfoLag[k], v.lfoNew & bit);
+        if(!shared) v.labTurns[k]+=v.lfoPh[k]-oldPhase+(v.lfoPh[k]<oldPhase);
+        v.labHz[k]=v.lfoPh[k]==oldPhase && !shared?0:hz;
         if (!(L.wait > 0 && v.lfoT * 1000 < L.wait)) v.lfoNew = uint8_t(v.lfoNew & ~bit);
         return y;
     };
     float lv0 = lfo(0, horn ? v.lfoAdd[0] + lipped.rate : v.lfoAdd[0]);
     float lv1 = lfo(1, v.lfoAdd[1]);
-    float lv2 = P.lfoUsed[2] ? lfo(2, v.lfoAdd[2]) : 0.f;
-    float lv3 = P.lfoUsed[3] ? lfo(3, v.lfoAdd[3]) : 0.f;
+    float lv2 = (P.lfoUsed[2] || (tr.labWaves&4)) ? lfo(2, v.lfoAdd[2]) : 0.f;
+    float lv3 = (P.lfoUsed[3] || (tr.labWaves&8)) ? lfo(3, v.lfoAdd[3]) : 0.f;
     lv0 *= horn ? v.lfoAmt[0] - lipped.less * P.lfo[0].depth / 100 : v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(reg(v.t, v.note) - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };

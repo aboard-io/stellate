@@ -22,22 +22,27 @@ group does, so the group is what is offered. A bus that is only sent to has no p
 
 | | |
 |---|---|
-| Further back | softer, as 1 / r; the treble that the air takes (more for each row than for the listener's own steps); narrower, and hard to a side no wider than stays on that side; a little later; more room against what comes straight |
+| Further back | softer, a little less than as 1 / r (`r^-0.7`: the back of a hall can still be followed); the treble that the air takes (more for each row than for the listener's own steps); narrower, and hard to a side no wider than stays on that side; a little later; more room against what comes straight |
 | To a side | the bass a little softer at the far ear and the treble much; the bass later there, by up to 0.55 ms |
-| The walls | one echo each from the left, the right and the back |
-| The room | one for all (`Reverb`), which gets the same from everyone wherever they stand |
+| The walls | one echo each from the left, the right and the back. One that comes later than about 50 ms would be heard as an echo, so it is soft and the room has its part |
+| The room | one for all (`Reverb`), which gets a little less from who is near. It answers after the way to a wall (60 ms at most), has little under 170 Hz and over 5 kHz, and gets less the longer it rings |
 
 A quarter of the way in (depth 25) a sound is as loud as it was, so that is where everybody comes on.
 
 Between the ears the lateness is made by two all-pass filters and not by two delays, so the mix can be added to mono.
 
-**Settings** of the whole: Size (4 to 42 m wide), Walls (how much they give back), Listener (from right in front to far back) and Amount (at 0 every strip
-is as its pan alone).
+**Settings** of the whole: Size (4 to 42 m wide), Walls (how much they give back), Listener (from right in front to far back), Amount (at 0 every strip
+is as its pan alone) and Level (12 dB each way).
+
+**As loud as it was.** Places take level away, so the first Stage and each preset set the Level, by the faders and the places (`levelled`,
+`ui/os/app/stage.js`) and never by what plays: it holds still, and a drag after it is heard as nearer or further. Samba, waltz and gamelan
+stay within 0.7 LU of the plain song by every preset, and eight songs within 1. A kit that is far louder than its fader says is what it can miss.
+`tests/stage-loudness.test.mjs` holds three songs to it, and `node tools/stage_takes.mjs OUT` writes takes to listen to.
 
 ## What moves it
 
-Pan and depth of every strip and the four settings take LFOs, envelopes, the wheel and lines, as other settings of the mix do:
-`DEPTH`, `PAD n DEPTH`, `BUS A DEPTH`, `STAGE SIZE`, `STAGE WALLS`, `STAGE LISTENER`, `STAGE MIX`. What belongs to no track is moved by
+Pan and depth of every strip and the five settings take LFOs, envelopes, the wheel and lines, as other settings of the mix do:
+`DEPTH`, `PAD n DEPTH`, `BUS A DEPTH`, `STAGE SIZE`, `STAGE WALLS`, `STAGE LISTENER`, `STAGE MIX`, `STAGE LEVEL`. What belongs to no track is moved by
 the chosen track's movers. On the picture the icon is where a hand put it, the patch round it is as far as it is taken, and the
 small disc is where it is now.
 
@@ -46,7 +51,7 @@ back drops by a third of a semitone at most. The lateness of the back is a third
 
 ## Commands
 
-`stage.on`, `stage.bus`, `stage.size`, `stage.walls`, `stage.ear`, `stage.mix`, `stage.place`, `stage.depth`, `stage.leave`, `stage.preset`
+`stage.on`, `stage.bus`, `stage.size`, `stage.walls`, `stage.ear`, `stage.mix`, `stage.level`, `stage.place`, `stage.depth`, `stage.leave`, `stage.preset`
 (`ui/os/app/stage.js`). The presets are content: `ui/spl/rooms/stages.spl`. In the song: `stage`, and `depth` on a track, a bus or a drum's strip.
 
 ## Its cost

@@ -176,7 +176,7 @@ enum MixField : int {
     MIX_BUS_INS_ON,
     MIX_BUS_INS_P,
     MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
-    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix)
+    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level)
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
     MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
@@ -1003,11 +1003,13 @@ private:
     float peaks[numTracks] = {};
     // ---- the inserts: a place for each effect the song has (InsertPlace.h), and no more. The song that plays points at them;
     // rows is the message thread's list of the newest song's, by which the next one's find where they stood
-    using Row = std::vector<std::shared_ptr<InsertPlace>>;
+    struct Row : std::vector<std::shared_ptr<InsertPlace>> {
+        InsertRow::Departures leaving; // also needed by a second edit during a fade
+    };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
     void seat(Song& S, bool atOnce);
     std::shared_ptr<ExternalHostSlot> outsideOf(const InsertSlot& s) const;
-    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce);
+    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
     static bool resetRow(InsertRow& r) { for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }

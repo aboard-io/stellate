@@ -1,11 +1,12 @@
 # Displays
 
 A synth's picture is light on display hardware: abstract, true to what sounds, in a housing that is a render. The kit is
-`ui/kit/display.js` (`S88Display`) with `display.css`; the housings, the glass and the panels' surfaces come from
+`ui/kit/display.js` (`S88Display`) with `display.css`, and four more kinds in `display-boards.js`; the housings, the glass and the panels' surfaces come from
 `tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM,
-TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT and SEXTANT have one. Pictures: `docs/synths/displays/`.
+TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT, SEXTANT,
+SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE have one, and so have the sequencers FROGS, TIDE, PURL and PROOF. Pictures: `docs/synths/displays/`.
 
-## The thirteen kinds
+## The seventeen kinds
 
 | Kind | What it is like | What it is given | Good for |
 | --- | --- | --- | --- |
@@ -22,8 +23,12 @@ TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPIND
 | `plasma` | Gas between crossed wires, orange, in square cells. A cell glows or it does not: a half light is a pattern of cells | a raster's pen, and `pen.area`, what is lit under a line | Plots, bars, outlines, block letters |
 | `haze` | Laser beams in smoke, seen only where there is smoke, out of small nozzles | `pen.beam(x, y, x, y, level, colour)`; `pen.air`, the smoke; `pen.mote`, dust | Partials, levels as lengths |
 | `plates` | Sheets of clear acrylic on edge in a rail, lit from the foot, each cut at a height | `pen.plate(x, foot, wide, tall, up, level, colour)` | Stages in a row, a period handed along |
+| `panes` | Pieces of cast coloured glass in a black frame, a lamp behind each. Unlit, their colours are still seen | their middles and colours; a level for each lamp | How much of each of many, a map |
+| `card` | Dark pressed card with holes cut in it, and a strip of light that moves along behind | how far each hole is open; which column the light is under | A pattern of steps |
+| `bars` | Columns of lit segments on a polished black floor, which shows them again | `pen.bar(x, wide, tall, level, colour)`; `pen.mark`, a flat piece of light; `pen.pane`, a sheet of half-silvered glass | Spectra, and their reflections |
+| `wires` | Resistance wire between china beads on slate, from grey through red to white as it is hotter | `pen.wire([x, y, …], [heat, …], wide)`; `pen.bead(x, y, size)` | A thing that falls or dies away, with where it has come to |
 
-The kit knows nothing of a synth. A tube's colour is `tint` and `hot`: BASEMENT's is white and TANDEM's a yellow green. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
+The kit knows nothing of a synth. `D.add(kind, made, flat)` adds a kind from another file. A tube's colour is `tint` and `hot`: BASEMENT's is white and TANDEM's a yellow green. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
 
 ## How a panel uses one
 
@@ -44,7 +49,7 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 - `pen.keep(name, key, draw)` draws what stands still once, and copies it until `key` is another, with what it cuts away: scales, words, a voice at rest.
 - Without WebGL 2, or where a shader cannot be made, the same calls are drawn on a plain canvas, without the glow.
 - A face that is one picture (`ui/kit/classics/pictured.js`) says `glass: { kind, wide, small }`, and its `draw` gets the display's pen. Its handles are then rings too.
-- A drum machine (`ui/kit/drum-bench.js`) says `picture.light = { kind, house, o, put }`.
+- A drum machine (`ui/kit/drum-bench.js`) says `picture.light = { kind, house, o, put, over }`, or `light` alone when its card is the display.
 - Handles are `D.ring(way, r)` and `D.tab(text)` in a drawing, and `D.hand(g, x, y, way, lit)` on a canvas. One rule: blue on the glass is
   what a hand can move, and nothing else there is blue. At rest it is a thin open ring; it is full light under the finger, the pointer or the
   keyboard's focus. It never lies on what it explains: it has a dark place of its own, beside it or under it. Its target is 44 px on a phone,
@@ -100,6 +105,20 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
   is loud, in decibels, and is yellow where the two meet. The smoke is the breath.
 - **SEXTANT, three panes of gas.** An operator is as large as its level, and its rim is its wave. What is heard stands on the line and has a whole rim; what only bends has a dotted one. The filling is how loud it is now. The bars are the
   partials, solid on the key's harmonics and two thin lines between them. The curve is the envelope, with a line where the note has come to.
+- **SIDEBOARD, cast glass.** Twenty pieces, one a rhythm. A piece is as bright as its rhythm is in the mix, and beats on that rhythm's own hits. For a beat that is none of them, each piece shows how much of it the two have alike.
+  The blue ring is the puck; the circle in the corner is where it lies when it is on none.
+- **JACQUARD, a card before a lamp.** A hole is a hit, a wider one is an accent, and a hole partly covered is a hit that is not certain. The light passes behind with the steps, so what it shines through is what sounds.
+- **LOOKING GLASS, columns on a black floor.** The white ones are what the recording has, the blue-green ones its reflections past half the clock. Dim behind them is the loudest of all its drums there, so that a low drum is seen to be low. The sheet of glass stands at half the clock. Under the dashed line there is only the noise of the
+  steps. It flares when the drum in hand is struck.
+- **CASCADE, hot wire.** From left to right is time and up is pitch: the upper bead is where a drum starts, the lower one where it comes to rest, and the length is DECAY. The coil round it is SNAP, wound closer as TONE goes up. The heat runs
+  down the wire as the drum does, and the wire cools behind it. The beads' two handles are those of the drum in hand.
+- **FROGS, a field of LEDs.** The ring round each fills from one call to its next, in amber, and is full when it is about to call. A call goes out over the field in green, as far and as bright as the others hear it.
+  The faint lines are who hears whom. Red is where it has been quietened, and its edge draws in as they begin again.
+- **TIDE, a phosphor grid.** The bright line is the water's edge at each place along the shore, the level line where the water stands without a wave, and the dots how far the next wave will run. A rock grows orange as
+  the water comes to it, and throws out sparks when it is struck. One that is struck no more in these bars is blue-green. Under the notes on the strip is the height of the tide.
+- **PURL, acrylic rods.** A stitch gets its note from the row over it, down a rod: straight, the same note; with a bar across, turned over; from two, both; crossed, they change places; from the side, the note
+  before lasts; a point, a new note. The rod that sounds is white, those that have been carry light, and the next is brighter than the rest to come. The colours are the yarns.
+- **PROOF, raster.** A line of notes a bar. The one that sounds has a lit ground; the next is brighter than the others, and a light runs down to it from the line that it follows from.
 
 CHANDELIER's and TANDEM's figures, TURNSTILE's partials, PROMENADE's wave, BASEMENT's lines, CRICKET's rows and TAPROOT's rings are worked out from the settings, the notes and the loudness the engine reports, not from the
 sound itself: a figure turns at the beat's rate but never faster than six turns in five seconds, and the rings run far slower than sound. SNAPPER's edges
@@ -130,16 +149,12 @@ measured, and the same reading differs by a tenth or two from one run to the nex
 | MAYFLY, a beat playing | 103 | 107 | 109 | 96 |
 
 Measured later in the same way, at a desk and on a phone: TURNSTILE 45 and 62, PROMENADE 41 and 79, VESPERS 41 and 89, BELLWETHER 38 and 64, ROUNDELAY 45 and 54,
-BRIGADE 37 and 32, SPINDRIFT 73 and 39, SEXTANT 45 and 122. SEXTANT has three displays and works out its partials ten times a second as it sounds.
+BRIGADE 37 and 32, SPINDRIFT 73 and 39, SEXTANT 45 and 50. SEXTANT has three displays. On a phone, while it sounds, it draws them in turn and only
+those in view: the operators 11 times a second, the envelope 6 or 7, the partials 4. Drawn all at once they took 122. With a beat playing: SIDEBOARD 114 and 54, JACQUARD 132 and 77, LOOKING GLASS 89 and 58, CASCADE 98 and 72; the same pages with
+their displays taken away took 93 and 39, 100 and 81, 94 and 42, and 74 and 39.
 
-A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 161 KB in all, each loaded when a panel first
-needs it; `display.js` is 69 KB, 23 KB packed.
+A display draws 23 to 25 frames a second while it moves, 17 to 20 on a phone, and none at rest. The pictures are 214 KB in all, each loaded when a panel first
+needs it; `display.js` and `display-boards.js` are 91 KB, 29 KB packed.
 
-## The other four
-
-| Synth | Kind | What it would show |
-| --- | --- | --- |
-| SIDEBOARD | `bulbs` | Twenty lamps, one for each rhythm, as bright as each is mixed in, with the handle among them |
-| JACQUARD | `leds` | The card itself, a die for each hole, and the light of the step passing under it |
-| LOOKING GLASS | `raster` | The drum's spectrum and its reflection on either side of half the clock |
-| CASCADE | `vector` | Eight falling curves of pitch over time, drawn again at each stroke |
+The four sequencers with their strip of notes, a desk and a phone four times slower, playing: FROGS 97 and 69 ms a second, TIDE 102 and 48, PURL 91 and 33, PROOF 98 and 47; at rest nothing is drawn. JACQUARD's card on a phone shows six drums and
+the accents, the row of drums that is in hand; the drums' own keys show what is on the others.

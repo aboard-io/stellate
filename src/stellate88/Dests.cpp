@@ -289,6 +289,7 @@ std::vector<DestDef> build() {
         put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_BUSPLACE, 0, 1, 0, false, "STAGE" }, g + " DEPTH", "EFFECTS", k, 0);
     }
     for (int k = 0; k < maxPads; ++k) put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_PADDEPTH, 0, 0, 0, false, "DRUMS" }, "PAD " + std::to_string(k + 1) + " DEPTH", "PADS", k, 0);
+    put({ "", "", DS_TRACK, DC_LIN, 0, 100, F_T_STAGE, 0, 0, 0, false, "STAGE" }, "STAGE LEVEL", "EFFECTS", 5, 0);
     return d;
 }
 } // namespace
@@ -368,7 +369,7 @@ int padStripDest(int pad) {
     return pad < 8 ? first + std::max(pad, 0) * 5 : more + (std::min(pad, maxPads - 1) - 8) * 5;
 }
 
-int stageDest(int k) { static const int first = destIndex("DEPTH"); return first + k; }
+int stageDest(int k) { static const int first = destIndex("DEPTH"), level = destIndex("STAGE LEVEL"); return k == 5 ? level : first + k; }
 int busPlaceDest(int bus) { static const int first = destIndex("BUS A PAN"); return first + bus * 2; }
 int padDepthDest(int pad) { static const int first = destIndex("PAD 1 DEPTH"); return first + std::clamp(pad, 0, maxPads - 1); }
 
@@ -572,7 +573,7 @@ float destApplyVoice(const DestDef& d, Patch& mp, const Patch& base, float lane,
 
 void resolveDests(Track& tr) {
     tr.nGenV = 0;
-    tr.genT = false;
+    tr.genT = tr.labMoves = false;
     tr.sendMoves = tr.busMoves = tr.placeMoves = 0;
     tr.stageMoves = false;
     tr.nCodeLane = 0;
@@ -582,9 +583,17 @@ void resolveDests(Track& tr) {
         if (d <= 0) return -1;
         const DestDef& D = destAt(d);
         if (D.code || D.field == F_T_PADMUTE) return -1; // (a pad's mute: the sequencer reads its lane, Sequencer.cpp)
-        if (const int k = destSlot(d); k >= 0) { // (one the track has not got moves nothing)
-            if (!tr.inserts.has(k)) return -1;
-            tr.moreDests = std::max(tr.moreDests, (k - destsTabled + 1) * destsAnInsert);
+        const int extended = destSlot(d);
+        if (extended >= 0) { // (one the track has not got moves nothing)
+            if (!tr.inserts.has(extended)) return -1;
+            tr.moreDests = std::max(tr.moreDests, (extended - destsTabled + 1) * destsAnInsert);
+        }
+        if (D.field == F_T_INS || D.field == F_T_INSMIX || D.field == F_T_KEYHP) {
+            const int k = extended < 0 ? D.op : extended;
+            if (tr.inserts.has(k) && isLab(tr.inserts[k].type)) {
+                tr.labMoves = true;
+                if (D.field == F_T_INS && D.sub == 157) tr.inserts[k].labReturn = true;
+            }
         }
         if (D.scope == DS_TRACK) { tr.genT = true; if (D.field == F_T_SEND) tr.sendMoves |= 1u << D.op; if (D.field == F_T_FXP) tr.busMoves |= 1u << D.op; if (D.field == F_T_BUSPLACE) tr.placeMoves |= 1u << D.op; if (D.field == F_T_STAGE && D.op > 0) tr.stageMoves = true; return -1; }
         for (int j = 0; j < tr.nGenV; ++j) if (tr.genV[j] == d) return j;

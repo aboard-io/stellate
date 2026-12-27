@@ -391,6 +391,7 @@ struct Unit::State {
         w.nPresses = 0;
         w.nHits = w.nKnocks = 0;
         for (float& x : rolled) x = 0;
+        std::fill_n(w.knob, MOST_THINGS, 0.f);
         for (Loose& q : w.loose) q.on = 0;
         for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
         for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held || carries >> s.order[k] & 1, goesOn);
@@ -950,6 +951,7 @@ void Unit::reset() {
     t->ran = false;
     t->left = 0;
     t->w.pos16 = 0;
+    std::fill_n(t->w.knob, MOST_THINGS, 0.f); // (a rod's turn goes with the movement it came from: the engine reads it before the table's next block)
     for (auto& p : t->kept) p.serial = 0;
 }
 float Unit::knob(int slot) const {

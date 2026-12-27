@@ -281,6 +281,35 @@ let presets = {
     board: 50,
     level: 90,
   },
+  # A step wheel goes a quarter of the way round twice a bar, and stands between. So the box behind it rolls a chord at
+  # a stroke, and lets it ring
+  harp: {
+    name: "Rolling chords",
+    parts: [
+      gear(2, 40, by(1, 55)),
+      # the step wheel: it starts to move as the beat comes
+      works(3, "cross", 8, by(2, 48), {slots: 4, out: 40, when: 0.04, to: 0}),
+      # the box: four chords, each on a quarter of the disc: up, down, up, and three notes to end on
+      box(4, 40, by(3, 40), 32, [
+        [0, 48, 8, 45], [1, 55, 8, 33], [2, 60, 8, 36], [3, 64, 8, 38], [4, 67, 8, 40], [5, 72, 8, 43], [6, 76, 8, 47],
+        [8, 79, 8, 41], [9, 76, 8, 35], [10, 72, 8, 33], [11, 67, 8, 32], [12, 64, 8, 30], [13, 60, 8, 32], [16, 43, 8, 45],
+        [17, 50, 8, 32], [18, 55, 8, 35], [19, 62, 8, 37], [20, 67, 8, 39], [21, 71, 8, 42], [22, 79, 8, 48], [25, 84, 8, 43],
+        [27, 79, 8, 36], [30, 76, 8, 40],
+      ]),
+      # what goes evenly under it: a drum, air, a block and a hat
+      hammer(5, 16, by(2, 95), "skin", 56, 25, 75, 16, [[0, 86], [7, 40], [8, 70]]),
+      gear(6, 32, by(2, 346)),
+      bellows(7, 32, by(6, 354), 48, 3, 75, 32, [[0, 30, 34]]),
+      hammer(8, 16, by(7, 317), "block", 880, 30, 30, 16, [[4, 52], [11, 36], [12, 58]]),
+      hammer(9, 16, by(6, 268), "hat", 420, 20, 345, 16, [[2, 44], [6, 54], [10, 44], [14, 58]]),
+    ],
+    lock: "CHORD",
+    comb: {gap: 0.04, stiff: 4, held: 0},
+    drive: {fly: 65, error: 0, weight: 4},
+    felt: 0,
+    board: 50,
+    level: 51,
+  },
   # Only the first wheel
   empty: {
     name: "Empty plate",

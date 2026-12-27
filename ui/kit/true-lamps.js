@@ -8,7 +8,7 @@
 //                       While the eight there may be are taken it is not live: a reading that is missing, never a guess
 //   voices(place)       which voice has which note, likewise shared: { of(note) -> { slot, held, level } or null, slot(i) -> { note, held,
 //                       level } or null, live(), stop() }
-//   wave(place)         a track's own wave, for a scope: { samples(), live(), stop() }: its last 512 points, 12000 a second. While it
+//   wave(place)         a track's own wave, for a scope: { samples(), rate, live(), stop() }: its last 512 points, about 12000 a second. While it
 //                       cannot be measured, the project's, if nothing else sounds; or null
 //   drone(place)        inside a track's Drone Lab: { now() -> { lfo, bands } (ui/bridge.js, M.watch 'drone') or null, live(), stop() }
 //   rack(place, hear)   the lamps of a track's rack: hear(frame), the engine's answer to `rackLook` (src/stellate88/RackLook.h)
@@ -86,7 +86,18 @@ function units(/** @type {() => any} */ place) {
 }
 function wave(/** @type {() => any} */ place) {
   /** @type {any} */ let x = null; const w = one(place, 'wave', d => { x = d.wave.subarray(-512); });
-  return { ...w, samples: () => { if (w.live()) return x; const at = place(), W = win.S88Web; return at && alone(at.t) && W && W.masterScope ? W.masterScope() : null; } };
+  let rate = 12000;
+  return { ...w, get rate() { return rate; }, samples() {
+    if (w.live()) {
+      const sr = M().sampleRate?.() || 48000;
+      rate = sr / Math.max(1, Math.round(sr / 12000));
+      return x;
+    }
+    const at = place(), W = win.S88Web;
+    if (!at || !alone(at.t) || !W?.masterScope) return null;
+    rate = audio()?.sampleRate || M().sampleRate?.() || 48000;
+    return W.masterScope();
+  } };
 }
 
 const audio = () => (win.S88Web && win.S88Web.context ? win.S88Web.context() : null);
@@ -101,17 +112,24 @@ return { level, voices, drone, rack, units, wave, clock, runs, sounds, alone };
 
 /** @type {WeakMap<Element, { on: boolean }>} */ const watched = new WeakMap(); /** @type {any} */ let eye = null;
 /** EL can be seen: the page is in front, and some of EL is in the window */
-function seen(/** @type {any} */ el) {
+function seen(/** @type {any} */ el, initial = true) {
   const doc = root.document; if (!el || !doc || doc.visibilityState === 'hidden' || !el.isConnected) return false;
   if (el.closest('.is-alive')) return true; // (a page whose displays are seen on a thing in the room: ui/room/synth-live.js)
-  if (!root.IntersectionObserver) return !!el.getClientRects().length;
-  let w = watched.get(el); if (!w) { eye = eye || new root.IntersectionObserver((/** @type {any[]} */ list) => { for (const e of list) { const q = watched.get(e.target); if (q) q.on = e.isIntersecting; } }); watched.set(el, w = { on: true }); eye.observe(el); }
+  if (!root.IntersectionObserver) {
+    const r = el.getClientRects()[0];
+    return !!r && r.bottom > 0 && r.right > 0 && r.top < root.innerHeight && r.left < root.innerWidth;
+  }
+  let w = watched.get(el); if (!w) { eye = eye || new root.IntersectionObserver((/** @type {any[]} */ list) => { for (const e of list) { const q = watched.get(e.target); if (q) q.on = e.isIntersecting; } }); watched.set(el, w = { on: initial }); eye.observe(el); }
   return w.on;
+}
+function forget(/** @type {Element} */ el) {
+  eye?.unobserve(el);
+  watched.delete(el);
 }
 function pace(/** @type {any} */ el) {
   let last = -1e9; const see = typeof el === 'function' ? el : () => el;
   // (a few ms early: the screen's own 60 or 120 a second never lands on a thirtieth exactly)
   return { due(/** @type {number} */ ms, free = false) { const gone = ms - last; if (gone < (!free && still() ? 500 : 1000 / 30 - 3) || !seen(see())) return 0; last = ms; return Math.min(1, gone / 1000); }, now() { last = -1e9; } };
 }
-root.S88True = { needle, loud, rms, seen, pace, still, of, ...of(root) };
+root.S88True = { needle, loud, rms, seen, forget, pace, still, of, ...of(root) };
 })(typeof window !== 'undefined' ? window : globalThis);

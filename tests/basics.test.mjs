@@ -61,19 +61,57 @@ assert.equal(peakStem,0);
 console.log({ peakStem, lastDifference:live.findLastIndex((x,i) => frozen[i] !== x) >> 1 });
 
 // On the stage (docs/BANDSTAND.md) a frozen track sounds from where it stood, in the same room.
-{
+for (const lab of [true,false]) {
   const on = structuredClone(s);
   on.stage = { on:1,bus:0,size:70,walls:70,ear:30,mix:100 };
   on.tracks[2].depth = 85;
-  on.tracks[2].inserts = []; // (the DRIVE's idle keeps the room awake: tests/s88stage.cpp has that)
+  on.tracks[2].inserts = lab ? [M.insert({ type:'FUZZLAB' })] : [];
   D.load(on);
   const there = new Float32Array(await render(M.song)), dry = await render(A.printSource(M.song,2),2);
   assert.ok(await C.exec('track.freeze',{ t:2 }));
-  const after = new Float32Array(await render(M.song,undefined,[{ ...media[0], pcm:Buffer.from(dry).toString('base64') }]));
+  const take = [{ ...media[0], pcm:Buffer.from(dry).toString('base64') }];
+  const after = new Float32Array(await render(M.song,undefined,take));
+  assert.equal(after.length,there.length);
   let e = 0, p = 0;
   for (let i = 0; i < there.length; ++i) { e += (there[i]-after[i])**2; p += there[i]**2; }
-  console.log({ onStageDB:10*Math.log10(e/p) });
+  console.log({ lab, onStageDB:10*Math.log10(e/p) });
   assert.ok(p > .1 && e/p < 1e-6);
+  if (lab) {
+    assert.equal(e,0, 'the room follows the printed take sample for sample');
+    // The stem has the place and early reflections, without the room bus.
+    const direct = new Float32Array(await render(on,2));
+    const replay = new Float32Array(await render(M.song,2,take));
+    assert.equal(replay.length,direct.length);
+    assert.ok(direct.every((v,i) => v === replay[i]), 'the frozen lab keeps its place');
+
+    // At zero mix Fuzzlab still delays dry by its reported latency. Compare
+    // raw stems before export trims those samples, with the room send off.
+    on.stage.walls = 0;
+    const stem = async inserts => {
+      on.tracks[2].inserts = inserts;
+      const eng = await X.openEngine(factory,roms,rate);
+      X.load(eng,page.plan(on,{ rate, format:'32f', tail:0 }));
+      eng.openStems();
+      const delay = eng.status().mix.pdc.total;
+      eng.call('transport',{ mode:'SONG' });
+      eng.call('locate',{ bar:0 });
+      eng.call('play');
+      const out = [new Float32Array(16384),new Float32Array(16384)];
+      for (let i = 0; i < out[0].length; i += 128) {
+        eng.process(128);
+        eng.stem(2,128).forEach((ch,k) => out[k].set(ch,i));
+      }
+      return { delay,out };
+    };
+    const delayed = await stem([{ ...on.tracks[2].inserts[0], mix:0 }]), bare = await stem([]);
+    const lag = delayed.delay - bare.delay;
+    assert.equal(lag,4);
+    console.log({ stageLabDelay:lag });
+    for (const [k,ch] of bare.out.entries()) {
+      assert.ok(ch.some(v => Math.abs(v) > .001));
+      assert.ok(delayed.out[k].every((v,i) => v === (i < lag ? 0 : ch[i-lag])), 'stage direct path matches reported delay');
+    }
+  }
 }
 
 // Play a real locked take through the bridge's live tempo edit path.

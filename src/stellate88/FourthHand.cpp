@@ -74,7 +74,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             l.hold = uint8_t(real(q[size_t(4)], 1, 1, l.slots));
             const double from = real(q[size_t(5)], 0, -64, 64); // (which of the turns it takes hold at)
             l.when = float(from - std::floor(from / l.slots) * l.slots);
-            l.grip = float(0.08 * real(q[size_t(6)], 50, 5, 100));
+            l.grip = float(0.32 * real(q[size_t(6)], 50, 5, 100));
         } else {
             l.kind = kind == "chain" ? CHAIN : TEETH;
             l.ra = float(real(q[size_t(3)], 8, 3, 48));
@@ -86,7 +86,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (std::fabs(fast) > QUICK * (1 + 1e-6)) continue;
         rate[l.to] = fast;
         driven[l.to] = true;
-        if (l.kind == CLUTCH) { more(l.a, DRUMS); more(l.to, DRUMS); }
+        if (l.kind == CLUTCH || l.kind == CROSS) { more(l.a, DRUMS); more(l.to, DRUMS); }
         w.link[w.links++] = l;
     }
     const auto track = [&](const Json& o) { return int(n(o, "to", -1, -1, 999)); };

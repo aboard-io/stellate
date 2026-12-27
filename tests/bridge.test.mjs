@@ -13,11 +13,12 @@ const require = createRequire(import.meta.url);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 
-const m = await require(ui('s88engine.js'))({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+const built = f => process.env.S88_ENGINE_DIR ? join(root,process.env.S88_ENGINE_DIR,f) : ui(f);
+const m = await require(built('s88engine.js'))({ wasmBinary: readFileSync(built('s88engine.wasm')), print() {}, printErr() {} });
 const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
 m._s88_init(48000, 128);
 const read = f => { try { return readFileSync(ui(f)); } catch { return null; } };
-banks(m, require(ui('s88engine.js')));
+banks(m, require(built('s88engine.js')));
 const engineCall = (cmd, args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
 engineCall('setSong', [readFileSync(ui('songs/river.json'), 'utf8')]);
 const statusFns = new Set();
@@ -38,7 +39,13 @@ await M.ready;
 check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.tracks.length === 9 && M.samples.length > 1, 'bridge on the web backend: ready with the song and the samples');
 // the song's commands (M.standing among them) can load while the engine's first song is on its way: it is not dropped for that
 {
+  let fault=0, sent=0, refused=0;
   const late = { S88Web: { ...window.S88Web, call: async (cmd, ...args) => {
+    if (cmd==='setSong' && fault) {
+      sent++;
+      if (fault===1) throw Error('Unable to load a worklet module');
+      return {error:'Song exceeds memory'};
+    }
     const got = await window.S88Web.call(cmd, ...args);
     if (cmd === 'getSong') late.S88.standing = () => ({ song: 0, look: 0 });
     return got;
@@ -47,6 +54,13 @@ check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.
   for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), box, { filename: f });
   await late.S88.ready;
   check(late.S88.song?.name === 'RIVER' && late.S88.song.tracks.length === 9, 'the first song is kept when the commands load while it is on its way');
+  late.S88.onLeft = () => refused++;
+  for (fault of [1,2]) {
+    late.S88.standing=()=>({song:fault,look:0});
+    late.S88.commit(); late.S88.flush();
+    await new Promise(ok=>setTimeout(ok,10));
+    check(sent===fault && refused===fault-1, fault===1?'a rejected worklet is not a memory refusal':'an engine refusal is still reported');
+  }
 }
 M.play();
 pump(400);

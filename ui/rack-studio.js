@@ -84,7 +84,7 @@ function matrixHtml(m, look, g, at) {
   return RP().html(matrixSpec(g, state.types, state.corded)(m), { at, sel: state.sel === m.name, plate: look.plate, reading, jack: (j, name) => jackHtml(m, j, name), lamps: lampsOf(m), style: `--ink:${look.ink};` });
 }
 /** a module's panel, of its family's own parts (ui/kit/rack-dress.js); O: at, its place; stripe, the colour under its name */
-const panelHtml = (m, look, o = {}) => D().html(m, layout(m, k => dialFor(m, k, state.types)), Object.assign({ look, sel: state.sel === m.name, reading, jack: (j, name) => jackHtml(m, j, name), lamps: lampsOf(m), running: !!(state.hold && state.key), out: state.mixer === m.name && state.rack3 ? state.rack3.modules.find(q => q.name === 'OUT' && !q.face) : null, outJack: (q, j) => jackHtml(q, j, '') }, o));
+const panelHtml = (m, look, o = {}) => D().html(m, layout(m, k => dialFor(m, k, state.types)), Object.assign({ lab: m.fx && M().LABS?.[m.fx.unit.slice(3)] ? msg('app-open') : '', look, sel: state.sel === m.name, reading, jack: (j, name) => jackHtml(m, j, name), lamps: lampsOf(m), running: !!(state.hold && state.key), out: state.mixer === m.name && state.rack3 ? state.rack3.modules.find(q => q.name === 'OUT' && !q.face) : null, outJack: (q, j) => jackHtml(q, j, '') }, o));
 /** what the panel of a whole instrument is drawn with (ui/rack-whole.js) */
 const faceOf = q => ({ dial: k => R().dial(k, k.type || state.types.get(k.node) || '', q.name), reading, track: state.track, rack: q.node.program || (state.wholes.length === 1 ? state.rack : ''), sel: state.sel === q.name, lamps: lampsOf(q.module), jack: (m, j) => jackHtml(m, j, ''), title: id => (state.data.racks.find(r => r.id === id) || { title: id }).title });
 /** another of the programs of instrument NAME: the whole patch, where it is alone, or that instrument where it stands */
@@ -1125,6 +1125,32 @@ function leave(el) {
   el._rkZoom?.stop();
   el._rkSee?.disconnect();
 }
+// Use the insert face on the current corner. The rack compiler and the
+// document still own admission, undo, and any changes to live cords.
+function openLab(mod) {
+  finishTurn();
+  const track=state.track, fx=root.S88RackFx;
+  const get=()=>state.track===track && fx.labSlot(rackNow()?.graph,mod);
+  const start=get();
+  if (!start) return;
+  root.S88FxFace.open({
+    id:'rack.'+track+'.'+mod, whole:true, rack:true, at:{}, dest:()=>null,
+    song, get, nice:s=>s, color:'#0b75b8', paint:draw,
+    run(cmd,args,merge) {
+      const now=rackNow();
+      if (!now || get()?.type!==start.type) return false;
+      const graph=clone(now.graph);
+      if (!fx.labSlot(graph,mod,cmd==='insert.mix'?{mix:args.value}:args)) {
+        say(msg('labs-full'),true);
+        return false;
+      }
+      const next=now.whole.cube?root.S88RackCube.put(now.whole,graph,CU().state.corner):graph;
+      const r=root.S88RackTracks.change(song(),track,next);
+      if (r.error) { say(r.error,true); return false; }
+      return root.S88App.editBy(r.ops, start.type, merge);
+    }
+  });
+}
 function bindPage(el, only) {
   if (HW() && HW().bindKnobs) for (const at of only || [el.querySelector('.rk-case') || el]) HW().bindKnobs(at, (k, v, info) => { stale(k); turn(k, v, !!(info && info.done)); const names = k.getAttribute('aria-label') || '', m = state.rack3.modules.find(x => names.startsWith(x.name + ' ') && x.knobs.some(q => q.node === k.dataset.rkNode && q.param === k.dataset.rkParam)), q = m && m.knobs.find(x => x.node === k.dataset.rkNode && x.param === k.dataset.rkParam), d = q && R().dial(q, state.types.get(q.node) || '', m.name);
     if (q && q.name === 'BASE' && HP()) { HP().retune(state.el, v); stale(state.el.querySelector('.hp-plate')); if (state.hold && state.key && info && info.done) press(Math.round(v)); }
@@ -1153,6 +1179,8 @@ function bindPage(el, only) {
     else if (k) startKey(ev, k);
   });
   el.addEventListener('click', ev => {
+    const lab=ev.target.closest('[data-rk-lab]');
+    if (lab) { openLab(lab.dataset.rkLab); return; }
     const far = ev.target.closest('.is-far .wh-unit'); if (far) { comeNear(far, ev.clientX, ev.clientY); return; }
     if (ev.detail === 0) { // (Enter or Space: a click with no pointer)
       const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest(KEY);

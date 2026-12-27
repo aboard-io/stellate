@@ -41,6 +41,12 @@
 .db-hole i { position: absolute; inset: 0; pointer-events: none; }
 .db-hole i.is-lit { background: rgba(255, 252, 232, 0.5); }
 .db-hole.is-on i.is-lit { inset: 14% 11%; border-radius: 5px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 0 16px 6px rgba(255, 240, 190, 0.8); }
+.has-light .db-line { background: rgba(255, 214, 160, 0.09); }
+.has-light .db-hole::before { background: rgba(236, 214, 176, 0.3); } .has-light .db-hole.is-beat::before { background: rgba(236, 214, 176, 0.58); }
+.has-light .db-hole.is-on::before { width: 76%; height: 68%; background: rgba(255, 160, 60, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 190, 110, 0.28); }
+.has-light .db-hole.is-hard::before { width: 84%; height: 78%; }
+.has-light .db-hole:hover:not(.is-on)::before { box-shadow: 0 0 0 9px rgba(255, 220, 170, 0.12); }
+.has-light .db-hole i.is-lit, .has-light .db-hole.is-on i.is-lit { background: none; box-shadow: none; }
 .db-book { position: absolute; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, 1fr); gap: 2px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #16181c; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
 .db-book[hidden] { display: none; }
 .db-page { min-width: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 3px; background: #262a30; color: #f0eadb; font: 500 14px/1.1 var(--sans, sans-serif); text-align: left; cursor: pointer; }

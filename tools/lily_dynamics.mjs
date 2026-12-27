@@ -55,6 +55,9 @@ function along(m, a, b, scale) {
 const GRACE = new Set(['\\grace', '\\acciaccatura', '\\appoggiatura', '\\slashedGrace']);
 const DROP = new Set(['\\header', '\\paper', '\\layout', '\\midi', '\\with', '\\lyricmode', '\\lyrics', '\\addlyrics', '\\figuremode', '\\figures', '\\chordmode', '\\chords', '\\markuplines', '\\markuplist']);
 
+/** whether some music has a note in it */
+export const sounding = m => !!m && (m.k === 'note' && !m.silent || (m.list || []).some(sounding) || (m.alt || []).some(sounding) || sounding(m.m));
+
 /** what is said of the music and is none of it */
 const SIGN = new Set(['time', 'key', 'tempo', 'partial', 'change', 'sounds']);
 
@@ -64,10 +67,11 @@ export const whole = (text, read, deep = 0) => text.replace(/%\{[\s\S]*?%\}/g, '
 /** @returns {{ scores: any[] }} the music of each \\score, as trees */
 export function parse(src) {
   const forPrint = /\\tag\s*[#'\s"]*midi/i.test(src), T = scan(src), vars = new Map(), scores = [], loose = []; const bare = (/\\version\s+"(\d+)\.(\d+)/.exec(src) || []).slice(1).reduce((n, x) => n * 100 + +x, 0) >= 219; let i = 0, dur = 1, was = '', lang = (/^[^%\n]*\\(?:language|include)\s+"(english|deutsch|norsk|italiano|nederlands)/m.exec(src) || [])[1] || '';
+  const GRACES = new Set(GRACE);
   const is = x => T[i] && T[i].x === x, text = () => (T[i] ? T[i].x : '');
   const block = () => { if (is('{') || is('<<')) { const open = text(), shut = open === '{' ? '}' : '>>'; let d = 0; for (; i < T.length; ++i) { if (is(open)) ++d; else if (is(shut) && !--d) { ++i; return; } } } };
   /** a markup, and its words */
-  const markup = () => { let s = ''; for (;;) { if (!text() || is('}') || is('>>') || is('|')) break; if (is('{')) { const a = i; block(); s += T.slice(a, i).map(t => t.x).join(' '); break; } if (is('#')) { ++i; if (/^\\(?:tied-lyric|musicglyph|char|simple)$/.test(T[i - 2]?.x)) break; continue; } if (/^\\/.test(text())) { s += ' ' + text(); ++i; if (/^\\(p+|f+|mp|mf|sfz?)$/.test(T[i - 1].x)) break; continue; } s += ' ' + text(); ++i; break; } return s; };
+  const markup = () => { let s = ''; for (;;) { if (!text() || is('}') || is('>>') || is('|') || T[i + 1]?.x === '=' && /^[A-Za-z]/.test(text())) break; if (/^\\(?:natural|sharp|flat|doublesharp|doubleflat)$/.test(text())) { ++i; break; } if (is('{')) { const a = i; block(); s += T.slice(a, i).map(t => t.x).join(' '); break; } if (is('#')) { ++i; if (/^\\(?:tied-lyric|musicglyph|char|simple)$/.test(T[i - 2]?.x)) break; continue; } if (/^\\/.test(text())) { s += ' ' + text(); ++i; if (/^\\(p+|f+|mp|mf|sfz?)$/.test(T[i - 1].x)) break; continue; } s += ' ' + text(); ++i; break; } return s; };
   /** over a property's value: a Scheme value, a markup, or a number or word with its sign and its point */
   const value = () => { if (is('\\markup')) { ++i; markup(); return; } const sign = text() === '#' ? '#' : ''; ++i; while (!sign && T[i] && T[i].at === T[i - 1].end && /^[-\d.,\w]/.test(T[i].x)) ++i; };
   /** over a \\tweak's property and its value */
@@ -88,8 +92,10 @@ export function parse(src) {
     if (x === '\\markup') { ++i; const w = worded(markup()); if (w) n.marks.push(w); continue; }
     if (x === '\\rest') { n.silent = true; ++i; continue; }
     if (/^\\(trill|prall|mordent|turn|prallprall|reverseturn|pralltriller|prallmordent|startTrillSpan)$/.test(x)) { n.orn = x.slice(1); ++i; continue; }
+    if (/^\\(?:lineprall|upprall|downprall|upmordent|downmordent)$/.test(x)) { n.orn = { '\\lineprall': 'prall', '\\upmordent': 'mordent', '\\downmordent': 'mordent' }[x] || 'trill'; ++i; continue; }
     if (/^\\(staccato|staccatissimo|tenuto|arpeggio)$/.test(x)) { n.how = [...(n.how || []), x.slice(1)]; ++i; continue; }
     if (/^\\(staccato|tenuto|fermata|trill|prall|mordent|turn|arpeggio|sustainOn|sustainOff|sustainDown|sustainUp|startTrillSpan|stopTrillSpan|portato|staccatissimo|upbow|downbow|rest|laissezVibrer|glissando|noBeam|startTextSpan|stopTextSpan|treCorde|unaCorda|sostenutoOn|sostenutoOff|stopped|open|thumb|flageolet|prallprall|reverseturn|segno|coda|espressivo|pralltriller)$/.test(x)) { ++i; continue; }
+    if (vars.get(x)?.looks) { ++i; continue; }
     if (vars.get(x)?.post) { n.marks.push(...vars.get(x).marks); if (vars.get(x).fi) n.fi ||= vars.get(x).fi; ++i; continue; }
     return n; } };
   const seq = shut => { const list = []; while (i < T.length && !is(shut)) { const a = i, m = music(); if (m) list.push(m); if (i === a) ++i; } ++i; return list; };
@@ -105,6 +111,12 @@ export function parse(src) {
     if (/^[rsRq]$/.test(x)) { was = x === 'q' ? 'note' : 'rest'; ++i; return hangs({ k: x === 'q' ? 'note' : 'rest', again: x === 'q', full: x === 'R', p: [], d: length() ?? dur, marks: [] }); }
     if (x[0] !== '\\') { ++i; return null; }
     ++i;
+    if (vars.get(x)?.looks) return is('{') || is('<<') || is('<') || /^\\/.test(text()) || NOTE.test(text()) ? music() : null; // (how something looks, and then the music that looks so)
+    if (is('.') && T[i].at === T[i - 1].end && !vars.has(x)) { while (T[i] && T[i].at === T[i - 1].end) ++i; return null; } // (a name with a point in it)
+    if (x === '\\after') { const keep = dur; length(); dur = keep; while (/^[-^_]$/.test(text())) ++i; if (is('\\tweak')) tweak(); ++i; return music(); }
+    if (x === '\\magnifyMusic' || x === '\\magnifyStaff') { if (is('#')) ++i; else while (/^[\d./]+$/.test(text())) ++i; return x === '\\magnifyMusic' ? music() : null; }
+    if (x === '\\cadenzaOn' || x === '\\cadenzaOff') return { k: 'free', on: x === '\\cadenzaOn' };
+    if (x === '\\alternative') { const a = music(); return { k: 'alts', list: a && a.list || [] }; }
     if (x === '\\skip') return hangs({ k: 'rest', p: [], d: length() ?? dur, marks: [] });
     if (DROP.has(x)) { while (T[i] && !is('{') && !is('<<') && (/^\\/.test(text()) || is('#') || /^"/.test(text()))) { if (/^\\/.test(text()) && x !== '\\addlyrics') { ++i; return null; } ++i; } block(); return null; }
     if (x === '\\lyricsto') { ++i; if (is('{')) block(); else if (/^\\/.test(text())) { ++i; block(); } return null; }
@@ -116,9 +128,9 @@ export function parse(src) {
     if (x === '\\times' || x === '\\tuplet') { const [a, b] = text().split('/').map(Number); ++i; const keep = dur; if (x === '\\tuplet' && /^\d+$/.test(text())) length(); dur = keep; const m = music(); return { k: 'scale', by: x === '\\times' ? a / b : b / a, m }; }
     if (x === '\\scaleDurations') { const by = /(\d+)\s*(?:\/|\s\.\s)\s*(\d+)/.exec(src.slice(T[i].at, T[i].end)); ++i; const keep = dur, m = music(); void keep; return by && m ? { k: 'scale', by: +by[1] / +by[2], m } : m; }
     if (x === '\\modalTranspose') { const a = named(), b = named(), steps = tones(music()), m = music(); sure(m); return along(m, a, b, steps); }
-    if (GRACE.has(x)) { const m = music(); return m && { k: 'scale', by: 0, m, lean: x === '\\appoggiatura' }; }
+    if (GRACES.has(x)) { const m = music(); return m && { k: 'scale', by: 0, m, lean: x === '\\appoggiatura' }; }
     if (x === '\\afterGrace') { if (/^\d+\/\d+$/.test(text())) ++i; const a = music(), b = music(); return { k: 'seq', list: [a, { k: 'scale', by: 0, m: b, after: true }].filter(Boolean) }; }
-    if (x === '\\repeat') { const kind = text().replace(/"/g, ''); ++i; const n = +text(); ++i; const m = music(); let alt = null; if (is('\\alternative')) { ++i; const a = music(); alt = a && a.list || []; } return { k: 'rep', kind, n, m, alt }; }
+    if (x === '\\repeat') { const kind = text().replace(/"/g, ''); ++i; const n = +text(); ++i; const m = music(); let alt = null; if (is('\\alternative')) { ++i; const a = music(); alt = a && a.list || []; } else if (m?.k === 'seq' && m.list.at(-1)?.k === 'alts') alt = m.list.pop().list; return { k: 'rep', kind, n, m, alt }; }
     if (x === '\\new' || x === '\\context') { const type = text(); ++i; let name = ''; if (is('=')) { ++i; if (is('#')) name = src.slice(T[i].at, T[i].end); else name = text(); ++i; } if (is('\\with')) { ++i; block(); } if (/Lyrics|ChordNames|FiguredBass/.test(type)) { if (/^\\(lyricsto|lyricmode|figuremode|chordmode)/.test(text())) { music(); return null; } if (/^\\/.test(text())) { ++i; return null; } block(); return null; } let m = music(); while ((!m || SIGN.has(m.k)) && /^\\|^\{|^<<|^#/.test(text())) m = music(); return m && { k: 'ctx', type, name, m }; }
     if (x === '\\change') { i += 1; let to = ''; if (is('=')) { ++i; to = text(); if (to === '#') to = src.slice(T[i].at, T[i].end); ++i; } return { k: 'change', to: to.replace(/["#]/g, '') }; }
     if (x === '\\unfoldRepeats' || x === '\\applyMusic') { if (x === '\\applyMusic' && is('#')) { const s = src.slice(T[i].at, T[i].end); ++i; const m = music(); return /unfold/.test(s) ? { k: 'unfold', m } : m; } const m = music(); return m && { k: 'unfold', m }; }
@@ -144,7 +156,10 @@ export function parse(src) {
   }
   while (i < T.length) {
     if (T[i + 1] && T[i + 1].x === '=' && /^("|[A-Za-z])/.test(text())) { const name = '\\' + text().replace(/"/g, ''); i += 2; const a = i;
-      if (is('#') || /^"/.test(text()) || /^\d/.test(text())) { ++i; continue; } if (is('\\markup')) { ++i; const said = markup(), w = worded(said), f = /\\finger (?:\\concat \{ )?"?\s*([1-5])/.exec(said); vars.set(name, { post: true, marks: w ? [w] : [], fi: f ? +f[1] : 0 }); continue; }
+      if (is('#') && !/define-\w+-function/.test(src.slice(T[i].at, T[i].end))) { ++i; if (!GRACE.has(name)) vars.set(name, { looks: true, marks: [] }); continue; } if (is('#') && /\\grace/.test(src.slice(T[i].at, T[i].end))) { ++i; GRACES.add(name); continue; }
+      if (is('#') || /^"/.test(text()) || /^\d/.test(text())) { ++i; continue; }
+      { let j = i; while (T[j] && T[j].x !== '\\etc' && !/^[{}|]$|^<<$/.test(T[j].x) && T[j + 1]?.x !== '=') ++j; if (T[j]?.x === '\\etc') { i = j + 1; vars.set(name, { looks: true, marks: [] }); continue; } } // (`name = \\shape … \\etc`: only how the next thing looks)
+      if (is('\\markup')) { ++i; const said = markup(), w = worded(said), f = /\\finger (?:\\concat \{ )?"?\s*([1-5])/.exec(said); vars.set(name, { post: true, marks: w ? [w] : [], fi: f ? +f[1] : 0 }); continue; }
       if (/^[-^_]$/.test(text()) || /^\\[<>!]$/.test(text()) || (/^\\/.test(text()) && MARKS.has(text().slice(1)))) { vars.set(name, { post: true, marks: hangs({ marks: [] }).marks }); continue; }
       const m = music(); if (m) vars.set(name, m); if (i === a) ++i; continue; }
     const a = i, m = music(); if (m) loose.push(m); if (i === a) ++i;

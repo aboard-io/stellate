@@ -100,7 +100,11 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
                                               "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "EXT HW", "WEATHER", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
+                                              "EXT HW", "WEATHER", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT",
+#define LAB(id,name,n,price,matrix,block) #id,
+#include "LabRegistry.inc"
+#undef LAB
+};
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -115,7 +119,7 @@ int mc::nativeType(const std::string& name, int* mode) {
     }
     if (mode) *mode = m;
     for (int t = INS_OFF + 1; t < INS_COUNT; ++t) { // (USER and MULTIMODE are none)
-        if (base != INSERT_NAMES[t] || t == INS_USER || t == INS_MULTIMODE) continue;
+        if (isLab(t) || base != INSERT_NAMES[t] || t == INS_USER || t == INS_MULTIMODE) continue;
         if (t == INS_CONVOLVER) return m < CONV_SAMPLE ? t : -1; // (49.6: the factory's impulses, by mode)
         if (t == INS_FIRECHO) return m <= FIR_PRESETS ? t : -1;  // (section 62: a preset, or OWN: one tap)
         if (t == INS_BBD) return m <= 4 ? t : -1;                // (section 66: CHORUS I .. FLANGE)
@@ -233,6 +237,11 @@ const int INS_COST[INS_COUNT] = {
     400, // MORTAR: about half of its curves at work (tools/mortar_lab.cpp, cost)
     24, // SAWMILL: pieces as they are; more when they are turned or pitched (sawmill::cost)
     355, // CAMSHAFT: by the lanes that are in use (camshaft::cost)
+
+#define LAB(id,name,n,price,matrix,block) price,
+#include "LabRegistry.inc"
+#undef LAB
+
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -360,6 +369,11 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.type = insertTypeIndex(ins["type"].str("OFF"));
     for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
+    if(isLab(is.type)) {
+        is.labRecall=ins["labRecall"].integer(0);
+        for(int j=0;j<4;j++) is.labClock[j]=ins["labClock"][size_t(j)].integer(0);
+        is.labReturn=ins["labReturn"].integer(0)!=0;
+    }
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -40, 40); // (spec 74: a library insert preset's trim)
@@ -1724,6 +1738,7 @@ int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
     if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
     if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
+    if (isLab(is.type)) return lab::cost(is.type, is.p);
     if (is.type == INS_FURNACE) return furnace::cost(is.p);
     if (is.type == INS_SAWMILL) return sawmill::cost(is.p);
     if (is.type == INS_CAMSHAFT) return camshaft::cost(is.p, is.cams.get());
@@ -2124,6 +2139,11 @@ static void readTrack(Song& s, const Json& j, int t) {
     };
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
+    tr.labWaves=0;
+    for(const auto& slot:tr.inserts) if(isLab(slot.type)) for(int word:slot.labClock) {
+        int source=(word>>3)&7;
+        if((word&7)>=2 && source>0 && source<=4) tr.labWaves|=1u<<(source-1);
+    }
     tr.decay = num(tj, "decay", 50);
     eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
     tr.baseEq = tr.eq;
@@ -2163,13 +2183,14 @@ static void readTrack(Song& s, const Json& j, int t) {
 // the buses (missing: none)
 static void readBuses(Song& s, const Json& j) {
     s.stage = StageSettings {};
-    if (const Json& q = j["stage"]; q.isObject()) { // THE STAGE (Stage.h): "stage" {on, bus, size, walls, ear, mix}
+    if (const Json& q = j["stage"]; q.isObject()) { // THE STAGE (Stage.h): "stage" {on, bus, size, walls, ear, mix, level}
         const StageSettings was;
         s.stage.here = true;
         s.stage.on = inum(q, "on", 1) != 0;
         s.stage.bus = std::clamp(inum(q, "bus", 0), 0, numBuses);
         s.stage.size = clampf(num(q, "size", was.size), 0, 100); s.stage.walls = clampf(num(q, "walls", was.walls), 0, 100);
         s.stage.ear = clampf(num(q, "ear", was.ear), 0, 100); s.stage.mix = clampf(num(q, "mix", was.mix), 0, 100);
+        s.stage.level = clampf(num(q, "level", was.level), 0, 100);
     }
     s.nBuses = 0;
     for (const auto& gj : j["buses"].items()) {

@@ -117,8 +117,8 @@ enum PlaceRender { PLACE_OFF, PLACE_PHONES, PLACE_SPEAKERS, PLACE_COUNT };
 struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
     bool here = false, on = false;
     int bus = 0;       // where it stands: 0 the whole song, 1.. a bus. Whoever plays straight into it can stand there
-    float size = 40, walls = 40, ear = 30, mix = 100;
-    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : mix; }
+    float size = 40, walls = 40, ear = 30, mix = 100, level = 50; // (level: 50 as it comes, 12 dB each way)
+    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : level; }
 };
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
 enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO, FX_PINGPONG, FX_ENSEMBLE, FX_FLANGER, FX_PHASER, FX_CRUSHER, FX_DRIVE,
@@ -170,7 +170,38 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_SAWMILL,
                   // CAMSHAFT (docs/CAMSHAFT.md, Camshaft.cpp): seven small effects on one grid of steps
                   INS_CAMSHAFT,
+
+#define LAB(id,name,n,price,matrix,block) INS_##id,
+#include "LabRegistry.inc"
+#undef LAB
+
                   INS_COUNT };
+inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
+struct InsertSlot;
+namespace lab {
+enum class Block {none,drive,filter,dynamics};
+inline Block blockOf(int type) {
+    switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;
+#include "LabRegistry.inc"
+#undef LAB
+    default: return Block::none;
+    }
+}
+inline int matrixOf(int type) {
+    switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return matrix;
+#include "LabRegistry.inc"
+#undef LAB
+    default: return 0;
+    }
+}
+bool needsReturn(const InsertSlot&);
+int latency(const float* p,double sr);
+float start(int type, int q);
+bool steps(int type, int q);
+int cost(int type, const float* p);
+}
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
 constexpr int INS_TEST_DELAY = INS_COUNT + 1;
@@ -180,9 +211,9 @@ constexpr int FIR_PRESETS = 5; // FIR ECHO's modes: five presets (FirEcho.h), th
 // an insert that runs one of the pack's send-capable programs (SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR): its FxType
 int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
-inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
+inline bool insertKeyed(int type) { return isLab(type) || type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
+inline bool insertWide(int type) { return isLab(type) || type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -521,6 +552,8 @@ constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
 constexpr int insertCapacity = 160, insertWideKnobs = surgical::slope + 8, sawmillKnobs = 155; // (SAWMILL: 27 and 32 steps of four, Sawmill.h)
 struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
+                    int labRecall=0, labClock[4]{};
+                    bool labReturn=false;
                     int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
                     // the song's time: an echo's P1 is a division of it (sync -1 or 1) or free (0); an ENSEMBLE, a FLANGER or a
@@ -545,6 +578,10 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
 // A row of inserts, in series: as many as the song has, and memory for no more
 class InsertRow {
 public:
+    // Engine only. A deleted lab finishes its crossfade before the slot
+    // which slid into its place. Logical slot numbers stay unchanged.
+    using Departures = std::vector<std::pair<int,std::shared_ptr<InsertPlace>>>;
+    Departures leaving;
     int size() const { return int(at.size()); }
     void size(int n) { at.resize(size_t(std::max(0, n))); }
     bool has(int k) const { return k >= 0 && k < size(); }
@@ -566,6 +603,7 @@ namespace mortar { float unset(int q); }
 namespace sawmill { float unset(int q); }
 namespace camshaft { float unset(int q); }
 inline float insertUnset(int type, int q) {
+    if (isLab(type)) return lab::start(type, q);
     if (type == INS_FURNACE) return furnace::unset(q);
     if (type == INS_MORTAR) return mortar::unset(q);
     if (type == INS_SAWMILL) return sawmill::unset(q);
@@ -586,7 +624,13 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return n;
+#include "LabRegistry.inc"
+#undef LAB
+    default: break;
+    }
+    return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,
@@ -992,6 +1036,7 @@ struct Track {
         const int a = std::min(126, int(c));
         return tune[size_t(a)] + float(c - a) * (tune[size_t(a + 1)] - tune[size_t(a)]);
     }
+    unsigned labWaves=0;
     InsertRow inserts; // in series before its level and sends
     float decay = 50; // the DECAY macro: 50 as written, 0 a quarter as long, 100 four times
     EqSettings eq, baseEq; // the strip EQ (14.1; missing: flat), and as written (a lane is shifted by a perform move from it)
@@ -1047,7 +1092,7 @@ struct Track {
     int16_t genV[maxGen] = {};
     int nGenV = 0;
     int moreDests = 0;       // how far past the table its routes and lanes reach (destAt: INSERT 4 and on)
-    bool genT = false;
+    bool genT = false, labMoves=false;
     bool stageMoves = false; uint32_t placeMoves = 0; // whether a route or a lane of it moves the stage's settings, and which buses' places
     uint32_t sendMoves = 0, busMoves = 0; // the sends a route or a lane of it moves, and the buses whose first effect it does (a bit each)
     bool genSimd = true; // its voices' moved copies still run four at a time (no moved field the lanes share: FB, an FM operator's X, WIDTH)
@@ -1277,6 +1322,7 @@ struct Song {
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
     void orderBuses();
+    bool labLane=false;
     std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
     bool feeds(int from, int to) const { return to >= 0 && to < nBuses && busAt[to] > busAt[from]; } // (bus from can be heard in bus to)
     int outOfBus(int b) const { const int o = buses[size_t(b)].out; return o >= 1 && o <= nBuses && feeds(b, o - 1) ? o : 0; }

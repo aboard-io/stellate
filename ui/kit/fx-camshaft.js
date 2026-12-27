@@ -72,7 +72,7 @@ function shape(face) {
   const lane = () => { const l = face.selected(); return Number.isInteger(l) ? l : 0; };
   const rows = () => face.rows().map((t, l) => M().readRow(t, l));
   function meter(word) {
-    const row = word && face.place && M().status?.mix?.insertNow?.find(r => r[0] === (face.place.t ?? (face.place.group < 0 ? -1 - M().MAX_GROUPS : -1 - face.place.group)) && r[1] === face.place.slot && r.length >= READ + 16);
+    const row = word && root.S88FxShapes.insertRow(face.place, READ + 16);
     if (row && row !== reading) { reading = row; when = performance.now(); }
     return row && performance.now() - when < 250 ? row : null;
   }

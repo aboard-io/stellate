@@ -216,7 +216,7 @@ function sharedTape(/** @type {Song} */ song,/** @type {number} */ prog) {
   const visit=(/** @type {Insert|undefined|null} */ x)=>{if (x?.type==='USER' && x.prog===prog) count++;};
   song.tracks.forEach(tr=>{
     A.inserts(tr).forEach(visit);
-    tr.kit?.forEach(pad=>pad?.strip?.inserts?.forEach(visit));
+    for(const sound of [tr,...(tr.sounds || [])]) sound.kit?.forEach(pad=>pad?.strip?.inserts?.forEach(visit));
   });
   song.buses?.forEach(bus=>bus.inserts?.forEach(visit));
   return count>1;
