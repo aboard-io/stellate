@@ -70,7 +70,7 @@ async function recordDesk() {
     },
     /** notes as they are now: when each begins, in sixteenths from the start of the part */
     now: () => (pat()?.notes || []).map(n => ({ at: n.s + (n.o || 0) / 100, n: n.n, l: n.l, v: n.v })).sort((x, y) => x.at - y.at || x.n - y.n),
-    read: l => l.split('|').flatMap((bar, j) => window.S88Phrase.read(bar.trim(), { key: 0, scale: 'MAJOR', bar: 16 }).notes.map(n => ({ at: n.s + j * 16, n: n.n, l: n.l }))),
+    read: l => l.split('|').flatMap((bar, j) => { const r = window.S88Phrase.read(bar.trim(), { key: 0, scale: 'MAJOR', bar: 16 }); if (r.error || !r.notes?.length) throw new Error('Not a line of notes: ' + bar); return r.notes.map(n => ({ at: n.s + j * 16, n: n.n, l: n.l })); }),
     /** LINE is played on the letters from the next first beat. early: how many ms the whole hand is ahead; sloppy: how far from it each finger is; wrong: these notes (by place) are a step out. What was played is returned, in sixteenths */
     async perform(line, { early = 8, sloppy = 14, wrong = [], after = 0 } = {}) {
       // (the count tells where the first beat is; when the part goes round already it is the next time round)

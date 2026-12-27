@@ -12,15 +12,21 @@
     },
     "words": {
       "jobs": "Write a verse, set words to a tune, hold a syllable, add a second voice",
-      "play": ["tools/compose/words.cjs"]
+      "play": ["tools/compose/words.cjs"],
+      "guest": "tools/compose/visitor.cjs",
+      "ask": "You write songs, and are at a new music app. The song has a verse and a chorus that come twice and a bridge without notes. Write your own words for all of it (never a published song's), give the bridge a tune, hold a syllable somewhere, give the last chorus an ending of its own, and add a second voice. Work the way you really would, and change your mind about at least two things and revise. Use only what is on the sheet. "
     },
     "record": {
       "jobs": "Play a part in, keep the best take, mend its timing",
-      "play": ["tools/compose/record.cjs"]
+      "play": ["tools/compose/record.cjs"],
+      "guest": "tools/compose/visitor.cjs",
+      "ask": "You play the keys, and are at a new music app. A part of four bars is empty over a bass (C, A minor, F, G; 104 bpm). Play a tune of your own into it more than once round, keep the best time round, mend its timing without making it stiff, and add a second layer to it. Work the way you really would, and change your mind about at least two things and revise. Use only what is on the sheet. "
     },
     "remix": {
       "jobs": "Take a song toward another genre and keep its tune, go half way back",
-      "play": ["tools/compose/remix.cjs"]
+      "play": ["tools/compose/remix.cjs"],
+      "guest": "tools/compose/visitor.cjs",
+      "ask": "You remix songs, and are at a new music app with a soul song open. Take it toward another genre of your choice, keep its tune, let only some layers cross, compare it with the original, go half way back, then go on toward a third genre. Work the way you really would, and change your mind about at least two things and revise. Use only what is on the sheet. "
     }
   },
   "wanted": {

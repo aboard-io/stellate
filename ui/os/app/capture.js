@@ -201,6 +201,8 @@ function latest() {
 }
 /** a note this near the end of the time round, in steps, is the first of the next, played early */
 const EARLY = .6;
+/** ms: a note this little before the first beat of a recording is on it (ui/daw-playing.js writes it there) */
+const AHEAD = 220;
 /** the notes played last on a track, and which time round each belongs to */
 function rounds(t) {
   const list = memory[t] || [];
@@ -214,6 +216,12 @@ function rounds(t) {
     (!last.playing || sameLoop(list[i-1].loop,last.loop))) i--;
   const notes = list.slice(i);
   if (!last.playing) return { notes };
+  // (nothing played yet when it began: its place and its end are told from the clock)
+  while (i-- && last.loop && rec && !list[i].playing && list[i].ms <= rec.ms && rec.ms - list[i].ms < AHEAD) {
+    const n = list[i], at = last.loop.origin || 0;
+    notes.unshift({ ...n, playing:true, loop:last.loop, at,
+      off:n.end == null ? null : at + (n.end - n.ms) * M.song.bpm / 15000 });
+  }
   const length = Math.max(16, last.loop?.length || E.songBars(M.song) * 16);
   const loopMs = loopDurationMs(M.song, last.loop, length);
   const pass = n => Math.floor((n.at - (n.loop?.origin || 0)) / length);
@@ -367,7 +375,7 @@ function takesOf(t, p) {
   const start = q.notes[0].loop?.start || 0, off = 1 - (M.transport.quant ?? 100) / 100;
   const list = new Map();
   placed({ ...q, notes:q.notes },M.song.bpm,0,0).forEach((x,j) => {
-    if (x.n.ms < rec.ms) return;
+    if (x.n.ms < rec.ms - AHEAD) return;
     const n = writeNote(x,start,div,1e6);
     // (as far onto the steps as Record puts them)
     const at = n.s + (n.o || 0) / 100, to = at + (Math.round(at) - at) * (1 - off), s = Math.floor(to + 1e-6);

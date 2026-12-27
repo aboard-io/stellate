@@ -115,16 +115,17 @@ module.exports = (H,assert) => {
       const before = line(), len = track().patterns[0].len, heard = n => { const s = O.clone(M.song); s.tracks[t].patterns[0].notes.push(M.note(n)); M.onEngineSong(s,'RECORDED'); };
       A.captureLoop = () => ({ start:0,length:len,origin:0 }); M.transport.quant = 100;
       try {
-        play(0); A.takes.began();
+        H.statusPatch = { transport:{ playing:false,posSteps:0,bpm:90,mode:'SONG' } }; H.frames();
+        M.liveNoteOn(t,59,78); H.wait(90); A.takes.began(); heard({ s:0,n:59,l:1,v:78 }); play(0); M.liveNoteOff(t,59);
         for (const [at,n] of [[1,60],[3,62],[len + 1,64],[len + 3,65]]) {
           play(at); M.liveNoteOn(t,n,78); heard({ s:at % len,n,l:1,v:78 }); D.seal(); play(at + 1); M.liveNoteOff(t,n);
         }
         H.statusPatch = { transport:{ playing:false,posSteps:len + 5,bpm:90,mode:'SONG' } }; H.frames();
         assert.equal(D.history.length,1); assert.equal(A.takes.of(t,0).length,2);
-        const own = () => line().filter(([,n]) => [60,62,64,65].includes(n)).map(x => x[1]);
+        const own = () => line().filter(([,n]) => [59,60,62,64,65].includes(n)).map(x => x[1]);
         assert(C.exec('take.use',{ i:1 })); assert.deepEqual(own(),[64,65]); assert.equal(A.takes.now(t,0),1);
-        assert(C.exec('take.use',{ i:0 })); assert.deepEqual(own(),[60,62]);
-        assert(C.exec('take.use',{})); assert.deepEqual(own().sort(),[60,62,64,65]);
+        assert(C.exec('take.use',{ i:0 })); assert.deepEqual(own(),[59,60,62],'the note just before the first beat is in the first');
+        assert(C.exec('take.use',{})); assert.deepEqual(own().sort(),[59,60,62,64,65]);
         C.exec('note.remove',{ i:0 }); assert(!C.can('take.use',{ i:0 }),'an edit ends the choice');
         while (D.canUndo()) D.undo(); assert.deepEqual(line(),before);
       } finally { delete A.captureLoop; M.transport.quant = was; }

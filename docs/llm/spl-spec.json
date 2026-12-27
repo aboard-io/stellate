@@ -2883,6 +2883,9 @@
       "layer",
       "value"
     ],
+    "band.sliderPick": [
+      "value"
+    ],
     "band.sliderReset": [
       "value"
     ],
@@ -2893,6 +2896,10 @@
       "genre",
       "blend",
       "mix",
+      "value"
+    ],
+    "band.sliderTune": [
+      "on",
       "value"
     ],
     "band.undo": [
@@ -8384,6 +8391,8 @@
       "value"
     ],
     "sel.quantize": [
+      "grid",
+      "amount",
       "value"
     ],
     "sel.repeat": [
@@ -9067,6 +9076,10 @@
       "t",
       "preset",
       "notes",
+      "value"
+    ],
+    "take.use": [
+      "i",
       "value"
     ],
     "tape.cut": [
@@ -10267,7 +10280,19 @@
       "syl",
       "value"
     ],
+    "words.shift": [
+      "by",
+      "i",
+      "value"
+    ],
     "words.track": [
+      "value"
+    ],
+    "words.tune": [
+      "k",
+      "seed",
+      "syl",
+      "text",
       "value"
     ],
     "words.unpron": [
@@ -10279,6 +10304,7 @@
       "beats",
       "apart",
       "hum",
+      "third",
       "value"
     ],
     "zone.add": [
