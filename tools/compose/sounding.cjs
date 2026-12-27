@@ -26,7 +26,7 @@ const JOBS = [
     ['softer', async (p, phone) => { await cards(p, phone, LEAD); await p.turn(cut(LEAD), 45, { near: 2 }); }],
     ['keep it', async p => { await keep(p, 'Soft lead'); }],
     ['try another', async p => { await replace(p); await p.type('glass'); }],
-    ['no: the one that was kept', async p => { await p.press(p.finder.el.querySelector('input[type=search]')); await p.type('soft lead'); }],
+    ['no: the one that was kept', async p => { await p.press(p.finder.el.querySelector('input[type=search]')); await p.type('soft lead', false); await p.row(/soft lead/i); }],
     ['back to its cards', closeFinder],
   ], lacks: s => [!kept('Soft lead') && 'it was not kept', !/soft lead/i.test(s.tracks[LEAD].patch.name || s.tracks[LEAD].name) && `the lead is ${s.tracks[LEAD].patch.name}`, !near(s.tracks[LEAD].patch.cut, 45, 4) && 'it is not as soft as it was kept'] },
 ];
