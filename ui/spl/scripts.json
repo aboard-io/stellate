@@ -1363,12 +1363,6 @@
    "about": "A FUGUE FROM A SUBJECT: what phrase.fugue writes, given only a tune. FUGUE FOR THREE (ui/spl/songs/fugue.spl) writes"
   },
   {
-   "id": "glitch-lab",
-   "name": "GLITCH LAB",
-   "path": "spl/examples/glitch-lab.spl",
-   "about": "The Glitch Lab: scene 1 torn into scene 2 over four beats."
-  },
-  {
    "id": "half-minute",
    "name": "HALF MINUTE",
    "path": "spl/examples/half-minute.spl",

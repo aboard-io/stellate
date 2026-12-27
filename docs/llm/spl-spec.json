@@ -4825,6 +4825,12 @@
       "type",
       "set"
     ],
+    "film.fxMove": [
+      "scene",
+      "id",
+      "slot",
+      "to"
+    ],
     "film.grade": [
       "scene",
       "id",
@@ -4953,38 +4959,6 @@
     "film.words": [
       "title",
       "end"
-    ],
-    "filmLab.choose": [
-      "control",
-      "value"
-    ],
-    "filmLab.clear": [],
-    "filmLab.keep": [],
-    "filmLab.mark": [
-      "strip",
-      "frame",
-      "points",
-      "tool",
-      "width"
-    ],
-    "filmLab.movie": [],
-    "filmLab.open": [
-      "value"
-    ],
-    "filmLab.put": [
-      "value"
-    ],
-    "filmLab.set": [
-      "control",
-      "value"
-    ],
-    "filmLab.sheet": [],
-    "filmLab.source": [
-      "strip",
-      "value"
-    ],
-    "filmLab.unmark": [
-      "strip"
     ],
     "filter.lay": [
       "path"
@@ -5270,29 +5244,6 @@
       "text"
     ],
     "glitches.copy": [],
-    "glitchLab.choose": [
-      "control",
-      "value"
-    ],
-    "glitchLab.clear": [],
-    "glitchLab.keep": [],
-    "glitchLab.movie": [],
-    "glitchLab.open": [
-      "value"
-    ],
-    "glitchLab.put": [
-      "value"
-    ],
-    "glitchLab.set": [
-      "control",
-      "value"
-    ],
-    "glitchLab.setWipe": [],
-    "glitchLab.sheet": [],
-    "glitchLab.source": [
-      "strip",
-      "value"
-    ],
     "go.all": [],
     "go.arrange": [],
     "go.back": [],
@@ -10280,6 +10231,75 @@
     "videotape.set": [
       "control",
       "value"
+    ],
+    "visualLab.add": [
+      "type",
+      "at"
+    ],
+    "visualLab.choose": [
+      "control",
+      "value"
+    ],
+    "visualLab.clear": [],
+    "visualLab.keep": [
+      "to"
+    ],
+    "visualLab.look": [
+      "value"
+    ],
+    "visualLab.mark": [
+      "step",
+      "x",
+      "y",
+      "tool",
+      "wide",
+      "at"
+    ],
+    "visualLab.moves": [
+      "control",
+      "by",
+      "deep",
+      "track",
+      "pad",
+      "lane",
+      "lfo"
+    ],
+    "visualLab.new": [],
+    "visualLab.on": [
+      "step",
+      "on"
+    ],
+    "visualLab.open": [
+      "i",
+      "id"
+    ],
+    "visualLab.put": [
+      "value"
+    ],
+    "visualLab.remove": [
+      "step"
+    ],
+    "visualLab.set": [
+      "control",
+      "value"
+    ],
+    "visualLab.shift": [
+      "step",
+      "to"
+    ],
+    "visualLab.source": [
+      "kind",
+      "of",
+      "thing"
+    ],
+    "visualLab.strip": [
+      "step",
+      "kind",
+      "of",
+      "thing"
+    ],
+    "visualLab.unmark": [
+      "step"
     ],
     "voice.aim": [],
     "voice.aimPoint": [

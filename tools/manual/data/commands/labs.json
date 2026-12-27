@@ -1067,7 +1067,7 @@
    "changes": "nothing in the song. A take lasts as long as the window is open",
    "example": "radiophonic.keep name=\"Lift\"",
    "see": [
-    "filmLab.choose",
+    "visualLab.choose",
     "radiophonic.wav"
    ]
   },

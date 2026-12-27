@@ -429,7 +429,6 @@ window.S88App.splFiles = {
     "first",
     "fourth",
     "fugue",
-    "glitch-lab",
     "half-minute",
     "life",
     "new-school",
