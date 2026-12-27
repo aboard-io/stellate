@@ -551,7 +551,7 @@ Table: The pedals
 | Pedal | What it does |
 | --- | --- |
 | **Soft** | Moves the hammers to the right, so they miss one string of each three. The note is softer and rings longer. |
-| **Middle** | Keeps the notes you are holding when you press it, and only those. |
+| **Sostenuto** | The middle one. It keeps the notes you are holding when you press it, and only those. |
 | **Sustain** | Lifts every damper. Strings that nobody played sing along. |
 
 A tap keeps a pedal down, and the next tap lets it up. Hold it with a finger, and it comes up when you let go. The pedals are also under the picture.

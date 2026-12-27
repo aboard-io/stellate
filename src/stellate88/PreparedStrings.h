@@ -45,7 +45,8 @@ public:
     // which keys are held (a bit each, by note), how far the pedal is down, and whether the middle one is: it keeps up the dampers that were up as it went down
     void keys(const uint32_t* down, float pedal, bool keeps = false);
     // a hammer that is not the piano's: a ball of so many grams falling at so many metres a second
-    void drop(int key, float at, float grams, float speed);
+    // hard: 0 a tennis ball, 0.4 a marble or wood, 1 steel. wide: how much of the string it covers, m
+    void drop(int key, float at, float grams, float speed, float hard = 0.4f, float wide = 2e-3f);
     // the hand
     void pluck(int key, float at, float how);
     void finger(int which, int key, float at, float press); // press 0 takes it away. It may move along

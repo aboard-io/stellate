@@ -105,7 +105,7 @@ function make(o) {
       const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const tapped = ev.type === 'pointerup' && !g.moved; drop(g);
       if (g.is === 'pinch') { pinch = null; for (const [id, x] of hands) if (x.is === 'pinch') { x.is = 'pan'; x.moved = true; x.flat = false; x.last = x.at; void id; } return true; }
       if (g.is === 'string' && tapped && !g.done && performance.now() - g.t0 < RESTS) pluck(g, g.on, 62);
-      if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (g.from[0] - a[0]) / (b[0] - a[0]) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); stand.close(g.slot, 'strings', [q.at[0] + 12, q.at[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
+      if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (g.from[0] - a[0]) / (b[0] - a[0]) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); const n = k.STRINGS.reduce((a, b) => (Math.abs(k.keyAt(b.k) - z) < Math.abs(k.keyAt(a.k) - z) ? b : a)).k, to = k.place(n, 0.35); stand.close(g.slot, 'strings', [to[0], to[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
       if (g.is === 'pedal') up(g.pedal);
       if (g.is === 'lid' && tapped) lidTo(g, g.start === 2 ? 0 : g.start === 3 ? 2 : g.start + 1);
       if (g.far && tapped && !g.went) go(g.slot, g.q, g.from);

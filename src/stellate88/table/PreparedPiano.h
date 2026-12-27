@@ -62,8 +62,9 @@ public:
         }
         return best;
     }
-    static int keyAt(float y) { // (a white one: that is where a hand, a brick and a mallet land)
+    static int keyAt(float x, float y) { // (a black one stands higher, and is met first)
         int best = -1; float near = 1.7f;
+        if (x > -127.4f) for (int i = 0; i < KEYS; ++i) { const int n = (LOW + i) % 12; if ((n == 1 || n == 3 || n == 6 || n == 8 || n == 10) && std::fabs(y - PIANO_SCALE[i].key) < 0.6f) return LOW + i; }
         for (int i = 0; i < KEYS; ++i) {
             const int n = (LOW + i) % 12;
             if (n == 1 || n == 3 || n == 6 || n == 8 || n == 10) continue;
@@ -75,10 +76,13 @@ public:
     static Place part(Vec p, int lid) {
         if (!inside(p.x, p.y, -2)) return {};
         if (p.z < 60) return { LEGS };
-        if (p.x < -118 && std::fabs(p.y) < 61.6f) return { KEY, keyAt(p.y), std::clamp((-118 - p.x) / 15, 0.f, 1.f) };
+        if (p.x < -118 && std::fabs(p.y) < 61.6f) return { KEY, keyAt(p.x, p.y), std::clamp((-118 - p.x) / 15, 0.f, 1.f) };
         if (lid == 0 && p.x > -118) return { TOPLID };
         if (p.x < -111 || !inside(p.x, p.y, 8)) return { CASE };
-        if (const Place q = stringAt(p.x, p.y); q.part) return q;
+        const Place on = stringAt(p.x, p.y);
+        if (on.part && on.key < 41) return on; // (the bass is over everything, then the bars, then the other strings)
+        for (const PianoLine& q : PIANO_BARS) if (p.x > q.x0 && p.x < q.x1 && std::fabs(p.y - q.y0 - (q.y1 - q.y0) * (p.x - q.x0) / (q.x1 - q.x0)) < 0.95f) return { PLATE };
+        if (on.part) return on;
         float front = -82;
         for (const PianoLine& q : PIANO_SCALE) if (std::fabs(q.y0 - p.y) < 1.6f) front = q.x0;
         if (p.x < front) return { PINS };
@@ -157,9 +161,11 @@ public:
         const float push = grams * speed * 1e-5f, how = std::clamp(push * 0.8f, 0.f, 1.f); // (newton seconds: a kilogram at a metre a second is 1)
         switch (at_.part) {
         case KEY: { // a key goes down as fast as it is hit, and so do those beside it
-            const float touch = std::clamp(0.15f + 0.85f * s88m::pow(std::min(1.f, 0.5e-7f * grams * speed * speed / 0.12f), 0.4f), 0.05f, 1.f);
-            int n = 0;
-            for (int i = 0; i < KEYS && n < 24; ++i) if (LOW + i == at_.key || std::fabs(PIANO_SCALE[i].key - y) < wide * 0.5f) { s.strike(LOW + i, touch); ++n; }
+            const auto under = [&](int i) { return LOW + i == at_.key || std::fabs(PIANO_SCALE[i].key - y) < wide * 0.5f; };
+            int many = 0, n = 0;
+            for (int i = 0; i < KEYS; ++i) many += under(i);
+            const float touch = std::clamp(0.15f + 0.85f * s88m::pow(std::min(1.f, 0.5e-7f * grams * speed * speed / 0.12f / float(std::max(1, many))), 0.4f), 0.05f, 1.f); // (they share it)
+            for (int i = 0; i < KEYS && n < 24; ++i) if (under(i)) { s.strike(LOW + i, touch); ++n; }
             if (how > 0.1f) s.thump(push * 0.15f);
             break;
         }
@@ -170,7 +176,7 @@ public:
             for (int i = from; i < to && n < 14; ++i) { // (each string that it covers takes its share)
                 const PianoLine& q = PIANO_SCALE[i];
                 const float a = (x - q.x0) / (q.x1 - q.x0), d = std::fabs(q.y0 + (q.y1 - q.y0) * a - y);
-                if (a > 0.02f && a < 0.98f && (LOW + i == at_.key || d < wide * 0.5f)) { s.drop(LOW + i, a, std::min(grams, 400.f) / std::max(1.f, wide / 1.4f), speed * 0.01f); ++n; }
+                if (a > 0.02f && a < 0.98f && (LOW + i == at_.key || d < wide * 0.5f)) { s.drop(LOW + i, a, std::min(grams, 400.f) / std::max(1.f, wide / 1.4f), speed * 0.01f, sharp, wide * 0.005f); ++n; }
             }
             if (how > 0.15f) s.thump(push * 0.1f);
             break;
@@ -182,7 +188,7 @@ public:
         case TOPLID: s.shake(std::min(1.f, how)); s.thump(push * 0.35f); break;
         default: break;
         }
-        if (at_.part != KEY && how > 0.25f) s.shake(how * 0.6f); // (what lies loose hears of it)
+        if (at_.part != KEY && at_.part < CASE && how > 0.25f) s.shake(how * 0.6f); // (what lies loose hears of it)
     }
     // what falls on it: on its strings, or on whatever part is there
     bool meets(World& w, Loose& q) override {

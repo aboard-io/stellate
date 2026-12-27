@@ -40,7 +40,7 @@ constexpr Made MADE[WHATS + 1] = {
     { 1, true, 2e-3, 4e-7, 1.5e3, 0.5, 1, 0, 0, 1.1, 8e-3, 0.8 },             // a finger
 };
 constexpr double GAP = 0.14e-3, NUT = 1.6e-3;  // how far a nut may go on its thread, and its mass
-constexpr double APART = 2.4e-3;               // between two strings of a key
+constexpr double APART[2] = { 3.6e-3, 2.7e-3 }; // between two strings of a key: in the bass, and above it (as they are drawn)
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------- a key's strings
@@ -91,6 +91,7 @@ void Strings::provision(double rate) {
             const double a = s88m::exp(-o.loss * h), xr = a * s88m::cos(wd * h) - 1, xi = a * s88m::sin(wd * h), l2 = o.loss * o.loss + wd * wd;
             const double yr = (-xr * o.loss + xi * wd) / l2, yi = (-xi * o.loss - xr * wd) / l2; // (x / (-loss + i wd))
             q.gr[n] = float(yi / (q.o.mass * wd)); q.gi[n] = float(-yr / (q.o.mass * wd));
+            if (w > 2 * PI * TOP) { q.gr[n] = q.gi[n] = q.w[n] = q.far[std::min(n, FAR - 1)] = 0; continue; } // (four or eight at a time: the last ones of the top keys are not there, or they would fold down)
             q.sr1[n] = float(o.side);
             q.sr2[n] = float(o.side2 * s88m::cos(o.side2Turn)); q.si2[n] = float(o.side2 * s88m::sin(o.side2Turn));
             q.off[n] = float(1 - s88m::exp(-o.damper * h)); q.offSide[n] = float(1 - s88m::exp(-0.8 * o.damper * h));
@@ -260,7 +261,7 @@ void Strings::strike(int key, float vel) {
     double all_ = 0;
     for (int s = 0; s < q.S; ++s) all_ += a->hit[s] = q.o.hit[s] * (s || q.S < 2 ? 1 : q.S < 3 ? 1 - 0.5 * shift : 1 - shift);
     for (int s = 0; s < q.S; ++s) a->hit[s] /= all_;
-    a->K *= 1 - 0.65 * shift; a->mu += 0.1 * shift;
+    a->K *= 1 - 0.4 * shift; a->mu += 0.05 * shift;
     for (int s = 0; s < q.S; ++s) y += a->hit[s] * place(q, s, q.hit);
     a->y = y; a->chi = q.chiHit / q.S; a->rest = q.restHit;
     // the board lets the note out over some ms. Where the string sounded already, there is less to hold back
@@ -268,7 +269,7 @@ void Strings::strike(int key, float vel) {
     q.bloomNow = std::max(q.bloomNow, q.bloom * still);
 }
 
-void Strings::drop(int key, float at, float grams, float speed) {
+void Strings::drop(int key, float at, float grams, float speed, float hard, float wide) {
     if (key < LOW || key >= LOW + KEYS || mem.empty() || !(grams > 0) || !(speed > 0)) return;
     String& q = k[key - LOW];
     for (int i = 0; i < HAMMERS; ++i) if (ham[i].key < 0) {
@@ -277,9 +278,9 @@ void Strings::drop(int key, float at, float grams, float speed) {
         a = Hammer {};
         a.own = true; a.key = key - LOW;
         float* phi = hamPhi + i * MOST_PARTIALS; float chi, rest;
-        shape(q, std::clamp(at, 0.02f, 0.98f), 2e-3f, phi, chi, rest);
+        shape(q, std::clamp(at, 0.02f, 0.98f), std::clamp(wide, 5e-4f, 3e-2f), phi, chi, rest);
         for (int s = 0; s < q.S; ++s) a.hit[s] = 1. / q.S;
-        a.phi = phi; a.at = at; a.kg = grams * 1e-3; a.K = 3e7; a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / q.S; a.rest = rest;
+        a.phi = phi; a.at = at; a.kg = grams * 1e-3; a.K = 3e5 * s88m::pow(10.0, 5. * std::clamp(hard, 0.f, 0.7f)); a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / q.S; a.rest = rest;
         double y = 0;
         for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
         a.y = y;
@@ -403,9 +404,9 @@ void Strings::put(const Laid& o, int object) {
         p->object = object; p->what = o.what; p->both = made.both; p->x = at;
         p->kg = made.kg; p->turn = made.turn; p->k = made.k; p->r = made.r; p->back = made.back; p->spring = made.spring; p->drag = made.drag; p->ground = made.ground;
         const int S = k[key].S;
-        const float w = float(made.wide), a = float(APART);
+        const float w = float(made.wide), a = float(APART[key >= 41 - LOW]);
         if (o.what == BOLT || o.what == SCREW) { // a screw goes between two of them, and the third is as it was. A bolt is thick: it pushes one against the third
-            const int s = S > 2 && side > 0 ? 1 : 0;
+            const int s = S > 2 && side >= 0 ? 1 : 0; // (the two on the right, unless it is laid to the left of the key's middle: those that the soft pedal leaves)
             port(*p, key, s, at, w, -a / 2); port(*p, key, s + 1, at, w, a / 2);
             if (o.what == BOLT && S > 2) port(*p, key, s ? 0 : 2, at, w, s ? -1.5f * a : 1.5f * a);
         } else if (o.what == COIN) { // over the next key's too, if it lies between them
@@ -557,7 +558,7 @@ void Strings::finger(int which, int key, float at, float press_) {
         p->object = -2 - which; p->what = FINGER; p->both = true; p->x = f.at;
         p->kg = made.kg; p->turn = made.turn; p->k = made.k * (0.15 + 3 * f.want); p->r = made.r * (0.15 + 1.2 * f.want); p->ground = made.ground * (0.3 + f.want);
         f.key = key - LOW; f.part = int(p - part);
-        for (int s = 0; s < k[f.key].S; ++s) port(*p, f.key, s, f.at, float(made.wide), float((s - 1) * APART));
+        for (int s = 0; s < k[f.key].S; ++s) port(*p, f.key, s, f.at, float(made.wide), float((s - 1) * APART[f.key >= 41 - LOW]));
         ready(*p); leans(f.key);
         for (int j = 0; j < p->n; ++j) { Port& a = ports[p->first + j]; a.y = place(k[f.key], a.s, a.phi); a.was = 0; } // (it comes down where the string is)
         if (p->n) { double y = 0; for (int j = 0; j < p->n; ++j) y += ports[p->first + j].y / p->n; p->y = y; for (int j = 0; j < p->n; ++j) ports[p->first + j].was = float(ports[p->first + j].y - y); }
