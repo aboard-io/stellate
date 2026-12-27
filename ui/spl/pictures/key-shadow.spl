@@ -15,5 +15,5 @@ design.pixel name="KEY SHADOW" nodes=[
   ["ink", "PICK", 510, 60, {"if": "title", "a": "title", "b": "shadow"}],
   ["out", "OUT", 630, 60, {"v": "ink"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

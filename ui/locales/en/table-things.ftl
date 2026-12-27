@@ -296,7 +296,7 @@ tablething-cam-dial-level-hint = How loud the rod knocks when it lands.
 # Cello
 tablething-cello-title = Cello
 tablething-cello-about = A cello that is bowed for you. Let its pegs down, fill it with sand, saw it open, or bow it with the saw.
-tablething-cello-when-knocked = Its body booms, and the bow jumps.
+tablething-cello-when-knocked = Its body booms, and the bow jumps. An axe splits it, or takes a string.
 tablething-cello-when-blown = Nothing. It is too heavy.
 tablething-cello-when-wet = Nothing to hear. It will want a new varnish.
 tablething-cello-when-tied = What comes in moves the string beside the bow.
@@ -836,12 +836,11 @@ tablething-gong-dial-level-hint = How loud it is on the table.
 # Guitar
 tablething-guitar-title = Guitar
 tablething-guitar-about = A guitar with a finger for each string. Put a capo on it, screws between its strings and bricks in its box.
-tablething-guitar-when-knocked = Its box booms.
+tablething-guitar-when-knocked = Its box booms. An axe splits it, or takes a string.
 tablething-guitar-when-blown = Nothing. It is held by the neck.
 tablething-guitar-when-wet = Nothing to hear. The glue will notice.
-tablething-guitar-when-tied = Nothing. A string is not shaken by a cord.
+tablething-guitar-when-tied = Its sound goes along the cord. It has no way in: only fingers and blows reach its strings.
 tablething-guitar-when-alone = Silent. Its fingers wait over the strings.
-tablething-guitar-ins-0 = Nothing. It has no ears.
 tablething-guitar-outs-0 = The guitar
 tablething-guitar-group-0 = The fingers
 tablething-guitar-group-1 = The guitar

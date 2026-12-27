@@ -17,8 +17,8 @@ let genre = {
   practice: "heterophony",
   dials: {trills: 12, slides: 18, varies: 20, lilt: 25, hurries: 5},
   drums: {
-    plays: false, 
-    kit: "World kit, model", 
+    plays: false,
+    kit: "World kit, model",
   },
   beat: {style: "dance"},
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 8},

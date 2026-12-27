@@ -16,7 +16,9 @@ Table: Tools by task
 | Write an effect, a mangle or a picture and see it at work | [A cell of a document](documents.md), or the Script room |
 | Run a script without the screen | [`tools/spl.js`](#running-a-script-from-a-terminal) |
 | Say what a script must do, and check it | [Tests](spl-tests.md) |
-| Find several mistakes at once | [`tools/spl_verify.mjs`](#the-verifier) |
+| Find what is wrong or left over without running it | [The linter](#the-formatter-and-the-linter) |
+| Lay a script out | [The formatter](#the-formatter-and-the-linter) |
+| Measure an effect or an instrument | [`tools/spl_verify.mjs`](#the-verifier) |
 
 ## Cells in this manual
 
@@ -152,8 +154,26 @@ An error is printed as `FILE:LINE: MESSAGE`, and the program ends with status 1.
 
 ```text
 $ node tools/spl.js wrong.spl
-wrong.spl:2: AN EXPRESSION ENDS TOO SOON
+wrong.spl:2: Something is missing at the end of this line
 ```
+
+## The formatter and the linter
+
+```text
+npm run spl -- fmt FILE.spl [ --write ]
+npm run spl -- lint [ FILE.spl ]
+npm run spl -- one FILE.spl [ --write ]
+```
+
+Table: What each does
+
+| Program | Does |
+| --- | --- |
+| `fmt` | Lays the script out: spaces, empty lines, and where a long line is broken. What the script does stays the same. |
+| `lint` | Lists what is wrong or left over, each with its line: an unknown name, function, library or command, a wrong number of inputs, a value that is never used, a line that is never reached, one name in two libraries. |
+| `one` | Puts older spellings into the one that SPL has now, such as `range(8)` into `0..8`. |
+
+A comment `# lint: WHY` at the end of a line keeps the linter quiet about that line, and says why.
 
 ## The verifier
 
@@ -175,7 +195,7 @@ if total > 0
 
 ```text
 FAIL [script] wrong.spl
-  compile error: line 4: IF WITHOUT END
+  compile error: line 4: This if has no end
   ERROR wrong.spl:4:1 [E_SYN_UNCLOSED_BLOCK] Unclosed 'if' opened on line 4; add 'end'.
   ERROR wrong.spl:3:1 [E_USE_UNKNOWN] Unknown library "nosuchlib".
   WARNING wrong.spl:2:9 [W_UNDECLARED] Undeclared identifier 'totl'. -> Did you mean 'total'?

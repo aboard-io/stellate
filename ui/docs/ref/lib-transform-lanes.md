@@ -41,7 +41,7 @@ Returns: a list of maps. `op` is the short name of the change, `name` the name o
 ```spl alone
 use "transform-lanes"
 for d in slice(lane_defs(), 0, 5)
-  say d.name + " (" + d.op + "): " + d.lo + " to " + d.hi + ", rest " + d.ident
+  say f"{d.name} ({d.op}): {d.lo} to {d.hi}, rest {d.ident}"
 end
 say len(lane_defs())
 ```
@@ -211,7 +211,7 @@ say lane_repeat_cycle([0, 2], 9, 5)
 [0, 2, 0, 2, 0]
 ```
 
-See also: [`apply_lanes_pattern`](lib-transform-lanes.md#apply-lanes-pattern), [`range`](functions.md#range).
+See also: [`apply_lanes_pattern`](lib-transform-lanes.md#apply-lanes-pattern).
 
 ## apply_lanes_pattern
 
@@ -288,7 +288,7 @@ Returns: a list of notes. With no notes it is empty.
 ```spl alone
 use "transform-lanes"
 let bar = [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}]
-track.select t=2
+track.select track=2
 note.add notes=transform_pattern_notes(bar, 16, 16, 0, "MAJOR", none, none, false, [{op: "rev"}, {op: "harm", v: 3}], false)
 ```
 
@@ -319,7 +319,7 @@ Returns: a map: `ident_f` is the height of the rest value, and `points` is a lis
 ```spl alone
 use "transform-lanes"
 for p in lane_render_view(lane_defs()[0], [0, 2], 3).points
-  say p.label + " " + p.active
+  say f"{p.label} {p.active}"
 end
 ```
 

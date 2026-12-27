@@ -5,8 +5,8 @@
 # @about The free hand goes round four times a second against a locked one at three to two.
 use "complex"
 
-track.select t=1
+track.select track=1
 bellwether(rack("BELLWETHER TWO CLOCKS"), {cross: 0.5, timbre: 0.3, symmetry: 0.4, west: 0.55, west_ratio: 1, beat: 4, loose: 0, index: 0.4, ratio: 1.5, bite: 1.4, rest: 0.5, attack: 0.001, decay: 1, sustain: 0.2, release: 0.4, ring: 4})
 patch.value key="gain" value=-2.10
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(48, "0 7 . 12 . 3 10 . 15 . 7 0 . 14 . 7")

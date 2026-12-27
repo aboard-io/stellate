@@ -33,9 +33,9 @@ def bench()
   song.key value=2
   song.scale value="MINOR"
   setup(2, 0, "KEYS", 74, [0, 0, 24])
-  preset.load for="patch" name="FM piano, sampled" t=2
-  phrase.put t=2 bar=1 bars=1 text="d3@2 f3@2 a3@2 c4@2 d4@2 c4@2 a3@2 f3@2"
-  track.select t=2
+  preset.load for="patch" name="FM piano, sampled" track=2
+  phrase.put track=2 bar=1 bars=1 text="d3@2 f3@2 a3@2 c4@2 d4@2 c4@2 a3@2 f3@2"
+  track.select track=2
 end
 bench()
 mangle "EVERY SECOND"
@@ -203,8 +203,8 @@ mangle REPEATS
   len = min(len, GAP * 12)
 end
 design.use
-mangle.param i=0 k="k1" value=gap_.value
-mangle.param i=0 k="k2" value=many_.value
+mangle.param slot=0 setting="k1" value=gap_.value
+mangle.param slot=0 setting="k2" value=many_.value
 ```
 
 Listen for each repeat, which is 35 per cent softer than the one before. A shift of 12 is one step.
@@ -262,8 +262,8 @@ A picture on the video track has no block of its own. The command [`vid.mangle`]
 
 ```spl
 song.init
-vid.place ch=0 bar=0 backdrop="SUNSET DRIVE"
-vid.mangle k=0 reset=1 reverse=1 rate=200 mirror=1
+vid.place layer=0 bar=0 backdrop="SUNSET DRIVE"
+vid.mangle cue=0 reset=1 reverse=1 rate=200 mirror=1
 say here.clip
 ```
 
@@ -294,7 +294,7 @@ end
 ```
 
 ```result
-Line 1: A MANGLE SETS WHAT THE NOTE BECOMES: NOTE = ..., VEL, SHIFT, LEN OR COPIES
+Line 1: A mangle sets what the note becomes: note = ..., vel, shift, len or copies
 ```
 
 A formula takes whole numbers. Write `vel / 2`.
@@ -306,7 +306,7 @@ end
 ```
 
 ```result
-Line 2: WHOLE NUMBERS ONLY: 0.5
+Line 2: Whole numbers only: 0.5
 ```
 
 Each of the five names is set once.
@@ -319,7 +319,7 @@ end
 ```
 
 ```result
-Line 3: NOTE IS SET TWICE
+Line 3: note is set twice
 ```
 
 `and` is a function: write `(index > 2) * (index < 6)`.
@@ -331,7 +331,7 @@ end
 ```
 
 ```result
-Line 2: A ) WANTED BEFORE AND
+Line 2: A ) wanted before and
 ```
 
 A mangle that makes notes has no note to read.
@@ -344,7 +344,7 @@ end
 ```
 
 ```result
-Line 3: MAKING NOTES, THERE IS NO NOTE GOING PAST: NO VEL
+Line 3: Making notes, there is no note going past: no vel
 ```
 
 ## Related topics

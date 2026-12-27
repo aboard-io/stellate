@@ -5,9 +5,8 @@ test "a tempo is the tempo, and nothing else"
   expect song.bpm is 97
 end
 
-test "a tempo out of reach goes to the nearest there is"
-  song.bpm value=5000
-  expect song.bpm is 1000
+test "a tempo out of reach is refused, with how far it goes"
+  expect song.bpm value=5000 fails "It goes from 1 to 1000"
 end
 
 test "a command that cannot run says so"

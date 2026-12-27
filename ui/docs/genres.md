@@ -322,7 +322,7 @@ This cell writes a song and lists its tracks. Move the slider, and listen for wh
 song.init
 band.seed value=seed_.value
 band.newSong genre=["HOUSE", "BOSSA", "DUB", "WALTZ", "MINUET", "FUNK", "SYNTHWAVE", "BULGARIAN"][genre_.value]
-say song.name + ", " + song.bpm + " beats a minute, " + len(song.sections) + " sections"
+say f"{song.name}, {song.bpm} beats a minute, {len(song.sections)} sections"
 for t in song.tracks
   say t.name
 end
@@ -343,7 +343,7 @@ bassline("1...1...5...1...")
 comp("..1-..1-..1-..1-")
 tune("1-3-5---........")
 design.genre.make
-say song.name + ", " + song.bpm + " beats a minute"
+say f"{song.name}, {song.bpm} beats a minute"
 ```
 
 Listen for the five notes of the bass line under chords that fall between the beats. In a line, a digit is a degree of the scale, `-` holds it and `.` is a rest.

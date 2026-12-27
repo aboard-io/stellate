@@ -62,12 +62,12 @@ song.scale value="DORIAN"
 sequence(0, [["i", "M7"], ["VI", "7"], ["VII", "7"], ["v", "M7"]])
 
 setup(0, 0, "PAD", 62, [0, 30, 45])
-preset.load for="patch" name="Glass pad" t=0
+preset.load for="patch" name="Glass pad" track=0
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Big hall"
-track.follow t=0 value=1
-phrase.put t=0 bar=1 bars=1 text="[d3,a3,d4,f4]@16"
-section.bars k=0 bars=4
+track.follow track=0 value=1
+phrase.put track=0 bar=1 bars=1 text="[d3,a3,d4,f4]@16"
+section.bars section=0 bars=4
 ```
 
 ## 2. Drums and a bass that move at different speeds
@@ -87,9 +87,9 @@ beat("VERSE", {
 }, 104, 66, 116, 0)
 
 setup(2, 1, "BASS", 72, [0, 0, 0])
-preset.load for="patch" name="FM bass" t=2
-track.follow t=2 value=0
-phrase.put t=2 bar=1 bars=2 text="d2@3 d2@1 d3@2 ~@1 c3@1 d2@4 a2@2 c3@2 | d2@3 d2@1 f3@2 ~@1 d3@1 g2@4 f2@2 g2@2"
+preset.load for="patch" name="FM bass" track=2
+track.follow track=2 value=0
+phrase.put track=2 bar=1 bars=2 text="d2@3 d2@1 d3@2 ~@1 c3@1 d2@4 a2@2 c3@2 | d2@3 d2@1 f3@2 ~@1 d3@1 g2@4 f2@2 g2@2"
 ```
 
 ## 3. The call and the answer
@@ -100,17 +100,17 @@ This cell adds a lead with two patterns: the hook and the answer. You hear the h
 
 ```spl
 setup(3, 1, "LEAD", 64, [35, 18, 30])
-preset.load for="patch" name="Square lead" t=3
-track.follow t=3 value=0
-phrase.put t=3 bar=1 bars=2 text="d5@3 c5@1 a4@4 ~@2 g4@2 a4@4 | d5@2 e5@2 f5@6 ~@2 e5@2 d5@2"
+preset.load for="patch" name="Square lead" track=3
+track.follow track=3 value=0
+phrase.put track=3 bar=1 bars=2 text="d5@3 c5@1 a4@4 ~@2 g4@2 a4@4 | d5@2 e5@2 f5@6 ~@2 e5@2 d5@2"
 pattern.name value="HOOK"
 ```
 
 ```spl
 pattern.new
-phrase.put t=3 bar=1 bars=2 text="~@4 a4@2 c5@2 d5@6 ~@2 | c5@2 a4@2 g4@4 ~@2 f4@2 d4@4"
+phrase.put track=3 bar=1 bars=2 text="~@4 a4@2 c5@2 d5@6 ~@2 | c5@2 a4@2 g4@4 ~@2 f4@2 d4@4"
 pattern.name value="ANSWER"
-cell.set k=0 t=3 p=1
+cell.set section=0 track=3 pattern=1
 ```
 
 ## 4. The form
@@ -153,11 +153,11 @@ At bar 61 RIVER takes away the drums and the bass. After eight bars and a build 
 A second way to make the peak larger is a change in register. This cell gives the peak a third lead pattern, one octave higher. Listen to bar 21.
 
 ```spl
-track.select t=3
+track.select track=3
 pattern.new
-phrase.put t=3 bar=1 bars=2 text="d6@3 c6@1 a5@4 ~@2 g5@2 a5@4 | d6@2 e6@2 f6@6 ~@2 e6@2 d6@2"
+phrase.put track=3 bar=1 bars=2 text="d6@3 c6@1 a5@4 ~@2 g5@2 a5@4 | d6@2 e6@2 f6@6 ~@2 e6@2 d6@2"
 pattern.name value="HOOK HIGH"
-cell.set k=5 t=3 p=2
+cell.set section=5 track=3 pattern=2
 ```
 
 ## 6. The shape for another band

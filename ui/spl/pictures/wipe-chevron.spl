@@ -19,5 +19,5 @@ design.pixel name="CHEVRON" wipe=true nodes=[
   ["edge", "ADD", 750, 20, {"a": "sweep", "b": "delay"}],
   ["out", "OUT", 870, 20, {"v": "edge"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

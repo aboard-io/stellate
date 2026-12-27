@@ -90,12 +90,12 @@ C.defs('files', [
       else { const b = await L.api('loadSong', a.name).catch(() => null); if (!b) return Host.say("Couldn't read " + a.name); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(a.name + ' has no song in it'); if (!A.setSong(s, null, { label: 'OPEN' })) return false; }
       Host.say('Opened ' + M.song.name);
     } },
-  { id: 'preset.delete', args: { kind: 'str', name: 'str' }, label: 'DELETE A PRESET', icon: 'trash', tip: (c, a) => 'Delete your preset ' + a.name, when: (c, a) => !!a.name, needs: () => KINDS.some(([k]) => (L.user[k] || []).length) ? null : ['sound.keep', { value: 'MINE' }], confirm: { title: 'DELETE PRESET', text: (c, a) => 'Delete ' + a.name + '?', ok: 'DELETE' },
+  { id: 'preset.remove', args: { kind: 'str', name: 'str' }, label: 'DELETE A PRESET', icon: 'trash', tip: (c, a) => 'Delete your preset ' + a.name, when: (c, a) => !!a.name, needs: () => KINDS.some(([k]) => (L.user[k] || []).length) ? null : ['sound.keep', { value: 'MINE' }], confirm: { title: 'DELETE PRESET', text: (c, a) => 'Delete ' + a.name + '?', ok: 'DELETE' },
     gen: (c, r) => { const all = KINDS.flatMap(([k]) => (L.user[k] || []).map(u => ({ kind: k, name: u.name }))); return all.length ? all[rnd(r, all.length)] : null; }, run: (c, a) => L.api('deletePreset', a.kind, a.name).then(() => L.refreshUser(a.kind)) },
   { id: 'init.part', args: { i: 'int' }, label: (c, a) => 'INIT ' + ((INITS()[a.i] || [])[0] || ''), icon: (c, a) => (INITS()[a.i] || [])[1] || 'init', tip: (c, a) => (INITS()[a.i] || [])[2] || '', when: (c, a) => !!INITS()[a.i],
     confirm: { title: (c, a) => 'INIT ' + INITS()[a.i][0], text: (c, a) => INITS()[a.i][2] + '.', ok: 'INIT' }, gen: (c, r) => ({ i: rnd(r, 14) }),
     run: (c, a) => { const [label, , , act] = INITS()[a.i]; const ops = act(); Host.say('Init ' + label); return ops; } },
-  { id: 'disk.delete', args: { name: 'str' }, label: 'THROW A DISK AWAY', icon: 'trash', tip: 'Throw this disk away', when: (c, a) => !!a.name, confirm: { title: (c, a) => 'DELETE ' + a.name, text: (c, a) => 'Delete the saved song ' + a.name + '?', ok: 'DELETE' },
+  { id: 'disk.remove', args: { name: 'str' }, label: 'THROW A DISK AWAY', icon: 'trash', tip: 'Throw this disk away', when: (c, a) => !!a.name, confirm: { title: (c, a) => 'DELETE ' + a.name, text: (c, a) => 'Delete the saved song ' + a.name + '?', ok: 'DELETE' },
     gen: (c, r) => { const it = (U.files.songs || []); const x = it[rnd(r, it.length)]; return x ? { name: x.name } : null; }, run: (c, a) => L.api('deleteSong', a.name).then(A.filesRefresh) },
 ]);
 // the shelves: a group a run of rows (the empty song and yours, then the demos), its name on its first shelf

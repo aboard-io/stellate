@@ -92,27 +92,10 @@ export function loadProjectContext(rootDir) {
     return out;
   };
 
-  // Extract engine commands from ui/os/
+  // The commands a script may run and the words each takes, as the graph has them (tools/spl_commands.mjs)
   const commands = new Map(); // id -> { args: string[] }
-  const osDirs = ['ui/os/app', 'ui/os/core', 'ui/os/hires', 'ui/os/lores'];
-  const scanCmds = dir => {
-    if (!fs.existsSync(dir)) return;
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, ent.name);
-      if (ent.isDirectory()) scanCmds(full);
-      else if (ent.name.endsWith('.js')) {
-        const src = fs.readFileSync(full, 'utf8');
-        for (const m of src.matchAll(/\{\s*id\s*:\s*'([a-z][a-zA-Z0-9_]*\.[a-zA-Z0-9_.]+)'/g)) {
-          const slice = src.slice(m.index, m.index + 240);
-          const am = /args\s*:\s*\{([^}]*)\}/.exec(slice);
-          const argNames = am ? [...am[1].matchAll(/([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g)].map(a => a[1]) : [];
-          if (am && !argNames.includes('value')) argNames.push('value');
-          commands.set(m[1], { args: argNames });
-        }
-      }
-    }
-  };
-  for (const d of osDirs) scanCmds(path.join(rootDir, d));
+  const graph = JSON.parse(fs.readFileSync(path.join(rootDir, 'ui/spl/commands.json'), 'utf8'));
+  for (const [id, c] of Object.entries(graph)) if (c.script) commands.set(id, { args: (c.args || []).map(a => a.word) });
 
   // Extract BUILT instrument part kinds from src/stellate88/Instrument.h
   const instrumentParts = { resonators: new Set(), exciters: new Set(), radiators: new Set() };
@@ -313,8 +296,7 @@ export function analyze(source, { rootDir, filePath = '' }) {
           break;
         case 'RepeatStmt': {
           walkExpr(s.count, scopes, inEffect, loopDepth);
-          const sc = new Set(); if (s.varName) sc.add(s.varName);
-          walkStmts(s.body, [...scopes, sc], inEffect, loopDepth + 1);
+          walkStmts(s.body, [...scopes, new Set()], inEffect, loopDepth + 1);
           break;
         }
         case 'ForStmt': {

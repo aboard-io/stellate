@@ -91,6 +91,6 @@ export function read({text}) {
   const boxes = s.commands.filter(c => c.word === 'box').map(c => c.args[1]);
   return sheet(s.meta.title || name, s.meta.about, [
     ['Library', library, library && 'ui/spl/libraries/modular/' + library + '.spl'],
-    ['Boxes', join(boxes)], ['Pattern', count(command(s, 'pattern.len')?.sets.value, 'steps')]
+    ['Boxes', join(boxes)], ['Pattern', count(command(s, 'pattern.length')?.sets.value, 'steps')]
   ], board(s.commands.filter(c => !c.deep || rack.deep === c.deep)));
 }

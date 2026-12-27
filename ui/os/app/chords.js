@@ -472,7 +472,7 @@ C.defs('global', [
       return sync(c.s, [O.insert(CP(a.p), at, ch)]); } },
   { id: 'chord.suggest', args: { chord: 'obj', i: 'int', p: 'int' }, label: 'WHAT COMES NEXT', icon: 'star', when: (c, a) => okChord(c, a) && !!a.chord, tip: (c, a) => a.chord ? 'Add ' + H.name(a.chord, c.s) + ' after this one' : '', gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const sg = H.suggest(PS(c.s)[x.p].chords[x.i], c.s); return Object.assign(x, { chord: sg[rnd(r, sg.length)] }); },
     run: (c, a) => /** @type {RunnableCommand} */ (C.get('chord.add')).run(c, a) },
-  { id: 'chord.dup', args: { i: 'int', p: 'int' }, label: 'DUPLICATE THE CHORD', icon: 'dup', when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512, tip: 'The same chord again, after it', gen: chordArgs, run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = a.i + 1;
+  { id: 'chord.duplicate', args: { i: 'int', p: 'int' }, label: 'DUPLICATE THE CHORD', icon: 'dup', when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512, tip: 'The same chord again, after it', gen: chordArgs, run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = a.i + 1;
       if (hasPedal(chs)) return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(a.i + 1, 0, O.clone(cs[a.i])); rs.splice(a.i + 1, 0, rs[a.i]); return [cs, rs]; }));
       return sync(c.s, [O.insert(CP(a.p), a.i + 1, O.clone(chs[a.i]))]); } },
   { id: 'chord.remove', args: { fill: 'bool?', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: 'DELETE THE CHORD', icon: 'trash', requires: ['chords.chord'], tip: 'Take the chord out of the sequence. The rest move up, or with fill the chord before it goes on and they stay on their bars',
@@ -564,7 +564,7 @@ C.defs('global', [
       if (a.scene != null && c.s.scenes[a.scene]) ops.push(O.set(['scenes', a.scene, 'prog'], id)); return ops; } },
   { id: 'prog.library', args: { lib: 'int' }, label: (c, a) => (libAt(c.s, a.lib) || {}).name || 'A SEQUENCE', icon: 'star', when: (c, a) => !!libAt(c.s, a.lib) && PS(c.s).length < 64, tip: (c, a) => libAt(c.s, a.lib) ? 'A new sequence: ' + /** @type {ChordLibSeq} */ (libAt(c.s, a.lib)).text : '',
     gen: (c, r) => { const ok = A.chordLib(c.s).map((x, i) => x.head ? -1 : i).filter(i => i >= 0); return { lib: ok[rnd(r, ok.length)] }; }, run: (c, a) => /** @type {RunnableCommand} */ (C.get('prog.new')).run(c, a) },
-  { id: 'prog.dup', args: { p: 'int' }, label: 'DUPLICATE THE SEQUENCE', icon: 'dup', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s).length < 64, tip: 'Copy this sequence', gen: progArgs,
+  { id: 'prog.duplicate', args: { p: 'int' }, label: 'DUPLICATE THE SEQUENCE', icon: 'dup', when: (c, a) => !!PS(c.s)[a.p] && PS(c.s).length < 64, tip: 'Copy this sequence', gen: progArgs,
     run: (c, a) => { const x = A.copyProg(c.s, a.p); U.chords.p = PS(c.s).length; return [O.insert(['progs'], PS(c.s).length, x)]; } },
   { id: 'prog.rename', args: { p: 'int' }, label: 'RENAME THE SEQUENCE', icon: 'rename', when: (c, a) => !!PS(c.s)[a.p], tip: 'Rename the sequence', prompt: { title: 'RENAME SEQUENCE', text: "The sequence's name:", value: (c, a) => PS(c.s)[a.p].name || 'SEQ ' + (a.p + 1), max: 24 }, gen: (c, r) => Object.assign(progArgs(c, r), { value: 'SEQ ' + rnd(r, 99) }),
     run: (c, a) => [O.set(['progs', a.p, 'name'], String(a.value).slice(0, 24))] },

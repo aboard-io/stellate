@@ -47,7 +47,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the o
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("DARK SAW")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -62,7 +62,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "DARK SAW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`ladder`](lib-east.md#ladder), [`highpass904b`](lib-cabinet-filters.md#highpass904b), [`coupler904c`](lib-cabinet-filters.md#coupler904c).
@@ -88,7 +88,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv` and `cv2`, and the output `o
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("THIN PULSE")
 let osc = vco921(r, "VCO", 1)
 let hp = highpass904b(r, "HIGH PASS")
@@ -103,7 +103,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "THIN PULSE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`highpass`](lib-east.md#highpass), [`lowpass904a`](lib-cabinet-filters.md#lowpass904a), [`coupler904c`](lib-cabinet-filters.md#coupler904c).
@@ -132,7 +132,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BAND")
 let osc = vco921(r, "VCO", 1)
 let lp = lowpass904a(r, "LOW PASS")
@@ -148,7 +148,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BAND"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`lowpass904a`](lib-cabinet-filters.md#lowpass904a), [`highpass904b`](lib-cabinet-filters.md#highpass904b), [`ladderalone`](lib-cabinet-systems.md#ladderalone).
@@ -173,7 +173,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("AH")
 let osc = vco921(r, "VCO", 1)
 let ah = fixedbank(r, "AH", [["b1", "700", 700, 1], ["b2", "1100", 1100, 1], ["b3", "2600", 2600, 1]])
@@ -187,7 +187,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "AH"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`filterbank914`](lib-cabinet-filters.md#filterbank914), [`fixedfilter907`](lib-cabinet-filters.md#fixedfilter907).
@@ -213,7 +213,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BODY")
 let osc = vco921(r, "VCO", 1)
 let bank = filterbank914(r, "BANK")
@@ -227,7 +227,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BODY"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`fixedfilter907`](lib-cabinet-filters.md#fixedfilter907), [`filterbank`](lib-east.md#filterbank).
@@ -251,7 +251,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SMALL BODY")
 let osc = vco921(r, "VCO", 1)
 let bank = fixedfilter907(r, "FIXED")
@@ -265,7 +265,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SMALL BODY"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`filterbank914`](lib-cabinet-filters.md#filterbank914), [`fixedbank`](lib-cabinet-filters.md#fixedbank).
@@ -291,7 +291,7 @@ Returns: (map) A map of jacks: inputs `input`, `expcv` in octaves and `lincv` at
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("CLANG")
 let osc = vco921(r, "VCO", 1)
 let shift = shifter1630(r, "SHIFTER")
@@ -305,7 +305,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`shifter285`](lib-west200-shapers.md#shifter285), [`ringmod`](lib-east.md#ringmod).
@@ -331,7 +331,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("OPEN AND SHUT")
 let osc = vco921(r, "VCO", 1)
 let env1 = envelope911(r, "ENV", 5, 200, 0.5, 200)
@@ -347,7 +347,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "OPEN AND SHUT"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`amp`](lib-east.md#amp), [`envelope911`](lib-cabinet.md#envelope911).
@@ -373,7 +373,7 @@ Returns: (map) A map of jacks: the input `input` and the output `out`.
 
 ```spl alone
 use "cabinet"
-track.select t=2
+track.select track=2
 let r = rack("SPRINGS")
 let osc = vco921(r, "VCO", 1)
 let rev = reverb905(r, "REVERB")
@@ -387,7 +387,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SPRINGS"
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`mixer207`](lib-west200-shapers.md#mixer207), [`insert.add`](cmd-insert.md#insert-add).

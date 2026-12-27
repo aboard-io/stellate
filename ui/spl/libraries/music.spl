@@ -17,7 +17,7 @@ end
 
 # A list of semitone offsets measured from a single starting pitch.
 def pitches(root, offsets)
-  if type(root) == "string"
+  if type(root) == "str"
     root = pitch(root)
   end
   let result = []

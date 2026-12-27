@@ -8,12 +8,12 @@ use "songs"
 def player(t, mode, name, sound, level, pan, sends)
   setup(t, mode, name, level, sends)
   if mode != 3
-    preset.load for="patch" name=sound t=t
-    track.follow t=t value=0
+    preset.load for="patch" name=sound track=t
+    track.follow track=t value=0
   else
-    preset.load for="kit" name=sound t=t
+    preset.load for="kit" name=sound track=t
   end
-  track.pan t=t value=pan
+  track.pan track=t value=pan
 end
 
 # notes as lists: [step, key, length, velocity]
@@ -38,18 +38,18 @@ player(0, 0, "HARP", "Harp, model", 74, -10, [20, 0, 26])
 tide.put value={seed: 41, bars: 8, waves: 2, day: 16, moon: 45, swell: 34, slant: 74, wear: 0, low: 52, loud: 104, rocks: [
   {x: 18, y: 8, note: 0}, {x: 32, y: 24, note: 4}, {x: 42, y: 40, note: 7}, {x: 52, y: 54, note: 8}, {x: 60, y: 68, note: 11},
   {x: 68, y: 80, note: 13}, {x: 76, y: 92, note: 14}, {x: 84, y: 34, note: 16}]}
-tide.keep t=0
-tide.keep t=0 from=9
+tide.keep track=0
+tide.keep track=0 from=9
 tide.surge bar=18
 tide.surge bar=20
-tide.keep t=0 from=17
+tide.keep track=0 from=17
 
 # ---- a flute on the same beach, further up it: only the big waves get there
 player(1, 1, "FLUTE", "Flute, sampled", 86, 14, [26, 0, 24])
 tide.put value={seed: 7, bars: 8, waves: 1, day: 16, moon: 45, swell: 62, slant: 88, wear: 0, low: 64, loud: 88, rocks: [
   {x: 34, y: 10, note: 4}, {x: 44, y: 38, note: 7}, {x: 54, y: 62, note: 8}, {x: 66, y: 90, note: 11}]}
-tide.keep t=1
-tide.keep t=1 from=9
+tide.keep track=1
+tide.keep track=1 from=9
 
 # ---- the pond: the kit's pads, near ones taking turns
 player(2, 3, "FROGS", "Hand drum kit, sampled", 92, 0, [6, 0, 12])
@@ -58,9 +58,9 @@ frogs.set control="bars" value=8
 frogs.set control="calls" value=3
 frogs.set control="loose" value=14
 frogs.set control="seed" value=88
-frogs.keep t=2 from=9
+frogs.keep track=2 from=9
 frogs.heron bar=20 x=40 y=50
-frogs.keep t=2 from=17
+frogs.keep track=2 from=17
 
 # ---- by hand: a bass that stands on E and leans on A, and strings that hold what the harp is made of
 player(3, 1, "BASS", "Upright bass, sampled", 88, 0, [0, 0, 6])
@@ -78,10 +78,10 @@ pattern("HOLD", 128, rows([[0, 52, 32, 74], [0, 59, 32, 68], [0, 66, 32, 64], [3
 
 # the pattern each was given, 1 the first: 0 is the empty one every track begins with
 #                     HARP FLUTE FROGS BASS STRINGS
-part(0, "LOW WATER", 8,  [1, -1, -1, -1, 0])
-part(1, "COMING IN", 8,  [2, -1, 1, 0, 0])
-part(2, "THE HERON", 8,  [3, 1, 2, 0, 0])
+part(0, "LOW WATER", 8, [1, -1, -1, -1, 0])
+part(1, "COMING IN", 8, [2, -1, 1, 0, 0])
+part(2, "THE HERON", 8, [3, 1, 2, 0, 0])
 part(3, "HIGH WATER", 8, [1, 2, 1, 0, 0])
-part(4, "GOING OUT", 8,  [2, 1, -1, 0, 0])
-section.select k=0
-say "LOW WATER: " + len(song.sections) + " SECTIONS"
+part(4, "GOING OUT", 8, [2, 1, -1, 0, 0])
+section.select section=0
+say f"LOW WATER: {len(song.sections)} SECTIONS"

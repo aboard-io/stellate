@@ -13,9 +13,9 @@ song.bpm value=96
 stage(3, 4)
 
 # ---- the bank, keyed: it sounds while the drum does (a drum track: a note is a pad, 0 the kick, 1 the snare)
-track.select t=0
-track.rename t=0 value="KEYED BANK"
-track.level t=0 value=100
+track.select track=0
+track.rename track=0 value="KEYED BANK"
+track.level track=0 value=100
 score("KEY", 64, [[0, 0, 1, 120], [6, 0, 1, 100], [16, 0, 1, 120], [22, 1, 1, 110], [28, 0, 1, 100], [32, 0, 1, 120], [38, 0, 1, 100], [44, 1, 1, 112], [48, 0, 1, 120], [54, 0, 1, 100], [58, 1, 1, 110], [61, 1, 1, 96]])
 let bank = tool(0, "OSCILLATOR BANK", [70, 50, 100, 10])
 # (tuned by hand: the third sine pulled flat, the low square up a fifth)
@@ -24,19 +24,19 @@ design.param id="tune6" name="a" value=82.4
 sweep(bank, 1, 50, 62)
 
 # ---- the wobbulator in the chamber
-track.select t=1
-track.rename t=1 value="WOBBULATOR"
-track.level t=1 value=62
+track.select track=1
+track.rename track=1 value="WOBBULATOR"
+track.level track=1 value=62
 let wob = tool(1, "WOBBULATOR", [58, 70, 22, 35])
 tool(1, "ECHO CHAMBER", [70, 35, 55, 55])
 sweep(wob, 0, 40, 66)
 
 # ---- noise from a second bank, one octave band of it at a time, ring modulated
-track.select t=2
-track.rename t=2 value="NOISE BANDS"
-track.level t=2 value=60
+track.select track=2
+track.rename track=2 value="NOISE BANDS"
+track.level track=2 value=60
 tool(2, "OSCILLATOR BANK", [45, 30, 0, 100])
 let bands = tool(2, "OCTAVE FILTERS", [5, 90, 20, 5])
 tool(2, "RING MODULATOR", [38, 0, 80, 50])
 sweep(bands, 2, 0, 100)
-say "OSCILLATOR STUDY: " + len(song.micro) + " TOOLS ON " + len(song.tracks) + " TRACKS"
+say f"OSCILLATOR STUDY: {len(song.micro)} TOOLS ON {len(song.tracks)} TRACKS"

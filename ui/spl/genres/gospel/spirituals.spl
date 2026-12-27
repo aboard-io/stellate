@@ -7,7 +7,7 @@ let genre = {
   harmony: {
     verse: [1, 1, 4, 1, 1, 1, 5, 5, 1, 1, 4, 1, 1, 5, 1, 1],
     chorus: [1, 1, 4, 1, 1, 1, 5, 5, 1, {chord: 1, as: "7"}, 4, 1, 1, 5, 1, 1],
-    bridge: [1, 1, 1, 1, 4, 1, 5, 1], 
+    bridge: [1, 1, 1, 1, 4, 1, 5, 1],
   },
   form: {
     energy: "wave", even: true,
@@ -19,8 +19,8 @@ let genre = {
     melisma: 12, slides: 8, bends: 12, rubato: 30, pauses: 15, slows: 30, swells: 35,
   },
   drums: {
-    plays: false, 
-    kit: "Hand drum kit, model", 
+    plays: false,
+    kit: "Hand drum kit, model",
   },
   bass: {sound: "Bass choir, sung", player: "BASS SINGERS", reverb: 26},
   chords: {

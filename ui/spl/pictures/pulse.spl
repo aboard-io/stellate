@@ -15,13 +15,13 @@ motion.new bars=span.value palette=[
   [3, 6, 14, 13],
   [4, 15, tint.value, 4]
 ]
-motion.add kind="BOX" x=160 y=100 w=320 h=200 col=1
+motion.add kind="BOX" x=160 y=100 width=320 height=200 colour=1
 
 # A square gives each beat the same distance.
-motion.add kind="BOX" x=160 y=100 w=128 h=128 col=2
-motion.add kind="BOX" x=160 y=100 w=122 h=122 col=1
-motion.add kind="OVAL" x=160 y=100 w=dot.value h=dot.value col=3
-motion.add kind="POLY" n=4 x=97 y=37 w=24 h=24 col=4
-motion.path pts=[[97,37],[223,37],[223,163],[97,163],[97,37]]
+motion.add kind="BOX" x=160 y=100 width=128 height=128 colour=2
+motion.add kind="BOX" x=160 y=100 width=122 height=122 colour=1
+motion.add kind="OVAL" x=160 y=100 width=dot.value height=dot.value colour=3
+motion.add kind="POLY" count=4 x=97 y=37 width=24 height=24 colour=4
+motion.path points=[[97, 37], [223, 37], [223, 163], [97, 163], [97, 37]]
 motion.set key="follow" value=1
-motion.air ch=0
+motion.air layer=0

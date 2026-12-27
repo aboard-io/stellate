@@ -19,7 +19,7 @@
    "notes": [
     "The length of a \"TAPE LOOP\" also takes a length of music up to one bar, such as \"1 bar\" or \"dotted 1/8\". It then follows the tempo"
    ],
-   "example": "use \"studios\"\nlet slot = tool(0, \"TAPE LOOP\", {length: \"1 bar\", again: \"38%\"})\nsay \"Slot \" + slot\nsay here.tools[\"TAPE LOOP\"].knobs",
+   "example": "use \"studios\"\nlet slot = tool(0, \"TAPE LOOP\", {length: \"1 bar\", again: \"38%\"})\nsay f\"Slot {slot}\"\nsay here.tools[\"TAPE LOOP\"].knobs",
    "see": [
     "studios:sweep",
     "design.studio",
@@ -37,7 +37,7 @@
     "t": "(whole number) The track, counted from 0"
    },
    "errors": "`op.sample REFUSED` when the library has no recording of that name",
-   "example": "use \"studios\"\nrecording(2, \"SLOW PIANO\", \"GRAND PIANO\", 90, 600)\nlet track = song.tracks[2]\nsay track.name + \" plays \" + track.patch.ops[0].sample",
+   "example": "use \"studios\"\nrecording(2, \"SLOW PIANO\", \"GRAND PIANO\", 90, 600)\nlet track = song.tracks[2]\nsay f\"{track.name} plays {track.patch.ops[0].sample}\"",
    "see": [
     "studios:keyboard",
     "studios:backwards",
@@ -54,7 +54,7 @@
    "notes": [
     "When the library has no recording of that name, the first recording of the library is used and no error is given"
    ],
-   "example": "use \"studios\"\nkeyboard(2, \"GRAINS\", \"GRAND PIANO\")\nlet op = song.tracks[2].patch.ops[0]\nsay op.type + \" \" + op.sample",
+   "example": "use \"studios\"\nkeyboard(2, \"GRAINS\", \"GRAND PIANO\")\nlet op = song.tracks[2].patch.ops[0]\nsay f\"{op.type} {op.sample}\"",
    "see": [
     "studios:recording",
     "studio.keys"
@@ -79,10 +79,10 @@
     "steps": "(whole number) The length in steps",
     "notes": "(list) The notes, each `[step, key, length, velocity]`. The step counts from 0 and the length is in steps"
    },
-   "example": "use \"studios\"\ntrack.select t=2\nscore(\"TWO CHORDS\", 32, [[0, 57, 14, 96], [0, 64, 14, 90], [16, 55, 14, 96], [16, 62, 14, 90]])\nlet pattern = song.tracks[2].patterns[here.pattern]\nsay pattern.name + \": \" + len(pattern.notes) + \" notes, \" + pattern.len + \" steps\"",
+   "example": "use \"studios\"\ntrack.select track=2\nscore(\"TWO CHORDS\", 32, [[0, 57, 14, 96], [0, 64, 14, 90], [16, 55, 14, 96], [16, 62, 14, 90]])\nlet pattern = song.tracks[2].patterns[here.pattern]\nsay f\"{pattern.name}: {len(pattern.notes)} notes, {pattern.len} steps\"",
    "see": [
     "note.add",
-    "pattern.len",
+    "pattern.length",
     "pattern.name"
    ]
   },
@@ -97,7 +97,7 @@
    "notes": [
     "The insert is the one on the selected track, and the lane is stored in values from 0 to 127"
    ],
-   "example": "use \"studios\"\ntrack.select t=2\nlet slot = tool(2, \"PLATE\", {decay: 60})\nsweep(slot, 0, 0, 100)\nsay song.tracks[2].patterns[here.pattern].lanes[0].dst",
+   "example": "use \"studios\"\ntrack.select track=2\nlet slot = tool(2, \"PLATE\", {decay: 60})\nsweep(slot, 0, 0, 100)\nsay song.tracks[2].patterns[here.pattern].lanes[0].dst",
    "see": [
     "studios:glide",
     "lane.add",
@@ -114,7 +114,7 @@
    "notes": [
     "The lane is stored in values from 0 to 127"
    ],
-   "example": "use \"studios\"\ntrack.select t=2\nglide(\"CUTOFF\", 10, 90)\nsay song.tracks[2].patterns[here.pattern].lanes[0].vals",
+   "example": "use \"studios\"\ntrack.select track=2\nglide(\"CUTOFF\", 10, 90)\nsay song.tracks[2].patterns[here.pattern].lanes[0].vals",
    "see": [
     "studios:sweep",
     "lane.add"
@@ -126,7 +126,7 @@
     "n": "(whole number) How many tracks to keep. The last tracks are removed first",
     "bars": "(whole number) The length of the first section, in bars"
    },
-   "example": "use \"studios\"\nstage(3, 4)\nsay \"\" + len(song.tracks) + \" tracks, \" + song.sections[0].bars + \" bars\"",
+   "example": "use \"studios\"\nstage(3, 4)\nsay f\"{len(song.tracks)} tracks, {song.sections[0].bars} bars\"",
    "see": [
     "track.remove",
     "section.bars"
@@ -135,7 +135,7 @@
   "editorstudios": {
    "about": "Returns the four studio cards of the studio tools, with the tools on each. It changes nothing.",
    "returns": "a list of maps with `id`, `title`, `about` and `tools`. Each tool has its `name`, the `units` of its knobs, one `knob` with two `values` to compare, and a `hint`",
-   "example": "use \"studios\"\nfor card in editorstudios()\n  say card.title + \": \" + card.about\nend",
+   "example": "use \"studios\"\nfor card in editorstudios()\n  say f\"{card.title}: {card.about}\"\nend",
    "see": [
     "studios:tool"
    ]

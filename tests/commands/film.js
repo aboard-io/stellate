@@ -13,7 +13,7 @@ module.exports = (H, assert) => {
       one('film.load', { film: from }, () => assert.strictEqual(film().master.bloom, 40));
       one('film.put', { i: 0, thing: words }, () => { assert.strictEqual(film().scenes[0].objects[0].text, 'HELLO'); });
       const id = film().scenes[0].objects[0].id;
-      one('film.thingDup', { i: 0, id }, () => { const l = film().scenes[0].objects; assert.strictEqual(l.length, 2); assert.notStrictEqual(l[1].id, id); assert.strictEqual(l[1].start.x, 56); });
+      one('film.thingDuplicate', { i: 0, id }, () => { const l = film().scenes[0].objects; assert.strictEqual(l.length, 2); assert.notStrictEqual(l[1].id, id); assert.strictEqual(l[1].start.x, 56); });
       one('film.thingOrder', { i: 0, id, dir: 1 }, () => assert.strictEqual(film().scenes[0].objects[1].id, id));
       one('film.thingSet', { i: 0, id, set: { start: { x: 10 }, color: '#ffbb22' } }, () => { const o = film().scenes[0].objects[1]; assert.deepStrictEqual([o.start.x, o.start.y, o.color], [10, 50, '#ffbb22']); });
       one('film.thingSwap', { i: 0, id, thing: { kind: 'RING', name: 'Ring', layer: 2 } }, () => { const o = film().scenes[0].objects[1]; assert.deepStrictEqual([o.kind, o.id, o.layer, o.start.x, o.color], ['RING', id, 0, 10, '#ffbb22']); });
@@ -29,7 +29,7 @@ module.exports = (H, assert) => {
       one('film.change', { i: 1, set: { mode: 'dc-flood' } }, () => assert.strictEqual('set' in trans(), false, 'another wipe does not get them'));
       for (const set of [null, [], 'x', { floor: NaN }, { floor: {} }]) assert(!C.when('film.change', { i: 1, set: { set } }), 'no settings: ' + JSON.stringify(set));
       one('film.move', { i: 1, to: 0 }, () => assert.strictEqual(film().scenes[0].name, 'TWO'));
-      one('film.dup', { i: 1 }, () => { const l = film().scenes; assert.strictEqual(l.length, 3); assert.notStrictEqual(l[2].id, l[1].id); assert.notStrictEqual(l[2].objects[0].id, l[1].objects[0].id); });
+      one('film.duplicate', { i: 1 }, () => { const l = film().scenes; assert.strictEqual(l.length, 3); assert.notStrictEqual(l[2].id, l[1].id); assert.notStrictEqual(l[2].objects[0].id, l[1].objects[0].id); });
       one('film.remove', { i: 2 }, () => assert.strictEqual(film().scenes.length, 2));
       assert(!C.when('film.reset', { i: 0 }) && !C.when('film.remove', { i: 7 }));
     } finally { Doc.load(start); }
@@ -55,7 +55,7 @@ module.exports = (H, assert) => {
       C.exec('section.copy', { k: drop - 1 }); assert.strictEqual(shots().length, n + 1); assert(of(drop + 1).objects.some(o => o.text === 'HELLO'), 'a scene goes with its section');
       const k = S().tracks.length - 1, r = { track: k, signal: 'FALL', port: 'SCALE', amount: 30 }; C.exec('film.thingSet', { i: 2, id, set: { patch: [r] } }); C.exec('track.move', { from: k, to: 0 }, {}); const p = of(2).objects.find(o => o.id === id).patch[0]; assert.strictEqual(S().tracks[p.track].name, V.clone(S().tracks[p.track]).name);
       C.exec('section.copy', { k: drop - 1 }); one('film.reset', { i: 2 }, () => assert.strictEqual(S().sections[2].picture, null));
-      assert(!C.when('film.dup', { i: 0 }) && /section/.test(C.whyNot('film.dup', { i: 0 })), 'its order is the arrangement\'s');
+      assert(!C.when('film.duplicate', { i: 0 }) && /section/.test(C.whyNot('film.duplicate', { i: 0 })), 'its order is the arrangement\'s');
     } finally { Doc.load(start); }
   };
   T['film: what a hand did is still there in another look, and when parts are put in or made longer'] = async () => {

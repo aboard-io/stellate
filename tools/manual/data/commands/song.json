@@ -48,13 +48,13 @@
     "timeline"
    ]
   },
-  "disk.delete": {
+  "disk.remove": {
    "about": "Deletes a saved song from the disk box. The song that is open stays open.",
    "args": {
     "name": "The name of the saved song."
    },
    "notes": "`edit.undo` does not bring the disk back.",
-   "example": "disk.delete name=\"SKETCH\"",
+   "example": "disk.remove name=\"SKETCH\"",
    "see": [
     "disk.open"
    ]
@@ -152,7 +152,7 @@
     "i": "0 to 13"
    },
    "notes": "Part 9 leaves the mangles of a pattern in place. Use `mangle.remove` for those.",
-   "example": "track.select t=1\nphrase.put text=\"c2 eb g c3\"\ninit.part i=2",
+   "example": "track.select track=1\nphrase.put text=\"c2 eb g c3\"\ninit.part part=2",
    "see": [
     "song.init",
     "pattern.clear"
@@ -266,7 +266,7 @@
     "value": "0 to 15"
    },
    "changes": "the scale, the chords, and the notes of every melodic track",
-   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsong.mode value=0",
+   "example": "track.select track=2\nphrase.put text=\"c4 eb g bb\"\nsong.mode value=0",
    "see": [
     "song.modulate",
     "song.scale"
@@ -284,7 +284,7 @@
     "move": "UP, DOWN, RELATIVE, PARALLEL"
    },
    "changes": "the key, the scale, the chords, and the notes of every melodic track",
-   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsong.modulate key=2 scale=\"MINOR\"",
+   "example": "track.select track=2\nphrase.put text=\"c4 eb g bb\"\nsong.modulate key=2 scale=\"MINOR\"",
    "see": [
     "song.key",
     "song.mode",
@@ -444,7 +444,7 @@
    "changes": "the field `meter` of the song",
    "errors": "`song.meter REFUSED` when a value is out of range, or when both are left out.",
    "notes": "What is left out stays as it was.",
-   "example": "song.meter num=6 den=8\nsay song.meter",
+   "example": "song.meter beats=6 unit=8\nsay song.meter",
    "see": [
     "song.bpm"
    ]
@@ -487,7 +487,7 @@
    "see": [
     "tempo.points",
     "tempo.shape",
-    "tempo.pointDel"
+    "tempo.pointRemove"
    ]
   },
   "tempo.points": {
@@ -523,7 +523,7 @@
     "tempo.point"
    ]
   },
-  "tempo.pointDel": {
+  "tempo.pointRemove": {
    "about": "Takes a point out of the tempo curve.",
    "args": {
     "index": "The point, counted from 0 along the bars."
@@ -531,7 +531,7 @@
    "needs": "a point on the curve",
    "changes": "the field `tempo` of the song",
    "errors": "`tempo.pointDel REFUSED` when there is no such point.",
-   "example": "tempo.point bar=0 bpm=100\ntempo.point bar=8 bpm=140\ntempo.pointDel index=1\nsay song.tempo",
+   "example": "tempo.point bar=0 bpm=100\ntempo.point bar=8 bpm=140\ntempo.pointRemove index=1\nsay song.tempo",
    "see": [
     "tempo.clear"
    ]
@@ -570,7 +570,7 @@
     "t": "The track, counted from 0.",
     "value": "1 arms it and 0 does not. Left out, it changes over."
    },
-   "example": "io.track.arm t=1 value=1\nsay song.tracks[1].arm",
+   "example": "io.track.arm track=1 value=1\nsay song.tracks[1].arm",
    "see": [
     "io.lowLatency"
    ]
@@ -581,7 +581,7 @@
     "t": "The track, counted from 0.",
     "value": "`\"OFF\"`, `\"AUTO\"` or `\"IN\"`."
    },
-   "example": "io.track.monitor t=1 value=\"IN\"",
+   "example": "io.track.monitor track=1 value=\"IN\"",
    "see": [
     "io.track.arm"
    ]
@@ -592,7 +592,7 @@
     "t": "The track, counted from 0.",
     "value": "The input in the list, counted from 0. -1 is none."
    },
-   "example": "io.track.inputBus t=1 value=0",
+   "example": "io.track.inputBus track=1 value=0",
    "see": [
     "io.bus.add"
    ]
@@ -603,7 +603,7 @@
     "t": "The track, counted from 0.",
     "value": "The output in the list, counted from 0."
    },
-   "example": "io.track.outputBus t=1 value=0",
+   "example": "io.track.outputBus track=1 value=0",
    "see": [
     "io.bus.add"
    ]
@@ -615,7 +615,7 @@
     "cue": "0 is Cue A and 1 is Cue B.",
     "value": "The amount, from 0 to 1."
    },
-   "example": "io.track.cueSend t=1 cue=0 value=0.5",
+   "example": "io.track.cueSend track=1 cue=0 value=0.5",
    "see": [
     "io.track.outputBus"
    ]
@@ -628,7 +628,7 @@
     "width": "1 for mono, 2 for stereo.",
     "firstCh": "Its first channel, counted from 0. Left out, it is after the last one in use."
    },
-   "example": "io.bus.add dir=\"in\" name=\"VOICE\" width=1\nsay song.io.inputBuses[1].name",
+   "example": "io.bus.add way=\"in\" name=\"VOICE\" width=1\nsay song.io.inputBuses[1].name",
    "see": [
     "io.bus.rename",
     "io.bus.remove"
@@ -641,7 +641,7 @@
     "index": "Its place in the list, counted from 0.",
     "name": "The new name."
    },
-   "example": "io.bus.rename dir=\"in\" index=0 name=\"DESK\"",
+   "example": "io.bus.rename way=\"in\" index=0 name=\"DESK\"",
    "see": [
     "io.bus.add"
    ]
@@ -652,7 +652,7 @@
     "dir": "`\"in\"` for an input, `\"out\"` for an output.",
     "index": "Its place in the list, counted from 0."
    },
-   "example": "io.bus.add dir=\"in\" name=\"VOICE\"\nio.bus.remove dir=\"in\" index=1",
+   "example": "io.bus.add way=\"in\" name=\"VOICE\"\nio.bus.remove way=\"in\" index=1",
    "see": [
     "io.bus.add"
    ]
@@ -663,7 +663,7 @@
     "limitMs": "The longest delay an effect may have, in milliseconds.",
     "active": "1 turns it on and 0 off. Left out, any limit above 0 turns it on."
    },
-   "example": "io.track.arm t=1 value=1\nio.lowLatency limitMs=5",
+   "example": "io.track.arm track=1 value=1\nio.lowLatency limitMs=5",
    "see": [
     "io.track.arm"
    ]
@@ -694,7 +694,7 @@
     "channel": "The channel. 0 is every one.",
     "offsetMs": "How early or late it is, in milliseconds."
    },
-   "example": "io.midi.set portId=\"in:1\" name=\"KEYS\" mpe=1",
+   "example": "io.midi.set portId=\"in:1\" name=\"KEYS\" expression=1",
    "see": [
     "io.track.inputBus"
    ]
@@ -719,7 +719,7 @@
    "units": {
     "hz": "Hz"
    },
-   "example": "song.ref n=69 hz=415",
+   "example": "song.ref note=69 frequency=415",
    "see": [
     "tuning.write",
     "song.tuning",

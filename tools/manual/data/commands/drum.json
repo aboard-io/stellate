@@ -26,7 +26,7 @@
     "f": "0 to 60"
    },
    "needs": "a selected track in DRUMS, and a step inside the pad's length",
-   "example": "track.select t=0\nfor s in [0, 4, 8, 12]\n  drum.hit pad=0 s=s\nend",
+   "example": "track.select track=0\nfor s in [0, 4, 8, 12]\n  drum.hit pad=0 step=s\nend",
    "see": [
     "drum.accent",
     "drum.velocity",
@@ -37,7 +37,7 @@
   "drum.accent": {
    "about": "Accents a hit, or removes its accent.",
    "needs": "a hit of the pad on that step",
-   "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.accent pad=0 s=0",
+   "example": "track.select track=0\ndrum.hit pad=0 step=0\ndrum.accent pad=0 step=0",
    "see": [
     "drum.accentStep",
     "drum.velocity"
@@ -49,7 +49,7 @@
     "on": "`true` accents, and `false` takes the accent off. Without it, the hits are accented, or, when all are, the accent is taken off."
    },
    "needs": "a hit on that step",
-   "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.hit pad=3 s=0\ndrum.accentStep s=0",
+   "example": "track.select track=0\ndrum.hit pad=0 step=0\ndrum.hit pad=3 step=0\ndrum.accentStep step=0",
    "see": [
     "drum.accent",
     "drum.velocity"
@@ -65,7 +65,7 @@
     "v": "1 to 127"
    },
    "needs": "a selected track in DRUMS, with a hit in the pattern",
-   "example": "track.select t=0\ndrum.hit pad=0 s=0\ndrum.velocity i=0 v=70",
+   "example": "track.select track=0\ndrum.hit pad=0 step=0\ndrum.velocity note=0 velocity=70",
    "see": [
     "drum.accent",
     "drum.hit",
@@ -81,10 +81,10 @@
     "value": "0 to 256"
    },
    "needs": "a selected track in DRUMS",
-   "example": "track.select t=0\ndrum.length pad=3 value=12",
+   "example": "track.select track=0\ndrum.length pad=3 value=12",
    "see": [
     "drum.hit",
-    "pattern.len",
+    "pattern.length",
     "drum-kits#wheels-of-different-sizes"
    ]
   },
@@ -95,7 +95,7 @@
     "vel": "How hard the pad is hit, 1 to 127. Without it, a firm hit."
    },
    "needs": "a selected track in DRUMS",
-   "example": "track.select t=0\ndrum.pad pad=0 tap=true",
+   "example": "track.select track=0\ndrum.pad pad=0 tap=true",
    "see": [
     "sound.pad",
     "drum.sound"
@@ -104,7 +104,7 @@
   "drum.sound": {
    "about": "Selects a pad, so that the commands for sounds act on it.",
    "needs": "a selected track in DRUMS",
-   "example": "track.select t=0\ndrum.sound pad=1",
+   "example": "track.select track=0\ndrum.sound pad=1",
    "see": [
     "sound.pad",
     "drum.pad",
@@ -120,7 +120,7 @@
     "value": "0 to 127"
    },
    "needs": "a track in DRUMS",
-   "example": "pad.level t=0 pad=1 value=80",
+   "example": "pad.level track=0 pad=1 value=80",
    "see": [
     "pad.pan",
     "pad.mute",
@@ -136,7 +136,7 @@
     "value": "-100 to 100"
    },
    "needs": "a track in DRUMS",
-   "example": "pad.pan t=0 pad=3 value=-30",
+   "example": "pad.pan track=0 pad=3 value=-30",
    "see": [
     "pad.level"
    ]
@@ -154,7 +154,7 @@
     "value": "%"
    },
    "needs": "a track in DRUMS, and a bus",
-   "example": "bus.add type=\"ROOM\"\npad.send t=0 pad=1 k=0 value=40",
+   "example": "bus.add type=\"ROOM\"\npad.send track=0 pad=1 send=0 value=40",
    "see": [
     "pad.sendPre",
     "bus.add",
@@ -167,7 +167,7 @@
     "k": "The bus, counted from 0."
    },
    "needs": "a track in DRUMS, and a bus",
-   "example": "bus.add type=\"ROOM\"\npad.sendPre t=0 pad=1 k=0",
+   "example": "bus.add type=\"ROOM\"\npad.sendPre track=0 pad=1 send=0",
    "see": [
     "pad.send",
     "pad.level"
@@ -176,7 +176,7 @@
   "pad.eqOn": {
    "about": "Turns the EQ of a pad on or off.",
    "needs": "a track in DRUMS",
-   "example": "pad.eq t=0 pad=1 band=\"low\" value=40\npad.eqOn t=0 pad=1",
+   "example": "pad.eq track=0 pad=1 band=\"low\" value=40\npad.eqOn track=0 pad=1",
    "see": [
     "pad.eq"
    ]
@@ -191,7 +191,7 @@
     "value": "0 to 127"
    },
    "needs": "a track in DRUMS",
-   "example": "pad.eq t=0 pad=1 band=\"low\" value=40",
+   "example": "pad.eq track=0 pad=1 band=\"low\" value=40",
    "see": [
     "pad.eqOn",
     "pad.reset"
@@ -200,7 +200,7 @@
   "pad.reset": {
    "about": "Resets the strip of a pad: its level, pan, sends and EQ.",
    "needs": "a pad whose strip has a change",
-   "example": "pad.level t=0 pad=1 value=80\npad.reset t=0 pad=1",
+   "example": "pad.level track=0 pad=1 value=80\npad.reset track=0 pad=1",
    "see": [
     "pad.level",
     "pad.eq"
@@ -209,7 +209,7 @@
   "pad.select": {
    "about": "Selects a track and one of its pads, for the pages and for the commands that act on the selected pad.",
    "needs": "a track in DRUMS",
-   "example": "pad.select t=0 pad=1",
+   "example": "pad.select track=0 pad=1",
    "see": [
     "drum.pad",
     "sound.pad",
@@ -219,7 +219,7 @@
   "pad.mute": {
    "about": "Mutes a pad in every section, or lets it play again.",
    "needs": "a track in DRUMS",
-   "example": "pad.mute t=0 pad=3",
+   "example": "pad.mute track=0 pad=3",
    "see": [
     "pad.solo",
     "cell.pad",
@@ -229,7 +229,7 @@
   "pad.solo": {
    "about": "Plays only this pad of the kit, in every section, or ends that. More than one pad can be solo.",
    "needs": "a track in DRUMS",
-   "example": "pad.solo t=0 pad=0",
+   "example": "pad.solo track=0 pad=0",
    "see": [
     "pad.mute",
     "track.solo"
@@ -241,7 +241,7 @@
     "k": "The slice, counted from 0."
    },
    "needs": "the DRUM AND BASS room",
-   "example": "room.open name=\"drum-and-bass\"\ndnb.slice k=2",
+   "example": "room.open name=\"drum-and-bass\"\ndnb.slice slice=2",
    "see": [
     "dnb.put",
     "room.open",
@@ -251,7 +251,7 @@
   "dnb.put": {
    "about": "Puts the chosen slice on a step of the lesson's grid, or takes it off.",
    "needs": "the DRUM AND BASS room",
-   "example": "room.open name=\"drum-and-bass\"\ndnb.slice k=0\ndnb.put s=0",
+   "example": "room.open name=\"drum-and-bass\"\ndnb.slice slice=0\ndnb.put step=0",
    "see": [
     "dnb.slice",
     "drum.hit"
@@ -283,7 +283,7 @@
     "l": "The length in steps. Without it, 2."
    },
    "needs": "the DRUM AND BASS room, on a step of the lesson that shows a bass or a stab",
-   "example": "room.open name=\"drum-and-bass\"\nroom.step k=9\ndnb.note s=0 n=41 l=4",
+   "example": "room.open name=\"drum-and-bass\"\nroom.step step=9\ndnb.note step=0 pitch=41 length=4",
    "see": [
     "dnb.block",
     "note.add"
@@ -298,7 +298,7 @@
     "i": "0 to 7"
    },
    "needs": "the DRUM AND BASS room, on a step of the lesson that shows the switch",
-   "example": "room.open name=\"drum-and-bass\"\nroom.step k=15\ndnb.block i=0",
+   "example": "room.open name=\"drum-and-bass\"\nroom.step step=15\ndnb.block block=0",
    "see": [
     "dnb.note",
     "dnb.pitch"
@@ -309,7 +309,7 @@
    "needs": "a drum track with a hit on the pad",
    "changes": "the notes of the pattern",
    "errors": "`drum.clear REFUSED` when the pad has no hits.",
-   "example": "track.select t=0\ndrum.fill pad=0 every=4\ndrum.clear pad=0\nsay len(song.tracks[0].patterns[0].notes)",
+   "example": "track.select track=0\ndrum.fill pad=0 every=4\ndrum.clear pad=0\nsay len(song.tracks[0].patterns[0].notes)",
    "see": [
     "drum.fill",
     "drum.shift"
@@ -331,7 +331,7 @@
    "changes": "the hits of the pad",
    "errors": "`drum.euclid REFUSED` when `hits` is more than the steps of the row.",
    "notes": "Hits on the beat are louder.",
-   "example": "track.select t=0\ndrum.euclid pad=2 hits=5\nsay len(song.tracks[0].patterns[0].notes)",
+   "example": "track.select track=0\ndrum.euclid pad=2 hits=5\nsay len(song.tracks[0].patterns[0].notes)",
    "see": [
     "drum.fill",
     "drum.shift"
@@ -350,7 +350,7 @@
    "needs": "a drum track",
    "changes": "the hits of the pad",
    "errors": "`drum.fill REFUSED` on a track that is not DRUMS, or when `every` is under 1.",
-   "example": "track.select t=0\ndrum.fill pad=1 every=8 from=4 v=100\nsay len(song.tracks[0].patterns[0].notes)",
+   "example": "track.select track=0\ndrum.fill pad=1 every=8 from=4 velocity=100\nsay len(song.tracks[0].patterns[0].notes)",
    "see": [
     "drum.euclid",
     "drum.clear"
@@ -367,7 +367,7 @@
    "needs": "a drum track with a hit on the pad",
    "changes": "the steps of the hits",
    "errors": "`drum.shift REFUSED` when the pad has no hits.",
-   "example": "track.select t=0\ndrum.fill pad=0 every=4\ndrum.shift pad=0 by=2\nsay song.tracks[0].patterns[0].notes[0].s",
+   "example": "track.select track=0\ndrum.fill pad=0 every=4\ndrum.shift pad=0 by=2\nsay song.tracks[0].patterns[0].notes[0].s",
    "see": [
     "drum.fill",
     "drum.clear"
@@ -385,7 +385,7 @@
    "needs": "a drum pad that is selected",
    "changes": "the operators of the pad",
    "errors": "`pad.whole REFUSED` when the track is not DRUMS, or `what` is not tune or decay.",
-   "example": "track.select t=0\npad.whole what=\"tune\" value=3",
+   "example": "track.select track=0\npad.whole what=\"tune\" value=3",
    "see": [
     "pad.level",
     "drum.sound"

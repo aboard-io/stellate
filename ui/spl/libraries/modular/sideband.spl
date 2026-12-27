@@ -19,8 +19,8 @@ def sideband(m, i, hz, upname, downname)
     let prev = i
     for s in chain[1] as k
       let p = chain[0] + str(k + 1)
-      let h = node(m, "hz" + p, "HERTZ", {}, {}, {})
-      let a = node(m, "ap" + p, "ALLPASS", {}, {}, {})
+      let h = node(m, f"hz{p}", "HERTZ", {}, {}, {})
+      let a = node(m, f"ap{p}", "ALLPASS", {}, {}, {})
       set(h, "hz", s[0])
       set(a, "q", s[1])
       wire(prev, a, 0)

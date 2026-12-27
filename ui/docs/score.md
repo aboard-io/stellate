@@ -97,7 +97,7 @@ song.bpm value=100
 song.key value=7
 song.scale value="MAJOR"
 setup(2, 0, "TUNE", 74, [0, 0, 24])
-phrase.put t=2 bar=1 bars=4 text="g4@4 a4@4 b4@4 d5@4 | c5@6 b4@2 a4@8 | b4@4 g4@4 a4@4 f#4@4 | g4@12 ~@4"
+phrase.put track=2 bar=1 bars=4 text="g4@4 a4@4 b4@4 d5@4 | c5@6 b4@2 a4@8 | b4@4 g4@4 a4@4 f#4@4 | g4@12 ~@4"
 ```
 
 [`notes.abc`](ref/cmd-pattern.md#notes-abc) copies the pattern of the selected track as ABC, and [`notes.svg`](ref/cmd-pattern.md#notes-svg) saves it as a drawing. The command `abc` on [the command line](repl.md) prints the text, or writes notes from it.

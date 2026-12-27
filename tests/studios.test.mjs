@@ -185,7 +185,7 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 }
 // ---- the razor blade: a cut is not heard; a splice butts the next clip on, overlapped by its angle
 {
-  const top = 'use "studios"\nsong.bpm value=120\nstage(1, 2)\ntrack.select t=0\ntrack.mode v=3\ntrack.level t=0 value=100\naudio.sample group="GONG"\n';
+  const top = 'use "studios"\nsong.bpm value=120\nstage(1, 2)\ntrack.select track=0\ntrack.mode mode=3\ntrack.level track=0 value=100\naudio.sample group="GONG"\n';
   await run(top); const whole = await render(await held(), 2.5);
   await run(top + 'audio.select from=8000 to=10000\naudio.split\n'); const cut = await render(await held(), 2.5), cl = M.song.tracks[0].clips;
   let d = 0; for (let i = 0; i < whole.length; ++i) d = Math.max(d, Math.abs(whole[i] - cut[i]));

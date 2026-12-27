@@ -16,5 +16,5 @@ design.pixel name="MONITOR WALL" nodes=[
   ["shot", "BOX2", 390, 80, {"x": "u", "y": "v"}],
   ["out", "OUT", 510, 80, {"v": "shot"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

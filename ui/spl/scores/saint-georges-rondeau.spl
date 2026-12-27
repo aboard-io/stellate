@@ -149,18 +149,18 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s2", bars: 6}, # BARS 9-16
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s2", bars: 6}, # BARS 9-16
-  {scene: "s3", bars: 6}, # BARS 18-25
-  {scene: "s4", bars: 9}, # BARS 26-37
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s2", bars: 6}, # BARS 9-16
-  {scene: "s5", bars: 6}, # BARS 39-46
-  {scene: "s6", bars: 9}, # BARS 47-58
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s7", bars: 7}, # BARS 9-16
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s2", bars: 6},  # BARS 9-16
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s2", bars: 6},  # BARS 9-16
+  {scene: "s3", bars: 6},  # BARS 18-25
+  {scene: "s4", bars: 9},  # BARS 26-37
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s2", bars: 6},  # BARS 9-16
+  {scene: "s5", bars: 6},  # BARS 39-46
+  {scene: "s6", bars: 9},  # BARS 47-58
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s7", bars: 7},  # BARS 9-16
 ]
 
 # ---- 1 VIOLIN 1

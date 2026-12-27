@@ -55,7 +55,7 @@
     "p": "(whole number) The sequence, counted from 0"
    },
    "errors": "`prog.path REFUSED` when the song has no such sequence or a place is not valid",
-   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nset_progression(0, [[0, 0, 0], [0, 3, 1], [2, 3, 0], [1, 1, 0]])\nfor chord in song.progs[0].chords\n  say chord.deg + \" \" + chord.q\nend",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nset_progression(0, [[0, 0, 0], [0, 3, 1], [2, 3, 0], [1, 1, 0]])\nfor chord in song.progs[0].chords\n  say f\"{chord.deg} {chord.q}\"\nend",
    "see": [
     "cube-harmony:progression_path",
     "cube-harmony:walk_chord",
@@ -70,7 +70,7 @@
    },
    "returns": "a map with `at` and `beats`, and the colour of the starting place",
    "errors": "`A move is P, L, R, UP or DOWN` for another word",
-   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nlet home = [0, 0, 0]\nfor move in [\"P\", \"R\", \"L\", \"UP\"]\n  let chord = chord_at(harmony_move(home, move))\n  say move + \": \" + chord.deg + \" \" + chord.q\nend",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nlet home = [0, 0, 0]\nfor move in [\"P\", \"R\", \"L\", \"UP\"]\n  let chord = chord_at(harmony_move(home, move))\n  say f\"{move}: {chord.deg} {chord.q}\"\nend",
    "see": [
     "cube-harmony:walk_chord",
     "cube-harmony:chord_at"
@@ -83,7 +83,7 @@
     "mv": "(string) The move: \"P\", \"L\", \"R\", \"UP\" or \"DOWN\", as for `harmony_move`",
     "p": "(whole number) The sequence, counted from 0"
    },
-   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nset_progression(0, [[0, 0, 0]])\nwalk_chord(0, 0, \"R\")\nwalk_chord(0, 1, \"L\")\nfor chord in song.progs[0].chords\n  say chord.deg + \" \" + chord.q\nend",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nset_progression(0, [[0, 0, 0]])\nwalk_chord(0, 0, \"R\")\nwalk_chord(0, 1, \"L\")\nfor chord in song.progs[0].chords\n  say f\"{chord.deg} {chord.q}\"\nend",
    "see": [
     "cube-harmony:harmony_move",
     "chord.walk"
@@ -95,7 +95,7 @@
     "mv": "(string) \"UP\" and \"DOWN\" move the key by a fifth. \"RELATIVE\" goes to the relative major or minor, and \"PARALLEL\" to the other mode on the same note"
    },
    "errors": "`song.modulate REFUSED` for another word",
-   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nmodulate(\"RELATIVE\")\nsay \"Key \" + song.key + \", \" + song.scale",
+   "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nmodulate(\"RELATIVE\")\nsay f\"Key {song.key}, {song.scale}\"",
    "see": [
     "song.modulate",
     "song.key",

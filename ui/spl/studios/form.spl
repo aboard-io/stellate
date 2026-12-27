@@ -10,7 +10,7 @@ let room = {
   surface: "form",
   sound: "RETRO-SOUL",
   lesson: [
-    formstep("Start", "A song starts by setting the scene. Tap INTRO.", ["INTRO"], [starts("INTRO")],
+    formstep("Start", "A song starts by setting the scene. Tap INTRO.", ["INTRO"], [first("INTRO")],
       "The intro tells you where you are: the tempo, the sound, the key. Then the song can begin."),
     formstep("A verse, then the chorus", "Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.",
       ["INTRO", "VERSE", "CHORUS"], [opens(["INTRO", "VERSE", "CHORUS"])],
@@ -22,7 +22,7 @@ let room = {
       ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS", "BRIDGE", "CHORUS"], [twice("CHORUS"), before("BRIDGE", "CHORUS")],
       "The bridge is new chords and a new feeling. After it, the last chorus sounds like coming home."),
     formstep("The end", "Tap OUTRO to finish, and hear the whole song from the top.",
-      ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS", "BRIDGE", "CHORUS", "OUTRO"], [starts("INTRO"), ends("OUTRO"), blocks(8)],
+      ["INTRO", "VERSE", "CHORUS", "VERSE", "CHORUS", "BRIDGE", "CHORUS", "OUTRO"], [first("INTRO"), ends("OUTRO"), blocks(8)],
       "Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.")
   ]
 }

@@ -49,7 +49,7 @@ A short last stretch doesn't owe anybody a repeat.
 ## Where it runs
 
 `ants.plan seed=7 preset="stores"` sets the lab's working instructions.
-`ants.keep t=5 p=0 seed=7 preset="stores"` also works by itself. The other
+`ants.keep track=5 pattern=0 seed=7 preset="stores"` also works by itself. The other
 policies are `short` and `tea`. One pure pass in `ui/os` writes the same
 ordinary notes for the room's audition, Keep and a script. The existing
 sequencer handles swing, starts, stops, repeats and export. The picture

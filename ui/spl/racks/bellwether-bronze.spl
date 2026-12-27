@@ -5,8 +5,8 @@
 # @about A gong chime: neither hand is at a whole number.
 use "complex"
 
-track.select t=1
+track.select track=1
 bellwether(rack("BELLWETHER BRONZE"), {cross: 0.72, timbre: 0.15, symmetry: 0.1, west: 0.25, west_ratio: 1.41, beat: 2.2, loose: 0.1, index: 0.32, ratio: 2.76, bite: 0.9, rest: 0.25, attack: 0.001, decay: 2.5, sustain: 0, release: 2.5, ring: 5})
 patch.value key="gain" value=-3.50
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(60, "0 . 1 . 5 7 . 8 0 . 1 . 8 7 5 .")

@@ -14,5 +14,5 @@ design.pixel name="SHOULDER" nodes=[
   ["shot", "BOX2", 390, 60, {"x": "u", "y": "v"}],
   ["out", "OUT", 510, 60, {"v": "shot"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use

@@ -5,9 +5,9 @@
 def jhala(notes)
   let out = ""
   for n in notes
-    out = out + n + "@1! c5@1? c5@1? c5@1? "
+    out = f"{out + n}@1! c5@1? c5@1? c5@1? "
   end
-  return out + "| "
+  return f"{out}| "
 end
 let alap = "c4@12 d4@4 e4@16 | -@4 g4@6 e4@6 d4@4 c4@12 | "
 let jor = "c4@4 d4@4 e4@4 g4@4 | e4@4 g4@4 a4@4 g4@4 | e4@4 g4@2 e4@2 d4@4 e4@4 | d4@4 a3@4 c4@8 | "
@@ -27,7 +27,7 @@ let example = {
   parts: [
     {name: "SITAR", sound: "Sitar, model", text: alap + jor + jhala(["c4", "d4", "e4", "g4", "e4", "g4", "a4", "g4", "a4", "g4", "e4", "g4", "e4", "d4", "d4", "c4"]) + gat},
     {name: "DRONE", sound: "Tanpura, synth", text: drone + drone + drone + drone + drone + drone + drone + drone},
-    {name: "TABLA", sound: "Tabla, model", text: "-@192 | " + full + full + "g4@4 e4@4 e4@4 d4@4 | d4@4 a4@4 a4@4 g4@4"},
+    {name: "TABLA", sound: "Tabla, model", text: f"-@192 | {full}{full}g4@4 e4@4 e4@4 d4@4 | d4@4 a4@4 a4@4 g4@4"},
   ],
   marks: [{at: 0, len: 64, says: "Alap: no beat, one note after another"}, {at: 64, len: 64, says: "Jor: a pulse, and still no drum"}, {at: 128, len: 64, says: "Jhala: the high strings struck between the notes"}, {at: 192, len: 64, says: "Gat: a composed tune, and the tabla joins"}],
   use: "The notes of the raga are shown slowly, then with a pulse, then fast. The drum has waited all this time. When it comes in, the tune has a fixed length: here sixteen beats, tintal.",

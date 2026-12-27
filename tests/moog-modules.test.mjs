@@ -22,7 +22,7 @@ const ok = (cond, what) => { assert(cond, what); ++passed; };
 // a rack made of BODY's lines from an empty machine, played on track 1; its design, graph and song
 const build = async (body, hold = 600) => {
   await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
-  const r = await A.splRun('use "cabinet"\ntrack.select t=1\nlet r = rack("T")\nstyle(r, "east")\n' + body + '\nplay(r, ' + hold + ')\n'); H.frames(1);
+  const r = await A.splRun('use "cabinet"\ntrack.select track=1\nlet r = rack("T")\nstyle(r, "east")\n' + body + '\nplay(r, ' + hold + ')\n'); H.frames(1);
   assert(r.ok, 'line ' + r.line + ': ' + r.error + '\n' + body);
   const d = M.song.micro.at(-1);
   assert(d && d.tool === 'VOICE' && !d.error && d.wave, 'a voice design that compiles: ' + (d && d.error));

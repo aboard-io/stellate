@@ -266,18 +266,16 @@ function strip(o) {
    *  handle that is moved. FAR: {key: [low, high]}, how far each can be taken, drawn as a line through the handle. No NOW: none of it */
   let ghost = null;
   e.ghost = (now, far) => {
-    if (!now) { if (ghost) for (const q of [ghost.line, ghost.far, ...ghost.dots.map(z => z[0])]) q.remove(); ghost = null; return; }
+    if (!now) { if (ghost) { ghost.pen.off(); for (const [d] of ghost.dots) d.remove(); } ghost = null; return; }
     if (!ghost) {
-      const own = dots.filter(([, q]) => far[q.x?.[0]] || far[q.y]).map(([, q]) => [h('u', { class: 'now' }), q]);
-      ghost = { line: document.createElementNS(NS, 'path'), far: document.createElementNS(NS, 'path'), dots: own };
-      ghost.line.setAttribute('class', 'now'); ghost.far.setAttribute('class', 'far'); svg.append(ghost.far, ghost.line);
+      const own = dots.filter(([, q]) => far[q.x?.[0]] || far[q.y]).map(([, q]) => [root.S88Frames.alone(h('u', { class: 'now fly' })), q]);
+      ghost = { pen: root.S88Frames.pen(svg), dots: own };
       way.append(...own.map(z => z[0]));
     }
-    const f = shares(), all = { ...f, ...now }, at = ([x, y]) => n(x * 100) + ' ' + n(100 - y * 100);
-    ghost.line.setAttribute('d', o.path(all).map((q, i) => (i ? 'L' : 'M') + at(q)).join(''));
-    for (const [d, q] of ghost.dots) { const [x, y] = q.at(all); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+    const f = shares(), all = { ...f, ...now }, at = ([x, y]) => [x * 100, 100 - y * 100];
+    for (const [d, q] of ghost.dots) d.style.transform = root.S88Frames.over(...q.at(all));
     const ways = ghost.dots.flatMap(([, q]) => [q.x?.[0], q.y].filter(k => far[k]).map(k => far[k].map(v => at(q.at({ ...f, [k]: v })))));
-    ghost.far.setAttribute('d', ways.map(([a, b]) => 'M' + a + 'L' + b).join(''));
+    ghost.pen([{ points: ways.flat(), parts: true, color: '#0b7fc4', width: 3, alpha: 0.3, cap: 'round' }, { points: o.path(all).map(at), color: '#0b7fc4', width: 1.5, alpha: 0.9 }]);
   };
   e.parts = o.parts;
   /** so many whole lines high */
