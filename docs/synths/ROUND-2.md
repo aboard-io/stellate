@@ -78,3 +78,23 @@ nothing leaves its border; every label can be read; like with like.
 
 Pictures of every face at 1440 x 900 and 390 x 844 before and after, looked at by the maker, go with each branch in docs/synths/ (under 200 KB each). When done, the last
 commit begins "ready for review". Two other models review it again, and the sounds are heard again, before the owner sees it.
+
+## The shared layout (`ui/kit/classic-lay.js`)
+
+One layout for a desk and a phone. A face says what belongs together and what its picture is; where the knobs stand follows from
+that. Taproot (`ui/kit/classics/taproot.js`) is the shortest example. To use it:
+
+- `S88ClassicLay.define(id, {...})` in place of `S88Classics.define`. The head of the file lists every field.
+- `groups`: `ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 24 }], ...]]`. A control is `[input, name, { as, ... }]`; `as` is a knob if left out,
+  or `key` (on or off, its name in it), `pick` (one of several keys), `fader`, `slider`, `wheel`, `paddle` (a `key` on a phone).
+  `names: [...]` makes a selector that shows the word it stands at.
+- `desk`: `{ w, h, draw, areas }`. An area is `[x, y, w, h, ['ladder', 'loud filter']]`: rows of groups; what is over is shared out. To be
+  shown at its own size on a 1440 x 900 screen a panel is at most 1180 x 724 with keys of its own, and 1180 x 636 without.
+- `phone`: `{ h, order }`. The picture is 380 wide and `h` high (546 is what fits above the keys), then the programs, then the groups,
+  wrapped. The page's own keys stay at the foot of the screen.
+- The picture is either `scene(G)`, that gives an `S88Scene.make({ box: G.box, least: G.Z.finger / 2, ... })`, or whatever `body(P, face, G)`,
+  `over` and `tick(box, track, face, hand, G)` draw (a canvas will do) in `G.box`. `G.phone` says which of the two it is for.
+- What is dragged is drawn with `S88Scene.bead(way)` or `tab(w, h, way)`, in the one blue; what is pressed with `S88Scene.key(w, h)`, cream.
+- `S88Scene.audition(hand)` and `S88Scene.sayer(box)` give a picture of your own the note that is heard while something is pulled in
+  silence, and the value over the finger. A picture made with `S88Scene.make` has both already.
+- If `w` and `h` at the desk change, change them in `ui/os/core/rack-whole.js` too: a case takes the face's size from there.
