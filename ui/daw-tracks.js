@@ -497,8 +497,9 @@ function parts(ppb, began, small) {
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 /** from, long: what of the song is in the picture, in px */
-/** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on */
-function paper(cv, from, long, ppb, rh, plain) {
+/** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on. under: what is drawn first, so
+ * that the lines run through it */
+function paper(cv, from, long, ppb, rh, plain, under) {
   // (nothing but the bars: one line of them, and the browser draws it as high as the row. It is the same all the way down)
   const c = g.sized(cv, long, plain ? 0.5 : rh), end = from + long;
   if (plain) cv.style.height = rh - 1 + 'px';
@@ -510,6 +511,7 @@ function paper(cv, from, long, ppb, rh, plain) {
   c.fillStyle = 'rgba(28,30,33,.035)';
   const m = window.S88Piece.metre(S()), one = ppb * m.bar / 16, beats = m.bar / m.beat;
   for (let x = (Math.max(0, Math.floor(from / one / 8 - 1)) * 8 + 4) * one; x < end; x += 8 * one) c.fillRect(Math.round(x), 0, Math.round(4 * one), rh - 1);
+  under?.(c);
   const by = ppb >= 176 ? m.bar : ppb >= 48 ? beats : one >= 8 ? 1 : 0.25;
   for (let i = Math.max(0, Math.floor(from / one * by)); i / by * one < end; ++i) {
     c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / beats) === 0 ? .07 : .04})`;
@@ -599,9 +601,10 @@ function arrange(box) {
     const own = x.head.querySelector('.pl-b:not(.lane-x)');
     if (x.head.matches('.rh')) W.S88Hold.rests(x.head, () => (own ? own.click() : g.X.menu(x.head)));
   };
-  g.X.top(wide, ppb).forEach(put);
+  const lanes = g.X.top(wide, ppb);
+  lanes.forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const pictures = [], papers = [], rows = [], seen = { from: 0, to: 0 }, room = box.clientWidth - headWide(box), more = beside(room);
+  const pictures = [], papers = [], rows = lanes.filter(x => x.draw).map(x => x.draw), seen = { from: 0, to: 0 }, room = box.clientWidth - headWide(box), more = beside(room);
   for (const cv of box.querySelectorAll('.track > canvas')) cv.width = cv.height = 0; // (those there were, before there are as many again)
   const show = at => {
     Object.assign(seen, wide <= room + 2 * more ? { from: 0, to: wide } : { from: Math.round(clamp(at - more, 0, wide - room)), to: Math.round(Math.min(wide, at + room + more)) });
@@ -683,7 +686,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

@@ -588,6 +588,20 @@ interface S88ChordsApi {
   reverse<T extends ChordLike>(chords: T[]): T[];
   rotate<T extends ChordLike>(chords: T[], d: number): T[];
   retime<T extends ChordLike>(chords: T[], f: number): T[];
+  /** the shortest a chord is, in beats */
+  LEAST: number;
+  /** a place in beats, on a quarter or a third of one */
+  beat(v: number): number;
+  /** the beat each chord begins at */
+  starts(chords: ChordLike[]): number[];
+  /** the line after chord i, the start of that chord, and the end of the next (Infinity: there is none) */
+  around(chords: ChordLike[], i: number): { from: number; line: number; to: number };
+  /** the line after chord i at another beat, all else where it is. A chord with no time left is gone. null: it can not go there */
+  moveLine<T extends ChordLike>(chords: T[], i: number, at: number): T[] | null;
+  /** chord i as two of the same that meet at a beat. null: there is no room for two */
+  splitAt<T extends ChordLike>(chords: T[], i: number, at: number): T[] | null;
+  /** without chord i. fill: the one before it goes on in its time */
+  takeOut<T extends ChordLike>(chords: T[], i: number, fill?: boolean): T[];
   /** a neo-Riemannian flip (P, L, R) of one chord, its beats and pedal kept */
   flip(ch: ChordLike, s: KeyScale, mv: string): Chord;
   /** the old one-line text ('i VI III VII', 'Dm7 Bb C'), every chord `bars` bars */

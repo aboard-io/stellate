@@ -79,20 +79,21 @@ body.pl { background: var(--pl-ground) }
 .say.newer .pl-b { background: #fff; color: #24292e }
 
 .xrow { position: relative }
-.pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) }
-.pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }
-.pl .chd.on { background: var(--c); color: #fff }
-.pl .chd-n { position: absolute; inset: 0; padding: 0; color: inherit; font: inherit; text-align: center; user-select: none; -webkit-user-select: none }
-/* (the part ends before this chord does) */
-.pl .chd.cut { border-inline-end: 3px solid #b3260a }
-/* (its way out and its edge are there when a hand is on it, and stay on the one that is chosen) */
-.pl .chd-x { position: absolute; right: 9px; top: 0; bottom: 0; width: 18px; padding: 0; display: grid; place-items: center; color: inherit; opacity: 0 }
-.chd-e { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; opacity: 0; background: linear-gradient(currentColor, currentColor) center / 2px 60% no-repeat }
-.chd:is(:hover, .on, :focus-within) :is(.chd-x, .chd-e) { opacity: .8 }
-.pl .chd-x:hover { opacity: 1; background: rgba(255, 255, 255, .3) }
-@media (pointer: coarse) { .pl .chd:not(.on) :is(.chd-x, .chd-e) { display: none } .pl .chd-x { right: 24px; width: 36px } .chd-e { width: 24px } }
+/* the chords along the song: a picture under their names, and what the hand is on (ui/daw-rows.js chordRow) */
+.xrow.chords { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.xrow.chords > canvas { position: absolute; top: 0; display: block; pointer-events: none }
+.pl .chd { position: absolute; top: 2px; bottom: 3px; min-width: 3px; min-height: 0; padding: 0 0 0 5px; border: 0; border-radius: 3px; background: none; box-shadow: none; color: color-mix(in srgb, var(--c) 45%, #000); font-size: 12px; line-height: 18px; font-weight: 600; text-align: start; overflow: hidden; white-space: nowrap; pointer-events: none }
+.pl .chd.on { color: #fff }
+.pl .chd:focus-visible { z-index: 1; outline: 2px solid var(--pl-ink); outline-offset: 0 }
+.chd-lit { position: absolute; top: 2px; bottom: 3px; border-radius: 3px; background: rgba(28,30,33,.12) }
+.chd-lit.line { background: none }
+.chd-mark { position: absolute; top: 0; bottom: 1px; width: 3px; margin-inline-start: -2px; border-radius: 2px; background: var(--pl-ink); pointer-events: none }
+.chd-grip { position: absolute; z-index: 1; top: 0; bottom: 0; width: 44px; touch-action: none }
+.chd-grip::after { content: ""; position: absolute; left: var(--at); top: 6px; bottom: 6px; width: 6px; margin-left: -3.5px; border-radius: 3px; background: var(--pl-ink); box-shadow: 0 0 0 2px #fff }
+.xrow.chords [hidden] { display: none }
+.chd-guide { z-index: 4 }
+.chd-guide::after { content: attr(data-said); position: absolute; left: 0; top: -20px; padding: 0 6px; border-radius: 3px; background: var(--pl-ink); color: #fff; font: 600 12px/18px "Avenir Next", system-ui, sans-serif; white-space: nowrap }
 .pl .trn { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: linear-gradient(90deg, #aab1b2, var(--pl-ink)); color: #fff; font-size: 12px; font-weight: 600; padding: 0 6px; text-align: end; white-space: nowrap; display: flex; justify-content: flex-end; align-items: center } .trn span { overflow: visible; } .pl .trn .out { position: absolute; right: calc(100% + 5px); color: var(--pl-ink) } .trn .out.two { white-space: normal; overflow-wrap: normal; word-break: normal; width: min-content; font-size: 12px; line-height: 1 }
-.pl .chd.many { background: #f7f8f8; border-inline-start: 0; color: var(--pl-soft); text-align: start; padding: 0 6px; white-space: pre } .pl .chd.many:hover { background: #fff; color: var(--pl-ink) }
 
 /* (what can be pressed is as wide and as high as a finger, whatever is drawn: further back into its own part) */
 .trn::after { content: ""; position: absolute; inset: -3px 0 -3px calc(-1 * var(--more, 0px)) }

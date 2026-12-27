@@ -138,10 +138,10 @@ function part(text, s, bar, out) {
       for (let i = 0; i < many; ++i) l.push({ c: { ...c }, w });
     }
     if (!l.length) continue;
-    const all = shared ? l.reduce((v, x) => v + x.w, 0) : 1, put = l.map(x => ({ ...x.c, beats: Math.round(x.w / all * bar * 4) / 4 }));
+    const all = shared ? l.reduce((v, x) => v + x.w, 0) : 1, put = l.map(x => ({ ...x.c, beats: H.beat(x.w / all * bar) }));
     if (put.some(c => c.beats < 0.25)) return ['A chord is too short to play. Use fewer chords in this bar or give it more time.', cell[0]];
-    // (thirds of a bar do not come out in sixteenths: the last one takes what is left)
-    if (shared) put[put.length - 1].beats += bar - put.reduce((v, c) => v + c.beats, 0);
+    // (fifths of a bar do not come out in quarters or thirds of a beat: the last one takes what is left)
+    if (shared) { const last = put[put.length - 1]; last.beats = Math.round((last.beats + bar - put.reduce((v, c) => v + c.beats, 0)) * 12) / 12; }
     if (shared) out.push(put); else out.push(...put.map(c => [c]));
   }
   return null;
