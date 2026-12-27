@@ -3,6 +3,7 @@
 // Copies ui/ (but the icon sheet, a tool) and writes the service worker's list of files and its version into the
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).
+import { banks } from './banks.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -47,24 +48,14 @@ export function build({ root: ROOT, out: OUT, target }) {
 `;
   if (!inApp) for (const [name, studio] of [['acid.html', 'acid'], ['machine.html', '']]) { generated.set(name, Buffer.from(moved(studio))); files.push(name); }
 
-  const romHash = crypto.createHash('sha256');
-  // Three finite differences make smooth 16-bit waveforms compressible.
-  // Work on every word, including the header, so decoding restores the exact
-  // original file without needing a WAV parser. Keep WAVs for older browsers.
-  if (!inApp) for (const name of ['samples.wav','tables.wav']) {
-    const data=fs.readFileSync(path.join(UI,name));
-    if (data.length%2) throw Error('Expected whole 16-bit words in '+name);
-    const view=new DataView(data.buffer,data.byteOffset,data.length);
-    for (let pass=0;pass<3;pass++) for (let i=data.length-2;i>=2;i-=2)
-      view.setUint16(i,view.getUint16(i,true)-view.getUint16(i-2,true),true);
-    const packed=gzipSync(data);
-    romHash.update(packed);
-    generated.set(name+'.bin',packed);
-    files.push(name+'.bin');
+  // the sound banks in parts (banks.mjs). In an app the WAVs themselves are read
+  const cut = inApp ? null : banks(f => fs.readFileSync(path.join(UI, f))), stamp = cut?.parts.stamp || '';
+  for (const [name, data] of cut?.files || []) { generated.set(name, data); files.push(name); }
+  if (cut) {
+    const model = fs.readFileSync(path.join(UI, 'model.js'), 'utf8'), mark = '/** @type {BankParts | null} */ (null); /* @ROM */';
+    if (!model.includes(mark)) throw new Error('The marker for the banks was not found in ui/model.js');
+    generated.set('model.js', Buffer.from(model.replace(mark, '/** @type {BankParts | null} */ (' + JSON.stringify(cut.parts) + ');')));
   }
-  const stamp = inApp ? '' : romHash.digest('hex').slice(0,16); // (none: the WAVs themselves are read)
-  const model = fs.readFileSync(path.join(UI,'model.js'),'utf8');
-  if (!inApp) generated.set('model.js',Buffer.from(model.replace("const romStamp = ''; /* @ROM */", "const romStamp = '"+stamp+"';")));
 
   // the pages' scripts, styles and first data in a few files (web-bundle.mjs)
   generated.set('script.html', Buffer.from(kernelPage));
@@ -98,7 +89,7 @@ export function build({ root: ROOT, out: OUT, target }) {
   if (inApp) { if (OVER) fs.rmSync(OVER, { recursive: true, force: true }); return { version }; }
   // The worker caches each chapter and the search index on first use.
   const assets = ['./', ...files.filter(f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/(gm|archive)\.|\.js\.map$|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
-  const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav(\.bin)?$/.test(f))); // (the two sound ROMs: the worker keeps the copy the engine has just fetched)
+  const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav$|^banks\//.test(f))); // (the sound banks' parts: the worker fetches each by itself, past those the page has just had)
   const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
     .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
     .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`)

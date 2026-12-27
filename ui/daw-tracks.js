@@ -466,8 +466,10 @@ function parts(ppb, began, small) {
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 /** from, long: what of the song is in the picture, in px */
 /** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on */
-function paper(cv, from, long, ppb, rh) {
-  const c = g.sized(cv, long, rh), end = from + long;
+function paper(cv, from, long, ppb, rh, plain) {
+  // (nothing but the bars: one line of them, and the browser draws it as high as the row. It is the same all the way down)
+  const c = g.sized(cv, long, plain ? 0.5 : rh), end = from + long;
+  if (plain) cv.style.height = rh - 1 + 'px';
   cv.style.left = from + 'px';
   c.translate(-from, 0);
   c.fillStyle = '#e9e7e0';
@@ -483,8 +485,8 @@ function paper(cv, from, long, ppb, rh) {
   return c;
 }
 function draw(cv, t, from, long, ppb, rh) {
-  const s = S(), tr = s.tracks[t], c = paper(cv, from, long, ppb, rh), end = from + long, col = color(t), spb = g.perBar(tr);
-  if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
+  const s = S(), tr = s.tracks[t], own = g.marks.has(t), c = paper(cv, from, long, ppb, rh, own), end = from + long, col = color(t), spb = g.perBar(tr);
+  if (own) return; // (each recording draws itself: ui/daw-marks.js)
   const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
   all.forEach((q, n) => {
     // (one clip after itself is one shape, with its name once)
@@ -538,8 +540,8 @@ const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
 const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
-/** px: what is drawn at each side of what is seen */
-const BESIDE = 600;
+/** px: what is drawn at each side of what is seen, which a phone has less memory for. There are a dozen of these pictures or more */
+const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
   const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 72 : 60, began = g.starts();
@@ -566,17 +568,18 @@ function arrange(box) {
   };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const pictures = [], papers = [], rows = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
+  const pictures = [], papers = [], rows = [], seen = { from: 0, to: 0 }, room = box.clientWidth - headWide(box), more = beside(room);
+  for (const cv of box.querySelectorAll('.track > canvas')) cv.width = cv.height = 0; // (those there were, before there are as many again)
   const show = at => {
-    Object.assign(seen, wide <= room + 2 * BESIDE ? { from: 0, to: wide } : { from: Math.round(clamp(at - BESIDE, 0, wide - room)), to: Math.round(Math.min(wide, at + room + BESIDE)) });
+    Object.assign(seen, wide <= room + 2 * more ? { from: 0, to: wide } : { from: Math.round(clamp(at - more, 0, wide - room)), to: Math.round(Math.min(wide, at + room + more)) });
     pictures.forEach((cv, t) => draw(cv, t, seen.from, seen.to - seen.from, ppb, rh));
-    papers.forEach(cv => paper(cv, seen.from, seen.to - seen.from, ppb, rh));
+    papers.forEach(cv => paper(cv, seen.from, seen.to - seen.from, ppb, rh, true));
     rows.forEach(draw => draw(seen.from, seen.to - seen.from));
   };
   const scrolled = e => {
     const el = e.currentTarget, at = el.scrollLeft;
     g.holdName(el);
-    if (at < seen.from || at + room - headWide(box) > seen.to && seen.to < wide) show(at);
+    if (at < seen.from || at + room > seen.to && seen.to < wide) show(at);
   };
   s.tracks.forEach((_, t) => {
     const row = h('div', { class: 'track', 'data-t': t }), cv = h('canvas');

@@ -122,8 +122,10 @@ interface Sample {
   name: string; group: string; vel: number; rr: number; cat: string; /** null: not read yet (M.sampleData) */ data: Float32Array | null; rate: number; root: number;
   loop: any; slices: number[] | null; user?: boolean; offset?: number; len?: number; [k: string]: any;
 }
-/** a bank's list, its WAV, and where the data in that is */
-interface BankFile { json: string; blob: Blob; at: number; bytes: number }
+/** a bank's list, how much data it has, some of that, and all of it: its WAV, and where the data in that is */
+interface BankFile { json: string; bytes: number; read(at: number, n: number): Promise<ArrayBuffer>; whole(): Promise<{ json: string; blob: Blob; at: number; bytes: number }> }
+/** how a build cut the banks (tools/targets/banks.mjs) */
+interface BankParts { stamp: string; part: number; samples: { size: number; at: number; bytes: number }; tables: { size: number; at: number; bytes: number }; pictures: number }
 /** a sample as samples.json lists it: where its audio is in samples.wav */
 interface SampleMeta { name: string; group: string; vel: number; rr: number; cat: string; rate: number; root: number; loop: any; offset: number; len: number; [k: string]: any }
 /** a wavetable set: frames of 256 points on a lattice of dims [nx, ny, nz] */
@@ -358,6 +360,7 @@ interface S88Model {
   bankIndex(file: 'samples.json'|'tables.json', base?: string): Promise<string>;
   /** samples.wav or tables.wav, as the browser keeps it */
   bank(name: 'samples' | 'tables', base?: string): Promise<BankFile>;
+  tablePicture(pcm: Int16Array, n: number, P: number): Int16Array;
   /** a sample whose frames are read when they are asked for */
   recording(meta: { len: number; [k: string]: any }, read: () => Promise<Float32Array>): Sample;
   /** its floats, read if they have to be */
