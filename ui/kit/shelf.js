@@ -85,6 +85,7 @@ const LIST = Object.fromEntries(Object.entries(LESSONS).map(([node, ids]) => [no
 /** the four parts of Learn, each as one list: what comes after a lesson (room.nextLesson) */
 const LEARN_ORDER = {};
 for (const k of TREE.find(t => t.id === 'learn').kids) if (k.within) (LEARN_ORDER['learn.' + slug(k.within)] ||= []).push(...LIST[k.id]);
+const PART_ICON = { Composition: 'studyNotes', Acoustics: 'T_PHYS', Production: 'pMix', Performance: 'pPerform' };
 /** the part of Learn a subject is in: 'learn.composition' */
 const part = node => { const k = NODES.get(node); return k && k.within ? 'learn.' + slug(k.within) : ''; };
 const FOLDER = { sound: 'hearing', acoustics: 'instruments', production: 'mix' };
@@ -201,6 +202,6 @@ function take(catalog) {
   shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (score.get(a.at.head) || 0) - (score.get(b.at.head) || 0) || rank(a) - rank(b) || a.n - b.n);
   return true;
 }
-root.S88Shelf = { TREE, LEARN_ORDER, part, has: id => NODES.has(id), place, rank, icon, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
+root.S88Shelf = { TREE, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), place, rank, icon, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
 if (typeof module !== 'undefined') module.exports = root.S88Shelf;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -881,6 +881,7 @@ function seek(address) {
   if (to) {
     // (this is the Song view, from wherever one comes: the map has an address of its own)
     if (to.song && mapped()) shell('classic');
+    if (small() && !finder.shut) finder.close(); // (on a phone the library lies over it)
     if (to.row) g.X.show(to.row, true);
     const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
     if (part != null) to.k = part;

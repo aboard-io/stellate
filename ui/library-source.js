@@ -263,7 +263,7 @@ function shelves(options, msg) {
         ...Array.from(group(pages, e => e.src.sectionId), ([key, items]) => family(id, key, items[0].src.section, items))], all.length, f.icon);
     };
     const one = f => isBook(f) ? bound(f) : made(f);
-    return parts.flatMap(name => { const list = taught.filter(f => (f.within || f.id) === name); return list[0].within ? within(base + '/@learn.' + name.toLowerCase(), folders.title(name), list.map(one)) : list.map(one); });
+    return parts.flatMap(name => { const list = taught.filter(f => (f.within || f.id) === name); return list[0].within ? within(base + '/@learn.' + name.toLowerCase(), folders.title(name), list.map(one), list[0].sign) : list.map(one); });
   };
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));
