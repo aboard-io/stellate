@@ -135,13 +135,15 @@ function build(el, host) {
     const f = file.files[0]; file.value = ''; if (!f) return;
     try { const url = await up.S88DawVideo.shrink(f); if (!gone) page.run('source', { thing: { kind: 'PHOTO', photo: url, name: f.name.replace(/\.[^.]*$/, '').slice(0, 28) } }); } catch { host.toast(msg('video-that-is-not-a-picture')); }
   } });
+  /** a picture's name, as the library says it where a script has only its id */
+  const named = t => (t.name === t[OF[t.kind]] && stock.find(x => x.id === t.kind + ':' + t.name)?.label) || t.name;
   /** the tiles of a shelf. pick(kind, id): what is done with one */
-  const shelfOf = (kind, now, pick) => h('div', { class: 'vis-tiles', 'data-scroll': kind }, things()[kind]().map(x => tile(kind + ':' + x.id, x.name, kind === 'DRAWN' ? null : () => ({ ...X().source({ kind, [OF[kind]]: x.id, ...(x.thing || {}) }) }), x.go ? null : now(x.id), x.go || (() => pick(kind, x.id)), 'curve')));
+  const shelfOf = (kind, now, pick) => h('div', { class: 'vis-tiles', 'data-scroll': kind }, things()[kind]().map(x => tile(kind + ':' + x.id, x.name, kind === 'DRAWN' ? null : () => ({ ...X().source({ kind, [OF[kind]]: x.id, ...(x.thing || {}) }) }), x.go ? null : now(x.id), x.go || (() => pick(kind, x.id, x.name)), 'curve')));
   const source = () => {
     const l = SHELVES.filter(([k]) => k !== 'SCENE' || things().SCENE().length), t = st.thing;
     const card = [h('div', { class: 'vis-row' }, h('select', { class: 'pl-pick', 'aria-label': msg('visual-picture'), 'data-k': 'shelf', onchange: e => { shelf = e.target.value; panel(); } }, l.map(([k, m]) => h('option', { value: k, selected: k === shelf }, msg(m)))),
       shelf === 'PHOTO' && h('button', { type: 'button', class: 'pl-b', 'data-k': 'own', onclick: () => file.click() }, msg('visual-photo-own'))),
-      shelfOf(shelf, id => t.kind === shelf && t[OF[shelf]] === id, (kind, of) => page.run('source', { kind, of }))];
+      shelfOf(shelf, id => t.kind === shelf && t[OF[shelf]] === id, (kind, of, name) => page.run('source', { thing: { kind, [OF[kind]]: of, name } }))];
     const own = t.kind === shelf || shelf === 'DRAWN' ? [t.kind === 'MOVING' && setting('palette', msg('visual-colours')), ...X().own(t).map(([k]) => setting(k, root.S88LabStore.get(ID).setting(st, k).name))].filter(Boolean) : [];
     return [...card, own.length > 0 && h('div', { class: 'vis-sets' }, own)];
   };
@@ -149,7 +151,7 @@ function build(el, host) {
   // ================================================================== what is done to it
   const strip = f => {
     const n = open, pickOne = b => P.menu(b, [{ label: msg('visual-second-same'), on: !f.with, go: () => page.run('strip', { step: n }) }, ...SHELVES.filter(([k]) => k !== 'DRAWN').map(([k, m]) => { const l = things()[k](); return l.length > 0 && { label: msg(m), sub: true, go: () => P.menu(b, [{ head: msg(m) }, ...l.map(x => ({ label: x.name, on: f.with?.kind === k && f.with[OF[k]] === x.id, go: () => page.run('strip', { step: n, kind: k, of: x.id }) }))], { label: msg(m) }) }; })], { label: msg('visual-second') });
-    const b = h('button', { type: 'button', class: 'pl-b', 'data-k': 'second', 'aria-haspopup': 'menu', onclick: () => pickOne(b) }, f.with ? f.with.name : msg('visual-second-same')); return h('div', { class: 'fld' }, h('b', null, msg('visual-second')), b);
+    const b = h('button', { type: 'button', class: 'pl-b', 'data-k': 'second', 'aria-haspopup': 'menu', onclick: () => pickOne(b) }, f.with ? named(f.with) : msg('visual-second-same')); return h('div', { class: 'fld' }, h('b', null, msg('visual-second')), b);
   };
   const pens = f => h('div', { class: 'vis-row' }, P.choice(msg('visual-tools'), TOOLS.map(([, m], i) => [i, msg(m)]), tool, i => { tool = i; panel(); }), f.marks?.length > 0 && h('button', { type: 'button', class: 'pl-b', 'data-k': 'unmark', 'aria-label': msg('visual-unmark'), title: msg('visual-unmark'), onclick: () => page.run('unmark', { step: open }) }, P.icon('undo', 16)));
   const step = (f, i, l) => {
@@ -186,7 +188,7 @@ function build(el, host) {
     const key = document.activeElement?.dataset?.k, held = flow.contains(document.activeElement) && key, stood = held ? document.activeElement.getBoundingClientRect().top : 0, rolled = new Map([...flow.querySelectorAll('[data-scroll]')].map(e => [e.dataset.scroll, e.scrollTop]));
     kept.clear(); const l = st.thing.fx, first = !open;
     const a = h('button', { type: 'button', class: 'pl-b', 'data-k': 'add', 'aria-haspopup': 'menu', disabled: l.length >= X().MOST, onclick: () => add(a) }, P.icon('plus', 16), msg('visual-add-step'));
-    flow.replaceChildren(h('section', { class: 'vis-card', 'aria-label': msg('visual-picture') }, h('header', null, h('button', { type: 'button', class: 'vis-name', 'data-k': 'step0', 'aria-expanded': String(first), onclick: () => { open = first ? -1 : 0; line = null; panel(); } }, P.icon(first ? 'up' : 'down', 12), h('b', null, st.thing.name))), first && h('div', { class: 'vis-in' }, source())),
+    flow.replaceChildren(h('section', { class: 'vis-card', 'aria-label': msg('visual-picture') }, h('header', null, h('button', { type: 'button', class: 'vis-name', 'data-k': 'step0', 'aria-expanded': String(first), onclick: () => { open = first ? -1 : 0; line = null; panel(); } }, P.icon(first ? 'up' : 'down', 12), h('b', null, named(st.thing)))), first && h('div', { class: 'vis-in' }, source())),
       ...l.map(step), a, h('section', { class: 'vis-card', 'aria-label': msg('visual-put') }, h('div', { class: 'vis-in' }, video())));
     for (const e of flow.querySelectorAll('[data-scroll]')) e.scrollTop = rolled.get(e.dataset.scroll) || 0;
     const same = held && flow.querySelector(`[data-k="${root.CSS.escape(key)}"]`);
@@ -195,7 +197,7 @@ function build(el, host) {
     view.classList.toggle('held', !!hold()); view.classList.toggle('draws', !!hold()?.draws);
     tell(); player(); const { fx, moves, ...pic } = st.thing, now = JSON.stringify(pic); if (now !== pictured) { if (pictured) small.redo(looks); pictured = now; }
   }
-  panel(); root.S88VideoPictures.things().then(l => { stock = l; if (!gone && !open) panel(); });
+  panel(); root.S88VideoPictures.things().then(l => { stock = l; if (!gone) panel(); });
   frame = root.requestAnimationFrame(tick);
   const close = () => { if (gone) return; gone = true; root.cancelAnimationFrame(frame); up.removeEventListener('video-picture', came); small.stop(); page.stop(); P.closeMenu(); };
   root.addEventListener('pagehide', close, { once: true });

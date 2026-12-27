@@ -22,6 +22,8 @@ try {
   let s = await st(p); assert.equal(s.thing.fx[1].marks.length, 1); assert(s.thing.fx[1].marks[0].x.length > 4); await p.evaluate(() => window.S88Doc.undo()); assert(!(await st(p)).thing.fx[1].marks);
   // the middle of a moving picture is dragged
   await press(p, 'step0'); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x + r.width * .8, r.y + r.height * .3, { steps: 4 }); await p.mouse.up(); s = await st(p); assert(Math.abs(s.thing.px - 80) < 3 && Math.abs(s.thing.py - 30) < 3, JSON.stringify(s.thing));
+  // many photos: each tile keeps its height, and one becomes the picture
+  await p.locator('[data-k=shelf]').selectOption('PHOTO'); const photo = p.locator('.vis-side .vis-tile').first(); assert((await photo.boundingBox()).height > 60, 'the tiles are squashed'); await photo.click(); assert.equal((await st(p)).thing.kind, 'PHOTO'); assert.equal((await st(p)).thing.fx.length, 2, 'the steps stay');
   // still, nothing is drawn; a change draws; playing draws
   await p.waitForTimeout(3000); await count(p); await p.waitForTimeout(700); assert.equal(await count(p), 0, 'drawn while nothing changed');
   await press(p, 'play'); await p.waitForTimeout(700); assert(await count(p) > 3); await press(p, 'play');
