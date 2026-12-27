@@ -31,6 +31,13 @@ try {
     const was = await song();
     if (!small) assert.match(await tempo(), /124 BPM 4\/4/);
     assert.equal(await key('record').isDisabled(), true, 'nothing is recorded into a lesson');
+    // (nor is the volume of the song behind it moved from here)
+    if (small) assert.equal(await key('master').isDisabled(), true, 'the master is not to be opened');
+    else {
+      assert.equal(await key('bar-master').getAttribute('aria-disabled'), 'true', 'the master is off');
+      await key('bar-master').click({ force: true, position: { x: 9, y: 9 } });
+      assert.equal(await song(), was, 'and a press does not move it');
+    }
 
     // Play in the bar plays the lesson, and the lesson's own button says so
     await key('play').click();

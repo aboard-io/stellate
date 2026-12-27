@@ -116,10 +116,12 @@ E.tempoTo = (s, bpm, cell = 0) => {
 // are no loops and no chains; notes go to notes and drums to drums.
 /** the track whose instrument track t plays, -1 its own: as the engine reads it (Model.cpp, linkTracks)
  * @param {Song} s @param {number} t */
-E.playsInto = (s, t) => { const to = s.tracks[t]?.playsInto ?? -1; return to >= 0 && !E.whyNotInto(s, t, to, true) ? to : -1; };
+E.playsInto = (s, t) => { const to = s.tracks[t]?.playsInto ?? -1; return to >= 0 && inLimits(s, to) && !E.whyNotInto(s, t, to, true) ? to : -1; };
+// (a track past the most that the song may have is silent, and nothing can play on it: trackOpen in SongLimits.h)
+const inLimits = (/** @type {Song} */ s, /** @type {number} */ t) => !((s.limits?.tracks || 0) > 0) || t < /** @type {any} */ (s.limits).tracks;
 /** the tracks that play into track t @param {Song} s @param {number} t @returns {number[]} */
 E.handsOf = (s, t) => s.tracks.map((_, k) => k).filter(k => k !== t && E.playsInto(s, k) === t);
-/** why track t cannot play into track to, '' when it can (set: it already does, so what plays into t is not asked)
+/** why track t cannot play into track to, '' when it can (set: it is written so already, so only what never can be is asked)
  * @param {Song} s @param {number} t @param {number} to @param {boolean} [set] */
 E.whyNotInto = (s, t, to, set) => {
   const a = s.tracks[t], b = s.tracks[to];
@@ -128,7 +130,11 @@ E.whyNotInto = (s, t, to, set) => {
   if (a.mode === 4 || b.mode === 4) return 'An AUDIO track has no instrument to share';
   if ((a.mode === 3) !== (b.mode === 3)) return 'Notes play into notes, and drums into drums';
   if ((b.playsInto ?? -1) >= 0) return b.name + ' plays into another track itself';
-  if (!set) { const k = s.tracks.findIndex((x, i) => i !== t && x.playsInto === t); if (k >= 0) return s.tracks[k].name + ' plays into ' + a.name; }
+  if (set) return '';
+  if (!inLimits(s, to)) return b.name + ' is past the number of tracks this song may have';
+  // (its take was made without these notes. What played on it before is in the take)
+  if (b.freeze && a.playsInto !== to) return b.name + ' is frozen. Unfreeze it first';
+  const k = s.tracks.findIndex((x, i) => i !== t && x.playsInto === t); if (k >= 0) return s.tracks[k].name + ' plays into ' + a.name;
   return '';
 };
 /** track t plays track to's instrument, or its own (-1) @param {Song} s @param {number} t @param {number} to @returns {Op[]} */

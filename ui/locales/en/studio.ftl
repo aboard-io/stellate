@@ -5533,6 +5533,8 @@ print-frozen = Frozen
 print-stale = Frozen · Out of date
 print-bounce = Bounce in place
 print-part = Bounce this part in place
+# Why a track that plays another's instrument cannot be frozen or bounced.
+print-plays-into = { $name } plays { $to } and has no sound of its own. Freeze or bounce { $to } instead.
 # A track of the song.
 print-wait = Rendering track…
 print-done = Audio added beside the muted track.
@@ -7021,3 +7023,9 @@ midi-own = Own instrument
 midi-from = MIDI from
 midi-from-of = { $name } receives MIDI from { $who }
 midi-open = Open { $name }
+# Why a line of automation cannot be put on a track that plays another's instrument.
+midi-lane-why = { $name } plays { $to }, so a line here would move nothing. Draw it on { $to }.
+midi-lane-idle = Moves nothing while the track plays { $to }
+# What Mute and Solo do on a track whose instrument others play too. $who: the names of those others.
+midi-mute-about = Only the notes of this track go quiet. { $who } can still be heard.
+midi-solo-about = Only the notes of this track are heard. { $who } will need Solo too.

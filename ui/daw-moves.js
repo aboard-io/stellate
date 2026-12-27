@@ -32,9 +32,11 @@ function lanes(t) {
   }
   if (laneCache.has(t)) return laneCache.get(t);
   const p = S().tracks[t].patch || {};
+  // (a track that plays another's instrument: its lines move nothing meanwhile, and its own waves are not made)
+  const midi = g.TR.midiInto(t) >= 0;
   const out = g.X.own(t).map(l => ({ kind: 'line', l,
-    name: g.X.sayLane(l), off: l.on === 0 || l.on === false }));
-  if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); laneCache.set(t, out); return out; }
+    name: g.X.sayLane(l), off: midi || l.on === 0 || l.on === false }));
+  if (!midi && S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); laneCache.set(t, out); return out; }
 const noise = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }, STEP = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
 /** a wave at a place in its cycles, -1 to 1: the engine's shapes (Synth.cpp, lfoValue). What is random there is random here too, not the same */
 function shape(l, c) { const n = Math.floor(c), p = c - n, st = l.steps || []; let y;
@@ -154,13 +156,14 @@ function grown(root) {
   let made = '', made0 = null, waves = [], lines = [], it = null, H = 100;
   const sized = (c, w, ht) => { const d = Math.min(3, devicePixelRatio || 1); if (c.width !== Math.round(w * d) || c.height !== Math.round(ht * d)) { c.width = Math.round(w * d); c.height = Math.round(ht * d); c.style.width = w + 'px'; c.style.height = ht + 'px'; } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, ht); return x; };
   function build(U, full) { const HEAD = headW(), t = it.t, list = lanes(t), c = it.c, W = g.bars() * U, key = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null, keep = body.scrollTop; waves = []; lines = []; made0 = U; el.setAttribute('aria-label', msg('moves-movement', { value: it.of })); el.style.setProperty('--c', c); el.style.setProperty('--head', HEAD - 8 + 'px'); top.style.width = HEAD - 8 + 'px'; el.classList.toggle('small', HEAD < 200);
-    top.replaceChildren(h('b', null, it.of), h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), msg('moves-line')), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), msg('moves-wave'))));
+    const into = g.TR.midiInto(t);
+    top.replaceChildren(h('b', null, it.of), into < 0 && h('div', { class: 'mvadd' }, h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => g.X.laneMenu(e.currentTarget, t) }, icon('plus', 13), msg('moves-line')), S().tracks[t].mode < 3 && h('button', { type: 'button', class: 'pl-b', 'aria-haspopup': 'menu', onclick: e => addWave(e.currentTarget, t) }, icon('plus', 13), msg('moves-wave'))));
     const also = others(t);
     H = clamp(Math.floor((full - (also.length ? 128 : 74)) / Math.max(1, list.length)) - 8, 118, 230);
     body.replaceChildren(also.length ? h('div', { class: 'mvall' }, also) : '', ...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
       if (q.kind === 'line') { const r = g.X.laneRow(q.l, W, H), slide = h('div', { class: 'mvslide' }, r.row); lines.push(slide); row.append(slide, h('div', { class: 'mvhead' }, r.head, h('button', { type: 'button', class: 'pl-b mvshape', style: { 'align-self': 'flex-start', 'margin-left': '4px' }, 'data-k': 'shape' + q.l.id, 'aria-haspopup': 'menu', onclick: e => shapes(e.currentTarget, q.l) }, msg('moves-shape'), icon('down', 12)), q === list[0] && h('small', null, msg('moves-press-to-add-a-point-drag')))); }
       else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-options-for-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15))), hands(t, q.i))); }
-      return row; }), list.length || also.length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })));
+      return row; }), list.length || also.length ? '' : h('p', { class: 'mvnone' }, into >= 0 ? msg('midi-lane-why', { name: it.of, to: nice(S().tracks[into].name) }) : msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })));
     body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
   let rest = 0, rested = false;
   /** the lines made for the width that they have come to, if no hand is on one */
