@@ -67,6 +67,10 @@ constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.0f, { { 1, 420.f, 2.5f, .7f }, { 2, 5500.f, -4.3f, .7f }, { 0, 884.f, .4f, .9f }, { 0, 2201.f, 1.7f, 1.1f } } },
     { 3, 2.3f, { { 1, 900.f, -3.f, .7f }, { 2, 9000.f, -4.f, .7f }, { 0, 2600.f, 4.f, 1.f } } } };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
+// The pipe answers to how fast the air's flow changes, not to the flow. So on a breath that goes on nothing may change from one sample
+// to the next: a tongue at full speed at once, its chiff there at once, or the new key's own numbers (jg most of all, how far the jet
+// swings) taken up at once each put a step in the pipe, a click at the start of the note. All of them get up to speed in LID seconds
+constexpr double LID = .0008;
 
 struct Flue {
     double size = 1; int K = 1, sub = 0, N = 1; float o0 = 0, o1 = 0; // (Family.h)
@@ -77,9 +81,11 @@ struct Flue {
     float tauOff = 0; uint32_t played = 0, notes = 0, seed = 1; // (OneBreath.h; the engine's count of notes, and this breath's)
     float tap = 0, tapK = 0;                                  // (a finger dropped on a hole and off again: how far it lengthens the pipe)
     float tongue = 0, tau = 0, tauT = 0, tauK = 0, stopR = 0; // (Bore.h tongueGesture's)
+    float lid = 0, puffed = 0, move = 0, kLid = 1;           // (where the tongue is, the chiff it lets out, and how fast the fingers go: none sets off at full speed)
     // targets a block, followed a sample
     float uT = 0, u = 0, offT = 0, off = 0, nzT = 0, nz = 0, flT = 0, fl = 0, vibT = 0, vib = 0, kCtl = 0.01f, kLen = 0.01f;
     double dT = 64, jT = 16, j = 16;
+    float jgT = 1, kvT = .3f, mixT = .4f, gainT = 1, jkT = 1; // (the key's own swing, eddies, far end, loudness and what the jet follows: with the pipe's length, as the fingers move)
     AirJet pipe;
     float mixE = 0.4f, nj = 0, nd = 0, bore = 0, gust = 0, swell = 0, swellK = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
@@ -118,7 +124,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
     S.eS = clip(o.env.s / 100, 0, 1);
     S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
-    S.kCtl = rate(0.007); S.kLen = rate(0.004); S.kWan = rate(0.12); S.kVib = rate(0.25);
+    S.kCtl = rate(0.007); S.kLen = rate(0.004); S.kLid = rate(LID); S.kWan = rate(0.12); S.kVib = rate(0.25);
     S.dcR = float(s88m::exp(-2 * PI * 12 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt)));
     const bool wasHeld = S.held;
     S.held = c.held;
@@ -133,8 +139,8 @@ void control(Mem m, const Ctl& c, bool first) {
     const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
-    S.pipe.jg = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.pipe.kv = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
-    S.mixE = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
+    S.jgT = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.kvT = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
+    S.mixT = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
     const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", flute ? fitted::at(flute->air, fx) : own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
     // ---- the player
     const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
@@ -160,7 +166,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.dT = S.pipe.tune(hz, cents, H.fc * fFC / child, H.radius * child, sr);
     if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, (double(H.bend * S.pulse) - cents) / 1200), 28, 1, sr);
     // ---- the jet: its travel a share of the period (DAMP: shorter or longer), what it still follows
-    S.pipe.follow(fFJ * hz, sr);
+    { const float was = S.pipe.jk; S.pipe.follow(fFJ * hz, sr); S.jkT = S.pipe.jk; if (!first) S.pipe.jk = was; }
     const double jd = fTJ * T * s88m::pow(2.0, (clip(o.damp / 100, 0, 1) - 0.5) * 0.8);
     S.jT = jd < 2 ? 2 : jd > 480 ? 480 : jd;
     S.air.bandpass(std::min(1.5 * hz, 6000.), 0.5, 1, sr);
@@ -168,13 +174,13 @@ void control(Mem m, const Ctl& c, bool first) {
     // (the eddies are the jet's own size and no smaller: above that their noise falls away)
     S.small.lowpass(std::min(FITP("nlp", row == 2 ? 2500 : 6000), .4 * sr), 0.6, sr);
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
-    S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", own(&Kin::even, fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
+    S.gainT = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", own(&Kin::even, fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
     if (first) {
-        S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
+        S.pipe.d = S.dT; S.j = S.jT; S.pipe.jg = S.jgT; S.pipe.kv = S.kvT; S.mixE = S.mixT; S.gain = S.gainT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG; S.seed = c.gesture();
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
         S.ease = float((kin ? kin->rise : flute ? fitted::at(flute->rise, fx) : 1) * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
-        S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
+        S.tau = S.tauT = S.lid = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));
         S.chiff = float(fCh) * TG * (0.4f + 0.6f * vel);
@@ -195,6 +201,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.chiffK = float(s88m::exp(-1 / (std::min(0.02, 8 * size / hz) * rt)));
         if (how->finger && c.note == S.note) { S.tap = .05f + .01f * u.toss(4); S.tapK = rate(.012); }
     }
+    if (c.note != S.note) S.move = 0;
     if (first || light || c.note != S.note) S.tn = 0;
     S.note = c.note;
 }
@@ -213,9 +220,12 @@ float core(Flue& S, float* b, float pm) {
     S.env = snap0(S.env);
     S.u += (S.uT - S.u) * k; S.off += (S.offT - S.off) * k; S.nz += (S.nzT - S.nz) * k; S.fl += (S.flT - S.fl) * k; S.vib += (S.vibT - S.vib) * k;
     S.tap = snap0(S.tap - S.tap * S.tapK);
-    S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) * double(1 + S.tap) - S.pipe.d) * double(S.kLen); S.j += (S.jT - S.j) * double(S.kLen);
+    S.move += (S.kLen - S.move) * S.kLid;
+    S.pipe.d += (S.dT * (1 - double(5.776e-4f * S.bend * S.pulse)) * double(1 + S.tap) - S.pipe.d) * double(S.move); S.j += (S.jT - S.j) * double(S.move);
+    S.pipe.jg += (S.jgT - S.pipe.jg) * S.move; S.pipe.kv += (S.kvT - S.pipe.kv) * S.move; S.mixE += (S.mixT - S.mixE) * S.move; S.gain += (S.gainT - S.gain) * S.move; S.pipe.jk += (S.jkT - S.pipe.jk) * S.move;
     tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
+    S.lid += (S.tau - S.lid) * S.kLid;
     // ---- the breath: its pulse (after a moment), its small wander, the tongue
     S.vibEnv += ((S.held && S.t > double(S.vibWait) ? 1.f : 0.f) - S.vibEnv) * S.kVib;
     S.vPh += S.vHz * dt; if (S.vPh >= 1) S.vPh -= 1;
@@ -223,7 +233,7 @@ float core(Flue& S, float* b, float pm) {
     const float pulse = S.pulse;
     const float white = S.rng.bi();
     S.wander += (white - S.wander) * S.kWan;
-    float u = S.u * S.env * (1 - S.tau) * (1 + 0.12f * pulse + 1.2f * S.wander) + pm * 0.1f;
+    float u = S.u * S.env * (1 - S.lid) * (1 + 0.12f * pulse + 1.2f * S.wander) + pm * 0.1f;
     if (S.fl > 0.001f) { S.fPh += 24 * dt; if (S.fPh >= 1) S.fPh -= 1; const float r = 0.5f + 0.5f * s88m::cos(2 * float(PI) * S.fPh); u *= 1 - 0.85f * S.fl * r * r; }
     if (u < 0) u = 0;
     const float eddy = S.small.run(S.air.run(white));
@@ -232,7 +242,8 @@ float core(Flue& S, float* b, float pm) {
     const float push = ur > 0.02f ? S.xi * (ur - 1) : -S.xi;
     double jd = S.j * double(1 - clip(push, -0.6f, 0.6f));
     jd = jd < 2 ? 2 : jd > 500 ? 500 : jd;
-    const float burst = S.chiff * S.env;
+    S.puffed += (S.chiff - S.puffed) * S.kLid;
+    const float burst = S.puffed * S.env;
     S.chiff *= S.chiffK;
     float hiss, wash = 0;
     if (S.bore > 0) {
