@@ -2380,7 +2380,7 @@ void Studio::statusInto(std::string& o, bool withTape) const {
     o += ",\"voice\":"; num(std::round(s.speechVoice * 100) / 100);
     o += "},\"resample\":"; num(s.resample);
     o += ",\"samplesVersion\":"; num(samplesVer);
-    o += ",\"songFormat\":"; num(songVer);
+    o += ",\"songVersion\":"; num(songVer);
     o += ",\"restored\":"; num(restoredVer);
     o += ",\"params\":[";
     { // (nearly always as they were: then so is their text)

@@ -138,7 +138,7 @@ function drag(box, at) {
 function draw(box, id = null) {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box); } finally { U.bus = was; } }
   const of = shownOf(), chosen = U.t;
-  if (of.t == null) return lay(box, of.list, null);
+  if (of.t == null) return lay(box, U.bus ? of.list : [...of.list, ...W.S88DawRecord.cards(g)], null);
   // (everything here is made for the chosen track: that is the other one while it is made)
   try { U.t = of.t; lay(box, [...cards(), ...W.S88DawRecord.cards(g)], of.first); } finally { U.t = chosen; }
 }

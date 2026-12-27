@@ -59,6 +59,13 @@ test('saved and opened: the same buses and the same sound; sixteen of them, and 
   while (M.song.buses.length < 16) assert(C.exec('bus.add', {})); assert.equal(C.exec('bus.add', {}), false); assert.deepEqual([...S.validate(M.song)], []);
 });
 const F = new URL('fixtures/v5/', import.meta.url);
+test('a note that is recorded is told to the page, and is in the song it asks for', async () => {
+  const s = await song(q => { q.tracks[0].patterns[0].notes = []; }), e = await engine(s), was = e.status().songVersion;
+  assert.equal(typeof was, 'number'); // (ui/bridge.js asks for the song when this changes)
+  e.call('transport', { mode: 'PATTERN', rec: true }); e.call('play'); e.play(0.3); e.call('liveNoteOn', 0, 60, 100); e.play(0.3); e.call('liveNoteOff', 0, 60); e.play(0.3); e.status();
+  assert.notEqual(e.status().songVersion, was);
+  const got = e.call('getSong'); assert.deepEqual((typeof got === 'string' ? JSON.parse(got) : got).tracks[0].patterns[0].notes.map(n => n.n), [60]);
+});
 test('a song of version 4 is opened as the engine opens it', { skip: !existsSync(F) }, () => {
   const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x, list = readdirSync(F).filter(f => f.endsWith('.v4.json')); assert(list.length >= 4);
   for (const f of list) assert.deepEqual(sorted(S.migrateRaw(JSON.parse(readFileSync(new URL(f, F), 'utf8')))), sorted(JSON.parse(readFileSync(new URL(f.replace('.v4.', '.v5.'), F), 'utf8'))), f);

@@ -84,6 +84,7 @@
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 3px; margin-inline-end: 6px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 30px; padding: 0 12px !important; font-size: 14px; color: var(--pl-soft) }
+.pl .mxtop .mxab button { min-width: var(--tap) } .pl .mxtop > .pl-q { min-width: var(--tap) }
 .pl .dktools .mxab { padding: 0 } .pl .dktools .mxab button { min-height: 30px; min-width: 30px; padding: 0 9px; font-size: 14px }
 .pl .dktools .mxsw[aria-pressed=true] { background: rgba(28,30,33,.1); color: var(--pl-ink) }
 .pl .dockhead .pl-q { width: 30px; min-width: 30px; min-height: 30px; padding: 0 !important }
