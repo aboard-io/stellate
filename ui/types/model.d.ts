@@ -300,6 +300,8 @@ interface S88Model {
   delayRecipe(x: any): any;
   verbTypes: string[];
   verbRecipe(x: any): any;
+  modRecipe(x: any): any;
+  modTypes: string[];
   delayRecipes<T extends { tracks?: any[]; buses?: any[] }>(song: T): T;
   labReplaces(name: string): boolean;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;

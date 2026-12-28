@@ -1158,6 +1158,14 @@
         "layout"
       ]
     },
+    "labs/modlab": {
+      "uses": [
+        "frame"
+      ],
+      "exports": [
+        "layout"
+      ]
+    },
     "labs/movement": {
       "uses": [],
       "exports": [
