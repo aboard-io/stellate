@@ -291,14 +291,14 @@ function notes(body, k0 = U.k, t0 = U.t) {
   heads.append(...rows.map(n => drum ? h('div', { class: 'nerow' + (n === U.pad ? ' on' : '') }, h('button', { type: 'button', class: 'nen', 'data-k': 'row' + n, 'aria-pressed': String(n === U.pad), title: msg('notes-hear-it-and-choose-its-row'), onpointerdown: () => { M.start(); run('drum.pad', { pad: n, tap: true }); }, onclick: e => { if (!e.detail) run('drum.pad', { pad: n, tap: true }); U.pad = n; paint(); } }, icon(window.S88DrumIcons.of(tr.kit[n]), 18), h('span', null, names[n])), h('button', { type: 'button', class: 'nem', 'data-k': 'rowmenu' + n, 'aria-label': msg('notes-fill-shift-or-clear', { value: names[n] }), onclick: e => { U.pad = n; rowMenu(e.currentTarget, n); } }, icon('more', 14)))
     : (() => { const ws = inScale(n), ml = ws ? { label: ws.name.replace(/ half-flat$|^half-flat /, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ ?flat ?/, '\u266d').replace(/ sharp$/, '\u266f') + (ws.off ? ' ' + (ws.off > 0 ? '+' : '\u2212') + Math.abs(ws.off) : '') + ws.way, offset: ws.off, title: msg('notes-scale-key', { name: ws.name, note: noteTxt(n), way: ws.way === '\u2191' ? 'up' : ws.way ? 'down' : 'no', rest: ws.rest ? 'yes' : 'no' }) } : sc ? null : microOf(n), lbl = ml ? ml.label : noteTxt(n), isBlack = !ml && BLACK.includes(n % 12), show = !!ml || n % 12 === 0 || (fold && !isBlack); return h('button', { type: 'button', tabindex: -1, class: 'nekey' + (isBlack ? ' bl' : '') + (ml ? ' micro' : '') + (ml && ml.offset ? ' off' : '') + (ws && ws.rest ? ' rest' : ''), title: ml ? ml.title : undefined, 'aria-label': ml ? ml.title : noteTxt(n), onpointerdown: () => sung ? sung.hear(n) : heard(t, n) }, show ? lbl : !isBlack && h('span', { class: 'nx' }, lbl)); })()));
 
-  // ---- under a finger, a bin and the menu's dots stand beside what is chosen. (With a pointer there are the keys and the right button)
+  // ---- under a finger, a bin and the menu's dots stand beside what is chosen, once it is touched. (With a pointer there are the keys and the right button)
   const pin = sung || !matchMedia('(pointer: coarse)').matches ? null : h('div', { class: 'nepin', hidden: true }, h('button', { type: 'button', 'data-k': 'ne:bin', 'aria-label': msg('notes-remove'), onclick: () => { run('sel.delete'); paint(); } }, icon('bin', 20)),
     h('button', { type: 'button', 'data-k': 'ne:dots', 'aria-label': msg('notes-more-for-note'), onclick: e => { const r = e.currentTarget.getBoundingClientRect(), i = sel()[0], q = pat().notes[i]; if (q) menuOf?.(ctx, { x: r.left, y: r.bottom }, { note: i, s: at(q), n: q.n }); } }, icon('more', 20)));
   if (pin) roll.querySelector('.nei').append(pin);
   function pinned() {
     if (!pin) return;
     const l = sel().map(i => pat().notes[i]).filter(q => q && rowOf(q.n) >= 0);
-    pin.hidden = !l.length || !!off || !!step?.on || !!hands?.busy;
+    pin.hidden = !l.length || !!off || !!step?.on || !!hands?.busy || !!hands?.born;
     if (pin.hidden) return;
     const wd = 96, ht = 48, room = roll.clientHeight - TOP - FOOT, a = Math.min(...l.map(q => x(at(q)))), b = Math.max(...l.map(q => x(at(q) + wide(q)))), rowsOf = l.map(q => y(q.n)), t0 = Math.min(...rowsOf), t1 = Math.max(...rowsOf) + RH;
     // (over it, or under it where there is no room; and always in what is seen)

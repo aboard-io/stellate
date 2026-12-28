@@ -310,6 +310,7 @@ function beginner() {
   }
   /** the ring is round the part of this that can be seen: a box that scrolls, and the edge of the page, cut the rest off */
   const ringed = async q => {
+    if (PHONE && q === '[data-k=different]') q += ', [data-k=length]'; // (the menu it is in)
     const want = page.locator(q), near = () => want.evaluateAll(all => {
       const ring = document.querySelector('.tring').getBoundingClientRect(), sides = ['left', 'top', 'right', 'bottom'];
       return ring.width > 0 && all.some(el => {
