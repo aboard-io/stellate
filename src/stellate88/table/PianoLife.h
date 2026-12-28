@@ -107,7 +107,7 @@ if (each > 1.2f && World::some(n + uint32_t(k) * 17u) < 0.35f * each * much) unh
     void stands(const World& w, Body& b) const {
         const Bodies& e = *w.bodies;
         for (int i = 0; i < Wear::LEGS; ++i) b.wear.leg[i] = e.off(w.self, forms::piano::LEG0 + i) ? 255 : uint8_t(e.tired(w.self, forms::piano::LEG0 + i) * 255);
-        if (!e.hangs(w.self)) { b.hang = {}; b.wear.lean = 0; return; }
+        if (!e.hangs(w.self) || e.flying(w.self)) { b.hang = {}; b.wear.lean = 0; return; }
         const Pose at = e.stood(w, w.self);
         const Vec x = along(at.turn, { 1, 0, 0 }), y = along(at.turn, { 0, 1, 0 });
         b.hang = { at.at.z, x.z, y.z };

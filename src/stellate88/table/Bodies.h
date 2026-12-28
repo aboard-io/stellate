@@ -27,6 +27,9 @@ inline Vec along(Turn q, Vec v) { const Vec u { q.x, q.y, q.z }, t = cross(u, v)
 inline Turn after(Turn a, Turn b) { return { a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z }; } // (b first, then a)
 inline Turn about(Vec axis, float angle) { const float s = s88m::sin(angle * 0.5f); return { axis.x * s, axis.y * s, axis.z * s, s88m::cos(angle * 0.5f) }; } // (axis: of length 1)
 struct Pose { Vec at; Turn turn; };
+inline Turn inverse(Turn t) { return { -t.x, -t.y, -t.z, t.w }; }
+inline Vec point(Pose p, Vec x) { return p.at + along(p.turn, x); }
+inline Pose carried(Pose p, Pose q) { return { point(p, q.at), after(p.turn, q.turn) }; }
 
 struct Part { Solid solid; Of of; };
 struct Bolt { Vec at; float force, moment; };                 // what a form hangs from: screws, a plate, a hinge (no moment). What it stands, dyn and dyn cm
@@ -59,6 +62,7 @@ struct Moving {
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
     uint32_t parts = ~0u;                                     // which of its form's parts are there
     bool piece = false;                                       // it broke off, and goes about
+    bool launched = false, joined = false;
     bool whole = false;                                       // it is the thing itself, that has lost what it stood on
     float frail = 1;                                          // so much sooner than its stuff says does it break
     Head head;
@@ -110,10 +114,17 @@ public:
     void gather(int slot);                                    // all that are its own
     const Moving& of(int body) const { static const Moving nobody; return body >= 0 && body < MOST_BODIES ? now->body[body] : nobody; }
     bool there(int body) const { return body >= 0 && body < MOST_BODIES && now->body[body].on; }
-    void lead(int body, Pose to) { if (!there(body) || !fine(to.at) || !fine(to.turn)) return; Lead& q = now->lead[body]; q.to = to; q.on = true; } // LED: where it is at this step. Told in every step in which it moves
+    void lead(int body, Pose to) { if (!there(body) || of(body).joined || !fine(to.at) || !fine(to.turn)) return; Lead& q = now->lead[body]; q.to = to; q.on = true; } // LED: where it is at this step. Told in every step in which it moves
     void sends(int body, Vec v, Vec spin);                    // from now on
     void sends(const Strike& s, Vec v);                       // from that blow on, whatever the blow itself had made of it
     void push(int body, Vec impulse, Vec at, Vec turns = {}); // turns: and a twist, of its own
+    struct Foot { int on = -1; Vec at; float load = 0, slope = 0; };
+    const Foot& foot(int slot) const { return now->foot[slot]; }
+    uint32_t movingSlots() const { return now->airborne; }
+    void wings(uint32_t slots, float width, float depth);
+    void launch(World& w, int slot, Pose from, Vec speed, Vec spin, float late);
+    bool waiting(int slot) const { return slot >= 0 && (now->hidden >> slot & 1); }
+    bool flying(int slot) const { return slot >= 0 && of(now->hung[slot]).launched; }
     void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
     int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
@@ -169,7 +180,7 @@ public:
     void bare(const World& w);
     void seam(double round) { now->next -= round; for (int i = 0; i < now->waits; ++i) now->wait[i].time -= round; } // (a round was so many seconds long, and time counts from nothing again)
     // nothing is there, and nothing is broken: then the time is all there is to keep of it
-    bool empty() const { return !now->many && !now->waits && !now->hurt; }
+    bool empty() const { return !now->many && !now->waits && !now->hurt && !now->hidden; }
     double clock() const { return now->next; }
     void clock(double next) { now->next = next; }
     bool full() const;                                        // it had to go into the last of its memory: everything on it has to be put there anew (Tabletop.cpp, mends)
@@ -180,6 +191,7 @@ public:
     unsigned char* album() const;                             // room for some of those, `pages` bytes
     size_t pages() const;
     size_t room() const;                                      // how much of its memory was ever used, for the tests
+    float joules(int body) const;                            // motion and height above the floor
     double energy(int body) const;                            // how much there is in how it goes and turns, erg, for the tests
     int ticks = 0;                                            // steps taken since it was made, for the tests
 
@@ -202,6 +214,9 @@ private:
         double next = 0;                                      // when the next step of the engine's begins, seconds since the round did
         bool moving = false, used = false, hurt = false;      // used: something was put there since it was bare. hurt: and something is broken, or was
         uint64_t off[24] = {};                                // the solids that each thing has lost
+        uint32_t hidden = 0, airborne = 0;
+        Foot foot[24];
+        float creep[24] = {};
         int hung[24]; Now() { std::fill_n(hung, 24, -1); }                                         // the body that is the thing itself, -1 while it stands
         struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[MOST_WOUNDS]; // (body -1: one that is where it belongs, whatever its number is)
     };
@@ -226,7 +241,7 @@ private:
     int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail); // (room() has said yes)
     void sheds(int slot, uint64_t solids, float grams);       // what stands or hangs there has lost those of its solids
     int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float& energy, float how);
-    void hang(const World& w, int slot, Pose at);
+    void hang(const World& w, int slot, Pose at, const Vec* speed = nullptr, Vec spin = {}, float late = 0);
     float stays(const World& w, int slot);
 };
 

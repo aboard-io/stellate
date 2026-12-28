@@ -329,7 +329,9 @@ public:
             const float z = x * gain, a = std::fabs(z);
             *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
-        const std::array<float, STEP> air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
+        auto air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
+        if (w.bodies->flying(w.self))
+            for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
         float reply[STEP] = {}; near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) wood.settle();

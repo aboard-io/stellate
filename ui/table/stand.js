@@ -368,6 +368,9 @@ function make(room, T) {
   /** where things are: slot -> { x, y, turn } */
   const thing = slot => state.things.find(t => t.slot === slot);
   const kindOf = t => T.kind(t.kind);
+  const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] === -2);
+  const waiting = slot => state.flings?.some(q => q[1] === 100 + slot && q[2] != null);
+  const standing = slot => !waiting(slot) && !carried(slot);
   /** a place on a thing as a place in the room: [x, height, y] */
   const out = (t, p) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [t.x + p[0] * c - p[2] * s, p[1], t.y + p[0] * s + p[2] * c]; };
   /** and the other way about */
@@ -502,7 +505,7 @@ function make(room, T) {
         return mask;
       },
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
-        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] !== -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
         return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
       },
       stroke(falls) {
@@ -520,11 +523,15 @@ function make(room, T) {
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
   const G = {
     key: '', optics: null,
-    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t), z = T.sizeOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+    all: () => (!state ? [] : [...state.things.filter(t => !waiting(t.slot) || carried(t.slot)).map(t => {
+      const k = kindOf(t), z = T.sizeOf(t), row = carried(t.slot);
+      if (row) return { id: 'g' + t.slot, x: row[3], y: row[4], r: Math.max(...z) / 2,
+        h: Math.max(0, row[5]) + k.size[2], loud: loud(t.slot) };
+      return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {
-      if (!state) return { floor: [], near: [] }; const floor = [], close = new Set(), all = bodies(), whose = b => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
+      if (!state) return { floor: [], near: [] }; const floor = [], close = new Set(), all = bodies().filter(b => b.id[0] !== 'g' || standing(+b.id.slice(1))), whose = b => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
       const one = (f, b, up = 0) => { const [p, q, , o] = f.p, l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l ? (q[0] - p[0]) / l : 1, l ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
       const lifts = b => { const t = b.id[0] === 'g' && thing(+b.id.slice(1)), l = t && lookOf(t.kind).lift; return l && gave[t.slot] ? Math.max(0, l(gave[t.slot])) : 0; };
       for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); } }
@@ -537,12 +544,19 @@ function make(room, T) {
       const lift = state.cloth ? 0.16 : 0;
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       for (const t of state.things) {
-        const k = kindOf(t); const g = given(t, step); if (small(t.x, t.y, Math.max(...T.sizeOf(t)) * 0.6, k.size[2] / 2)) continue;
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
+        const row = carried(t.slot);
+        if (!row && waiting(t.slot)) continue;
+        const k = kindOf(t), g = given(t, step);
+        if (!row && small(t.x, t.y, Math.max(...T.sizeOf(t)) * 0.6, k.size[2] / 2)) continue;
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot };
+        P.M = row ? mul(at(row[3] - X, lift + row[5], row[4] - Z), lies(...row.slice(6, 10))) : frame(t, X, Z, lift);
+        if (row && (row[10] || row[11] || row[12])) waits = true;
+        gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
       if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - heard, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
       state.strings.forEach((q, i) => {
+        if (!standing(q[0]) || !standing(q[2])) return;
         const a = thing(q[0]), b = thing(q[2]); let c;
         if (q[5]) { const wa = wheel(a), wb = wheel(b); c = cord('b' + q.slice(0, 4), beltLine(out(a, wa), wa[3], out(b, wb), wb[3]), 0.3); }
         else { const id = 's' + q.slice(0, 4); c = cord(id, laidLine(id, 'g' + q[0], 'g' + q[2], endAt(q[0], 'out', q[1]), endAt(q[2], 'in', q[3]), [a.x, a.y], [b.x, b.y]), 0.36); }
@@ -564,7 +578,7 @@ function make(room, T) {
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
-      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r, parts = -1] of now.bodies) if (slot >= 0) {
+      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r, parts = -1] of now.bodies) if (slot >= 0 && form !== -2) {
         const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */ const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
         const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };

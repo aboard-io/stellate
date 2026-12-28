@@ -55,7 +55,7 @@ struct Spec {
     uint64_t rest = 0;               // all of the text but those, as one number: is it only they that are other ones
     std::vector<std::pair<double, Vec>> walk[2]; // where each microphone is carried, and when it is there
     float pourX = 0, pourY = 0, grams = 0;
-    float level = 1, cloth = 0, bars = 4;
+    float level = 1, knocks = 1, cloth = 0, bars = 4;
     int key = 0; uint32_t scale = 0xAB5;
     uint32_t seed = 1;
     uint32_t serial = 0;             // (each one read is another)
@@ -68,7 +68,7 @@ struct Report {
     int things = 0;
     float told[MOST_THINGS][MOST_TOLD] = {}, loud[MOST_THINGS] = {}, wind[MOST_THINGS][2] = {};
     float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
-    float body[MOST_BODIES][15] = {}; // the bodies that things are made of (Bodies.h): number (-1 none), slot, which of its forms (-1 a ball), x, y, z, which way it lies (x, y, z, w), how fast it goes (x, y, z), r
+    float body[MOST_BODIES][15] = {}; // the bodies that things are made of (Bodies.h): number (-1 none), slot, which of its forms (-1 a ball, -2 a launched slot with support + 1 and joules at 13 and 14), x, y, z, which way it lies (x, y, z, w), how fast it goes (x, y, z), r
     float thump = 0, out = 0;
     double pos16 = 0;
     int whose = -1, many = 0;        // the first thing that has more to tell, and that (Thing::more)

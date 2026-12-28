@@ -215,6 +215,10 @@ public:
             b.how = vel;
             blow(w, vel, 0.95f - 0.85f * soft, q.met.along, force, q.when, heard);
         } else {
+            if (w.me().moving) {
+                harm(0.3f * q.joules(), 1 - soft);
+                blow(w, 0.5f, 0.35f, 0.9f, std::min(1.f, q.pushes() / 200000), q.when, heard);
+            }
             ++b.blows; b.rung = 0.35f;
             for (int i = 0; i < many; ++i) b.coin[i].way = std::max(b.coin[i].way, 60.f);
             if (heard) shell.hit(1.5f * Rung::force(q.grams, q.speed, 900), 0.5f, soft, q.when, b.blows * 7919u + w.seed);

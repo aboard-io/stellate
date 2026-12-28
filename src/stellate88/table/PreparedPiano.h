@@ -281,6 +281,25 @@ public:
         return true;
     }
 
+    // The high surface of the case solids stands for the string bed.
+    // Keep the song's preparations first. A broad patch takes energy out
+    // like felt. At its edge the string can lift clear and buzz.
+    int resting(const World& w, prepared::Laid* list, int n) const {
+        if (!w.bodies->movingSlots() || lid(w) == 0) return n;
+        const Pose pose = w.bodies->stood(w, w.self);
+        for (int slot = 0; slot < w.things && n < MOST_LAID; ++slot) {
+            const auto& foot = w.bodies->foot(slot);
+            if (foot.on != w.self) continue;
+            const Vec p = along(inverse(pose.turn), foot.at - pose.at);
+            if (p.z < 88 || p.z > 94 || !inside(p.x, p.y, 8)) continue;
+            const Place on = stringAt(p.x, p.y, 1.6f);
+            if (on.part != STRING) continue;
+            const float at = std::round(on.along * 40) / 40;
+            list[n++] = { prepared::FELT, float(on.key), at };
+            if (n < MOST_LAID) list[n++] = { prepared::COIN, float(std::min(TOP, on.key + 3)), at };
+        }
+        return n;
+    }
     void step(World& w) override {
         lids(w);
         b.wet *= 1 - w.dt / 20;
@@ -288,7 +307,7 @@ public:
         prepared::Laid list[MOST_LAID];
         const Put& p = w.me();
         const bool mine = w.chosen == w.self; // (the track's notes and pedals are its own)
-        if (!w.silent) { for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at }; s.lay(list, p.laid); }
+        if (!w.silent) { for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at }; s.lay(list, resting(w, list, p.laid)); }
         for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
         life.step(w, b.life, s);
         if (life.fell > 0) { blow.falls_(b.life.blows * 7919u, life.fell); life.fell = 0; }
@@ -326,6 +345,9 @@ public:
         fingers[f] = how > 0 ? note : -1;
     }
 
+    void borne(World& w, float how) override {
+        if (!w.silent) { s.shake(how); s.thump(0.45f * how); }
+    }
     void knocked(World& w, float how) override { if (!w.silent && how > 0.02f) s.shake(how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams / 40); }
 
@@ -467,7 +489,7 @@ public:
     }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
-        float hears[STEP], loud = w.dial(D::LOUD);
+        float hears[STEP];
         for (int i = 0; i < n; ++i) hears[i] = 0.5f * (in.l[0][i] + in.r[0][i]);
         { // (it comes in through the lid as the piano's own sound goes out)
             float air[STEP] = {};
@@ -480,9 +502,18 @@ public:
             }
         }
         float *l = out.l[0], *r = out.r[0];
+        // A lid torn off in flight can change the path on any sample.
+        // Keep the plate, lid and case on one clock through the crash.
+        if (w.bodies->flying(w.self)) {
+            for (int i = 0; i < n; ++i)
+                sound(w, l + i, r + i, hears + i, w.into + i, 1);
+        } else sound(w, l, r, hears, w.into, n);
+    }
+    void sound(World& w, float* l, float* r, const float* hears, int into, int n) {
+        const float loud = w.dial(D::LOUD);
         for (int from = 0; from < n;) {
             int to = n;
-            for (Due& q : due) if (q.at >= 0) { if (q.at <= w.into + from) { const Due now_ = q; q.at = -1; lands(now_); } else to = std::min(to, q.at - w.into); }
+            for (Due& q : due) if (q.at >= 0) { if (q.at <= into + from) { const Due now_ = q; q.at = -1; lands(now_); } else to = std::min(to, q.at - into); }
             s.play(l + from, r + from, to - from, hears + from);
             from = to;
         }

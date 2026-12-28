@@ -19,8 +19,9 @@ inline b3HullData* roundHull() {
     for (int i = 0; i < 16; ++i) for (int k = 0; k < 2; ++k) ring[i * 2 + k] = { s88m::cos(float(i) * 0.39269908f), s88m::sin(float(i) * 0.39269908f), k ? 0.5f : -0.5f };
     return b3CreateHull(ring, 32, 32);
 }
-inline b3ShapeId shapeOf(b3BodyId to, const b3ShapeDef& d, const Solid& s, float out, const b3HullData* round) {
-    const b3Transform x = lies(s, out);
+inline b3ShapeId shapeOf(b3BodyId to, const b3ShapeDef& d, const Solid& s, float out, const b3HullData* round, const b3Transform* mount = nullptr) {
+    b3Transform x = lies(s, out);
+    if (mount) x = b3MulTransforms(*mount, x);
     if (s.shape == Solid::BOX) { const b3BoxHull h = b3MakeTransformedBoxHull(std::max(0.05f, s.half.x), std::max(0.05f, s.half.y), std::max(0.05f, s.half.z), x); return b3CreateHullShape(to, &d, &h.base); }
     if (s.shape == Solid::CYLINDER) return b3CreateTransformedHullShape(to, &d, round, x, { std::max(0.05f, s.radius), std::max(0.05f, s.radius), std::max(0.1f, 2 * s.half.z) });
     if (s.shape == Solid::SPHERE) { const b3Sphere h { x.p, s.radius }; return b3CreateSphereShape(to, &d, &h); }

@@ -238,7 +238,9 @@ public:
             const float z = (sum + 0.09f * wood.tick(std::min(STEP - 1, w.into + i)) + cracks[0][i]) * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
-        const std::array<float, STEP> air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
+        auto air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
+        if (w.bodies->flying(w.self))
+            for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
         float reply[STEP] = {}; near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) wood.settle();

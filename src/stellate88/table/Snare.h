@@ -331,6 +331,13 @@ public:
     void hit(World& w, const Blow& q) {
         const auto at = w.me().local(q.met.on ? q.met.at : q.at); const float r = std::sqrt(at.x * at.x + at.y * at.y) / WIDE, force = Rung::force(q.grams, q.speed, 300), soft = Rung::softOf(q.with);
         const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || q.way.z < -0.7f;
+        if (w.me().moving && !top) {
+            // A hoop driven out of round slackens its nearest lug.
+            int lug = 0;
+            for (int i = 1; i < LUGS; ++i) if (length(at - rod(i)) < length(at - rod(lug))) lug = i;
+            b.lug[lug] = std::max(-12.f, b.lug[lug] - 0.08f * q.joules());
+            blow(w, 0.55f, 0.45f, 0.9f, std::min(1.f, force), q.when, 0.8f, 1, heard);
+        }
         // (beside the drum there is only its stand. On the hoop it is both)
         if (r > 1.15f) { ++b.blows; if (heard) shell.hit(0.3f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed); return; }
         if (top && r > 0.97f && heard) shell.hit(0.8f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed);

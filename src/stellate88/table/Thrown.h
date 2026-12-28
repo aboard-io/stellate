@@ -9,6 +9,7 @@ namespace s88 {
 namespace tabletop {
 namespace thrown {
 
+constexpr int SLOT = 100;
 enum What { BRICK, BALL, COIN, MALLET, AXE, WHATS };
 
 inline const Part brick[] = { { { Solid::BOX, 0, 0, -3.25f, 21.5f, 10.2f, 6.5f }, Of::BRICK } };
@@ -22,6 +23,11 @@ inline const Form LIST[WHATS] = { { "brick", brick, 1 }, { "ball", ball, 1 }, { 
 inline constexpr float GRAMS[WHATS] = { 2300, 58, 9, 430, 1720 };
 inline constexpr float SPRINGS[WHATS] = { 0.08f, 0.78f, 0.45f, 0.3f, 0.12f }; // (clay crumbles where it lands, and an axe bites)
 struct Hits { float sharp; int with; };                       // as an instrument hears it (Blow)
+inline Hits surface(Of of) {
+    const Stuff s = made(of);
+    return { std::clamp(s.hard / (s.hard + 120), 0.08f, 0.8f),
+             s.stiff < 1 ? tabletop::RUBBER : s.stiff < 40 ? WOOD : s.stiff < 150 ? tabletop::BRASS : STEEL };
+}
 inline Hits hits(int what, int part) {
     switch (what) {
     case BRICK: return { 0.45f, tabletop::BRASS };

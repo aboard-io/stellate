@@ -130,6 +130,7 @@ public:
     virtual void step(World&) {}
 
     // ---- the five questions (thing.spl says them in words)
+    virtual void borne(World& w, float how) { knocked(w, how); } // through something lying on it
     virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it
     virtual Vec blows(World&, Vec) const { return {}; } // the wind it makes at a place, cm a second. A pure look
     virtual void wetted(World&, float) {}            // grams of water

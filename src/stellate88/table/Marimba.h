@@ -241,6 +241,15 @@ public:
         // (what it met, as it was found on its way (face): or what lies under it, where whoever hits did not look)
         int bar = q.met.which, part = q.met.part; float roof;
         if (part < 0) part = q.way.z < -0.7f || at.z > 70 ? beneath(at, 1e4f, missing(w.me()), bar, roof) : int(FRAME);
+        if (w.me().moving && part != BAR) {
+            const uint64_t gone = missing(w.me());
+            for (int i = 0; i < BARS; ++i) if (!(gone >> i & 1)) {
+                const float share = 1 / (1 + std::fabs(at.x - lies(i).x) / 8);
+                shaken(w, i, q.joules() * share / BARS);
+                if (share > 0.55f) strike(w, i, 0.26f * force * share, 0.4f, 0.6f, q.when);
+            }
+            part = FRAME;
+        }
         if (part < 0) return true; // (through a gap)
         const uint32_t n = ++b.blows;
         const bool heard = !w.unheard(int(q.when));

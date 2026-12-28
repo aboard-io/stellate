@@ -271,9 +271,9 @@ C.defs('tabletop', [
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, again: true, length: 16, notes: Array.from({ length: 8 }, (_, i) => [i * 2, 48 + Math.floor(r() * 24), 1.5, 90]).flat() }; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = cutting(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
   // ---- thrown (the engine says where it goes and what is heard of it: ui/table/throw.js. Once it lies still the song keeps where)
-  act('throw', { what: 'str', slot: 'int|str?', to: 'list?', from: 'list?', way: 'list?', one: 'int?', lies: 'list?' }, () => null, { noGen: true, opts: () => T.THROWS.map((/** @type {string} */ w) => ({ label: msg('tabletop-throws-' + w), value: w })),
+  act('throw', { what: 'str', slot: 'int|str?', to: 'list?', from: 'list?', way: 'list?', spin: 'list?', when: 'num?', one: 'int?', lies: 'list?' }, () => null, { noGen: true, opts: () => T.THROWS.map((/** @type {string} */ w) => ({ label: msg('tabletop-throws-' + w), value: w })),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
-      const d = doing(c, 'throw', a), Throw = /** @type {any} */ (window).S88TableThrow, song = M.song; if (!d.next) return null; if (a.lies) return [O.set(['tracks', d.t, 'host', 'state'], d.next)];
+      const d = doing(c, 'throw', a), Throw = /** @type {any} */ (window).S88TableThrow, song = M.song; if (!d.next) return null; if (a.lies || a.what.startsWith('slot:')) return [O.set(['tracks', d.t, 'host', 'state'], d.next)];
       const i = /** @type {any} */ (M).hosts?.partOf?.(d.t, 0) ?? -1; if (i < 0 || !M.call) throw new Error(msg('tabletop-why-no-throw'));
       const spot = (/** @type {any} */ q, /** @type {number} */ n) => Array.isArray(q) && q.length >= n && q.every(Number.isFinite) ? q : null, s = read(c.s, d.t), slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
       const way = spot(a.from, 3) && spot(a.way, 3) ? { from: a.from, way: a.way } : Throw.aim(T, s, { what: a.what, slot, to: spot(a.to, 2) });

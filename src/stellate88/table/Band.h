@@ -125,7 +125,7 @@ public:
     bool still(int i) const { return reach[i] == 0; } // nothing comes to it that anybody would hear
     // what thing i hears (World::heard, as every thing that listens by itself: so no ring of them grows), put into where sound is led to it
     void ears(World& w, int i, float* l, float* r, int n) const {
-        const auto sum = w.heard(w.source(i), GIVES);
+        const auto sum = w.heard(w.source(i), GIVES, true);
         for (int x = 0; x < n; ++x) { const float v = sum[x] * listens[i], y = v / (1 + std::fabs(v) / FULL); l[x] += y; r[x] += y; }
     }
     // what thing j has just said (Air has it by now): how loud it was, for the next step
