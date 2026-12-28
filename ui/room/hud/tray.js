@@ -145,16 +145,44 @@ function bestTurn(kindDef) {
 
 /**
  * Fit a 3D miniature's exact perspective-projected bounding box after `bestTurn(k)`
- * and `tilt` strictly inside its Sample drawer recess with >= 6% margin on all 4 sides
- * and feet strictly ABOVE the engraved ivory nameplate.
+ * and `tilt` strictly inside its Sample drawer recess with >= 6% margin on all 4 sides,
+ * feet strictly ABOVE the engraved ivory nameplate, and front depth strictly BEHIND
+ * the `faceTex` quad (`z = 0.46`) so nothing ever pokes over tabs or nameplates.
  */
 function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const sx = Math.max(4, kindDef?.size?.[0] || 24);
   const sy = Math.max(4, kindDef?.size?.[1] || 24);
   const sz = Math.max(4, kindDef?.size?.[2] || 24);
+  const kindId = kindDef?.repKind || kindDef?.id || '';
   const yaw = bestTurn(kindDef);
   const tilt = 0.24;
-  const mz = -1.35;
+  const mz = -1.45;
+  const maxFrontZ = 0.28; // Strictly behind faceTex at z = 0.46 (tabs + ivory nameplates)
+
+  let minX = -sx * 0.5, maxX = sx * 0.5;
+  let minY = 0, maxY = sz;
+  let minZ = -sy * 0.5, maxZ = sy * 0.5;
+  // Piano rests with its lid open on the long prop (rising to ~193 cm, well above closed size[2]=101).
+  if (kindId === 'piano') maxY = Math.max(maxY, 196);
+  const look = root.S88TableStand?.LOOKS?.[kindId];
+  if (look?.hull) {
+    try {
+      const T = root.S88Tabletop;
+      const k = T?.kind?.(kindId) || kindDef;
+      const pts = look.hull(id => {
+        const d = k && T?.dial ? T.dial(k, id) : null;
+        return d ? d.rest : 0;
+      });
+      for (const [px, py, pz] of pts || []) {
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+        if (pz < minZ) minZ = pz;
+        if (pz > maxZ) maxZ = pz;
+      }
+    } catch { /* fallback to size box */ }
+  }
 
   const tagH = 22;
   const nameplateTop = cell.y + cell.h - tagH - 3;
@@ -174,11 +202,11 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
 
   const cy = Math.cos(yaw), sya = Math.sin(yaw);
   const ct = Math.cos(tilt), st = Math.sin(tilt);
-  // Pre-rotate the 8 corners of [-sx/2..sx/2] x [0..sz] x [-sy/2..sy/2] by turn(yaw) then roll(tilt).
+  // Pre-rotate the 8 corners of the true 3D hull box by turn(yaw) then roll(tilt).
   const corners = [];
-  for (const hx of [-sx * 0.5, sx * 0.5]) {
-    for (const hy of [0, sz]) {
-      for (const hz of [-sy * 0.5, sy * 0.5]) {
+  for (const hx of [minX, maxX]) {
+    for (const hy of [minY, maxY]) {
+      for (const hz of [minZ, maxZ]) {
         const x1 = hx * cy - hz * sya;
         const y1 = hy;
         const z1 = hx * sya + hz * cy;
@@ -189,13 +217,15 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
       }
     }
   }
-  let minX2 = Infinity, maxX2 = -Infinity, minY2 = Infinity, maxY2 = -Infinity;
-  for (const [x2, y2] of corners) {
+  let minX2 = Infinity, maxX2 = -Infinity, minY2 = Infinity, maxY2 = -Infinity, maxZ2 = -Infinity;
+  for (const [x2, y2, z2] of corners) {
     if (x2 < minX2) minX2 = x2;
     if (x2 > maxX2) maxX2 = x2;
     if (y2 < minY2) minY2 = y2;
     if (y2 > maxY2) maxY2 = y2;
+    if (z2 > maxZ2) maxZ2 = z2;
   }
+  const maxScZ = maxZ2 > 1e-3 ? (maxFrontZ - mz) / maxZ2 : Infinity;
 
   const projectBounds = (mx, my, sc) => {
     let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
@@ -214,16 +244,16 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
     return { minU, maxU, minV, maxV };
   };
 
-  let sc = Math.min((targetW * scale) / Math.max(1, maxX2 - minX2), (targetH * scale) / Math.max(1, maxY2 - minY2)) * 0.90;
+  let sc = Math.min(maxScZ, (targetW * scale) / Math.max(1, maxX2 - minX2), (targetH * scale) / Math.max(1, maxY2 - minY2)) * 0.90;
   let mx = ((safeX0 + safeX1) * 0.5 - lay.w * 0.5) * scale;
   let my = (lay.h * 0.5 - safeY1) * scale - minY2 * sc;
 
-  for (let pass = 0; pass < 5; ++pass) {
+  for (let pass = 0; pass < 6; ++pass) {
     const b = projectBounds(mx, my, sc);
     const curW = Math.max(1e-3, b.maxU - b.minU);
     const curH = Math.max(1e-3, b.maxV - b.minV);
     const k = Math.min(targetW / curW, targetH / curH);
-    sc *= k;
+    sc = Math.min(maxScZ, sc * k);
     const b2 = projectBounds(mx, my, sc);
     const errU = ((safeX0 + safeX1) * 0.5) - ((b2.minU + b2.maxU) * 0.5);
     const errV = safeY1 - b2.maxV;
@@ -234,6 +264,7 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const projected = projectBounds(mx, my, sc);
   return {
     mx, my, mz, sc, yaw, tilt,
+    maxFrontZ: mz + maxZ2 * sc,
     projected,
     recess: { rx0, rx1, ry0, ry1, rw, rh },
     nameplateTop,
@@ -413,6 +444,24 @@ function roomControls(tableState, extras = {}) {
       shown: soundOn ? 'ON' : 'OFF', command: 'room.menu',
     },
   ];
+  // Players' nerves (`room.nerves` when that command exists) beside Frailty (`frailty` when state has it)
+  const Ccmd = extras.C || root.S88C;
+  if (Ccmd?.get?.('room.nerves')) {
+    const nv = clamp(Number(tableState?.nerves ?? 50), 0, 100);
+    out.push({
+      id: 'nerves', name: 'Nerves', type: 'slide',
+      value: nv, def: 50, min: 0, max: 100,
+      shown: Math.round(nv) + '%', command: 'room.nerves',
+    });
+  }
+  if (tableState && tableState.frailty != null) {
+    const fv = clamp(Number(tableState.frailty), 0, 100);
+    out.push({
+      id: 'frailty', name: 'Frailty', type: 'slide',
+      value: fv, def: 50, min: 0, max: 100,
+      shown: Math.round(fv) + '%', command: Ccmd?.get?.('room.frailty') ? 'room.frailty' : 'room.size',
+    });
+  }
   if (tableState?.gestures?.length) {
     out.push({ id: 'forget', name: 'Forget moves', type: 'action', shown: '', command: 'room.forget' });
   }
@@ -707,7 +756,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
   // ---- Walls & air: Acoustic console (walls, room size presets, air, light, mics, cloth, bars, from, gestures, sounds)
   if (section === 'room') {
     const Choice = root.S88HudChoice;
-    const ctrls = roomControls(extras.tableState, extras);
+    const ctrls = roomControls(extras.tableState, { ...extras, C });
     const bodyTop = headH + pad;
     const innerW = w - pad * 2;
     const cols = phone && !landscapePhone ? 1 : 2;

@@ -587,6 +587,7 @@ function make(room, T, units = () => []) {
       for (let ti = 0; ti < state.things.length; ++ti) {
         const t = state.things[ti], row = carried(t.slot);
         if (!row && waiting(t.slot)) continue;
+        if (room.isHidden?.('g' + t.slot)) continue;
         const k = kindOf(t), g = given(t, step), z = T.sizeOf(t);
         if (!row && small(t.x, t.y, Math.max(...z) * 0.6, z[2] / 2)) continue;
         if (!LOOKS[t.kind] && root.S88RoomParts?.load) {
@@ -632,6 +633,7 @@ function make(room, T, units = () => []) {
       if (draft && thing(draft.from)) { const a = thing(draft.from), c = cord('draft', cordLine(endAt(draft.from, 'out', draft.end), draft.to, [a.x, a.y], null), 0.4); list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), 26, [0.5, 0.3, 0.12], 0.7, null, CORDS]); }
       const mid = state.things.length ? [state.things.reduce((s, t) => s + t.x, 0) / state.things.length, state.things.reduce((s, t) => s + t.y, 0) / state.things.length] : [0, 0];
       for (const i of state.mics.keys()) {
+        if (room.isHidden?.('m' + i)) continue;
         const m = grip ? state.mics[i] : T.carried(state, i, now?.pos);
         const [x, y, z] = m;
         if (small(x, y, 12, z / 2)) continue; const a = Math.atan2(mid[1] - y, mid[0] - x), B = frame(m, X, Z, lift);

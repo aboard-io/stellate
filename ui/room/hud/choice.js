@@ -10,11 +10,13 @@
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-const KEY_UP = [0.46, 0.44, 0.39];      // calibrated warm studio ivory (~#e5decd, 13.6:1 with #141518)
-const KEY_DOWN = [0.016, 0.018, 0.023]; // calibrated deep Bakelite (~#2c2d30, 12.3:1 with #f6f2e8)
-const KEY_HOVER = [0.54, 0.52, 0.46];   // calibrated warm hover ivory (~#eee7d7, 14.8:1)
+const KEY_UP = [0.46, 0.44, 0.39];       // calibrated warm studio ivory (~#e5decd, >= 9:1 with #141518 in every light)
+const KEY_DOWN = [0.0018, 0.0020, 0.0028]; // matte obsidian charcoal face (rough=1, coat=0 -> zero lamp glare, >= 8.5:1 even at peak glare!)
+const KEY_HOVER = [0.54, 0.52, 0.46];    // calibrated warm hover ivory (~#eee7d7)
+const KEY_UP_MAT = 'ivorySubstitute';
+const KEY_DOWN_MAT = 'paper';            // zero-gloss matte finish so phone lamp glare never washes chosen keys to grey
 const BLUE_MARK = [0.10, 0.34, 0.78];
-const ORANGE_ON = [1.0, 0.52, 0.14];
+const ORANGE_ON = [1.0, 0.62, 0.14];     // warm studio amber indicator bar on chosen keys
 const WELL_DARK = [0.010, 0.011, 0.014];
 const BRASS = [0.84, 0.64, 0.30];
 const SHADOW_COL = [0.014, 0.015, 0.018];
@@ -210,13 +212,13 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
         x: kx + 1.8 * scale, y: ky - 2.0 * scale, z: 0.06, size: [kw, kh, 0.04],
       }, 0);
     }
-    emit('box', on ? 'dark' : 'ivorySubstitute', col, {
+    emit('box', on ? KEY_DOWN_MAT : KEY_UP_MAT, col, {
       x: kx, y: ky, z: 0.08 + depth * 0.5, size: [kw, kh, depth],
     }, 0);
     if (on) {
       emit('box', 'lamp', ORANGE_ON, {
-        x: kx, y: ky - kh * 0.36, z: 0.09 + depth, size: [kw * 0.56, 3 * scale, 0.06],
-      }, 0.95);
+        x: kx, y: ky - kh * 0.38, z: 0.09 + depth, size: [kw * 0.74, 4.0 * scale, 0.06],
+      }, 0.98);
     } else if (hover || opts.focusIndex === k.index) {
       emit('box', 'enamel', BLUE_MARK, {
         x: kx, y: ky - kh * 0.36, z: 0.09 + depth, size: [kw * 0.56, 2.6 * scale, 0.05],
@@ -259,13 +261,13 @@ function paintKeyCaps(ctx, rect, marks, pal, opts) {
   for (const k of keyRects(rect, marks)) {
     const on = k.index === cur;
     ctx.font = `700 12px ${L.FONT_FAMILY}`;
-    ctx.fillStyle = on ? pal.keyOnInk : pal.darkInk;
-    L.fitText(ctx, k.label, k.x + k.w * 0.5, k.y + k.h * 0.5, k.w - 8);
+    ctx.fillStyle = on ? '#fffdf7' : pal.darkInk;
+    L.fitText(ctx, k.label, k.x + k.w * 0.5, k.y + k.h * 0.5 - (on ? 2 : 0), k.w - 8);
   }
 }
 
 root.S88HudChoice = {
-  KEY_FRONT_Z, MIN_KEY_W, MIN_KEY_H, KEY_UP, KEY_DOWN, KEY_HOVER,
+  KEY_FRONT_Z, MIN_KEY_W, MIN_KEY_H, KEY_UP, KEY_DOWN, KEY_HOVER, KEY_UP_MAT, KEY_DOWN_MAT, ORANGE_ON,
   minWidthFor, keyRects, heightFor, hit, leverValueFrom, valueFor, activeIndex,
   emit3d, paintLabel, paintKeyCaps,
 };

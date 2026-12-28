@@ -227,7 +227,7 @@ function make(canvas) {
   const drawn = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-  const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50 };
+  const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
   const barks = {}, logs = new Map(), pictures = new Set();
   /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
   const picture = c => {
@@ -432,7 +432,9 @@ function make(canvas) {
     const minX = H[0] + wallPad, maxX = H[2] - wallPad;
     const minZ = H[1] + wallPad, maxZ = H[3] - wallPad;
     const ceilY = Math.max(Studio.RAILS, roof - 32);
-    const maxY = Math.max(48, ceilY - 42);
+    // Stay strictly below both the ceiling AND the hanging metal rails at y = RAILS (240 cm)
+    // so ceiling rails/gratings never cross in front of the lens in tall rooms (e.g. cello-bricks).
+    const maxY = Math.min(Studio.RAILS - 16, Math.max(48, ceilY - 42));
     const tallOff = tall() ? 0.1 : 0;
 
     const v = { ...raw, h: Math.max(0, raw.h || 0), d: Math.max(LEAST, raw.d) };
@@ -524,7 +526,9 @@ function make(canvas) {
     const minX = H[0] + wallPad, maxX = H[2] - wallPad;
     const minZ = H[1] + wallPad, maxZ = H[3] - wallPad;
     const ceilY = Math.max(Studio.RAILS, roof - 32);
-    const maxY = Math.max(48, ceilY - 42);
+    // Stay strictly below both the ceiling AND the hanging metal rails at y = RAILS (240 cm)
+    // so ceiling rails/gratings never cross in front of the lens in tall rooms (e.g. cello-bricks).
+    const maxY = Math.min(Studio.RAILS - 16, Math.max(48, ceilY - 42));
 
     const fl = clamp(freeRect.left ?? 10, 0, S.w - 40);
     const ft = clamp(freeRect.top ?? 54, 0, S.h - 40);
@@ -563,6 +567,35 @@ function make(canvas) {
         yaw: lookYaw - tallYaw,
         pitch: lp - tallOff,
       };
+    };
+
+    /** Measure other guest bodies standing closer to eye `E` that cover `targetBox` under view `v`. */
+    const checkOccluded = (v, targetBox) => {
+      const st = standing(v);
+      const ex = v.x + st.eye[0], ey = st.eye[1], ez = v.y + st.eye[2];
+      const targetDist = Math.hypot(cx - ex, ch - ey, cy - ez);
+      const tArea = Math.max(1, targetBox.w * targetBox.h);
+      const list = [];
+      let maxCov = 0;
+      for (const og of guests()) {
+        if (og.id === 'g' + slot) continue;
+        const gPts = corners(og.id);
+        if (!gPts.length) continue;
+        let nearDist = Infinity;
+        for (const p of gPts) {
+          const dd = Math.hypot(p[0] - ex, p[2] - ey, p[1] - ez);
+          if (dd < nearDist) nearDist = dd;
+        }
+        if (nearDist >= targetDist - 2) continue;
+        const ob = projectBox(gPts, v);
+        if (!ob) continue;
+        const ox = Math.max(0, Math.min(targetBox.maxX, ob.maxX) - Math.max(targetBox.minX, ob.minX));
+        const oy = Math.max(0, Math.min(targetBox.maxY, ob.maxY) - Math.max(targetBox.minY, ob.minY));
+        const cov = (ox * oy) / tArea;
+        if (cov > maxCov) maxCov = cov;
+        if (cov > 0.10) list.push(og.id);
+      }
+      return { maxCov, occluded: list };
     };
 
     const tryAngle = (effYaw, effPitch) => {
@@ -629,13 +662,15 @@ function make(canvas) {
       const outB = Math.max(0, box.maxY - fb);
       const plateCut = (plateOnLeft ? outL : 0) + (plateOnRight ? outR : 0);
       const fill = Math.max(box.w / freeW, box.h / freeH);
-      const penalty = plateCut * 60 + (outL + outR + outT + outB) * 8 + Math.max(0, minFill - fill) * 500;
-      return { g, box, fill, penalty };
+      const occ = checkOccluded(g, box);
+      const occPen = occ.maxCov > 0.10 ? occ.maxCov * 1500 : occ.maxCov * 120;
+      const penalty = plateCut * 60 + (outL + outR + outT + outB) * 8 + Math.max(0, minFill - fill) * 500 + occPen;
+      return { g, box, fill, penalty, occluded: occ.occluded, maxCov: occ.maxCov };
     };
 
     const baseV = S.goal || S.view;
     const baseEffYaw = baseV.yaw + tallYaw;
-    const baseEffPitch = clamp(baseV.pitch + tallOff, 0.22, 0.62);
+    const baseEffPitch = clamp(baseV.pitch + tallOff, 0.22, 0.56);
     const cornerYaws = [
       Math.atan2(minX - cx, minZ - cy),
       Math.atan2(maxX - cx, minZ - cy),
@@ -645,19 +680,24 @@ function make(canvas) {
     const candidates = [
       [baseEffYaw, baseEffPitch],
       [baseEffYaw + 0.45, 0.36], [baseEffYaw - 0.45, 0.36],
-      ...cornerYaws.map(a => [a, 0.46]),
-      ...cornerYaws.map(a => [a, 0.32]),
+      [baseEffYaw + 0.95, 0.34], [baseEffYaw - 0.95, 0.34],
+      ...cornerYaws.map(a => [a, 0.44]),
+      ...cornerYaws.map(a => [a, 0.30]),
       ...cornerYaws.map(a => [a, 0.20]),
-      [baseEffYaw + Math.PI * 0.5, 0.32], [baseEffYaw - Math.PI * 0.5, 0.32], [baseEffYaw + Math.PI, 0.32],
+      [baseEffYaw + Math.PI * 0.5, 0.32], [baseEffYaw - Math.PI * 0.5, 0.32],
+      [baseEffYaw + Math.PI * 0.75, 0.32], [baseEffYaw - Math.PI * 0.75, 0.32],
+      [baseEffYaw + Math.PI, 0.32],
     ];
     let bestHit = null;
     for (const [yy, pp] of candidates) {
       const cand = tryAngle(yy, pp);
       if (!cand) continue;
       if (!bestHit || cand.penalty < bestHit.penalty - 0.5) bestHit = cand;
-      if (bestHit.penalty < 0.5) break;
+      if (bestHit.penalty < 0.5 && bestHit.maxCov <= 0.10) break;
     }
     if (!bestHit) return null;
+    // Any body that still stands between the lens and the framed thing steps aside cleanly while framing.
+    S.hidden = new Set(bestHit.occluded);
     S.follow = false;
     S.quick = true;
     if (opts.immediate || S.still) {
@@ -913,15 +953,50 @@ function make(canvas) {
         if (best) { look({ ...g, x: best[0] - k * (best[0] - v.x), y: best[2] - k * (best[2] - v.y), h: Math.max(0, best[1] - EYE - k * (best[1] - EYE - up)) }, true); return; } if (up) g.h = Math.max(0, up * Math.min(1, k)); }
       look(w && Math.hypot(w[0] - v.x, w[1] - v.y) < v.d * 4 ? { ...g, x: w[0] - k * (w[0] - v.x), y: w[1] - k * (w[1] - v.y) } : g, true); },
     /** the floor drawn along from one point of the canvas to another */
-    pan: (from, to) => { const v = S.view, a = floor(from[0], from[1], EYE + (S.view.h || 0)), b = floor(to[0], to[1], EYE + (S.view.h || 0)); if (!a || !b) return; const l = Math.hypot(a[0] - b[0], a[1] - b[1]), k = l > v.d * 1.5 ? v.d * 1.5 / l : 1; S.follow = false; S.goal = null; S.view = insideRoom({ ...v, x: v.x + (a[0] - b[0]) * k, y: v.y + (a[1] - b[1]) * k }); },
+    pan: (from, to) => { S.hidden.clear(); const v = S.view, a = floor(from[0], from[1], EYE + (S.view.h || 0)), b = floor(to[0], to[1], EYE + (S.view.h || 0)); if (!a || !b) return; const l = Math.hypot(a[0] - b[0], a[1] - b[1]), k = l > v.d * 1.5 ? v.d * 1.5 / l : 1; S.follow = false; S.goal = null; S.view = insideRoom({ ...v, x: v.x + (a[0] - b[0]) * k, y: v.y + (a[1] - b[1]) * k }); },
     /** two fingers: closer by so much about where they are, and turned with them */
-    pinch: (x, y, by, twist) => { const v = S.view, w = floor(x, y, EYE + (S.view.h || 0)), g = within({ ...v, d: v.d / by, yaw: v.yaw + twist }); S.follow = false; S.goal = null; S.view = g; const n = w && floor(x, y, EYE + (S.view.h || 0)); if (n && Math.hypot(n[0] - w[0], n[1] - w[1]) < v.d * 2) S.view = insideRoom({ ...g, x: g.x + w[0] - n[0], y: g.y + w[1] - n[1] }); },
+    pinch: (x, y, by, twist) => { S.hidden.clear(); const v = S.view, w = floor(x, y, EYE + (S.view.h || 0)), g = within({ ...v, d: v.d / by, yaw: v.yaw + twist }); S.follow = false; S.goal = null; S.view = g; const n = w && floor(x, y, EYE + (S.view.h || 0)); if (n && Math.hypot(n[0] - w[0], n[1] - w[1]) < v.d * 2) S.view = insideRoom({ ...g, x: g.x + w[0] - n[0], y: g.y + w[1] - n[1] }); },
     frameSlot,
-    projectBox: (slot, v) => projectBox(corners('g' + slot), v || S.goal || S.view),
+    clearFraming: () => { S.hidden.clear(); },
+    hidden: () => [...S.hidden],
+    isHidden: id => S.hidden.has(id),
+    projectBox: (slot, v) => projectBox(corners(typeof slot === 'string' ? slot : 'g' + slot), v || S.goal || S.view),
+    visibleOcclusion: (slot, v) => {
+      const vv = v || S.goal || S.view;
+      const pts = corners('g' + slot);
+      if (!pts.length) return [];
+      const tb = projectBox(pts, vv);
+      if (!tb) return [];
+      let cx = 0, cy = 0, ch = 0;
+      for (const p of pts) { cx += p[0]; cy += p[1]; ch += p[2]; }
+      cx /= pts.length; cy /= pts.length; ch /= pts.length;
+      const st = standing(vv), ex = vv.x + st.eye[0], ey = st.eye[1], ez = vv.y + st.eye[2];
+      const tDist = Math.hypot(cx - ex, ch - ey, cy - ez);
+      const tArea = Math.max(1, tb.w * tb.h);
+      const hits = [];
+      for (const og of guests()) {
+        if (og.id === 'g' + slot || S.hidden.has(og.id)) continue;
+        const gPts = corners(og.id);
+        if (!gPts.length) continue;
+        let nearDist = Infinity;
+        for (const p of gPts) {
+          const dd = Math.hypot(p[0] - ex, p[2] - ey, p[1] - ez);
+          if (dd < nearDist) nearDist = dd;
+        }
+        if (nearDist >= tDist - 2) continue;
+        const ob = projectBox(gPts, vv);
+        if (!ob) continue;
+        const ox = Math.max(0, Math.min(tb.maxX, ob.maxX) - Math.max(tb.minX, ob.minX));
+        const oy = Math.max(0, Math.min(tb.maxY, ob.maxY) - Math.max(tb.minY, ob.minY));
+        const cov = (ox * oy) / tArea;
+        if (cov > 0) hits.push({ id: og.id, coverage: cov });
+      }
+      return hits;
+    },
     step: (x, y) => { const v = S.goal || S.view, f = frameOf(v), l = Math.hypot(f.up[0], f.up[2]) || 1, s = v.d * 0.12; look({ ...v, x: v.x + (f.right[0] * x + f.up[0] / l * y) * s, y: v.y + (f.right[2] * x + f.up[2] / l * y) * s }, true); },
-    turn: (yaw, pitch) => { const v = S.goal || S.view; S.follow = false; S.goal = null; S.view = within({ ...v, yaw, pitch }); },
-    all: straight => { S.quick = false; S.follow = true; S.straight = straight ? performance.now() + 700 : 0; /* (a table just chosen is strung a moment after) */ if (S.table) { string(); S.goal = straight ? best() : allOf(); S.most = Math.max(400, S.goal.d * 2.5); S.fitted = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h; } },
-    go: list => { S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : guest(list[0])?.pts || guest(list[0])?.h > 120 ? 0.9 : 0.34)); },
+    turn: (yaw, pitch) => { S.hidden.clear(); const v = S.goal || S.view; S.follow = false; S.goal = null; S.view = within({ ...v, yaw, pitch }); },
+    all: straight => { S.hidden.clear(); S.quick = false; S.follow = true; S.straight = straight ? performance.now() + 700 : 0; /* (a table just chosen is strung a moment after) */ if (S.table) { string(); S.goal = straight ? best() : allOf(); S.most = Math.max(400, S.goal.d * 2.5); S.fitted = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h; } },
+    go: list => { S.hidden.clear(); S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : guest(list[0])?.pts || guest(list[0])?.h > 120 ? 0.9 : 0.34)); },
     /** what to ask the engine for next: the whole tape, a long one in eight parts, and what of it is by the view's middle */
     asks: () => {
       const len = S.path ? S.path.length : 1; if (len < 1200) { S.close[1] = 0; return [BINS, 0, 1, 0]; }

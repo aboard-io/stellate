@@ -479,12 +479,16 @@ const Hud = w.S88RoomHud;
     }
     const fxLay = Panel.layout(pSpec, { w: 1440, h: 900 }, fxPage);
     const addItem = fxLay.items.find(it => it.id === addFx.id);
-    const plateKey = Choice.keyRects(addItem, addItem.marks)[0];
-    hud.onPointerDown({ pointerId: 14, button: 0 }, [ox + plateKey.x + 12, oy + plateKey.y + 12]);
+    const labKeys = Choice.keyRects(addItem, addItem.marks);
+    assert.deepEqual(addItem.labTypes, Object.keys(w.S88.LABS), 'Effects drawer must offer live S88.LABS list');
+    // Tap first lab (e.g. Fuzzlab), verify it adds, then bypass & remove it!
+    const firstKey = labKeys[0];
+    hud.onPointerDown({ pointerId: 14, button: 0 }, [ox + firstKey.x + 12, oy + firstKey.y + 12]);
     hud.onPointerUp({ pointerId: 14 });
     stepFrames(1);
     const afterAdd = (A.inserts(M.song.tracks[hostTrack]) || []).filter(x => x && x.type !== 'OFF');
-    assert.equal(afterAdd.length, beforeIns + 1, 'Tapping Plate in Effects drawer should add PLATE insert');
+    assert.equal(afterAdd.length, beforeIns + 1, `Tapping ${addItem.labTypes[0]} in Effects drawer should add insert`);
+    assert.equal(afterAdd.at(-1).type, addItem.labTypes[0], 'Added insert type must match pressed S88.LABS key');
     // Bypass & remove the added effect through the plate
     const pSpec2 = Panel.specFor(T.kind('piano'), { ...piano, _table: A.tabletop() }, T, { table: A.tabletop(), song: M.song, A });
     const fxLay2 = Panel.layout(pSpec2, { w: 1440, h: 900 }, fxPage);
@@ -500,6 +504,14 @@ const Hud = w.S88RoomHud;
     stepFrames(1);
     const afterRem = (A.inserts(M.song.tracks[hostTrack]) || []).filter(x => x && x.type !== 'OFF');
     assert.equal(afterRem.length, beforeIns, 'Take away in Effects drawer should remove the insert');
+    // Verify EVERY single offered S88.LABS entry is accepted & added by insert.add on this track!
+    for (const lab of addItem.labTypes) {
+      assert.equal(C.when('insert.add', { t: hostTrack, type: lab }), true, `insert.add must accept ${lab}`);
+      C.exec('insert.add', { t: hostTrack, type: lab });
+      const curIns = (A.inserts(M.song.tracks[hostTrack]) || []).filter(x => x && x.type !== 'OFF');
+      assert.equal(curIns.at(-1).type, lab, `insert.add should append ${lab}`);
+      C.exec('insert.remove', { t: hostTrack, slot: curIns.length - 1 });
+    }
     hud.closePlate(piano.slot);
     stepFrames(2);
   }
@@ -515,7 +527,7 @@ const Hud = w.S88RoomHud;
       const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
       assert(eye[0] >= H[0] + wallPad - 2 && eye[0] <= H[2] - wallPad + 2, `${label}: eye X=${eye[0].toFixed(1)} left room [${H[0]}..${H[2]}]`);
       assert(eye[2] >= H[1] + wallPad - 2 && eye[2] <= H[3] - wallPad + 2, `${label}: eye Z=${eye[2].toFixed(1)} left room [${H[1]}..${H[3]}]`);
-      assert(eye[1] >= 16 && eye[1] <= roof - 20, `${label}: eye Y=${eye[1].toFixed(1)} outside room [0..${roof}]`);
+      assert(eye[1] >= 16 && eye[1] <= Math.min(240 - 14, roof - 20), `${label}: eye Y=${eye[1].toFixed(1)} rose into ceiling rails (>=226) or outside room [0..${roof}]`);
       // Verify all 4 walls full height (low == 0) & ceiling present (up == 1)
       const low = roomObj.state.studio.state.low;
       assert(low.every(v => v < 0.05), `${label}: wall lowered (low=${low.map(x => x.toFixed(2))}) exposing outside!`);
@@ -563,7 +575,7 @@ const Hud = w.S88RoomHud;
       const target = s.things.find(t => !T.plain(t.kind) && T.kind(t.kind)?.dials?.length) || s.things[0];
       if (!target) continue;
 
-      // Desk (1440x900) plate overlap check
+      // Desk (1440x900) plate overlap & occlusion check (<= 10% by any other visible body)
       resizeRoot(stageEl, 1440, 900);
       stepFrames(1);
       roomObj.all(true);
@@ -578,29 +590,35 @@ const Hud = w.S88RoomHud;
         const oy = Math.min(prDesk.y + prDesk.h, boxDesk.maxY) - Math.max(prDesk.y, boxDesk.minY);
         assert(!(ox > 2 && oy > 2), `${preset.id} desk plate (${prDesk.x}..${prDesk.x + prDesk.w}) overlapped ${target.kind} (${boxDesk.minX.toFixed(0)}..${boxDesk.maxX.toFixed(0)}) H=${roomObj.state.studio.room()} eye=${roomObj.eye().map(Math.round)} d=${roomObj.state.view.d.toFixed(0)}`);
       }
+      for (const occ of roomObj.visibleOcclusion(target.slot)) {
+        assert(occ.coverage <= 0.10 + 1e-4, `${preset.id}@1440x900+plate: visible body ${occ.id} covers ${(occ.coverage * 100).toFixed(1)}% (> 10%) of ${target.kind}`);
+      }
       hud.closePlate(target.slot);
       stepFrames(2);
+      assert.equal(roomObj.hidden().length, 0, `${preset.id}: closing plate must unhide any stepped-aside occluders`);
 
-      // Phone (390x844) plate framing check (>= 60% width or height of free area above plate, inside room)
-      if (['last-bell', 'cello-bricks', 'pile', 'castors', 'piano-prepared', 'first'].includes(preset.id)) {
-        resizeRoot(stageEl, 390, 844);
-        stepFrames(1);
-        roomObj.all(true);
-        settleCamera();
-        hud.openPlate(target.slot);
-        settleCamera();
-        assertInsideRoom(`${preset.id}@390x844+plate`, 390, 844);
-        const prPhone = hud.plateRects().find(q => q.slot === target.slot);
-        const boxPhone = roomObj.projectBox(target.slot);
-        if (prPhone && boxPhone) {
-          const freeW = 390 - 20;
-          const freeH = prPhone.y - 66;
-          const fill = Math.max(boxPhone.w / freeW, boxPhone.h / freeH);
-          assert(fill >= 0.58, `${preset.id} phone plate: ${target.kind} too tiny (${(fill * 100).toFixed(1)}% < 60% of free area)`);
-        }
-        hud.closePlate(target.slot);
-        stepFrames(2);
+      // Phone (390x844) plate framing & occlusion check across ALL 86 presets (no rails, no body > 10%!)
+      resizeRoot(stageEl, 390, 844);
+      stepFrames(1);
+      roomObj.all(true);
+      settleCamera();
+      hud.openPlate(target.slot);
+      settleCamera();
+      assertInsideRoom(`${preset.id}@390x844+plate`, 390, 844);
+      const prPhone = hud.plateRects().find(q => q.slot === target.slot);
+      const boxPhone = roomObj.projectBox(target.slot);
+      if (prPhone && boxPhone && ['last-bell', 'cello-bricks', 'pile', 'castors', 'piano-prepared', 'first'].includes(preset.id)) {
+        const freeW = 390 - 20;
+        const freeH = prPhone.y - 66;
+        const fill = Math.max(boxPhone.w / freeW, boxPhone.h / freeH);
+        assert(fill >= 0.58, `${preset.id} phone plate: ${target.kind} too tiny (${(fill * 100).toFixed(1)}% < 60% of free area)`);
       }
+      for (const occ of roomObj.visibleOcclusion(target.slot)) {
+        assert(occ.coverage <= 0.10 + 1e-4, `${preset.id}@390x844+plate: visible body ${occ.id} covers ${(occ.coverage * 100).toFixed(1)}% (> 10%) of ${target.kind}`);
+      }
+      hud.closePlate(target.slot);
+      stepFrames(2);
+      assert.equal(roomObj.hidden().length, 0, `${preset.id}: closing phone plate must unhide stepped-aside occluders`);
     }
     resizeRoot(stageEl, 1440, 900);
     roomsStand.go('piano-prepared');

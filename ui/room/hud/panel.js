@@ -35,15 +35,17 @@ function panelMat() {
   };
 }
 
-const LAB_CHOICES = [
-  ['PLATE', 'Plate'],
-  ['ROOM', 'Room'],
-  ['HALL', 'Hall'],
-  ['TAPE', 'Tape'],
-  ['DELAY', 'Delay'],
-  ['CHORUS', 'Chorus'],
-];
-const LAB_MARKS = LAB_CHOICES.map((p, i) => [Math.round((i / (LAB_CHOICES.length - 1)) * 100), p[1]]);
+/** Read available effect labs dynamically from `S88.LABS` (never hardcoded). */
+function availableLabs(ctx) {
+  const labs = ctx?.LABS || root.S88?.LABS || {};
+  const C = ctx?.C || root.S88C;
+  const ids = Object.keys(labs);
+  if (ctx?.fxTrack != null && C?.when) {
+    const ok = ids.filter(type => C.when('insert.add', { t: ctx.fxTrack, type }));
+    if (ok.length) return ok;
+  }
+  return ids;
+}
 
 function niceTitle(s) {
   return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
@@ -257,21 +259,28 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         shown: '',
       });
     }
-    fxItems.push({
-      id: `ins:add:${fxTrack}`,
-      fxTrack,
-      labTypes: LAB_CHOICES.map(p => p[0]),
-      name: 'Add effect',
-      type: 'choice',
-      lever: false,
-      value: -1,
-      def: 0,
-      min: 0,
-      max: 100,
-      marks: LAB_MARKS,
-      shown: '',
-      command: 'insert.add',
-    });
+    const labs = availableLabs({ ...ctx, fxTrack });
+    if (labs.length) {
+      const labMarks = labs.map((id, i) => [
+        Math.round((i / Math.max(1, labs.length - 1)) * 100),
+        niceTitle(id),
+      ]);
+      fxItems.push({
+        id: `ins:add:${fxTrack}`,
+        fxTrack,
+        labTypes: labs,
+        name: 'Add effect',
+        type: 'choice',
+        lever: false,
+        value: -1,
+        def: 0,
+        min: 0,
+        max: 100,
+        marks: labMarks,
+        shown: '',
+        command: 'insert.add',
+      });
+    }
     fxItems.push({ id: 'act:rack', fxTrack, name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
     groups.push({ title: 'Effects', items: fxItems });
   }
@@ -409,9 +418,46 @@ function layout(spec, viewport, pageIndex = 0) {
     let lastGroup = '';
     let pendingGroup = null;
 
+    const finishPage = p => {
+      // Expand any vertical band (between full-width items or across a whole page)
+      // that only uses column 0 so a lone group (e.g. THE PEDALS) gets full width
+      // instead of squeezing beside an empty right column.
+      if (cols > 1 && p.items.length) {
+        const fullW = plateW - pad * 2;
+        const bands = [];
+        let curBand = { items: [], headings: [], usedCol1: false };
+        const flushBand = () => {
+          if (curBand.items.length || curBand.headings.length) bands.push(curBand);
+          curBand = { items: [], headings: [], usedCol1: false };
+        };
+        const events = [
+          ...p.headings.map(hd => ({ kind: 'h', y: hd.y, obj: hd })),
+          ...p.items.map(it => ({ kind: 'i', y: it.y, obj: it })),
+        ].sort((a, b) => a.y - b.y || (a.kind === 'h' ? -1 : 1));
+        for (const ev of events) {
+          if (ev.obj._spanAll) {
+            flushBand();
+          } else {
+            if (ev.obj._col > 0) curBand.usedCol1 = true;
+            if (ev.kind === 'h') curBand.headings.push(ev.obj);
+            else curBand.items.push(ev.obj);
+          }
+        }
+        flushBand();
+        for (const band of bands) {
+          if (band.usedCol1) continue;
+          for (const hd of band.headings) hd.w = fullW;
+          for (const it of band.items) it.w = fullW;
+        }
+      }
+      for (const hd of p.headings) { delete hd._col; delete hd._spanAll; }
+      for (const it of p.items) { delete it._col; delete it._spanAll; }
+      return p;
+    };
+
     const pushPage = () => {
       cur.h = Math.max(...colY, 0);
-      if (cur.items.length || !pages.length) pages.push(cur);
+      if (cur.items.length || !pages.length) pages.push(finishPage(cur));
       cur = { items: [], headings: [], groups: [], firstGroup: '', h: 0 };
       col = 0;
       colY = new Array(cols).fill(0);
@@ -429,10 +475,11 @@ function layout(spec, viewport, pageIndex = 0) {
       let useW = colW;
       let spanAll = false;
       let h = itemHeight(it, useW);
-      // Span a wide choice/lever across all columns when its labels need more room than one column.
+      // Span wide choices/levers (e.g. LID lever, 7-lab Effects strip) across all columns.
       const Choice = root.S88HudChoice;
       const leverNeedsWide = cols > 1 && it.lever && Choice && (Choice.minWidthFor(it.marks) * it.marks.length + (it.marks.length - 1) * 4 > colW);
-      if (cols > 1 && it.type === 'choice' && (leverNeedsWide || (h > bodyMaxH && itemHeight(it, fullW) <= bodyMaxH))) {
+      const manyMarks = cols > 1 && it.type === 'choice' && (it.marks?.length || 0) >= 5;
+      if (cols > 1 && it.type === 'choice' && (leverNeedsWide || manyMarks || (h > bodyMaxH && itemHeight(it, fullW) <= bodyMaxH))) {
         spanAll = true;
         useW = fullW;
         h = itemHeight(it, fullW);
@@ -470,6 +517,8 @@ function layout(spec, viewport, pageIndex = 0) {
           y,
           w: useW,
           h: GROUP_LABEL_H,
+          _col: col,
+          _spanAll: spanAll,
         });
         y += GROUP_LABEL_H + 2;
       }
@@ -480,13 +529,15 @@ function layout(spec, viewport, pageIndex = 0) {
         y,
         w: useW,
         h,
+        _col: col,
+        _spanAll: spanAll,
       });
       const nextY = y + h + gap;
       if (spanAll) colY.fill(nextY);
       else colY[col] = nextY;
     }
     cur.h = Math.max(...colY, 0);
-    if (cur.items.length || !pages.length) pages.push(cur);
+    if (cur.items.length || !pages.length) pages.push(finishPage(cur));
     return pages;
   };
 

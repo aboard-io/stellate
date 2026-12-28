@@ -70,7 +70,7 @@ const HUD_MAT = {
   // Calibrated 3D hardware key, cap, Bakelite, and enamel surfaces (>= 7:1 post-tone)
   keyUp: [0.46, 0.44, 0.39],            // -> ~#e5decd warm studio ivory (13.6:1 with #141518)
   keyHover: [0.54, 0.52, 0.46],         // -> ~#eee7d7 warm hover ivory (14.8:1)
-  keyDown: [0.016, 0.018, 0.023],       // -> ~#2c2d30 deep charcoal Bakelite (12.3:1 with #f6f2e8)
+  keyDown: [0.0018, 0.0020, 0.0028],    // matte obsidian charcoal ('paper', rough=1, coat=0 -> >= 8.5:1 even at peak glare!)
   capIvory: [0.48, 0.46, 0.41],         // -> ~#e8e0d0 sculpted ivory fader cap
   capHover: [0.56, 0.54, 0.48],         // -> ~#f0eadb active ivory fader cap
   capSkirt: [0.022, 0.023, 0.026],      // -> ~#333334 dark Bakelite skirt
@@ -101,6 +101,78 @@ function toneOf(linearRgb, matKind = 'plain') {
   const out = [0, 1, 2].map(i => {
     const irr = nl * sunCol[i] + lie[i];
     const lin = Math.max(0, linearRgb[i] * m.mult[i] * irr + (linearRgb[i] + 0.06) * m.sheen * 0.05 * lie[i]);
+    const a = Math.pow(Math.min(lin * (1 + lin * 0.18) / (1 + lin) * 1.32, 1), 0.4545);
+    const t = a + (a * a * (3 - 2 * a) - a) * 0.55;
+    return Math.round(Math.max(0, Math.min(1, t)) * 255).toString(16).padStart(2, '0');
+  });
+  return '#' + out.join('');
+}
+
+const MAT_SHADE = {
+  paper: { rough: 1.0, coat: 0.0, coatRough: 0.5, sheen: 0.0, mult: [1, 1, 1] },
+  dark: { rough: 0.42, coat: 0.8, coatRough: 0.20, sheen: 0.0, mult: [1, 1, 1] },
+  ivorySubstitute: { rough: 0.42, coat: 0.7, coatRough: 0.09, sheen: 0.0, mult: [1, 1, 1] },
+  enamel: { rough: 0.5, coat: 1.0, coatRough: 0.035, sheen: 0.0, mult: [1, 1, 1] },
+  damperFelt: { rough: 1.0, coat: 0.0, coatRough: 0.5, sheen: 0.9, mult: [0.89, 0.89, 0.88] },
+  walnut: { rough: 0.46, coat: 0.5, coatRough: 0.24, sheen: 0.0, mult: [0.86, 0.85, 0.86] },
+  beech: { rough: 0.52, coat: 0.25, coatRough: 0.32, sheen: 0.0, mult: [0.97, 0.96, 0.96] },
+  plain: { rough: 0.6, coat: 0.0, coatRough: 0.5, sheen: 0.0, mult: [1, 1, 1] },
+};
+
+/** Representative studio light conditions (dim, normal, bright walls, phone lamp glare, grazing). */
+const LIGHT_ENVS = [
+  { id: 'dim', nl: 0.72, nh: 0.84, nv: 0.92, sun: [1.35, 1.20, 0.98], lie: [0.18, 0.19, 0.20], seen: 0.22, fill: 0.0 },
+  { id: 'studio', nl: 0.85, nh: 0.92, nv: 0.96, sun: [1.85, 1.66, 1.38], lie: [0.27, 0.28, 0.30], seen: 0.45, fill: 0.25 },
+  { id: 'bright', nl: 0.94, nh: 0.95, nv: 0.98, sun: [2.05, 1.85, 1.56], lie: [0.42, 0.43, 0.45], seen: 0.95, fill: 0.40 },
+  { id: 'phone-glare', nl: 0.98, nh: 0.995, nv: 0.99, sun: [1.85, 1.66, 1.38], lie: [0.32, 0.34, 0.36], seen: 1.45, fill: 0.50 },
+  { id: 'grazing', nl: 0.78, nh: 0.90, nv: 0.62, sun: [1.85, 1.66, 1.38], lie: [0.28, 0.29, 0.31], seen: 0.85, fill: 0.20 },
+];
+
+/**
+ * Compute the rendered sRGB hex (`#rrggbb`) of a 3D HUD surface using the full
+ * `shine()` + `tone()` model from `ui/tape-materials.js` (diffuse + ambient +
+ * Fresnel environment reflection + GGX specular lobe + clearcoat reflection &
+ * specular + fill lamp), not diffuse `toneOf()` alone.
+ */
+function litColourOf(linearRgb, matKind = 'plain', env = LIGHT_ENVS[1]) {
+  const m = MAT_SHADE[matKind] || MAT_SHADE.plain;
+  const nl = Math.max(0, env.nl ?? 0.85);
+  const nh = Math.max(0, Math.min(1, env.nh ?? 0.92));
+  const nv = Math.max(0.05, Math.min(1, env.nv ?? 0.96));
+  const out_ = 1 - nv;
+  const rim = out_ * out_ * out_ * out_ * out_;
+  const f0 = 0.045;
+  const f = f0 + (Math.max(1 - m.rough, f0) - f0) * rim;
+  const ggx = r => {
+    const a = Math.max(r * r, 0.0016);
+    const sin2 = Math.max(0, 1 - nh * nh);
+    const d = (sin2 / (a * a)) + nh * nh;
+    return Math.min(1 / (Math.PI * a * a * d * d), 60);
+  };
+  const specLobe = ggx(m.rough);
+  const coatLobe = m.coat > 0 ? ggx(m.coatRough) : 0;
+  const coatK = m.coat > 0 ? (0.04 + 0.96 * rim) * m.coat : 0;
+  const seen = env.seen ?? 0.45;
+  const fill = env.fill ?? 0.25;
+  const fillCol = [1.45, 1.22, 0.90];
+
+  const out = [0, 1, 2].map(i => {
+    const base = linearRgb[i] * m.mult[i];
+    const key = env.sun[i];
+    const lie = env.lie[i];
+    let c = base * (nl * key + lie);
+    c += f * (seen * 0.8);
+    c += f * specLobe * nl * key * 0.30;
+    if (m.coat > 0) {
+      c = c * (1 - coatK) + coatK * seen * 1.15 + m.coat * 0.05 * coatLobe * nl * key * 0.30;
+    }
+    if (m.sheen > 0) {
+      c += (base + 0.06) * m.sheen * (out_ * out_ * (lie + key * 0.30) + 0.05 * lie);
+    }
+    if (fill > 0) {
+      c += (base * nl + f * 0.25) * fillCol[i] * 0.65 * fill;
+    }
+    const lin = Math.max(0, c);
     const a = Math.pow(Math.min(lin * (1 + lin * 0.18) / (1 + lin) * 1.32, 1), 0.4545);
     const t = a + (a * a * (3 - 2 * a) - a) * 0.55;
     return Math.round(Math.max(0, Math.min(1, t)) * 255).toString(16).padStart(2, '0');
@@ -328,5 +400,5 @@ function fitText(ctx, text, x, y, maxW) {
   ctx.fillText(out, x, y);
 }
 
-root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, sentenceCase, palette, cache, fitText };
+root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, LIGHT_ENVS, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, litColourOf, sentenceCase, palette, cache, fitText };
 })(typeof window !== 'undefined' ? window : globalThis);

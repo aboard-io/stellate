@@ -232,14 +232,19 @@ function stepFrames(count = 3) {
 
 const stageEl = doc.createElement('div');
 doc.body.append(stageEl);
+let isPlaying = false;
+let leftCount = 0;
+M.stop = () => { isPlaying = false; };
 const host = {
-  leave: () => {}, play: () => {}, playing: () => false,
+  leave: () => { leftCount++; w.S88Table.stop(); },
+  play: () => { isPlaying = !isPlaying; },
+  playing: () => isPlaying,
   undo: () => C.exec('edit.undo'), canUndo: () => C.when('edit.undo'),
   bar: () => '1.1', selectedTrack: () => 0, toast: () => {},
   roomStarts: () => T.START.map(s => ({ table: s.id, name: s.name, src: { folder: s.folder || 'first' } })),
 };
 w.S88Table.mount(stageEl, host);
-const canvas = stageEl.querySelector('.rh-canvas');
+let canvas = stageEl.querySelector('.rh-canvas');
 const Tray = w.S88HudTray;
 const Panel = w.S88HudPanel;
 const Choice = w.S88HudChoice;
@@ -417,5 +422,46 @@ let jobD = 0;
   assert(!(T.at(A.tabletop(), piano.slot).worn?.length), 'Job (d): Mend should clear any wear');
 }
 
+// =============================================================================
+// JOB (e): Leave & come back (Songs -> Out -> In), and switch rooms while playing!
+// =============================================================================
+let jobE = 0;
+{
+  // 1. Open Menu -> Songs (Score) -> select a song part, then leave via Out!
+  clickBtn('[data-hud="menu"]'); jobE++;
+  const lidLay = Tray.layout({ section: '' }, { w: 1440, h: 900 }, T, C);
+  const songsCell = lidLay.cells.find(c => c.id === 'songs');
+  tapCanvas(lidLay.x + songsCell.x + songsCell.w * 0.5, lidLay.y + songsCell.y + songsCell.h * 0.5); jobE++;
+  const scoreLay = Tray.layout({ section: 'songs', page: 0 }, { w: 1440, h: 900 }, T, C, null, { song: M.song });
+  assert(scoreLay.parts.length >= 1, 'Job (e): Score should show song parts');
+  tapCanvas(scoreLay.x + scoreLay.parts[0].x + 20, scoreLay.y + scoreLay.parts[0].y + 20); jobE++;
+  // Leave the room by pressing Out on heads-up bar
+  clickBtn('[data-hud="out"]'); jobE++;
+  assert.equal(leftCount, 1, 'Job (e): Out should leave the room');
+  assert.equal(stageEl.children.length, 0, 'Job (e): leaving must remove ALL HUD & room nodes (no HUD left behind)');
+  assert.equal(A.roomUi.menu.open, false, 'Job (e): leaving must close roomUi menu state');
+  assert.equal(A.roomUi.plates.length, 0, 'Job (e): leaving must clear open plates');
+
+  // Come back in (mount cleanly, no stray HUD open!)
+  w.S88Table.mount(stageEl, host);
+  canvas = stageEl.querySelector('.rh-canvas');
+  roomsStand.go('piano-prepared');
+  stepFrames(3);
+  assert.equal(w.S88Table.page.hud.isModal(), false, 'Job (e): returning to room must not leave old menu/plate open');
+
+  // Start playing, then switch to another room while playing -> sound stops cleanly & no HUD left behind!
+  clickBtn('[data-hud="play"]'); jobE++;
+  assert.equal(isPlaying, true, 'Job (e): Play button should start playback');
+  clickBtn('[data-hud="menu"]'); jobE++;
+  const roomsCell = lidLay.cells.find(c => c.id === 'rooms');
+  tapCanvas(lidLay.x + roomsCell.x + roomsCell.w * 0.5, lidLay.y + roomsCell.y + roomsCell.h * 0.5); jobE++;
+  const bookLay = Tray.layout({ section: 'rooms', folder: 'first', page: 0 }, { w: 1440, h: 900 }, T, C);
+  const nextRoom = bookLay.cells.find(c => c.id !== 'piano-prepared');
+  tapCanvas(bookLay.x + nextRoom.x + nextRoom.w * 0.5, bookLay.y + nextRoom.y + nextRoom.h * 0.5); jobE++;
+  assert.equal(isPlaying, false, 'Job (e): switching rooms while playing must stop sound cleanly');
+  assert.equal(w.S88Table.page.hud.isModal(), false, 'Job (e): switching rooms must leave no HUD open');
+  assert.equal(w.S88Table.page.hud.openPlates().length, 0, 'Job (e): switching rooms must leave no stale plates');
+}
+
 w.S88Table.stop();
-console.log(`jobs.test.mjs: OK — presses: (a) add/turn cello + mute piano = ${jobA}, (b) switch room & back = ${jobB}, (c) lid + softer + undo both = ${jobC}, (d) throw brick + mend = ${jobD}`);
+console.log(`jobs.test.mjs: OK — presses: (a) add/turn cello + mute piano = ${jobA}, (b) switch room & back = ${jobB}, (c) lid + softer + undo both = ${jobC}, (d) throw brick + mend = ${jobD}, (e) leave/return & switch while playing = ${jobE}`);

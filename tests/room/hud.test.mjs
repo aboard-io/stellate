@@ -251,6 +251,21 @@ for (const k of T.THINGS) {
   assert(Label.contrastRatio(Label.toneHex(pal.ink), ringRedHex) >= 7.0, `ring red contrast < 7:1 (${ringRedHex})`);
   assert(Label.contrastRatio(Label.toneHex(pal.ink), ringRedOnHex) >= 7.0, `ring active red contrast < 7:1 (${ringRedOnHex})`);
 
+  // Round 8 #2: Measure ACTUAL drawn colour after full light + specular + clearcoat + reflection (`litColourOf`)
+  // for EVERY chosen AND unchosen key across ALL 5 studio light environments (including peak phone lamp glare!).
+  assert.notEqual(Choice.KEY_DOWN_MAT, 'dark', 'chosen key must use matte material, not glossy bakelite');
+  for (const env of Label.LIGHT_ENVS) {
+    const upDrawn = Label.litColourOf(Choice.KEY_UP, Choice.KEY_UP_MAT, env);
+    const hoverDrawn = Label.litColourOf(Choice.KEY_HOVER, Choice.KEY_UP_MAT, env);
+    const downDrawn = Label.litColourOf(Choice.KEY_DOWN, Choice.KEY_DOWN_MAT, env);
+    const upRatio = Label.contrastRatio(Label.toneHex(pal.darkInk), upDrawn);
+    const hoverRatio = Label.contrastRatio(Label.toneHex(pal.darkInk), hoverDrawn);
+    const downRatio = Label.contrastRatio(Label.toneHex('#fffdf7'), downDrawn);
+    assert(upRatio >= 7.0, `unchosen key @ ${env.id} contrast ${upRatio.toFixed(2)} < 7:1 (${upDrawn})`);
+    assert(hoverRatio >= 7.0, `hover key @ ${env.id} contrast ${hoverRatio.toFixed(2)} < 7:1 (${hoverDrawn})`);
+    assert(downRatio >= 7.0, `chosen key ("Wood") @ ${env.id} contrast ${downRatio.toFixed(2)} < 7:1 (${downDrawn})`);
+  }
+
   // All 2D tab surfaces (active & inactive on drawer, book, mix, plate) through toneHex()!
   for (const [fg, bg, label] of [
     [pal.plateInk, pal.ivoryTag, 'drawer active tab'],
@@ -281,6 +296,7 @@ for (const k of T.THINGS) {
       const pages = first.pager ? first.pager.pageCount : 1;
       for (let p = 0; p < pages; ++p) {
         const lay = Tray.layout({ section: 'add', shelf: sh.id, page: p }, vp, T, C);
+        const tabBottom = lay.tabs.reduce((m, t) => Math.max(m, t.y + t.h), 0);
         for (const c of lay.cells) {
           const k = c.bring ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
           const fit = Tray.fitMini(k, c, lay, scTray);
@@ -289,8 +305,10 @@ for (const k of T.THINGS) {
           assert(fit.projected.minU >= fit.recess.rx0 + mX, `${c.id} @ ${vp.name}: overhangs left margin (${fit.projected.minU.toFixed(1)} < ${(fit.recess.rx0 + mX).toFixed(1)})`);
           assert(fit.projected.maxU <= fit.recess.rx1 - mX, `${c.id} @ ${vp.name}: overhangs right margin (${fit.projected.maxU.toFixed(1)} > ${(fit.recess.rx1 - mX).toFixed(1)})`);
           assert(fit.projected.minV >= fit.recess.ry0 + mY, `${c.id} @ ${vp.name}: overhangs top margin (${fit.projected.minV.toFixed(1)} < ${(fit.recess.ry0 + mY).toFixed(1)})`);
+          assert(fit.projected.minV > tabBottom, `${c.id} @ ${vp.name}: sticks over index tabs (${fit.projected.minV.toFixed(1)} <= ${tabBottom})`);
           assert(fit.projected.maxV <= fit.recess.ry1 - mY, `${c.id} @ ${vp.name}: overhangs bottom margin (${fit.projected.maxV.toFixed(1)} > ${(fit.recess.ry1 - mY).toFixed(1)})`);
           assert(fit.projected.maxV < fit.nameplateTop, `${c.id} @ ${vp.name}: feet cover nameplate (${fit.projected.maxV.toFixed(1)} >= ${fit.nameplateTop})`);
+          assert(fit.maxFrontZ <= 0.30, `${c.id} @ ${vp.name}: pokes in front of faceTex quad (z=${fit.maxFrontZ.toFixed(2)} > 0.30)`);
           fittedCount++;
         }
       }
@@ -329,6 +347,89 @@ for (const k of T.THINGS) {
       assert.equal(row1[c].x, row0[c].x, `${st.section} phone row 1 col ${c} x=${row1[c].x} misaligned with row 0 x=${row0[c].x}`);
     }
   }
+}
+
+// Round 8 #1: Effects strip reads S88.LABS dynamically (no removed PLATE/ROOM/HALL/TAPE/DELAY/CHORUS)
+// and every offered lab name is accepted by insert.add for every thing that has a track.
+{
+  if (A.tabletopTrack() < 0) C.exec('room.use', { preset: 'piano-prepared' });
+  const liveLabs = Object.keys(w.S88.LABS);
+  assert(liveLabs.length >= 7, 'S88.LABS must provide the active labs');
+  const hostTrack = A.tabletopTrack();
+  assert(hostTrack >= 0, 'test room must have a tabletop host track');
+  let trackedThings = 0;
+  for (const k of T.THINGS) {
+    const spec = Panel.specFor(k, { slot: 0, kind: k.id, x: 0, y: 0, set: {} }, T, { table: A.tabletop(), song: w.S88.song, A, C });
+    const fxGroup = spec.groups.find(g => g.title === 'Effects');
+    if (!fxGroup) continue;
+    trackedThings++;
+    const addFx = fxGroup.items.find(it => it.command === 'insert.add');
+    assert(addFx, `${k.id}: Effects group must offer Add effect`);
+    assert.deepEqual(addFx.labTypes, liveLabs, `${k.id}: Effects must offer exact S88.LABS list`);
+    for (const oldName of ['PLATE', 'ROOM', 'HALL', 'TAPE', 'DELAY', 'CHORUS']) {
+      assert(!addFx.labTypes.includes(oldName), `${k.id}: removed effect ${oldName} must not be offered`);
+    }
+    for (const lab of addFx.labTypes) {
+      assert.equal(C.when('insert.add', { t: addFx.fxTrack, type: lab }), true, `${k.id}: insert.add rejected offered lab ${lab}`);
+    }
+  }
+  assert(trackedThings >= 15, `expected many things with tracks to expose Effects, got ${trackedThings}`);
+
+  // Dynamic future-lab check: adding a lab to LABS context automatically appears without hardcoding
+  const futureSpec = Panel.specFor(T.kind('piano'), { slot: 0, kind: 'piano', x: 0, y: 0, set: {} }, T, {
+    table: A.tabletop(), song: w.S88.song, A,
+    C: { when: () => true },
+    LABS: { ...w.S88.LABS, FUTURELAB: {} },
+  });
+  const futureAdd = futureSpec.groups.find(g => g.title === 'Effects').items.find(it => it.command === 'insert.add');
+  assert(futureAdd.labTypes.includes('FUTURELAB'), 'Effects strip must read S88.LABS dynamically, never hardcoded');
+}
+
+// Round 8 #5: Desk plates must NEVER squeeze a lone group in column 0 beside an empty column 1 (e.g. THE PEDALS)
+{
+  const deskVp = { w: 1440, h: 900 };
+  const pianoSpec = Panel.specFor(T.kind('piano'), { slot: 0, kind: 'piano', x: 0, y: 0, set: {} }, T, { table: A.tabletop(), song: w.S88.song, A, C });
+  const pianoLay = Panel.layout(pianoSpec, deskVp, 0);
+  const fullW = pianoLay.w - 28;
+  for (const pedalId of ['SOFT', 'SOSTENUTO', 'PEDAL']) {
+    const it = pianoLay.items.find(q => q.id === pedalId);
+    assert(it, `Piano desk page 0 must contain ${pedalId}`);
+    assert.equal(it.w, fullW, `Piano ${pedalId} must span full width (${fullW} px), not squeezed ${it.w} px`);
+  }
+  for (const k of T.THINGS) {
+    const spec = Panel.specFor(k, { slot: 0, kind: k.id, x: 0, y: 0, set: {} }, T, { table: A.tabletop(), song: w.S88.song, A, C });
+    const lay0 = Panel.layout(spec, deskVp, 0);
+    for (let p = 0; p < lay0.pageCount; ++p) {
+      const lay = Panel.layout(spec, deskVp, p);
+      const fw = lay.w - 28;
+      const rightItems = lay.items.filter(it => it.x > lay.w * 0.4);
+      if (rightItems.length === 0) {
+        for (const it of lay.items) {
+          assert.equal(it.w, fw, `${k.id} desk page ${p} item ${it.id}: lone column must use full width (${fw}), got ${it.w}`);
+        }
+      }
+    }
+  }
+}
+
+// Round 8 #6: Nerves (when room.nerves exists) beside Frailty (when state has frailty) in Walls & air
+{
+  const baseLay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
+  assert(!baseLay.controls.some(c => c.id === 'nerves'), 'Nerves must not appear when room.nerves does not exist');
+  assert(!baseLay.controls.some(c => c.id === 'frailty'), 'Frailty must not appear when state has no frailty');
+
+  const fakeC = { get: id => (id === 'room.nerves' ? { id } : C.get(id)), when: C.when };
+  const stateWithBoth = { ...A.tabletop(), nerves: 65, frailty: 40 };
+  const bothLay0 = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, fakeC, null, { tableState: stateWithBoth });
+  const allRoomCtrls = [];
+  const pCount = bothLay0.pager ? bothLay0.pager.pageCount : 1;
+  for (let p = 0; p < pCount; ++p) {
+    allRoomCtrls.push(...Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, fakeC, null, { tableState: stateWithBoth }).controls);
+  }
+  const nIdx = allRoomCtrls.findIndex(c => c.id === 'nerves');
+  const fIdx = allRoomCtrls.findIndex(c => c.id === 'frailty');
+  assert(nIdx >= 0 && allRoomCtrls[nIdx].name === 'Nerves' && allRoomCtrls[nIdx].shown === '65%', 'Nerves must appear when room.nerves exists');
+  assert(fIdx === nIdx + 1 && allRoomCtrls[fIdx].name === 'Frailty' && allRoomCtrls[fIdx].shown === '40%', 'Frailty must stand right beside Nerves when state has frailty');
 }
 
 // Round 6: k.breaks without k.wears (cello, guitar, pane) expose room.mend & room.scars, plus k.made -> room.make

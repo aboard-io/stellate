@@ -66,7 +66,17 @@ function mount(el, host) {
 
   let begun = '', begunIn = null;
   const run = (id, args = {}, merge) => {
-    if (id === 'room.use' && args.preset) { begun = args.preset; begunIn = M.song.id; }
+    if (id === 'room.use') {
+      if (args.preset) { begun = args.preset; begunIn = M.song.id; }
+      for (const [n] of down) press(n, false);
+      if (host?.playing?.() || M.status?.playing) {
+        if (M.stop) M.stop();
+        else host?.play?.();
+      }
+      room?.clearFraming?.();
+      hud?.closeRing?.();
+      for (const sl of (hud?.openPlates?.() || []).slice()) hud?.closePlate?.(sl);
+    }
     if (!C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start();
     const r = C.exec(id, args, merge ? { merge } : {});
@@ -566,6 +576,7 @@ function mount(el, host) {
         if (room.state.guests?.optics?.some(o => o.kind === 'monitor')) root.S88VideoPlay.release();
         settle(); tape.end(); room.end();
       }
+      box.remove();
     },
   };
   opens = !!room && !!table();

@@ -314,11 +314,14 @@ function make(o) {
       }
     }
     if (ui.plates.length) closeRing();
-    else if (hadPlates && ui.savedView && room?.state) {
-      room.state.follow = false;
-      room.state.quick = true;
-      room.state.goal = ui.savedView;
-      ui.savedView = null;
+    else {
+      room?.clearFraming?.();
+      if (hadPlates && ui.savedView && room?.state) {
+        room.state.follow = false;
+        room.state.quick = true;
+        room.state.goal = ui.savedView;
+        ui.savedView = null;
+      }
     }
   }
 
@@ -388,10 +391,11 @@ function make(o) {
       ? { left: x + lay.w + gap, top: 58, right: vp.w - margin, bottom: vp.h - 20 }
       : { left: margin, top: 58, right: x - gap, bottom: vp.h - 20 };
 
-    // Always move the view aside if the chosen thing overlaps the plate strip (staying strictly inside the room).
+    // Always move the view aside if the chosen thing overlaps the plate strip OR is occluded (> 10%) by another body.
     let finalBox = box;
     const overlapsPlate = box.minX < x + lay.w + 8 && box.maxX > x - 8;
-    if (overlapsPlate && room?.frameSlot) {
+    const occluded = room?.visibleOcclusion ? room.visibleOcclusion(slot).some(o => o.coverage > 0.10) : false;
+    if ((overlapsPlate || occluded) && room?.frameSlot) {
       const framed = room.frameSlot(slot, freeRect, { fill: 0.78 });
       if (framed) finalBox = framed;
     }
@@ -531,6 +535,10 @@ function make(o) {
     } else if (item.id === 'mic1') {
       const z = Math.round(20 + (val / 100) * 200);
       run('room.mic', { k: 1, z }, merge);
+    } else if (item.id === 'nerves' && C?.get?.('room.nerves')) {
+      run('room.nerves', { value: Math.round(clamp(val, 0, 100)) }, merge);
+    } else if (item.id === 'frailty' && C?.get?.('room.frailty')) {
+      run('room.frailty', { value: Math.round(clamp(val, 0, 100)) }, merge);
     }
     sound?.play('slide', 0, 0.6);
   }
@@ -740,6 +748,17 @@ function make(o) {
       }
     } else if (cell.kind === 'room') {
       sound?.play('paper', 0, 0.9);
+      if (host?.playing?.() || root.S88?.status?.playing) {
+        if (root.S88?.stop) root.S88.stop();
+        else host?.play?.();
+      }
+      closeRing();
+      cancelPlacement();
+      ui.drag = null;
+      ui.plates = [];
+      ui.savedView = null;
+      if (A?.roomUi) A.roomUi.plates = [];
+      room?.clearFraming?.();
       run('room.menu', { open: false });
       run('room.use', { preset: cell.id });
     }
@@ -1333,7 +1352,7 @@ function make(o) {
 
   function makeEmitter(out, rootMat, ownKind, ownId) {
     const M = ensureMeshes();
-    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, ivorySubstitute: 71, blackLacquer: 74, dark: 3, enamel: 21, lamp: 6, wood: 20 };
+    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, ivorySubstitute: 71, blackLacquer: 74, dark: 3, enamel: 21, paper: 23, lamp: 6, wood: 20 };
     return (meshName, matName, col, t = {}, glow = 0, tex = null) => {
       const m = M?.[meshName];
       if (!m) return;
@@ -1589,11 +1608,26 @@ function make(o) {
     stage.removeEventListener('pointermove', onMoveParallax);
     stage.removeEventListener('pointerdown', wake);
     root.removeEventListener('deviceorientation', onTilt);
+    ui.ringSlot = -1;
+    ui.plates = [];
+    ui.placing = null;
+    ui.drag = null;
+    ui.tray.open = false;
+    ui.savedView = null;
+    if (stage.dataset) {
+      delete stage.dataset.modal;
+      delete stage.dataset.idle;
+    }
     topBar.remove();
     focusTree.off();
     labels.clear();
     sound?.off();
-    if (A?.roomUi) A.roomUi.emit = null;
+    if (A?.roomUi) {
+      A.roomUi.emit = null;
+      A.roomUi.menu = { open: false, section: '', shelf: '' };
+      A.roomUi.plates = [];
+    }
+    room?.clearFraming?.();
     if (room?.hud) room.hud(null);
   }
 
