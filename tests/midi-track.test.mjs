@@ -107,7 +107,8 @@ const Looks = { toLevel: x => x, toUp: x => x, dbText: String, INK: '#000' };
 
 // ---- 6: on the Map
 {
-  const g = { TR, U: { t: 0 }, tick: 1, nice: x => x, color: () => '#123456', set: () => () => {}, paint() {}, playing: () => false, bars: () => 1 };
+  const sentTo = ({ t }) => M.song.buses.map((_, k) => k).filter(k => M.song.tracks[t].sends?.[k] > 0);
+  const g = { TR, U: { t: 0 }, tick: 1, ways: () => ({ sentTo }), busName: id => id, busColor: () => '#123456', nice: x => x, color: () => '#123456', set: () => () => {}, paint() {}, playing: () => false, bars: () => 1 };
   const seen = () => { // every channel and row of effects, near enough for all that they have
     const things = page('S88SurfaceNear', 'surface-near.js', { S88DawTracks: Looks, S88SurfacePlan: { slots: () => ({ w: 200, gap: 4 }) } })(g), box = el('div');
     ++g.tick;
