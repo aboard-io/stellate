@@ -39,7 +39,7 @@ root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
 const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'NEURON voices': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'TRANCE GATE', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
+  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {

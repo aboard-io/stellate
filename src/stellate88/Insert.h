@@ -51,13 +51,6 @@ inline float makeupDb(float t, float r) { return -compGainDb(MAKEUP_REF_DB, t, r
 inline float transientAmount(float p) { return (clampf(p, 0, 100) - 50) / 50; }                    // -1 .. +1 (50: none)
 inline float transientSpeed(float p) { return s88m::pow(2.f, (clampf(p, 0, 100) - 50) / 50); }      // its times x 0.5 .. 2
 inline float outputDb(float p) { return (clampf(p, 0, 100) - 50) / 50 * 12; }                      // -12 .. +12 dB
-// NOISE GATE (section 35): THRESHOLD -80..0 dB, RANGE 0..80 dB (how far it closes: all the way is a gate, a little an
-// expander's dip), ATTACK 0.05..50 ms (opening), RELEASE 5..2000 ms (closing); a 3 dB hysteresis and a 15 ms hold
-inline float gateThresholdDb(float p) { return -80 + clampf(p, 0, 100) * 0.8f; }
-inline float gateRangeDb(float p) { return clampf(p, 0, 100) * 0.8f; }
-inline float gateAttackMs(float p) { return 0.05f * s88m::pow(1000.f, clampf(p, 0, 100) / 100); }
-inline float gateReleaseMs(float p) { return 5 * s88m::pow(400.f, clampf(p, 0, 100) / 100); }
-constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 } // namespace dyn
 
 // ---- PDC (section 69): an insert's latency, in samples: how late its output is against its input. Every native type
@@ -117,7 +110,7 @@ public:
     // (provisionPack hands them here; the tests and a NATIVE block call it), and taken up by process(); until then the
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
-    void provisionSteps(const InsertSlot& s); // (a CAMSHAFT: what its lanes run on)
+    void provisionSteps(const InsertSlot& s);
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
@@ -131,7 +124,7 @@ public:
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
     // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
-    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS). A SAWMILL's: Sawmill.h.
+    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS).
     void bandMeters(float* dst,int count=0) const {
         if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }
         std::fill_n(dst,16,0.f);
@@ -160,7 +153,8 @@ public:
         return thru>0 || labDry.left || labDry.delay>0 ||
                (bypass==1 && bypassLine.get() && bypassLine.get()->gliding());
     }
-    float reduction() const { return type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
+    float reduction() const { return labReduction; }
+    float labReduction=0;
 
 private:
     void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
@@ -184,7 +178,6 @@ private:
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
     std::atomic<fxl::Fx*> fuzzMade{nullptr}, delayMade{nullptr}, modMade{nullptr}, verbMade{nullptr};
-    std::atomic<fxl::Fx*> camshaftMade { nullptr }; // (the same one as in libs or libNew: it stays as long as this does)
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
     bool clean = false; // (reset, and nothing run since: a second reset has nothing to do)
@@ -206,7 +199,6 @@ private:
     KnobRamp ramp;   // (and every other effect that does not take its knobs through the block by itself: pack())
     int pieceAt = 0; // where in the block the piece it runs begins
     std::atomic<int> uRested { 0 }; // samples asleep, to PDC_CAP
-    void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
     int audition = -1;
     // ADVANCE NOTICE: made off the audio thread, and told there of each new song
@@ -224,33 +216,16 @@ private:
     float labLast[2]{};
     bool bypassFresh=true;
     bool labAsleep=false;
-    // its parameters as the last block left them: when they move (a route, a lane, a perform move), a block glides from
-    // there (per sample, a filter's coefficients every 16), and a synced rate's change keeps the phase where it is
-    float lastP[4] = {};
-    bool haveLast = false;
-    double phOff = 0, lastBeats = -1;
-    // NOISE GATE: the detector (a peak follower), its gain (0..1), the hold left, open or closed
-    float gPk = 0, gGain = 1;
-    int gHold = 0;
-    bool gOpen = true;
-    bool gHitPrev = true;
-    bool stepGatePrev = false;
     // the key's high-pass (section 35), mono, and the frequency it is set to
     Biquad keyHpf;
     float keyHz = -1;
     float thru = 0; // how much of the dry is the one in step with them
-    // chopper: a ring of the track, two readers crossfading at the slice boundaries
     std::vector<int16_t> ring[2]; // 16-bit, 3 s: 3 inserts x 16 tracks of them
     struct RingStore { std::vector<int16_t> ch[2]; };
     std::atomic<RingStore*> ringStore { nullptr }; // (made off the audio thread, taken up by process(): its vectors swapped in)
     RingStore* ringSpent = nullptr;                 // (the audio thread's, emptied: deleted with the insert)
     bool ringOk = true, ringLazy = false;
     std::atomic<bool> ringAsked { false };
-    size_t w = 0;
-    long slice = -1;
-    struct Reader { int mode = 0; double start = 0, pos = 0, len = 1; };
-    Reader rd[2];
-    int fade = 0;
 };
 
 class TrackStrip { // level, pan and mute into the main mix (or a bus, a pad's track); the sends

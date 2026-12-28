@@ -10,10 +10,10 @@ for (const type of Object.keys(M.LABS)) {
   assert.deepEqual(sheet.out,[0,1,2,3]);
   assert.equal(sheet.params.length,x.p.length);
   const picks=Object.entries(sheet.params[9].marks);
-  assert.equal(picks.length,type==='PITCHLAB'?10:type==='MODLAB'?13:type==='VERBLAB'?10:type==='FREQLAB'?14:type==='DELAYLAB'?3:type==='LIMITLAB'?8:type==='FILTERLAB'?58:29);
+  assert.equal(picks.length,type==='PITCHLAB'?10:(type==='MODLAB'||type==='BEATLAB')?13:type==='VERBLAB'?10:type==='FREQLAB'?14:type==='DELAYLAB'?3:type==='LIMITLAB'?8:type==='FILTERLAB'?58:29);
   const grouped=B.groups(sheet.lab.kind,picks);
   assert.deepEqual(grouped.flatMap(([,items])=>items).sort((a,b)=>a[0]-b[0]),picks);
-  assert.equal(picks[Math.round(x.p[9]*(picks.length-1)/100)][1],type==='PITCHLAB'?'Tune':type==='MODLAB'?'Chorus':type==='VERBLAB'?'Early':type==='FREQLAB'?'Bell':type==='DELAYLAB'?'On':type==='LIMITLAB'?'Compress':type==='FILTERLAB'?'Low':'Tape');
+  assert.equal(picks[Math.round(x.p[9]*(picks.length-1)/100)][1],type==='BEATLAB'?'Repeat':type==='PITCHLAB'?'Tune':type==='MODLAB'?'Chorus':type==='VERBLAB'?'Early':type==='FREQLAB'?'Bell':type==='DELAYLAB'?'On':type==='LIMITLAB'?'Compress':type==='FILTERLAB'?'Low':'Tape');
   const face={sheet,p:()=>x.p};
   if(type==='MODLAB') {
     const q=k=>B.field({sheet,full:face.p},k);

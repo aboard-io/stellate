@@ -1304,7 +1304,6 @@ This index lists every function, library function, command and block word of SPL
 - [insert.bypass](cmd-insert.md#insert-bypass), Insert commands
 - [insert.copy](cmd-insert.md#insert-copy), Insert commands
 - [insert.duration](cmd-insert.md#insert-duration), Insert commands
-- [insert.gate](cmd-insert.md#insert-gate), Insert commands
 - [insert.key](cmd-insert.md#insert-key), Insert commands
 - [insert.keyHp](cmd-insert.md#insert-keyhp), Insert commands
 - [insert.lab](cmd-insert.md#insert-lab), Insert commands

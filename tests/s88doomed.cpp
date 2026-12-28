@@ -103,22 +103,6 @@ int main() {
     const char* wavDir = std::getenv("S88_DOOMED_WAV");
     auto listen = [&](const char* name, const Stereo& s) { if (wavDir != nullptr && *wavDir) writeWav(std::string(wavDir) + "/" + name + ".wav", s); };
 
-    // ---- SPONSOR DUCK ----
-    {
-        const Stereo in = tone(8, 440, 0.3);
-        Run r;
-        const InsertSlot s = slot(INS_SPONSOR, { 0, 60, 1, 0 });
-        const Stereo o = r.go(s, in);
-        const double up = rmsDb(o, 2.2, 2.9) - rmsDb(in, 2.2, 2.9), down = rmsDb(o, 3.2, 3.9) - rmsDb(in, 3.2, 3.9);
-        check(std::abs(up) < 0.1 && std::abs(down + 18) < 1, "SPONSOR DUCK: a bar's first half as it was (" + f1(up) + " dB), its second down " + f1(down) + " dB, waiting for a sponsor");
-        Run still(120, false);
-        const Stereo q = still.go(s, in);
-        check(std::abs(rmsDb(q, 0, 8) - rmsDb(in, 0, 8)) < 0.05, "SPONSOR DUCK: stopped, no duck");
-        const double est = smart::insertLevelDb(s), got = rmsDb(o, 0, 8) - rmsDb(in, 0, 8);
-        check(std::abs(est - got) < 1.5, "SMART MIX's SPONSOR DUCK: " + f1(est) + " dB, it does " + f1(got));
-        listen("sponsor_duck", through(INS_SPONSOR, { 1, 70, 1, 30 }, chord(12, 0.3)));
-    }
-
     // ---- LAUGH TRACK ----
     {
         const Stereo in = silence(4.5);

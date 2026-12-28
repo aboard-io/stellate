@@ -14,11 +14,11 @@ const KINDS = [
   ['space', () => msg('folder-space'), 'space', 'VERBLAB'],
   ['echo', () => msg('folder-echo'), 'echo', 'DELAYLAB'],
   ['modulation', () => msg('folder-modulation'), 'movement', 'MODLAB'],
-  ['rhythm', () => msg('folder-rhythm'), 'movement', 'CAMSHAFT|TRANCE GATE|SAWMILL'],
+  ['rhythm', () => msg('folder-rhythm'), 'movement', 'BEATLAB'],
   ['filter', () => msg('folder-filter'), 'eq', 'FREQLAB|FILTERLAB'],
   ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCHLAB'],
   ['drive', () => msg('folder-drive'), 'drive', 'FUZZLAB'],
-  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'LIMITLAB|NOISE GATE'],
+  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'LIMITLAB'],
 ];
 const CIRCUITS = 'circuits', KEPT = 's88.recent.effects', FEW = 6;
 const program = name => (W.S88Micro?.OWN || {})[name], type = name => W.S88.INSERT_TYPES.find(t => t.name === name);

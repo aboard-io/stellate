@@ -1,7 +1,5 @@
 // A setting turned by hand (Turning.h): which ones there are, and their way there.
-#include "Camshaft.h"
 #include "Furnace.h"
-#include "Sawmill.h"
 #include "Turning.h"
 #include "Engine.h"
 #include "Model.h"
@@ -107,14 +105,10 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
     if (isLab(type)) return lab::steps(type, q);
-    if (type == INS_SAWMILL) return sawmill::steps(q);
-    if (type == INS_CAMSHAFT) return camshaft::steps(q);
     unsigned m = 0;
     switch (type) {
-    case INS_GATE: case INS_CHOPPER: case INS_LAUGH: case INS_NOTICE: m = 1; break;
+    case INS_LAUGH: case INS_NOTICE: m = 1; break;
     case INS_EXT_HW: m = 4; break;
-    case INS_SPONSOR: m = 5; break;
-    case INS_GRANULAR: m = 64; break;
     case INS_WEATHER: m = 48; break;
     default: break;
     }

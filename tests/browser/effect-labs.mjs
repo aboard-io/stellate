@@ -43,14 +43,23 @@ async function shoot(type, width, height) {
     if (type==='FILTERLAB') {
       assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
-    } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB'||type==='MODLAB'||type==='PITCHLAB') {
-      const grip=lab.locator(type==='PITCHLAB'?'.fs-grip[data-song$=".213"]':type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
+    } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB'||type==='MODLAB'||type==='PITCHLAB'||type==='BEATLAB') {
+      const grip=lab.locator(type==='BEATLAB'?'.fs-grip[data-song$=".186"]':type==='PITCHLAB'?'.fs-grip[data-song$=".213"]':type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
       const box=await grip.boundingBox();
       assert.ok(box.width>=44 && box.height>=44);
       await grip.focus();
       await grip.press('ArrowRight');
       await grip.press('ArrowDown');
       assert.equal(await grip.evaluate(el=>el===document.activeElement),true);
+      if(type==='BEATLAB') {
+        const repeat=lab.getByRole('button',{name:'Repeat now',exact:true});
+        await repeat.press('Space');
+        const cells=lab.locator('.lab-cells button');
+        assert.equal(await cells.count(),16);
+        await cells.first().click();
+        assert.equal(await cells.first().getAttribute('aria-pressed'),'true');
+        await shot('steps');
+      }
       if(type==='PITCHLAB') {
         await lab.locator('.ff-pic .fs-note').first().waitFor();
         assert.match(await lab.innerText(),/55 ms/);
@@ -142,7 +151,7 @@ async function rack(width,type) {
   } finally { await context.close(); }
 }
 try {
-  for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB']) await rack(width,type);
-  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB','BEATLAB']) await rack(width,type);
+  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

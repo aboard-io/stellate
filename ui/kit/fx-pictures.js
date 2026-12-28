@@ -22,7 +22,7 @@ const ALIKE = ['decay', 'response', 'transfer', 'pitch', 'field', 'drift', 'taps
 function known(u) {
   if (u.view) return null;
   const d = start && start[u.type], t = d && (M().INSERT_TYPES || []).find(q => q.name === u.type);
-  if (!t || u.sync != null || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.steps != null && u.steps !== 0xffff) || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
+  if (!t || u.sync != null || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
   return t.params.every((q, i) => Number(u.p[i]) === q.def) ? d : null;
 }
 
@@ -31,7 +31,7 @@ function known(u) {
 /** @type {Map<string, any>} what is waited for: the unit */ const want = new Map();
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
-const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'PITCHLAB' ? [u.key, u.scale, u.ref, u.tuning] : 0]);
+const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'PITCHLAB' ? [u.key, u.scale, u.ref, u.tuning] : 0]);
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)

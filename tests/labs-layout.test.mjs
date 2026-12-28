@@ -46,3 +46,10 @@ for(const [i,q] of vocal.front.slice(0,4).entries()) {
   assert.equal(start/100,q.at);
   assert.deepEqual([lo,hi],[q.lo,q.hi]);
 }
+
+const beat=await layout('use "beatlab"');
+const cuts=faces.find(x=>x.name==='Beatlab');
+assert.deepEqual(beat.fields[9][3].slice(1),cuts.parts);
+assert.deepEqual(beat.fields.slice(0,4).map(q=>q[1]),cuts.front.slice(0,4).map(q=>q.name));
+assert.equal(beat.geometry.parts.length,cuts.parts.length+1);
+assert.equal(beat.fields.length,224);

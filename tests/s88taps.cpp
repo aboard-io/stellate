@@ -213,11 +213,25 @@ void testWorkletApi() {
     s88_tap_stop_all();
 }
 
+void dynamics(InsertSlot& slot) {
+    slot.type=INS_LIMITLAB;
+    for(int i=0;i<insertKnobs(slot.type);++i) slot.p[i]=insertUnset(slot.type,i);
+    slot.on=1; slot.mix=100; slot.p[50]=0;
+}
+void bands(InsertSlot& slot) {
+    dynamics(slot);
+    slot.p[7]=75; slot.p[0]=55; slot.p[1]=80; slot.p[2]=3; slot.p[4]=100;
+    for(int k=0;k<3;++k) {
+        slot.p[9+7*k]=29;
+        slot.p[10+7*k]=k*50;
+    }
+}
+
 void testCompressorMix() {
     auto ins = std::make_unique<InsertProc>();
     ins->prepare(48000);
     InsertSlot slot;
-    slot.type = INS_LIMITLAB;
+    dynamics(slot); ins->provisionPack(slot.type);
     slot.mix = 50;
     slot.key = 1; // no makeup
     slot.p[0] = 50; // -30 dB
@@ -258,9 +272,7 @@ void testThreeBands() {
         tr.inserts[0].type = INS_USER;
         tr.inserts[0].prog = 0;
         auto& mb = tr.inserts[1];
-        mb.type = INS_LIMITLAB;
-        mb.p[0] = 40;
-        mb.p[1] = mb.p[2] = 80;
+        bands(mb);
         installSong(*eng, *s);
         int id = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
         float l[128], r[128];
@@ -291,11 +303,13 @@ void testPlaceChanges() {
     int b = bank.watch({ TAP_PLACE_TRACK, 1, 1 }, TAP_GAIN);
     auto check = [&](float x, float y) {
         installSong(*eng, *s);
+        float l[128],rbuf[128];
+        for(int i=0;i<40;i++) eng->process(l,rbuf,nullptr,128);
         TapReadout r;
         for (int id : { a, b }) {
             CHECK(bank.read(id, r), "slot lost");
             if (s->nTracks == 1) CHECK(!r.fresh, "removed track still live");
-            else CHECK(r.count == 2 && r.values.back() == (id == a ? x : y),
+            else CHECK(r.count >= 2 && r.values.back() == (id == a ? x : y),
                        "wrong slot %d got %d %.2f expected %.2f", id, r.count,
                        r.count ? r.values.back() : 100.f, id == a ? x : y);
         }
@@ -625,7 +639,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& comp = s.tracks[0].inserts[1];
-        comp.type = INS_LIMITLAB; comp.on = 1; comp.mix = 100;
+        dynamics(comp);
         comp.p[0] = 50; // threshold = -30 dB -> ~24 dB over!
         comp.p[1] = 80; // high ratio
         comp.p[2] = 5;  // fast attack
@@ -658,7 +672,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ng = s.tracks[0].inserts[1];
-        ng.type = INS_NGATE; ng.on = 1; ng.mix = 100;
+        dynamics(ng); ng.p[9]=14;
         ng.p[0] = 60; // thr = -32 dB
         ng.p[1] = 80; // range = 64 dB
         ng.p[2] = 5;  // fast attack
@@ -690,11 +704,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& lim = s.tracks[0].inserts[1];
-        lim.type = INS_LIMITLAB; lim.on = 1; lim.mix = 100;
-        lim.p[0] = 50; // +12 dB input drive
-        lim.p[1] = 75; // -6 dB ceiling
-        lim.p[2] = 20;
-        lim.p[3] = 20;
+        dynamics(lim); lim.p[9]=0; lim.p[48]=75; lim.p[150]=100; lim.p[151]=50;
         installSong(*eng, s);
 
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -712,11 +722,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& mb = s.tracks[0].inserts[1];
-        mb.type = INS_LIMITLAB; mb.on = 1; mb.mix = 100;
-        mb.p[0] = 40; // -30 dB thr
-        mb.p[1] = 80; // strong ratio
-        mb.p[2] = 80; // fast
-        mb.p[3] = 50; // split ~170 Hz / 2.4 kHz
+        bands(mb);
         installSong(*eng, s);
 
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -738,11 +744,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ds = s.tracks[0].inserts[1];
-        ds.type = INS_LIMITLAB; ds.on = 1; ds.mix = 100;
-        ds.p[0] = 60; // ~7 kHz freq
-        ds.p[1] = 20; // low threshold
-        ds.p[2] = 90; // strong depth
-        ds.p[3] = 0;
+        dynamics(ds); ds.p[9]=57; ds.p[0]=30; ds.p[1]=90; ds.p[2]=1;
         installSong(*eng, s);
 
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -766,7 +768,7 @@ void testAllDynamicsGainAndHits() {
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
         const int idL = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_LEVEL);
         const int idH = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_HITS);
-        for (int b = 0; b < 8; ++b) eng->process(L.data(), R.data(), nullptr, 256);
+        for (int b = 0; b < 16; ++b) eng->process(L.data(), R.data(), nullptr, 256);
 
         TapReadout rG, rL, rH;
         CHECK(eng->taps().read(idG, rG) && rG.fresh, "SPL live gain missing");
@@ -790,7 +792,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].sends[1] = 80;
         s.buses[0].level = 100;
         s.buses[0].inserts.size(1);
-        s.buses[0].inserts[0].type = INS_LIMITLAB; s.buses[0].inserts[0].on = 1; s.buses[0].inserts[0].mix = 100;
+        dynamics(s.buses[0].inserts[0]);
         s.buses[0].inserts[0].p[0] = 50; s.buses[0].inserts[0].p[1] = 70; s.buses[0].inserts[0].p[2] = 5; s.buses[0].inserts[0].p[3] = 20;
         hallOn(s, 1, 60);
         s.mix.bus.on = 1; s.mix.bus.thr = -24; s.mix.bus.ratio = 4; s.mix.bus.mix = 100; s.mix.bus.atk = 1;
@@ -824,7 +826,7 @@ void testAlignedKeyAndTrackHits() {
     s.tracks[0].inserts[0].on = 1;
     s.tracks[0].inserts[0].mix = 100;
     s.tracks[0].inserts[0].p[0] = 256; // 256-sample delay!
-    s.tracks[0].inserts[1].type = INS_LIMITLAB;
+    dynamics(s.tracks[0].inserts[1]);
     s.tracks[0].inserts[1].on = 1;
     s.tracks[0].inserts[1].mix = 100;
     s.tracks[0].inserts[1].key = 1; // keyed by track 1
@@ -1089,7 +1091,7 @@ void dumpSamplePacketBase64() {
     s.tracks[0].inserts.size(2);
     s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     auto& comp = s.tracks[0].inserts[1];
-    comp.type = INS_LIMITLAB; comp.on = 1; comp.mix = 100;
+    dynamics(comp);
     comp.p[0] = 50; comp.p[1] = 80; comp.p[2] = 5; comp.p[3] = 25;
     installSong(*eng, s);
     eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);

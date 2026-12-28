@@ -1325,7 +1325,7 @@ function refineStudioFromIdea(rawIdea) {
     [/\bflang/, 'FLANGER', 50, [48, 55, 45, 50]],
     [/\bwah\b/, 'WAH', 55, [52, 60, 40, 50]],
     [/\bvhs\b/, 'VHS', 54, [45, 50, 42, 50]],
-    [/\btrance\b|\bgate\b/, 'TRANCE GATE', 62, [50, 50, 50, 50]],
+    [/\btrance\b|\bgate\b/, 'BEATLAB', 62, [50, 50, 50, 50]],
     [/\bring\b/, 'RING MOD', 45, [48, 50, 50, 50]],
   ];
   for (const [re, type, mix, params] of fxMap) {

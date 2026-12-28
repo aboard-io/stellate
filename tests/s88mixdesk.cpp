@@ -92,13 +92,16 @@ std::string sineTrack(const char* name, int note, const std::string& extra = "",
     return std::string("{\"name\":\"") + name + "\"" + extra + ",\"mode\":0,\"level\":80,\"pan\":0,\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":" + std::to_string(wave) +
            ",\"level\":100,\"env\":{\"a\":2,\"d\":100,\"s\":100,\"r\":20}}]}" + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + hit(0, note, 16) + "]}]}";
 }
-std::string song(const std::vector<std::string>& tracks, const std::string& extra = "", const std::string& fx = "[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]") {
+std::string song(const std::vector<std::string>& tracks, std::string extra = "", bool hall = false) {
     std::string t, pats;
     for (size_t k = 0; k < tracks.size(); ++k) { t += (k ? "," : "") + tracks[k]; pats += (k ? ",0" : "0"); }
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + t + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
-           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":" + fx + ",\"machine\":{\"dac\":\"CLEAN\"}" + extra + "}";
+    if(hall && extra.find("\"buses\"")==std::string::npos) {
+        extra+=R"(,"buses":[{"name":"Hall","level":80,"inserts":[{"type":"VERBLAB","mix":100}]}])";
+    }
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + t + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
+           "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"machine\":{\"dac\":\"CLEAN\"}" + extra + "}";
 }
-const char* HALL = "[{\"type\":\"HALL\",\"ret\":80,\"p\":[60,20,40,90]},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+constexpr bool HALL=true;
 
 // the bass's level just after each kick and late in each beat (dB): the ducking's depth
 void duckDepth(const std::vector<float>& x, double& early, double& late) {
@@ -116,22 +119,22 @@ void duckDepth(const std::vector<float>& x, double& early, double& late) {
 int main() {
     // ---------------------------------------------------------------- nothing used: sample for sample
     {
-        const std::string plain = song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50]}]") }, "", HALL);
+        const std::string plain = song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[50,50,50,50]}]") }, "", HALL);
         const std::string spelt = song({ drumTrack(",\"out\":0,\"sendPre\":[0,0,0],\"phase\":0", { "{\"level\":100,\"pan\":0,\"sends\":[0,0,0],\"sendPre\":[0,0,0],\"insert\":null,\"eq\":null}" }),
-                                         sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50],\"key\":-1,\"keyPad\":-1,\"keyHp\":0}]") },
+                                         sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[50,50,50,50],\"key\":-1,\"keyPad\":-1,\"keyHp\":0}]") },
                                        ",\"buses\":[],\"mix\":{\"eq\":{\"on\":1,\"low\":64,\"mid\":64,\"high\":64}}", HALL);
         const Out a = render(plain, 2), b = render(spelt, 2);
         check(same(a, b), "every desk default spelt out: sample for sample the song without them");
         // a bus that no track uses changes nothing
-        const Out c = render(song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[50,50,50,50]}]") },
-                                  ",\"buses\":[{\"name\":\"VOX\",\"level\":30,\"inserts\":[{\"type\":\"DRIVE\"}]}]", HALL), 2);
+        const Out c = render(song({ drumTrack(), sineTrack("BASS", 36, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[50,50,50,50]}]") },
+                                  ",\"buses\":[{\"name\":\"VOX\",\"level\":30,\"inserts\":[{\"type\":\"FUZZLAB\"}]}]", HALL), 2);
         double most = 0; // (its inserts may be late, and then every track goes through a line: sums in another order)
         for (size_t i = 0; i < a.L.size(); ++i) most = std::max({ most, std::fabs(double(a.L[i]) - c.L[i]), std::fabs(double(a.R[i]) - c.R[i]) });
         check(a.L.size() == c.L.size() && most < 2e-7, "a bus no track goes to: in time, and the same to a float's last bit");
     }
     // ---------------------------------------------------------------- the KEY: the bass ducked by the kick
     {
-        const std::string comp = "{\"type\":\"COMPRESSOR\",\"p\":[30,80,10,40],\"mix\":100";
+        const std::string comp = "{\"type\":\"LIMITLAB\",\"p\":[39,80,1,3],\"mix\":100";
         const Out self = render(song({ drumTrack(), sineTrack("BASS", 33, ",\"inserts\":[" + comp + "}]") }), 4);
         const Out kick = render(song({ drumTrack(), sineTrack("BASS", 33, ",\"inserts\":[" + comp + ",\"key\":0,\"keyPad\":0}]") }), 4);
         const Out snare = render(song({ drumTrack(), sineTrack("BASS", 33, ",\"inserts\":[" + comp + ",\"key\":0,\"keyPad\":1}]") }), 4);
@@ -186,7 +189,7 @@ int main() {
         // the drums themselves are untouched by being a key
         check(diffDb(self.t[0], kick.t[0]) < -120, "the kick track sounds the same for being a key (" + std::to_string(diffDb(self.t[0], kick.t[0])) + " dB)");
         // the key's high-pass: a bass keying a pad's compressor pumps it; high-passed at 500 Hz, much less
-        const std::string pcomp = "{\"type\":\"COMPRESSOR\",\"p\":[25,80,10,40],\"mix\":100,\"key\":1";
+        const std::string pcomp = "{\"type\":\"LIMITLAB\",\"p\":[35,80,1,3],\"mix\":100,\"key\":1";
         const std::vector<std::string> bassKick = { drumTrack(), sineTrack("SUB", 33) };
         const Out k0 = render(song({ drumTrack(), sineTrack("SUB", 33, ",\"level\":0"), sineTrack("PAD", 69, ",\"inserts\":[" + pcomp + "}]") }), 2);
         const Out k1 = render(song({ drumTrack(), sineTrack("SUB", 33, ",\"level\":0"), sineTrack("PAD", 69, ",\"inserts\":[" + pcomp + ",\"keyHp\":127}]") }), 2);
@@ -198,7 +201,7 @@ int main() {
     // ---------------------------------------------------------------- NOISE GATE: keyed, the pad opens on the kick
     {
         const Out open = render(song({ drumTrack(), sineTrack("PAD", 69) }), 2);
-        const Out gated = render(song({ drumTrack(), sineTrack("PAD", 69, ",\"inserts\":[{\"type\":\"NOISE GATE\",\"p\":[75,100,10,20],\"key\":0,\"keyPad\":0}]") }), 2);
+        const Out gated = render(song({ drumTrack(), sineTrack("PAD", 69, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[66,100,1,1,0,50,50,50,50,14],\"key\":0,\"keyPad\":0}]") }), 2);
         double e, l;
         duckDepth(std::vector<float>(gated.t[1].begin(), gated.t[1].end()), e, l);
         (void)e; (void)l;
@@ -209,7 +212,7 @@ int main() {
         const double ref = db(rms(open.t[1], size_t(SR), size_t(2 * SR)));
         std::printf("     a pad (%.1f dB) gated by the kick: %.1f dB on the hit, %.1f dB between\n", ref, eo, lo);
         check(std::fabs(eo - ref) < 3 && ref - lo > 40, "the NOISE GATE keyed by the kick: open on the hit, shut between");
-        const Out exp = render(song({ drumTrack(), sineTrack("PAD", 69, ",\"inserts\":[{\"type\":\"NOISE GATE\",\"p\":[75,10,10,20],\"key\":0,\"keyPad\":0}]") }), 2);
+        const Out exp = render(song({ drumTrack(), sineTrack("PAD", 69, ",\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[66,10,1,1,0,50,50,50,50,14],\"key\":0,\"keyPad\":0}]") }), 2);
         double lx = 0;
         for (double t0 = 1.0; t0 < 1.9; t0 += 0.5) { const size_t i0 = size_t(t0 * SR); lx += db(rms(exp.t[1], i0 + size_t(0.3 * SR), i0 + size_t(0.45 * SR))); }
         lx /= 2;
@@ -244,15 +247,15 @@ int main() {
         check(std::fabs(db(rms(mutedG.L)) - db(rms(viaG2.L))) < 0.1, "a bus muted mutes its tracks");
         const Out soloG = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack() }, ",\"buses\":[{\"name\":\"VOX\",\"level\":100,\"solo\":1}]"), 2);
         check(rms(soloG.t[1]) == 0 && rms(soloG.L) > 1e-3, "a bus soloed: its tracks play, the others are cut");
-        const Out comp = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack(",\"out\":1") }, ",\"buses\":[{\"name\":\"BUS\",\"level\":100,\"inserts\":[{\"type\":\"COMPRESSOR\",\"p\":[30,80,10,40],\"mix\":100}]}]"), 2);
+        const Out comp = render(song({ sineTrack("A", 57, ",\"out\":1"), drumTrack(",\"out\":1") }, ",\"buses\":[{\"name\":\"BUS\",\"level\":100,\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[39,80,1,3],\"mix\":100}]}]"), 2);
         check(comp.st.mix.busDyn[0] > 1 && comp.st.mix.busPeak[0] > 0, "a bus's COMPRESSOR works on what its tracks sum to (" + std::to_string(comp.st.mix.busDyn[0]) + " dB)");
-        const Out sendG = render(song({ sineTrack("A", 57, ",\"out\":1") }, ",\"buses\":[{\"name\":\"VOX\",\"level\":0,\"sends\":[100,0,0],\"sendPre\":[1,0,0]}]", HALL), 2);
+        const Out sendG = render(song({ sineTrack("A", 57, ",\"out\":1") }, ",\"buses\":[{\"name\":\"VOX\",\"level\":0,\"sends\":[0,100],\"sendPre\":[0,1]},{\"name\":\"Hall\",\"level\":80,\"inserts\":[{\"type\":\"VERBLAB\",\"mix\":100}]}]", HALL), 2);
         check(rms(sendG.L) > 1e-3, "a bus's own pre-fader send feeds the HALL with its fader down");
     }
     // ---------------------------------------------------------------- pad strips
     {
         const Out plain = render(song({ drumTrack() }), 2);
-        const Out unity = render(song({ drumTrack("", { "{\"level\":100,\"insert\":{\"type\":\"TRANSIENT\",\"p\":[50,50,50,50],\"mix\":0}}" }) }), 2);
+        const Out unity = render(song({ drumTrack("", { "{\"level\":100,\"inserts\":[{\"type\":\"LIMITLAB\",\"p\":[50,50,50,50,0,50,50,50,50,43],\"mix\":0}]}" }) }), 2);
         check(diffDb(plain.L, unity.L) < -80, "a pad split out at unity (its insert at MIX 0): the same within " + std::to_string(diffDb(plain.L, unity.L)) + " dB");
         const Out noKick = render(song({ drumTrack("", { "{\"level\":0}" }) }), 2);
         const Out padMute = render(song({ drumTrack(",\"padMute\":1") }), 2);
@@ -282,7 +285,7 @@ int main() {
         const Out mutedSend = render(song({ drumTrack(",\"mute\":1", { "", "{\"sends\":[100,0,0]}" }) }, "", HALL), 2);
         check(rms(mutedSend.L) < 1e-6, "a muted drum track: its pads' sends go silent too");
         // a pad strip in the LADDER converter: its own (the song in LADDER, the pad at unity): within the chips' noise
-        std::string pd = song({ drumTrack("", { "{\"level\":100,\"insert\":{\"type\":\"TRANSIENT\",\"mix\":0}}" }) });
+        std::string pd = song({ drumTrack("", { "{\"level\":100,\"inserts\":[{\"type\":\"LIMITLAB\",\"mix\":0}]}" }) });
         std::string pp = song({ drumTrack() });
         const std::string clean = ",\"machine\":{\"dac\":\"CLEAN\"}";
         pd.replace(pd.find(clean), clean.size(), "");

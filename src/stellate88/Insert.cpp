@@ -1,6 +1,5 @@
 #include "Insert.h"
 #include "LabBlocks.h"
-#include "Camshaft.h"
 #include "Furnace.h"
 #include "Taps.h"
 #include "Net.h"
@@ -63,7 +62,7 @@ bool InsertProc::packed(int t) {
     switch (t) {
     case INS_USER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER:
     case INS_TEST_DELAY: return false;
-    default: return t >= INS_SPONSOR && !fxl::isLib(t);
+    default: return t >= INS_LAUGH && !fxl::isLib(t);
     }
 }
 
@@ -81,7 +80,6 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
         auto f=delayMade.load();
         return f && f->provided(s);
     }
-    if (s.type == INS_CAMSHAFT) { const fxl::Fx* f = camshaftMade.load(std::memory_order_acquire); return f != nullptr && f->provided(s); }
     if (s.type != INS_USER) return true;
     if (s.drone) return droneU.load(std::memory_order_acquire) != nullptr;
     if (s.tabletop) return tabletopU.load(std::memory_order_acquire) != nullptr;
@@ -94,7 +92,7 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
 
 int InsertProc::PackSet::programOf(int t) {
     switch (t) {
-    case INS_SPONSOR: case INS_LAUGH: return DOOM;
+    case INS_LAUGH: return DOOM;
     default: return DOOM;
     }
 }
@@ -128,7 +126,6 @@ void InsertProc::provisionLib(int t) {
     if (t == INS_MODLAB) modMade.store(f.get());
     if (t == INS_VERBLAB) verbMade.store(f.get());
     if (t == INS_DELAYLAB) delayMade.store(f.get());
-    if (t == INS_CAMSHAFT) camshaftMade.store(f.get(), std::memory_order_release);
     delete libNew[fxl::place(t)].exchange(f.release(), std::memory_order_acq_rel);
 }
 
@@ -149,9 +146,6 @@ void InsertProc::provisionSteps(const InsertSlot& s) {
         provisionLib(s.type);
         if(auto f=fuzzMade.load()) f->provision(s);
     }
-    if (s.type != INS_CAMSHAFT) return;
-    provisionLib(s.type);
-    if (fxl::Fx* f = camshaftMade.load(std::memory_order_acquire)) f->provision(s);
 }
 
 InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
@@ -229,26 +223,14 @@ void InsertProc::reset() {
     type = INS_OFF;
     wet = 0;
     lat = 0;
-    w = 0;
-    for (float& x : lastP) x = 0;
     ramp = {};
     std::fill(ring[0].begin(), ring[0].end(), int16_t(0));
     std::fill(ring[1].begin(), ring[1].end(), int16_t(0));
-    gPk = 0; gGain = 1; gHold = 0; gOpen = true;
-    gHitPrev = true;
-    stepGatePrev = false;
     keyHpf.reset(); keyHz = -1;
     thru = 0;
-    gateEnv = 1;
-    slice = -1;
-    rd[0] = rd[1] = Reader {};
-    fade = 0;
-    haveLast = false;
     if (PdcLine* l = testLine.get()) l->reset();
     if (PdcLine* l = userDry.get()) l->reset();
     if (notices) notices->reset();
-    phOff = 0;
-    lastBeats = -1;
     if (pks) pks->reset();
     if (mcm) mcm->reset();
     for (auto& f : libs) if (f) f->reset();
@@ -434,7 +416,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (fxl::isLib(type) && libs[fxl::place(type)]) libs[fxl::place(type)]->missed();
         wet = 0; type = s.type; return; }
     const float wk = float(1 - s88m::exp(-1 / (0.01 * sr)));
-    if (type >= INS_SPONSOR) { // the effects pack and the sends' programs (section 37)
+    if (type >= INS_LAUGH) { // the effects pack and the sends' programs (section 37)
         FxCtx c;
         if (ctx) c = *ctx;
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
@@ -445,108 +427,12 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             c.labClock=labClock; c.labRecall=s.labRecall;
         }
         if (isLab(type)) c.side = key;
-        if (type == INS_CAMSHAFT) c.cams = s.cams.get();
+        if (type == INS_BEATLAB) c.beatRows = s.beatRows.get();
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && !fading()) { type=INS_OFF; bypass=0; }
         if (isLab(type)) lat=bendLatency(s,sr);
         return;
     }
-    // the chopper keeps its ring running and works on the whole block
-    if (type == INS_CHOPPER && ring[0].empty()) return; // (a pad strip has no CHOPPER)
-    if (type == INS_CHOPPER) {
-        // process wet into the buffers, mixing with dry inside
-        chopper(s, L, R, n, clk, seed);
-        wet += (target - wet) * (1 - s88m::pow(1 - wk, float(n)));
-        if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
-        return;
-    }
-    const float* p = s.p;
-    // the key (section 35): through its high-pass when the slot has one (designed when it moves, a block at a time)
-    const float khz = key != nullptr && s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0.f;
-    if (khz > 0 && khz != keyHz) { if (keyHz <= 0) keyHpf.reset(); keyHpf.highpass(khz, 0.7071, sr); }
-    keyHz = khz;
-    auto keyAt = [&](int i) { return khz > 0 ? keyHpf.run(key[i], 0) : key[i]; };
-    // moving: a parameter differs from the last block's; each glides across the block (still: exactly as ever)
-    const bool moving = haveLast && (p[0] != lastP[0] || p[1] != lastP[1] || p[2] != lastP[2] || p[3] != lastP[3]);
-    const float inv = 1.f / float(std::max(1, n));
-    auto at = [&](int q, int i) { return lastP[q] + (p[q] - lastP[q]) * (float(i + 1) * inv); };
-    // a synced rate that changes: the phase goes on from where it was (phOff), not from where the new rate would put it
-    auto syncPhase = [&](double beats) {
-        if (lastBeats > 0 && beats != lastBeats) phOff += clk.pos16 / (lastBeats * 4) - clk.pos16 / (beats * 4);
-        lastBeats = beats;
-    };
-    switch (type) {
-    case INS_GATE: {
-        static const double RATE[3] = { 1, 2, 0.5 };
-        const double step = RATE[std::clamp(int(std::lround(p[0])), 0, 2)];
-        float depth = clampf(p[1], 0, 100) / 100, smooth = clampf(p[2], 0, 100) / 100, swing = clampf(p[3], 0, 100) / 100 * 0.33f;
-        float att = float(1 - s88m::exp(-1 / ((0.0005 + smooth * 0.012) * sr))), rel = float(1 - s88m::exp(-1 / ((0.002 + smooth * 0.04) * sr)));
-        for (int i = 0; i < n; ++i) {
-            if (moving) {
-                depth = clampf(at(1, i), 0, 100) / 100; swing = clampf(at(3, i), 0, 100) / 100 * 0.33f;
-                if ((i & 15) == 0) { smooth = clampf(at(2, i), 0, 100) / 100; att = float(1 - s88m::exp(-1 / ((0.0005 + smooth * 0.012) * sr))); rel = float(1 - s88m::exp(-1 / ((0.002 + smooth * 0.04) * sr))); }
-            }
-            const double pos = clk.pos16 + clk.inc16 * i;
-            const double sp = pos / step;
-            const long si = long(std::floor(sp));
-            double fr = sp - double(si);
-            const int idx = int(((si % 16) + 16) % 16);
-            bool open = (s.steps >> idx) & 1;
-            if (si & 1) { if (fr < swing) open = false; fr = (fr - swing) / (1 - swing); }
-            if (fr > 0.72) open = false;
-            if (tapSink && tapSink->wantHits && open && !stepGatePrev) tapSink->pushHit(i, 1.f);
-            stepGatePrev = open;
-            const float tg = open ? 1.f : 1 - depth;
-            gateEnv += (tg - gateEnv) * (tg > gateEnv ? att : rel);
-            wet += (target - wet) * wk;
-            const float g = 1 - wet + wet * gateEnv;
-            if (tapSink) tapSink->pushSample1(g < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, g)) : 0.f);
-            L[i] *= g;
-            R[i] *= g;
-        }
-        break;
-    }
-    case INS_NGATE: {
-        // NOISE GATE (section 35): a peak follower (instant up, 10 ms down) on the track or its key, in dB; open over the
-        // threshold, closed 3 dB under it after a 15 ms hold; the gain glides open over the attack and closed over the
-        // release, down to the RANGE (80 dB: shut; less: an expander's dip). Keyed, it is the gated snare and the
-        // ducking trick's other half: a pad that opens only when the kick plays.
-        float thr = dyn::gateThresholdDb(p[0]), floorG = s88m::pow(10.f, -dyn::gateRangeDb(p[1]) / 20);
-        float atk = float(1 - s88m::exp(-1 / (dyn::gateAttackMs(p[2]) * 0.001 * sr))), rel = float(1 - s88m::exp(-1 / (dyn::gateReleaseMs(p[3]) * 0.001 * sr)));
-        const float pkRel = float(s88m::exp(-1 / (0.010 * sr)));
-        const int holdLen = int(dyn::GATE_HOLD_MS * 0.001 * sr);
-        for (int i = 0; i < n; ++i) {
-            if (moving && (i & 15) == 0) {
-                thr = dyn::gateThresholdDb(at(0, i)); floorG = s88m::pow(10.f, -dyn::gateRangeDb(at(1, i)) / 20);
-                atk = float(1 - s88m::exp(-1 / (dyn::gateAttackMs(at(2, i)) * 0.001 * sr))); rel = float(1 - s88m::exp(-1 / (dyn::gateReleaseMs(at(3, i)) * 0.001 * sr)));
-            }
-            const float kx = key != nullptr ? keyAt(i) : 0.f;
-            if (tapSink && key != nullptr) tapSink->pushKeySample(kx);
-            const float x = key != nullptr ? std::fabs(kx) : std::max(std::fabs(L[i]), std::fabs(R[i]));
-            gPk = x > gPk ? x : gPk * pkRel;
-            const float lv = 20 * s88m::log10(gPk + 1e-9f);
-            if (lv > thr) { gOpen = true; gHold = holdLen; }
-            else if (lv < thr - dyn::GATE_HYST_DB) { if (gHold > 0) --gHold; else gOpen = false; }
-            if (tapSink && tapSink->wantHits && gOpen && !gHitPrev) {
-                tapSink->pushHit(i, clampf(gPk, 0.f, 1.f));
-            }
-            gHitPrev = gOpen;
-            const float tg = gOpen ? 1.f : floorG;
-            gGain += (tg - gGain) * (tg > gGain ? atk : rel);
-            wet += (target - wet) * wk;
-            const float g = 1 - wet + wet * gGain;
-            if (tapSink) tapSink->pushSample1(g < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, g)) : 0.f);
-            L[i] *= g;
-            R[i] *= g;
-        }
-        if (gPk < 1e-20f) gPk = 0;
-        break;
-    }
-    default: break;
-    }
-    for (int q = 0; q < 4; ++q) lastP[q] = p[q];
-    haveLast = true;
-    if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
 }
 
 // An effect that takes its knobs once a block has them step at every block's edge while they move (a hand's, an LFO's, a lane's).
@@ -555,7 +441,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
 static bool rampsItself(int type) {
     switch (type) {
     case INS_USER: // (its own way: user())
-    case INS_SAWMILL: case INS_CAMSHAFT:
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
@@ -592,12 +477,11 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
-    case INS_GRANULAR: case INS_SAWMILL: case INS_CAMSHAFT:
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
         lib(s, L, R, n, c, target, wk, tapSink); return;
-    case INS_SPONSOR: case INS_LAUGH:
+    case INS_LAUGH:
         if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
         return;
     default: return;
@@ -640,13 +524,14 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         if(labSlot && !retiring) {
             labGain=s.gain;
             labCut=type==INS_MODLAB ? float(lab::motionCorner(s.p)) :
-                type!=INS_PITCHLAB && type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
+                type!=INS_BEATLAB && type!=INS_PITCHLAB && type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
         }
         const bool split=labSlot && !asleep && labCut>0;
         const double g=split?s88m::tan(3.141592653589793*labCut/sr):0;
         const double pole=(1-g)/(1+g);
         if (tapSink) libs[i]->setTapSink(tapSink, pieceAt + i0);
         if(!asleep) libs[i]->process(retiring?nullptr:s.p, xl, xr, tw[0], tw[1], m, cc);
+        if(type==INS_LIMITLAB) labReduction=asleep?0:libs[i]->reduction()*target;
         if (tapSink) libs[i]->setTapSink(nullptr, 0);
         const auto* offset=isLab(s.type) ? libs[i]->mixOffset() : nullptr;
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
@@ -656,6 +541,11 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
             const float goal=offset && !asleep ? clampf(target+offset[j],0,1) : target;
             wet += (goal - wet) * wk;
             if (std::fabs(goal - wet) < 1e-4f) wet = goal; // (all the way: a float's glide stops 1e-5 short, and a LIMITER's dry would show)
+            if(type==INS_LIMITLAB && tapSink && i0+j<tapSink->grCount && wet<.9999f) {
+                auto& levels=tapSink->gr[size_t(i0+j)].db;
+                for(int k=0;k<3;++k)
+                    levels[k]=TapGrSink::mixedDb(s88m::exp2(levels[k]*.166096405f),wet);
+            }
             if(labSlot) {
                 // The dry line stays warm even asleep. On removal both paths leave with PDC.
                 if(labFill>0) {
@@ -796,57 +686,6 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     ramp.end();
 }
 
-void InsertProc::chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed) {
-    static const double SLICE[4] = { 0.5, 1, 2, 4 };
-    const double sl16 = SLICE[std::clamp(int(std::lround(s.p[0])), 0, 3)];
-    const double sliceSamples = sl16 / std::max(1e-9, clk.inc16);
-    const size_t N = ring[0].size();
-    const int FADE = int(std::max(32.0, sr * 0.003));
-    const float wk = float(1 - s88m::exp(-1 / (0.01 * sr)));
-    const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
-    for (int i = 0; i < n; ++i) {
-        ring[0][w] = toRing(L[i]);
-        ring[1][w] = toRing(R[i]);
-        const double pos = clk.pos16 + clk.inc16 * i;
-        const long si = long(std::floor(pos / sl16 + 1e-9));
-        if (si != slice) { // a slice boundary: what does the next one do?
-            slice = si;
-            rd[1] = rd[0];
-            Reader r;
-            const uint32_t h = hash32(seed, uint32_t(si), 77u);
-            if (clk.running && hash01(h) * 100 < s.p[1]) {
-                r.mode = 1;
-                if (hash01(hash32(h, 1)) * 100 < s.p[2]) r.mode = 2;
-                else if (hash01(hash32(h, 2)) * 100 < s.p[3]) r.mode = 3;
-                r.len = beatFits(sliceSamples, double(N) / 2);
-                r.start = double(w) - r.len * (1 + double(hash32(h, 3) % 2)); // the slice before (or the one before that)
-            }
-            rd[0] = r;
-            fade = FADE;
-        }
-        float out[2];
-        for (int c = 0; c < 2; ++c) {
-            auto read = [&](Reader& r) -> float {
-                switch (r.mode) {
-                case 1: return ringAt(ring[c], r.start + std::fmod(r.pos, r.len));
-                case 2: return ringAt(ring[c], r.start + r.len - 1 - std::fmod(r.pos, r.len));
-                case 3: return ringAt(ring[c], r.start + std::fmod(r.pos * 0.5, r.len));
-                default: return c ? R[i] : L[i];
-                }
-            };
-            const float a = read(rd[0]);
-            if (fade > 0) { const float b = read(rd[1]), f = float(fade) / float(FADE); out[c] = a + (b - a) * f; }
-            else out[c] = a;
-        }
-        rd[0].pos += 1;
-        rd[1].pos += 1;
-        if (fade > 0) --fade;
-        wet += (target - wet) * wk;
-        L[i] += (out[0] - L[i]) * wet;
-        R[i] += (out[1] - R[i]) * wet;
-        if (++w == N) w = 0;
-    }
-}
 
 void TrackStrip::width(float* L, float* R, float width, int n, double sr) {
     const float target = clampf(width, 0, 200) / 100;

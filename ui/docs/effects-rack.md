@@ -24,7 +24,7 @@ Type **phaser** to start with Phase in Modlab. Try **plate**,
 | A wider chord | [Modlab](modlab.md) | Side chorus |
 
 For pitched copies, try [Pitchlab](pitchlab.md). For a rhythm that cuts the sound
-into slices, try Chopper. See [Insert effects](ref/ref-inserts.md)
+into slices, try [Beatlab](beatlab.md). See [Insert effects](ref/ref-inserts.md)
 for the controls of each effect.
 
 ## Reading the picture

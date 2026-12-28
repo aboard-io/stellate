@@ -12,12 +12,12 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  assert.equal(sheet.presets.length,type==='PITCHLAB'?14:type==='LIMITLAB'?4:type==='FUZZLAB'?24:type==='FILTERLAB'?20:16);
+  assert.equal(sheet.presets.length,type==='BEATLAB'?10:type==='PITCHLAB'?14:type==='LIMITLAB'?4:type==='FUZZLAB'?24:type==='FILTERLAB'?20:16);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
   const mix=sheet.presets[2].mix;
-  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81,FREQLAB:100,DELAYLAB:16,VERBLAB:24,MODLAB:80,PITCHLAB:100}[type]);
+  assert.equal(mix,{FUZZLAB:75,FILTERLAB:59,LIMITLAB:81,FREQLAB:100,DELAYLAB:16,VERBLAB:24,MODLAB:80,PITCHLAB:100,BEATLAB:70}[type]);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,mix}),false);
   assert.equal(get().mix,mix);
   assert.deepEqual(get().p,test);
@@ -41,6 +41,13 @@ for (const type of Object.keys(M.LABS)) {
   assert.ok(D.load(JSON.parse(doc)));
   assert.deepEqual(get().p,test);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:x.p,mix:x.mix}),false);
+  if(type==='BEATLAB') {
+    const rows=['100_ . 20/ 80?60','','','7 . -12','','','','2 1 4 3'];
+    assert.notEqual(C.exec('insert.lab',{...at,type,p:x.p,rows}),false);
+    assert.deepEqual(B.decode(type,B.encode(get())).rows,rows);
+    assert.ok(D.load(JSON.parse(JSON.stringify(M.song))));
+    assert.deepEqual(get().rows,rows);
+  }
   if(type==='VERBLAB') {
     const p=x.p.slice();
     p[4]=91; p[53]=100;
@@ -92,9 +99,9 @@ for (const type of Object.keys(M.LABS)) {
   }
   D.undo();
   const atRoute=sheet.lab.matrix;
-  const targetField=type==='PITCHLAB'?19:type==='FREQLAB'?21:18;
+  const targetField=type==='BEATLAB'?17:type==='PITCHLAB'?19:type==='FREQLAB'?21:18;
   // Exercise the pointer handler against a picture handle and a plain slider.
-  const chip=board.children[0].children.at(-1).children[3];
+  const chip=board.children[0].children.find(e=>e.class==='lab-waves').children[3];
   const hold=window.S88Hold, oldDocument=global.document;
   let gesture;
   window.S88Hold={start:(e,g)=>{gesture=g;}};
@@ -280,6 +287,7 @@ for (const [query,type,k,value] of [
   ['tape echo','DELAYLAB',5,33], ['plate','VERBLAB',4,9],
   ['de-esser','LIMITLAB',9,57], ['phaser','MODLAB',9,33],
   ['pitch fix','PITCHLAB',9,11],['harmonizer','PITCHLAB',9,22],
+  ['chopper','BEATLAB',9,17],['noise gate','LIMITLAB',9,14],
   ['resonator','PITCHLAB',9,56],['vocoder','PITCHLAB',9,67]
 ]) {
   const i=M.labIndex(type,query);
@@ -292,6 +300,8 @@ window.S88Host.say=text=>moves.push(text);
 for (const [type,lab] of Object.entries({
   DRIVE:'FUZZLAB', FILTER:'FILTERLAB', COMPRESSOR:'LIMITLAB', 'SURGICAL EQ':'FREQLAB',
   'TAPE ECHO':'DELAYLAB', PLATE:'VERBLAB', PHASER:'MODLAB',
+  'TRANCE GATE':'BEATLAB',CHOPPER:'BEATLAB','NOISE GATE':'LIMITLAB',
+  CAMSHAFT:'BEATLAB',SAWMILL:'BEATLAB',GRANULAR:'BEATLAB','SPONSOR DUCK':'BEATLAB',
   HARMONIZER:'PITCHLAB', VOCODER:'PITCHLAB', RESONATOR:'PITCHLAB',
   'PITCH FIX':'PITCHLAB', 'AUTO-TALENT':'PITCHLAB'
 })) {

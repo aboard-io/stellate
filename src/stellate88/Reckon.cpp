@@ -1,6 +1,5 @@
 // What things take, before they are made (Reckon.h). The sizes were measured at 48 kHz, with a tenth more on them; what is a
 // length of sound goes with the rate.
-#include "Camshaft.h"
 #include "Reckon.h"
 #include "AdvanceNotice.h"
 #include "Graph.h"
@@ -29,6 +28,7 @@ Need libNeed(int type, double sr) {
     if(isLab(type)) {
         Need n(96*KB,96*KB);
         if(type==INS_MODLAB) n+=kb(256,48,sr);
+        if(type==INS_BEATLAB) n+=kb(4800,2100,sr);
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
         if(type==INS_DELAYLAB) n+=kb(2520,1260,sr);
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
@@ -40,9 +40,6 @@ Need libNeed(int type, double sr) {
         return n;
     }
     switch (type) {
-    case INS_GRANULAR: return kb(1830, 1700, sr);
-    case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.46) n *= 2; return { size_t(n * 8) + 72 * KB, size_t(n * 8) }; } // (its ring is a power of two)
-    case INS_CAMSHAFT: return {}; // (by its lanes: insertNeed)
     default: return kb(24, 8, sr);
     }
 }
@@ -128,7 +125,6 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
         }
     }
     if(lab::needsReturn(s)) n+=kb(380,380,sr);
-    if (t == INS_CAMSHAFT) { const size_t b = camshaft::bytes(s.cams.get(), sr); n += Need(b, std::min(b, size_t(sr * 1.6) * sizeof(float))); }
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {

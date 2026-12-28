@@ -38,7 +38,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace camshaft { struct Rows; } namespace singer { class Line; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace rhythm { struct Rows; } namespace singer { class Line; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -121,18 +121,14 @@ struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
     float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : level; }
 };
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
-// Internal algorithms shared with the stage, Verblab and Camshaft.
+// Internal algorithms shared with the stage, Verblab and Beatlab.
 enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO,
               FX_PINGPONG, FX_TAPE, FX_SHIMMER, FX_REVERSE };
 // the per-track insert (section 3 of docs/STELLATE88.md)
 // (FUZZ and DOUBLER, section 3.1; NOISE GATE, section 35: a gate and expander on the track's level, keyable. Appended,
 // the numbering above holds)
 enum InsertType {
-    INS_OFF, INS_GATE, INS_CHOPPER, INS_NGATE,
-    INS_SPONSOR,
-    INS_LAUGH, INS_USER, INS_GRANULAR,
-    INS_EXT_HW, INS_WEATHER, INS_NOTICE,
-    INS_SAWMILL, INS_CAMSHAFT,
+    INS_OFF, INS_LAUGH, INS_USER, INS_EXT_HW, INS_WEATHER, INS_NOTICE,
 #define LAB(id,name,n,price,matrix,block) INS_##id,
 #include "LabRegistry.inc"
 #undef LAB
@@ -141,7 +137,7 @@ enum InsertType {
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
 struct InsertSlot;
 namespace lab {
-enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation,pitch};
+enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation,pitch,beat};
 inline Block blockOf(int type) {
     switch(type) {
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;
@@ -168,11 +164,11 @@ constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five im
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
 constexpr int INS_TEST_DELAY = INS_COUNT + 1;
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
-inline bool insertKeyed(int type) { return isLab(type) || type == INS_NGATE; }
+inline bool insertKeyed(int type) { return isLab(type); }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return isLab(type) || type == INS_SAWMILL || type == INS_CAMSHAFT; }
+inline bool insertWide(int type) { return isLab(type); }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
-inline bool insertRinged(int type) { return type == INS_WEATHER || type == INS_CHOPPER; }
+inline bool insertRinged(int type) { return type == INS_WEATHER; }
 extern const char* const INSERT_NAMES[INS_COUNT];
 // synced times: ECHO_SYNC for the delays (beats), RATE_SYNC for modulation, inserts and the stutter (beats)
 constexpr int numEchoSync = 9, numRateSync = 8;
@@ -505,12 +501,12 @@ struct Driver {
 namespace surgical {
 constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
 }
-constexpr int insertCapacity = 224, insertWideKnobs = surgical::slope + 8, sawmillKnobs = 155; // (SAWMILL: 27 and 32 steps of four, Sawmill.h)
+constexpr int insertCapacity = 224, insertWideKnobs = surgical::slope + 8;
 struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int labRecall=0, labClock[4]{};
                     bool labReturn=false;
-                    int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
+                    float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
                     // the song's time: an echo's P1 is a division of it (sync -1 or 1) or free (0); an ENSEMBLE, a FLANGER or a
                     // PHASER turns freely (-1 or 0) or once each div (1: RATE_SYNC)
@@ -522,7 +518,7 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
                     std::shared_ptr<const tabletop::Spec> tabletop; // (or the Table: Tabletop.h)
                     std::shared_ptr<const fourth::Spec> fourth;     // (or the Fourth Hand: FourthHand.h)
-                    std::shared_ptr<const camshaft::Rows> cams; // (CAMSHAFT's steps: none, as it starts. Camshaft.h)
+                    std::shared_ptr<const rhythm::Rows> beatRows; // (BEATLAB's steps: none, as it starts. BeatRows.h)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
@@ -553,16 +549,12 @@ private:
     std::vector<InsertSlot> at;
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
-namespace sawmill { float unset(int q); }
-namespace camshaft { float unset(int q); }
 inline float insertUnset(int type, int q) {
     if (isLab(type)) return lab::start(type, q);
-    if (type == INS_SAWMILL) return sawmill::unset(q);
-    if (type == INS_CAMSHAFT) return camshaft::unset(q);
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
-    return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : 50.f;
+    return 50.f;
 }
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
@@ -573,7 +565,7 @@ inline int insertKnobs(int type) { switch(type) {
 #undef LAB
     default: break;
     }
-    return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : 4; }
+    return insertWide(type) ? insertWideKnobs : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,

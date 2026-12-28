@@ -22,17 +22,9 @@ namespace smart {
 // ---- the effects pack (section 37): what each does to a level. The constants are measured (tests/s88fxpack.cpp prints
 // each against what the DSP does to a chord at -18 dBFS); the parameters' parts are the programs' own arithmetic.
 PackLevel packLevel(int type, const float* p) {
-    auto u = [&](int q) { return std::clamp(double(p[q]), 0.0, 100.0) / 100; };
-    auto pk = [&](int q, int n) { return std::clamp(int(std::lround(p[q])), 0, n - 1); };
     PackLevel r;
     r.known = true;
     switch (type) {
-    case INS_SPONSOR: {
-        static const double EVERY[4] = { 16, 32, 64, 128 }, LEN[3] = { 4, 8, 16 };
-        const double f = std::min(1.0, LEN[pk(2, 3)] / EVERY[pk(0, 4)]);
-        r.wet = 1 - f + f * s88m::pow(10.0, -3 * u(1));
-        break;
-    }
     case INS_LAUGH: r.wet = 1; break; // (the audience now and then: not the part's level)
     default: r.known = false; r.wet = 1; break;
     }

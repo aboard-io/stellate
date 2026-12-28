@@ -903,7 +903,7 @@ function surgicalCurve(filters, channel, mix, sr, trim = 50) {
 
 // The detector reads dBFS on the spectrum axis. Its threshold is independent
 // of the gain axis, including when the moving band shifts a cut or a notch.
-const SHAPES = { notes: face => root.S88Labs.shape(face), sawmill: face => root.S88Sawmill.shape(face), camshaft: face => root.S88Camshaft.shape(face), dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+const SHAPES = { notes: face => root.S88Labs.shape(face), dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
 
 // The tap and the status row describe the same place. Buses count
 // backwards from -1, with Master immediately after the last bus.

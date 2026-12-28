@@ -28,10 +28,10 @@ for (const [kind, names] of Object.entries({
   decay: 'VERBLAB',
   response: 'FREQLAB|FILTERLAB',
   transfer: 'FUZZLAB',
-  level: 'LIMITLAB|NOISE GATE',
-  cycle: 'TRANCE GATE|SPONSOR DUCK',
+  level: 'LIMITLAB',
+  cycle: 'BEATLAB',
   drift: '', pitch: 'PITCHLAB',
-  field: 'MODLAB', hits: 'CHOPPER|GRANULAR|LAUGH TRACK|ADVANCE NOTICE|USER',
+  field: 'MODLAB', hits: 'LAUGH TRACK|ADVANCE NOTICE|USER',
 })) for (const n of names.split('|')) KIND[n] = kind;
 
 /** the picture a unit has. unit: {type, p, mode, sync, div, send, picture (an SPL effect's own line)} */
@@ -52,8 +52,6 @@ function round(u) {
     case 'FILTER': return p[2] > 0 ? r(3) : 0;
     case 'AUTOPAN': return r(0);
     case 'TREMOLO': return p[3] >= 1 ? RATE_BEATS[clamp(Math.round(p[3]) - 1, 0, 7)] : 0;
-    case 'TRANCE GATE': return 4 * [1, 2, 0.5][clamp(Math.round(p[0]), 0, 2)];
-    case 'SPONSOR DUCK': return 4 * [1, 2, 4, 8][clamp(Math.round(p[0]), 0, 3)];
     default: return 0;
   }
 }
@@ -105,7 +103,7 @@ function bench(e) {
     const id = e.call('audioPut', 0, { name: 'TEST', rate: SR }, base64(new Uint8Array(x.buffer))); takes.set(name, { id, n }); return id;
   };
   const song = (u, bpm, job, id, n) => {
-    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, rows: u.rows, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
+    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, rows: u.rows, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
     return { v: 5, buses: [], bpm, key: job.key || 0, scale: job.scale || 'MAJOR', ref:job.ref, tuning:job.tuning, master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
       scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], 
       ...(job.beat && { scenes: [{ id: 'A', name: 'A', pats: [0, 0] }] }),
@@ -284,7 +282,6 @@ const MEASURE = {
   },
   level(play, u, job) {
     const v = Object.assign({}, u, { p: u.p.slice() }); // (the settled curve: how fast it gets there shows on the hits)
-    if (/NOISE GATE/.test(u.type)) v.p[2] = 0;
     if (u.type === 'MULTIBAND') v.p[2] = 100;
     const hz = u.type === 'DE-ESSER' ? 9000 : 1000, y = play('steps' + hz, i => Math.pow(10, LEVELS[Math.min(LEVELS.length - 1, Math.floor(i / STEP))] / 20) * Math.sin(TAU * hz * i / SR), LEVELS.length * STEP / SR, v);
     const out = LEVELS.map((_, j) => Math.round(clamp(db(Math.SQRT2 * rms(y.L, (j + 0.6) * STEP | 0, (j + 0.98) * STEP | 0)), -96, 24) * 10) / 10);
@@ -333,7 +330,7 @@ function remembers(play) {
   const n = Math.round(SR * 0.03), f = a => i => (i < n ? a : 0.01) * Math.sin(TAU * i / 16), at = a => { const y = play('after' + a, f(a), 0.06); return rms(y.L, n + 90, n + 500); };
   const alone = at(0.01); return alone > 1e-6 && at(1) < alone * 0.7;
 }
-/** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
+/** job: { type, p, mode, mix, send, sync, div, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
   const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale, ref:job.ref, tuning:job.tuning };
   // A synced send stores the division separately. A format 5 insert reads P1.

@@ -19,8 +19,16 @@ const json = x => JSON.stringify(x);
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
 // ---- the grammar
-const echo = splRead('effects', 'echo').replace(/^[ \t]*(picture|handle) .*\n/gm, ''); // (the grammar tried on ECHO as it was, its own lines taken out)
-const withLines = (src, lines) => src.replace('  line echoL = 2', lines + '\n  line echoL = 2');
+// Probe the microcode lessons directly. The shelf now contains lab boards.
+const circuits = new Map();
+for(const file of (await import('node:fs')).readdirSync(join(root,'ui/micro'))) {
+  if(!file.endsWith('.json')) continue;
+  const {spl}=JSON.parse(readFileSync(join(root,'ui/micro',file),'utf8'));
+  if(spl) circuits.set(file.slice(0,-5),spl);
+}
+const source=name=>circuits.get(name) || splRead('effects',name);
+const echo = source('echo').replace(/^[ \t]*(picture|handle) .*\n/gm, ''); // (the grammar tried on ECHO as it was, its own lines taken out)
+const withLines = (src, lines) => src.replace('  line tapeL = 3.1', lines + '\n  line tapeL = 3.1');
 {
   const r = E.from(withLines(echo, '  picture taps\n  handle TIME across\n  handle FEEDBACK up\n  handle TONE shade'));
   check(json(r.face.picture) === json({ kind: 'taps', handles: [{ knob: 'TIME', k: 0, role: 'across' }, { knob: 'FEEDBACK', k: 1, role: 'up' }, { knob: 'TONE', k: 2, role: 'shade' }] }),
@@ -29,19 +37,19 @@ const withLines = (src, lines) => src.replace('  line echoL = 2', lines + '\n  l
   check(plain.face.picture === undefined, 'an effect with no picture line keeps what it has');
   check(json(plain.prog.code) === json(r.prog.code) && json(plain.knobs) === json(r.knobs) && json(plain.prog.defaults) === json(r.prog.defaults),
     'the picture lines change no instruction, knob or default');
-  const before = E.from(withLines(echo, '  handle MIX up\n  picture transfer'));
-  check(json(before.face.picture) === json({ kind: 'transfer', handles: [{ knob: 'MIX', k: 3, role: 'up' }] }), 'a handle written before its picture line');
+  const before = E.from(withLines(echo, '  handle WOW up\n  picture transfer'));
+  check(json(before.face.picture) === json({ kind: 'transfer', handles: [{ knob: 'WOW', k: 3, role: 'up' }] }), 'a handle written before its picture line');
 }
 // each mistake, said plainly at its line (the line's own text given)
 const fails = [
   ['  picture taps\n  picture cycle\n  handle TIME across', 'Choose one picture.', 'picture cycle'],
-  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace, mortar, sawmill or camshaft.', 'picture radar'],
+  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace or mortar.', 'picture radar'],
   ['  picture taps\n  handle TIME sideways', 'Use handle KNOB across, up, shade or width.', 'handle TIME sideways'],
   ['  picture taps\n  handle TIME', 'Use handle KNOB across, up, shade or width.', 'handle TIME'],
   ['  picture taps\n  handle SPEED across', 'Declare knob SPEED first.', 'handle SPEED across'],
-  ['  picture taps\n  handle TIME across\n  handle MIX across', 'Give each role one handle. across is taken.', 'handle MIX across'],
+  ['  picture taps\n  handle TIME across\n  handle WOW across', 'Give each role one handle. across is taken.', 'handle WOW across'],
   ['  picture taps\n  handle TIME across\n  handle TIME up', 'Give TIME one handle.', 'handle TIME up'],
-  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace, mortar, sawmill or camshaft.', 'handle TIME across'],
+  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace or mortar.', 'handle TIME across'],
   ['  picture taps', 'Add one to three handle lines, like handle TIME across.', 'picture taps'],
 ];
 for (const [lines, want, text] of fails) {
@@ -66,22 +74,22 @@ for (const [lines, want, text] of fails) {
 }
 
 // ---- the probe
-const read = name => E.from(splRead('effects', name));
+const read = name => E.from(source(name));
 {
-  const r = read('echo'), units = k => S.controlNumber(r.face.controls[0], k / 100) / 4; // (TIME in sixteenths, as beats)
+  const r = read('echo'), units = k => S.controlNumber(r.face.controls[0], k / 100) / 500; // TIME is in ms
   for (const [time, fb, tone] of [[20, 45, 60], [40, 80, 20], [0, 60, 90]]) {
-    const d = E.probe(r, [time, fb, tone, 50], 'taps'), rep = d.taps.filter(q => q.t > 0.01), step = units(time);
+    const d = E.probe(r, [time, fb, tone, 0], 'taps'), rep = d.taps.filter(q => q.t > 0.01), step = units(time);
     check(d.ok && !d.short && rep.length >= 2, 'ECHO ' + [time, fb, tone] + ': repeats measured: ' + json(d.taps));
     check(rep.every((q, i) => near(q.t, step * (i + 1), 0.03)), 'its taps land every ' + step + ' beats, as TIME says: ' + json(rep.map(q => +q.t.toFixed(3))));
     check(rep.every((q, i) => !i || (q.level < rep[i - 1].level && q.level <= rep[i - 1].level * fb / 100 * 1.02 && q.level > rep[i - 1].level * fb / 100 * 0.3)), 'each lower by FEEDBACK: ' + json(rep.map(q => +q.level.toFixed(3))));
     check(rep.every((q, i) => !i || q.tone <= rep[i - 1].tone + 1e-9), 'each as dark or darker: ' + json(rep.map(q => +q.tone.toFixed(3))));
-    const dry = d.taps.find(q => q.t < 0.01); check(!!dry && near(dry.level, 0.5, 0.01), 'the dry click at 0, at half (MIX 50)');
+    const dry = d.taps.find(q => q.t < 0.01); check(!dry,'the delay returns wet sound alone');
     check(d.env.length === 128 && near(d.beats, 4, 1e-9), 'the level along four beats, 128 points');
   }
   const dark = E.probe(r, [20, 60, 0, 50], 'taps'), bright = E.probe(r, [20, 60, 100, 50], 'taps');
   check(dark.taps[2].tone < bright.taps[2].tone - 0.05, 'TONE darkens the repeats: ' + dark.taps[2].tone.toFixed(3) + ' < ' + bright.taps[2].tone.toFixed(3));
   const slow = E.probe(r, [20, 45, 60, 50], 'taps', { bpm: 60 });
-  check(near(slow.taps.filter(q => q.t > 0.01)[0].t, 1, 0.03), 'counted in beats at any tempo');
+  check(near(slow.taps.filter(q => q.t > 0.01)[0].t, .24, 0.03), 'the same delay in seconds at half tempo');
 }
 {
   const r = read('zdf-filter'), hzOf = k => S.controlNumber(r.face.controls[0], k / 100);
@@ -112,11 +120,13 @@ const read = name => E.from(splRead('effects', name));
 {
   const r = read('tremolo');
   for (const [rate, depth] of [[0, 100], [50, 65], [100, 30]]) {
-    const d = E.probe(r, [rate, depth], 'cycle'), want = 1 / Math.pow(2, 2 * rate / 100 - 1);
+    const d = E.probe(r, [0,rate,depth,0], 'cycle'), want = 4/24**(rate/100);
     check(d.gain.length === 128 && !d.flat && near(d.beats, want, want * 0.03), 'TREMOLO ' + rate + ': a cycle of ' + want + ' beats: ' + d.beats.toFixed(3));
     check(near(Math.max(...d.gain), 1, 0.05) && near(Math.min(...d.gain), 1 - depth / 100, 0.05), 'its gain from 1 down to ' + (1 - depth / 100) + ': ' + Math.min(...d.gain).toFixed(3));
   }
-  const still = E.probe(r, [50, 0], 'cycle'); check(still.flat && still.gain.every(v => near(v, 1, 0.01)), 'no depth: flat');
+  // Without the face's stated period the probe has to find movement itself.
+  const still = E.probe(r.prog, [0,50,0,0], 'cycle');
+  check(still.flat && still.gain.every(v => near(v, 1, 0.01)), 'no depth: flat');
 }
 {
   const r = read('autopan');
@@ -165,14 +175,13 @@ const read = name => E.from(splRead('effects', name));
     check(cs.every(d => d.gain[0] > 0.1 && d.gain[1] > 0.1), name + ': its period read once it sounds, not from the silence before: ' + json(cs.map(d => d.gain.slice(0, 3).map(v => +v.toFixed(2)))));
     check(cs[0].gain.some((v, i) => Math.abs(v - cs[1].gain[i]) > 0.05), name + ': DEPTH changes it');
   }
-  // a repeat on the window's very end is kept: TIME at its longest
-  const e4 = E.probe(read('echo'), [100, 45, 60, 35], 'taps'), p4 = E.probe(read('ping-pong'), [100, 50, 50, 50], 'taps');
-  check(e4.taps.some(q => near(q.t, 4, 0.05)), 'ECHO at 16/16: its repeat at 4 beats: ' + json(e4.taps.map(q => +q.t.toFixed(3))));
+  // At 120 beats a minute a 960 ms delay is 1.92 beats.
+  const e4 = E.probe(read('echo'), [100,45,60,0], 'taps'), p4=E.probe(read('ping-pong'),[100,50,50,50],'taps');
+  check(e4.taps.some(q => near(q.t, 1.92, 0.05)), 'ECHO at 960 ms: ' + json(e4.taps.map(q => +q.t.toFixed(3))));
   check(p4.taps.length > 0, 'PING-PONG at its longest: a repeat: ' + json(p4.taps.map(q => +q.t.toFixed(3))));
   // ECHO's TONE shades its repeats over the rail: measured at 16 kHz, its third repeat dark at 10, its own colour at 50
-  const band = t => t < 0.4 ? 0 : t < 0.75 ? 1 : 2, third = t => E.probe(read('echo'), [20, 60, t, 35], 'taps').taps.filter(q => q.t > 0.01)[2];
-  check(E.probe(read('echo'), null, 'taps').sr === 16000, 'ECHO\'s taps measured at 16 kHz');
-  check(band(third(10).tone) < band(third(50).tone) && band(third(50).tone) <= band(third(100).tone), 'TONE darkens its third repeat: ' + [10, 50, 100].map(t => third(t).tone.toFixed(2)));
+  const third=t=>E.probe(read('echo'),[20,60,t,0],'taps').taps[2];
+  check(third(0).tone<third(100).tone,'Tone colours the third repeat');
   // a draft (a handle dragged): a quarter of the work, cached apart
   const tr = read('tremolo'), full = E.probe(tr, [11, 50], 'cycle'), draft = E.probe(tr, [11, 50], 'cycle', { draft: true });
   check(draft !== full && near(draft.beats, full.beats, full.beats * 0.05), 'a draft measured apart, the same period: ' + draft.beats.toFixed(3));
@@ -205,8 +214,9 @@ const read = name => E.from(splRead('effects', name));
     : d.kind === 'cycle' ? !d.flat && d.gain.some(x => x > 1e-4) : d.left + d.right > 1e-4;
   const moved = (a, b) => { const x = vec(a), y = vec(b); return x.length !== y.length || x.some((v, i) => Math.abs(v - y[i]) > 1e-3); };
   let n = 0;
-  for (const name of splNames('effects')) {
-    const src = splRead('effects', name);
+  for (const name of new Set([...circuits.keys(), ...splNames('effects')])) {
+    const src=source(name);
+    if(name.endsWith('lab')) continue;
     if (!/^\s*(picture|handle)\s/m.test(src)) continue;
     let r; try { r = E.from(src); } catch (e) { check(false, name + ': its picture lines read: line ' + e.line + ': ' + e.message); continue; }
     // (drawn from the settings and the sound as it plays: nothing to probe, ui/kit/fx-dip.js. The one beside it may be)

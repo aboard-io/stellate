@@ -1,3 +1,4 @@
+#include "BeatRows.h"
 // AN EFFECT IN A SLOT (docs/RACKS.md, "Effects as modules"): every insert of the machine's as a unit, by this one adapter.
 // Nothing here knows an effect by what it does: a unit is made for each name in INSERT_NAMES, "fx:HALL", with as many
 // settings as insertKnobs() says, and one more, "fx:program", runs a microcode effect that its config holds. What a
@@ -11,7 +12,7 @@
 // ever found with an old sound in it. The one time is an effect whose own sums have gone wrong: it is made as new, at
 // most four times a second, and is silent until then.
 //
-// config: { mode, steps (a TRANCE GATE's), program (a microcode effect's), scale, key }
+// config: { mode, rows (Beatlab), program (a microcode effect's), scale, key }
 #include "Unit.h"
 #include "UnitFx.h"
 #include "Insert.h"
@@ -34,8 +35,7 @@ struct Tuned { int key = 0; uint16_t scale = 0xAB5; }; // the song's key, which 
 double gapOf(int type, const mc::Prog* p) {
     if (type == INS_USER) return p != nullptr && !p->lines.empty() ? 2.2 : .05;
     switch (type) {
-    case INS_GRANULAR: case INS_CHOPPER: return 2.2;
-    default: return type > INS_GRANULAR ? 2.2 : .05; // (a new one: as long as any, until somebody says)
+    default: return type > INS_USER ? 2.2 : .05; // (a new one: as long as any, until somebody says)
     }
 }
 
@@ -54,6 +54,8 @@ struct Fx final : Unit {
     const Tuned* tuned = nullptr; Tuned mine;
     int settings = 4, at = 0, since = 0; double gap = .05;
     float inL[BLOCK] = {}, inR[BLOCK] = {}, side[BLOCK] = {}, outL[BLOCK] = {}, outR[BLOCK] = {};
+    SongGrid grid;
+    bool playing=false;
     double beat = 0, step = 0, bpm = 120, hz = 440; float vel = 1; bool held = false;
     int bad = 0;                         // the samples it is silent for yet, after its sums went wrong
     int still = 1 << 30, idle = 1 << 30; // the samples since it gave a sound, and since it was given one
@@ -65,6 +67,7 @@ struct Fx final : Unit {
     }
     void start(const NoteOn&) override {}
     void control(const Block& b) override {
+        grid=b.song.grid; playing=b.song.running;
         beat = b.song.beat; step = b.song.step; bpm = b.song.bpm; since = 0;
         tuning=b.song.tune;
         hz = b.hz; vel = b.vel; held = b.held;
@@ -77,8 +80,10 @@ struct Fx final : Unit {
             slot.p[q]=real(in[P1+i],slot.p[q]);
         }
         Clock c; c.sr = sr; c.bpm = bpm; c.inc16 = step * 4; c.running = true; // (the beat runs on when the song is stopped)
+        c.grid=grid;
+        if(slot.type==INS_BEATLAB) c.running=playing;
         c.pos16 = (beat + step * (since - BLOCK)) * 4;
-        FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = true;
+        FxCtx x; x.pos16 = c.pos16; x.inc16 = c.inc16; x.bpm = bpm; x.running = c.running;
         x.tune = tuning;
         x.keyPc = tuned->key; x.scale = tuned->scale; x.seed = 0x5338u;
         x.held = held; x.velocity = vel;
@@ -115,12 +120,11 @@ struct Fx final : Unit {
     bool hisses() const {
         switch (slot.type) {
         case INS_LAUGH: case INS_USER: return true;
-        case INS_SAWMILL: case INS_CAMSHAFT:
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
             return false;
-        default: return slot.type > INS_GRANULAR;
+        default: return slot.type > INS_USER;
         }
     }
     void end(const float* in, float* out) override {
@@ -147,10 +151,16 @@ InsertSlot slotOf(int type, const Json& config, const float* set) {
     if(isLab(type)) {
         for(int q=0;q<insertKnobs(type);q++)
             s.p[q]=std::clamp(float(config["p"][size_t(q)].num(insertUnset(type,q))),0.f,100.f);
+        if(type==INS_BEATLAB && config["rows"].isArray()) {
+            auto rows=std::make_shared<rhythm::Rows>();
+            for(int j=0;j<7;j++)
+                rhythm::readRow(config["rows"][size_t(j)].str(),j,rows->at[j]);
+            rows->arrange(config["rows"][7].str());
+            s.beatRows=std::move(rows);
+        }
         for(int q=0;q<4;q++) s.labClock[q]=config["labClock"][size_t(q)].integer(0);
         return s;
     }
-    else if (type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
     std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }
@@ -180,7 +190,6 @@ std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::st
         }
     }
     u->slot.mode = modeOf(type, config);
-    u->slot.steps = config["steps"].integer(0xFFFF); // (a TRANCE GATE's)
     u->ip.prepare(sr, true, true, true);
     if (type == INS_USER) {
         auto song = std::make_unique<Song>();
@@ -217,7 +226,7 @@ FxDecl declare(int type) {
     d.shape = [](const Json& c) {
         if(c["lab"].isString()) return c.dump();
         const Json& p = c["program"];
-        return std::to_string(c["mode"].integer(0)) + "/" + std::to_string(c["steps"].integer(0xFFFF)) + (p.isNull() ? "" : "|" + std::to_string(std::hash<std::string>()(p.dump())));
+        return std::to_string(c["mode"].integer(0)) + (p.isNull() ? "" : "|" + std::to_string(std::hash<std::string>()(p.dump())));
     };
     d.read = [](const Json& c) -> std::shared_ptr<const void> {
         auto t = std::make_shared<Tuned>(); t->key = c["key"].integer(0); t->scale = uint16_t(scaleOf(c)); return t;

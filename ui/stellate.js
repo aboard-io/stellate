@@ -2333,9 +2333,9 @@ function dress(song, t, m, g, gx, o, sound) {
   if (gx.chant && m) { tr.sends = [55, 0, 20]; delete tr.insert; tr.inserts = []; }
   const nm = kindName(g);
   if (/TRANCE|ACID HOUSE|EURODANCE|^HOUSE$/.test(nm) && m === 2 && !tr.inserts.length)
-    tr.inserts = [{ type: 'TRANCE GATE', p: [0, 85, 15, 0], steps: /TRANCE/.test(nm) ? 0x6DB6 : 0xEEEE, mix: /TRANCE/.test(nm) ? 90 : 55, on: 1 }];
+    tr.inserts = [/TRANCE/.test(nm) ? {"type":"BEATLAB","p":[50,33.333333333333336,100,10,25,48.387097,0,7,0,25,85,15,72,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,100,100,100,100,100,100,100],"mix":90,"on":1,"rows":[". 100 100 . 100 100 . 100 100 . 100 100 . 100 100 ."]} : {"type":"BEATLAB","p":[50,33.333333333333336,100,10,25,48.387097,0,7,0,25,85,15,72,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,100,100,100,100,100,100,100],"mix":55,"on":1,"rows":[". 100 100 100 . 100 100 100 . 100 100 100 . 100 100 100"]}];
   if (/ACID/.test(nm) && m === 1 && !tr.inserts.length) tr.inserts = [warm([45, 60, 50, 65], 70)];
-  if (/BREAKBEAT|BIG BEAT|DRUM\+BASS|JUNGLE/.test(nm) && m === 0 && !tr.inserts.length) tr.inserts = [{ type: 'CHOPPER', p: [1, 25, 20, 10], steps: 0xFFFF, mix: 100, on: 1 }];
+  if (/BREAKBEAT|BIG BEAT|DRUM\+BASS|JUNGLE/.test(nm) && m === 0 && !tr.inserts.length) tr.inserts = [{"type":"BEATLAB","p":[50,33.333333333333336,25,10,25,48.387097,0,7,0,16.666666666666668,100,50,50,50,20,10,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,0,100,50,50,50,30,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,100,100,100,100,100,100,100],"mix":100,"on":1}];
   tr.mangles = (tr.mangles || []).filter(x => x.type !== 'STRUM');
   if (m === 2 && gx.amp && !DRIVEN(gx.amp)) tr.mangles.push({ type: 'STRUM', on: 1, p: { time: gx.amp === 'NYLON' ? 14 : 9, dir: 2 } });   // (dir: an index, 2 ALTERNATE)
   produceTrack(song, t, m, g, gx);
@@ -2657,11 +2657,11 @@ function profileTrack(song, t, m, g, gx) {
     // kick's and the snare's own strips, a TRANSIENT each, and where the room is GATED the snare's tail is gated tight
     // before it reaches the room. Without the desk, the TRANSIENT on the whole kit as before)
     const kick = B.padOf(tr, /KICK|BD|BASS ?DRUM/, 0), snare = B.padOf(tr, /SNARE|SD/, 1);
-    if (D.punch > 0 && B.hasInsert('LIMITLAB') && B.hasInsert('NOISE GATE') && Array.isArray(tr.kit) && tr.kit[kick] && tr.kit[snare]) {
+    if (D.punch > 0 && B.hasInsert('LIMITLAB') && Array.isArray(tr.kit) && tr.kit[kick] && tr.kit[snare]) {
       /** @param {number} k @param {BandInsert} insert */
       const strip = (k, insert) => { /** @type {Patch[]} */ (tr.kit)[k] = Object.assign({}, /** @type {Patch[]} */ (tr.kit)[k], { strip: Object.assign({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], eq: null }, /** @type {Patch[]} */ (tr.kit)[k].strip || {}, { inserts: [insert] }) }); };   // (a kit: the if's)
       strip(kick, punch([Math.round(50 + D.punch * 0.8), 45, 50, 50], 100));
-      strip(snare, D.space.name === 'Gated' ? { type: 'NOISE GATE', p: [45, 70, 20, 30], steps: 0xFFFF, mix: 100, mode: 0, on: 1 }
+      strip(snare, D.space.name === 'Gated' ? {"type":"LIMITLAB","p":[26.666666666666668,70,0.19905358527674866,3.0170881682725814,0,39,50,50,60,14.285714285714286,0,50,50,50,100,50,0,0,50,50,50,100,50,0,0,50,50,50,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,90],"steps":65535,"mix":100,"on":1}
         : punch([Math.round(50 + D.punch * 0.6), 55, 50, 50], 100));
     } else if (D.punch > 0 && B.hasInsert('LIMITLAB')) ins.push(punch([D.punch, 50, 50, 50], 100));
     if (D.tape > 0 && !tr.inserts.some(x => x.type === 'FUZZLAB' && Math.round(x.p[9] * .28) === 10) && ins.length + tr.inserts.length < 3 && D.tape >= 40) ins.push(steps([10, 0, Math.round(D.tape / 3), 70], Math.round(D.tape * 0.6)));
@@ -3049,7 +3049,7 @@ B.relayer = relayer;
 const ECHO_TYPES = ['DELAYLAB'];
 const packM = () => (typeof window !== 'undefined' && window.S88) || (typeof global !== 'undefined' && global.window && global.window.S88) || null;
 /** @param {string} type @param {number[]} p @param {number} mix @returns {BandInsert} */
-const packPreset = (type, p, mix) => ({ type, p: p.slice(), steps: 0xFFFF, mix, on: 1 });
+const packPreset = (type, p, mix) => ({ type, p: p.slice(), mix, on: 1 });
 // add an insert to a member's track (at the end of its chain, or first), and to its double (layerSong's: the same chain);
 // remembered so the budget can take it back. light: a touch, not the style's sound (an exciter, a de-esser, a
 // SPACE, a tape): only on a track with no insert yet, so few members carry two or more

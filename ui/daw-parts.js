@@ -61,13 +61,15 @@ const band = (w, [label, f, format]) => knob({ id: w.id + '.eq.' + f, song: w.at
   set: (v, id) => { const e = w.get(); if (e && inEq(e)) edit([O.set(w.at.concat(f), v)], 'EQ', id + f); else w.put(Object.assign(full(e), { on: 1, [f]: v }), 'EQ', id + f); }, done: paint });
 /** the EQ as a section: what it does, drawn, and every band */
 const eqSection = (w, room = [2, 3, 4]) => { const e = w.get(); return { name: msg('parts-eq'), of: w.of, off: !inEq(e), list: BANDS.map(b => band(w, b)) }; };
-const DYN = () => [[msg('parts-gate'), 'NOISE GATE'], [msg('parts-compressor-short'), 'COMPRESSOR']], find = (t, type) => (S().tracks[t].inserts || []).findIndex(x => x && x.type === type);
+const DYN = () => [[msg('parts-gate'), 'NOISE GATE'], [msg('parts-compressor-short'), 'COMPRESSOR']], find = (t, type) => (S().tracks[t].inserts || []).findIndex(x => x && x.type === 'LIMITLAB' && Math.round(x.p[9]*.07)===(type==='COMPRESSOR'?2:1));
 /** a gate or a compressor put in, or taken out and kept. A gate goes first, and a compressor after it */
 const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S().tracks[t].inserts[i]; return lamp(text, x && x.on !== 0, LIGHT.in, { 'aria-label': nice(type) + ', ' + nice(S().tracks[t].name), onclick: () => {
   if (x) return act('insert.bypass', { t, slot: i }); const have = (S().tracks[t].inserts || []).filter(q => q && q.type !== 'OFF');
-  const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
-  if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
-const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K(msg('parts-amount'), at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: msg('parts-under-100-some-of-the-sound') })] }; };
+  const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && find(t,'NOISE GATE')===0 ? 1 : 0, m = 'dyn+' + performance.now();
+  if (act('insert.add', { t, type:'LIMITLAB' }, m)) {
+    act('insert.lab',{t,slot:n,type:'LIMITLAB',p:M.labPart('LIMITLAB',type==='COMPRESSOR'?1:0)},m);
+    if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
+const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === 'LIMITLAB'); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.slice(0,4).map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K(msg('parts-amount'), at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: msg('parts-under-100-some-of-the-sound') })] }; };
 /** how much of a sound goes to each bus */
 const sentTo = t => {
   const R = window.S88DawMixing(g), list = R.sentTo({ t }).map(k => R.sendKnob({ t }, k));

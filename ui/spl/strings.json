@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10119,
+ "count": 10103,
  "strings": [
   {
    "id": "001698d357",
@@ -106,7 +106,7 @@
    "id": "0085298ff0",
    "text": "Quarter-note slices that often drop in pitch.",
    "at": [
-    "presets/inserts:365 map:about"
+    "presets/inserts:329 map:about"
    ]
   },
   {
@@ -377,7 +377,7 @@
    "id": "0187637b08",
    "text": "The syncopated gate of trance chords.",
    "at": [
-    "presets/inserts:293 map:about"
+    "presets/inserts:281 map:about"
    ]
   },
   {
@@ -900,13 +900,6 @@
    "text": "Pull Keys Level down to between 48 and 62. The chords should carry the tune without covering it.",
    "at": [
     "studios/prod-gain:14 pr_set(ask)"
-   ]
-  },
-  {
-   "id": "038d77e2ab",
-   "text": "Chop a sustained sound into pulses. Each x opens the gate and each dot keeps it shut.",
-   "at": [
-    "effects/trance-gate:6 about"
    ]
   },
   {
@@ -2920,7 +2913,7 @@
    "id": "0b4a5fa810",
    "text": "A recorded audience laughs when the beat comes back.",
    "at": [
-    "presets/inserts:383 map:about"
+    "presets/inserts:347 map:about"
    ]
   },
   {
@@ -4607,7 +4600,7 @@
    "id": "10a82033ed",
    "text": "Gently hold down sharp consonants.",
    "at": [
-    "presets/inserts:434 map:about"
+    "presets/inserts:390 map:about"
    ]
   },
   {
@@ -15578,7 +15571,7 @@
    "id": "35e07ac5c0",
    "text": "Cuts a break into eighths and shuffles them.",
    "at": [
-    "presets/inserts:347 map:about"
+    "presets/inserts:317 map:about"
    ]
   },
   {
@@ -21662,14 +21655,6 @@
    ]
   },
   {
-   "id": "4ac973b852",
-   "text": "Sponsor Duck",
-   "at": [
-    "effects/sponsor-duck:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "4ace6d6b1f",
    "text": "Watch where the road meets the sky. Place your lettering above the horizon.",
    "at": [
@@ -22222,7 +22207,7 @@
    "id": "4ca641798d",
    "text": "A video cassette's wobble, with a tick now and then.",
    "at": [
-    "presets/inserts:412 map:about"
+    "presets/inserts:368 map:about"
    ]
   },
   {
@@ -23779,13 +23764,6 @@
    ]
   },
   {
-   "id": "5219329c90",
-   "text": "Repeat a slice from one or two steps back. Play it forward, in reverse or at half speed.",
-   "at": [
-    "effects/chopper:6 about"
-   ]
-  },
-  {
    "id": "5219740f3f",
    "text": "Trace each petal with your eye. Close the centre to turn the flower into a wheel, then open it again.",
    "at": [
@@ -24706,7 +24684,7 @@
    "id": "54f740c983",
    "text": "Opens on the three hits of a tresillo.",
    "at": [
-    "presets/inserts:329 map:about"
+    "presets/inserts:305 map:about"
    ]
   },
   {
@@ -25098,13 +25076,6 @@
    "text": "Cinematic fifth-stacked analog swell, wide and rich for GM 98.",
    "at": [
     "presets/gm-synth:472 map:about"
-   ]
-  },
-  {
-   "id": "568782aa3c",
-   "text": "Level, filter, crush, pitch, pan and two throws, played step by step in time with the song.",
-   "at": [
-    "effects/camshaft:7 about"
    ]
   },
   {
@@ -26859,6 +26830,15 @@
    ]
   },
   {
+   "id": "5c597164e1",
+   "text": "Cut a beat into slices and play them back in time.",
+   "at": [
+    "effects/beatlab:5 @about",
+    "effects/beatlab:7 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5c5af449a6",
    "text": "Change the time between turns while the loop stays on the beat",
    "at": [
@@ -26951,7 +26931,7 @@
    "id": "5cb89fb18c",
    "text": "Check len(fields) <= 224",
    "at": [
-    "libraries/frame:78 fail"
+    "libraries/frame:86 fail"
    ]
   },
   {
@@ -29118,7 +29098,7 @@
    "id": "636ab29d66",
    "text": "A short bright plate for a voice.",
    "at": [
-    "presets/inserts:426 map:about"
+    "presets/inserts:382 map:about"
    ]
   },
   {
@@ -32174,14 +32154,6 @@
    ]
   },
   {
-   "id": "6dc41104f2",
-   "text": "Camshaft",
-   "at": [
-    "effects/camshaft:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "6dc7910157",
    "text": "Sub-octave drawbar weight",
    "at": [
@@ -32817,14 +32789,6 @@
     "theory/brother-john:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "6fb7570edc",
-   "text": "Noise Gate",
-   "at": [
-    "effects/noise-gate:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "6fbafe8865",
@@ -33557,13 +33521,6 @@
    "text": "A recorded synthesiser pad with a saw under it, dark and even.",
    "at": [
     "presets/synth:327 map:about"
-   ]
-  },
-  {
-   "id": "71f6c76fdf",
-   "text": "Let peaks through and turn down the sound between them. Hold the gate open for 15 ms after a peak.",
-   "at": [
-    "effects/noise-gate:6 about"
    ]
   },
   {
@@ -34611,13 +34568,6 @@
    "text": "Change three notes, or turn it over or backwards.",
    "at": [
     "studios/melody-contour:17 making(ask)"
-   ]
-  },
-  {
-   "id": "76086532a5",
-   "text": "Make room for a radio announcement at the end of a phrase. Stop playback to bring the sound back.",
-   "at": [
-    "effects/sponsor-duck:6 about"
    ]
   },
   {
@@ -37592,14 +37542,6 @@
    ]
   },
   {
-   "id": "8017e5ff05",
-   "text": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step.",
-   "at": [
-    "effects/trance-gate:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8018b8c7e2",
    "text": "Cuts and a roll",
    "at": [
@@ -38047,7 +37989,7 @@
    "id": "81f5eca138",
    "text": "Opens in a galloping pattern.",
    "at": [
-    "presets/inserts:302 map:about"
+    "presets/inserts:287 map:about"
    ]
   },
   {
@@ -40690,7 +40632,7 @@
    "id": "8b54784a4c",
    "text": "The music ducks for a moment every four bars.",
    "at": [
-    "presets/inserts:248 map:about"
+    "presets/inserts:245 map:about"
    ]
   },
   {
@@ -41964,14 +41906,6 @@
     "theory/arch-and-fall:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "8f834d82fe",
-   "text": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade.",
-   "at": [
-    "effects/noise-gate:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "8f89f78c88",
@@ -46247,7 +46181,7 @@
    "id": "9d4cedfa28",
    "text": "A dotted repeat that softens as it fades.",
    "at": [
-    "presets/inserts:442 map:about"
+    "presets/inserts:398 map:about"
    ]
   },
   {
@@ -53166,7 +53100,7 @@
    "id": "b546413714",
    "text": "Small high grains over the sound.",
    "at": [
-    "presets/inserts:393 map:about"
+    "presets/inserts:353 map:about"
    ]
   },
   {
@@ -56711,14 +56645,6 @@
    ]
   },
   {
-   "id": "c1280ff980",
-   "text": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy.",
-   "at": [
-    "effects/chopper:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "c12f3ef424",
    "text": "R REL",
    "at": [
@@ -57231,14 +57157,6 @@
    "at": [
     "pictures/tv-lower-third:11 field(label)"
    ]
-  },
-  {
-   "id": "c3380430ba",
-   "text": "Trance Gate",
-   "at": [
-    "effects/trance-gate:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "c33d6c12a3",
@@ -58069,13 +57987,6 @@
     "studios/acoustics-bowed:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "c635b6e9be",
-   "text": "The last bar, cut in time with the song and played again: repeats, or slices in a new order.",
-   "at": [
-    "effects/sawmill:7 about"
-   ]
   },
   {
    "id": "c639edd6a1",
@@ -61456,7 +61367,7 @@
    "id": "d14d06239c",
    "text": "Eighth-note pulses with rounded edges and some swing.",
    "at": [
-    "presets/inserts:320 map:about"
+    "presets/inserts:299 map:about"
    ]
   },
   {
@@ -61824,7 +61735,7 @@
    "id": "d292d4e3ec",
    "text": "Opens and shuts on thirty-seconds.",
    "at": [
-    "presets/inserts:311 map:about"
+    "presets/inserts:293 map:about"
    ]
   },
   {
@@ -62245,7 +62156,7 @@
    "id": "d442f3fa2d",
    "text": "The sound broken up and strewn about.",
    "at": [
-    "presets/inserts:403 map:about"
+    "presets/inserts:359 map:about"
    ]
   },
   {
@@ -62636,7 +62547,7 @@
    "id": "d57b00ff15",
    "text": "A copy of a copy: more wobble, ticks and dropouts.",
    "at": [
-    "presets/inserts:421 map:about"
+    "presets/inserts:377 map:about"
    ]
   },
   {
@@ -63212,14 +63123,6 @@
    "at": [
     "libraries/euro-shapers:220 pot(label)"
    ]
-  },
-  {
-   "id": "d77ea13296",
-   "text": "Chopper",
-   "at": [
-    "effects/chopper:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "d78e4c64d2",
@@ -64365,7 +64268,7 @@
    "id": "db6537832b",
    "text": "A recorded audience laughs every four bars.",
    "at": [
-    "presets/inserts:374 map:about"
+    "presets/inserts:338 map:about"
    ]
   },
   {
@@ -66081,7 +65984,7 @@
    "id": "e13bca1d92",
    "text": "Opens and shuts on every sixteenth.",
    "at": [
-    "presets/inserts:275 map:about"
+    "presets/inserts:269 map:about"
    ]
   },
   {
@@ -66254,14 +66157,6 @@
    "at": [
     "studios/form-alap:14 tapping_starts(recap)"
    ]
-  },
-  {
-   "id": "e1c3fdad21",
-   "text": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it.",
-   "at": [
-    "effects/camshaft:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "e1caad8c25",
@@ -67666,7 +67561,7 @@
    "id": "e696ccf928",
    "text": "Now and then repeats, reverses or drops a sixteenth.",
    "at": [
-    "presets/inserts:338 map:about"
+    "presets/inserts:311 map:about"
    ]
   },
   {
@@ -68396,14 +68291,6 @@
    "at": [
     "tutorials/drop:77 map:why"
    ]
-  },
-  {
-   "id": "e890e0b358",
-   "text": "Sawmill",
-   "at": [
-    "effects/sawmill:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "e8964746be",
@@ -69148,7 +69035,7 @@
    "id": "eaa4f6a53f",
    "text": "A wah that opens as you play harder.",
    "at": [
-    "presets/inserts:257 map:about"
+    "presets/inserts:254 map:about"
    ]
   },
   {
@@ -69236,6 +69123,14 @@
     "racks/brigade:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "eae7b636a5",
+   "text": "Beatlab",
+   "at": [
+    "effects/beatlab:2 @title"
+   ],
+   "max": 40
   },
   {
    "id": "eae9028337",
@@ -69827,7 +69722,7 @@
    "id": "ecd213afb9",
    "text": "Plays many of the slices backwards.",
    "at": [
-    "presets/inserts:356 map:about"
+    "presets/inserts:323 map:about"
    ]
   },
   {
@@ -69843,14 +69738,6 @@
    "at": [
     "studios/chords-home:11 finding(recap)"
    ]
-  },
-  {
-   "id": "ece4f7edf8",
-   "text": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return.",
-   "at": [
-    "effects/sponsor-duck:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "ecefd9afc5",
@@ -70467,7 +70354,7 @@
    "id": "ef02f1e44a",
    "text": "Opens on the offbeats.",
    "at": [
-    "presets/inserts:284 map:about"
+    "presets/inserts:275 map:about"
    ]
   },
   {
@@ -73895,14 +73782,6 @@
    ]
   },
   {
-   "id": "fac7b79f8f",
-   "text": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order.",
-   "at": [
-    "effects/sawmill:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "fac7f541c8",
    "text": "Slide and accent",
    "at": [
@@ -74994,7 +74873,7 @@
    "id": "fe9283cefe",
    "text": "Snaps every note at once to the song’s scale.",
    "at": [
-    "presets/inserts:266 map:about"
+    "presets/inserts:263 map:about"
    ]
   },
   {

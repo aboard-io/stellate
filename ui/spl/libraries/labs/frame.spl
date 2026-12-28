@@ -46,8 +46,16 @@ export def assemble(block, fields, parts, joins, recipes)
   end
   let matrix = len(fields)
   fields = fields + M.routes() + [["CHANNEL", "Channel", 0, ["Stereo", "Left", "Right", "Mid", "Side"]]]
-  if block == "pitch" or block == "modulation" or block == "space" or block == "eq" or block == "delay"
+  if block == "beat" or block == "pitch" or block == "modulation" or block == "space" or block == "eq" or block == "delay"
     fields[matrix-3][2] = 0
+  end
+  if block == "beat"
+    for i in 1..33
+      push(fields,[f"SEAM{i}", "Seam",50,"linear",-50,50,"%"])
+    end
+    for i in 1..8
+      push(fields,[f"STEPS{i}", "Steps",100,"linear",1,16,""])
+    end
   end
   if block == "pitch"
     for i in 1..13

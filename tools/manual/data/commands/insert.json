@@ -8,7 +8,7 @@
  ],
  "args": {
   "t": "The track, counted from 0.",
-  "slot": "The insert, counted from 0: 0, 1 or 2.",
+  "slot": "The position of the insert, counted from 0.",
   "pad": "A pad of the drum track `t`, counted from 0, for an insert on that pad alone.",
   "g": "A bus, counted from 0, in place of a track. -1 is the master.",
   "loss": "A loop, counted from 0, in place of a track."
@@ -117,7 +117,7 @@
    "ranges": {
     "value": "0 to the end of the list"
    },
-   "needs": "an insert that has a control input, such as Limitlab, NOISE GATE or Pitchlab",
+   "needs": "an insert that has a control input, such as Limitlab or Pitchlab",
    "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.key track=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
    "see": [
     "insert.keyHp",
@@ -136,16 +136,17 @@
     "insert.key"
    ]
   },
-  "insert.gate": {
-   "about": "Turns one step of a gate on or off. The 16 steps make the rhythm that the sound is cut to.",
+  "insert.row": {
+   "about": "Writes one lane of Beatlab.",
    "args": {
-    "k": "The step, counted from 0 to 15."
+    "k": "The lane number, from 0 for Level to 6 for Room throw.",
+    "value": "Up to sixteen steps separated by spaces. A dot gives a rest."
    },
-   "needs": "an insert with steps, such as a TRANCE GATE",
-   "example": "insert.add track=3 type=\"TRANCE GATE\"\ninsert.gate track=3 slot=0 step=1\ninsert.gate track=3 slot=0 step=5",
+   "needs": "a Beatlab insert",
+   "example": "insert.add track=3 type=\"BEATLAB\"\ninsert.row track=3 slot=0 k=0 value=\"100 . 80 .\"",
    "see": [
     "insert.param",
-    "effects-rack"
+    "beatlab"
    ]
   },
   "insert.prog": {
@@ -371,6 +372,19 @@
     "insert.param",
     "limitlab"
    ]
+  },
+  "insert.lab": {
+   "about": "Recall the settings and movement of a lab together.",
+   "args": {
+    "p": "The complete list of settings from a saved lab, each from 0 to 100.",
+    "mix": "How much of the treated sound to hear, from 0 to 100.",
+    "labClock": "The four clock settings from the saved lab.",
+    "rows": "Up to seven Beatlab lanes followed by the order of the slices.",
+    "ir": "The name of the response for Verblab.",
+    "recall": "Use 0 for a change within the same sound."
+   },
+   "needs": "an insert of the same kind",
+   "example": "insert.add track=2 type=\"FILTERLAB\"\ninsert.lab track=2 slot=0 type=\"FILTERLAB\" progression=[65.1414,35,0,50,0,39,50,50,60,2,0,50,50,50,100,50,4,100,18.06843,37.5,50,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,100,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0] mix=70"
   }
  }
 }

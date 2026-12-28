@@ -43,10 +43,10 @@ A.INIT = {
   patch: () => M.patch(D.initPatch()), // (whole, as a song read from a file has it: a plain wave is a table)
   kit: () => Array.from({ length: 8 }, (_, k) => Object.assign(A.INIT.patch(), { name: 'PAD ' + (k + 1), note: 36 + k })),
   op: () => D.initOp(),
-  insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 }),
+  insert: () => ({ type: 'OFF', p: [50, 50, 50, 50], mix: 100 }),
 };
 // ======================================================================= inserts: as many a track as anybody likes (or the one)
-// track.inserts (as many as anybody likes, in series, each {type, p, steps, mix, on}) when the engine has it; else track.insert alone.
+// track.inserts (as many as anybody likes, in series, each {type, p, mix, on}) when the engine has it; else track.insert alone.
 // the ops that make a track's inserts fn(list): written as inserts, and the first also as insert (the engine reads it)
 // s: the song they are in (the one that is open, if none is given)
 A.insertOps = (t, fn, s = M.song) => {

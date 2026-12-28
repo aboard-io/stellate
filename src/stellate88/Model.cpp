@@ -1,6 +1,5 @@
-#include "Camshaft.h"
+#include "BeatRows.h"
 #include "Furnace.h"
-#include "Sawmill.h"
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
@@ -90,11 +89,7 @@ int lfoDivOfSync(int sync) { // SYNC_BEATS' order (FREE, 4 BARS, 2 BARS, 1 BAR, 
 const double DIV_STEPS[5] = { 2, 1, 0.5, 4.0 / 3, 2.0 / 3 };
 const double ECHO_BEATS[6] = { 0.25, 0.5, 0.75, 1, 1.5, 2 };
 const char* const INSERT_NAMES[INS_COUNT] = {
-    "OFF", "TRANCE GATE", "CHOPPER", "NOISE GATE",
-    "SPONSOR DUCK",
-    "LAUGH TRACK", "USER", "GRANULAR",
-    "EXT HW", "WEATHER", "ADVANCE NOTICE",
-    "SAWMILL", "CAMSHAFT",
+    "OFF", "LAUGH TRACK", "USER", "EXT HW", "WEATHER", "ADVANCE NOTICE",
 #define LAB(id,name,n,price,matrix,block) #id,
 #include "LabRegistry.inc"
 #undef LAB
@@ -127,18 +122,11 @@ int mc::nativeCost(const std::string& name) { int m = 0; const int t = nativeTyp
 // rest keep theirs: an insert may idle in the test and work in a song.)
 const int INS_COST[INS_COUNT] = {
     0, // OFF
-    20, // TRANCE GATE
-    56, // CHOPPER
-    44, // NOISE GATE
-    32, // SPONSOR DUCK
     160, // LAUGH TRACK
     0, // USER
-    280, // GRANULAR
     0, // EXT HW
     224, // WEATHER
     300, // ADVANCE NOTICE
-    24, // SAWMILL
-    355, // CAMSHAFT
 
 #define LAB(id,name,n,price,matrix,block) price,
 #include "LabRegistry.inc"
@@ -276,16 +264,16 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
         for(int j=0;j<4;j++) is.labClock[j]=ins["labClock"][size_t(j)].integer(0);
         is.labReturn=ins["labReturn"].integer(0)!=0;
     }
-    is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -40, 40); // (spec 74: a library insert preset's trim)
     is.sync = std::clamp(inum(ins, "sync", -1), -1, 1);
     is.div = std::clamp(inum(ins, "div", 4), 0, numRateSync - 1);
     is.mode = std::clamp(inum(ins, "mode", 0), 0, insertModes(is.type));
-    if (is.type == INS_CAMSHAFT && ins["rows"].isArray()) {
-        auto rows = std::make_shared<camshaft::Rows>();
-        for (int l = 0; l < camshaft::LANES; ++l) camshaft::readRow(ins["rows"][size_t(l)].str(), l, rows->at[size_t(l)]);
-        is.cams = std::move(rows);
+    if (is.type == INS_BEATLAB && ins["rows"].isArray()) {
+        auto rows = std::make_shared<rhythm::Rows>();
+        for (int l = 0; l < rhythm::LANES; ++l) rhythm::readRow(ins["rows"][size_t(l)].str(), l, rows->at[size_t(l)]);
+        rows->arrange(ins["rows"][7].str());
+        is.beatRows=std::move(rows);
     }
     is.on = inum(ins, "on", 1) ? 1 : 0;
     is.key = std::clamp(inum(ins, "key", -1), -1, numTracks - 1);
@@ -1680,8 +1668,6 @@ void Song::orderBuses() {
 int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
     if (isLab(is.type)) return lab::cost(is.type, is.p);
-    if (is.type == INS_SAWMILL) return sawmill::cost(is.p);
-    if (is.type == INS_CAMSHAFT) return camshaft::cost(is.p, is.cams.get());
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
 }
 

@@ -16,7 +16,12 @@ for (const type of Object.keys(M.LABS)) {
   const stopped=shape.look(310,180);
   assert.equal(stopped.word,'settings');
   const test=shape.look(310,180,'',{see:u=>X.measure(engine,u)});
-  if(type==='LIMITLAB') {
+  if(type==='BEATLAB') {
+    assert.equal(test.word,'settings');
+    assert.deepEqual(Object.keys(test.at),['cut186','chance2']);
+    face.cut=()=>15;
+    assert.deepEqual(Object.keys(shape.look(310,180).at),['cut200','chance2']);
+  } else if(type==='LIMITLAB') {
     assert.equal(test.word,'settings');
     assert.deepEqual(Object.keys(test.at),['x0','y1']);
   } else {
@@ -93,6 +98,11 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
+      if(type==='BEATLAB') {
+        assert.match(d.html,/<rect/);
+        live.push(row.at(-12)*20);
+        continue;
+      }
       if(type==='PITCHLAB') {
         assert.match(d.html,/fs-note/);
         live.push(d.html.length);

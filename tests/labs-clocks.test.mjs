@@ -7,12 +7,13 @@ global.window=global;
 require('../ui/model.js');
 const M=window.S88;
 const rms=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/a.length);
-for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB']) {
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) {
 async function take(clock,rate=70,block=128,render=false) {
   const e=await require('../tools/spl-engine.js')(48000);
   const slot=M.insert({type});
   if(type==='DELAYLAB'){slot.p[11]=3; slot.p[12]=50; slot.mix=45;}
-  slot.p.splice(M.LABS[type].matrix,3,1,type==='DELAYLAB'?12:0,75);
+  if(type==='BEATLAB') {slot.p[4]=25;slot.p[9]=83;slot.p[10]=50;}
+  slot.p.splice(M.LABS[type].matrix,3,1,type==='BEATLAB'?10:type==='DELAYLAB'?12:0,75);
   slot.labClock=[clock,0,0,0];
   const patch=held('tone',{lfo:[{},{},{},{rate,retrig:1}]});
   assert.ok(e.call('setSong',JSON.stringify(song({patch,inserts:[slot]}))));

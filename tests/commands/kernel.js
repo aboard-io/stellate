@@ -670,7 +670,7 @@ module.exports = (H, assert) => {
     const I = t => V.inserts(M.song.tracks[t]), a = 1, b = 2; V.selectTrack(a); H.page('mix');
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });
     C.exec('insert.add', { t: b, type: 'FILTERLAB' }); C.exec('insert.add', { t: b, type: 'FUZZLAB' }); C.exec('insert.add', { t: a, type: 'MODLAB' });
-    C.exec('insert.add', { t: b, type: 'CHOPPER' }); // (its third: a lane and a route are on it)
+    C.exec('insert.add', { t: b, type: 'BEATLAB' }); // (its third: a lane and a route are on it)
     H.write(s => {
       const tr = s.tracks[b], pb = tr.patterns[tr.cur]; pb.lanes = (pb.lanes || []).concat({ dst: 'INSERT 3 P1', vals: [10, 20], play: 'LOOP', on: 1 });
       tr.patch.mod = (tr.patch.mod || []).concat({ src: 1, dst: 'INSERT 3 MIX', amt: 20 });

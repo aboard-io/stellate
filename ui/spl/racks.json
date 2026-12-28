@@ -4977,6 +4977,7 @@
   "hear": "hear.spl",
   "instrument": "instrument.spl",
   "intervals": "intervals.spl",
+  "beatlab": "labs/beatlab.spl",
   "delaylab": "labs/delaylab.spl",
   "filterlab": "labs/filterlab.spl",
   "filters": "labs/filters.spl",
