@@ -707,7 +707,7 @@ inline const Kind KIND[KINDS] = {
       pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,
       pendulum_parts, 7, []() -> Thing* { return new Pendulum(); } },
-    { "piano", dials::piano::LIST, 9, 274.f, 156.f, 101.f, 480000.f, 1, 1,
+    { "piano", dials::piano::LIST, 10, 274.f, 156.f, 101.f, 480000.f, 1, 1,
       piano_parts, 59, []() -> Thing* { return new PreparedPiano(); }, {}, { true, { 0.f, 0.f, 72.f }, { 0.f, 0.f, 1.f }, 30.f, 110.f, 76.f } },
     { "picks", dials::picks::LIST, 5, 22.f, 22.f, 52.f, 4300.f, 0, 1,
       picks_parts, 4, []() -> Thing* { return new Picks(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },

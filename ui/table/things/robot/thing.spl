@@ -1,5 +1,5 @@
 # @title Piano robot
-# @about Ten little hammers on two sliding shoulders. Put the bench 184 cm from the grand's centre, facing its way.
+# @about Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
 thing robot v1
   native robot
   faces 270
