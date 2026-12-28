@@ -2,8 +2,8 @@
   "id":"table/automaton", "shelf":"instruments",
   "sentence":"A singing machine with a throat you can play.",
   "chain":{"makes":"A weighted bellows blows a reed","shapes":"Pins on a drum pull the mouth into shape","stands":"A walnut frame on two legs"},
-  "near":{"at":[0,153,2],"wide":40,"high":48,"from":12,"down":6,"phone":{"wide":36}},
-  "sounds":{"at":[12,158,0],"way":[1,0,0],"r":2,"wide":70},
+  "near":{"at":[0,167,2],"wide":60,"high":69,"from":16,"down":5,"phone":{"wide":56}},
+  "sounds":{"at":[19,169,0],"way":[1,0,0.6],"r":4,"wide":70},
   "play":{"how":"Write a syllable on each note. Pull the blue levers as it sings. Each peg carries one sound in order, round and round.","range":[40,72],"riff":[[0,48,6],[8,52,5],[14,55,8]]},
   "question":"Can the tongue keep up with the crank?",
   "defines":[

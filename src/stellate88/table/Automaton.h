@@ -13,6 +13,9 @@ class Automaton : public Thing {
     struct Spring {
         float x = 0, v = 0;
         float move(float target, float dt, float rate = 190) {
+            if (!std::isfinite(target)) target = 0;
+            if (!std::isfinite(x) || !std::isfinite(v)) { x = target; v = 0; }
+            rate = std::min(rate, .55f / dt);
             v += (target - x - 1.86f * v) * rate * dt;
             x += v * rate * dt;
             if (std::fabs(x - target) + std::fabs(v) < .00001f) { x = target; v = 0; }
@@ -26,6 +29,9 @@ class Automaton : public Thing {
         float cx = .9f, ca = 1, cx2 = .4f, ca2 = 1;
         float area[tract::NS] {}, lung = 1, pressure = 0, intake = 0, voice = 0, gap = 0;
         float vel = .75f, stroke = 1, wait = 0, pin = 0, length = 17.5f;
+        float age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
+        float kick = 0, recoil = 0, point = .5f, weight = 0, loadAt = .5f, scar = 0;
+        Spring chest, load, impact;
         double extra = 0;
         int note = 48, ph = PH_AA, broken = 0;
         uint32_t serial = 0, wearing = 0;
@@ -43,21 +49,28 @@ class Automaton : public Thing {
             return part[std::max(0,n-1)];
         }
     } targets[PH_COUNT];
-    Tube tube;
+    tube::Core<tube::Mono> tube;
+    const sing::PulseTables* pulses = nullptr;
     Rung casework;
     double phase = 0;
     float smooth = 0, lip = 0, tail = 0, voice = 0;
+    float bodyTone = 0, buzz = 0, wheeze = 0, rasp = 0, slit = 0;
     uint32_t random = 0;
-    static float unit(float v) { return std::clamp(v, 0.f, 1.f); }
+    static float unit(float v) { return std::isfinite(v) ? std::clamp(v, 0.f, 1.f) : 0; }
 
     // One peg per phone. Its height sets the lever travel. The pattern's clock is
     // the datum, so changing speed neither jumps the drum nor changes the keys.
-    Seg read(World& w, bool& leading) {
+    Seg read(World& w, bool& leading, float speed) {
         constexpr int vowels[] = { PH_AA, PH_EH, PH_IY, PH_O, PH_UW };
         b.ph = vowels[std::clamp(int(w.dial(D::VOWEL) + .5f), 0, 4)];
         const Seg& plain = targets[b.ph].part[0];
         const Lyrics& l = w.lyrics[w.self];
-        if (!l.pattern || !l.pattern->drum || l.length <= 0) return plain;
+        if (!l.pattern || !l.pattern->drum) {
+            if (w.running || b.down || speed > .001f)
+                b.pin = std::fmod(b.pin + (speed > .001f ? speed*32*w.dt : float(w.inc16*w.span)*w.dial(D::CRANK)),32.f);
+            return plain;
+        }
+        if (l.length <= 0) return plain;
         const auto& list = *l.pattern->drum;
         if (list.empty()) return plain;
         const double clock = w.pos16 - l.origin + b.extra;
@@ -66,13 +79,23 @@ class Automaton : public Thing {
         auto after = std::upper_bound(list.begin(), list.end(), pos + 1e-6, [](double x, const auto& e) { return x < e.start; });
         if (after == list.begin()) return plain;
         const auto& e = *--after;
+        if (pos + 1e-6 >= double(e.start) + e.dur) return plain;
         const float u = unit(float(pos - e.start) / std::max(.0001f, e.dur));
         const int pin = int(after - list.begin()) % 32;
         b.pin = pin + u;
         float lift = 0;
         for (int i = 0; i < w.me().pins; ++i) if (int(w.me().pin[i][0]+.5f)%32 == pin) lift = w.me().pin[i][1];
         if (!lift || e.ph >= PH_COUNT) return plain;
-        leading = (e.flags & PF_ONSET) && u < 1 && w.dial(D::CRANK) > .01f;
+        // A faster drum may cross many pickups while the keyboard rests.
+        // Only a pickup immediately before its own key can admit air.
+        if ((e.flags & PF_ONSET) && w.running && (speed > .001f || w.dial(D::CRANK) > .01f)) {
+            double beat = e.start + e.dur;
+            for (auto i = after+1; i != list.end() && i->note == e.note && (i->flags & PF_ONSET); ++i) beat += i->dur;
+            // On a block boundary the position can be a few ulps either side of the beat.
+            double until = std::fmod(beat - (w.pos16 - l.origin) + 1e-5, l.length);
+            if (until < 0) until += l.length;
+            leading = until <= beat - e.start + .001;
+        }
         if (leading && !b.down) {
             const auto& upcoming = l.pattern->notes[size_t(e.note)];
             b.note = upcoming.n;
@@ -84,11 +107,16 @@ class Automaton : public Thing {
         const Seg* base = &g;
         if (!phoneVowel(e.ph)) {
             base = &plain;
+            for (auto i = after; i != list.begin() && (i-1)->note == e.note;) {
+                --i;
+                if (phoneVowel(i->ph)) { base = &targets[i->ph].part[0]; break; }
+            }
             for (auto i = after; i != list.end() && i->note == e.note; ++i)
                 if (phoneVowel(i->ph)) { base = &targets[i->ph].part[0]; break; }
         }
-        g.q1 = plain.q1 + (base->q1 - plain.q1)*lift;
-        g.q2 = plain.q2 + (base->q2 - plain.q2)*lift;
+        const float glide = g.kind == 'S' ? .8f : 0;
+        g.q1 = plain.q1 + (base->q1 + glide*(g.q1-base->q1) - plain.q1)*lift;
+        g.q2 = plain.q2 + (base->q2 + glide*(g.q2-base->q2) - plain.q2)*lift;
         g.cw *= lift; g.cw2 *= lift; g.velum *= lift; g.lips *= lift;
         return g;
     }
@@ -100,29 +128,54 @@ class Automaton : public Thing {
         const float jaw = b.jaw.move(b.broken & Jaw ? 1 : w.dial(D::JAW), dt);
         const float back = b.back.move(w.dial(D::BACK), dt);
         if (b.broken & Jaw) { g.q1 = targets[PH_AA].part[0].q1; g.q2 = targets[PH_AA].part[0].q2; }
-        else { g.q1 += 3*jaw*a; g.q2 += 3*jaw*c; }
+        // Beyond open Ah the modal grid folds back. The last part of the
+        // stroke opens the outlet directly instead of pinching the pharynx.
+        const float flare = jaw > 0 && !(b.broken & Jaw) ? jaw*unit((g.q1-2)/3) : 0;
+        if (!(b.broken & Jaw)) { g.q1 += 3*(jaw-flare)*a; g.q2 += 3*(jaw-flare)*c; }
+        const float give = b.chest.x*(.12f*b.rock + .21f*(1-b.lung) + .13f*b.flutter);
+        g.q1 += give;
+        g.q2 -= .8f*give;
         g.q1 = std::clamp(g.q1 + 3*back*d, tract::Q1_LO, tract::Q1_HI);
         g.q2 = std::clamp(g.q2 + 3*back*e, tract::Q2_LO, tract::Q2_HI);
         if (b.first) { b.q1.x = g.q1; b.q2.x = g.q2; b.first = false; }
-        tract::areaFromQ(b.q1.move(g.q1,dt,145), b.q2.move(g.q2,dt,145), b.area);
-        // Keep the release at the place that was shut until its spring has opened it.
-        if (g.cw) { b.cx = g.cx; b.ca = g.ca; }
-        if (g.cw2) { b.cx2 = g.cx2; b.ca2 = g.ca2; }
-        g.cx = b.cx; g.ca = b.ca; g.cx2 = b.cx2; g.ca2 = b.ca2;
-        g.cw = unit(b.pinch.move(g.cw, dt, 280));
-        g.cw2 = unit(b.second.move(g.cw2, dt));
-        g.lips = unit(b.lips.move(std::max(g.lips, w.dial(D::LIPS)*.01f),dt));
+        tract::areaFromQ(b.q1.move(g.q1,dt,92), b.q2.move(g.q2,dt,92), b.area);
+        for (int i=37; i<44; ++i) b.area[i] *= 1 + .16f*(i-36)*flare;
+        // A new place gets a fresh spring. Never move a fully closed slit.
+        auto pinch = [dt](Spring& spring,float& x,float& a,float& cx,float& ca,float& cw) {
+            if (cw && cx != x) spring = {};
+            if (cw) { x = cx; a = ca; }
+            cx = x; ca = a;
+            cw = unit(spring.move(cw,dt,cw ? 960 : 620));
+        };
+        pinch(b.pinch,b.cx,b.ca,g.cx,g.ca,g.cw);
+        pinch(b.second,b.cx2,b.ca2,g.cx2,g.ca2,g.cw2);
+        g.lips = unit(b.lips.move(std::max(g.lips, w.dial(D::LIPS)*.01f),dt,300));
         tract::constrict(g, b.area);
         Seg hand;
         hand.cx = .89f; hand.ca = .04f; hand.cw = unit(b.tip.move(w.dial(D::TIP)*.01f,dt));
         hand.cx2 = 1; hand.ca2 = 0; hand.cw2 = unit((g.lips-.85f)/.15f);
         tract::constrict(hand, b.area);
-        if ((b.broken & Ring) && b.ph == PH_IY)
-            for (int i = 27; i <= 30; ++i) b.area[i] *= .12f;
+        if (b.broken & Ring)
+            for (int i = 27; i <= 30; ++i) b.area[i] *= .12f + .045f*b.flutter;
+        // Dent where a load bears down, transiently or for as long as it stays.
+        auto dent = [&](float where, float amount) {
+            if (!amount) return;
+            for (int i=0;i<44;++i) {
+                const float x = (float(i)/43-where)*6;
+                b.area[i] *= 1-amount*unit(1-x*x);
+            }
+        };
+        dent(b.loadAt,.91f*unit(b.load.move(b.weight,dt,95)));
+        // The pressure impulse runs ahead of the dent. First the yelp,
+        // then the wall buckles, then the creased leather springs back.
+        const float crush = b.kick*b.recoil*unit((.83f-b.recoil)*18);
+        dent(b.point,unit(b.impact.move(b.scar + 1.3f*crush,dt,140)));
         b.nose.move(b.broken & Flap ? .65f : std::max(g.velum,w.dial(D::NOSE)*.0065f),dt);
         b.length = w.dial(D::SIZE);
         b.voice = g.av;
-        b.gap = g.abd;
+        b.gap = g.kind == 'F' ? std::max(.16f,g.abd) : g.kind == 'C' ? std::max(.11f,g.abd) : g.abd;
+        b.jet = g.kind == 'B' ? 2.1f : g.kind == 'F' ? 2.6f : .85f;
+        b.puff = g.kind == 'A' ? .85f : .35f;
     }
     void restore(const Put& p) {
         b.wearing = p.wearing; b.broken = 0;
@@ -131,6 +184,7 @@ class Automaton : public Thing {
     }
 public:
     void provision(double rate) override {
+        pulses = &sing::pulseTables();
         tube.prepare(rate);
         static constexpr Rung::Shape modes[] = {{138,.28f,.22f,1},{353,.36f,.19f,2},{795,.65f,.1f,3},{1884,.32f,.08f,4}};
         casework.provision(rate, modes, 4);
@@ -146,7 +200,7 @@ public:
     }
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void reset() override { tube.reset(); phase = smooth = lip = tail = voice = 0; casework.rest(); random = 0; }
+    void reset() override { tube.reset(); phase = smooth = lip = tail = voice = bodyTone = buzz = wheeze = rasp = slit = 0; casework.rest(); random = 0; }
     void begin(World& w) override { b = {}; restore(w.me()); }
     void seam(World& w) override { restore(w.me()); b.wait = 0; }
     bool timedLifts() const override { return true; }
@@ -154,31 +208,53 @@ public:
     void turned(World&,float rev) override { b.shaft.belt = rev; }
     float turns() const override { return b.shaft.rev; }
     void key(World& w,int note,float how) override {
-        if (sung(w)) return;
-        b.down = true; b.note = note; b.vel = how;
+        if (sung(w) || note < 0 || note >= 128) return;
+        b.down = true; b.note = note; b.vel = unit(how); b.age = 0;
         b.stroke = .95f + .1f*w.dice(++b.serial);
-        if (!b.pressure) b.cam.x = float(note);
+        if (!b.pressure) b.cam = {float(note),0};
     }
-    void held(World&, bool down) override { if (!down) b.down = false; }
+    void held(World& w, bool down) override {
+        if (!down) { b.down = false; return; }
+        if (b.down && !(w.down[b.note>>5] & (1u << (b.note&31))))
+            for (int n=127; n>=0; --n) if (w.down[n>>5] & (1u << (n&31))) { b.note = n; break; }
+    }
     void knocked(World& w, float how) override {
         if (!w.silent) casework.hit(.06f*how, .25f, .7f, 0, uint32_t(w.now));
     }
     bool struck(World& w, const Blow& q) override {
         const float height = q.met.at.z;
+        if (!std::isfinite(height) || !std::isfinite(q.grams) || !std::isfinite(q.speed) ||
+            !std::isfinite(q.when) || q.grams <= 0 || q.speed <= 0) return true;
+        const float energy = q.joules(), wear = w.dial(D::WEAR)*.02f;
+        if (!std::isfinite(energy)) return true;
+        if (q.with != WRENCH && energy > .005f) {
+            const float shock = unit(std::sqrt(energy/2));
+            if (shock >= b.kick*b.recoil) {
+                b.point = unit(.5f+w.me().local(q.met.at).x/42);
+                b.kick = shock*(.6f+.4f*b.lung);
+                b.recoil = 1;
+                b.lung *= 1-.13f*shock;
+                b.scar = std::max(b.scar,.45f*unit(energy*wear));
+            }
+        }
         if (!w.unheard(int(q.when)))
-            casework.hit(Rung::force(q.grams,q.speed,520),height/177,Rung::softOf(q.with),q.when,q.n);
+            casework.hit(Rung::force(q.grams,q.speed,520),height/198,Rung::softOf(q.with),q.when,q.n);
         // The catches yield in order of strength. A single brick can bounce.
-        if (q.joules() * w.dial(D::WEAR) * .02f > 1.25f && !b.wait && q.with != WRENCH) {
-            for (int part : {Jaw,Split,Flap,Ring}) if (!(b.broken & part)) {
-                if (part == Jaw || part == Flap) {
-                    Loose piece;
-                    piece.r = part == Jaw ? 3.f : 1.5f;
-                    piece.grams = part == Jaw ? 210.f : 28.f;
-                    piece.at = w.me().place({7, 15, part == Jaw ? 151.f : 164.f});
-                    piece.v = w.me().place({20, 78, 36}) - w.me().place({});
-                    piece.bounce = .24f;
-                    w.letGo(piece);
-                }
+        if (energy * wear > 1.25f && !b.wait && q.with != WRENCH) {
+            const int first = height < 135 ? Split : b.point < .18f ? Ring : b.point < .28f ? Flap : Jaw;
+            for (int part : {first,int(Jaw),int(Split),int(Flap),int(Ring)}) if (!(b.broken & part)) {
+                // The jaw and valve come away whole. The fold sheds a strip
+                // of leather, the dented hoop its brass ferrule.
+                Loose piece;
+                piece.r = part == Jaw ? 3.f : part == Flap ? 1.5f : part == Split ? 1.f : 1.9f;
+                piece.grams = part == Jaw ? 36.f : part == Flap ? 8.f : part == Split ? 4.f : 12.f;
+                piece.drag = part == Split ? 3.f : .55f;
+                const Vec seat = part == Jaw ? Vec{15,17,159} : part == Flap ? Vec{3,16,181}
+                               : part == Split ? Vec{4,18,98} : Vec{6,16,171};
+                piece.at = w.me().place(seat);
+                piece.v = w.me().place({20, 48+50*b.lung, 36}) - w.me().place({});
+                piece.bounce = part == Ring ? .4f : .12f;
+                w.letGo(piece);
                 b.broken |= part;
                 b.wait = .35f;
                 break;
@@ -195,7 +271,7 @@ public:
     }
     void step(World& w) override {
         if (w.me().wearing != b.wearing) {
-            restore(w.me());
+            restore(w.me()); b.scar = b.recoil = 0;
             Loose old;
             while (w.takeBack(old)) {}
         }
@@ -210,48 +286,93 @@ public:
         const float speed = std::fabs(b.shaft.rev);
         const double advance = w.inc16*w.span;
         b.extra += speed > .001f ? speed*32*w.dt - advance : (w.dial(D::CRANK)-1)*advance;
+        if (w.flying <= 0) b.weight = 0;
+        for (int i=0; w.flying <= 0 && i<w.me().rested; ++i) {
+            const auto& r = w.me().rests[i];
+            if (r.z > 130 && unit(r.grams/2400) > b.weight) {
+                b.weight = unit(r.grams/2400); b.loadAt = unit(.5f+r.x/42);
+            }
+        }
+        b.recoil = std::max(0.f,b.recoil-w.dt*2.35f);
+        const float hit = b.kick*b.recoil;
+        const float choke = hit*unit((.81f-b.recoil)*16);
         bool lead = false;
-        mouth(w,read(w,lead));
+        mouth(w,read(w,lead,speed));
         const bool sings = b.down || lead;
         const float load = .4f + .011f*w.dial(D::WEIGHT);
         const float leak = (b.broken & Split) ? .43f : 0;
-        b.lung = unit(b.lung + w.dt * (speed*.72f + (sings ? -load*(.09f+.06f*b.vel)-leak : 2.2f)));
-        b.intake += ((!sings && b.lung < .999f ? 1.f : 0.f)-b.intake)*w.dt*24;
-        b.pressure = sings ? unit(b.lung*4)*load*(.36f+.64f*b.vel)*b.stroke/(1+leak) : 0;
-        b.cam.move(b.note + w.bend - .65f*unit(1-4*b.lung),w.dt,285);
+        const float heavy = unit((b.length-17.5f)/1.5f);
+        // A torn fold gulps air when empty, then loses pressure even at rest.
+        const float refill = leak ? (2.2f+5*leak*unit((.9f-b.lung)*4))*unit((1-b.lung)*6) : 2.2f;
+        b.lung = unit(b.lung + w.dt * (speed*.72f - leak + (sings ? -load*(.09f+.06f*b.vel) : refill)/(1+.48f*heavy)));
+        b.intake += ((!sings && b.lung < (leak ? .93f : .999f) ? 1.f : 0.f)-b.intake)*w.dt*24;
+        World::settle(b.intake);
+        b.age = sings ? std::min(60.f,b.age+w.dt) : 0;
+        b.swing += w.dt*(4.6f-.7f*heavy+.45f*(1-b.lung)+2*(b.stroke-1));
+        b.swing -= std::floor(b.swing);
+        b.flutter = s88m::sin(19*b.age)*.68f + s88m::sin(49*b.age)*.32f;
+        b.rock = unit((b.age-.29f)*2.7f)*s88m::sin(6.2831853f*b.swing);
+        const float pulse = load*(.36f+.64f*b.vel)*b.stroke*(1+.06f*b.rock+.035f*b.flutter);
+        b.pressure = ((sings ? unit(b.lung*4)*pulse : 0) + 1.65f*hit) * (1-unit(1.65f*choke))/(1+leak);
+        b.chest.move(b.pressure,w.dt,32-11*heavy);
+        b.tap = w.running ? unit(1-std::fabs(float(std::remainder(w.pos16,4.)))*1.6f)*b.stroke : 0;
+        const float bend = std::isfinite(w.bend) ? std::clamp(w.bend,-96.f,96.f) : 0;
+        const float cents = (15+15*(1-b.lung))*b.rock + 2*b.flutter;
+        b.cam.move(b.note + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke,w.dt,285);
         casework.step();
     }
-    bool quiet() const override { return !b.down && !b.pressure && b.intake < .0001f && tail <= 0 && casework.quiet(); }
+    bool quiet() const override {
+        return !b.jaw.v && !b.back.v && !b.q1.v && !b.q2.v && !b.tip.v && !b.nose.v &&
+               !b.lips.v && !b.load.v && !b.impact.v && !b.chest.v && !b.down && !b.pressure &&
+               b.intake < .0001f && tail <= 0 && casework.quiet();
+    }
     void play(World& w, const Sound&, Sound& out, int n) override {
         const float hears = w.dial(D::HEARS)*.01f;
         std::array<float,STEP> air {};
-        if (hears > 0) air = w.heard(w.me().place({12,0,158}),.3f);
-        const auto& t = sing::pulseTables();
+        if (hears > 0) air = w.heard(w.me().place({19,0,169}),.3f);
+        const auto& t = *pulses;
         const double hz = World::hertz(std::clamp(b.cam.x, 18.f, 108.f));
         const int mip = sing::lfMip(hz,w.sr);
         int row; float mix;
-        sing::lfRow(1.22f + .085f*(b.length-17.5f) - .29f*b.pressure, row,mix);
+        const float small = unit((17.5f-b.length)/3.5f), heavy = unit((b.length-17.5f)/1.5f);
+        const float give = .11f*b.flutter + .09f*b.rock;
+        sing::lfRow(1.34f + .85f*small + .27f*heavy - .32f*b.pressure + give, row,mix);
         tube.shape(0,b.area,b.length,std::max(0.f,b.nose.x),b.gap,true);
-        float src[4] {}, flow[4] {}, asp[4] {}, fric[4] {}, noise[4] {}, y[4];
-        const float dt = 1/float(w.sr);
+        const float dt = 1/float(w.sr), hit = b.kick*b.recoil;
+        const float loose = (b.broken & Split) ? b.lung*unit(b.chest.x+b.intake) : 0;
+        const float level = .042f*(1-.43f*small);
         for (int i=0; i<n; ++i) {
-            smooth += (b.pressure-smooth)*dt*220;
-            voice += (b.voice-voice)*dt*480;
+            smooth += (b.pressure-smooth)*dt*(hit ? 210 : (b.pressure > smooth ? 86-36*heavy : 58));
+            voice += (b.voice-voice)*dt*(b.voice > voice ? 205 : 540);
             const float a = sing::lfRead(t.table(row,mip),t.len[mip],phase);
             const float c = sing::lfRead(t.table(row+1,mip),t.len[mip],phase);
-            flow[0] = sing::flowRead(t,row,mix,phase);
-            src[0] = smooth*voice*(a+(c-a)*mix);
-            phase += hz*dt;
+            const float flow = sing::flowRead(t,row,mix,phase);
+            const float noise = w.dice(++random)*2-1;
+            buzz += (noise-buzz)*dt*900;
+            const float ring = b.broken & Ring ? .18f*(2*unit(8*(flow-.58f))-1) : 0;
+            // Air escaping the split also radiates straight from the fold.
+            rasp += (1.6f*loose + 1.2f*hit - rasp)*std::min(1.f,dt*145);
+            const float src = smooth*voice*(a+(c-a)*mix)*(1+ring+.03f*buzz);
+            phase += hz*dt*(1+.003f*buzz);
             phase -= std::floor(phase);
-            noise[0] = w.dice(++random)*2-1;
-            asp[0] = noise[0]*(smooth*(.001f + .025f*b.gap + ((b.broken & Split) ? .07f : 0)) + .014f*b.intake)
-                     + .055f*hears*air[i];
-            fric[0] = .83f*smooth;
-            tube.run(src,flow,asp,fric,noise,y);
-            lip += (y[0]-lip)*std::min(1.f,24000*dt);
-            const float v = .042f*lip + .18f*casework.tick(w.into+i);
+            wheeze += (noise-wheeze)*std::min(1.f,dt*6500);
+            const float asp = noise*(smooth*(.001f + b.puff*b.gap) + .024f*b.intake)
+                            + wheeze*rasp;
+            const float fric = b.jet*smooth;
+            tube.incident = .055f*hears*air[i];
+            float y;
+            tube.run(&src,&flow,&asp,&fric,&noise,&y);
+            lip += (y-lip)*std::min(1.f,(24000-9500*small)*dt);
+            bodyTone += (lip-bodyTone)*std::min(1.f,2700*dt);
+            slit += (wheeze-slit)*std::min(1.f,dt*1800);
+            const float hiss = (wheeze-slit)*rasp*(.6f+flow);
+            const float v = .039f*hiss + level*(lip+(.25f+.23f*heavy)*bodyTone) + .075f*casework.tick(w.into+i);
             out.l[0][i] = out.r[0][i] = v/std::sqrt(1+v*v);
-            tail = b.pressure || std::fabs(air[i]) > .00001f ? .18f : tail-dt;
+            tail = b.pressure || std::fabs(air[i]) > .00001f ? .23f : tail-dt;
+        }
+        if (w.into+n >= w.span) {
+            for (float* x : {&smooth,&voice,&lip,&bodyTone,&wheeze,&buzz,&rasp,&slit}) if (std::fabs(*x)<1e-20f) *x=0;
+            tube.flush();
         }
         casework.settle();
     }
@@ -266,7 +387,10 @@ public:
     int more(uint8_t* to,int most) const override {
         const int n = std::min(most,tract::NS);
         for (int j=0;j<n;++j) to[j] = uint8_t(std::min(255.f,std::round(64*std::sqrt(std::max(0.f,b.area[j])))));
-        return n;
+        if (most < n+7) return n;
+        const float works[] = { b.chest.x*.5f, b.intake, .5f+.5f*b.rock, b.tap, b.recoil*b.kick, b.scar, b.point };
+        for (int i=0;i<7;++i) to[n+i] = uint8_t(std::round(255*unit(works[i])));
+        return n+7;
     }
 };
 } // namespace s88::tabletop

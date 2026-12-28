@@ -78,7 +78,7 @@ inline const Solid automaton_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 3.f, 15.f },
     { Solid::BOX, 0.f, 0.f, 20.f, 26.f, 22.f, 58.f },
     { Solid::BOX, 0.f, 0.f, 78.f, 38.f, 32.f, 57.f },
-    { Solid::BOX, 0.f, 0.f, 135.f, 32.f, 22.f, 42.f },
+    { Solid::BOX, 0.f, 0.f, 135.f, 56.f, 26.f, 63.f },
 };
 inline const Solid axe_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 2.f, 120.f },
@@ -609,8 +609,8 @@ inline const Kind KIND[KINDS] = {
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
     { "anvil", dials::anvil::LIST, 9, 19.f, 19.f, 178.f, 30000.f, 0, 1,
       anvil_parts, 4, []() -> Thing* { return new Anvil(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
-    { "automaton", dials::automaton::LIST, 12, 38.f, 37.f, 177.f, 38000.f, 0, 1,
-      automaton_parts, 5, []() -> Thing* { return new Automaton(); }, { 3.6f, 16.f, 32.f, -1, 0u, false, true, 9.2f }, { true, { 12.f, 0.f, 158.f }, { 1.f, 0.f, 0.f }, 2.f, 70.f } },
+    { "automaton", dials::automaton::LIST, 12, 56.f, 37.f, 198.f, 38000.f, 0, 1,
+      automaton_parts, 5, []() -> Thing* { return new Automaton(); }, { 3.6f, 16.f, 32.f, -1, 0u, false, true, 9.2f }, { true, { 19.f, 0.f, 169.f }, { 0.85749f, 0.5145f, 0.f }, 4.f, 70.f } },
     { "axe", dials::axe::LIST, 9, 27.f, 19.f, 132.f, 9000.f, 0, 1,
       axe_parts, 4, []() -> Thing* { return new Axe(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f } },
     { "baffle", dials::baffle::LIST, 1, 42.f, 110.f, 160.f, 22000.f, 0, 0,

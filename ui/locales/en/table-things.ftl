@@ -115,7 +115,7 @@ tablething-anvil-dial-waits-hint = It goes off when something hits the table, an
 # Singing automaton
 tablething-automaton-title = Singing automaton
 tablething-automaton-about = A weighted bellows, a reed and forty-four leather rings. Write words on the notes or work the mouth by hand.
-tablething-automaton-when-knocked = The frame rings. Hard blows can dislodge the jaw, split the bellows, lose the flap and bend the Ee ring.
+tablething-automaton-when-knocked = The frame rings. Hard blows can dislodge the jaw, split the bellows, lose the flap and dent a throat ring.
 tablething-automaton-when-blown = Nothing.
 tablething-automaton-when-wet = Nothing.
 tablething-automaton-when-tied = A wheel pumps the bellows and turns the drum.

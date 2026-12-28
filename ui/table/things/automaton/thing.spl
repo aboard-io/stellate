@@ -2,7 +2,7 @@
 # @about A weighted bellows, a reed and forty-four leather rings. Write words on the notes or work the mouth by hand.
 thing automaton v1
   native automaton
-  stands 38 37 177
+  stands 56 37 198
   weighs 38000
   gear 32 3.6 16
   belt 0 0 11 3
@@ -11,7 +11,7 @@ thing automaton v1
   solid cylinder 0 0 6 3 15
   solid box 0 0 20 26 22 58
   solid box 0 0 78 38 32 57
-  solid box 0 0 135 32 22 42
+  solid box 0 0 135 56 26 63
   price 4
   wears
   knob VOWEL = 0
@@ -52,7 +52,7 @@ thing automaton v1
   preset "Small hours" VOWEL 50 SIZE 10 WEIGHT 36
   preset "Through the nose" VOWEL 100 NOSE 100 SIZE 95
   out "Mouth"
-  when knocked "The frame rings. Hard blows can dislodge the jaw, split the bellows, lose the flap and bend the Ee ring."
+  when knocked "The frame rings. Hard blows can dislodge the jaw, split the bellows, lose the flap and dent a throat ring."
   when wet "Nothing."
   when blown "Nothing."
   when tied "A wheel pumps the bellows and turns the drum."

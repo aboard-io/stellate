@@ -7,7 +7,7 @@ import { play, band } from './room.test.mjs';
 standard('automaton', { silent: {} });
 const make = instrument('automaton');
 const pose = e => e.status().tabletop.things[0].slice(3);
-const rings = e => T.more(e.status().tabletop, 0);
+const rings = e => T.more(e.status().tabletop, 0).slice(0,44);
 const held = (dials, key = 48) => start(make(dials), {note:key});
 
 // Independent lossless transmission-line prediction. From the open end,
@@ -39,8 +39,9 @@ function peaks(x) {
   const hz = 440*2**(-39/12), levels = [];
   for(let h=1; h*hz<2400; ++h) {
     let re=0, im=0;
-    for(let i=0; i<24000; ++i) {
-      const a = x[i+12000]*(1-Math.cos(2*Math.PI*i/24000)), w = 2*Math.PI*h*hz*i/SR;
+    // Measure before the weight starts rocking and spreads the harmonics.
+    for(let i=0; i<10560; ++i) {
+      const a = x[i+3360]*(1-Math.cos(2*Math.PI*i/10560)), w = 2*Math.PI*h*hz*i/SR;
       re += a*Math.cos(w); im += a*Math.sin(w);
     }
     levels.push(Math.hypot(re,im)*h**1.5);
@@ -53,13 +54,15 @@ function peaks(x) {
 
 test('the first two peaks follow the drawn tube, the jaw and the tongue', async () => {
   async function pair(VOWEL, JAW=0, BACK=0) {
-    const e = await held({VOWEL,JAW,BACK},30), audio = e.render(.8), want = modes(rings(e)), got = peaks(audio.L);
+    const e = await held({VOWEL,JAW,BACK},30), audio = e.render(.29), want = modes(rings(e)), got = peaks(audio.L);
     console.log({VOWEL,JAW,BACK,want,got});
     assert.equal(want.length,2);
     for(let i=0;i<2;i++) assert(Math.abs(want[i]-got[i]) < Math.max(55,want[i]*.05), 'peak '+(i+1));
     return got;
   }
-  for(let i=0;i<5;++i) await pair(i);
+  const ah = await pair(0);
+  for(let i=1;i<5;++i) await pair(i);
+  assert((await pair(0,1))[0] > ah[0]);
   assert((await pair(1,.6))[0] > (await pair(1,-.6))[0]+120);
   assert((await pair(1,0,.6))[1] > (await pair(1,0,-.6))[1]+250);
 });
@@ -95,7 +98,7 @@ test('the drum leads the beat, S hisses high, M shuts the lips, pegs lift out', 
 
 test('settled pitch, weight runs down and the bellows refill', async () => {
   for (const key of [45,57,67]) {
-    const e = await held({},key), cents = 100*(note(e.render(.8),.4)-key);
+    const e = await held({},key), cents = 100*(note(e.render(.32),.09)-key);
     console.log('key',key,'cents',cents);
     assert(Math.abs(cents)<5, key+' missed by '+cents);
   }
@@ -125,7 +128,7 @@ test('each catch lets go once, the damage can be kept and mended', async () => {
   const open = await sing(null,0), ee = await sing(null,2);
   const jaw = await sing('jaw',2);
   assert.deepEqual(jaw.r,open.r); same(jaw.a,open.a);
-  assert.deepEqual((await sing('ring',0)).r,open.r);
+  assert((await sing('ring',0)).r[28] < open.r[28]*.5);
   const bent = await sing('ring',2);
   assert(bent.r[28] < ee.r[28]*.5);
   const nasal = await sing('flap',2); assert(pose(nasal.x)[3]>.6);
@@ -183,5 +186,107 @@ test('three untied starts, and the same round twice through the microphones', as
   assert(rms(first,5.5*SR)>.01);
   assert.notDeepEqual(first.L,first.R);
   same(first,b.render(6,[32,128,256,64]));
-  for(let i=0;i<3;++i) assert.equal(T.more(a.status().tabletop,i).length,44);
+  for(let i=0;i<3;++i) assert.equal(T.more(a.status().tabletop,i).length,51);
+});
+
+
+test('the silent section, the sounded bore and the moving leather agree',async()=>{
+  const {drawn} = await import('./drawn.mjs');
+  const mouths = [];
+  for(let VOWEL=0; VOWEL<5; ++VOWEL) {
+    const thing = make({VOWEL}).things[0], preview = T.asWorn(thing);
+    const e = await start(make({VOWEL}));
+    e.render(.4);
+    const r = rings(e);
+    assert.equal(preview.more.length,44);
+    assert(r.every((n,j)=>Math.abs(preview.more[j]-n)<=1));
+    const parts = drawn('automaton',{...preview,set:thing.set,pins:thing.pins});
+    assert(parts.reduce((n,p)=>n+p.faces.length/3,0)<26000);
+    const pads=parts.filter(p=>p.name==='fold');
+    assert.equal(pads.length,88);
+    const top = p => Math.max(...p.points.map(q=>q[1]));
+    const bottom = p => Math.min(...p.points.map(q=>q[1]));
+    for(let j=0;j<44;++j) {
+      const gap=bottom(pads[2*j+1])-top(pads[2*j]);
+      assert(Math.abs(gap-8*preview.more[j]/(64*Math.sqrt(Math.PI)))<.001);
+    }
+    const lips=parts.filter(p=>p.name==='lip');
+    mouths.push(top(lips[0])-bottom(lips[1]));
+  }
+  assert(mouths[0]>mouths[1] && mouths[1]>mouths[2] && mouths[3]>mouths[4]);
+});
+
+test('the weight begins rocking late, deepens as the bellows empty and moves the bore',async()=>{
+  const e=await held({VOWEL:1});
+  const span=xs=>Math.max(...xs)-Math.min(...xs);
+  const sample=n=>Array.from({length:n},()=>{
+    e.render(.02);
+    return [pose(e)[5]*100,rings(e)[26],T.more(e.status().tabletop,0)[46]];
+  });
+  const first=sample(13);
+  assert(span(first.map(q=>q[0]))<6);
+  e.render(.6);
+  const early=sample(30);
+  e.render(3.5);
+  const late=sample(30), depth=q=>span(q.map(x=>x[0]))/2;
+  console.log('early and late cam depth in cents',depth(early),depth(late));
+  assert(depth(early)>12 && depth(late)>depth(early)+4 && depth(late)<32);
+  assert(span(late.map(q=>q[1]))>=2 && span(late.map(q=>q[2]))>200);
+});
+
+test('one cam returns to a held key',async()=>{
+  const e=await start(make(),{notes:[[0,48,10],[2,55,3]]});
+  e.render(.4); assert(Math.abs(pose(e)[5]-55)<.1);
+  e.render(.5); assert(Math.abs(pose(e)[5]-48)<.4);
+});
+
+test('a resting brick depresses the leather until removed',async()=>{
+  const s=make(), at=make();
+  at.thrown=[['brick',0,0,0,201.25,0,0,0,1]];
+  const e=await start(at,{note:48}), plain=await held({});
+  for(const t of [e,plain]) t.render(.4);
+  assert(rings(e)[22]<.5*rings(plain)[22]);
+  change(e,s);
+  for(const t of [e,plain]) t.render(.5);
+  assert.deepEqual(rings(e),rings(plain));
+});
+
+test('a blow plays the reed, chokes it, and leaves a dent or releases one catch',async()=>{
+  for(const [x,z,part] of [[0,198,1],[0,108,2],[-10,198,4],[-17,198,8]]) {
+    for(const speed of [75,390]) {
+      const e=await held({});
+      e.render(.3);
+      assert(e.call('tabletopThrown',0,0,[0,0,x,0,z,0,0,-1,2200,speed,10,.3,0,3],.25));
+      const yelp=e.render(.04);
+      assert(peak(yelp)>.01 && pose(e)[5]>49);
+      assert.equal(pose(e)[6],speed===390?part:0);
+      e.render(.085);
+      if(speed===390) assert(pose(e)[5]<47);
+      const after=e.render(1);
+      assert(rms(after,.9*SR)>.001);
+      const plain=await held({}); plain.render(1.425);
+      assert.notDeepEqual(rings(e),rings(plain));
+    }
+  }
+});
+
+test('the head lifts with pitch, the shoe marks the beat and the knees and shutters give on intake',async()=>{
+  const {drawn} = await import('./drawn.mjs');
+  const notes = [[0,67,8,116],[18,43,6,60]], e = await start(make(),{notes});
+  const frame = dt => {
+    e.render(dt);
+    const parts = drawn('automaton',{told:pose(e),more:T.more(e.status().tabletop,0)});
+    return (name,i=0) => parts.filter(p=>p.name===name)[i].points;
+  };
+  const hi = (p,d=1) => Math.max(...p.map(q=>q[d])), height = p => hi(p)-Math.min(...p.map(q=>q[1]));
+  const beat=frame(.51), high=frame(.27), breath=frame(.27), low=frame(1.4);
+  assert(hi(beat('clog',1))>hi(high('clog',1))+1);
+  assert(hi(high('lip'))>hi(low('lip'))+2);
+  assert(hi(high('chest'))>hi(breath('chest')));
+  assert(hi(breath('knee'),2)>hi(high('knee'),2)+2);
+  assert(height(breath('bulb'))<height(high('bulb'))*.5);
+  const split = await start(T.acts.wear(make(),{slot:0,what:'bellows',how:1}),{notes});
+  split.render(1.8);
+  assert(pose(split)[2]>.9 && pose(split)[2]<.99);
+  assert(rms(split.render(.75),Math.round(.55*SR))>.001);
 });

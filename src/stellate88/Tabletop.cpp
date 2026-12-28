@@ -480,7 +480,7 @@ struct Unit::State {
         for (int d = 0; d < to.kind->many; ++d) {
             float want = s.raw[i][d];
             if (w.running && s.laned[i] >> d & 1) for (const Lane& l : s.lanes) if (l.thing == i && l.dial == d) want = laneAt(l, w.pos16, want);
-            if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
+            if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d && std::isfinite(hands[h])) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
             float& at = raw[i][d];
             if (at == want) continue;
             const Dial& q = to.kind->dials[d];
@@ -879,7 +879,7 @@ struct Unit::State {
         if (!w.band) idle = 0;
         if (s.chosen >= 0 && !(taken >> s.chosen & 1) && c.struck && many < MOST_THINGS) {
             Stand own;
-            own.slot = s.chosen; own.notes = c.struck; own.pedal = c.pedal; own.soft = c.soft; own.sostenuto = c.sostenuto;
+            own.slot = s.chosen; own.notes = c.struck; own.bend = std::isfinite(c.bend) ? c.bend : 0; own.pedal = c.pedal; own.soft = c.soft; own.sostenuto = c.sostenuto;
             list[many++] = own;
         }
         band.sit(w, list, many);
