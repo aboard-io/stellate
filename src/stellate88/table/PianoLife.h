@@ -48,6 +48,8 @@ public:
         b.roll.step(w, paper, w.dial(D::PAPER), w.dial(D::CATCHES) > 0,
             [&](int key, float how) {
                 if (key < LOW || key >= LOW + KEYS) return;
+                const uint32_t bit=1u<<(key&31);
+                if (trapped(b,key) || (w.chosen==w.self && (w.down[key>>5]&bit))) return;
                 if (!w.silent) s.strike(key, how);
                 b.wear.played(key - LOW, how, much, ++b.blows);
             },
@@ -63,6 +65,9 @@ public:
             const Hole& h = paper.holes[paper.last[key]];
             s.resume(key, h.how, (b.roll.at - h.at) / (w.inc16 * w.sr));
         }
+    }
+    bool trapped(const Body& b,int key) const {
+        return b.finger==key+1 || (pressed[key>>5] & (1u<<(key&31)));
     }
     // the keys that are down: the player's, the paper's, and those that something lies on
     void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; if (b.finger) to[b.finger - 1 >> 5] |= 1u << (b.finger - 1 & 31); }
@@ -143,7 +148,8 @@ private:
             const Put::Rest& q = p.rests[i];
             now[i] = { q, w.flying, true }; // (one that is new is still on its way, for as long as that takes. Another thrown after it is not waited for)
             for (const Came& c : came) if (c.on && c.what.x == q.x && c.what.y == q.y && c.what.z == q.z && c.what.turn == q.turn && c.what.grams == q.grams) { now[i].wait = std::max(0.f, c.wait - w.dt); break; }
-            if (now[i].wait <= 0) lies(q, q.z - hang.at(q.x, q.y), pressed);
+            Hold sweep;
+            if (now[i].wait <= 0 && !(w.held(SWEEP,sweep) && (int(sweep.to) & (1<<i)))) lies(q, q.z - hang.at(q.x, q.y), pressed);
         }
         std::copy_n(now, MOST_THROWN, came);
     }

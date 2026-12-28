@@ -216,15 +216,15 @@ const seated = (/** @type {any[]} */ list, /** @type {number[]} */ at) => { cons
 const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => k.takes ? taken(k, q) : [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** how worn a piano is when the song begins: [[what, which key or leg, how]]. The engine's order (src/stellate88/PianoWear.h) */
 const BREAKS = ['jaw', 'bellows', 'flap', 'ring'];
-const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3', ...BREAKS], LEGS = 3, WORST = 800;
+const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3', ...BREAKS, 'finger', 'arm'], LEGS = 3, WORST = 800;
 /** how much one may say of each: strings gone (1 to 3 so many of them; from 8 on which: 8, and a bit for each), cents (of all of a key's strings, or of its first, second or third), percent, or whether @type {Record<string, number[]>} */
-const HOW = { jaw: [1, 1], bellows: [1, 1], flap: [1, 1], ring: [1, 1], string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
+const HOW = { finger: [1, 1], arm: [1, 1], jaw: [1, 1], bellows: [1, 1], flap: [1, 1], ring: [1, 1], string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
 const BEARS = ['crack', 'leg']; // (what holds it up is said first: it is never what there is no room for)
 const wearing = (/** @type {any} */ list) => {
   const out = /** @type {any[]} */ ([]), seen = new Set();
   const all = (Array.isArray(list) ? list : []).filter(Array.isArray), sorted = all.length > WORST ? [...all.filter(q => BEARS.includes(q[0])), ...all.filter(q => !BEARS.includes(q[0]))] : all;
   for (const q of sorted) {
-    if (!HOW[q[0]] || out.length >= WORST) continue; const which = q[0] === 'crack' ? 0 : (q[0] === 'leg' ? clamp(Math.round(num(q[1], 60)), 0, LEGS - 1) : clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), fine = FINE.has(q[0]) ? 10 : 1, how = clamp(Math.round(num(q[2], 1) * fine) / fine, HOW[q[0]][0], HOW[q[0]][1]);
+    if (!HOW[q[0]] || out.length >= WORST) continue; const which = q[0] === 'finger' || q[0] === 'arm' ? clamp(q[1]|0, 0, q[0] === 'finger' ? 9 : 1) : q[0] === 'crack' ? 0 : (q[0] === 'leg' ? clamp(Math.round(num(q[1], 60)), 0, LEGS - 1) : clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), fine = FINE.has(q[0]) ? 10 : 1, how = clamp(Math.round(num(q[2], 1) * fine) / fine, HOW[q[0]][0], HOW[q[0]][1]);
     if (how && !seen.has(q[0] + which)) { seen.add(q[0] + which); out.push([q[0], which, how]); }
   }
   return out;
@@ -251,6 +251,11 @@ const diameter = [
 ];
 /** a worn piano as its engine half would tell it (PreparedPiano's tell() and more()), for while no engine does: nothing has sounded yet @param {any} t */
 const asWorn = t => {
+  if (t.kind === 'robot') {
+    const told = [-15,9,0,0,0,0,0,1,1,0,184,-1];
+    for (const [what, which] of t.worn || []) told[6] |= 1 << (which + (what === 'arm' ? 10 : 0));
+    return { told, more: [] };
+  }
   if (t.kind === 'automaton') {
     const told = Array(12).fill(0); told[2] = 1;
     for (const [what] of t.worn || []) if (BREAKS.includes(what)) told[6] |= 1 << BREAKS.indexOf(what);
@@ -572,8 +577,8 @@ const ACTS = {
   },
   /** one thing about how worn it is as the song begins; how: 0 is whole again */
   wear(/** @type {any} */ s, /** @type {any} */ a) {
-    const t = at(s, a.slot); if (!t) return why('not-there'); if (!kind(t.kind).wears) return why('no-wear'); if (!HOW[a.what] || BREAKS.includes(a.what) !== (t.kind === 'automaton')) return why('no-thing');
-    const which = t.kind === 'automaton' ? 60 : a.what === 'crack' ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
+    const t = at(s, a.slot); if (!t) return why('not-there'); if (!kind(t.kind).wears) return why('no-wear'); if (!HOW[a.what] || (a.what === 'finger' || a.what === 'arm') !== (t.kind === 'robot') || BREAKS.includes(a.what) !== (t.kind === 'automaton')) return why('no-thing');
+    const which = t.kind === 'robot' ? clamp(a.which|0, 0, a.what === 'arm' ? 1 : 9) : t.kind === 'automaton' ? 60 : a.what === 'crack' ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
     return put(s, t.slot, { worn: a.how ? [...left, [a.what, which, a.how]] : left });
   },
   /** all of it, as the engine says it is now */
@@ -661,7 +666,7 @@ const spec = (s, song) => {
     return k.main ? [k.main, ...(k.mod || [])].map(id => [t.slot, id]) : [];
   }).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...((kind(o.kind).lays || o.kind === 'automaton') && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}),
+  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...((kind(o.kind).lays || o.kind === 'automaton' || o.kind === 'robot') && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}),
     hands: hands.map((/** @type {any[]} */ pair, /** @type {number} */ i) => [i, ...pair]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };

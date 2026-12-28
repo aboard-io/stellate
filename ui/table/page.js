@@ -345,7 +345,9 @@ function mount(el, host) {
   parts = root.S88TableTape.make({ run, btn, set, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: () => { kept_moves(); soon(); }, canvas, stage, hush: () => { long.hidden = true; } });
   const begin = ev => {
     { const p = partAt(at(ev)); if (p?.one != null) barAt = { slot: p.t.slot, one: p.one }; }
-    if (!room || !table()) return; canvas.focus({ preventScroll: true }); if (tray.begin(ev, at(ev), canvas)) return; const xy = at(ev), touch = ev.pointerType === 'touch'; canvas.setPointerCapture(ev.pointerId); if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return; fingers.set(ev.pointerId, xy);
+    if (!room || !table()) return; canvas.focus({ preventScroll: true }); if (tray.begin(ev, at(ev), canvas)) return; const xy = at(ev), touch = ev.pointerType === 'touch'; canvas.setPointerCapture(ev.pointerId); // A wrist or finger can be directly over a playable key.
+    if (!grip && grips.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
+    if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return; fingers.set(ev.pointerId, xy);
     if (fingers.size === 2) { if (hand?.part) parts.end(hand.part, ev, hand.id); if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
     // (near a thing, what is seen beside its waist is not it)

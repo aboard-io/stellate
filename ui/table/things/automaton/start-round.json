@@ -24,7 +24,10 @@
       "turn": 39,
       "set": {
         "SIZE": 5,
-        "WEIGHT": 38
+        "WEIGHT": 43,
+        "NOSE": 87,
+        "JAW": 34,
+        "LIPS": 29
       }
     },
     {
@@ -35,7 +38,9 @@
       "turn": 119,
       "set": {
         "SIZE": 61,
-        "WEIGHT": 52
+        "WEIGHT": 64,
+        "JAW": 62,
+        "BACK": 55
       }
     }
   ],

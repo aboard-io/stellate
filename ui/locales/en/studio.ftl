@@ -6091,6 +6091,8 @@ tabletop-roll-holes = { $name }, { $count ->
 }
 tabletop-roll-held = The paper is held
 tabletop-roll-goes = The paper goes { $rate }
+tabletop-worn-finger = Finger off
+tabletop-worn-arm = Arm off
 tabletop-worn-jaw = Jaw off · open vowels
 tabletop-worn-bellows = Split bellows · short breath
 tabletop-worn-flap = Flap off · nasal

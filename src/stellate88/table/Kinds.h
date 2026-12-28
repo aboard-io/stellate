@@ -38,6 +38,7 @@
 #include "Pipes.h"
 #include "Plate.h"
 #include "Quills.h"
+#include "Robot.h"
 #include "Saxophone.h"
 #include "Singwheel.h"
 #include "Slide.h"
@@ -470,6 +471,14 @@ inline const Solid quills_parts[] = {
 inline const Solid rack_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 48.f, 56.f, 90.f },
 };
+inline const Solid robot_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 35.f, 58.f, 48.f },
+    { Solid::BOX, 0.f, 0.f, 48.f, 23.f, 30.f, 58.f },
+    { Solid::BOX, 3.f, 0.f, 100.f, 14.f, 104.f, 10.f },
+    { Solid::BOX, 6.f, 0.f, 110.f, 22.f, 19.f, 28.f },
+    { Solid::BOX, 23.f, -20.f, 74.f, 30.f, 19.f, 24.f },
+    { Solid::BOX, 23.f, 20.f, 74.f, 30.f, 19.f, 24.f },
+};
 inline const Solid saxophone_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 50.f, 28.f, 1.8f },
     { Solid::CYLINDER, 5.2f, -5.f, 1.8f, 1.4f, 33.f },
@@ -614,7 +623,7 @@ inline const Solid vibraphone_parts[] = {
 inline const Solid videosynth_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 56.f, 34.f, 11.f },
 };
-constexpr int KINDS = 65;
+constexpr int KINDS = 66;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -712,6 +721,8 @@ inline const Kind KIND[KINDS] = {
       quills_parts, 7, []() -> Thing* { return new Quills(); } },
     { "rack", dials::rack::LIST, 1, 48.f, 56.f, 90.f, 36000.f, 0, 0,
       rack_parts, 1, nullptr },
+    { "robot", dials::robot::LIST, 7, 60.f, 106.f, 138.f, 46000.f, 0, 1,
+      robot_parts, 6, []() -> Thing* { return new Robot(); } },
     { "saxophone", dials::saxophone::LIST, 8, 52.f, 30.f, 112.f, 7000.f, 2, 1,
       saxophone_parts, 15, []() -> Thing* { return new Saxophone(); }, {}, { true, { 14.6f, 0.f, 66.f }, { 0.34894f, 0.f, 0.93715f }, 6.1f, 60.f } },
     { "scope", dials::scope::LIST, 11, 62.f, 42.f, 42.f, 16300.f, 2, 0,
