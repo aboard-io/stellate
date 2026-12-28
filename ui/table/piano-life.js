@@ -31,7 +31,7 @@ const ends = (t, look) => {
   const out = []; for (let w = 0; w < WHIPS; ++w) {
     const o = ENDS + w * SAID, i = (t.more(o) || 0) - 1; if (i < 0) continue; const k = LOW + i, s = look.STRINGS[i], l = Math.hypot(s.x1 - s.x0, s.z1 - s.z0) || 1, ux = (s.x1 - s.x0) / l, uz = (s.z1 - s.z0) / l;
     const at = n => { const q = o + 4 + n * 3, a = (t.more(q) - 20) / 215, y = (t.more(q + 1) - 128) / 2, p = look.place(k, a); return [p[0] - uz * y, p[1] + (t.more(q + 2) - 24) / 4, p[2] + ux * y]; };
-    out.push({ i, k, lines: [0, 1].map(e => { const p = Array.from({ length: POINTS }, (_, n) => at(e * POINTS + n)), line = [p[0]]; for (let n = 1; n < POINTS; ++n) { const a = p[Math.max(0, n - 2)], b = p[n - 1], c = p[n], d = p[Math.min(POINTS - 1, n + 1)]; line.push(b.map((v, j) => (9 * (v + c[j]) - a[j] - d[j]) / 16), c); } return line; }) });
+    out.push({ i, k, goes: t.more(o + 3) === 2, lines: [0, 1].map(e => { const p = Array.from({ length: POINTS }, (_, n) => at(e * POINTS + n)), line = [p[0]]; for (let n = 1; n < POINTS; ++n) { const a = p[Math.max(0, n - 2)], b = p[n - 1], c = p[n], d = p[Math.min(POINTS - 1, n + 1)]; line.push(b.map((v, j) => (9 * (v + c[j]) - a[j] - d[j]) / 16), c); } return line; }) });
   } return out;
 };
 const link = (P, m, c, a, b, thick) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); if (l > 1e-3) P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part('link', m, c, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [thick, l, thick] })); };
@@ -85,7 +85,7 @@ function stand(look, P, t) {
       const crack = t.told[1] || 0;
       if (crack > 0.01) [[-34, -44, 92, 0.10], [6, -30, 78, -0.2], [-20, 4, 60, 0.30], [-52, -20, 88, 0.55]].forEach(([x, z, long, a], i) => { const u = Math.min(1, crack * 2.2 - i * 0.35); if (u > 0) P.part('crack', 'flat', [0.02, 0.012, 0.008], { x, y: 85.1, z, turn: a, size: [long * u, 1, 16 * (0.4 + crack)] }); });
       const loose = ends(t, look), flies = new Set(loose.map(q => q.i));
-      for (const { k, lines } of loose) { const [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'], thick = Math.max(look.thick(k), 1.1 / Math.max(1, px)); for (const line of lines) { for (let n = 1; n < line.length; ++n) link(P, m, c, line[n - 1], line[n], thick); if (look.wound(k) && px > 2.4) { const [x, y, z] = line[line.length - 1]; P.part('tuft', m, c, { x, y, z, turn: x, size: 1.4 }); } } } // (a wound one comes undone a little at its end)
+      for (const { k, lines, goes } of loose) { const [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'], thick = Math.max(look.thick(k), (goes ? 2.6 : 1.6) / Math.max(1, px)); for (const line of lines) { for (let n = 1; n < line.length; ++n) link(P, m, c, line[n - 1], line[n], thick); if (look.wound(k) && px > 2.4) { const [x, y, z] = line[line.length - 1]; P.part('tuft', m, c, { x, y, z, turn: x, size: 1.4 }); } } } // (a wound one comes undone a little at its end)
       if (px > 2.4) for (let i = 0; i < KEYS; ++i) {
         const wire = flies.has(i) ? 0 : worse(i) >> 4, fray = worn(i) >> 4 & 3; if (!wire && !fray) continue; const k = LOW + i, s = look.STRINGS[i], a = Math.atan2(s.z1 - s.z0, s.x1 - s.x0), [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'];
         if (wire) P.part('loose_' + Math.max(1, Math.round(s.L * (0.25 + (wire & 7) / 11) / 8)) * 8, m, c, { x: s.x0 + 0.4, y: look.place(k, 0)[1], z: s.z0, turn: a, size: [1, 1, wire & 8 ? 1 : -1] });

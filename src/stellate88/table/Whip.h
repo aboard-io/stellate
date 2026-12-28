@@ -14,20 +14,21 @@ struct Whip {
     static constexpr float LIES = 0.15f, PLATE = -4.5f, GAP = 0.55f; // on its neighbours; on the plate, in the gap that it left
     int key = -1, one = 0; uint32_t n = 0;
     float cm = 0, grams = 0;            // of the whole string
+    float from = -30, to_ = 30;         // how far across there is room, to the rim
     float secs = 0, parted = 0.5f; bool rests = false;
     Vec at[2][POINTS], was[2][POINTS];  // (0 is the point that is held)
     float each[2] = {}, bow[2] = {}, side[2] = {}, stiff[2] = {}; // a link's length; how it was coiled, up and across, radians a centimetre
     bool lay[2][POINTS] = {};
 
-    void parts(int key_, int one_, float where, float cm_, float grams_, float fast, uint32_t n_) {
+    void parts(int key_, int one_, float where, float cm_, float grams_, float fast, uint32_t n_, float lo, float hi) {
         *this = {};
-        key = key_; one = one_; n = n_; cm = cm_; grams = grams_; parted = std::clamp(where, 0.02f, 0.98f);
+        key = key_; one = one_; n = n_; cm = cm_; grams = grams_; from = lo; to_ = hi; parted = std::clamp(where, 0.02f, 0.98f);
         for (int e = 0; e < 2; ++e) {
             const float to = e ? 1.f : -1.f, held = e ? cm : 0.f, share = e ? 1 - parted : parted;
             each[e] = cm * share / float(POINTS - 1);
             // (E I of a millimetre of steel, some 0.01 N m²: a short piece stands like a needle, two metres hang like a rope)
             const float l = each[e] * 0.01f, kg = std::max(1e-6f, grams * 0.001f / (cm * 0.01f) * l); stiff[e] = std::min(0.3f, 0.01f / (l * l * l * kg) * DT * DT);
-            const float lean = (some(uint32_t(e) + 1) - 0.5f) * 1.7f, up = 0.25f + 0.4f * some(uint32_t(e) + 3);
+            const float lean = (some(uint32_t(e) + 1) - 0.5f) * 1.7f, up = 0.42f + 0.4f * some(uint32_t(e) + 3);
             bow[e] = (0.012f + 0.045f * some(uint32_t(e) + 5)); side[e] = (some(uint32_t(e) + 7) - 0.5f) * 0.05f;
             for (int i = 0; i < POINTS; ++i) {
                 const float u = float(i) / (POINTS - 1), s = s88m::sin(3.14159f * u * (1 + float(int(some(uint32_t(e) + 9) * 3)))); // (it buckles in one, two or three)
@@ -63,6 +64,7 @@ struct Whip {
                 }
             }
             for (int i = 1; i < POINTS; ++i) {
+                if (Vec& p = at[e][i]; p.y < from || p.y > to_) { const float v = p.y - was[e][i].y; p.y = std::clamp(p.y, from, to_); was[e][i].y = p.y + 0.3f * v; }
                 Vec& p = at[e][i]; const float floor = std::fabs(p.y) < GAP ? PLATE : LIES;
                 const bool on = p.z <= floor && was[e][i].z > PLATE - 1;
                 if (on) {

@@ -29,6 +29,10 @@ class Rings {
     uint32_t used = 0;
     int nextClick = 0, lasted = STEP;
 
+    // A brick is sand that was baked: where it lands its corner crumbles, and that takes the edge off all it does over the lowest sounds.
+    // Its weight stays, and the click, which is nothing but edge, loses the most
+    static constexpr float DULL = 0.33f, CLICKS_LESS = 0.25f;
+    static float crumbs(const Strike& s, float hz) { if (s.of != Of::BRICK) return 1; const float x = std::clamp((hz - 110) / 110, 0.f, 1.f); return 1 + (DULL - 1) * x; }
     // how much of a push that lasts so long is left at that frequency (half a sine)
     static float left(float hz, float secs) {
         const float x = 2 * hz * secs;
@@ -67,14 +71,14 @@ class Rings {
         hears(d.s.at, v->l, v->r);
         const uint32_t n = uint32_t(int(d.s.at.x * 8)) * 31u + uint32_t(int(d.s.at.y * 8)) * 131u + uint32_t(int(d.s.at.z * 8)) * 911u;
         for (int k = 0; k < v->many; ++k) { // (where it is hit decides how much of each it wakes: never the same share of two)
-            const float share = World::some(n + uint32_t(k) * 977u), a = v->gain[k] * d.s.push * left(v->hz[k], d.s.secs) * (0.25f + 0.75f * share);
+            const float share = World::some(n + uint32_t(k) * 977u), a = v->gain[k] * d.s.push * left(v->hz[k], d.s.secs) * crumbs(d.s, v->hz[k]) * (0.25f + 0.75f * share);
             v->im[k] += share > 0.5f ? a : -a;
             v->loud = std::max(v->loud, std::fabs(a));
         }
     }
     void table(const Strike& s) {
         for (int k = 0; k < BOARD; ++k) {
-            const float a = LOUD * bgain[k] * s.push * left(bhz[k], s.secs);
+            const float a = LOUD * bgain[k] * s.push * left(bhz[k], s.secs) * crumbs(s, bhz[k]);
             const int m = 1 + k % 8, n = 1 + k / 8; // (which of its swellings the place is on)
             const float where = s88m::sin(3.14159265f * float(m) * (0.5f + s.at.x / 220)) * s88m::sin(3.14159265f * float(n) * (0.5f + s.at.y / 130));
             bim[k] += a * where;
@@ -97,7 +101,7 @@ class Rings {
                     const float late = 3 * s88m::pow(d.size.x * 0.2387f, 1 / 3.f) / SOUND, secs = std::max(1.3f * std::sqrt(d.s.secs * d.s.secs + late * late), 2.5f / sr);
                     c.all = secs * sr;
                     const float jerk = d.s.push / std::max(0.1f, d.grams) * 6.2831853f / (secs * secs);
-                    const float p = LOUD * AIR * d.size.x / (12.566371f * 30 * SOUND) * jerk;
+                    const float p = LOUD * AIR * d.size.x / (12.566371f * 30 * SOUND) * jerk * (d.s.of == Of::BRICK ? CLICKS_LESS : 1.f);
                     c.at = 0; c.l = p * a; c.r = p * b_;
                 }
             }

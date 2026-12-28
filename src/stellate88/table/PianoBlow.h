@@ -23,10 +23,11 @@ public:
     void provision(double sr) { rate = float(sr); falls = float(s88m::exp(-1 / (0.09 * sr))); wood_.provision(sr, 0.075f); reset(); }
     void reset() { wood_.reset(); top = 0; near = 0; }
     // so many newton seconds, with something so hard. shaky: how much on it is loose, 0..1. n: the blow's own number
-    void wood(float ns, float hard, float shaky, uint32_t n) {
+    // less: of something whose corner crumbles as it lands
+    void wood(float ns, float hard, float shaky, uint32_t n, float less = 1) {
         if (!(ns > 0)) return;
         hard = std::clamp(hard, 0.f, 1.f);
-        const float how = SAYS * s88m::pow(std::min(ns, 14.f), 0.45f), weight = std::min(1.f, s88m::pow(ns / 14, 0.4f));
+        const float how = less * SAYS * s88m::pow(std::min(ns, 14.f), 0.45f), weight = std::min(1.f, s88m::pow(ns / 14, 0.4f));
         wood_.contact(how, 0.9f + 1.5f * hard - 0.7f * weight, hard, weight, n);
         // (a kilogram at two metres a second, and the lid, the desk and the prop hop in their hinges)
         if (const float over = std::min(1.f, (ns - 1) / 8); over > 0) wood_.rattle(how * (0.13f + 0.12f * shaky) * (0.4f + 0.6f * over), 0.3f + 0.5f * over + 0.6f * shaky, 2 + int(2.2f * over + 1.9f * shaky), n * 31u + 7u, int(rate * 0.02f));

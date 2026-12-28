@@ -64,7 +64,7 @@ public:
             for (const float u : { 0.2f, 0.5f, 0.8f }) w.bodies->wake(w.bodies->stood(w, w.self).at + along(w.bodies->stood(w, w.self).turn, { q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * u, 93 }), 26, 130 * how);
             if (!w.silent) { // (the ends are only seen and heard: they push nothing)
                 Whip* to = &whip[0]; for (Whip& o : whip) if (o.key == a.key - 1 || (to->key >= 0 && o.key < 0) || (to->key >= 0 && o.secs > to->secs)) { to = &o; if (o.key == a.key - 1) break; }
-                to->parts(a.key - 1, a.one, float(a.at) / 255, h.cm, h.grams, h.fast, uint32_t(b.blows) * 7919u + uint32_t(i) * 31u + a.key);
+                to->parts(a.key - 1, a.one, float(a.at) / 255, h.cm, h.grams, h.fast, uint32_t(b.blows) * 7919u + uint32_t(i) * 31u + a.key, std::min(-3.f, -68 - std::min(q.y0, q.y1)), 32);
             }
         }
         b.wear.popped = 0;
