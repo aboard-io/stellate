@@ -1,0 +1,10 @@
+fit woodwind piccolo
+frame stand width=.242 depth=.055 height=.007 lift=.027
+tube bore after stand of=grenadilla length=.319 bore=.011 outlet=.0085 wall=.0038 rings=.114
+jet lip after bore crown=.005 at=.059 width=.015 length=.008 wall=.00075
+windkeys front after bore of=silver axle=.0012 lever=.009 pearl=.0028
+bank pad fingers after front count=6 at=.136 endAt=.243 diameter=.006 endDiameter=.008
+windkeys foot after bore of=silver axle=.00125 lever=.009 angle=52
+pad low after foot at=.28 diameter=.009
+windkeys side after bore of=silver axle=.0011 lever=.009 angle=-65
+bank pad trill after side count=4 at=.126 endAt=.212 diameter=.005

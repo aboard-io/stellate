@@ -1,0 +1,20 @@
+fit woodwind soprano-sax
+frame stand width=.14 depth=.14 height=.008
+tube bore after stand length=.710 bore=.009 outlet=.044 wall=.0005 bocal=.120 sleeve=brass
+reed cane after bore length=.061 width=.013
+bell flare after bore span=.098 rim=.046 wall=.00055
+windkeys upper after bore angle=0 axle=.0025
+bank pad left after upper count=3 at=0.227 endAt=0.285 diameter=0.011 endDiameter=0.014
+windkeys lower after bore angle=-18 axle=.0025
+bank pad right after lower count=3 at=0.348 endAt=0.404 diameter=0.014 endDiameter=0.018
+windkeys low after bore angle=53 axle=.0025
+bank pad bottom after low count=3 at=0.438 endAt=0.508 diameter=0.018 endDiameter=0.022
+windkeys guard after bore angle=0 lever=.024 axle=.0025
+bank pad bell after guard count=2 at=0.543 endAt=0.585 diameter=0.024 endDiameter=0.028
+windkeys palm after bore angle=74 lever=.014 axle=.0025
+bank pad high after palm count=4 at=0.15 endAt=0.23 diameter=0.007 endDiameter=0.009
+windkeys side after bore angle=-85 axle=.0025
+bank pad trill after side count=4 at=0.253 endAt=0.375 diameter=0.01 endDiameter=0.013
+windkeys thumb after bore angle=180 lever=.012 axle=.0025
+pad octave after thumb at=0.159 diameter=0.0035 role=register
+pad vent after thumb at=0.209 diameter=0.0045 role=register

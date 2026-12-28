@@ -1,0 +1,22 @@
+fit woodwind alto-sax
+frame stand width=.22 depth=.16 height=.009 lift=.072
+tube bore after stand length=1.054 bore=.011 outlet=.057 wall=.00057 bocal=.222 sleeve=brass
+tube neck after bore length=.105 rise=.100 lead=.057
+reed cane after bore length=.070 width=.016
+windbow bow after bore radius=.052 wall=.00075
+bell flare after bow span=.215 rim=.060 wall=.00072
+windkeys upper after bore
+bank pad left after upper count=3 at=.346 endAt=.422 diameter=.014 endDiameter=.018
+windkeys lower after bore angle=-18
+bank pad right after lower count=3 at=.482 endAt=.560 diameter=.018 endDiameter=.022
+windkeys low after bore angle=53
+bank pad bottom after low count=3 at=.576 endAt=.646 diameter=.024 endDiameter=.029
+windkeys guard after flare angle=0 lever=.024
+bank pad bell after guard count=2 at=.860 endAt=.916 diameter=.032 endDiameter=.037
+windkeys palm after bore angle=74 lever=.014
+bank pad high after palm count=4 at=.257 endAt=.364 diameter=.009 endDiameter=.012
+windkeys side after bore angle=-85
+bank pad trill after side count=4 at=.386 endAt=.516 diameter=.012 endDiameter=.015
+windkeys thumb after bore angle=180 lever=.012
+pad octave after thumb at=.25 diameter=.004 role=register
+pad vent after thumb at=.323 diameter=.005 role=register
