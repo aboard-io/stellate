@@ -3,7 +3,11 @@
 #include "Forms.h"
 #include "World.h"
 #include "BagpipeTrumpetParts.h"
+#include "CornettParts.h"
+#include "FlugelhornParts.h"
+#include "HornParts.h"
 #include "TrumpetParts.h"
+#include "TubaParts.h"
 #include "Airbed.h"
 #include "Anvil.h"
 #include "Automaton.h"
@@ -65,7 +69,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 73;
+constexpr int KINDS = 77;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -82,8 +86,8 @@ inline const Kind KIND[KINDS] = {
     { "baffle", dials::baffle::LIST, 1, 42.f, 110.f, 160.f, 22000.f, 0, 0,
       baffle_parts, 3, nullptr, {}, {},
       baffle_of, forms::baffle::LIST, 1, false, false },
-    { "bagpipe-trumpet", dials::bagpipe_trumpet::LIST, 7, 97.f, 20.f, 111.f, 3173.f, 0, 1,
-      bagpipe_trumpet_parts, 25, []() -> Thing* { return new Trumpet<parts::BagpipeTrumpetParts>(); }, {}, { true, { 30.42567f, -2.6f, 33.11626f }, { 1.f, 0.f, 0.f }, 6.2f, 45.f },
+    { "bagpipe-trumpet", dials::bagpipe_trumpet::LIST, 7, 100.f, 20.f, 111.f, 3837.f, 0, 1,
+      bagpipe_trumpet_parts, 23, []() -> Thing* { return new Trumpet<parts::BagpipeTrumpetParts>(); }, {}, { true, { 30.42567f, -2.6f, 33.11626f }, { 1.f, 0.f, 0.f }, 6.2f, 45.f },
       bagpipe_trumpet_of, forms::bagpipe_trumpet::LIST, 1, false, true },
     { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1,
       ball_parts, 5, []() -> Thing* { return new Ball(); }, {}, {},
@@ -124,12 +128,18 @@ inline const Kind KIND[KINDS] = {
     { "comb", dials::comb::LIST, 11, 36.f, 18.f, 15.f, 2100.f, 0, 1,
       comb_parts, 2, []() -> Thing* { return new Comb(); }, { 3.6f, 15.f, 0.f, 0, 3u, false, true, 6.8f }, {},
       comb_of, forms::comb::LIST, 1, false, false },
+    { "cornett", dials::cornett::LIST, 3, 78.f, 22.f, 34.f, 1850.f, 0, 1,
+      cornett_parts, 13, []() -> Thing* { return new Trumpet<parts::CornettParts>(); }, {}, { true, { 26.f, 0.f, 21.4f }, { 1.f, 0.f, 0.f }, 1.3f, 45.f },
+      cornett_of, forms::cornett::LIST, 1, false, true },
     { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1,
       fan_parts, 3, []() -> Thing* { return new Fan(); }, {}, {},
       fan_of, forms::fan::LIST, 1, false, false },
     { "fingers", dials::fingers::LIST, 5, 24.f, 24.f, 108.f, 6100.f, 0, 1,
       fingers_parts, 4, []() -> Thing* { return new Fingers(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f }, {},
       fingers_of, forms::fingers::LIST, 1, false, true },
+    { "flugelhorn", dials::flugelhorn::LIST, 7, 59.f, 21.f, 45.f, 3099.f, 0, 1,
+      flugelhorn_parts, 20, []() -> Thing* { return new Trumpet<parts::FlugelhornParts>(); }, {}, { true, { 24.28761f, -2.6f, 37.03316f }, { 1.f, 0.f, 0.f }, 7.6f, 45.f },
+      flugelhorn_of, forms::flugelhorn::LIST, 1, false, true },
     { "flywheel", dials::flywheel::LIST, 5, 20.f, 18.f, 21.f, 6000.f, 0, 0,
       flywheel_parts, 4, []() -> Thing* { return new Flywheel(); }, { 3.6f, 16.f, 14.f, -1, 0u, true, false, 9.2f }, {},
       flywheel_of, forms::flywheel::LIST, 1, false, false },
@@ -154,6 +164,9 @@ inline const Kind KIND[KINDS] = {
     { "harp", dials::harp::LIST, 17, 20.f, 66.f, 14.f, 2100.f, 1, 1,
       harp_parts, 5, []() -> Thing* { return new Harp(); }, {}, {},
       harp_of, forms::harp::LIST, 1, false, false },
+    { "horn", dials::horn::LIST, 7, 66.f, 55.f, 55.f, 3943.f, 0, 1,
+      horn_parts, 16, []() -> Thing* { return new Trumpet<parts::HornParts>(); }, {}, { true, { 28.2f, -12.f, 21.82543f }, { 1.f, 0.f, 0.f }, 15.5f, 45.f },
+      horn_of, forms::horn::LIST, 1, false, true },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
       in_parts, 1, nullptr, {}, {},
       in_of, forms::in::LIST, 2, false, false },
@@ -274,9 +287,12 @@ inline const Kind KIND[KINDS] = {
     { "trombone", dials::trombone::LIST, 11, 86.f, 38.f, 178.f, 220000.f, 2, 1,
       trombone_parts, 28, []() -> Thing* { return new Trombone(); }, {}, { true, { 7.f, 0.f, 115.f }, { 0.f, 0.f, -1.f }, 10.8f, 45.f },
       trombone_of, forms::trombone::LIST, 2, false, false },
-    { "trumpet", dials::trumpet::LIST, 7, 61.f, 20.f, 41.f, 2887.f, 0, 1,
-      trumpet_parts, 22, []() -> Thing* { return new Trumpet<parts::TrumpetParts>(); }, {}, { true, { 30.42567f, -2.6f, 33.11626f }, { 1.f, 0.f, 0.f }, 6.2f, 45.f },
+    { "trumpet", dials::trumpet::LIST, 7, 61.f, 20.f, 41.f, 3004.f, 0, 1,
+      trumpet_parts, 20, []() -> Thing* { return new Trumpet<parts::TrumpetParts>(); }, {}, { true, { 30.42567f, -2.6f, 33.11626f }, { 1.f, 0.f, 0.f }, 6.2f, 45.f },
       trumpet_of, forms::trumpet::LIST, 1, false, true },
+    { "tuba", dials::tuba::LIST, 7, 85.f, 52.f, 111.f, 12699.f, 0, 1,
+      tuba_parts, 18, []() -> Thing* { return new Trumpet<parts::TubaParts>(); }, {}, { true, { 21.f, -4.5f, 110.98381f }, { 0.f, 0.f, 1.f }, 21.5f, 45.f },
+      tuba_of, forms::tuba::LIST, 1, false, true },
     { "tuner", dials::tuner::LIST, 8, 19.f, 30.f, 130.f, 3100.f, 0, 1,
       tuner_parts, 4, []() -> Thing* { return new Tuner(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f }, {},
       tuner_of, forms::tuner::LIST, 1, false, false },

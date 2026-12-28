@@ -1,0 +1,12 @@
+# 2022 brass catalogue p.38, JFH1100RQ, bore 10.50 mm and bell 152 mm.
+# Sound length from Brass.cpp. Cup, wrap and taper estimated. Metres.
+fit flugelhorn bore=0.0105 cup=0.017 throat=0.0042 depth=0.022
+lips player width=0.023
+mouthpiece cup after player cup=0.017 throat=0.0042 depth=0.022
+tube lead after cup bore=0.0105 bend=0.064 lead=0.365
+slide bow after lead slide=0.06
+valve third after bow number=3
+valve second after third number=2
+valve first after second number=1
+tube tail after first bore=0.0105 bend=0.064
+bell flare after tail rim=0.076 span=0.81 radius=0.008,0.011,0.016,0.021,0.027,0.036,0.046,0.055,0.063,0.070

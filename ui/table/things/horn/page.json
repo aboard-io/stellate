@@ -1,0 +1,17 @@
+{
+  "id": "table/horn",
+  "plain": true,
+  "shelf": "instruments",
+  "sentence": "The thumb changes sides between F and B flat.",
+  "near": {
+    "at": [
+      0,
+      25,
+      0
+    ],
+    "wide": 84,
+    "high": 64,
+    "from": 18,
+    "down": 9
+  }
+}

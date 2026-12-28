@@ -1025,15 +1025,17 @@ const Model BRASS_CORNETT = { "CORNETT", startC, block, tick, false, done };
 } // namespace s88
 
 namespace s88::parts {
-double trumpetLength() { return kind::HORNS[0].len; }
-double trumpetRim() { return kind::BELL_R[0]; }
+double fittedLength(int model) { return kind::HORNS[model].len; }
+double fittedRim(int model) { return kind::BELL_R[model]; }
 
-int trumpetValves(int note) {
-    const auto& h = kind::HORNS[0];
-    const double f = 440 * s88m::pow(2., (note - 69) / 12.);
+int fingering(int model, int note, int count) {
+    const auto& h = kind::HORNS[model];
+    const double f = 440 * s88m::exp2((note - 69) / 12.);
+    const bool high = h.fOpenB > 0 && note >= h.splitKey;
     int slot, v;
-    kind::finger(h, f * wind::familySize(note, h.lo, h.hi), h.fOpen, slot, v);
-    constexpr int masks[] = { 0, 2, 1, 3, 6, 5, 7 };
-    return masks[v];
+    kind::finger(h, f * wind::familySize(note, h.lo, h.hi), high ? h.fOpenB : h.fOpen, slot, v);
+    constexpr int masks[] = { 0, 2, 1, 3, 6, 5, 7, 9, 11, 14 };
+    if (count == 4 && h.fOpenB == 0 && v >= 5) return v == 5 ? 8 : v == 6 ? 10 : masks[v];
+    return (masks[v] | (high ? 8 : 0)) & ((1 << count) - 1);
 }
 }

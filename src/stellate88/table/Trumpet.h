@@ -10,12 +10,12 @@
 namespace s88::tabletop {
 template<class P>
 class Trumpet : public Thing {
-    using D = dials::trumpet;
-    static constexpr bool bagged = P::drone[0] > 0;
-    std::conditional_t<bagged, parts::Bag, parts::Lungs> supply;
+    using D = typename P::Dials;
+    static constexpr bool bagged = P::volume > 0;
+    std::conditional_t<bagged, parts::Bag<P::drones>, parts::Lungs> supply;
     struct Body {
         Mouth player;
-        float fingers[3] {};
+        float fingers[4] {};
         float pressure = 0;
         parts::Dent dents[3];
         int broken = 0;
@@ -26,6 +26,7 @@ class Trumpet : public Thing {
     Deeds d;
     Deeds::Horn map;
     int clock = 0;
+    float port = 1;
     float shake[STEP] {};
     // Estimated bending modes. Scale as thickness times wave speed / radius².
     static constexpr Rung::Shape modes[] = {
@@ -55,19 +56,29 @@ class Trumpet : public Thing {
         if (!w.unheard(int(when))) metal.hit(force, at, soft, when, w.seed + b.hits);
     }
 
-    void controls(World& w) {
+    void controls(World& w, bool moving = false) {
         const auto& p = w.me();
         const auto& m = b.player;
-        const int mask = parts::trumpetValves(m.note);
-        for (int i = 0; i < 3; ++i) {
-            const float hand = w.dial(D::FIRST + i);
-            const bool automatic = std::abs(hand) < .02f;
-            b.fingers[i] = automatic ? float((mask >> i) & 1) :
-                std::clamp(.5f + .5f * hand, 0.f, 1.f);
+        const int mask = parts::fingering(P::model, m.note, P::valves);
+        float grip = 0;
+        horn.z = 0;
+        for (int i = 0; i < P::valves; ++i) {
+            const float hand = w.dial(P::keys[i]);
+            grip = std::max(grip, std::min(1.f, 8 * std::abs(hand)));
+            float v = parts::finger(hand, mask & (1 << i));
+            if (moving && hand != 0) {
+                const float travel = 80 * w.dt;
+                v = std::clamp(v, b.fingers[i] - travel, b.fingers[i] + travel);
+            }
+            b.fingers[i] = v;
+            horn.z = std::max(horn.z, 4 * v * (1 - v));
         }
-        map.length = parts::lengthRatio<P>(mask, b.fingers, w.dial(D::LENGTH) / 100.);
-        horn.lip = w.dial(D::LIPS) * .01f;
-        horn.breath = bagged ? b.pressure : w.dial(D::BREATH) * .01f;
+        const double scale = P::slide < 0 ? 1 : w.dial(P::slide) / 100.;
+        map.length = parts::lengthRatio<P>(mask, b.fingers, scale, grip);
+        if constexpr (P::player) {
+            horn.lip = w.dial(D::LIPS) * .01f;
+            horn.breath = bagged ? b.pressure : w.dial(D::BREATH) * .01f;
+        }
         d.spots = 0;
         for (const auto& q : b.dents) q.apply(d, P::bore);
         for (int i = 0; i < p.laid; ++i) {
@@ -90,10 +101,14 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double sr) override {
-        horn.model = &kind::BRASS_TRUMPET;
+        constexpr const kind::Model* models[] = {
+            &kind::BRASS_TRUMPET, &kind::BRASS_FLUGEL, &kind::BRASS_TROMBONE,
+            &kind::BRASS_HORN, &kind::BRASS_TUBA, &kind::BRASS_CORNETT
+        };
+        horn.model = models[P::model];
         horn.op.type = OP_BRASS;
         horn.fed = bagged;
-        horn.op.wave = 0;
+        horn.op.wave = P::model;
         horn.op.env = Env(35, 400, 100, 150);
         horn.op.damp = 50;
         horn.op.snap = horn.op.breath = 0;
@@ -103,7 +118,7 @@ public:
         d.shake = shake;
         d.clock = &clock;
         d.horn = &map;
-        map.rim = P::rim / parts::trumpetRim();
+        map.rim = P::rim / parts::fittedRim(P::model);
         map.loss = P::loss;
         map.pop = P::pop;
         map.width = P::width;
@@ -113,6 +128,7 @@ public:
         horn.rest();
         metal.rest();
         supply.rest();
+        port = 1;
         std::fill_n(shake, STEP, 0.f);
     }
     void begin(World& w) override {
@@ -156,28 +172,29 @@ public:
     // Releases must arrive before a simultaneous attack, even mid-block.
     bool timedLifts() const override { return true; }
     void key(World& w, int note, float how) override {
-        if (note < 0 || note > 127) return;
+        if (!P::player || note < 0 || note > 127) return;
         b.player.key(w, note, how);
         controls(w);
         if (!w.silent) horn.begin(w, b.player);
     }
     void step(World& w) override {
         auto& m = b.player;
-        const float air = w.dial(D::BREATH) * .01f;
-        const bool other = m.step(w, w.self == w.chosen, air);
+        float air = 0;
+        if constexpr (P::player || bagged) air = w.dial(D::BREATH) * .01f;
+        const bool other = m.step(w, P::player && w.self == w.chosen, air);
         if constexpr (bagged) {
-            // Inflow follows the arm. Two reeds draw steadily and the
-            // lips draw harder on the high slots. The skin stores the rest.
-            const float load = .12f + m.air * std::clamp(float(m.note-52)*.028f, 0.f, 1.f);
-            const float in = m.held ? (w.breath >= 0 ? w.breath : air) : 0;
-            const float rate = float(.021 / P::volume);
-            const float dt = std::min(.4f, w.dt * rate);
-            b.pressure += (in - (1 + load)*b.pressure) * dt;
-            World::settle(b.pressure);
-            if (!w.silent) for (int i = 0; i < 2; ++i)
+            // A non-return valve admits breath even with the tongue
+            // shut. On the stored air only the reeds and lips draw.
+            const float in = w.self == w.chosen && w.breath >= 0 ? w.breath : air;
+            const float load = .06f * P::drones + m.air * std::clamp(float(m.note-52)*.028f, 0.f, 1.f);
+            const float dt = std::min(.4f, w.dt * float(.021 / P::volume));
+            const float feed = std::max(in - b.pressure, -.06f * b.pressure);
+            b.pressure += (feed - load * b.pressure) * dt;
+            if (b.broken || b.pressure < .00001f) b.pressure = 0;
+            if (!w.silent) for (int i = 0; i < P::drones; ++i)
                 supply.pipes[i].step(w.sr, P::drone[i], b.pressure, i);
         }
-        controls(w);
+        controls(w, true);
         if (!w.silent) horn.step(w, m, other);
         metal.step();
     }
@@ -207,7 +224,11 @@ public:
             clock = std::min(STEP - 1, w.into + i);
             const float ring = metal.tick(clock);
             shake[clock] = .12f * ring + metal.jolt;
-            const float y = horn.tick() + .18f * ring + supply.tick();
+            // Less escapes through a pinched port. Ease the aperture
+            // between control steps while the two paths crossfade.
+            port += .012f * (1 - .65f * horn.z - port);
+            if (port > .99999f) port = 1;
+            const float y = port * horn.tick() + .18f * ring + supply.tick();
             out.l[0][i] = out.r[0][i] = Blown::top(gain * y);
         }
         if (w.ends(n)) metal.settle();
@@ -222,7 +243,8 @@ public:
             to[6 + 2*i] = b.dents[i].at;
             to[7 + 2*i] = b.dents[i].depth;
         }
-        return 12;
+        to[12] = b.fingers[3];
+        return 13;
     }
 };
 }

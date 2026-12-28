@@ -1,4 +1,4 @@
 of=brass sleeve=nickelSilver spring=springSteel stop=damperFelt
 centre=0.210 spacing=0.024 casing=0.022 height=0.105 rise=0.035
 piston=0.018 stem=0.006 button=0.017 travel=0.015
-add=0.16,0.07,0.27 bend=0.016,0.014,0.016
+add=0.18124,0.08801,0.28003,0.49556 bend=0.016,0.014,0.016,0.019

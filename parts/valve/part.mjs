@@ -2,10 +2,17 @@ import { bend, shell } from '../tube/part.mjs';
 
 export function valve(shop, p, tube, x, y) {
   const { rod, pipe, weigh, box } = shop;
-  const i = p.number - 1, length = p.add[i], r = p.bend[i];
-  const leg = (length - Math.PI * r) / 2;
+  const i = p.number - 1, length = p.length, r = p.radius;
+  // Throw the outer bows forwards so their returns clear the through bore.
+  const offset = i === 1 ? 0 : tube.ferrule * 1.22;
+  const kick = .025;
+  const leg = (length - Math.PI * r) / 2 - (Math.hypot(kick, offset) - kick);
   const a = p.height / 2, d = p.casing / 2;
   const top = y + a, button = top + p.travel + p.rise;
+  if (p.rotor) {
+    rotary(shop, p, x, y, i);
+    return branch(shop, p, tube, x, y, i);
+  }
   rod(p.of, [x, y - a, 0], d, p.height);
   weigh(p.of, shell(p.piston, d - p.piston / 2, p.height));
   weigh(p.sleeve, shell(p.piston, tube.wall, p.height - p.travel));
@@ -24,19 +31,54 @@ export function valve(shop, p, tube, x, y) {
     [2 * d, shop.rail - y + a, 2 * d]);
   shop.buttons[i] = [x, button + p.stem, 0];
 
+  if (length > .31 || i === 3) return branch(shop, p, tube, x, y, i);
   // The short loop comes out towards us. Its first leg is inside the port.
   const dir = i ? 1 : -1;
-  const h = i === 1 ? y : y - 2 * r - tube.ferrule * 1.25;
+  const h = y - r;
   const start = i === 1 ? 0 : x, end = start + dir * leg;
-  const path = [[start, h, 0], ...bend(end, h, 0, r, dir, 0),
-    [start, h + 2 * r, 0]];
-  const points = i === 1 ? path.map(([z, y]) => [x, y, z]) : path;
-  pipe(tube, points, length);
-  for (const height of [h, h + 2 * r]) {
-    if (i !== 1) rod(p.sleeve, [x + dir * (leg - .006) - .006, height, 0],
-      tube.ferrule / 2, .012, 'x');
+  const path = i === 1 ? [[x, h, 0],
+    ...bend(end, h, 0, r, dir, 0).map(([z, y]) => [x, y, z]), [x, h + 2*r, 0]] :
+    [[x, h, 0], [x + dir * kick, h, offset], ...bend(end, h, offset, r, dir, 0),
+      [x + dir * kick, h + 2*r, offset], [x, h + 2*r, 0]];
+  pipe(tube, path, length);
+  if (offset) for (const height of [h, h + 2 * r])
+    rod(p.sleeve, [end - dir * .006 - .006, height, offset], tube.ferrule / 2, .012, 'x');
+  shop.bounds(tube.of, path, tube.ferrule / 2);
+}
+
+// Rotary stops and their levers. Fold long branches in separate planes
+// in front of the main wrap. The fourth branch can be switched out.
+function rotary(shop, p, x, y, i) {
+  const { rod, box } = shop, r = p.casing / 2;
+  rod(p.of, [x, y, -.014], r, .028, 'z');
+  rod(p.sleeve, [x, y, .014], r * .88, .004, 'z');
+  rod(p.of, [x, y, .018], r * .46, .005, 'z');
+  rod(p.spring, [x, y, .018], .003, .052, 'y', i);
+  rod('rubber', [x, y + .052, .018], .009, .004, 'y', i, 'blue');
+  shop.buttons[i] = [x, y + .056, .018];
+  shop.weigh(p.of, Math.PI * r * r * .024);
+  box(p.of, [x, y + .022, .004], [2*r, .068, .036]);
+}
+
+function branch(shop, p, tube, x, y, i) {
+  const r = tube.bore * .78, z = tube.ferrule * (i + 1.6);
+  const dir = i < 2 ? -1 : 1;
+  const n = Math.ceil(p.length / (p.rotor ? .53 : 1.05));
+  const leg = (p.length - 2 * z - (2*n - 1) * Math.PI * r) / (2*n);
+  const start = y - (p.rotor ? .025 : .045);
+  const points = [[x, p.rotor ? y : start, 0], [x + dir * .001, start, z]];
+  for (let k = 0; k < 2*n - 1; ++k) {
+    const down = k % 2 === 0;
+    const h = start - (down ? leg : 0);
+    for (let j = 0; j <= 12; ++j) {
+      const a = Math.PI * j / 12;
+      points.push([x + dir * r * (2*k + 1 - Math.cos(a)), h + (down ? -1 : 1) * r * Math.sin(a), z]);
+    }
   }
-  const span = leg + r + tube.ferrule / 2;
-  box(tube.of, [x + (i === 1 ? 0 : dir * span / 2), h + r, i === 1 ? span / 2 : 0],
-    [i === 1 ? tube.ferrule : span, 2 * r + tube.ferrule, i === 1 ? span : tube.ferrule]);
+  points.push([points.at(-1)[0], start, z], [x + dir * .001, start + 2*r, z],
+    [x, p.rotor ? y : start + 2*r, 0]);
+  for (const dx of [0, dir * r * 2])
+    shop.rod(p.sleeve, [x + dx, start - leg * .68, z], tube.ferrule / 2, .014);
+  shop.pipe(tube, points, p.length);
+  shop.bounds(tube.of, points, tube.bore / 2 + tube.wall);
 }

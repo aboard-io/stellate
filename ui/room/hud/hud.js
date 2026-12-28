@@ -1041,6 +1041,7 @@ function make(o) {
 
   function plateCtx() {
     return {
+      worn: o.worn,
       table: table(),
       song: root.S88?.song,
       A,

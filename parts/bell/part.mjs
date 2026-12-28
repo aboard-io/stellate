@@ -1,7 +1,12 @@
 // A monotone Hermite curve in metres. The return skin follows the normal.
 export function bell(p, tube, length) {
-  const x = [0, ...p.distance, length];
-  const r = [tube.bore / 2, ...p.radius, p.rim - p.bead];
+  const x = [0, ...[p.distance].flat().map(f => length * f), length];
+  const throat = tube.bore / 2, edge = p.rim - p.bead;
+  const radii = [p.radius].flat();
+  // When a stock curve is put on a wider bore, rescale the rise.
+  const scale = radii[0] <= throat || radii.at(-1) >= edge;
+  const r = [throat, ...radii.map(v => scale ?
+    throat + (edge - throat) * v / (radii.at(-1) * 1.1) : v), edge];
   const slopes = x.slice(1).map((v, i) => (r[i + 1] - r[i]) / (v - x[i]));
   if (x.length !== r.length || slopes.some(v => !(v > 0 && isFinite(v))))
     throw Error('The bell must open towards the rim');

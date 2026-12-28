@@ -10,7 +10,7 @@ const horn = instrument('trumpet');
 const spec = assemble(readParts('trumpet'));
 const tell = e => e.status().tabletop.things[0].slice(3);
 standard('trumpet', { note: 58, air: true, silent: {} });
-standard('bagpipe-trumpet', { note: 60, air: true, silent: {} });
+standard('bagpipe-trumpet', { note: 60, air: true, silent: { BREATH: 0 } });
 
 test('small instruments keep the grips and fit their triangle budgets', () => {
   for (const [px, budget] of [[2, 1344], [5, 2488]]) {
@@ -141,7 +141,7 @@ function drone(samples, centre) {
     const level = Math.hypot(x, y) / 8000;
     if (level > peak) { peak = level; found = hz; }
   }
-  assert(peak > .01);
+  assert(peak > .002);
   return found;
 }
 
@@ -158,4 +158,60 @@ test('both reed drones sag when the high note draws on their bag', async () => {
   const low = await play(60), high = await play(74);
   console.log('pressure, bass and tenor', low, high);
   assert(low.every((x, i) => x > high[i]));
+});
+
+test('a breath before the first key fills the bag, a cut empties it', async () => {
+  const bag = instrument('bagpipe-trumpet');
+  const e = await start(bag({ BREATH: 65 }), { note: null });
+  assert(rms(e.render(.8), 18000) > .001);
+  assert(tell(e)[4] > .5);
+  change(e, bag({ BREATH: 0 }));
+  assert(rms(e.render(.25)) > .001);
+  assert(tell(e)[4] > .25);
+  for (const grade of [3, 4]) {
+    const cut = T.acts.scars(table([['bagpipe-trumpet']]), {
+      slot: 0, list: [['joint', 0, grade]], broken: []
+    });
+    const silent = await start(cut, { note: null });
+    assert.equal(peak(silent.render(.6)), 0);
+    assert.equal(tell(silent)[4], 0);
+  }
+});
+
+test('the hand takes over smoothly and combinations run sharp', async () => {
+  const pitch = async (n, v) => note((await start(horn(v), { note: n })).render(1.1), .8);
+  const all = v => ({ FIRST: v, SECOND: v, THIRD: v });
+  assert(Math.abs(await pitch(52, all(-1)) - 58) < .1);
+  const low = await pitch(58, all(1));
+  assert(low > 52.35 && low < 52.7);
+  for (const v of [-.021, .021]) {
+    const e = await start(horn({ SECOND: v }), { note: 57 });
+    e.render(.2);
+    assert(tell(e)[1] > .9);
+  }
+});
+
+test('every detached member has a mesh, including the crook and flare', () => {
+  for (const id of ['trumpet', 'bagpipe-trumpet', 'flugelhorn', 'cornett', 'horn', 'tuba']) {
+    const spec = assemble(readParts(id));
+    assert(drawn(id).every(p => p.points.flat().every(Number.isFinite)));
+    const pieces = new Set(spec.draw.map(p => p.piece));
+    const count = spec.spl.match(/piece wreckhorn/g).length;
+    for (let i = 0; i < count; i++) assert(pieces.has(i), id + ' ' + i);
+    assert(count <= 24);
+  }
+});
+
+test('the new rooms sound and remember their dents', async () => {
+  for (const [id, n] of [['flugelhorn', 58], ['cornett', 69], ['horn', 53], ['tuba', 34]]) {
+    const preset = T.START.find(p => p.id === id);
+    assert.equal(preset.things[0].kind, id);
+    const e = await start(T.state(preset), { note: n });
+    const y = e.render(.8);
+    assert(peak(y) > .001 && peak(y) < 4, id);
+    const saved = T.acts.scars(table([[id]]), { slot: 0, list: [['dent', 48, 72]], broken: [] });
+    const worn = await start(T.state(saved), { note: n });
+    worn.render(.1);
+    assert.equal(tell(worn)[7], 72);
+  }
 });

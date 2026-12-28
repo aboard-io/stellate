@@ -5,6 +5,14 @@
 (function (root) {
 'use strict';
 const ACROSS = 20, STARTS = 2.2, FAR = 7; // cm: a tear from here on is all of it; from here on it is one. px that are no longer still
+// Trumpet.h leaves fingers, lips and bag pressure in the first five places.
+function hornWear(told) {
+  const msg = root.S88L10n.t, percent = root.S88Units.percent, lines = [];
+  if (told[5]) lines.push(msg(told[5] === 4 ? 'tabletop-worn-crushed' : 'tabletop-worn-joint'));
+  for (let i = 6; i < 12; i += 2) if (told[i+1])
+    lines.push(msg('tabletop-left-dent', { depth: percent(told[i+1]), at: percent(100 * told[i]) }));
+  return lines;
+}
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, { run, stand } = o, PAPER = () => T.dial(T.kind('piano'), 'PAPER');
@@ -28,6 +36,7 @@ function make(o) {
   /** what is gone, in words */
   const left = t => {
     const n = o.worn(t.slot), l = []; if (!n) return l;
+    if (T.kind(t.kind).native === 'trumpet') return hornWear(n.told);
     if (t.kind === 'robot') return Array.from({ length: 12 }, (_, i) => i).filter(i => n.told[6] & (1 << i))
       .map(i => msg(i < 10 ? 'tabletop-worn-finger' : 'tabletop-worn-arm') + ' ' + (i % 10 + 1));
     if (T.kind(t.kind).shelf === 'singers') return T.SINGER_BREAKS.flatMap((id, i) =>
@@ -60,5 +69,5 @@ function make(o) {
     retell(t, box) { const e = box.querySelector('.tb-ruin'), p = e && e.querySelector('.tt-note'), b = e && e.querySelector('[data-k="scars"]'), n = left(t); if (p) p.textContent = n.length ? n.join(' · ') : msg('tabletop-whole'); if (b) b.disabled = !n.length; },
   };
 }
-root.S88PianoRoll = { make };
+root.S88PianoRoll = { make, hornWear };
 })(window);

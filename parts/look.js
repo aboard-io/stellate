@@ -1,11 +1,12 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('INSTRUMENT', (() => {
 'use strict';
-const { path, buttons, travel, open, draw } = DESCRIPTION;
-const names = ['FIRST', 'SECOND', 'THIRD'];
+const { path, buttons, travels, open, draw } = DESCRIPTION;
+const names = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'];
 const down = (t, i) => {
   const v = t.v(names[i]);
-  return Math.abs(v) > .02 ? .5 + .5 * v : t.told.length ? t.eased(i) : 0;
+  if (t.told.length) return t.eased(i === 3 ? 12 : i) || 0;
+  return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
 };
 const slide = t => (t.v('LENGTH') - 100) * open / 200;
 const half = Math.PI / 2;
@@ -13,8 +14,8 @@ const bell = path.at(-1).slice(0, 3);
 const lip = path[0].slice(0, 3);
 const strap = draw.find(q => q.motion === 'bag' && q.colour);
 const swell = t => .72 + .42 * (t.told[4] || 0);
-const end = draw.find(q => q.motion === 'slide').line;
-const nose = end[Math.floor(end.length / 2)];
+const end = draw.find(q => q.motion === 'slide')?.line;
+const nose = end && end[Math.floor(end.length / 2)];
 
 function along(f) {
   for (let i = 1; i < path.length; i++) {
@@ -46,7 +47,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.size) return K.box(...q.size, .15);
   if (q.line) {
     const points = fine ? q.line : q.line.filter((_, i) =>
-      !i || i % (tiny ? 3 : 2) === 1 || i === q.line.length - 1);
+      !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
     // Sweep the outboard loop in its own plane. The fixed normal in
     // K.tube would otherwise be parallel to both of its straight legs.
     const side = points.every(p => p[0] === points[0][0]);
@@ -80,15 +81,15 @@ function render(P, t, bits) {
   const damage = dents(t);
   draw.forEach((q, i) => {
     // Below 150 pixels, omit the narrow collars, stops and washers.
-    if (tiny && q.rod && !q.colour && q.rod[1] < .7) return;
+    if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
     if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
     const [x, y, z] = q.at, pos = { x, y, z };
     if (q.axis === 'x') pos.tip = -half;
     if (q.axis === 'z') pos.roll = half;
     const m = q.motion;
     if (typeof m === 'number') {
-      pos.y -= travel * down(t, m);
-      if (q.of === 'springSteel') pos.size = [1, 1 + travel * down(t, m) / q.rod[1], 1];
+      pos.y -= travels[m] * down(t, m);
+      if (q.of === 'springSteel' && q.axis === 'y') pos.size = [1, 1 + travels[m] * down(t, m) / q.rod[1], 1];
     }
     if (m === 'slide') pos.x += slide(t);
     if (m === 'bag') pos.size = [1, 1, swell(t)];
@@ -104,7 +105,7 @@ function render(P, t, bits) {
     P.part(name, q.of, q.colour, pos);
   });
   if (bits == null) {
-    P.part('pull', 'rubber', 'blue', { x: nose[0]+slide(t), y: nose[1], z: nose[2] });
+    if (nose) P.part('pull', 'rubber', 'blue', { x: nose[0]+slide(t), y: nose[1], z: nose[2] });
     for (const [, depth, at] of t.lies) {
       const [x, y, z] = along(at / 100);
       P.part('mark', 'rubber', 'blue', { x, y, z, size: 1 + depth / 200 });
@@ -131,13 +132,14 @@ return {
     for (let j = 0; j < marks.length; j += 2) {
       const [x, y, z] = along(marks[j] / 200);
       for (let i = 0; i < v.length; i += 8) {
-        const dx = q.line ? v[i] - x : v[i+1] + q.at[0] - x;
-        const dy = q.line ? v[i+1] - y : -v[i] + q.at[1] - y;
+        const upright = q.axis === 'y';
+        const dx = q.line ? v[i] - x : v[upright ? i : i+1] + q.at[0] - x;
+        const dy = q.line ? v[i+1] - y : (upright ? v[i+1] : -v[i]) + q.at[1] - y;
         const dz = v[i+2] + q.at[2] - z;
         const distance = q.rings?.length > 20 && Math.abs(z-q.at[2]) < 1 ?
-          dx*dx : dx*dx + dy*dy + dz*dz;
+          (upright ? dy*dy : dx*dx) : dx*dx + dy*dy + dz*dz;
         const amount = Math.max(0, 1 - distance / 8);
-        v[i + (q.line ? 1 : 0)] += (q.line ? -dy : dy) * marks[j+1] * .05 * amount;
+        v[i + (q.line ? 1 : 0)] += (q.line ? -dy : upright ? -dx : dy) * marks[j+1] * .05 * amount;
       }
     }
     return mesh;
@@ -146,10 +148,11 @@ return {
   piece: (P, b, t) => render(P, t, b.parts),
   grips(t) {
     const grips = buttons.map(([x, y, z], i) => ({
-      dial: names[i], at: [x, y - travel * down(t, i), z], by: [0, -travel * 2, 0]
+      dial: names[i], at: [x, y - travels[i] * down(t, i), z], by: [0, -travels[i] * 2, 0]
     }));
-    grips.push({ dial: 'LENGTH', at: [nose[0]+slide(t), nose[1], nose[2]],
-      by: [open * .03, 0, 0] }, { dial: 'LIPS', at: lip, by: [0, 3, 0] });
+    if (nose) grips.push({ dial: 'LENGTH', at: [nose[0]+slide(t), nose[1], nose[2]],
+      by: [open * .03, 0, 0] });
+    if (draw.some(q => q.motion === 'upper')) grips.push({ dial: 'LIPS', at: lip, by: [0, 3, 0] });
     if (strap) {
       const [x, y, z] = strap.at, [[r, a], [, b]] = strap.rings;
       grips.push({ dial: 'BREATH', at: [x + (a+b)/2, y, z + r * swell(t)],

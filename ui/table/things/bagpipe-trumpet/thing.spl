@@ -5,3 +5,5 @@ thing bagpipe-trumpet v1
   like trumpet
   price 3.6
   handle BREATH up
+  control BREATH "Breath" linear 0 100 "%" "Squeeze the bag to sound the drones."
+  when alone "The drones sound while the bag holds air."

@@ -146,11 +146,19 @@ export const load = name => {
     spec = assemble(readParts(id));
     return spec.spl;
   });
-  text = text.replace(/^  like ([a-z-]+)$/m, (_, id) => {
-    const declaration = source(id)?.split(/^  instrument [a-z-]+$/m)[1];
-    if (!declaration) throw Error('Expected an instrument in ' + id);
-    return declaration;
-  });
+  const parent = /^  like ([a-z-]+)$/m.exec(text);
+  if (parent) {
+    const declaration = source(parent[1])?.split(/^  instrument [a-z-]+$/m)[1];
+    if (!declaration) throw Error('Expected an instrument in ' + parent[1]);
+    // Keep dial indices stable when overriding a control.
+    const inherited = declaration.replace(/^  control (\w+) .*$/gm, (row, key) => {
+      const local = new RegExp('^  control ' + key + ' .*$', 'm').exec(text);
+      if (!local) return row;
+      text = text.replace(local[0], '');
+      return local[0];
+    });
+    text = text.replace(parent[0], inherited);
+  }
   const q = parse(text, name);
   if (spec) {
     q.mouth = spec.mouth;
@@ -396,11 +404,11 @@ export function written() {
   const instruments = {};
   for (const { thing, instrument: spec } of all) if (spec) {
     const id = thing.id;
-    instruments[WOOD + '/' + upper(id) + 'Parts.h'] = header(upper(id) + 'Parts', spec);
-    const { path: route, buttons, travel, draw, open } = spec;
+    instruments[WOOD + '/' + upper(id) + 'Parts.h'] = header(upper(id) + 'Parts', spec, thing);
+    const { path: route, buttons, travels, draw, open } = spec;
     const look = read(path.join(root, 'parts/look.js'))
       .replace('INSTRUMENT', id)
-      .replace('DESCRIPTION', JSON.stringify({ path: route, buttons, travel, open, draw }, null, 1)
+      .replace('DESCRIPTION', JSON.stringify({ path: route, buttons, travels, open, draw }, null, 1)
         .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
     instruments['ui/table/things/' + id + '/look.js'] = look;
   }

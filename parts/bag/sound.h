@@ -1,18 +1,20 @@
 #pragma once
+#include <array>
 
 namespace s88::parts {
 // A single-reed cylinder at a fixed fingering. Pressure bends the reed
-// and drives its breath input together. No keyboard goes to either pipe.
+// and drives its breath input together. Keys only open the chanter.
 struct Pipe {
     alignas(16) unsigned char state[kind::stateBytes] {};
     float line[kind::memLen] {};
     Op op;
-    bool on = false;
+    bool on = false, speaking = false;
 
     void step(double sr, double length, float pressure, int index) {
         const auto& model = index ? kind::BASS_CLARINET : kind::CLARINET;
         kind::Mem mem { line, state };
-        const bool held = pressure > .18f;
+        const bool held = pressure > (speaking ? .055f : .12f + .14f * float(index) / float(index + 1));
+        speaking = held;
         if (!on && !held) return;
         const double hz = 343 / (4 * length);
         kind::Ctl c;
@@ -29,7 +31,7 @@ struct Pipe {
         c.posZ = .28f;
         c.seed = c.who = c.dice = 71 + index;
         op.type = OP_WIND;
-        op.wave = c.wave = 8 + index;
+        op.wave = c.wave = 8 + (index != 0);
         if (!on) {
             std::memset(state, 0, sizeof state);
             std::fill_n(line, kind::memLen, 0.f);
@@ -49,11 +51,15 @@ struct Pipe {
     }
 };
 
-struct Bag {
-    Pipe pipes[2];
-    void rest() { for (auto& p : pipes) p.on = false; }
-    bool on() const { return pipes[0].on || pipes[1].on; }
-    float tick() { return .32f * (pipes[0].tick(0) + pipes[1].tick(1)); }
+template<int N> struct Bag {
+    std::array<Pipe, N> pipes;
+    void rest() { for (auto& p : pipes) p.on = p.speaking = false; }
+    bool on() const { for (const auto& p : pipes) if (p.on) return true; return false; }
+    float tick() {
+        float y = 0;
+        for (int i = 0; i < N; ++i) y += pipes[i].tick(i);
+        return y * (.06f / std::max(2, N));
+    }
 };
 
 struct Lungs {

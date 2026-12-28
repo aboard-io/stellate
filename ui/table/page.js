@@ -211,8 +211,13 @@ function mount(el, host) {
 
   // ---- 3D HUD (heads-up top line, flight case, action ring, Adjust plates)
   const startsHere = () => host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
+  const worn = sl => {
+    const n = M.status?.tabletop, more = T.more(n, sl), t = T.at(table(), sl), k = T.kind(t?.kind);
+    return more || (n?.things[sl] && (!k?.lays || k.native === 'trumpet'))
+      ? { told: n.things[sl]?.slice(3) || [], more: more || [] } : T.asWorn(t);
+  };
   const hud = room && root.S88RoomHud ? root.S88RoomHud.make({
-    room, stand, stage: box, host, run, table, T, C, A, say, startsHere,
+    room, stand, stage: box, host, run, table, T, C, A, say, startsHere, worn,
     /** the bar and the beat that are heard, as the song's own counter counts them */
     where: () => { const at = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(at / bar) + 1}.${Math.floor(at % bar / beat) + 1}`; },
     onBack: back,
@@ -285,7 +290,6 @@ function mount(el, host) {
     const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - l[j][0], t[1] - l[j][1]) || 1;
     return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
-  const worn = sl => { const n = M.status?.tabletop, more = T.more(n, sl); return more || (n?.things[sl] && !T.kind(T.at(table(), sl)?.kind)?.lays) ? { told: n.things[sl]?.slice(3) || [], more: more || [] } : T.asWorn(T.at(table(), sl)); };
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   const hands_ = room && {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
