@@ -240,7 +240,7 @@ public:
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
             if (!s.L || !w.air[s.slot].open) continue;
-            for (int x = 0; x < n; ++x) {
+            for (int x = 0; x < n; ++x) if (gain[x] < 1) { // (a sample the limit leaves alone stays as it is, whatever the block)
                 s.L[at + x] = guard(s.L[at + x] * gain[x]);
                 s.R[at + x] = guard(s.R[at + x] * gain[x]);
             }

@@ -80,11 +80,7 @@ void Strings::provision(double rate) {
     mem.assign(size + air + size_t(PARTS * 2 + HAMMERS + KEYS) * MOST_PARTIALS, 0.f);
     float* m = mem.data();
     const auto take = [&](int n) { float* was = m; m += n; return was; };
-    if (wakeWait > 0) --wakeWait;
-    int wakeBudget = compact() ? (wakeWait > 0 ? 0 : 1) : KEYS;
-    const int scan0 = compact() ? wakeAt : 0;
-    for (int step_ = 0; step_ < KEYS; ++step_) {
-        const int i = (scan0 + step_) % KEYS;
+    for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
         const piano::Key& d = q.o.key;
         const int P = q.P, S = q.S;
@@ -166,11 +162,7 @@ void Strings::provision(double rate) {
 }
 
 void Strings::weigh() {
-    if (wakeWait > 0) --wakeWait;
-    int wakeBudget = compact() ? (wakeWait > 0 ? 0 : 1) : KEYS;
-    const int scan0 = compact() ? wakeAt : 0;
-    for (int step_ = 0; step_ < KEYS; ++step_) {
-        const int i = (scan0 + step_) % KEYS;
+    for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
         strike(LOW + i, 80.f / 127);
         for (int t = 0; t < int(0.03 * sr) && std::any_of(ham, ham + HAMMERS, [](const Hammer& a) { return a.key >= 0; }); ++t) { rotate(q); for (Hammer& a : ham) if (a.key >= 0) meet(a); }
@@ -319,18 +311,18 @@ bool Strings::prepared(int i) const {
 void Strings::wake(String& q, int limit) {
     q.retry = 0;
     const int want = limit > 0 ? std::min(limit, q.P) : q.P;
-    if (q.shared) {
+    const bool wasShared = q.shared;
+    if (wasShared) {
         const Response& v = reply[&q - k];
-        const int copy = std::min(q.act, want);
         for (int j = 0; j < q.S; ++j) {
-            std::copy_n(v.r, copy, q.zr[j]);
-            std::copy_n(v.i, copy, q.zi[j]);
+            std::copy_n(v.r, q.act, q.zr[j]);
+            std::copy_n(v.i, q.act, q.zi[j]);
         }
         q.shared = false;
     }
     q.fade = 0;
     q.answer = 1;
-    if (q.on && q.act >= want) return;
+    if (q.on && q.act >= want) { if (wasShared) turns(q); return; } // (what it shared turned by another table)
     if (!q.on) { q.on = true; ++awake; }
     q.act = want;
     turns(q); // a sleeping string followed its damper without rebuilding its partials
