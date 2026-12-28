@@ -73,6 +73,7 @@ template <class F> void pass(World& w, double gear, float worn, F&& met) {
         if (back ? !(x > lo && x <= hi) : !(x >= lo && x < hi)) continue;
         const uint32_t n = uint32_t(int64_t(std::floor(x * 16 + 0.5))) * 73u + uint32_t(w.self) * 7919u + w.seed * 104729u;
         const double when = back ? (hi - x) / (hi - lo) : (x - lo) / (hi - lo);
+        if (w.players[w.self].missesTooth()) continue;
         met(Passed { int(when * w.span), p.pin[i][1], std::sqrt(std::clamp(float(gap) / 0.6f, 0.12f, 1.f)) * (back ? 0.6f : 1.f), n, p.pin[i][0], back, i, uint32_t(w.self) * 7919u + w.seed * 15485863u, when });
     }
 }

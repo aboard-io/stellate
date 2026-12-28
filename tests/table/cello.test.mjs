@@ -2,9 +2,37 @@
 //   node tests/table/cello.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, peak, note, near, level, rms, db, SR, T, instrument, answers } from './harness.mjs';
+import { standard, start, peak, note, near, level, rms, db, SR, T, instrument, answers, table } from './harness.mjs';
 
 standard('cello', { note: 48, silent: {}, air: true, edge: 12, near: 0.01 });
+test('a firm bow catches each detached stop within 60 ms', async () => {
+  const s = table([['cello', 0, 0, { WEAR: 0 }]], [], {
+    from: 'KEYS', chosen: 0, nerves: 55, mics: [[-32, 73, 121], [42, 85, 124]],
+    room: { w: 580, d: 510, h: 340, walls: 'WOOD', mix: 100 }
+  });
+  const notes = [[0,43,3], [3,45,1], [4,47,4], [8,50,3], [11,47,1],
+    [12,45,3], [16,41,4], [20,43,3], [23,45,1], [24,47,7]]
+    .map(([at, n, l]) => [at, n, l - .16, l === 1 ? 67 : at % 8 ? 88 : 100]);
+  const { L } = (await start(s, { notes })).render(4);
+  // Compare 25 ms with the next turn of the string, allowing for vibrato.
+  for (const [at, n] of notes) {
+    const period = SR / (440 * 2 ** ((n - 69) / 12));
+    let best = 0;
+    for (let ms = 0; ms <= 60; ms += 5) {
+      const from = SR * at / 8 + ms * SR / 1000;
+      for (let d = Math.round(.96 * period); d < 1.04 * period; d += 2) {
+        let a = 0, b = 0, c = 0;
+        for (let i = from; i < from + SR / 40; i += 4) {
+          a += L[i] ** 2;
+          b += L[i + d] ** 2;
+          c += L[i] * L[i + d];
+        }
+        if (a * b > 0) best = Math.max(best, c / Math.sqrt(a * b));
+      }
+    }
+    assert(best > .7, `stop ${n} at ${at}, correlation ${best}`);
+  }
+});
 const cello = instrument('cello'), go = async (o, lies, n = 48) => { const b = (await start(cello({ VIBRATO: 0, ...o }, lies), { note: n })).render(1.4); return [note(b, 1), level(b)]; };
 const high = b => { let y = 0, h = 0; for (let i = SR; i < b.L.length; ++i) { y += (b.L[i] - y) * 0.123; h += (b.L[i] - y) ** 2; } return 10 * Math.log10(h / (b.L.length - SR)); };
 

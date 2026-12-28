@@ -355,7 +355,7 @@ class Robot : public Thing {
     void move(World& w,int h,float pos,float pace) {
         Arm& a=b.arm[h];
         const bool brush=b.brush>=0 && b.side==h;
-        const float offset=dial(w,h?D::RIGHT:D::LEFT)+4*b.wine*unit(w.now*w.dt*2)*w.drift(715+h,w.now*w.dt*1.4);
+        const float offset=4*w.reflex().aim+dial(w,h?D::RIGHT:D::LEFT)+4*b.wine*unit(w.now*w.dt*2)*w.drift(715+h,w.now*w.dt*1.4);
         bool hurry=false;
         // A 1.5 kg carriage. A load costs acceleration, not motor speed.
         const float force=(51+78*b.nerve)*(1-.76f*b.dry);
@@ -376,8 +376,9 @@ class Robot : public Thing {
                 if (n.finger>=0 && n.finger/5==h && has(n.finger)) {
                     // Hold the previous chord until the latest safe departure.
                     const float distance=std::fabs(n.centre-a.x);
-                    const float travel=distance<vmax*vmax/accel ? 2*std::sqrt(distance/accel)
-                        : distance/vmax+vmax/accel;
+                    const float top=vmax*(1-.32f*w.nerves*unit((distance-25)/36));
+                    const float travel=distance<top*top/accel ? 2*std::sqrt(distance/accel)
+                        : distance/top+top/accel;
                     const float until=(n.at-pos)/pace;
                     const bool ready=familiar(n);
                     if (until<travel+.065f+(ready?.09f:0)) a.aim=n.centre;
@@ -404,7 +405,7 @@ class Robot : public Thing {
         const float d=goal-a.x;
         // Accelerate the carriage, braking at v²/2a. Never reset it at a note.
         // Keep some belt in reserve when changing register.
-        const float speed=vmax*(1-.21f*unit((std::fabs(d)-25)/36));
+        const float speed=vmax*(1-(.21f+.32f*w.nerves)*unit((std::fabs(d)-25)/36));
         const float v=std::copysign(std::min(speed,std::sqrt(2*accel*std::fabs(d)*(hurry?1+.5f*b.nerve:1))),d);
         a.v+=std::clamp(v-a.v,-accel*w.dt,accel*w.dt);
         if (!arm(h)) a.v=0;
@@ -493,7 +494,7 @@ class Robot : public Thing {
             // Integrate the damped impulse analytically at any sample rate.
             const float drag=340*b.dry;
             const float time=drag>.1f ? float(-std::expm1(-double(drag)*f.contact)/drag) : f.contact;
-            const float rush=1+unit((-f.wait-.02f)*9)*.48f*b.nerve;
+            const float rush=Nerves::rush(-f.wait,b.nerve);
             f.velocity=std::min(140.f,100*f.force/.024f*time*rush);
             if (f.contact<.0009999f) continue;
             f.source=f.want; f.down=k; f.cam=1; f.age=0;
@@ -502,7 +503,7 @@ class Robot : public Thing {
                 f.contact=-.032f; f.wait=.003f;
             } else f.want=0;
             f.next=0;
-            f.velocity=std::max(38.f,f.velocity);
+            f.velocity=std::max(38.f+16*w.nerves,f.velocity);
             f.side=F::place(k)-a.x; f.last=k; f.flash=.055f;
             a.rest=0; b.energy=std::max(b.energy,f.velocity/140);
             w.press(b.slot,k,f.velocity/140,0);
@@ -589,11 +590,12 @@ public:
             if (edge>=21 && edge<=108 && std::fabs(F::place(edge)-centre)<=b.radius) f.next=edge;
         }
     }
+    int playing() const override { return b.slot; }
     void startled(World& w,int slot,const Blow& q) override {
         if (!b.near || slot!=b.slot || b.shock>.35f) return;
         const Vec at=w.put[slot].local(q.at);
         if (!std::isfinite(at.y)) return;
-        b.shock=unit(std::sqrt(q.joules()*.7f));
+        b.shock=Nerves::startle(q.joules(),.7f);
         b.delay=.14f*b.shock;
         b.gaze=std::clamp(-b.keys.point(at.y).y/100,-.3f,.3f);
         b.turning=0;
@@ -604,9 +606,9 @@ public:
         if (!(e>.003f) || !std::isfinite(e) || q.with==WRENCH) return true;
         const Vec p=w.me().local(q.met.at);
         if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) || !std::isfinite(q.when)) return true;
-        if (!w.unheard(int(q.when))) rail.hit(.56234f*unit(std::sqrt(e)),unit(.5f+p.y/108),.14f,q.when,q.n);
+        if (!w.unheard(int(q.when))) rail.hit(.56234f*(1-.59f*w.nerves)*unit(std::sqrt(e)),unit(.5f+p.y/108),.14f,q.when,q.n);
         const bool fresh=b.shock<.55f;
-        b.shock=std::max(b.shock,unit(std::sqrt(e*1.2f)));
+        b.shock=std::max(b.shock,Nerves::startle(e,1.2f));
         b.delay=.17f*b.shock;
         const float work=e*dial(w,D::WEAR)*.02f;
         if (fresh && p.z>60 && e>.45f) {
@@ -675,8 +677,9 @@ public:
         if (std::fabs(b.reach-b.radius)>.005f || std::fabs(b.courage-b.nerve)>.001f) {
             b.steady=0; b.reach=b.radius; b.courage=b.nerve;
         } else b.steady=std::min(1.f,b.steady+w.dt);
-        b.wine=w.running?unit(.01f*dial(w,D::WINE)):0;
-        b.sway=b.wine*w.drift(715,w.now*w.dt*1.4);
+        const auto& reflex=w.reflex();
+        b.wine=w.running ? std::max(unit(.01f*dial(w,D::WINE)),reflex.wine*reflex.unsteady) : 0;
+        b.sway=Nerves::wander(b.wine,w.drift(715,w.now*w.dt*1.4));
         if (w.running && ((!w.lyrics[w.self].pattern && score.count) || !(w.now%32) || b.lost!=planned || origin!=w.lyrics[w.self].origin)) read(w);
         const float pos=position(w), pace=std::max(.1f,float(w.inc16*w.sr));
         // Set the opening chord before the first event. Later chords,
@@ -690,6 +693,11 @@ public:
                 a.aim=note.centre;
                 a.x=std::clamp(a.aim+dial(w,note.finger<5?D::LEFT:D::RIGHT),-60.f,60.f);
             }
+        }
+        if (reflex.first) {
+            b.shock=std::max(b.shock,reflex.shock);
+            b.delay=std::max(b.delay,reflex.late);
+            b.gaze=std::clamp(b.gaze-.23f*reflex.aim,-.3f,.3f);
         }
         b.shock=std::max(0.f,b.shock-2.8f*w.dt);
         b.delay=std::max(0.f,b.delay-.19f*w.dt);

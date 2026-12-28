@@ -1,5 +1,6 @@
 {
   "id": "clavinet-funk",
+  "nerves": 55,
   "name": "An electric clavichord with its lid off",
   "folder": "first",
   "from": "KEYS",

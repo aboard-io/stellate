@@ -1,5 +1,6 @@
 {
   "id": "snare-attack",
+  "nerves": 55,
   "name": "Snare attack",
   "folder": "how",
   "from": "KEYS",

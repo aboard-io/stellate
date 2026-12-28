@@ -136,6 +136,7 @@ public:
     virtual Vec travel() const { return {}; }  // local dx, dy and turn on castors
 
     // ---- the five questions (thing.spl says them in words)
+    virtual int playing() const { return -1; } // instrument held by this player
     virtual void startled(World&, int, const Blow&) {} // the instrument under its hands was hit
     virtual void borne(World& w, float how) { knocked(w, how); } // through something lying on it
     virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it

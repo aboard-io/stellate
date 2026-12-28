@@ -3,6 +3,8 @@
   "name": "Mind the hands",
   "folder": "disasters",
   "from": "KEYS",
+  "knocks": 58,
+  "nerves": 55,
   "chosen": 0,
   "bars": 32,
   "brings": {

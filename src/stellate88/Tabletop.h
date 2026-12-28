@@ -55,7 +55,7 @@ struct Spec {
     uint64_t rest = 0;               // all of the text but those, as one number: is it only they that are other ones
     std::vector<std::pair<double, Vec>> walk[2]; // where each microphone is carried, and when it is there
     float pourX = 0, pourY = 0, grams = 0;
-    float level = 1, knocks = 1, cloth = 0, bars = 4;
+    float nerves = 0, level = 1, knocks = 1, cloth = 0, bars = 4;
     int key = 0; uint32_t scale = 0xAB5;
     uint32_t seed = 1;
     uint32_t serial = 0;             // (each one read is another)

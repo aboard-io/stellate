@@ -1,5 +1,6 @@
 {
   "id": "paper-trombone",
+  "nerves": 55,
   "name": "Trombone into paper",
   "folder": "how",
   "from": "KEYS",

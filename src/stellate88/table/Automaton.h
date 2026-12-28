@@ -29,7 +29,7 @@ class Automaton : public Thing {
         float cx = .9f, ca = 1, cx2 = .4f, ca2 = 1;
         float area[tract::NS] {}, lung = 1, pressure = 0, intake = 0, voice = 0, gap = 0;
         float vel = .75f, stroke = 1, wait = 0, pin = 0, length = 17.5f;
-        float gulp = 0, age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
+        float gaze = 0, gulp = 0, age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
         float kick = 0, recoil = 0, point = .5f, weight = 0, loadAt = .5f, scar = 0;
         Spring chest, load, impact;
         double extra = 0;
@@ -330,7 +330,15 @@ public:
         b.tap = w.running ? unit(1-std::fabs(float(std::remainder(w.pos16,4.)))*1.6f)*b.stroke : 0;
         const float bend = std::isfinite(w.bend) ? std::clamp(w.bend,-96.f,96.f) : 0;
         const float cents = (15+15*(1-b.lung)+32*pant)*b.rock + 2*b.flutter;
-        b.cam.move(b.note + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke,w.dt,285);
+        const auto& r=w.reflex();
+        b.gaze=r.look;
+        float pitch=b.note + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke;
+        if (r.strength) {
+            // The kick has already lifted the reed.
+            pitch += r.yelp()-(9+7*b.point)*hit+w.driftTo(b.note)*unit(1-4*b.age);
+            b.pressure*=r.push()*(1-r.swallow())*(1-.85f*r.hiccup);
+        }
+        b.cam.move(pitch,w.dt,285);
         casework.step();
     }
     bool quiet() const override {
@@ -388,7 +396,7 @@ public:
             for (float* x : {&smooth,&voice,&lip,&bodyTone,&wheeze,&buzz,&rasp,&slit}) if (std::fabs(*x)<1e-20f) *x=0;
             tube.flush();
         }
-        casework.settle();
+        if (!w.nerves || w.ends(n)) casework.settle();
     }
     int tell(float* t) const override {
         b.shaft.tell(t);
@@ -404,7 +412,9 @@ public:
         if (most < n+7) return n;
         const float works[] = { b.chest.x*.5f, b.intake, .5f+.5f*b.rock, b.tap, b.recoil*b.kick, b.scar, b.point };
         for (int i=0;i<7;++i) to[n+i] = uint8_t(std::round(255*unit(works[i])));
-        return n+7;
+        if (!b.gaze || most<n+8) return n+7;
+        to[n+7]=uint8_t(128+126*b.gaze);
+        return n+8;
     }
 };
 } // namespace s88::tabletop

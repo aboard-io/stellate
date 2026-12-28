@@ -242,6 +242,8 @@ function mount(el, host) {
   const tableSets = s => [crew.about(s), ...crew.rack(null),
     pegSet(s),
     set(msg('tabletop-title'), byDrag(msg('tabletop-level'), s.level, 0, 200, v => root.S88Units.percent(v), (value, g) => run('room.level', { value }, g), { def: 100, about: msg('tabletop-level-tip') }), byDrag(msg('tabletop-light'), s.light, 0, 100, v => root.S88Units.percent(v), (value, g) => run('room.light', { value }, g), { def: 80, about: msg('tabletop-light-tip') }),
+      byDrag(msg('tabletop-nerves'), s.nerves || 0, 0, 100, v => root.S88Units.percent(v),
+        (value, g) => run('room.nerves', { value }, g), { def: 0, about: msg('tabletop-nerves-tip') }),
       btn(msg('tabletop-cloth'), null, () => run('room.cloth'), { on: s.cloth, tip: msg('tabletop-cloth-tip'), k: 'cloth' }), h('span', { class: 'tb-cost', title: msg('tabletop-price-tip') }, msg('tabletop-price', { price: T.price(s) }))),
     set(msg('tabletop-from'), P.choice(msg('tabletop-from'), [['TRACK', msg('tabletop-from-track')], ['KEYS', msg('tabletop-from-keys')]], s.from, value => run('room.from', { value }))),
     set(msg('tabletop-bars'), P.choice(msg('tabletop-bars'), [1, 2, 4, 8, 16, 32, 64].map(n => [n, String(n)]), s.bars, value => run('room.bars', { value })), h('p', { class: 'tt-note' }, msg('tabletop-bars-tip'))),

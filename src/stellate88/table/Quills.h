@@ -73,7 +73,7 @@ public:
         else { b.spin += (w.dial(D::SPEED) - b.spin) * std::min(1.f, dt * 5); World::settle(b.spin); }
         b.belt = 0;
         const double was = b.turn;
-        b.turn += double(b.spin) * dt;
+        b.turn += double(b.spin) * dt * (1-.84f*w.reflex().shock);
         const double many = double(w.dial(D::QUILLS));
         for (int c = 0; c < 2; ++c) {
             const double p = (was - c * double(APART / ROUND)) * many, q = (b.turn - c * double(APART / ROUND)) * many;

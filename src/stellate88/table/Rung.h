@@ -70,6 +70,16 @@ struct Rung {
     bool quiet() const { for (const Due& d : due) if (d.at >= 0) return false; return !rings && std::fabs(jolt) < 1e-6f; }
 };
 
+// Two hardwood shafts crossing. The grip quickly damps the bending modes.
+struct Clash : Rung {
+    void make(double rate) {
+        static constexpr Shape sticks[] = {
+            {690,.057f,.5f,0}, {1830,.042f,1,1}, {3570,.026f,.86f,2}, {5960,.022f,.4f,3}
+        };
+        provision(rate,sticks,4);
+    }
+};
+
 // Air that comes up through water: each bubble rings on the air in it, 3.26 m a second over its radius
 struct Fizz {
     struct Bubble { float a = 0, c = 1, s = 0, dc = 1, ds = 0, up = 0, dies = 1; } bubble[6];

@@ -2,6 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "Nerves.h"
 #include "Room.h"
 #include "Materials.h"
 #include "Solid.h"
@@ -633,8 +634,57 @@ public:
         if (i >= 0) { const Vec l = put[i].local({ p.x, p.y, 0 }); put[i].each([&](const Solid& part, float out) { top = std::max(top, part.roof(l - Vec { out, 0, 0 })); }); }
         return top;
     }
-    // the slot of what was hit, -1 for the table or the air
-    // The thing gets it with Blow::met: the surface, the place on it and its normal. found: the same for whoever hit, where they want it
+    float nerves=0;
+    Some awake=0;
+    Nerves players[MOST_THINGS+1]{};
+    const Nerves& reflex() const { return players[self<0 ? MOST_THINGS : self]; }
+
+    // Only a swaying player borrows the pitch of a neighbour.
+    float driftTo(int note_) const {
+        const auto& r=reflex();
+        if (!r.wine || !r.unsteady) return 0;
+        float best=180*180, interval=-1.5f;
+        for (int i=0;i<things;++i) {
+            if (i==self || !player[i].held() || player[i].mute) continue;
+            const float x=put[i].x-put[self].x, y=put[i].y-put[self].y;
+            if (x*x+y*y<best) {
+                best=x*x+y*y;
+                interval=std::remainder(float(player[i].note-note_),12.f);
+            }
+        }
+        return interval*r.wine*r.unsteady;
+    }
+    void alarm(int at, const Blow& b) {
+        const float e=b.joules();
+        if (!(e>.006f) || !std::isfinite(e) || b.with==WRENCH) return;
+        // A stick playing its drum must not startle the band.
+        if (self>=0 && self<things && thing[self] &&
+            (thing[self]->playing()==at || thing[at]->playing()==self)) return;
+        const Vec point=b.met.on ? b.met.at : b.at;
+        if (!std::isfinite(point.x+point.y+point.z)) return;
+        const float bar=inc16>0 ? std::clamp(float(16/(sr*inc16)),.6f,5.f) : 2.f;
+        const int held=thing[at]->playing();
+        for (int i=0;i<things;++i) if (thing[i]) {
+            const Vec p=put[i].local(point);
+            const bool direct=i==at || thing[i]->playing()==at || held==i;
+            const float near=direct ? 1.f : .44f*Nerves::unit(1-std::sqrt(p.x*p.x+p.y*p.y)/185);
+            if (!near) continue;
+            const float force=nerves*near*Nerves::startle(e,1.2f);
+            const float u=dice(b.n+uint32_t(now)*73u+7919u*i);
+            const float side=std::fabs(p.y)>1 ? std::copysign(1.f,p.y) : (u>.5f?1.f:-1.f);
+            if (players[i].hit(force,side,u,Nerves::unit(3*nerves-2),bar))
+                awake|=tabletop::some(i);
+        }
+    }
+    void recover() {
+        for (int i=0;i<things;++i) if (awake & tabletop::some(i)) {
+            auto& n=players[i];
+            if (!n.step(dt)) awake &= ~tabletop::some(i);
+            else n.slip(rim[i].from,rim[i].to,dt);
+        }
+    }
+
+    // The slot hit, or -1 for the table or the air. Both sides get the contact.
     int blow(Blow b, int slot = -2, Met* found = nullptr) { // slot: what it met, where that is known
         b.from = self;
         const bool along = std::fabs(b.way.z) < 0.7f;
@@ -649,6 +699,7 @@ public:
         if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.pushes() / 1.3f * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.pushes() / 78000), self); return at; }
         if (bodies && bodies->waiting(at)) return -1;
+        if (nerves) alarm(at,b);
         self = at;
         Pose pose;
         if (bodies && bodies->flying(at)) {
