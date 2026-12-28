@@ -85,7 +85,7 @@ float paneX(float x) { return round((x + org.x) / 960.) * 960. - org.x; }
 /** the light that lies on a face here, but for the lamp over the tape */
 vec3 lying(vec3 at, vec3 n) { vec3 c = mix(BOUNCE, SKY, .5 + .5 * n.y) * nook(at, n) * glows.x + lamps(at, n) * glows.y; if (at.z - hall.y > 700.) return c; vec3 d = vec3(paneX(at.x), 150., hall.y) - at; float q = dot(d, d); d /= sqrt(q); return c + smoothstep(700., 400., at.z - hall.y) * vec3(1., .74, .46) * glows.z * clamp(dot(n, d) + .15, 0., 1.) * clamp(-d.z * 1.6, 0., 1.) * 9000. / (q + 14000.); }
 /** the lamp over the tape, less away from it and none above the rails */
-vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(262., 238., at.y); }
+vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(roof - 10., roof - 34., at.y); }
 vec3 matt(vec3 at, vec3 n, vec3 base) { return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }
 const int KIND[32] = int[32](${WALLS.flat().join(', ')}); const vec3 TONE[4] = vec3[4](vec3(.155, .20, .235), vec3(.21, .115, .062), vec3(.28, .275, .255), vec3(.9, .62, .36));
 int kindAt(int side, float u) { int i = int(floor(u / BAY + .5)); return KIND[side * 8 + ((i % 8) + 8) % 8]; }
@@ -283,7 +283,8 @@ function make(gl) {
     },
     begin(f, dt = 0) {
       S.f = f; const H = S.hall || (S.hall = S.goal.slice()), k = studio.still ? 1 : 1 - Math.exp(-dt * 5); for (let i = 0; i < 4; ++i) { H[i] += (S.goal[i] - H[i]) * k; if (Math.abs(S.goal[i] - H[i]) < 0.3) H[i] = S.goal[i]; }
-      const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e)); S.up = smooth(RAILS - 4, RAILS - 40, f.eye[1]);
+      const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e));
+      const ceilY = Math.max(RAILS, S.roof - 32); S.up = smooth(ceilY - 4, ceilY - 40, f.eye[1]);
       const c = [Math.round(x / BAY), Math.round(y / BAY)], key = S.finish[3] + '|' + H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
       if (key !== S.made) { S.made = key; build(H, c, x, y); }
     },

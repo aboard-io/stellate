@@ -337,7 +337,66 @@ C.defs('tabletop', [
         return C.exec('room.scars', { slot, list, broken: T.shards(b), t });
       });
     } }),
+  // ---- inside the Room: menu case, adjust plates, and camera framing (ui/room/hud/)
+  { id: 'room.menu', args: { open: 'bool?', section: 'str?', shelf: 'str?' }, writes: [], icon,
+    label: () => 'Room menu', tip: () => 'Open or close the flight-case menu inside the Room',
+    opts: () => ['add', 'rooms', 'room', 'mix', 'film', 'songs'].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })),
+    when: (_c, a) => a.section == null || ['', 'add', 'rooms', 'room', 'mix', 'film', 'songs'].includes(String(a.section)),
+    whyNot: () => 'Choose a section from add, rooms, room, mix, film, or songs.',
+    gen: () => ({ open: true, section: 'add' }),
+    run: (_c, a) => {
+      const ui = A.roomUi;
+      const open = a.open ?? (a.section != null ? true : !ui.menu.open);
+      ui.menu = { open: !!open, section: open ? String(a.section ?? ui.menu.section ?? '') : '', shelf: open ? String(a.shelf ?? ui.menu.shelf ?? '') : '' };
+      ui.emit?.('menu', ui.menu);
+      return ui.menu;
+    } },
+  { id: 'room.adjust', args: { slot: 'int|str?', open: 'bool?', t: 'int?' }, writes: [], icon,
+    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => 'Adjust thing', tip: () => 'Open or close the 3D adjustment plate beside a thing',
+    when: (/** @type {any} */ c, /** @type {any} */ a) => {
+      if (a.open === false && a.slot == null) return true;
+      const t = trackOf(c.s, a.t); if (t < 0) return false;
+      const s = read(c.s, t);
+      if (a.slot == null) return s.things.some((/** @type {any} */ x) => T.kind(x.kind).dials.length > 0);
+      const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
+      return slot != null && !!T.at(s, slot);
+    },
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : a.slot != null ? msg('tabletop-why-not-there') : 'There is nothing in the Room to adjust.'),
+    gen: (/** @type {any} */ c) => { const slot = slotOf(c, dialed); return slot == null ? null : { slot, open: true }; },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const ui = A.roomUi;
+      if (a.open === false && a.slot == null) { ui.plates = []; ui.emit?.('adjust', { plates: [] }); return { plates: [] }; }
+      const s = read(c.s, trackOf(c.s, a.t));
+      const slot = a.slot == null ? slotOf(c, dialed) : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
+      if (slot == null || !T.at(s, slot)) return null;
+      const want = a.open ?? !ui.plates.includes(slot);
+      ui.plates = want ? [...ui.plates.filter((/** @type {number} */ k) => k !== slot), slot] : ui.plates.filter((/** @type {number} */ k) => k !== slot);
+      ui.emit?.('adjust', { slot, open: want, plates: ui.plates.slice() });
+      return { slot, open: want, plates: ui.plates.slice() };
+    } },
+  { id: 'room.look', args: { at: 'str?', slot: 'int|str?', t: 'int?' }, writes: [], icon,
+    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => 'Look at', tip: () => 'Frame the whole room, a thing, or its keys and pedals',
+    opts: () => ['all', 'keys', 'pedals', 'near', 'back'].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const t = trackOf(c.s, a.t); if (t < 0) return false;
+      if (a.at != null && !['all', 'keys', 'pedals', 'near', 'back'].includes(String(a.at))) return false;
+      if (a.slot != null) { const s = read(c.s, t); const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot; if (slot == null || !T.at(s, slot)) return false; }
+      return true;
+    },
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : a.at != null && !['all', 'keys', 'pedals', 'near', 'back'].includes(String(a.at)) ? 'Choose all, keys, pedals, near, or back.' : msg('tabletop-why-not-there')),
+    gen: () => ({ at: 'all' }),
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const s = read(c.s, trackOf(c.s, a.t));
+      const slot = a.slot == null ? null : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
+      const goal = { at: String(a.at || (slot != null ? 'near' : 'all')), slot };
+      A.roomUi.look = goal;
+      A.roomUi.emit?.('look', goal);
+      return goal;
+    } },
 ]);
+A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, emit: /** @type {any} */ (null) };
 // what somebody at the table might do next
 C.hints('tabletop', (/** @type {any} */ c) => {
   const t = trackOf(c.s); if (t < 0 || !C.help.asked.slice(-3).some((/** @type {any} */ q) => /^room\./.test(q.command))) return []; // (to somebody at the table)

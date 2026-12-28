@@ -5515,12 +5515,29 @@
       "pad",
       "bus"
     ],
+    "insert.div": [
+      "value",
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "loss"
+    ],
     "insert.duration": [
       "track",
       "pad",
       "bus",
       "slot",
       "value"
+    ],
+    "insert.fir": [
+      "tap",
+      "slot",
+      "track",
+      "value",
+      "pad",
+      "bus",
+      "loss"
     ],
     "insert.gate": [
       "step",
@@ -5569,6 +5586,14 @@
       "keyPad"
     ],
     "insert.mix": [
+      "slot",
+      "track",
+      "value",
+      "pad",
+      "bus",
+      "loss"
+    ],
+    "insert.mode": [
       "slot",
       "track",
       "value",
@@ -5627,6 +5652,13 @@
       "slot",
       "track",
       "value",
+      "pad",
+      "bus",
+      "loss"
+    ],
+    "insert.sync": [
+      "slot",
+      "track",
       "pad",
       "bus",
       "loss"
@@ -7940,6 +7972,11 @@
       "turn",
       "track"
     ],
+    "room.adjust": [
+      "slot",
+      "open",
+      "track"
+    ],
     "room.air.amp": [
       "value"
     ],
@@ -8070,6 +8107,11 @@
       "value",
       "track"
     ],
+    "room.look": [
+      "at",
+      "slot",
+      "track"
+    ],
     "room.make": [
       "slot",
       "part",
@@ -8080,6 +8122,11 @@
     "room.mend": [
       "slot",
       "track"
+    ],
+    "room.menu": [
+      "open",
+      "section",
+      "shelf"
     ],
     "room.mic": [
       "mic",

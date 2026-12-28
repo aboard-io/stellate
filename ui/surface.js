@@ -404,6 +404,7 @@ function roomBody(box, thing) {
   mine.box = h('section', { class: 'room', 'aria-label': thing.name }, el);
   box.append(mine.box);
   document.body.classList.add('roomed');
+  if (id === 'room') document.body.classList.add('room-inside');
   if (own) W.S88Loading.after.wait('room ' + id, fill(mine, el, e)).catch(x => {
     W.S88Faults.error('a room did not open', x);
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
@@ -429,6 +430,7 @@ function roomBody(box, thing) {
       if (room === mine) { room = null; W.S88Rooms.opened(''); }
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
+      document.body.classList.toggle('room-inside', room?.id === 'room');
       bar();
       g.paint();
       requestAnimationFrame(besides);
@@ -739,8 +741,12 @@ function here() {
   if (inside) {
     const mine = room?.id === inside, now = mine ? shown() : inside, rack = mine && W.S88Rooms.shows();
     const at = mine ? W.S88Rooms.view() || (rack && rack !== now ? rack.replace(/^\w+:/, '') : '') : '';
-    // (the Room's address is #room, and with one to begin with #room/NAME)
-    return now === 'room' ? { place: at ? 'room/' + at : 'room', at: '' } : { place: now + '/in', at };
+    // (the Room's address is #room, with a preset #room/NAME, and an open plate after @)
+    if (now === 'room') {
+      const [preset, sub = ''] = at.split('@');
+      return { place: preset ? 'room/' + preset : 'room', at: sub };
+    }
+    return { place: now + '/in', at };
   }
   const eye = camera(), place = cardAt() || editing() || (mapped() && !opened().includes('song') && !eye ? 'map' : 'song');
   if (eye && place === 'song') return { place: eye.id.startsWith('lib/') ? ofLibrary('at', eye.id) : eye.id, at: eye.at };
@@ -843,7 +849,8 @@ async function later(hash, go) {
 }
 // Old bookmarks, including a card or a map view of the retired page.
 const destination = hash => /^(?:map\/)?(?:at\/|in\/)?(?:moves|perform)(?:\/in)?(?:@|&|$)/.test(hash) ? 'room:remix/in'
-  : hash.replace(/^room(?:\/(?!in(?:&|$))([\w-]+))?(?:\/in)?(?=&|$)/, (_, one) => 'room/in' + (one ? '@' + one : ''));
+  : hash.replace(/^room(?:\/(?!in(?:@|&|$))([\w-]+))?(?:\/in)?(?:@([^&]*))?(?=&|$)/,
+    (_, one, sub) => 'room/in' + (one || sub ? '@' + (one || '') + (sub ? '@' + sub : '') : ''));
 function reach(hash) {
   hash = destination(hash);
   sought = null;
@@ -1088,7 +1095,7 @@ document.addEventListener('keydown', e => {
   }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
-  if (room) { if (act === 'view.back') stop(leave); return; }
+  if (room) { if (act === 'view.back' && room.id !== 'room') stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');

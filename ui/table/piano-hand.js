@@ -21,8 +21,8 @@ const ROLLS = 0.28; // cm: a finger that only rolls over a key's edge stays on t
 const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100], SLOWLY = 0; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
 /** @param {any} o */
 function make(o) {
-  const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0; const open = new Map(); let silent = false; // (the keys that were put down without a sound, and whose they are)
-  const pianos = () => (o.table()?.things || []).filter(t => stand.look(t.kind)?.touch), look = (slot = bar?.slot) => stand.look(T.at(o.table(), slot)?.kind || 'piano'); // (the thing's own: a clavinet's keys are not where a grand's are)
+  const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, winSlot = -1, win = 0; const open = new Map(); let silent = false; // (the keys that were put down without a sound, and whose they are)
+  const pianos = () => (o.table()?.things || []).filter(t => stand.look(t.kind)?.touch), look = (slot = winSlot) => stand.look(T.at(o.table(), slot)?.kind || 'piano'); // (the thing's own: a clavinet's keys are not where a grand's are)
   /** the piano under a point, and what of it: { t, q } */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
   const words = (what, key) => msg('tabletop-lying', { what: msg('tabletop-lays-' + what), note: M.noteName(key) });
@@ -66,9 +66,10 @@ function make(o) {
     /** @returns {boolean} the finger is on a piano, and this has it */
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const hit = meant(xy, ev.pointerType === 'touch'), all = [...hands.values()]; if (!hit && !all.length) return false;
-      // (a second finger: a chord close by; but on the case, or from far off, the two of them pinch)
-      if (all.length === 1) { const a = all[0], young = performance.now() - a.t0 < 260 && !a.moved; if (a.is === 'pan' || (a.far && young) || (a.is === 'string' && young && !near(a.slot, 'string') && !(hit && hit.q.is === 'key'))) { drop(a); a.is = 'pinch'; const g = { is: 'pinch', slot: a.slot, from: xy, at: xy, t0: 0, id: a.id }; hands.set(ev.pointerId, g); pinch = [a, g]; o.hush(); return true; } }
-      if (win && xy[1] < win) { const g = { is: 'pan', slot: bar.slot, from: xy, at: xy, last: xy, looks: true, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); return true; }
+      // (a second finger: a chord close by; never hijack two fingers on keys into a pinch)
+      const secondKey = hit && hit.q.is === 'key';
+      if (all.length === 1) { const a = all[0], young = performance.now() - a.t0 < 260 && !a.moved; if (!(a.is === 'key' && secondKey) && (a.is === 'pan' || (a.far && young) || (a.is === 'string' && young && !near(a.slot, 'string') && !secondKey))) { drop(a); a.is = 'pinch'; const g = { is: 'pinch', slot: a.slot, from: xy, at: xy, t0: 0, id: a.id }; hands.set(ev.pointerId, g); pinch = [a, g]; o.hush(); return true; } }
+      if (win && winSlot >= 0 && xy[1] < win) { const g = { is: 'pan', slot: winSlot, from: xy, at: xy, last: xy, looks: true, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); return true; }
       if (!hit) return false; const { t, q } = hit, what = q.is === 'lies' || q.is === 'tray' ? 'string' : q.is, plays = q.is === 'key' || q.is === 'string' || q.is === 'pedal', far = plays && !near(t.slot, what);
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)
       const g = { ...q, slot: t.slot, from: xy, at: xy, last: xy, far, q, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (q.is === 'wood') { g.is = 'pan'; return true; }
@@ -83,7 +84,7 @@ function make(o) {
       if (far) g.wait = setTimeout(() => { if (!g.moved && g.is !== 'pinch') { g.went = true; go(g.slot, g.q, g.from); } }, 200);
       return true;
     },
-    has: id => hands.has(id), /** whether one is close to a piano */ close: () => !!bar && !!T.at(o.table(), bar.slot) && (near(bar.slot, 'key') || near(bar.slot, 'string') || near(bar.slot, 'pedal')),
+    has: id => hands.has(id), /** whether one is close to a piano */ close: () => pianos().some(t => near(t.slot, 'key') || near(t.slot, 'string') || near(t.slot, 'pedal')),
     /** what a mouse is over, for its arrow */ over: xy => { const hit = under(xy); return hit && hit.q.is !== 'wood' ? hit.q.is : ''; },
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; const was = g.at; g.at = xy; const far = apart(xy, g.from);
@@ -137,36 +138,18 @@ function make(o) {
     },
 
     ruin: paper.ruin, retell: paper.retell, /** a player's own: its paper, how worn it is, and mending */ sets: paper.sets,
-    // ---------------------------------------------------------------- under the picture: the whole keyboard, small, with what is seen of it; and the pedals
-    /** @returns {HTMLElement | null} */
-    bar() {
-      const t = pianos().find(x => stand.look(x.kind).works); if (!t || another()) { if (bar) { win = 0; room.window(null); } return (bar = null); } if (bar && bar.slot === t.slot) return bar.e;
-      const k = look(), end = 61.1, at = z => (z + end) / (2 * end) * 100, keys = Array.from({ length: k.KEYS }, (_, i) => k.LOW + i);
-      const pic = keys.filter(n => k.isBlack(n)).map(n => `<rect x="${at(k.keyAt(n) - 0.62).toFixed(2)}" width="1" height="62"/>`).join('') + keys.filter(n => !k.isBlack(n) && n > k.LOW).map(n => `<rect x="${at(k.keyAt(n) - 1.2).toFixed(2)}" width=".12" height="100" opacity=".5"/>`).join('');
-      const glass = h('i'), strip = h('div', { class: 'tb-strip', role: 'slider', tabindex: 0, 'aria-label': msg('tabletop-keyboard'), title: msg('tabletop-keyboard-tip'), 'aria-valuemin': k.LOW, 'aria-valuemax': k.LOW + k.KEYS - 1, 'data-k': 'strip' }, h('b', { html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${pic}</svg>` }), glass);
-      const to = z => { bar.z = T.clamp(z, -60, 60); stand.close(t.slot, 'keys', bar.z, wide(t.slot)); }; let from = null;
-      strip.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); strip.setPointerCapture(ev.pointerId); from = strip.getBoundingClientRect(); if (!near(t.slot, 'key')) o.kept(); to(((ev.clientX - from.left) / from.width * 2 - 1) * end); });
-      strip.addEventListener('pointermove', ev => { if (from) to(((ev.clientX - from.left) / from.width * 2 - 1) * end); }); for (const n of ['pointerup', 'pointercancel']) strip.addEventListener(n, () => { from = null; });
-      strip.addEventListener('keydown', ev => { const by = { ArrowLeft: -8.2, ArrowRight: 8.2, PageDown: -32.9, PageUp: 32.9, Home: -200, End: 200 }[ev.key]; if (!by) return; ev.preventDefault(); ev.stopPropagation(); if (!near(t.slot, 'key')) o.kept(); to((bar.z ?? 0) + by); });
-      const pedals = PEDALS.map(key => {
-        const e = h('button', { type: 'button', class: 'tb-pedal', title: T.dial(T.kind(t.kind), key).hint, 'data-k': 'pedal' + key }, msg('tabletop-pedal-' + key.toLowerCase())); let d = null;
-        e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); e.setPointerCapture(ev.pointerId); ears(t.slot); d = down(t.slot, key, 'pn' + (++count)); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { if (d) (n === 'pointerup' ? up : back)(d); d = null; });
-        e.addEventListener('keydown', ev => { if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.repeat) return; ev.preventDefault(); ev.stopPropagation(); const v = T.value(T.at(o.table(), t.slot), key); run('room.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); });
-        e.addEventListener('click', ev => { if (ev.detail === 0 && ev.pointerType === '') { const v = T.value(T.at(o.table(), t.slot), key); run('room.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); } }); return e; // (a screen reader's press)
-      });
-      const quiet = h('button', { type: 'button', class: 'tb-pedal tb-quiet', title: msg('tabletop-silent-tip'), 'aria-pressed': String(silent), 'data-k': 'silent', onclick: () => { silent = !silent; if (!silent) shut(); quiet.setAttribute('aria-pressed', String(silent)); } }, msg('tabletop-silent'));
-      bar = { slot: t.slot, strip, glass, pedals, at, e: h('div', { class: 'tb-piano' }, strip, h('div', { class: 'tb-feet', role: 'group', 'aria-label': msg('tabletop-pedals') }, quiet, pedals)) }; return bar.e;
-    },
-    /** what is seen of the keyboard, and which pedals are down: each time the picture is drawn */
+    /** close to the keys on a telephone, open the cutaway works window over the board */
     follow() {
-      if (!bar) return; const t = T.at(o.table(), bar.slot), k = look(); if (!t || !T.kind(t.kind).lays) { room.window(null); return; } let lo = 0, hi = 0;
-      for (let n = k.LOW; n < k.LOW + k.KEYS; ++n) if (!k.isBlack(n)) { const p = seen(t.slot, 'key', n); if (p[2] > 0.5 && p[0] > 0 && p[0] < room.state.w && p[1] > 0 && p[1] < room.state.h) { lo ||= n; hi = n; } }
-      // (close to the keys on a telephone, the board behind them is all there is over them: there one looks in at the hammers and the strings of the same keys, each over its own)
+      const t = pianos().find(x => stand.look(x.kind).works);
+      if (!t || another()) { if (win) { win = 0; winSlot = -1; room.window(null); } return; }
+      const k = look(t.slot);
+      if (!T.kind(t.kind).lays) { win = 0; winSlot = -1; room.window(null); return; }
+      let lo = 0;
+      for (let n = k.LOW; n < k.LOW + k.KEYS; ++n) if (!k.isBlack(n)) { const p = seen(t.slot, 'key', n); if (p[2] > 0.5 && p[0] > 0 && p[0] < room.state.w && p[1] > 0 && p[1] < room.state.h) { lo = n; break; } }
       const c = k.keyAt(62), W = room.state.w, a = seen(t.slot, 'key', 62), b = seen(t.slot, 'key', 64), px = (b[0] - a[0]) / (k.keyAt(64) - c), board = room.at(stand.spot(t.slot, [-117, 78, k.keyAt(62)])), hammers = room.at(stand.spot(t.slot, [-81, 88, k.keyAt(62)])), dark = board[1] - 16;
-      win = lo && near(t.slot, 'key') && !(hammers[2] > 0.5 && hammers[1] > 40) && dark > 90 && stand.works(t.slot, c + (W / 2 - a[0]) / px, W / px, [0, 0, W, dark]) ? dark : 0; if (!win) room.window(null);
-      const is = lo + '.' + hi + PEDALS.map(q => (T.value(t, q) > 50 ? 1 : 0)).join(''); if (is === bar.is) return; bar.is = is; const mid = Math.round((lo + hi) / 2) || 64; bar.glass.hidden = !lo;
-      if (lo) { const a = bar.at(k.keyAt(lo) - 1.2), b = bar.at(k.keyAt(hi) + 1.2); bar.glass.style.left = a + '%'; bar.glass.style.width = b - a + '%'; bar.strip.setAttribute('aria-valuenow', String(mid)); bar.strip.setAttribute('aria-valuetext', lo === hi ? M.noteName(lo) : msg('tabletop-keys-from', { from: M.noteName(lo), to: M.noteName(hi) })); }
-      PEDALS.forEach((q, i) => bar.pedals[i].setAttribute('aria-pressed', String(T.value(t, q) > 50)));
+      winSlot = t.slot;
+      win = lo && near(t.slot, 'key') && !(hammers[2] > 0.5 && hammers[1] > 40) && dark > 90 && stand.works(t.slot, c + (W / 2 - a[0]) / px, W / px, [0, 0, W, dark]) ? dark : 0;
+      if (!win) room.window(null);
     },
     /** all fingers off */ off() { shut(); silent = false; for (const g of hands.values()) drop(g); hands.clear(); pinch = null; },
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */
