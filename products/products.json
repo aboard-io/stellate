@@ -157,7 +157,7 @@
    "name": "The repository",
    "does": "Building, checking and publishing",
    "uses": [],
-   "files": ["llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "tools/products.mjs", "tools/test.mjs", "tools/check.sh", "tools/cache*", "tools/grid*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/out-folder.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tests/spec-sections*", "tests/app-pages.test.mjs"]
+   "files": ["llms.txt", "tests/together/**", "tools/blender/**", "products/**", ".github/**", ".editorconfig", ".gitignore", "*.md", "LICENSE", "*.json", "*.mjs", "docs/*", "ops/**", "tools/products.mjs", "tools/test.mjs", "tools/names.mjs", "tools/check.sh", "tools/cache*", "tools/grid*", "tools/code_quality_check.mjs", "tools/build.mjs", "tools/out-folder.mjs", "tools/targets/**", "targets/**", "tools/deploy/**", "tools/tsc*", "tests/spec-sections*", "tests/app-pages.test.mjs"]
   }
  }
 }
