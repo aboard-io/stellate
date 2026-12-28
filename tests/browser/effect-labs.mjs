@@ -35,8 +35,9 @@ async function shoot(type, width, height) {
     await shot('preset');
     const lab=p.locator('.ff-lab');
     if(width===1440 || width===1350) {
-      await lab.evaluate((el,w)=>{el.style.width=w+'px';el.style.height=(el.querySelector('.lab-path-loop')?380:330)+'px';},width-252);
+      await lab.evaluate((el,w)=>{el.style.width=w+'px';el.style.height=(el.querySelector('.lab-path-loop')?372:330)+'px';},width-252);
       await lab.locator('.ff-pic svg').first().waitFor();
+      await p.waitForTimeout(500); // (its picture takes the new size a moment later)
       const outside=await lab.evaluate(root=>{
         const frame=root.getBoundingClientRect();
         return [...root.querySelectorAll('.lab-input .rg,.lab-tabs,.lab-taps,.lab-output .rg,[data-lab-setting="0"],.lab-path-loop button,.lab-path-loop .rg,.loop-deck')]

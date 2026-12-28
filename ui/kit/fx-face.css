@@ -398,7 +398,7 @@
 .loop-length { display:grid; gap:var(--gap); min-width:0 }
 .loop-steps { grid-template-columns:repeat(16,minmax(0,1fr)); gap:2px; touch-action:none; user-select:none; -webkit-user-select:none }
 .pl .ff-lab .loop-steps button { padding:0; font-size:12px; font-variant-numeric:tabular-nums }
-.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:800; box-shadow:inset -2px 0 var(--ink) }
+.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:700; box-shadow:inset -2px 0 var(--ink) }
 .pl .ff-lab .loop-steps button.filled:not([aria-pressed=true]) { background:color-mix(in srgb,var(--ink) 17%,white); color:var(--ink) }
 .pl .lab-path-loop .lab-btn[aria-disabled=true] { opacity:.5; cursor:default }
 .loop-deck { position:absolute; left:6px; top:6px; display:grid; gap:3px }
