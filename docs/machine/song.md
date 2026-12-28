@@ -119,9 +119,11 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 
-`automation`, one lane: `target` (a track, a parameter and its range), `mode` override or offset, `on`, and up to 256 `points` of `bar`, `val` 0 to 1 and `curve` linear, exp, log, smooth or step. The screen runs these as the song plays (`ui/os/app/automation.js`). The engine does not read them.
+`automation`, one lane: `target` (a track, a parameter and its range), `mode` override or offset, `on`, and up to 256 `points` of `bar`, `val` 0 to 1 and `curve` linear, exp, log, smooth or step. For playback and export, `ui/song-automation.js` resolves the targets and sends the engine the resulting lines in `autos`. The page handles video and hosted instrument controls separately.
 
 ### Track
+
+A track’s optional `stickies` list holds up to 256 Canvas effect and movement notes. Each stores its recipe ID, starting bar, beats and amount. The [Canvas](../HANDWRITING.md#effects-and-movement) adds their automation and any required inserts to the playback copy.
 
 A song has one to 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`, `M.MAX_TRACKS` in `ui/model.js`). The page and the engine show the same ones.
 

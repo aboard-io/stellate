@@ -1,0 +1,191 @@
+# STICKY: generalized sticky-note definitions for the Handwriting Canvas (docs/HANDWRITING.md).
+# One declarative SPL library drives every sticky-note lane — chords, transitions, effects,
+# and modulation — so new lanes and recipes expand from a single source of truth.
+# Baked into ui/sticky-data.js by tools/spl_sticky.mjs, and directly usable from SPL scripts.
+
+# The extensible sticky-note lane registry. Add a row here to grow the Canvas core UX.
+def sticky_kinds()
+  return [
+    {id: "chord", label: "Chords", role: "Harmony", bg: "#f7e594", edge: "#c9aa3b", ink: "#32290a", command: "prog.chords", about: "Chord progression sticky notes showing Roman numeral and emotional function."},
+    {id: "transition", label: "Transitions", role: "Form", bg: "#f9d68e", edge: "#be8424", ink: "#332104", command: "section.transition", about: "Section-boundary transition sticky notes grouped by musical feel."},
+    {id: "effect", label: "Effects", role: "Space", bg: "#c0e5ea", edge: "#4f919b", ink: "#0d2b30", command: "sticky.put", about: "Insert effect sticky notes for filter sweeps, delay throws, and textures."},
+    {id: "mod", label: "Modulation", role: "Motion", bg: "#ded2f4", edge: "#7e63b3", ink: "#22143d", command: "sticky.put", about: "Modulation sticky notes for swells, pumps, LFO wobbles, and risers."}
+  ]
+end
+
+# Emotional / functional chord sticky-note cards (classical, dance, and jazz).
+def chord_moods()
+  return [
+    {key: "happy", label: "Happy", role: "Home", bg: "#f7e594", edge: "#c9aa3b", ink: "#32290a", tilt: -0.018, q: "MAJ"},
+    {key: "sad", label: "Sad", role: "Minor", bg: "#cad9f6", edge: "#6d88bd", ink: "#182640", tilt: 0.015, q: "MIN"},
+    {key: "dreamy", label: "Dreamy", role: "Shimmer", bg: "#c7ece2", edge: "#5a9f90", ink: "#10312a", tilt: -0.014, majorQ: "MAJ7", minorQ: "M7"},
+    {key: "complex", label: "Complex", role: "Rich", bg: "#e9cef2", edge: "#9b6ab0", ink: "#2d1438", tilt: 0.02, fromMinorQ: "MIN9", defaultQ: "13"},
+    {key: "open", label: "Open", role: "Away", bg: "#d7e9c4", edge: "#7a9e58", ink: "#1f3211", tilt: 0.012, q: "SUS4"},
+    {key: "pull", label: "Pull", role: "Tension", bg: "#f8c5ad", edge: "#c96f4b", ink: "#3b180d", tilt: -0.012, q: "7"},
+    {key: "twist", label: "Twist", role: "Surprise", bg: "#fbd79a", edge: "#c78930", ink: "#382205", tilt: 0.022, q: "MAJ7", majorDeg: "bVI", minorDeg: "bII"},
+    {key: "dark", label: "Dark", role: "Edge", bg: "#e8bed0", edge: "#a65479", ink: "#381323", tilt: -0.02, q: "M7B5"}
+  ]
+end
+
+# Quality chips grouped for the chord sticky-note editor.
+def chord_qual_groups()
+  return [
+    {name: "Triads", list: ["MAJ", "MIN", "SUS2", "SUS4", "5"]},
+    {name: "7ths", list: ["MAJ7", "M7", "7", "DIM", "M7B5"]},
+    {name: "Complex", list: ["ADD9", "6", "M6", "9", "MIN9", "11", "13", "AUG"]}
+  ]
+end
+
+# Curated progressions in Roman degrees (transpose cleanly into any key and scale).
+def chord_progressions()
+  return [
+    {group: "classical", name: "Cadence", desc: "I – IV – V – I", chords: [
+      {deg: "I", q: "MAJ", beats: 4}, {deg: "IV", q: "MAJ", beats: 4}, {deg: "V", q: "7", beats: 4}, {deg: "I", q: "MAJ", beats: 4}
+    ]},
+    {group: "classical", name: "Lament", desc: "i – ♭VII – ♭VI – V7", chords: [
+      {deg: "I", q: "MIN", beats: 4}, {deg: "bVII", q: "MAJ", beats: 4}, {deg: "bVI", q: "MAJ", beats: 4}, {deg: "V", q: "7", beats: 4}
+    ]},
+    {group: "classical", name: "Deceptive", desc: "I – IV – V7 – vi", chords: [
+      {deg: "I", q: "MAJ", beats: 4}, {deg: "IV", q: "MAJ", beats: 4}, {deg: "V", q: "7", beats: 4}, {deg: "VI", q: "MIN", beats: 4}
+    ]},
+    {group: "classical", name: "Romantic", desc: "I – vi – ii – V7", chords: [
+      {deg: "I", q: "MAJ", beats: 4}, {deg: "VI", q: "MIN", beats: 4}, {deg: "II", q: "MIN", beats: 4}, {deg: "V", q: "7", beats: 4}
+    ]},
+    {group: "classical", name: "Canon", desc: "I – V – vi – iii – IV – I – IV – V", chords: [
+      {deg: "I", q: "MAJ", beats: 2}, {deg: "V", q: "MAJ", beats: 2}, {deg: "VI", q: "MIN", beats: 2}, {deg: "III", q: "MIN", beats: 2},
+      {deg: "IV", q: "MAJ", beats: 2}, {deg: "I", q: "MAJ", beats: 2}, {deg: "IV", q: "MAJ", beats: 2}, {deg: "V", q: "7", beats: 2}
+    ]},
+    {group: "dance", name: "House vamp", desc: "i7 – ♭VI△7 – ♭VII – i7", chords: [
+      {deg: "I", q: "M7", beats: 4}, {deg: "bVI", q: "MAJ7", beats: 4}, {deg: "bVII", q: "MAJ", beats: 4}, {deg: "I", q: "M7", beats: 4}
+    ]},
+    {group: "dance", name: "Euphoric", desc: "vi – IV – I – V", chords: [
+      {deg: "VI", q: "MIN", beats: 4}, {deg: "IV", q: "MAJ", beats: 4}, {deg: "I", q: "MAJ", beats: 4}, {deg: "V", q: "MAJ", beats: 4}
+    ]},
+    {group: "dance", name: "Deep minor", desc: "i9 – iv9 – ♭VII7 – ♭VI△7", chords: [
+      {deg: "I", q: "MIN9", beats: 4}, {deg: "IV", q: "MIN9", beats: 4}, {deg: "bVII", q: "7", beats: 4}, {deg: "bVI", q: "MAJ7", beats: 4}
+    ]},
+    {group: "dance", name: "Techno tension", desc: "i – i – ♭II – i", chords: [
+      {deg: "I", q: "MIN", beats: 4}, {deg: "I", q: "5", beats: 4}, {deg: "bII", q: "MAJ", beats: 4}, {deg: "I", q: "SUS4", beats: 4}
+    ]},
+    {group: "dance", name: "UK garage lift", desc: "ii7 – V7 – I△7 – vi7", chords: [
+      {deg: "II", q: "M7", beats: 4}, {deg: "V", q: "7", beats: 4}, {deg: "I", q: "MAJ7", beats: 4}, {deg: "VI", q: "M7", beats: 4}
+    ]},
+    {group: "jazz", name: "ii – V – I", desc: "ii9 – V13 – I△7 – vi7", chords: [
+      {deg: "II", q: "MIN9", beats: 4}, {deg: "V", q: "13", beats: 4}, {deg: "I", q: "MAJ7", beats: 4}, {deg: "VI", q: "M7", beats: 4}
+    ]},
+    {group: "jazz", name: "Backdoor", desc: "IV△7 – ♭VII7 – I△7", chords: [
+      {deg: "IV", q: "MAJ7", beats: 4}, {deg: "bVII", q: "9", beats: 4}, {deg: "I", q: "MAJ7", beats: 8}
+    ]},
+    {group: "jazz", name: "Minor noir", desc: "iiø7 – V7 – i9 – i6", chords: [
+      {deg: "II", q: "M7B5", beats: 4}, {deg: "V", q: "7", beats: 4}, {deg: "I", q: "MIN9", beats: 4}, {deg: "I", q: "M6", beats: 4}
+    ]},
+    {group: "jazz", name: "Tritone sub", desc: "ii7 – ♭II7 – I△7", chords: [
+      {deg: "II", q: "M7", beats: 4}, {deg: "bII", q: "7", beats: 4}, {deg: "I", q: "MAJ7", beats: 8}
+    ]},
+    {group: "jazz", name: "Neo-soul", desc: "I△7 – iii7 – vi9 – IV△7", chords: [
+      {deg: "I", q: "MAJ7", beats: 4}, {deg: "III", q: "M7", beats: 4}, {deg: "VI", q: "MIN9", beats: 4}, {deg: "IV", q: "MAJ7", beats: 4}
+    ]}
+  ]
+end
+
+# Transition masking-tape families covering all 25 DSP-88 transition modes.
+def tx_groups()
+  return [
+    {id: "rise", tag: "Rise", labelKey: "sticky-tx-rise", bg: "#f9d68e", edge: "#be8424", ink: "#332104", modes: ["DROPIFY", "BUILD", "SPEED UP", "TAKEOFF", "RATCHET", "PICKUP"]},
+    {id: "cut", tag: "Cut", labelKey: "sticky-tx-cut", bg: "#f7bda8", edge: "#be5c3f", ink: "#361409", modes: ["STUTTER", "CHOPPER", "GATE", "SHUFFLE", "SPLICER", "TRIPWIRE"]},
+    {id: "space", tag: "Space", labelKey: "sticky-tx-space", bg: "#c0e5ea", edge: "#4f919b", ink: "#0d2b30", modes: ["FILTER DROP", "ECHO OUT", "VAPOUR", "SLOWDOWN", "BRAKE", "BREATH"]},
+    {id: "warp", tag: "Warp", labelKey: "sticky-tx-warp", bg: "#ded2f4", edge: "#7e63b3", ink: "#22143d", modes: ["REVERSE", "BACKSPIN", "SCRATCH", "HALF TIME", "DOUBLE TIME", "BOUNCE", "AUTO"]}
+  ]
+end
+
+# Lines are [fraction of the note, percent, curve to next]. A lab part runs on this track only.
+# With a knob, the line moves that knob and depth sets wet mix. Otherwise the line shapes the mix.
+def fx_stickies()
+  return [
+    {id: "filter-sweep", name: "Filter sweep", cat: "Tone", dst: "cutoff", lab: "FILTERLAB", part: 0, knob: 0, line: [[0, 18, "smooth"], [1, 98]], depth: 90, beats: 8, bg: "#c0e5ea", edge: "#4f919b", ink: "#0d2b30", about: "Open the filter smoothly into the next phrase."},
+    {id: "delay-throw", name: "Delay throw", cat: "Space", dst: "echo", lab: "DELAYLAB", part: 0, line: [[0, 0, "step"], [0.46, 0, "smooth"], [0.68, 100], [1, 0]], depth: 55, beats: 4, bg: "#cad9f6", edge: "#6d88bd", ink: "#182640", about: "Bring up the echo near the end, then fade it out."},
+    {id: "reverb-bloom", name: "Reverb bloom", cat: "Space", dst: "room", lab: "VERBLAB", part: 2, line: [[0, 0, "smooth"], [0.68, 100, "smooth"], [1, 0]], depth: 65, beats: 8, bg: "#c7ece2", edge: "#5a9f90", ink: "#10312a", about: "Wash the tail in warm room ambience before pulling back."},
+    {id: "warm-drive", name: "Warm drive", cat: "Grit", dst: "drive", line: [[0, 100], [1, 100]], depth: 50, toward: 100, beats: 4, bg: "#f8c5ad", edge: "#c96f4b", ink: "#3b180d", about: "Push harmonic saturation to lift a chorus or drop."},
+    {id: "tape-crunch", name: "Tape crunch", cat: "Grit", dst: "crunch", lab: "FUZZLAB", part: 13, settings: [[0, 55]], line: [[0, 75, "step"], [0.5, 100], [1, 100]], depth: 75, beats: 4, bg: "#fbd79a", edge: "#c78930", ink: "#382205", about: "Lo-fi edge for intros, breakdowns, and fills."},
+    {id: "chorus-wash", name: "Chorus wash", cat: "Width", dst: "chorus", lab: "MODLAB", part: 0, line: [[0, 0, "smooth"], [0.5, 100, "smooth"], [1, 0]], depth: 70, beats: 8, bg: "#e9cef2", edge: "#9b6ab0", ink: "#2d1438", about: "Widen the stereo image for lush sustained chords."}
+  ]
+end
+
+# Shared LFO shapes. Period in beats, omitted for one turn. Move toward a value or across a range.
+def mod_stickies()
+  return [
+    {id: "swell", name: "Swell", cat: "Dynamics", dst: "level", shape: "SAW UP", toward: 0, invert: 1, beats: 8, depth: 70, bg: "#d7e9c4", edge: "#7a9e58", ink: "#1f3211", about: "Gradual volume bloom from quiet to full."},
+    {id: "pump", name: "Pump", cat: "Rhythm", dst: "level", shape: "DRAWN", pts: [[0, -100, 0], [850, 100, 55], [1000, 100, 0]], period: 1, toward: 0, invert: 1, beats: 4, depth: 80, bg: "#f9d68e", edge: "#be8424", ink: "#332104", about: "Classic four-on-the-floor sidechain breathing."},
+    {id: "wobble", name: "Wobble", cat: "LFO", dst: "cutoff", lab: "FILTERLAB", part: 0, knob: 0, shape: "SINE", period: 1, low: 20, high: 86, beats: 4, depth: 65, bg: "#ded2f4", edge: "#7e63b3", ink: "#22143d", about: "Rhythmic filter LFO locked to the bar grid."},
+    {id: "pan-drift", name: "Pan drift", cat: "Space", dst: "pan", shape: "SINE", period: 8, beats: 8, depth: 55, bg: "#c0e5ea", edge: "#4f919b", ink: "#0d2b30", about: "Slow stereo movement across the mix."},
+    {id: "riser", name: "Riser", cat: "Energy", dst: "pitch", lab: "PITCHLAB", part: 2, settings: [[13, 50]], knob: 10, shape: "EXPO RISE", low: 50, high: 100, pitched: 1, beats: 8, depth: 85, bg: "#f7bda8", edge: "#be5c3f", ink: "#361409", about: "Exponential upward tension into a downbeat."},
+    {id: "tremolo", name: "Tremolo", cat: "LFO", dst: "level", shape: "TRIANGLE", period: 0.5, toward: 0, invert: 1, beats: 2, depth: 45, bg: "#e8bed0", edge: "#a65479", ink: "#381323", about: "Pulsing vintage amplitude shimmer."}
+  ]
+end
+
+# ---------------------------------------------------------------- pure SPL query helpers
+def mood_of(key)
+  for m in chord_moods()
+    if m.key == key
+      return m
+    end
+  end
+  return chord_moods()[0]
+end
+
+def tx_feel(mode)
+  let up = upper(trim(mode))
+  for grp in tx_groups()
+    if has(grp.modes, up)
+      return grp
+    end
+  end
+  return tx_groups()[3]
+end
+
+def tx_modes_all()
+  let out = []
+  for grp in tx_groups()
+    for m in grp.modes
+      push(out, m)
+    end
+  end
+  return out
+end
+
+def progressions_in(group)
+  return filter(chord_progressions(), p => p.group == group)
+end
+
+def stickies_of(kind)
+  if kind == "chord"
+    return chord_moods()
+  end
+  if kind == "transition"
+    return tx_groups()
+  end
+  if kind == "effect"
+    return fx_stickies()
+  end
+  if kind == "mod"
+    return mod_stickies()
+  end
+  return []
+end
+
+def apply_mood(chord, mood_key, is_minor_key)
+  let m = mood_of(mood_key)
+  let next_q = m.q
+  let next_deg = chord.deg
+  if mood_key == "dreamy"
+    next_q = is_minor_key ? m.minorQ : m.majorQ
+  end
+  if mood_key == "complex"
+    next_q = has(["MIN", "M7", "MIN9", "M6"], chord.q) ? m.fromMinorQ : m.defaultQ
+  end
+  if mood_key == "twist"
+    next_deg = is_minor_key ? m.minorDeg : m.majorDeg
+    next_q = m.q
+  end
+  return {deg: next_deg, q: next_q, beats: chord.beats}
+end

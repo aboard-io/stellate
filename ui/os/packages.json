@@ -187,12 +187,14 @@
    "dir": "..",
    "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which; drawers.js: the genres, sounds and kits, their names at once and the rest when it is asked for.",
    "exports": [
+    "S88StickyData",
     "S88Drawers",
     "S88Library",
     "S88Alike"
    ],
    "uses": [],
    "files": [
+    "sticky-data.js",
     "drawers.js",
     "library.js",
     "alike.js"
@@ -543,7 +545,7 @@
     "games.js",
     "stoats.js",
     "sketches.js",
-    "handwriting.js", "lock.js", "chalk.js",
+    "handwriting.js", "lock.js", "chalk.js", "sticky.js",
     "labs.js",
     "unruly.js", "yard.js", "yard-stand.js",
     "lab-drone.js",

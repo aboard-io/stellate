@@ -333,26 +333,165 @@ function change(l, { by = 0, up = 0, wide = 1, flip = false, back = false } = {}
     return n;
   });
 }
+/** test whether point (x, y) is within ellipse (rx, ry) of any segment in path */
+function nearSeg(x, y, path, rx, ry) {
+  return path.some(([a, b], i) => {
+    const [c, d] = path[i + 1] || [a, b], ux = (c - a) / rx, uy = (d - b) / ry;
+    const vx = (x - a) / rx, vy = (y - b) / ry, uu = ux * ux + uy * uy;
+    const f = uu ? clamp((ux * vx + uy * vy) / uu, 0, 1) : 0;
+    return (vx - f * ux) ** 2 + (vy - f * uy) ** 2 < 1;
+  });
+}
+/** split surviving items by boolean mask; emit valid strokes for each run */
+function emitRuns(q, dense, gone, singleOk) {
+  const out = [];
+  let run = [];
+  const end = () => {
+    if (run.length === 1 && singleOk) out.push({ ...q, m: stroke(q.k, run).m });
+    else if (run.length > 1 && (singleOk || run.at(-1)[0] - run[0][0] > .2 || q.k === 3)) out.push({ ...q, m: stroke(q.k, run).m });
+    run = [];
+  };
+  dense.forEach((z, j) => { if (gone[j]) end(); else run.push(z); });
+  end();
+  return out;
+}
 /** a rubber drawn along PATH ([[x, y], ...], sixteenths and cents), RX and RY wide each way: the marks that are left. What
- * is cut in two is two marks. seen: where the marks are seen, so that what is rubbed is what is under the hand */
-function rub(list, path, rx, ry, seen) {
-  const near = (x, y) => path.some(([a, b], i) => { const [c, d] = path[i + 1] || [a, b], ux = (c - a) / rx, uy = (d - b) / ry, vx = (x - a) / rx, vy = (y - b) / ry, uu = ux * ux + uy * uy, f = uu ? clamp((ux * vx + uy * vy) / uu, 0, 1) : 0; return (vx - f * ux) ** 2 + (vy - f * uy) ** 2 < 1; });
+ * is cut in two is two marks. seen: where the marks are seen, so that what is rubbed is what is under the hand.
+ * opts: { whole?: boolean, drum?: boolean, all?: Array } */
+function rub(list, path, rx, ry, seen, opts = {}) {
+  const { whole = false, drum = false, all: readAll = null } = opts || {};
+  const effRy = drum ? Math.max(ry, 42) : ry;
+  const near = (x, y, rY = effRy) => nearSeg(x, y, path, rx, rY);
   const out = [];
   list.forEach((q, i) => {
-    const l = points(q), at = seen?.[i], off = at || (() => [0, 0]);
-    const hit = (x, y) => { const [dx, dy] = off(x, y); return near(x + dx, y + dy); };
-    if (l.length < 2) { if (!hit(l[0][0], l[0][1])) out.push(q); return; }
+    const l = points(q), r = readAll?.[i], at = seen?.[i], off = at || (() => [0, 0]);
+    const hit = (x, y, rY = effRy) => { const [dx, dy] = off(x, y); return near(x + dx, y + dy, rY); };
+    // multi-hit drum row: test each rendered dot directly so quantized hits erase cleanly and single survivors remain
+    if (drum && q.k < 3 && r?.dots?.length > 1 && !r.roll) {
+      const pts = r.dots.map(d => [d.at, d.pad * 100 + 50, d.v]);
+      const gone = pts.map(p => near(p[0], p[1], effRy));
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      if (whole) return;
+      out.push(...emitRuns(q, pts, gone, true));
+      return;
+    }
+    // single hit or dot
+    if (l.length < 2) {
+      const singleHit = drum && r?.dots?.length === 1
+        ? near(r.dots[0].at, r.dots[0].pad * 100 + 50, effRy)
+        : hit(l[0][0], l[0][1], effRy);
+      if (!singleHit) out.push(q);
+      return;
+    }
+    // shaded chord: check rendered chord bands too so rubbing any voice catches the wash
+    if (!drum && q.k === 2 && r?.notes?.length) {
+      const bandRy = Math.max(ry, 35);
+      const hitSpans = [];
+      for (const z of r.notes) {
+        const len = Math.max(.1, z.len), steps = clamp(Math.ceil(len / Math.max(.1, rx) * 2), 1, 120);
+        for (let u = 0; u <= steps; ++u) {
+          const x = mix(z.at, z.at + len, u / steps);
+          if (near(x, z.c, bandRy)) hitSpans.push(x);
+        }
+      }
+      if (hitSpans.length && whole) return;
+      const dense = [];
+      for (let j = 0; j < l.length - 1; ++j) {
+        const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / bandRy) * 4), 1, 400);
+        for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n)));
+      }
+      dense.push(l.at(-1));
+      const gone = dense.map(z => hit(z[0], z[1], bandRy) || hitSpans.some(hx => Math.abs(z[0] - hx) <= rx));
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      if (whole) return;
+      out.push(...emitRuns(q, dense, gone, false));
+      return;
+    }
     const dense = [];
-    for (let j = 0; j < l.length - 1; ++j) { const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / ry) * 4), 1, 400); for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n))); }
+    for (let j = 0; j < l.length - 1; ++j) { const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / effRy) * 4), 1, 400); for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n))); }
     dense.push(l.at(-1));
-    const gone = dense.map(z => hit(z[0], z[1]));
+    const gone = drum && r?.roll && r?.path?.length === dense.length
+      ? dense.map((z, j) => near(r.path[j][0], r.path[j][1], effRy))
+      : dense.map(z => hit(z[0], z[1], effRy));
     if (!gone.some(Boolean)) { out.push(q); return; }
-    let run = [];
-    const end = () => { if (run.length > 1 && (run.at(-1)[0] - run[0][0] > .2 || q.k === 3)) out.push({ ...q, m: stroke(q.k, run).m }); run = []; };
-    dense.forEach((z, j) => { if (gone[j]) end(); else run.push(z); });
-    end();
+    if (whole) return;
+    out.push(...emitRuns(q, dense, gone, q.k === 1));
   });
   return out;
+}
+/** remove all strokes or stroke portions inside [from, to) sixteenths */
+function clearRange(list, from, to, drum = false, readAll = null) {
+  const out = [];
+  list.forEach((q, i) => {
+    const l = points(q), r = readAll?.[i];
+    if (drum && q.k < 3 && r?.dots?.length > 1 && !r.roll) {
+      const pts = r.dots.map(d => [d.at, d.pad * 100 + 50, d.v]);
+      const gone = pts.map(p => p[0] >= from && p[0] < to);
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      out.push(...emitRuns(q, pts, gone, true));
+      return;
+    }
+    if (l.length < 2) {
+      const x = drum && r?.dots?.length === 1 ? r.dots[0].at : l[0][0];
+      if (x < from || x >= to) out.push(q);
+      return;
+    }
+    const dense = [];
+    for (let j = 0; j < l.length - 1; ++j) {
+      const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.abs(b[0] - a[0]) * 8), 1, 200);
+      for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n)));
+    }
+    dense.push(l.at(-1));
+    const gone = dense.map(z => z[0] >= from && z[0] < to);
+    if (!gone.some(Boolean)) { out.push(q); return; }
+    out.push(...emitRuns(q, dense, gone, q.k === 1));
+  });
+  return out;
+}
+/** on a drum track, remove all hits on pad index PAD while preserving hits on other pads */
+function clearPad(list, pad, readAll = null) {
+  const out = [];
+  list.forEach((q, i) => {
+    const l = points(q), r = readAll?.[i];
+    if (r?.dots?.length > 1 && !r.roll) {
+      const pts = r.dots.map(d => [d.at, d.pad * 100 + 50, d.v]);
+      const gone = r.dots.map(d => d.pad === pad);
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      out.push(...emitRuns(q, pts, gone, true));
+      return;
+    }
+    if (r?.notes?.length) {
+      if (r.notes.every(n => n.pad === pad)) return;
+      if (!r.notes.some(n => n.pad === pad)) { out.push(q); return; }
+      if (q.k < 3 && !r.roll) {
+        const pts = r.notes.map(n => [n.at, n.pad * 100 + 50, n.v]);
+        const gone = r.notes.map(n => n.pad === pad);
+        out.push(...emitRuns(q, pts, gone, true));
+        return;
+      }
+      // roll spanning multiple pads: drop if majority or any point lies in pad
+      const gone = l.map(p => clamp(Math.floor(p[1] / 100), 0, 127) === pad);
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      out.push(...emitRuns(q, l, gone, false));
+      return;
+    }
+    const gone = l.map(p => clamp(Math.floor(p[1] / 100), 0, 127) === pad);
+    if (!gone.some(Boolean)) { out.push(q); return; }
+    out.push(...emitRuns(q, l, gone, q.k === 1));
+  });
+  return out;
+}
+/** find rendered drum hit on track T near (step, pad) within tolX sixteenths: { i, at, pad, v } or null */
+function drumHitAt(s, t, step, pad, tolX = .45) {
+  let best = null, far = tolX;
+  for (const r of all(s, t)) {
+    for (const z of r.notes) {
+      if (z.pad !== pad) continue;
+      const d = Math.abs(z.at - step);
+      if (d <= far) { far = d; best = { i: r.i, at: z.at, pad: z.pad, v: z.v }; }
+    }
+  }
+  return best;
 }
 /** why a list is no list of marks; '' it is */
 function wrong(l) {
@@ -361,6 +500,6 @@ function wrong(l) {
   return l.length > MOST || l.reduce((n, q) => n + q.m.length / 3, 0) > POINTS ? 'full' : '';
 }
 
-root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, wrong };
+root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, clearRange, clearPad, drumHitAt, wrong };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Chalk;
 })(typeof window !== 'undefined' ? window : globalThis);

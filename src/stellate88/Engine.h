@@ -108,7 +108,7 @@ enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_
 struct Command {
     enum Type : uint8_t {
         Play, Stop, NoteOn, NoteOff, LiveNoteOn, LiveNoteOff, Queue, Say, AllOff, AllOffSoft,
-        SetMode, SetRec, SetMetro, SetQuant, SetFill, SetModWheel, StartResample, FinishResample, SetCur,
+        SetMode, SetRec, SetMetro, SetQuant, SetFill, SetModWheel, SetBend, StartResample, FinishResample, SetCur,
         LaunchScene,  // a: scene, pats: its patterns (-1 unchanged), c: the tracks whose mute it sets, b: their mutes before (held to the bar)
         Ramp,         // a: perform target (paramIndex), b: smoothing (SMOOTH_NAMES, -1 the song's), x: value
         Stutter,      // a: on, b: length (STUTTER_STEPS index), x: mix 0..1

@@ -306,6 +306,13 @@
   "no step, no choices",
   "every quick genre is in the catalogue"
  ],
+ "libraries/sticky.test": [
+  "sticky kinds register chord, transition, effect, and mod lanes",
+  "chord moods have valid colours and transform chords cleanly",
+  "curated progressions span classical, dance, and jazz",
+  "transition families cover all 25 remix modes cleanly",
+  "effect and modulation sticky recipes are well-formed"
+ ],
  "libraries/studio.test": [
   "the variation lesson: a hit, a copy, a change, and the two side by side"
  ],

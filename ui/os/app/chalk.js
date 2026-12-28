@@ -23,7 +23,8 @@ const recordOf = q => L.presetNamed(q.kit ? 'kits' : 'patches', q.kit || q.sound
 function howOf(tr) {
   if (tr.mode === 3) return 'keys';
   if (tr.mode === 1 || ['BASS', 'LEAD', 'VOICE'].includes(tr.role)) return 'slide';
-  return /violin|viola|cello|string|flute|sax|voice|choir|sung|lead|pad|organ|horn|trumpet|clarinet|oboe|whistle|bow/i.test(tr.patch?.name || tr.name) ? 'slide' : 'keys';
+  if (tr.patch?.ops?.some(o => o && (o.type === 'VOICE' || o.type === 'FORMANT'))) return 'slide';
+  return /violin|viola|cello|string|flute|sax|voice|soprano|alto|tenor|singer|vocal|vowel|choir|sung|lead|pad|organ|horn|trumpet|clarinet|oboe|whistle|bow/i.test(tr.patch?.name || tr.name) ? 'slide' : 'keys';
 }
 const inkOf = tr => ({ ...K.of(tr), ...tr.chalk ? {} : { how: howOf(tr) } });
 const set = (t, ink) => O.set(['tracks', t, 'chalk'], ink);
@@ -46,11 +47,40 @@ const needsInk = c => (K.drawn(c.s).length ? null : ['chalk.draw', { t: 0, strok
 /** how far each mark is seen from where the hand put it: the rubber rubs what is seen */
 function seen(s, t) {
   return K.all(s, t).map(r => {
-    const raw = K.points(r.q), l = r.path || (r.dots?.length && r.dots.map(d => [d.at, d.c ?? raw[0][1], 0])), drum = s.tracks[t].mode === 3;
-    if (!l || l.length < 2 || r.roll) return l && l.length === 1 && !drum ? () => [l[0][0] - raw[0][0], l[0][1] - raw[0][1]] : () => [0, 0];
-    return x => { const f = (x - raw[0][0]) / Math.max(1e-6, raw.at(-1)[0] - raw[0][0]), i = Math.max(0, Math.min(l.length - 1, Math.round(f * (l.length - 1)))); let j = 0; while (j < raw.length - 2 && raw[j + 1][0] < x) ++j; const a = raw[j], b = raw[j + 1], g = b[0] > a[0] ? Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))) : 0; return drum ? [l[i][0] - x, 0] : [l[i][0] - x, l[i][1] - a[1] - (b[1] - a[1]) * g]; };
+    const raw = K.points(r.q), drum = s.tracks[t].mode === 3;
+    if (drum && r.dots?.length === 1 && raw.length === 1) return () => [r.dots[0].at - raw[0][0], r.dots[0].pad * 100 + 50 - raw[0][1]];
+    const l = r.path || (r.dots?.length && r.dots.map(d => [d.at, d.pad != null ? d.pad * 100 + 50 : d.c ?? raw[0][1], 0]));
+    if (!l || l.length < 2) return l && l.length === 1 && !drum ? () => [l[0][0] - raw[0][0], l[0][1] - raw[0][1]] : () => [0, 0];
+    return x => {
+      const span = Math.max(1e-6, raw.at(-1)[0] - raw[0][0]), f = Math.max(0, Math.min(1, (x - raw[0][0]) / span));
+      const i = Math.max(0, Math.min(l.length - 1, Math.round(f * (l.length - 1))));
+      let j = 0; while (j < raw.length - 2 && raw[j + 1][0] < x) ++j;
+      const a = raw[j], b = raw[j + 1], g = b[0] > a[0] ? Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))) : 0;
+      return drum ? [l[i][0] - x, r.roll ? l[i][1] - a[1] - (b[1] - a[1]) * g : 0] : [l[i][0] - x, l[i][1] - a[1] - (b[1] - a[1]) * g];
+    };
   });
 }
+const anyDrawn = s => K.drawn(s).some(t => K.of(s.tracks[t]).strokes.length);
+const anyVisibleDrawn = s => K.drawn(s).filter(t => !K.of(s.tracks[t]).hide && K.of(s.tracks[t]).strokes.length);
+const rubError = (c, a) => {
+  const okPath = a.path?.length > 0 && a.path.every(p => p?.length === 2 && p.every(Number.isFinite)) && a.wide > 0 && a.high > 0;
+  if (a.all) return !anyVisibleDrawn(c.s).length ? msg('chalk-none') : okPath ? '' : msg('chalk-bad');
+  return some(c, a) || (okPath ? '' : msg('chalk-bad'));
+};
+const removeError = (c, a) => {
+  if (a.all) return anyDrawn(c.s) ? '' : msg('chalk-none');
+  if (a.from != null && a.to != null) return some(c, a) || (Number.isFinite(a.from) && Number.isFinite(a.to) && a.to > a.from ? '' : msg('chalk-bad'));
+  if (a.pad != null) return some(c, a) || (c.s.tracks[tOf(c, a)].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 ? '' : msg('chalk-bad'));
+  return picked(c, a);
+};
+const pasteError = (c, a) => {
+  const on = onTrack(c, a); if (on) return on;
+  const w = K.wrong(a.strokes); if (!a.strokes?.length || w === 'bad') return msg('chalk-bad');
+  if (w === 'full') return msg('chalk-full', { marks: K.MOST, points: K.POINTS });
+  const b = K.box(a.strokes), by = a.at != null ? a.at - b.x0 / K.FINE : 0;
+  const moved = K.change(a.strokes, { by, up: a.up || 0 });
+  return tooMany(strokesOf(c, a).concat(moved));
+};
 
 C.defs('chalk', [
   { id: 'chalk.new', args: { kind: 'str', name: 'str?', lock: 'str?' }, writes: ['tracks', 'scenes.*.pats'], icon,
@@ -61,21 +91,50 @@ C.defs('chalk', [
       let as = a.name || name(a.kind); for (let n = 2; names.has(as); ++n) as = (a.name || name(a.kind)) + ' ' + n;
       const sound = q.kit ? { kit: rec.kit.map((x, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(x)))) } : { patch: L.patchFrom(rec) };
       const to = q.to && (a.lock ? A.lock.made(c.s, a.lock) : { to: q.to });
-      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], sum: 0 }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 60 : 30 } })
+      return E.addTrack(c.s, { name: as.slice(0, 24), mode: q.mode, follow: 'OFF', ...sound, chalk: { how: q.how, hide: 0, strokes: [], put: [], sum: 0 }, lock: { to: 'semi', ...to, pull: q.pull ?? 100, grid: 1, time: q.mode === 3 ? 100 : 30 } })
         .map(x => (x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x)); // (it plays nowhere until it is saved to the grid)
     } },
   { id: 'chalk.draw', args: { strokes: 'list', t: 'int?' }, writes: ['tracks.*.chalk'], icon,
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
     gen: (c, r) => ({ strokes: [tick(r)] }),
     run(c, a) { const t = tOf(c, a), ink = inkOf(c.s.tracks[t]); return [set(t, { ...ink, strokes: ink.strokes.concat(a.strokes) })]; } },
-  { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'erase', needs: needsInk,
+  { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', whole: 'bool?', all: 'bool?', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'erase', needs: needsInk,
     label: () => msg('chalk-rub'), tip: () => msg('chalk-rub-tip'),
-    when: (c, a) => !some(c, a) && a.path?.length > 0 && a.path.every(p => p?.length === 2 && p.every(Number.isFinite)) && a.wide > 0 && a.high > 0, whyNot: (c, a) => some(c, a) || msg('chalk-bad'),
+    when: (c, a) => !rubError(c, a), whyNot: rubError,
     gen: (c, r) => ({ path: [[r() * 32, 5000 + r() * 2000]], wide: 1, high: 200 }),
-    run(c, a) { const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), left = K.rub(ink.strokes, a.path, a.wide, a.high, seen(c.s, t)); return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : [set(t, { ...ink, strokes: left })]; } },
-  { id: 'chalk.remove', args: { list: 'list?', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'trash', needs: needsInk,
-    label: () => msg('chalk-remove'), tip: () => msg('chalk-remove-tip'), when: (c, a) => !picked(c, a), whyNot: picked, gen: () => ({}),
-    run(c, a) { const t = tOf(c, a), ink = inkOf(c.s.tracks[t]); return [set(t, { ...ink, strokes: a.list ? ink.strokes.filter((_, i) => !a.list.includes(i)) : [] })]; } },
+    run(c, a) {
+      const targets = a.all ? anyVisibleDrawn(c.s) : [tOf(c, a)], ops = [];
+      for (const t of targets) {
+        const ink = inkOf(c.s.tracks[t]), drum = c.s.tracks[t].mode === 3, readAll = K.all(c.s, t);
+        const left = K.rub(ink.strokes, a.path, a.wide, a.high, seen(c.s, t), { whole: !!a.whole, drum, all: readAll });
+        if (left.length !== ink.strokes.length || !left.every((q, i) => q === ink.strokes[i])) ops.push(set(t, { ...ink, strokes: left }));
+      }
+      return ops;
+    } },
+  { id: 'chalk.remove', args: { list: 'list?', from: 'num?', to: 'num?', pad: 'int?', all: 'bool?', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'trash', needs: needsInk,
+    label: () => msg('chalk-remove'), tip: () => msg('chalk-remove-tip'), when: (c, a) => !removeError(c, a), whyNot: removeError, gen: () => ({}),
+    run(c, a) {
+      if (a.all) return K.drawn(c.s).filter(t => K.of(c.s.tracks[t]).strokes.length).map(t => set(t, { ...inkOf(c.s.tracks[t]), strokes: [] }));
+      const t = tOf(c, a), tr = c.s.tracks[t], ink = inkOf(tr);
+      if (a.from != null && a.to != null) {
+        const left = K.clearRange(ink.strokes, a.from, a.to, tr.mode === 3, K.all(c.s, t));
+        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : [set(t, { ...ink, strokes: left })];
+      }
+      if (a.pad != null) {
+        const left = K.clearPad(ink.strokes, a.pad, K.all(c.s, t));
+        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : [set(t, { ...ink, strokes: left })];
+      }
+      return [set(t, { ...ink, strokes: a.list ? ink.strokes.filter((_, i) => !a.list.includes(i)) : [] })];
+    } },
+  { id: 'chalk.paste', args: { strokes: 'list', at: 'num?', up: 'num?', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'copy', needs: needsInk,
+    label: () => msg('chalk-paste'), tip: () => msg('chalk-paste-tip'),
+    when: (c, a) => !pasteError(c, a), whyNot: pasteError,
+    gen: (c, r) => ({ strokes: [tick(r)], at: Math.floor(r() * 32) }),
+    run(c, a) {
+      const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), b = K.box(a.strokes), by = a.at != null ? a.at - b.x0 / K.FINE : 0;
+      const made = K.change(a.strokes, { by, up: a.up || 0 });
+      return [set(t, { ...ink, strokes: ink.strokes.concat(made) })];
+    } },
   { id: 'chalk.change', args: { list: 'list?', by: 'num?', up: 'num?', wide: 'num?', flip: 'bool?', back: 'bool?', copy: 'bool?', t: 'int?' }, writes: ['tracks.*.chalk'], icon: 'hand', needs: needsInk,
     label: (c, a) => msg(a.copy ? 'chalk-copy' : 'chalk-change'), tip: () => msg('chalk-change-tip'),
     when: (c, a) => !picked(c, a) && (a.wide == null || (a.wide > 0 && a.wide <= 64)) && !(a.copy && tooMany(strokesOf(c, a).concat(a.list ? a.list.map(i => strokesOf(c, a)[i]) : strokesOf(c, a)))),
@@ -108,5 +167,5 @@ C.defs('chalk', [
     } },
 ]);
 
-Object.assign(A, { chalk: { BOX: Object.keys(BOX), name, howOf, inkOf, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
+Object.assign(A, { chalk: { BOX: Object.keys(BOX), name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
 })();

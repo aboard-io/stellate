@@ -1122,6 +1122,7 @@ void Engine::stutter(bool on, int len, float mix) {
 void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
+        rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
         if (rt.piano) rt.piano->reset();

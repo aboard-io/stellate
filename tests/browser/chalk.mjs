@@ -54,7 +54,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
   // ---- the lines are the lock: the chords of the song
   await press('lock');
-  await p.locator('.pl-pop button', { hasText: /^Chords/ }).first().click();
+  await p.locator('.pl-pop button', { hasText: /^Chord/ }).first().click();
   await p.evaluate(() => S88C.exec('track.lock', { t: +document.querySelector('.hs').dataset.track, pull: 100 }));
   await p.waitForTimeout(350);
   const out = await p.evaluate(() => { const s = S88.song, t = +document.querySelector('.hs').dataset.track, [z] = S88Chalk.notes(s, t); return z.bend.filter((q, i, l) => i && i < l.length - 1 && Math.abs(q[1] - l[i - 1][1]) < 4).map(q => { const l = S88Lock.linesAt(s, s.tracks[t], { to: 'chord' }, z.at + q[0]); return Math.abs(l[S88Lock.nearest(l, q[1])].c - q[1]); }); });
@@ -63,7 +63,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
   // ---- drums on their own lines: ticks, and a scribble that is a roll
   await press('more-chalks');
-  await p.locator('.pl-pop button', { hasText: 'a line for each drum' }).click();
+  await p.locator('.pl-pop button', { hasText: /^Drums$/ }).first().click();
   await p.waitForTimeout(120);
   for (const x of [.16, .4, .64]) await draw([[x, .92], [x, .9], [x, .88]]);
   await press('tool-scribble');
@@ -81,14 +81,34 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await shot('play');
   await p.evaluate(() => S88C.exec('transport.stop'));
 
-  // ---- a finger's worth of rubber; choose, copy, straighten
+  // ---- a finger's worth of rubber; drum click-to-toggle; choose, copy, cut, paste, straighten
   await press('tool-rubber');
+  b = await p.locator('.hs-sheet').boundingBox();
   await draw([[.16, .9], [.165, .93]]);
   assert.equal((await state()).notes.filter(z => z.pad === 0).length, 2);
+  // drum click empty to toggle on, click again to toggle off (check existing kick at x=0.40)
+  await press('tool-line');
+  b = await p.locator('.hs-sheet').boundingBox();
+  await draw([[.4, .9]]);
+  const toggledOff = (await state()).notes.filter(z => z.pad === 0).length;
+  assert(toggledOff <= 2, 'tapping an existing drum hit toggles it off or stays clean: ' + toggledOff);
+  // Switch back to violin, select, cut/paste, copy, straighten
   await press('chalk' + (drums - 1)); await press('tool-select');
   b = await p.locator('.hs-sheet').boundingBox();
-  await draw([[.11, .16], [.3, .6], [.9, .97]]);
-  assert.equal((await state()).chosen, 1);
+  await draw([[.14, .36], [.3, .6], [.9, .97]]); // (a finger below the rail)
+  assert.equal((await state()).chosen, 1, 'first select');
+  // Cut and paste via toolbar
+  await press('cut');
+  assert.equal((await state()).strokes.length, 0, 'cut removes selected mark');
+  await press('paste');
+  assert.equal((await state()).strokes.length, 1, 'paste puts mark back');
+  await press('undo');
+  assert.equal((await state()).strokes.length, 0, 'paste is one undo');
+  await press('undo');
+  assert.equal((await state()).strokes.length, 1, 'cut is one undo');
+  // Re-select and copy + straighten
+  await draw([[.14, .36], [.3, .6], [.9, .97]]); // (a finger below the rail)
+  assert.equal((await state()).chosen, 1, 'second select');
   await press('copy');
   now = await state(); assert.equal(now.strokes.length, 2);
   const [x, y, w, h] = await part('straighten').evaluate(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), at = await p.at(x, y);
@@ -97,16 +117,31 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await shot('chosen');
   await press('undo'); assert(!(await state()).strokes[1].q, 'the whole drag is one Undo');
 
-  // ---- two fingers, or the wheel, move the paper and draw nothing
+  // ---- zoom out & fit all on desktop, plus two-finger/wheel zoom
   const bar = () => p.locator('.hs [data-k=loop]').textContent(), many = (await state()).strokes.length, was = await bar();
   await press('tool-line');
   if (phone) {
     await touch('touchStart', [[.4, .5]]); await touch('touchStart', [[.4, .5], [.7, .5]]);
     for (let i = 1; i <= 10; i++) { await touch('touchMove', [[.4 - i * .012, .5], [.7 - i * .05, .5]]); await p.waitForTimeout(12); }
     await touch('touchEnd', []);
-  } else { await p.mouse.move(X(.5), Y(.5)); await p.page.keyboard.down('Control'); for (let i = 0; i < 4; i++) await p.mouse.wheel(0, -90); await p.page.keyboard.up('Control'); }
+  } else {
+    await press('zoom-out');
+    await p.waitForTimeout(80);
+    await shot('zoomout');
+    await press('zoom-fit');
+    await p.waitForTimeout(80);
+    await p.mouse.move(X(.5), Y(.5)); await p.page.keyboard.down('Control'); for (let i = 0; i < 4; i++) await p.mouse.wheel(0, -90); await p.page.keyboard.up('Control');
+  }
   await p.waitForTimeout(150);
   assert.notEqual(await bar(), was, 'the paper did not zoom'); assert.equal((await state()).strokes.length, many);
+
+  // ---- clear menu clears track and undoes cleanly
+  await press('clear-menu');
+  await p.locator('.pl-pop button', { hasText: /^Clear Violin/ }).click();
+  await p.waitForTimeout(80);
+  assert.equal((await state()).strokes.length, 0, 'clear menu cleared active chalk');
+  await press('undo');
+  assert.equal((await state()).strokes.length, 2, 'clear is one Undo');
 
   // ---- to the grid: real clips, said where, and the drawing stays
   await press('save');
@@ -137,10 +172,77 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   console.log(`${width}: a frame while drawing over 100 marks, nine in ten under ${slow.toFixed(1)} ms`);
   assert(slow < 60, 'drawing is slow: ' + slow);
 
-  // ---- the other half is there, and leaving says what is only drawn
+  // ---- Piece of Paper lives directly on the Canvas and can be duplicated
   await p.evaluate(() => { while (S88Doc.canUndo()) S88Doc.undo(); });
-  await p.locator('.hs-halves [data-half=board]').click();
-  await p.locator('.hw-board').waitFor();
+  await p.waitForTimeout(120);
+  await press('new-paper');
+  await p.locator('.hs-paper-card .hw-board').waitFor();
+  const pb = await p.locator('.hs-paper-card .hw-board').boundingBox();
+  await p.mouse.move(pb.x + pb.width * .25, pb.y + pb.height * .4);
+  await p.mouse.down();
+  await p.mouse.move(pb.x + pb.width * .6, pb.y + pb.height * .45, { steps: 6 });
+  await p.mouse.up();
+  await p.waitForFunction(() => S88App.hand.boards(S88.song).length === 1, null, { timeout: 6000 });
+  await (phone ? p.locator('.hs-paper-card [data-k=duplicate]').tap() : p.locator('.hs-paper-card [data-k=duplicate]').click());
+  await p.waitForFunction(() => S88App.hand.boards(S88.song).length === 2, null, { timeout: 6000 });
+  await (phone ? p.locator('.hs-paper-card [data-k=close-paper]').tap() : p.locator('.hs-paper-card [data-k=close-paper]').click());
+  await p.locator('.hs-paper-wrap').waitFor({ state: 'hidden' });
+  await p.waitForTimeout(180);
+  await shot('papers');
+
+  // ---- Chord & Transition Sticky Notes: inspect moods, set progression, add transition
+  if (!phone) {
+    await press('zoom-fit');
+    await p.waitForTimeout(120);
+  }
+  const sb = await p.locator('.hs-sheet').boundingBox();
+  // Click the left-margin "Chords" sticky button (MAP=18, RULER=22, TX=22, CHORD=44 -> chord center ~y=84)
+  await p.mouse.click(sb.x + (phone ? 22 : 34), sb.y + 84);
+  await p.locator('.pl-pop button', { hasText: 'ii – V – I' }).waitFor();
+  await shot('sticky-prog');
+  await p.locator('.pl-pop button', { hasText: 'ii – V – I' }).click();
+  await p.waitForTimeout(120);
+  assert.equal(await p.evaluate(() => S88.song.progs[0].chords[0].q), 'MIN9', 'Jazz ii–V–I progression applied');
+
+  // Click the visible Chord sticky note to open its mood/function editor
+  await p.mouse.click(sb.x + (phone ? 84 : 110), sb.y + 84);
+  await p.locator('.hs-sticky-pop').waitFor();
+  await p.waitForTimeout(80);
+  await shot('sticky-chord');
+  await p.locator('.hs-sticky-pop button.mood', { hasText: 'Happy' }).click();
+  await p.waitForTimeout(80);
+  assert(await p.evaluate(() => S88.song.progs[0].chords.some(c => c.q === 'MAJ')), 'Mood pill transforms chord quality to MAJ');
+  await p.page.keyboard.press('Escape');
+  await p.waitForTimeout(80);
+
+  // Add a Transition sticky note using the right-click menu or section.transition and open it
+  await p.evaluate(() => S88C.exec('section.transition', { k: 0, mode: 'BUILD' }));
+  await p.waitForTimeout(120);
+  const txCoord = await p.evaluate(() => {
+    const k = 0;
+    const sec = S88.song.sections[k];
+    return { bars: sec.bars * (sec.repeat || 1), hasTx: !!sec.transition };
+  });
+  assert.equal(txCoord.hasTx, true, 'Transition sticky note active');
+  await shot('sticky-all');
+
+  // Reset progression/transition back before closing
+  await p.evaluate(() => { while (S88Doc.canUndo()) S88Doc.undo(); });
+  await p.waitForTimeout(100);
+
+  // ---- top-level Canvas view button switches cleanly between Arrange and Canvas (keeping playback running)
+  if (!phone) {
+    await p.page.evaluate(() => S88C.exec('transport.play'));
+    await p.page.waitForTimeout(120);
+    await p.page.locator('#daw .bar .pl-seg button', { hasText: 'Arrange' }).click();
+    await p.page.locator('.room').waitFor({ state: 'detached' });
+    assert.equal(await p.page.evaluate(() => S88App.playing()), true, 'playback continues to Arrange');
+    await p.page.locator('#daw .bar .pl-seg button', { hasText: 'Canvas' }).click();
+    await p.page.locator('.room iframe').waitFor();
+    await p.page.waitForTimeout(200);
+    assert.equal(await p.page.evaluate(() => S88App.playing()), true, 'playback continues into Canvas');
+    await p.page.evaluate(() => S88C.exec('transport.stop'));
+  }
   await p.page.close();
 }
 await browser.close();

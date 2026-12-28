@@ -156,7 +156,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 
 // Where the browser keeps too little sound ready the engine runs in a Worker, ahead of it (ui/sound-ahead.js): as far ahead as the
 // Buffer setting says while a song only plays, and close by while a hand plays, something is recorded or a clock is followed.
-const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
+const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
 const ENGINE = ['s88engine.js?v=1147', 'clockin.js?2', 'status.js?1', 'worklet.js?25'];

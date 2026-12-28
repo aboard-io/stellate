@@ -189,6 +189,7 @@ const EXAMPLES = {
   },
 };
 const PRESETS = {
+  paper: { example: 'shaker', set: { tool: 1, board: 1, angle: 38, taps: 30, ruler: 40, beats: 4, level: -2 } },
   chalk: { example: 'word', set: {} },
   shaker: { example: 'shaker', set: { tool: 1, board: 1, taps: 22, ruler: 60, beats: 4, level: -3 } },
   tops: { example: 'tops', set: { tool: 1, board: 1, taps: 45, ruler: 100, beats: 4, size: .7 } },
@@ -221,21 +222,34 @@ function noRoom(c, a, fresh) {
   if (at.t < 0) return full(s) ? msg('hand-no-tracks') : '';
   return '';
 }
-const programOf = (strokes, beats) => ({ ...O.clone(PROGRAM), tables: [table(strokes, beats)], hand: { strokes } });
+const handMeta = (strokes, meta) => ({
+  strokes,
+  ...(meta?.at != null ? { at: meta.at } : {}),
+  ...(meta?.y != null ? { y: meta.y } : {}),
+});
+const programOf = (strokes, beats, meta) => ({ ...O.clone(PROGRAM), tables: [table(strokes, beats)], hand: handMeta(strokes, meta) });
 const withSettings = (p, set) => KEYS.map((k, i) => set[k] == null ? p?.[i] ?? PROGRAM.defaults[i] : Math.round(knobOf(k, set[k]) * 1000) / 1000);
+const nextName = (s, base = 'BOARD') => {
+  const stem = String(base || 'BOARD').replace(/\s+\d+$/, '').trim() || 'BOARD';
+  const names = s.tracks.map(tr => tr.name);
+  let k = 1;
+  while (names.includes(stem + (k > 1 ? ' ' + k : ''))) k++;
+  return (stem + (k > 1 ? ' ' + k : '')).slice(0, 24);
+};
 
-/** the ops that leave a board as NEXT says: { strokes, set }. A board that is not there yet is put up first; one that two
+/** the ops that leave a board as NEXT says: { strokes, set, name, meta }. A board that is not there yet is put up first; one that two
  *  tracks share becomes this track's own before it is written on. An empty board is off, and costs nothing */
 function put(s, was, next) {
   const strokes = next.strokes ?? was.strokes, p = withSettings(was.x?.p, next.set || {});
   const beats = valueOf('beats', p[at('beats')]), ops = [];
-  const wrote = strokes !== was.strokes || beats !== was.set.beats || !was.prog;
+  const meta = { at: next.meta?.at ?? was.prog?.hand?.at, y: next.meta?.y ?? was.prog?.hand?.y };
+  const wrote = strokes !== was.strokes || beats !== was.set.beats || !was.prog || next.meta != null;
   const shared = was.prog && s.tracks.some((tr, t) => A.inserts(tr).some((x, k) =>
     x.type === 'USER' && x.prog === was.x.prog && !(t === was.t && k === was.slot)));
   let prog = was.x?.prog;
   if (wrote) {
     if (!was.prog || shared) prog = progs(s).length;
-    const value = programOf(strokes, beats);
+    const value = programOf(strokes, beats, meta);
     ops.push(prog < progs(s).length ? O.set(['micro', prog], value)
       : s.micro ? O.insert(['micro'], prog, value) : O.set(['micro'], [value]));
   }
@@ -249,12 +263,28 @@ function put(s, was, next) {
     }));
   }
   // its own track, that plays nothing but the board
-  const names = s.tracks.map(tr => tr.name), free = k => !names.includes('BOARD' + (k > 1 ? ' ' + k : ''));
-  let k = 1;
-  while (!free(k)) k++;
-  const add = E.addTrack(s, { name: 'BOARD' + (k > 1 ? ' ' + k : ''), mode: 1, level: 90 });
+  const add = E.addTrack(s, { name: nextName(s, next.name || 'BOARD'), mode: 1, level: 90 });
   /** @type {any} */ (add[0]).items[0].inserts = [x];
   return ops.concat(add);
+}
+/** erase any stroke coming within RADIUS (in board units 0..1000/1600) of any segment in PATH */
+function rubBoard(strokes, path, radius = 44) {
+  const r2 = radius * radius;
+  const nearPt = (x, y) => path.some(([a, b], i) => {
+    const [c, d] = path[i + 1] || [a, b], ux = c - a, uy = d - b, uu = ux * ux + uy * uy;
+    const f = uu ? clamp(((x - a) * ux + (y - b) * uy) / uu, 0, 1) : 0;
+    return (x - a - f * ux) ** 2 + (y - b - f * uy) ** 2 <= r2;
+  });
+  return strokes.filter(q => {
+    for (let i = 0; i < q.length; i += 4) {
+      if (nearPt(q[i], q[i + 1])) return false;
+      if (i + 4 < q.length) {
+        const mx = (q[i] + q[i + 4]) / 2, my = (q[i + 1] + q[i + 5]) / 2;
+        if (nearPt(mx, my)) return false;
+      }
+    }
+    return true;
+  });
 }
 
 // ---------------------------------------------------------------- what may be asked
@@ -361,7 +391,7 @@ const scrawl = r => {
   return [line([x, y], [x + 200, y + 60], 0, 300, 60)];
 };
 C.defs('hand', [
-  { id: 'hand.use', args: { preset: 'str?', t: 'int?', fresh: 'bool?' }, writes: boardWrites, icon,
+  { id: 'hand.use', args: { preset: 'str?', t: 'int?', fresh: 'bool?', name: 'str?' }, writes: boardWrites, icon,
     label: () => msg('hand-use'), tip: () => msg('hand-use-tip'),
     when: (c, a) => (a.preset == null || Object.hasOwn(PRESETS, a.preset)) && !noRoom(c, a, a.fresh),
     whyNot: (c, a) => a.preset != null && !Object.hasOwn(PRESETS, a.preset)
@@ -369,14 +399,14 @@ C.defs('hand', [
     gen: (c, r) => ({ preset: Object.keys(PRESETS)[Math.floor(r() * 5)] }),
     run(c, a) {
       const was = a.fresh ? board(c.s, -1) : find(c, a), preset = PRESETS[a.preset];
-      if (!preset) return was.slot >= 0 ? [] : put(c.s, was, {});
+      if (!preset) return was.slot >= 0 ? [] : put(c.s, was, { name: a.name });
       // (what somebody wrote stays, in the new sound. An empty board gets the example)
       const strokes = was.strokes.length ? was.strokes : EXAMPLES[preset.example]();
       const start = Object.fromEntries(SETTINGS.map(k => [k, valueOf(k, PROGRAM.defaults[at(k)])]));
       const beats = was.strokes.length ? was.set.beats : preset.set.beats ?? beatsFor(strokes, c.s.bpm);
-      return put(c.s, was, { strokes, set: { ...start, ...preset.set, beats } });
+      return put(c.s, was, { strokes, set: { ...start, ...preset.set, beats }, name: a.name });
     } },
-  { id: 'hand.write', args: { strokes: 'list', beats: 'int?', fresh: 'bool?', t: 'int?' }, writes: boardWrites, icon,
+  { id: 'hand.write', args: { strokes: 'list', beats: 'int?', fresh: 'bool?', t: 'int?', name: 'str?' }, writes: boardWrites, icon,
     label: () => msg('hand-write'), tip: () => msg('hand-write-tip'),
     when: (c, a) => !writeError(c, a) && (a.beats == null || (a.beats >= 1 && a.beats <= 32)),
     whyNot: (c, a) => writeError(c, a) || msg('hand-bad-value', { low: 1, high: 32 }),
@@ -387,7 +417,7 @@ C.defs('hand', [
       const end = old.length ? endOf(old[old.length - 1]) : 0, first = a.strokes[0][3];
       const move = old.length ? (first >= end ? 0 : end - first + 300) : -first;
       const strokes = old.concat(a.strokes.map(q => q.map((v, i) => i % 4 === 3 ? v + move : v)));
-      return put(c.s, was, { strokes, set: { beats: a.beats ?? beatsFor(strokes, c.s.bpm) } });
+      return put(c.s, was, { strokes, set: { beats: a.beats ?? beatsFor(strokes, c.s.bpm) }, name: a.name });
     } },
   { id: 'hand.set', args: { key: 'str', value: 'num', t: 'int?' }, writes: boardWrites, icon,
     needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'chalk' }],
@@ -395,6 +425,46 @@ C.defs('hand', [
     when: (c, a) => !setError(c, a), whyNot: setError,
     gen: (c, r) => ({ key: 'angle', value: Math.floor(r() * 91) }),
     run: (c, a) => put(c.s, find(c, a), { set: { [a.key]: a.value } }) },
+  { id: 'hand.rub', args: { path: 'list', radius: 'num?', t: 'int?' }, writes: boardWrites, icon: 'erase',
+    needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'chalk' }],
+    label: () => msg('hand-rub'), tip: () => msg('hand-rub-tip'),
+    when: (c, a) => !written(c, a) && Array.isArray(a.path) && a.path.length > 0 && a.path.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)),
+    whyNot: (c, a) => written(c, a) || msg('hand-bad-strokes'),
+    gen: () => ({ path: [[200, 400]], radius: 44 }),
+    run(c, a) {
+      const was = find(c, a), left = rubBoard(was.strokes, a.path, a.radius ?? 44);
+      if (left.length === was.strokes.length) return [];
+      return put(c.s, was, { strokes: left });
+    } },
+  { id: 'hand.duplicate', args: { t: 'int?', at: 'num?', y: 'num?', name: 'str?' }, writes: boardWrites, icon: 'copy',
+    needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'paper' }],
+    label: () => msg('hand-duplicate'), tip: () => msg('hand-duplicate-tip'),
+    when: c => c.s.tracks.length < A.maxTracks() && progs(c.s).length < 64 && boards(c.s).length > 0,
+    whyNot: c => !boards(c.s).length ? msg('hand-missing') : full(c.s) ? msg('hand-no-tracks') : progs(c.s).length >= 64 ? msg('hand-no-design') : '',
+    gen: () => ({}),
+    run(c, a) {
+      const was = find(c, a);
+      if (was.slot < 0) return [];
+      const srcTrack = c.s.tracks[was.t], strokes = O.clone(was.strokes), p = O.clone(was.x.p), prog = progs(c.s).length;
+      const idx = boards(c.s).indexOf(was.t), oldAt = was.prog?.hand?.at ?? (idx * 16), oldY = was.prog?.hand?.y ?? .18;
+      const meta = { at: a.at ?? (oldAt + was.set.beats * 4), y: a.y ?? Math.min(.72, oldY + .12) };
+      const value = programOf(strokes, was.set.beats, meta);
+      const ops = [c.s.micro ? O.insert(['micro'], prog, value) : O.set(['micro'], [value])];
+      const x = { ...O.clone(was.x), prog, p, mix: was.x.mix ?? 100, on: strokes.length ? (was.x.on ?? 1) : 0 };
+      const add = E.addTrack(c.s, { name: nextName(c.s, a.name || srcTrack.name), mode: 1, level: srcTrack.level ?? 90 });
+      /** @type {any} */ (add[0]).items[0].inserts = [x];
+      return ops.concat(add);
+    } },
+  { id: 'hand.place', args: { at: 'num', y: 'num', t: 'int?' }, writes: ['micro'], icon: 'hand',
+    needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'paper' }],
+    label: () => msg('hand-place'), tip: () => msg('hand-place-tip'),
+    when: (c, a) => find(c, a).slot >= 0 && Number.isFinite(a.at) && a.at >= 0 && Number.isFinite(a.y) && a.y >= 0 && a.y <= 1,
+    whyNot: (c, a) => find(c, a).slot < 0 ? msg('hand-missing') : msg('hand-bad-value', { low: 0, high: 1 }),
+    gen: (c, r) => ({ at: Math.floor(r() * 32), y: Math.round(r() * 70) / 100 }),
+    run(c, a) {
+      const was = find(c, a);
+      return put(c.s, was, { meta: { at: Math.round(a.at * 4) / 4, y: Math.round(clamp(a.y, .02, .85) * 1000) / 1000 } });
+    } },
   { id: 'hand.wipe', args: { t: 'int?' }, writes: boardWrites, icon: 'trash',
     needs: c => boards(c.s).length ? null : ['hand.use', { preset: 'chalk' }],
     label: () => msg('hand-wipe'), tip: () => msg('hand-wipe-tip'),
@@ -428,5 +498,5 @@ C.defs('hand', [
 ]);
 
 Object.assign(A, { hand: { WIDE, HIGH, CM, PAUSE, KEYS, LIVE, SETTINGS, PRESETS: Object.keys(PRESETS), controls, table, timeline,
-  marks, handAt, sample, speed, beatsFor, board, boards, find, settings, knobOf, valueOf, at, notes, target, padOf, curve } });
+  marks, handAt, sample, speed, beatsFor, board, boards, find, settings, knobOf, valueOf, at, notes, target, padOf, curve, rubBoard } });
 })();

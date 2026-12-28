@@ -206,5 +206,260 @@ function crayon(g, color, scale = 1) {
   };
 }
 
-root.S88HandArt = { ground, pen, stick, canvas, colour, sheet, crayon };
+/** draw a miniature piece of paper on the canvas desk, with its ruled lines, corner fold, title tab, and scaled strokes */
+function paperCard(g, rect, { board = 1, strokes = [], title = 'Paper', meta = '', active = false, playing = false, turn = 0, dpr = 1, dark = true, color = '' } = {}) {
+  const { x, y, w, h } = rect;
+  if (w < 18 || h < 18) return null;
+  const headH = Math.min(22, Math.max(16, h * 0.22));
+  const fold = Math.min(12, Math.max(7, w * 0.08));
+  const bg = board === 0 ? '#283632' : board === 2 ? '#122634' : '#f4eee0';
+  const fg = board === 1 ? '#32353b' : '#f2efe4';
+  const edge = active ? (color || '#f4c65c') : board === 1 ? 'rgba(60,48,30,.28)' : 'rgba(255,255,255,.22)';
+
+  g.save();
+  // soft drop shadow
+  g.shadowColor = dark ? 'rgba(0,0,0,.45)' : 'rgba(40,30,15,.26)';
+  g.shadowBlur = active ? 14 : 9;
+  g.shadowOffsetX = 0;
+  g.shadowOffsetY = active ? 5 : 3;
+
+  // sheet polygon with subtle dog-ear corner
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x + w - fold, y);
+  g.lineTo(x + w, y + fold);
+  g.lineTo(x + w, y + h);
+  g.lineTo(x, y + h);
+  g.closePath();
+  g.fillStyle = bg;
+  g.fill();
+  g.shadowColor = 'transparent';
+
+  // clip interior for rulings and strokes
+  g.save();
+  g.clip();
+  // header strip
+  g.fillStyle = active ? (color || '#e2c574') : board === 1 ? 'rgba(130,110,75,.14)' : 'rgba(255,255,255,.09)';
+  g.fillRect(x, y, w, headH);
+  // subtle horizontal rules on cream paper
+  if (board === 1) {
+    g.strokeStyle = 'rgba(90,108,150,.18)';
+    g.lineWidth = 1;
+    for (let ly = y + headH + 10; ly < y + h - 4; ly += 12) {
+      g.beginPath(); g.moveTo(x + 4, Math.round(ly) + .5); g.lineTo(x + w - 4, Math.round(ly) + .5); g.stroke();
+    }
+    if (w > 60) {
+      g.strokeStyle = 'rgba(196,72,60,.28)';
+      g.beginPath(); g.moveTo(x + Math.max(12, w * .12), y + headH); g.lineTo(x + Math.max(12, w * .12), y + h); g.stroke();
+    }
+  } else if (board === 2) {
+    g.fillStyle = 'rgba(190,225,240,.08)';
+    g.beginPath();
+    g.moveTo(x + w * .18, y); g.lineTo(x + w * .38, y); g.lineTo(x + w * .14, y + h); g.lineTo(x - w * .06, y + h);
+    g.fill();
+  }
+  // miniature strokes scaled to sheet body
+  if (strokes.length && h > headH + 10) {
+    let maxY = 600;
+    for (const q of strokes) for (let i = 1; i < q.length; i += 4) if (q[i] > maxY) maxY = q[i];
+    const bodyH = h - headH - 8, bodyW = w - 12;
+    const k = Math.min(bodyW / 1000, bodyH / Math.max(400, maxY));
+    const ox = x + 6 + (bodyW - k * 1000) / 2, oy = y + headH + 4;
+    g.strokeStyle = board === 1 ? '#36383e' : board === 2 ? '#7df0d8' : '#f4f1e6';
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (const q of strokes) {
+      if (q.length < 8) continue;
+      g.lineWidth = Math.max(1.1, Math.min(2.4, k * 28));
+      g.beginPath();
+      for (let i = 0; i < q.length; i += 4) {
+        const px = ox + q[i] * k, py = oy + q[i + 1] * k;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.stroke();
+    }
+    // live playhead line inside the paper card
+    if (playing) {
+      const px = ox + clamp01(turn) * k * 1000;
+      g.strokeStyle = color || (board === 1 ? '#c2331b' : '#ffe082');
+      g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(px, y + headH); g.lineTo(px, y + h); g.stroke();
+    }
+  }
+  // corner fold triangle
+  g.fillStyle = board === 1 ? '#dfd6bf' : 'rgba(255,255,255,.16)';
+  g.beginPath();
+  g.moveTo(x + w - fold, y); g.lineTo(x + w - fold, y + fold); g.lineTo(x + w, y + fold);
+  g.closePath(); g.fill();
+  // title + meta
+  g.font = '700 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+  g.textBaseline = 'middle';
+  g.textAlign = 'left';
+  g.fillStyle = active ? '#24180c' : fg;
+  const dupR = w >= 88 ? { x: x + w - fold - 18, y: y + 2, w: 16, h: headH - 4 } : null;
+  const maxTitleW = Math.max(10, w - fold - (dupR ? 26 : 10));
+  g.fillText(title, x + 6, y + headH / 2 + .5, maxTitleW);
+  if (meta && w >= 120) {
+    g.font = '600 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.textAlign = 'right';
+    g.globalAlpha = .72;
+    g.fillText(meta, (dupR ? dupR.x - 4 : x + w - fold - 4), y + headH / 2 + .5);
+    g.globalAlpha = 1;
+  }
+  if (dupR) {
+    g.strokeStyle = active ? '#24180c' : fg;
+    g.lineWidth = 1.25;
+    g.globalAlpha = .8;
+    const dx = dupR.x + 3, dy = dupR.y + (dupR.h - 10) / 2;
+    g.strokeRect(dx + 3, dy, 7, 7);
+    g.beginPath(); g.moveTo(dx + 1, dy + 3); g.lineTo(dx + 1, dy + 9); g.lineTo(dx + 7, dy + 9); g.stroke();
+    g.globalAlpha = 1;
+  }
+  g.restore();
+
+  // border outline
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x + w - fold, y);
+  g.lineTo(x + w, y + fold);
+  g.lineTo(x + w, y + h);
+  g.lineTo(x, y + h);
+  g.closePath();
+  g.strokeStyle = edge;
+  g.lineWidth = active ? 2 : 1;
+  g.stroke();
+  g.restore();
+  return { headH, dup: w >= 88 ? { x: x + w - fold - 20, y: y, w: 20, h: headH } : null };
+}
+/** Draw a tactile pastel Chord Sticky Note with function mood badge, Roman numeral, and right-edge resize handle. */
+function chordSticky(g, rect, { name = '', roman = '', mood = '', bg = '#f7e594', edge = '#c9aa3b', ink = '#32290a', tilt = 0, active = false, dark = true } = {}) {
+  const { x, y, w, h } = rect;
+  if (w < 14 || h < 14) return;
+  const cx = x + w / 2, cy = y + h / 2;
+  const fold = Math.min(8, Math.max(4, w * 0.1));
+  g.save();
+  g.translate(cx, cy);
+  if (w >= 46) g.rotate(tilt * 0.65);
+  const lx = -w / 2, ly = -h / 2;
+
+  g.shadowColor = dark ? 'rgba(0,0,0,.42)' : 'rgba(40,30,15,.22)';
+  g.shadowBlur = active ? 8 : 4;
+  g.shadowOffsetY = active ? 3 : 2;
+  g.beginPath();
+  g.moveTo(lx, ly);
+  g.lineTo(lx + w, ly);
+  g.lineTo(lx + w, ly + h - fold);
+  g.lineTo(lx + w - fold, ly + h);
+  g.lineTo(lx, ly + h);
+  g.closePath();
+  g.fillStyle = bg;
+  g.fill();
+  g.shadowColor = 'transparent';
+
+  // faint adhesive top strip
+  g.fillStyle = 'rgba(0,0,0,.07)';
+  g.fillRect(lx, ly, w, Math.min(5, h * 0.16));
+
+  // dog-ear fold
+  g.fillStyle = 'rgba(0,0,0,.13)';
+  g.beginPath();
+  g.moveTo(lx + w - fold, ly + h);
+  g.lineTo(lx + w - fold, ly + h - fold);
+  g.lineTo(lx + w, ly + h - fold);
+  g.closePath();
+  g.fill();
+
+  // border
+  g.strokeStyle = active ? '#1c1e21' : edge;
+  g.lineWidth = active ? 2 : 1;
+  g.stroke();
+
+  // text: chord name + Roman numeral + mood
+  g.fillStyle = ink;
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  const pad = w >= 42 ? 6 : 3;
+  if (h >= 34 && w >= 48) {
+    g.font = '800 12.5px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.fillText(name, lx + pad, ly + h * 0.36, w - pad * 2 - (w >= 88 ? 32 : 0));
+    if (w >= 88 && roman) {
+      g.font = '600 10.5px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+      g.globalAlpha = 0.72;
+      g.textAlign = 'right';
+      g.fillText(roman, lx + w - pad, ly + h * 0.36, 36);
+      g.textAlign = 'left';
+      g.globalAlpha = 1;
+    }
+    g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.globalAlpha = 0.8;
+    const sub = (w < 88 && roman ? roman + ' · ' : '') + mood;
+    g.fillText(sub, lx + pad, ly + h * 0.73, w - pad * 2 - fold * 0.5);
+    g.globalAlpha = 1;
+  } else {
+    g.font = '800 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.fillText(name || roman, lx + pad, ly + h / 2 + 0.5, w - pad * 2);
+  }
+  // resize grip pill when hovered/active and wide enough
+  if (active && w >= 36) {
+    g.fillStyle = ink;
+    g.globalAlpha = 0.55;
+    g.beginPath(); g.roundRect(lx + w - 4, ly + h * 0.25, 3, h * 0.5, 1.5); g.fill();
+    g.globalAlpha = 1;
+  }
+  g.restore();
+}
+
+/** Draw a Transition Sticky Note with translucent masking tape across the top, pinned at a section boundary. */
+function txSticky(g, rect, { label = '', tag = '', len = '', bg = '#f9d68e', edge = '#be8424', ink = '#332104', empty = false, dark = true } = {}) {
+  const { x, y, w, h } = rect;
+  if (w < 14 || h < 12) return;
+  g.save();
+  if (empty) {
+    g.fillStyle = dark ? 'rgba(245,233,210,.11)' : 'rgba(58,52,84,.08)';
+    g.strokeStyle = dark ? 'rgba(245,233,210,.36)' : 'rgba(58,52,84,.3)';
+    g.lineWidth = 1;
+    g.setLineDash([3, 3]);
+    g.beginPath(); g.roundRect(x, y, w, h, 4); g.fill(); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = dark ? 'rgba(245,233,210,.82)' : 'rgba(58,52,84,.78)';
+    g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(w >= 34 ? '+ Tx' : '+', x + w / 2, y + h / 2 + 0.5);
+    g.restore();
+    return;
+  }
+  g.shadowColor = dark ? 'rgba(0,0,0,.45)' : 'rgba(40,30,15,.22)';
+  g.shadowBlur = 5;
+  g.shadowOffsetY = 2;
+  g.beginPath(); g.roundRect(x, y, w, h, 3);
+  g.fillStyle = bg; g.fill();
+  g.shadowColor = 'transparent';
+  g.strokeStyle = edge; g.lineWidth = 1.2; g.stroke();
+
+  // subtle piece of translucent masking tape across the top center
+  const tw = Math.min(26, w * 0.5);
+  g.fillStyle = 'rgba(255,252,240,.58)';
+  g.fillRect(x + (w - tw) / 2, y - 3, tw, 6);
+
+  g.fillStyle = ink;
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.font = '800 10.5px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+  const showLen = len && w >= 66;
+  const text = label.length > 1 && w >= 36 ? label : (tag || label);
+  g.fillText(text, x + 5, y + h / 2 + 0.5, Math.max(8, w - (showLen ? 28 : 10)));
+  if (showLen) {
+    g.font = '700 9.5px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+    g.globalAlpha = 0.72;
+    g.textAlign = 'right';
+    g.fillText(len, x + w - 4, y + h / 2 + 0.5);
+    g.globalAlpha = 1;
+  }
+  g.restore();
+}
+
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+root.S88HandArt = { ground, pen, stick, canvas, colour, sheet, crayon, paperCard, chordSticky, txSticky };
 })(window);
