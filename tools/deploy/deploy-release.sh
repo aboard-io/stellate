@@ -200,6 +200,13 @@ case "$N" in
   # ui/s88engine.{js,wasm}), the service worker given its file list and a
   # version that is a hash of every byte. It needs no isolation (the worklet
   # talks over postMessage, no SharedArrayBuffer); the vhost sends it anyway.
+  # The scripts are joined by the packages in the commit's lockfile. The tree
+  # that this runs from lends its own when it was installed from the same one.
+  if [ -d "$REPO/node_modules" ] && cmp -s "$REPO/package-lock.json" "$W/package-lock.json"; then
+    ln -s "$(cd "$REPO/node_modules" && pwd -P)" "$W/node_modules"
+  else
+    (cd "$W" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null)
+  fi
   S88_COMMIT="$SHA" node "$W/tools/build.mjs" web --out "$OUT" | sed 's/^/   /'
   rm -f "$OUT.json"
   rm -f "$OUT/.nojekyll"
