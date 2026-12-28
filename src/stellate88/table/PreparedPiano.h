@@ -332,8 +332,8 @@ public:
             grands += w.put[i].kind == w.me().kind;
             thrown += w.bodies->waiting(i) || w.bodies->flying(i);
         }
-        s.listen = grands > 1 ? 9 : thrown >= 3 ? 14 : 37;
-        s.compact = w.bodies->heavy() ? 2 : coveredFor ? 6 : 0;
+        s.listen = w.bodies->heavy() ? 2 : coveredFor ? 6 :
+                   grands > 1 ? 9 : thrown >= 3 ? 14 : 37;
         lids(w);
         b.wet *= 1 - w.dt / 20;
         World::settle(b.wet);
@@ -438,7 +438,7 @@ public:
             if (on) { for (int i = from; i < to; ++i) { const PianoLine& q = PIANO_SCALE[i]; const float a = (x - q.x0) / (q.x1 - q.x0); many += a > 0.02f && a < 0.98f && std::fabs(q.y0 + (q.y1 - q.y0) * a - y) < wide * 0.5f; } each = std::min(grams / float(std::max(1, many)), 150.f); }
             // A frame bearing on the strings through a pile spreads
             // the force. Sample that patch across its width.
-            const int stride = s.compact && on ? std::max(1, (many + 5) / 6) : 1;
+            const int stride = s.compact() && on ? std::max(1, (many + 5) / 6) : 1;
             int over = 0;
             for (int i = from; i < to && n < 22; ++i) { // (each string that it covers takes its share)
                 const PianoLine& q = PIANO_SCALE[i];
@@ -460,7 +460,7 @@ public:
     }
     // a blow that is still to sound: at its own sample, and not at the step's first
     struct Due { int at = -1; float push = 0, hard = 0; Place on; float grams = 0, speed = 0, sharp = 0, wide = 1, y = 0; uint32_t n = 0; uint32_t under[3] = {}; bool knows = false, dull = false; } due[12];
-    void lands(const Due& q) { blow.wood(q.push, q.dull ? 0.5f * q.hard : q.hard, PianoLife::shaky(b.life), q.n, q.dull ? 0.55f : 1.f, s.compact != 0); if (q.push > 0.05f) blow.room(0.5f); hit(q.on, q.grams, q.speed, q.sharp, q.wide, q.y, 0.86f, q.knows ? q.under : nullptr); }
+    void lands(const Due& q) { blow.wood(q.push, q.dull ? 0.5f * q.hard : q.hard, PianoLife::shaky(b.life), q.n, q.dull ? 0.55f : 1.f, s.compact()); if (q.push > 0.05f) blow.room(0.5f); hit(q.on, q.grams, q.speed, q.sharp, q.wide, q.y, 0.86f, q.knows ? q.under : nullptr); }
     void land(const Due& q) { for (Due& d : due) if (d.at < 0) { d = q; return; } lands(q); }
     // what falls on it: on its strings, or on whatever part is there
     bool meets(World& w, Loose& q) override {
@@ -504,12 +504,12 @@ public:
         if (w.unheard(when)) return true;
         // (what is heavy lies on what it hits, and its strings do not swing the more for it: PianoBlow.h has the rest of its weight)
         const float push = q.pushes() / 1.3f * 1e-5f;
-        if (q.from >= 0 && w.bodies->flying(q.from) && !s.compact)
+        if (q.from >= 0 && w.bodies->flying(q.from) && !s.compact())
             blow.settles(push, q.speed, q.n, when);
         // A broad load drives the bridge as well as the strings it covers.
         if (w.me().moving || (q.from >= 0 && w.bodies->flying(q.from)))
             blow.panel(push, q.n, when);
-        if (q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f && !s.compact) {
+        if (q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f && !s.compact()) {
             s.thump(std::min(5.f, 0.55f * push));
             if (at_.part == STRING && !surge) {
                 s.ruin.jolt(s, std::min(0.22f, push * 0.035f));
@@ -603,7 +603,7 @@ public:
             float air[STEP] = {};
             const Lid& to = LID[std::clamp(lid(w), 0, 3)];
             Lid way = fresh ? to : now;
-            if (s.compact || s.listen < 37) {
+            if (s.listen < 37) {
                 const auto a = w.heard(w.me().place({ 0, 0, 90 }), GIVES);
                 std::copy_n(a.begin(), n, air);
             } else for (const Vec& p : EARS) {
