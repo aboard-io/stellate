@@ -31,3 +31,4 @@ track.remove track=0
 track.select track=1
 pattern.length value=32
 note.add notes=[[0, "D3", 3, 100], [4, "A3", 2, 92], [16, "F3", 3, 98], [20, "E3", 2, 88]]
+room.level value=50

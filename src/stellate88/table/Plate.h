@@ -13,6 +13,12 @@ class Plate : public Thing {
     static constexpr int Y[NY]={1,2,3,4,5,6,8,12,18,25,33,42};
     using Bank = std::array<float,N>;
     Bank x{}, v{}, c{}, s{}, baseC{}, baseS{}, k2{}, omega{}, airA{}, airB{};
+    Bank footprint{}, skew{}, scatter{};
+    // The compression of the felt head dies in a few ms. The suspension
+    // rocks much more slowly, changing the pull along the two axes.
+    float headX=0, headV=0, headC=0, headS=0;
+    float rock=0, speed=0, strain=0, flex=0;
+    float feltEnergy=0, compression=0, stored=0, flow=0, fine=0;
     struct Point {
         Bank weight{}, target{}, delta{};
         int moving=0;
@@ -20,7 +26,7 @@ class Plate : public Thing {
         void height(float h) {
             for (int j=0;j<NY;++j) row[j]=s88m::sin(PI*Y[j]*h);
         }
-        void slide(float u, int span=0) {
+        void slide(float u, int span=0, const Bank* patch=nullptr) {
             if (last==u) return;
             moving=last<0 ? 0 : span;
             last=u;
@@ -28,6 +34,7 @@ class Plate : public Thing {
                 const float a=s88m::sin(PI*X[i]*u);
                 for (int j=0;j<NY;++j) target[j*NX+i]=a*row[j];
             }
+            if (patch) for (int i=0;i<N;++i) target[i]*=(*patch)[i];
             if (!moving) weight=target;
             else for (int i=0;i<N;++i) delta[i]=(target[i]-weight[i])/moving;
         }
@@ -51,18 +58,91 @@ class Plate : public Thing {
         // sooner. Width is a diameter in cm, converted to an effective radius.
         constexpr float duration[]={.00068f,.00031f,.00011f,.000032f,.000011f};
         const float time=duration[std::clamp(head,0,4)], radius=width*.0025f;
+        float prior=0, strikeEnergy=0;
         for (int i=0;i<N;++i) {
             const float t=time*omega[i];
-            v[i]+=amount*contact.weight[i]/((1+t*t)*(1+k2[i]*radius*radius));
+            const float kick=amount*contact.weight[i]/((1+t*t)*(1+k2[i]*radius*radius));
+            prior+=x[i]*x[i]+v[i]*v[i];
+            strikeEnergy+=kick*kick;
+            v[i]+=kick;
         }
+        // Local indentation at impact. The broad head compresses against
+        // the sheet. It stiffens under a harder blow.
+        if (head==FELT) {
+            const float rad=2*PI*(240+110*amount)/sr;
+            const float release=s88m::exp(-245/sr);
+            headC=release*s88m::cos(rad);
+            headS=release*s88m::sin(rad);
+            // A moving sheet yields under the felt. Only the local
+            // compression makes a fresh thud. The whole push still rings.
+            compression=strikeEnergy/(strikeEnergy+8*prior+1e-12f);
+            headV+=.30f*amount*compression;
+            feltEnergy+=strikeEnergy;
+        } else flex+=amount*amount;
         strike=u; high=h; flash=1; live=true;
     }
+    // Impact bends the sheet locally. As this strain spreads, transfer
+    // a fraction of long-wave energy into shorter waves, preserving phase.
+    // The weights sum to one. A node takes none and the small floor avoids
+    // excessive gain in modes barely excited at the point of contact.
+    void spread(float energy, float dt) {
+        float rate=0, top=1;
+        if (flex>0) {
+            flex*=1-2.4f*dt;
+            const float bending=flex/(flex+.22f);
+            strain+=dt*(bending>strain ? 3.f : 1.f)*(bending-strain);
+            rate=strain;
+            if (strain<1e-6f && bending<1e-6f) strain=flex=0;
+        }
+        if (feltEnergy>0) {
+            // Average the strain energy of the long waves over 200 ms.
+            // Twice the mean potential energy estimates total motion.
+            // A later electrical drive cannot keep an old blow alive.
+            float bend=0;
+            for (int i=0;i<N;++i) if (scatter[i]==0) bend+=x[i]*x[i];
+            feltEnergy*=1-2.4f*dt;
+            stored+=dt*5*(2*std::min(bend,feltEnergy)-stored);
+            const float load=stored/(stored+2.6f);
+            // The small distributed contribution persists through a roll.
+            // Local strain couples more strongly on an isolated blow.
+            constexpr float distributed=.011f;
+            const float target=load*(distributed*load+(1-distributed)*compression*compression);
+            flow+=dt*(target>flow ? 8.f : 10.f)*(target-flow);
+            fine+=dt*5*(flow-fine);
+            const float soft=flow*std::min(1.f,stored/energy);
+            rate+=soft;
+            // A second stage feeds the finest waves later. Its product
+            // with the falling flow shortens their tail. Leave steel alone.
+            if (rate>0) top=1-soft/rate*(1-std::min(1.f,1.55f*fine));
+            if (feltEnergy<1e-8f && stored<1e-8f) feltEnergy=stored=flow=fine=0;
+        }
+        const float share=dt*1.2f*rate, keep=std::sqrt(1-share);
+        float given=0;
+        for (int i=0;i<N;++i) if (scatter[i]==0) {
+            given+=x[i]*x[i]+v[i]*v[i];
+            x[i]*=keep; v[i]*=keep;
+        }
+        given*=share;
+        const float floor=1e-7f+.00001f*energy;
+        for (int i=0;i<N;++i) if (scatter[i]>0) {
+            const float mix=std::clamp((omega[i]/(2*PI)-2700)/1800,0.f,1.f);
+            const float added=given*scatter[i]*(1-mix*(1-top));
+            const float gain=std::sqrt(1+added/(floor+x[i]*x[i]+v[i]*v[i]));
+            x[i]*=gain; v[i]*=gain;
+        }
+    }
     // Normalised phase space: x²+v² is modal energy. Stretch changes only
-    // rotation angle. The small extra angle is under .006 rad at 44.1 kHz.
+    // rotation angle. The small extra angle is under .007 rad at 44.1 kHz.
     void stretch(float energy, float dt) {
-        const float tension=2400*energy/(energy+12);
+        const float pull=energy/(energy+12);
+        speed+=dt*(23*(pull-rock)-.9f*speed);
+        rock+=dt*speed;
+        const float sway=360*std::clamp(rock-pull,-1.f,1.f);
+        const float tension=2400*pull;
+        if (flex>0 || feltEnergy>0) spread(energy,dt);
+        if (std::fabs(headX)+std::fabs(headV)<1e-12f) headX=headV=0;
         for (int i=0;i<N;++i) {
-            const float w=omega[i], delta=tension*k2[i]/7.85f;
+            const float w=omega[i], delta=(tension+sway*skew[i])*k2[i]/7.85f;
             const float a=delta/(sr*(std::sqrt(w*w+delta)+w));
             const float b=1-.5f*a*a;
             c[i]=baseC[i]*b-baseS[i]*a;
@@ -91,17 +171,27 @@ public:
         ear.height(.38f); ear.slide(.74f); airB=ear.weight;
         // 1 mm steel, simply supported approximation to the corner springs.
         // Support drag plus constant steel loss factor eta = .00044.
+        float total=0;
         constexpr float rigidity=200e9f*1e-9f/(12*(1-.3f*.3f));
         for (int i=0;i<N;++i) {
             const float a=PI*X[i%NX]/1.50f, b=PI*Y[i/NX]/.90f;
             const float k=k2[i]=a*a+b*b;
             const float w=omega[i]=std::sqrt((700+rigidity*k)*k/7.85f);
+            skew[i]=(a*a-b*b)/k;
+            // Average the force and back EMF over the same driver patch.
+            footprint[i]=1/(1+.0018f*k);
+            const float hz=w/(2*PI);
+            scatter[i]=hz<400 ? 0 : 1/(1+hz*hz/9e6f);
+            total+=scatter[i];
             const float loss=s88m::exp(-(1.15f+w*.00022f)/sr);
             c[i]=baseC[i]=loss*s88m::cos(w/sr);
             s[i]=baseS[i]=loss*s88m::sin(w/sr);
         }
+        for (float& weight:scatter) weight/=total;
     }
     void reset() override {
+        headX=headV=rock=speed=strain=flex=0;
+        feltEnergy=compression=stored=flow=fine=0;
         x.fill(0); v.fill(0); c=baseC; s=baseS;
         left.last=right.last=driver.last=-1;
         pending=0; live=false; peak=flash=0; strike=.5f; high=.46f;
@@ -135,12 +225,12 @@ public:
             b=w.heard(w.me().place({0,-36,48.2f}),.45f);
         }
         const bool connected=drive>0 && w.inputs[w.self];
-        const float coil=loop ? .011f : .028f*drive;
+        const float coil=loop ? .011f : .05f*drive;
         for (int j=0;j<n;++j) {
             live |= (connected && (in.l[0][j] || in.r[0][j])) || a[j] || b[j];
         }
         if (quiet()) return;
-        if (connected) driver.slide(w.dial(D::DRIVER)*.01f,w.span);
+        if (connected) driver.slide(w.dial(D::DRIVER)*.01f,w.span,&footprint);
         left.slide(w.dial(D::LEFT)*.01f,w.span); right.slide(w.dial(D::RIGHT)*.01f,w.span);
         const float felt=w.dial(D::DAMP)*.01f, decay=1-65*felt*felt/sr;
         // Passive ports, including pickup loading, whenever there is a return.
@@ -168,11 +258,15 @@ public:
                 if (connected) d+=vel*get(driver.weight,i);
             }
             const float L=sum(l), R=sum(r);
-            out.l[0][j]=PICKUP*L; out.r[0][j]=PICKUP*R;
+            const float contact=headX;
+            headX=headC*contact+headS*headV;
+            headV=headC*headV-headS*contact;
+            out.l[0][j]=PICKUP*L+contact;
+            out.r[0][j]=PICKUP*R+contact;
             const float input=in.l[0][j]+in.r[0][j];
             // Back EMF opposes motion at the coil. Average parallel leads
             // in a circuit, including repeated copies of the same pickup.
-            const float voltage=loop ? .3f*P/PICKUP*drive*input/w.inputs[w.self] : input;
+            const float voltage=loop ? .3f*P/PICKUP*drive*input/w.inputs[w.self] : 1.35f*input;
             const float push=scale*coil*(voltage-coil*sum(d));
             const float A=scale*B*(.45f*P/PICKUP*ears*a[j]-B*sum(f));
             const float C=scale*B*(.45f*P/PICKUP*ears*b[j]-B*sum(g));
