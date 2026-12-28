@@ -458,7 +458,7 @@ test('on castors at 16, 128 and 256 samples, over the seam and from a jump',asyn
   assert.deepEqual(pose(through).m,pose(jump).m);
 });
 
-test('a taut arm lands late and lightly, grazing the next white key with the same finger',async()=>{
+test('a distant chord lands late and hard, then the gap shrinks within a beat',async()=>{
   const line=[[0,52,1,90],[2,55,1,90],[4,64,1,90],[6,59,1,90]];
   const touches=async s=>{
     const e=await start(s,{notes:line});
@@ -477,8 +477,78 @@ test('a taut arm lands late and lightly, grazing the next white key with the sam
   const home=await touches(bench()), turned=await touches(offset(0,0,25));
   const far=await touches(offset(30,0,25));
   assert.deepEqual(turned.map(t=>t.k),home.map(t=>t.k));
-  assert.deepEqual(far.map(t=>t.k),[52,55,65,64,59]);
-  assert.equal(far[2].j,far[3].j);
-  assert(far[0].ms>turned[0].ms && turned[0].ms>home[0].ms);
-  assert(far[0].speed<turned[0].speed && turned[0].speed<home[0].speed);
+  assert.deepEqual(far.map(t=>t.k),home.map(t=>t.k));
+  const late=far.map((hit,i)=>hit.ms-home[i].ms);
+  assert(late[0]>130 && late[0]>late[1] && late[1]>late[2] && late[2]<30);
+  assert(far[0].speed>turned[0].speed*1.25);
+});
+
+test('the same hand learns an octave, correcting the near edge with the same finger',async()=>{
+  const line=[0,16].flatMap(at=>[[at,60,3],[at,72,3],[at+4,48,2],[at+4,70,2],[at+6,72,2]]);
+  const e=await start(offset(18,0,25),{notes:line});
+  const pass=()=>{
+    e.render(.42);
+    const {m}=pose(e);
+    const lean=((m[173]|m[174]<<8)<<16>>16)/16;
+    let was=[],hits=[];
+    for(let ms=-76;ms<=420;ms+=4) {
+      e.render(.004);
+      const {fingers}=pose(e);
+      fingers.forEach((k,j)=>{
+        if(k && k!==was[j]) hits.push({ms,k,j});
+      });
+      was=fingers;
+    }
+    e.render(1.08);
+    const grace=hits.find(h=>h.k===49),right=hits.find(h=>h.k===48);
+    assert(grace && right && grace.j===right.j);
+    assert(right.ms-grace.ms>=20 && right.ms-grace.ms<=50);
+    return {lean,late:right.ms};
+  };
+  const first=pass(),again=pass();
+  console.log('same octave, cm forward and ms late',first,again);
+  assert(again.lean>first.lean && again.late<first.late-35);
+});
+
+test('the moving grand ends with one late F after a slide of the bench',async()=>{
+  const m=await room(); m.fresh();
+  assert((await m.did('room.use',{preset:'castors'})).ok);
+  const e=await playing(m);
+  e.render(18);
+  const before=pose(e);
+  assert.equal(before.m[171],0);
+  e.render(.25);
+  const moving=pose(e);
+  assert(moving.m[171]>80);
+  assert.deepEqual(moving.down,[]);
+  e.render(.25);
+  const end=pose(e);
+  assert.deepEqual(end.down,[41]);
+  assert(end.m[38+end.fingers.indexOf(41)]>170);
+  const heard=[];
+  for(let i=0;i<88;++i)
+    if((before.p[103+(i>>3)]^end.p[103+(i>>3)])&(1<<(i&7))) heard.push(i+21);
+  assert.deepEqual(heard,[41]);
+});
+
+test('repeated pitches queue behind a lunge, and stop cancels the queue',async()=>{
+  const state=offset(30,0,25),notes=[0,1,2,3].map(at=>[at,52,.5,80]);
+  const e=await start(state,{notes});
+  const strikes=[];
+  let before=0;
+  for(let ms=2;ms<=500;ms+=2) {
+    e.render(.002);
+    const byte=pose(e).p[106];
+    if((byte^before)&128) strikes.push(ms);
+    before=byte;
+  }
+  assert.equal(strikes.length,4);
+  assert(strikes[0]>140 && strikes[3]<430);
+  const stopped=await start(state,{notes});
+  stopped.render(.14);
+  stopped.call('stop');
+  stopped.render(.6);
+  assert.deepEqual(pose(stopped).down,[]);
+  assert(!pose(stopped).m.slice(10,30).some(Boolean));
+  assert(!pose(stopped).p.slice(103,114).some(Boolean));
 });
