@@ -59,6 +59,10 @@ function order(snapshot) {
     for (const b of t.actions || []) {
       list.push({ id: 'tray:act:' + b.id, role: 'button', label: b.label, rect: absRect(t, b) });
     }
+    for (const c of t.cameras || []) {
+      list.push({ id: 'tray:cam:look:' + c.slot, role: 'button', label: `${c.label} look`, rect: absRect(t, c.lookBtn) });
+      list.push({ id: 'tray:cam:adj:' + c.slot, role: 'button', label: `${c.label} adjust`, rect: absRect(t, c.adjustBtn) });
+    }
     if (t.pager) {
       if (!t.pager.prev.disabled) list.push({ id: 'tray:prev', role: 'button', label: 'Previous page', rect: absRect(t, t.pager.prev) });
       if (!t.pager.next.disabled) list.push({ id: 'tray:next', role: 'button', label: 'Next page', rect: absRect(t, t.pager.next) });
@@ -218,6 +222,12 @@ function mount(container, actions) {
       ev.preventDefault();
       ev.stopPropagation();
       actions.dispatch?.('back');
+      return;
+    }
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      actions.activate?.(it.id);
       return;
     }
     if (it.role === 'slider') {

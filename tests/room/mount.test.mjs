@@ -244,7 +244,6 @@ const LOAD_ORDER = [
   'ui/room/hud/springs.js',
   'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
-  'ui/room/hud/thumbs.js',
   'ui/room/hud/slide.js',
   'ui/room/hud/switch.js',
   'ui/room/hud/choice.js',
@@ -353,28 +352,58 @@ const Hud = w.S88RoomHud;
   stepFrames(1);
   const phoneRoomDistinct = new Set(gl._drawnTexIds);
   assert(phoneRoomDistinct.size >= 5, `expected >= 5 distinct textures (4 room photos + tray face), got ${phoneRoomDistinct.size}`);
-  // Verify proof-book on-demand WebGL2 thumbnail renderer caches each room once (never renders twice)
-  assert(hud.thumbs, 'HUD should expose on-demand proof-book renderer');
-  stepFrames(6);
-  const renderedFirst = hud.thumbs.renderCount();
-  assert(renderedFirst >= 1, `expected live proof-book rooms rendered via room.render, got ${renderedFirst}`);
-  stepFrames(4);
-  assert.equal(hud.thumbs.renderCount(), renderedFirst, 'proof book must never re-render an already cached room');
-
-  C.exec('room.menu', { open: false });
+  // Verify tapping past an emerging object closes ONE layer (back to touring case), then tapping past again closes the case!
+  hud.onPointerDown({ pointerId: 21, button: 0 }, [4, 4]);
+  hud.onPointerUp({ pointerId: 21 });
   stepFrames(2);
+  assert.equal(A.roomUi.menu.open, true, 'tapping past Proof book should return 1 layer to touring case');
+  assert.equal(A.roomUi.menu.section, '', 'tapping past Proof book should land on touring case');
+  hud.onPointerDown({ pointerId: 21, button: 0 }, [4, 4]);
+  hud.onPointerUp({ pointerId: 21 });
+  stepFrames(2);
+  assert.equal(A.roomUi.menu.open, false, 'tapping past touring case should close it');
   resizeRoot(stageEl, 1440, 900);
 }
 
-// 1d. Room assembly animation (0.5 s) + Interface sounds switch in Walls & air + Piano 4-position Lid lever drag
+// 1d. Room assembly (0.5 s), Interface sounds switch, Piano Lid lever drag, tap-past plate, & full keyboard walk
 {
   const stand = w.S88Table.page.stand;
   roomsStand.go('first');
   stepFrames(1);
   roomsStand.go('piano-prepared');
   assert.equal(stand.assembling(), true, 'switching room should trigger 0.5 s assembly animation');
-  for (let i = 0; i < 35; ++i) stepFrames(1); // ~0.58 s -> assembly complete
+  for (let i = 0; i < 35; ++i) stepFrames(1);
   assert.equal(stand.assembling(), false, 'room assembly must finish within 0.5 s');
+
+  // Keyboard walk through every section via .rh-proxy buttons (Tab/Arrows + Enter + aria-label checks)
+  const sendKey = (el, key) => el.dispatchEvent({
+    type: 'keydown', key, defaultPrevented: false,
+    preventDefault() { this.defaultPrevented = true; }, stopPropagation() {},
+  });
+  C.exec('room.menu', { open: true, section: '' });
+  stepFrames(2);
+  for (const sec of ['add', 'rooms', 'room', 'mix', 'film', 'songs']) {
+    const btn = stageEl.querySelectorAll('.rh-proxy').find(e => e.dataset.rhId === 'tray:cell:' + sec);
+    assert(btn, `keyboard proxy missing for section ${sec}`);
+    btn.focus();
+    sendKey(btn, 'Enter');
+    stepFrames(2);
+    assert.equal(A.roomUi.menu.section, sec, `Enter on ${sec} proxy should open section`);
+    const proxies = stageEl.querySelectorAll('.rh-proxy');
+    assert(proxies.length >= 2, `section ${sec} must expose keyboard proxies`);
+    for (const pr of proxies) {
+      assert(pr.getAttribute('aria-label'), `section ${sec} proxy ${pr.dataset.rhId} missing aria-label`);
+      assert(pr.getAttribute('role'), `section ${sec} proxy ${pr.dataset.rhId} missing role`);
+    }
+    // ArrowRight moves focus cleanly, Escape returns 1 layer to touring case
+    proxies[0].focus();
+    sendKey(proxies[0], 'ArrowRight');
+    sendKey(doc.activeElement || proxies[0], 'Escape');
+    stepFrames(2);
+    assert.equal(A.roomUi.menu.section, '', `Escape from ${sec} should return to touring case`);
+  }
+  C.exec('room.menu', { open: false });
+  stepFrames(2);
 
   // Toggle Interface sounds off & back on via Walls & air console
   C.exec('room.menu', { open: true, section: 'room' });
@@ -391,7 +420,7 @@ const Hud = w.S88RoomHud;
   C.exec('room.menu', { open: false });
   stepFrames(2);
 
-  // Drag the Piano's 4-position Lid lever continuously across stops
+  // Drag Piano's 4-position Lid lever continuously, then tap past plate to close it (1 layer)
   const piano = A.tabletop().things.find(t => t.kind === 'piano');
   hud.openPlate(piano.slot);
   stepFrames(2);
@@ -412,8 +441,11 @@ const Hud = w.S88RoomHud;
   hud.onPointerMove({ pointerId: 12 }, [ox + lid.x + lid.w * 0.92, ly]);
   hud.onPointerUp({ pointerId: 12 });
   assert.equal(T.value(T.at(A.tabletop(), piano.slot), 'LID'), 100, 'releasing Lid lever should snap cleanly onto stop');
-  hud.closePlate(piano.slot);
+  // Tapping past the open plate closes it (1 layer), like Escape!
+  hud.onPointerDown({ pointerId: 12, button: 0 }, [4, 4]);
+  hud.onPointerUp({ pointerId: 12 });
   stepFrames(1);
+  assert.equal(hud.openPlates().length, 0, 'tapping past an open Adjust plate should close it');
 }
 
 // -----------------------------------------------------------------------------

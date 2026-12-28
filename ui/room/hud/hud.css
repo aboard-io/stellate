@@ -23,7 +23,7 @@
   touch-action: none;
 }
 .rh-canvas:focus { outline: none; }
-.rh-canvas:focus-visible { outline: 2px solid #5a94eb; outline-offset: -3px; }
+.rh-canvas:focus-visible { outline: 3px solid #0b1018; outline-offset: -4px; box-shadow: inset 0 0 0 5px #fff9e2; }
 
 /* Heads-up top line: few bare signs, no plates behind them unless needed to be read */
 .rh-top {
@@ -65,7 +65,7 @@
 .rh-sign:hover { background: rgba(20, 22, 26, 0.42); }
 .rh-sign:active { transform: translateY(1px); }
 .rh-sign:disabled { opacity: 0.34; cursor: default; }
-.rh-sign:focus-visible { outline: 2px solid #5a94eb; outline-offset: 2px; background: rgba(20, 22, 26, 0.65); }
+.rh-sign:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(20, 22, 26, 0.78); }
 
 .rh-sign[data-on="1"] { color: #f28b30; }
 .rh-sign svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85)); }
@@ -120,7 +120,7 @@
 }
 .rh-root .tb-tray .bin { color: #f1ece2; cursor: pointer; }
 .rh-root .tb-tray button:hover { background: rgba(34, 38, 44, 0.82); }
-.rh-root .tb-tray button:focus-visible { outline: 2px solid #5a94eb; outline-offset: 2px; }
+.rh-root .tb-tray button:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; }
 .rh-root .tb-tray.takes { outline: 2px dashed #5a94eb; outline-offset: 3px; border-radius: 8px; }
 .rh-root .tb-tray svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 
@@ -225,9 +225,10 @@
   border-radius: 4px;
 }
 .rh-proxy:focus-visible {
-  outline: 3px solid #5a94eb;
-  outline-offset: 2px;
-  background: rgba(90, 148, 235, 0.14);
+  outline: 3px solid #0b1018;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #fff9e2, inset 0 0 0 2px #fff9e2;
+  background: rgba(255, 210, 76, 0.14);
 }
 .rh-live {
   position: absolute;
@@ -240,9 +241,13 @@
 
 /* High contrast mode */
 @media (prefers-contrast: more) {
-  .rh-sign { background: rgba(0, 0, 0, 0.82); border: 1px solid #fff; color: #fff; text-shadow: none; }
+  .rh-sign { background: rgba(0, 0, 0, 0.86); border: 1px solid #fff; color: #fff; text-shadow: none; }
   .rh-root[data-idle="1"] .rh-top { opacity: 0.72; }
-  .rh-proxy:focus-visible { outline: 3px solid #fff; background: rgba(108, 176, 255, 0.25); }
+  .rh-proxy:focus-visible, .rh-sign:focus-visible, .rh-root .tb-tray button:focus-visible {
+    outline: 3px solid #000;
+    box-shadow: 0 0 0 6px #fff, inset 0 0 0 2px #fff;
+    background: rgba(255, 255, 255, 0.22);
+  }
 }
 
 /* Reduced motion */

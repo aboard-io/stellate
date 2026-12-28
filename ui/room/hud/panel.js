@@ -18,8 +18,9 @@ const SLIDE_H = 48;
 const SWITCH_H = 46;
 const GROUP_LABEL_H = 18;
 
-const ALUM_CHASSIS = [0.80, 0.75, 0.66]; // champagne anodised aluminium
-const ALUM_TRIM = [0.88, 0.84, 0.76];
+const ALUM_CHASSIS = [0.64, 0.56, 0.43]; // warm champagne anodised aluminium under studio lamp
+const ALUM_TRIM = [0.74, 0.66, 0.52];
+const FACE_TINT = [0.58, 0.57, 0.54];    // calibrates #e2d8c5 face through tone() to ~#e2d8c5 without glare
 const WALNUT_CHEEK = [0.24, 0.125, 0.060];
 const BRASS_SCREW = [0.84, 0.64, 0.30];
 const FELT_BACK = [0.22, 0.04, 0.05];    // oxblood lining on reverse
@@ -357,11 +358,11 @@ function hit(lay, u, v) {
 function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   const L = root.S88HudLabel;
 
-  // Champagne anodised aluminium face lit obliquely from upper left
+  // Champagne anodised aluminium face lit obliquely from upper left (calibrated to ~#e2d8c5 under studio lamp)
   const grad = ctx.createLinearGradient(0, 0, w * 0.25, h);
-  grad.addColorStop(0, '#ebe3d2');
+  grad.addColorStop(0, '#eee4cf');
   grad.addColorStop(0.5, pal.plateBg);
-  grad.addColorStop(1, '#cfc3ad');
+  grad.addColorStop(1, '#d4c6ac');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
@@ -398,12 +399,13 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   // Header buttons
   for (const b of lay.headButtons) {
     const bx = b.x, by = b.y + 6, bw = b.w, bh = b.h - 12;
+    const focused = uiState.focusId === 'head:' + b.id;
     ctx.fillStyle = b.id === 'close' ? 'rgba(20,21,24,0.10)' : 'rgba(22,73,164,0.12)';
     ctx.fillRect(bx, by, bw, bh);
-    ctx.strokeStyle = 'rgba(20,21,24,0.26)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = focused ? '#0b1018' : 'rgba(20,21,24,0.26)';
+    ctx.lineWidth = focused ? 2.5 : 1;
     ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-    ctx.fillStyle = uiState.focusId === 'head:' + b.id ? pal.plateBlue : pal.plateInk;
+    ctx.fillStyle = focused ? pal.plateBlue : pal.plateInk;
     ctx.font = `700 ${b.id === 'close' ? 16 : 12}px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
     L.fitText(ctx, b.id === 'close' ? '×' : b.label, bx + bw * 0.5, by + bh * 0.52, bw - 6);
@@ -412,6 +414,7 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   // Page tabs (naming every single group on the thing)
   for (const t of lay.tabs) {
     const on = t.active ?? (t.index === lay.page);
+    const focused = uiState.focusId === 'tab:' + t.index;
     const tx = t.x, ty = t.y + 4, tw = t.w, th = t.h - 8;
     ctx.fillStyle = on ? '#1b1d22' : 'rgba(20,21,24,0.07)';
     ctx.fillRect(tx, ty, tw, th);
@@ -419,9 +422,14 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
       ctx.fillStyle = pal.orange;
       ctx.fillRect(tx, ty + th - 3, tw, 3);
     } else {
-      ctx.strokeStyle = 'rgba(20,21,24,0.22)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = focused ? '#0b1018' : 'rgba(20,21,24,0.22)';
+      ctx.lineWidth = focused ? 2.5 : 1;
       ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
+    }
+    if (focused && on) {
+      ctx.strokeStyle = '#fff9e2';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tx + 1, ty + 1, tw - 2, th - 2);
     }
     ctx.fillStyle = on ? pal.keyOnInk : pal.plateInk;
     ctx.font = `700 11px ${L.FONT_FAMILY}`;
@@ -502,9 +510,9 @@ function emit3d(emit, lay, scale, faceTex, keyTex, uiState = {}) {
     emit('nut', 'brass', BRASS_SCREW, { x: a * sx, y: b * sy, z: 0.10, size: [screwR, screwR, 0.16] }, 0);
   }
 
-  // Lit screen-printed champagne face
+  // Lit screen-printed champagne face (warm tint keeps rendered luminance near #e2d8c5 without glare)
   if (faceTex) {
-    emit('quad', 'print', [1, 1, 1], { x: 0, y: 0, z: 0.02, size: [pw, ph, 1] }, 0, faceTex);
+    emit('quad', 'print', FACE_TINT, { x: 0, y: 0, z: 0.02, size: [pw, ph, 1] }, 0, faceTex);
   }
 
   // 3D hardware controls mounted on the plate

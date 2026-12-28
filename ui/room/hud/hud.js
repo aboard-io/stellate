@@ -73,11 +73,10 @@ function checkOverlap3d(boxes) {
 
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
-  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal, isRecording } = o;
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal, isPlaying, isRecording } = o;
   const Springs = root.S88HudSprings;
   const Sound = root.S88HudSound;
   const Label = root.S88HudLabel;
-  const Thumbs = root.S88HudThumbs;
   const Slide = root.S88HudSlide;
   const Choice = root.S88HudChoice;
   const Panel = root.S88HudPanel;
@@ -88,8 +87,10 @@ function make(o) {
   const doc = stage.ownerDocument;
   const springs = Springs.bank();
   const labels = Label.cache(room);
-  const sound = Sound ? Sound.make({ isRecording: isRecording || (() => false) }) : null;
-  const thumbs = null;
+  const sound = Sound ? Sound.make({
+    isPlaying: isPlaying || (() => Boolean(host?.playing?.())),
+    isRecording: isRecording || (() => false),
+  }) : null;
   const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)');
   const highC = root.matchMedia?.('(prefers-contrast: more)');
 
@@ -125,12 +126,6 @@ function make(o) {
         -0.5, 0.5, 0, 0, 0, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 1, 1, 0],
       i: [0, 1, 2, 2, 1, 3],
     };
-    // Right-side-up quad for WebGL2 FBO textures (v=0 at bottom)
-    const quadFlip = {
-      v: [-0.5, -0.5, 0, 0, 0, 1, 0, 0, 0.5, -0.5, 0, 0, 0, 1, 1, 0,
-        -0.5, 0.5, 0, 0, 0, 1, 0, 1, 0.5, 0.5, 0, 0, 0, 1, 1, 1],
-      i: [0, 1, 2, 2, 1, 3],
-    };
     const nut = shapes.lathe([[0.001, 0], [1, 0], [1, 0.7], [0.7, 1], [0.001, 1]], 6);
     const led = shapes.lathe([[0.001, 0], [1, 0], [0.95, 0.6], [0.55, 1], [0.001, 1]], 16);
     const disc = shapes.lathe([[0.001, 0.02], [1, 0.02], [1, 0.06], [0.001, 0.06]], 32);
@@ -138,7 +133,6 @@ function make(o) {
     hudMeshes = {
       box: room.mesh(shapes.box(1, 1, 1, 0.06)),
       quad: room.mesh(quad),
-      quadFlip: room.mesh(quadFlip),
       nut: room.mesh(nut),
       led: room.mesh(led),
       disc: room.mesh(disc),
@@ -522,6 +516,18 @@ function make(o) {
       if (act) { sound?.play('detent', 0, 0.8); run('room.menu', { open: false }); run(act.command, act.args || {}); }
       return;
     }
+    if (id.startsWith('tray:cam:look:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.menu', { open: false });
+      run('room.look', { slot: Number(id.slice(14)), at: 'near' });
+      return;
+    }
+    if (id.startsWith('tray:cam:adj:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.menu', { open: false });
+      run('room.adjust', { slot: Number(id.slice(13)), open: true });
+      return;
+    }
     if (id.startsWith('ring:')) {
       const tok = currentRingTokens().find(t => t.id === id.slice(5));
       if (tok) runRingAction(tok);
@@ -640,6 +646,7 @@ function make(o) {
       tableState: table(),
       song: root.S88?.song,
       A,
+      playing: Boolean(host?.playing?.()),
       soundEnabled: sound?.enabled !== false,
     });
   }
@@ -687,12 +694,12 @@ function make(o) {
       return true;
     }
 
-    // 1. Touring case & five emerging studio objects
+    // 1. Touring case & five emerging studio objects (tapping past closes ONE layer, like Escape)
     const trayLay = ui.tray.open ? currentTrayLayout() : null;
     if (trayLay) {
       const u = xy[0] - trayLay.x, v = xy[1] - trayLay.y;
       const hit = Tray.hit(trayLay, u, v);
-      if (!hit) { run('room.menu', { open: false }); return true; }
+      if (!hit) { dispatch('back'); return true; }
       if (hit.kind === 'close') { run('room.menu', { open: false }); return true; }
       if (hit.kind === 'back') { run('room.menu', { open: true, section: '' }); return true; }
       if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; sound?.play('drawer', panForX(xy[0]), 0.8); return true; }
@@ -820,13 +827,17 @@ function make(o) {
       }
       return true;
     }
+    // Tapping past an open Adjust plate closes it (one layer), like Escape
+    if (plates.length) {
+      dispatch('back');
+      return true;
+    }
 
     // 3. Mechanical action ring (supports both direct tap AND press-drag-release ritual!)
     const ring = currentRingTokens();
     if (ring.length) {
       const tok = Ring.hit(ring, xy[0], xy[1]);
       if (tok) {
-        // Direct click/tap commits immediately on release or press; allow drag to change selection before release!
         ui.drag = {
           kind: 'ring', pointerId: ev.pointerId,
           originX: tok.anchorX ?? xy[0], originY: tok.anchorY ?? xy[1],
@@ -836,13 +847,13 @@ function make(o) {
         sound?.play('ratchet', panForX(tok.cx), 0.8);
         return true;
       }
-      // Pressing inside the ring circle begins a thumb-drag toward any of the 6 tools
       const cx = ring[0].anchorX, cy = ring[0].anchorY;
       if (Math.hypot(xy[0] - cx, xy[1] - cy) < 110) {
         ui.drag = { kind: 'ring', pointerId: ev.pointerId, originX: cx, originY: cy, activeTok: null, direct: false };
         return true;
       }
       closeRing();
+      return true;
     }
     return false;
   }
@@ -1075,12 +1086,6 @@ function make(o) {
       ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
     }
 
-    // Pump at most 1 queued proof-book live room render per frame (never blocks 60 FPS!)
-    let pumped = false;
-    if (ui.tray.open && (ui.tray.section === 'rooms' || ui.tray.section === 'songs') && thumbs?.pending()) {
-      pumped = thumbs.pump(table());
-    }
-
     const playing = Boolean(host?.playing?.());
     bPlay.dataset.on = playing ? '1' : '0';
     bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
@@ -1111,9 +1116,9 @@ function make(o) {
     });
     labels.sweep();
 
-    const thumbDirty = ui.dirtyThumb || Boolean(thumbs?.consumeDirty?.()) || pumped;
+    const thumbDirty = ui.dirtyThumb;
     ui.dirtyThumb = false;
-    return moving || thumbDirty || Boolean(thumbs?.pending?.()) || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
+    return moving || thumbDirty || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -1215,9 +1220,12 @@ function make(o) {
         ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value)),
       ].join('|');
       const pic = labels.draw('plate:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
+        const localFocus = ui.focusId.startsWith('plate:' + p.slot + ':')
+          ? ui.focusId.slice(('plate:' + p.slot + ':').length).replace(/^ctrl:/, '')
+          : '';
         Panel.paintFace(ctx, w, h, pal, p.spec, p.layout, {
           dragId: ui.drag?.slot === p.slot ? ui.drag.item?.id : '',
-          focusId: ui.focusId.replace(/^plate:\d+:ctrl:/, ''),
+          focusId: localFocus,
         });
       }, hc);
       const keyPic = p.layout.hasChoices ? labels.draw('plate-keys:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
@@ -1255,7 +1263,7 @@ function make(o) {
       ].join('|');
       const pic = labels.draw('tray:face', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
         Tray.paintFace(ctx, w, h, pal, trayLay, {
-          focusId: ui.focusId.replace(/^tray:cell:/, ''),
+          focusId: ui.focusId,
           dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
         });
       }, hc);
@@ -1263,16 +1271,23 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, targetSize, angle, tilt = 0.18) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, targetBox, angle, tilt = 0.34) => {
         const k = T.kind(kind);
-        const dim = k ? Math.max(k.size[0], k.size[1], k.size[2], 14) : 24;
-        const sc = targetSize / dim;
+        const sx = k?.size?.[0] || 24, sy = k?.size?.[1] || 24, sz = k?.size?.[2] || 24;
+        let sc;
+        if (Array.isArray(targetBox)) {
+          // Fill ~80% of the recess box [w, h] in 3/4 view regardless of true real-world size
+          const horiz = Math.max(8, Math.hypot(sx, sy) * 0.72);
+          const vert = Math.max(8, sz * Math.cos(tilt) + Math.min(sx, sy) * Math.sin(tilt));
+          sc = Math.min(targetBox[0] / horiz, targetBox[1] / vert);
+        } else {
+          const dim = Math.max(sx, sy, sz, 14);
+          sc = targetBox / dim;
+        }
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
         stand.miniature(kind, K.mul(caseM, localM), sc, front);
       } : null;
-      const thumbFor = id => thumbs
-        ? thumbs.get(id, () => { ui.dirtyThumb = true; }, true)
-        : labels.roomThumb(id, () => { ui.dirtyThumb = true; });
+      const thumbFor = id => labels.roomThumb(id, () => { ui.dirtyThumb = true; });
       Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
@@ -1308,7 +1323,7 @@ function make(o) {
   }
   if (room?.renewed) {
     const prev = room.state?.renewed;
-    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); thumbs?.clear(); });
+    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); });
   }
 
   function off() {
@@ -1318,7 +1333,6 @@ function make(o) {
     topBar.remove();
     focusTree.off();
     labels.clear();
-    thumbs?.clear();
     sound?.off();
     if (A?.roomUi) A.roomUi.emit = null;
     if (room?.hud) room.hud(null);
@@ -1338,10 +1352,9 @@ function make(o) {
     liftOf,
     isModal,
     sound,
-    thumbs,
     activeBoxes: () => ui.activeBoxes || [],
     openPlates: () => ui.plates.map(p => p.slot),
-    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || thumbs?.pending?.() || springs.active() || (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === ''))),
+    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === ''))),
     off,
   };
 }

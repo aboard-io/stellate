@@ -130,21 +130,21 @@ function make(opts = {}) {
   }
 
   /**
-   * Play a soft, spatially placed studio interface sound.
-   * `pan` is -1 (left) to +1 (right); silently skipped when off or recording.
+   * Play a very quiet, spatially placed studio interface sound.
+   * Enabled by default; silenced when toggled off OR while a song plays or records.
    */
   function play(kind, pan = 0, intensity = 1) {
     if (!enabled) return false;
-    if (opts.isRecording?.()) return false;
+    if (opts.isSilent?.() || opts.isPlaying?.() || opts.isRecording?.()) return false;
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     if (kind === 'slide') {
-      if (now - lastSlideAt < 48) return false;
+      if (now - lastSlideAt < 56) return false;
       lastSlideAt = now;
     } else if (kind === 'ratchet') {
-      if (now - lastRatchetAt < 34) return false;
+      if (now - lastRatchetAt < 38) return false;
       lastRatchetAt = now;
     }
-    const level = clamp(intensity, 0.2, 1.2) * 0.11;
+    const level = clamp(intensity, 0.2, 1.2) * 0.045;
     log.push({ kind, pan: clamp(pan, -1, 1), at: now });
     if (log.length > 32) log.shift();
 

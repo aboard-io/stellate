@@ -17,7 +17,6 @@ const HUD_FILES = [
   'ui/room/hud/springs.js',
   'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
-  'ui/room/hud/thumbs.js',
   'ui/room/hud/slide.js',
   'ui/room/hud/switch.js',
   'ui/room/hud/choice.js',
@@ -54,8 +53,8 @@ for (const file of HUD_FILES) {
 const Springs = w.S88HudSprings;
 const Sound = w.S88HudSound;
 const Label = w.S88HudLabel;
-const Thumbs = w.S88HudThumbs;
 const Slide = w.S88HudSlide;
+assert.equal(w.S88HudThumbs, undefined, 'thumbs.js should be removed');
 const Switch = w.S88HudSwitch;
 const Choice = w.S88HudChoice;
 const Panel = w.S88HudPanel;
@@ -204,13 +203,17 @@ for (const k of T.THINGS) {
   assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x + lidCtrl.w), 100);
 }
 
-// Procedural interface sound model: Materials.h constants, recording silence, and one-switch off
+// Procedural interface sound model: ON by default, silent while playing OR recording, one-switch off
 {
-  let recording = false;
-  const sfx = Sound.make({ isRecording: () => recording });
+  let playing = false, recording = false;
+  const sfx = Sound.make({ isPlaying: () => playing, isRecording: () => recording });
+  assert.equal(sfx.enabled, true, 'interface sounds must be ON by default');
   assert(Sound.speedOf('brass') > 3000 && Sound.speedOf('walnut') > 3000);
   assert.equal(sfx.play('caseOpen', 0), true);
   assert.equal(sfx.recent().at(-1).kind, 'caseOpen');
+  playing = true;
+  assert.equal(sfx.play('detent', 0.2), false, 'interface sounds must be silent while a song plays');
+  playing = false;
   recording = true;
   assert.equal(sfx.play('detent', 0.2), false, 'interface sounds must be silent while recording');
   recording = false;
@@ -219,6 +222,103 @@ for (const k of T.THINGS) {
   sfx.setEnabled(true);
   assert.equal(sfx.play('reel', 0.4), true);
   sfx.off();
+}
+
+// Round 5: Proof-book openings, Score parts only, Editing table no empty nag, Sample drawer 6/4 & tab contrast, Focus contrast
+{
+  const makePixelCtx = (wPx, hPx) => {
+    const alpha = new Uint8Array(wPx * hPx);
+    const texts = [];
+    const fills = [];
+    const fillBox = (x, y, rw, rh, val) => {
+      const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y));
+      const x1 = Math.min(wPx, Math.ceil(x + rw)), y1 = Math.min(hPx, Math.ceil(y + rh));
+      for (let py = y0; py < y1; ++py) for (let px = x0; px < x1; ++px) alpha[py * wPx + px] = val;
+    };
+    return {
+      alpha, texts, fills,
+      fillStyle: '#000000', strokeStyle: '#000000', lineWidth: 1, font: '', textAlign: 'left', textBaseline: 'alphabetic',
+      createLinearGradient() { return { addColorStop() {} }; },
+      clearRect(x, y, rw, rh) { fillBox(x, y, rw, rh, 0); },
+      fillRect(x, y, rw, rh) {
+        if (typeof this.fillStyle === 'string' && this.fillStyle.startsWith('#')) {
+          fills.push({ x, y, w: rw, h: rh, col: this.fillStyle });
+        }
+        fillBox(x, y, rw, rh, 255);
+      },
+      strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {},
+      measureText(s) { return { width: String(s || '').length * 7 }; },
+      fillText(s, x, y) {
+        texts.push({ text: String(s), x, y, fill: this.fillStyle });
+        fillBox(x - 10, y - 5, 20, 10, 255);
+      },
+    };
+  };
+
+  // 1. Proof book: every room photo opening is completely clear (alpha === 0) after paintFace
+  for (const vp of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
+    const lay = Tray.layout({ section: 'rooms', folder: 'first', page: 0 }, vp, T, C);
+    assert(lay.cells.length >= 2, 'proof book should show room cells');
+    const ctx = makePixelCtx(lay.w, lay.h);
+    Tray.paintFace(ctx, lay.w, lay.h, Label.palette(false), lay, {});
+    for (const c of lay.cells) {
+      const r = Tray.photoRect(c);
+      let opaque = 0;
+      for (let py = Math.ceil(r.y); py < Math.floor(r.y + r.h); ++py) {
+        for (let px = Math.ceil(r.x); px < Math.floor(r.x + r.w); ++px) {
+          if (ctx.alpha[py * lay.w + px] !== 0) opaque++;
+        }
+      }
+      assert.equal(opaque, 0, `proof book photo opening for ${c.id} @ ${vp.w}x${vp.h} had ${opaque} opaque pixels painted over it`);
+    }
+  }
+
+  // 2. Score: shows ONLY this song's parts, written out ("26 bars", "1 bar"), large when 1 part, NO room pictures
+  const onePartSong = { name: 'Nocturne', sections: [{ name: 'Nocturne', bars: 26 }] };
+  const s1 = Tray.layout({ section: 'songs', page: 0 }, { w: 1440, h: 900 }, T, C, null, { song: onePartSong });
+  assert.equal(s1.cells.length, 0, 'Score must not repeat room pictures');
+  assert.equal(s1.parts.length, 1);
+  assert.equal(s1.parts[0].large, true, 'single-part song should show one large part card');
+  assert.equal(s1.parts[0].barsLabel, '26 bars');
+
+  const multiPartSong = {
+    sections: [{ name: 'Intro', bars: 1 }, { name: 'Verse', bars: 8 }, { name: 'Chorus', bars: 16 }],
+  };
+  const s3 = Tray.layout({ section: 'songs', page: 0 }, { w: 390, h: 844 }, T, C, null, { song: multiPartSong, activeSection: 1 });
+  assert.equal(s3.cells.length, 0, 'Score must have zero room pictures');
+  assert.deepEqual(s3.parts.map(p => p.barsLabel), ['1 bar', '8 bars', '16 bars']);
+  assert.equal(s3.parts[1].active, true);
+
+  // 3. Editing table: no empty-state message; Add camera is larger with 3D camera geometry
+  const emptyTable = { things: [], mics: [], strings: [], room: { w: 800, d: 600, h: 300, walls: 'WOOD', mix: 50 } };
+  const fLay = Tray.layout({ section: 'film', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: emptyTable });
+  const fCtx = makePixelCtx(fLay.w, fLay.h);
+  Tray.paintFace(fCtx, fLay.w, fLay.h, Label.palette(false), fLay, {});
+  assert(!fCtx.texts.some(t => /no camera/i.test(t.text)), 'Editing table must not display an empty-state message');
+  const addBtn = fLay.actions.find(a => a.id === 'add-camera');
+  assert(addBtn && addBtn.large && addBtn.h >= 100, 'Add camera button should be large when no cameras stand yet');
+
+  // 4. Sample drawer: 6 on desk, 4 on phone, and >= 7:1 contrast on active & inactive tabs
+  const addDesk = Tray.layout({ section: 'add', shelf: 'drums', page: 0 }, { w: 1440, h: 900 }, T, C);
+  const addPhone = Tray.layout({ section: 'add', shelf: 'drums', page: 0 }, { w: 390, h: 844 }, T, C);
+  assert.equal(addDesk.cells.length, 6, `Sample drawer on desk should show 6 at a time, got ${addDesk.cells.length}`);
+  assert.equal(addPhone.cells.length, 4, `Sample drawer on phone should show 4 at a time, got ${addPhone.cells.length}`);
+  const addCtx = makePixelCtx(addDesk.w, addDesk.h);
+  Tray.paintFace(addCtx, addDesk.w, addDesk.h, Label.palette(false), addDesk, {});
+  for (const tab of addDesk.tabs) {
+    const txt = addCtx.texts.find(t => t.text === tab.label);
+    const bg = addCtx.fills.find(f => Math.abs(f.x - tab.x) <= 1 && Math.abs(f.w - tab.w) <= 1 && f.h >= 20);
+    assert(txt && bg, `missing painted tab ${tab.label}`);
+    const ratio = Label.contrastRatio(txt.fill, bg.col);
+    assert(ratio >= 7.0, `Sample drawer tab "${tab.label}" (active=${tab.active}) contrast ${ratio.toFixed(2)} < 7:1 (${txt.fill} on ${bg.col})`);
+  }
+
+  // 5. Double-ring focus indicator (#0b1018 + #fff9e2) achieves >= 7:1 on EVERY studio material
+  const materials = ['#2e0c10', '#efe7d6', '#e2d8c5', '#545450', '#141518', '#3d2110', '#c9ad6e'];
+  for (const mat of materials) {
+    const best = Math.max(Label.contrastRatio('#0b1018', mat), Label.contrastRatio('#fff9e2', mat));
+    assert(best >= 7.0, `focus indicator contrast < 7:1 on material ${mat} (got ${best.toFixed(2)})`);
+  }
 }
 
 // Ring drag-pick mechanical ritual + red enamel reserved strictly for Take away

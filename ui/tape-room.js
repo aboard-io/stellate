@@ -444,27 +444,28 @@ function make(canvas) {
   };
   const drawHudBatch = (b, vp, clear = false) => {
     const pr = P.solid; common(pr, vp, false); gl.uniform1i(pr.u('bark'), 0); gl.uniform1i(pr.u('nearN'), 0);
-    // Dedicated warm studio key lamp from front-top-left of the camera, plus overhead case fill.
+    // Dedicated warm studio key lamp from front-top-left of the camera, unclamped so
+    // steep/elevated phone cameras still illuminate plates as warm champagne aluminium.
     const E = S.eye, R = S.right || [1, 0, 0], U = S.up || [0, 1, 0], D = S.dir || [0, 0, 1];
     const hudSun = [
-      E[0] - R[0] * 52 + U[0] * 62 + D[0] * 44,
-      Math.min(220, E[1] - R[1] * 52 + U[1] * 62 + D[1] * 44),
-      E[2] - R[2] * 52 + U[2] * 62 + D[2] * 44,
+      E[0] - R[0] * 42 + U[0] * 48 + D[0] * 56,
+      E[1] - R[1] * 42 + U[1] * 48 + D[1] * 56,
+      E[2] - R[2] * 42 + U[2] * 48 + D[2] * 56,
     ];
     const hudFill = [
-      E[0] - D[0] * 34 + U[0] * 26 + R[0] * 14,
-      Math.min(220, E[1] - D[1] * 34 + U[1] * 26 + R[1] * 14),
-      E[2] - D[2] * 34 + U[2] * 26 + R[2] * 14,
+      E[0] - D[0] * 30 + U[0] * 24 + R[0] * 14,
+      E[1] - D[1] * 30 + U[1] * 24 + R[1] * 14,
+      E[2] - D[2] * 30 + U[2] * 24 + R[2] * 14,
     ];
     gl.uniform3fv(pr.u('sun'), hudSun);
-    gl.uniform3f(pr.u('sunCol'), 2.45, 2.22, 1.88);
+    gl.uniform3f(pr.u('sunCol'), 1.85, 1.66, 1.38);
     gl.uniform1f(pr.u('crisp'), 0);
     gl.uniform4f(pr.u('loop'), E[0], E[2], 2400, 2400);
     gl.uniform4f(pr.u('hall'), E[0] - 2400, E[2] - 2400, E[0] + 2400, E[2] + 2400);
-    gl.uniform1f(pr.u('roof'), Math.max(272, E[1] + 240));
-    gl.uniform3f(pr.u('glows'), 0.56, 0.58, 0.34);
+    gl.uniform1f(pr.u('roof'), Math.max(272, E[1] + 240, hudSun[1] + 80));
+    gl.uniform3f(pr.u('glows'), 0.36, 0.44, 0.24);
     gl.uniform3fv(pr.u('lampAt[0]'), new Float32Array([hudFill[0], hudFill[1], hudFill[2], 0, 0, 0, 0, 0, 0, 0, 0, 0]));
-    gl.uniform3fv(pr.u('lampCol[0]'), new Float32Array([1.65, 1.38, 1.02, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    gl.uniform3fv(pr.u('lampCol[0]'), new Float32Array([1.45, 1.22, 0.90, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
     b.each(clear, pr, (go, tex) => {
       gl.bindTexture(gl.TEXTURE_2D, tex || none);
       if (!clear) { go(); return; }

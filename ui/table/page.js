@@ -207,6 +207,7 @@ function mount(el, host) {
     onLook: flyLook,
     onModal: modal => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0,
+    isPlaying: () => Boolean(A.playing?.() || host?.playing?.()),
     isRecording: () => A.tapeNow()?.state === 'REC' || Boolean(host?.recording?.()),
     selected: () => Boolean(sel),
     deselect: () => choose('', true),
