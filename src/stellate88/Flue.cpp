@@ -27,6 +27,7 @@ enum { OPEN, STOPPED, CAVITY };
 struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; double wind; };
 // (wind: past its low end a pipe grows, and its player gives it more air: the gain, a power of the size. It matters most
 // to the pure tones, which an ear hardly hears down there)
+// Part reference length in metres (not the jet delay): flute .67.
 const FlueDef DEFS[12] = {
     { 59, 98, 2600, .0095, OPEN, 5.1f, 40, 0 },   // flute
     { 74, 110, 4200, .0055, OPEN, 5.6f, 36, 0 },   // piccolo

@@ -41,6 +41,12 @@ bool Patch::read(const Json& j, Patch& o, std::string* why) {
         const Json& q = sl[i];
         Slot s;
         s.unit = q["unit"].str(""); s.name = q["name"].str(s.unit); s.config = q["config"];
+        // The shipped drive guitar patches predate the common lab slot.
+        if (s.unit == "fx:FUZZLAB") {
+            s.unit = "fx:lab";
+            if (!s.config.isObject()) s.config = Json::object();
+            s.config.set("lab", "FUZZLAB");
+        }
         const Decl* d = unit::find(s.unit);
         if (!d) return fail(why, "There is no unit called " + s.unit);
         if (s.name.empty() || s.name.find('.') != std::string::npos || s.name == "note" || s.name == "knob" || s.name == "in") return fail(why, "A slot needs a name without a dot that is not note, knob or in");

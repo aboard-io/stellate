@@ -198,15 +198,17 @@ public:
         auto& m = b.player;
         float air = 0;
         if constexpr (P::player || bagged) air = w.dial(D::BREATH) * .01f;
-        const bool other = m.step(w, P::player && w.self == w.chosen, air);
+        const bool other = m.step(w, P::player && w.self == w.chosen, bagged ? b.pressure : air, bagged);
         if constexpr (bagged) {
             // A non-return valve admits breath even with the tongue
             // shut. On the stored air only the reeds and lips draw.
             const float in = w.self == w.chosen && w.breath >= 0 ? w.breath : air;
-            const float load = .06f * P::drones + m.air * std::clamp(float(m.note-52)*.028f, 0.f, 1.f);
+            // The open lips draw even at the bottom of the register.
+            const float flow = m.air * (.09f + std::clamp(float(m.note-52)*.016f, 0.f, .7f));
             const float dt = std::min(.4f, w.dt * float(.021 / P::volume));
-            const float feed = std::max(in - b.pressure, -.06f * b.pressure);
-            b.pressure += (feed - load * b.pressure) * dt;
+            const float feed = std::max(0.f, in - b.pressure);
+            const float leak = .06f * (P::drones + 1) * b.pressure; // reeds and seams
+            b.pressure += (feed - leak - flow) * dt;
             if (b.broken || b.pressure < .00001f) b.pressure = 0;
             if (!w.silent) for (int i = 0; i < P::drones; ++i)
                 supply.pipes[i].step(w.sr, P::drone[i], b.pressure, i);

@@ -1,0 +1,545 @@
+{
+  "bars": [
+    {
+      "of": "springSteel",
+      "length": 0.18,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.177375,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.17475,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.172125,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.16949999999999998,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.166875,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.16425,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.161625,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.159,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.156375,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.15375,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.15112499999999998,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.1485,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.145875,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.14325,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.140625,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.13799999999999998,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.135375,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.13275,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.130125,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.1275,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.12487499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.12225,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.11962499999999998,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.11699999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.11437499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.11175,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.10912499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.1065,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.103875,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.10124999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.09862499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.09599999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.09337499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.09075,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.088125,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.0855,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.08287499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.08024999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.077625,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.075,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.07237499999999998,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.06974999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.06712499999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.06449999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.061875,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.05924999999999998,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.056624999999999995,
+      "height": 0.004,
+      "head": "hammerFelt"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.05399999999999999,
+      "height": 0.004,
+      "head": "hammerFelt"
+    }
+  ],
+  "pipes": [
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    },
+    {
+      "of": "maple",
+      "opening": 0.004,
+      "length": 0.15
+    }
+  ]
+}

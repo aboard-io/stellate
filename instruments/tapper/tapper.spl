@@ -1,0 +1,4 @@
+fit hand tapper
+frame base width=0.12 height=0.02 depth=0.12
+actuator arm after base
+stick tip after arm

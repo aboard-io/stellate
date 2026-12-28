@@ -2,56 +2,155 @@
 
 Paul, 28 December 2026: "We should have one simple pipeline for making an instrument and their 3d models should live with their audio models and physical materials models." And: "work backwards from the idea that we eventually want to make our own instruments not just destroy and smash them. Smashing is a way to learn. But for example it would be interesting to make a bagpipe trumpet. Or an open string 20 foot tall piano. So we want these things to be consistent and remixable as materials and objects and to connect to the sound modeling at a very deep level, not per instrument but per resonator and material."
 
+## Remix a fit
+
+A variation needs one file. For example,
+[`instruments/steel-marimba/steel-marimba.spl`](../instruments/steel-marimba/steel-marimba.spl)
+contains the whole instrument.
+
+    use marimba
+    set notes of=springSteel
+    set pipes length=.76
+    room
+
+`use` borrows the parts, joints and frozen reference. `set` edits one id
+or all members of a named bank. `remove` takes one out. Reconnect any
+dependent parts before assembly. `room` asks the generator for a standard
+player, controls and page. A local `room/thing.spl`, `room/page.json` or
+optional `room/start.json` takes precedence. Use the generator in step 5.
+
+[Plucked cello](../instruments/plucked-cello/plucked-cello.spl) keeps all six
+guitar gauges and the pick, changes the board and scale, and exchanges the
+headstock for a scroll. [Wood hoop snare](../instruments/wood-hoop-snare/wood-hoop-snare.spl)
+changes the head and both rims. Run `S88_ENGINE_DIR=build/next node tests/instruments/remixes.test.mjs`
+for the acoustic comparisons after building there.
+
 ## Add an instrument
 
-Start off the shelf. Copy `instruments/clarinet/clarinet.spl` for an
-oboe, or `instruments/violin/violin.spl` for a viola. Name the new
-folder and file alike. Keep the Room originals in place.
+Start at the repository root in your own worktree. Use an unused lowercase
+hyphenated id. The steps below retrace the oboe build. To try the
+pipeline with an existing fit, copy the part list first.
 
-1. Find the operator and wave in `src/stellate88/Kinds.cpp` and the
-   matching `<name>, model` patch. Add the wave to `models` in
-   `tools/instruments/woodwind.mjs` (oboe, WIND 4) or `string.mjs`
-   (viola, PHYS 10). Begin the file with `fit woodwind oboe` or
-   `fit string viola` and add `length=` in metres. Use the fitted
-   bore length or vibrating span. Brass also accepts `fit trumpet`.
-2. Each line is a type, a unique id, joints, then `field=value`.
-   Defaults live in `parts/<type>/part.spl`. Use material names from
-   `ui/table/materials.json`. Declare other words in the family's
-   `enums`. Positions can be signed. Give a string its original
-   stock and gauge as well as its present material and diameter.
-3. Join with `after` or `feeds`. Use `from peg over bridge to tail`
-   for a string. Leave a bow or mallet free. Missing ends and cycles
-   fail the build. For a row, follow the marimba example.
-   `bank bar notes after stand count=37 endLength=0.21` graduates
-   length. A second bank `after notes` pairs by index, starting at 0.
-4. Adapt the family geometry and fingering. An oboe needs a cone,
-   paired blades and its own keys. Scale both plates for a viola.
-   Work in metres, x along, y up, z towards you. The shop converts
-   to centimetres. A box closes the preceding meshes into one solid.
-   The first stays put. Group the rest into at most 24 pieces.
-5. Give moving shapes a channel and a translation or pivot and roll.
-   Return those channels from the family's frame. Keep pitch ratios
-   at one for the original sizes. Pass damage by speaking part id,
-   from 0 to 1. Keep live Room wear slots clear of motion slots.
-6. Try a note from a module at the repository root.
+    mkdir instruments/study-oboe
+    cp instruments/oboe/oboe.spl instruments/study-oboe/study-oboe.spl
 
-       import { readParts, assemble, performance } from './tools/instrument.mjs';
-       const a = assemble(readParts('viola'));
-       const { patch, channels } = performance(a, 60);
+Keep `fit woodwind oboe` in the copy. Go to step 4 and use `study-oboe`
+in place of `oboe` in the commands. Check the clean fit before changing
+a part.
 
-   Use the patch on a track and channels as `more` for the drawing.
-   Add a row to `tests/instruments.test.mjs`. Compare clean samples
-   at both block sizes. Change one measure and check sound and mass.
-   Inspect both poses from three sides. Check the ends of travel.
+1. Run `node tools/instrument.mjs`. It lists every `instruments/*/*.spl` by
+   filename. Look up the source sound in `ui/presets/patches.json` and its
+   controls in `src/stellate88/Kinds.cpp`. For a drum also check the
+   model kits in `ui/presets/kits.json`. Patches take priority, then the
+   first matching model pad in file order. Use `fit drum bongo` or
+   `fit drum timbales`. The operator type travels with its wave number. `Oboe, model` has WIND wave 4.
+   The compiler reads that wave from the preset. Spaces in the preset name
+   become hyphens. Hands have no track preset.
+2. Create `instruments/oboe/oboe.spl`. Start with the nearest family example.
+   Use clarinet for a reed, flute for a jet, violin for a bow, steel-guitar
+   for a pick, melodic-tom for a skin, marimba for bars, celesta for keys
+   or tapper for a hand. Start an oboe like this, then add the ports.
 
-       export S88_ENGINE_DIR=build/all JOBS=4
+       fit woodwind oboe
+       frame stand width=0.14 depth=0.14 height=0.02
+       tube bore after stand of=grenadilla length=.595 bore=.0042 outlet=.016 wall=.0055 flare=.037 bell=.095
+       reed cane after bore blades=2 staple=.047 seat=.027 length=.025 width=0.007 wall=0.0015
+       hole l1 after bore at=0.205 diameter=0.0045
+
+   The fit supplies fixed reference measures in metres. Edit the part to
+   change the sound. Each row gives type, unique id, joints and fields.
+   Defaults come from `parts/<type>/part.spl`. A family can supply its own
+   `parts/<family>/<type>/part.spl`. Use `ui/table/materials.json` names.
+   Connect parts with `after`, `feeds` or `from nut over bridge to tail`.
+   Leave a mallet free. `bank bar notes after stand count=37 endLength=0.21`
+   grades lengths. A bank `after notes` pairs by index from zero.
+3. For a new wind, drum, string, guitar, struck or keys fit, run this once
+   with the stock dimensions. A hand uses its parts directly. Brass keeps
+   its existing model references.
+
+       mkdir -p build
+       node tools/instrument.mjs --reference oboe > build/oboe-reference.json
+       cp build/oboe-reference.json instruments/oboe/fit.json
+
+   The folder's `fit.json` takes precedence over the preset's folder.
+   A variation can omit it to inherit the preset's fit. Keep that file
+   fixed as you edit the parts. A new small drum gets unity at its own
+   radius. Halving the radius later raises it an octave. An in-memory
+   `parseParts` sketch with no file freezes its initial measures.
+
+   For winds, edit `low` to the lowest sounding MIDI key (58). Give `grips` one integer
+   per chromatic note, at least twelve. Each is a bit mask of closed keys.
+   `masks` gives the bits that operate each port, holes first then pads in
+   joint order. Repeat bits for linked pads. For example 63 closes six
+   keys with masks 1, 2, 4, 8, 16, 32. Adding 64 closes the first octave
+   key as well. Out-of-range notes fold by octaves. The remaining values
+   freeze the reference including the vent sum. A variation can copy the
+   finished SPL, keep `fit woodwind oboe` and reuse that file unchanged.
+4. Run `node tools/instrument.mjs oboe`. Check the weight. Then run
+   `node tools/instrument.mjs --room oboe` once. It creates a new
+   `instruments/oboe/room/` with the player, controls and page. Edit the
+   description there. The table generator publishes these files under
+   `ui/table/things/`. Existing Room folders keep working.
+
+   For custom construction put `compiler.mjs` beside the SPL. Its exports
+   take precedence for this folder only. See `instruments/open-piano/`
+   for a complete example. Keep changes to the layout in your own
+   compiler. Import `parts/<type>/part.mjs` directly. For a new kind of part
+   add a new directory with `part.spl` for defaults and `part.mjs` for its
+   shape, solid or group bounds, mass and sound map. There is no registry
+   to update. Use `fit <family> <preset>` and export
+   `compile(parts, fit, graph, shop)` and `reference(graph, parts, fit)`.
+   Import shared parts and helpers. Return `fitted(fit.type, fit.model, ...)` like
+   the other compilers. Use x along, y up, z towards you. The shop converts
+   metres to centimetres. A box or bounds closes preceding meshes into a
+   solid. The first stays on the frame and up to 24 others break away.
+   Give moving shapes a channel, a move or pivot in cm, and roll, turn
+   or tip in radians about x, y or z. Return travel in `frame(note, force)`.
+5. Generate, build and test. Use your own family directory for both
+   objects and output. A preinstalled read-only compiler cache may need
+   a writable copy under that directory. Set `EM_CACHE` to the absolute
+   path of that copy if necessary. Generate the Room files before building
+   so the engine and tests agree on the list of things.
+
+       export S88_ENGINE_DIR=build/next JOBS=4
+       node tools/table-things.mjs
        sh wasm/build.sh
-       node tests/instruments.test.mjs
-       node tools/table-things.mjs --check
-       npm run typecheck
+       node tools/l10n-build.mjs
+       node tools/table-things.mjs --check oboe
+       node tests/instruments.test.mjs oboe
 
-Registration is separate. A Room thing needs its own player,
-controls and saved wear. Run `standard()` when it joins the shelf.
+   Put measured sizes, estimates and links in the instrument’s `MEASUREMENTS.md`.
+   A deliberate variation can export `stock(parts)` from its local test
+   to restore the borrowed measurements for the clean comparison.
+   The test renders both poses, checks the solids and compares the fitted
+   patch to the original sample for sample at 17 and 128. It plays the
+   Room version at different block sizes and checks the broken joint.
+   The test engine runs in the harness. The shipping page still uses
+   the engine under `ui/`.
+   Put extra tests in `instruments/oboe/test.mjs` or
+   `tests/instruments/woodwind.test.mjs`. The runner finds both. Try a
+   different wood and a wider outlet in memory, as in the oboe test.
+   Check the actual samples and mass.
+   To try the track patch or pose from a module in the root use
+
+       import { assemble, readParts, performance } from './tools/instrument.mjs';
+       const spec = assemble(readParts('oboe'));
+       const { patch, channels } = performance(spec, 64, 1, { bore: .3 });
+
+   Send `patch` to a track and `channels` as `more` to the drawing. A hand
+   returns a stroke and null patch. In the Room play keys, throw a heavy
+   object, save the damage, then mend it. The hand needs a target. Put
+   melodic-tom 31 cm to the right of tapper.
+6. Keep only your own sources for the merge. Regenerate from the merged
+   folders with `node tools/table-things.mjs` and `node tools/l10n-build.mjs`,
+   then rebuild. This replaces the generated looks, Parts headers, Forms,
+   Dials, Kinds, things.js, Fluent messages and catalog. Never merge their
+   rows by hand. Leave the shipping engine alone.
+
+The oboe walkthrough took 1 minute 38 seconds on 28 December 2026,
+from checking the wave to passing the sound, mesh and fall tests. It
+used the review's draft dimensions and an incremental `build/all` build.
+Allow time for a full engine build in a new worktree.
 
 ## The rule
 
@@ -68,20 +167,127 @@ Paul, the same morning: "The sound modeling is good so don't redo that. Map to i
 
 An instrument as it is now maps to exactly the numbers the model has now, so it sounds bit for bit the same. Only when somebody makes the tube longer or the string of gut do the numbers move, from there.
 
-| Sound model | Says already | The map adds |
-| --- | --- | --- |
-| Brass | length, bell, bore losses, breath | which piece of tube is which, metal, thickness |
-| Bowed | string and hand, a fitted body | size and wood as a change from the fitted ones |
-| Struck, plucked | keys, strings, hammers | length, gauge, metal as a change from the fitted ones |
-| Reeds | bore and holes | the same tube, drawn |
+## What the parts change
 
-**A change is a ratio.** A fitted body has 181 resonances from a real cello. Twice the size moves them all down an octave. Denser wood moves them by the root of stiffness over density. The fit keeps what makes it a cello.
+A ratio below means current divided by fitted. Wave speed means
+√(along / density) from the material table. Each voice has a lowest
+key, part id, motion channel, pitch ratio and optional control ratios.
+`performance` selects the highest eligible voice, falling back to the
+first. It adds 1200 log₂(pitch ratio) cents and multiplies the original
+knobs, bounded at 127 for positions and 100 otherwise. At unity it
+leaves the entire preset alone. Use one call per note for a changed
+instrument. The Room header stores those same controls by voice.
 
-A new instrument joins good models at their ends: the trumpet's lips and tube on a bag, the grand's strings and hammers at three times the length.
+These maps use the models' existing controls. The exponents set the
+sensitivity of a control. For example changing a plate affects the
+amount of body sound. Its individual fitted resonances stay put.
+Finishes, rings, stands and linkages affect drawing, collision or mass.
+
+`Fitted<P>` runs six preallocated voices per layer. Layered presets carry
+each active model, level and tuning. BUILT graphs and NET racks are
+provisioned before audio starts. The Room mixes the model outputs and
+uses its own acoustics. Track inserts and master processing stay on the track. `Actuator<P>` delivers a blow. Both report MIDI note, travel
+and joint damage in slots 0, 1 and 2. The drawing expands the first
+two through the compiler's frame table. Saved wear uses separate
+triples. `fray, index, percent` reduces that voice's gain or stroke,
+indexed from zero in voice order. `joint, 0, 3` breaks the instrument
+and 4 crushes it. Mend clears both. Offline wear uses a fraction
+keyed by speaking part id. Brass has its own slots below.
+
+### Brass
+
+| Part | Trumpet player |
+| --- | --- |
+| Tube, bell, slide, valves | Path and added lengths, rim radius and inverse bore loss |
+| Mouthpiece and lips | Throat × inverse cup × √(inverse depth), lip width |
+| Material and wall | Wave speed and thickness set impact ring, stiffness affects dents |
+| Bag | Volume, pressure and drone lengths |
+| Wear | Joint in slot 5, up to three position and depth pairs from slot 6 |
+
+### Woodwinds
+
+| Part | WIND |
+| --- | --- |
+| Bore | Inverse length sets pitch. Inlet × outlet × vent ratio, to the 1/8 power, scales BREATH |
+| Holes and pads | Vent is Σ(diameter² / distance from mouth). Masks select moving keys |
+| Wall and material | √(loss / thickness) scales NOISE |
+| Reed | Wave speed × blade thickness / length² scales REED. Blade count and staple set the drawing |
+| Jet | Travel length scales JET. √(width) scales LIP for either player |
+| Wear | Bore controls gain and player travel |
+
+### Bowed strings
+
+| Part | PHYS |
+| --- | --- |
+| String | Inverse span × gauge / diameter × √(stock density / density) sets pitch |
+| Plates | Each contributes √(wave speed × thickness / area) to BODY (`dens`) |
+| Bridge | The anchor after `over` sets the span. Axial stiffness relative to the fit, to the 1/8 power, scales BODY. `seat=1` extends the foot down to the crown |
+| Bow | Hair hardness to the 1/5 power scales bow pressure |
+| Wear | One voice per string, ascending from the lowest open note |
+
+### Guitars
+
+| Part | GUITAR |
+| --- | --- |
+| Strings | Same span, gauge and density rule as a bowed string |
+| Plates | Same plate and bridge rules, applied to BODY (`snap`). Omit the rib and back for a solid body |
+| Pick | Fourth root of hardness scales PICK. Fraction of span from bridge scales PLUCK |
+| Wear | One voice per course |
+
+### Drums and percussion
+
+| Part | Preset operator |
+| --- | --- |
+| Skin | √(tension / (density × thickness)) / radius sets pitch |
+| Cymbal | Wave speed × thickness / radius² sets pitch |
+| Shell | Loss × height / wall gives relative damping. A cymbal uses its own loss |
+| Hoop | Relative material loss times relative cross section to the 1/4 power scales boundary loss. Metal fittings stay metal on a wooden hoop |
+| Stick | Hardness to the 1/5 power × damping to the −1/10 power scales STRIKE. √damping drives DAMP where supported |
+| Wear | Head or disc controls the stroke and output |
+
+The built kit graphs ship with no position binding. At unity the track
+keeps the original graph. Editing hardness binds X to `strike`, with 64 at
+the fitted value. Ring loss reduces `unison`, the kit player's ring input.
+The Room's HARD dial multiplies that fitted stroke at the next attack.
+The snare examples use a 14-inch shell with estimated hardware.
+
+### Mallets
+
+| Part | STRUCK |
+| --- | --- |
+| Bar | Wave speed × thickness / length² sets pitch. Lower material loss extends decay |
+| Resonator | Clear radius / length scales TUBE on STRUCK models with that input. This controls the contribution of the pipe. The model retains its fitted tube frequency ratio. Inverse material loss to the 0.12 power scales DECAY |
+| Mallet | Hardness to the 0.15 power scales MALLET |
+| Wear | Each bar and its paired tube use the bar's voice |
+
+### Keys
+
+| Part | STRUCK |
+| --- | --- |
+| Bar and box | Same rules as mallets with steel and maple references. Frame `clearance` defaults to 15.2 cm |
+| Hammer | Felt hardness to the 0.15 power scales MALLET |
+| Wear | One voice for each key, hammer, bar and box |
+
+### Hands
+
+| Part | Room blow |
+| --- | --- |
+| Stick | Density × volume in grams. Soft tips deliver rubber contact, hard tips wood |
+| Actuator | Height, reach and travel locate contact. Speed × force × SPEED sets impact velocity |
+| Wear | The tip's voice reduces speed. A broken joint stops the stroke |
 
 ## Materials
 
-One table, `ui/table/materials.json`, 44 entries today. An instrument names a material and never describes it. All brass is the same brass. Another alloy is another entry. A finish (lacquer, tarnish) changes the look and hardly the sound. Wood may have a grade, light or dense, from the same table. Change an entry and everything made of it is checked again.
+The base table is `ui/table/materials.json`. The SPL names a material.
+For new stock, put `materials.json` in the instrument or new part directory.
+Supply `materials` and any new `sources` in the base format. Use a unique
+lower camel case name with letters only. Omit `number`. Include a `contact`
+array in the order used by `Matter.h` (Poisson ratio, strength, split,
+toughness, sliding friction, restitution, roughness and grain). Generation
+appends entries in folder order, validates sources and writes the C++,
+shader and material documentation together.
+
+All brass is the same brass. Another alloy is another entry. A finish (lacquer, tarnish) changes the look and hardly the sound. Wood may have a grade, light or dense, from the same table. Change an entry and everything made of it is checked again.
 
 ## Parts
 
@@ -93,34 +299,39 @@ One table, `ui/table/materials.json`, 44 entries today. An instrument names a ma
 | **Change** | finger, valve, tone hole, slide, damper, mute | where, how much |
 | **Carry** | bridge, post, rim, case, leg, frame | sizes, material, strength |
 
-Every part is five things in one folder: what it says, how it sounds, how it is drawn, what it weighs and meets, how it is hurt.
-
-    parts/string/   part.spl  sound.h  look.js  hurt.h  test.mjs
-    parts/tube/     ...
-    instruments/cello/      cello.spl  fitted.json  page.json  rooms/  test.mjs
-    instruments/trumpet/    trumpet.spl ...
-
-A tube's length and taper give its notes, its walls their ring when hit, its picture, its weight, and how far a brick dents it. A dent changes the taper, so the note changes with no further code. That is why smashing is a good teacher: a part that breaks rightly is a part that is described rightly.
+Each part supplies drawing, collision bounds and the material response.
+The family compiler places parts and connects their controls. A bridge is
+an `anchor` in SPL, a membrane is a `skin` and a resonator tube is a
+`resonator`. A key, hammer and wire or bar can contribute corners to one
+breakable member. The hammer selects its orientation at the hinge.
+The tube module handles both hollow profiles and swept paths. The same motion is used on a standing
+instrument and on a piece that has broken away.
 
 ## Joints
 
 Force one way, movement back, in the same sample. A joint makes no energy, whatever is joined to whatever. So anything may be joined to anything, and what comes out is what would. It may be a bad instrument. It will not explode.
 
-## What is missing
+## Two variations
 
-- The good models are closed: lips, tube and bell are one thing inside the brass model. To put a bag on it, its breath must be an input that something else can feed. It nearly is.
-- No model reads the materials table, except some of the Room's things.
-- Sizes are written once for the sound and again for the picture.
+`bagpipe-trumpet` feeds the original trumpet and two stopped pipes from
+one bag. The Room tests measure the pressure change and both drones.
+`open-piano` borrows Grand piano and uses 61 exposed steel strings.
+Each is 6.096 m long against a common 2 m reference. At fixed tension
+and gauge A4 moves from 440 to about 144 Hz. The test checks that
+frequency in both the track and Room samples.
 
-## Two instruments that nobody has
+The track regression hashes in `tests/instruments/baseline.test.mjs`
+come from the engine before round four. To check what the Room passes
+to a non-bowed model with the native maths archive built, run
 
-They are the test. When both can be written as a page of parts, with no code of their own, the plan has worked.
+    c++ -std=c++17 -Ithird_party/box3d/include tests/fitted-controls.cpp \
+      build/native/libs88_musl_math.a -o build/fitted-controls
+    build/fitted-controls
 
-**A bagpipe trumpet.** A bag under an arm, brass lips instead of a reed, a trumpet's tube and bell, valves, and two reed drones from the same bag. The bag gives way as a high note asks for more, so the drones sag. Squeeze late and they all start in the wrong order.
+## The existing bowed cello
 
-**A piano twenty feet tall.** Six metres of open string, no dampers. At a grand's tension and gauge the longest would sound some three times lower than on a two-metre string, below hearing, so its strings are thinner, tighter, or played by their upper partials. Long strings are truer than short ones. The frame must hold them, hammers must be thrown six metres up or stand on a ladder, and a brick from the top has time to think.
-
-## Where a cello is now
+The plucked variation borrows the dimensions of this Room body. The
+original bowed player still has its own construction.
 
 | What | Where |
 | --- | --- |
@@ -134,35 +345,3 @@ They are the test. When both can be written as a page of parts, with no code of 
 | Its page in the Synth Book | `ui/synthbook/{records,shapes,heard}` |
 
 Two sounds, three fitters, and its size written down more than once. A change to the wood changes the picture and the breaking, not the note.
-
-## Proposed commands
-
-    node tools/instrument.mjs new violin --like cello
-    node tools/instrument.mjs violin            every step that is out of date
-    node tools/instrument.mjs violin --from map
-    node tools/instrument.mjs                   the list: what each one has and lacks
-
-| Step | Does | Passes when |
-| --- | --- | --- |
-| **say** | reads `violin.spl`, puts its parts together | every size and material is known, every joint holds |
-| **map** | ties sizes and materials to the sound model's numbers | the instrument as it is sounds exactly as before |
-| **build** | engine | same with any block size, after a jump, on repeat |
-| **look** | pictures, desk and phone | nothing floats, crosses or is cut off |
-| **break** | throws a coin, a ball, a brick, a piano | the sound changes, pieces lie still in two seconds, it can be mended |
-| **cost** | plays it, and five of it | under its share of a core |
-| **hear** | blind, twice, order mixed, against the last one | not worse in either |
-| **review** | the two models that did not make it | no real fault left |
-| **keep** | list, library, page | |
-
-A step runs again only when something it reads has changed. It stops at the first that fails and says why. A person listens last.
-
-## Order
-
-1. **The map, for one instrument: the trumpet.** Its model has its length and its bell in metres, and it has no picture yet, so it gets one from the same numbers. It must sound exactly as before.
-2. The other brass, by the same map: other lengths, the same brass.
-3. The Room's cello, piano, guitar and trombone get their one description. Nothing in their sound moves.
-4. Violin, viola, double bass: the cello's parts at their own sizes, each with the sound it has on a track.
-5. Then change one thing at a time and listen: a longer tube, gut for steel, a bell of glass.
-6. The bagpipe trumpet and the tall piano, from the brass model and the grand.
-
-Machines, films and rooms stay where they are. This is for instruments and singers.

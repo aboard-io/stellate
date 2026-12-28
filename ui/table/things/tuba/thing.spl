@@ -12,7 +12,7 @@ thing tuba v1
   knob SECOND = 50
   knob THIRD = 50
   knob FOURTH = 50
-  knob LOUD = 50
+  knob LOUD = 79
   takes dent "Dent" 5 95 "%" "How much of the bore is closed here."
   control BREATH "Breath" linear 0 100 "%" "How hard the player blows."
   control LIPS "Lips" linear 0 100 "%" "Tighten the lips to reach the next resonance."
