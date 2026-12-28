@@ -23,7 +23,13 @@ const home = (s = st()) => {
 const fills = (/** @type {any} */ o) => X.KINDS.includes(o.kind) && (o.layer ?? 3) === 3 && !(o.len > 0), WHOLE = { x: 50, y: 50, w: 100, h: 100, scale: 100, rot: 0, rx: 0, ry: 0, opacity: 100 };
 /** the picture as a thing of the video. was: the one it takes the place of, whose place and time it has */
 const made = (/** @type {any} */ s, /** @type {any} */ was, /** @type {string} */ id) => {
-  if (was && Store.same(X.whole(was), s.thing)) return copy(was); // (nothing was done to it: it stays as it is, to the letter)
+  if (was) {
+    const before = X.whole(was);
+    if (Store.same(before, s.thing)) return copy(was);
+    // Editing the steps must not write defaults into a sparse picture.
+    if (Store.same({ ...before, fx: s.thing.fx }, s.thing))
+      return { ...copy(was), fx: copy(s.thing.fx) };
+  }
   const where = was ? Object.fromEntries([...X.PLACE, 'color'].filter(k => was[k] !== undefined).map(k => [k, copy(was[k])])) : { layer: 3, visible: true, blend: 'NORMAL', react: 'OFF', start: WHOLE, end: WHOLE };
   return { ...where, ...copy(s.thing), id };
 };

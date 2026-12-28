@@ -77,7 +77,7 @@ const PAGES = [
     subtitle: 'pull-ring ribbon, touche d’intensite & resonant diffuseurs',
     rackPath: 'spl/racks/sb-ondes.spl', mono: true, accent: '#b8338a',
     get about() { return msg('synthbook-ondes-about'); },
-    riff: [60, 63, 67, 62, 60, 58, 60, 67], bpm: 84, fx: ['SPRING'], fixed: { 'patch/gain': 2.2, 'fx0/mix': 38 },
+    riff: [60, 63, 67, 62, 60, 58, 60, 67], bpm: 84, fx: ['VERBLAB'], fixed: { 'fx0/p4': 55, 'patch/gain': 2.2, 'fx0/mix': 38 },
     wire: { spPrincipal: 'diffuseurs.principal/amt 0 0.8', spPalme: 'diffuseurs.palme/amt 0 0.16', spMetal: 'diffuseurs.metal/amt 0 2.8', spReson: 'fx0/on 0 1', touche: 'touche.press/v 0 1', cutoff: 'timbre.cut/b 0.8 40 log', vib: 'vibrato.depth/amt 0 0.04 sq', vol: 'level.g/amt 0 1.6 sq', ring: 'ribbon.at/v 0 2.583333' },
     spec: {
       seed: 102, badge: 'CH. I · RIBBON',
@@ -114,9 +114,9 @@ const PAGES = [
     subtitle: '91 spinning steel discs, 9 harmonic drawbars & rotary horn',
     rackPath: 'spl/racks/sb-tonewheel.spl', accent: '#e07a00',
     get about() { return msg('synthbook-tonewheel-about'); },
-    riff: [[48, 55, 64], [48, 57, 65], [46, 53, 62], [48, 55, 60]], beat: 8, bpm: 126, fx: ['ROTARY'],
-    fixed: { 'patch/gain': -6.0 },
-    wire: { ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => ['db' + i, `drawbars.bar${i + 1}/depth 0 1 sq`])), percOn: 'percussion.level/amt 0 0.6', perc3rd: 'percussion.tone/hz 2 2.9966', rotFast: 'fx0/p0 1 2', drive: 'fx0/p1 0 100; preamp.tube/drive 0.5 9 log; preamp.back/amt 1.15 0.5', click: 'keyclick.level/amt 0 2 sq', vol: 'swell.lvl/amt 0 1.6 sq' },
+    riff: [[48, 55, 64], [48, 57, 65], [46, 53, 62], [48, 55, 60]], beat: 8, bpm: 126, fx: ['MODLAB'],
+    fixed: { 'fx0/p9': 58, 'fx0/p16': 0, 'fx0/mix': 65, 'patch/gain': -6.0 },
+    wire: { ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => ['db' + i, `drawbars.bar${i + 1}/depth 0 1 sq`])), percOn: 'percussion.level/amt 0 0.6', perc3rd: 'percussion.tone/hz 2 2.9966', rotFast: 'fx0/p11 25 68', drive: 'fx0/p1 12 45; preamp.tube/drive 0.5 9 log; preamp.back/amt 1.15 0.5', click: 'keyclick.level/amt 0 2 sq', vol: 'swell.lvl/amt 0 1.6 sq' },
     spec: {
       seed: 103, badge: 'CH. I · ADDITIVE',
       stains: [{ kind: 'coffee', x: 960, y: 78, r: 44 }],
@@ -154,7 +154,7 @@ const PAGES = [
     subtitle: 'twin test oscillators, ring modulator & spliced tape loops',
     rackPath: 'spl/racks/sb-radiophonic.spl', accent: '#0b9e68',
     get about() { return msg('synthbook-radiophonic-about'); },
-    riff: [57, 64, 60, 52, 57, 63, 64, 57], bpm: 100, fx: ['BBD', 'SPRING'], fixed: { 'fx0/mode': 3, 'fx0/mix': 42, 'fx0/p3': 48, 'patch/gain': 2.6 },
+    riff: [57, 64, 60, 52, 57, 63, 64, 57], bpm: 100, fx: ['DELAYLAB', 'VERBLAB'], fixed: { 'fx0/p5': 50, 'fx1/p4': 55, 'fx0/mix': 42, 'fx0/p1': 48, 'patch/gain': 2.6 },
     wire: { oscA: 'gena.osc/hz 0.5 2 log', oscB: 'genb.osc/hz 0.5 8 log', ringAmt: 'ringmodulator.depth/x 0 1', shift: 'shifter.by/v 0 400 sq', tapeSpd: 'fx0/p0 95 8', spring: 'fx1/mix 0 85' },
     spec: {
       seed: 104, badge: 'CH. I · TAPE LAB',
@@ -329,7 +329,7 @@ const PAGES = [
     subtitle: 'divide-down octave ranks & triple-BBD ensemble shimmer',
     rackPath: 'spl/racks/sb-ensemble.spl', accent: '#7b2cbf',
     get about() { return msg('synthbook-solina-about'); },
-    riff: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 60, 64, 67], [55, 59, 62, 67]], beat: 8, bpm: 92, held: 0.97, fx: ['ENSEMBLE'],
+    riff: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 60, 64, 67], [55, 59, 62, 67]], beat: 8, bpm: 92, held: 0.97, fx: ['MODLAB'],
     fixed: { 'patch/gain': -5.3 },
     wire: { ...Object.fromEntries(['violin', 'viola', 'cello', 'brass', 'horn'].map(k => [k, `stops.${k}/amt 0 1`])), swell: 'crescendo.a/v 8 2500 log', sus: 'crescendo.r/v 30 5000 log', mod: 'fx0/mix 0 100; fx0/p1 0 100', vol: 'vca.lvl/amt 0 1.6 sq' },
     spec: {
@@ -439,10 +439,10 @@ const PAGES = [
     subtitle: 'rock-solid DCO, sub-osc, HPF, 4-pole VCF & Chorus I / II',
     rackPath: 'spl/racks/sb-juno60.spl', accent: '#1d6bff',
     get about() { return msg('synthbook-juno60-about'); },
-    riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['BBD'], fixed: { 'patch/gain': -1.3, 'fx0/mix': 50, 'fx0/p0': 50, 'fx0/p1': 60, 'fx0/p2': 50, 'fx0/p3': 0 },
+    riff: [[41, 57, 60, 64, 67], [43, 59, 62, 65, 69], [40, 55, 59, 62, 67], [45, 57, 60, 64, 67]], beat: 8, bpm: 108, fx: ['MODLAB'], fixed: { 'fx0/p17': 100, 'patch/gain': -1.3, 'fx0/mix': 50, 'fx0/p0': 50, 'fx0/p1': 60, 'fx0/p2': 50, 'fx0/p3': 0 },
     wire: { lfoRate: 'lfo.rate/hz 0.1 20 log', pwm: 'pwm.g/amt 0 0.46', saw: 'mix.g1/amt 0 0.9', sub: 'mix.g3/amt 0 0.9', noise: 'mix.g4/amt 0 0.7 sq', hpf: 'hpf.hp/hz 10 1000 log', cutoff: 'vcf.cut/b 0.5 70 log', res: 'vcf.ladder/res 0 1.02', envAmt: 'vcf.a1/b 0 60 sq', atk: 'env.a/v 1 3000 log', dec: 'env.d/v 10 6000 log', sus: 'env.s/v 0 1', rel: 'env.r/v 10 6000 log' },
     // the two chorus buttons: neither, I (slow), II (faster), or both, which is a third setting of the same chip
-    more: v => ({ 'fx0/on': v.chI || v.chII ? 1 : 0, 'fx0/mode': v.chI && v.chII ? 2 : v.chII ? 1 : 0 }),
+    more: v => ({ 'fx0/on': v.chI || v.chII ? 1 : 0, 'fx0/p14': v.chI && v.chII ? 100 : v.chII ? 67 : 33 }),
     spec: {
       seed: 304, badge: 'CH. III · DCO + CHORUS',
       stains: [{ kind: 'tape', x: 1004, y: 92, w: 58, h: 18, angle: 30 }],

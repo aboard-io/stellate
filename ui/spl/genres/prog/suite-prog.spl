@@ -27,7 +27,7 @@ let genre = {
   },
   lead: {
     sings: "METAL TENOR", level: -1, echo: 25, reverb: 37, effect: none,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   bassline: {style: "rock riff"},
   melody: {

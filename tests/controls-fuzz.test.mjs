@@ -97,7 +97,7 @@ test('two hands, touchless turns, deleted track, song load, and idle view cache'
   assert.notEqual(JSON.stringify(M.song), before4);
   box4.send({ type: 'act', what: 'undo' }); same(before4, 'touchless turn is one undo step');
   // deleting an open track or loading a new song releases stuck hands and climbs out of dead paths
-  const s = JSON.parse(JSON.stringify(M.song)); s.tracks[2].inserts = [M.insert({ type: 'FILTER' })]; Doc.load(s);
+  const s = JSON.parse(JSON.stringify(M.song)); s.tracks[2].inserts = [M.insert({ type: 'FILTERLAB' })]; Doc.load(s);
   C.exec('controls.use', S.LAYOUTS.move); C.exec('controls.track', { t: 2 }); C.exec('controls.open', { path: 'Track > Effect 1' });
   desk.send({ type: 'knobTouch', k: 0, on: true }); desk.send({ type: 'padNote', k: 0, on: true });
   C.exec('track.remove', { t: 2 });

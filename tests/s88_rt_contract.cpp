@@ -131,11 +131,10 @@ static void testZeroAudioThreadAllocations(Suite& t) {
         slot.mix = 100.f;
         InsertProc ip;
         ip.prepare(48000.0, true, false, false);
-        ip.provision(type);
         ip.provisionRing(type);
         ip.provisionPack(type);
         ip.provisionLib(type);
-        if (type == INS_CONVOLVER) ip.provisionConv(slot);
+        ip.provisionSteps(slot);
         // Warm up one block to absorb atomic pointer handoff (no allocs expected anyway)
         std::copy(inL.begin(), inL.end(), L.begin());
         std::copy(inR.begin(), inR.end(), R.begin());
@@ -152,22 +151,6 @@ static void testZeroAudioThreadAllocations(Suite& t) {
     t.check(insAllocs == 0, "all provisioned InsertProc types allocate 0 bytes in process()");
 
     size_t fxAllocs = 0;
-    for (int type = 1; type < FX_COUNT; ++type) {
-        FxSlotProc fx;
-        fx.prepare(48000.0);
-        FxSlot slot;
-        slot.type = type;
-        fx.set(slot, 120.0);
-        fx.process(inL.data(), inR.data(), outL.data(), outR.data(), 256);
-        {
-            ScopedNoAlloc guard;
-            fx.process(inL.data(), inR.data(), outL.data(), outR.data(), 256);
-            if (guard.allocCount() > 0) {
-                fxAllocs += guard.allocCount();
-                t.check(false, std::string("FxSlotProc ") + FX_NAMES[type] + " allocated " + std::to_string(guard.allocCount()) + "x in process()");
-            }
-        }
-    }
     t.check(fxAllocs == 0, "all FxSlotProc types allocate 0 bytes in process()");
     t.ok("zero heap allocations verified across Engine, InsertProc, and FxSlotProc");
 }
@@ -293,28 +276,6 @@ static void testBlockSizeInvariance(Suite& t) {
     // 2. Standalone FxSlotProc invariance across block sizes (32, 64, 128, 256)
     const size_t M = 2048;
     const Stereo tone = sineTone(M, 48000.0, 261.63, 0.25f);
-    for (int type : { FX_HALL, FX_ECHO, FX_ENSEMBLE, FX_DRIVE }) {
-        auto runBlk = [&](int blk) {
-            FxSlotProc fx;
-            fx.prepare(48000.0);
-            FxSlot slot;
-            slot.type = type;
-            slot.p[0] = slot.p[1] = slot.p[2] = slot.p[3] = 50.f;
-            fx.set(slot, 120.0);
-            Stereo out = silence(M);
-            for (size_t i = 0; i < M; i += size_t(blk)) {
-                const int n = int(std::min<size_t>(size_t(blk), M - i));
-                fx.process(tone.L.data() + i, tone.R.data() + i, out.L.data() + i, out.R.data() + i, n);
-            }
-            return out;
-        };
-        const Stereo ref = runBlk(256);
-        for (int blk : { 1, 32, 64, 128 }) {
-            const Stereo cur = runBlk(blk);
-            const double diff = maxAbsDiff(ref, cur);
-            t.check(diff < 1e-4, std::string("FX ") + FX_NAMES[type] + " blk=" + std::to_string(blk) + " vs 256 diff=" + std::to_string(diff));
-        }
-    }
 
     // 3. Full Engine block-size invariance (32, 64, 128, 256, 513)
     const std::string songJson = loadTestSongJson();

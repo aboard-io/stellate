@@ -277,7 +277,7 @@ Needs: an AUDIO track with a clip. For an insert, the insert has to hold an effe
 track.select track=7
 track.mode mode=3
 audio.sample group="GRAND PIANO"
-insert.add track=7 type="ECHO"
+insert.add track=7 type="DELAYLAB"
 audio.fx value=0
 audio.effect
 ```

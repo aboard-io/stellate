@@ -96,7 +96,7 @@ const tell = (/** @type {string} */ s) => { Host.say(s); };
 /** @template {SongData} S @param {S} song @param {string} genre @param {(lead: number) => boolean} [wants] is that voice to have room made for it? @returns {Promise<S>} */
 async function smartMixBuilt(song, genre, wants = () => true) {
   song = window.S88SendsToBuses.asBuses(song);
-  if (!M.smartMix || !M.call) return M.delayRecipes(song);
+  if (!M.smartMix || !M.call) return song;
   try {
     // (smartProfile reads a genre's name too)
     const band = bandApi(), profile = band.smartProfile ? band.smartProfile(/** @type {BandGenreRef} */ (/** @type {unknown} */ (genre))) : band.mixProfile ? band.mixProfile(genre) : null;
@@ -112,12 +112,11 @@ async function smartMixBuilt(song, genre, wants = () => true) {
     const aim = ears() && await A.consoleAim?.(song);
     if (ears() && (aim || newSinger(song) >= 0)) {
       // (its loudness and its balance are its console's: the ears only see that it gets them)
-      M.delayRecipes(song);
       unheard.set(mark(song), Object.assign({}, opts, aim));
       if (unheard.size > 8) unheard.delete(unheard.keys().next().value || ''); // (made, and never opened)
     }
   } catch (e) { /* the song as the band made it */ }
-  return M.delayRecipes(song);
+  return song;
 }
 // ======================================================================= a new song's levels, by ear
 // A singer's words have to be followed, and the notes cannot say whether they are, nor quite how loud any part will be: SMART MIX

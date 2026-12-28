@@ -5,7 +5,7 @@
 const { S88: M, S88C: C, S88App: A } = window;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const { sheets: Desk } = A;
-const icon = 'fx:REVERSE', TYPE = 'ADVANCE NOTICE', PAGE = null;
+const icon = 'fx:VERBLAB', TYPE = 'ADVANCE NOTICE', PAGE = null;
 
 const table = {
   early: { lo: 1 / 16, hi: 4, def: .5, step: 1 / 16 },

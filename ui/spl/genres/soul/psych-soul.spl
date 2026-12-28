@@ -34,7 +34,7 @@ let genre = {
   lead: {
     sings: "FALSETTO", level: 0, pan: 3, chorus: 20, echo: 0, reverb: 52,
     effect: {type: "warm", amount: 30, mix: 50}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "HALL 16", low: 5, high: 14},
+    grows: {type: "VERBLAB", part: "hall-16", low: 5, high: 14},
   },
   bassline: {style: "busy soul"},
   comping: {style: "funk"},

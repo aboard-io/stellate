@@ -13,7 +13,13 @@
 let data = {
   name: "PRELUDE 13 F SHARP MAJOR", bpm: 72, key: 6, scale: "MAJOR",
   prog: {text: "F# D# C#7 F# E#m7 C# F# C# C# F#maj7", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-bach-wtc1-prelude-13", meter: {"num": 12, den: 16},
   play: {
     amount: 50, phrases: [0, 19, 49, 61, 97, 119, 145, 180.82, 193, 228.41, 241, 266, 288.83, 335, 360, 360],

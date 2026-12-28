@@ -291,7 +291,7 @@ A.busName = (s, k) => (busAt(s, k) || {}).name || 'Bus ' + (k + 1);
 A.busHolding = (s, kind) => buses(s).findIndex(b => (b.inserts || []).some((/** @type {Insert} */ x) => x && x.on !== 0 && (M.INSERT_TYPES.find(t => t.name === x.type) || {}).kind === kind));
 /** a bus holding one effect, from a kind of effect or a saved one (a send's, or an insert's) @param {Song} s @param {{ type?: string, preset?: any, name?: string }} o */
 A.busWith = (s, o) => {
-  const sent = o.preset && window.S88SendsToBuses.effect(o.preset, o.preset.type), x = sent ? M.insert(M.delayRecipe(sent)) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
+  const sent = o.preset && o.preset, x = sent ? M.insert(sent) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
   const named = o.name || (x ? (window.S88SendsToBuses.NAMES[x.type] || x.type.charAt(0) + x.type.slice(1).toLowerCase()) : ''), taken = new Set(buses(s).map(b => b.name));
   let name = named, i = 1; while (name && taken.has(name)) name = named + ' ' + ++i;
   return M.newBus(buses(s).length, { ...(name ? { name: name.slice(0, 24) } : {}), ...(x ? { inserts: [x] } : {}) });
@@ -352,7 +352,7 @@ C.defs('mix', [
     needs: busNeeds, gen: (c, r) => buses(c.s).length ? { t: rnd(r, c.s.tracks.length), k: rnd(r, buses(c.s).length) } : null, run: (c, a) => [O.set(['tracks', a.t, 'sendPre'], flipPre(c.s.tracks[a.t].sendPre)(a.k))] },
   // ---- the buses (docs/machine/mix.md): what tracks play into and send to
   { id: 'bus.add', args: { type: 'str?', name: 'str?', preset: 'obj?' }, writes: ['buses'], label: 'ADD A BUS', short: 'BUS', icon: 'plus', when: (c, a) => buses(c.s).length < M.MAX_BUSES && (a?.type == null || M.INSERT_TYPES.some(t => t.name === a.type)), whyNot: (c, a) => buses(c.s).length < M.MAX_BUSES ? 'No effect called ' + a.type : 'A song has ' + M.MAX_BUSES + ' buses at most',
-    tip: 'Add a bus. Tracks can play into it or send to it, and it has its own effects', gen: (c, r) => (r() < 0.5 ? {} : { type: ['HALL', 'ECHO', 'COMPRESSOR'][rnd(r, 3)] }),
+    tip: 'Add a bus. Tracks can play into it or send to it, and it has its own effects', gen: (c, r) => (r() < 0.5 ? {} : { type: ['VERBLAB', 'DELAYLAB', 'LIMITLAB'][rnd(r, 3)] }),
     run: (c, a) => [O.set(['buses'], buses(c.s).concat([A.busWith(c.s, a || {})]))] },
   { id: 'bus.remove', args: { g: 'int' }, writes: ['tracks', 'scenes', 'perform', 'buses', 'automation', 'tapeTable', 'midiKnobs', 'stage'], label: 'REMOVE THE BUS', icon: 'trash', requires: ['desk.bus'], tip: (c, a) => 'Remove ' + ((busAt(c.s, a.g) || {}).name || 'the bus') + '. What played into it goes to the master', gen: busGen, needs: busNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null; return A.busesWent(c.s, buses(c.s).filter((_, i) => i !== a.g), i => (i === a.g ? -1 : i > a.g ? i - 1 : i)); } },

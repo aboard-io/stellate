@@ -24,7 +24,7 @@ let genre = {
     sound: "Poly synth", player: "SYNTH", amp: none, level: -2, pan: -13, reverb: 27,
     effect: none, grows: none,
   },
-  lead: {grows: {type: "HALL 16", low: 4, high: 12}},
+  lead: {grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12}},
   bassline: {style: "sequencer"},
   comping: {style: "synth pop"},
   melody: {

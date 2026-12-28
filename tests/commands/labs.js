@@ -4,32 +4,65 @@
 module.exports = (H, assert) => {
   const { M } = H, W = /** @type {any} */ (window), Doc = W.S88Doc, C = W.S88C, S = W.S88LabStore, O = W.S88Ops, T = {};
   const run = async (id, args) => { const r = await C.exec(id, args || {}); await H.tick(2); return r; }, clone = x => JSON.parse(JSON.stringify(x));
+  // These two live in MODEL nodes. The rack owns their commands and state.
+  const racks = { sextant: 'sextant-harbour-bell', s85: 'stellate-85' };
+  const command = (id, act) => racks[id]
+    ? W.S88RackLabs[id].known(act) && C.get('rack.inside')
+    : C.get(id + '.' + act);
   let seed = 11; const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(R() * l.length)];
   T['labs: every setting of every lab has a command, a name, a range and a readout, and takes what it says'] = async () => {
     for (const id of S.all()) {
       const lab = S.get(id), s = S.state(id); let n = 0;
-      for (const k of lab.keys(s)) { const x = lab.setting(s, k); if (!x) continue; ++n; const act = x.names ? 'choose' : 'set', d = C.describe(id + '.' + act, { control: k });
-        assert(x.name, id + ' ' + k); assert(S.at(s, x.path) !== undefined, id + ' ' + k + ' is nowhere: ' + x.path); assert.strictEqual(d.label, x.name);
-        if (x.names) { assert.strictEqual(new Set(x.names).size, x.names.length, id + ' ' + k + ': two choices of one name'); assert.strictEqual(d.kind, 'choice'); assert(d.opts.length > 1); assert(S.nameOf(x, S.at(s, x.path)) !== undefined, id + ' ' + k + ' stands on none of its choices'); }
-        else { assert.strictEqual(d.kind, 'number', id + ' ' + k); assert(d.min < d.max && typeof d.text === 'string', id + ' ' + k); assert(x.def >= x.lo && x.def <= x.hi, id + ' ' + k + ' starts outside its range'); assert.strictEqual(S.kept(x, 1e9), x.hi); assert.strictEqual(S.kept(x, -1e9), x.lo); } }
+      for (const k of lab.keys(s)) {
+        const x = lab.setting(s, k);
+        if (!x) continue;
+        ++n;
+        const act = x.names ? 'choose' : 'set', say = id + ' ' + k;
+        assert(command(id, act), say);
+        const v = S.at(s, x.path);
+        assert(x.name && v !== undefined, say);
+        const d = racks[id] ? null : C.describe(id + '.' + act, { control: k });
+        if (!racks[id]) assert.strictEqual(d.label, x.name);
+        if (x.names) {
+          assert.strictEqual(new Set(x.names).size, x.names.length, say);
+          assert(x.names.length > 1 && x.names.includes(S.nameOf(x, v)), say);
+          if (d) assert(d.kind === 'choice' && d.opts.length > 1, say);
+        } else {
+          assert(x.lo < x.hi && x.def >= x.lo && x.def <= x.hi, say);
+          if (d) assert(d.kind === 'number' && d.min < d.max && typeof d.text === 'string', say);
+          else assert.strictEqual(typeof x.show(v), 'string', say);
+          assert.strictEqual(S.kept(x, 1e9), x.hi);
+          assert.strictEqual(S.kept(x, -1e9), x.lo);
+        }
+      }
       console.log('     ' + id + ': ' + n + ' settings');
     }
   };
   T['labs: what a hand does to a lab is found again as commands, and they make the same state'] = async () => {
     for (const id of S.all()) {
-      const lab = S.get(id); let cur = S.clone(S.state(id)), whole = 0;
+      const lab = S.get(id); let cur = S.clone(S.state(id)), whole = 0, changed = 0;
       for (let i = 0; i < 60; ++i) {
-        const is = S.clone(cur);
-        const put = (path, v) => { const o = path.slice(0, -1).reduce((q, w) => q[w], is); o[path[path.length - 1]] = v; };
+        let is = S.clone(cur);
         for (let j = 1 + Math.floor(R() * 4); j; --j) {
-          const k = pick(lab.keys(is)), x = k && lab.setting(is, k); if (!x) continue;
-          const v = S.kept(x, x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo)); put(x.path, v);
-          // (what a setting takes with it: an LFO is tied to a length or to a wheel, never both)
-          if (x.also) for (const [path, w] of x.also(is, S.at(is, x.path))) put(path, w);
+          const k = pick(lab.keys(is)), x = k && lab.setting(is, k);
+          if (!x) continue;
+          const value = x.names ? pick(x.names) : x.lo + R() * (x.hi - x.lo);
+          // The hand respects the lab's constraints. Shortening a turn removes pins.
+          is = S.change(id, is, x.names ? 'choose' : 'set', { control: k, value }).state;
         }
-        const list = S.acts(id, cur, is); let got = cur; for (const [act, args] of list) { assert(C.get(id + '.' + act), 'no command ' + id + '.' + act); if (act === 'put') ++whole; got = S.change(id, got, act, args).state; }
+        if (!S.same(cur, is)) ++changed;
+        const list = S.acts(id, cur, is);
+        let got = cur;
+        for (const [act, args] of list) {
+          assert(command(id, act), 'no command ' + id + '.' + act);
+          if (act === 'put') ++whole;
+          const r = S.change(id, got, act, args);
+          assert(!r.no, id + '.' + act + ' ' + r.no);
+          got = r.state;
+        }
         assert(S.same(got, is), id + ' ' + JSON.stringify(list).slice(0, 300)); cur = is;
       }
+      assert(changed > 0, id + ' took no hand edits');
       assert(whole < 6, id + ': ' + whole + ' of 60 changes had no command of their own');
     }
   };
@@ -46,7 +79,7 @@ module.exports = (H, assert) => {
     for (const p of D.PRESETS.slice(0, 6)) { await run('drone.use', { value: p.id }); assert.strictEqual(st().preset, p.id); }
     await run('drone.tuning', { value: 'et12' }); assert.strictEqual(st().tuning, 'et12'); await run('drone.example', { value: 1 }); await run('drone.tie', { from: 'v1', to: 'f3', amt: 40 }); assert.strictEqual(C.getValue('drone.set', { control: 'v1>f3' }), 40);
     await run('drone.connect', { lfo: 2, to: 'v1>f3', amt: -30 }); assert(D.route(st(), 2, 'v1>f3')); await run('drone.untie', { from: 'v1', to: 'f3' }); assert(!D.route(st(), 2, 'v1>f3'), 'its LFO goes with it');
-    const n = st().inserts.length; await run('drone.insert', { type: 'ENSEMBLE', v: 2 }); assert.strictEqual(st().inserts.length, n + 1); const x = st().inserts.find(q => q.type === 'ENSEMBLE' && q.gear === 2); await run('drone.set', { control: 'i' + x.id + '.mix', value: 33 }); await run('drone.carry', { k: x.id, v: 3 }); assert(st().inserts.some(q => q.type === 'ENSEMBLE' && q.gear === 3 && q.mix === 33)); H.undo(); await run('drone.remove', { k: x.id }); assert.strictEqual(st().inserts.length, n);
+    const n = st().inserts.length; await run('drone.insert', { type: 'MODLAB', v: 2 }); assert.strictEqual(st().inserts.length, n + 1); const x = st().inserts.find(q => q.type === 'MODLAB' && q.gear === 2); await run('drone.set', { control: 'i' + x.id + '.mix', value: 33 }); await run('drone.carry', { k: x.id, v: 3 }); assert(st().inserts.some(q => q.type === 'MODLAB' && q.gear === 3 && q.mix === 33)); H.undo(); await run('drone.remove', { k: x.id }); assert.strictEqual(st().inserts.length, n);
     await run('drone.store', { value: 'A' }); await run('drone.use', { value: D.PRESETS[1].id }); assert(st().stops.A); await run('drone.set', { control: 'travel.time', value: '20 s' }); await run('drone.go', { value: 'A' }); assert.strictEqual(st().travel.to, 'A'); assert.strictEqual(st().travel.secs, 20); await run('drone.hold'); assert(st().travel.hold); await run('drone.stay'); assert(!st().travel);
     assert(!C.can('drone.go', { value: 'C' }) && /Nothing is stored/.test(C.whyNot('drone.go', { value: 'C' }))); assert(!C.can('drone.play') && /browser/.test(C.whyNot('drone.play')));
     await run('drone.peg', { v: 1, hole: 1 }); assert.strictEqual(st().voices[0].shut, 100);
@@ -154,10 +187,31 @@ module.exports = (H, assert) => {
     await run('life.play', { t: 1 }); assert(P.on); await run('life.grow'); assert.strictEqual(P.gen(), 2, 'it goes on from there'); await run('life.stop'); assert(!P.on); assert(!C.can('life.stop')); await run('life.set', { control: 'seed', value: 9 }); assert.strictEqual(st().life.cells, null); assert.strictEqual(st().gen, 0); assert.deepStrictEqual(W.S88Schema.validate(M.song), []);
   };
   T['labs: each lab\'s SPL example runs, leaves a song that holds together, and changes the lab it is about'] = async () => {
-    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl/examples'), EXAMPLES = { drone: 'drone-lab' }; // (else its name: visualLab is visual-lab.spl)
+    const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../../ui/spl');
+    const songs = { frogs: 'low-water', tide: 'low-water', proof: 'to-be-shown', purl: 'to-be-shown' };
+    const files = new Map();
     for (const id of S.all()) {
-      const file = path.join(dir, (EXAMPLES[id] || id.replace(/[A-Z]/g, q => '-' + q.toLowerCase())) + '.spl'), before = S.clone(S.get(id).fresh()), src = fs.readFileSync(file, 'utf8'), r = await W.S88Spl.run(src, W.S88App.splHost);
-      assert(r.ok, path.basename(file) + ' ' + r.line + ': ' + r.error); assert.deepStrictEqual(W.S88Schema.validate(M.song), [], id); assert(!S.same(before, S.state(id)), id + ' is as it was');
+      const slug = id === 'drone' ? 'drone-lab' : id.replace(/[A-Z]/g, q => '-' + q.toLowerCase());
+      const file = racks[id] ? 'racks/' + racks[id] : songs[id] ? 'songs/' + songs[id] : 'examples/' + slug;
+      if (!files.has(file)) files.set(file, []);
+      files.get(file).push(id);
+    }
+    for (const [file, ids] of files) {
+      await C.exec('song.init', {}, { confirmed: true });
+      const src = fs.readFileSync(path.join(dir, file + '.spl'), 'utf8');
+      const r = await W.S88Spl.run(src, W.S88App.splHost);
+      assert(r.ok, file + ' ' + r.line + ': ' + r.error);
+      assert.deepStrictEqual(W.S88Schema.validate(M.song), [], file);
+      for (const id of ids) {
+        let state = S.state(id);
+        if (racks[id]) {
+          const unit = id === 's85' ? 'eightyfive' : id;
+          const node = M.song.micro.flatMap(m => m.graph.nodes).find(n => n.unit === unit);
+          assert(node, file);
+          state = W.S88RackLabs[id].state({ node });
+        }
+        assert(!S.same(S.get(id).fresh(), state), id + ' is as it was');
+      }
     }
   };
   return T;

@@ -29,22 +29,15 @@ export function settings(M) {
   const bus = more => ({ ...M.newBus(0), ...more }), out = [], add = (name, s, path, lo, hi, o = {}) => out.push({ name, song: s, path, lo, hi, ...o });
   const smooth = q => !q.list;
   for (const T of M.INSERT_TYPES) {
-    if (T.idle || ['OFF', 'USER', 'SURGICAL EQ', 'FURNACE', 'SAWMILL', 'CAMSHAFT', 'PITCH FIX'].includes(T.name)) continue;
+    if (T.idle || ['OFF', 'USER', 'SAWMILL', 'CAMSHAFT', 'PITCH FIX'].includes(T.name)) continue;
     const x = () => ({ type: T.name, p: T.params.map(q => q.def), mix: T.mix ?? 100, mode: 0, on: 1, ...(T.name === 'VOCODER' ? { key: 1 } : {}) });
     const s = p => { const S = song({ inserts: [{ ...x(), p }] }); if (T.name === 'VOCODER') S.tracks.push({ ...structuredClone(S.tracks[0]), inserts: [], level: 0 }); if (S.tracks[1]) S.scenes[0].pats = [0, 0]; return S; };
     const def = T.params.map(q => q.def);
-    if (T.name === 'MULTIMODE') {
-      T.modes.forEach((m, k) => { for (const q of [0, 1, 2]) { const S = s([55, 45, 50, 0]); S.tracks[0].inserts[0].mode = k; if (!M.insertUses || M.insertUses(S.tracks[0].inserts[0], T.params[q].id)) add(`MULTIMODE ${m} ${T.params[q].label}`, S, ['tracks', 0, 'inserts', 0, 'p', q], 5, 95); } });
-      add('MULTIMODE DRIVE', s([55, 45, 50, 0]), ['tracks', 0, 'inserts', 0, 'p', 3], 0, 100);
-      continue;
-    }
-    T.params.forEach((q, i) => { if (smooth(q) && !(T.name === 'MORTAR' && [0, 7, 8, 10].includes(i))) add(`${T.name} ${q.label}`, s(def), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
+    T.params.forEach((q, i) => {
+      if (smooth(q) && !M.LABS[T.name]?.fields[i][3])
+        add(`${T.name} ${q.label}`, s(def), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100);
+    });
     add(`${T.name} MIX`, s(def), ['tracks', 0, 'inserts', 0, 'mix'], 0, 100);
-  }
-  { // SURGICAL EQ: its first band (on, a bell), and its trim
-    const S = () => { const p = Array(100).fill(undefined).map((_, q) => q % 10 ? [0, 50, 30, 0, 0, 60, 50, 50, 50, 100][q % 10] : 0); p[0] = 1; p[1] = 50; p[2] = 75; return song({ inserts: [{ type: 'SURGICAL EQ', p, mix: 100, on: 1 }] }); };
-    const T = M.INSERT_TYPES.find(t => t.name === 'SURGICAL EQ');
-    T.params.slice(0, 10).forEach((q, i) => { if (!q.list && i) add('SURGICAL EQ ' + (q.label || i), S(), ['tracks', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
   }
   // (each effect written in SPL, as the machine that runs them plays it: the built-in ones' twins, and those that are only SPL)
   for (const [name, prog] of Object.entries({ ...globalThis.window.S88Micro.PORTED, ...globalThis.window.S88Micro.OWN })) prog.knobs.forEach((k, i) => {
@@ -52,8 +45,10 @@ export function settings(M) {
     add(`SPL ${name} ${k}`, song({ inserts: [{ type: 'USER', prog: 0, p: Array.from({ length: 16 }, (_, q) => prog.defaults[q] ?? 50), mix: 100, on: 1 }] }, { micro: [prog] }), ['tracks', 0, 'inserts', 0, 'p', i], 0, 100);
   });
   { // a bus that the track is sent to, with an effect on it
-    const x = { type: 'PHASER', p: M.INSERT_TYPES.find(T => T.name === 'PHASER').params.map(q => q.def), mix: 100, on: 1 }, S = () => song({ sends: [100], level: 40 }, { buses: [bus({ inserts: [x] })] });
-    M.INSERT_TYPES.find(T => T.name === 'PHASER').params.forEach((q, i) => { if (smooth(q)) add('bus PHASER ' + q.label, S(), ['buses', 0, 'inserts', 0, 'p', i], q.min ?? 0, q.max ?? 100); });
+    const x = M.insert({ type: 'MODLAB', mix: 100 });
+    const S = () => song({ sends: [100], level: 40 }, { buses: [bus({ inserts: [x] })] });
+    for (const [i, q] of M.LABS.MODLAB.fields.slice(0, 4).entries())
+      add('bus MODLAB ' + q[1], S(), ['buses', 0, 'inserts', 0, 'p', i], 0, 100);
     add('track SEND', S(), ['tracks', 0, 'sends', 0], 0, 100);
   }
   const EQ = { low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0, mid2: 64, mid2F: 70, mid2Q: 51, top: 0 }, moved = { low: 100, mid: 105, high: 20, mid2: 25, cut: 40, top: 60, on: 1 };
@@ -64,8 +59,8 @@ export function settings(M) {
   add('bus EQ mid', song({ out: 1 }, { buses: [bus({ eq: { ...EQ, on: 1, mid: 105 } })] }), ['buses', 0, 'eq', 'mid'], 0, 127);
   for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['width', 0, 200], ['vecX', 0, 100], ['vecY', 0, 100]]) add('track ' + k.toUpperCase(), song(k.startsWith('vec') ? { vecOn: 1, vecX: 50, vecY: 50 } : {}), ['tracks', 0, k], lo, hi);
   for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['vca', 0, 100]]) add('bus ' + k.toUpperCase(), song({ out: 1, vca: k === 'vca' ? 1 : 0 }, { buses: [bus()] }), ['buses', 0, k], lo, hi);
-  add('bus WIDER WIDTH', song({ out: 1 }, { buses: [bus({ inserts: [{ type: 'WIDER', p: [70, 40, 0, 30], mix: 100, on: 1 }] })] }), ['buses', 0, 'inserts', 0, 'p', 0], 0, 100);
-  add('master WIDER WIDTH', song({}, { mix: { ...song().mix, inserts: [{ type: 'WIDER', p: [70, 40, 0, 30], mix: 100, on: 1 }] } }), ['mix', 'inserts', 0, 'p', 0], 0, 100);
+  add('bus MODLAB Width', song({ out: 1 }, { buses: [bus({ inserts: [M.insert({ type: 'MODLAB', mix: 100 })] })] }), ['buses', 0, 'inserts', 0, 'p', 2], 0, 100);
+  add('master MODLAB Width', song({}, { mix: { ...song().mix, inserts: [M.insert({ type: 'MODLAB', mix: 100 })] } }), ['mix', 'inserts', 0, 'p', 2], 0, 100);
   for (const [k, lo, hi, o] of [['gain', -24, 12], ['width', 0, 200], ['monoHz', 40, 300, { monoBass: 1 }], ['glue', 0, 100], ['tape', 0, 100], ['ceiling', -12, 0, { limiter: 1 }], ['consoleDrive', 0, 100, { consoleOn: 1 }],
     ['busThr', -40, 0, { bus: 1 }], ['busRatio', 1.5, 10, { bus: 1, busThr: -30 }], ['busMake', 0, 12, { bus: 1 }], ['busMix', 0, 100, { bus: 1, busThr: -30 }], ['busHp', 20, 300, { bus: 1, busThr: -30 }]])
     add('mix ' + k, song({}, { mix: { ...song().mix, ...M.BUS_DEFAULTS?.(), gain: 0, width: 100, ...o } }), ['mix', k], lo, hi);

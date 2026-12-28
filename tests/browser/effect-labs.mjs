@@ -109,8 +109,7 @@ async function rack(width) {
     await q.locator('.rc-card',{has:q.locator('b',{hasText:/^MODLAB$/})}).first().click();
     await q.locator('[data-rk-lab="MODLAB"]').first().click();
     const lab=q.locator('.ff:has(.lab)');
-    // Rack parameters belong to the model. They have a data-k address.
-    const rate=lab.locator('.lab-front .rg[data-k^="rack."][data-k$=".MODLAB.p.0"]');
+    const rate=lab.locator('.lab-front [data-lab-setting="0"] [role="slider"]');
     await rate.waitFor();
     const box=await rate.boundingBox();
     assert.ok(box.width>=44 && box.height>=44);
@@ -120,6 +119,8 @@ async function rack(width) {
     await q.waitForTimeout(450);
     assert.doesNotMatch(await lab.innerText(),/Live meter unavailable/);
     assert.ok(await lab.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    assert.ok(await lab.evaluate(e=>e.querySelector('.ff-say').getBoundingClientRect().bottom
+      <= e.getBoundingClientRect().bottom+1));
     await q.screenshot({path:'build/shots/modlab-'+width+'-rack.png'});
   } finally { await context.close(); }
 }

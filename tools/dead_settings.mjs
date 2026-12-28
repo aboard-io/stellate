@@ -1,5 +1,5 @@
 // Which settings change nothing that can be heard: each is moved to both ends while a song or a chord plays, and the sound compared.
-// SONG=song.json [ONLY="FILTER,SPACE"] node tools/dead_settings.mjs inserts|sends|models|patch SHARD OF. What it lists is a suspect, not a fault: some act only with others.
+// SONG=song.json [ONLY="FILTERLAB,MODLAB"] node tools/dead_settings.mjs inserts|sends|models|patch SHARD OF. What it lists is a suspect, not a fault: some act only with others.
 import { readFileSync } from 'node:fs';import { createRequire } from 'node:module';
 const ROOT=new URL('..',import.meta.url).pathname,rq=createRequire(import.meta.url),engine=rq(ROOT+'ui/s88engine.js');globalThis.window=globalThis;rq(ROOT+'ui/model.js');const M=globalThis.S88,B=128,wasmBinary=readFileSync(ROOT+'ui/s88engine.wasm');
 const [,,what,sh='0',of='1']=process.argv,river=JSON.parse(readFileSync(process.env.SONG));
@@ -23,5 +23,19 @@ if(what==='models')for(const [type,kd] of Object.entries(M.KINDS).filter(([t])=>
 if(what==='inserts'){const song=ins=>{const s=structuredClone(river);s.tracks=[s.tracks[0]];s.tracks[0].inserts=ins;return s};
  for(const T of M.INSERT_TYPES.filter(t=>t.name!=='OFF'&&(!process.env.ONLY||process.env.ONLY.split(',').includes(t.name))))for(const [mi,mn] of (T.modes&&T.modes.length>1?T.modes:['']).entries())add(async()=>{const D=T.params.map(q=>q.def),mk=p=>run(song(p?[M.insert({type:T.name,mode:mi,p})]:[]),[],300,200,8),dry=await mk();say(T.name+' '+mn+' against none',diff(await mk(D),dry));
   const lists=T.params.map((q,i)=>q.list?i:-1).filter(i=>i>=0);for(let j=0;j<T.params.length;j++){const q=T.params[j];let b=[-999,-999];for(const c of [null,...lists.filter(i=>i!==j).flatMap(i=>T.params[i].list.slice(0,4).map((_,v)=>[i,T.params[i].min+v]))]){const base=[...D];if(c)base[c[0]]=c[1];const r=await mk(base);for(const v of [0,.37,.71,1]){const p=[...base];p[j]=q.list?Math.round(q.min+(q.max-q.min)*v):q.min+(q.max-q.min)*v;b=best(b,diff(await mk(p),r))}if(b[0]>-40)break}say(T.name+' '+mn+': '+q.label,b)}})}
-if(what==='sends'){for(const t of ['GATED','HALL','RESONATOR'])add(async()=>{const d=M.FX_PARAM_DEFS[t]||[],D=d.map(q=>q?q.def:50),s=(p,on=80)=>{const s=structuredClone(river);s.tracks=[s.tracks[0]];s.tracks[0].inserts=[];s.tracks[0].sends=[on,0,0];s.fx=[{type:t,p,ret:80},{type:'OFF',p:[50,50,50,50]},{type:'OFF',p:[50,50,50,50]}];return s},go=x=>run(x,[],300,200,8);const dry=await go(s(D,0));console.log(t,JSON.stringify(D),'dry loudness',loud(dry),'send on drums, against none',...diff(await go(s(D)),dry))})}
+if (what === 'sends') {
+  for (const type of ['DELAYLAB', 'VERBLAB', 'RESONATOR']) add(async () => {
+    const go = level => {
+      const s = structuredClone(river);
+      s.tracks = [s.tracks[0]];
+      s.tracks[0].inserts = [];
+      s.tracks[0].sends = [level];
+      s.buses = [M.newBus(0, { level: 80, inserts: [M.insert({ type, mix: 100 })] })];
+      delete s.fx;
+      return run(s, [], 300, 200, 8);
+    };
+    const dry = await go(0);
+    console.log(type, 'dry loudness', loud(dry), 'send on drums, against none', ...diff(await go(80), dry));
+  });
+}
 for(let i=+sh;i<jobs.length;i+=+of){try{await jobs[i]()}catch(e){console.log('ERROR',i,e.message)}}console.log('done',what,sh,jobs.length);

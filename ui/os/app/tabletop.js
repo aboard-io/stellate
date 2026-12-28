@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E, S88Host: Host } = /** @type {any} */ (window), T = /** @type {any} */ (window).S88Tabletop;
-const msg = /** @type {any} */ (window).S88L10n.t, ID = T.ID, icon = 'fx:SPACE';
+const msg = /** @type {any} */ (window).S88L10n.t, ID = T.ID, icon = 'fx:MODLAB';
 
 /** the track the table is on: the one asked for, the open one, or the first that has it. -1: none @param {any} song @param {any} [t] */
 const trackOf = (song, t) => {

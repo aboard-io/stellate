@@ -2,67 +2,28 @@
 #include "Insert.h"
 
 namespace s88::lab {
-// The old heads retain their own tuning, including tempo divisions and
-// note tracking. Only provision a requested processor, off the audio thread.
 struct Motion {
-    static constexpr int types[]={0,INS_ENSEMBLE,INS_FLANGER,INS_PHASER,INS_ROTARY,
-        INS_SPACE,INS_TREMOLO,INS_RINGMOD,INS_WIDER,INS_FREQSHIFT,INS_AUTOPAN,INS_DOUBLER};
     static constexpr double tau=6.283185307179586;
     static int pick(double p,int n) { return int(norm(p)*n+.5); }
-    std::atomic<InsertProc*> original[12]{};
-    InsertSlot slot;
-    int head=0,at=0;
     double sr=48000, turn=0, step=0, depth=0, width=0, offset=0;
-    float l[16],r[16];
     double pole=0,history[2]{};
+    Stereo top, bottom;
+    double hp=0,lp=1,left=1,right=1,stereo=1;
+    void finish(Stereo& x) {
+        if(hp) { bottom=blend(bottom,x,hp).flush(); x=x-bottom; }
+        if(lp<1) x=top=blend(top,x,lp).flush();
+        const double side=(x.l-x.r)*.5*(stereo-1);
+        x={(x.l+side)*left,(x.r-side)*right};
+    }
     Stereo correction(Stereo diff,double gain) {
         if(!pole) return {};
         return Stereo{bridge(diff.l,pole,history[0]),bridge(diff.r,pole,history[1])}
             *(2*gain*(1-gain));
     }
-    ~Motion() { for(auto& p:original) delete p.load(); }
-    bool provided(const float* p) const {
-        int h=pick(p[4],11);
-        return !h || original[h].load();
-    }
-    void provision(const float* p) {
-        if(provided(p)) return;
-        int h=pick(p[4],11);
-        auto fx=new InsertProc;
-        fx->prepare(sr,false,false,true);
-        fx->provisionPack(types[h]);
-        fx->provision(types[h]);
-        original[h].store(fx);
-    }
-    void play(const float* a,const float* b,int n,const FxCtx& c,int first,double gain,int channel,double fade,bool pending) {
-        at=0;
-        for(int i=0;i<n;++i) {
-            double x=clean(a[i]), y=clean(b[i]);
-            double trim=gain*std::clamp(fade+i/(pending?-.003*sr:.006*sr),0.,1.);
-            l[i]=float(trim*(channel==2 || channel==4?0:channel>=3?(x+y)*.5:x));
-            r[i]=float(trim*(channel==1 || channel==3?0:channel>=3?(x-y)*.5:y));
-        }
-        auto fx=original[head].load();
-        if(!fx) return;
-        Clock clock;
-        clock.sr=sr; clock.bpm=c.bpm; clock.running=c.running;
-        clock.pos16=c.pos16+c.inc16*first; clock.inc16=c.inc16;
-        if(c.grid) clock.grid=*c.grid;
-        FxCtx ctx=c;
-        ctx.pos16=clock.pos16;
-        ctx.struckFrom+=first;
-        fx->atOnce();
-        fx->process(slot,l,r,n,clock,c.seed,&ctx);
-    }
-
     // Two interleaved all-pass chains. Half-step spacing in log frequency
     // with a sinh correction at each end (15 Hz to 120 kHz prewarped).
     static constexpr int poles=24;
     double hilbert[poles],cross=0,dark=0,drum=0,attack=0,release=0;
-    static bool choiceField(int h,int k) {
-        return (k==8 && h==3) || (k==5 && ((h>=4 && h<=7) || h==10)) ||
-               (k==7 && h==8) || (k==8 && (h==6 || h==9));
-    }
     struct Part {
         struct Pair { float l,r; };
         std::vector<Pair> line;
@@ -335,26 +296,19 @@ struct Motion {
             double k=tau*.5*hz[i]/sr;
             hilbert[i]=(k-1)/(k+1);
         }
-        for(auto& o:original) if(auto f=o.load()) f->prepare(sr,false,false,true);
     }
     void reset() {
         for(auto& p:parts) p.reset();
-        if(auto f=original[head].load()) f->reset();
-        head=0; turn=0; history[0]=history[1]=pole=0;
+        top=bottom={}; turn=0; history[0]=history[1]=pole=0;
     }
     void set(const double* v,const float* p,bool fresh,const Movement::Time& time,double fade) {
+        hp=v[5]>0?1-s88m::exp(-tau*scale(v[5],20,1000)/sr):0;
+        lp=v[4]<100?1-s88m::exp(-tau*scale(v[4],200,20000)/sr):1;
+        left=db((v[6]-50)*.24); right=db((v[7]-50)*.24); stereo=.02*v[8];
         double hz=motionCorner(p);
         double g=s88m::tan(.5*tau*hz/sr);
         pole=hz?(1-g)/(1+g):0;
         if(!pole) history[0]=history[1]=0;
-        head=pick(v[4],11);
-        if(head) {
-            slot.type=types[head]; slot.mix=100; slot.on=true;
-            for(int k=0;k<4;k++) slot.p[k]=float(v[5+k]);
-            slot.sync=pick(p[209],8)>0;
-            slot.div=std::max(0,pick(p[209],8)-1);
-            return;
-        }
         int sync=pick(p[209],8);
         step=scale(v[0],.02,20)/sr;
         if(sync) {
@@ -366,9 +320,7 @@ struct Motion {
         for(int i=0;i<8;i++) parts[i].set(v+9+10*i,sr,fresh,fade);
     }
     void part(int i,Stereo& wet,Stereo& matched) {
-        if(head) {
-            if(!i) { wet={l[at],r[at]}; ++at; }
-        } else wet=parts[i].apply(wet,matched,*this);
+        wet=parts[i].apply(wet,matched,*this);
     }
 };
 }

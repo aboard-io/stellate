@@ -28,7 +28,7 @@ let genre = {
   },
   lead: {
     sound: "Violin, model", player: "VIOLIN", in_thirds: false, sings: none, level: 1, pan: 16,
-    reverb: 20, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
+    reverb: 20, moves: none, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "two beat walks"},
   comping: {style: "gypsy pump"},

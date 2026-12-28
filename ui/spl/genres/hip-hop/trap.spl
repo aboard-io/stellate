@@ -31,7 +31,7 @@ let genre = {
   chords: {
     sound: {"Tubular bells, model": 3, "Music box, model": 2, "Upright piano, model": 3, "Harp, model": 1},
     player: "BELLS", plays: "line", level: 4, echo: 40, reverb: 40, effect: none,
-    grows: {type: "VINYL", low: 10, high: 26},
+    grows: {type: "FUZZLAB", part: "vinyl", low: 10, high: 26},
   },
   lead: {
     sound: {"Flute, model": 3, "Lead singer, sung": 5}, player: "LEAD", level: -3, pan: 12,

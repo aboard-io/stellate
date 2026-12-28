@@ -29,7 +29,7 @@ let genre = {
   lead: {
     sound: "Clarinet, model", player: "CLARINET", in_thirds: false, level: 1, pan: 6, echo: 10,
     reverb: 27, effect: {type: "warm", amount: 40, mix: 60},
-    grows: {type: "HALL 16", low: 4, high: 14},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   comping: {style: "four to the bar"},
   melody: {by: {riff: 2, line: 2}, solo: "line", notes: [5, 8]},

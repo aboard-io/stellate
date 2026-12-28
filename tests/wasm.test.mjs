@@ -301,7 +301,7 @@ for (const clock of [true, false]) {
     tr.kit[0].strip = { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [], eq: { on: 1, cut: 0, low: 127, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 } };
   });
   const rIns = renderDrum(tr => {
-    tr.kit[0].strip = { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [{ type: 'DRIVE', on: 1, mix: 100, mode: 0, p: [80, 60, 50, 50], steps: 0xFFFF }], eq: null };
+    tr.kit[0].strip = { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], inserts: [{ type: 'FUZZLAB', on: 1, mix: 100, mode: 0, p: [80, 60, 50, 50], steps: 0xFFFF }], eq: null };
   });
   let eqDiff = 0, insDiff = 0;
   for (let i = 0; i < rDry.flat.length; i++) {

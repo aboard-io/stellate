@@ -328,15 +328,15 @@ Table: Parameters of fx
 | --- | --- | --- |
 | `f` | map | `name`, and `fx` with `type`, the four knobs `p`, the return `ret` and `sync`. |
 
-Returns: a map. A plain one is a HALL with its knobs at 50 and its return at 70.
+Returns: a map. A plain one is Verblab with its first four knobs at 50 and its return at 70.
 
 ```spl alone
 use "presets"
-say fx({name: "LONG HALL", fx: {p: [80, 50, 50, 50]}})
+say fx({name: "LONG TAIL", fx: {p: [80, 50, 50, 50]}})
 ```
 
 ```result
-{name: "LONG HALL", fx: {type: "HALL", p: [80, 50, 50, 50], ret: 70, sync: 0}}
+{name: "LONG TAIL", fx: {type: "VERBLAB", p: [80, 50, 50, 50], ret: 70, sync: 0}}
 ```
 
 See also: [`insert`](lib-presets.md#insert), [`chain`](lib-instrument.md#chain).
@@ -359,11 +359,11 @@ Returns: a map. A plain one is OFF, on all steps, with a mix of 100.
 
 ```spl alone
 use "presets"
-say insert({name: "LAST BEAT", insert: {type: "DRIVE", steps: steps("............xxxx")}})
+say insert({name: "LAST BEAT", insert: {type: "TRANCE GATE", steps: steps("............xxxx")}})
 ```
 
 ```result
-{name: "LAST BEAT", insert: {type: "DRIVE", p: [50, 50, 50, 50], steps: 61440, mix: 100}}
+{name: "LAST BEAT", insert: {type: "TRANCE GATE", p: [50, 50, 50, 50], steps: 61440, mix: 100}}
 ```
 
 See also: [`steps`](lib-controls.md#steps), [`fx`](lib-presets.md#fx), [`insert.param`](cmd-insert.md#insert-param).

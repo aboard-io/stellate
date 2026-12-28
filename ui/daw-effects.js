@@ -11,19 +11,16 @@
 const W = window, msg = W.S88L10n.t, P = W.S88Plain, { h, icon } = P, SMALL = 640;
 /** a kind: its name in the library, the colour of its cards (kit/fx-face.css), and those most used, first */
 const KINDS = [
-  ['space', () => msg('folder-space'), 'space', 'VERBLAB|HALL 16|PLATE|ROOM|SPRING|SHIMMER|CLOUD'],
-  ['echo', () => msg('folder-echo'), 'echo', 'DELAYLAB|ECHO|PING-PONG|TAPE ECHO|BBD'],
-  ['modulation', () => msg('folder-modulation'), 'movement', 'MODLAB|ENSEMBLE|PHASER|FLANGER|ROTARY|TREMOLO|AUTOPAN'],
-  ['rhythm', () => msg('folder-rhythm'), 'movement', 'CAMSHAFT|TRANCE GATE|SAWMILL'],
-  ['filter', () => msg('folder-filter'), 'eq', 'FREQLAB|FILTERLAB|SURGICAL EQ|FILTER|EXCITER'],
-  ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER'],
-  ['drive', () => msg('folder-drive'), 'drive', 'FUZZLAB|DRIVE|FURNACE|AMP|FUZZ'],
-  ['wear', () => msg('folder-wear'), 'drive', 'TAPE|CRUSHER|LO-FI|VINYL'],
-  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'LIMITLAB|PUMP|COMPRESSOR|MORTAR|MULTIBAND|TRANSIENT|LIMITER|NOISE GATE'],
+  ['labs', () => msg('folder-labs'), 'drive', Object.keys(W.S88.LABS).join('|')],
+  ['rhythm', () => msg('folder-rhythm'), 'movement', 'CAMSHAFT|TRANCE GATE|SAWMILL|CHOPPER|GRANULAR'],
+  ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER|AUTO-TALENT|RESONATOR'],
+  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'NOISE GATE|SPONSOR DUCK'],
+  ['experiments', () => msg('folder-experiments'), 'measure', 'WEATHER|ADVANCE NOTICE|LAUGH TRACK'],
 ];
 const CIRCUITS = 'circuits', KEPT = 's88.recent.effects', FEW = 6;
 const program = name => (W.S88Micro?.OWN || {})[name], type = name => W.S88.INSERT_TYPES.find(t => t.name === name);
-const kindOf = name => { const k = type(name)?.kind || (name === 'PUMP' ? 'dynamics' : 'echo'); return KINDS.some(q => q[0] === k) ? k : 'echo'; };
+const kindOf = name => KINDS.find(k => k[3].split('|').includes(name))?.[0]
+  || 'experiments';
 /** other words that a kind is looked for by: reverb, delay, distortion */
 const ALSO = { space: 'effects-words-space', echo: 'effects-words-echo', modulation: 'effects-words-modulation', filter: 'effects-words-filter',
   drive: 'effects-words-drive', dynamics: 'effects-words-dynamics', pitch: 'effects-words-pitch' };
@@ -58,8 +55,12 @@ function open(el, o) {
   /** a circuit written in SPL has the name and the sign that the library gives it */
   const shelved = name => (program(name) && !Icons.has('fx:' + name) ? B?.get('spl:effects/' + name.toLowerCase().replace(/\s+/g, '-')) : null);
   const at = (name, kind = kindOf(name)) => ({ name, kind, text: shelved(name)?.name || g.nice(name), about: sentence(type(name)?.help || program(name)?.about),
-    icon: shelved(name)?.icon || Icons.effect(name).icon,
-    go: () => { used(name); o.add(name, kind); } });
+    words: W.S88.labTerms(name), icon: shelved(name)?.icon || Icons.effect(name).icon,
+    go: () => { used(name); o.add(name, choice(name,kind)); } });
+  const choice = (name,kind) => {
+    const part = W.S88.labIndex(name,field.value);
+    return part < 0 ? kind : {kind,part};
+  };
   const rank = Object.fromEntries(KINDS.flatMap(k => k[3].split('|').map((n, i) => [n, i])));
   const all = o.names.map(n => at(n)).sort((a, b) => (rank[a.name] ?? 99) - (rank[b.name] ?? 99));
   for (const m of o.more || []) all.push({ ...m, text: m.name, name: '', go: () => { used(m.id); m.go(); } });
@@ -81,7 +82,7 @@ function open(el, o) {
     on = x.name;
     lit();
     try {
-      const { song, bar } = await o.heard(x.name, x.kind);
+      const { song, bar } = await o.heard(x.name, choice(x.name,x.kind));
       if (mine !== turn) return;
       if (!await W.S88Audition.page.play('effect:' + x.name + '#' + mine, song, [], bar) && mine === turn) throw new Error(msg('browse-will-not-play', { name: x.text }));
       if (mine === turn) quiet = setTimeout(hush, 8000);
@@ -105,7 +106,10 @@ function open(el, o) {
   };
   const group = (k, some) => h('div', { class: 'fxm-g fam-' + k.fam, role: 'group', 'aria-label': k.name }, h('h4', { role: 'none' }, k.name), h('div', { role: 'none' }, some.map(row)));
 
-  const words = x => { const k = kinds.find(q => q.id === x.kind); return [flat(x.text), flat(k?.name) + ' ' + flat(ALSO[x.kind] && msg(ALSO[x.kind])), flat(x.about)]; };
+  const words = x => {
+    const k = kinds.find(q => q.id === x.kind), alias = ALSO[type(x.name)?.kind];
+    return [flat(x.text), flat(k?.name) + ' ' + flat(alias && msg(alias)), flat(x.about)];
+  };
   /** how well it is meant by what is typed: 0 is not at all */
   const fit = (x, q) => { const [name, kind, more] = words(x); return x.words && flat(x.words).includes(q) && q.length > 2 ? 5 : name.startsWith(q) ? 4 : name.includes(q) ? 3 : kind.includes(q) ? 2 : q.length > 2 && more.includes(q) ? 1 : 0; };
   const LINE = finger ? 45 : 36, HEAD = 36, LEAST = small ? 150 : 176;
@@ -240,8 +244,11 @@ async function phraseOn(tr) {
     : await W.S88SoundKinds.itemOps(0, Lib.get('patches:poly-synth'));
   return Au.sample(typeof ops === 'function' ? ops : () => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });
 }
-/** a new effect, as the kind it was chosen from means it: a bucket brigade among the echoes is an echo */
-const make = (name, kind) => W.S88.insert(name === 'BBD' && kind === 'echo' ? { type: name, mode: 3 } : { type: name });
+const make = (type, choice) => {
+  const x = W.S88.insert({type});
+  if (choice?.part >= 0) x.p = W.S88.labPart(type,choice.part);
+  return x;
+};
 
 W.S88DawEffects = { open, heardOn, make };
 })();

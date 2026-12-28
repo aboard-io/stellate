@@ -212,7 +212,15 @@ assert(all.get('lib/sounds/@wave-cubes/Analog').names.includes('Saw'));
 assert(all.get('lib/sounds/@wave-cubes/Analog').names.includes('Analog cube'));
 const shelf = id => browse.shelves.find(s => s.id === id);
 assert.deepEqual(ids('lib/genres'), shelf('genres').families.map(f => 'lib/genres/@' + f.id));
-for (const f of shelf('effects').families) {
+const effects = shelf('effects').families;
+assert.equal(effects[0].name, 'Labs');
+assert.deepEqual(effects[0].items.map(e => e.item.lab).sort(), Object.keys(H.M.LABS).sort());
+for (const entry of effects[0].items) {
+  const sample = await browse.sample(entry);
+  assert.equal(sample.tracks[0].inserts[0].type, entry.item.lab);
+}
+for (const f of effects) {
+  assert.ok(f.items.length > 1, f.name);
   assert.deepEqual(ids('lib/effects/@' + f.id),
     f.items.map(e => 'lib/effects/' + e.id));
 }

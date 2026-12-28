@@ -33,7 +33,7 @@ let genre = {
   beat: {style: "drummer"},
   bass: {sound: "Finger bass, model", player: "BASS", level: 4, reverb: 1},
   chords: {plays: "chords", level: 4, reverb: 16},
-  lead: {grows: {type: "TAPE", low: 4, high: 12}},
+  lead: {grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12}},
   bassline: {style: "busy soul"},
   comping: {style: "funk"},
   melody: {style: "blues", range: [-2, 7], repeats: 40},

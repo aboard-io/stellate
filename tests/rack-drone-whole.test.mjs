@@ -25,7 +25,7 @@ test('its face is one command, one Undo, and goes with the song', async () => {
   const start = clone(graph()), depth = Doc.history.length; await face({ 'v1.x': 80, space: 20 }); assert.equal(state().voices[0].x, 80); assert.equal(state().space, 20); assert.equal(Doc.history.length, depth + 1);
   Doc.undo(); assert.deepEqual(graph(), start); Doc.redo(); assert.equal(state().space, 20);
   // what a hand does on the machine: the acts that make the one state of the other
-  const now = clone(state()); D.unwire(now, 'v1', 'p1'); D.addInsert(now, 'TAPE ECHO' in {} ? 'TAPE ECHO' : D.EFFECTS()[0], 1, { gear: 1 }); D.peg(now.voices[2], 3, 70); now.bank[4] = 11; now.arrange[1] = 30;
+  const now = clone(state()); D.unwire(now, 'v1', 'p1'); D.addInsert(now, D.EFFECTS()[0], 1, { gear: 1 }); D.peg(now.voices[2], 3, 70); now.bank[4] = 11; now.arrange[1] = 30;
   const acts = Store.acts('drone', state(), now), was = Doc.history.length; assert(acts.length > 1); await face({ acts }); assert.equal(JSON.stringify(state()), JSON.stringify(Store.get('drone').read(now))); assert.equal(Doc.history.length, was + 1);
   const saved = JSON.parse(JSON.stringify(M.song)), told = clone(state()); await init(3); Doc.load(saved); assert.equal(JSON.stringify(state()), JSON.stringify(told));
   for (const set of [{ nothing: 1 }, { acts: [['play', {}]] }, { acts: 'x' }]) { assert.equal(await face(set), false); assert(A.rackError); }
@@ -50,7 +50,7 @@ test('two in one rack, each with its own state; the fifth is refused', async () 
 test('an effect put in under a sounding drone comes in without a break, and what rings rings on', async () => {
   await put(); await face({ 'delay.mix': 60, space: 90 }); const e = await engine(Hosts.expand(M.song)); e.call('noteOn', 1, 45, 100); e.play(2); const before = e.play(1);
   const step = x => { let m = 0; for (let i = 1; i < x.length; ++i) m = Math.max(m, Math.abs(x[i] - x[i - 1])); return m; };
-  await inside('drone.insert', { type: 'ECHO', v: 1 }); assert(state().inserts.some(x => x.type === 'ECHO')); e.call('setSong', JSON.stringify(Hosts.expand(M.song))); const after = e.play(1);
+  await inside('drone.insert', { type: D.EFFECTS()[0], v: 1 }); assert(state().inserts.some(x => x.type === D.EFFECTS()[0])); e.call('setSong', JSON.stringify(Hosts.expand(M.song))); const after = e.play(1);
   assert(rms(after) > rms(before) * .5, rms(after) + ' after ' + rms(before)); assert(step(after) < step(before) * 1.6, 'no click: ' + step(after) + ' and ' + step(before));
   e.call('noteOff', 1, 45); const tail = e.play(.5), later = e.play(1); assert(rms(tail) > .002 && rms(later) > 1e-4, 'its room rings on: ' + rms(later)); e.play(30); assert(peak(e.play(.2)) < 1e-3, 'and is quiet in the end');
 });

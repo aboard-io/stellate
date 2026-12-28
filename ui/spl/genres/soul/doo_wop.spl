@@ -24,7 +24,7 @@ let genre = {
   beat: {style: "soul"},
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 9},
   chords: {
-    player: "PIANO", level: -3, pan: -10, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
+    player: "PIANO", level: -3, pan: -10, reverb: 30, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "FALSETTO", pan: 8,

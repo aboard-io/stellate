@@ -275,70 +275,12 @@ void frameTests() {
 }
 
 // ---- (49.6) the CONVOLVER insert: an impulse (the factory's, a sample's), heard, finite, priced by its length, its time
-void convolverTests() {
-    const std::vector<float> x = noise(size_t(2 * SR), 31u, 0.3);
-    auto run = [&](InsertSlot s, double* ns) {
-        InsertProc ip;
-        ip.prepare(SR);
-        ip.provision(s.type);
-        ip.provisionConv(s);
-        std::vector<float> L = x, R = x;
-        Clock clk;
-        const auto t0 = std::chrono::steady_clock::now();
-        for (size_t i = 0; i < L.size(); i += 128) ip.process(s, &L[i], &R[i], int(std::min<size_t>(128, L.size() - i)), clk, 1);
-        if (ns) *ns = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / double(L.size());
-        return std::make_pair(L, R);
-    };
-    // (its price against the HALL's 196, timed here beside it)
-    double nsHall = 0;
-    { InsertSlot h; h.type = INS_HALL; h.mix = 100; run(h, &nsHall); }
-    std::printf("     the HALL insert: %.1f ns a stereo sample (priced %d)\n", nsHall, INS_COST[INS_HALL]);
-    for (int mode = 0; mode < mc::NIMPULSE; ++mode) {
-        InsertSlot s;
-        s.type = INS_CONVOLVER; s.mode = mode; s.mix = 100;
-        s.p[0] = 0; s.p[1] = 100; s.p[2] = 0; s.p[3] = 100;
-        double ns = 0;
-        const auto [L, R] = run(s, &ns);
-        double e = 0, d = 0; bool fin = true;
-        for (size_t i = 0; i < L.size(); ++i) { e += double(L[i]) * L[i]; d += std::fabs(double(L[i]) - R[i]); fin = fin && std::isfinite(L[i]) && std::isfinite(R[i]); }
-        check(fin && e > 100 && d > 1, std::string("the CONVOLVER through ") + mc::IMPULSE_NAMES[mode] + ": heard, finite, the sides apart (" + std::to_string(ns) + " ns a stereo sample, priced "
-            + std::to_string(convolverCost(mc::impulseSecs(mode))) + ")");
-    }
-    for (double secs : { 0.5, 2.0, 8.0 }) {
-        InsertSlot s;
-        s.type = INS_CONVOLVER; s.mode = CONV_SAMPLE; s.mix = 100; s.ir = "MY HALL";
-        auto h = std::make_shared<std::vector<float>>(noise(size_t(secs * 32000), 9u, 0.5));
-        for (size_t i = 0; i < h->size(); ++i) (*h)[i] *= float(std::exp(-double(i) / (0.3 * 32000)));
-        s.irData = h; s.irRate = 32000;
-        double ns = 0;
-        const auto res = run(s, &ns);
-        double e = 0;
-        for (float v : res.first) e += double(v) * v;
-        std::printf("     the CONVOLVER through a sample's %.1f s: %.1f ns a stereo sample (%.0f cycles against the HALL's time; priced %d; %.1f%% of a core at 48 kHz)\n", secs, ns, ns / nsHall * INS_COST[INS_HALL], convolverCost(convolverSecs(s)), ns * 48000 / 1e7);
-        check(e > 100 && convolverSecs(s) == secs, "the CONVOLVER through a sample of " + std::to_string(secs) + " s: heard");
-    }
-    {
-        InsertSlot s;
-        s.type = INS_CONVOLVER; s.mode = CONV_SAMPLE; s.mix = 100; s.ir = "NOT THERE";
-        const auto res = run(s, nullptr);
-        double e = 0;
-        for (size_t i = size_t(0.2 * SR); i < res.first.size(); ++i) e += double(res.first[i]) * res.first[i];
-        check(e < 1e-6, "the CONVOLVER with a sample not found: nothing wet (at MIX 100, silence once it has faded in)");
-    }
-    {
-        Json j = Json::parse("{\"type\":\"CONVOLVER\",\"mode\":9,\"ir\":\"MY HALL\",\"p\":[10,90,20,80]}");
-        InsertSlot s;
-        insertSlotFromJson(j, s);
-        check(s.type == INS_CONVOLVER && s.mode == CONV_SAMPLE && s.ir == "MY HALL" && std::string(INSERT_NAMES[INS_CONVOLVER]) == "CONVOLVER", "a CONVOLVER read from a song: its impulse a sample by name");
-    }
-}
 } // namespace
 
 int main() {
     // ---- the ECHO, sample for sample
     const mc::Prog echo = mc::fromJson(echoJson());
     check(echo.ok, "ui/micro/echo.json loads and verifies" + (echo.ok ? std::string() : ": " + echo.error));
-    std::printf("     the microcode ECHO costs %d cycles a sample (the C++ ECHO is priced %d)\n", echo.cost, FX_COST[FX_ECHO]);
     const size_t N = size_t(5 * SR);
     const std::vector<float> inL = signal(N, 0), inR = signal(N, 1);
     const float settings[][4] = { { 50, 50, 50, 50 }, { 0, 100, 0, 100 }, { 100, 90, 100, 0 }, { 23, 71, 38, 12 } };
@@ -535,7 +477,7 @@ int main() {
             m.load(p, SR);
             InsertProc ref;
             ref.prepare(SR, true, false, false);
-            ref.provision(t);
+            ref.provisionPack(t);
             InsertSlot sl;
             sl.type = t; sl.mode = mode;
             for (int q = 0; q < 4; ++q) sl.p[q] = set[q];
@@ -668,7 +610,7 @@ int main() {
                 const double tol = st.tol != 0 ? st.tol : pt.tol;
                 InsertProc ref;
                 ref.prepare(SR, true, false, false);
-                ref.provision(t);
+                ref.provisionPack(t);
                 InsertSlot sl;
                 sl.type = t;
                 for (int q = 0; q < 4; ++q) sl.p[q] = st.nat[q];
@@ -710,7 +652,7 @@ int main() {
         bool released = true;
         for (int period = 0; period < 4; ++period) for (int length = 0; length < 3; ++length) {
             InsertProc ref;
-            ref.prepare(SR); ref.provision(INS_SPONSOR);
+            ref.prepare(SR); ref.provisionPack(INS_SPONSOR);
             InsertSlot slot;
             slot.type = INS_SPONSOR; slot.mix = 100;
             slot.p[0] = float(period); slot.p[1] = 60; slot.p[2] = float(length); slot.p[3] = 0;
@@ -738,108 +680,6 @@ int main() {
             }
         }
         check(p.ok && released && energy > 0 && error < 1e-6 * energy, "SPONSOR DUCK all periods and lengths, seek and stop, relative RMS " + std::to_string(std::sqrt(error / energy)));
-    }
-
-    // Match both mixer ramps so their residual dry signal cancels. Keep
-    // the seed running across dropout, tracking and bandwidth changes.
-    {
-        Song song;
-        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/vhs.json"))));
-        InsertProc native, user;
-        native.prepare(SR, true, false, false); native.provision(INS_VHS);
-        user.prepare(SR, false, false, true);
-        InsertSlot a, b;
-        a.type = INS_VHS; b.type = INS_USER; b.prog = 0;
-        a.mix = b.mix = 100;
-        user.provisionMicro(b, song);
-        Clock clock; clock.sr = SR;
-        double peak = 0, energy = 0;
-        for (size_t k = 0; k < 1200; ++k) {
-            float l[127], r[127], x[127], y[127];
-            a.p[0] = b.p[0] = float((k * 13) % 101);
-            a.p[1] = b.p[1] = 80;
-            a.p[2] = b.p[2] = k < 40 ? 0.f : 100.f;
-            a.p[3] = b.p[3] = float((k * 27) % 101);
-            for (size_t i = 0; i < 127; ++i) {
-                l[i] = x[i] = inL[k * 127 + i];
-                r[i] = y[i] = inR[k * 127 + i];
-            }
-            native.process(a, l, r, 127, clock, 1);
-            user.process(b, x, y, 127, clock, 1);
-            for (int i = 0; i < 127; ++i) {
-                energy += x[i] * x[i] + y[i] * y[i];
-                peak = std::max({peak, std::abs(double(l[i]) - x[i]), std::abs(double(r[i]) - y[i])});
-            }
-        }
-        check(energy > 1 && peak < 0.00001, "VHS automation through the mixer, peak difference " + std::to_string(peak));
-    }
-
-    // Release the brake during a slowdown, then stop completely and restart.
-    // Use uneven blocks so a ramp cannot accidentally restart every 64 samples.
-    {
-        Song song;
-        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/tape.json"))));
-        InsertProc native, user;
-        native.prepare(SR, true, false, false); native.provision(INS_TAPE);
-        user.prepare(SR, false, false, true);
-        InsertSlot a, b;
-        a.type = INS_TAPE; b.type = INS_USER; b.prog = 0;
-        a.mix = b.mix = 100;
-        user.provisionMicro(b, song);
-        double energy = 0, error = 0;
-        bool stopped = true, resumed = false;
-        Clock clock; clock.bpm = 120; clock.sr = SR;
-        for (int k = 0; k < 680; ++k) {
-            float l[127], r[127], x[127], y[127];
-            a.p[0] = b.p[0] = 70;
-            a.p[1] = b.p[1] = float((k * 13) % 101);
-            a.p[2] = b.p[2] = float((k * 27) % 101);
-            a.p[3] = (k >= 50 && k < 100) || (k >= 200 && k < 520) ? 1.f : 0.f;
-            b.p[3] = a.p[3] * 100;
-            for (int i = 0; i < 127; ++i) {
-                const size_t j = size_t(k * 127 + i);
-                l[i] = x[i] = inL[j]; r[i] = y[i] = inR[j];
-            }
-            native.process(a, l, r, 127, clock, 1);
-            user.process(b, x, y, 127, clock, 1);
-            for (int i = 0; i < 127; ++i) {
-                energy += l[i] * l[i] + r[i] * r[i];
-                error += (l[i] - x[i]) * (l[i] - x[i]) + (r[i] - y[i]) * (r[i] - y[i]);
-                if (k >= 480 && k < 520) stopped = stopped && std::abs(x[i]) + std::abs(y[i]) < 0.001f;
-                if (k > 600 && std::abs(x[i]) > 0.01f) resumed = true;
-            }
-        }
-        check(stopped && resumed && energy > 0 && error < 1e-6 * energy,
-              "TAPE wow and hiss ramps, partial brake, full stop and restart, relative RMS " + std::to_string(std::sqrt(error / energy)));
-    }
-
-    // Exercise the actual mixer ramp, including gain changes between blocks.
-    {
-        Song song;
-        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/transient.json"))));
-        InsertProc native, user;
-        native.prepare(SR); user.prepare(SR);
-        InsertSlot a, b;
-        a.type = INS_TRANSIENT; b.type = INS_USER; b.prog = 0;
-        a.mix = b.mix = 100;
-        user.provisionMicro(b, song);
-        double energy = 0, error = 0;
-        for (int k = 0; k < 160; ++k) {
-            float l[128], r[128], x[128], y[128];
-            for (int q = 0; q < 4; ++q) a.p[q] = b.p[q] = float((k * (13 + q * 14)) % 101);
-            for (int i = 0; i < 128; ++i) {
-                const size_t j = size_t(k * 128 + i);
-                l[i] = x[i] = 0.01f * inL[j];
-                r[i] = y[i] = 0.01f * inR[j];
-            }
-            native.process(a, l, r, 128, Clock{}, 1);
-            user.process(b, x, y, 128, Clock{}, 1);
-            for (int i = 0; i < 128; ++i) {
-                energy += l[i] * l[i] + r[i] * r[i];
-                error += (l[i] - x[i]) * (l[i] - x[i]) + (r[i] - y[i]) * (r[i] - y[i]);
-            }
-        }
-        check(energy > 0 && error < 1e-6 * energy, "TRANSIENT moving all four knobs every block, relative RMS " + std::to_string(std::sqrt(error / energy)));
     }
 
     // ---- (49.4) the second input (BSIDE), the song's clock (BCLOCK), the band bank (VBANK and the vectors)
@@ -979,7 +819,7 @@ int main() {
             }
             InsertProc ref;
             ref.prepare(SR, true, false, false);
-            ref.provision(INS_VOCODER);
+            ref.provisionPack(INS_VOCODER);
             InsertSlot sl;
             sl.type = INS_VOCODER; sl.mix = 100;
             const float vp[4] = { 30, 0, 0, 50 };
@@ -1277,7 +1117,6 @@ int main() {
     }
 
     frameTests();
-    convolverTests();
 
     // ---- the core's table of instructions (ui/os/core/micro.js, S88Micro.OPS) is the engine's
     {
@@ -1298,14 +1137,14 @@ int main() {
         check(same, "the core's instructions (S88Micro.OPS) are the engine's, in its order, at its prices");
         const size_t c = src.find("/*NATIVE*/"), e = src.find("/*NEND*/");
         const Json nat = c != std::string::npos && e != std::string::npos ? Json::parse(src.substr(c + 10, e - c - 10)) : Json();
-        bool natSame = nat.isArray() && nat.items().size() == size_t(INS_COUNT - 3);
+        bool natSame = nat.isArray() && nat.items().size() == size_t(INS_COUNT - 2);
         for (int t = 1, i = 0; natSame && t < INS_COUNT; ++t) {
-            if (t == INS_USER || t == INS_MULTIMODE) continue;
-            natSame = nat[size_t(i)][size_t(0)].str("") == INSERT_NAMES[t] && nat[size_t(i)][size_t(1)].integer(-1) == INS_COST[t] && (t == INS_CONVOLVER || mc::nativeCost(INSERT_NAMES[t]) == INS_COST[t]); // (the CONVOLVER: by its impulse)
+            if (t == INS_USER) continue;
+            natSame = nat[size_t(i)][size_t(0)].str("") == INSERT_NAMES[t] && nat[size_t(i)][size_t(1)].integer(-1) == INS_COST[t] && (mc::nativeCost(INSERT_NAMES[t]) == INS_COST[t]); // (the CONVOLVER: by its impulse)
             ++i;
         }
-        check(natSame && mc::nativeCost("MULTIMODE") < 0 && mc::nativeCost("USER") < 0 && mc::nativeCost("CONVOLVER:5") < 0 && mc::nativeCost("CONVOLVER:1") == convolverCost(2.4)
-              && mc::nativeCost("FIR ECHO:5") == INS_COST[INS_FIRECHO] && mc::nativeCost("FIR ECHO:6") < 0 && mc::nativeCost("BBD:4") == INS_COST[INS_BBD] && mc::nativeCost("BBD:5") < 0, "the core's native blocks (S88Micro.NATIVES) are the engine's inserts but USER and MULTIMODE, in its order, at its prices");
+        check(natSame && mc::nativeCost("USER")<0,
+              "the core's insert prices follow the engine");
     }
 
     std::printf(failures ? "%d FAILED\n" : "all passed\n", failures);

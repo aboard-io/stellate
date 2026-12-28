@@ -1307,16 +1307,14 @@ This index lists every function, library function, command and block word of SPL
 - [insert.add](cmd-insert.md#insert-add), Insert commands
 - [insert.bypass](cmd-insert.md#insert-bypass), Insert commands
 - [insert.copy](cmd-insert.md#insert-copy), Insert commands
-- [insert.div](cmd-insert.md#insert-div), Insert commands
 - [insert.duration](cmd-insert.md#insert-duration), Insert commands
-- [insert.fir](cmd-insert.md#insert-fir), Insert commands
 - [insert.gate](cmd-insert.md#insert-gate), Insert commands
 - [insert.key](cmd-insert.md#insert-key), Insert commands
 - [insert.keyHp](cmd-insert.md#insert-keyhp), Insert commands
+- [insert.lab](cmd-insert.md#insert-lab), Insert commands
 - [insert.lay](cmd-insert.md#insert-lay), Insert commands
 - [insert.makeRoom](cmd-insert.md#insert-makeroom), Insert commands
 - [insert.mix](cmd-insert.md#insert-mix), Insert commands
-- [insert.mode](cmd-insert.md#insert-mode), Insert commands
 - [insert.move](cmd-insert.md#insert-move), Insert commands
 - [insert.param](cmd-insert.md#insert-param), Insert commands
 - [insert.path](cmd-insert.md#insert-path), Insert commands
@@ -1324,7 +1322,6 @@ This index lists every function, library function, command and block word of SPL
 - [insert.program](cmd-insert.md#insert-program), Insert commands
 - [insert.remove](cmd-insert.md#insert-remove), Insert commands
 - [insert.row](cmd-insert.md#insert-row), Insert commands
-- [insert.sync](cmd-insert.md#insert-sync), Insert commands
 - [insert.type](cmd-insert.md#insert-type), Insert commands
 - [insert.wander](cmd-insert.md#insert-wander), Insert commands
 - [Inside the library](lib-gm-bank.md#inside-the-library), The gm-bank library
@@ -3677,7 +3674,6 @@ This index lists every function, library function, command and block word of SPL
 - [way](lib-changes.md#way), The changes library
 - [way_in](lib-changes.md#way-in), The changes library
 - [way_of_partials](lib-changes.md#way-of-partials), The changes library
-- [Wear](lib-euro-effects.md#wear), The euro-effects library
 - [weather.set](cmd-insert.md#weather-set), Insert commands
 - [weather.umbrella](cmd-insert.md#weather-umbrella), Insert commands
 - [weather.use](cmd-insert.md#weather-use), Insert commands

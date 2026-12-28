@@ -37,15 +37,10 @@ public:
     int laughing() const;
     float swellGain() const { return swG; }
     struct Tap { double d = 0; float g = 0, side = 0; };
-    int taps(int type, const float* p, double bpm, Tap* out) const; // PING-PONG II's and MAIL ECHO's taps now
 
 private:
-    void pingpong(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void mail(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void wider(const float* p, float* L, float* R, int n, float wt, float& wet);
     void sponsor(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void laugh(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void vhs(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void spawn(int count, uint32_t seed);
     double sr = 48000;
     float wk = 0;

@@ -249,5 +249,5 @@ The standard is tried before it is asked of everything. For each addition extend
 2. **Pump**, all of it in SPL.
 3. **Compressor** and **Drive** made again. **Walnut** on the standard face, with its panel.
 4. This page corrected by what was learned.
-5. The rest: spectrum and loudness, the reference track, the surgical EQ, Pitch fix, and every effect and instrument already here. The pages that now show movement nobody measured come first.
+5. The rest: spectrum and loudness, the reference track, Freqlab, Pitch fix, and every effect and instrument already here. The pages that now show movement nobody measured come first.
 6. **Stoats**, the first experiment built to section 6.

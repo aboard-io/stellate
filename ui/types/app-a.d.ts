@@ -700,7 +700,7 @@ interface S88AppApi {
   /** the first empty place in a list of inserts: an OFF, else past the last */
   insertFree(list: (Insert | null)[] | null | undefined): number;
   /** old gear as inserts, by id */
-  AGING: { id: string; units: { type: string; mix: number; p: number[] }[] }[];
+  AGING: { id: string; units: { type: string; mix: number; gain?: number; p: number[] }[] }[];
   /** ops that set some of the master's settings */
   mixOps(s: Song, some: Record<string, unknown>): Op[];
   /** how SMART MIX is to mix a song: its genre's */

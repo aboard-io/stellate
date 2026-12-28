@@ -32,7 +32,7 @@ let genre = {
   },
   lead: {
     level: 0, chorus: 15, echo: 12, reverb: 24, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "HALL 16", low: 5, high: 14},
+    grows: {type: "VERBLAB", part: "hall-16", low: 5, high: 14},
   },
   bassline: {style: "two beat"},
   comping: {style: "gospel"},

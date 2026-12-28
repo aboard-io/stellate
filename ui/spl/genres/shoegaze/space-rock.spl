@@ -26,7 +26,7 @@ let genre = {
     sound: "Tonewheel organ, model", player: "ORGAN", amp: none, pan: -15, chorus: 20, echo: 30,
     reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
-    grows: {type: "BBD", low: 10, high: 32},
+    grows: {type: "MODLAB", part: "bbd", low: 10, high: 32},
   },
   lead: {
     phrases: "long", sings: "DEADPAN", level: 0, pan: 0, echo: 60, reverb: 60, effect: none,

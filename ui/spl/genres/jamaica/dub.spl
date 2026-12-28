@@ -33,7 +33,7 @@ let genre = {
     amp: none, level: 0, pan: -14, echo: 75, reverb: 45,
     effect: {type: "phaser", amount: 50, mix: 90},
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
-    grows: {type: "FIR ECHO", low: 8, high: 26},
+    grows: {type: "DELAYLAB", part: "fir-echo", low: 8, high: 26},
   },
   lead: {
     sound: "Melodica, model", player: "MELODICA", phrases: "long", level: -1, pan: 14,

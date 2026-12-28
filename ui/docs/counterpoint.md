@@ -242,7 +242,7 @@ song.name value="FUGUE"
 song.bpm value=80
 song.key value=9
 song.scale value="MINOR"
-bus.add type="HALL"
+bus.add type="VERBLAB"
 let order = []
 for v in [2, 5, 1, 3] as i
   track.rename track=v value=f"VOICE {i + 1}"

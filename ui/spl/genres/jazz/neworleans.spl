@@ -27,7 +27,7 @@ let genre = {
   bass: {sound: "Tuba, model", player: "TUBA", level: 7, reverb: 10},
   chords: {
     sound: "Banjo, model", player: "BANJO", level: -12, pan: -6, reverb: 24,
-    grows: {type: "TAPE", low: 4, high: 12},
+    grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   lead: {
     sound: "Trumpet, model", player: "TRUMPET", sings: "JAZZ", level: 0, pan: 17, grows: none,

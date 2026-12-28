@@ -23,7 +23,7 @@ let genre = {
   bass: {level: 4, effect: {type: "warm", amount: 35, mix: 60}},
   chords: {
     sound: "Driven guitar, sampled", player: "GUITARS", amp: "drive", level: 1, pan: -14,
-    chorus: 0, echo: 15, reverb: 26, effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    chorus: 0, echo: 15, reverb: 26, effect: none, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     phrases: "hold", sings: "ARENA", level: -1, dark: 0, pan: -1, chorus: 20, reverb: 33,

@@ -29,7 +29,7 @@ let genre = {
   chords: {
     sound: "Combo organ, synth", player: "ORGAN", amp: none, level: 5, pan: -12, echo: 8,
     reverb: 25, effect: {type: "warm", amount: 35, mix: 60},
-    grows: {type: "BBD", low: 6, high: 20},
+    grows: {type: "MODLAB", part: "bbd", low: 6, high: 20},
   },
   lead: {
     sings: "DEADPAN", level: 3, pan: 0, echo: 25, reverb: 31,

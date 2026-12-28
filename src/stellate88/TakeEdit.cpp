@@ -49,7 +49,6 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     if (fx.ins.type == INS_OFF) return false;
     auto proc = std::make_unique<InsertProc>();
     proc->prepare(sr, true, false);
-    proc->provision(fx.ins.type);
     proc->provisionRing(fx.ins.type);
     FxCtx ctx;
     ctx.bpm = fx.bpm;

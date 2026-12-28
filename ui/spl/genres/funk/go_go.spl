@@ -26,7 +26,7 @@ let genre = {
     sound: {"Clav, model": 3, "Brass section, model": 2, "Tonewheel organ, model": 2},
     player: "GUITAR", level: -6, dark: 1, pan: -14, reverb: 12,
     effect: {type: "phaser", amount: 45, mix: 90},
-    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     player: "TALKER", sings: "RAP", level: 0, pan: 17, reverb: 17,

@@ -12,15 +12,15 @@ Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md), [Delaylab](../ui
 
 | Existing sound | Place in the seven labs | What stays available |
 |---|---|---|
-| Surgical EQ | Freqlab uses the original bell, shelves, cuts at 12, 24 and 48 dB/octave, notch, tilt, channel selection and dynamics. A local detector hears the input to its section. | Existing song reader and native face. Converted songs retain the external key. |
+| Surgical EQ | Freqlab uses the original bell, shelves, cuts at 12, 24 and 48 dB/octave, notch, tilt, channel selection and dynamics. A local detector hears the input to its section. | Converted songs retain the external key. |
 | Line Enhancer, Smoother | Predict and Smooth use the SPL programs. Each can appear once. | Editable source and teaching examples. |
 | Isolator, Mid Side, Steep Band | Three handles, Clear side bass and Thin window. The matched Isolator costs three places. The steep cuts cover the job with a different response from an elliptic filter. | Original patches, voice filters, console EQ and its automation. Ringing sweeps belong in Filterlab. |
-| Echo, Ping-Pong, Tape Echo | Delaylab's Echo, Pingpong and Reel heads keep the original repeat processors, divisions, spread or motion and free times. | Readers for saved inserts and the compact send format. |
-| Ping-Pong II, Mail Echo, Cloud, FIR Echo, long BBD | Ball, Mail, Cloud, Chip and Buckets use those processors. | Custom FIR coefficients stay with the old reader. Short BBD chorus and flange still have their own uses. |
+| Echo, Ping-Pong, Tape Echo | Delaylab's Echo, Pingpong and Reel heads keep the original repeat processors, divisions, spread or motion and free times. | Saved insert names are recognised on import. |
+| Ping-Pong II, Mail Echo, Cloud, FIR Echo, long BBD | Ball, Mail, Cloud, Chip and Buckets use those processors. | The lab has its own feedback colours. |
 | SPL Echo, machine echo, tape patch, ping-pong and float delay | Start with Shared quarter, One answer, Tape sway, Across the room or Open fifth. | The lessons and editable circuits keep their own timing and feedback. |
-| Room, Plate, Hall, Gated, Shimmer, Reverse, Spring, Shoebox, Hall 16, Tank | Verblab offers each space. Original retains the four old settings. | Existing readers, scripts and compact sends. |
-| Ensemble, Space chorus, Doubler, Flanger, Phaser, Tremolo, Autopan, Rotary, Ring Mod, Freq Shift and Wider | Modlab keeps their processors under Path. Parts has eight ordered places with separate bands, channels and blends. | Saved readers, compact sends, editable circuits and voice filters. Short BBD modes retain their own noise. |
-| Convolver, FDN 4, Diffuser, Spectral Blur and Freeze | Impulse takes a factory response or a song recording. Four lines, Diffuser, Blur and Freeze cover the other jobs. | The convolver and editable circuits remain. The lab holds overlapping stereo samples. |
+| Room, Plate, Hall, Gated, Shimmer, Reverse, Spring, Shoebox, Hall 16, Tank | Verblab offers each space. Original retains the four old settings. | Shared rooms use a Verblab insert on a bus. |
+| Ensemble, Space chorus, Doubler, Flanger, Phaser, Tremolo, Autopan, Rotary, Ring Mod, Freq Shift and Wider | Modlab keeps their processors under Path. Parts has eight ordered places with separate bands, channels and blends. | Voice filters and editable circuits remain separate. |
+| Convolver, FDN 4, Diffuser, Spectral Blur and Freeze | Impulse takes a factory response or a song recording. Four lines, Diffuser, Blur and Freeze cover the other jobs. | Impulse accepts a recording. The lab holds overlapping stereo samples. |
 
 The [listening table](EFFECT-LABS-MOVES.md) compares starting sounds. Factory song conversion uses the settings of each insert. Of 540 genre seeds, 385 use a folded delay. Expansion happens after the arranger chooses the mix. No seed gained a DSP bypass. Stereo subtraction over the opening four seconds of each of 28 converted songs at 48 kHz gave a worst RMS difference of −136.1 dBFS. Some openings are silent. The [Stage 7 report](../build/LABS-STAGE7.md) gives separate tests with sounding inputs.
 

@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Freqlab
 # @insert FREQLAB
-# @icon fx:FILTER
+# @icon fx:FREQLAB
 # @about Add a point to cut a ring or lift a note. Let a second track move the curve.
 effect FREQLAB
   about "Add a point to cut a ring or lift a note. Let a second track move the curve."

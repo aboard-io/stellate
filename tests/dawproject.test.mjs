@@ -59,9 +59,9 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
     ],
     master: 90,
     fx: [
-      { type: 'PING-PONG', ret: 55 },
-      { type: 'ENSEMBLE', ret: 45 },
-      { type: 'HALL', ret: 72 },
+      { type: 'DELAYLAB', ret: 55 },
+      { type: 'MODLAB', ret: 45 },
+      { type: 'VERBLAB', ret: 72 },
     ],
     tracks: [
       {

@@ -34,7 +34,7 @@ end
 # ---- the tape. A row a cue, and in it a piece for each deck:
 # [loop, speed, copies, level, backwards, sixteenths late]. Loops 0 to 4 are the studies, 5 the metal, 6 the sweep, 7 the noise
 let decks = [deck("DECK 1"), deck("DECK 2"), deck("DECK 3")]
-echo(decks, 14, 64, 16)
+echo(decks, 42.88958, 64, 16)
 score(decks, tapes + found, 4, [
   [[0, 1, 4, 94, false, 0], [2, 1, 4, 24, true, 0], [7, 1, 4, 22, false, 0]],
   [[0, 1, 4, 95, false, 0], [1, 1, 4, 70, false, 0], [7, 2, 8, 32, false, 0]],

@@ -7972,6 +7972,11 @@
       "turn",
       "track"
     ],
+    "room.adjust": [
+      "slot",
+      "open",
+      "track"
+    ],
     "room.air.amp": [
       "value"
     ],
@@ -8102,6 +8107,11 @@
       "value",
       "track"
     ],
+    "room.look": [
+      "at",
+      "slot",
+      "track"
+    ],
     "room.make": [
       "slot",
       "part",
@@ -8112,6 +8122,11 @@
     "room.mend": [
       "slot",
       "track"
+    ],
+    "room.menu": [
+      "open",
+      "section",
+      "shelf"
     ],
     "room.mic": [
       "mic",
@@ -11132,7 +11147,7 @@
       "value"
     ]
   },
-  "iconsCount": 413,
+  "iconsCount": 367,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -11152,75 +11167,29 @@
   ],
   "effectIcons": [
     "fx:ADVANCE NOTICE",
-    "fx:AMP",
     "fx:AUTO-TALENT",
-    "fx:AUTOPAN",
-    "fx:BBD",
     "fx:CAMSHAFT",
     "fx:CHOPPER",
-    "fx:CLOUD",
-    "fx:COMPRESSOR",
-    "fx:CONVOLVER",
-    "fx:CRUSHER",
-    "fx:DE-ESSER",
-    "fx:DIODE CLIP",
-    "fx:DOUBLER",
-    "fx:DRIVE",
-    "fx:ECHO",
-    "fx:ENSEMBLE",
-    "fx:EXCITER",
-    "fx:FILTER",
-    "fx:FIR ECHO",
-    "fx:FLANGER",
-    "fx:FORMANT",
-    "fx:FREQ SHIFT",
-    "fx:FURNACE",
-    "fx:FUZZ",
-    "fx:GATED",
+    "fx:DELAYLAB",
+    "fx:FILTERLAB",
+    "fx:FREQLAB",
+    "fx:FUZZLAB",
     "fx:GRANULAR",
-    "fx:HALL",
-    "fx:HALL 16",
     "fx:HARMONIZER",
     "fx:LAUGH TRACK",
-    "fx:LIMITER",
-    "fx:LO-FI",
-    "fx:MAIL ECHO",
-    "fx:MORTAR",
-    "fx:MULTIBAND",
-    "fx:MULTIMODE",
+    "fx:LIMITLAB",
+    "fx:MODLAB",
     "fx:NOISE GATE",
     "fx:OFF",
-    "fx:PHASER",
-    "fx:PING-PONG",
-    "fx:PING-PONG II",
     "fx:PITCH FIX",
-    "fx:PLATE",
-    "fx:PUMP",
     "fx:RESONATOR",
-    "fx:REVERSE",
-    "fx:RING MOD",
-    "fx:ROOM",
-    "fx:ROTARY",
     "fx:SAWMILL",
-    "fx:SHIMMER",
-    "fx:SHOEBOX",
-    "fx:SPACE",
     "fx:SPONSOR DUCK",
-    "fx:SPRING",
-    "fx:SURGICAL EQ",
-    "fx:TANK",
-    "fx:TAPE",
-    "fx:TAPE ECHO",
     "fx:TRANCE GATE",
-    "fx:TRANSIENT",
-    "fx:TREMOLO",
     "fx:USER",
-    "fx:VHS",
-    "fx:VINYL",
+    "fx:VERBLAB",
     "fx:VOCODER",
-    "fx:WAH",
     "fx:WEATHER",
-    "fx:WIDER",
     "fx:WIDTH"
   ]
 }

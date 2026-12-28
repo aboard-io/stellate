@@ -7,7 +7,7 @@ export def make(block, front, parts, joins, recipes)
   if not (len(front) == 4)
     fail "Check len(front) == 4"
   end
-  let fields = front + [["JOIN", "Path", 0, joins],
+  let fields = front + [["JOIN", "Routing", 0, joins],
                         ["CUT", "Split", 39, "exp", 30, 3000, "Hz"],
                         ["BALANCE", "Balance", 50, "linear", -100, 100, "%"],
                         ["MID", "Middle", 50, "exp", 100, 8100, "Hz"],
@@ -32,11 +32,7 @@ export def assemble(block, fields, parts, joins, recipes)
                        ["DRIFT","Drift",8,"linear",0,100,"%"],
                        ["WIDTH","Width",90,"linear",0,100,"%"],
                        ["LOWCUT","Low cut",39,"exp",20,1000,"Hz"],
-                       ["IR","Impulse",0,["Hollow","Sheet","Coil","Small","Large","Sample"]],
-                       ["ORIGINAL","Tuning",0,["Lab","Original"]]]
-    for n in 1..5
-      push(fields,[f"TRIM{n}",f"Setting {n}",50,"linear",0,100,"%"])
-    end
+                       ["IR","Impulse",0,["Hollow","Sheet","Coil","Small","Large","Sample"]]]
   end
   let sources = len(fields)
   fields = fields + M.movement()
@@ -57,12 +53,7 @@ export def assemble(block, fields, parts, joins, recipes)
     push(fields,["LOCKSTEP","Sync",0,["Free","4 bars","2 bars","1 bar","1/2","1/4","1/8","1/16","1/32"]])
   end
   if block == "delay"
-    fields = fields + [["REPEAT", "Feedback tap", 0, ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"]],
-                       ["HEAD", "Head", 0, ["Taps","Echo","Pingpong","Reel","Ball","Mail","Cloud","Chip","Buckets"]],
-                       ["WANDER", "Spread or motion", 50, "linear", 0, 100, "%"],
-                       ["FREE", "Free time", 0, ["Beat", "Free"]],
-                       ["MS", "Free delay", 50, "linear", 60, 960, "ms"],
-                       ["CHIP", "Chip filter", 0, ["Clear","Dark","Warm","Thin","Hollow"]]]
+    fields = fields + [["REPEAT", "Feedback tap", 0, ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"]]]
   end
   if block == "dynamics"
     fields[matrix-3][2] = 0

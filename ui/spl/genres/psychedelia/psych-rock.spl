@@ -29,7 +29,7 @@ let genre = {
   },
   lead: {
     level: -1, dark: 0, echo: 40, reverb: 35, effect: {type: "phaser", amount: 25, mix: 40},
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},
   comping: {style: "heavy riff"},

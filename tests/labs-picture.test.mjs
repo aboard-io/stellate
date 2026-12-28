@@ -6,7 +6,7 @@ const require=createRequire(import.meta.url);
 process.env.S88_ENGINE_DIR ||= 'ui';
 const H=require('./headless.js').boot();
 await H.ready;
-for (const f of ['fx-shapes','fx-furnace','fx-face','fx-labs','fx-measure']) require('../ui/kit/'+f+'.js');
+for (const f of ['fx-shapes','fx-face','fx-labs','fx-measure']) require('../ui/kit/'+f+'.js');
 const {S88:M,S88Labs:B,S88FxFace:F}=window;
 const X=require('../ui/kit/fx-measure.js');
 for (const type of Object.keys(M.LABS)) {

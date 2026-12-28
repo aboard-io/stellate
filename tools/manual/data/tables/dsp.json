@@ -773,7 +773,7 @@
     "ms": "Sets how much of the start of it is used, in milliseconds."
    },
    "see": [
-    "inserts:CONVOLVER",
+    "inserts:VERBLAB",
     "dsp:DELAY"
    ]
   },

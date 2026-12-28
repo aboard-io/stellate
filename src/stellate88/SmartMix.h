@@ -91,7 +91,6 @@ struct PackLevel { double wet = 1; bool correlated = true; bool known = false; }
 PackLevel packLevel(int type, const float* p);
 double insertLevelDb(const InsertSlot& in);
 // a send slot of the pack (SPRING .. RESONATOR): its output's power against its input's, dB (its RETURN apart)
-double packSendDb(const FxSlot& x);
 
 } // namespace smart
 } // namespace s88

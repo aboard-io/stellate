@@ -413,15 +413,15 @@ module.exports = (H, assert) => {
     try {
       await C.exec('song.init', {}, { confirmed: true });
       C.exec('bus.add');
-      for (const type of ['COMPRESSOR', 'DRIVE', 'FILTER']) C.exec('insert.add', { g: 0, type });
-      assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
+      for (const type of ['LIMITLAB', 'FUZZLAB', 'FILTERLAB']) C.exec('insert.add', { g: 0, type });
+      assert.deepStrictEqual(types(), ['LIMITLAB', 'FUZZLAB', 'FILTERLAB']);
       const steps = Doc.history.length;
       assert.ok(C.when('insert.move', { g: 0, slot: 2, to: 0 }), 'it can');
       C.exec('insert.move', { g: 0, slot: 2, to: 0 });
-      assert.deepStrictEqual(types(), ['FILTER', 'COMPRESSOR', 'DRIVE']);
+      assert.deepStrictEqual(types(), ['FILTERLAB', 'LIMITLAB', 'FUZZLAB']);
       assert.strictEqual(Doc.history.length, steps + 1);
       Doc.undo();
-      assert.deepStrictEqual(types(), ['COMPRESSOR', 'DRIVE', 'FILTER']);
+      assert.deepStrictEqual(types(), ['LIMITLAB', 'FUZZLAB', 'FILTERLAB']);
       assert.ok(!C.when('insert.move', { g: 0, slot: 0, to: 3 }), 'not past the last');
     } finally { Doc.load(original); }
   };
@@ -430,16 +430,12 @@ module.exports = (H, assert) => {
     const A = window.S88App, M0 = window.S88, original = V.clone(M.song), ran = f => { const n = C.ran.length ? C.ran[C.ran.length - 1] : null; f(); const out = []; for (let i = C.ran.length - 1; i >= 0 && C.ran[i] !== n; --i) out.unshift(C.ran[i].id); return out; };
     try {
       await C.exec('song.init', {}, { confirmed: true });
-      A.editBy([O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))], 'MIX'); C.exec('insert.add', { t: 0, type: 'COMPRESSOR' }); C.exec('bus.add', { type: 'PLATE' }); C.exec('bus.add', {});
+      A.editBy([O.set(['mix'], Object.assign(M0.MIX_DEFAULTS(), { eq: M0.EQ_DEFAULTS() }))], 'MIX'); C.exec('insert.add', { t: 0, type: 'LIMITLAB' }); C.exec('bus.add', { type: 'VERBLAB' }); C.exec('bus.add', {});
       A.editBy([O.set(['tracks', 0, 'eq'], M0.EQ_DEFAULTS())], 'EQ');
       const cases = [[['bpm'], 97, 'song.bpm'], [['master'], 71, 'song.master'], [['tracks', 0, 'level'], 33, 'track.level'], [['tracks', 0, 'pan'], -20, 'track.pan'], [['tracks', 0, 'mute'], 1, 'track.mute'], [['tracks', 0, 'solo'], 1, 'track.solo'], [['tracks', 0, 'sends', 1], 40, 'track.send'],
         [['tracks', 0, 'eq', 'mid2'], 90, 'track.eq'], [['tracks', 0, 'eq', 'top'], 60, 'track.eq'], [['tracks', 0, 'eq', 'on'], 0, 'track.eqOn'], [['tracks', 0, 'inserts', 0, 'p', 1], 61, 'insert.param'], [['tracks', 0, 'inserts', 0, 'mix'], 55, 'insert.mix'], [['tracks', 0, 'inserts', 0, 'on'], 0, 'insert.bypass'],
         [['mix', 'glue'], 12, 'mix.glue'], [['mix', 'bus'], 1, 'mix.bus'], [['mix', 'busThr'], -20, 'mix.busThr'], [['mix', 'busRatio'], 2.5, 'mix.busRatio'], [['mix', 'eq', 'top'], 30, 'mix.eq'], [['buses', 0, 'level'], 44, 'bus.level'], [['buses', 0, 'inserts', 0, 'p', 0], 22, 'insert.param'], [['tracks', 0, 'patch', 'cut'], 70, 'song.edit'], [['swing'], 60, 'song.swing']];
       for (const [path, v, id] of cases) { const h = Doc.history.length; assert.deepStrictEqual(ran(() => assert.strictEqual(A.editBy([O.set(path, v)], 'X'), true, path.join('.'))), [id], path.join('.')); assert.strictEqual(O.get(M.song, path), v, path.join('.')); assert.strictEqual(Doc.history.length, h + 1, 'one step: ' + path.join('.')); }
-      // a filter mode whose SHAPE rests where it does nothing starts where it is heard; one already set stays
-      C.exec('insert.type', { t: 0, slot: 0, value: M0.INSERT_TYPES.findIndex(x => x.name === 'MULTIMODE') }); const mode = n => M0.FILTERS.indexOf(n) - 1, shape = () => M.song.tracks[0].inserts[0].p[2];
-      C.exec('insert.mode', { t: 0, slot: 0, value: mode('TILT') }); assert.strictEqual(shape(), 70); C.exec('insert.mode', { t: 0, slot: 0, value: mode('PEAK') }); assert.strictEqual(shape(), 70);
-      assert(!M0.insertUses({ type: 'MULTIMODE', mode: mode('LED 12') }, 'cutoff') && !M0.insertUses({ type: 'MULTIMODE', mode: mode('LED 12') }, 'res'));
     } finally { Doc.load(original); }
   };
 
@@ -453,7 +449,7 @@ module.exports = (H, assert) => {
       C.exec('bus.add');
       for (const a of owners(1)) {
         const {slot,...owner} = a;
-        C.exec('insert.add',{...owner,type:'COMPRESSOR'});
+        C.exec('insert.add',{...owner,type:'LIMITLAB'});
         C.exec('insert.key',{...a,value:A.keyChoices(M.song,a).findIndex(q => q.key === 2)});
       }
       assert.deepStrictEqual(keys(1),[2,2,2]);
@@ -614,13 +610,13 @@ module.exports = (H, assert) => {
   T['inserts: each has a place: the first empty one is filled, one taken out can leave its place'] = () => {
     const t = 1, I = () => (M.song.tracks[t].inserts || []).map(x => x.type); H.page('mix');
     Doc.dispatch([O.set(['tracks', t, 'inserts'], [])]);
-    C.exec('insert.type', { t, slot: 1, value: 'DRIVE' }); assert.deepStrictEqual(I(), ['OFF', 'DRIVE'], 'an empty place takes a type');
-    C.exec('insert.add', { t, type: 'COMPRESSOR' }); assert.deepStrictEqual(I(), ['COMPRESSOR', 'DRIVE'], 'the first empty place');
-    const n = Doc.history.length; C.exec('insert.remove', { t, slot: 0, keep: true }); assert.deepStrictEqual(I(), ['OFF', 'DRIVE'], 'the other stays'); assert.strictEqual(Doc.history.length, n + 1);
+    C.exec('insert.type', { t, slot: 1, value: 'FUZZLAB' }); assert.deepStrictEqual(I(), ['OFF', 'FUZZLAB'], 'an empty place takes a type');
+    C.exec('insert.add', { t, type: 'LIMITLAB' }); assert.deepStrictEqual(I(), ['LIMITLAB', 'FUZZLAB'], 'the first empty place');
+    const n = Doc.history.length; C.exec('insert.remove', { t, slot: 0, keep: true }); assert.deepStrictEqual(I(), ['OFF', 'FUZZLAB'], 'the other stays'); assert.strictEqual(Doc.history.length, n + 1);
     C.exec('insert.remove', { t, slot: 1, keep: true }); assert.deepStrictEqual(I(), []);
-    for (let i = 0; i < 12; i++) assert(C.exec('insert.add', { t, type: 'DRIVE' }), 'never full');
+    for (let i = 0; i < 12; i++) assert(C.exec('insert.add', { t, type: 'FUZZLAB' }), 'never full');
     assert.strictEqual(I().length, 12);
-    assert.strictEqual(C.exec('insert.add', { t, slot: 40, type: 'DRIVE' }), false, 'too far after the last'); assert(C.whyNot('insert.add', { t, slot: 40, type: 'DRIVE' }));
+    assert.strictEqual(C.exec('insert.add', { t, slot: 40, type: 'FUZZLAB' }), false, 'too far after the last'); assert(C.whyNot('insert.add', { t, slot: 40, type: 'FUZZLAB' }));
   };
   // as many effects as anybody wants, wherever a row of them stands: put in, saved and opened, moved, taken out, undone
   for (const [where, at, path] of /** @type {[string, any, (s: any) => any][]} */ ([
@@ -630,7 +626,7 @@ module.exports = (H, assert) => {
       const d = M.song.tracks.findIndex(x => x.mode === 3), a = where === 'a pad' ? { t: d, ...at } : at;
       if (!M.song.buses?.length) C.exec('bus.add', {});
       Doc.dispatch([O.set(['tracks', 1, 'inserts'], []), O.set(['buses', 0, 'inserts'], []), O.set(['mix', 'inserts'], [])]);
-      for (let i = 0; i < n; i++) assert(C.exec('insert.add', { ...a, type: i % 2 ? 'DRIVE' : 'COMPRESSOR' }), 'the ' + (i + 1) + 'th');
+      for (let i = 0; i < n; i++) assert(C.exec('insert.add', { ...a, type: i % 2 ? 'FUZZLAB' : 'LIMITLAB' }), 'the ' + (i + 1) + 'th');
       const row = () => path(M.song), last = n - 1; assert.strictEqual(row().length, n);
       assert(C.exec('insert.param', { ...a, slot: last, k: 1, value: 77 })); assert.strictEqual(row()[last].p[1], 77);
       assert.deepStrictEqual(S.validate(M.song), []);
@@ -651,7 +647,7 @@ module.exports = (H, assert) => {
     const t = M.song.tracks.findIndex(x => x.mode === 3), pad = 3, s = () => M.song;
     Doc.dispatch([O.set(['tracks', t, 'kit', pad, 'strip'], undefined), O.set(['tracks', 1, 'eq'], undefined), O.set(['mix'], undefined)]);
     C.exec('eq.set', { t, pad, eq: { on: 1, low: 80 } }); assert.strictEqual(s().tracks[t].kit[pad].strip.eq.low, 80);
-    C.exec('insert.type', { t, pad, slot: 0, value: 'DRIVE' }); assert.strictEqual(s().tracks[t].kit[pad].strip.inserts[0].type, 'DRIVE');
+    C.exec('insert.type', { t, pad, slot: 0, value: 'FUZZLAB' }); assert.strictEqual(s().tracks[t].kit[pad].strip.inserts[0].type, 'FUZZLAB');
     C.exec('eq.set', { t: 1, eq: { on: 1, high: 30 } }); assert.strictEqual(s().tracks[1].eq.high, 30);
     C.exec('eq.flat', { t: 1 }); assert.strictEqual(s().tracks[1].eq.high, M.EQ_DEFAULTS().high);
     C.exec('mix.tape', { value: 12 }); assert.strictEqual(s().mix.tape, 12);
@@ -666,20 +662,20 @@ module.exports = (H, assert) => {
     Doc.dispatch([O.set(['buses'], [])]); C.exec('bus.studio', {}); assert.deepStrictEqual(M.song.buses.map(g => g.name), ['Drums', 'Bass', 'Music']);
   };
   T['mix: a bus by its effect\'s name; an aging is an insert of a track, or a bus'] = () => {
-    const n = M.song.buses.length; C.exec('bus.add', { type: 'ECHO' }); assert.deepStrictEqual([M.song.buses.length, M.song.buses[n].name, M.song.buses[n].inserts[0].type], [n + 1, 'Echo', 'ECHO']);
+    const n = M.song.buses.length; C.exec('bus.add', { type: 'DELAYLAB' }); assert.deepStrictEqual([M.song.buses.length, M.song.buses[n].name, M.song.buses[n].inserts[0].type], [n + 1, 'Delaylab', 'DELAYLAB']);
     Doc.dispatch([O.set(['tracks', 1, 'inserts'], [])]); C.exec('mix.aging', { id: 'tape', t: 1 }); assert(M.song.tracks[1].inserts.length > 0);
-    C.exec('mix.aging', { id: 'room' }); assert.strictEqual(M.song.buses[n + 1].inserts[0].type, 'ROOM');
+    C.exec('mix.aging', { id: 'room' }); assert.strictEqual(M.song.buses[n + 1].inserts[0].type, 'VERBLAB');
   };
   T['inserts: a copy pushes those after it along, past the third too, with what addresses them'] = async () => {
     const I = t => V.inserts(M.song.tracks[t]), a = 1, b = 2; V.selectTrack(a); H.page('mix');
     while (I(a).length) C.exec('insert.remove', { t: a, slot: 0 }); while (I(b).length) C.exec('insert.remove', { t: b, slot: 0 });
-    C.exec('insert.add', { t: b, type: 'FILTER' }); C.exec('insert.add', { t: b, type: 'DRIVE' }); C.exec('insert.add', { t: a, type: 'CRUSHER' });
+    C.exec('insert.add', { t: b, type: 'FILTERLAB' }); C.exec('insert.add', { t: b, type: 'FUZZLAB' }); C.exec('insert.add', { t: a, type: 'MODLAB' });
     C.exec('insert.add', { t: b, type: 'CHOPPER' }); // (its third: a lane and a route are on it)
     H.write(s => {
       const tr = s.tracks[b], pb = tr.patterns[tr.cur]; pb.lanes = (pb.lanes || []).concat({ dst: 'INSERT 3 P1', vals: [10, 20], play: 'LOOP', on: 1 });
       tr.patch.mod = (tr.patch.mod || []).concat({ src: 1, dst: 'INSERT 3 MIX', amt: 20 });
     });
-    C.exec('insert.copy', { t: a, slot: 0, toT: b, to: 0 }); assert.strictEqual(I(b).length, 4); assert.strictEqual(I(b)[0].type, 'CRUSHER');
+    C.exec('insert.copy', { t: a, slot: 0, toT: b, to: 0 }); assert.strictEqual(I(b).length, 4); assert.strictEqual(I(b)[0].type, 'MODLAB');
     const refs = M.song.tracks[b].patterns.flatMap(p => (p.lanes || []).map(l => l.dst)).concat((M.song.tracks[b].patch.mod || []).map(r => r.dst));
     assert(refs.includes('INSERT 4 P1') && refs.includes('INSERT 4 MIX'), refs.join(','));
     for (const d of refs) if (typeof d === 'string' && /^INSERT/.test(d)) assert(M.destOf(d), d + ' is a destination');

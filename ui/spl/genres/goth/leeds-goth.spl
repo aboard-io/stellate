@@ -23,7 +23,7 @@ let genre = {
   bass: {level: 2, chorus: 10, reverb: 3},
   chords: {
     sound: "Driven guitar, sampled", amp: "drive", pan: -15, chorus: 23, echo: 10, reverb: 39,
-    effect: none, grows: {type: "HALL 16", low: 4, high: 12},
+    effect: none, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   lead: {level: 0, pan: 8, reverb: 39},
   bassline: {style: "rock eighths"},

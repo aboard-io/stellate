@@ -32,7 +32,7 @@ let genre = {
   chords: {
     sound: {"FM organ": 5, "Tine piano, model": 3, "Grand piano, model": 3}, player: "ORGAN",
     level: 0, pan: -10, chorus: 20, reverb: 30, effect: {type: "phaser", amount: 50, mix: 80},
-    moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "BBD", low: 6, high: 20},
+    moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "MODLAB", part: "bbd", low: 6, high: 20},
   },
   lead: {
     sound: {"Synth pluck": 3, "Lead singer, sung": 3, "Saw lead": 1}, player: "SYNTH",

@@ -25,25 +25,18 @@ function eqOf(q, had, lowest) {
   return e;
 }
 const fresh = o => { const x = M.insert({ type: o.type }); if (o.p) o.p.forEach((v, i) => { if (v != null) x.p[i] = v; }); if (o.mix != null) x.mix = o.mix; if (o.mode != null) x.mode = o.mode; x.on = 1; return x; };
-/** {ratio, over: dB above the part's own loudness where it starts, attack, release: ms, mix} as a COMPRESSOR. heard: the part's loudness at it */
-const squeeze = (q, heard) => fresh({ type: 'COMPRESSOR', p: [clamp((heard + (q.over ?? 3) + 60) / 0.6, 0, 100), Math.log(q.ratio) / Math.log(20) * 100, Math.log10((q.attack ?? 10) / 0.1) / 3 * 100, Math.log10((q.release ?? 150) / 10) / 2 * 100].map(v => clamp(r1(v), 0, 100)), mix: q.mix ?? 100 });
-
-// the rooms: what each reverb gives back (dB of energy) and how long it rings, at its first setting 0, 10 .. 100. Measured
-// from the engine: build/s88genreeval --fxgrid
-const ROOMS = {
-  HALL: [[-19.4, 0.5], [-17.1, 0.8], [-16.1, 1], [-15.2, 1.2], [-14.6, 1.5], [-14.2, 1.7], [-14, 1.9], [-13.4, 2.2], [-13.4, 2.4], [-13, 2.7], [-12.7, 2.9]],
-  PLATE: [[-20.8, 0.4], [-17.5, 0.5], [-15.6, 0.7], [-14.3, 0.8], [-13.4, 1], [-12.6, 1.1], [-12, 1.3], [-11.5, 1.4], [-11, 1.6], [-10.6, 1.7], [-10.2, 1.9]],
-  ROOM: [[-18.7, 0.2], [-18.1, 0.2], [-17.6, 0.25], [-18.3, 0.3], [-17.9, 0.32], [-17.8, 0.36], [-17.4, 0.4], [-18.1, 0.43], [-17.7, 0.47], [-17.7, 0.52], [-17, 0.58]],
+// Limitlab's attack is in ms and release in tens of ms.
+const squeeze = (q, heard) => {
+  const x = fresh({ type: 'LIMITLAB', mix: q.mix ?? 100 });
+  x.p[9] = 200 / 7;
+  x.p[0] = clamp((heard + (q.over ?? 3) + 60) / .6, 0, 100);
+  x.p[1] = clamp(100 * Math.log(q.ratio) / Math.log(16), 0, 100);
+  x.p[2] = q.attack ?? 10;
+  x.p[3] = (q.release ?? 150) / 10;
+  return x;
 };
-// (and how much louder it comes back from music than from a click: measured on six songs, within 1 dB for all but GATED)
-const MUSIC = { HALL: 5.8, PLATE: 6.6, ROOM: 3.2, SPRING: 1.5, SHIMMER: -2.2, GATED: -2.8, ECHO: 4.6, 'TAPE ECHO': 8.3, 'PING-PONG': 4.6 };
-/** a console's space as a send slot, and how loud it comes back for a send of 100 (dB) */
-function space(sp) {
-  const g = ROOMS[sp.type], ret = sp.ret ?? 80, x = { type: sp.type, p: (sp.p || [50, 50, 50, 50]).slice(), ret, sync: sp.div != null ? 1 : 0, feed: 0, boost: 0 };
-  if (sp.div != null) x.div = sp.div;
-  let e = sp.type === 'PING-PONG' ? -7 : sp.type === 'TAPE ECHO' ? -10 : -4;
-  if (g) { let i = 0; while (i < 9 && g[i + 1][1] < sp.seconds) ++i; const f = clamp((sp.seconds - g[i][1]) / (g[i + 1][1] - g[i][1] || 1), 0, 1); x.p[0] = Math.round((i + f) * 10); e = g[i][0] + f * (g[i + 1][0] - g[i][0]); }
-  return { slot: x, db: e + (MUSIC[sp.type] || 0) + dB(1.4 * ret / 100) };
+function space({name, seconds, db, ...slot}) {
+  return {slot, db};
 }
 // dB less of the hall on a singer of words: nearly twice as many were heard so (docs/SINGER.md, "In whole songs")
 const WORDS_DRY = 8;
@@ -154,7 +147,7 @@ const eqPart = (a, b, t) => { // (a band that did nothing takes the other's plac
   for (const f of ['mid2', 'mid2F', 'mid2Q', 'top']) if (o[f] == null && x[f] != null) o[f] = x[f]; // (a second bell and a high cut are the song's: no console sets them)
   o.cut = x.cut > 0 && b.cut > 0 ? r1(x.cut + (b.cut - x.cut) * t) : t >= 0.5 ? b.cut : x.cut; return o;
 };
-const OWNS = ['COMPRESSOR', 'TRANSIENT', 'TAPE', 'EXCITER']; // the desk's own tools. One keyed by another part, and any other effect, is the song's
+const OWNS = ['LIMITLAB', 'FUZZLAB'];
 const side = p => !p ? 'in the middle' : (Math.abs(p) >= 75 ? 'far ' : Math.abs(p) < 30 ? 'a little ' : '') + (p < 0 ? 'left' : 'right');
 /**
  * a console on a song. song: what before() gave; rep: SMART MIX's report on it (none: roles guessed, levels by place alone);
@@ -258,7 +251,7 @@ function plan(now, song, K, amount, rep, heard, more) {
     top0.mix = m;
   }
   if (mx.width === 0) whole.push('one channel: everything in the middle'); else if (mx.width != null && mx.width !== 100) whole.push(mx.width < 100 ? 'a little narrower' : 'wider');
-  for (const s of spaces) whole.push(s.name + (ROOMS[s.slot.type] ? ', ' + K.spaces.find(q => q.name === s.name).seconds + ' s' : '')); if (mx.glue) whole.push('held together a little'.replace('a little', mx.glue > 50 ? 'hard' : 'a little')); if (mx.tape) whole.push('on tape'); if (mx.desk > 25) whole.push('the desk pushed'); if (mx.loudness != null) whole.push('about ' + mx.loudness + ' LUFS');
+  for (const s of spaces) whole.push(s.name + (s.slot.type === 'VERBLAB' ? ', ' + K.spaces.find(q => q.name === s.name).seconds + ' s' : '')); if (mx.glue) whole.push('held together a little'.replace('a little', mx.glue > 50 ? 'hard' : 'a little')); if (mx.tape) whole.push('on tape'); if (mx.desk > 25) whole.push('the desk pushed'); if (mx.loudness != null) whole.push('about ' + mx.loudness + ' LUFS');
   // the ops, against the song as it stands, each thing set kept beside what it was
   const memo = (now0, was0, new0, keys, path) => { const w = { was: {}, set: {} }; for (const k of keys) { const of = x => path.length ? get(x, k) ?? clone(PLAIN[k]) : get(x, k), v = of(new0), a = of(was0), n = of(now0); if (!same(v, a)) { w.was[k] = a === undefined ? null : clone(a); w.set[k] = clone(v ?? null); } if (!same(v, n)) { if (k === 'rides') for (const [pi, li, vals] of v) ops.push({ op: 'set', path: path.concat('patterns', pi, 'lanes', li, 'vals'), value: vals }); else if (k === 'strips') ops.push({ op: 'set', path: path.concat('kit'), value: new0.kit }); else ops.push({ op: 'set', path: path.concat(k), value: v }); } }
     const m = Object.keys(w.set).length ? w : undefined; if (!same(now0.mixWas, m)) ops.push({ op: 'set', path: path.concat('mixWas'), value: m }); };
@@ -274,7 +267,7 @@ const forGenre = (all, g) => (g.console && all.find(k => k.name === g.console)) 
 function wrong(K) {
   const e = [], names = (K.spaces || []).map(s => s.name), say = (ok, w) => { if (!ok) e.push(w); };
   say(typeof K.name === 'string' && K.name, 'it needs a name'); say(Array.isArray(K.parts) && K.parts.length, 'it needs parts'); say(names.length <= 3, 'a song has three spaces');
-  for (const s of K.spaces || []) { say((M.FX_TYPES || []).includes(s.type), s.type + ' is not an effect'); say(!ROOMS[s.type] || s.seconds > 0, s.name + ' needs seconds'); }
+  for (const s of K.spaces || []) { say((M.FX_TYPES || []).includes(s.type), s.type + ' is not an effect'); say(s.type !== 'VERBLAB' || s.seconds > 0, s.name + ' needs seconds'); }
   for (const p of (K.parts || []).concat(Object.values(K.pads || {}))) { for (const w in p.wet || {}) say(names.includes(w), w + ' is not one of its spaces'); for (const q of p.inserts || []) say((M.INSERT_TYPES || []).some(x => x.name === q.type), q.type + ' is not an insert'); if (p.squeeze) say(p.squeeze.ratio >= 1 && p.squeeze.ratio <= 20, 'a ratio is 1 to 20'); }
   if (K.parts) say(K.parts.some(p => p.for && p.for.includes('ANY')), 'one part has to be for ANY'); if (K.hall) say(names.includes(K.hall.space) && K.hall.volume > 0 && K.hall.seconds > 0, 'its hall needs a space, a volume and seconds');
   return e;
