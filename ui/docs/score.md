@@ -22,7 +22,7 @@ To read a song on staves:
    Each one adds its staff, and a second click takes it away.
 3. Choose a part in the menu, or move the line with a finger or the wheel.
 4. Press the play button.
-   The line moves. The bar that plays has a light colour behind it, and the notes that sound are blue.
+   The line moves. The bar that plays has a light color behind it, and the notes that sound are blue.
 
 Press a bar between its notes to play from there. Press a note to hear it and choose it: the up and down arrows then change its pitch.
 
@@ -32,7 +32,7 @@ Table: The controls of the Score room
 | --- | --- |
 | The names of the tracks | Show or hide the staff of a track. |
 | The part | Goes to that part of the song. |
-| **Metre** | Sets how many beats a bar has, and how long a beat is. [Rhythm](rhythm.md#setting-the-meter-and-swing) has the steps. |
+| **Meter** | Sets how many beats a bar has, and how long a beat is. [Rhythm](rhythm.md#setting-the-meter-and-swing) has the steps. |
 | **Chords** | Shows the names of the song’s chords over the notes. |
 | **Fingering** | Shows which finger plays a key, from 1 for the thumb to 5. |
 | **−**, **+** | Make the staves smaller or larger. A pinch does the same, and so does the wheel of the mouse with Ctrl or Command. |
@@ -42,7 +42,7 @@ Table: The controls of the Score room
 
 The program chooses the clef from the pitches of the track. Louder and softer notes have marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
 
-The fingers are black where the edition prints them. Where it prints none, the program suggests some for a keyboard, and those are grey. It writes them only where the hand moves. Try them, and change what does not suit your hand.
+The fingers are black where the edition prints them. Where it prints none, the program suggests some for a keyboard, and those are gray. It writes them only where the hand moves. Try them, and change what does not suit your hand.
 
 A piano that is one track has two staves, one for each hand.
 

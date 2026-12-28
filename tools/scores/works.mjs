@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Collection-aware catalogue extraction, piece-keying, opening-tune matching and work grouping.
 // Rule: two rows are versions of one piece only if they are the same piece.
+import { authorities, reconcile } from './identity.mjs';
 import { GENERIC_WORK_TITLES } from './clean-rules.mjs';
 import { ftsFold, parseIntervals } from './text.mjs';
 
@@ -102,7 +103,9 @@ export function extractCatalogue(title, subtitle, composerRaw, composer) {
   const cf = ftsFold(composer);
   const tryMatch = (/** @type {string} */ src) => {
     if (!src) return null;
-    const hit = CAT_RE.exec(src);
+    // Dotted item numbers are common in guitar studies. Keep them out
+    // of the parent opus, just like an explicit No. or slash.
+    const hit = CAT_RE.exec(src.replace(/\b(op(?:us)?\.?\s*\d+)\.(\d+)\b/i, '$1 No. $2'));
     if (!hit) return null;
     const pfxRaw = hit[1].replace(/\s+/g, '');
     if (CAT_STRONG_PREFIX.test(pfxRaw)) return hit;
@@ -649,7 +652,7 @@ export function isDistinctiveOpen(nz) {
 
 /** Small bounded Levenshtein edit distance between two short integer arrays (length <= 12).
  * @param {number[]} a @param {number[]} b @param {number} maxEdits */
-function boundedEditDist(a, b, maxEdits) {
+export function boundedEditDist(a, b, maxEdits) {
   const n = a.length, m = b.length;
   if (Math.abs(n - m) > maxEdits) return maxEdits + 1;
   let prev = new Int8Array(m + 1);
@@ -901,7 +904,8 @@ function joinWorkKey(base, tail) {
 /** Assign `work`, `catalogue`, `cat_sort` (and `work_versions` / `work_best` for full & public-only)
  * to all `items` from clean.mjs Pass 1-4.
  * @param {any[]} items */
-export function assignWorks(items) {
+export function assignWorks(items, db, classify) {
+  authorities(items);
   // 1. Identify popular traditional/anonymous titles (>= 3 non-named rows) for blank/Traditional/Anonymous folding ONLY.
   const tradTitleCounts = new Map();
   for (const it of items) {
@@ -944,7 +948,7 @@ export function assignWorks(items) {
     }
 
     it.work = baseWork;
-    if (!baseWork.startsWith('id:')) {
+    if (!it.blocked && !it.original && !baseWork.startsWith('id:')) {
       let g = baseGroups.get(baseWork);
       if (!g) { g = []; baseGroups.set(baseWork, g); }
       g.push(it);
@@ -993,6 +997,10 @@ export function assignWorks(items) {
     const ev = evaluateCollectionEvidence(visEntries, domTitle);
     if (!ev.isCollection) continue;
     ++collectionsDetected;
+    for (const e of entries) {
+      e.it.set = baseWork;
+      e.it.number = e.pieceNumKey;
+    }
 
     // Step 3a: Flag whole-cycle files (Rule 4)
     markWholeCycleRows(entries, visEntries);
@@ -1243,6 +1251,9 @@ export function assignWorks(items) {
     }
   }
 
+  reconcile(items, db);
+  if (classify) for (const it of items) classify(it);
+
   // 4. Compute best representative & version counts per `work` for visible canonical clean rows (full and public-only).
   /** @param {boolean} pubOnly */
   const markWorkBest = pubOnly => {
@@ -1256,7 +1267,7 @@ export function assignWorks(items) {
       list.push(it);
     }
     for (const list of byWork.values()) {
-      list.sort((a, b) => (b.r.rating - a.r.rating) || (b.r.views - a.r.views) || (b.r.notes - a.r.notes) || (a.r.rowid - b.r.rowid));
+      list.sort((a, b) => (b.quality - a.quality) || (b.r.rating - a.r.rating) || (b.r.views - a.r.views) || (b.r.notes - a.r.notes) || (a.r.rowid - b.r.rowid));
       const n = list.length;
       for (let k = 0; k < n; ++k) {
         if (pubOnly) { list[k].workVersionsPub = n; list[k].workBestPub = k === 0 ? 1 : 0; }

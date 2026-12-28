@@ -11237,7 +11237,7 @@
       "value"
     ]
   },
-  "iconsCount": 357,
+  "iconsCount": 358,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -11264,6 +11264,7 @@
     "fx:FUZZLAB",
     "fx:LAUGH TRACK",
     "fx:LIMITLAB",
+    "fx:LOOPLAB",
     "fx:MODLAB",
     "fx:OFF",
     "fx:PITCHLAB",

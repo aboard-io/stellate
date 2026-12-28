@@ -6750,6 +6750,13 @@
    ]
   },
   {
+   "id": "18a139a903",
+   "text": "Press Show me to open the bass clip. Write at least six notes on two or more rows, mostly on A1. Avoid the kicks after the first. Start two notes on neighboring steps on different rows.",
+   "at": [
+    "tutorials/acid:72 map:ask"
+   ]
+  },
+  {
    "id": "18a8e2877e",
    "text": "Each column of eight pixels gets a different head start. Change 7 for a new shower.",
    "at": [
@@ -21654,6 +21661,13 @@
    ]
   },
   {
+   "id": "4a8bda3c2b",
+   "text": "Repeat the opening G, B and D so the listener can recognize the phrase straight away. A different ending is easier to pick out when both phrases start alike.",
+   "at": [
+    "tutorials/minuet:104 map:why"
+   ]
+  },
+  {
    "id": "4ab8844fdd",
    "text": "The bandstand organ, played by the one who also takes the money.",
    "at": [
@@ -24201,6 +24215,13 @@
    ]
   },
   {
+   "id": "537561e26a",
+   "text": "Starting a quarter of the way across leaves enough room to see the circle move towards the center.",
+   "at": [
+    "tutorials/mirror:28 map:why"
+   ]
+  },
+  {
    "id": "5377f46922",
    "text": "Am Bm Am7 Em Em C B Bm E7 Am E7 Am",
    "at": [
@@ -25328,13 +25349,6 @@
    "text": "F C Dm G Am",
    "at": [
     "scores/japan-sedo-no-danbatake:14 map:text"
-   ]
-  },
-  {
-   "id": "570470d6a9",
-   "text": "Starting a quarter of the way across leaves enough room to see the circle move towards the centre.",
-   "at": [
-    "tutorials/mirror:28 map:why"
    ]
   },
   {
@@ -41207,13 +41221,6 @@
    ]
   },
   {
-   "id": "8d3f5a79f1",
-   "text": "Start the copy just as far from the centre so the movement takes the same number of beats at the same speed. Then the change you see on beat 1 is a reversal of direction.",
-   "at": [
-    "tutorials/mirror:44 map:why"
-   ]
-  },
-  {
    "id": "8d46c8e21f",
    "text": "Bright brass that scoops up to its note; the wheel makes it growl.",
    "at": [
@@ -45082,13 +45089,6 @@
    "text": "A stamping press on the beat: valve, ram, the ringing rail.",
    "at": [
     "presets/wild:170 sound(about)"
-   ]
-  },
-  {
-   "id": "99852e9eb5",
-   "text": "The copy also has the same end position. Leave that in the centre when you move the start.",
-   "at": [
-    "tutorials/mirror:40 map:recap"
    ]
   },
   {
@@ -49345,6 +49345,13 @@
    ]
   },
   {
+   "id": "a7fbb5f065",
+   "text": "Watch the center of the circle. That’s the point to line up when you place the copy.",
+   "at": [
+    "tutorials/mirror:24 map:recap"
+   ]
+  },
+  {
    "id": "a8046e38b9",
    "text": "Gongche: characters for the notes, and marks for the beats",
    "at": [
@@ -50858,13 +50865,6 @@
    "text": "Two saws an octave apart, slow in and slow out behind a closed filter.",
    "at": [
     "presets/synth:157 map:about"
-   ]
-  },
-  {
-   "id": "ad64884b35",
-   "text": "Watch how quickly the circle moves towards the centre now. A shorter scene gives it less time to cover the same distance.",
-   "at": [
-    "tutorials/mirror:64 map:recap"
    ]
   },
   {
@@ -56923,13 +56923,6 @@
    "text": "Surprise",
    "at": [
     "lessons/one:30 step(title)"
-   ]
-  },
-  {
-   "id": "c25b3d6a9b",
-   "text": "Repeat the opening G, B and D so the listener can recognise the phrase straight away. A different ending is easier to pick out when both phrases start alike.",
-   "at": [
-    "tutorials/minuet:104 map:why"
    ]
   },
   {
@@ -63445,13 +63438,6 @@
    ]
   },
   {
-   "id": "d86d230623",
-   "text": "Watch the centre of the circle. That’s the point to line up when you place the copy.",
-   "at": [
-    "tutorials/mirror:24 map:recap"
-   ]
-  },
-  {
    "id": "d884ad34e8",
    "text": "Join neighbouring samples with a slope or hold each until the next",
    "at": [
@@ -64452,13 +64438,6 @@
    ]
   },
   {
-   "id": "dbe0321b2e",
-   "text": "Keep the opening so you recognise the line. Let the last three notes climb. The middle one catches the last hat.",
-   "at": [
-    "tutorials/acid:112 map:why"
-   ]
-  },
-  {
    "id": "dbe65f8050",
    "text": "Every triangle and pitch node is pure SPL in canvas_view",
    "at": [
@@ -65082,13 +65061,6 @@
    "text": "Harmonics added one by one, each fading in at its own time.",
    "at": [
     "presets/synth:437 map:about"
-   ]
-  },
-  {
-   "id": "de188e8f4d",
-   "text": "Press Show me to open the bass clip. Write at least six notes on two or more rows, mostly on A1. Avoid the kicks after the first. Start two notes on neighbouring steps on different rows.",
-   "at": [
-    "tutorials/acid:72 map:ask"
    ]
   },
   {
@@ -66813,6 +66785,13 @@
    "text": "A folded wave through a low-pass gate, plucked.",
    "at": [
     "presets/programs:81 map:about"
+   ]
+  },
+  {
+   "id": "e3fbe35901",
+   "text": "The copy also has the same end position. Leave that in the center when you move the start.",
+   "at": [
+    "tutorials/mirror:40 map:recap"
    ]
   },
   {
@@ -70727,6 +70706,13 @@
    ]
   },
   {
+   "id": "f055ae9503",
+   "text": "Watch how quickly the circle moves towards the center now. A shorter scene gives it less time to cover the same distance.",
+   "at": [
+    "tutorials/mirror:64 map:recap"
+   ]
+  },
+  {
    "id": "f055f18aea",
    "text": "Layers",
    "at": [
@@ -71598,6 +71584,13 @@
    "text": "THE SUBJECT",
    "at": [
     "lessons/fugue:30 step(title)"
+   ]
+  },
+  {
+   "id": "f3204a2a84",
+   "text": "Start the copy just as far from the center so the movement takes the same number of beats at the same speed. Then the change you see on beat 1 is a reversal of direction.",
+   "at": [
+    "tutorials/mirror:44 map:why"
    ]
   },
   {
@@ -74099,6 +74092,13 @@
     "theory/kurdi:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fbd86f77f6",
+   "text": "Keep the opening so you recognize the line. Let the last three notes climb. The middle one catches the last hat.",
+   "at": [
+    "tutorials/acid:112 map:why"
+   ]
   },
   {
    "id": "fbdfe2f068",

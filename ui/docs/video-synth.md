@@ -21,7 +21,7 @@ Read across each row and then down. On a phone the boxes follow one another down
 
 Tap the solid dot at the foot of **In**, then the **Picture** ring at the head of **Scan**. The beam now draws the first picture directly. Tap the source name on an input to go back to its output. The arrows beside an output take you to its destinations. Tap the solid dot again to cancel a connection.
 
-**Key** feeds the other picture into **Mix**. **Deflect** steers the beam. Some settings appear only when they have a job. For example, choose **Colour key** to see **Key hue**.
+**Key** feeds the other picture into **Mix**. **Deflect** steers the beam. Some settings appear only when they have a job. For example, choose **Color key** to see **Key hue**.
 
 ## Play a control
 
@@ -35,7 +35,7 @@ Use Tab to reach a setting and the arrow keys to change it. Press the value to t
 
 Try **Sound pleats** in **Trace** with music playing. In **Twin leads**, the left speaker moves the beam across and the right speaker moves it up and down. A mono sound draws a diagonal. Silence leaves the glass dark. The first sound measurement can take a moment.
 
-Open the monitor and choose a console such as `synth:2` or **Song film**. Move **Vertical hold** away from 50% to roll the picture. Two monitors can share a picture with different colours and holds.
+Open the monitor and choose a console such as `synth:2` or **Song film**. Move **Vertical hold** away from 50% to roll the picture. Two monitors can share a picture with different colors and holds.
 
 Press **Put in film** on the console to add its picture to the scene at the playhead. Later changes to the desk appear in that scene too. Open [Video](video.md) to arrange the scenes and [export the film](exporting.md#exporting-a-video). The picture follows the song at 25 frames a second. The synth holds back repeated large flashes. Check the finished film again after cuts and effects.
 

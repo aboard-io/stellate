@@ -17,8 +17,8 @@ thing tuba v1
   control BREATH "Breath" linear 0 100 "%" "How hard the player blows."
   control LIPS "Lips" linear 0 100 "%" "Tighten the lips to reach the next resonance."
   control FIRST "First valve" linear -1 1 "" "Up at the top, down at the bottom. The player takes the middle."
-  control SECOND "Second valve" linear -1 1 "" "Push in the shortest loop. Centre to let the player choose."
-  control THIRD "Third valve" linear -1 1 "" "Push in the third loop. Centre to let the player choose."
+  control SECOND "Second valve" linear -1 1 "" "Push in the shortest loop. Center to let the player choose."
+  control THIRD "Third valve" linear -1 1 "" "Push in the third loop. Center to let the player choose."
   control FOURTH "Fourth valve" linear -1 1 "" "Add the longest loop."
   control LOUD "Loudness" exp 0.4 3.6 "x" "The level in the Room."
   main BREATH

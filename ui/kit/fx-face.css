@@ -160,7 +160,7 @@
 }
 
 /* Keep the board mounted while the picture gives way to a source or the bank. */
-.pl:has(.ff-lab:not(.inline)) .dockhead > .mvbar { display:none }
+.pl:has(.ff-lab:not(.inline) .lab-waves) .dockhead > .mvbar { display:none }
 .ff-lab { --move:#0b7fc4; --tap:44px; --box:27px; --line-h:30px; --gap:3px; --button:28px; container:face / inline-size }
 .ff-lab:not(.inside,.inline) { width:min(1190px,100vw) }
 .ff-lab .ff-head { min-height:42px; padding:5px 9px; gap:5px; flex-wrap:wrap }
@@ -387,3 +387,38 @@
 }
 .fs .lab-input-note { stroke:#686e75; stroke-width:1.25; stroke-dasharray:3 4 }
 .ff-lab .rg-way .ff-position { background:var(--move); width:2px; height:10px; margin-left:-1px; border-radius:1px }
+
+/* Four live takes share the picture. The left edge of each drawing holds
+   its letter and transport, leaving the level rail clear for dragging. */
+.ff-lab.inline .lab-view > .ff-pic { height:auto }
+.ff-lab:has(.lab-path-loop) .lab-presets .lab-sign { width:18px }
+.ff-lab .lab:has(.lab-path-loop) { grid-template-columns:46% minmax(0,1fr) }
+.lab-path-loop { grid-template-columns:56fr 44fr }
+.lab-path-loop .lab-block > * { grid-column:1/-1 }
+.loop-length { display:grid; gap:var(--gap); min-width:0 }
+.loop-steps { grid-template-columns:repeat(16,minmax(0,1fr)); gap:2px; touch-action:none; user-select:none; -webkit-user-select:none }
+.pl .ff-lab .loop-steps button { padding:0; font-size:12px; font-variant-numeric:tabular-nums }
+.pl .ff-lab .loop-steps button:nth-child(4n) { font-weight:700; box-shadow:inset -2px 0 var(--ink) }
+.pl .ff-lab .loop-steps button.filled:not([aria-pressed=true]) { background:color-mix(in srgb,var(--ink) 17%,white); color:var(--ink) }
+.pl .lab-path-loop .lab-btn[aria-disabled=true] { opacity:.5; cursor:default }
+.loop-deck { position:absolute; left:6px; top:6px; display:grid; gap:3px }
+.loop-deck:is([data-deck="1"],[data-deck="3"]) { left:calc(50% + 6px) }
+.loop-deck:is([data-deck="2"],[data-deck="3"]) { top:calc(50% + 3px) }
+.pl .ff-lab .loop-deck button { width:44px; height:44px; color:var(--ink); font-size:18px }
+.pl .ff-lab .loop-deck:is([data-state=recording],[data-state=dubbing]) button:last-child,
+.pl .ff-lab .lab-btn.confirm { background:#c43219; color:white }
+.loop-deck[data-state=playing] button:last-child { box-shadow:inset 0 0 0 2px var(--ink) }
+.loop-deck[data-state=wait] button:last-child { outline:2px dashed var(--ink); outline-offset:-3px }
+@container board (width < 960px) {
+  .ff-lab .lab-view:has(.fs-loop) { min-height:240px }
+  .lab-path-loop { grid-template-columns:minmax(0,1fr) }
+  .lab-path-loop .lab-bank { padding-inline:5px }
+  .loop-steps { grid-template-columns:repeat(8,minmax(0,1fr)); gap:1px; touch-action:pan-y }
+  .lab-path-loop .lab-reference > .rg { grid-column:auto }
+}
+@container board (width < 408px) {
+  .loop-length .lab-row:first-child { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@container board (width < 387px) {
+  .loop-steps { grid-template-columns:repeat(6,minmax(0,1fr)) }
+}

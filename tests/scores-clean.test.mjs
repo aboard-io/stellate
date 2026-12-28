@@ -214,7 +214,8 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
 
   // Work grouping & Traditional corroboration
   assert.equal(get('fl1').title, 'The Flowers of Edinburgh');
-  assert.equal(get('fl2').title, 'Flowers of Edinburgh');
+  assert.equal(get('fl2').title, 'The Flowers of Edinburgh');
+  assert.equal(get('fl2').alias, 'Flowers of Edinburgh');
   assert.match(get('fl2').subtitle, /ET\.14/);
   assert.equal(get('fl3').title, 'The Flowers of Edinburgh');
   assert.equal(get('fl3').composer, 'Traditional');

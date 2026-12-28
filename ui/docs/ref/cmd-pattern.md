@@ -74,6 +74,7 @@ Table: Commands on this page
 | [`roll.scissors`](#roll-scissors) | Chooses the scissors in the note editor: clicking inside a note cuts it there. |
 | [`roll.select`](#roll-select) | Selects the selection tool of the note editor. |
 | [`roll.snap`](#roll-snap) | Sets the grid that drawing and moving keep to, in steps. |
+| [`roll.under`](#roll-under) | What the lane under the notes shows, and a drag in it sets: v, velocity; p, chance; r, repeats. |
 | [`roll.zoom`](#roll-zoom) | Makes the steps of the note editor wider or narrower, or its rows taller or shorter. |
 | [`step.accent`](#step-accent) | Turns the accent of a step on or off. |
 | [`step.gate`](#step-gate) | Adds a note to an empty step, or removes the note of a step that has one. |
@@ -545,7 +546,7 @@ See also: [`cell.move`](cmd-pattern.md#cell-move), [`cell.split`](cmd-pattern.md
 ## note.add
 
 ```text
-note.add [mono=TRUE] notes=LIST [words=TEXT|LIST]
+note.add [mono=TRUE] notes=LIST [words=TEXT|LIST] [heardAt=NUMBER]
 ```
 
 Adds one or more notes to the pattern shown now. A new note cuts short an earlier one on the same key, or takes its place when both start together. The other notes stay, unless `mono` is `true`.
@@ -557,6 +558,7 @@ Table: Arguments of note.add
 | `mono` | true or false | No |  |  | `true` first removes the notes that start on the step of the first new note. Without it, nothing is removed. |
 | `notes` | list | Yes |  |  | The notes: a list of maps. Each needs `s`, 0 to 255, and `n`, 0 to 127. `l` is 1 and `v` is 100 when they are left out. |
 | `words` | string or list | No |  |  | The words the notes sing: one string with a space between syllables, or a list with a syllable for each note. Notes that start together share a syllable. |
+| `heardAt` | number | No |  |  |  |
 
 Changes: the pattern's list of notes.
 
@@ -578,7 +580,7 @@ See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.remove`](cmd-pattern.m
 ## note.arp
 
 ```text
-note.arp every=NUMBER pitch=WHOLE [octaves=WHOLE] step=WHOLE [seed=WHOLE] [to=TEXT] [velocity=WHOLE] [way=TEXT]
+note.arp every=NUMBER pitch=WHOLE [octaves=WHOLE] step=WHOLE [seed=WHOLE] [to=TEXT] [velocity=WHOLE] [way=TEXT] [heardAt=NUMBER]
 ```
 
 Writes the chord that the song has at a step, one note at a time, from a given key up.
@@ -595,6 +597,7 @@ Table: Arguments of note.arp
 | `to` | string | No |  |  | How far it goes on: `BAR`, the end of the bar, or `PART`, the end of the pattern. |
 | `velocity` | whole number | No |  |  | The velocity of the notes, 1 to 127. |
 | `way` | string | No |  |  | The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -610,7 +613,7 @@ See also: [`sel.arp`](cmd-select.md#sel-arp), [`note.chord`](cmd-pattern.md#note
 ## note.chord
 
 ```text
-note.chord [length=NUMBER] pitch=WHOLE step=WHOLE [shape=TEXT] [velocity=WHOLE]
+note.chord [length=NUMBER] pitch=WHOLE step=WHOLE [shape=TEXT] [velocity=WHOLE] [heardAt=NUMBER]
 ```
 
 Adds the notes of a chord of the scale at a step, on the selected track, and selects them.
@@ -624,6 +627,7 @@ Table: Arguments of note.chord
 | `step` | whole number | Yes |  |  | The step the chord starts at, counted from 0. |
 | `shape` | string | No | NOTE, TRIAD, SEVENTH, SUS, OPEN, OCTAVE, POWER |  | The chord: `"NOTE"`, `"TRIAD"`, `"SEVENTH"`, `"SUS"`, `"OPEN"`, `"OCTAVE"` or `"POWER"`. The default is `"TRIAD"`. |
 | `velocity` | whole number | No |  |  | The velocity of each note, 1 to 127. The default is 96. |
+| `heardAt` | number | No |  |  |  |
 
 Needs: a track that is not DRUMS. Changes: the notes of the pattern.
 
@@ -646,7 +650,7 @@ See also: [`note.add`](cmd-pattern.md#note-add), [`sel.set`](cmd-select.md#sel-s
 ## note.edit
 
 ```text
-note.edit note=WHOLE [length=NUMBER] [pitch=WHOLE] [offset=NUMBER] [step=WHOLE]
+note.edit note=WHOLE [length=NUMBER] [pitch=WHOLE] [offset=NUMBER] [step=WHOLE] [heardAt=NUMBER]
 ```
 
 Moves a note to another step or key, or changes its length. What is left out stays as it was.
@@ -660,6 +664,7 @@ Table: Arguments of note.edit
 | `pitch` | whole number | No |  |  | The new key, 0 to 127, or the pad, 0 to 7, on a drum track. |
 | `offset` | number | No | -50 to 50 |  | How far off its step the note starts, in hundredths of a step. A note a little late is `o=20`, and one a little early `o=-20`. |
 | `step` | whole number | No |  |  | The new first step. A step past the end of the pattern becomes the last step. |
+| `heardAt` | number | No |  |  |  |
 
 Errors: `note.edit REFUSED` when the pattern has no note `i`.
 
@@ -679,7 +684,7 @@ See also: [`note.add`](cmd-pattern.md#note-add), [`note.remove`](cmd-pattern.md#
 ## note.join
 
 ```text
-note.join note=WHOLE
+note.join note=WHOLE [heardAt=NUMBER]
 ```
 
 Joins a note to the next note at its pitch: it is held until the next one ends, and the next one is taken away.
@@ -689,6 +694,7 @@ Table: Arguments of note.join
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+| `heardAt` | number | No |  |  |  |
 
 Needs: a note that has a later note at the same pitch. Changes: the notes of the pattern.
 
@@ -767,7 +773,7 @@ See also: [`note.add`](cmd-pattern.md#note-add), [`note.edit`](cmd-pattern.md#no
 ## note.split
 
 ```text
-note.split note=WHOLE at=NUMBER
+note.split note=WHOLE at=NUMBER [heardAt=NUMBER]
 ```
 
 Cuts a note in two at a step. The second part has the pitch and settings of the first.
@@ -778,6 +784,7 @@ Table: Arguments of note.split
 | --- | --- | --- | --- | --- | --- |
 | `note` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 | `at` | number | Yes |  |  | The step to cut at. It is inside the note, and a part of a step is rounded to a whole one. |
+| `heardAt` | number | No |  |  |  |
 
 Needs: a note that is long enough to cut. Changes: the notes of the pattern.
 
@@ -910,7 +917,7 @@ See also: [`note.add`](cmd-pattern.md#note-add), [`pattern.put`](cmd-pattern.md#
 ## notes.set
 
 ```text
-notes.set to=LIST
+notes.set to=LIST [heardAt=NUMBER]
 ```
 
 Changes what is given of several notes at once, and leaves the rest of each note as it was.
@@ -920,6 +927,7 @@ Table: Arguments of notes.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `to` | list | Yes |  |  | The changes: a list of pairs, each the number of a note and a map of what to set. The map may have `s`, `n`, `l`, `v`, `o`, `p`, `r`, `rv`, `a`, `g`, `c` and `f`. [Notes and the note editor](../notes.md) says what each is. |
+| `heardAt` | number | No |  |  |  |
 
 Changes: the notes of the pattern.
 
@@ -941,7 +949,7 @@ See also: [`note.edit`](cmd-pattern.md#note-edit), [`sel.velocity`](cmd-select.m
 ## notes.shape
 
 ```text
-notes.shape line=LIST [notes=LIST]
+notes.shape line=LIST [notes=LIST] [heardAt=NUMBER]
 ```
 
 Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight.
@@ -952,6 +960,7 @@ Table: Arguments of notes.shape
 | --- | --- | --- | --- | --- | --- |
 | `line` | list | Yes |  |  |  |
 | `notes` | list | No |  |  | The notes, by their numbers in the pattern. |
+| `heardAt` | number | No |  |  |  |
 
 See also: [`notes.put`](cmd-pattern.md#notes-put), [`notes.set`](cmd-pattern.md#notes-set), [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
@@ -978,7 +987,7 @@ See also: [`notes.abc`](cmd-pattern.md#notes-abc), [Taking scores apart](../scor
 ## notes.transpose
 
 ```text
-notes.transpose by=WHOLE
+notes.transpose by=WHOLE [heardAt=NUMBER]
 ```
 
 Moves the selected notes up or down by a number of semitones. With no selection, it moves every note of the pattern.
@@ -988,6 +997,7 @@ Table: Arguments of notes.transpose
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `by` | whole number | Yes |  |  | The number of semitones. A negative number moves the notes down. A key stops at 0 or 127. |
+| `heardAt` | number | No |  |  |  |
 
 Errors: `DRUM HITS DO NOT TRANSPOSE` on a drum track.
 
@@ -1187,7 +1197,7 @@ See also: [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate), [`pattern.nam
 ## pattern.put
 
 ```text
-pattern.put pattern=MAP
+pattern.put pattern=MAP [heardAt=NUMBER]
 ```
 
 Puts a whole pattern in the place of the pattern in front: its notes, its lanes and its length. The pattern in front keeps its name.
@@ -1197,6 +1207,7 @@ Table: Arguments of pattern.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `pattern` | map | Yes |  |  | The pattern: a map with a list of `notes`, and, if wanted, `lanes` and `len`. |
+| `heardAt` | number | No |  |  |  |
 
 Changes: the pattern; nothing is selected after it.
 
@@ -1716,6 +1727,22 @@ roll.snap value=4
 The song does not change.
 
 See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sel.move`](cmd-select.md#sel-move).
+
+## roll.under
+
+```text
+roll.under value=TEXT
+```
+
+What the lane under the notes shows, and a drag in it sets: v, velocity; p, chance; r, repeats.
+
+Table: Arguments of roll.under
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The value to set. |
+
+See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.snap`](cmd-pattern.md#roll-snap), [`roll.zoom`](cmd-pattern.md#roll-zoom).
 
 ## roll.zoom
 

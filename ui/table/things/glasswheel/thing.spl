@@ -27,7 +27,7 @@ thing glasswheel v1
   handle TURN across
   handle THICK up
   preset "Wash" THICK 22
-  preset "Deep colour" THICK 72
+  preset "Deep color" THICK 72
   when knocked "The mount passes a little of the blow to the glass."
   when blown "Nothing."
   when wet "Nothing."

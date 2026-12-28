@@ -15,14 +15,14 @@ To choose effects for one track, see [the effects of a track](effects-rack.md). 
 The sound of a track goes through these stages in this order:
 
 - Its effects, one after another.
-- Its equaliser.
+- Its equalizer.
 - Its level, its place and its width.
 - Its sends, which copy the sound to buses.
 - Its output: a bus, or the master.
 
-A bus is a channel that adds up what is sent to it. It has the same stages as a track, and it can go to another bus. The master adds the tracks and the buses that come to it. Then the song goes through a desk, an equaliser, a compressor, tape and a limiter to the speakers.
+A bus is a channel that adds up what is sent to it. It has the same stages as a track, and it can go to another bus. The master adds the tracks and the buses that come to it. Then the song goes through a desk, an equalizer, a compressor, tape and a limiter to the speakers.
 
-The mixer follows that path from left to right: the tracks, the buses and the master. The effects and the equaliser of one channel are in the tab **Devices**: see [The effects rack](effects-rack.md).
+The mixer follows that path from left to right: the tracks, the buses and the master. The effects and the equalizer of one channel are in the tab **Devices**: see [The effects rack](effects-rack.md).
 
 ## The mixer
 
@@ -50,7 +50,7 @@ To balance a song:
 
 1. Click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top.
 2. Click the three dots at the right of the mixer's head, and choose **Balance levels**. On a phone, press **Console** first: the button is in the box **Master**.
-   The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalisers of the tracks change, and so does the level of the song.
+   The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalizers of the tracks change, and so does the level of the song.
 3. Press Space to play the song.
 4. Raise the level of the track that matters most, and lower the ones that cover it.
 5. Click **S** on one track to hear it alone.
@@ -64,7 +64,7 @@ The level is on the head of the track as well, so you can balance a song without
 
 ## Choosing a console
 
-A console is a way of mixing that belongs to a kind of record: a concert hall, a dub desk, a four-track cassette. It gives every channel the colour of that desk.
+A console is a way of mixing that belongs to a kind of record: a concert hall, a dub desk, a four-track cassette. It gives every channel the color of that desk.
 
 To choose a console:
 
@@ -76,13 +76,13 @@ To choose a console:
 
 Choose **No console** in the same list to take it away.
 
-## Using the equaliser
+## Using the equalizer
 
-The equaliser of a track is the box **EQ** of the tab **Devices**, after the effects. Its curve shows how much each frequency is raised or lowered, with the low notes at the left. The curve has four points, one for each band: drag a point up or down for the amount, and to the side for the frequency.
+The equalizer of a track is the box **EQ** of the tab **Devices**, after the effects. Its curve shows how much each frequency is raised or lowered, with the low notes at the left. The curve has four points, one for each band: drag a point up or down for the amount, and to the side for the frequency.
 
 Press the name **Curve**, and then **More**, to see every setting with its number.
 
-Table: Bands of the equaliser
+Table: Bands of the equalizer
 
 | Band | Range | Default | Function |
 | --- | --- | --- | --- |
@@ -107,13 +107,13 @@ To make room for the bass in another track:
    A dip appears, and **Middle** goes below 0 dB.
 7. Drag **Q** under **Mid freq** to make the dip wider or narrower.
 8. Click **On** in the box **EQ** to compare.
-   The track plays without the equaliser until you click the button again.
+   The track plays without the equalizer until you click the button again.
 
 Double-click a point or a setting to put it back.
 
 ## Adding a bus
 
-A bus has a name, a colour, effects of its own, a place, **M**, **S** and a level. Use one for a room or an echo that several tracks share, or for tracks that you turn up and down together. A new song has none, and a song can have sixteen.
+A bus has a name, a color, effects of its own, a place, **M**, **S** and a level. Use one for a room or an echo that several tracks share, or for tracks that you turn up and down together. A new song has none, and a song can have sixteen.
 
 To add a bus:
 
@@ -122,7 +122,7 @@ To add a bus:
    A strip appears, named **Bus 1**.
 3. Click the **+** at the top of the strip, and choose an effect.
 
-A right-click on the name of the bus opens its menu, with its colour, its name, its place among the buses and **Remove**. On a phone, hold the name. What played into a removed bus goes to the master.
+A right-click on the name of the bus opens its menu, with its color, its name, its place among the buses and **Remove**. On a phone, hold the name. What played into a removed bus goes to the master.
 
 ## Sharing an effect between tracks
 
@@ -147,7 +147,7 @@ A right-click on a send opens its menu. **Before the fader** keeps the send as i
 
 ## Playing tracks through a bus
 
-A track can go through a bus on its way to the master. One level, one place, one equaliser and one row of effects then work on all the tracks that go there.
+A track can go through a bus on its way to the master. One level, one place, one equalizer and one row of effects then work on all the tracks that go there.
 
 To send two tracks through a bus:
 
@@ -164,7 +164,7 @@ The box **Where it goes** of the **Console** shows the same thing as a drawing, 
 
 ### Giving a part of a rack its own bus
 
-A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a bus each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equaliser, effects and sends of its bus.
+A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to four of its sounds to a bus each, such as the kick, the snare and the hats of one drum rack. Each then has the level, equalizer, effects and sends of its bus.
 
 ## Playing one instrument from several tracks
 
@@ -183,7 +183,7 @@ The **Console** of the mixer has the same choice: click the name of the track in
 What each track keeps, and what they share:
 
 - Each track keeps its own notes, swing, velocities, mangles, **M** and **S**.
-- The sound, level, place, equaliser, effects and output are those of the instrument's track. A line or a wave that changes them works on that track only.
+- The sound, level, place, equalizer, effects and output are those of the instrument's track. A line or a wave that changes them works on that track only.
 - The voices are those of the instrument. The other track uses none.
 - When two hands hold one key, it stays down until both let go.
 - The sustain, sostenuto and soft pedals are shared. A pedal lane on either track holds the notes of both.
@@ -219,7 +219,7 @@ Choose **Finish** in the box **Master** to [measure loudness and compare a recor
 
 The box **Master** of the **Console** holds the last stage. The menu **Master** in it sets the desk, the tape, the compressor and the level in one choice. Each is for a kind of record: a single of 1965, a cassette or a streaming service. **Listen on** plays the song as a phone, a car or a club would. It changes what you hear, and not the song.
 
-**More** opens the equaliser, the compressor, **Glue**, **Desk drive** and **Tape**. It also has these controls, under **Out**:
+**More** opens the equalizer, the compressor, **Glue**, **Desk drive** and **Tape**. It also has these controls, under **Out**:
 
 - **Trim** sets the level into the limiter.
 - **Width** makes the whole song wider or narrower, and **Mono bass** keeps the low notes in the middle.
@@ -324,7 +324,7 @@ insert.param track=1 slot=0 setting=0 value=round(duck.value * 0.7)
 say song.tracks[3].inserts[0]
 ```
 
-The bands of the equaliser are flat at 64. A lower number takes away, and a higher one adds.
+The bands of the equalizer are flat at 64. A lower number takes away, and a higher one adds.
 
 ```spl
 let cut_ = slider("cut", "Low cut on keys, pad and lead", 0, 127, 50)
@@ -365,7 +365,7 @@ mix.tape value=tape_.value
 mix.glue value=hold.value
 ```
 
-[`mix.smart`](ref/cmd-mix.md#mix-smart) sets the levels, the equalisers and the dynamics of every track. This cell compares its result with your levels.
+[`mix.smart`](ref/cmd-mix.md#mix-smart) sets the levels, the equalizers and the dynamics of every track. This cell compares its result with your levels.
 
 ```spl
 let mine = []

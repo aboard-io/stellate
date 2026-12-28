@@ -501,3 +501,70 @@ drums.sounds=[{kit:[{strip:{inserts:[original]}}]}];
 D.load(tapeSong);
 assert.notEqual(C.exec('insert.duration',{t:0,slot:0,value:16}),false);
 assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
+
+// Looplab shares the board, but its four recorders use insert.param and
+// processor state, with no lab preset recall or local modulation matrix.
+{
+  assert.ok(D.load(song()));
+  const at={t:0,slot:0},get=()=>M.song.tracks[0].inserts[0];
+  assert.notEqual(C.exec('insert.add',{...at,type:'LOOPLAB'}),false);
+  const host={at,id:'tracks.0.inserts.0',get,song:()=>M.song,nice:s=>s,
+    paint(){},run:(id,args)=>C.exec(id,{...at,...args})};
+  global.S88Frames.on=()=>{};
+  const face=defs.face(host,{inline:true});
+  const buttons=()=>face.querySelectorAll('button');
+  const click=key=>buttons().find(e=>e.dataset.k?.endsWith(key)).onclick();
+  for(const e of face.querySelectorAll('button,[role=slider]')) {
+    assert.ok(e.getAttribute('aria-label'));
+    assert.match(e.getAttribute('aria-description')||'',/^[^.?!]+[.!?]$/);
+  }
+  assert.equal(face.querySelectorAll('.loop-deck').length,4);
+  const sheet=face.sheet;
+  const shape=B.shape({sheet,p:()=>get().p,mix:()=>get().mix,place:at});
+  for(const i of [1,2,3,0]) {
+    click('.part.'+i);
+    const k=i*12;
+    assert.equal(face.querySelector('.loop-steps').children.length,64);
+    for(const [j,v] of [[1,8],[2,2],[3,72],[4,37],[5,100],[6,1],[7,1],[9,65],[10,7]]) {
+      const before=shape.look(470,272);
+      if(j===1||j===2) click('.p.'+(k+j)+':'+v);
+      else if(j===6||j===7) click('.p.'+(k+j));
+      else if(j===5) C.exec('insert.param',{...at,k:k+j,value:v});
+      else face.querySelectorAll('.rg').find(e=>e.dataset.k.endsWith('.p.'+(k+j))).put(v,'key');
+      assert.equal(get().p[k+j],v);
+      const after=shape.look(470,272);
+      assert.doesNotMatch(after.html,/NaN|Infinity|undefined/);
+      assert.notEqual(before.html,after.html);
+      assert.equal(Object.keys(after.at).length,4);
+    }
+  }
+  click('.preset');
+  face.querySelector('.lab-pick-btn').onclick();
+  assert.deepEqual(get().p.filter((_,k)=>k%12===2),[2,4,3,5]);
+  assert.deepEqual(get().p.filter((_,k)=>k%12===5),[100,100,100,100]);
+  click('.part.1');
+  click('.p.18'); // Every state at the same direction and position.
+  const row=[0,0,50,...get().p,...Array(16).fill(0)];
+  M.status={mix:{insertNow:[row]}};
+  const start=M.start, transport=M.transport;
+  M.start=()=>{};
+  M.transport={playing:true};
+  const pictures=new Set(),icons=new Set();
+  for(const [code,mode] of [[0,1],[5,0],[1,2],[2,3],[3,2],[4,2]]) {
+    row[55]=code;
+    row[56]=320;
+    face.show();
+    const take=buttons().find(e=>e.dataset.k?.endsWith('.take.1'));
+    icons.add(take.firstChild.innerHTML);
+    pictures.add(shape.look(470,272).html);
+    take.onclick();
+    assert.equal(get().p[12],mode);
+    assert.equal(get().p[0],0);
+    assert.match(take.getAttribute('aria-description'),/^[^.?!]+[.!?]$/);
+  }
+  assert.equal(icons.size,6);
+  assert.equal(pictures.size,6);
+  M.start=start;
+  M.transport=transport;
+  console.log('ok   Looplab shared board, help, presets, four pictures and transport states');
+}

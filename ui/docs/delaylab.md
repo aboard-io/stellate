@@ -22,7 +22,7 @@ In **Output**, **Mirror** reverses the spacing, **Thin** removes alternate taps 
 
 Choose the letter under **Feedback tap**. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off the first reply and each trip.
 
-In **Output**, try **Tape** followed by **Filter**, then use the arrows to swap them. The four colour positions work on the repeats.
+In **Output**, try **Tape** followed by **Filter**, then use the arrows to swap them. The four color positions work on the repeats.
 
 ## Saving a pattern
 

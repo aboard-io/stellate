@@ -2,6 +2,8 @@
 // node tests/table/pieces.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { pieces } from '../../tools/table-hulls.mjs';
 import { Stand, T, display, drawn } from './drawn.mjs';
 
 const { K } = Stand;
@@ -128,34 +130,55 @@ for (const kind of ['saxophone','trombone']) test(kind + ' tears hollow tubes at
   }
 });
 
-// Put each engine box on the table on all six sides. Include every fitting in
-// the measurement and give the bodies enough space to identify their meshes.
-for (const kind of ['cello','guitar','piano']) test(kind + ' loose parts touch the table', () => {
-  const draw = display(), s = state(kind), a = Math.SQRT1_2;
-  const sides = [[0,0,0,1], [1,0,0,0], [0,a,0,a], [0,-a,0,a], [a,0,0,a], [-a,0,0,a]];
-  for (const [index,form] of T.kind(kind).bodies.entries()) {
-    const boxes = Stand.boards(form,-1);
-    for (const [side,q] of sides.entries()) {
-      const rows = boxes.map((box,i) => {
-        const k = [1,1,0,0,2,2][side], sign = [1,-1,-1,1,1,-1][side];
-        const row = body(index,1<<i,(i+1)*1000,box[k+3]/2 - sign*box[k]);
-        row.splice(6,4,...q);
-        return row;
-      });
-      const list = draw(s,status(0,...rows));
-      for (const row of rows) {
-        const piece = list.filter(([,M]) => Math.abs(M[12]-row[3]) < 250);
-        const count = piece.reduce((n,[m]) => n + m.i.length/3,0);
-        assert(count > 0 && count <= 3000, form[0] + ' triangles ' + count);
-        if (side === 0) assert(piece.some(([m]) => [0,1,2].some(k =>
-          new Set(m.v.filter((_,i) => i%8 === k)).size > 4)), 'box ' + form[0] + ' ' + row[14]);
-        let low = Infinity;
-        for (const [{v},M] of piece) for (let i=0; i<v.length; i+=8)
-          low = Math.min(low,M[13]+M[1]*v[i]+M[5]*v[i+1]+M[9]*v[i+2]);
-        assert(Math.abs(low)<.02, [form[0],row[14],side,low].join(' '));
-      }
+// Read the actual Box3D point arrays, including all lobes of a compound.
+function cooked() {
+  const url = new URL('../../src/stellate88/table/PieceHulls.inc', import.meta.url);
+  const source = readFileSync(url, 'utf8'), hulls = new Map();
+  for (const [, id, data] of source.matchAll(/static const char (\w+)_\d\[\] =([^;]+);/g)) {
+    const b = Buffer.from([...data.matchAll(/\\x(..)/g)].map(m => parseInt(m[1], 16)));
+    // b3HullData.vertexCount and pointOffset, guarded by B3_HULL_VERSION.
+    const n = b.readInt32LE(100), at = b.readInt32LE(108);
+    assert(n >= 4 && n <= 44, id);
+    if (!hulls.has(id)) hulls.set(id, []);
+    for (let i = 0; i < n; ++i)
+      hulls.get(id).push([0, 4, 8].map(j => b.readFloatLE(at + 12*i + j)));
+  }
+  return hulls;
+}
+
+// Rest a support plane on each side, then try oblique edges and corners.
+function* normals() {
+  for (const sign of [-1, 1]) for (const axis of [0, 1, 2])
+    yield [0, 1, 2].map(i => i === axis ? sign : 0);
+  for (let i = 0; i < 256; ++i) {
+    const z = (i + .5) / 128 - 1, r = Math.sqrt(1 - z*z);
+    const a = i * Math.PI * (3 - Math.sqrt(5));
+    yield [r * Math.cos(a), r * Math.sin(a), z];
+  }
+}
+function low(points, [a, b, c]) {
+  let bottom = Infinity;
+  for (const [x, y, z] of points) bottom = Math.min(bottom, a*x + b*y + c*z);
+  return bottom;
+}
+
+const hulls = cooked();
+for (const kind of ['cello','guitar','piano']) test(kind + ' loose parts touch the table', t => {
+  let worst = 0;
+  for (const { form, i, meshes, points } of pieces([kind])) {
+    const id = [kind, form, i].join('_'), hull = hulls.get(id);
+    assert(hull, id);
+    const count = meshes.reduce((n, [m]) => n + m.i.length / 3, 0);
+    assert(count > 0 && count <= 3000, id + ' triangles ' + count);
+    assert(meshes.some(([m]) => [0,1,2].some(k =>
+      new Set(m.v.filter((_,i) => i%8 === k)).size > 4)), 'box ' + id);
+    for (const normal of normals()) {
+      const gap = low(points, normal) - low(hull, normal);
+      assert(Math.abs(gap) <= .3, [id, normal, gap].join(' '));
+      worst = Math.max(worst, Math.abs(gap));
     }
   }
+  t.diagnostic('largest floor error ' + worst.toFixed(3) + ' cm');
 });
 
 test('the same recorded brick twice gives the same picture', async t => {

@@ -261,8 +261,8 @@ first-a-court-dance-with-a-strong = A court dance with a strong first step and t
 first-a-gap-in-the-tune-lets = A gap in the tune lets you hear the chord on its own. Try another chord.
 first-a-melody-is-the-line-you = A melody is the line you could sing back. Each column is a moment in
     time. Tap a higher or lower row in the same column to move a note. These seven letters belong to C
-    major. Try a neighbour, then a leap. Which feels more like you?
-first-a-new-colour-at-the-end = A new colour at the end
+    major. Try a neighbor, then a leap. Which feels more like you?
+first-a-new-colour-at-the-end = A new color at the end
 first-a-note-has-a-pitch-how = A note has a pitch (how high or low) and a length (how long it lasts).
     Tap a letter to hear it on the { $value }. Try another until you like it.
 first-a-pattern-is-a-bit-of = A pattern is a bit of music for one instrument. Your patterns play
@@ -720,7 +720,7 @@ house-colour-seventh = A minor 7
 house-colour-seventh-is = Adds G. Cooler, and less sad.
 house-colour-ninth = A minor 9
 house-colour-ninth-is = Adds B, and leaves the A to the bass. Warm and late at night.
-house-chord-none = Choose the colour of the chord first.
+house-chord-none = Choose the color of the chord first.
 house-stab-none = Now choose when to play it. Try the places where neither the kick nor the clap is.
 house-stab-on = Every chord falls on a kick, so it feels like marching. Move them off the beat and they start to push.
 house-stab-busy = { $count ->
@@ -784,7 +784,7 @@ house-hook-busy = { $count ->
     }
 house-hook-leap = There is a leap from { $from } to { $to }. People remember leaps. After one, move by small steps.
 house-hook-one = It is one note, over and over. In that case the rhythm is the hook, and it can work very well.
-house-hook-same = Bar 2 repeats bar 1. If the chord changes underneath, the same few notes take on a new colour. If it feels unfinished, let bar 2 end on A.
+house-hook-same = Bar 2 repeats bar 1. If the chord changes underneath, the same few notes take on a new color. If it feels unfinished, let bar 2 end on A.
 house-hook-home = Bar 1 stays open, and bar 2 lands on A. Over A minor that closes the sentence. Over another chord it hangs in the air until bar 1 comes round.
 house-hook-rest = Bar 2 is silent, so the listener finishes it in their head. That’s a strong thing to do.
 house-hook-low = An octave down, the hook is in the same place as the chords, and they hide it. Move it up, or take some chords out.

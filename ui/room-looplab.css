@@ -1,0 +1,3 @@
+.r-looplab { overflow:auto; background:var(--pl-face) }
+.ll-bar .pl-pick { max-width:min(52vw,320px) }
+.ll-panel { container:face / inline-size }

@@ -198,9 +198,10 @@ test('a broken frame retains vertices from the original look', async () => {
 });
 
 test('a splitting lid gives the falling grand no second kick', async () => {
+  // Break the visitor on impact, independently of where the debris lands.
   const lid = { LID: 66.7 };
   const s = table([['piano', 0, 0, lid], ['piano', 400, 0, lid]], [],
-    { bars: 8, flings: [[0, 101, 0, 0, 250.5, 0, 0, 0]] });
+    { bars: 8, flings: [[0, 101, 0, 0, 350.5, 0, 0, 0]] });
   const e = await start(s, { bpm: 60 });
   let pieces = 0, until = -1, low = Infinity, rise = 0;
   for (let i = 0; i < 1100; ++i) {
@@ -215,6 +216,7 @@ test('a splitting lid gives the falling grand no second kick', async () => {
       rise = Math.max(rise, frame[14] - low);
     }
   }
+  assert.equal(read(e).damage[1][0], 3);
   assert(pieces >= 3);
   assert(rise < 15, rise + ' J');
 });

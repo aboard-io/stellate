@@ -161,6 +161,8 @@ export type LockState = 'free' | 'approach' | 'locking' | 'locked' | 'pulling' |
 /** All that the lock is. next: what it goes on to once it has left. spent: this gesture has done what it does */
 export interface Lock { state: LockState; id: string | null; by: string; pull: number; spent: boolean; next: string | null }
 export interface LockTraits {
+  /** A panel grows over the map without enlarging the map behind it. */
+  panel?: boolean;
   /** the size it is made for, in CSS px. Locked, it is given the window, and never less than min */
   width: number; height: number; minWidth?: number;
   /** what a one-finger drag or a plain wheel does inside it */

@@ -35,7 +35,9 @@ const idOf = at => at.g === -1 ? 'master' : at.t == null ? 'bus' + at.g : 't' + 
 /** one effect of a strip: its light, and its name, which opens it and which is a bar for how much of it is heard, as a send is */
 function insert(x, slot, at, name) {
   const on = x.on !== 0, id = idOf(at), text = g.fxName(x), place = pathOf(at);
-  const open = () => { if (at.pad != null) { U.pad = at.pad; U.seek = 'padfx' + at.t + '.' + slot; return TR.openAt('effects', at.t); } U.seek = 'fx' + (at.t ?? 'g' + at.g) + '.' + slot; if (at.t != null) TR.openAt('effects', at.t); else TR.openBus(at.g < 0 ? 'master' : 'bus' + at.g); };
+  const open = () => {
+    if (x.type === 'LOOPLAB' && at.t != null) return g.openLooplab(at.t, slot);
+    if (at.pad != null) { U.pad = at.pad; U.seek = 'padfx' + at.t + '.' + slot; return TR.openAt('effects', at.t); } U.seek = 'fx' + (at.t ?? 'g' + at.g) + '.' + slot; if (at.t != null) TR.openAt('effects', at.t); else TR.openBus(at.g < 0 ? 'master' : 'bus' + at.g); };
   const bar = range({ id: `mx${id}.fx${slot}`, song: place && [...place, 'inserts', slot, 'mix'].join('.'), label: text, about: msg('mixer-effect-of', { effect: text, track: name }), max: 100, def: M.insert({ type: x.type }).mix, value: x.mix ?? 100,
     color: INK, format: v => W.S88Units.percent(v), short: v => (v < 100 ? Math.round(v) : ''), set: (value, drag) => act('insert.mix', { ...at, slot, value: Math.round(value) }, drag), done: paint, open });
   bar.setAttribute('aria-label', msg('mixer-effect-of', { effect: text, track: name }));

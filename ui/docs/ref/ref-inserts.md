@@ -335,6 +335,72 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [Beatlab](../beatlab.md).
 
+## LOOPLAB
+
+All four loops record the audio at this point in the track. Takes are live for this session. The song saves the settings.
+
+Table: Controls of LOOPLAB
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **1 mode** | Clear, Record, Play, Overdub, Stop | Clear |  |
+| **1 steps** | 1 to 64 | 16 |  |
+| **1 medium** | Clean, Digital, Tape, Room, Film, Disc | Clean |  |
+| **1 wear** | 0 to 100 | 40 |  |
+| **1 feedback** | 0 to 100 | 100 |  |
+| **1 level** | 0 to 150 | 75 |  |
+| **1 reverse** | Off, On | Off |  |
+| **1 freeze** | Off, On | Off |  |
+| **1 restore** | Off, On | Off |  |
+| **1 dip** | 0 to 100 | 0 |  |
+| **1 period** | 1 to 64 | 16 |  |
+| **1 undo** | Off, On | Off |  |
+| **2 mode** | Clear, Record, Play, Overdub, Stop | Clear |  |
+| **2 steps** | 1 to 64 | 16 |  |
+| **2 medium** | Clean, Digital, Tape, Room, Film, Disc | Clean |  |
+| **2 wear** | 0 to 100 | 40 |  |
+| **2 feedback** | 0 to 100 | 100 |  |
+| **2 level** | 0 to 150 | 75 |  |
+| **2 reverse** | Off, On | Off |  |
+| **2 freeze** | Off, On | Off |  |
+| **2 restore** | Off, On | Off |  |
+| **2 dip** | 0 to 100 | 0 |  |
+| **2 period** | 1 to 64 | 16 |  |
+| **2 undo** | Off, On | Off |  |
+| **3 mode** | Clear, Record, Play, Overdub, Stop | Clear |  |
+| **3 steps** | 1 to 64 | 16 |  |
+| **3 medium** | Clean, Digital, Tape, Room, Film, Disc | Clean |  |
+| **3 wear** | 0 to 100 | 40 |  |
+| **3 feedback** | 0 to 100 | 100 |  |
+| **3 level** | 0 to 150 | 75 |  |
+| **3 reverse** | Off, On | Off |  |
+| **3 freeze** | Off, On | Off |  |
+| **3 restore** | Off, On | Off |  |
+| **3 dip** | 0 to 100 | 0 |  |
+| **3 period** | 1 to 64 | 16 |  |
+| **3 undo** | Off, On | Off |  |
+| **4 mode** | Clear, Record, Play, Overdub, Stop | Clear |  |
+| **4 steps** | 1 to 64 | 16 |  |
+| **4 medium** | Clean, Digital, Tape, Room, Film, Disc | Clean |  |
+| **4 wear** | 0 to 100 | 40 |  |
+| **4 feedback** | 0 to 100 | 100 |  |
+| **4 level** | 0 to 150 | 75 |  |
+| **4 reverse** | Off, On | Off |  |
+| **4 freeze** | Off, On | Off |  |
+| **4 restore** | Off, On | Off |  |
+| **4 dip** | 0 to 100 | 0 |  |
+| **4 period** | 1 to 64 | 16 |  |
+| **4 undo** | Off, On | Off |  |
+
+```spl alone
+track.select track=2
+insert.add track=2 type="LOOPLAB"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

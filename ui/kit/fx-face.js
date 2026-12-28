@@ -25,6 +25,18 @@ function sheetOf(x, s) {
   const D = root.S88D, defs = D.insertParams(x, s), own = D.effectSheet(x, s), used = q => !M().insertUses || M().insertUses(x, q.id);
   /** a setting whose numbers are its own (a list, or not 0 to 100) reads as the insert's table has it */
   const plain = (q, k, more) => ({ id: String(q.id).toUpperCase(), k, label: q.label, tip: q.help || '', def: q.def ?? 50, min: q.min ?? 0, max: q.max ?? 100, list: q.list, unit: '', scale: 'plain', ...more });
+  if (x.type === 'LOOPLAB') {
+    const fields = ['take','length','machine','wear','return','level','reverse','frozen','reset','breathe','period','undo'];
+    const params = defs.map((q,k) => {
+      const key = fields[k % 12], label = root.S88L10n ? msg('looplab-'+key) : q.label;
+      return plain(q,k,{ label: key === 'level' ? 'ABCD'[Math.floor(k/12)]+' · '+label : label,
+        unit: key === 'length' || key === 'period' ? 'steps' : q.list ? '' : '%',
+        movable: !q.list, ear:'loop-'+key });
+    });
+    return { name:root.S88L10n ? msg('looplab-title') : x.type, family:'echo', declared:true,
+      lab:{kind:'loop',count:4,stride:12}, picture:{kind:'loop'}, live:[],
+      main:5, params, out:['mix'], groups:[], rows:[], presets:[], listen:null };
+  }
   if (own) {
     const params = own.params.map((q, k) => { const d = defs[k]; return d && (d.list || (d.min ?? 0) !== 0 || (d.max ?? 100) !== 100)
       ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
@@ -58,6 +70,8 @@ function valueOf(q, v, nice) {
   if (q.list) return nice(String(q.list[Math.round(v)] ?? ''));
   if (q.scale === 'switch') return v >= 50 ? msg('fxface-on') : msg('fxface-off');
   if (q.marks) return X().markAt(q, v);
+  if (q.scale === 'plain' && q.unit === 'steps') return msg('looplab-steps',{n:Math.round(v)});
+  if (q.scale === 'plain' && q.unit === '%') return Math.round(v) + '%';
   if (q.scale === 'plain' || bare(q)) return String(Math.round(v));
   const r = X().real(q, v), more = q.unit === 'Hz' && r >= 1000 ? 'kHz' : q.unit === 's' && r < 0.9995 ? 'ms' : '', big = more === 'kHz' ? r / 1000 : more ? r * 1000 : r, size = Math.abs(big);
   if (/^FREQ[1-8]$/.test(q.id) && q.unit === 'Hz')
@@ -215,8 +229,7 @@ function context(host) {
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = sheet.lab && k !== 'mix'
-        ? 10000 : host.fine ? 10 : 1;
+      const precision = sheet.lab?.matrix != null && k !== 'mix' ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
       ctx.refresh();
@@ -448,7 +461,7 @@ function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;
   const add = e => { if (e && e.show) shown.push(e); return e; };
   const preset = !sheet.lab && h('button', { type: 'button', class: 'pl-b pl-q ff-preset', 'data-k': host.id + '.preset', 'aria-haspopup': 'menu', onclick: e => presets(e.currentTarget) }, h('span'), icon('down', 13));
-  const compare = sheet.lab && !host.whole && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
+  const compare = sheet.lab?.matrix != null && !host.whole && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
     onclick: () => beginCompare(ctx.x()) }, msg('fxface-compare'));
   const ab = h('div', { class: 'ff-seg ff-ab', role: 'group', 'aria-label': msg('fxface-compare') }, ['a', 'b'].map(v => h('button', { type: 'button', 'data-k': host.id + '.' + v, onclick: () => flip(v) }, v.toUpperCase())));
   let listening = false, sequence = 0;
@@ -492,7 +505,7 @@ function face(host, o = {}) {
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!parts && sheet.input) row.append(add(hears(ctx)));
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
-  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), parts && display.tools, !parts && !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
+  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), own && display.tools, !own && !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
   // (the title that opened it puts it away again)
   if (!o.inline) {
     head.classList.add('shuts');
@@ -538,7 +551,7 @@ function face(host, o = {}) {
     role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice),
     style: { '--track': host.color }
   }, head, h('div', { class: 'ff-body' }, main, !parts && aside), bubble);
-  if (parts) {
+  if (own) {
     const {help,icon}=own;
     const action=(el,key,label)=>{
       if(!el) return;

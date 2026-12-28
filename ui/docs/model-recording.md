@@ -2,13 +2,13 @@
 
 <!-- guide -->
 
-Choose a track, open **Sound**, then choose **Model a recording**. The page changes a modelled instrument until it sounds like the one you recorded. Its address is `#room:model/in`.
+Choose a track, open **Sound**, then choose **Model a recording**. The page changes a modeled instrument until it sounds like the one you recorded. Its address is `#room:model/in`.
 
 ## Purpose
 
 A model plays any note at any strength, and its settings stay yours to change. Start from a few recorded notes of an instrument you own.
 
-Winds, brass, bowed strings, plucked strings, bars, bells and pianos can be modelled. Drums, voices and chords cannot be modelled from a recording yet. Put those on a track as a recording.
+Winds, brass, bowed strings, plucked strings, bars, bells and pianos can be modeled. Drums, voices and chords cannot be modeled from a recording yet. Put those on a track as a recording.
 
 ## Give it some notes
 
@@ -34,7 +34,7 @@ To correct a note:
 
 ## Choose where to begin
 
-The page tries the library’s modelled instruments on your notes and shows four that are near. The picture shows the instrument and where it is played.
+The page tries the library’s modeled instruments on your notes and shows four that are near. The picture shows the instrument and where it is played.
 
 To begin from another one:
 
@@ -61,7 +61,7 @@ The song can play while it works. The keys are **B** to switch and **N** to play
 
 The result is a difference in decibels, averaged over the harmonics, the start, the noise and the length of the notes held back. Under 3 dB is very close. Under 5.5 dB is close. Over 9 dB is another sound.
 
-- **Harmonics** shows how strong each harmonic of the chosen note is. Grey bars are the recording and the line is the model. For bars and bells it shows the tone from low to high.
+- **Harmonics** shows how strong each harmonic of the chosen note is. Gray bars are the recording and the line is the model. For bars and bells it shows the tone from low to high.
 - **Loudness over time** shows how the note begins and dies away.
 
 If the search cannot beat the library’s instrument on the notes held back, the library’s setting stays and the page says so. Try another instrument, add notes, or keep the library’s. A room with a long echo makes every model worse.

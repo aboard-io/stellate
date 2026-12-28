@@ -210,6 +210,7 @@ public:
         return (listen == 1 ? dry : latest(dry))[2 * frame + channel];
     }
 private:
+    friend class Looplab;
     struct Converter {
         long cells = 0;
         int bits = 16;

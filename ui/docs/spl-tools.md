@@ -102,9 +102,9 @@ To change the open song as a script:
 
 A sound in this text says only what differs from an empty one.
 
-## Colours of a script
+## Colors of a script
 
-The editor and the cells colour the words of a script by kind.
+The editor and the cells color the words of a script by kind.
 
 Table: Kinds of word
 
@@ -116,7 +116,7 @@ Table: Kinds of word
 | Number and text | `96`, `"BASS"` |
 | Comment | `# a remark` |
 
-A command or function that keeps the colour of plain text is probably misspelt.
+A command or function that keeps the color of plain text is probably misspelt.
 
 ## Running a script from a terminal
 

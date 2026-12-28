@@ -287,7 +287,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
-| `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The colour of the track |
+| `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
 | `mode` | 0, 1, 3, 4 | required | How the track plays: 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO |
 | `patch` | object, or `null` | none | The sound of the track: see [Patch](#patch) |
 | `kit` | list, 1 to 16 objects, or `null` | none | The pads of a drum track, one patch for each. Pads 0 to 7 play |
@@ -351,7 +351,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `host` | object, open, or `null` | none | The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself |
 | `preset` | object, or `null` | none | The preset that its instrument began from. A script does not need it |
 | `units` | object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track | none | The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines) |
-| `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in metres. The engine does not read it |
+| `mic` | object, or `null` | none | The microphone chosen for it, and how far away it is, in meters. The engine does not read it |
 | `mixWas` | object, open, or `null` | none | What the song's console set on this track, and what was there before it. The Studio writes it, and the engine does not read it |
 | `kindWas` | object, open, or `null` | none | The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it |
 | `midiKnobs` | object, open | none | The settings of the track that follow a MIDI controller: the number of the controller, and the place in the track |
@@ -380,7 +380,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `render` | OFF, PHONES, SPEAKERS | `OFF` | How the place is made: for headphones, for loudspeakers, or off |
 | `az` | number, -180 to 180 | 0 | The direction around the listener, in degrees. 0 is in front |
 | `el` | number, -90 to 90 | 0 | The height, in degrees. 90 is overhead |
-| `dist` | number, 0.5 to 50 | 2 | The distance, in metres |
+| `dist` | number, 0.5 to 50 | 2 | The distance, in meters |
 | `doppler` | 0 or 1 | 0 | Bends the pitch as the track moves |
 | `air` | 0 or 1 | 1 | Dulls the sound with distance |
 
@@ -457,7 +457,7 @@ The engine does not read these. The commands that set them write what they mean 
 | `hits` | list, 0 to 20000 of 0 to 1,000,000,000 | empty | The attacks that were found in the take, in frames |
 | `passes` | list, 0 to 256 of 0 to 1,000,000,000 | empty | In a recording round a loop, the frames where the later passes begin |
 | `name` | text, up to 40 characters | empty | The name on the clip |
-| `col` | whole number, 0 to 7 | 0 | The colour of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 grey, 7 black. Left out, it is the colour of the track |
+| `col` | whole number, 0 to 7 | 0 | The color of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 gray, 7 black. Left out, it is the color of the track |
 | `comp` | text, up to 16 characters | empty | The comp that made the clip, by its `id`. Empty is none |
 | `sung` | object | none | The notes that were found in the recording, and what was done to them: see [Putting a voice in tune](sung-notes.md) |
 
@@ -484,7 +484,7 @@ A lane is one take.
 | `media` | whole number, 1 to 2,147,483,647 | required | The take, by its number |
 | `from` | whole number, 0 to 2,147,483,647 | 0 | The first frame of the take that belongs to the lane |
 | `name` | text, up to 24 characters | `Take` | The name of the lane |
-| `col` | whole number, 0 to 7 | 0 | The colour of the lane |
+| `col` | whole number, 0 to 7 | 0 | The color of the lane |
 
 A part plays one lane until the next part begins.
 
@@ -541,7 +541,7 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | `again` | whole number, 0 to 1 | 0 | Starts the envelopes again when a key is played while another is held |
 | `voices` | whole number, 0 to 32 | 0 | How many notes a POLY track plays at once. 0 is as many as the engine has |
 | `accent` | number, 0 to 100 | 50 | What an accented note adds |
-| `panMode` | whole number, 0 to 3 | 0 | How the voices spread: 0 CENTRE, 1 ALTERNATE, 2 RANDOM, 3 BY KEY |
+| `panMode` | whole number, 0 to 3 | 0 | How the voices spread: 0 CENTER, 1 ALTERNATE, 2 RANDOM, 3 BY KEY |
 | `width` | number, 0 to 200 | 30 | How far the voices spread |
 | `bits` | whole number, 8 to 16 | 16 | The word length of the voice |
 | `rate` | whole number, 0 to 3 | 0 | The sample rate of the voice: 0 FULL, 1 32K, 2 22K, 3 11K |
@@ -559,9 +559,9 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | `micRY` | whole number, 0 to 100 | 62 | The right microphone, from back to front |
 | `micHeight` | whole number, 0 to 100 | 32 | The height of the microphones |
 | `micPattern` | whole number, 0 to 2 | 1 | The pattern of the microphones |
-| `player` | number, 0 to 100 | 0 | How much a modelled instrument shapes a phrase as a player does, in percent |
+| `player` | number, 0 to 100 | 0 | How much a modeled instrument shapes a phrase as a player does, in percent |
 | `handling` | number, 0 to 100 | 50 | The noise of the hands on the instrument, in percent |
-| `board` | number, 0 to 100 | 0 | The body of a modelled instrument, in percent |
+| `board` | number, 0 to 100 | 0 | The body of a modeled instrument, in percent |
 | `sympathy` | number, 0 to 100 | 0 | The open strings that ring with the played ones, in percent |
 | `hammerNoise` | number, 0 to 100 | 0 | The noise of the hammers, in percent |
 | `gain` | number, -24 to 24 | 0 | Levels the sound with others, in decibels |
@@ -672,7 +672,7 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `name` | text, up to 16 characters | `PATH` | The name of the path |
-| `col` | whole number, 0 to 7 | 0 | The colour of the path |
+| `col` | whole number, 0 to 7 | 0 | The color of the path |
 | `places` | list, 1 to 16 objects | 1 | The places, as in [Path](#path) |
 | `loop` | whole number, -1 to 15 | 0 | The place that the path returns to |
 | `rel` | whole number, -1 to 15 | -1 | The place where a held note waits. -1 is none |
@@ -799,7 +799,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `engine` | whole number, 0 to 6 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER |
 | `seng` | list, 0 to 4 of -1 to 5 | empty | The engine of each singer. -1 uses `engine` |
 | `glottis` | whole number, 0 to 1 | 0 | The source of the voice: 0 PULSE, 1 WAVE |
-| `len` | 0, or 13 to 19 | 0 | The length of the throat, in centimetres. 0 is the length of the type |
+| `len` | 0, or 13 to 19 | 0 | The length of the throat, in centimeters. 0 is the length of the type |
 | `rd` | number, 0.3 to 2.7 | 0.8 | The shape of the pulse, from pressed to loose |
 | `effort` | number, 0 to 100 | 50 | How hard the singer sings |
 | `singRing` | number, 0 to 100 | 15 | The ring near 3 kHz of a trained voice |
@@ -885,7 +885,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `name` | text, up to 24 characters | empty | The name of the voice |
-| `len` | number, 8 to 30 | 17.5 | The length of the throat, in centimetres |
+| `len` | number, 8 to 30 | 17.5 | The length of the throat, in centimeters |
 | `lo` | whole number, 0 to 127 | 48 | The lowest note of the range |
 | `hi` | whole number, 0 to 127 | 72 | The highest note of the range |
 | `keep` | 0 or 1 | 0 | Sings a note out of range an octave or more inside it |
@@ -1066,7 +1066,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `name` | text, up to 24 characters | `SCENE` | The name of the scene |
 | `pats` | list, 0 to 32 of -1 to 63 | required | The pattern of each track. -1 rests |
 | `padMute` | list, 0 to 32 of 0 to 65535 | empty | The muted pads of each track, one bit for each pad |
-| `color` | text, up to 12 characters | empty | The colour of the scene |
+| `color` | text, up to 12 characters | empty | The color of the scene |
 | `lanes` | list, 0 to 32 objects | empty | Lanes that belong to the scene: see [Lane](#lane) |
 | `prog` | text, up to 16 characters | empty | The chord sequence of the scene, by its `id`. Empty is the first one |
 | `made` | text, up to 16 characters | empty | The `id` of the scene this one was copied from, for a clip. `rest` is a scene where every track rests, after the old end of the song |
@@ -1111,7 +1111,7 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `name` | text, up to 24 characters | required | The name of the bus |
-| `color` | text, up to 12 characters | `TEAL` | The colour of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK |
+| `color` | text, up to 12 characters | `TEAL` | The color of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK |
 | `level` | number, 0 to 100 | 100 | The level of the fader |
 | `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
@@ -1186,10 +1186,10 @@ A Loss loop records a sound and copies the copy. The fields after `medium` belon
 | `bleed` | whole number, 0 to 100 | 0 | Disc: the next groove, heard one turn early |
 | `scratch` | whole number, 0 to 100 | 0 | Disc: a click once in each turn |
 | `crackle` | whole number, 0 to 100 | 10 | Disc: small clicks in new places |
-| `depth` | whole number, 100 to 3000 | 600 | Room: the length, in centimetres |
-| `width` | whole number, 100 to 3000 | 400 | Room: the width, in centimetres |
-| `height` | whole number, 100 to 3000 | 300 | Room: the height, in centimetres |
-| `target` | whole number, 0 to 6 | 0 | What the slow wave moves: 0 Off, 1 Feedback, 2 Head, 3 Drift, 4 Filter, 5 Colour, 6 Playback |
+| `depth` | whole number, 100 to 3000 | 600 | Room: the length, in centimeters |
+| `width` | whole number, 100 to 3000 | 400 | Room: the width, in centimeters |
+| `height` | whole number, 100 to 3000 | 300 | Room: the height, in centimeters |
+| `target` | whole number, 0 to 6 | 0 | What the slow wave moves: 0 Off, 1 Feedback, 2 Head, 3 Drift, 4 Filter, 5 Color, 6 Playback |
 | `amount` | whole number, 0 to 100 | 40 | How far the slow wave moves it |
 | `period` | whole number, -800 to 64 | 4 | The cycle of the slow wave: over 0 in quarters of a beat, under 0 in hundredths of a hertz |
 | `shape` | whole number, 0 to 3 | 0 | The shape of the slow wave: 0 Soft, 1 Triangle, 2 Ramp, 3 Square |
@@ -1326,7 +1326,7 @@ The video object holds the four layers of the picture and the events that cut th
 | `beats` | whole number, 1 to 64 | 4 | The length of a wipe, in beats |
 | `soft` | whole number, 0 to 64 | 0 | How soft the edge of the wipe is |
 | `border` | whole number, 0 to 32 | 0 | The width of a border on the edge |
-| `bcol` | whole number, 0 to 7 | 0 | The colour of the border |
+| `bcol` | whole number, 0 to 7 | 0 | The color of the border |
 | `rev` | 0 or 1 | 0 | Runs the wipe backwards |
 | `text` | text, up to 49 characters | empty | What the layer says from here, with `do` WORDS |
 
@@ -1356,14 +1356,14 @@ A variation changes how one appearance of a clip plays.
 | `variation` | object | none | How the clip plays: see [Variation](#variation) |
 | `name` | text, up to 24 characters | `CLIP` | The name of the clip |
 | `n` | whole number, 1 to 64 | 1 | The number of frames |
-| `pal` | list of 256 of 0 to 4095 | 0, 0, 0, 0 and so on | The palette. Each colour is a 12-bit number |
+| `pal` | list of 256 of 0 to 4095 | 0, 0, 0, 0 and so on | The palette. Each color is a 12-bit number |
 | `data` | text, up to 4,000,000 characters | empty | The frames, packed as text |
 | `note` | text, up to 200 characters | empty | What the clip is |
 | `url` | text, up to 200 characters | empty | Where the clip came from |
 | `title` | text, up to 60 characters | empty | The title of the source |
 | `year` | text, up to 12 characters | empty | The year of the source |
 | `cat` | text, up to 24 characters | empty | The category |
-| `licence` | text, up to 40 characters | empty | The licence |
+| `licence` | text, up to 40 characters | empty | The license |
 | `beats` | whole number, 0 to 16 | 0 | The length in beats. 0 plays at the frame rate |
 | `fd` | list, 0 to 64 of texts of up to 180000 characters | empty | The frames of a painting, each packed as text |
 | `cycle` | list, 0 to 4 objects | empty | Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on` |
@@ -1379,7 +1379,7 @@ A variation changes how one appearance of a clip plays.
 | `slot` | whole number, 0 to 2,147,483,647 | 7 | The address that a cue or a layer uses |
 | `bars` | whole number, 1 to 16 | 2 | The length, in bars |
 | `loop` | 0 or 1 | 1 | Repeats the scene |
-| `bg` | whole number, 0 to 255 | 0 | The colour of the background, as a place in the palette |
+| `bg` | whole number, 0 to 255 | 0 | The color of the background, as a place in the palette |
 | `track` | whole number, -1 to 31 | -1 | The track whose notes move the shapes. -1 is none |
 | `shapes` | list, 0 to 16 objects | required | The shapes: see the next table |
 | `cam` | object | none | The camera: `yaw`, `pitch` and `eye`, the distance |
@@ -1392,7 +1392,7 @@ A shape has these fields.
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `kind` | one of 16 names | required | The kind: LINE, BOX, OVAL, POLY, TEXT, SPRITE, CUBE, BALL, TUBE, CONE, RING, LATHE, LETTER, TEAPOT, MODEL or CHART |
-| `col` | whole number, 0 to 255 | 1 | The colour, as a place in the palette |
+| `col` | whole number, 0 to 255 | 1 | The color, as a place in the palette |
 | `fill` | 0 or 1 | 1 | Fills the shape |
 | `w` | whole number, 1 to 640 | 80 | The width |
 | `h` | whole number, 1 to 400 | 60 | The height |
@@ -1406,7 +1406,7 @@ A shape has these fields.
 | `vel` | whole number, 0 to 100 | 0 | How much the velocity of a note changes the size |
 | `pitch` | OFF, X, Y, PATH | `OFF` | What the pitch of a note moves |
 | `shade` | FLAT, SMOOTH, WIRE | `FLAT` | How a solid is shaded |
-| `dither` | 0 or 1 | 1 | Mixes two colours to shade between them |
+| `dither` | 0 or 1 | 1 | Mixes two colors to shade between them |
 | `keys` | list, 1 to 32 objects | required | The poses on the timeline: see the next table |
 | `item` | text, up to 64 characters | empty | The model from the library, by its name |
 | `mesh` | text, up to 16384 characters | empty | A model that was brought in, packed as text |

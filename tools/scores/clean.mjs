@@ -8,7 +8,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import {
-  AMBIGUOUS_SURNAMES, COLLECTORS, COMPOSER_TABLE, GENERIC_WORK_TITLES, GIVEN_NAMES,
+  AUTHORITIES, AMBIGUOUS_SURNAMES, COLLECTORS, COMPOSER_TABLE, GENERIC_WORK_TITLES, GIVEN_NAMES,
   KEEP_ARTISTS, KEEP_MIXED, KEEP_UPPER, MINOR_DE, MINOR_EN, MINOR_FR, MINOR_IT_ES_PT,
   MODERN_GENRES, NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, TUNE_BOOK_PREFIXES,
 } from './clean-rules.mjs';
@@ -25,6 +25,10 @@ const DEATH_BY_CANON = new Map();
 for (const [name, death, aliases] of COMPOSER_TABLE) {
   DEATH_BY_CANON.set(name, death);
   CANON_MAP.set(ftsFold(name), { name, death });
+  for (const a of aliases) CANON_MAP.set(ftsFold(a), { name, death });
+}
+
+for (const [name, , death, aliases] of AUTHORITIES) {
   for (const a of aliases) CANON_MAP.set(ftsFold(a), { name, death });
 }
 
@@ -165,7 +169,21 @@ export function isNotComposer(s, rawOrig) {
 /** Clean a person string (strips URLs, dates, keys, opus, epithets, glued tempos, role prefixes).
  * @param {string} raw @param {string} [titleHint] */
 function cleanPersonCore(raw, titleHint = '') {
-  let s = repairText(raw);
+  let s = repairText(raw)
+    .replace(/(?:revised\s+and\s+)?arranged\s*by\s*(?:the composer\b)?/ig, ' Arranged by ')
+    .replace(/realizations?\s+by\s*|arrgt\s*:\s*/ig, ' Arranged by ')
+    .replace(/\s*arranged by\s*$/i, '')
+    .replace(/^ce chopin es una fille.*$/i, '')
+    .replace(/^(?:original )?composer\s*:?\s+/i, '')
+    .replace(/^.*?original composer:\s*/i, '')
+    .replace(/^(?:arrangement|transcription|transcriber)\s*:\s*/i, 'Arranged by ')
+    .replace(/^(?:irish|english|scottish|welsh|french) traditional$/i, 'Traditional')
+    .replace(/^(?:traditional (?!harmonized|arranged|arr\.)|traditionnel |traditioneel |oral tradition|no\.? ?\d+ .*\bms\b).*$/i, 'Traditional')
+    .replace(/^(?:collected by|transcriere de)\s+/i, 'Arranged by ')
+    .replace(/^music (?:and|&) lyrics by\s*/i, '')
+    .replace(/^arr(?:angement)?\s*[:.]\s*/i, 'Arranged by ')
+    .replace(/^(?:transcribed|arranged|composed and)$/i, '')
+    .replace(/^lyrics? by\b.*$/i, '').trim();
   if (!s) return { name: '', attributed: false, arrangerOut: '', opus: '', collection: '' };
   let attributed = false, arrangerOut = '', opus = '', collection = '';
 
@@ -669,7 +687,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
 
   const rows = /** @type {any[]} */ (db.prepare(`
     SELECT rowid, id, status, title_raw, subtitle_raw, composer_raw, arranger_raw, encoder,
-      genres, tags, instruments, bars, notes, seconds, parts, rating, views,
+      genres, tags, instruments, metre, bars, notes, seconds, parts, rating, views,
       licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path
     FROM scores WHERE status = 'ok'
   `).all());
@@ -720,6 +738,14 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     // Repair title & subtitle
     let title = repairText(r.title_raw);
     let subtitle = repairText(r.subtitle_raw);
+    if (!arr) {
+      const role = /^(?:arr\.|arranged by|transcribed by|realizations? by|arrgt\s*:)\s+(.{3,50})$/i;
+      const named = role.exec(subtitle);
+      if (named && !/^(?:the composer|for |from )/i.test(named[1])) {
+        const candidate = cleanPersonCore(named[1]).name;
+        if (!isNotComposer(candidate, named[1]) && candidate !== comp) arr = candidate;
+      }
+    }
     const titleBroken = isBrokenText(r.title_raw) && isBrokenText(title);
     if (titleBroken) title = '';
     if (isBrokenText(subtitle)) subtitle = '';
@@ -974,7 +1000,10 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     it.catalogue = cat.catalogue;
     it.catKey = cat.catKey;
     it.catSort = cat.catSort;
+  }
 
+  const classify = it => {
+    const r = it.r;
     const compBase = it.comp.replace(/^Attributed to\s+/i, '');
     const deathYear = DEATH_BY_CANON.has(compBase) ? DEATH_BY_CANON.get(compBase) : it.compYears.death;
     it.shelf = classifyShelf({
@@ -988,17 +1017,18 @@ export function cleanDatabase(inFile, outFile, o = {}) {
       birth: it.compYears.birth, death: it.compYears.death, workYear: it.compYears.workYear,
       arrYears: it.arrYears, hasTuneCode: it.hasTuneCode, collection: it.collection, wasHandle: it.wasHandle,
     });
-  }
+  };
 
   // ---- Pass 5: Collection-aware work grouping (`work`, `work_versions`, `work_best`, and public-only equivalents)
-  const workStats = assignWorks(items);
+  const workStats = assignWorks(items, db, classify);
 
   // ---- Pass 6: Write back cleaned columns + rebuild FTS5 with flags + create indexes + cache summaries
   const upd = db.prepare(`
     UPDATE scores SET
       title = ?, subtitle = ?, composer = ?, composer_fold = ?, arranger = ?,
       hidden = ?, hide_reason = ?, work = ?, work_versions = ?, work_best = ?,
-      work_versions_pub = ?, work_best_pub = ?, shelf = ?, catalogue = ?, cat_sort = ?, living = ?
+      work_versions_pub = ?, work_best_pub = ?, shelf = ?, catalogue = ?, cat_sort = ?, living = ?,
+      alias = ?, level = ?, quality = ?
     WHERE rowid = ?
   `);
   const insFts = db.prepare('INSERT INTO scores_fts(rowid, title, subtitle, composer, composer_raw, arranger, genres, tags, instruments, conflict) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -1013,7 +1043,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
       upd.run(
         it.title, it.subtitle, it.comp, cf, it.arr,
         it.hidden, it.hideReason, it.work, it.workVersions, it.workBest,
-        it.workVersionsPub, it.workBestPub, it.shelf, it.catalogue, it.catSort, it.living,
+        it.workVersionsPub, it.workBestPub, it.shelf, it.catalogue, it.catSort, it.living, it.alias || '', it.level || '', it.quality || 0,
         r.rowid
       );
       if (!r.duplicate_of) {
@@ -1026,14 +1056,38 @@ export function cleanDatabase(inFile, outFile, o = {}) {
         ].join(' ');
         insFts.run(
           r.rowid,
-          ftsIndexText(it.title), ftsIndexText(it.subtitle), ftsIndexText(it.comp),
+          ftsIndexText([it.title, it.catalogue, it.alias].join(' ')), ftsIndexText(it.subtitle), ftsIndexText(it.comp),
           ftsIndexText(r.composer_raw), ftsIndexText(it.arr), ftsIndexText(r.genres),
           ftsIndexText(r.tags), ftsIndexText(r.instruments), flags
         );
         if (r.tune_toks) insTune.run(r.rowid, r.tune_toks);
       }
     }
-    db.exec('COMMIT');
+    // FTS returns rowids. Keep the few fields needed to rank and count
+    // matches together so broad searches need no random score reads.
+    db.exec(`
+      DROP TABLE IF EXISTS score_people;
+      CREATE TABLE score_people(shelf TEXT, public INTEGER, name TEXT, count INTEGER, works INTEGER);
+      INSERT INTO score_people
+        SELECT CASE WHEN scope THEN shelf ELSE '' END AS section, public, composer,
+          COUNT(*), COUNT(DISTINCT work)
+        FROM scores CROSS JOIN (SELECT 0 AS public UNION ALL SELECT 1)
+          CROSS JOIN (SELECT 0 AS scope UNION ALL SELECT 1)
+        WHERE status='ok' AND hidden=0 AND licence_conflict=0 AND duplicate_of IS NULL
+          AND (public=0 OR living=0) AND composer NOT IN ('', 'Anonymous', 'Traditional')
+        GROUP BY section, public, composer;
+      CREATE INDEX people_order ON score_people(shelf, public, count DESC, name COLLATE NOCASE);
+      DROP TABLE IF EXISTS score_hits;
+      CREATE TABLE score_hits(rid INTEGER PRIMARY KEY, leader INTEGER, pos INTEGER,
+        rating REAL, views INTEGER, visible INTEGER, living INTEGER,
+        shelf TEXT, parts INTEGER, key_pc INTEGER, key_mode TEXT);
+      INSERT INTO score_hits
+        SELECT rowid, first_value(rowid) OVER w, row_number() OVER w, rating, views,
+          hidden=0 AND licence_conflict=0, living, shelf, parts, key_pc, key_mode
+        FROM scores WHERE status='ok' AND duplicate_of IS NULL
+        WINDOW w AS (PARTITION BY work ORDER BY quality DESC, rating DESC, views DESC, notes DESC, rowid);
+      COMMIT;
+    `);
   } catch (e) {
     db.exec('ROLLBACK');
     throw e;

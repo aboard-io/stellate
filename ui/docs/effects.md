@@ -876,7 +876,7 @@ Table: The lines that describe the front
 | `control KNOB "LABEL" SCALE LOW HIGH "UNIT" "TIP"` | A label of 1 to 16 characters, a scale, a unit of at most 5 characters and a tip of at most 140. |
 | `switch KNOB "LABEL" "TIP"` | The knob as a switch, which is on from 50. |
 | `mark KNOB 50 "TEXT"` | A word of at most 8 characters, shown when the knob is at that place. |
-| `family KIND` | The kind of effect, which gives the picture its colour: `dynamics`, `eq`, `drive`, `echo`, `space`, `movement`, `stereo`, `pitch`, `grains` or `measure`. |
+| `family KIND` | The kind of effect, which gives the picture its color: `dynamics`, `eq`, `drive`, `echo`, `space`, `movement`, `stereo`, `pitch`, `grains` or `measure`. |
 | `main KNOB` | The knob that the small box shows, and the largest one on the face. |
 | `group "TEXT"` | A heading over the controls that follow it. |
 | `group "TEXT" KNOB KNOB` | The knobs that wait under **More**, with a heading over them. |

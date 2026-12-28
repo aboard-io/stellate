@@ -69,7 +69,7 @@ let tutorial = {
     {
       goal: "Write a bass line",
       why: "Repeat A1 to keep the root clear. Jump an octave to A2 for a change of register without changing the harmony, or go up three semitones to C2 to bring out the minor third.",
-      ask: "Press Show me to open the bass clip. Write at least six notes on two or more rows, mostly on A1. Avoid the kicks after the first. Start two notes on neighbouring steps on different rows.",
+      ask: "Press Show me to open the bass clip. Write at least six notes on two or more rows, mostly on A1. Avoid the kicks after the first. Start two notes on neighboring steps on different rows.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, notes: 6, pitches: 2, beside: true, between: 4},
       do: {say: "Write one for me", notes: [[1, "A1", 1, 108], [3, "A1", 1], [4, "A2", 1], [7, "C2", 1], [8, "A1", 1], [11, "A1", 1], [12, "A2", 1], [14, "G2", 1], [16, "G1", 1]]},
@@ -109,7 +109,7 @@ let tutorial = {
     },
     {
       goal: "Vary the bass ending",
-      why: "Keep the opening so you recognise the line. Let the last three notes climb. The middle one catches the last hat.",
+      why: "Keep the opening so you recognize the line. Let the last three notes climb. The middle one catches the last hat.",
       ask: "Press Show me for the bass in part 2, then Make unique (on a phone it is in the menu of the length). Replace the ending with D2, E2 and G2 on steps 14, 15 and 16.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 2, own: true, on: [14, 15, 16]},

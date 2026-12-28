@@ -137,15 +137,29 @@ for(const [type,patch] of Object.entries(loaded)) {
   for(const [width,height] of [[366,224],[602,288]]) for(const live of [false,true]) {
     const initial=Object.assign(x.p.slice(),patch);
     const row=[0,0,100,...initial,...Array(16).fill(0)];
-    row[row.length-1]=count;
+    if(type==='LOOPLAB') {
+      if(live) for(let i=0;i<4;i++) row.splice(51+4*i,4,2,120,3,75);
+    } else row[row.length-1]=count;
     M.status={mix:{insertNow:[row]}};
     let selected=0,p=initial.slice();
     const face={sheet,p:()=>p,place:{t:0,slot:0},selected:()=>selected,
       put:(k,v)=>{p[k]=Math.round(v*1e4)/1e4;},done(){},value:(_,v)=>String(v)};
     const shape=B.shape(face),draw=()=>shape.look(width,height,live?'live':'');
+    if(type==='LOOPLAB' && live) {
+      const before=draw();
+      row[53]++;
+      assert.notEqual(draw().html,before.html);
+      assert.deepEqual(draw().at,before.at);
+      for(const k of [3,4,9,10]) {
+        const was=draw().html;
+        p[k]+=3;
+        assert.notEqual(draw().html,was);
+        p[k]-=3;
+      }
+    }
     const seen=new Set();
     for(selected=0;selected<count;selected++) {
-      if(!initial[9+selected*stride]) continue;
+      if(type!=='LOOPLAB' && !initial[9+selected*stride]) continue;
       for(const handle of shape.handles) {
         p=initial.slice();
         const key=handle.role+handle.k,start=draw().at[key];

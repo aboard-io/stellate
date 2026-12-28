@@ -232,6 +232,17 @@ and the tenth may do what the first did not.
 In a look, `piece(P, b)` draws what came off, and `b.boards` are its parts. A box that opens is drawn board by board (`K.planks` in `ui/table/stand.js`): those that are off are not there, and one sees the
 inside of the others in bare wood, with bars, blocks and linings, and the torn edges.
 
+**Loose pieces.** After changing the cuts, fittings or look of the cello, guitar or piano,
+run `node tools/table-things.mjs` and then `node tools/table-hulls.mjs` from the repository root.
+The second command uses the headless display and a C17 compiler to cook Box3D hulls in
+`src/stellate88/table/PieceHulls.inc`. Regenerate them when changing Box3D's hull format too.
+
+The generator samples the drawn vertices, including fittings. Each retained corner stays within
+0.26 cm of its source and every vertex must lie within 0.28 cm of the cooked solid.
+These two bounds apply to the supporting plane at any angle. A detailed casting can use
+several hulls on the same body to fit Box3D's half-edge indices. The bonds keep the mass of
+the original stock. Only a detached piece uses the new collision shape.
+
 **It is kept with the song.** `broken` in a thing is a list of pieces: which parts, which bonds have gone, and where each lies if it is loose. A round begins with that and only its own blows change it, so a loop, a
 jump and an export agree. `room.scars` keeps what is broken now, `room.mend` makes it new.
 

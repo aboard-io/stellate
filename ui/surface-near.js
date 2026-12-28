@@ -117,6 +117,23 @@ function cards(at, edge) {
     });
   });
   const whole = at.of('master');
+  // The timeline lanes leave the space above the signal chain free.
+  const song = at.of('song'), video = at.of('video');
+  if (song && video && whole) {
+    const x = song.x + song.w + 10, y = Math.max(TOP + 4, song.y);
+    const w = whole.x + whole.w - x, height = Math.min(coarse.matches ? 44 : 40, video.y - y - 6);
+    const rect = { x, y, w, h: height };
+    if (w >= 156 && height >= 26 && seen(rect)) out.push(['actions', rect, () => {
+      const button = (id, label, run, disabled = false) => h('button', {
+        type: 'button', class: 'pl-b', 'data-k': id, title: label, 'aria-label': label, disabled, onclick: run,
+      }, P.icon(id === 'map.mix' ? 'pMix' : 'plus', 15), h('span', null, label));
+      return [
+        button('map.track', msg('track-add'), e => g.TR.addMenu(e.currentTarget), S().tracks.length >= W.S88App.maxTracks()),
+        button('map.mix', msg('tabs-mix'), () => W.S88Surface.app.run('place.open', { id: 'mix' })),
+        button('map.bus', msg('mixer-add-bus'), () => g.act('bus.add', {}), S().buses.length >= M.MAX_BUSES),
+      ];
+    }]);
+  }
   if (seen(whole) && whole.w >= 96 && whole.h >= 220) out.push(['master', whole, master]);
   return out;
 }
@@ -159,6 +176,7 @@ function put(box, at, edge) {
 }
 function labelOf(id) {
   const [, kind, n, slot] = /^([a-z]+)(\d*)\.?(\d*)/.exec(id);
+  if (kind === 'actions') return msg('tabs-mix');
   if (kind === 'master') return msg('daw-master');
   if (kind === 'bus') return g.busName('bus' + n) + ', ' + g.nice(S().buses[n].inserts[slot].type);
   return kind === 'fx' ? nameOf(n) + ', ' + g.nice(S().tracks[n].inserts[slot].type) : nameOf(n);

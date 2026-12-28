@@ -24,7 +24,6 @@ const seen = new Map();
 
 const baseHref = () => (typeof location !== 'undefined' && /^https?:$/.test(location.protocol || '')) ? location.href : '';
 const urlFor = (/** @type {string} */ p) => { const b = baseHref(); return b ? new URL(p, b).href : p; };
-const canProbe = () => !!baseHref() && !(/** @type {any} */ (window)).__JUCE__;
 
 /** Ask the server once whether it serves /scores. @returns {Promise<boolean>} */
 function check() {
@@ -47,6 +46,8 @@ function check() {
 }
 
 const available = () => has === true;
+/** it was asked, and it has none (until it is asked, nobody knows) */
+const missing = () => has === false;
 
 /** Format a plain credit string from a cached search item. @param {any} it */
 function creditFrom(it) {
@@ -54,6 +55,8 @@ function creditFrom(it) {
   const parts = [];
   const head = [it.title, it.composer].filter(Boolean).join(' — ');
   if (head) parts.push(head);
+  if (it.composerRaw && it.composerRaw !== it.composer && it.composerRaw !== it.arranger)
+    parts.push('Credited as ' + it.composerRaw);
   if (it.arranger) parts.push('Arranged by ' + it.arranger);
   if (it.encoder) parts.push('Score by ' + it.encoder);
   const lic = [it.licence, it.licenceUrl].filter(Boolean).join(' ');
@@ -111,15 +114,13 @@ async function people(shelf, from) {
 
 A.scores = {
   available,
+  missing,
   search,
   people,
   check,
   summary: () => info,
   reset() { has = null; info = null; checking = null; seen.clear(); Host.nextFrame?.(); },
 };
-
-// Probe quietly once on browser pages served over HTTP(S).
-if (canProbe()) { void check(); }
 
 C.defs('files', [
   {

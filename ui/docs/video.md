@@ -39,7 +39,7 @@ After the last scene, the first plays again.
 The box **The film** changes every scene at once:
 
 1. Choose a look beside **Look**, such as **Machines** or **The open road**.
-   Every scene gets other pictures, colours and letters. What you changed by hand stays.
+   Every scene gets other pictures, colors and letters. What you changed by hand stays.
 2. Click **Other pictures** for the same look with other pictures in it.
 3. Write the first words beside **Title**, and the last ones beside **Last words**.
    Both are the name of the song until you change them.
@@ -69,7 +69,7 @@ To add a scene:
 5. Click **More** in the box **Order**.
 6. Write a name for the scene under **This scene**.
 
-The arrows of the box **Order** move the scene earlier or later. **Behind it** sets the colour behind everything in it.
+The arrows of the box **Order** move the scene earlier or later. **Behind it** sets the color behind everything in it.
 
 ## Adding a picture and words
 
@@ -105,7 +105,7 @@ Table: Things for a scene
 | **The sound** | The sound of the song, as a line or as bars. |
 | **Solids** | Models of objects that turn. |
 
-**More** in the box **Where it is** has the rest: how the thing comes in and goes, its letters, its colour and how it is drawn. **Hidden lines** draws a solid as wires with the back edges covered, **Four tones** shades it in four steps, and **Chrome** gives it bands of reflected light. [Controls](ref/ref-controls.md) lists them all.
+**More** in the box **Where it is** has the rest: how the thing comes in and goes, its letters, its color and how it is drawn. **Hidden lines** draws a solid as wires with the back edges covered, **Four tones** shades it in four steps, and **Chrome** gives it bands of reflected light. [Controls](ref/ref-controls.md) lists them all.
 
 ## Changing how a scene comes in
 
@@ -140,7 +140,7 @@ The video has one scene for each part of the song. A part that is moved, copied 
 
 What you change in a scene stays, whatever look the video has next. To go back to the scene as it was made, click **As it was made** in the box with its name.
 
-A picture that you slowed, coloured or gave an effect is yours too, and stays in the next look. To give its colour and effects to the pictures of every scene, click **Same in every scene** in **Colour** or **Effects**.
+A picture that you slowed, colored or gave an effect is yours too, and stays in the next look. To give its color and effects to the pictures of every scene, click **Same in every scene** in **Color** or **Effects**.
 
 To make a whole build longer, open the menu of the part in the Song view and choose a length. The filter that opens over it is drawn out to the drop, and the pictures go on.
 
@@ -232,7 +232,7 @@ Change "Generator", and then move the three controls. Each generator uses them f
 
 ### Two layers
 
-A blend says how a layer joins the picture behind it. `SCREEN` adds light, so the dark parts let the layer behind show through. `KEY` makes colour 0 clear.
+A blend says how a layer joins the picture behind it. `SCREEN` adds light, so the dark parts let the layer behind show through. `KEY` makes color 0 clear.
 
 ```spl
 let blend_ = choice("blend_", "Blend", ["ADD", "MULTIPLY", "SCREEN", "DIFFERENCE", "KEY"], 2)

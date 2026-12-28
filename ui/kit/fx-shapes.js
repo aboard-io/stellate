@@ -186,7 +186,7 @@ function view(face) {
   function show(force = false) {
     if (ended || !visible || doc.hidden || !el.isConnected || w < 24 || ht < 24) { release(); return; }
     if (still.matches) {
-      const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger()]);
+      const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger(), made.meterRow?.('',true)]);
       if (!force && key === frozen) return;
       frozen = key;
     } else frozen = '';

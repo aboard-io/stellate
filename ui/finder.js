@@ -172,22 +172,28 @@ function synths() {
   const PR = W.S88RackPresets, list = B.shelves.find(s => s.id === 'racks')?.families || []; if (!ready.racks) { PR.ready().then(() => { ready.racks = true; draw(); }); return []; }
   const heads = list.map(f => ({ ...f, items: f.items.filter(x => !x.src || x.src.kit || !PR.keyOf(x.src.id) || PR.keyOf(x.src.id) === x.src.id) })), to = n => heads.find(f => f.name === n);
   const whole = to('Whole instruments'), cased = to('Cabinets'); if (!whole || !cased) return heads;
-  for (const f of heads) if (f !== whole && f !== cased && f.name !== 'Yours' && f.items.length === 1) { (f.name === 'Walnut' ? whole : cased).items.push(...f.items); f.items = []; }
+  for (const f of heads) if (f !== whole && f !== cased && f.name !== 'Yours' && f.name !== 'Experimental' && f.items.length === 1) { (f.name === 'Walnut' ? whole : cased).items.push(...f.items); f.items = []; }
   return [heads.find(f => f.name === 'Yours'), whole, cased, ...heads.filter(f => f !== whole && f !== cased && f.name !== 'Yours')].filter(Boolean);
 }
 function hallList() {
   const cases = node === CASES;
   const kinds = cases ? synths() : B.shelves.find(s => s.id === 'studios')?.families || [], under = new Map();
-  const all = [{ name: msg('studio-rooms'), items: cases ? [] : page.rooms() }, ...kinds.map(f => ({ name: families.title(f.name), items: f.items }))];
-  // (the many lessons come after what one goes to play with)
-  if (!cases) all.sort((a, b) => (a.items.length > LONG) - (b.items.length > LONG));
+  const { video, world, experiments } = families.studios(cases ? [] : kinds, page.rooms());
+  const link = (id, name, icon) => ({ id: ROOT + '/' + id, name: msg(name), icon, go: () => open(id) });
+  const all = cases ? families.rackGroups(kinds).map(f => ({ name: f.name, items: [...f.items, ...f.families.filter(q => q.name !== 'Yours').flatMap(q => q.items)] })) : [
+    { name: msg('shelves-studios'), items: [B.get('room'), link('racks', 'shelves-racks', 'T_OSC')].filter(Boolean) },
+    { name: msg('tabs-video'), items: [...video, ...B.shelves.find(s => s.id === 'room')?.families.find(f => f.id === 'room.film')?.items || []] },
+    { name: msg('learn-lessons'), items: [...world, B.get('lab:stoats'), link('learn', 'learn-lessons', 'mCOURSE')].filter(Boolean) },
+    ...experiments.map(f => ({...f, name: msg('folder-experiments') + ' · ' + f.name})),
+  ];
   // (what you kept of a synth stands under it, and what is of none has a place of its own)
-  const yours = families.title('Yours'), mine = all.find(x => cases && x.name === yours), there = new Set(kinds.flatMap(f => f.items).map(x => x.src?.id));
+  const yours = families.title('Yours'), mine = kinds.find(x => cases && x.name === 'Yours'), there = new Set(kinds.flatMap(f => f.items).map(x => x.src?.id));
   if (mine) { for (const x of mine.items) if (there.has(x.saved?.of)) under.set(x.saved.of, [...under.get(x.saved.of) || [], x]); mine.items = mine.items.filter(x => !there.has(x.saved?.of)); }
+  if (mine?.items.length) all.unshift({name:yours, items:mine.items});
   return all.filter(x => x.items.length).map(({ name, items }, k) => {
     const some = !cases && items.length > LONG && more !== name ? items.slice(0, B.few) : items;
     // (a rack is put on the track, as a sound is, with the presets you kept of it under it. A studio is gone into)
-    const rows = some.flatMap(x => [x, ...(cases ? under.get(x.src?.id) || [] : [])]).map(x => { const row = option({ ...x, about: '', on: cases && isChosen(x) }, () => cases ? choice(x) : x.go ? x.go() : page.open(null, x)); row.classList.toggle('under', !!x.saved && name !== yours); return row; });
+    const rows = some.flatMap(x => [x, ...(cases ? under.get(x.src?.id) || [] : [])]).map(x => { const row = option({ ...x, about: '', on: cases && isChosen(x) }, () => cases && x.src?.kind !== 'lab' ? choice(x) : x.go ? x.go() : page.open(null, x)); row.classList.toggle('under', !!x.saved && name !== yours); return row; });
     if (some !== items) rows.push(restOf(name, items.length));
     return h('div', { role: 'group', 'aria-labelledby': 'hall-' + k }, h('h3', { id: 'hall-' + k }, name), rows);
   });

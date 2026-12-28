@@ -50,7 +50,7 @@ To hear an entry:
 
 ## Reading an example
 
-An example is drawn as notes, with time from left to right and high notes at the top. Each part has a colour, and the names above the notes say what happens there.
+An example is drawn as notes, with time from left to right and high notes at the top. Each part has a color, and the names above the notes say what happens there.
 
 To take an example apart:
 
@@ -151,9 +151,9 @@ Twelve more lessons are about voices. They go from [one note that stays under a 
 
 Eight lessons show how a piece is made of parts that come back, or that only go on. You put the parts in order and hear the whole. Begin with [The same or different](#studio:form-again/in).
 
-### Sound colour
+### Sound color
 
-Eight lessons change the sound and leave the notes alone. You choose who plays, how high, and with whom. Begin with [One note, many sounds](#studio:colour-voice/in).
+Eight lessons change the sound and leave the notes alone. You choose who plays, how high, and with whom. Begin with [One note, many sounds](#studio:color-voice/in).
 
 ### Words and singing
 
