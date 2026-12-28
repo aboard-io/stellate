@@ -1,0 +1,8 @@
+fit keyboard tine-piano low=28
+frame case of=birchPly width=1.15 depth=.59 height=.24 wall=.019
+frame stand after case of=iron width=1.024 depth=.468 height=.649 wall=.0016
+keyboardmanual manual after case y=.731 z=.119
+bank key keys after manual count=73
+bank hammer action after keys count=73 of=rubber length=.105
+bank bar tines after action count=73 of=springSteel length=.158 endLength=.023 height=.0018 width=.011
+bank keyboardpickup coils after tines count=73

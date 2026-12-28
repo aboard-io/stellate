@@ -1,0 +1,18 @@
+# @title Tine piano
+# @about Rubber hammers lift the tines past their pickups.
+thing tine-piano v1
+  instrument tine-piano
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+
+  group "Player" LOUD
+  out "Body"
+  when knocked "The cover, legs and banks of tines come free."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The player waits for a key."
