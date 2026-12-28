@@ -52,6 +52,9 @@ public:
         silent = most > 1e-7f ? 0 : std::min(silent + n, 1 << 20);
         if (std::fabs(back) < 1e-12f) back = 0;
     }
+    // LEVEL is how loud it is in the room. Its own near microphone is turned up as far as it was turned down, so its channel stays as it was:
+    // the fader is for the channel, and the room hears the balance the loudspeakers were set to. Ten times at most
+    float preamp() const override { return 1 / std::max(level * 2, 0.1f); }
     bool quiet() const override { return silent > 512 && by == 0 && shook == 0; }
     void step(World& w) override { b.turned = w.knob[w.self] * 0.01f; }
     int tell(float* to) const override { to[0] = b.loud; to[1] = b.cone; to[2] = b.turned; return 3; }

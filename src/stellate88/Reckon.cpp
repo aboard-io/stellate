@@ -33,7 +33,7 @@ Need libNeed(int type, double sr) {
         if(type==INS_MODLAB) n+=kb(256,48,sr);
         if(type==INS_BEATLAB) n+=kb(4800,2100,sr);
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
-        if(type==INS_DELAYLAB) n+=kb(2520,1260,sr);
+        if(type==INS_DELAYLAB) n+=kb(sr>50000 ? 3840 : 2520,1260,sr); // (its lines are powers of two: over 48 kHz they are half as long again)
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
         if(lab::blockOf(type)==lab::Block::filter) {
             size_t line=2048;
@@ -141,7 +141,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
         if (s.drone) { n += kb(9400, 1240, sr); n += drone::Unit::insertsNeed(*s.drone, nullptr, sr); } // (both its sides, its echo and its hall; and its own effects)
-        else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += tabletop::bodiesNeed(); } // (its things, each made once, and what goes about among them)
+        else if (s.tabletop) { n += tabletop::roomNeed(*s.tabletop, sr); if (tabletop::goes(*s.tabletop)) n += tabletop::bodiesNeed(); } // (its things, each made once, and what goes about among them)
         else if (s.fourth) n += kb(140, 96, sr);
         else if (s.net) {
             if (const graph::Checked c = graph::check(*s.net); c.ok) {

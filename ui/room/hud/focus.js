@@ -15,8 +15,8 @@ const MIN_PX = 44;
 function order(snapshot) {
   const list = [];
   // 1. Heads-up top line: Menu, Play/Stop, Undo, Out.
-  list.push(
-    { id: 'hud:menu', role: 'button', label: 'Menu', action: 'menu' },
+  list.push({ id: 'hud:menu', role: 'button', label: 'Menu', action: 'menu' });
+  if (!snapshot.barred) list.push(
     { id: 'hud:play', role: 'button', label: snapshot.playing ? 'Stop' : 'Play', action: 'play' },
     { id: 'hud:undo', role: 'button', label: 'Undo', action: 'undo', disabled: !snapshot.canUndo },
     { id: 'hud:out', role: 'button', label: 'Out', action: 'out' },

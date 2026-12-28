@@ -49,6 +49,7 @@
 #include "Singwheel.h"
 #include "Slide.h"
 #include "Snare.h"
+#include "Speaker.h"
 #include "Springdrum.h"
 #include "Stepgears.h"
 #include "Sticks.h"
@@ -62,7 +63,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 71;
+constexpr int KINDS = 72;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -244,6 +245,9 @@ inline const Kind KIND[KINDS] = {
     { "snare", dials::snare::LIST, 10, 84.f, 46.f, 88.f, 5000.f, 1, 1,
       snare_parts, 7, []() -> Thing* { return new Snare(); }, {}, { true, { 0.f, 0.f, 72.f }, { 0.f, 0.f, 1.f }, 17.8f, 110.f },
       snare_of, forms::snare::LIST, 3, true, false },
+    { "speaker", dials::speaker::LIST, 1, 30.f, 34.f, 118.f, 14000.f, 0, 1,
+      speaker_parts, 3, []() -> Thing* { return new Speaker(); }, {}, { true, { 13.f, 0.f, 94.f }, { 1.f, 0.f, 0.f }, 11.f, 80.f },
+      speaker_of, forms::speaker::LIST, 1, false, false },
     { "springdrum", dials::springdrum::LIST, 7, 46.f, 20.f, 20.f, 1700.f, 1, 1,
       springdrum_parts, 4, []() -> Thing* { return new Springdrum(); }, {}, {},
       springdrum_of, forms::springdrum::LIST, 1, false, false },

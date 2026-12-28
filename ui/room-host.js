@@ -22,6 +22,7 @@ async function open(id, el, up) {
   if (id === 'room') document.body.classList.add('room-inside');
   const host = { roomStarts: () => B.shelves.find(s => s.id === 'room').families.flatMap(f => f.items).filter(e => e.table),
     leave: () => page.leave(),
+    barred: id === 'room', // (the page's bar is over it, with Play, the time, Undo and the way out)
     play: () => g.play(),
     playing: () => g.playing(),
     undo: () => { up.S88C.exec('edit.undo'); g.paint(); },

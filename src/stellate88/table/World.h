@@ -57,11 +57,13 @@ struct Put {
     bool sized = false;
     float w = 0, d = 0, h = 0;
     Bell bell;
-    static constexpr float HORN[3] = { 34, 26, 48 };
+    static constexpr float HORN[3] = { 34, 26, 48 }, TRAY = 70; // (TRAY: how high the loudspeaker is on its stand)
     float horn[3] = {};              // the middle of the loudspeaker's foot, about its own middle, and the way it looks
     float wide() const { return sized ? w : kind->w; }
     float deep() const { return sized ? d : kind->d; }
-    float high() const { return sized ? h : kind->h; }
+    // how high the stand under a case is: its middle at 95 cm, a keyboard at the hands and a tall cabinet lower (tabletop.js, lift)
+    float lift() const { return std::clamp(95 - h / 2, 40.f, 76.f); }
+    float high() const { return sized ? lift() + h : kind->h; }
     float yaw = 0; // radians about the neck, independent of the feet
     const Bell& mouth() const { return sized ? bell : kind->bell; }
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
@@ -107,8 +109,16 @@ struct Put {
     // each of its solids, and how far out along its own x it stands
     template <class F> void each(F&& f) const {
         if (sized) {
-            f(Solid(Solid::BOX, 0, 0, 0, w, d, h), 0.f);
-            f(Solid(Solid::BOX, horn[0], horn[1], 0, HORN[0], HORN[1], HORN[2], horn[2]), 0.f);
+            // the case on its two frames, and the loudspeaker on its foot and its pole
+            const float up = lift(), leg = w / 2 - std::min(12.f, w * .15f), foot = std::max(44.f, d * .9f);
+            f(Solid(Solid::BOX, 0, 0, up, w, d, h), 0.f);
+            for (float side : { -leg, leg }) {
+                f(Solid(Solid::BOX, side, 0, 0, 4, foot, 4), 0.f);
+                f(Solid(Solid::BOX, side, 0, 4, 4, 6, up - 4), 0.f);
+            }
+            f(Solid(Solid::CYLINDER, horn[0], horn[1], 0, 15, 3), 0.f);
+            f(Solid(Solid::CYLINDER, horn[0], horn[1], 3, 2, TRAY - 3), 0.f);
+            f(Solid(Solid::BOX, horn[0], horn[1], TRAY, HORN[0], HORN[1], HORN[2], horn[2]), 0.f);
             return;
         }
         const Gear& g = kind->gear;

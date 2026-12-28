@@ -570,6 +570,12 @@ inline const Solid snare_parts[] = {
     { Solid::CYLINDER, 34.f, 21.f, 0.f, 7.f, 2.6f },
     { Solid::CYLINDER, 34.f, 21.f, 0.f, 1.5f, 86.f },
 };
+inline const Of speaker_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid speaker_parts[] = {
+    { Solid::CYLINDER, 0.f, 0.f, 0.f, 15.f, 3.f },
+    { Solid::CYLINDER, 0.f, 0.f, 3.f, 2.f, 67.f },
+    { Solid::BOX, 0.6f, 0.f, 68.5f, 27.4f, 34.f, 49.5f },
+};
 inline const Of springdrum_of[] = { Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL };
 inline const Solid springdrum_parts[] = {
     { Solid::BOX, -11.9f, 0.f, 0.f, 12.6f, 18.6f, 19.6f },
@@ -1885,6 +1891,16 @@ namespace snare {
         { "stick", stick, 1 },
         { "head", head, 1 },
         { "wreck0", wreck0, 20, 0, nullptr, 0, 0x77ull, false },
+    };
+}
+namespace speaker {
+    enum { WRECK0 };
+    inline const Part wreck0[] = {
+        { { Solid::CYLINDER, 0.f, 0.f, 3.f, 2.f, 67.f }, Of::BEECH },
+        { { Solid::BOX, 0.6f, 0.f, 68.5f, 27.4f, 34.f, 49.5f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "wreck0", wreck0, 2, 0, nullptr, 0, 0x6ull, false },
     };
 }
 namespace springdrum {

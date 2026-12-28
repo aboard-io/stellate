@@ -207,7 +207,7 @@ public:
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
             Ear& own = ear[s.slot][s.slot];
-            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot];
+            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot] * (w.thing[s.slot] ? w.thing[s.slot]->preamp() : 1.f);
             if (aloud[s.slot]) take(w, w.air[s.slot], own, sum, n); else own.fresh = true;
             for (int j = 0; j < w.things; ++j) if (reach[s.slot] >> j & 1) {
                 Ear& e = ear[s.slot][j];

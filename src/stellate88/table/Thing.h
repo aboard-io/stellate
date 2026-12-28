@@ -179,6 +179,7 @@ public:
 
     // ---- sound
     virtual bool voices() const { return false; }    // receives its standing track's dry voice and phone cues
+    virtual float preamp() const { return 1; }      // what its own near microphone is turned up by
     virtual void play(World&, const Sound&, Sound&, int) {}
     virtual bool quiet() const { return true; }      // nothing of it would be heard if nothing came in
     virtual int tell(float*) const { return 0; }     // up to MOST_TOLD numbers for its picture
