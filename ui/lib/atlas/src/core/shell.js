@@ -307,7 +307,7 @@ function resolve({ shells, tree, state, size }) {
     });
     const seen = new Set(all.map(b => b.place));
     return { shell: name, boxes: all, shades, grips, folded, forced: shut.filter(r => folded.includes(r)), rest: open.filter(p => !seen.has(p)),
-      modal: all.filter(b => b.modal).sort((a, b) => b.z - a.z)[0]?.key || null };
+      modal: all.filter(b => b.modal && !b.covered).sort((a, b) => b.z - a.z)[0]?.key || null };
   }
 
   /** the chosen thing, or the nearest of a kind that it is in @param {string} name */
