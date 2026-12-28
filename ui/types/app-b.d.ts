@@ -98,7 +98,8 @@ interface S88AppApi {
   hasVoiceRoom(song: any, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
   /** the server's searchable score library, if served (os/app/scores.js) */
   scores: {
-    available(): boolean; missing(): boolean;
+    available(): boolean;
+    missing(): boolean;
     check(): Promise<boolean>;
     search(a: any): Promise<any>;
     people(shelf: string, from: number): Promise<{ more: boolean; items: any[] }>;

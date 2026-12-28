@@ -35,7 +35,7 @@ function nameOf(to, place, e) {
  *  own: it is of the sound that is carried */
 function settings(e) {
   if (held.local) return held.local.settings(e);
-  if (e.closest('.ff-lab')) return [];
+  if (e.closest('.ff-lab:has(.lab-waves)')) return [];
   const { t, pad, src } = held, at = placeOf(e), mine = { t, pad: pad < 0 ? 0 : pad }, own = V.lfo(src);
   if (/\.cube$/.test(at)) return A.cubeDests(at).map(q => ({ to: q, way: q.axis.toLowerCase(), name: q.axis, own: q.t === t && q.pad === pad }));
   const [, of] = /^tracks\.(\d+)\./.exec(at) || [], theirs = of != null && +of !== t;

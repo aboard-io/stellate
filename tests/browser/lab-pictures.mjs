@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
 import {loaded} from './fixtures/lab-patches.mjs';
-import {chromium,home} from './site.mjs';
+process.env.S88_ENGINE_DIR ||= 'ui';
+const {chromium,home}=await import('./site.mjs');
 mkdirSync('build/lab',{recursive:true});
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const errors=[];
@@ -25,7 +26,12 @@ async function exercise(p,type,width) {
   const set=async patch=>{
     await p.evaluate(({type,t,plain,patch})=>{
       const values=Object.assign(plain,patch);
-      if(S88C.exec('insert.lab',{t,slot:0,type,p:values,recall:0})===false) throw Error('refused '+type);
+      if(type==='LOOPLAB') {
+        values.forEach((value,k)=>{
+          if(value!==S88.song.tracks[t].inserts[0].p[k] &&
+            S88C.exec('insert.param',{t,slot:0,k,value})===false) throw Error('refused '+k);
+        });
+      } else if(S88C.exec('insert.lab',{t,slot:0,type,p:values,recall:0})===false) throw Error('refused '+type);
       S88Surface.page.g.paint();
     },{type,t,plain,patch});
     await frame(p);
@@ -91,6 +97,7 @@ async function exercise(p,type,width) {
       }
     }
     assert.ok(seen.size>0);
+    if(type==='LOOPLAB') assert.equal(seen.size,4);
   }
   await p.evaluate(()=>S88C.exec('transport.stop',{}));
   await p.waitForFunction(()=>!S88.transport.playing);
@@ -108,16 +115,18 @@ async function exercise(p,type,width) {
       const errors=[];
       for(const k of keys) {
         const e=query(k);
-        if(!e || (!first && !e.closest('.lab-bank'))) continue;
+        if(!e || (!first && !e.closest('.lab-bank') && type!=='LOOPLAB')) continue;
         const before=plot(),v=e.stands?.();
         const settings=S88.song.tracks[t].inserts[0].p.slice();
         if(v!=null) e.put(v>70?v-27:v+27,'picture'+k,true);
+        else if(e.matches('button')) e.click();
         else e.querySelector('button[aria-pressed=false]').click();
         await frame();
         if(plot()===before) errors.push(type+' '+k+' '+e.ariaLabel);
         if(v!=null) query(k).put(v,'picture'+k,false,0);
         else {
-          S88C.exec('insert.lab',{t,slot:0,type,p:settings,recall:0});
+          if(type==='LOOPLAB') S88C.exec('insert.param',{t,slot:0,k:+k,value:settings[k]});
+          else S88C.exec('insert.lab',{t,slot:0,type,p:settings,recall:0});
           S88Surface.page.g.paint();
         }
         await frame();

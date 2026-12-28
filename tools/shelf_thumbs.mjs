@@ -31,9 +31,8 @@ let bytes = 0;
 const BEFORE = {
   'room-looplab': async p => {
     await p.click('[data-k=looplab-add]');
-    await p.click('.ll-lab .lab-front');
-    await p.click('.ff-preset');
-    await p.locator('[role=menuitem], [role=menuitemradio]').first().click();
+    await p.click('.lab-presets [aria-expanded]');
+    await p.locator('.lab-pick-btn').first().click();
   },
   'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
 const one = async () => {
