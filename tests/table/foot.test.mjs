@@ -3,11 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { standard } from './harness.mjs';
-import { with_, played, plays, loud, six, told } from './players.mjs';
+import { with_, played, plays, loud, six, told, onset } from './players.mjs';
 
 standard('foot', { note: null, set: { NOISE: 100 } });
 const S = six(120), HOW = set => [['foot', set, [[0, 36, 3, 0.8], [8, 36, 3, 0.8]]]];
-await plays(test, assert, 'foot', 'kick', [[0, 36, 2, 0.8], [4, 36, 2, 0.6], [6.5, 36, 1, 0.7], [10, 36, 2, 0.8]], { near: 40 });
+await plays(test, assert, 'foot', 'kick', [[1, 36, 2, 0.8], [4, 36, 2, 0.6], [6.5, 36, 1, 0.7], [10, 36, 2, 0.8]], { near: 24 });
+test('on the first beat of all, when it has had no time to swing, it is a few thousandths of a second late and no more', async () => {
+  const at = async (l, more) => onset((await played(with_('kick', l, {}, more), 0.3, { note: null, bars: 32, notes: more ? [[0, 36, 1, 102]] : undefined })).L, 0, 2e-4), late = await at([['foot', {}, [[0, 36, 1, 0.8]]]]) - await at([], { chosen: 0 }); assert(late >= 0 && late < 240, late + ' samples');
+});
 test('buried, the skin has no tail; let off it, the drum rings', async () => {
   const [off, on] = await Promise.all([0, 100].map(BURY => played(with_('kick', HOW({ BURY }), { PILLOW: 0 }), 2)));
   const tail = e => loud(e.L, 9600, 9600) / loud(e.L, 0, 4800); assert(tail(on) < tail(off) * 0.6, `${tail(on)} and ${tail(off)}`);

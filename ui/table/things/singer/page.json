@@ -1,0 +1,31 @@
+{
+  "id": "table/singer",
+  "shelf": "singers",
+  "plain": true,
+  "sentence": "A brass flower on a long stem. It sings through folded silk.",
+  "near": {
+    "at": [
+      11,
+      68,
+      0
+    ],
+    "wide": 40,
+    "high": 52,
+    "from": 90,
+    "down": 8
+  },
+  "sounds": {
+    "at": [
+      11,
+      68,
+      0
+    ],
+    "way": [
+      1,
+      0,
+      0
+    ],
+    "r": 5.5,
+    "wide": 65
+  }
+}

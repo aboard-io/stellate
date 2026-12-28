@@ -81,3 +81,20 @@ after the last player; any way through the air under -90 dB. Nothing gets simple
 Listening bodies sample pressure through their own models. The piano listens through its lid, the winds at their openings.
 Nothing on the Table sings, so a track's words are not used. The cello and the guitar do not bend with their track. A frozen player is not
 heard by the others.
+
+## What the song throws, and where it carries the microphones
+
+Two lists in the Room's state, in sixteenths of its own round (`bars`):
+
+- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 48. What: brick, ball, coin, mallet, axe, 0 to 4. Centimetres and
+  centimetres a second. It is thrown as a hand would throw it, and it belongs to the round: a jump into the middle finds the same things
+  broken, and the next round begins whole.
+  For an instrument, use `100 + slot`. Three nulls for the place mean it leaves its stand.
+  With a starting place it waits out of sight there until launch.
+  For example, `room.throw what="slot:2" when=8 way=[0,100,300]` throws the actual player.
+  The song keeps `flingVersion` for the older motion of the first films.
+- `walk`: for each microphone a list of `[when, x, y, z]`, at most 64. It goes from one place to the next in a straight line, setting off and
+  arriving gently. A microphone put somewhere by hand stays there, and its list is gone.
+
+A start may have `parts: [8, 8, 6]`: its players' notes are then cut into a scene for each part, for a pattern holds sixteen bars.
+"Air, with bricks" has all three (`tools/table-bricks.mjs`, `tests/table/bricks.test.mjs`).

@@ -16,6 +16,7 @@ thing pendulum v1
   native pendulum
   stands 40 14 44
   weighs 1500
+  of walnut
   solid box 0 0 0 38 12 2
   solid box 0 -4.6 1.6 5 2 41
   solid box -14 0 1.6 10 10 14

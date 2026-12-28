@@ -36,14 +36,16 @@ S88TableLook('ball', {
       P.part('boss', 'dark', 'black'); P.part('handle', 'beech'); P.part('blade', 'beech'); P.part('rubber', 'rubber', 'red');
     });
     if (gone) return;
+    const free = t.told[6] > 0; // (the engine has it: `body`)
     // where it is in its round: up, met by the bat or not, and down
     const p = lies ? 0 : t.goes(0, 1), met = up > bat * 0.97, h = met ? up * Math.min(1, 2 * Math.min(p, 1 - p) * 1.03) : up * 4 * p * (1 - p);
     const blur = Math.max(0, Math.min(1, (often - 9) / 10));
-    if (blur < 0.97 || t.still) P.part('ball', 'enamel', 'white', { y: DRUM + R + (t.still && blur > 0.5 ? up / 2 : h), size: R });
+    if (!free && (blur < 0.97 || t.still)) P.part('ball', 'enamel', 'white', { y: DRUM + R + (t.still && blur > 0.5 ? up / 2 : h), size: R });
     if (blur > 0.02) {
       P.part('ghost', 'blur', [0.93, 0.9, 0.82], { y: DRUM, size: [R * 0.98, 2 * R + up, R * 0.98], glow: 0.62 * blur });
     }
   },
+  body(P, b) { if (!b.form) P.part('ball', 'enamel', 'white', { size: b.r }); },
   loose(P, b) { P.part('ball', 'enamel', 'white', { size: b.r }); },
 });
 })();

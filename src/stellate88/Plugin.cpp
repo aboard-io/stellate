@@ -298,6 +298,7 @@ public:
             outs[t * 2 + 1] = b.getWritePointer(1);
             anyTrack = true;
         }
+        e.live(!isNonRealtime());
         e.process(main.getWritePointer(0), main.getWritePointer(1), anyTrack ? outs : nullptr, n, midiEvents.data(), nm);
         // (60.3) a port with a negative offset: every other port and the audio later by it instead (the lead, reported to
         // the host as latency), so that port's notes go out early against what is heard

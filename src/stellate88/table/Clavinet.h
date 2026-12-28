@@ -16,6 +16,7 @@
 #include "../ClavHarp.h"
 #include "../Kinds.h"
 #include "../Model.h"
+#include "Under.h"
 
 namespace s88 {
 namespace tabletop {
@@ -23,7 +24,7 @@ namespace tabletop {
 class Clavinet : public Thing {
     using D = dials::clavinet;
     static constexpr int LOW = 29, KEYS = 60, VOICES = 14; // (F1 to E6)
-    static_assert(MOST_MORE >= KEYS);
+    static_assert(MOST_MORE >= KEYS + 8);
 public:
     // cm, x from the player to the back, y from the bass to the treble (look.js has the same; the harp itself is in ClavHarp.h). The keys,
     // where they turn, how high the strings and the keys are
@@ -59,6 +60,7 @@ private:
         float rest[KEYS] = {};     // how hard a finger lies on the string
         float jolt = 0, wet = 0;   // the case, struck; water in the rubber
         uint32_t strokes = 0;
+        uint64_t dead = 0;         // keys whose tip is knocked off: they go down, and pin nothing
     } b;
     static_assert(sizeof(Body) <= 1024);
     struct alignas(16) Voice {
@@ -158,8 +160,10 @@ private:
         const int i = p.x < 18.5f && p.x > HINGE ? stringAt(p.x, p.y, at) : -1;
         if (i >= 0) {
             const int side = std::min(3, int(half / APART));
-            for (int k = std::max(0, i - side); k <= std::min(KEYS - 1, i + side); ++k) {
-                sound(w, k, force, at, when);
+            const int from = std::max(0, i - side), to = std::min(KEYS - 1, i + side);
+            const float each = force / std::sqrt(float(to - from + 1)); // (they share the blow)
+            for (int k = from; k <= to; ++k) {
+                sound(w, k, each, at, when);
                 if (force > 0.7f) b.off[k] = std::clamp(b.off[k] - 18 * (force - 0.7f) * World::some(b.strokes * 31u), -300.f, 300.f); // (its pin gives a little)
             }
             b.jolt = std::min(1.f, b.jolt + 0.4f * force);
@@ -187,7 +191,7 @@ public:
     }
     void reset() override { for (Voice& v : voices) v.key = -1; tails.rest(); strung.rest(); std::fill(went.begin(), went.end(), 0.f); head = 0; away = close = 0; pinned = 0; shake = loud = low = 0; fuller = 0; born = grain = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { std::fill_n(b.off, KEYS, 0.f); b.strokes = 0; }
+    void seam(World&) override { std::fill_n(b.off, KEYS, 0.f); b.strokes = 0; b.dead = 0; }
 
     void step(World& w) override {
         pressed(w);
@@ -224,6 +228,7 @@ public:
 
     void key(World& w, int note, float how) override {
         const int i = note - LOW;
+        if (i >= 0 && i < KEYS && !sung(w) && (b.dead >> i & 1)) { jolted(w, 0.07f * how); return; }
         if (i >= 0 && i < KEYS && !sung(w)) sound(w, i, how, -1); // (what plays beside it only holds its keys down)
     }
     void hand(World& w, Touch what, int part, float at, float how) override {
@@ -244,8 +249,21 @@ public:
             if (b.swing[i] < 0.05f) sound(w, i, 0.22f, 0.4f, q.when); // (the string creaks over the rail: under the yarn, a short knock with its new note in it)
             return true;
         }
-        if (std::fabs(q.way.z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
-        else lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f, q.when);
+        if (std::fabs(w.me().direction(q.way).z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
+        else {
+            float wide = q.wide;
+            if (q.body >= 0) { const Sole f = footprint(*w.bodies, w.bodies->of(q.body), w.bodies->stood(w, w.self), 2, [](Vec) { return true; }); wide = std::max(wide, f.y1 - f.y0); }
+            lands(w, p, forceOf(q.grams, q.speed), wide, 0.12f, q.when);
+        }
+        // (what falls on its keys takes their tips off, and what falls on its case shakes the pins loose under it: they are small iron ones in a light frame)
+        if (q.body >= 0 && q.joules() > 15) {
+            const float half = std::max(q.wide, 12.f) * 0.5f, more = std::min(1.f, q.joules() / 120); const bool keys = p.x > FRONT - 1 && p.x < HINGE + 0.6f;
+            for (int i = 0; i < KEYS; ++i) {
+                const float off = std::fabs(p.y - middle(LOW + i)); const uint32_t n = q.n + uint32_t(i) * 31u;
+                if (keys && off < half && World::some(n) < 0.35f + 0.6f * more) b.dead |= uint64_t(1) << i;
+                else if (off < (keys ? 25.f : 50.f)) b.off[i] = std::clamp(b.off[i] - (keys ? 60.f : 220.f) * more * (1 - off / 60) * World::some(n + 7u), -300.f, 300.f);
+            }
+        }
         return true;
     }
     bool spot(const World& w, int me, int note, Vec& at) const override {
@@ -331,11 +349,12 @@ public:
         to[0] = std::min(1.f, loud); to[1] = float(many); to[2] = b.jolt; to[3] = b.wet;
         return 4;
     }
-    // a key: how far its string swings, 0..63, 64 if it is down, 128 if a finger lies on its string
+    // a key: how far its string swings, 0..63, 64 if it is down, 128 if a finger lies on its string. Then a bit for each whose tip is off
     int more(uint8_t* to, int most) const override {
-        if (most < KEYS) return 0;
+        if (most < KEYS + 8) return 0;
         for (int i = 0; i < KEYS; ++i) to[i] = uint8_t(int(std::min(1.f, std::max(b.swing[i], 3 * strung.swing(i))) * 63) | (down(i) ? 64 : 0) | (b.rest[i] > 0 ? 128 : 0));
-        return KEYS;
+        for (int i = 0; i < 8; ++i) to[KEYS + i] = uint8_t(b.dead >> (8 * i));
+        return KEYS + 8;
     }
 };
 

@@ -32,6 +32,8 @@ inline bool isBursting(int s) { return s >= P && s <= JH; }
 inline bool isNasal(int s) { return s >= M && s <= NG; }
 inline bool isNear(int s) { return s >= L && s <= Y; }
 const char* nameOf(int sound);
+int soundOfName(const char* name); // ARPAbet/extended phone name to SoundName, or -1
+int soundOf(int ph);               // PhonemeId to SoundName, or -1
 
 struct Said { uint8_t sound = PAU, stress = 0, part = NONE; bool slow = false; }; // slow: a doubled or a long sound
 

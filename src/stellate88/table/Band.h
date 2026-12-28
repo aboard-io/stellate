@@ -56,8 +56,8 @@ public:
             World::Player& p = w.player[s.slot];
             if (!p.on && !p.was) std::copy_n(s.notes->down, 4, p.keys);
             p.on = true; p.pedal = s.pedal; p.soft = s.soft; p.sostenuto = s.sostenuto; p.bend = s.bend; p.breath = s.breath;
-            p.mute = s.mute; p.l = p.r = nullptr;
-            voiced[k] = w.put[s.slot].sized && s.L; // (it is a synth: what its track plays is what it sounds like)
+            p.mute = s.mute; p.l = p.r = nullptr; p.cues = s.cues;
+            voiced[k] = (w.put[s.slot].sized || (w.thing[s.slot] && w.thing[s.slot]->voices())) && s.L;
             if (voiced[k]) { p.l = s.L; p.r = s.R; }
             if (s.mute) for (uint32_t& d : p.keys) d = 0;
             on[k] = up[k] = 0;
@@ -104,11 +104,14 @@ public:
     // after a block's last sample: as the track has them (more may have been struck in it than it could tell of)
     void settle(World& w) { for (int k = 0; k < many; ++k) if (!stand[k].mute) std::copy_n(stand[k].notes->down, 4, w.player[stand[k].slot].keys); }
     int players() const { return many; }
-    // the synths whose tracks sound somewhere in these samples of the block
+    // the synths and singing bodies whose tracks sound somewhere in these samples of the block
     Some sounds(int at, int n) const {
         Some who = 0;
-        for (int k = 0; k < many; ++k) if (voiced[k])
+        for (int k = 0; k < many; ++k) if (voiced[k]) {
+            const VoiceCues& c = stand[k].cues;
+            if (c.active && c.n > 0 && (c.n > 1 || c.span[0].sound != 0 || (c.span[0].flags & 1))) { who |= tabletop::some(stand[k].slot); continue; }
             for (int x = at; x < at + n; ++x) if (std::fabs(stand[k].L[x]) + std::fabs(stand[k].R[x]) >= 1e-6f) { who |= tabletop::some(stand[k].slot); break; }
+        }
         return who;
     }
 
@@ -139,14 +142,20 @@ public:
         paths=w.paths; heard=audible; reflected=returning; seated=stands;
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
-            if (!reach[i] || !w.player[i].on || !w.put[i].kind) continue;
-            const Vec me = w.source(i);
+            if (!w.player[i].on || !w.put[i].kind) continue;
+            const Put& p = w.put[i];
+            const Vec spot = p.place(p.mouth().on ? p.mouth().at : Vec { 0, 0, p.high() * .6f });
+            const bool away = w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
+            const Vec me = away ? spot : w.source(i);
+            const float own = away ? std::max(NEAR, length(spot - w.source(i))) : NEAR;
+            gain[i][i] = Air::level(own);
+            far[i][i] = w.air[i].delay(own, sr);
             for (int j = 0; j < w.things; ++j) if (reach[i] >> j & 1) {
                 const Vec from = w.source(j);
                 const float cm = length(from - me);
                 gain[i][j] = Air::level(cm)*w.pass(from,me);
                 far[i][j] = w.air[j].delay(cm,sr);
-                ear[i][j].radiation.aim(w.put[j],me-from,cm,sr);
+                ear[i][j].radiation.aim(w.put[j], w.ray(j, me-from), cm, sr);
             }
         }
         if (!room.on) return;
@@ -164,7 +173,7 @@ public:
                 if (k < 2) ray.x = -ray.x;
                 else if (k < 4) ray.y = -ray.y;
                 else ray.z = -ray.z;
-                e.radiation.aim(w.put[j], ray, cm, sr);
+                e.radiation.aim(w.put[j], w.ray(j, ray), cm, sr);
                 e.to = w.air[j].delay(cm, sr); e.want = Air::level(cm) * (k == 5 ? .58f-.4f*w.cloth : WALLS[room.walls].back);
                 if (w.screenCount) {
                     // Fold the image path at the reflecting plane before testing each leg.
@@ -198,7 +207,7 @@ public:
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
             Ear& own = ear[s.slot][s.slot];
-            own.to = w.air[s.slot].delay(NEAR, sr); own.want = 1;
+            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot];
             if (aloud[s.slot]) take(w, w.air[s.slot], own, sum, n); else own.fresh = true;
             for (int j = 0; j < w.things; ++j) if (reach[s.slot] >> j & 1) {
                 Ear& e = ear[s.slot][j];
@@ -227,8 +236,10 @@ public:
             scatter.add(left, right);
             l[x] = (l[x] + left + floorLow[0]) * pairNow; r[x] = (r[x] + right + floorLow[1]) * pairNow;
         }
-        World::settle(floorLow[0]); World::settle(floorLow[1]);
-        World::settle(low[0]); World::settle(low[1]);
+        if (w.ends(n)) {
+            World::settle(floorLow[0]); World::settle(floorLow[1]);
+            World::settle(low[0]); World::settle(low[1]);
+        }
     }
     float pair() const { return pairNow; }
     void done() { fresh = false; }
@@ -238,6 +249,9 @@ private:
     struct Ear { float far = 0, gain = 0, to = 0, want = 0; bool fresh = true; Radiation radiation; };
     static void take(const World& w, const Air& a, Ear& e, float* sum, int n) {
         if (e.fresh) { e.radiation.reset(); e.far = e.to; e.gain = e.want; e.fresh = false; }
+        Radiation& r = e.radiation;
+        if (e.far==e.to && e.gain==e.want && r.clear==r.target && r.pole!=1 &&
+            a.fixed(w.next+1, e.far+1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
         for (int x = 0; x < n; ++x) {
             if (e.far != e.to) { e.far += std::clamp((e.to - e.far) * 0.002f, -0.05f, 0.05f); if (std::fabs(e.to - e.far) < 2e-3f) e.far = e.to; }
             if (e.gain != e.want) { e.gain += (e.want - e.gain) * 0.002f; if (std::fabs(e.want - e.gain) < 1e-5f) e.gain = e.want; }

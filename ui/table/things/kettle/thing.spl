@@ -1,0 +1,34 @@
+# @title Chipmunk
+# @about A little enamel kettle on wheels. It sings through its spout.
+thing kettle v1
+  native kettle
+  faces 90
+  stands 38 28 40
+  weighs 1900
+  solid box -3 0 0 23 20 8
+  solid cylinder -3 0 6 13 20
+  solid box 12 0 11 15 12 18
+  solid box -3 0 26 5 22 13
+  price 0.5
+  wears
+  knob LEVEL = 50
+  knob CHEST = 50
+  knob WEAR = 50
+  control LEVEL "Voice" linear 0 100 "%" "Fifty matches the track."
+  control CHEST "Chest" linear 0 100 "%" "How much the body rings with the voice."
+  control WEAR "Wear" linear 0 100 "%" "How easily a blow does harm. Zero never breaks."
+  main LEVEL
+  handle LEVEL up
+  handle CHEST across
+  group "Voice" LEVEL CHEST WEAR
+  out "Mouth"
+  preset "Whole" LEVEL 50 CHEST 50 WEAR 50
+  preset "Resonant" LEVEL 50 CHEST 100 WEAR 50
+  preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
+  preset "Solo" LEVEL 50 CHEST 50 WEAR 50
+  preset "Twins" LEVEL 50 CHEST 50 WEAR 50
+  when knocked "The chest rings. A blow takes the breath away."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The voice goes down the string."
+  when alone "It waits for its track."

@@ -4,7 +4,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync } from 'node:fs';
 import { start, change, table, rms, db, peak, SR, T } from './harness.mjs';
 const told = (e, slot) => e.status().tabletop.things[slot].slice(3);
 
@@ -36,26 +35,21 @@ test('every instrument tells its picture the many small things it has, however m
   assert.deepEqual(down, [64]); assert.equal(T.more(s, 0).length >= 37, true); assert.equal(T.more(s, 2)?.length >= 20, true); assert.equal(T.more(s, 3), null);
 });
 test('water, a delayed impulse and contact with the four shapes', () => {
-  mkdirSync('build', { recursive: true });
-  // (the engine's own maths, built as CMakeLists.txt builds it)
-  const at = 'third_party/musl-math', out = 'build/table-maths', files = readdirSync(at).filter(f => f.endsWith('.c'));
-  mkdirSync(out, { recursive: true });
-  execFileSync('cc', ['-c', '-std=gnu99', '-O2', '-ffp-contract=off', '-fno-builtin', '-I../../' + at, '-include', `../../${at}/s88m_prefix.h`, '-w', ...files.map(f => `../../${at}/${f}`)], { cwd: out });
-  execFileSync('c++', ['-std=c++20', 'tests/table/world.cpp', ...files.map(f => `${out}/${f.slice(0, -2)}.o`), '-o', 'build/table-world']);
-  assert.equal(String(execFileSync('build/table-world')).trim(), 'ok');
+  const out = process.env.S88_ENGINE_DIR || 'build';
+  execFileSync('sh', ['tests/table/bodies.sh', out + '/world'], {
+    env: { ...process.env, MAIN: 'tests/table/world.cpp', OUT: out + '/table-world' }
+  });
+  assert.equal(String(execFileSync(out + '/table-world')).trim(), 'ok');
 });
 
 test('a rolling ball hits the end of a harp, but clears the space beside it', async () => {
   const roll = async (y, turn) => {
-    const e = await start(table([
-      ['ball', 0, 0, { BAT: 100, PUSH: 70 }],
-      ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }],
-      ['harp', 210, y, {}, turn],
-    ]));
-    e.render(3.8);
-    return e.status().tabletop.loose[0][1];
+    const e = await start(table([['harp', 210, y, {}, turn]]), { note: null });
+    e.render(0.1); e.call('tabletopThrow', 0, 0, 1, [100, 30, 3.4], [300, 0, 0], [0, 0, 0], [0, 0, 0, 1], -1); // (a tennis ball, along the table)
+    let far = 0; for (let i = 0; i < 20; ++i) { e.render(0.1); far = Math.max(far, e.status().tabletop.bodies.find(b => b[1] === -1)?.[3] ?? 0); }
+    return far;
   };
-  assert(await roll(56, 0) < 200);
-  assert(await roll(56, 90) > 230);
-  assert(await roll(7, 180) < 200);
+  { const far = await roll(56, 0); assert(far < 200, String(far)); }
+  { const far = await roll(56, 90); assert(far > 225, String(far)); }
+  { const far = await roll(7, 180); assert(far < 200, String(far)); }
 });
