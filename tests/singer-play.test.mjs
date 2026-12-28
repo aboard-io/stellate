@@ -2,6 +2,7 @@
 // tempo, taken over by hand, given a chord, a choir, too many notes, or a card that is broken. She sings what the song
 // says at the moment it is heard, and never a note from another time.
 //   node tests/singer-play.test.mjs [words of a name]      (ENGINE=folder: a test build of the engine)
+import M from '../ui/model.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { patchOf, start } from '../tools/sing/engine/hear.mjs';
@@ -363,9 +364,11 @@ const tests = {
   },
   async 'room is made for her only while she is heard'() {
     // (the bells of mix.voiceRoom, 4 dB at 2.5 kHz and 3 dB at 800 Hz, keyed by her track)
-    const flat = hz => [hz, 50, 30, 0, 0, 60, 50, 50, 50, 100];
-    const bells = [71, 50, 8.8, 0, 0, 25, 38.9, 65, 59, 100, 54.2, 50, 17.1, 0, 0, 25, 41.7, 65, 59, 100, ...[30, 42, 54, 66, 78, 90].flatMap(flat), 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0];
-    const room = { type: 'SURGICAL EQ', key: 0, keyPad: -1, keyHp: 0, on: 1, mix: 100, mode: 0, steps: 65535, p: bells };
+    const room = M.insert({ type: 'FREQLAB', mix: 100 });
+    room.key = 0;
+    room.p.splice(9, 20,
+      100 / 13, 0, 71, 50, 8.8, 25, 38.9, 65, 59, 100,
+      100 / 13, 0, 54.2, 50, 17.1, 25, 41.7, 65, 59, 100);
     const s = (mute, keyed) => song([track(Array.from({ length: 16 }, (_, i) => note(i * 4, 64, 4, 'la')), { mute }), track(Array.from({ length: 16 }, (_, i) => note(i * 4, 79, 4)), { patch: tone, inserts: keyed ? [room] : [] })]);
     const band = async (mute, keyed) => { const e = await open(s(mute, keyed)); e.call('play'); const x = e.sec(2.5); return db(x, 1, 2.4); };
     const plain = await band(1, false), muted = await band(1, true);

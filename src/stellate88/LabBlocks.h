@@ -18,7 +18,6 @@ inline double bridge(double diff,double pole,double& state) {
     return v;
 }
 inline double motionCorner(const float* p) {
-    if(norm(p[4])*11>=.5) return 0;
     for(int k=9;k<89;k+=10)
         if(norm(p[k])*12>=.5 && p[k+1]>=25) return scale(p[k+6],30,5000);
     return 0;

@@ -314,7 +314,7 @@ Every voice has a filter, chosen by `patch.filter`, and may have a second, `patc
 
 OFF costs nothing. The first seven in the list are in `Filter.cpp`, the rest in `FilterLib.cpp`. The settings glide over each block of 16 samples, so a fast sweep does not click.
 
-Any of them can also be an insert on a track: MULTIMODE, with CUTOFF, RESONANCE, SHAPE, DRIVE and MIX. `insert.mode` picks the type.
+To filter a track after its voices have been mixed, add Filterlab and choose a filter in the first part.
 
 Test: `tests/s88filters.cpp`.
 
@@ -435,12 +435,6 @@ A SAMPLE operator can read its sample as old machines did. The code is `Vintage.
 | 12-BIT SAMPLER | NONE | NONE | 12 | 22K |
 
 `sample.loopFind` looks for a smooth loop, and `sample.loopNext` tries another.
-
-### FIR ECHO
-
-An insert after the console chips' echo: a delay with an eight-tap filter in its feedback (`FirEcho.h`). The delay is 16 to 240 ms in steps of 16. It has feedback, level, and INVERT for the right side. The tone is CLEAR, DARK, WARM, THIN, HOLLOW, or OWN with eight taps from −128 to 127, set by `insert.fir`.
-
-Tests: `tests/s88vintage.cpp`.
 
 ### 62.5 Import era and song loops
 

@@ -1,4 +1,6 @@
-# MORTAR
+# MORTAR (retired)
+
+This design record describes the former insert. Use [Limitlab](EFFECT-LABS.md) in new songs.
 
 One effect for a whole kit or a drum bus: drive, punch, crunch, a low note under the kick, and glue. An insert like any other:
 Devices, Effects, Dynamics.

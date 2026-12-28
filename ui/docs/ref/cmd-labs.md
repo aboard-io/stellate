@@ -1251,7 +1251,7 @@ Table: Arguments of drone.carry
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="PHASER" voice=1
+drone.insert type="MODLAB" voice=1
 drone.carry effect=1 voice=3
 ```
 
@@ -1507,7 +1507,7 @@ Changes: the song's drone, or the one on track `t`.
 > **Note:** There is room for eight effects of the voices, and for eight for all.
 
 ```spl alone
-drone.insert type="ENSEMBLE" voice=2
+drone.insert type="MODLAB" voice=2
 ```
 
 ```result
@@ -1676,7 +1676,7 @@ Table: Arguments of drone.remove
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="PHASER" voice=1
+drone.insert type="MODLAB" voice=1
 drone.remove effect=1
 ```
 

@@ -13,7 +13,7 @@ static Audio render(int block,bool restart=false,int end=5370,double phase=0) {
     InsertSlot s; s.type=INS_FUZZLAB; s.on=true; s.mix=.02;
     for(int i=0;i<160;i++)s.p[i]=insertUnset(s.type,i);
     s.p[4]=50; s.p[5]=float(100*log(6.)/log(100.));
-    ip->provisionPack(s.type); ip->provisionConv(s);ip->atOnce();
+    ip->provisionPack(s.type); ip->provisionSteps(s);ip->atOnce();
     Clock clk;clk.sr=48000;clk.bpm=120;clk.running=true;clk.inc16=8./48000;
     Audio a{},b{};
     auto play=[&](int from,int until,float mix){
@@ -36,7 +36,7 @@ static void bypass() {
     for(int k=0;k<160;k++) s.p[k]=insertUnset(s.type,k);
     s.p[157]=85;s.p[158]=56;
     ip->prepare(48000,true,true,true); ip->provisionPack(s.type);
-    ip->provisionConv(s); ip->provisionMicro(s,*song); ip->atOnce();
+    ip->provisionSteps(s); ip->provisionMicro(s,*song); ip->atOnce();
     int delay=insertLatency(s,*song,48000);errors+=delay!=4;
     Clock c;c.sr=48000;c.running=true;c.bpm=120;c.inc16=8./48000;
     float tmp[256],l[128],r[128];double peak=0;
@@ -65,7 +65,7 @@ static void motionBridge() {
     s.p[9]=83; s.p[10]=50; s.p[11]=50; s.p[16]=0;
     s.p[15]=100*std::log(10.)/std::log(5000./30);
     ip->prepare(rate,true,true,true);
-    ip->provisionPack(s.type); ip->provisionConv(s); ip->atOnce();
+    ip->provisionPack(s.type); ip->provisionSteps(s); ip->atOnce();
     Clock c;
     c.sr=rate; c.running=true; c.bpm=120;
     float l[64],r[64],scratch[128];
@@ -114,7 +114,7 @@ static void transitions(int type,int block,int sr,float mix) {
     if(type==INS_DELAYLAB) {s.p[11]=.5;s.p[12]=50;} else s.p[9]=0;
     if(type==INS_FUZZLAB) s.p[58]=0;
     ip->prepare(sr,true,true,true);ip->provisionPack(type);
-    ip->provisionConv(s);ip->provisionMicro(s,*song);ip->atOnce();
+    ip->provisionSteps(s);ip->provisionMicro(s,*song);ip->atOnce();
     Clock c;c.sr=sr;c.bpm=120;c.running=true;
     float last=0,step=0,l[256],r[256],scratch[512];
     int frame=0,zeros=0;

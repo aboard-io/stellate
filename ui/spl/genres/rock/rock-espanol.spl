@@ -26,7 +26,7 @@ let genre = {
   },
   chords: {
     sound: "Combo organ, synth", player: "ORGAN", amp: none, level: 0, pan: -12, chorus: 15,
-    echo: 0, effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    echo: 0, effect: none, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sings: "LATIN", level: -1, dark: 0, pan: 19, reverb: 38,

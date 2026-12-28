@@ -32,7 +32,7 @@ let genre = {
   },
   lead: {
     in_thirds: false, sings: "SMOKY", level: 0, pan: 5, echo: 0, reverb: 30,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "FUZZLAB", part: "tape", low: 6, high: 18},
   },
   comping: {style: "four to the bar"},
   melody: {notes: [4, 7], triplets: 8, rests: 38, range: [-4, 6], repeats: 26},

@@ -29,7 +29,7 @@ let genre = {
   },
   chords: {
     sound: "Grand piano, model", player: "PIANO RECORD", pan: -10, reverb: 30, moves: none,
-    grows: {type: "VINYL", low: 10, high: 26},
+    grows: {type: "FUZZLAB", part: "vinyl", low: 10, high: 26},
   },
   lead: {
     sound: {"Cello, model": 3, "Flute, model": 3, "Electric guitar, model": 2},

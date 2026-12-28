@@ -25,14 +25,14 @@ const db = v => 20 * Math.log10(Math.max(1e-6, v));
 // ---- which picture
 const KIND = {};
 for (const [kind, names] of Object.entries({
-  taps: 'DELAYLAB|ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|CLOUD|WEATHER',
-  decay: 'VERBLAB|HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX',
-  response: 'FREQLAB|FILTERLAB|SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|LO-FI|FLANGER|PHASER',
-  transfer: 'FUZZLAB|DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP',
-  level: 'LIMITLAB|COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
-  cycle: 'TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|SPONSOR DUCK',
-  drift: 'VHS|VINYL', pitch: 'PITCH FIX|HARMONIZER|FREQ SHIFT|RING MOD',
-  field: 'MODLAB|WIDER|DOUBLER|SPACE|ENSEMBLE', hits: 'CHOPPER|TRANSIENT|GRANULAR|LAUGH TRACK|ADVANCE NOTICE|USER',
+  taps: 'DELAYLAB|WEATHER',
+  decay: 'VERBLAB',
+  response: 'FREQLAB|FILTERLAB|RESONATOR|VOCODER',
+  transfer: 'FUZZLAB',
+  level: 'LIMITLAB|NOISE GATE',
+  cycle: 'TRANCE GATE|SPONSOR DUCK',
+  drift: '', pitch: 'PITCH FIX|HARMONIZER',
+  field: 'MODLAB', hits: 'CHOPPER|GRANULAR|LAUGH TRACK|ADVANCE NOTICE|USER',
 })) for (const n of names.split('|')) KIND[n] = kind;
 
 /** the picture a unit has. unit: {type, p, mode, sync, div, send, picture (an SPL effect's own line)} */
@@ -40,7 +40,6 @@ function kindOf(u) {
   const t = u.type;
   if (u.view && FACES.includes(u.view)) return u.view; // (the main picture of a face: ui/kit/fx-face.js)
   if (t === 'USER') return u.picture && KINDS.includes(u.picture) ? u.picture : 'hits';
-  if (t === 'BBD') return u.mode === 3 ? 'taps' : 'field';
   if (t === 'TREMOLO' && Math.round(u.p[0]) === 2) return 'drift'; // (VIBRATO: the pitch moves, not the level)
   return KIND[t] || 'hits';
 }
@@ -50,7 +49,6 @@ const KINDS = ['taps', 'decay', 'response', 'transfer', 'level', 'cycle', 'drift
 function round(u) {
   if (u.turn && !u.view) return u.turn; // (a picture of the dip, as an older card draws it)
   const p = u.p, r = k => RATE_BEATS[clamp(Math.round(p[k]), 0, 7)];
-  if (/^(ENSEMBLE|FLANGER|PHASER)$/.test(u.type)) return u.sync ? RATE_BEATS[clamp(Math.round(u.div == null ? 2 : u.div), 0, 7)] : 0;
   switch (u.type) {
     case 'FILTER': return p[2] > 0 ? r(3) : 0;
     case 'AUTOPAN': return r(0);
@@ -196,7 +194,7 @@ const MEASURE = {
     return { step, given: round3(given), late: Math.round(late / SR * 1000) };
   },
   taps(play, u, job) { // (after the click a hiss nobody hears: a slot with silence in and out for half a second is put to sleep, its echoes with it)
-    const spb = 60 / job.bpm, first = u.type === 'FIR ECHO' ? 0 : ECHO_BEATS[clamp(Math.round(u.sync === 0 ? 5 : /PING-PONG II/.test(u.type) ? u.p[1] : u.p[0]), 0, 8)] || 1;
+    const spb = 60 / job.bpm, first = ECHO_BEATS[clamp(Math.round(u.sync === 0 ? 5 : u.p[0]), 0, 8)] || 1;
     const beats = Math.min(16, Math.max(first >= 4 ? 16 : first >= 1.5 ? 8 : 4, 4)), secs = Math.min(8, beats * spb), n = 240;
     const y = play('tick', i => (i === 0 ? 0.5 : i & 1 ? 4e-6 : -4e-6), secs); let shown = secs, end = 0;
     for (let i = 0; i < y.L.length; ++i) if (Math.abs(y.L[i]) > 0.002 || Math.abs(y.R[i]) > 0.002) end = i / SR;
@@ -231,7 +229,7 @@ const MEASURE = {
     return { secs, all: round3(col(all)), ...(low && {low:round3(col(low))}), top: round3(col(top)), t60: Math.round(t60 * 100) / 100, pre: Math.round(start * W / SR * 1000), endless: t60 >= most - 0.05 };
   },
   response(play, u, job, R) {
-    const free = { FLANGER: [0, 40], PHASER: [0, 30], BBD: [2, 60], FORMANT: [3, null] }[u.type], beats = R, F = 4096; let bpm = job.bpm;
+    const free = {}[u.type], beats = R, F = 4096; let bpm = job.bpm;
     const moving = beats > 0 || (free && !(u.type === 'FORMANT' && !(u.p[3] > 0)));
     const v = Object.assign({}, u, { p: u.p.slice() });
     if (u.type === 'FREQLAB') {
@@ -287,7 +285,7 @@ const MEASURE = {
   },
   level(play, u, job) {
     const v = Object.assign({}, u, { p: u.p.slice() }); // (the settled curve: how fast it gets there shows on the hits)
-    if (/COMPRESSOR|NOISE GATE/.test(u.type)) v.p[2] = 0;
+    if (/NOISE GATE/.test(u.type)) v.p[2] = 0;
     if (u.type === 'MULTIBAND') v.p[2] = 100;
     const hz = u.type === 'DE-ESSER' ? 9000 : 1000, y = play('steps' + hz, i => Math.pow(10, LEVELS[Math.min(LEVELS.length - 1, Math.floor(i / STEP))] / 20) * Math.sin(TAU * hz * i / SR), LEVELS.length * STEP / SR, v);
     const out = LEVELS.map((_, j) => Math.round(clamp(db(Math.SQRT2 * rms(y.L, (j + 0.6) * STEP | 0, (j + 0.98) * STEP | 0)), -96, 24) * 10) / 10);
@@ -300,7 +298,7 @@ const MEASURE = {
     return { bars, before: outline(x, n), after: outline(s, n) };
   },
   cycle(play, u, job, R) {
-    const spb = 60 / job.bpm, secs = R ? Math.min(16, Math.max(R, R < 1 ? 1 : 0) * spb) : u.type === 'ENSEMBLE' ? 3 : 2, n = 192;
+    const spb = 60 / job.bpm, secs = R ? Math.min(16, Math.max(R, R < 1 ? 1 : 0) * spb) : 2, n = 192;
     const y = play('tone440', sine(440, 0.5), secs), g = x => { const o = []; for (let c = 0; c < n; ++c) { const a = c * y.L.length / n; o.push(rms(x, Math.floor(a), Math.floor(Math.max(a + SR / 220, a + y.L.length / n))) * Math.SQRT2 / 0.5); } return o; };
     return { beats: R ? secs / spb : 0, secs, left: round3(g(y.L)), right: round3(g(y.R)) };
   },
@@ -340,7 +338,6 @@ function remembers(play) {
 function measure(e, job) {
   const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale };
   // A synced send stores the division separately. A format 5 insert reads P1.
-  if (u.send && u.sync && u.div != null && /^(DELAYLAB|ECHO|PING-PONG|TAPE ECHO)$/.test(u.type)) u.p[0] = u.div;
   const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
   return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));

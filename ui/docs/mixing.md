@@ -312,13 +312,13 @@ let back = slider("back", "How slowly it comes back", 0, 100, 45)
 ```
 
 ```spl
-insert.add track=3 type="COMPRESSOR"
+insert.add track=3 type="LIMITLAB"
 insert.key track=3 slot=0 value=1
 insert.param track=3 slot=0 setting=0 value=duck.value
 insert.param track=3 slot=0 setting=1 value=90
 insert.param track=3 slot=0 setting=2 value=5
 insert.param track=3 slot=0 setting=3 value=back.value
-insert.add track=1 type="COMPRESSOR"
+insert.add track=1 type="LIMITLAB"
 insert.key track=1 slot=0 value=1
 insert.param track=1 slot=0 setting=0 value=round(duck.value * 0.7)
 say song.tracks[3].inserts[0]
@@ -348,7 +348,7 @@ let music = len(song.buses)
 bus.add name="MUSIC"
 track.out track=2 value=music + 1
 track.out track=3 value=music + 1
-insert.add bus=music type="TAPE"
+insert.add bus=music type="FUZZLAB"
 insert.param bus=music slot=0 setting=0 value=55
 bus.level bus=music value=glue_.value
 say f"{song.buses[music].name} has {len(song.buses[music].inserts)} insert"

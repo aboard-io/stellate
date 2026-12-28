@@ -1,5 +1,5 @@
 // node tests/browser/run.mjs sawmill     PICTURES=folder keeps what it looks like
-// (the engine's rows are fed here, as tests/browser/furnace.mjs does: what they say is held to it by tests/sawmill.cpp)
+// (the engine's rows are fed here: what they say is held to it by tests/sawmill.cpp)
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 

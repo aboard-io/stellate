@@ -211,7 +211,7 @@ public:
         const auto wants = [&](int k, bool yes) { return yes && !asked[k].exchange(true); };
         if (wants(0, r.has(PITCH))) { auto* b = new Bender(); b->prepare(sr); newBend.store(b, std::memory_order_release); ready[0] = true; }
         if (wants(1, r.has(ECHO))) { auto* e = new Echo(); e->prepare(sr, ECHO_SECS); const float q[4] = {}; e->set(FX_PINGPONG, q, 1, 0, 120); newEcho.store(e, std::memory_order_release); ready[1] = true; }
-        if (wants(2, r.has(ROOM))) { auto t = fxl::make(INS_TANK); t->prepare(sr); t->reset(); newRoom.store(t.release(), std::memory_order_release); ready[2] = true; }
+        if (wants(2, r.has(ROOM))) { auto t = fxl::space(false); t->prepare(sr); t->reset(); newRoom.store(t.release(), std::memory_order_release); ready[2] = true; }
     }
     bool provided(const InsertSlot& slot) const override { const Rows& r = slot.cams ? *slot.cams : *START; return (ready[0] || !r.has(PITCH)) && (ready[1] || !r.has(ECHO)) && (ready[2] || !r.has(ROOM)); }
     void reset() override {

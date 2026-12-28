@@ -456,30 +456,6 @@ struct Node {
 
 struct SurgicalEq::State {
     Node bands[8];
-    Integrator monitor[2];
-    int heard = -1, monitorChannel = 0;
-    Band monitorPass;
-    double wet = -1, solo = 0;
-    bool quiet = true, idle = true;
-    float trimKnob = 50;
-    double trim = 1, target = 1, increment = 0;
-    int remaining = 0;
-
-    void setTrim(float value, double rate) {
-        if (value == trimKnob) return;
-        trimKnob = value;
-        target = value == 50 ? 1 : ratio((norm(value) - .5) * 36);
-        remaining = quiet ? 0 : std::max(1, int(.005 * rate));
-        if (remaining) increment = (target - trim) / remaining;
-        else trim = target;
-    }
-    void applyTrim(Stereo* audio, int n) {
-        for (int i = 0; i < n; ++i) {
-            if (remaining) trim = --remaining ? trim + increment : target;
-            audio[i].l *= trim;
-            audio[i].r *= trim;
-        }
-    }
 };
 SurgicalEq::SurgicalEq() : state(new State) {}
 SurgicalEq::~SurgicalEq() = default;
@@ -489,7 +465,6 @@ float SurgicalEq::level(int b) const {
     const auto& band = state->bands[b];
     return band.peak != 0 ? float(std::max(-120., band.levelDb)) : -120.f;
 }
-bool SurgicalEq::wet() const { return state->wet > 1e-6; }
 
 void SurgicalEq::section(int band, int kind, const float* p, double rate,
                          float* l, float* r, const float* key, int frames) {
@@ -500,123 +475,6 @@ void SurgicalEq::section(int band, int kind, const float* p, double rate,
     for (int i=0;i<frames;i++) {
         l[i] = float(audio[i].l);
         r[i] = float(audio[i].r);
-    }
-}
-
-void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float* right,
-                         int frames, const float* key, int solo) {
-    auto& s = *state;
-    const bool installed = slot.type == INS_SURGICAL;
-    if (!installed) solo = -1;
-    const double mix = slot.on && installed ? norm(slot.mix) : 0;
-    if (s.wet < 0) s.wet = mix;
-    if (mix == 0 && s.wet == 0 && solo < 0 && s.solo == 0) {
-        if (!s.quiet) { reset(); s.wet = 0; }
-        return;
-    }
-    // Neutral bells need neither slope nor bypass checks. Keep this path
-    // separate from the list of active filters, even while music is playing.
-    if (installed && s.idle && solo < 0 && s.solo == 0 && slot.p[surgical::trim] == 50 && s.trimKnob == 50
-        && !s.remaining) {
-        bool neutral = true;
-        for (int b = 0; b < 8; ++b) {
-            const float* p = slot.p + 10 * b;
-            if (p[1] != 50 || p[6] != 50 || p[3] != 0) { neutral = false; break; }
-        }
-        if (neutral) { s.wet = mix; s.quiet = false; return; }
-    }
-    if (s.quiet && solo < 0 && s.solo == 0) {
-        int i = 0;
-        while (i < frames && left[i] == 0 && right[i] == 0 && !(key && key[i] != 0)) ++i;
-        if (i == frames) { s.wet = mix; return; }
-    }
-    const float trim = installed ? slot.p[surgical::trim] : s.trimKnob;
-    s.setTrim(trim, rate);
-    // Resolve choices once per block. Idle bands cost nothing inside the quanta.
-    int running[8], kinds[8], count = 0;
-    for (int b = 0; b < 8; ++b) {
-        // Removal fades the last design, including any audition, to dry.
-        if (!installed) {
-            if (s.bands[b].active) running[count++] = b;
-            continue;
-        }
-        const float* p = slot.p + 10 * b;
-        const bool off = slot.p[surgical::bypass + b] >= 50;
-        const int kind = off ? -1 : designKind(p[3], slot.p[surgical::slope + b]);
-        const bool flat = p[1] == 50 && p[6] == 50 && (kind < 3 || kind == 10);
-        if (!s.bands[b].active && (off || flat)) continue;
-        running[count++] = b;
-        kinds[b] = kind;
-    }
-    if (!count && solo < 0 && s.solo == 0 && s.trim == 1 && !s.remaining) {
-        s.idle = true;
-        s.wet = mix;
-        s.quiet = false;
-        return;
-    }
-    for (int at = 0; at < frames; at += quantum) {
-        const int n = std::min(frames - at, quantum);
-        Stereo input[quantum], audio[quantum];
-        bool silent = true;
-        for (int j = 0; j < n; ++j) {
-            audio[j] = input[j] = {left[at + j], right[at + j]};
-            silent &= input[j].l == 0 && input[j].r == 0 && !(key && key[at + j] != 0);
-        }
-        if (silent && s.quiet && solo < 0 && s.solo == 0) { s.wet = mix; continue; }
-        const bool cold = s.quiet;
-        s.idle = !count;
-        s.quiet = false;
-        for (int i = 0; i < count; ++i) {
-            const int b = running[i];
-            auto& band = s.bands[b];
-            if (!installed) band.apply(audio, n, rate);
-            else if (kinds[b] < 0 || band.leaving)
-                band.bypass(audio, n, rate);
-            else
-                band.run(slot.p + 10 * b, kinds[b], rate, audio, input,
-                         key ? key + at : nullptr, n, cold);
-        }
-        if (s.remaining || s.trim != 1) s.applyTrim(audio, n);
-        if (s.solo == 0 && solo != s.heard) {
-            s.heard = solo;
-            s.monitor[0] = s.monitor[1] = {};
-        }
-        auto& pass = s.monitorPass;
-        auto& channel = s.monitorChannel;
-        if (installed && s.heard >= 0) {
-            const float* p = slot.p + 10 * s.heard;
-            const int kind = designKind(p[3], slot.p[surgical::slope + s.heard]);
-            double f = freq(norm(p[0]));
-            if (kind >= 3 && kind <= 8) {
-                const double db = (norm(p[1]) - .5) * 36 + s.bands[s.heard].depth;
-                f = std::clamp(f * s88m::exp2((kind < 6 ? -db : db) / 12), 20., 18000.);
-            }
-            const double k = 1 / width(norm(p[2]));
-            pass = {s88m::tan(pi * limited(f, rate) / rate), k, 0, k, 0};
-            channel = int(norm(p[4]) * 4 + .5);
-        }
-        const double passInv = s.heard >= 0 ? svfInv(pass) : 1;
-        const double step = 200 / rate;
-        bool quiet = silent;
-        for (int i = 0; i < n; ++i) {
-            s.wet += std::clamp(mix - s.wet, -step, step);
-            auto y = blend(input[i], audio[i], s.wet);
-            if (s.heard >= 0) {
-                const auto x = select(input[i], channel);
-                s.solo = std::clamp(s.solo + (solo == s.heard ? step : -step), 0., 1.);
-                const Stereo v{s.monitor[0].tick(x.l, pass, passInv),
-                               channel ? 0 : s.monitor[1].tick(x.r, pass, passInv)};
-                y = blend(y, restore(v, channel), s.solo);
-            }
-            quiet &= std::abs(audio[i].l) + std::abs(audio[i].r) < 1e-10;
-            left[at + i] = float(y.l);
-            right[at + i] = float(y.r);
-        }
-        if (s.heard >= 0) { s.monitor[0].flush(); if (!channel) s.monitor[1].flush(); }
-        if (quiet && s.solo == 0 && solo < 0) {
-            for (auto& b : s.bands) quiet &= b.depth == 0 && b.peak < 1e-6 && b.nextPeak < 1e-6;
-            if (quiet) { reset(); s.wet = mix; s.setTrim(trim, rate); }
-        }
     }
 }
 }

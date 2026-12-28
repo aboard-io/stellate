@@ -1,7 +1,5 @@
 // A setting turned by hand (Turning.h): which ones there are, and their way there.
 #include "Camshaft.h"
-#include "Furnace.h"
-#include "Mortar.h"
 #include "Sawmill.h"
 #include "Turning.h"
 #include "Engine.h"
@@ -108,22 +106,15 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
     if (isLab(type)) return lab::steps(type, q);
-    if (type == INS_FURNACE) return furnace::steps(q);
-    if (type == INS_MORTAR) return mortar::steps(q);
     if (type == INS_SAWMILL) return sawmill::steps(q);
     if (type == INS_CAMSHAFT) return camshaft::steps(q);
-    if (type == INS_SURGICAL) return q >= 80 ? q != 88 : q % 10 == 4 || q % 10 == 9; // (a band's channel and trigger; the page's switches, not its trim)
     unsigned m = 0;
     switch (type) {
-    case INS_GATE: case INS_CHOPPER: case INS_AUTOPAN: case INS_SPRING: case INS_ROTARY: case INS_WAH: case INS_RINGMOD: case INS_SPACE: case INS_LOFI:
-    case INS_ECHO: case INS_PINGPONG: case INS_TAPEECHO: case INS_MAILECHO: case INS_LAUGH: case INS_CLOUD: case INS_NOTICE: m = 1; break;
-    case INS_FILTER: case INS_DEESSER: case INS_TAPE: case INS_FREQSHIFT: case INS_LIMITER: m = 8; break;
-    case INS_HARMONIZER: case INS_RESONATOR: case INS_PINGPONG2: case INS_AUTOTALENT: m = 3; break;
-    case INS_TREMOLO: case INS_VINYL: case INS_FIRECHO: m = 9; break;
-    case INS_WIDER: case INS_EXT_HW: m = 4; break;
+    case INS_GATE: case INS_CHOPPER: case INS_LAUGH: case INS_NOTICE: m = 1; break;
+    case INS_HARMONIZER: case INS_RESONATOR: case INS_AUTOTALENT: m = 3; break;
+    case INS_EXT_HW: m = 4; break;
     case INS_SPONSOR: m = 5; break;
     case INS_GRANULAR: m = 64; break;
-    case INS_AMP: m = 32; break;
     case INS_WEATHER: m = 48; break;
     case INS_PITCHFIX: m = 0x87; break;
     default: break;

@@ -29,7 +29,7 @@ let genre = {
     sound: "Muted guitar, sampled", player: "GUITAR", amp: none, level: -2, dark: 1, pan: -18,
     reverb: 12, effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"},
-    grows: {type: "VINYL", low: 10, high: 26},
+    grows: {type: "FUZZLAB", part: "vinyl", low: 10, high: 26},
   },
   lead: {
     player: "MC", sings: "RAP", level: 0, pan: 3, echo: 45, reverb: 18,

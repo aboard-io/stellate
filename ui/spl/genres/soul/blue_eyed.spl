@@ -35,7 +35,7 @@ let genre = {
   lead: {
     level: -6, dark: 0, pan: 16, echo: 25, reverb: 32,
     effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "HALL 16", low: 5, high: 14},
+    grows: {type: "VERBLAB", part: "hall-16", low: 5, high: 14},
   },
   comping: {style: "eighth notes"},
   melody: {

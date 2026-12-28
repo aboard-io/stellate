@@ -42,7 +42,7 @@ let genre = {
     sound: {"Sync lead": 2, "Bowed metal, sampled": 2, "FM bell": 1}, player: "LEAD",
     sings: "DEADPAN", level: 0, pan: 10, echo: 40, reverb: 50,
     effect: {type: "flanger", amount: 40, mix: 90}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "DIODE CLIP", low: 6, high: 20},
+    grows: {type: "FUZZLAB", part: "diode-clip", low: 6, high: 20},
   },
   bassline: {style: "techno"},
   comping: {style: "techno stab"},

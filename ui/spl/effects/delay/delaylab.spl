@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Delaylab
 # @insert DELAYLAB
-# @icon fx:ECHO
+# @icon fx:DELAYLAB
 # @about Place answers on the beat and choose which one repeats.
 effect DELAYLAB
   about "Place answers on the beat and choose which one repeats."
@@ -482,32 +482,6 @@ effect DELAYLAB
   mark REPEAT 87 "N"
   mark REPEAT 93 "O"
   mark REPEAT 100 "P"
-  knob HEAD = 0
-  control HEAD "Head" choice 0 8 ""
-  mark HEAD 0 "Taps"
-  mark HEAD 13 "Echo"
-  mark HEAD 25 "Pingpong"
-  mark HEAD 38 "Reel"
-  mark HEAD 50 "Ball"
-  mark HEAD 63 "Mail"
-  mark HEAD 75 "Cloud"
-  mark HEAD 88 "Chip"
-  mark HEAD 100 "Buckets"
-  knob WANDER = 50
-  control WANDER "Spread or motion" linear 0 100 "%"
-  knob FREE = 0
-  control FREE "Free time" choice 0 1 ""
-  mark FREE 0 "Beat"
-  mark FREE 100 "Free"
-  knob MS = 50
-  control MS "Free delay" linear 60 960 "ms"
-  knob CHIP = 0
-  control CHIP "Chip filter" choice 0 4 ""
-  mark CHIP 0 "Clear"
-  mark CHIP 25 "Dark"
-  mark CHIP 50 "Warm"
-  mark CHIP 75 "Thin"
-  mark CHIP 100 "Hollow"
   main TIME
   picture taps
   handle TIME across
@@ -535,7 +509,7 @@ effect DELAYLAB
   group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
   group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
   group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
-  group "Routing" CHANNEL REPEAT HEAD WANDER FREE MS CHIP
+  group "Routing" CHANNEL REPEAT
   preset "One answer" {}
   preset "Shared quarter" {TIME: 66.666667, FEEDBACK: 35, DAMP: 63, DUCK: 24}
   preset "Slap echo" {TIME: 23, FEEDBACK: 7, DAMP: 66, COLOUR1: 33}

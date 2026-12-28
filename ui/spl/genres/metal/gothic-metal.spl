@@ -21,7 +21,7 @@ let genre = {
     reverb: 21,
   },
   bass: {level: 2, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
-  chords: {level: 2, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16}},
+  chords: {level: 2, pan: -15, reverb: 28, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16}},
   lead: {sound: "Cello, model", player: "CELLO", pan: 22, reverb: 31, grows: none},
   comping: {style: "heavy riff"},
   melody: {

@@ -1,4 +1,6 @@
-# FURNACE
+# FURNACE (retired)
+
+This design record describes the former insert. Use [Fuzzlab](EFFECT-LABS.md) in new songs.
 
 Up to three stages of saturation, joined seven ways, with a loop round them. An insert like any other: Devices, Effects, Drive.
 

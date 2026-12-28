@@ -31,7 +31,7 @@ let genre = {
     sound: {"Tonewheel organ, model": 4, "Electric guitar, model": 3, "Brass section, model": 2, "Upright piano, model": 2},
     player: "ORGAN", level: -7, pan: -10, chorus: 40, reverb: 30,
     effect: {type: "warm", amount: 40, mix: 60},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", in_thirds: true,

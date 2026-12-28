@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Filterlab
 # @insert FILTERLAB
-# @icon fx:FILTER
+# @icon fx:FILTERLAB
 # @about Sweep two filters together or split a sound between them.
 effect FILTERLAB
   about "Sweep two filters together or split a sound between them."
@@ -16,7 +16,7 @@ effect FILTERLAB
   knob FOLLOW = 50
   control FOLLOW "Follow" linear -100 100 "%"
   knob JOIN = 0
-  control JOIN "Path" choice 0 2 ""
+  control JOIN "Routing" choice 0 2 ""
   mark JOIN 0 "Series"
   mark JOIN 50 "Parallel"
   mark JOIN 100 "By band"

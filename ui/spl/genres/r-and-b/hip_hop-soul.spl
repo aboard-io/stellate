@@ -32,7 +32,7 @@ let genre = {
   lead: {
     player: "SINGER", phrases: "hold", sings: "SOUL", level: 0, pan: 13, chorus: 20, echo: 0,
     reverb: 30, moves: {shape: "wobble", depth: 12, every: "1 bar"},
-    grows: {type: "TAPE", low: 8, high: 22},
+    grows: {type: "FUZZLAB", part: "tape", low: 8, high: 22},
   },
   melody: {
     style: "smooth soul", range: [-3, 7], leaps: 16, repeats: 30, phrases: {aaba: 1, abab: 3},

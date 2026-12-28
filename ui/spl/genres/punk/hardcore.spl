@@ -20,7 +20,7 @@ let genre = {
   },
   beat: {style: "metal"},
   bass: {effect: {type: "warm", amount: 40, mix: 70}},
-  chords: {level: 6, pan: -4, grows: {type: "HALL 16", low: 8, high: 22}},
+  chords: {level: 6, pan: -4, grows: {type: "VERBLAB", part: "hall-16", low: 8, high: 22}},
   lead: {sound: "Driven guitar, sampled", player: "LEAD GUITAR", level: -4, pan: 22, reverb: 23, grows: none},
   melody: {notes: [7, 11], range: [1, 4], leaps: 6, repeats: 70},
   style: {sound: "extreme-metal"},

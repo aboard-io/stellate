@@ -284,15 +284,6 @@ int main() {
         check(on.st.pdcTrack[0] == 1024 && on.total == 1024, "a USER program with an FFT frame reports its latency: " + std::to_string(on.st.pdcTrack[0]) + " (1024)");
         check(c < -60 && d > -20, "it lines up with a dry track at the master (" + std::to_string(c) + " dB; PDC off: " + std::to_string(d) + " dB)");
     }
-    // ---------------------------------------------------------------- a LIMITER: its look-ahead is latency (section 71)
-    {   // (INPUT 0, CEILING 100: the sine never touched, only delayed by LOOK; the PDC meets it)
-        const std::string a = sineTrack("A", 45, ",\"phase\":1,\"inserts\":[{\"type\":\"LIMITER\",\"p\":[0,100,40,50],\"mix\":100}]");
-        const Out on = render(song({ a, B }), 1.5, {});
-        const int look = fxl::limiterLook(50, SR);
-        const double c = cancelDb(on, 1);
-        check(on.st.pdcTrack[0] == look && on.total == look && look > 0, "a LIMITER reports its look-ahead: " + std::to_string(on.st.pdcTrack[0]) + " (" + std::to_string(look) + ")");
-        check(c < -60, "and lines up with a dry track at the master (" + std::to_string(c) + " dB)");
-    }
     // ---------------------------------------------------------------- LOOK COMP: the delay it declares is latency (late)
     {   // (the factory's, ui/micro/look-comp.json: THRESHOLD 0 dB and RATIO 1, the sine never touched, only delayed by LOOK,
         // P4; its program declares it, late: P4 1.5 to 10 ms; the PDC meets it, at two LOOKs)
@@ -314,30 +305,6 @@ int main() {
         auto taken = [](const char* late) { return mc::fromJson(Json::parse(std::string("{\"mc\":1,\"late\":") + late + ",\"code\":[[\"BMOV\",0,0],[\"BMOV\",1,1]]}")).ok; };
         check(refused("{\"k\":4,\"lo\":0,\"hi\":5}") && refused("{\"k\":1,\"lo\":0,\"hi\":51}") && refused("\"5\"") && refused("{\"k\":1.5,\"lo\":0,\"hi\":5}") && refused("-1")
               && taken("5") && taken("{\"k\":3,\"lo\":10,\"hi\":0}"), "a declared latency: a knob of the program's version, 0 to 50 ms, else refused");
-    }
-    // ---------------------------------------------------------------- the native inserts with lines in them report none
-    {   // (BBD, FIR ECHO: the dry passed in place, the line the sound; CONVOLVER, no PRE-DELAY: its first partition direct,
-        // the rest hidden)
-        Song none;
-        auto first = [&](int type, int mode, bool deltaIr) {
-            InsertSlot s;
-            s.type = type; s.mode = mode; s.mix = 100;
-            std::shared_ptr<std::vector<float>> ir;
-            if (deltaIr) { ir = std::make_shared<std::vector<float>>(4800, 0.f); (*ir)[0] = 1; s.mode = CONV_SAMPLE; s.ir = "DELTA"; s.p[0] = 0; s.p[1] = 100; s.p[2] = 0; s.p[3] = 100; s.irData = ir; s.irRate = int(SR); }
-            InsertProc ip;
-            ip.prepare(SR);
-            ip.provisionConv(s);
-            Clock clk;
-            std::vector<float> L(BLOCK, 0.f), R(BLOCK, 0.f);
-            for (int b = 0; b < 40; ++b) ip.process(s, L.data(), R.data(), BLOCK, clk, 1); // (faded in from dry)
-            std::fill(L.begin(), L.end(), 0.f); std::fill(R.begin(), R.end(), 0.f);
-            L[0] = R[0] = 1;
-            ip.process(s, L.data(), R.data(), BLOCK, clk, 1);
-            return std::make_pair(L[0], insertLatency(s, none, SR) + ip.latency());
-        };
-        const auto bbd = first(INS_BBD, 0, false), fir = first(INS_FIRECHO, 0, false), cv = first(INS_CONVOLVER, 0, true);
-        check(bbd.second == 0 && fir.second == 0 && cv.second == 0, "BBD, FIR ECHO and the CONVOLVER report no latency");
-        check(bbd.first > 0.5f && fir.first > 0.5f && cv.first > 0.5f, "and an impulse comes out of each on its own sample (BBD " + std::to_string(bbd.first) + ", FIR ECHO " + std::to_string(fir.first) + ", the CONVOLVER through a unit impulse " + std::to_string(cv.first) + ")");
     }
     // ---------------------------------------------------------------- the rest of the machine (69.5)
     {   // the metronome: its first click the PDC's delay after the beat, with the tracks (both silent here)

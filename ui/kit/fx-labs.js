@@ -39,42 +39,59 @@ function groups(kind, pick) {
 }
 
 // Local axes follow the part. Band, channel and blend have fixed addresses.
+const gain = db => 10**(db/20);
+const knee = x => x / Math.sqrt(1 + x * x), fold = x => { const t = (x + 1) / 4, u = t - Math.floor(t); return u < 0.5 ? 4 * u - 1 : 3 - 4 * u; };
+const WIDE = 4, N = 1024;
+let broken = null;
+function pane() {
+  if (broken) return broken;
+  const y = broken = new Float32Array(N + 1); let r = 0x9E3779B9, from = 0, to = 0, low = 0, high = 0, a = 0, b = 0;
+  const die = () => { r = (Math.imul(r, 1664525) + 1013904223) >>> 0; return (r >>> 8) / (1 << 24); };
+  for (let i = 0; i <= N; ++i) {
+    if (i >= b) {
+      a = b; from = -WIDE + 2 * WIDE * a / N;
+      b = a + 3 + Math.floor(die() * die() * 48); to = -WIDE + 2 * WIDE * b / N;
+      low = high + (die() - 0.5) * 0.5; low = knee(from) * 0.6 + low * 0.4;
+      high = knee(to) + (die() - 0.5) * 0.9;
+    }
+    y[i] = low + (high - low) * (-WIDE + 2 * WIDE * i / N - from) / (to - from);
+  }
+  return y;
+}
+const glass = x => { const y = pane(), p = clamp((x + WIDE) * N / (2 * WIDE), 0, N), i = Math.min(Math.floor(p), N - 1); return y[i] + (y[i + 1] - y[i]) * (p - i); };
+/** a curve as an amount sets it: the gain into it, the bend, and how much noise follows it */
+function made(kind, db) {
+  const far = db / 48, full = Math.min(1, db / 18), all = f => ({ g: gain(db), f, noise: 0 });
+  switch (kind) {
+    case 1: return all(Math.tanh);
+    case 2: return all(x => { x += 0.25; const u = x > 0 ? x : x / 0.55; return x / Math.sqrt(1 + u * u); });
+    case 3: return all(knee);
+    case 4: return all(x => clamp(x, -1, 1));
+    case 5: return all(fold);
+    case 6: return all(x => knee(x) * (x > 0 ? 1 : 1 - full));
+    case 7: return all(x => knee(x) * (x > 0 ? 1 : 1 - 2 * full));
+    case 8: return all(x => { const C = 0.8090169943749475, u = clamp(x / (5 * C), -1, 1) * C, t = u * u; return u * (5 + t * (16 * t - 20)); });
+    case 9: { const q = Math.pow(2, -9 + 8.5 * Math.min(1, far)); return { g: gain(db * 0.4), f: x => Math.floor(clamp(x, -1, 1) / q + 0.5) * q, noise: 0 }; }
+    case 11: { const r = Math.min(1, db / 30); return { g: gain(db * 0.7), f: x => (1 - r) * knee(x) + r * glass(x), noise: 0 }; }
+    case 12: { const r = Math.min(1, db / 30); return { g: gain(db * 0.7), f: x => { let y = knee(x), k = 3, h = 0.5; for (let i = 0; i < 4; ++i, k *= 3, h /= 2) y += r * h * fold(k * x); return y; }, noise: 0 }; }
+  }
+  const soft = x => { x = clamp(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); };
+  return kind === 10 ? { g: gain(db * 0.5), f: soft, noise: far * 1.2 } : all(soft);
+}
+const LEANS = 0.8;
+/** where a lean stands: with Bits never on the edge between two steps @param {number} kind @param {number} db @param {number} lean -1 to 1 */
+function leaning(kind, db, lean) { const b = lean * LEANS; if (kind !== 9) return b; const q = Math.pow(2, -9 + 8.5 * Math.min(1, db / 48)), n = Math.floor(b / q + 0.5) * q; return n + clamp(b - n, -q / 4, q / 4); }
+/** out for in, its rest taken away @param {number} kind @param {number} db @param {number} lean -1 to 1 @param {number} x */
+function driveCurve(kind, db, lean, x) { const c = made(kind, db), b = leaning(kind, db, lean); return c.f(x * c.g + b) - c.f(b); }
+
 const motionAxes=[[],[2,3,5,4,8],[2,3,4],[2,3,4,8],[2,3,5,4],
   [2],[2],[2,3],[2,3],[2,3,4],[2],[2],[2,3,8]];
 const motionStart=id=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
-const original=p=>W.S88.INSERT_TYPES.find(t=>t.name===W.S88.modTypes[Math.round(p[4]*.11)-1]);
-function setting(q,old,p,k) {
-  const base={...q,label:old.label,def:old.def};
-  if(old.list) return {...base,list:old.list,min:0,max:old.list.length-1,movable:false};
-  const type=original(p).name;
-  if(type==='PHASER' && k===8)
-    return {...base,marks:{0:'2',25:'4',50:'6',75:'8',100:'10'},movable:false};
-  const ranges={
-    ENSEMBLE:[[.25,3,'Hz'],[.6,4,'ms'],null,[2000,18000,'Hz']],
-    FLANGER:[[.05,3.05,'Hz'],[.5,3.5,'ms'],[0,90,'%'],[1,7,'ms']],
-    PHASER:[[.05,4.05,'Hz'],[100,1600,'Hz'],[0,70,'%']],
-    SPACE:[null,null,[3000,12000,'Hz']],
-    TREMOLO:[null,[.5,12,'Hz','exp']],
-    'RING MOD':[null,p[5]?[-24,24,'st','choice']:[30,3000,'Hz','exp'],[0,100,'cent']],
-    WIDER:[null,[1,30,'ms'],null,[40,400,'Hz']],
-    'FREQ SHIFT':[p[8]?[-2,2,'×']:[-2047,2047,'Hz','signedHz'],[0,90,'%']],
-    AUTOPAN:[null,null,null,[0,360,'°']],
-    DOUBLER:[[10,45,'ms'],[0,15,'cent'],null,[2500,17500,'Hz']]
-  };
-  const range=ranges[type]?.[k-5];
-  if(!range) return base;
-  const [low,high,unit,scale='linear']=range;
-  return {...base,low,high,unit,scale};
-}
 function field(ctx, k) {
   const { sheet } = ctx;
   let q=sheet.params[k];
   if(sheet.lab.kind==='modulation') {
     const p=ctx.full();
-    if(k>=5 && k<=8) {
-      const old=original(p)?.params[k-5];
-      if(old) return setting(q,old,p,k);
-    }
     if(k>=9 && k<89) {
       const j=(k-9)%10, id=Math.round(p[k-j]*.12);
       if(j===2 || j===3) q={...q,def:motionStart(id)[j-2]};
@@ -102,11 +119,6 @@ function field(ctx, k) {
   }
   if(sheet.lab.kind==='space') {
     const p=ctx.full();
-    if(k>=55 && k<59) {
-      const type=W.S88.verbTypes[Math.round(p[4]*.11)];
-      const label=type && W.S88.INSERT_TYPES.find(x=>x.name===type)?.params[k-55]?.label;
-      if(label) return {...q,label};
-    }
     if(k>=10 && k<49 && (k-10)%5===0) {
       const id=Math.round(p[k-1]*.09);
       if(id===4) return {...q,label:msg('pitch-label'),low:-12,high:12,unit:'st'};
@@ -162,6 +174,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   const front = h('div', { class: 'lab-front' });
   for (const k of [0, 1, 2, 3, 'mix']) {
     const c = control(k);
+    c.setAttribute?.('data-lab-setting',String(k));
     front.append(c); shown.push(c);
   }
   const waves = h('div', { class: 'lab-waves' });
@@ -169,7 +182,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   front.append(waves);
   const pane = h('div', { class: 'lab-pane' }), tabs = h('div', { class: 'lab-tabs' });
   const el = h('div', { class: 'lab' }, front, h('div', { class: 'lab-detail' }, tabs, pane));
-  let selected = 0, page = space?'path':'parts', key = '', local = true, src = 1, dst = 0, via = 0, controls = [];
+  let selected = 0, page = space?'output':'parts', key = '', local = true, src = 1, dst = 0, via = 0, controls = [];
   const change = action => {
     const p = ctx.full();
     action(p);
@@ -180,11 +193,6 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   const startPart=(p,k,value)=>{
     p[k]=value;
     if(!value) return;
-    if(k===4) {
-      const type=W.S88.modTypes[Math.round(value*.11)-1];
-      W.S88.insert({type}).p.forEach((v,i)=>{ p[5+i]=v; });
-      return;
-    }
     const id=Math.round(value*.12);
     [p[k+2],p[k+3]]=motionStart(id);
     p[k+4]=50;
@@ -230,7 +238,6 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   const codeOf = k => {
     if (k === 'mix') return 99;
     if (!sheet.params[k] || sheet.lab.fields[k][3]) return -1;
-    if (mod && k>=5 && k<=8 && field(ctx,k).movable===false) return -1;
     if (k < matrix) return k<64?k:k-64+.25;
     if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
     return taps?-1:matrix+k-(matrix+97);
@@ -295,14 +302,12 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     const p = ctx.full(), seq = order(taps?4:count, Math.round(p[matrix - 1] * last / 100));
     const trackWires = page === 'matrix' && !local ? sheet.params.flatMap((q, k) =>
       sheet.lab.fields[k][3] ? [] : ctx.moves.routes(k).map(([r,i]) => [k,i,r.src,r.via])) : [];
-    const mode=mod && Math.round(p[4]*.11);
-    const units=mode===7?p[5]:(mode===6 || mode===9)?p[8]:0;
-    const now = [page, units, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...clocksOf(ctx.x()), ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
+    const now = [page, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...clocksOf(ctx.x()), ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
     if (key !== now) {
       if(space) {
-        const model=Math.round(p[4]*.11), original=model<10 && p[54]>=50;
+        const model=Math.round(p[4]*.11);
         for(const [k,c] of Array.from(front.children).slice(0,4).entries()) {
-          c.inert=k===2 ? p[7]>=100/12 : original || (k===1 && model===10 && !sequence(8).some(i=>[1,2,7].includes(Math.round(p[9+5*i]*.09))));
+          c.inert=k===2 ? p[7]>=100/12 : (k===1 && model===10 && !sequence(8).some(i=>[1,2,7].includes(Math.round(p[9+5*i]*.09))));
           if(c.style) c.style.opacity=c.inert?'.45':'';
         }
       }
@@ -315,29 +320,26 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       const tab = (label, active, go) => {
         const b = btn(label, go); b.setAttribute('aria-pressed', String(active)); return b;
       };
-      const head=(taps && p[210]>=6.25) || !!mode;
       if(mod) {
         const kinds=sequence(count).map(i=>Math.round(p[9+stride*i]*.12));
         const uses=[[1,2,3,4,5,6,7,11,12],[1,2,3,4,5,6,7,11,12],
           [1,2,4,5,6,7,10,11],[1,2,3,4,5,7]];
-        const primary=head?original(p).params.map((_,i)=>add(5+i)):main.slice(0,4);
+        const primary=main.slice(0,4);
         front.replaceChildren(...primary,main[4],waves);
         for(const [j,c] of primary.entries()) {
-          const synced=(!j && mode<=3 && mode!==1 && p[209]>0) ||
-            (mode===6 && j===1 && p[8]>0);
-          c.inert=synced || (!head && !kinds.some(id=>uses[j].includes(id)));
+          const synced=!j && p[209]>0;
+          c.inert=synced || (!kinds.some(id=>uses[j].includes(id)));
           if(c.style) c.style.opacity=c.inert?'.45':'';
         }
       }
-      if(head && page==='parts') page='path';
-      const parts=head?[]:taps?sequence(16):seq;
+      const parts=taps?sequence(16):seq;
       // Early and Diffuser have their own order ahead of the space.
       if(space) {
         const zone=i=>!p[9+stride*i]?2:p[9+stride*i]<28?0:1;
         seq.sort((a,b)=>zone(a)-zone(b));
       }
       const single=p[9+selected*stride] && !parts.some(i=>i!==selected && p[9+i*stride]);
-      if(count>4 && !head && !single) tabs.append(pick(msg('parts'),parts.map(i=>{
+      if(count>4 && !single) tabs.append(pick(msg('parts'),parts.map(i=>{
         const k=9+stride*i;
         return [i,name(i)+' · '+W.S88FxShapes.markAt(sheet.params[k],p[k])];
       }),selected,ctx.choose));
@@ -364,7 +366,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
         }
         tabs.append(group);
       }
-      if(count>4 && !head) {
+      if(count>4) {
         const next=parts.find(i=>!p[9+stride*i]);
         if(next!=null) {
           const plus=btn('+',()=>{
@@ -390,19 +392,16 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           tabs.append(minus);
         }
       }
-      tabs.append(tab(msg('path'), page === 'path', () => choose('path')));
+      tabs.append(tab(msg('output-label'), page === 'output', () => choose('output')));
       pane.replaceChildren();
       pane.classList.toggle('matrix', page === 'matrix');
-      if (page === 'path') {
-        if(!head || mod) pane.append(add(4));
+      if (page === 'output') {
+        if(!mod) pane.append(add(4));
         if(mod) {
-          if(mode<=3) pane.append(add(209));
+          pane.append(add(209),add(4),add(5),add(6),add(7),add(8));
         } else if(space) {
           const model=Math.round(p[4]*.11);
-          if(model<10) pane.append(add(54));
-          if(model<10 && p[54]>=50) {
-            for(let j=55;j<59;j++) pane.append(add(j));
-          } else {
+           {
             if(model===10) {
               pane.append(add(53));
               if(p[53]>=90 && !host.rack) {
@@ -420,7 +419,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           pane.append(add(7),add(8),add(51));
         } else if(eq) {
           if(p[4]>=50) for(let k=5;k<=8;k++) pane.append(add(k));
-        } else if(taps && !head) {
+        } else if(taps) {
           const active=parts.filter(i=>p[9+i*5]);
           const pattern=(label,fn)=>btn(msg(label),()=>change(v=>fn(v,active)));
           pane.append(pattern('mirror',(v,ids)=>{
@@ -461,8 +460,6 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
             }
             pane.append(arrows);
           }
-        } else if (head) {
-          // A factory head has its own colour and timing.
         } else if (p[4] >= (count < 4 ? 75 : 38)) {
           pane.append(add(5));
           if ((count === 4 && p[4] >= 63) || count===3) pane.append(add(7));
@@ -474,10 +471,6 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
         }
         for (let k=matrix+96;k<p.length;++k) {
           if(mod && k===209) continue;
-          if(taps && k>=211 && !p[210]) continue;
-          if(taps && (k===212 || k===213) && (p[210]>38 || (k===213 && !p[212]))) continue;
-          if(taps && k===214 && Math.round(p[210]*.08)!==7) continue;
-          if(taps && k===209 && p[210]) continue;
           pane.append(add(k));
         }
         pane.append(h('span', null, msg('cost', { n: W.S88.labCost(ctx.x().type, p) })));
@@ -499,7 +492,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
         } else if(count>4 && p[k]) {
           const adaptive=eq && p[k]>=89;
           for(const j of adaptive?[2,3,4]:sequence(stride-1).map(i=>i+1)) pane.append(add(k+j));
-          if(taps) pane.append(add(209));
+          if(taps) pane.append(add(209),add(4),add(5),add(6),add(7),add(8));
         } else if (p[k]) {
           if (p[4] >= (count < 4 ? 75 : 38)) pane.append(add(k + 1));
           const part = Math.round(p[k]*.28);
@@ -515,8 +508,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           const part=i>=9 && i<(space?9+count*stride:sources);
           const letter=part?String.fromCharCode(65+Math.floor((i-9)/stride))+' · ':'';
           if(mod && i<sources) {
-            if(head && (part || i<4)) return [];
-            if(!head && i>=5 && i<9) return [];
+            if(i>=4 && i<9) return [];
             if(part) {
               const j=(i-9)%stride, kind=Math.round(p[i-j]*.12);
               if(!kind || !(j===9 || (j===6 && p[i-j+1]) || motionAxes[kind].includes(j))) return [];
@@ -626,6 +618,11 @@ function library(ctx, status) {
     try { const value = decode(type, text); ctx.recall(value.p, value); }
     catch { status(msg('failed')); }
   };
+  const factory = (W.S88L?.presets?.inserts || [])
+    .filter(q => q.insert?.type === type && q.insert.p.length === ctx.x().p.length)
+    .map(({name, insert}) => ({
+      label: name, go: () => ctx.recall(insert.p.slice(), insert)
+    }));
   const current = () => encode({ type, ir:ctx.x().ir, labClock:ctx.x().labClock, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
   return [{ label: msg('save'), go: () => naming(current()) },
     { label: msg('export'), go() {
@@ -639,7 +636,7 @@ function library(ctx, status) {
       file.click();
     } }, ...entries.flatMap(e => [{ label: e.name, go: () => load(e.value) },
       { label: msg('rename') + ' · ' + e.name, go: () => naming(e.value, e) },
-      { label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }]), '-'];
+      { label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }]), '-', ...factory];
 }
 
 // Live spectra and pairs of peak readings come from the insert taps.
@@ -776,8 +773,6 @@ function shape(face) {
     { k:0, role:'x', drag:(dx,dy,v)=>clamp(v-dx*100/(w*.39)) },
     { k:2, role:'y', drag:(dx,dy,v)=>clamp(v-dy*100/h) }
   ];
-  if(mod) for(const k of [5,6,7]) handles.push({k,role:'old',
-    drag:(dx,dy,v)=>clamp(v+dx*100/w)});
   if(eq) for(let i=0;i<count;i++) for(const sign of [-1,1]) {
     handles.push({k:13+i*stride,part:i,role:sign<0?'low':'high',
       label:String.fromCharCode(65+i)+' · '+face.sheet.params[13+i*stride].label+(sign<0?' ←':' →'),
@@ -812,17 +807,17 @@ function shape(face) {
     const kind = k => Math.round(p[k] * (filter ? .57 : .28));
     left=a; top=b;
     if(mod) {
-      const i=face.selected?.()??0, k=11+stride*i, head=Math.round(p[4]*.11);
-      const id=head?0:Math.round(p[k-2]*.12), x=p[k]/100, y=p[k+1]/100;
+      const i=face.selected?.()??0, k=11+stride*i;
+      const id=Math.round(p[k-2]*.12), x=p[k]/100, y=p[k+1]/100;
       const tau=2*Math.PI, phase=live && measured ? measured[4] : 0;
       const depth=p[1]/100, spread=p[2]/100, offset=p[3]/100;
       const n=1+Math.round(p[k+3]*.03);
       const dot=(x,y,r,alpha=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+
         '" fill="var(--f)" opacity="'+alpha+'"/>';
       const baseline=(l,r)=>label(a,height-7,l)+label(X(.92),height-7,r);
-      const name=head?4:k-2;
-      text=(head?'':String.fromCharCode(65+i)+' · ')+W.S88FxShapes.markAt(face.sheet.params[name],p[name]);
-      if([4,8,10].includes(head) || [3,6,7,11].includes(id) || (!head && id!==1 && p[k+5]===100)) text+=' · '+msg('fold');
+      const name=k-2;
+      text=(String.fromCharCode(65+i)+' · ')+W.S88FxShapes.markAt(face.sheet.params[name],p[name]);
+      if([3,6,7,11].includes(id) || (id!==1 && p[k+5]===100)) text+=' · '+msg('fold');
       if(test?.width) for(const [j,v] of test.width.entries())
         html+=line('M'+X(j/10+.05)+' '+Y(0)+'v'+(-v*h*.3));
       if(id) at['x'+k]=[X(x),Y(y)];
@@ -903,29 +898,13 @@ function shape(face) {
           if(id===5 || id===6 || id===11) at['x'+k]=[X(x),Y(.5)];
           html+=baseline('0','360°');
         }
-      } else if(head) {
-        const axis=5+original(p).params.findIndex((q,j)=>!q.list &&
-          !(j===0 && (head===2 || head===3) && p[209]) &&
-          !(j===1 && head===6 && p[8]));
-        const pos=X(p[axis]/100);
-        text+=' · '+original(p).params[axis-5].label;
-        html+=line('M'+pos+' '+Y(0)+'V'+Y(1),'fs-out');
-        at['old'+axis]=[pos,Y(.5)];
-        if(live) for(const side of [0,1]) {
-          html+=line(trail.map((levels,j)=>{
-            const u=X(1-(trail.length-1-j)/17);
-            return (j?'L':'M')+u+' '+Y(clamp(100+levels[side]*100/60)/100);
-          }).join(' '),side?'fs-out':'fs-in');
-        }
-        if(test?.pan) html+=line(test.pan.map((v,j)=>(j?'L':'M')+X((j+.5)/10)+' '+Y(.5+.5*v)).join(' '),'fs-out');
       }
     } else if(space) {
       const model=Math.round(p[4]*.11), sync=Math.round(p[7]*.06);
       const {beats,walls}=face.sheet.lab.geometry;
       const wait=sync?Math.min(1,beats[sync]*60/(face.bpm?.()||120)):p[2]*.002;
-      const tuned=p[54]<50 || model>=10;
       decay=Math.max(model===8?.3:0,.1*200**(p[0]*.01));
-      seconds=Math.max(1,Math.ceil(wait+(tuned?decay*Math.max(1.5,p[5]/50,p[6]/50):0)),test?.secs||0);
+      seconds=Math.max(1,Math.ceil(wait+decay*Math.max(1.5,p[5]/50,p[6]/50)),test?.secs||0);
       const atTime=t=>X(Math.min(1,t/seconds));
       text=W.S88FxShapes.markAt(face.sheet.params[4],p[4]);
       if(!sync) at.x2=[atTime(wait),Y(.95)];
@@ -937,7 +916,7 @@ function shape(face) {
       }
       if(test?.all?.length) for(const [j,band] of [test.low||test.all,test.top].entries())
         html+=line(band.map((db,i)=>(i?'L':'M')+atTime(i*test.secs/band.length).toFixed(1)+' '+Y(1+db/72).toFixed(1)).join(' '),j?'fs-in':'fs-out thin');
-      if(tuned && (model<=4 || model===7 || model===8 || model===11)) {
+      if((model<=4 || model===7 || model===8 || model===11)) {
         for(const k of model===11?[5]:[5,6]) {
           const ratio=model===8 ? k===5?Math.max(.25,p[k]/50):Math.max(.05,Math.min(1,p[k]/50)) : p[k]/50;
           const x=atTime(wait+decay*ratio), end=Y(1/6), y=k===5?end+18:end-28;
@@ -950,9 +929,8 @@ function shape(face) {
       html+=label(17,Y(1)+5,'0 dB')+label(17,Y(1/6)+4,'−60')+label(X(.94),height-7,seconds+' s');
     } else if(eq || taps) {
       const selected=face.selected?.()||0, letter=i=>String.fromCharCode(65+i);
-      const enabled=taps && p[210]>=6.25?[]:sequence(count).filter(i=>p[9+i*stride]>=(eq?4:25));
+      const enabled=sequence(count).filter(i=>p[9+i*stride]>=(eq?4:25));
       const bar=face.bar?.()||4;
-      if(taps && p[210]>=6.25) text=W.S88FxShapes.markAt(face.sheet.params[210],p[210]);
       travel=taps?Math.max(bar,...enabled.map(i=>p[11+i*stride]*.04*multiplier(p)))/4:1;
       if(eq) {
         if(live && spectrum) for(const bins of spectrum)
@@ -1067,7 +1045,7 @@ function shape(face) {
       text = String.fromCharCode(65+i) + ' · ' + W.S88FxShapes.markAt(face.sheet.params[k],p[k]);
       const lean = Math.min(1,Math.max(-1,p[k+3]/50-1+.45*bite*Math.abs(bite)*p[k+4]/100));
       html += line('M'+a+' '+Y(0)+'L'+X(1)+' '+b);
-      const fn = u => .5 + .5 * W.S88Furnace.curve(curve,db,lean,2*u-1);
+      const fn = u => .5 + .5 * driveCurve(curve,db,lean,2*u-1);
       if (test?.y) html+=line(test.y.map((y,i)=>(i?'L':'M')+X(i/(test.y.length-1))+' '+Y(clamp(50+50*y)/100)).join(' '),'fs-out');
       else if (curve>=0 && curve<13) html += graph(fn);
       if (live) for (const [j,[input,output]] of trail.entries()) {

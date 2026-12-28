@@ -23,7 +23,7 @@ let genre = {
   },
   bass: {level: 2, reverb: 1},
   chords: {
-    pan: -24, chorus: 15, reverb: 25, effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    pan: -24, chorus: 15, reverb: 25, effect: none, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     player: "SOPRANO", sings: "OPERA SOPRANO", level: 0, dark: 0, pan: -1, reverb: 39,

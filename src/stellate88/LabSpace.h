@@ -41,7 +41,7 @@ template<class Layout> struct Space {
     double sr=48000, wait=0, size=0, width=1, level=1, hp=0, lp=1, phase=0;
     double gate=0, hold=0, capture=0, cursor=0;
     int model=0, tail=0, at=0, n=0;
-    bool original=false, frozen=false, asleep=false;
+    bool frozen=false, asleep=false;
     int silence=0;
     Stereo bottom, top, early[256];
     float settings[4]{}, l[256],r[256],a[256],b[256];
@@ -127,7 +127,7 @@ template<class Layout> struct Space {
         recording.reset();
         if(requested==5) {f->reverse=std::make_unique<Reverse>(); f->reverse->prepare(sr);}
         if(requested==6) {f->spring=std::make_unique<Spring>(); f->spring->prepare(sr);}
-        if(requested==8 || requested==9) {f->fx=fxl::make(requested==8?INS_HALL16:INS_TANK); f->fx->prepare(sr);}
+        if(requested==8 || requested==9) {f->fx=fxl::space(requested==8); f->fx->prepare(sr);}
         if(requested==11) for(auto& h:f->lines) h.prepare(sr*.14);
         if(requested==10) {
             f->mode=impulse=pick(s.p[53],5);
@@ -176,7 +176,6 @@ template<class Layout> struct Space {
     void set(const double* v,double bpm) {
         model=pick(v[4],11);
         receive(special(v[4]),pick(v[53],5));
-        original=model<10 && v[54]>=50;
         const double seconds=scale(v[0],.1,20), low=std::max(.04,seconds*v[5]*.02), high=std::max(.04,seconds*v[6]*.02);
         const int sync=pick(v[7],6);
         wait=sr*(sync?std::min(1.,Layout::beats[sync]*60/bpm):v[2]*.002);
@@ -215,16 +214,12 @@ template<class Layout> struct Space {
                 gains[k]=.5*s88m::pow(.001,lengths[k]/(low*sr));
             }
         }
-        if(original) {
-            for(int i=0;i<4;i++) p[i]=float(v[55+i]);
-            if(model==6) p[0]=float(pick(p[0],2));
-        }
         float q[]={p[0]/100,p[1]/100,p[2]/100,p[3]/100};
         if(model==7) {q[0]=(60+.4f*p[0])/100; q[1]=0; q[2]=p[3]/100; q[3]=.8f;}
         if(model<=4 || model==7) {
             constexpr int kind[]={FX_ROOM,FX_PLATE,FX_HALL,FX_GATED,FX_SHIMMER,0,0,FX_HALL};
             room.set(kind[model],q);
-            if(!original) room.tune((model==0?.32:model==1?.48:.7)+size*(model==0?.57:1.),norm(v[49]),norm(v[50]),low,high);
+            room.tune((model==0?.32:model==1?.48:.7)+size*(model==0?.57:1.),norm(v[49]),norm(v[50]),low,high);
         }
         if(current && current->id==model) {
             if(model==5) current->reverse->set(q);
@@ -271,7 +266,7 @@ template<class Layout> struct Space {
             if(model<=4 || model==7) {
                 // Match the send network's rest and phase on a late
                 // entrance. A waiting lab pre-delay must keep running.
-                bool idle=original;
+                bool idle=true;
                 for(int i=0;idle && i<n;i++) idle=std::max(std::abs(a[i]),std::abs(b[i]))<1e-7f;
                 if(asleep && idle) {std::fill_n(l,n,0); std::fill_n(r,n,0);}
                 else {
@@ -306,7 +301,7 @@ template<class Layout> struct Space {
             } else current->fx->process(settings,a,b,l,r,n,ctx);
         }
         Stereo y{l[at],r[at]};
-        if(!original) {
+        {
             bottom=blend(bottom,y,hp).flush();
             y=top=blend(top,y-bottom,lp).flush();
         }

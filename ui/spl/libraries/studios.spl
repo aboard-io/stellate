@@ -152,7 +152,7 @@ def editorstudios()
           knob: "TOP", values: [15, 90], labels: ["Dull", "Bright"],
           hint: "This tape passes through three copies. Listen for the edges of drum hits getting softer."}
     ]},
-    {id: "echo", title: "Echo room", icon: "fx:HALL", about: "Put a sound in a room, or on a sheet of metal.",
+    {id: "echo", title: "Echo room", icon: "fx:VERBLAB", about: "Put a sound in a room, or on a sheet of metal.",
       play: "Play a short sound, then stop.",
       tools: [
         {name: "ECHO CHAMBER", units: {tone: "Hz", far: "%"},

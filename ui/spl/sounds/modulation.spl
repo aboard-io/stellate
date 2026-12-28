@@ -5,10 +5,11 @@ let section = {
   about: "A slow hand moves the sound: louder and softer, nearer and further, in and out of tune.",
   pages: {
     flanger: {
-      title: "Flanger", sound: "effect:FLANGER", input: "noise",
-      say: "The sound and a copy of it a few thousandths of a second late, added together. Where they disagree there is a hole, and the holes slide as the delay moves. Try it on noise, where nothing hides them.",
-      dials: {rate: "Speed", depth: "Depth", feedback: "Feedback", manual: "Delay", mix: "Mix"},
-      draw: [["sway", "rate", "depth"], ["comb", "manual", "feedback"]],
+      title: "Flanger", sound: "effect:MODLAB", input: "noise",
+      set: {kind1: 25, plane1: 0, reach: 14, mix: 36},
+      say: "A moving copy cancels a row of frequencies. Keep the travel short to hear the teeth move without bending the note far.",
+      dials: {speed: "Speed", reach: "Depth", returnpc1: "Feedback", waitms1: "Delay", mix: "Mix"},
+      draw: [["sway", "speed", "reach"], ["comb", "waitms1", "returnpc1"]],
     },
   },
 }

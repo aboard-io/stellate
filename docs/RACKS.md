@@ -429,11 +429,11 @@ Every effect of the machine can stand in a rack as a module. One adapter makes t
 an effect says of itself, its name, settings, ranges and words, and gives a module. Nothing about an effect is written twice, so
 a new one is a module as soon as it is an effect.
 
-    let hall = effect(r, "HALL", "HALL")
-    turned(hall, "size", 80)
-    cords([[v.out1, hall.in_l], [lfo.out, cv(hall, "damping")], [hall.out_l, y.in1], [hall.out_r, y.in2]])
+    let gate = effect(r, "GATE", "NOISE GATE")
+    turned(gate, "threshold", 80)
+    cords([[v.out1, gate.in_l], [lfo.out, cv(gate, "range")], [gate.out_l, y.in1], [gate.out_r, y.in2]])
 
-The command is `rack.module effect="HALL"`. In the page they are in **Modules**, under **Effects**, by kind.
+The command is `rack.module effect="NOISE GATE"`. In the page they are in **Modules**, under **Effects**, by kind.
 
 A module with no name has the effect's. It has the sound in and out, left and right. IN R is the same as IN L until a cord is in it. Each setting has a knob. It
 has a jack too where a voltage makes sense: anything along a line, and a switch of two places, the first eight of them. A
@@ -448,17 +448,17 @@ turns the one it meant.
 ### How each class runs
 
 A rack is microcode, run a sample at a time, one copy for each note. Most effects cannot run that way: they have delay lines,
-or are C++. So an effect is a unit of the patch beside the rack, as the engine's models are (`fx:HALL`, `fx:program`, in
+or are C++. So an effect is a unit of the patch beside the rack, as the engine's models are (`fx:NOISE GATE`, `fx:program`, in
 `src/stellate88/UnitFx.cpp`), and it runs once for the track.
 
-| Class | How many | Runs as |
-| --- | --- | --- |
-| The machine's inserts | 61 | the insert's own C++, called with 16 samples at a time |
-| Microcode effects of the factory | 23 | their program, on the microcode machine, 16 samples at a time |
-| The song's own, made with MUSIC EFFECT | any | the same, with the program copied into the module |
+| Class | Runs as |
+| --- | --- |
+| The machine's inserts | the insert's own C++, called with 16 samples at a time |
+| Microcode effects of the factory | their program, on the microcode machine, 16 samples at a time |
+| The song's own, made with MUSIC EFFECT | the same, with the program copied into the module |
 
 EXT HW is not a module: it is a cable to a box outside and does nothing yet. An effect of the song's own that uses a recording
-is refused, and CONVOLVER offers its built-in rooms and not a recording, since a rack cannot reach the song's sounds.
+is refused because a rack cannot reach the song's recordings.
 
 ### Late by how much
 
@@ -500,19 +500,12 @@ memory is cleared while it plays: a long one takes about 0.1 ms. A new note does
 An effect's price is the one an insert has (`S88.INS_COST`), measured. One of 30 cycles takes about 10 ns a sample. An effect
 of more than 210 cycles is heavy, and a track runs four of those, in all its racks together, as operators and as inserts. The fifth is refused in
 words, by the page, the command and SPL alike. The engine refuses a patch with five, and of several racks the ones past the
-four are silent, or as an insert let the sound through. The price is that of the mode chosen, and of the most a setting is
-ever given by its knob, a corner of a cube or a cord: MULTIMODE is heavy in some modes, and in others only with DRIVE.
+four are silent, or as an insert let the sound through. The native block list and prices are in
+`S88Micro.NATIVES`. Of the seven labs, a native block can run Verblab
+or Fuzzlab. Both count as heavy. A program written in SPL pays for
+the instructions it runs.
 
-| Heavy (32) | Cycles |
-| --- | --- |
-| EIGHT STRINGS, MAGNETIC TAPE, ONE CELL, THICK BASS | 1020 to 1150 |
-| CHAOS VOCODER, BAND SHUFFLE, DIODE CLIP | 750 to 890 |
-| FLOAT DELAY, AMP, CONVOLVER, SPRING, PITCH FIX | 410 to 610 |
-| FUZZ, HALL 16, SHIMMER, THREE COMBS, DIFFUSER, REVERSE, VOCODER | 300 to 370 |
-| OTA FILTER, SHOEBOX, GRANULAR, DIODE WDF, EXCITER, PITCH RING, ROOM, DRIVE, ROTARY, LIMITER, WEATHER, ZDF LADDER | 220 to 290 |
-
-The other 54 are light. On a busy machine the four heaviest took 0.7 to 1 microsecond a sample each, so four together take under a
-fifth of one core. A rack also has eight cords each way to its effects and models, which is four effects in stereo
+A rack also has eight cords each way to its effects and models, which is four effects in stereo
 side by side; effects joined to each other do not use them.
 
 Nothing is allocated while it plays: an effect's memory is taken when the patch is read, off the audio thread, and turning a

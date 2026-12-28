@@ -25,7 +25,7 @@ let genre = {
   bass: {level: 2, reverb: 0, effect: {type: "fuzz", amount: 60, mix: 70}},
   chords: {
     sound: "Fuzz guitar, sampled", amp: "fuzz", level: 4, pan: -21, reverb: 24,
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {sound: "Fuzz guitar, sampled", player: "LEAD GUITAR", level: -3, pan: 3, reverb: 28, grows: none},
   melody: {

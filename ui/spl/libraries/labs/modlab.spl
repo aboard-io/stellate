@@ -1,6 +1,5 @@
 # @lab 7 modulation 25 260
 # A serial path. One bounded stereo reader per letter. A moving reference,
-# simultaneous rotors and the original insert kernels need native histories.
 # Zero reported latency. Cost includes the most voices or poles in each part.
 use "frame" as F
 export def layout()
@@ -8,10 +7,11 @@ export def layout()
                ["REACH","Depth",30,"linear",0,100,"%"],
                ["SPREAD","Width",65,"linear",0,100,"%"],
                ["OFFSET","Phase",50,"linear",0,360,"°"],
-               ["ORIGIN","Path",0,["Parts","Ensemble","Flange","Phase","Rotor","Space","Tremolo","Ring","Width","Shift","Pan","Double"]]]
-  for i in 1..5
-    push(front,[f"OLD{i}",f"Setting {i}",50,"linear",0,100,"%"])
-  end
+               ["HIGHCUT","High cut",100,"exp",200,20000,"Hz"],
+               ["LOWCUT","Low cut",0,"exp",20,1000,"Hz"],
+               ["LEFT","Left",50,"linear",-12,12,"dB"],
+               ["RIGHT","Right",50,"linear",-12,12,"dB"],
+               ["STEREO","Stereo",50,"linear",0,200,"%"]]
   let kinds = ["Off","Chorus","Double","Flange","Phase","Tremolo","Pan","Rotor","Ring","Shift","Width","Orbit","Filter"]
   let parts = []
   for i in 1..9
@@ -44,8 +44,8 @@ export def layout()
                               BLENDPC1:55,KIND2:100,WAITMS2:82,BLENDPC2:70},49],
               ["Walking bells",{KIND1:67,WAITMS1:58.3166,TRAVEL1:18,BAND1:50,EDGEHZ1:64,
                                 KIND2:50,BAND2:50,EDGEHZ2:64,SPEED:47,REACH:51,SPREAD:78},36],
-              ["Falling glass",{OUTPUT:62,KIND1:75,WAITMS1:41,KIND2:33,
-                                WAITMS2:63,RETURNPC2:63,BLENDPC2:65},60],
+              ["Falling glass",{KIND1:75,WAITMS1:46,BAND1:50,EDGEHZ1:57,
+                                RETURNPC1:54,SPREAD:26},32],
               ["Turning light",{KIND1:58,BAND1:50,EDGEHZ1:54,REACH:31,WAITMS1:36,TRAVEL1:15,
                                 BLENDPC1:70,KIND2:42,BAND2:50,EDGEHZ2:54,SPREAD:84,BLENDPC2:54},57],
               ["Wide arc",{KIND1:92,REACH:71,SPREAD:90},78],

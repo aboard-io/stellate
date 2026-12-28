@@ -26,7 +26,7 @@ let genre = {
   },
   chords: {
     sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 2, pan: -23,
-    chorus: 15, reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
+    chorus: 15, reverb: 32, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "METAL TENOR", pan: 21, echo: 15,

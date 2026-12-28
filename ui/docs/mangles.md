@@ -275,7 +275,7 @@ track.level track=1 value=0
 track.select track=2
 mangle.add type="ARP"
 mangle.param slot=0 setting="oct" value=2
-mangle.add type="ECHO"
+mangle.add type="DELAYLAB"
 mangle.param slot=1 setting="time" value=3
 mangle.param slot=1 setting="repeats" value=3
 mangle.param slot=1 setting="pitch" value=12

@@ -1,5 +1,5 @@
 # @title Plucked string
-# @factory 4
+# @factory 3
 # @icon oPLUCK
 # @about Raise Decay to hear the two strings ring together. Turn on Follow and move Test note.
 effect "PLUCKED STRING"

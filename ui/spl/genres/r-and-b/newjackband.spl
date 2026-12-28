@@ -29,7 +29,7 @@ let genre = {
     sound: "Tonewheel organ, model", player: "ORGAN", level: 0, reverb: 15, grows: none,
   },
   lead: {
-    level: 0, pan: 0, reverb: 21, grows: {type: "HALL 16", low: 5, high: 14},
+    level: 0, pan: 0, reverb: 21, grows: {type: "VERBLAB", part: "hall-16", low: 5, high: 14},
   },
   bassline: {style: "slap funk"},
   comping: {style: "gospel"},

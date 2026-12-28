@@ -224,7 +224,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | VMIX | 1, or 2 in stereo | adds the bands back, each with its own pan in stereo |
 | VLANE | 2 in all | takes one band |
 
-**Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. Any insert will do except OFF, USER and MULTIMODE.
+**Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. The available blocks and their prices are in `S88Micro.NATIVES`.
 
 ### The DESIGN commands
 
@@ -431,7 +431,7 @@ A sound that goes through an IFFT comes out one frame late. The engine counts th
 
 CONV's impulse is a sample of the library by name, or one of the machine's own: `@HOLLOW ROOM`, `@SHEET`, `@COIL`, `@BOX 1X12` and `@BOX 4X12`. A program can use 50 ms of it.
 
-The CONVOLVER is an insert for longer impulses, up to 8 seconds, also with no delay. Its settings are PRE-DELAY, DECAY, LOW CUT and HIGH CUT. It costs 172 cycles for an impulse of 1024 points or fewer, and 430 and 75 a second for a longer one.
+For a longer impulse, use Verblab on the track.
 
 The code is `src/stellate88/MicroFrame.cpp` and `ui/os/core/micro-frame.js`.
 

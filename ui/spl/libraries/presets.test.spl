@@ -29,7 +29,7 @@ test "a kit is eight pads, and its two hats choke each other"
 end
 
 test "effects, chains and note effects start from something plain"
-  expect fx({name: "ROOM", fx: {ret: 20}}).fx has {type: "HALL", ret: 20}
+  expect fx({name: "ROOM", fx: {ret: 20}}).fx has {type: "VERBLAB", ret: 20}
   expect insert({name: "I"}).insert has {type: "OFF", steps: 65535, mix: 100}
   expect chain({name: "C"}) has {bpm: 120, len: 64}
   expect mangles({name: "M", mangles: [{type: "ARP"}, {type: "ECHO", on: 0}]}).mangles is [{type: "ARP",

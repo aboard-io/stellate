@@ -244,6 +244,7 @@ def reverb905(r, name)
   set(mix, "x", 0.5)
   wire(i, mix, 0)
   wire(prev, mix, 1)
-  insert.add track=here.track type="SPRING"
+  insert.add track=here.track type="VERBLAB"
+  insert.param track=here.track slot=0 setting=4 value=55
   return {input: jack(i, 0), out: jack(mix, 0)}
 end

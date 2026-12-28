@@ -17,7 +17,7 @@ const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (
 const PK = JSON.parse(readFileSync(join(ui, 'os', 'packages.json'), 'utf8')).packages.filter(p => !p.bootstrap && !p.lazy);
 const files = n => PK.filter(p => p.name === n).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
 const WORDS = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => 'lib/l10n/' + f).concat('music-labels.js');
-export const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'bridge.js', 'os/host/host.js'], ['music', 'doc', 'composer', 'library', 'core'].flatMap(files));
+export const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'song-automation.js', 'bridge.js', 'os/host/host.js'], ['music', 'doc', 'composer', 'library', 'core'].flatMap(files));
 export const APP = files('app');
 
 // an engine that answers every call (the commands' edits go to it as they would to the real one)
@@ -102,18 +102,18 @@ check(A.routesTo(dest).length === 1 && ctx.S88State.U.page === 'mod', 'MODULATE:
 // ---- MIX and the desk by name: an insert added, its type and a setting by place, a bus and a track sent to it,
 // a send, a level; a flat mix asks first (headless: no answer, nothing done)
 const mixes = C.all().filter(c => /^(mix|insert|bus|pad|track\.(level|pan|send|role|out|eq|width|phase))/.test(c.id)); check(mixes.length >= 50, 'MIX\'s and the desk\'s commands, in the core: ' + mixes.length);
-const tm = 1, ia = { t: tm, slot: 0 }; C.act('insert.add', { t: tm, type: 'DRIVE' });
+const tm = 1, ia = { t: tm, slot: 0 }; C.act('insert.add', { t: tm, type: 'FUZZLAB' });
 check(A.inserts(M.song.tracks[tm]).length >= 1 && C.describe('insert.type', ia).text === A.inserts(M.song.tracks[tm])[0].type, 'an insert added, and its type described (' + C.describe('insert.type', ia).text + ')');
-const it = C.describe('insert.type', ia); C.act('insert.type', ia, it.opts.indexOf('COMPRESSOR'));
-check(it.kind === 'choice' && A.inserts(M.song.tracks[tm])[0].type === 'COMPRESSOR', 'INSERT TYPE: a choice, set by its place');
+const it = C.describe('insert.type', ia); C.act('insert.type', ia, it.opts.indexOf('LIMITLAB'));
+check(it.kind === 'choice' && A.inserts(M.song.tracks[tm])[0].type === 'LIMITLAB', 'INSERT TYPE: a choice, set by its place');
 const ip = C.describe('insert.param', Object.assign({ k: 0 }, ia)); C.act('insert.param', Object.assign({ k: 0 }, ia), 33);
 check(ip.kind === 'number' && A.inserts(M.song.tracks[tm])[0].p[0] === 33, 'an insert setting: a number, set');
-check(C.describe('insert.key', ia).kind === 'choice' && C.describe('insert.key', ia).opts[0] === 'ITSELF', 'a COMPRESSOR\'s KEY: ITSELF first');
+check(C.describe('insert.key', ia).kind === 'choice' && C.describe('insert.key', ia).opts[0] === 'ITSELF', 'Limitlab\'s KEY: ITSELF first');
 Doc.dispatch([{ op: 'set', path: ['buses'], value: [] }]); C.act('bus.add'); const out = C.describe('track.out', { t: tm });
 check(out.kind === 'choice' && out.opts.length === 3 && out.opts[0] === 'MASTER' && out.opts[2] === 'A NEW BUS', 'OUTPUT: the master, the bus and a new one (' + out.opts.join(', ') + ')');
 C.act('track.out', { t: tm }, 1); check(M.song.tracks[tm].out === 1, 'a track sent to the bus');
-C.act('bus.add', { type: 'ECHO' }); const sent = C.describe('track.send', { t: tm, k: 1 }); C.act('track.send', { t: tm, k: 1 }, 40);
-check(M.song.buses[1].inserts[0].type === 'ECHO' && sent.kind === 'number' && M.song.tracks[tm].sends[1] === 40, 'a bus with an ECHO on it, and a send to it: a number, set');
+C.act('bus.add', { type: 'DELAYLAB' }); const sent = C.describe('track.send', { t: tm, k: 1 }); C.act('track.send', { t: tm, k: 1 }, 40);
+check(M.song.buses[1].inserts[0].type === 'DELAYLAB' && sent.kind === 'number' && M.song.tracks[tm].sends[1] === 40, 'a bus with Delaylab on it, and a send to it: a number, set');
 const dv = C.describe('insert.param', { g: 1, slot: 0, k: 0 }); C.act('insert.param', { g: 1, slot: 0, k: 0 }, 2); check(M.song.buses[1].inserts[0].p[0] === 2, 'a setting of a bus\'s effect, by its place (' + dv.kind + ')');
 C.act('track.level', { t: tm }, 64); check(M.song.tracks[tm].level === 64 && C.describe('track.level', { t: tm }).kind === 'number', 'LEVEL: a number, set');
 C.act('mix.flat'); check(M.song.tracks.every(tr => tr.level === 80), 'FLAT MIX does not ask: undo puts the mix back');

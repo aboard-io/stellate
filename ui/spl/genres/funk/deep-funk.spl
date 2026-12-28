@@ -29,7 +29,7 @@ let genre = {
   lead: {
     sound: {"Tenor sax, model": 3, "Trumpet, model": 2, "Growl tenor sax, model": 2},
     player: "HORN RIFF", sings: none, level: 0, pan: 0, reverb: 16,
-    effect: {type: "warm", amount: 50, mix: 60}, grows: {type: "HALL 16", low: 5, high: 14},
+    effect: {type: "warm", amount: 50, mix: 60}, grows: {type: "VERBLAB", part: "hall-16", low: 5, high: 14},
   },
   comping: {style: "soul"},
   melody: {style: "horn riff", rests: 34, repeats: 66, phrases: "aaab"},

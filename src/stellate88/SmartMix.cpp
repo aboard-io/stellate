@@ -36,41 +36,7 @@ PackLevel packLevel(int type, const float* p) {
         break;
     }
     case INS_VOCODER: r.wet = db(0); r.correlated = false; break;
-    case INS_SPRING: r.wet = db(-3 + 6 * (u(1) - 0.5)); r.correlated = false; break;
-    case INS_ROTARY: r.wet = db(0.5); r.correlated = false; break;
-    case INS_WAH: r.wet = db(-4); break;
-    case INS_TREMOLO: {
-        const double d = u(2);
-        r.wet = pk(0, 3) == 2 ? 1 : (1 - d / 2) * (1 - d / 2) + d * d / 8 * 1.25; // (the mean of the gain's square: an optical cell's squared sine)
-        break;
-    }
-    case INS_EXCITER: r.wet = db(0.4 * u(2) * (1 + u(1))); break;
-    case INS_FORMANT: r.wet = db(-7.5); break;
-    case INS_DEESSER: r.wet = pk(3, 2) ? db(-30) : 1; r.correlated = !pk(3, 2); break;
-    case INS_RINGMOD: r.wet = 0.5 + 0.45 * u(3); r.correlated = false; break;
-    case INS_SPACE: r.wet = db(0.7 * u(1)); break;
-    case INS_TAPE: r.wet = 1; break;
     case INS_RESONATOR: r.wet = db(8); r.correlated = false; break; // (a part in tune with it rings: more than noise would)
-    case INS_VINYL: r.wet = 1; break;
-    case INS_LOFI: { static const double M[3] = { 2, 0.5, -2 }; r.wet = db(M[pk(0, 3)]); r.correlated = false; break; }
-    // the doomed workstation's (section 37.1): the dry is in them, the repeats add their power (each repeat's gain
-    // squared, a side's share), the rest what they do to a held part
-    case INS_PINGPONG2: {
-        const double d = 0.55 + 0.4 * u(2), side = (1 + (1 - u(3)) * (1 - u(3))) / 2;
-        double e = 0;
-        if (pk(0, 3) == 0) for (int k = 0; k < 16; ++k) e += s88m::pow(d, k);
-        else for (int k = 0; k < 12; ++k) e += s88m::pow(d, 2 * (k + 1));
-        r.wet = 1 + e * side * (pk(0, 3) == 2 ? 0.85 : 1);
-        break;
-    }
-    case INS_MAILECHO: {
-        const double fb = 0.3 + 0.6 * u(1);
-        double e = 0;
-        for (int g = 1; g <= 6; ++g) e += s88m::pow(fb, 2 * g);
-        r.wet = 1 + e * 0.8;
-        break;
-    }
-    case INS_WIDER: r.wet = pk(2, 2) ? 1 - 0.95 * u(0) : 1 - 0.95 * u(0) * 0.15; break;
     case INS_SPONSOR: {
         static const double EVERY[4] = { 16, 32, 64, 128 }, LEN[3] = { 4, 8, 16 };
         const double f = std::min(1.0, LEN[pk(2, 3)] / EVERY[pk(0, 4)]);
@@ -78,51 +44,8 @@ PackLevel packLevel(int type, const float* p) {
         break;
     }
     case INS_LAUGH: r.wet = 1; break; // (the audience now and then: not the part's level)
-    case INS_FIRECHO: { // (section 62) the dry, and the repeats' power: LEVEL's square over the feedback's 1 - fb^2
-        const double fb = 0.99 * u(1);
-        r.wet = 1 + u(2) * u(2) * 0.7 / (1 - fb * fb);
-        r.correlated = false;
-        break;
-    }
-    case INS_BBD: { // (section 66) the dry and the line (Bbd.cpp), its mode not seen here: a chorus, 0.7 of the line each
-        // side, its regeneration's repeats over 1 - g^2 (the line's own loss, its filters, taken as 0.7)
-        const double g = u(3) * 0.4 * 0.7;
-        r.wet = 1 + 0.49 / (1 - g * g);
-        r.correlated = false;
-        break;
-    }
-    case INS_VHS: r.wet = db(-0.5); break;
     case INS_AUTOTALENT: r.wet = 0.8; r.correlated = false; break;
-    case INS_SHOEBOX: { // the hall as Insert.cpp sets it, swelled after each note (Doomed::swell): the swell holds it at the
-        // note's peak times RISE times the swell's shape. Fitted in s88doomed, on a part with a note every 0.75 s: the shape's
-        // mean square over 0.75 s, RISE's dB once (not twice: the gain's glide and its limits take the rest), +12.3 dB
-        const float h[4] = { 60 + 0.4f * float(std::clamp(double(p[0]), 0.0, 100.0)), 0, p[3], 80 };
-        r = packLevel(INS_HALL, h);
-        const double secs = 0.2 + 2.8 * u(1), T = 0.75;
-        double ms = 0;
-        for (int i = 0; i < 64; ++i) {
-            const double x = (i + 0.5) / 64 * T / secs, sh = x < 1 ? x * x * (3 - 2 * x) : s88m::exp(-(x - 1) * 1.5);
-            ms += sh * sh / 64;
-        }
-        r.wet = std::max(r.wet, db(1.2 * u(2) * 10 + 12.3) * ms);
-        break;
-    }
-    default: {
-        const int fx = insertSendFx(type);
-        if (fx == FX_OFF) { r.known = false; r.wet = 1; break; }
-        FxSlot x; x.type = fx;
-        for (int q = 0; q < 4; ++q) x.p[q] = p[q];
-        r.correlated = false;
-        if (isReverbFx(fx)) { // (what each program gives back of what it is sent, as a manual's table: a PLATE and a GATED
-            // room all of it, a HALL or a SHIMMER a quarter (its tail spread thin), a ROOM a twelfth, a SPRING and REVERSE more)
-            const double back = fx == FX_HALL || fx == FX_SHIMMER ? -6 : fx == FX_ROOM ? -11 : fx == FX_SPRING ? 2 : fx == FX_REVERSE ? 3.7 : 0;
-            r.wet = RETURN_GAIN * RETURN_GAIN * db(back);
-        }
-        else if (fx == FX_ECHO || fx == FX_PINGPONG || fx == FX_TAPE) { const double fb = u(1) * (fx == FX_TAPE ? TAPE_FB_SCALE : ECHO_FB_SCALE); r.wet = RETURN_GAIN * RETURN_GAIN * 2.0 / (1 - fb * fb); } // (a held part's repeats add to it)
-        else if (fx == FX_ENSEMBLE) r.wet = db(0);
-        else { r.wet = db(0); r.correlated = true; } // FLANGER, PHASER: the dry and the swept copy, at half
-        break;
-    }
+    default: r.known = false; r.wet = 1; break;
     }
     return r;
 }
@@ -132,17 +55,6 @@ double insertLevelDb(const InsertSlot& in) {
     const double m = std::clamp(double(in.mix), 0.0, 100.0) / 100;
     const double pw = r.correlated ? s88m::pow((1 - m) + m * std::sqrt(r.wet), 2) : (1 - m) * (1 - m) + m * m * r.wet;
     return 10 * s88m::log10(std::max(1e-12, pw));
-}
-double packSendDb(const FxSlot& x) {
-    float p[4] = { x.p[0], x.p[1], x.p[2], x.p[3] };
-    switch (x.type) {
-    case FX_SPRING: return 10 * s88m::log10(packLevel(INS_SPRING, p).wet);
-    case FX_HARMONIZER: return 10 * s88m::log10(packLevel(INS_HARMONIZER, p).wet);
-    case FX_ROTARY: return 10 * s88m::log10(packLevel(INS_ROTARY, p).wet);
-    case FX_SPACE: return 3; // (it carries the dry)
-    case FX_RESONATOR: return 0;
-    default: return 0;
-    }
 }
 
 

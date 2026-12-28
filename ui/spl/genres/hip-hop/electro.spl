@@ -31,7 +31,7 @@ let genre = {
   },
   chords: {
     sound: "String machine", player: "STRINGS", level: -8, pan: -16, reverb: 35,
-    effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "FIR ECHO", low: 8, high: 22},
+    effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "DELAYLAB", part: "fir-echo", low: 8, high: 22},
   },
   lead: {
     sound: "Lead singer, sung", player: "CREW", sings: "RAP", level: 4, echo: 30, reverb: 18,

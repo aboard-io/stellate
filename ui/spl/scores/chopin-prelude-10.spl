@@ -13,7 +13,13 @@
 let data = {
   name: "PRELUDE IN C SHARP MINOR", bpm: 140, key: 1,
   prog: {text: "G# C#m F#m C#m G# C#m G#7 C#m F#m C#m G#m D#", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-chopin-prelude-10", meter: {"num": 3, den: 4},
   play: {
     amount: 50, phrases: [8, 20, 56, 64, 88, 108, 136, 156, 184, 216, 224, 224], tune: [[8, 0], [184, 1]],

@@ -102,7 +102,7 @@ function build(lists, T, files) {
   }
   for (const s of J('samples.json')) part('recordings', 'Recordings', 'Recording', s.name, s.name, 'A recording, ' + nice(s.cat).toLowerCase() + '.', ['sampled']);
   for (const r of J('spl/racks.json').racks) part('racks', 'Racks', 'Rack', r.id, r.title, r.about);
-  for (const f of fs.readdirSync(path.join(UI, 'micro')).sort()) if (f.endsWith('.json')) { const p = J('micro/' + f); part('effects', 'Effect circuits', 'Circuit', f.slice(0, -5), p.name, p.about); }
+  for (const { file: f } of J('library-index.json').micro) { const p = J('micro/' + f); part('effects', 'Effect circuits', 'Circuit', f.slice(0, -5), p.name, p.about); }
   for (const f of fs.readdirSync(path.join(UI, 'loss')).sort()) if (f.endsWith('.json')) { const p = J('loss/' + f); part('wear', 'Aging machines', 'Machine', f.slice(0, -5), p.title, p.about); }
   return { files, tree: T.tree, phrases: T.phrases, makers: T.makers, items };
 }

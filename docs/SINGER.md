@@ -392,7 +392,7 @@ FOLK, PATTER and POPULAR, and choosing SINGER takes the song's (`phraseAs`, 0 to
 ### With a band
 
 Heard alone her words are told apart: 97 % of them. In a band it was half. So the mixer makes room (`mix.voiceRoom`,
-`ui/os/app/mix.js`): on each part with chords or a tune, a SURGICAL EQ keyed by her track goes down 4 dB at 2.5 kHz and
+`ui/os/app/mix.js`): on each part with chords or a tune, Freqlab keyed by her track goes down 4 dB at 2.5 kHz and
 3 dB at 800 Hz while she sings, and only then. She gets 3 dB at 2.2 kHz and 1.5 dB of level. A written song with words
 gets it after SMART MIX, for the one who sings them. MIX IN gives it only to a song that had it. While she is muted, nothing
 makes room for her.

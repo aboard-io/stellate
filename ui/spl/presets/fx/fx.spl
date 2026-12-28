@@ -1,237 +1,218 @@
-# FX: a send slot's effect
-# Each is written as what differs from fx()'s default (ui/spl/libraries/presets.spl); its name and place follow
-# docs/PRESET-LIBRARY.md. Made into ui/presets/fx.json by node tools/presets.js
-use "presets"
+# fx for the chains and the browser
 let presets = []
 
-# ---- Space: hall
+push(presets, {name: "Small hall",
+  fx: {type: "VERBLAB",
+  p: [55.297924,45,15,100,18.181818,50,30,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,70,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],
+  mix: 100,
+  ret: 75},
+  cat: "Space",
+  group: "Hall",
+  about: "A hall of moderate size that clears quickly."})
 
-push(presets, fx({
-  name: "Big hall", cat: "Space", group: "Hall",
-  about: "A large, bright hall.",
-  fx: {p: [85, 30, 45, 90], ret: 80},
-}))
+push(presets, {name: "Long hall",
+  fx: {type: "VERBLAB",
+  p: [65.470899,80,40,100,18.181818,50,34,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,100,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],
+  mix: 100,
+  ret: 80},
+  cat: "Space",
+  group: "Hall",
+  about: "The largest hall: a tail of many seconds."})
 
-push(presets, fx({
-  name: "Small hall", cat: "Space", group: "Hall",
-  about: "A hall of moderate size that clears quickly.",
-  fx: {p: [50, 15, 50, 70], ret: 75},
-}))
+push(presets, {name: "Gated room",
+  fx: {type: "VERBLAB",
+  p: [45,45,0,60,27.272727,50,35,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,80,8,80,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],
+  mix: 100,
+  gain: 3,
+  ret: 80},
+  cat: "Space",
+  group: "Room",
+  about: "A dense room cut off short."})
 
-push(presets, fx({
-  name: "Long hall", cat: "Space", group: "Hall",
-  about: "The largest hall: a tail of many seconds.",
-  fx: {p: [100, 40, 40, 100], ret: 80},
-}))
+push(presets, {name: "Big drum room",
+  fx: {type: "VERBLAB",
+  p: [29.886932,59.649123,2.75,100,0,50,34,0,71.428571,11,64,42,47,85,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,70,0,90,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],
+  mix: 100,
+  gain: 3,
+  ret: 75},
+  cat: "Space",
+  group: "Room",
+  about: "A large live room for a loud kit."})
 
-# ---- Space: plate
+push(presets, {name: "Dotted-eighth echo",
+  fx: {type: "DELAYLAB",
+  p: [59.749375,45,86,0,0,0,0,0,0,100,50,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: 1.8,
+  ret: 70},
+  cat: "Echo",
+  group: "Echo",
+  about: "Repeats a dotted eighth apart."})
 
-push(presets, fx({
-  name: "Bright plate", cat: "Space", group: "Plate",
-  about: "A steel plate with its top left on.",
-  fx: {type: "PLATE", p: [60, 20, 15, 80], ret: 75},
-}))
+push(presets, {name: "Wobbling tape echo",
+  fx: {type: "DELAYLAB",
+  p: [66.666667,45,77.25,0,100,33,0,0,0,100,50,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  ret: 70},
+  cat: "Echo",
+  group: "Echo",
+  about: "A tape echo whose speed will not hold still."})
 
-push(presets, fx({
-  name: "Dark plate", cat: "Space", group: "Plate",
-  about: "A longer plate with the top taken off.",
-  fx: {type: "PLATE", p: [70, 70, 25, 70], ret: 75},
-}))
+push(presets, {name: "Deep ensemble",
+  fx: {type: "MODLAB",
+  p: [55.698043,26,85,50,100,0,50,50,50,8.333333,0,24,52,50,67,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: 14.358,
+  ret: 70},
+  cat: "Modulation",
+  group: "Chorus",
+  about: "The ensemble chorus at its deepest."})
 
-# ---- Space: room
+push(presets, {name: "Slow rotary",
+  fx: {type: "MODLAB",
+  p: [38.074433,40,60,50,100,0,50,50,50,58.333333,0,68,20,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: 2.923,
+  ret: 70},
+  cat: "Modulation",
+  group: "Rotary",
+  about: "A rotating speaker turning slowly."})
 
-push(presets, fx({
-  name: "Drum room", cat: "Space", group: "Room",
-  about: "A short room that puts air round a kit.",
-  fx: {type: "ROOM", p: [35, 50, 70, 60]},
-}))
+push(presets, {name: "Key resonator",
+  fx: {type: "RESONATOR",
+  p: [0,0,75,35],
+  mix: 100,
+  gain: 2.923,
+  ret: 50},
+  cat: "Filter",
+  group: "Resonator",
+  about: "Strings tuned to the song's key that ring along."})
 
-push(presets, fx({
-  name: "Gated room", cat: "Space", group: "Room",
-  about: "A dense room cut off short.",
-  fx: {type: "GATED", p: [45, 80, 40, 80], ret: 80},
-}))
+push(presets, {name: "Chord resonator",
+  fx: {type: "RESONATOR",
+  p: [2,0,85,30],
+  mix: 100,
+  gain: 2.923,
+  ret: 50},
+  cat: "Filter",
+  group: "Resonator",
+  about: "Strings tuned to the chord playing now."})
 
-push(presets, fx({
-  name: "Big drum room", cat: "Space", group: "Room",
-  about: "A large live room for a loud kit.",
-  fx: {type: "ROOM", p: [80, 40, 85, 90], ret: 75},
-}))
+push(presets, {name: "Octave up",
+  fx: {type: "HARMONIZER",
+  p: [24,0,0,0],
+  mix: 100,
+  gain: 2.923,
+  ret: 50},
+  cat: "Pitch",
+  group: "Harmonizer",
+  about: "A second voice an octave up."})
 
-# ---- Space: shimmer and swell
+push(presets, {name: "Fifth up",
+  fx: {type: "HARMONIZER",
+  p: [19,0,0,30],
+  mix: 100,
+  gain: 2.923,
+  ret: 50},
+  cat: "Pitch",
+  group: "Harmonizer",
+  about: "A second voice a fifth up."})
 
-push(presets, fx({
-  name: "Shimmer", cat: "Space", group: "Shimmer and swell",
-  about: "A hall that climbs an octave as it rings.",
-  fx: {type: "SHIMMER", p: [80, 50, 40, 90]},
-}))
+push(presets, {name: "Wide detune",
+  fx: {type: "HARMONIZER",
+  p: [12,2,40,100],
+  mix: 100,
+  gain: 2.923,
+  ret: 60},
+  cat: "Pitch",
+  group: "Harmonizer",
+  about: "Two copies a few cents apart, left and right."})
 
-push(presets, fx({
-  name: "Reverse reverb", cat: "Space", group: "Shimmer and swell",
-  about: "A reverb that swells up instead of dying away.",
-  fx: {type: "REVERSE", p: [50, 70, 40, 80]},
-}))
+push(presets, {name: "Thirds in key",
+  fx: {type: "HARMONIZER",
+  p: [16,1,0,40],
+  mix: 100,
+  gain: 2.923,
+  ret: 50},
+  cat: "Pitch",
+  group: "Harmonizer",
+  about: "A second voice a third up, kept in the song's key."})
 
-# ---- Space: spring
+push(presets, {name: "Big hall",
+  fx: {type: "VERBLAB",
+  p: [62.950639,69.5,30,100,18.181818,50,32,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,90,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],
+  mix: 100,
+  ret: 80},
+  cat: "Space",
+  group: "Hall",
+  about: "A large, bright hall."})
 
-push(presets, fx({
-  name: "Dub spring", cat: "Space", group: "Spring",
-  about: "A long, dark spring that splashes.",
-  fx: {type: "SPRING", p: [2, 70, 70, 60]},
-}))
+push(presets, {name: "Drum room",
+  fx: {type: "VERBLAB",
+  p: [18.063258,28.070175,3.5,100,0,50,30,0,71.428571,11,64,42,47,85,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,70,0,60,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],
+  mix: 100,
+  gain: -0.5,
+  ret: 70},
+  cat: "Space",
+  group: "Room",
+  about: "A short room that puts air round a kit."})
 
-push(presets, fx({
-  name: "Surf spring", cat: "Space", group: "Spring",
-  about: "A bright spring with a hard splash.",
-  fx: {type: "SPRING", p: [1, 55, 85, 45], ret: 65},
-}))
+push(presets, {name: "Quarter echo",
+  fx: {type: "DELAYLAB",
+  p: [66.666667,35,86,0,0,0,0,0,0,100,50,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: -0.4,
+  ret: 70},
+  cat: "Echo",
+  group: "Echo",
+  about: "Repeats a beat apart."})
 
-push(presets, fx({
-  name: "Tight spring", cat: "Space", group: "Spring",
-  about: "A short spring, more colour than space.",
-  fx: {type: "SPRING", p: [0, 30, 50, 20], ret: 60},
-}))
+push(presets, {name: "Eighth ping-pong",
+  fx: {type: "DELAYLAB",
+  p: [50,36,85,0,0,67,0,0,0,100,10,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: -0.4,
+  ret: 70},
+  cat: "Echo",
+  group: "Ping-pong",
+  about: "Eighth-note repeats from side to side."})
 
-# ---- Echo: echo
+push(presets, {name: "Triplet ping-pong",
+  fx: {type: "DELAYLAB",
+  p: [56.917292,40.5,85,0,0,67,0,0,0,100,5,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: -0.4,
+  ret: 70},
+  cat: "Echo",
+  group: "Ping-pong",
+  about: "Quarter-triplet repeats from side to side."})
 
-push(presets, fx({
-  name: "Dotted-eighth echo", cat: "Echo", group: "Echo",
-  about: "Repeats a dotted eighth apart.",
-  fx: {type: "ECHO", p: [50, 45, 55, 10], sync: 1, div: 3},
-}))
+push(presets, {name: "Ensemble chorus",
+  fx: {type: "MODLAB",
+  p: [57.679282,26,85,50,100,0,50,50,50,8.333333,0,24,52,50,67,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: 14.358,
+  ret: 60},
+  cat: "Modulation",
+  group: "Chorus",
+  about: "A chorus that turns one voice into several."})
 
-push(presets, fx({
-  name: "Quarter echo", cat: "Echo", group: "Echo",
-  about: "Repeats a beat apart.",
-  fx: {type: "ECHO", p: [50, 35, 50, 5], sync: 1, div: 5},
-}))
+push(presets, {name: "Jet flanger",
+  fx: {type: "MODLAB",
+  p: [53.402,70,60,50,100,0,50,50,50,25,0,20,24,65,33,45,0,0,48,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: 10.021,
+  ret: 60},
+  cat: "Modulation",
+  group: "Flanger and phaser",
+  about: "A flanger with a strong whistle in its sweep."})
 
-push(presets, fx({
-  name: "Dub tape echo", cat: "Echo", group: "Echo",
-  about: "A dark tape echo that feeds itself for a long time.",
-  fx: {type: "TAPE ECHO", p: [50, 70, 40, 40], ret: 75, sync: 1, div: 3},
-}))
-
-push(presets, fx({
-  name: "Wobbling tape echo", cat: "Echo", group: "Echo",
-  about: "A tape echo whose speed will not hold still.",
-  fx: {type: "TAPE ECHO", p: [50, 45, 35, 80], sync: 1, div: 5},
-}))
-
-# ---- Echo: ping-pong
-
-push(presets, fx({
-  name: "Eighth ping-pong", cat: "Echo", group: "Ping-pong",
-  about: "Eighth-note repeats from side to side.",
-  fx: {type: "PING-PONG", p: [50, 40, 50, 80], sync: 1, div: 2},
-}))
-
-push(presets, fx({
-  name: "Triplet ping-pong", cat: "Echo", group: "Ping-pong",
-  about: "Quarter-triplet repeats from side to side.",
-  fx: {type: "PING-PONG", p: [50, 45, 55, 90], sync: 1, div: 4},
-}))
-
-# ---- Modulation: chorus
-
-push(presets, fx({
-  name: "Ensemble chorus", cat: "Modulation", group: "Chorus",
-  about: "A chorus that turns one voice into several.",
-  fx: {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60},
-}))
-
-push(presets, fx({
-  name: "Deep ensemble", cat: "Modulation", group: "Chorus",
-  about: "The ensemble chorus at its deepest.",
-  fx: {type: "ENSEMBLE", p: [25, 45, 100, 70]},
-}))
-
-push(presets, fx({
-  name: "Deep space chorus", cat: "Modulation", group: "Chorus",
-  about: "The same chorus on its deepest button.",
-  fx: {type: "SPACE", p: [3, 100, 50, 50], ret: 60},
-}))
-
-# ---- Modulation: flanger and phaser
-
-push(presets, fx({
-  name: "Jet flanger", cat: "Modulation", group: "Flanger and phaser",
-  about: "A flanger with a strong whistle in its sweep.",
-  fx: {type: "FLANGER", p: [20, 70, 60, 40], ret: 60},
-}))
-
-push(presets, fx({
-  name: "Slow phaser", cat: "Modulation", group: "Flanger and phaser",
-  about: "A slow, soft swirl.",
-  fx: {type: "PHASER", p: [15, 60, 40, 60], ret: 60},
-}))
-
-# ---- Modulation: rotary
-
-push(presets, fx({
-  name: "Slow rotary", cat: "Modulation", group: "Rotary",
-  about: "A rotating speaker turning slowly.",
-  fx: {type: "ROTARY", p: [1, 20, 60, 50]},
-}))
-
-push(presets, fx({
-  name: "Fast rotary", cat: "Modulation", group: "Rotary",
-  about: "A rotating speaker at full speed.",
-  fx: {type: "ROTARY", p: [2, 25, 70, 50]},
-}))
-
-# ---- Drive: drive
-
-push(presets, fx({
-  name: "Warm drive", cat: "Drive", group: "Drive",
-  about: "Gentle saturation with the top rolled off.",
-  fx: {type: "DRIVE", p: [40, 50, 30, 70], ret: 60},
-}))
-
-# ---- Filter: resonator
-
-push(presets, fx({
-  name: "Key resonator", cat: "Filter", group: "Resonator",
-  about: "Strings tuned to the song's key that ring along.",
-  fx: {type: "RESONATOR", p: [0, 0, 75, 35], ret: 50},
-}))
-
-push(presets, fx({
-  name: "Chord resonator", cat: "Filter", group: "Resonator",
-  about: "Strings tuned to the chord playing now.",
-  fx: {type: "RESONATOR", p: [2, 0, 85, 30], ret: 50},
-}))
-
-# ---- Pitch: harmonizer
-
-push(presets, fx({
-  name: "Octave up", cat: "Pitch", group: "Harmonizer",
-  about: "A second voice an octave up.",
-  fx: {type: "HARMONIZER", p: [24, 0, 0, 0], ret: 50},
-}))
-
-push(presets, fx({
-  name: "Fifth up", cat: "Pitch", group: "Harmonizer",
-  about: "A second voice a fifth up.",
-  fx: {type: "HARMONIZER", p: [19, 0, 0, 30], ret: 50},
-}))
-
-push(presets, fx({
-  name: "Wide detune", cat: "Pitch", group: "Harmonizer",
-  about: "Two copies a few cents apart, left and right.",
-  fx: {type: "HARMONIZER", p: [12, 2, 40, 100], ret: 60},
-}))
-
-push(presets, fx({
-  name: "Thirds in key", cat: "Pitch", group: "Harmonizer",
-  about: "A second voice a third up, kept in the song's key.",
-  fx: {type: "HARMONIZER", p: [16, 1, 0, 40], ret: 50},
-}))
-
-# ---- Wear: crusher
-
-push(presets, fx({
-  name: "Bit crusher", cat: "Wear", group: "Crusher",
-  about: "Fewer bits and a lower rate.",
-  fx: {type: "CRUSHER", p: [30, 40, 30, 50], ret: 60},
-}))
+push(presets, {name: "Slow phaser",
+  fx: {type: "MODLAB",
+  p: [50.671863,60,40,50,100,0,50,50,50,33.333333,0,49,60,62,60,45,0,0,75,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],
+  mix: 100,
+  gain: 10.021,
+  ret: 60},
+  cat: "Modulation",
+  group: "Flanger and phaser",
+  about: "A slow, soft swirl."})

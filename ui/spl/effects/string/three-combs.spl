@@ -1,5 +1,5 @@
 # @title Three Combs
-# @factory 16
+# @factory 5
 # @icon fx:RESONATOR
 # @about Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.
 effect "THREE COMBS"

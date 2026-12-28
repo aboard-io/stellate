@@ -172,11 +172,21 @@ D('touch', 'LOUDNESS', 'Notes cut short, or held into the next', { mid: true, pl
 
 // ======================================================================= the room and the tape
 const sends = (song, kinds, f) => { (song.fx || []).forEach((q, i) => { if (kinds.test(q.type)) song.tracks.forEach(t => { if (t.sends) t.sends[i] = clamp(Math.round(f(t.sends[i] || 0)), 0, 100); }); }); };
-const ROOMS = /HALL|PLATE|ROOM|SPRING|SHIMMER|GATED|CAVE|CHURCH/, REPEATS = /PING|ECHO|DELAY/;
+const ROOMS = /VERBLAB|HALL|PLATE|ROOM|SPRING|SHIMMER|GATED|CAVE|CHURCH/, REPEATS = /PING|ECHO|DELAY/;
 D('space', 'SOUND', 'A dry room, or a deep one', { mid: true, sound(song, v) { (song.fx || []).forEach(q => { if (ROOMS.test(q.type)) q.ret = clamp(Math.round((q.ret ?? 60) + (100 - (q.ret ?? 60)) * Math.max(0, v - 50) / 50), 0, 100); }); sends(song, ROOMS, x => v < 50 ? x * v / 50 : x + (Math.max(90, x) - x) * (v - 50) / 50); } });
 D('echo', 'SOUND', 'More of the tune and the chords in the echo', { sound(song, v, c) { let k = (song.fx || []).findIndex(q => REPEATS.test(q.type)); if (k < 0) k = (song.fx || []).findIndex(q => ROOMS.test(q.type)); if (k >= 0) song.tracks.forEach((t, i) => { if (i !== c.members[DRUMS] && i !== c.members[BASS] && t.sends) t.sends[k] = clamp(Math.round((t.sends[k] || 0) + 70 * v / 100), 0, 100); }); } });
-D('dirt', 'SOUND', 'The bass, the chords and the tune driven', { sound(song, v, c) { song.tracks.forEach((t, i) => { if (i === c.members[DRUMS]) return; const l = t.inserts || (t.inserts = []), has = l.find(x => x.type === 'DRIVE'); if (has) { has.p = has.p.slice(); has.p[0] = clamp(Math.round(has.p[0] + (100 - has.p[0]) * 0.7 * v / 100), 0, 100); has.mix = clamp(Math.round((has.mix ?? 100) + (100 - (has.mix ?? 100)) * v / 100), 0, 100); } else if (l.length < 3) l.push({ type: 'DRIVE', p: [Math.round(20 + 0.5 * v), 55, 45, 55], steps: 0xFFFF, mix: Math.round(20 + 0.6 * v), on: 1 }); }); } });
-D('wear', 'SOUND', 'Fewer bits and more tape', { sound(song, v, c) { if (song.mix) song.mix.tape = clamp(Math.round((song.mix.tape || 0) + (90 - (song.mix.tape || 0)) * v / 100), 0, 100); song.tracks.forEach((t, i) => { if (i !== c.members[DRUMS] && i !== c.members[CHORDS]) return; const l = t.inserts || (t.inserts = []), has = l.find(x => x.type === 'CRUSHER'); if (has) has.mix = clamp(Math.round((has.mix ?? 100) + (100 - (has.mix ?? 100)) * v / 100), 0, 100); else if (l.length < 3) l.push({ type: 'CRUSHER', p: [Math.round(20 + 0.35 * v), Math.round(10 + 0.35 * v), 15, 55], steps: 0xFFFF, mix: Math.round(0.8 * v), on: 1 }); }); } });
+D('dirt', 'SOUND', 'The bass, the chords and the tune driven', { sound(song, v, c) { song.tracks.forEach((t, i) => { if (i === c.members[DRUMS]) return; const l = t.inserts || (t.inserts = []), has = l.find(x => x.type === 'FUZZLAB' && x.p[9]<5); if (has) { has.p = has.p.slice(); has.p[0] = clamp(Math.round(has.p[0] + (100 - has.p[0]) * 0.7 * v / 100), 0, 100); has.mix = clamp(Math.round((has.mix ?? 100) + (100 - (has.mix ?? 100)) * v / 100), 0, 100); } else if (l.length < 3) l.push(c.warm([Math.round(20 + 0.5 * v), 55, 45, 55], Math.round(20 + 0.6 * v))); }); } });
+D('wear', 'SOUND', 'Fewer bits and more tape', { sound(song, v, c) {
+  const towards = (from, to) => clamp(Math.round(from + (to - from) * v / 100), 0, 100);
+  if (song.mix) song.mix.tape = towards(song.mix.tape || 0, 90);
+  song.tracks.forEach((t, i) => {
+    if (i !== c.members[DRUMS] && i !== c.members[CHORDS]) return;
+    const list = t.inserts || (t.inserts = []);
+    const bits = list.find(x => x.type === 'FUZZLAB' && Math.round(x.p[9] * .28) === 10);
+    if (bits) bits.mix = towards(bits.mix ?? 100, 100);
+    else if (list.length < 3) list.push(c.steps(Math.round(20 + 0.35 * v), Math.round(0.8 * v)));
+  });
+} });
 D('bright', 'SOUND', 'The top of everything closed, or open', { mid: true, sound(song, v) { song.tracks.forEach(t => { if (t.eq) { t.eq.on = 1; t.eq.high = clamp(Math.round((t.eq.high ?? 64) + (v - 50) * 0.7), 0, 127); } }); } });
 
 // ======================================================================= turned

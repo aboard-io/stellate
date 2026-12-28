@@ -27,7 +27,7 @@ let genre = {
     effect: {type: "phaser", amount: 60, mix: 60}, grows: none,
   },
   lead: {
-    sings: "PUNK", pan: 15, reverb: 42, grows: {type: "TAPE", low: 4, high: 12},
+    sings: "PUNK", pan: 15, reverb: 42, grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   melody: {by: {recite: 2, riff: 2}, offbeat: 34, rests: 24, leaps: 28},
   texture: {sound: "Sync lead", plays: "stabs", player: "SYNTH", level: -8},

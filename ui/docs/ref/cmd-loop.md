@@ -849,7 +849,7 @@ Table: Arguments of loop.track
 Needs: a loop that records the audio input, not one that `loss.source` feeds from the tracks. Changes: the looper, not the song.
 
 ```spl alone
-insert.add track=2 type="TAPE"
+insert.add track=2 type="FUZZLAB"
 loop.track loop=0 value=2
 ```
 

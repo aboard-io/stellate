@@ -468,7 +468,7 @@ Table: Controls of ECHO
 
 ```spl alone
 track.select track=2
-mangle.add type="ECHO"
+mangle.add type="DELAYLAB"
 ```
 
 ```result

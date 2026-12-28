@@ -37,7 +37,7 @@ let genre = {
   lead: {
     sound: {"Brass section, model": 3, "Lead singer, sung": 4, "Trumpet, model": 2},
     player: "LEAD", phrases: "hold", in_thirds: true, level: 0, dark: 0, pan: 10, echo: 15,
-    effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "TAPE", low: 4, high: 12},
+    effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   melody: {style: "highlife guitar"},
   percussion: {

@@ -75,21 +75,6 @@ double centroid(const std::vector<double>& p, size_t N) { double a = 0, b = 0; f
 
 // ---------------------------------------------------------------- the units alone
 struct Stereo { std::vector<float> L, R; };
-Stereo throughFx(int type, const float p[4], const Stereo& in) {
-    FxSlotProc fx;
-    fx.prepare(SR);
-    FxSlot s;
-    s.type = type;
-    for (int q = 0; q < 4; ++q) s.p[q] = p[q];
-    Stereo o { std::vector<float>(in.L.size()), std::vector<float>(in.L.size()) };
-    for (size_t i = 0; i < in.L.size(); i += BLOCK) {
-        const int n = int(std::min<size_t>(BLOCK, in.L.size() - i));
-        fx.set(s, 120);
-        fx.setClock(double(i) / SR * 8, 8 / SR);
-        fx.process(&in.L[i], &in.R[i], &o.L[i], &o.R[i], n);
-    }
-    return o;
-}
 Stereo throughInsert(int type, const float p[4], float mix, const Stereo& in, uint32_t seed = 7) {
     InsertProc ip;
     ip.prepare(SR);
@@ -274,139 +259,6 @@ int main() {
         check(hashOf(rig.render(a, 1)) == hashOf(rig.render(b, 1)), "WIDTH 100 in a song: the strip untouched, bit for bit");
     }
 
-    // ================================================================ 5. FUZZ
-    {
-        const float p[4] = { 70, 50, 30, 60 };
-        const Stereo in = tone(1, 220, 0.25), out = throughInsert(INS_FUZZ, p, 100, in);
-        const size_t N = 16384;
-        const auto sp = spectrum(out.L, size_t(0.3 * SR), N);
-        double fund = 0, all = 0;
-        for (size_t i = 1; i < sp.size(); ++i) { all += sp[i]; if (std::fabs(double(i) * binHz(N) - 220) < 8) fund += sp[i]; }
-        const double thd = std::sqrt(std::max(0.0, all - fund) / (fund + 1e-30));
-        double pk = 0;
-        for (float x : out.L) pk = std::max(pk, double(std::fabs(x)));
-        check(thd > 0.3, "FUZZ: dense harmonics on a 220 Hz sine (THD " + f2(thd * 100) + "%)");
-        check(pk < 1.2 && pk > 0.1, "FUZZ: the output bounded (peak " + f2(pk) + ")");
-        { // it sustains: 20 dB less in, little less out (what SMART MIX must know: a fader before it moves little after it)
-            const float pm[4] = { 85, 45, 35, 60 }; // (FUZZ WALL)
-            const Stereo hot = throughInsert(INS_FUZZ, pm, 100, tone(1, 220, 0.25)), soft = throughInsert(INS_FUZZ, pm, 100, tone(1, 220, 0.025));
-            const double dh = db(energy(hot.L, size_t(0.3 * SR), hot.L.size()) / (0.7 * SR)), ds = db(energy(soft.L, size_t(0.3 * SR), soft.L.size()) / (0.7 * SR));
-            std::printf("     FUZZ (FUZZ WALL) on a 220 Hz sine: -12 dBFS in, %.1f dBFS RMS out; -32 dBFS in, %.1f dBFS out\n", dh, ds);
-            check(dh - ds < 6, "FUZZ sustains: 20 dB less in is " + f2(dh - ds) + " dB less out");
-        }
-        const float pd[4] = { 70, 0, 30, 60 }, pb[4] = { 70, 100, 30, 60 };
-        const double cd = centroid(spectrum(throughInsert(INS_FUZZ, pd, 100, in).L, size_t(0.3 * SR), N), N), cb = centroid(spectrum(throughInsert(INS_FUZZ, pb, 100, in).L, size_t(0.3 * SR), N), N);
-        check(cb > cd * 1.5, "FUZZ TONE: dark " + f2(cd) + " Hz -> bright " + f2(cb) + " Hz (centroid)");
-        // aliasing: a 3.1 kHz sine's output off its harmonics (what folded) against on them
-        const auto sa = spectrum(throughInsert(INS_FUZZ, pb, 100, tone(1, 3100, 0.25)).L, size_t(0.3 * SR), N);
-        const double share = harmonicShare(sa, N, 3100, 12);
-        check(share > 0.97, "FUZZ: little aliasing (a 3.1 kHz sine: " + f2((1 - share) * 100) + "% of the power off its harmonics)");
-        // at rest: the converter's floor (-96 dBFS) is not raised into a hiss
-        Stereo floor { std::vector<float>(size_t(SR)), {} };
-        uint32_t r = 1;
-        for (auto& x : floor.L) { r = r * 1664525u + 1013904223u; x = (float(r >> 8) / float(1 << 24) * 2 - 1) * 2.7e-5f; }
-        floor.R = floor.L;
-        const double rest = db(energy(throughInsert(INS_FUZZ, p, 100, floor).L, size_t(0.2 * SR), floor.L.size()) / (0.8 * SR));
-        check(rest < -80, "FUZZ at rest: the -96 dBFS floor comes out at " + f2(rest) + " dBFS (the expander)");
-    }
-
-    // ================================================================ 6. DOUBLER
-    {
-        const float p[4] = { 40, 50, 80, 60 };
-        const Stereo in = chord(2, 0.3);
-        const Stereo dry = throughInsert(INS_DOUBLER, p, 0, in), out = throughInsert(INS_DOUBLER, p, 100, in);
-        bool same = true;
-        for (size_t i = 0; i < in.L.size(); ++i) same = same && dry.L[i] == in.L[i] && dry.R[i] == in.R[i];
-        check(same, "DOUBLER MIX 0: the track as it was");
-        const size_t a = size_t(0.5 * SR), b = in.L.size();
-        const double c = corr(out.L, out.R, a, b);
-        const double lin = db(energy(in.L, a, b) + energy(in.R, a, b)), lout = db(energy(out.L, a, b) + energy(out.R, a, b));
-        check(c < 0.5, "DOUBLER: a mono part comes out wide (L/R correlation " + f2(c) + ")");
-        check(std::fabs(lout - lin) < 3, "DOUBLER: about as loud (" + f2(lout - lin) + " dB)");
-        double mono = db(0);
-        { std::vector<float> m(in.L.size()); for (size_t i = 0; i < m.size(); ++i) m[i] = 0.5f * (out.L[i] + out.R[i]); mono = db(energy(m, a, b) * 2) - lin; }
-        check(mono > -4, "DOUBLER: its mono sum holds up (" + f2(mono) + " dB)");
-    }
-
-    // ================================================================ 7. REVERSE
-    {
-        const float p[4] = { 50, 70, 40, 80 }; // a gate of 0.575 s
-        Stereo imp { std::vector<float>(size_t(1.5 * SR)), {} };
-        imp.L[100] = 1;
-        imp.R = imp.L;
-        const Stereo o = throughFx(FX_REVERSE, p, imp);
-        const double T = 0.15 + 0.5 * 0.85;
-        const double first = energy(o.L, 0, size_t(T / 4 * SR)) + energy(o.R, 0, size_t(T / 4 * SR));
-        const double lastQ = energy(o.L, size_t(T * 3 / 4 * SR), size_t(T * SR)) + energy(o.R, size_t(T * 3 / 4 * SR), size_t(T * SR));
-        const double after = energy(o.L, size_t((T + 0.06) * SR), o.L.size()) + energy(o.R, size_t((T + 0.06) * SR), o.L.size());
-        check(db(lastQ) - db(first) > 12, "REVERSE swells: its last quarter " + f2(db(lastQ) - db(first)) + " dB over its first");
-        check(db(after) - db(lastQ) < -30, "REVERSE stops at the gate: " + f2(db(after) - db(lastQ)) + " dB after it");
-        // dense: the swell's envelope in 10 ms pieces never drops more than 12 dB from one piece to the next
-        double worst = 0, prev = -1000;
-        for (double t = T * 0.4; t + 0.01 < T; t += 0.01) {
-            const double e = db(energy(o.L, size_t(t * SR), size_t((t + 0.01) * SR)));
-            if (prev > -900) worst = std::max(worst, prev - e);
-            if (std::getenv("S88_DEBUG")) std::printf("       %.3f %.1f\n", t, e);
-            prev = e;
-        }
-        check(worst < 12, "REVERSE is a cloud, not echoes: the swell's 10 ms pieces drop at most " + f2(worst) + " dB");
-    }
-
-    // ================================================================ 8. SHIMMER and ENSEMBLE
-    {
-        // ENSEMBLE on a held chord: how wide (L/R correlation), how smooth (the spread of its 10 ms levels: a chorus of few
-        // lines beats; more lines, less), how far it bends the pitch (a 440 Hz sine's power off 440 +- 2 Hz), its level
-        const float pe[4] = { 30, 50, 80, 60 };
-        const Stereo ch = chord(3, 0.3), s440 = tone(3, 440, 0.3);
-        const size_t N = 65536;
-        auto rough = [&](const std::vector<float>& x) { // the standard deviation of the 10 ms levels, dB
-            std::vector<double> v;
-            for (size_t a = size_t(0.5 * SR); a + 480 <= x.size(); a += 480) v.push_back(db(energy(x, a, a + 480)));
-            double m = 0, q = 0; for (double e : v) m += e; m /= double(v.size()); for (double e : v) q += (e - m) * (e - m);
-            return std::sqrt(q / double(v.size()));
-        };
-        const Stereo o = throughFx(FX_ENSEMBLE, pe, ch), t = throughFx(FX_ENSEMBLE, pe, s440);
-        const double eW = corr(o.L, o.R, size_t(0.5 * SR), o.L.size()), eR = rough(o.L), eP = 1 - harmonicShare(spectrum(t.L, size_t(0.5 * SR), N), N, 440, 2);
-        const double eL = db(energy(o.L, size_t(0.5 * SR), o.L.size()) + energy(o.R, size_t(0.5 * SR), o.L.size())) - db(2 * energy(ch.L, size_t(0.5 * SR), o.L.size()));
-        std::printf("     ENSEMBLE: L/R correlation %.2f, 10 ms levels spread %.2f dB, pitch %.0f%% off the note, level %+.1f dB\n", eW, eR, eP * 100, eL);
-        check(eW < 0.9, "ENSEMBLE: wide");
-        check(eR < 3 && eP > 0.3, "ENSEMBLE: it moves, and shimmers without pumping");
-        check(eL > 4.7 && eL < 7.7, "ENSEMBLE: its return is about 6 dB over what goes in"); // (as the type has always been levelled)
-        // SHIMMER on a chord held half a second: the tail's octave-up content and its width, 1.5 .. 4 s
-        const float ps[4] = { 80, 60, 40, 90 };
-        const Stereo burst = [] { Stereo c = chord(4.5, 0.3); for (size_t i = size_t(0.5 * SR); i < c.L.size(); ++i) c.L[i] = c.R[i] = 0; return c; }();
-        const Stereo sh = throughFx(FX_SHIMMER, ps, burst);
-        const auto sp = spectrum(sh.L, size_t(1.5 * SR), 65536);
-        double hi = 0, all = 0;
-        for (size_t i = 1; i < sp.size(); ++i) { all += sp[i]; if (double(i) * binHz(65536) > 1000) hi += sp[i]; }
-        const double up = hi / all, w = corr(sh.L, sh.R, size_t(1.5 * SR), sh.L.size()), tail = db(energy(sh.L, size_t(1.5 * SR), sh.L.size())) - db(energy(sh.L, size_t(0.1 * SR), size_t(0.6 * SR)));
-        std::printf("     SHIMMER: the tail's power over 1 kHz %.1f%%, L/R correlation %.2f, tail %.1f dB under the body\n", up * 100, w, -tail);
-        check(up > 0.05 && std::fabs(w) < 0.3, "SHIMMER: the octave in the tail, and wide");
-        check(tail < 0, "SHIMMER: the loop does not run away");
-    }
-
-    // ================================================================ 9. the DSP-88's budget
-    {
-        constexpr int cap = 1536;
-        // 8 tracks of 3 FUZZes and three big sends under a limit: some inserts do not load, the engine says how many; free, all do
-        std::string tracks;
-        for (int t = 0; t < 8; ++t) tracks += std::string(t ? "," : "") + "{\"name\":\"T" + std::to_string(t) + "\",\"mode\":0,\"patch\":" + SAW +
-                                             ",\"inserts\":[{\"type\":\"FUZZ\"},{\"type\":\"FUZZ\"},{\"type\":\"FUZZ\"}],\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}";
-        const Json big = parsed("{\"v\":3,\"tracks\":[" + tracks + "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0,0,0,0,0,0,0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}]," +
-                                "\"fx\":[{\"type\":\"SHIMMER\"},{\"type\":\"TAPE ECHO\"},{\"type\":\"HALL\"}],\"limits\":{\"effects\":" + std::to_string(cap) + "}}");
-        const Song s = songFromJson(big);
-        int off = 0;
-        const int load = dspLoad(s, &off);
-        const int want = (24 * INS_COST[INS_FUZZ] + FX_COST[FX_SHIMMER] + FX_COST[FX_TAPE] + FX_COST[FX_HALL] - cap + INS_COST[INS_FUZZ] - 1) / INS_COST[INS_FUZZ];
-        check(off == want && load <= cap && s.tracks[0].inserts[0].fits && !s.tracks[7].inserts[2].fits, "24 FUZZes and three big sends: " + std::to_string(off) + " inserts bypassed (the last ones), load " + std::to_string(load));
-        rig.render(big, 0.1);
-        check(rig.e().status().dspBypassed == off && rig.e().status().dspLoad == load, "the engine's status says the same");
-        Json open = big;
-        open.set("limits", Json::object());
-        int none = 0;
-        dspLoad(songFromJson(open), &none);
-        check(none == 0, "without a limit every one of them loads");
-    }
 
     // ================================================================ 10. determinism
     {
@@ -421,24 +273,6 @@ int main() {
         check(a == c, "and the same through the scalar voices");
     }
 
-    // ================================================================ 11. the cost
-    {
-        Stereo noise { std::vector<float>(size_t(4 * SR)), {} };
-        uint32_t r = 9;
-        for (auto& x : noise.L) { r = r * 1664525u + 1013904223u; x = (float(r >> 8) / float(1 << 24) * 2 - 1) * 0.3f; }
-        noise.R = noise.L;
-        auto ns = [&](const std::function<void()>& f) { const auto t0 = std::chrono::steady_clock::now(); f(); return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / double(noise.L.size()); };
-        const float p[4] = { 60, 50, 50, 70 };
-        std::printf("     cost, ns a stereo sample (native) and the price, cycles a sample:\n");
-        for (int t = 1; t < FX_COUNT; ++t) {
-            const double v = ns([&] { throughFx(t, p, noise); });
-            std::printf("       %-12s %6.1f ns  %4d cycles\n", FX_NAMES[t], v, FX_COST[t]);
-        }
-        for (int t = 1; t < INS_COUNT; ++t) {
-            const double v = ns([&] { throughInsert(t, p, 100, noise); });
-            std::printf("       %-12s %6.1f ns  %4d cycles\n", INSERT_NAMES[t], v, INS_COST[t]);
-        }
-    }
 
     std::printf("%s\n", failures ? "FX CHAIN TEST FAILED" : "FX CHAIN TEST PASSED");
     return failures ? 1 : 0;

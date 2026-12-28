@@ -34,7 +34,7 @@ let genre = {
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: false, sings: "JAZZ", level: 3,
     pan: 0, reverb: 18, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "HALL 16", low: 4, high: 14},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "boogie"},
   comping: {style: "boogie"},

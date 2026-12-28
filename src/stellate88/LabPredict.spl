@@ -1,7 +1,3 @@
-# @title Line enhancer
-# @factory 13
-# @icon fx:FILTER
-# @about Turn Mode from tones to noise. What can the filter predict?
 effect "LINE ENHANCER"
   about "Listen to the part of a sound that repeats, then to what catches the filter by surprise."
   knob SPEED = 50

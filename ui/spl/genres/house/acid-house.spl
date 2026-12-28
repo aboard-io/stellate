@@ -38,7 +38,7 @@ let genre = {
   },
   lead: {
     sound: "Screaming acid bass", player: "SECOND BOX", sings: none, level: -4, pan: 18,
-    reverb: 25, effect: none, grows: {type: "DIODE CLIP", low: 5, high: 16},
+    reverb: 25, effect: none, grows: {type: "FUZZLAB", part: "diode-clip", low: 5, high: 16},
   },
   bassline: {style: "acid"},
   comping: {style: "pads"},

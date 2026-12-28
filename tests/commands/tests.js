@@ -224,6 +224,6 @@ module.exports = (H, assert) => {
   // PDC (section 69): the engine's latencies, as the status says them (samples), read in ms on the strips and the master
   // section 69: the transport's position and the ARRANGE playhead where the song is heard, the PDC's delay behind
   // the CONVOLVER (49.6): its MODE the factory's impulses, then a sample by name; priced by the impulse's length
-  // the vintage sample path (section 62): INTERP, CODEC, XFADE and an ERA on the SAMPLE operator; the loop finder; FIR ECHO
+  // the vintage sample path (section 62): INTERP, CODEC, XFADE and an ERA on the SAMPLE operator; the loop finder
   return T;
 };

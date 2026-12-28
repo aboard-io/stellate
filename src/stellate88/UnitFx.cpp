@@ -34,11 +34,8 @@ struct Tuned { int key = 0; uint16_t scale = 0xAB5; }; // the song's key, which 
 double gapOf(int type, const mc::Prog* p) {
     if (type == INS_USER) return p != nullptr && !p->lines.empty() ? 2.2 : .05;
     switch (type) {
-    case INS_ECHO: case INS_PINGPONG: case INS_TAPEECHO: case INS_PINGPONG2: case INS_MAILECHO: case INS_FIRECHO:
-    case INS_BBD: case INS_CLOUD: case INS_GRANULAR: case INS_CHOPPER: case INS_REVERSE: return 2.2;
-    case INS_HALL: case INS_PLATE: case INS_ROOM: case INS_GATED: case INS_SHIMMER: case INS_SHOEBOX:
-    case INS_SPRING: case INS_HALL16: case INS_TANK: case INS_CONVOLVER: return .4;
-    default: return type > INS_AMP ? 2.2 : .05; // (a new one: as long as any, until somebody says)
+    case INS_GRANULAR: case INS_CHOPPER: return 2.2;
+    default: return type > INS_GRANULAR ? 2.2 : .05; // (a new one: as long as any, until somebody says)
     }
 }
 
@@ -117,15 +114,13 @@ struct Fx final : Unit {
     // tape, vinyl and the like sound with nothing going in: here they run only while the rack is played
     bool hisses() const {
         switch (slot.type) {
-        case INS_TAPE: case INS_LOFI: case INS_VINYL: case INS_VHS: case INS_LAUGH: case INS_USER: case INS_AMP: case INS_TAPEECHO: return true;
-        case INS_MORTAR: return false;
-        case INS_FURNACE: return false; // (its noise follows the sound)
+        case INS_LAUGH: case INS_USER: return true;
         case INS_SAWMILL: case INS_CAMSHAFT:
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
             return false;
-        default: return slot.type > INS_AMP;
+        default: return slot.type > INS_GRANULAR;
         }
     }
     void end(const float* in, float* out) override {
@@ -144,7 +139,7 @@ const FxDecl& declOf(const Decl& d);
 int scaleOf(const Json& c) { return c["scale"].integer(0xAB5); }
 // (a recording of the song's own is an insert's only)
 int modeOf(int type, const Json& config) {
-    const int last = type == INS_CONVOLVER ? CONV_SAMPLE - 1 : insertModes(type);
+    const int last = insertModes(type);
     return std::min(last, std::max(0, config["mode"].integer(0)));
 }
 InsertSlot slotOf(int type, const Json& config, const float* set) {
@@ -155,7 +150,7 @@ InsertSlot slotOf(int type, const Json& config, const float* set) {
         for(int q=0;q<4;q++) s.labClock[q]=config["labClock"][size_t(q)].integer(0);
         return s;
     }
-    else if (type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
+    else if (type == INS_SAWMILL || type == INS_CAMSHAFT) for (int q = 16; q < insertKnobs(type); ++q) s.p[q] = insertUnset(type, q);
     std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }
@@ -196,7 +191,7 @@ std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::st
         u->ip.provisionMicro(u->slot, *song);
     } else {
         u->gap = gapOf(type, nullptr);
-        u->ip.provisionRing(type); u->ip.provisionPack(type); u->ip.provision(type); u->ip.provisionConv(u->slot);
+        u->ip.provisionRing(type); u->ip.provisionPack(type); u->ip.provisionSteps(u->slot);
     }
     u->mine = { config["key"].integer(0), uint16_t(scaleOf(config)) }; u->tuned = &u->mine;
     u->reset();

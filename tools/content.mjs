@@ -97,7 +97,7 @@ const BAND = {
     const m = { major: 'M', minor: 'm', '': '' }[mode]; if (m == null) throw Error(lineOf('band/progressions.spl', quoted(name).replaceAll("'", '"')) + ': ' + name + ' is for "major", "minor" or "", not ' + mode); return [name, chords, bars, m]; })))],
   fills: ['Record<string, BandFill>', 'K S T R H O C clear', all => keyed('const FILLS', all)],
   drummers: ['Record<string, BandDrummer>', 'fills answer bridge intro outro vel back hatOff ghosts off crash', all => keyed('const DRUMMERS', all, o => 'DR(' + js(o) + ')')],
-  spaces: ['', 'tail rev wet spread ens dbl lufs limit drr voice', all => keyed('B.STYLE_SOUND', all)],
+  spaces: ['', 'tail rev hall wet spread ens dbl lufs limit drr voice', all => keyed('B.STYLE_SOUND', all)],
   mixes: ['', 'match eqOnly src note roleDb drums space master eq dyn', all => lines('B.MIX_PROFILES = [', all.map(mix), ']')],
 };
 

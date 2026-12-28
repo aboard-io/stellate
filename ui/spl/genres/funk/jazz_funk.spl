@@ -30,7 +30,7 @@ let genre = {
   chords: {
     sound: "Tine piano, model", player: "TINES", amp: none, level: 4, dark: 1, pan: -15,
     reverb: 16, effect: {type: "phaser", amount: 40, mix: 60},
-    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "TAPE", low: 4, high: 12},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   lead: {
     sound: {"Tenor sax, model": 3, "Soprano sax, model": 2}, player: "SAX", sings: "JAZZ",

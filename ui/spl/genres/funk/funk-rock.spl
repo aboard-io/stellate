@@ -28,7 +28,7 @@ let genre = {
   chords: {
     sound: "Wah guitar, sampled", player: "WAH GUITAR", amp: "wah", level: -12, dark: 1,
     pan: -20, reverb: 17, effect: {type: "hard", amount: 30, mix: 45},
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sings: "ROCK", level: 0, pan: 2, reverb: 22, effect: {type: "warm", amount: 60, mix: 90},

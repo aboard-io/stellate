@@ -17,11 +17,11 @@
   "insert.add": {
    "about": "Adds an insert after the ones that are already there.",
    "args": {
-    "type": "The kind of insert, such as `\"COMPRESSOR\"` or `\"TAPE ECHO\"`."
+    "type": "The kind of insert, such as `\"LIMITLAB\"` or `\"DELAYLAB\"`."
    },
    "errors": "No track, bus or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.",
    "notes": "A pad cannot have a CHOPPER.",
-   "example": "insert.add track=2 type=\"TAPE ECHO\"\ninsert.mix track=2 slot=0 value=45",
+   "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.mix track=2 slot=0 value=45",
    "see": [
     "insert.type",
     "insert.param",
@@ -34,7 +34,7 @@
    "args": {
     "keep": "`true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up."
    },
-   "example": "insert.add track=2 type=\"DRIVE\"\ninsert.remove track=2 slot=0",
+   "example": "insert.add track=2 type=\"FUZZLAB\"\ninsert.remove track=2 slot=0",
    "see": [
     "insert.bypass",
     "insert.move"
@@ -45,7 +45,7 @@
    "args": {
     "value": "The new kind, by name or by its place in the list, counted from 0."
    },
-   "example": "insert.add track=1 type=\"DRIVE\"\ninsert.type track=1 slot=0 value=\"FUZZ\"",
+   "example": "insert.add track=1 type=\"FUZZLAB\"\ninsert.type track=1 slot=0 value=\"FUZZLAB\"",
    "see": [
     "insert.add",
     "insert.param"
@@ -54,16 +54,15 @@
   "insert.param": {
    "about": "Sets one setting of an insert.",
    "args": {
-    "k": "The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO.",
+    "k": "The setting, counted from 0 in the order of [its entry](ref-inserts.md). For Limitlab, 0 is THRESHOLD and 1 is RATIO.",
     "value": "The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0."
    },
    "ranges": {
     "value": "depends on the setting"
    },
-   "example": "insert.add track=1 type=\"COMPRESSOR\"\ninsert.param track=1 slot=0 setting=0 value=40\ninsert.param track=1 slot=0 setting=1 value=60",
+   "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.param track=1 slot=0 setting=0 value=40\ninsert.param track=1 slot=0 setting=1 value=60",
    "see": [
     "insert.mix",
-    "insert.mode",
     "insert.path"
    ]
   },
@@ -72,7 +71,7 @@
    "args": {
     "value": "The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds."
    },
-   "example": "insert.add track=2 type=\"HALL\"\ninsert.mix track=2 slot=0 value=25",
+   "example": "insert.add track=2 type=\"VERBLAB\"\ninsert.mix track=2 slot=0 value=25",
    "see": [
     "insert.param",
     "insert.bypass"
@@ -80,7 +79,7 @@
   },
   "insert.bypass": {
    "about": "Turns an insert off, or on again. Its settings stay.",
-   "example": "insert.add track=2 type=\"PHASER\"\ninsert.bypass track=2 slot=0",
+   "example": "insert.add track=2 type=\"MODLAB\"\ninsert.bypass track=2 slot=0",
    "see": [
     "insert.mix",
     "insert.remove"
@@ -92,19 +91,19 @@
     "to": "The place for the copy, counted from 0. Without it, the copy goes after the last insert.",
     "toT": "The track for the copy, counted from 0. Without it, the copy stays on the same track."
    },
-   "example": "insert.add track=2 type=\"ENSEMBLE\"\ninsert.param track=2 slot=0 setting=1 value=70\ninsert.copy track=2 slot=0 toTrack=3",
+   "example": "insert.add track=2 type=\"MODLAB\"\ninsert.param track=2 slot=0 setting=1 value=70\ninsert.copy track=2 slot=0 toTrack=3",
    "see": [
     "insert.move",
     "insert.add"
    ]
   },
   "insert.move": {
-   "about": "Moves an insert to another place or another track. The order matters: a DRIVE before an ECHO does not sound like a DRIVE after it.",
+   "about": "Moves an insert to another place or another track. The order matters: try Fuzzlab before Delaylab, then move it after the repeats.",
    "args": {
     "to": "The new place, counted from 0. Without it, the insert goes after the last one.",
     "toT": "The new track, counted from 0. Without it, the insert stays on the same track."
    },
-   "example": "insert.add track=2 type=\"ECHO\"\ninsert.add track=2 type=\"DRIVE\"\ninsert.move track=2 slot=1 to=0",
+   "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.add track=2 type=\"FUZZLAB\"\ninsert.move track=2 slot=1 to=0",
    "see": [
     "insert.copy",
     "effects-rack"
@@ -118,8 +117,8 @@
    "ranges": {
     "value": "0 to the end of the list"
    },
-   "needs": "an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER",
-   "example": "insert.add track=1 type=\"COMPRESSOR\"\ninsert.key track=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
+   "needs": "an insert that has a control input, such as Limitlab, NOISE GATE or VOCODER",
+   "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.key track=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
    "see": [
     "insert.keyHp",
     "insert.param",
@@ -131,22 +130,10 @@
    "args": {
     "value": "The strength of the filter, from 0 to 127. 0 is no filter."
    },
-   "needs": "an insert with a control input that measures how loud the sound is, such as a COMPRESSOR",
-   "example": "insert.add track=2 type=\"COMPRESSOR\"\ninsert.keyHp track=2 slot=0 value=50",
+   "needs": "an insert with a control input that measures how loud the sound is, such as Limitlab",
+   "example": "insert.add track=2 type=\"LIMITLAB\"\ninsert.keyHp track=2 slot=0 value=50",
    "see": [
     "insert.key"
-   ]
-  },
-  "insert.mode": {
-   "about": "Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER.",
-   "args": {
-    "value": "The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH."
-   },
-   "needs": "a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes",
-   "example": "insert.add track=2 type=\"FILTER\"\ninsert.mode track=2 slot=0 value=\"HIGH\"",
-   "see": [
-    "insert.param",
-    "insert.fir"
    ]
   },
   "insert.gate": {
@@ -159,18 +146,6 @@
    "see": [
     "insert.param",
     "effects-rack"
-   ]
-  },
-  "insert.fir": {
-   "about": "Sets one of the 8 numbers that shape the tone of a FIR ECHO. The mode becomes OWN.",
-   "args": {
-    "k": "The number to set, counted from 0 to 7.",
-    "value": "The value, from -128 to 127."
-   },
-   "needs": "a FIR ECHO",
-   "example": "insert.add track=2 type=\"FIR ECHO\"\ninsert.fir track=2 slot=0 tap=0 value=90",
-   "see": [
-    "insert.mode"
    ]
   },
   "insert.prog": {
@@ -204,7 +179,7 @@
     "places": "A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` set the first, second and third settings, from 0 to 127. The `t` is the time in milliseconds."
    },
    "needs": "an insert on a track, with at least 3 settings",
-   "example": "insert.add track=2 type=\"FILTER\"\ninsert.path track=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]",
+   "example": "insert.add track=2 type=\"FILTERLAB\"\ninsert.path track=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]",
    "see": [
     "insert.wander",
     "insert.lay",
@@ -217,7 +192,7 @@
     "seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."
    },
    "needs": "an insert on a track, with at least 3 settings",
-   "example": "insert.add track=2 type=\"PHASER\"\ninsert.wander track=2 slot=0 seed=8",
+   "example": "insert.add track=2 type=\"MODLAB\"\ninsert.wander track=2 slot=0 seed=8",
    "see": [
     "insert.path",
     "insert.lay"
@@ -229,7 +204,7 @@
     "i": "The path in the song's list, counted from 0."
    },
    "needs": "a path in the song, and an insert on a track with at least 3 settings",
-   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\ninsert.add track=2 type=\"FILTER\"\ninsert.lay track=2 slot=0 path=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\ninsert.add track=2 type=\"FILTERLAB\"\ninsert.lay track=2 slot=0 path=0",
    "see": [
     "insert.path",
     "prog.keep",
@@ -384,7 +359,7 @@
    ]
   },
   "insert.makeRoom": {
-   "about": "Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.",
+   "about": "Dips a track each time that another track hits, so that the other is heard. Limitlab’s Duck part listens to that track.",
    "args": {
     "key": "The track that needs the room, by its number.",
     "keyPad": "One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip."
@@ -394,30 +369,7 @@
    "see": [
     "insert.add",
     "insert.param",
-    "pump"
-   ]
-  },
-  "insert.sync": {
-   "about": "Turns tempo sync on or off for an echo, or for an effect that turns. With it, its time or its rate is a note length, which `insert.div` sets.",
-   "needs": "an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER, PHASER or another effect with a time",
-   "example": "insert.add track=2 type=\"ECHO\"\ninsert.sync track=2 slot=0",
-   "see": [
-    "insert.div",
-    "song.bpm"
-   ]
-  },
-  "insert.div": {
-   "about": "Sets the note length for the time or the rate of an effect, and turns its sync on.",
-   "args": {
-    "value": "The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32."
-   },
-   "ranges": {
-    "value": "a name in the list"
-   },
-   "example": "insert.add track=2 type=\"ECHO\"\ninsert.div track=2 slot=0 value=\"1/4\"",
-   "see": [
-    "insert.sync",
-    "insert.param"
+    "limitlab"
    ]
   }
  }
