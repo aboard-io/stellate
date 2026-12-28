@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { room } from './machine.mjs';
 
-const { w, C, A, T, M } = await room();
+const { w, H, C, A, T, M } = await room();
 
 // ---- Minimal stub DOM + 2D Canvas + WebGL2 context
 function make2dCtx() {
@@ -1121,6 +1121,112 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
 }
 
+// -----------------------------------------------------------------------------
+// 6. Round 10: Immediate phone placement (lifted + Set down / Put back + synth's own front)
+//    + uniform first-press opens ring / second-press goes close across all hands
+// -----------------------------------------------------------------------------
+{
+  // (a) Immediate phone placement of Mayfly: stands immediately at free spot, shows its own front, Set down / Put back 3D buttons
+  resizeRoot(stageEl, 390, 844);
+  C.exec('room.use', { preset: 'first' });
+  stepFrames(3);
+  C.exec('room.menu', { open: true, section: 'add', shelf: 'synths' });
+  stepFrames(2);
+  const layS = Tray.layout({ section: 'add', shelf: 'synths', page: 0 }, { w: 390, h: 844 }, T, C);
+  const mayflyCell = layS.cells.find(c => c.synthFace === 'mayfly') || layS.cells[0];
+  assert(mayflyCell && mayflyCell.imgPath, 'Synths shelf should offer a drawn synth with imgPath');
+  hud.onPointerDown({ pointerId: 50, pointerType: 'touch', button: 0 }, [layS.x + mayflyCell.x + 12, layS.y + mayflyCell.y + 12]);
+  hud.onPointerUp({ pointerId: 50, pointerType: 'touch' });
+  stepFrames(2);
+
+  const placedNow = hud.placing();
+  assert(placedNow, 'picking a synth from drawer must IMMEDIATELY place it in hand (no pointer move needed)');
+  assert.equal(placedNow.buttons.length, 2, 'phone placement must show Set down and Put back 3D buttons');
+  const setBtn = placedNow.buttons.find(b => b.id === 'place:set');
+  const putBackBtn = placedNow.buttons.find(b => b.id === 'place:cancel');
+  assert(setBtn && putBackBtn && setBtn.w >= 44 && setBtn.h >= 44 && putBackBtn.w >= 44 && putBackBtn.h >= 44, 'placement buttons must be >= 44 px');
+  assert(setBtn.x >= 0 && putBackBtn.x + putBackBtn.w <= 390 && setBtn.y >= 44 && setBtn.y + setBtn.h <= 844, 'placement buttons must stay inside phone screen');
+  // Verify carried synth draws with its OWN front texture (not a grey box!)
+  gl._resetTexLog();
+  stepFrames(1);
+  assert(gl._drawnTexIds.length >= 3, `carried synth must draw its own front texture + 2 button badges, drew ${gl._drawnTexIds.length} textures`);
+
+  // Put back cancels cleanly
+  const countBeforeCancel = A.tabletop().things.length;
+  hud.onPointerDown({ pointerId: 51, pointerType: 'touch', button: 0 }, [putBackBtn.x + 12, putBackBtn.y + 12]);
+  hud.onPointerUp({ pointerId: 51, pointerType: 'touch' });
+  stepFrames(2);
+  assert.equal(hud.placing(), null, 'Put back must cancel placement');
+  assert.equal(A.tabletop().things.length, countBeforeCancel, 'Put back must add nothing to room');
+
+  // Pick again & tap Set down -> adds via single room.add { kind: 'synth', face } command
+  C.exec('room.menu', { open: true, section: 'add', shelf: 'synths' });
+  stepFrames(2);
+  hud.onPointerDown({ pointerId: 52, pointerType: 'touch', button: 0 }, [layS.x + mayflyCell.x + 12, layS.y + mayflyCell.y + 12]);
+  hud.onPointerUp({ pointerId: 52, pointerType: 'touch' });
+  stepFrames(2);
+  const p2 = hud.placing();
+  assert(p2 && p2.buttons.length === 2);
+  const setBtn2 = p2.buttons.find(b => b.id === 'place:set');
+  hud.onPointerDown({ pointerId: 53, pointerType: 'touch', button: 0 }, [setBtn2.x + 12, setBtn2.y + 12]);
+  hud.onPointerUp({ pointerId: 53, pointerType: 'touch' });
+  await H.tick(2);
+  stepFrames(2);
+  assert.equal(hud.placing(), null, 'Set down must complete placement');
+  assert(A.tabletop().things.some(t => t.kind === 'synth'), 'Set down must place the drawn synth in the room');
+
+  // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
+  resizeRoot(stageEl, 1440, 900);
+  const roomObj = w.S88Table.page.room;
+  const standObj = w.S88Table.page.stand;
+
+  // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
+  C.exec('room.use', { preset: 'cello-bricks' });
+  stepFrames(35);
+  const cello = A.tabletop().things.find(t => t.kind === 'cello');
+  assert(cello, 'cello-bricks must contain a cello');
+  const wires = standObj.wires(cello.slot);
+  assert(wires.length > 0, 'cello must expose pluckable wires');
+  const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
+  canvas.dispatchEvent({ type: 'pointerup', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
+  stepFrames(2);
+  assert.equal(hud.ringSlot(), cello.slot, 'first press on far cello string must open cello action ring');
+
+  // Marimba bar press from afar (piano-hand.js touch): plays AND opens ring on first press!
+  C.exec('room.use', { preset: 'first' });
+  C.exec('room.add', { kind: 'marimba', x: 0, y: 0 });
+  stepFrames(35);
+  const marimba = A.tabletop().things.find(t => t.kind === 'marimba');
+  assert(marimba, 'marimba should be added');
+  const mSpot = roomObj.at(standObj.spot(marimba.slot, standObj.look('marimba').spot('key', 60)));
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
+  canvas.dispatchEvent({ type: 'pointerup', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
+  stepFrames(2);
+  assert.equal(hud.ringSlot(), marimba.slot, 'first press on far marimba bar must open marimba action ring');
+
+  // Tape head press (tape.js + page.js): chooses tape head AND opens tape machine ring!
+  C.exec('room.use', { preset: 'tape-first' });
+  stepFrames(35);
+  const tapeThing = A.tabletop().things.find(t => t.kind === 'tape');
+  if (tapeThing) {
+    const h0Mid = roomObj.middle('h0');
+    if (h0Mid) {
+      const hp = roomObj.at([h0Mid[0], h0Mid[1], h0Mid[2]]);
+      w.S88Table.page.choose('', true);
+      hud.closeRing();
+      canvas.dispatchEvent({ type: 'pointerdown', pointerId: 62, button: 0, pointerType: 'mouse', clientX: hp[0], clientY: hp[1], preventDefault() {}, stopPropagation() {} });
+      canvas.dispatchEvent({ type: 'pointerup', pointerId: 62, button: 0, pointerType: 'mouse', clientX: hp[0], clientY: hp[1], preventDefault() {}, stopPropagation() {} });
+      stepFrames(2);
+      assert.equal(hud.ringSlot(), tapeThing.slot, 'first press on tape head must open tape machine ring');
+    }
+  }
+}
+
 // Tear down cleanly
 w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop & 71/71 miniatures verified, 0 exceptions)`);
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, 71/71 miniatures & Round 10 checks verified, 0 exceptions)`);

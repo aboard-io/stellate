@@ -71,6 +71,81 @@ function checkOverlap3d(boxes) {
   return hits;
 }
 
+/**
+ * Find a free, on-screen floor spot `[x, y]` for placing a thing:
+ * never inside another thing (checked via S88TableSolid) and never off screen.
+ */
+function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp) {
+  const Solid = root.S88TableSolid;
+  const k = T?.kind?.(kindId);
+  const box = (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
+  const solids = synthFace ? [['box', 0, 0, 0, box[0], box[1], box[2]]] : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]);
+  const halfX = box[0] * 0.52, halfY = box[1] * 0.52;
+  const maxX = tableState?.room ? Math.max(20, tableState.room.w * 0.5 - halfX - 4) : 340;
+  const maxY = tableState?.room ? Math.max(20, tableState.room.d * 0.5 - halfY - 4) : 340;
+  const others = (tableState && T?.bodies) ? T.bodies(tableState) : [];
+  const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
+
+  const inWalls = (x, y) => Math.abs(x) <= maxX && Math.abs(y) <= maxY;
+  const inView = (x, y) => {
+    if (!room?.at || !room?.state?.vp) return true;
+    const p = room.at([x, 0, y]);
+    return Boolean(p && p[2] > 5 && p[0] >= 36 && p[0] <= vw - 36 && p[1] >= 64 && p[1] <= vh - 86);
+  };
+  const isClear = (x, y, wallCheck = true) => {
+    if (wallCheck && !inWalls(x, y)) return false;
+    if (!Solid?.clear || !others.length) return true;
+    return Solid.clear({ id: 'place', x, y, turn: 0, solids }, others, 0.5);
+  };
+
+  let sx = clamp(wantXY?.[0] ?? 0, -maxX, maxX);
+  let sy = clamp(wantXY?.[1] ?? 0, -maxY, maxY);
+  if (isClear(sx, sy) && inView(sx, sy)) return [Math.round(sx), Math.round(sy)];
+
+  let nearSpot = null;
+  if (Solid?.near && others.length) {
+    const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
+    nearSpot = [Math.round(nx), Math.round(ny)];
+    if (inWalls(nx, ny) && inView(nx, ny) && isClear(nx, ny)) return nearSpot;
+  }
+
+  // Spiral search around desired spot preferring on-screen free locations inside the walls
+  const step = Math.max(12, Math.min(28, Math.max(halfX, halfY) * 0.35));
+  let fallback = null;
+  const maxR = Math.max(maxX, maxY) * 1.8 + 80;
+  for (let r = step; r <= maxR; r += step) {
+    for (let i = 0; i < 24; ++i) {
+      const a = (i / 24) * Math.PI * 2;
+      const cx = sx + Math.cos(a) * r;
+      const cy = sy + Math.sin(a) * r;
+      if (!isClear(cx, cy)) continue;
+      if (inView(cx, cy)) return [Math.round(cx), Math.round(cy)];
+      if (!fallback) fallback = [Math.round(cx), Math.round(cy)];
+    }
+  }
+  return fallback || nearSpot || [Math.round(sx), Math.round(sy)];
+}
+
+/** Short placement prompt (<= 5 words), different for touch and mouse. */
+function placePrompt(touch) {
+  return touch ? 'Drag, tap Set down' : 'Click to set down';
+}
+
+/** Screen rects for the two small 3D placement buttons (Set down & Put back). */
+function placeButtonsLayout(p, room, vp) {
+  const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
+  const pt = (room?.at && room?.state?.vp) ? room.at([p.x, 0, p.y]) : [vw * 0.5, vh * 0.52, 100];
+  const bw = 96, bh = 44, gap = 10, total = bw * 2 + gap;
+  const cx = clamp(pt && pt[2] > 5 ? pt[0] : vw * 0.5, total * 0.5 + 12, vw - total * 0.5 - 12);
+  const by = clamp((pt && pt[2] > 5 ? pt[1] : vh * 0.52) + 46, 72, vh - bh - 18);
+  const x0 = Math.round(cx - total * 0.5);
+  const y0 = Math.round(by);
+  return [
+    { id: 'place:set', label: 'Set down', x: x0, y: y0, w: bw, h: bh, accent: 'blue' },
+    { id: 'place:cancel', label: 'Put back', x: x0 + bw + gap, y: y0, w: bw, h: bh, accent: 'red' },
+  ];
+}
+
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
   const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onModal, isPlaying, isRecording } = o;
@@ -100,7 +175,8 @@ function make(o) {
     plates: [],           // [{ slot, x, y, side, page, vx, vy }]
     tray: { open: false, section: '', shelf: 'pianos', folder: 'first', mixTab: 'levels', page: 0 },
     keeps: false,         // Keep moves: records Adjust drags into room.gesture
-    placing: null,        // { kind, x, y, turn, playable }
+    placing: null,        // { kind, synthFace, imgPath, x, y, turn, playable }
+    lastPointerType: '',
     hoverId: '',
     hoverChoice: -1,
     focusId: '',
@@ -459,58 +535,57 @@ function make(o) {
       }
       return;
     }
+    const vp = viewport();
     const v = room?.state?.view || { x: 0, y: 0 };
+    const centerFloor = (room?.floor && room?.state?.vp) ? room.floor(vp.w * 0.5, vp.h * 0.52) : null;
+    const seed = centerFloor || [v.x, v.y];
+    const kind = item.repKind || item.id;
+    const synthFace = item.synthFace || '';
+    const [fx, fy] = findFreeSpot(kind, synthFace, seed, room, table(), T, vp);
     ui.placing = {
-      kind: item.repKind || item.id,
-      synthFace: item.synthFace || '',
-      instrumentId: item.instrumentId || '',
+      kind,
+      synthFace,
+      imgPath: item.imgPath || '',
       title: item.title,
-      x: v.x, y: v.y, turn: 0,
+      x: fx, y: fy, turn: 0,
       playable: item.playable,
     };
-    say?.('Move to place ' + item.title + ' — click to set down, [ / ] to turn, Esc to cancel');
+    springs.snap(springs.get('place:lift', 0, 'lift'), 0);
+    springs.aim('place:lift', 1, 'lift');
+    const touch = isPhone() || ui.lastPointerType === 'touch';
+    say?.(placePrompt(touch));
   }
 
   function confirmPlacement() {
     if (!ui.placing) return;
     const p = ui.placing;
     ui.placing = null;
+    say?.('');
     const x = Math.round(p.x), y = Math.round(p.y), turn = Math.round(p.turn);
-    if (p.synthFace) {
-      if (C?.get?.('room.add')?.args?.face) {
-        const ok = run('room.add', { kind: 'synth', face: p.synthFace, x, y, turn });
-        if (ok !== false) {
-          sound?.play('drawer', 0, 0.85);
-          const added = table()?.things?.at(-1);
-          if (added) openRing(added.slot);
-        }
-        return;
-      }
-      if (p.instrumentId && C?.when?.('instrument.add', { id: p.instrumentId })) {
-        Promise.resolve(run('instrument.add', { id: p.instrumentId })).then(ok => {
-          if (ok === false) return;
-          const t = (root.S88?.song?.tracks?.length || 1) - 1;
-          if (t >= 0 && run('stand.put', { t, kind: 'synth', x, y, turn }) !== false) {
-            sound?.play('drawer', 0, 0.85);
-            const added = table()?.things?.at(-1);
-            if (added) openRing(added.slot);
-          }
-        });
-        return;
-      }
-    }
-    const ok = run('room.add', { kind: p.kind, x, y, turn });
-    if (ok !== false) {
+    const args = p.synthFace ? { kind: 'synth', face: p.synthFace, x, y, turn } : { kind: p.kind, x, y, turn };
+    const res = run('room.add', args);
+    if (res === false) return;
+    const finish = ok => {
+      if (ok === false) return;
       sound?.play('drawer', 0, 0.85);
       const added = table()?.things?.at(-1);
       if (added) openRing(added.slot);
-    }
+    };
+    if (res && typeof res.then === 'function') res.then(finish);
+    else finish(res);
   }
 
   function cancelPlacement() {
     if (!ui.placing) return;
     ui.placing = null;
     say?.('');
+    sound?.play('catchReturn', 0, 0.7);
+  }
+
+  function currentPlaceButtons() {
+    if (!ui.placing) return [];
+    if (!isPhone() && ui.lastPointerType !== 'touch') return [];
+    return placeButtonsLayout(ui.placing, room, viewport());
   }
 
   // ---- Walls & air + Mix desk command runners
@@ -622,6 +697,8 @@ function make(o) {
   // ---- Backing DOM proxy activation & keyboard nudges
   function activateProxy(id) {
     wake();
+    if (id === 'place:set') { confirmPlacement(); return; }
+    if (id === 'place:cancel') { cancelPlacement(); return; }
     if (id === 'tray:back') { run('room.menu', { open: true, section: '' }); return; }
     if (id === 'tray:close') { run('room.menu', { open: false }); return; }
     if (id === 'tray:prev') { stepTrayPage(-1); return; }
@@ -967,11 +1044,27 @@ function make(o) {
 
   // ---- Pointer hit-testing & drag handling
   function onPointerDown(ev, xy) {
+    if (ev?.pointerType) ui.lastPointerType = ev.pointerType;
     wake();
     if (ui.placing) {
+      for (const b of currentPlaceButtons()) {
+        if (xy[0] >= b.x && xy[0] <= b.x + b.w && xy[1] >= b.y && xy[1] <= b.y + b.h) {
+          if (b.id === 'place:set') confirmPlacement();
+          else cancelPlacement();
+          return true;
+        }
+      }
+      const touch = isPhone() || ev?.pointerType === 'touch';
       const f = room?.floor?.(xy[0], xy[1]);
-      if (f) { ui.placing.x = f[0]; ui.placing.y = f[1]; }
-      confirmPlacement();
+      if (f && !touch) {
+        const [fx, fy] = findFreeSpot(ui.placing.kind, ui.placing.synthFace, f, room, table(), T, viewport());
+        ui.placing.x = fx; ui.placing.y = fy;
+      }
+      ui.drag = {
+        kind: 'place', pointerId: ev.pointerId,
+        startX: xy[0], startY: xy[1], moved: false,
+        dx: f ? ui.placing.x - f[0] : 0, dy: f ? ui.placing.y - f[1] : 0,
+      };
       return true;
     }
 
@@ -1171,9 +1264,25 @@ function make(o) {
   }
 
   function onPointerMove(ev, xy) {
+    if (ev?.pointerType) ui.lastPointerType = ev.pointerType;
     if (ui.placing) {
-      const f = room?.floor?.(xy[0], xy[1]);
-      if (f) { ui.placing.x = f[0]; ui.placing.y = f[1]; }
+      wake();
+      if (ui.drag?.kind === 'place' && ui.drag.pointerId === ev.pointerId) {
+        if (Math.hypot(xy[0] - ui.drag.startX, xy[1] - ui.drag.startY) > 10) ui.drag.moved = true;
+        const f = room?.floor?.(xy[0], xy[1]);
+        if (f) {
+          const [fx, fy] = findFreeSpot(ui.placing.kind, ui.placing.synthFace, [f[0] + ui.drag.dx, f[1] + ui.drag.dy], room, table(), T, viewport());
+          ui.placing.x = fx; ui.placing.y = fy;
+        }
+        return true;
+      }
+      if (ev?.pointerType !== 'touch') {
+        const f = room?.floor?.(xy[0], xy[1]);
+        if (f) {
+          const [fx, fy] = findFreeSpot(ui.placing.kind, ui.placing.synthFace, f, room, table(), T, viewport());
+          ui.placing.x = fx; ui.placing.y = fy;
+        }
+      }
       return true;
     }
     if (ui.drag && ui.drag.pointerId === ev.pointerId) {
@@ -1285,6 +1394,10 @@ function make(o) {
     if (!ui.drag || ui.drag.pointerId !== ev.pointerId) return false;
     const d = ui.drag;
     ui.drag = null;
+    if (d.kind === 'place') {
+      if (!d.moved) confirmPlacement();
+      return true;
+    }
     if (d.kind === 'ring') {
       if (d.activeTok) runRingAction(d.activeTok);
       else closeRing();
@@ -1440,6 +1553,7 @@ function make(o) {
       tray: ui.tray.open ? currentTrayLayout() : null,
       plates: ui.tray.open ? [] : currentPlates(),
       ring: (ui.tray.open || ui.plates.length) ? [] : currentRingTokens(),
+      placeButtons: currentPlaceButtons(),
     });
     labels.sweep();
 
@@ -1461,17 +1575,49 @@ function make(o) {
     const B = cameraBasis();
     const hc = Boolean(highC?.matches);
 
-    // 1. Floor placement preview ghost + grounded shadow disc
+    // 1. Immediate carried placement preview (lifted with shadow + synth's own front + touch 3D buttons)
     if (ui.placing) {
       const p = ui.placing;
       const X = B.S.view.x, Z = B.S.view.y;
       const k = T.kind(p.kind);
-      const r = k ? Math.max(k.size[0], k.size[1]) * 0.52 : 14;
+      const box = (p.synthFace && T.stands?.faceSize ? T.stands.faceSize(p.synthFace) : null) || k?.size || [24, 24, 24];
+      const r = Math.max(box[0], box[1]) * 0.52;
       const M = ensureMeshes();
-      world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.02, 0.02, 0.025], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
-      if (stand?.miniature) {
-        const ghostMat = K.mul(K.at(p.x - X, 0.3, p.y - Z), K.turn(p.turn * Math.PI / 180));
+      const liftY = calm?.matches ? 0.4 : (0.5 + springs.value('place:lift', 1) * 4.2);
+      // Soft grounded floor shadow directly beneath the lifted carried thing
+      world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
+      const ghostMat = K.mul(K.at(p.x - X, liftY, p.y - Z), K.turn(p.turn * Math.PI / 180));
+      const frontPic = p.imgPath ? labels.shelfThumb(p.imgPath, () => { ui.dirtyThumb = true; wake(); }) : null;
+      if (p.synthFace && frontPic?.tex) {
+        const [bw, bd, bh] = box;
+        const cheek = 2.0;
+        const MAT = root.S88TableStand?.MATERIAL || { walnut: 38, dark: 3 };
+        // Dark case body + walnut end cheeks + the synth's OWN rendered front panel
+        world.push([M.box, K.mul(ghostMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
+        for (const s of [-1, 1]) {
+          world.push([M.box, K.mul(ghostMat, K.mul(K.at(s * (bw * 0.5 - cheek * 0.5), bh * 0.5, 0), K.size(cheek, bh, bd + 0.8))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place', one: 2, id: -1 }]);
+        }
+        const slopeMat = K.mul(ghostMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
+        world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
+      } else if (stand?.miniature) {
         stand.miniature(p.kind, ghostMat, 1, world);
+      }
+      // On phone/touch, draw two small 3D buttons right beside the carried thing: Set down & Put back
+      const pBtns = currentPlaceButtons();
+      if (pBtns.length) {
+        const scBtn = scaleAt(B, 0.6);
+        const rootM = frameMatrix(B, B.S.w * 0.5, B.S.h * 0.5, 0.6, B.px * 0.3, B.py * 0.3);
+        const emit = makeEmitter(front, rootM, 'hud.placeBtn', 0);
+        for (const b of pBtns) {
+          const cx = (b.x + b.w * 0.5 - B.S.w * 0.5) * scBtn;
+          const cy = (B.S.h * 0.5 - (b.y + b.h * 0.5)) * scBtn;
+          const bw3 = b.w * scBtn, bh3 = b.h * scBtn;
+          const bodyCol = b.accent === 'blue' ? [0.06, 0.19, 0.44] : [0.34, 0.06, 0.06];
+          emit('box', 'dark', [0.02, 0.02, 0.025], { x: cx + 0.05, y: cy - 0.07, z: -0.22, size: [bw3 + 0.12, bh3 + 0.12, 0.10] }, 0);
+          emit('box', 'enamel', bodyCol, { x: cx, y: cy, z: 0, size: [bw3, bh3, 0.34] }, 0);
+          const pic = labels.badge('place:' + b.id, b.label, '', b.w, b.h, { ink: '#f6f2e8', highContrast: hc });
+          if (pic?.tex) emit('quad', 'printAlpha', [1, 1, 1], { x: cx, y: cy, z: 0.21, size: [bw3, bh3, 1] }, 1.0, pic.tex);
+        }
       }
     }
 
@@ -1694,6 +1840,8 @@ function make(o) {
     isModal,
     sound,
     activeBoxes: () => ui.activeBoxes || [],
+    ringSlot: () => ui.ringSlot,
+    placing: () => (ui.placing ? { ...ui.placing, buttons: currentPlaceButtons() } : null),
     openPlates: () => ui.plates.map(p => p.slot),
     plateRects: () => currentPlates().map(p => ({ slot: p.slot, x: p.frame.x, y: p.frame.y, w: p.frame.w, h: p.frame.h })),
     busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && ui.tray.section === '')),
@@ -1701,5 +1849,5 @@ function make(o) {
   };
 }
 
-root.S88RoomHud = { make, placePlate, checkOverlap3d };
+root.S88RoomHud = { make, placePlate, checkOverlap3d, findFreeSpot, placePrompt, placeButtonsLayout };
 })(typeof window !== 'undefined' ? window : globalThis);
