@@ -125,6 +125,39 @@ function titleSurfaceHex(kind) {
 }
 
 /**
+ * Working-end focus & crop for tall thin robot rods (Bow, Fingers, Foot, Picks):
+ * turns & crops out the long vertical steel tower so the unmistakable working end
+ * (crank wheel & cuff, ten brass cams & cork fingers, wooden shoe & felt beater,
+ * six-pick nylon wheel) fills the drawer window cleanly.
+ */
+const MINI_FOCUS = {
+  bow: {
+    box: [-5, 10, 14, 58, -23, 2],
+    yaw: 1.32,
+    tilt: 0.22,
+    crop: { y0: 14, skip: ['tower', 'frame'] },
+  },
+  fingers: {
+    box: [-2, 33, 75, 107, -15, 15],
+    yaw: -0.52,
+    tilt: 0.22,
+    crop: { y0: 72, skip: ['tower'] },
+  },
+  foot: {
+    box: [9, 36, 0, 32, -8, 8],
+    yaw: 0.30,
+    tilt: 0.20,
+    crop: { y0: 0, y1: 35, skip: ['tower', 'hip', 'disc'] },
+  },
+  picks: {
+    box: [-2, 30, 32, 56, -7, 7],
+    yaw: -0.38,
+    tilt: 0.34,
+    crop: { y0: 30, skip: ['tower'] },
+  },
+};
+
+/**
  * Best three-quarter presentation angle (radians) for a kind in the Sample drawer.
  * - Piano: keys (-x) angled front-left toward viewer, grand curve back-right (never end-on).
  * - Clavinet / Robot / faces=270: front/keys toward viewer in 3/4 view.
@@ -133,7 +166,8 @@ function titleSurfaceHex(kind) {
  */
 function bestTurn(kindDef) {
   if (!kindDef) return 0.46;
-  const id = kindDef.id;
+  const id = kindDef.repKind || kindDef.id;
+  if (MINI_FOCUS[id]) return MINI_FOCUS[id].yaw;
   if (id === 'piano') return -0.68;
   if (id === 'clavinet' || id === 'robot' || kindDef.faces === 270) return -1.22;
   if (kindDef.faces === 90) return 1.15;
@@ -147,40 +181,53 @@ function bestTurn(kindDef) {
  * Fit a 3D miniature's exact perspective-projected bounding box after `bestTurn(k)`
  * and `tilt` strictly inside its Sample drawer recess with >= 6% margin on all 4 sides,
  * feet strictly ABOVE the engraved ivory nameplate. The box is the thing's true hull,
- * open lid and all, so nothing reaches over tabs or nameplates.
+ * open lid and all (or cropped working end for tall thin rods), so nothing reaches over
+ * tabs or nameplates.
  */
-function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
+function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
   const sx = Math.max(4, kindDef?.size?.[0] || 24);
   const sy = Math.max(4, kindDef?.size?.[1] || 24);
   const sz = Math.max(4, kindDef?.size?.[2] || 24);
   const kindId = kindDef?.repKind || kindDef?.id || '';
+  const focus = MINI_FOCUS[kindId] || null;
   const yaw = bestTurn(kindDef);
-  const tilt = 0.24;
+  const tilt = focus ? focus.tilt : 0.24;
   const mz = -1.45;
 
-  let minX = -sx * 0.5, maxX = sx * 0.5;
-  let minY = 0, maxY = sz;
-  let minZ = -sy * 0.5, maxZ = sy * 0.5;
-  // Piano rests with its lid open on the long prop (rising to ~193 cm, well above closed size[2]=101).
-  if (kindId === 'piano') maxY = Math.max(maxY, 196);
-  const look = root.S88TableStand?.LOOKS?.[kindId];
-  if (look?.hull) {
-    try {
-      const T = root.S88Tabletop;
-      const k = T?.kind?.(kindId) || kindDef;
-      const pts = look.hull(id => {
-        const d = k && T?.dial ? T.dial(k, id) : null;
-        return d ? d.rest : 0;
-      });
-      for (const [px, py, pz] of pts || []) {
-        if (px < minX) minX = px;
-        if (px > maxX) maxX = px;
-        if (py < minY) minY = py;
-        if (py > maxY) maxY = py;
-        if (pz < minZ) minZ = pz;
-        if (pz > maxZ) maxZ = pz;
-      }
-    } catch { /* fallback to size box */ }
+  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null) : null;
+  let hullPts = null;
+  if (Array.isArray(exactPts) && exactPts.length) {
+    hullPts = exactPts;
+  } else {
+    let minX = focus ? focus.box[0] : -sx * 0.5;
+    let maxX = focus ? focus.box[1] : sx * 0.5;
+    let minY = focus ? focus.box[2] : 0;
+    let maxY = focus ? focus.box[3] : sz;
+    let minZ = focus ? focus.box[4] : -sy * 0.5;
+    let maxZ = focus ? focus.box[5] : sy * 0.5;
+    // Piano rests with its lid open on the long prop (rising to ~193 cm, well above closed size[2]=101).
+    if (kindId === 'piano') maxY = Math.max(maxY, 196);
+    const look = !focus ? root.S88TableStand?.LOOKS?.[kindId] : null;
+    if (look?.hull) {
+      try {
+        const T = root.S88Tabletop;
+        const k = T?.kind?.(kindId) || kindDef;
+        const pts = look.hull(id => {
+          const d = k && T?.dial ? T.dial(k, id) : null;
+          return d ? d.rest : 0;
+        });
+        for (const [px, py, pz] of pts || []) {
+          if (px < minX) minX = px;
+          if (px > maxX) maxX = px;
+          if (py < minY) minY = py;
+          if (py > maxY) maxY = py;
+          if (pz < minZ) minZ = pz;
+          if (pz > maxZ) maxZ = pz;
+        }
+      } catch { /* fallback to size box */ }
+    }
+    hullPts = [];
+    for (const hx of [minX, maxX]) for (const hy of [minY, maxY]) for (const hz of [minZ, maxZ]) hullPts.push([hx, hy, hz]);
   }
 
   const tagH = 22;
@@ -191,9 +238,9 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const ry1 = Math.max(ry0 + 16, nameplateTop - 4);
   const rw = Math.max(12, rx1 - rx0);
   const rh = Math.max(12, ry1 - ry0);
-  // Target 7.5% inset so even rounded projections stay strictly >= 6% inside all 4 sides.
-  const padX = rw * 0.075;
-  const padY = rh * 0.075;
+  // Target 6.5% inset so every vertex stays strictly >= 6% inside all 4 sides while filling >= 70-85% of the window.
+  const padX = rw * 0.065;
+  const padY = rh * 0.065;
   const safeX0 = rx0 + padX, safeX1 = rx1 - padX;
   const safeY0 = ry0 + padY, safeY1 = ry1 - padY;
   const targetW = Math.max(6, safeX1 - safeX0);
@@ -201,20 +248,16 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
 
   const cy = Math.cos(yaw), sya = Math.sin(yaw);
   const ct = Math.cos(tilt), st = Math.sin(tilt);
-  // Pre-rotate the 8 corners of the true 3D hull box by turn(yaw) then roll(tilt).
+  // Pre-rotate the true hull points by turn(yaw) then roll(tilt).
   const corners = [];
-  for (const hx of [minX, maxX]) {
-    for (const hy of [minY, maxY]) {
-      for (const hz of [minZ, maxZ]) {
-        const x1 = hx * cy - hz * sya;
-        const y1 = hy;
-        const z1 = hx * sya + hz * cy;
-        const x2 = x1;
-        const y2 = y1 * ct - z1 * st;
-        const z2 = y1 * st + z1 * ct;
-        corners.push([x2, y2, z2]);
-      }
-    }
+  for (const [hx, hy, hz] of hullPts) {
+    const x1 = hx * cy - hz * sya;
+    const y1 = hy;
+    const z1 = hx * sya + hz * cy;
+    const x2 = x1;
+    const y2 = y1 * ct - z1 * st;
+    const z2 = y1 * st + z1 * ct;
+    corners.push([x2, y2, z2]);
   }
   let minX2 = Infinity, maxX2 = -Infinity, minY2 = Infinity, maxY2 = -Infinity;
   for (const [x2, y2] of corners) {
@@ -261,6 +304,7 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const projected = projectBounds(mx, my, sc);
   return {
     mx, my, mz, sc, yaw, tilt,
+    crop: focus ? focus.crop : null,
     projected,
     recess: { rx0, rx1, ry0, ry1, rw, rh },
     nameplateTop,
@@ -294,12 +338,38 @@ function niceName(s) {
 function addShelves(T, C) {
   const things = T?.THINGS || [];
   const by = new Map(SHELVES.map(s => [s.id, []]));
+  const wholes = root.S88Wholes?.ALL || [];
   for (const k of things) {
+    // When the app's drawn synths (S88Wholes.ALL) are present, offer them individually by name on the Synths shelf.
+    if (k.id === 'synth' && wholes.length) continue;
     const can = !C?.when || C.when('room.add', { kind: k.id });
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
       playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id }, available: can,
     });
+  }
+  // Drawn synths & drum machines (their rendered fronts and exact app-shown names, no brand names).
+  const synths = by.get('synths');
+  if (synths && wholes.length) {
+    for (const w of wholes) {
+      const imgId = w.rack || w.id;
+      const instrumentId = w.kit ? 'kit:' + w.kit : 'rack:' + w.rack;
+      const can = !C?.when || C.when('room.add', { kind: 'synth' }) || C.when('instrument.add', { id: instrumentId });
+      synths.push({
+        id: 'synth:' + w.id,
+        repKind: 'synth',
+        synthFace: w.id,
+        instrumentId,
+        imgPath: 'kit/shelf/rack-' + imgId + '.webp',
+        title: String(w.title || w.id).trim(),
+        about: '',
+        size: [60, 38, 14],
+        playable: true,
+        command: 'room.add',
+        args: { kind: 'synth', face: w.id },
+        available: can,
+      });
+    }
   }
   // Clockwork machine sets (`room.bring`), each shown as one fitted model under Machines.
   const machines = by.get('machines');
@@ -1358,9 +1428,10 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
     ctx.fillText(`${page + 1} / ${pageCount}`, w * 0.5, prev.y + prev.h * 0.5);
   }
 
-  // ---- Cut clean transparent openings for proof-book photographs LAST so nothing opaque EVER paints over them!
-  if (lay.kind === 'rooms') {
+  // ---- Cut clean transparent openings for proof-book & drawn-synth photographs LAST so nothing opaque paints over them!
+  if (lay.kind === 'rooms' || lay.kind === 'add') {
     for (const c of lay.cells) {
+      if (lay.kind === 'add' && !c.imgPath) continue;
       const r = photoRect(c);
       ctx.clearRect(r.x, r.y, r.w, r.h);
     }
@@ -1737,16 +1808,36 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
       const cw = (c.w - 6) * scale;
       const ch = (c.h - 6) * scale;
       const hover = uiState.hoverId === c.id || uiState.focusId === c.id;
-      const fit = fitMini(c, c, lay, scale);
-      // Warm slate-grey recessed bay + grounded contact shadow directly under the instrument
+      const fit = fitMini(c, c, lay, scale, 46.5, uiState.miniBounds || null);
+      // Warm slate-grey recessed bay
       emit('box', 'damperFelt', hover ? M.drawerHover : M.drawerBay, {
         x: cx, y: cy + ch * 0.06, z: -1.96, size: [cw * 0.96, ch * 0.78, 0.12],
       }, 0);
+      if (c.imgPath) {
+        const r = photoRect(c);
+        const px = (r.x + r.w * 0.5 - lay.w * 0.5) * scale + slideX;
+        const py = (lay.h * 0.5 - (r.y + r.h * 0.5)) * scale;
+        const rw = r.w * scale;
+        const rh = r.h * scale;
+        const frontPic = thumbFor?.(c.imgPath);
+        emit('box', 'dark', [0.06, 0.064, 0.070], {
+          x: px, y: py, z: -0.08, size: [rw + 0.08, rh + 0.08, 0.08],
+        }, 0);
+        if (frontPic?.tex) {
+          emit('quad', 'print', [1, 1, 1], {
+            x: px, y: py, z: 0.02, size: [rw, rh, 1],
+          }, 1.02, frontPic.tex);
+        } else if (emitMini) {
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop);
+        }
+        continue;
+      }
+      // Grounded contact shadow directly under the 3D miniature
       emit('disc', 'dark', [0.04, 0.045, 0.05], {
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop);
       }
     }
 
@@ -1832,7 +1923,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
 
 root.S88HudTray = {
   MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS,
-  ROOM_PRESETS, BARS_VALUES,
+  ROOM_PRESETS, BARS_VALUES, MINI_FOCUS,
   photoRect, titleSurfaceHex, bestTurn, fitMini,
   shelfOf, addShelves, roomBoxes, roomFolders, roomControls, roomThingList, mixStrips, filmData, songsData,
   layout, hit, paintFace, paintKeyOverlay, emit3d,

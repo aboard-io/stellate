@@ -712,10 +712,16 @@ function make(canvas) {
   const glide = dt => {
     if (S.follow && !S.held) { const key = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h, front = guests().some(g => g.front), turned = front !== !!S.front; /* (its picture, which says that it has one, comes a moment after it) */ if (key !== S.fitted || turned) { S.fitted = key; S.front = front; const g = turned && front || performance.now() < S.straight ? best() : allOf(); S.most = Math.max(400, g.d * 2.5); if (!S.shown) { S.view = best(); S.goal = null; S.shown = true; } else S.goal = g; } }
     else if (S.table && S.sized !== S.tapeKey) { S.sized = S.tapeKey; S.most = Math.max(400, allOf().d * 2.5); S.fitted = ''; }
-    const v = S.view, g = S.goal; if (!g) return; const k = S.still ? 1 : 1 - Math.exp(-dt * (S.quick ? 18 : 5.5)), d = v.d * Math.pow(g.d / v.d, k), f = Math.abs(g.d - v.d) > v.d * 1e-4 ? (d - v.d) / (g.d - v.d) : k; // (the middle goes with the distance, so what is under the pointer stays there)
+    const v = S.view, rawG = S.goal; if (!rawG) return;
+    const g = S.guests ? insideRoom(rawG) : rawG;
+    if (g !== rawG) S.goal = g;
+    const k = S.still ? 1 : 1 - Math.exp(-dt * (S.quick ? 18 : 5.5)), d = v.d * Math.pow(g.d / v.d, k), f = Math.abs(g.d - v.d) > v.d * 1e-4 ? (d - v.d) / (g.d - v.d) : k; // (the middle goes with the distance, so what is under the pointer stays there)
     S.view = { x: mix(v.x, g.x, f), y: mix(v.y, g.y, f), h: mix(v.h || 0, g.h || 0, f), d, yaw: mix(v.yaw, g.yaw, k), pitch: mix(v.pitch, g.pitch, k) };
     if (Math.abs(Math.log(g.d / d)) < 1e-3 && Math.hypot(g.x - S.view.x, g.y - S.view.y, (g.h || 0) - S.view.h) < d * 5e-4 && Math.abs(g.yaw - S.view.yaw) + Math.abs(g.pitch - S.view.pitch) < 1e-3) { S.view = g; S.goal = null; }
-    if (S.guests) S.view = insideRoom(S.view);
+    if (S.guests) {
+      S.view = insideRoom(S.view);
+      if (S.goal && Math.abs(S.view.d - v.d) < 1e-3 && Math.hypot(S.view.x - v.x, S.view.y - v.y, (S.view.h || 0) - (v.h || 0)) < 1e-3 && Math.abs(S.view.yaw - v.yaw) + Math.abs(S.view.pitch - v.pitch) < 1e-4) S.goal = null;
+    }
   };
   const screen = p => { if (!S.vp) return [0, 0, -1]; /* (nothing is drawn yet: behind the eye) */ const q = project(S.vp, [p[0] - S.view.x, p[1], p[2] - S.view.y]); return [(q[0] * 0.5 + 0.5) * S.w, (0.5 - q[1] * 0.5) * S.h, q[2]]; };
   const project = (m, p) => { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, w]; };

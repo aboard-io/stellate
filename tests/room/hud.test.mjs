@@ -9,7 +9,7 @@
 // - Frame-time micro-benchmark for layout + springs + 3D emit
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { room } from './machine.mjs';
 
@@ -281,7 +281,7 @@ for (const k of T.THINGS) {
   }
 }
 
-// Round 6: ALL 71 kinds fitted strictly inside their Sample drawer recess (>= 6% margin, feet above nameplate) at desk & phone
+// Round 6 + Round 9: ALL 71 kinds + clockwork machines + 47 drawn synths fitted strictly inside their Sample drawer recess (>= 6% margin, feet above nameplate) at desk & phone
 {
   const viewports = [
     { name: 'desk', w: 1440, h: 900, fov: 0.72 },
@@ -298,7 +298,7 @@ for (const k of T.THINGS) {
         const lay = Tray.layout({ section: 'add', shelf: sh.id, page: p }, vp, T, C);
         const tabBottom = lay.tabs.reduce((m, t) => Math.max(m, t.y + t.h), 0);
         for (const c of lay.cells) {
-          const k = c.bring ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
+          const k = (c.bring || c.synthFace) ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
           const fit = Tray.fitMini(k, c, lay, scTray);
           const mX = fit.recess.rw * 0.06 - 0.5;
           const mY = fit.recess.rh * 0.06 - 0.5;
@@ -316,18 +316,138 @@ for (const k of T.THINGS) {
     }
   }
   const clockworkCount = T.START.filter(p => p.folder === 'clockwork').length;
+  const wholesCount = w.S88Wholes?.ALL?.length || 0;
+  const expectedItems = wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount);
   assert(clockworkCount >= 8, 'expected clockwork machine sets in T.START');
-  assert.equal(fittedCount, (T.THINGS.length + clockworkCount) * 2, `expected all things + clockwork machines fitted at both sizes, got ${fittedCount}`);
+  assert.equal(fittedCount, expectedItems * 2, `expected all things + drawn synths + clockwork machines fitted at both sizes, got ${fittedCount}`);
 
   // Piano must be posed from the keys' side in 3/4 view (never end-on!)
   const pYaw = Tray.bestTurn(T.kind('piano'));
   assert(-Math.sin(pYaw) > 0.5 && -Math.cos(pYaw) < -0.5, `piano bestTurn (${pYaw}) must face keys front-left toward viewer`);
 }
 
-// The tabs hold still from one drawer to the next
-for (const vp of [{ name: 'phone', w: 390, h: 844, fov: 0.9 }, { name: 'desk', w: 1440, h: 900, fov: 0.9 }]) for (const [section, key, ids] of [['add', 'shelf', Tray.addShelves(T, C).map(s => s.id)]]) {
-  const ys = new Set(ids.map(id => Tray.layout({ section, [key]: id, page: 0 }, vp, T, C).y));
-  assert.equal(ys.size, 1, `${section} @ ${vp.name}: the drawer moves between tabs (${[...ys]})`);
+// Round 9 #2: Synths shelf offers all app drawn synths by exact app-shown name (zero brand names) with existing rendered fronts & clear openings
+{
+  const wholes = w.S88Wholes?.ALL || [];
+  assert(wholes.length >= 40, `expected all drawn synths from S88Wholes.ALL, got ${wholes.length}`);
+  const synthsShelf = Tray.addShelves(T, C).find(s => s.id === 'synths');
+  assert(synthsShelf, 'Synths shelf missing');
+  assert.equal(synthsShelf.items.length, wholes.length, 'Synths shelf must offer every drawn synth');
+  const BRANDS = /\b(moog|yamaha|roland|korg|casio|oberheim|arp|buchla|prophet|juno|dx7|cz-?101|solina|mellotron|vcs3|ems|ppg|kawai)\b/i;
+  for (let i = 0; i < wholes.length; ++i) {
+    const it = synthsShelf.items[i];
+    assert.equal(it.title, String(wholes[i].title).trim(), `synth ${it.id} must use exact app title`);
+    assert(!BRANDS.test(it.title), `synth title "${it.title}" must not contain a brand name`);
+    assert(it.imgPath && it.imgPath.startsWith('kit/shelf/rack-'), `synth ${it.id} must specify rendered front imgPath`);
+    assert(existsSync('ui/' + it.imgPath), `rendered front missing on disk: ui/${it.imgPath}`);
+  }
+  // Verify paintFace cuts clean transparent openings over every synth front photo (never paints opaque over them!)
+  for (const vp of [{ w: 1440, h: 900 }, { w: 390, h: 844 }]) {
+    const lay = Tray.layout({ section: 'add', shelf: 'synths', page: 0 }, vp, T, C);
+    const ops = [];
+    const recCtx = {
+      fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left', textBaseline: 'alphabetic',
+      clearRect(x, y, rw, rh) { ops.push({ op: 'clear', x, y, w: rw, h: rh }); },
+      fillRect(x, y, rw, rh) { ops.push({ op: 'fill', x, y, w: rw, h: rh }); },
+      strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText() {},
+      createLinearGradient() { return { addColorStop() {} }; },
+      measureText(s) { return { width: String(s || '').length * 7 }; },
+    };
+    Tray.paintFace(recCtx, lay.w, lay.h, Label.palette(false), lay, {});
+    for (const c of lay.cells) {
+      const pr = Tray.photoRect(c);
+      const lastClear = ops.findLastIndex(o => o.op === 'clear' && o.x <= pr.x && o.y <= pr.y && o.x + o.w >= pr.x + pr.w && o.y + o.h >= pr.y + pr.h);
+      assert(lastClear >= 0, `synth ${c.id}: photo opening not cleared in paintFace`);
+      const paintedAfter = ops.slice(lastClear + 1).some(o => o.op === 'fill' && o.x < pr.x + pr.w && o.x + o.w > pr.x && o.y < pr.y + pr.h && o.y + o.h > pr.y);
+      assert(!paintedAfter, `synth ${c.id}: opaque fill painted over photo opening!`);
+    }
+  }
+}
+
+// Round 9 #4: Headers & tabs stay 100% still across pages/tabs for Add, Rooms, Walls & air, Mix, Film, Songs, AND all Adjust plates
+{
+  const multiSong = {
+    name: 'Long Song',
+    tracks: r.M.song.tracks,
+    sections: Array.from({ length: 14 }, (_, i) => ({ name: 'Part ' + (i + 1), bars: 8 })),
+  };
+  const extras = { tableState: A.tabletop(), song: multiSong, A, C };
+  for (const vp of [{ name: 'phone', w: 390, h: 844 }, { name: 'desk', w: 1440, h: 900 }]) {
+    // Add: all shelves & pages
+    const shelves = Tray.addShelves(T, C);
+    const add0 = Tray.layout({ section: 'add', shelf: shelves[0].id, page: 0 }, vp, T, C, T.START, extras);
+    for (const sh of shelves) {
+      const first = Tray.layout({ section: 'add', shelf: sh.id, page: 0 }, vp, T, C, T.START, extras);
+      const pages = first.pager?.pageCount || 1;
+      for (let pg = 0; pg < pages; ++pg) {
+        const l = Tray.layout({ section: 'add', shelf: sh.id, page: pg }, vp, T, C, T.START, extras);
+        assert.equal(l.x, add0.x, `add ${vp.name} ${sh.id} p${pg}: x moved`);
+        assert.equal(l.y, add0.y, `add ${vp.name} ${sh.id} p${pg}: y moved`);
+        assert.equal(l.backBtn.y, add0.backBtn.y, `add ${vp.name} ${sh.id} p${pg}: backBtn moved`);
+        assert.equal(l.closeBtn.y, add0.closeBtn.y, `add ${vp.name} ${sh.id} p${pg}: closeBtn moved`);
+        for (let i = 0; i < l.tabs.length; ++i) {
+          assert.equal(l.tabs[i].x, add0.tabs[i].x, `add ${vp.name} tab ${i} x moved`);
+          assert.equal(l.tabs[i].y, add0.tabs[i].y, `add ${vp.name} tab ${i} y moved`);
+          assert.equal(l.tabs[i].w, add0.tabs[i].w, `add ${vp.name} tab ${i} w moved`);
+        }
+      }
+    }
+    // Rooms: all folders & pages
+    const folders = Tray.roomFolders(T, T.START);
+    const rm0 = Tray.layout({ section: 'rooms', folder: folders[0].id, page: 0 }, vp, T, C, T.START, extras);
+    for (const fo of folders) {
+      const first = Tray.layout({ section: 'rooms', folder: fo.id, page: 0 }, vp, T, C, T.START, extras);
+      const pages = first.pager?.pageCount || 1;
+      for (let pg = 0; pg < pages; ++pg) {
+        const l = Tray.layout({ section: 'rooms', folder: fo.id, page: pg }, vp, T, C, T.START, extras);
+        assert.equal(l.x, rm0.x, `rooms ${vp.name} ${fo.id} p${pg}: x moved`);
+        assert.equal(l.y, rm0.y, `rooms ${vp.name} ${fo.id} p${pg}: y moved`);
+        for (let i = 0; i < l.tabs.length; ++i) {
+          assert.equal(l.tabs[i].x, rm0.tabs[i].x, `rooms ${vp.name} tab ${i} x moved`);
+          assert.equal(l.tabs[i].y, rm0.tabs[i].y, `rooms ${vp.name} tab ${i} y moved`);
+        }
+      }
+    }
+    // Walls & air, Mix (Levels & In room), Film, Songs across all pages
+    for (const sec of ['room', 'mix', 'film', 'songs']) {
+      const ref = Tray.layout({ section: sec, mixTab: 'levels', page: 0 }, vp, T, C, T.START, extras);
+      for (const mixTab of sec === 'mix' ? ['levels', 'list'] : ['levels']) {
+        const first = Tray.layout({ section: sec, mixTab, page: 0 }, vp, T, C, T.START, extras);
+        const pages = first.pager?.pageCount || 1;
+        for (let pg = 0; pg < pages; ++pg) {
+          const l = Tray.layout({ section: sec, mixTab, page: pg }, vp, T, C, T.START, extras);
+          assert.equal(l.x, ref.x, `${sec} ${vp.name} ${mixTab} p${pg}: x moved`);
+          assert.equal(l.y, ref.y, `${sec} ${vp.name} ${mixTab} p${pg}: y moved`);
+          assert.equal(l.backBtn.y, ref.backBtn.y, `${sec} ${vp.name}: backBtn moved`);
+          assert.equal(l.closeBtn.y, ref.closeBtn.y, `${sec} ${vp.name}: closeBtn moved`);
+          for (let i = 0; i < l.tabs.length; ++i) {
+            assert.equal(l.tabs[i].x, ref.tabs[i].x, `${sec} ${vp.name} tab ${i} x moved`);
+            assert.equal(l.tabs[i].y, ref.tabs[i].y, `${sec} ${vp.name} tab ${i} y moved`);
+          }
+        }
+      }
+    }
+    // Plates: every multi-page thing keeps header, tabs, width, and stableH 100% still across all pages
+    for (const k of T.THINGS) {
+      const spec = Panel.specFor(k, { slot: 0, kind: k.id, set: {}, _table: extras.tableState }, T, { table: extras.tableState, song: multiSong, A });
+      const l0 = Panel.layout(spec, vp, 0);
+      for (let pg = 1; pg < l0.pageCount; ++pg) {
+        const lp = Panel.layout(spec, vp, pg);
+        assert.equal(lp.w, l0.w, `plate ${k.id} ${vp.name} p${pg}: w changed`);
+        assert.equal(lp.stableH, l0.stableH, `plate ${k.id} ${vp.name} p${pg}: stableH changed`);
+        assert.equal(lp.tabs.length, l0.tabs.length, `plate ${k.id} ${vp.name} p${pg}: tab count changed`);
+        for (let i = 0; i < lp.tabs.length; ++i) {
+          assert.equal(lp.tabs[i].x, l0.tabs[i].x, `plate ${k.id} ${vp.name} p${pg} tab ${i} x moved`);
+          assert.equal(lp.tabs[i].y, l0.tabs[i].y, `plate ${k.id} ${vp.name} p${pg} tab ${i} y moved`);
+          assert.equal(lp.tabs[i].w, l0.tabs[i].w, `plate ${k.id} ${vp.name} p${pg} tab ${i} w moved`);
+        }
+        for (let i = 0; i < lp.headButtons.length; ++i) {
+          assert.equal(lp.headButtons[i].x, l0.headButtons[i].x, `plate ${k.id} ${vp.name} headBtn ${i} x moved`);
+          assert.equal(lp.headButtons[i].y, l0.headButtons[i].y, `plate ${k.id} ${vp.name} headBtn ${i} y moved`);
+        }
+      }
+    }
+  }
 }
 
 // Round 6: Phone tab grid equal width & vertical alignment (drawer & proof book), Singers tab next to Robots
@@ -812,9 +932,12 @@ for (const vp of [{ name: 'phone', w: 390, h: 844, fov: 0.9 }, { name: 'desk', w
   const shelves = Tray.addShelves(T, C);
   assert.equal(shelves.length, 10);
   const allAdd = shelves.flatMap(s => s.items);
-  const plainThings = allAdd.filter(x => !x.bring);
+  const plainThings = allAdd.filter(x => !x.bring && !x.synthFace);
+  const drawnSynths = allAdd.filter(x => x.synthFace);
   const bringMachines = allAdd.filter(x => x.bring);
-  assert.equal(plainThings.length, T.THINGS.length, `Add shelves have ${plainThings.length} things, expected ${T.THINGS.length}`);
+  const expectedPlain = w.S88Wholes?.ALL?.length ? T.THINGS.length - 1 : T.THINGS.length;
+  assert.equal(plainThings.length, expectedPlain, `Add shelves have ${plainThings.length} things, expected ${expectedPlain}`);
+  if (w.S88Wholes?.ALL?.length) assert.equal(drawnSynths.length, w.S88Wholes.ALL.length, `Add shelves have ${drawnSynths.length} drawn synths, expected ${w.S88Wholes.ALL.length}`);
   assert(bringMachines.length >= 8, `Machines shelf should include clockwork machine sets, got ${bringMachines.length}`);
   assert.equal(new Set(allAdd.map(x => x.id)).size, allAdd.length, 'duplicate item in Add shelves');
   for (const it of allAdd) assert(C.get(it.command), `Add item ${it.id} command ${it.command} not in S88C`);

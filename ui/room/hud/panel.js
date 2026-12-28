@@ -600,13 +600,16 @@ function layout(spec, viewport, pageIndex = 0) {
   }
 
   const active = placedPages[page];
-  // Plate height adapts to the current active page so short pages never leave empty dead space.
+  // Plate height adapts to the current active page so short pages never leave empty dead space,
+  // while `stableH` anchors the plate's top so headers & tabs NEVER jump when pages change.
   const plateH = active.height;
+  const stableH = Math.max(...placedPages.map(p => p.height));
 
   return {
     phone,
     w: plateW,
     h: plateH,
+    stableH,
     maxH,
     page,
     pageCount: placedPages.length,
