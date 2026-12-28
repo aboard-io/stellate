@@ -1376,9 +1376,10 @@ function make(o) {
     }
 
     const playing = Boolean(host?.playing?.());
+    if (bPlay.dataset.on !== (playing ? '1' : '0')) bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
     bPlay.dataset.on = playing ? '1' : '0';
-    bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
-    bBar.textContent = host?.bar?.() || '1.1';
+    const bar = host?.bar?.() || '1.1';
+    if (bBar.textContent !== bar) bBar.textContent = bar;
     bBar.dataset.playing = playing ? '1' : '0';
     bUndo.disabled = host?.canUndo ? !host.canUndo() : false;
     bMenu.dataset.on = ui.tray.open ? '1' : '0';
@@ -1407,7 +1408,11 @@ function make(o) {
 
     const thumbDirty = ui.dirtyThumb;
     ui.dirtyThumb = false;
-    return moving || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
+    // The room rests after two still seconds. A press or a key may change only what a face says,
+    // with nothing moving: it is reason enough to draw again.
+    const touched = ui.lastInput !== ui.drawnInput;
+    ui.drawnInput = ui.lastInput;
+    return moving || touched || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
