@@ -15,7 +15,6 @@ class Tuner : public Thing {
     struct Body { machine::Works works; float along = 0, out = 0; int pressed = -1; float held = 0; Vec key; } b; // (pressed: for which stroke; held: for how long yet; key: where)
     static constexpr float BEFORE = 0.32f;           // seconds
     machine::Clatter iron;
-    machine::Looks looks;
     float next = 0, angle = 0; // (for the picture)
     struct Row { Pin pin[MOST]; Vec at[MOST]; int many = 0; } row; // the pins under its rail, from one end to the other, and where they are for it
     void look(const World& w) {
@@ -57,7 +56,7 @@ public:
         iron.step(w);
         const float whole = b.works.whole;
         next = twist(w, b.works.strokes); angle = float(std::fmod(round(w, b.works.strokes) * 0.25, 1.0));
-        if (looks.now(w, 256)) { look(w); const Vec at = machine::before(w.me(), b.out, b.along, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); if (row.many > 1) b.works.roof = row.at[0].z; }
+        if (w.now % 256 == 0) { look(w); const Vec at = machine::before(w.me(), b.out, b.along, 1); b.works.looks(w, at, machine::Works::joint(w, at, OVER)); if (row.many > 1) b.works.roof = row.at[0].z; }
         if (b.works.left < 0 || whole - b.works.left > std::min(0.25f, whole * 0.25f)) { // (once its wrench is off the last one)
             int pin; const Vec to = place(w, b.works.strokes, pin);
             const float k = std::min(1.f, w.dt * std::max(9.f, whole > 0 ? 24 / whole : 0.f));

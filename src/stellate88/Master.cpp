@@ -213,7 +213,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         for (int b = 0; b < 3; ++b) st.glueGr[b] = float(glueGr[b]);
     } else for (auto& g : st.glueGr) g = 0;
     // ---------------------------------------------------------------- the true-peak limiter
-    const float ceil = m.limiter ? s88m::pow(10.f, clampf(m.ceiling, -12, 0) / 20) : 1e9f;
+    // Even with the user limiter disabled, enforce one linked -0.1 dBTP true-peak safety ceiling at the output
+    // (bit-transparent below ~-3 dBFS via the fast path, prevents any sample or inter-sample peak holding full scale)
+    const float ceil = m.limiter ? s88m::pow(10.f, clampf(m.ceiling, -12, 0) / 20) : 0.98855f;
     const int DL = MAX_LA + 2 * TP_HALF, delay = latency();
     float bpk = 0;
     for (int i = 0; i < n; ++i) bpk = std::max(bpk, std::max(std::fabs(L[i]), std::fabs(R[i])));
@@ -246,7 +248,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         const float t = pk > ceil ? ceil / pk : 1.f;
         minQ[qw] = t;
         if (++qw >= lookahead) qw = 0;
-        if (t < 1) sinceLow = 0; else ++sinceLow;
+        if (t < 1) sinceLow = 0; else if (sinceLow <= 2 * lookahead) ++sinceLow;
         float h = 1;
         if (sinceLow < lookahead) for (int j = 0; j < lookahead; ++j) h = std::min(h, minQ[j]);
         relG = h < relG ? h : relG + (h - relG) * relK;
@@ -255,6 +257,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         boxSum += double(release) - box[bw];
         box[bw] = release;
         if (++bw >= lookahead) bw = 0;
+        if (sinceLow > 2 * lookahead && relG == 1.f && std::fabs(boxSum - lookahead) < 1e-3) boxSum = lookahead; // no drift while idle (per-sample: block-size exact)
         const float g = std::min(1.f, float(boxSum / lookahead));
         if (tapSink && m.limiter) {
             const float grDb = g < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, g)) : 0.f;
@@ -274,8 +277,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         R[i] = dly[1][rd] * g;
         gMin = std::min(gMin, g);
     }
-    if (std::fabs(boxSum - lookahead) < 1e-3 && relG == 1.f && sinceLow > 2 * lookahead) boxSum = lookahead; // no drift while idle
-    const float grMax = -20 * s88m::log10(std::max(gMin, 1e-6f));
+    const float grMax = m.limiter ? -20 * s88m::log10(std::max(gMin, 1e-6f)) : 0.f;
     limGr = std::max(grMax, limGr * s88m::pow(0.5f, float(n) / float(sr * 0.1)));
     st.limiterGr = limGr;
     // ---------------------------------------------------------------- tape, after the limiter, 6 dB under its knee

@@ -13,7 +13,7 @@ for (const width of [390, 320]) {
   const size = (available - (columns - 1) * gap) / columns;
   assert(size >= 44, width + 'px gives each note ' + size + 'px');
 }
-assert.match(css, /\.pl\.tb button\s*\{[^}]*min-width: 44px;[^}]*min-height: 44px/);
+assert.match(css, /\.pl\.tb button:not\(\.tt-stop, \.tt-span\)\s*\{[^}]*min-width: 44px;[^}]*min-height: 44px/);
 assert.match(css, /\.tb \.pl-seg\s*\{[^}]*flex-wrap: wrap/);
 
 // A socket and the turn handle can project to the same point under the zoom buttons.

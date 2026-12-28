@@ -2,7 +2,7 @@
 //   node tests/table/snare.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, change, peak, rms, db, SR, instrument } from './harness.mjs';
+import { standard, start, change, peak, rms, db, SR, instrument, drumAtMetre } from './harness.mjs';
 
 standard('snare', { note: 38, silent: {}, air: true, edge: 12 });
 const snare = instrument('snare'), play = async (o, lies, n = 38, notes = [[0, n, 4]], secs = 0.6) => (await start(snare(o, lies), { notes })).render(secs), at = (b, from, to) => db(rms(b, from * SR, to * SR));
@@ -14,7 +14,11 @@ test('the wires are most of what is high', async () => { const on = highs(await 
 test('a tighter skin is higher, and what lies on it brings it down', async () => {
   const wood = { LEVER: 0 }, plain = top(await play(wood)), slack = top(await play({ LEVER: 0, TIGHT: -14 })), low = o => { let a = 0, c = 0; const z = Math.floor(0.12 * SR); for (let f = 40; f < 400; f += 6) { let r = 0, i = 0; for (let n = 0; n < z; ++n) { const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * n / z), p = 2 * Math.PI * f * n / SR; r += o.L[n] * w * Math.cos(p); i += o.L[n] * w * Math.sin(p); } a += r * r + i * i; c += (r * r + i * i) * f; } return c / a; }, whole = low(await play(wood)), water = low(await play(wood, [['water', 40, 0]])); assert(slack < plain * 0.75, `${plain} ${slack}`); assert(water < whole * 0.85, `water ${water} ${whole}`);
 });
-test('a coin holds what it lies on: much in the middle, little at the rim', async () => { const o = { LEVER: 0 }, plain = peak(await play(o)), middle = peak(await play(o, [['coin', 40, 0]])), rim = peak(await play(o, [['coin', 40, 95]])); assert(middle < 0.8 * plain && rim > 0.85 * plain, `${plain} ${middle} ${rim}`); });
+test('a coin holds what it lies on: much in the middle, little at the rim', async () => {
+  const hear = lies => drumAtMetre(38, { LEVER: 0 }, lies);
+  const plain = peak(await hear()), middle = peak(await hear([['coin', 40, 0]])), rim = peak(await hear([['coin', 40, 95]]));
+  assert(middle < 0.8 * plain && rim > 0.85 * plain, `${plain} ${middle} ${rim}`);
+});
 test('a coin jumps, falls and bounces', async () => {
   const e = await start(snare({}, [['coin', 10, 20]]), { notes: [[0, 38, 2]] }), up = []; for (let i = 0; i < 40; ++i) { e.render(0.03); up.push(flight(e)[0]); }
   assert(Math.max(...up) > 2, up.join(' ')); assert.equal(up.at(-1), 0); let hops = 0; for (let i = 1; i < up.length; ++i) if (up[i] > up[i - 1] && (i < 2 || up[i - 1] <= up[i - 2])) ++hops; assert(hops >= 2, 'hops ' + hops);

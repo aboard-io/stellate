@@ -2,7 +2,7 @@
 // usual materials an instrument is what it was.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { T, SR, db, instrument, near, note, rms, start } from './harness.mjs';
+import { T, SR, db, instrument, near, note, rms, start, drumAtMetre } from './harness.mjs';
 
 const of = (kind, made, set = {}) => { const s = instrument(kind)(set); s.things[0].made = made; return T.state(s); };
 const hear = async (kind, made, n, secs = 2, set = {}, o = {}) => (await start(of(kind, made, set), { note: n, ...o })).render(secs);
@@ -35,7 +35,7 @@ test('leather and bare wood on the piano are far brighter than felt, and hardly 
   for (const b of [leather, wood]) { assert(band(b, 3500, 6000, 0.1) > band(felt, 3500, 6000, 0.1) + 8); assert(Math.abs(db(rms(b)) - db(rms(felt))) < 2); }
 });
 test('a stick of iron gives the skin more than one of beech', async () => {
-  const [beech, iron] = await Promise.all([{}, { STICKS: 'iron' }].map(m => hear('snare', m, 60, 1))); assert(db(rms(iron)) > db(rms(beech)) + 2);
+  const [beech, iron] = await Promise.all([{}, { STICKS: 'iron' }].map(m => drumAtMetre(60, {}, [], m))); assert(db(rms(iron)) > db(rms(beech)) + 2);
 });
 test('a wooden bell is played as the brass one, and knocks where that one rings', async () => {
   const set = { HAMMER: 3, SWING: 100 }, quiet = { note: null };

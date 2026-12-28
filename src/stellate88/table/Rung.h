@@ -18,7 +18,7 @@ struct Rung {
     struct Shape { float hz, secs, loud, turns; }; // (turns: how often it changes sides from one end of the body to the other)
     unit::ModeBank bank;
     Press<MODES> press;
-    struct Due { int at = -1; float force = 0, place = 0, soft = 0; uint32_t n = 0; } due[8];
+    struct Due { int at = -1; float force = 0, place = 0, soft = 0, secs = -1; uint32_t n = 0; } due[8];
     const Shape* shape = nullptr;
     int many = 0;
     double sr = 48000;
@@ -38,24 +38,45 @@ struct Rung {
         deaden = damp; down = lower;
         for (int i = 0; i < many; ++i) bank.mode(i, double(shape[i].hz) * double(lower), 6.9 / double(shape[i].secs) * (1 + double(damp)));
     }
-    void hit(float force, float place, float soft, float when, uint32_t n) {
+    void hit(float force, float place, float soft, float when, uint32_t n, float secs = -1) {
         const int at = std::clamp(int(when), 0, STEP - 1);
-        for (Due& d : due) if (d.at < 0) { d = { at, std::min(force, 2.f), std::clamp(place, 0.f, 1.f), soft, n }; return; }
+        for (Due& d : due) if (d.at < 0) { d = { at, force, std::clamp(place, 0.f, 1.f), soft, secs, n }; return; }
         // (more than it can keep apart within a third of a millisecond: the two that are nearest are one blow, and none is lost)
         Due* q = due;
         for (Due& d : due) if (std::abs(d.at - at) < std::abs(q->at - at)) q = &d;
-        if (force > q->force) { q->place = std::clamp(place, 0.f, 1.f); q->soft = soft; q->n = n; }
-        q->force = std::min(2.f, std::sqrt(q->force * q->force + force * force));
+        if (force > q->force) { q->place = std::clamp(place, 0.f, 1.f); q->soft = soft; q->secs = secs; q->n = n; }
+        q->force = std::sqrt(q->force * q->force + force * force);
     }
     static float softOf(int with) { return with == FELT ? 1.f : with == RUBBER ? 0.55f : with == WOOD ? 0.16f : with == BRASS ? 0.04f : 0.f; }
-    // how hard something so heavy hits something that weighs so much
-    static float force(float grams, float speed, float own) { return std::min(1.6f, 1.33f * grams / (grams + own) * speed / 400); }
+    // how hard something so heavy hits something that weighs so much (linear in momentum, no hard cap)
+    static float force(float grams, float speed, float own) { return 1.33f * grams / (grams + own) * speed / 400; }
+    // The rigid body's impulse includes translation and rotation.
+    // Local bending gets at most the remaining work. Reference velocity
+    // is the same 4 m/s / 1.33 as for a hand blow above.
+    static float bending(const Blow& q, float grams) {
+        const float kg = grams * .001f;
+        const float impulse = std::min(q.push * 1e-5f, std::sqrt(2 * kg * q.avail()));
+        return impulse * 1.33f / (4 * kg);
+    }
+    // Hertzian contact duration: scales with m_eff^(2/5) * v^(-1/5) and material softness
+    static float contactSecs(float grams, float speed, float own, float soft) {
+        const float meff = std::clamp(grams * own / std::max(1.f, grams + own), 1.f, 1200.f);
+        const float base = 0.00025f + 0.0045f * std::clamp(soft, 0.f, 1.f);
+        return std::clamp(base * s88m::pow(meff / 250.f, 0.4f) * s88m::pow(std::max(30.f, speed) / 300.f, -0.2f), 0.00015f, 0.025f);
+    }
     void step() { bank.still(); }
     float tick(int at) {
         for (Due& d : due) if (d.at >= 0 && d.at <= at) {
-            float* kick = press.start(bank, 0, many, 0.00025 + 0.0045 * double(d.soft), sr);
-            for (int i = 0; i < many; ++i) kick[i] = 1.6f * d.force * s88m::cos(3.14159265f * d.place * shape[i].turns) * (0.75f + 0.5f * World::some(d.n * 31u + uint32_t(i)));
-            thrown -= d.force * 40; rings = true; d.at = -1;
+            const double dur = d.secs > 0 ? double(d.secs) : 0.00025 + 0.0045 * double(d.soft);
+            float* kick = press.start(bank, 0, many, dur, sr);
+            float norm = 0;
+            for (int i = 0; i < many; ++i) {
+                kick[i] = s88m::cos(3.14159265f * d.place * shape[i].turns) * (0.75f + 0.5f * World::some(d.n * 31u + uint32_t(i)));
+                norm += kick[i] * kick[i];
+            }
+            const float scale = 1.6f * d.force / std::sqrt(std::max(1.f, norm));
+            for (int i = 0; i < many; ++i) kick[i] *= scale;
+            thrown -= std::min(d.force, 4.f) * 40; rings = true; d.at = -1;
         }
         // (it is thrown, and its holder brings it back, a dozen times a second)
         const float dt = 1 / float(sr);

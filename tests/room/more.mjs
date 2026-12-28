@@ -75,8 +75,17 @@ const back = { what: 'the tape backwards', async run(m) {
   if ([one, two, live].some(x => x.peak === Infinity)) s.no('finite', 'the tape turned round'); if (db(two.rms) < -60 || db(live.rms) < -60) s.no('heard', `backwards it is at ${db(two.rms).toFixed(0)} dB, and turned while it plays at ${db(live.rms).toFixed(0)}`); if (db(Math.sqrt(far / two.L.length)) < -70) s.no('done', 'backwards it sounds as it does forwards'); return s;
 } };
 
+const landing = { what: 'a brick clears the rope of The Drop', async run(m) {
+  m.fresh();
+  const s = at(m);
+  await s.go('room.add', { kind: 'the-drop' });
+  await s.go('room.throw', { what: 'brick', slot: 1 });
+  if (!m.table().thrown?.length) s.no('floor', 'the brick went missing');
+  return s;
+} };
+
 export function cases() {
   const l = both(), box = [...l].sort((a, b) => KINDS.find(k => k.id === a).price - KINDS.find(k => k.id === b).price), rings = []; for (let i = 0; i + 3 <= box.length && rings.length < 6; i += 3) rings.push(ring(box.slice(i, i + 3))); if (box.length > 4) rings.push(ring(box.slice(0, 5)));
   const pairs = [['piano', 'snare'], ['snare', 'piano'], ['guitar', 'fan'], ['clarinet', 'cello'], ['comb', 'comb'], ['pendulum', 'snare'], ['marimba', 'pipes'], ['tape', 'pane'], ['harp', 'mirror'], ['kick', 'cam']];
-  return [...refused, ...rings, ...pairs.map(p => again(...p)), muted, nobody, back];
+  return [...refused, ...rings, ...pairs.map(p => again(...p)), muted, nobody, back, landing];
 }

@@ -11,7 +11,7 @@ namespace tabletop {
 template <int STRINGS> struct Strung {
     static constexpr int PARTS = 12, WOOD = 8, MANY = STRINGS * PARTS + WOOD, FOURS = MANY / 4;
     static_assert(MANY % 4 == 0);
-    static constexpr float PEAK = 0.3f, BROAD = 0.12f, GIVES = 0.9f; // (one partial, one shape of the body, and the most of what comes that goes out again: several fall together)
+    static constexpr float PEAK = 0.3f, BROAD = 0.12f, GIVES = 1.4f; // (one partial, one shape of the body, and upper bound of coincident partials+body return)
     static constexpr float STILL = 400;                             // what a finger takes, a second
     alignas(16) float cr[MANY] = {}, ci[MANY] = {}, in[MANY] = {}, re[MANY] = {}, im[MANY] = {};
     struct Line { double hz = 0; float secs = 0, damp = 0, reach = 0, sum = 0; int waits = 0; } line[STRINGS]; // (sum: how far it swings)
@@ -19,7 +19,15 @@ template <int STRINGS> struct Strung {
     double sr = 48000;
     bool rings = false;
 
-    void provision(double rate) { sr = rate; rest(); }
+    void provision(double rate) { sr = rate; restart(); }
+    // Natural decay keeps the tuning. A transport restart must also
+    // forget the previous drive until the next four-step string update.
+    void restart() {
+        rest();
+        std::fill_n(in, MANY, 0.f);
+        bodyDamp = bodyLow = -1;
+        for (Line& l : line) l = {};
+    }
     void rest() { std::fill_n(re, MANY, 0.f); std::fill_n(im, MANY, 0.f); for (Line& l : line) { l.sum = 0; l.waits = 0; } rings = false; }
     void body(const Rung::Shape* shape, float damp, float low) {
         if (damp == bodyDamp && low == bodyLow) return;

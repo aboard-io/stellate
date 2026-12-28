@@ -67,9 +67,9 @@ private:
     unit::ModeBank brass;
     Rung clack;
     Press<MODES> press;
-    struct Due { int at = -1; float force = 0, place = 0, soft = 0; uint32_t n = 0; } due[4];
+    struct Due { int at = -1; float force = 0, place = 0, soft = 0, secs = 0.0005f; uint32_t n = 0; } due[4];
     struct Bubble { float a = 0, c = 1, s = 0, dc = 1, ds = 0, up = 0, dies = 1; } bubble[BUBBLES];
-    float shake[STEP] = {}, rattle = 0, tin[4] = {}, tone = 0, loud = 0;
+    float shake[STEP] = {}, rattle = 0, tin[4] = {}, tone = 0, loud = 0, flowEnv = 0;
     float under = -1, lips = 0;
     int clock = 0, parts = -1, was = -1;
     uint32_t heard = 0, grain = 1;
@@ -108,9 +108,8 @@ private:
         }
     }
     // what a blow gives to each shape, and to the horn as a whole
-    void blow(float force, float place, float soft, uint32_t n) {
-        const float secs = (0.00018f + 0.0045f * soft) * (1 + 0.5f * (1 - std::min(1.f, force)));
-        float* kick = press.start(brass, 0, MODES, double(secs), horn.sr);
+    void blow(float force, float place, float soft, float secs, uint32_t n) {
+        float* kick = press.start(brass, 0, MODES, double(secs > 0 ? secs : 0.00018f + 0.0045f * soft), horn.sr);
         for (int i = 0; i < MODES; ++i) {
             const Shape& s = SHAPE[i / 2];
             const float round = 6.2831853f * World::some(n * 13u + 5u) * float(s.waves), side = i & 1 ? s88m::sin(round) : s88m::cos(round);
@@ -122,14 +121,16 @@ private:
     }
     static bool bell(int p) { return p == WHOLE || p == NO_SLIDE; }
     // dead: it met something other than the bell
-    void hit(World& w, float grams, float speed, float place, float soft, float when) {
-        const float force = std::min(1.6f, grams / (grams + 150) * 1.33f * speed / 400); // (the bell weighs as much as a small hammer, and gives way to a large one)
+    void hit(World& w, float grams, float speed, float place, float soft, float when, const Blow* contact = nullptr) {
+        const float force = contact ? Rung::bending(*contact, 150) : Rung::force(grams, speed, 150);
+        const float secs = contact ? contact->secs : -1.f;
+        const float dur = secs > 0 ? std::clamp(secs, 0.00012f, 0.025f) : Rung::contactSecs(grams, speed, 150, soft);
         ++b.blows;
-        b.joltV -= 26 * force;
+        b.joltV -= 26 * std::min(force, 4.f);
         if (w.unheard(int(when))) return;
         const uint32_t n = b.blows * 7919u + w.seed;
-        clack.hit(0.8f * force, 0.2f + 0.6f * World::some(n * 3u), soft, when, n);
-        for (Due& d : due) if (d.at < 0) { d = { std::clamp(int(when), 0, STEP - 1), force, place, soft, n }; return; }
+        clack.hit(0.8f * force, 0.2f + 0.6f * World::some(n * 3u), soft, when, n, dur);
+        for (Due& d : due) if (d.at < 0) { d = { std::clamp(int(when), 0, STEP - 1), force, place, soft, dur, n }; return; }
     }
     static float softOf(int with) { return with == FELT ? 1.f : with == RUBBER ? 0.55f : with == WOOD ? 0.14f : with == BRASS ? 0.03f : 0.f; }
 
@@ -292,11 +293,13 @@ public:
         clack.provision(sr, CLACK, 8);
     }
     void reset() override {
+        grain = 1; clock = horn.since = 0; under = -1; was = -1;
+        horn.bore.to = 400; horn.bore.endTo = 1;
         horn.rest(); brass.rest(); press.rest(); clack.rest();
         for (Due& d : due) d.at = -1;
         for (Bubble& q : bubble) q = {};
         std::fill_n(shake, STEP, 0.f); std::fill_n(tin, 4, 0.f);
-        rattle = tone = loud = lips = 0; rings = false; fresh = true;
+        rattle = tone = loud = lips = flowEnv = 0; rings = false; fresh = true;
     }
     void begin(World& w) override { b = {}; b.level = w.dial(D::WATER); b.in = std::max(0.f, b.level); b.slide = position(b.he.note); heard = 0; }
     // the next round begins with it whole, as after a jump to it. The breath, the water and the wheel go on
@@ -314,8 +317,8 @@ public:
         horn.breath = w.dial(D::BREATH) * 0.01f; horn.lip = w.dial(D::LIPS) * 0.01f;
         const bool other = b.he.step(w, w.chosen == w.self, horn.breath);
         eccentric(w);
-        water(w);
-        hammer(w);
+        if (w.me().brassOnly() && w.flying()) b.level = -10;
+        else { water(w); hammer(w); }
         done(w);
         if (!w.silent) horn.step(w, b.he, other);
         horn.bore.tune(deeds, 58.27 * s88m::exp2(-double(b.slide) / 12), 1, double(deeds.keep), 900, Blown::GIVES);
@@ -330,13 +333,14 @@ public:
 
     // ---- struck
     // what a hard blow leaves: a tank without its side, a dent, and at last a joint that lets go
-    void harm(const Blow& q, Vec p) {
-        const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
+    void harm(World& w, const Blow& q, Vec p) {
+        float hard = q.avail() * w.fragile() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1) return;
         if (q.met.solid >= 1 && q.met.solid <= 4) { // (thing.spl's four panes)
             const float to = std::clamp(p.z - 10 - 6 * hard, 12.f, 130.f);
             b.leak = b.leak > 0 ? std::min(b.leak, to) : to;
-            return;
+            if (hard < 8) return;
+            hard *= 0.6f; // (through the glass, and on to the horn behind it)
         }
         const int side = p.x > 0 ? 0 : 1; // the bell's, or the slide's
         if (p.z < 40 || (parts & (side ? NO_SLIDE : NO_BELL))) return;
@@ -350,10 +354,10 @@ public:
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
         const Vec p = w.me().local(q.met.at);
-        harm(q, p);
+        harm(w, q, p);
         const float rim = bell(parts) ? RIM : 2.4f; // (taken off, it stands at the bottom)
         const bool there = std::hypot(p.x - 7, p.y) < 12 && p.z > rim - 4 && p.z < rim + 40;
-        hit(w, q.grams, q.speed, there ? std::clamp((p.z - rim) / 40, 0.f, 1.f) : 1.3f, softOf(q.with), q.when);
+        hit(w, q.grams, q.speed, there ? std::clamp((p.z - rim) / 40, 0.f, 1.f) : 1.3f, softOf(q.with), q.when, q.push > 0 ? &q : nullptr);
         return true;
     }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
@@ -372,10 +376,11 @@ public:
         if (heard != b.bubbles) { heard = b.bubbles; pop(w); }
         std::array<float, STEP> air {};
         if (hears > 0) air = w.heard(w.me().place({ 7, 0, RIM - 2 }), Blown::GIVES * gain);
+        const float flowTarget = w.windPressure();
         const float decay = 1 - 6 / float(horn.sr), roll = 1 - 3 / float(horn.sr);
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
-            for (Due& d : due) if (d.at >= 0 && d.at <= at) { blow(d.force, d.place, d.soft, d.n); d.at = -1; }
+            for (Due& d : due) if (d.at >= 0 && d.at <= at) { blow(d.force, d.place, d.soft, d.secs, d.n); d.at = -1; }
             float ring = 0, low = 0;
             if (rings) {
                 press.tick(brass);
@@ -387,7 +392,8 @@ public:
             const float knock = clack.tick(at);
             shake[at] = 0.13f * low + 1.2f * b.jolt; // mm
             clock = at;
-            const float sung = 0.5f * (in.l[0][i] + in.r[0][i]), into = 0.5f * (in.l[1][i] + in.r[1][i]) + hears * air[size_t(i)];
+            const float flow = w.gust(flowEnv, flowTarget, i);
+            const float sung = 0.5f * (in.l[0][i] + in.r[0][i]), into = 0.5f * (in.l[1][i] + in.r[1][i]) + hears * air[size_t(i)] + flow;
             const float tube = horn.answers(b.he, at, into, sung, deeds.shut), y = horn.tick(sung * 2);
             tone += (std::fabs(y) - tone) * 0.0008f;
             float z = 1.6f * y + tube + ring * (0.17f - 0.10f * wet) + 0.55f * knock;
@@ -396,7 +402,7 @@ public:
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
         if (rings && press.left <= 0 && brass.energy() < 1e-9) { rings = false; brass.rest(); }
-        clack.settle();
+        if (w.ends(n)) clack.settle();
         lips = horn.st() ? kind::lipsOf(horn.st()) : 0;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }
@@ -429,7 +435,7 @@ public:
         tin[1] -= wv * tin[0]; tin[0] += wv * tin[1]; tin[0] *= 0.9965f; tin[1] *= 0.9965f;
         return tin[0];
     }
-    bool quiet() const override {
+    bool quiet() const override { if (flowEnv > 0) return false;
         if (horn.on() || !horn.bore.quiet() || rings || !clack.quiet() || rattle > 1e-3f || std::fabs(tin[1]) > 1e-6f) return false;
         for (const Due& d : due) if (d.at >= 0) return false;
         for (const Bubble& q : bubble) if (q.a > 1e-5f) return false;

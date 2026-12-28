@@ -12,14 +12,15 @@ struct Keybed {
     Vec key(int k) const {
         return point(PIANO_SCALE[k-21].key,(0x54a>>(k%12))&1);
     }
-    // Roll, then pitch, about the foot of the case. The slopes and
-    // vertical displacement come from the same three feet as the lid.
-    static Keybed from(const Put& piano, Vec hang, const Put& player) {
-        const float c=1/std::sqrt(1+hang.y*hang.y), s=c*hang.y;
-        const float a=1/std::sqrt(1+hang.z*hang.z), b=a*hang.z;
+    // A fallen case and a free one already include the tilt of the feet.
+    static Pose pose(const World& w, int slot) {
+        if (w.bodies && w.bodies->hangs(slot)) return w.bodies->stood(w, slot);
+        const Put& p = w.put[slot];
+        return { {p.x, p.y, 0}, about({0,0,1}, p.turn) };
+    }
+    static Keybed from(Pose pose, const Put& player) {
         auto at=[&](float x,float y,float z) {
-            const float h=a*z+b*y;
-            return player.local(piano.place({c*x-s*h,a*y-b*z,hang.x+s*x+c*h}));
+            return player.local(tabletop::point(pose, {x,y,z}));
         };
         const Vec mid=at(-130,0,73.1f);
         return {mid,(at(-130,60,73.1f)-mid)*(1.f/60),at(-123,0,74.6f)-mid};

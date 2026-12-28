@@ -26,6 +26,7 @@ struct Need {
 };
 
 Need insertNeed(const InsertSlot& s, const Song& song, double sr); // an effect in a slot
+namespace tabletop { Need bodiesNeed(); }                                          // what goes about on a table (table/Bodies.h)
 Need sendNeed(int fxType, double sr);                                               // a send's program
 Need programNeed(const mc::Prog& p, double sr);                                     // a design of the song's own
 Need rackNeed(const graph::Program& p, double sr);                                  // a rack, for one voice

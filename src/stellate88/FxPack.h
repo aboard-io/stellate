@@ -94,6 +94,7 @@ struct FxCtx {
     int trackCount = 0;
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample
     bool running = false;
+    bool live = false;                      // somebody listens to it as it is made: what takes long is spread over the blocks (Engine::live)
     double late = 0;                        // how many samples behind that place the sound going in is (upstream's latency)
     int keyPc = 0;                          // the song's key, a pitch class
     uint16_t scale = 0xAB5;                 // the scale: bit i, i semitones above the key (MAJOR when unknown)

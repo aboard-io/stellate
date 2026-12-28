@@ -1447,6 +1447,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const StruckNotes* strikes[numTracks];
     for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
     FxCtx songCtx;
+    songCtx.live = listened;
     playTable(n);
     if (tableOn) {
         std::fill(reelIn.begin(), reelIn.end(), 0.f);
@@ -2797,26 +2798,19 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
     }
 }
 
-bool Engine::tabletopThrown(int track, int insert, const std::vector<float>& v, float rests) {
-    constexpr size_t MANY = 14;
+uint32_t Engine::tabletopThrow(int track, int insert, int what, tabletop::Pose at, tabletop::Vec v, tabletop::Vec spin, int one) {
     InsertProc* p = insertOf(track, insert);
     tabletop::Unit* u = p ? p->tabletopHand() : nullptr;
-    if (!u) return false;
-    std::vector<tabletop::Unit::Flown> l;
-    for (size_t i = 0; i + MANY <= v.size(); i += MANY) {
-        const float* q = &v[i];
-        tabletop::Unit::Flown f;
-        f.wait = std::clamp(q[0], 0.f, 30.f); f.slot = std::clamp(int(q[1]), -1, tabletop::MOST_THINGS - 1);
-        f.blow.at = { q[2], q[3], q[4] };
-        const tabletop::Vec way { q[5], q[6], q[7] };
-        const float far = tabletop::length(way);
-        if (far > 1e-3f) f.blow.way = way * (1 / far);
-        f.blow.grams = std::clamp(q[8], 0.1f, 1e4f); f.blow.speed = std::clamp(q[9], 0.f, 3000.f);
-        f.blow.sharp = std::clamp(q[10], 0.f, 1.f); f.blow.wide = std::clamp(q[11], 0.1f, 60.f); f.blow.lies = q[12]; f.blow.with = std::clamp(int(q[13]), int(tabletop::FELT), int(tabletop::STEEL));
-        f.blow.n = uint32_t(i) * 131u + uint32_t(int(q[2] * 8)) * 977u + uint32_t(int(q[3] * 8)) * 7919u;
-        l.push_back(f);
-    }
-    return u->thrown(l.data(), int(l.size()), std::clamp(rests, 0.f, 30.f));
+    if (!u || (!u->moves() && !tabletop::bodiesNeed().fits())) return 0; // (the first that is thrown on a table brings the bodies' engine with it, if there is room for that)
+    return u->toss(what, at, v, spin, one);
+}
+tabletop::Unit::Lain Engine::tabletopLies(int track, int insert, uint32_t toss) {
+    if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->lain(toss);
+    return {};
+}
+std::vector<double> Engine::tabletopBroken(int track, int insert, int slot) {
+    if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->broken(slot);
+    return {};
 }
 std::vector<float> Engine::tabletopWorn(int track, int insert, int slot) {
     if (InsertProc* p = insertOf(track, insert)) if (const tabletop::Unit* u = p->tabletopUnit()) return u->worn(slot);

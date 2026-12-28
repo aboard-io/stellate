@@ -352,8 +352,10 @@ public:
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
     StatusLook status() const;
     double sampleRate() const { return sr; }
+    std::vector<double> tabletopBroken(int track, int insert, int slot); // and what of it is broken (Unit::broken)
     std::vector<float> tabletopWorn(int track, int insert, int slot); // how worn a thing on the Table is by now (Put::worn, in threes)
-    bool tabletopThrown(int track, int insert, const std::vector<float>& way, float rests); // what is thrown there (Commands.cpp says the numbers)
+    uint32_t tabletopThrow(int track, int insert, int what, tabletop::Pose at, tabletop::Vec v, tabletop::Vec spin, int one); // (Tabletop.h: toss)
+    tabletop::Unit::Lain tabletopLies(int track, int insert, uint32_t toss);
     // ---- the message thread, of the song handed over last: a track's row of inserts, where they stand (InsertPlace.h)
     int insertCount(int t) const { return int(rows.track[size_t(t)].size()); }
     const InsertPlace* insertPlace(int t, int k) const { const Row& r = rows.track[size_t(t)]; return k >= 0 && k < int(r.size()) ? r[size_t(k)].get() : nullptr; }
@@ -396,6 +398,8 @@ public:
     // ---- the AUDIO track's recorder (section 44): the input (the plugin's side input, the app's, the browser's microphone),
     // set before each process() (nullptr: silence); and when a take is done, its frames (at the engine's rate), track
     // and punch-in bar, for the message thread (the buffer is the one it gave)
+    // is it played as it is made? Then no block may take long, and a Table comes to where the song has jumped in a few of them. If not (an export), all of it at once
+    void live(bool is) { listened = is; }
     void setInput(const float* L, const float* R, const float* side = nullptr) {
         inL = L; inR = R; inputKey = side;
     }
@@ -836,6 +840,7 @@ private:
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
     const float* inputKey = nullptr; // optional mono key from an effect host
+    bool listened = false;           // (live)
     struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; class TakeSink* sink = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; double was = -1; int passes = 0; std::array<uint32_t, 256> pass {}; } ar; // (pass: the frame at which each time round a loop began, after the first)
     std::atomic<bool> arDone { false };
     std::atomic<size_t> arLen { 0 };

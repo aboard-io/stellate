@@ -5,6 +5,7 @@
 #include "Room.h"
 #include "Materials.h"
 #include "Solid.h"
+#include "Forms.h"
 #include "../TapeWind.h"
 #include <array>
 #include <cstring>
@@ -46,11 +47,11 @@ struct Put {
     const Worn* worn = nullptr;      // how worn it is when a round begins (thing.spl's `wears`). wearing: another number when that has changed, or it was mended
     int wears = 0; uint32_t wearing = 0;
     // what was thrown and came to rest on it: where, about its middle; half as long and half as wide as it lies, and at what angle
-    struct Rest { float x = 0, y = 0, z = 0, a = 1, b = 1, turn = 0, grams = 0; };
+    struct Rest { float x = 0, y = 0, z = 0, a = 1, b = 1, turn = 0, grams = 0; int one = -1; };
     Rest rests[MOST_THROWN];
     int rested = 0;
     int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
-    float ratio = 0;
+    float ratio = 0, way = 1;
     // one of its own size and not its kind's (Synth.h): its case, w d h, and the loudspeaker beside it, which is where it sounds from
     bool sized = false;
     float w = 0, d = 0, h = 0;
@@ -69,6 +70,12 @@ struct Put {
     float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
     float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
+    // During a blow the instrument still asks for places in its own frame.
+    bool original = false; // films made with the original frames and contact law
+    Vec release;
+    bool brassOnly() const { return !original && kind && !std::strcmp(kind->id, "trombone"); }
+    const Pose* moving = nullptr;
+    Vec direction(Vec d) const { return moving ? along(inverse(moving->turn), d) : d; }
     // All rays through a turning screen share the same basis.
     mutable float angle = 0, c = 1, s = 0;
     void orient() const {
@@ -76,11 +83,13 @@ struct Put {
         angle = turn; c = s88m::cos(turn); s = s88m::sin(turn);
     }
     Vec local(Vec p) const {
+        if (moving) return along(inverse(moving->turn), p - moving->at);
         orient();
         return { (p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s, p.z };
     }
     Vec place(Vec p) const { // (and back: from its own centimetres to the table's)
         orient();
+        if (moving) return point(*moving, p);
         return { x + p.x * c - p.y * s, y + p.x * s + p.y * c, p.z };
     }
     Contact touch(const Loose& q) const {
@@ -166,6 +175,7 @@ struct Air {
     Radiation direct[4];
     uint64_t paths = 0;
     float targetFar[4] = {}, targetGain[4] = {};
+    uint32_t quietAtStep = 0;
     uint32_t valid = 0, still = 0;   // how much of it is written, and for how long nothing was
     bool open = false, mic = false;  // no string leads from it to Way out, so the microphones hear it; and they have begun to
 
@@ -195,12 +205,13 @@ struct Air {
         low=y;
         return true;
     }
-    float sample(uint32_t next, float delay_) const {
-        const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1);
-        if (back == 0 || back > valid) return 0;
+    // (x: so many samples after `next`, up to where it is written. The delay is not made shorter by them: it would be another number in the last digit wherever a run of samples begins)
+    float sample(uint32_t next, float delay_, uint32_t x = 0) const {
+        const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1), has = std::min(mask, valid + x);
+        if (back <= x || back > has) return 0;
         const float f = delay_ - float(back);
-        return line[(next - back) & mask] * (1 - f)
-            + (back < valid ? line[(next - back - 1) & mask] * f : 0);
+        return line[(next + x - back) & mask] * (1 - f)
+            + (back < has ? line[(next + x - back - 1) & mask] * f : 0);
     }
 };
 
@@ -213,6 +224,7 @@ struct Ear {
 struct ListeningPoint { Vec at; uint64_t paths = 0; };
 constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
+class Rings;
 class World {
 public:
     Lyrics lyrics[MOST_THINGS];
@@ -224,6 +236,7 @@ public:
                                          // stopped it goes on by itself: what keeps to bars reads this
     bool running = false;                // the song is
     bool silent = false;                 // catching up: movement only, nobody is listening
+
     int span = STEP;                     // the samples this step is to last: fewer at the end of a round
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
@@ -335,9 +348,10 @@ public:
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
     float cloth = 0;                     // 1: a cloth is on the table, and no knock goes through it
+    float frailty = 10;                  // room break-rate multiplier: 10 = legacy default, 1 = 10x stronger
+    float fragile() const { return frailty * 0.1f; }
 
     // ---- who is there
-    float flying = 0;                    // seconds until what was thrown lies still
     int things = 0;
     Put put[MOST_THINGS];
     int screens[MOST_THINGS] {}, screenCount = 0;
@@ -399,6 +413,7 @@ public:
         return float(x >> 8) * (1.f / 16777216.f);
     }
     // what dies away comes to an end: not to numbers so small that they never do, and cost ten times as much on the way
+    bool ends(int n) const { return into + n >= span; }      // in play(): does this run of samples end where the step does. What is let go or rounded off, is so there and nowhere else: a run ends where a block does, too
     static void settle(float& x) { if (std::fabs(x) < 1e-7f) x = 0; }
     // -1..1, going smoothly from one of its places to the next
     float drift(uint32_t what, double t) const {
@@ -431,9 +446,10 @@ public:
     // gives: the most of what it hears that it gives back, 1 all of it. What listens and is heard by others that listen is let through so far that
     // a trip round any ring of them, however they stand and are set, comes back at three quarters at the most: it dies.
     // A step at least for the sound to arrive, so it is the same whoever plays first, however the host splits the step.
-    std::array<float, STEP> heard(Vec p, float gives = 0.25f) {
+    std::array<float, STEP> heard(Vec p, float gives = 0.25f, bool placed = false) {
         std::array<float, STEP> out {};
-        if (silent || self < 0 || asked[self] >= MOST_EARS) return out;
+        if (silent || self < 0 || (bodies && bodies->waiting(self)) || asked[self] >= MOST_EARS) return out;
+        if (!placed && flying()) p = carriedPoint(me().local(p));
         auto& point = listener[self][asked[self]];
         const bool moved = point.paths != paths || point.at.x != p.x || point.at.y != p.y || point.at.z != p.z;
         point = {p,paths};
@@ -451,7 +467,9 @@ public:
                 const float cm = length(way);
                 e.delay = std::max(float(STEP), a.delay(cm, sr));
                 e.level = Air::level(cm,size(i))*pass(from,p);
-                e.clarity = Radiation::clarity(put[i],way,cm);
+                if (bodies && (bodies->foot(self).on == i || bodies->foot(i).on == self))
+                    e.level = std::max(e.level, .6f);
+                e.clarity = Radiation::clarity(put[i], ray(i, way), cm);
             }
             if (hearing >> i & 1) round += e.level;
         }
@@ -461,10 +479,11 @@ public:
             if (!(e.level > 0)) continue;
             const Air& a = air[i];
             const float far = e.delay, gain = e.level * ((hearing >> i & 1) ? less : 1), clear = e.clarity;
-            if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) {
+            const uint32_t still = bodies && bodies->movingSlots() ? a.quietAtStep : a.still;
+            if (!e.on || still > uint32_t(std::max(e.far, far)) + 512) {
                 e.on = true; e.far = far; e.gain = gain; e.clear = clear; e.low = 0;
             }
-            if (a.still > uint32_t(far) + 512) continue;
+            if (still > uint32_t(far) + 512) continue;
             const float corner = Radiation::corner(put[i].mouth(), sr); // (what is longer than round the mouth goes round it)
             if (e.far==far && e.gain==gain && e.clear==clear &&
                 a.fixed(next, far, gain, corner, clear, e.low, out.data(), samples, false)) {
@@ -475,7 +494,7 @@ public:
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;
                 e.clear += (clear - e.clear) * 0.002f;
-                const float v = a.sample(next, e.far - float(x));
+                const float v = a.sample(next, e.far, uint32_t(x));
                 e.low += corner * (v - e.low);
                 out[x] += e.gain * (e.low + e.clear * (v - e.low));
             }
@@ -487,14 +506,18 @@ public:
     // ---- wood: a blow on the table where the thing stands. The rest feel it, later and less the farther off they are,
     //      and each time it is passed on it is halved. Three times is the end of it
     void knock(float how, int passed = 0) { knockAt(me().x, me().y, how, self, passed); }
-    void knockAt(float x, float y, float how, int from, int passed = 0) {
-        how = std::min(how, 1.f) * (1 - cloth) * (passed ? 0.5f : 1.f);
+    void knockAt(float x, float y, float how, int from, int passed = 0, bool heard = true, float push = -1, int when = 0) { // push: how hard, g cm a second. Without it, as `how` goes.
+        //  heard: the table sounds of it here (what a body does to the table, Rings.h has)
+        how = std::max(0.f, how) * (1 - cloth) * (passed ? 0.5f : 1.f);
         if (passed >= 3 || how < 0.004f) return;
-        thump += how;
+        if (heard && when > 0 && !unheard(when)) knockSample[std::min(when, span - 1)] += how;
+        else if (heard && when <= 0) thump += how;
+        const float feel = std::min(how, 4.f);
+        if (const float v = std::min(100.f, (push >= 0 ? push * (1 - cloth) : feel * 60000) / Bodies::BOARD); v > jolt) { jolt = v; joltAt = { x, y, 0 }; }
         for (int i = 0; i < things; ++i) {
-            if (i == from || !thing[i]) continue;
+            if (i == from || !thing[i] || (bodies && (bodies->waiting(i) || bodies->flying(i)))) continue;
             const float d = std::sqrt((put[i].x - x) * (put[i].x - x) + (put[i].y - y) * (put[i].y - y));
-            const float felt = how * s88m::exp(-d / 70);
+            const float felt = std::min(how, 1.f) * s88m::exp(-d / 70);
             if (felt < 0.004f || nKnocks >= MOST_KNOCKS) continue;
             knocks[nKnocks++] = { 1 + int(d / 60000 / dt), i, felt, passed + 1 }; // (600 m a second)
         }
@@ -546,9 +569,20 @@ public:
         Met best;
         float near = 1e9f;
         for (int i = 0; i < things; ++i) {
-            if (!put[i].kind || (only >= 0 ? i != only : i == self)) continue;
+            if (!put[i].kind || (bodies && bodies->waiting(i)) || (only >= 0 ? i != only : i == self)) continue;
             Met m;
-            if (!thing[i] || !thing[i]->face(*this, i, from, way, far, m)) m = solid(i, from, way, far);
+            if (bodies && bodies->flying(i)) {
+                const Pose at = bodies->stood(*this, i);
+                const Turn back = inverse(at.turn);
+                const Vec origin = put[i].place(along(back, from - at.at));
+                const Turn to = after(about({ 0, 0, 1 }, put[i].turn), back);
+                const Vec ray = along(to, way);
+                if (!thing[i]->face(*this, i, origin, ray, far, m)) m = solid(i, origin, ray, far);
+                if (m.on) {
+                    m.at = point(at, put[i].local(m.at));
+                    m.normal = along(inverse(to), m.normal);
+                }
+            } else if (!thing[i] || !thing[i]->face(*this, i, from, way, far, m)) m = solid(i, from, way, far);
             if (!m.on) continue;
             const float d = dot(m.at - from, way);
             if (d < near) { near = d; best = m; best.slot = i; }
@@ -616,18 +650,25 @@ public:
         if (slot == -2 && along && at >= 0) b.at = b.met.at; // (what goes along the table goes on until it meets something)
         if (found) *found = b.met;
         const int was = self, deep_ = deep;
-        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.grams * b.speed * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
-        if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.grams * b.speed / 60000), self); return at; }
+        if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.avail(), stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
+        if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.pushes() / 78000), self); return at; }
+        if (bodies && bodies->waiting(at)) return -1;
         self = at;
+        Pose pose;
+        if (bodies && bodies->flying(at)) {
+            pose = bodies->stood(*this, at);
+            put[at].moving = &pose;
+        }
         if (!thing[at]->struck(*this, b)) {
             if (b.with != WRENCH) {
                 Loose q; // (as if so much had fallen there. Not so small that it could fall in)
                 q.on = 1; q.from = was; q.at = b.at; q.r = std::max(1.4f, b.wide * 0.5f); q.grams = std::min(b.grams, 60.f); q.v = b.way * b.speed;
                 if (!along) q.at.z = std::max(b.at.z, b.met.on ? b.met.at.z : 0.f) + q.r * 0.5f;
                 thing[at]->meets(*this, q);
-                thing[at]->knocked(*this, std::min(1.f, b.grams * b.speed / 150000));
+                thing[at]->knocked(*this, std::min(1.f, b.pushes() / 195000));
             }
         }
+        put[at].moving = nullptr;
         self = was; deep = deep_;
         return at;
     }
@@ -638,14 +679,27 @@ public:
         return i >= 0 && thing[i] && thing[i]->spot(*this, i, note_, at);
     }
 
-    // ---- what falls: gives it away for good. False where sixteen are already loose
-    bool letGo(const Loose& b) {
-        for (Loose& q : loose) if (!q.on) { q = b; q.on = 1; q.from = self; q.still = 0; return true; }
+    // ---- the bodies of whoever's turn it is, and everyone else's (Bodies.h). A thing puts its own there in begin()
+    Bodies* bodies = nullptr;
+    const int* laid = nullptr;
+    int restingBody(const Put::Rest& r) const {
+        return laid && unsigned(r.one) < MOST_THROWN ? laid[r.one] : -1;
+    }
+    // a ball, a bead or a marble that is given away: from then on it is the table's. late: samples into the step. False where sixteen are already loose
+    bool letGo(const Loose& b, float late = 0) {
+        if (!bodies) return false;
+        for (Loose& q : loose) if (!q.on) {
+            const int n = bodies->ball(*this, b.r, b.grams, b.of, b.at, b.v, b.spin, late);
+            if (n < 0) return false;
+            bodies->leaves(n); bodies->drags(n, b.drag, b.bounce, b.kind);
+            q = b; q.on = 1; q.from = self; q.still = 0; q.body = n;
+            return true;
+        }
         return false;
     }
     // and takes back the one it let go
     bool takeBack(Loose& b) {
-        for (Loose& q : loose) if (q.on && q.from == self) { b = q; q.on = 0; return true; }
+        for (Loose& q : loose) if (q.on && q.from == self) { b = q; q.on = 0; bodies->take(q.body); return true; }
         return false;
     }
 
@@ -657,6 +711,10 @@ public:
     }
 
     // ---- the table's own, below here
+    bool strikes(const Strike& s, const Moving& m);                                 // what was struck is told of it: true if it says itself how that sounds
+    void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
+    Rings* rings = nullptr;
+    float jolt = 0; Vec joltAt;      // how fast the board goes where it had the hardest knock of this step, cm a second: what lies loose near it hops
     Air air[MOST_THINGS];
     ListeningPoint listener[MOST_THINGS][MOST_EARS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
@@ -671,9 +729,84 @@ public:
         const Put& p = put[i];
         return std::clamp(p.mouth().on ? p.mouth().r : 0.5f * std::min(p.wide(), p.deep()), 3.f, 30.f);
     }
+    // Looking up a launched pose does not need a physics arena on
+    // tables that have no flings or loose bodies of their own.
+    bool flying() const { return bodies && bodies->flying(self); }
+    // Once per movement step, integrate dynamic pressure over the
+    // surviving collision shapes. Each part sees the wind at its own
+    // centre including the rigid body's angular velocity. Use the
+    // broadside area as reference (overlapping hulls count both ways).
+    float windLoad[MOST_THINGS] {};
+    void projectWind(Some active) {
+        while (active) {
+            const int slot = __builtin_ctzll(active);
+            active &= active - 1;
+            const Moving& m = bodies->flown(slot);
+            windLoad[slot] = 0;
+            if (!m.awake || !m.frame) continue;
+            // Only these instruments accept distributed body pressure.
+            // The piano has a separate inlet through its lid.
+            const char* id = put[slot].kind->id;
+            if (std::strcmp(id, "cello") && std::strcmp(id, "guitar") && std::strcmp(id, "trombone")) continue;
+            float force = 0, area = 0;
+            const Turn back = inverse(m.is.turn);
+            for (uint64_t parts = m.intact; parts; parts &= parts - 1) {
+                const Solid& s = m.frame[__builtin_ctzll(parts)];
+                const Vec at = point(m.is, s.centre);
+                const Vec v = along(back, wind(at, slot) - bodies->velocityAt(slot, at)) * 0.01f;
+                const Vec u = s.local(v + s.centre);
+                const Vec h = s.half;
+                const float speed = length(u), disc = 3.14159265f * s.radius * s.radius;
+                if (s.shape == Solid::BOX || s.shape == Solid::SHARD) {
+                    const float x = 4*h.y*h.z, y = 4*h.x*h.z, z = 4*h.x*h.y;
+                    force += speed * (x*std::fabs(u.x) + y*std::fabs(u.y) + z*std::fabs(u.z));
+                    area += std::max({x,y,z});
+                } else if (s.shape == Solid::CYLINDER) {
+                    const float side = 4*h.z*s.radius;
+                    force += speed * (disc*std::fabs(u.z) + side*std::sqrt(u.x*u.x + u.y*u.y));
+                    area += std::max(side, disc);
+                } else {
+                    const float side = s.shape == Solid::CAPSULE ? 4*h.x*s.radius : 0;
+                    force += speed * (disc*speed + side*std::sqrt(u.y*u.y + u.z*u.z));
+                    area += disc + side;
+                }
+            }
+            if (area > 0) windLoad[slot] = pressure(force / area);
+        }
+    }
+    float windPressure() const { return flying() ? windLoad[self] : 0; }
+    float gust(float& envelope, float target, int i) const {
+        if (target == 0 && envelope == 0) return 0;
+        envelope += (target - envelope) * (384.f / float(sr));
+        if (envelope < 1e-6f && target == 0) envelope = 0;
+        return turbulence(envelope, i);
+    }
+    // Approximate fluctuating pressure as 1% of dynamic pressure
+    // (air at 1.2 kg/m³, 25 Pa per signal unit). Only the instrument
+    // converts this forcing into sound. Index by sample, across blocks.
+    float turbulence(float pressure, int i) const {
+        const uint32_t sample = uint32_t(now) * STEP + uint32_t(into + i);
+        return pressure * (2 * some(sample * 7919u + uint32_t(self + 1) * 131u + seed) - 1);
+    }
+    static float pressure(float speed2) { return std::min(0.05f, 0.01f * 0.6f / 25.f * speed2); }
+    Vec carriedPoint(Vec p) const { return point(bodies->stood(*this, self), p); }
+    // Radiation measures a ray against the direction on the stand.
+    Vec ray(int i, Vec way) const {
+        if (!bodies || !bodies->hangs(i)) return way;
+        const Vec local = along(inverse(bodies->stood(*this, i).turn), way);
+        return put[i].place(local) - put[i].place({});
+    }
+    Vec patch(int i, Vec at) const {
+        const Put& p = put[i];
+        if (bodies && bodies->hangs(i)) return point(bodies->stood(*this, i), at);
+        if (bodies && bodies->waiting(i)) return p.release + (p.place(at) - p.place({}));
+        return p.place(at);
+    }
     Vec source(int i) const {
         const Put& p = put[i];
-        if (p.mouth().on) return p.place(p.mouth().at);
+        if (p.mouth().on) return patch(i, p.mouth().at);
+        if (bodies && (bodies->hangs(i) || bodies->waiting(i)))
+            return patch(i, {0, 0, p.high() * .6f});
         const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
         return p.place({out, 0, p.kind->h * 0.6f});
     }
@@ -684,8 +817,8 @@ public:
     struct Hit { int thing, note; float how; double pos16; } hits[MOST_HITS];
     Knock knocks[MOST_KNOCKS];
     int nKnocks = 0, nHits = 0;
-    float thump = 0;
-    struct Floor { Vec at {}; float ns = 0, hard = 0; uint32_t n = 0; int when = 0; } floor; // what has just come down on the boards, newton seconds: for the ear
+    float thump = 0, knockSample[STEP] = {};
+    struct Floor { Vec at {}; float joules = 0, hard = 0; uint32_t n = 0; int when = 0; } floor; // dissipated impact energy onto the oak boards, joules
     Thing* thing[MOST_THINGS] = {};
 
 private:

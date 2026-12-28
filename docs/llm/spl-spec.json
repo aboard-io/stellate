@@ -8194,6 +8194,7 @@
     "room.scars": [
       "slot",
       "list",
+      "broken",
       "track"
     ],
     "room.set": [
@@ -8456,6 +8457,8 @@
       "to",
       "from",
       "way",
+      "spin",
+      "when",
       "one",
       "lies",
       "track"

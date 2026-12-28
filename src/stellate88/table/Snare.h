@@ -13,6 +13,7 @@
 //   what sounds near it, or comes by a string, moves the skins, and they the wires: Wires.h
 #pragma once
 #include "Rung.h"
+#include "Swing.h"
 #include "Wires.h"
 #include "../Struck.h"
 
@@ -29,8 +30,9 @@ class Snare : public Thing {
     static constexpr Rung::Shape SHAPE[7] = { { 318, 0.16f, 1.2f, 0 }, { 474, 0.22f, 1, 1 }, { 905, 0.2f, 0.8f, 2 }, { 1480, 0.16f, 0.6f, 3 }, { 2210, 0.12f, 0.5f, 4 }, { 3150, 0.1f, 0.4f, 5 }, { 4700, 0.06f, 0.3f, 6 } };
     struct Body {
         struct Coin { float up = 0, way = 0; } coin[COINS]; // cm over the skin, cm a second
-        struct Stick { float next = 0, gap = 0, how = 0, ago = 9; int left = 0; uint32_t hits = 0; } stick[2]; // s to its next bounce, and from that to the one after
+        struct Stick { Swing arm; float pull = 0, ago = 9; int left = 0; uint32_t hits = 0; } stick[2]; // in a roll it is a body on a hinge; pull: how fast the finger brings it down again; left: how often it may still bounce
         float turn = 0, how = 0.7f, strong = 0.7f, rung = 0, grip = 0, place = 0.25f; // (turn: s until the other hand drops its stick)
+        int head = -1;                              // the skin, as a stick in a hand meets it
         int note = -1, last = 1, last_drop = 1; uint32_t blows = 0;
         float lug[LUGS] = {};                       // semitones that a wrench has drawn each of them tighter
         struct Cut { float x = 0, y = 0, turn = 0, cm = 0; } cut[CUTS]; int cuts = 0; // what a blade has done to the skin
@@ -46,6 +48,10 @@ class Snare : public Thing {
     bool lain = true;                        // the wires are on the skin
     Rung shell, change;                      // the shell, and the coins themselves
     double sr = 48000;
+    // Four first-order allpass sections at the head resonance. A phase
+    // rotator in the close pickup spreads the onset without attenuating
+    // the stroke. The air and the mechanical state are unaffected.
+    float rotate[4] = {}, pole = 0;
     static constexpr int SEEN = 8 + 3 * MOST_LAID;
     float was[SEEN] = {};
     float bends[MOST_LAID][struck::NMODE] = {}; // how far each shape moves where each thing lies
@@ -200,14 +206,39 @@ class Snare : public Thing {
         if (b.stick[b.last].ago < 0.3f) return 1 - b.last;
         return how < 0.42f ? 0 : 1;
     }
+    static constexpr float ARM = 30, BEAD = 0.55f, BACK = 0.76f, SWINGS = 620, LIES = 30, LEANS = 0.7f; // cm; what the skin gives back; cm a second for the loudest; slower than that it lies; how far under the skin the finger means to go
+    // the skin throws it back about its hinge, so long ago
+    void bounces(World& w, Body::Stick& q, float fast, float ago) {
+        const float out = -BACK * fast / ARM, at = (out + 0.5f * q.pull * ago) * ago - 0.0005f, goes = out + q.pull * ago;
+        w.bodies->flies(w, q.arm.body, q.arm.pose(at), cross(q.arm.axis * goes, Swing::about_(q.arm.arm, q.arm.axis, at)), q.arm.axis * goes);
+    }
+    void lifts(World& w, Body::Stick& q) { if (q.arm.body >= 0) w.bodies->take(q.arm.body); q.arm.body = -1; } // (the hand has it up again)
     // a hand drops its stick, and lets it bounce so many times
     void drops(World& w, int hand, float how, float when) {
         const float roll = w.dial(D::ROLL) * 0.01f, some = World::some(b.blows * 61u + 5) * 2 - 1;
         Body::Stick& q = b.stick[hand];
         b.last_drop = hand;
         strike(w, b.note, how, hand, 0, when);
-        q.how = b.how; q.gap = (0.082f - 0.036f * roll) * (1 + 0.10f * some) * (0.8f + 0.25f * how); q.next = q.gap;
         q.left = int(7.5f * std::max(0.f, roll - 0.12f) + 0.5f * (some + 1));
+        // (how hard the finger leans on it is how soon it is back: a stick that is thrown back so fast, in so long)
+        const float gap = (0.082f - 0.036f * roll) * (1 + 0.10f * some) * (0.8f + 0.25f * how), fast = SWINGS * how;
+        lifts(w, q);
+        if (q.left > 0) {
+            Swing& a = q.arm;
+            const bool rim = b.note % 12 == 1;
+            const float side = hand ? 1.f : -1.f, out = rim ? WIDE - 0.5f : 0.8f * WIDE * w.dial(D::PLACE) * 0.01f, turn = side * 0.6f;
+            const Vec from { s88m::sin(turn), -s88m::cos(turn), 0 }, tip { side * 1.6f, -out, HIGH + BEAD };
+            a = {}; a.at = w.me().place(tip + from * ARM); a.arm = w.me().place(tip) - a.at;
+            a.axis = { -a.arm.y / ARM, a.arm.x / ARM, 0 }; a.zero = 0;
+            a.body = w.bodies->put(w, forms::snare::LIST[forms::snare::STICK], a.pose(0));
+            if (a.body < 0) q.left = 0;
+            else {
+                w.bodies->weighs(a.body, 46, ARM); w.bodies->balanced(a.body, 0); w.bodies->hinge(a.body, a.at, a.axis);
+                q.pull = 2 * BACK * fast / (ARM * gap);
+                w.bodies->springs(a.body, std::sqrt(q.pull / (39.478f * LEANS)), 0.02f, LEANS);
+                bounces(w, q, fast, float(w.bodies->ahead(w)) - when / float(sr));
+            }
+        }
         b.turn = (0.24f - 0.12f * roll) * (1 + 0.05f * (World::some(b.blows * 67u) * 2 - 1));
     }
 
@@ -215,12 +246,38 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override {
-        sr = rate; skin.assign(2, struck::skinOf(DRUM)); skin[1] = struck::skinOf(SIDE); shell.provision(rate, SHAPE, 7); wires.provision(rate);
+        sr = rate; skin.assign(2, struck::skinOf(DRUM)); skin[1] = struck::skinOf(SIDE); pole = float(s88m::exp(-6.2831853 * skin[0].hz[0] / rate));
+        shell.provision(rate, SHAPE, 7); wires.provision(rate);
         static constexpr Rung::Shape METAL[4] = { { 5230, 0.09f, 1, 0 }, { 7990, 0.07f, 0.7f, 1 }, { 11200, 0.05f, 0.5f, 1 }, { 14100, 0.03f, 0.3f, 2 } };
         change.provision(rate, METAL, 4); reset();
     }
-    void reset() override { rings = sides = false; fresh = true; lain = true; wires.rest(); shell.rest(); change.rest(); for (Due& d : due) d.at = -1; was[2] = -1; }
+    void reset() override {
+        // Start the eight-step control clock and the skin revision
+        // together. The revision's low bit enters the tuning.
+        since = 0; turned = flown = 0;
+        wires.on = true;
+        std::fill_n(rotate, 4, 0.f); rings = sides = false; fresh = lain = true;
+        wires.rest(); shell.rest(); change.rest();
+        for (Due& d : due) d.at = -1;
+        was[2] = -1;
+    }
     void begin(World&) override { b = {}; }
+    void builds(World& w) override {
+        for (Body::Stick& q : b.stick) { q.arm.body = -1; q.left = 0; }
+        b.head = w.bodies->put(w, forms::snare::LIST[forms::snare::HEAD], { w.me().place({ 0, 0, 0 }), about({ 0, 0, 1 }, w.me().turn) }, Held::STILL);
+    }
+    bool met(World& w, const Strike& s) override {
+        for (int i = 0; i < 2; ++i) if (Body::Stick& q = b.stick[i]; q.arm.body >= 0) {
+            if (s.other == q.arm.body && s.body == b.head) return true; // (the skin, which is told of it too)
+            if (s.body != q.arm.body || s.other != b.head) continue;
+            if (s.rub) return true;
+            if (--q.left < 0 || s.speed < LIES || b.note < 0) { lifts(w, q); q.left = 0; return true; }
+            strike(w, b.note, std::clamp(s.speed / SWINGS, 0.05f, 1.f), i, 1, s.when);
+            bounces(w, q, s.speed, s.ago);
+            return true;
+        }
+        return false;
+    }
     void seam(World&) override { std::fill_n(b.lug, LUGS, 0.f); b.cuts = 0; } // (somebody has put a new skin on, and tuned it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
@@ -244,18 +301,10 @@ public:
         lain = b.thrown >= 0.5f;
         for (Body::Stick& q : b.stick) q.ago = std::min(9.f, q.ago + dt);
         if (b.note >= 0 && w.dial(D::ROLL) > 0.5f) {
-            for (int i = 0; i < 2; ++i) {
-                Body::Stick& q = b.stick[i];
-                if (q.left <= 0 || (q.next -= dt) > 0) continue;
-                // (it comes back with three quarters of what it had, and so in three quarters of the time; and it is pressed)
-                const float back = 0.76f + 0.08f * (World::some(b.blows * 13u + 3) * 2 - 1), when = float(sr) * std::max(0.f, q.next + dt);
-                q.how *= 0.90f * back + 0.09f; q.gap *= back + 0.06f; q.next += q.gap; --q.left;
-                strike(w, b.note, std::max(0.05f, q.how), i, 1, when);
-            }
             // (only the left hand can lay its stick over the rim: that roll is all its own)
-            if (b.note % 12 == 1) b.stick[1].left = 0;
+            if (b.note % 12 == 1) lifts(w, b.stick[1]);
             if ((b.turn -= dt) <= 0) drops(w, b.note % 12 == 1 ? 0 : 1 - b.last_drop, b.strong * (0.72f + 0.16f * World::some(b.blows * 17u)), float(sr) * std::max(0.f, b.turn + dt));
-        } else for (Body::Stick& q : b.stick) q.left = 0;
+        } else for (Body::Stick& q : b.stick) { lifts(w, q); q.left = 0; }
         b.rung *= 1 - 7 * dt;
         for (int i = 0; i < COINS; ++i) {
             Body::Coin& q = b.coin[i];
@@ -295,11 +344,24 @@ public:
     // ---- struck: on the skin, or on the shell
     void hit(World& w, const Blow& q) {
         const auto at = w.me().local(q.met.on ? q.met.at : q.at); const float r = std::sqrt(at.x * at.x + at.y * at.y) / WIDE, force = Rung::force(q.grams, q.speed, 300), soft = Rung::softOf(q.with);
-        const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || q.way.z < -0.7f;
+        const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || w.me().direction(q.way).z < -0.7f;
+        if (w.me().moving && !top) {
+            // A hoop driven out of round slackens its nearest lug.
+            int lug = 0;
+            for (int i = 1; i < LUGS; ++i) if (length(at - rod(i)) < length(at - rod(lug))) lug = i;
+            b.lug[lug] = std::max(-12.f, b.lug[lug] - 0.08f * q.joules());
+            blow(w, 0.55f, 0.45f, 0.9f, std::min(1.f, force), q.when, 0.8f, 1, heard);
+        }
         // (beside the drum there is only its stand. On the hoop it is both)
         if (r > 1.15f) { ++b.blows; if (heard) shell.hit(0.3f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed); return; }
         if (top && r > 0.97f && heard) shell.hit(0.8f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
         if (top && q.sharp > 0.5f && r < 0.97f && q.joules() > 0.5f) cuts(at, q.lies - w.me().turn, std::min(q.wide * 1.3f, 5 + 4 * q.joules()));
+        // (what is blunt and heavy stretches the skin, and the rods round there lose their hold; heavier still it goes through, and on the shell it bends the hoop)
+        if (q.body >= 0 && q.sharp <= 0.5f) {
+            const float hard = q.joules(), most = top ? std::min(3.f, 0.10f * hard) : hard > 25 ? 5.f : 0.f;
+            for (int i = 0; most > 0 && i < LUGS; ++i) { const Vec o = rod(i); const float near = std::max(0.f, 1 - std::hypot(o.x - at.x, o.y - at.y) / (top ? 45.f : 22.f)); b.lug[i] = std::max(-12.f, b.lug[i] - most * near * (0.6f + 0.8f * World::some(q.n + uint32_t(i)))); }
+            if (top && hard > 50 && r < 0.97f) cuts(at, q.lies - w.me().turn, std::min(26.f, 6 + 0.12f * hard));
+        }
         // (a stick in a machine's hand is as light as in anybody's: how fast it is, is how loud, and past the hoop it is a shaft on the rim)
         if (top && r <= 1 && q.with == WOOD && q.grams < 80) blow(w, std::clamp(q.speed / 620, 0.03f, 1.f), 0.38f + 0.24f * World::some(q.n * 7u + 1), r, 1 + std::max(0.f, q.speed / 620 - 1), q.when, 0.4f + 0.2f * World::some(q.n * 11u), 1.4f + 1.4f * std::min(1.f, q.speed / 620), heard);
         else if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);
@@ -328,8 +390,9 @@ public:
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
         const float gain = w.dial(D::LOUD), hears = w.dial(D::HEARS) * 0.01f;
+        const bool direct = !w.air[w.self].open;
         std::array<float, STEP> air {};
-        if (hears > 0) air = w.heard(w.me().place({ 0, 0, HIGH }), 0.75f);
+        if (hears > 0) air = w.heard(w.me().place({ 0, 0, HIGH }), 0.75f * std::max(0.5f, gain));
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
             for (Due& d : due) if (d.at >= 0 && d.at <= at) { starts(d); d.at = -1; }
@@ -338,12 +401,18 @@ public:
             if (sides) sum += struck::tick(over);
             const Wires::Out near = wires.tick(hears * std::clamp(0.5f * (in.l[0][i] + in.r[0][i]) + air[size_t(i)], -2.f, 2.f));
             const float z = (sum + near.hum + near.buzz) * gain, a = std::fabs(z);
-            out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
+            float y = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
+            if (direct) for (float& memory : rotate) {
+                const float v = memory - pole * y;
+                memory = y + pole * v;
+                World::settle(memory);
+                y = v;
+            }
+            out.l[0][i] = out.r[0][i] = y;
         }
-        // The tail threshold belongs to a simulation step, not a host block.
-        if (w.into+n==w.span) { shell.settle(); change.settle(); }
+        if (w.ends(n)) { shell.settle(); change.settle(); }
     }
-    bool quiet() const override { for (const Due& d : due) if (d.at >= 0) return false; return !rings && !sides && wires.quiet() && shell.quiet() && change.quiet(); }
+    bool quiet() const override { for (float x : rotate) if (std::fabs(x) > 1e-7f) return false; for (const Due& d : due) if (d.at >= 0) return false; return !rings && !sides && wires.quiet() && shell.quiet() && change.quiet(); }
     int tell(float* to) const override { // (how often each stick has struck, how far the skin swings, how hard and where the last one fell; the lever, how far what it hears moves the skin, and how far the wires fly)
         to[0] = float(b.stick[0].hits % 1024); to[1] = b.rung; to[2] = b.how; to[3] = float(b.note >= 0 && b.note % 12 == 1);
         to[4] = b.thrown; to[5] = std::min(1.f, 4 * wires.hum); to[6] = std::min(1.f, 400 * wires.lift); std::fill_n(to + 7, 3, 0.f);

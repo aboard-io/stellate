@@ -34,6 +34,7 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
     const walls = P.choice(msg('room-walls'), T.WALLS.map(w => [w, msg('room-walls-' + w.toLowerCase())]), q.walls, walls => run('room.size', { walls }));
     walls.classList.add('tb-finishes');
     return set(msg('stand-room'), byDrag(msg('room-mix'), q.mix, 0, 100, v => root.S88Units.percent(v), (mix, g) => run('room.size', { mix }, g), { def: 50, about: msg('room-mix-tip') }),
+      byDrag(msg('room-frailty'), q.frailty ?? 10, 1, 20, v => (Math.round(v * 10) / 10) + '×', (frailty, g) => run('room.size', { frailty }, g), { def: 10, step: 0.5, about: msg('room-frailty-tip') }),
       P.choice(msg('room-size'), SIZES.map(z => [z[0], msg('room-size-' + z[0])]), nearest(q), sized),
       walls);
   };

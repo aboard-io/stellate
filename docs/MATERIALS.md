@@ -34,6 +34,13 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | a hammer, a stick | its hardness is the force of the contact, its density what it weighs; the arm behind it is taken as 300 g |
 | what falls on the floor | `meets`: how stiff the two are together |
 
+### Finishes and strength
+
+Silver denotes silver plate over nickel silver. Chrome denotes chromium plate over steel. The coating changes the look and surface friction. The substrate supplies bulk density, stiffness and damping. Aluminium uses 6061-T6 as its reference grade. Its 950 MPa indentation hardness is an estimate.
+For a fired-clay brick the 0.20 in Matter.h is Poisson’s ratio. The rebound cap is 0.08, including crushing, and Thrown.h takes it from the material.
+
+Room frailty scales damage demand by the dial divided by ten. The 10× setting preserves legacy strength. For tuning pegs the demand is the excess elastic energy above normal tension. The dial is a relative wear control with no absolute calibration at 1×.
+
 ## The table
 
 <!-- the table: tools/materials.mjs -->
@@ -50,7 +57,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | ebony | 1120 | 16.9? | 2.4? | 0.008? | 141 | 0.8? | cracks | janka, wood-database, ashby, haines |
 | birchPly | 680? | 10.5? | 7? | 0.02 | 50? | 0.6? | dents, cracks | plywood, sea |
 | maplePly | 720? | 12.6? | 1.7? | 0.014? | 64? | 0.7? | dents, cracks | wood-handbook-rows, haines |
-| cane | 700 | 5 | 0.5 | 0.02? | 25? | 0.6 | cracks | cane-weight, cane, estimated |
+| cane | 700 | 10.5 | 0.8 | 0.02? | 25? | 0.6 | cracks | cane-weight, cane, estimated |
 | castIron | 7300 | 110 | 110 | 0.01 | 1960? | 1? | cracks, rusts | nptel, calculla, asm |
 | springSteel | 7800 | 210 | 210 | 0.0006 | 5900? | 1? | rusts | nptel, cremer, asm |
 | iron | 7800 | 200 | 200 | 0.0006 | 1200? | 1? | dents, rusts | nptel, cremer, asm |
@@ -61,10 +68,10 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | nickelSilver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
 | silver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
 | bronze | 8800 | 116 | 116 | 0.001? | 1500? | 1? | cracks, tarnishes | moduli, modalys, asm, estimated |
-| aluminium | 2700 | 69 | 69 | 0.0001 | 590? | 1? | dents | modalys, moduli, cremer, asm |
-| chrome | 7800 | 210 | 210 | 0.0006 | 8500? | 1? | rusts | nptel, cremer, asm |
+| aluminium | 2700 | 69 | 69 | 0.0005 | 950? | 1? | dents | modalys, moduli, cremer, asm |
+| chrome | 7800 | 210 | 210 | 0.0006 | 1200? | 1? | rusts | nptel, cremer, asm |
 | glass | 2500? | 70? | 70? | 0.0015 | 5500? | 1? | cracks | ashby, sea |
-| hammerFelt | 1000 | 0.0006 | 0.0006 | 0.3? | 0.6 | 0.5? | wears | stulov, russell, estimated |
+| hammerFelt | 500 | 0.0006 | 0.0006 | 0.3? | 0.6 | 0.5? | wears | stulov, russell, estimated |
 | damperFelt | 200? | 0.0001? | 0.0001? | 0.4? | 0.05? | 0.5? | wears | stulov, estimated |
 | redFelt | 200? | 0.0001? | 0.0001? | 0.4? | 0.05? | 0.5? | wears | stulov, estimated |
 | yarn | 350? | 0.0003? | 0.0003? | 0.35? | 0.15? | 0.6? | wears | estimated |
@@ -73,7 +80,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | gut | 1320 | 6 | 2? | 0.024? | 60? | 0.4 | tears | woodhouse, gut, estimated |
 | nylon | 1070 | 5.5 | 2? | 0.02? | 100? | 0.7? | tears | woodhouse, ashby, estimated |
 | polyester | 1390 | 4.3 | 4.3 | 0.015? | 120? | 1? | dents, tears | film, ashby, estimated |
-| calfskin | 1200? | 3? | 3? | 0.04? | 40? | 0.3? | tears | estimated |
+| calfskin | 1200? | 0.7? | 0.7? | 0.04? | 40? | 0.3? | tears | estimated |
 | rubber | 1100? | 0.005? | 0.005? | 0.1 | 3? | 1? | wears | ashby, sea, estimated |
 | celluloid | 1380? | 2.1? | 2.1? | 0.03? | 100? | 1? | cracks | ashby, estimated |
 | ivorySubstitute | 1190? | 3.1? | 3.1? | 0.05? | 190? | 1? | cracks | ashby, estimated |

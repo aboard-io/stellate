@@ -120,6 +120,43 @@ int main() {
         fresh(); s.heard = 0.009f; s.control();
         assert(s.k[87].on && std::fabs(s.k[87].answer - 0.5f) < 0.001f);
     }
+    { // Let the bridge speak, then take the same string with a hammer.
+        fresh();
+        foot = 1;
+        run(1.5);
+        on(60, .7f);
+        run(.02);
+        const int i = 72 - LOW;
+        auto& octave = s.k[i];
+        assert(octave.shared && octave.act <= 8 && !s.k[60 - LOW].shared);
+        const auto before = s.reply[i];
+        assert(std::fabs(before.r[0]) + std::fabs(before.i[0]) > 0);
+        on(72, .6f);
+        assert(!octave.shared && octave.act == octave.P);
+        for (int j = 0; j < octave.S; ++j)
+            assert(octave.zr[j][0] == before.r[0] && octave.zi[j][0] == before.i[0]);
+
+        // An isolated note has a narrower reach than a blow on the board.
+        fresh();
+        foot = 1;
+        s.keys(down, foot, false);
+        s.control();
+        on(60, .6f);
+        s.heard = .08f;
+        s.control();
+        assert(s.k[i].shared && !s.k[i + 1].on);
+        // No energy reached this octave. Let it go below the louder
+        // note, then feed it again, without another hammer.
+        s.masking = 1;
+        for (int n = 0; n < 32; ++n) s.control();
+        assert(!octave.on);
+        s.heard = .25f;
+        s.control();
+        assert(octave.shared);
+        s.thump(2);
+        s.control();
+        assert(s.k[i + 1].shared && s.k[i + 1].act == 4);
+    }
     { // One monotone stroke curve, all the way down to the lightest MIDI touch.
         for (int key : { 21, 60, 108 }) {
             double previous = -200;

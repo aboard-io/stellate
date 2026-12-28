@@ -142,14 +142,20 @@ public:
         paths=w.paths; heard=audible; reflected=returning; seated=stands;
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
-            if (!reach[i] || !w.player[i].on || !w.put[i].kind) continue;
-            const Vec me = w.source(i);
+            if (!w.player[i].on || !w.put[i].kind) continue;
+            const Put& p = w.put[i];
+            const Vec spot = p.place(p.mouth().on ? p.mouth().at : Vec { 0, 0, p.high() * .6f });
+            const bool away = w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
+            const Vec me = away ? spot : w.source(i);
+            const float own = away ? std::max(NEAR, length(spot - w.source(i))) : NEAR;
+            gain[i][i] = Air::level(own);
+            far[i][i] = w.air[i].delay(own, sr);
             for (int j = 0; j < w.things; ++j) if (reach[i] >> j & 1) {
                 const Vec from = w.source(j);
                 const float cm = length(from - me);
                 gain[i][j] = Air::level(cm)*w.pass(from,me);
                 far[i][j] = w.air[j].delay(cm,sr);
-                ear[i][j].radiation.aim(w.put[j],me-from,cm,sr);
+                ear[i][j].radiation.aim(w.put[j], w.ray(j, me-from), cm, sr);
             }
         }
         if (!room.on) return;
@@ -167,7 +173,7 @@ public:
                 if (k < 2) ray.x = -ray.x;
                 else if (k < 4) ray.y = -ray.y;
                 else ray.z = -ray.z;
-                e.radiation.aim(w.put[j], ray, cm, sr);
+                e.radiation.aim(w.put[j], w.ray(j, ray), cm, sr);
                 e.to = w.air[j].delay(cm, sr); e.want = Air::level(cm) * (k == 5 ? .58f-.4f*w.cloth : WALLS[room.walls].back);
                 if (w.screenCount) {
                     // Fold the image path at the reflecting plane before testing each leg.
@@ -201,7 +207,7 @@ public:
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
             Ear& own = ear[s.slot][s.slot];
-            own.to = w.air[s.slot].delay(NEAR, sr); own.want = 1;
+            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot];
             if (aloud[s.slot]) take(w, w.air[s.slot], own, sum, n); else own.fresh = true;
             for (int j = 0; j < w.things; ++j) if (reach[s.slot] >> j & 1) {
                 Ear& e = ear[s.slot][j];
@@ -230,8 +236,10 @@ public:
             scatter.add(left, right);
             l[x] = (l[x] + left + floorLow[0]) * pairNow; r[x] = (r[x] + right + floorLow[1]) * pairNow;
         }
-        World::settle(floorLow[0]); World::settle(floorLow[1]);
-        World::settle(low[0]); World::settle(low[1]);
+        if (w.ends(n)) {
+            World::settle(floorLow[0]); World::settle(floorLow[1]);
+            World::settle(low[0]); World::settle(low[1]);
+        }
     }
     float pair() const { return pairNow; }
     void done() { fresh = false; }

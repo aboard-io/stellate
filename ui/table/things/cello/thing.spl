@@ -18,20 +18,41 @@ thing cello v1
   strings 36 57
   stands 116 44 126
   weighs 4000
-  solid cylinder 0 0 0 15.4 2
-  solid cylinder 0 0 2 1.8 10
-  solid box 0 -1 11.6 46 17.4 33.4
-  solid box 0 -1 45 30.6 17.4 11
-  solid box 0 -1 56 36.4 17.4 31.6
+  of spruce
+  # its box: the front and the back, whose grain runs up, the sides, and the two ends. A blow that is too much for it opens it where it is weakest (Bonds.h)
+  body box breaks z
+    part box 0 7.45 11.6 46 0.5 33.4 of spruce cut 3 1
+    part box 0 7.45 45 30.6 0.5 11 of spruce cut 3 1
+    part box 0 7.45 56 36.4 0.5 31.6 of spruce cut 3 1
+    part box 0 -9.475 11.6 46 0.45 33.4 of maple
+    part box 0 -9.475 45 30.6 0.45 11 of maple
+    part box 0 -9.475 56 36.4 0.45 31.6 of maple
+    part box -22.775 -1.025 11.6 0.45 16.45 33.4 of maple
+    part box 22.775 -1.025 11.6 0.45 16.45 33.4 of maple
+    part box -15.075 -1.025 45 0.45 16.45 11 of maple
+    part box 15.075 -1.025 45 0.45 16.45 11 of maple
+    part box -17.975 -1.025 56 0.45 16.45 31.6 of maple
+    part box 17.975 -1.025 56 0.45 16.45 31.6 of maple
+    part box 0 -1.025 11.6 45.1 16.45 0.675 of maple
+    part box 0 -1.025 86.925 35.5 16.45 0.675 of maple
+    # its neck, its spike, and the post behind it
+    hold 0 -1 87.4 2400 80
+    hold 0 -1 11.8 2400 80
+    hold 0 -9.6 50 1200 50
+  solid cylinder 0 0 0 15.4 2 of beech
+  solid cylinder 0 0 2 1.8 10 of springSteel
+  solid box 0 -1 11.6 46 17.4 33.4 moves
+  solid box 0 -1 45 30.6 17.4 11 moves
+  solid box 0 -1 56 36.4 17.4 31.6 moves
   solid box 0 11.2 14.5 10.4 9.9 69
-  solid box 0 4 83 7 14 30
-  solid box 0 1 109 5 8 16.6
+  solid box 0 4 83 7 14 30 of maple
+  solid box 0 1 109 5 8 16.6 of maple
   solid box 0 3 111.4 19 2.6 8.4
-  solid cylinder 0 -13 0 1.1 107.5
-  solid box 0 -5 86.6 6 19 3
-  solid cylinder -52 -6 0 5.7 2
-  solid cylinder -52 -6 0 1.5 96.8
-  solid box -52 -3.5 94.2 2.4 6.6 2.6
+  solid cylinder 0 -13 0 1.1 107.5 of springSteel
+  solid box 0 -5 86.6 6 19 3 of springSteel
+  solid cylinder -52 -6 0 5.7 2 of springSteel
+  solid cylinder -52 -6 0 1.5 96.8 of springSteel
+  solid box -52 -3.5 94.2 2.4 6.6 2.6 of springSteel
   price 7
   takes pencil "Pencil" 0.5 24 "g" "Woven between the strings. It lies on all four."
   takes cut "Saw cut" 2 40 "cm" "Through the front of it. What is low is lost there."

@@ -15,6 +15,9 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #define S88_API extern "C" EMSCRIPTEN_KEEPALIVE
+EM_JS(int, inAudioWorklet, (), {
+    return typeof AudioWorkletProcessor !== 'undefined';
+});
 EM_JS(void, sungProgress, (int percent), {
     if (globalThis.s88SungProgress) globalThis.s88SungProgress(percent);
 });
@@ -41,6 +44,9 @@ S88_API void s88_init(double sampleRate, int block) {
     s88::heap::begin();
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
+#ifdef __EMSCRIPTEN__
+    studio->engine().live(inAudioWorklet() != 0);
+#endif
     outL.assign(size_t(maxBlock), 0.f);
     outR.assign(size_t(maxBlock), 0.f);
     inL.assign(size_t(maxBlock), 0.f);
@@ -149,6 +155,8 @@ S88_API void s88_midi(int offset, int status, int d1, int d2) {
     if (midi.size() < 256) midi.push_back({ offset, uint8_t(status), uint8_t(d1), uint8_t(d2) });
 }
 
+// 1: what comes now is played as it is made (Engine::live)
+S88_API void s88_live(int is) { if (studio) studio->engine().live(is != 0); }
 // Render n frames (n <= block) into the output buffers
 S88_API void s88_process(int n) {
     if (!studio || n <= 0) return;
