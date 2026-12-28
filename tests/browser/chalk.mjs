@@ -95,7 +95,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // Switch back to violin, select, cut/paste, copy, straighten
   await press('chalk' + (drums - 1)); await press('tool-select');
   b = await p.locator('.hs-sheet').boundingBox();
-  await draw([[.11, .26], [.3, .6], [.9, .97]]);
+  await draw([[.14, .36], [.3, .6], [.9, .97]]); // (a finger below the rail)
   assert.equal((await state()).chosen, 1, 'first select');
   // Cut and paste via toolbar
   await press('cut');
@@ -107,7 +107,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await press('undo');
   assert.equal((await state()).strokes.length, 1, 'cut is one undo');
   // Re-select and copy + straighten
-  await draw([[.11, .26], [.3, .6], [.9, .97]]);
+  await draw([[.14, .36], [.3, .6], [.9, .97]]); // (a finger below the rail)
   assert.equal((await state()).chosen, 1, 'second select');
   await press('copy');
   now = await state(); assert.equal(now.strokes.length, 2);
