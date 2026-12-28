@@ -88,10 +88,10 @@ if (each > 1.2f && World::some(n + uint32_t(k) * 17u) < 0.35f * each * much) unh
                 off(w, isBlack(k) ? forms::piano::BLACK : forms::piano::KEY, { 0, PIANO_SCALE[k - LOW].key, 4.5f }, n + uint32_t(k));
         }
         if (what == LEG && from >= 0) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.pushes(), q.secs, joules * 1e7f, much);
-        else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(q.way.z) < 0.45f ? 0.25f : 1.f));
+        else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(w.me().direction(q.way).z) < 0.45f ? 0.25f : 1.f));
         // (what comes down on it stands on its legs, and most on the nearest. Its case takes some 20 ms to give that on, and it presses on the
         // leg beside its middle, half as far out as it is wide: the plate has the same to hold as if the castor were pushed with a ninth of it)
-        if (what != LEG && q.way.z < -0.5f && joules > 25) {
+        if (what != LEG && (w.me().original ? q.way.z : w.me().direction(q.way).z) < -0.5f && joules > 25) {
             const Vec p = w.me().local(q.at); float far;
             if (const int i = nearest(b, p, far); i >= 0 && far < 110) {
                 const float share = 1 - far / 110;

@@ -65,6 +65,12 @@ class Cello : public Thing {
     Strung<STRINGS> near;
     bool rests[STRINGS] = {}; // (a hand's finger on it)
     Rough<22> splits;
+    // The enclosed air, the two plates and a short skid of the bow.
+    static constexpr Rung::Shape BELLY[] = {
+        { 98, .68f, 1, 0 }, { 172, .38f, .67f, 1 }, { 214, .32f, .51f, 2 }
+    };
+    Rung belly;
+    int jar = 0;
     double sr = 48000;
     long tooth = 0;
     float leans = 1, aside = 0; // a machine's: how hard it presses the bow, and how many semitones beside the note its finger lies
@@ -185,9 +191,9 @@ public:
         dipK = 2 * s88m::cos(6.2831853f * 98 / float(rate)); dipR = s88m::exp2(-float(9.0647 * 49 / rate)); // (98 Hz, as wide as it is high over two)
         op.type = OP_PHYS; op.wave = 11; op.damp = 18; op.snap = 0; op.cons = 100; op.breath = 40;
         for (Deeds& d : deeds) { d.shake = shake; d.clock = &clock; }
-        wood.provision(rate, SHAPE, 10); near.provision(rate); splits.provision(rate, 0.35f);
+        belly.provision(rate, BELLY, 3); wood.provision(rate, SHAPE, 10); near.provision(rate); splits.provision(rate, 0.35f);
     }
-    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
+    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } belly.rest(); jar = 0; wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
     void begin(World&) override { b = {}; }
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
@@ -254,7 +260,7 @@ public:
             }
             for (int s = 0; s < STRINGS; ++s) if (Voice& v = pizz[size_t(s)]; v.on) { if (kind::GUITAR_CELLO.done({ v.buf, v.st })) v.on = false; else kind::GUITAR_CELLO.block({ v.buf, v.st }, plucks(w, s, 4 * STEP)); }
         }
-        wood.step();
+        belly.step(); wood.step();
     }
     // ---- struck
     // key: a string by its open note. along: from the bridge, 0, to 28 hundredths of its length, 1
@@ -276,6 +282,17 @@ public:
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, -slack(w, s) - b.ruin.off[s])) snapped(w, 1u << s, q.n, q.when); return true; }
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
+        if (w.me().moving && !w.unheard(int(q.when))) {
+            const float air = std::max(0.f, 1 - b.box.open);
+            const float kick = std::min(1.f, q.pushes() / 700000) * air;
+            belly.hit(kick, (at.z - 12) / 75, 0.65f, q.when, q.n);
+            if (!jar && kick > 0.12f) {
+                jar = int(0.36 * sr);
+                for (int i = 0; i < STRINGS; ++i) if (!b.ruin.gone[i])
+                    pull(w, i, 5 + 3 * World::some(q.n + i), (0.25f + 0.53f * kick));
+                splits.contact(0.13f * kick, 2.1f, 0.35f, 0.4f, q.n, int(q.when));
+            }
+        }
         hit(w, q.grams, q.speed, (at.z - 12) / 75, Rung::softOf(q.with), q.when);
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
         b.box.carries(w, q, 87.6f, 7.7f, BRACED);
@@ -296,10 +313,16 @@ public:
         const float gain = w.dial(D::LOUD) * 0.5f, off = 1 - 9 / float(sr), snap = 1 - 9000 / float(sr), soon = 1 - 500 / float(sr);
         const float over = std::max(0.f, w.dial(D::FORCE) - 80) * 0.05f, groan = 6 * over * over * (1.2f - w.dial(D::SPEED) * 0.006f); // (the last of it is more than any player would)
         float dry[STEP] = {}, l[STEP] = {}, r[STEP] = {}, cracks[2][STEP] = {};
+        jar = std::max(0, jar - n);
         splits.play(cracks[0], cracks[1], n, 1, 1);
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
             const float knock = wood.tick(at);
+            if (!belly.quiet()) {
+                const float boom = belly.tick(at);
+                cracks[0][i] += boom;
+                cracks[1][i] += boom;
+            }
             float bite = 0.8f * wood.jolt + groan;
             if (bow == SAW && b.note >= 0) { // (the teeth go by as the blade does)
                 const float on = (bowWas + (b.bow - bowWas) * float(at + 1) / STEP) * PITCH, past = std::floor(on);
@@ -334,9 +357,9 @@ public:
             for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
         float reply[STEP] = {}; near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
-        if (w.ends(n)) wood.settle();
+        if (w.ends(n)) { wood.settle(); belly.settle(); }
     }
-    bool quiet() const override { for (int s = 0; s < STRINGS; ++s) if (voice[size_t(s)].on || pizz[size_t(s)].on) return false; return wood.quiet() && near.quiet() && splits.quiet() && !rings.ringing(); }
+    bool quiet() const override { for (int s = 0; s < STRINGS; ++s) if (voice[size_t(s)].on || pizz[size_t(s)].on) return false; return wood.quiet() && belly.quiet() && near.quiet() && splits.quiet() && !rings.ringing(); }
     int tell(float* to) const override {
         to[0] = float(b.string); to[1] = b.stop; to[2] = b.bow; to[3] = b.down;
         for (int s = 0; s < STRINGS; ++s) { const Voice &v = voice[size_t(s)], &p = pizz[size_t(s)]; to[4 + s] = std::min(1.f, (v.on ? v.heard * 3 : 0) + (p.on ? p.down : 0) + near.swings(s)); }

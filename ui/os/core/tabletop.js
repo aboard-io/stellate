@@ -351,10 +351,11 @@ const state = (s, loop) => {
   const mics = [0, 1].map(i => { const m = (s.mics || [])[i] || [i ? 22 : -22, 62, 45]; return [r1(num(m[0], 0)), r1(num(m[1], 60)), r1(clamp(num(m[2], 45), 5, 220))]; });
   const pour = Array.isArray(s.pour) && s.pour.length === 3 && s.pour.every(Number.isFinite)
     && s.pour[2] > 0 ? [s.pour[0], s.pour[1], Math.min(1000, s.pour[2])] : null;
-  const thrown = thrown_(s.thrown, at), flings = flung(s.flings, at), walk = walked(s.walk);
+  const thrown = thrown_(s.thrown, at), flings = flung(s.flings, at, s, strings), walk = walked(s.walk);
   const gestures = (s.gestures || []).filter((/** @type {any} */ g) => { const t = g && at(g[0]); return t && dial(kind(t.kind), g[1]) && Array.isArray(g[2]) && g[2].length > 1; });
   const ears = things.find((/** @type {any} */ t) => t.slot === s.chosen && !plain(t.kind));
   return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => !plain(t.kind)) || { slot: -1 }).slot,
+    ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}),
     mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200),
     ...(s.knocks == null ? {} : { knocks: clamp(num(s.knocks, 100), 0, 100) }), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(flings.length ? { flings } : {}), ...(walk.some(q => q.length) ? { walk } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
 };
@@ -364,17 +365,31 @@ const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 48
 /** A place left blank means release it where it stands. @param {any} t */
 const throwable = t => {
   const k = t && kind(t.kind);
-  return k?.native && k.grams > 0 && k.outs.length && k.solids.length && k.solids.length <= 64;
+  return !['fan', 'airbed', 'the-drop'].includes(t?.kind) && k?.native && k.grams > 0 && k.outs.length && k.solids.length && k.solids.length <= 64;
 };
-/** @param {any} l @param {(i:number)=>any} find */
-const flung = (l, find) => {
+/** @param {any} s @param {any} t @param {any[]} q @param {any[]} strings */
+const launch = (s, t, q, strings) => {
+  if (!throwable(t) || ![2, 5, 8, 11].includes(q.length) ||
+      strings.some(a => a[5] && (a[0] === t.slot || a[2] === t.slot))) return false;
+  if (!Number.isFinite(q[0]) || q[0] < 0 || r3(q[0]) >= (s.bars || 4) * 16 ||
+      !q.slice(5).every(Number.isFinite)) return false;
+  const way = q.slice(5, 8).map(r3), spin = q.slice(8).map(r3);
+  if (Math.hypot(...way) > 1200 || Math.hypot(...spin) > (kind(t.kind).grams >= 300000 ? 8 : 24)) return false;
+  const from = q.slice(2, 5);
+  const stand = from.every(v => v === null);
+  if (!stand && !from.every(Number.isFinite)) return false;
+  const room = s.room && roomOf(s.room);
+  const [x, y, z] = stand ? [t.x, t.y, 0] : from.map(r3);
+  return Math.abs(x) < Math.min(1800, (room?.w || 3600) / 2) &&
+    Math.abs(y) < Math.min(1800, (room?.d || 3600) / 2) && z >= 0 && z <= (room?.h || 1800);
+};
+/** @param {any} l @param {(i:number)=>any} find @param {any} s @param {any[]} strings */
+const flung = (l, find, s, strings) => {
   const used = new Set();
   return (Array.isArray(l) ? l : []).filter(q => {
     if (!Array.isArray(q) || !Number.isInteger(q[1]) || !Number.isFinite(q[0])) return false;
     if (THROWS[q[1]]) return q.length >= 8 && q.every(Number.isFinite);
-    if (q[1] < 100 || !throwable(find(q[1] - 100))) return false;
-    return q.length === 2 || (q.length >= 5 && q.slice(5).every(Number.isFinite) &&
-      (q.slice(2, 5).every(Number.isFinite) || q.slice(2, 5).every((/** @type {any} */ v) => v === null)));
+    return q[1] >= 100 && launch(s, find(q[1] - 100), q, strings);
   }).map(q => [r3(Math.max(0, q[0])), ...q.slice(1, 11).map((/** @type {number} */ v) => v === null ? null : r3(v))])
     .sort((a, b) => a[0] - b[0]).filter(q => q[1] < 100 || (!used.has(q[1]) && used.add(q[1]))).slice(0, FLINGS);
 };
@@ -590,6 +605,7 @@ const ACTS = {
       if (![a.from, a.way, a.spin].every(q => q == null || (Array.isArray(q) && q.length === 3 && q.every(Number.isFinite))) ||
           !Number.isFinite(when) || !(when >= 0 && when < s.bars * 16)) return why('bad-throw');
       const row = [when, 100 + slot, ...(a.from || [null, null, null]), ...(a.way || [0, 0, 200]), ...(a.spin || [0, 0, 0])];
+      if (!launch(s, t, row, s.strings)) return why('bad-throw');
       return state({ ...s, flings: [...list, row] }, loop);
     }
     if (!THROWS.includes(a.what)) return why('no-thing'); if (a.slot != null && !at(s, a.slot)) return why('not-there'); if (a.one != null && !s.thrown?.[a.one]) return why('nothing-lies');
@@ -660,7 +676,7 @@ const spec = (s, song) => {
     return k.main ? [k.main, ...(k.mod || [])].map(id => [t.slot, id]) : [];
   }).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, knocks: s.knocks, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}), ...(s.flings ? { flings: s.flings } : {}), ...(s.walk ? { walk: s.walk } : {}),
+  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, knocks: s.knocks, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}), ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}), ...(s.flings ? { flings: s.flings } : {}), ...(s.walk ? { walk: s.walk } : {}),
     hands: hands.map((/** @type {any[]} */ pair, /** @type {number} */ i) => [i, ...pair]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };

@@ -112,7 +112,15 @@ test('the pile rings, holds, slips and settles in a minute', async () => {
   assert.equal(cellos(), 3);
   assert(before.every(b => b[13] > 0 && speed(b) < .01));
   const marimba = before.find(b => b[1] === 6);
-  listen(11);
+  const last = e.render(11);
+  assert(Number.isFinite(peak(last)));
+  // The single knock, then the double. Allow for the output delay.
+  for (const ms of [51790, 54535, 54750]) {
+    const at = (ms - 49000) * 48;
+    const before = rms(last, at - 48 * 35, at - 48 * 5);
+    const knock = rms(last, at - 48 * 5, at + 48 * 15);
+    assert(knock > before * 3, `knock at ${ms} ms`);
+  }
   const after = moving(e);
   assert.equal(after.length, 6);
   assert(after.every(b => speed(b) < .01));
@@ -150,4 +158,69 @@ test('the held note crosses between the two microphones', async () => {
   e.render(.4);
   assert(balance(e.render(.2)) < .25);
   assert(e.status().tabletop.things[0][7] > .5, 'still blowing');
+});
+
+test('bad launches stay on the stand, even in a raw score', async () => {
+  const room = { w: 600, d: 500, h: 400 };
+  const s = table([['piano']], [], { room });
+  const rows = [
+    [0, 100, 0, null, null], [0, 100, 0, 0, -1800],
+    [0, 100, 301, 0, 40], [0, 100, 0, -260, 40],
+    [0, 100, 0, 0, 401], [0, 100, 0, 0, 60, 0, 3000, 0],
+    [0, 100, 0, 0, 60, 0, 0, 0, 0, 30, 0],
+    [0, 100, 0, 0, 60, 0, false, 0],
+  ];
+  for (const row of rows) {
+    assert(!T.state({ ...s, flings: [row] }).flings);
+    const from = row.slice(2, 5), way = row.slice(5, 8), spin = row.slice(8);
+    assert.equal(typeof T.acts.throw(s, { what: 'slot:0', from,
+      ...(way.length ? { way } : {}), ...(spin.length ? { spin } : {}) }), 'string');
+  }
+  for (const id of ['fan', 'airbed', 'the-drop'])
+    assert.equal(typeof T.acts.throw(table([[id]]), { what: 'slot:0' }), 'string');
+  const e = await start(s, { playing: false });
+  const spec = JSON.parse(T.spec(s, e.song));
+  const text = JSON.stringify({ ...spec, flings: rows }, null, 1);
+  assert(e.call('setValues', [[['tracks', 0, 'inserts', 0, 'tabletop'], text]]));
+  e.call('play');
+  e.render(.2);
+  assert.deepEqual(moving(e), []);
+});
+
+test('a bare horn gains 14.715 joules per metre', async () => {
+  const energy = async z => {
+    const e = await start(table([['trombone']], [], { flings: [[0, 100, 0, 0, z]] }));
+    e.render(.05);
+    return moving(e)[0][14];
+  };
+  assert(Math.abs(await energy(200) - await energy(100) - 14.715) < .03);
+});
+
+test('a launch from the stand still meets the wall on the next lap', async () => {
+  const s = table([['snare'], ['marbles', -200, -130]], [], {
+    bars: 1, room: { w: 600, d: 500, h: 400 },
+    flings: [[1, 100, null, null, null, 815, 0, 330]],
+  });
+  const e = await start(s);
+  for (const duration of [.64, 2, 2, 2]) {
+    e.render(duration);
+    const b = moving(e)[0];
+    assert(b[3] < 300 && b[10] < 0, 'the snare bounced off the right wall');
+  }
+});
+
+test('the rim rolls on after the rack stops, then lies flat', async () => {
+  // Listen only to the floor.
+  const s = table([['marimba', 0, 0, { LOUD: 0, CORDS: 0 }]], [], {
+    bars: 8, flings: [[0, 100, 0, 0, 148]], mics: [[0, -30, 30], [0, 30, 30]],
+  });
+  const e = await start(s);
+  e.render(1.6);
+  assert(speed(moving(e)[0]) < .01);
+  const tail = e.render(3);
+  assert(rms(tail, 0, 48000) > .001);
+  assert.equal(peak({ L: tail.L.slice(-12000), R: tail.R.slice(-12000) }), 0);
+  const again = await start(s);
+  again.render(1.6, [97, 64, 511]);
+  same(tail, again.render(3, [35, 128, 97]), 2e-6);
 });

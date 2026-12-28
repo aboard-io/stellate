@@ -687,7 +687,7 @@ void Strings::control() {
                 turns(q);
             }
         }
-        if (!q.on) { if (q.damp < 0.5f && heard > (q.open ? 0.006f : 0.02f)) { wake(q); q.act = q.hears; } continue; }
+        if (!q.on) { if ((!compact || i * 7 % 37 < compact) && q.damp < 0.5f && heard > (q.open ? 0.006f : 0.02f)) { wake(q); q.act = q.hears; } continue; }
     }
     for (Part& p : part) if (p.n && !p.both) { const String& q = k[ports[p.first].key]; p.load = p.x > q.from - 0.01f && p.x < q.to + 0.01f && !q.open && !ruin.lifted(ports[p.first].key) ? 0.2 * q.weight : 0; }
     // a finger that moves along: its shape there, a little at a time
@@ -707,6 +707,33 @@ void Strings::control() {
             firm(p);
         }
         f.v = float((f.at - was) * k[f.key].o.key.L / (16 * h));
+    }
+    if (compact) {
+        bool played[KEYS] = {};
+        for (const auto& a : ham) if (a.key >= 0) played[a.key] = true;
+        for (const auto& a : pl) if (a.key >= 0) played[a.key] = true;
+        for (int i = 0; i < KEYS; ++i) {
+            String& q = k[i];
+            if (!q.on || q.act <= 4 || played[i] || q.held || q.ports) continue;
+            for (int g = 0; g < GROUPS; ++g) {
+                std::fill(q.zr[g] + 4, q.zr[g] + q.act, 0.f);
+                std::fill(q.zi[g] + 4, q.zi[g] + q.act, 0.f);
+            }
+            // Keep courses spread across the scale. Offset successive
+            // octaves so that the same pitch class never dominates.
+            q.act = (i * 7 % 37 < compact || ruin.busy(i)) ? 4 : 0;
+            if (!q.act) {
+                for (int g = 0; g < GROUPS; ++g) {
+                    std::fill_n(q.zr[g], 4, 0.f);
+                    std::fill_n(q.zi[g], 4, 0.f);
+                }
+                q.on = false;
+                q.act = q.P;
+                q.f = q.see = 0;
+                q.hx1 = q.hx2 = q.hy1 = q.hy2 = q.px1 = q.px2 = q.py1 = q.py2 = 0;
+                --awake;
+            }
+        }
     }
     if (++tick % 16) return;
     // what has died away is let alone
@@ -797,8 +824,21 @@ float Strings::feet() {
 
 void Strings::play(float* L, float* R, int n, const float* in) {
     if (mem.empty()) return;
+    String* active[KEYS];
+    Part* touching[PARTS];
+    Hammer* hitting[HAMMERS];
+    int pulling[PLUCKS];
+    int count = 0, contacts = 0, hits = 0, pulls = 0;
     for (int t = 0; t < n; ++t) {
         if (sub == 0) control();
+        // Nothing can wake between control and the next incoming blow.
+        if (!t || !sub) {
+            count = contacts = hits = pulls = 0;
+            for (String& q : k) if (q.on) active[count++] = &q;
+            for (Part& p : part) if (p.n) touching[contacts++] = &p;
+            for (Hammer& a : ham) if (a.key >= 0) hitting[hits++] = &a;
+            for (int i = 0; i < PLUCKS; ++i) if (pl[i].key >= 0) pulling[pulls++] = i;
+        }
         if (++sub >= 16) sub = 0;
         float led = in ? in[t] * LEADS : 0;
         if (pushed != 0) { led += pushed; pushed *= pushFall; if (std::fabs(pushed) < 1e-3f) pushed = 0; }
@@ -807,15 +847,18 @@ void Strings::play(float* L, float* R, int n, const float* in) {
         led += brush;
         if (quiet() && std::fabs(led) < 0.02f) { all = heard = 0; continue; }
         // everything turns
-        for (String& q : k) if (q.on) {
+        for (int i = 0; i < count; ++i) {
+            String& q = *active[i];
             const float x = all + led - q.f; // (the bridge, as the others move it)
             rotate(q);
-            if (q.damp < 0.99f) for (int s = 0; s < q.S; ++s) for (int j = 0; j < q.hears; ++j) q.zr[s][j] += q.far[j] * x;
+            if (q.damp < 0.99f) for (int s = 0; s < q.S; ++s) for (int j = 0; j < std::min(q.act, q.hears); ++j) q.zr[s][j] += q.far[j] * x;
         }
         // everything touches
-        for (Hammer& a : ham) if (a.key >= 0) meet(a);
-        for (int i = 0; i < PLUCKS; ++i) if (pl[i].key >= 0) {
+        for (int i = 0; i < hits; ++i) if (hitting[i]->key >= 0) meet(*hitting[i]);
+        for (int k_ = 0; k_ < pulls; ++k_) {
+            const int i = pulling[k_];
             Pluck& a = pl[i];
+            if (a.key < 0) continue;
             if (a.wait > 0) { --a.wait; continue; }
             String& q = k[a.key];
             const int t1 = a.t - a.rise;
@@ -827,7 +870,8 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             q.f += f * a.rest;
             ++a.t;
         }
-        for (Part& p : part) if (p.n) {
+        for (int i = 0; i < contacts; ++i) {
+            Part& p = *touching[i];
             bool on = false;
             for (int j = 0; j < p.n; ++j) on = on || k[ports[p.first + j].key].on;
             if (on) { p.moves = true; solve(p); }
@@ -836,7 +880,8 @@ void Strings::play(float* L, float* R, int n, const float* in) {
         // the bridge, the board and the air
         float l = 0, r = 0, body = 0;
         all = 0;
-        for (String& q : k) if (q.on) {
+        for (int i = 0; i < count; ++i) {
+            String& q = *active[i];
             all += q.f;
             const float f2 = q.f * q.f;
             const float ph = q.phB * (f2 - 2 * q.px1 + q.px2) + q.phA1 * q.py1 + q.phA2 * q.py2;

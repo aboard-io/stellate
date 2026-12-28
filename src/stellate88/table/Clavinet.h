@@ -246,7 +246,7 @@ public:
             if (b.swing[i] < 0.05f) sound(w, i, 0.22f, 0.4f, q.when); // (the string creaks over the rail: under the yarn, a short knock with its new note in it)
             return true;
         }
-        if (std::fabs(q.way.z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
+        if (std::fabs(w.me().direction(q.way).z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
         else lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f, q.when);
         return true;
     }

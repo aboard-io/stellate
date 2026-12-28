@@ -120,6 +120,8 @@ public:
     void push(int body, Vec impulse, Vec at, Vec turns = {}); // turns: and a twist, of its own
     struct Foot { int on = -1; Vec at; float load = 0, slope = 0; };
     const Foot& foot(int slot) const { return now->foot[slot]; }
+    bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
+    bool heavy() const { return now->heavy; }
     uint32_t movingSlots() const { return now->airborne; }
     void wings(uint32_t slots, float width, float depth);
     void launch(World& w, int slot, Pose from, Vec speed, Vec spin, float late);
@@ -180,7 +182,7 @@ public:
     void bare(const World& w);
     void seam(double round) { now->next -= round; for (int i = 0; i < now->waits; ++i) now->wait[i].time -= round; } // (a round was so many seconds long, and time counts from nothing again)
     // nothing is there, and nothing is broken: then the time is all there is to keep of it
-    bool empty() const { return !now->many && !now->waits && !now->hurt && !now->hidden; }
+    bool empty() const { return !now->many && !now->waits && !now->hurt && !now->hidden && !now->walls; }
     double clock() const { return now->next; }
     void clock(double next) { now->next = next; }
     bool full() const;                                        // it had to go into the last of its memory: everything on it has to be put there anew (Tabletop.cpp, mends)
@@ -215,13 +217,17 @@ private:
         bool moving = false, used = false, hurt = false;      // used: something was put there since it was bare. hurt: and something is broken, or was
         uint64_t off[24] = {};                                // the solids that each thing has lost
         uint32_t hidden = 0, airborne = 0;
+        bool heavy = false, walls = false;
         Foot foot[24];
         float creep[24] = {};
+        struct Contact { int other = -1; float push = 0; double time = -1; };
+        Contact recent[24][6];
         int hung[24]; Now() { std::fill_n(hung, 24, -1); }                                         // the body that is the thing itself, -1 while it stands
         struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[MOST_WOUNDS]; // (body -1: one that is where it belongs, whatever its number is)
     };
     std::unique_ptr<Now> now;
     float when = 0;                                           // samples into the step: of the blow that is being told of
+    int tried = -1, triedSlot = -1, triedForm = -1;
     float budget = -1;                                        // erg: what is left in it. -1: none is
     Engine* engine = nullptr;                                 // the audio thread's, once it has adopted it
     std::atomic<Engine*> owned { nullptr };                    // whoever made it owns it

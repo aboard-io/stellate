@@ -92,15 +92,25 @@ public:
     // ---- the sound. At the beginning of a step: what can be heard where
     void look(World& w, const RoomIs& room, const Vec* mic, const bool* asks) {
         alone += STEP;
+        Vec source[MOST_THINGS];
+        for (int i = 0; i < w.things; ++i) if (w.put[i].kind) source[i] = w.source(i);
         const float shut = alone < sr ? 1.f : float(s88m::exp(-(alone - sr) / (3 * sr)));
         for (int i = 0; i < w.things; ++i) {
             reach[i] = 0; listens[i] = 0; aloud[i] = top[i] >= LEAST;
             if (!w.put[i].kind) continue;
-            const Vec me = w.source(i);
+            const Vec me = source[i];
+            // A spot microphone stays at the stand. The moving source
+            // reaches it by the same air path as the other players.
+            const Vec spot = w.put[i].place(w.put[i].kind->bell.on ?
+                w.put[i].kind->bell.at : Vec { 0, 0, w.put[i].kind->h * .6f });
+            const bool away = w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
+            const float cm_ = away ? std::max(NEAR, length(spot - me)) : NEAR;
+            gain[i][i] = Air::level(cm_);
+            far[i][i] = w.air[i].delay(cm_, sr);
             float most = 0;
             for (int j = 0; j < w.things; ++j) {
                 if (j == i || !w.air[j].open) continue;
-                const float cm = length(w.source(j) - me), g = Air::level(cm);
+                const float cm = length(source[j] - (away ? spot : me)), g = Air::level(cm);
                 gain[i][j] = g; far[i][j] = w.air[j].delay(cm, sr);
                 if (top[j] * g < LEAST) continue;
                 reach[i] |= 1u << j; most = std::max(most, top[j] * g);
@@ -111,7 +121,7 @@ public:
         for (int j = 0; j < w.things; ++j) {
             echoes[j] = w.air[j].open && top[j] * WALLS[room.walls].back * 0.2f >= LEAST;
             if (!echoes[j]) continue;
-            const Vec q = w.source(j);
+            const Vec q = source[j];
             const float x = std::max(room.w * 0.5f, std::fabs(q.x) + 20), y = std::max(room.d * 0.5f, std::fabs(q.y) + 20), h = std::max(room.h, q.z + 20); // (nothing stands behind a wall)
             const Vec from[SIDES] = { { -2 * x - q.x, q.y, q.z }, { 2 * x - q.x, q.y, q.z }, { q.x, -2 * y - q.y, q.z }, { q.x, 2 * y - q.y, q.z }, { q.x, q.y, 2 * h - q.z } };
             for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
@@ -147,7 +157,7 @@ public:
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
             Ear& own = ear[s.slot][s.slot];
-            own.to = w.air[s.slot].delay(NEAR, sr); own.want = 1;
+            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot];
             if (aloud[s.slot]) take(w, w.air[s.slot], own, sum, n); else own.fresh = true;
             for (int j = 0; j < w.things; ++j) if (reach[s.slot] >> j & 1) {
                 Ear& e = ear[s.slot][j];
@@ -170,7 +180,7 @@ public:
             low[0] += (to[0][x] - low[0]) * open; low[1] += (to[1][x] - low[1]) * open;
             l[x] = (l[x] + low[0]) * pairNow; r[x] = (r[x] + low[1]) * pairNow;
         }
-        World::settle(low[0]); World::settle(low[1]);
+        if (w.ends(n)) { World::settle(low[0]); World::settle(low[1]); }
     }
     float pair() const { return pairNow; }
     void done() { fresh = false; }
@@ -180,6 +190,18 @@ private:
     struct Ear { float far = 0, gain = 0, to = 0, want = 0; bool fresh = true; };
     static void take(const World& w, const Air& a, Ear& e, float* sum, int n) {
         if (e.fresh) { e.far = e.to; e.gain = e.want; e.fresh = false; }
+        if (e.far == e.to && e.gain == e.want) {
+            const float delay = e.far + 1;
+            const uint32_t back = uint32_t(delay), mask = uint32_t(a.line.size() - 1);
+            if (back < a.valid) {
+                const float f = delay - float(back);
+                for (int x = 0; x < n; ++x) {
+                    const uint32_t i = w.next + uint32_t(x) + 1 - back;
+                    sum[x] += e.gain * (a.line[i & mask] * (1 - f) + a.line[(i - 1) & mask] * f);
+                }
+                return;
+            }
+        }
         for (int x = 0; x < n; ++x) {
             if (e.far != e.to) { e.far += std::clamp((e.to - e.far) * 0.002f, -0.05f, 0.05f); if (std::fabs(e.to - e.far) < 2e-3f) e.far = e.to; }
             if (e.gain != e.want) { e.gain += (e.want - e.gain) * 0.002f; if (std::fabs(e.want - e.gain) < 1e-5f) e.gain = e.want; }

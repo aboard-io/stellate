@@ -68,7 +68,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     const Json j = Json::parse(text, &ok);
     for (auto& l : s.lane) std::fill(std::begin(l), std::end(l), int16_t(-1));
     if (!ok || !j.isObject()) return out;
-    s.rest = without(text, "\"flings\":[");
+    s.rest = without(text, "\"flings\"");
     s.seed = uint32_t(j["seed"].integer(1));
     s.bars = std::clamp(num(j, "bars", 4), 1.f, 64.f);
     s.knocks = std::clamp(num(j, "knocks", 100), 0.f, 100.f) * 0.01f;
@@ -97,6 +97,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (i < 0 || i >= MOST_THINGS || k < 0 || s.put[i].kind) continue;
         Put& p = s.put[i];
         p.kind = &KIND[k];
+        p.original = j["flingVersion"].integer(0) == 1;
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
         p.turn = std::clamp(num(t, "turn", 0), -1e5f, 1e5f) * 0.01745329f;
@@ -248,6 +249,11 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     for (const Json& t : j["flings"].items()) { // [when, which, x, y, z, how fast: x, y, z, how it turns: x, y, z]
         if (s.flings.size() >= MOST_FLINGS) break;
         const auto v = [&](int k, float most) { return std::clamp(float(t[size_t(k)].num(0)), -most, most); };
+        const auto number = [&](int i) {
+            return t[size_t(i)].type() == Json::Type::Number && std::isfinite(t[size_t(i)].num());
+        };
+        if (!number(0) || !number(1) || t[0].num() < 0 || t[0].num() >= s.bars * 16 ||
+            t[1].num() != t[1].integer(-1)) continue;
         Spec::Fling f;
         f.at = std::clamp(t[0].num(0), 0., 1e6); f.what = t[1].integer(-1);
         if (f.what >= thrown::SLOT) {
@@ -255,11 +261,39 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             if (slot >= s.things || !s.put[slot].kind) continue;
             const Kind& k = *s.put[slot].kind;
             if (!k.make || !k.out || !k.parts || k.parts > 64 || !(k.grams > 0)) continue;
+            if (!std::strcmp(k.id, "fan") || !std::strcmp(k.id, "airbed") ||
+                !std::strcmp(k.id, "the-drop")) continue;
+            if (std::any_of(s.strings.begin(), s.strings.end(), [&](const auto& a) {
+                return a.belt && (a.from == slot || a.to == slot);
+            })) continue;
+            if (t.size() != 2 && t.size() != 5 && t.size() != 8 && t.size() != 11) continue;
             if (std::any_of(s.flings.begin(), s.flings.end(), [&](const auto& q) { return q.what == f.what; })) continue;
         } else if (f.what < 0 || f.what >= thrown::WHATS) continue;
         f.from = { { v(2, 1800), v(3, 1800), v(4, 1800) }, {} };
-        if (f.what >= thrown::SLOT && !t[2].isNumber()) f.from.turn.w = 0;
+        if (f.what >= thrown::SLOT) {
+            const auto& stand = s.put[f.what - thrown::SLOT];
+            const float x = std::min(1800.f, s.room.on ? s.room.w / 2 : 1800.f);
+            const float y = std::min(1800.f, s.room.on ? s.room.d / 2 : 1800.f);
+            if (t[2].isNull() && t[3].isNull() && t[4].isNull()) {
+                if (std::fabs(stand.x) >= x || std::fabs(stand.y) >= y) continue;
+                f.from.turn.w = 0;
+            }
+            else if (!number(2) || !number(3) || !number(4) ||
+                     std::fabs(t[2].num()) >= x || std::fabs(t[3].num()) >= y ||
+                     t[4].num() < 0 || t[4].num() > (s.room.on ? s.room.h : 1800)) continue;
+            bool valid = true;
+            for (int i = 5; i < int(t.size()); ++i) valid &= number(i);
+            if (!valid) continue;
+        }
         f.v = { v(5, 3000), v(6, 3000), v(7, 3000) }; f.spin = { v(8, 60), v(9, 60), v(10, 60) };
+        if (f.what >= thrown::SLOT) {
+            Put& p = s.put[f.what - thrown::SLOT];
+            if (length(f.v) > 1200 || length(f.spin) > (p.kind->grams >= 300000 ? 8 : 24)) continue;
+            if (f.from.turn.w) {
+                if (p.horn()) f.from.at.z -= 58.6f;
+                p.release = f.from.at;
+            }
+        }
         s.flings.push_back(f);
     }
     std::stable_sort(s.flings.begin(), s.flings.end(), [](const Spec::Fling& a, const Spec::Fling& b) { return a.at < b.at; });
@@ -574,7 +608,7 @@ struct Unit::State {
     // even when a key is released or struck again on this sample.
     void beginRound(const Spec& s, long r, int held = -1, bool goesOn = true) {
         idle = 0;
-        round = r; flung = 0;
+        round = r; flung = 0; rings.seam();
         for (int m = 0; m < 2; ++m) mic[m] = micAt(s, m);
         const double gone = (double(w.now - 1) * STEP + w.span) / sr; // (how long the round was that is over)
         w.now = 0;
@@ -598,8 +632,8 @@ struct Unit::State {
         scatter();
         if (caught) releases();
     }
-    // The bodies have used up their memory (Bodies::full: a great many have come and gone in one round). What the song puts there is put there anew, as at a seam;
-    // what else lay about is gone. It is so at the same step, whoever comes by there
+    // After an arena reset a released slot is gone until the next
+    // round. Its empty stand stays hidden, just as in the picture.
     void wings(const Spec& s) {
         uint32_t hidden = 0;
         bool any = false;
@@ -609,12 +643,14 @@ struct Unit::State {
         }
         if (any) bodies.wings(hidden, room.on ? room.w : 3600, room.on ? room.d : 3600);
     }
+    // Rebuild after Bodies::full, without rerunning earlier flings.
     void mends(const Spec& s) {
         const bool caught = catches();
         for (Loose& q : w.loose) q.on = 0;
         bodies.bare(w);
         for (int i = 0; i < s.things; ++i) broken(s, i);
         for (int k = 0; k < s.many; ++k) start(s.order[k], true, true);
+        wings(s);
         scatter();
         if (caught) releases();
     }
@@ -809,7 +845,6 @@ struct Unit::State {
         if (!w.silent) rings.step(w.span);
         if (!w.silent && bodies.movingSlots())
             for (int i = 0; i < s.things; ++i) w.air[i].quietAtStep = w.air[i].still;
-        w.impacts = 0;
         bodies.step(w);
         if (bodies.full()) mends(s);
         if (!w.silent) lands();
@@ -912,7 +947,8 @@ struct Unit::State {
         }
         float under[2][STEP] = {};
         boards.play(under[0], under[1], n, boardL, boardR);
-        rings.listens(mic); rings.play(under[0], under[1], n, into);
+        rings.listens(mic, room.on ? room.w : 3600, room.on ? room.d : 3600);
+        rings.play(under[0], under[1], n, into);
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
             const float push = w.thump;
             w.thump = 0;
@@ -1031,10 +1067,6 @@ struct Unit::State {
                 if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].kind->h * 0.6f }, k); }
             }
             int m = std::min(n - i, left);
-            // Start a fresh sound slice on contact, even if a host block
-            // would have put the wooden case ahead of its strings.
-            if (w.impacts) for (int x = 1; x < m; ++x)
-                if (w.impacts >> (into + x) & 1) { m = x; break; }
             m = std::min(m, noted(s, c, i, m));
             if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~(1u << k); }
             block = i;

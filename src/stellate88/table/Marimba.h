@@ -37,6 +37,18 @@ class Marimba : public Thing {
     static_assert(sizeof(Body) <= 1024);
     std::vector<Deeds> deeds;
     Played bars;
+    // After the cords go, the bare slab has no tube. Its first
+    // bending mode lasts between successive contacts with the frame.
+    struct Slab {
+        float re = 0, im = 0, c = 0, s = 0;
+        float tick() {
+            const float u = re * c - im * s;
+            im = re * s + im * c;
+            re = u;
+            return im;
+        }
+    } slabs[BARS];
+    int clatter = 0;
     Rung frame, brass[2];
     int8_t rung[2] = { -1, -1 };             // whose tube each of the two is
     Tubes air;
@@ -188,8 +200,26 @@ class Marimba : public Thing {
             const float at = WHEN[k] + (k < 6 ? 0.03f * (w.dice(n) - 0.5f) : 0.f), how = HOW[k] * (0.8f + 0.4f * w.dice(n + 1));
             if (!(from < at && at <= to)) continue;
             const bool floor = k > 5;
-            if (floor) w.knock(0.3f * how);
+            if (floor) {
+                if (w.flying()) {
+                    const Vec p = w.carriedPoint({ lies(bar).x, 0, 0 });
+                    w.knockAt(p.x, p.y, 0.065f * how, w.self, 0, false);
+                } else w.knock(0.3f * how);
+            }
             if (w.silent) continue;
+            if (w.flying()) {
+                const double f = Tubes::hertz(bar) * lows[bar];
+                const double phase = 6.2831853 * f / sr;
+                const double decay = s88m::exp(-(floor ? 74 : 24 + .02 * f) / sr);
+                auto& q = slabs[bar];
+                q.c = float(decay * s88m::cos(phase));
+                q.s = float(decay * s88m::sin(phase));
+                q.re += (floor ? .26f : .16f) * how * (w.dice(n) > .5f ? 1 : -1);
+                clatter = int(sr * .6);
+                if (!floor && k < 2 && w.dice(n + 1) < .27f)
+                    piped(w, bar, .19f * how, .36f, 0, n);
+                continue;
+            }
             if (floor) frame.hit(0.35f * how, 0.3f, 0.2f, 0, n + w.seed);
             else piped(w, bar, 1.1f * how, 0.12f, 0, n);
             Played::Blow q; // (and the bar itself, loose in the air: short, and with no tube under it)
@@ -202,7 +232,10 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate); wood.prepare(BARS, rate); for (int k = 0; k < BARS; ++k) wood.op[0][k] = 1; wood.count(BARS); for (Rung& q : brass) q.provision(rate, SHEET, 5); }
-    void reset() override { std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
+    void reset() override {
+        clatter = 0;
+        for (auto& q : slabs) q = {};
+        std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); } // (somebody has put the bars back)
     void key(World& w, int note, float how) override {
@@ -240,20 +273,20 @@ public:
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at); const float force = Rung::force(q.grams, q.speed, 250), soft = Rung::softOf(q.with);
         // (what it met, as it was found on its way (face): or what lies under it, where whoever hits did not look)
         int bar = q.met.which, part = q.met.part; float roof;
-        if (part < 0) part = q.way.z < -0.7f || at.z > 70 ? beneath(at, 1e4f, missing(w.me()), bar, roof) : int(FRAME);
+        if (part < 0) part = w.me().direction(q.way).z < -0.7f || at.z > 70 ? beneath(at, 1e4f, missing(w.me()), bar, roof) : int(FRAME);
         if (w.me().moving && part != BAR) {
             const uint64_t gone = missing(w.me());
             for (int i = 0; i < BARS; ++i) if (!(gone >> i & 1)) {
                 const float share = 1 / (1 + std::fabs(at.x - lies(i).x) / 8);
                 shaken(w, i, q.joules() * share / BARS);
-                if (share > 0.55f) strike(w, i, 0.26f * force * share, 0.4f, 0.6f, q.when);
+                if (share > 0.55f) strike(w, i, 0.14f * force * share, 0.28f, 0.6f, q.when);
             }
             part = FRAME;
         }
         if (part < 0) return true; // (through a gap)
         const uint32_t n = ++b.blows;
         const bool heard = !w.unheard(int(q.when));
-        if (heard) frame.hit(part == FRAME ? force : 0.25f * force, at.x / 90 + 0.5f, soft, q.when, n * 7919u + w.seed);
+        if (heard) frame.hit(part == FRAME ? (w.me().moving ? 0.42f : 1.f) * force : 0.25f * force, at.x / 90 + 0.5f, soft, q.when, n * 7919u + w.seed);
         if (part == TUBE && heard) { done(w); piped(w, bar, force, soft, q.when, n * 13u); }
         if (part == BAR) {
             strike(w, bar, std::min(1.f, 0.3f + 0.6f * force), 0.95f - 0.8f * soft, 0.6f, q.when);
@@ -288,6 +321,12 @@ public:
         if (hears > 0) near = w.heard(w.me().place({ 0, 0, 82 }), std::max(0.6f, 0.4f * gain));
         for (int i = 0; i < n; ++i) {
             float l = 0, r = 0;
+            if (clatter > 0) {
+                float sum = 0;
+                for (auto& q : slabs) sum += q.tick();
+                l = r = sum;
+                if (--clatter == 0) for (auto& q : slabs) q = {};
+            }
             bars.tick([&](int bar, float y) { const float side = (float(bar) / (BARS - 1) - 0.5f) * 0.5f; l += y * (1 - side); r += y * (1 + side); });
             const int at = std::min(STEP - 1, w.into + i);
             const float x = hears * std::clamp(0.5f * (in.l[0][i] + in.r[0][i]) + near[size_t(i)], -2.f, 2.f);
@@ -299,7 +338,7 @@ public:
         }
         if (w.ends(n)) { frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle(); }
     }
-    bool quiet() const override { return bars.still() && frame.quiet() && air.quiet() && !hums && brass[0].quiet() && brass[1].quiet(); }
+    bool quiet() const override { return !clatter && bars.still() && frame.quiet() && air.quiet() && !hums && brass[0].quiet() && brass[1].quiet(); }
     int tell(float* to) const override { for (int i = 0; i < HANDS; ++i) { to[i] = b.at[i]; to[HANDS + i] = b.hits[i]; } to[8] = b.how; to[9] = 0; for (float t : b.fall) to[9] += t > 0; return 10; }
     // a bar: 0..99 how far its cords have given; 100..200 on its way down; 255 on the floor
     int more(uint8_t* to, int most) const override {

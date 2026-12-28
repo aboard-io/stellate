@@ -314,8 +314,8 @@ public:
         horn.breath = w.dial(D::BREATH) * 0.01f; horn.lip = w.dial(D::LIPS) * 0.01f;
         const bool other = b.he.step(w, w.chosen == w.self, horn.breath);
         eccentric(w);
-        water(w);
-        hammer(w);
+        if (w.me().horn() && w.flying()) b.level = -10;
+        else { water(w); hammer(w); }
         done(w);
         if (!w.silent) horn.step(w, b.he, other);
         horn.bore.tune(deeds, 58.27 * s88m::exp2(-double(b.slide) / 12), 1, double(deeds.keep), 900, Blown::GIVES);

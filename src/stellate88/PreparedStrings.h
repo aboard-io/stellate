@@ -70,6 +70,7 @@ public:
     void shake(float how);                     // a blow on the case: what lies loose jumps
     // a blow on what the strings stand on, in newton seconds: the board sounds, and every string that has no felt on it hears it.
     // iron: on the plate, which gives the board little
+    int compact = 0; // in a pile, how many courses out of 37 answer through their four lowest modes
     void thump(float push, bool iron = false);
 
     static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it

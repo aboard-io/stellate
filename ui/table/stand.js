@@ -369,6 +369,13 @@ function make(room, T) {
   const thing = slot => state.things.find(t => t.slot === slot);
   const kindOf = t => T.kind(t.kind);
   const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] === -2);
+  // A single clock for the frame, its player and boards already loose.
+  const location = row => {
+    const [, , , x, y, z, , , , , vx, vy, vz, r] = row;
+    const dt = clamp(secs - heard, 0, .06);
+    const h = z + vz * dt - (vx || vy || vz ? 490.5 * dt * dt : 0);
+    return [x + vx * dt, row[2] === -2 ? h : Math.max(Math.min(z, r), h), y + vy * dt];
+  };
   const waiting = slot => state.flings?.some(q => q[1] === 100 + slot && q[2] != null);
   const standing = slot => !waiting(slot) && !carried(slot);
   /** a place on a thing as a place in the room: [x, height, y] */
@@ -495,8 +502,16 @@ function make(room, T) {
   /** the engine's own chance (World::dice): what is worn is drawn as worn */
   const dice = (slot, n) => { let x = (Math.imul(state.seed, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
   const given = (t, dt) => {
+    const flight = carried(t.slot);
+    const centre = flight && location(flight), rotation = flight && lies(...flight.slice(6, 10));
+    const local = (p, vector = false) => {
+      if (!flight) return within(t, p);
+      const d = vector ? p : p.map((v, i) => v - centre[i]);
+      return [0, 4, 8].map(j => d[0] * rotation[j] + d[1] * rotation[j + 1] + d[2] * rotation[j + 2]);
+    };
     const e = ease(t.slot, dt), k = kindOf(t), n = told(t.slot) || [], as = !n.length && t.worn && t.worn.length ? T.asWorn(t) : null; const tells = as ? null : T.more(now, t.slot), again = e.drawn === secs; e.drawn = secs;
-    return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
+    return { flight: !!flight, bare: flight && state.flingVersion !== 1,
+      v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
       detached(form) {
@@ -506,6 +521,11 @@ function make(room, T) {
       },
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
         const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] !== -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        if (flight) {
+          const [x, y, z] = local(location(row));
+          const [a, b, c] = local([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qz - qw * qy), 2 * (qx * qy + qw * qz)], true);
+          return { x, y, z, tip: Math.atan2(b, Math.hypot(a, c)), fast: Math.hypot(vx, vy, vz) };
+        }
         return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
       },
       stroke(falls) {
@@ -514,7 +534,7 @@ function make(room, T) {
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
       secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: within(t, room.eye()), slot: t.slot, wire: t.video?.wire, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
+      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
@@ -549,7 +569,13 @@ function make(room, T) {
         const k = kindOf(t), g = given(t, step);
         if (!row && small(t.x, t.y, Math.max(...T.sizeOf(t)) * 0.6, k.size[2] / 2)) continue;
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot };
-        P.M = row ? mul(at(row[3] - X, lift + row[5], row[4] - Z), lies(...row.slice(6, 10))) : frame(t, X, Z, lift);
+        if (row) {
+          const [x, h, y] = location(row);
+          P.M = mul(at(x - X, lift + h, y - Z), lies(...row.slice(6, 10)));
+          g.floor = at(-X, lift, -Z);
+          g.world = ([u, v, w]) => [0, 1, 2].map(i =>
+            [x, h, y][i] + P.M[i] * u + P.M[4 + i] * v + P.M[8 + i] * w);
+        } else P.M = frame(t, X, Z, lift);
         if (row && (row[10] || row[11] || row[12])) waits = true;
         gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
@@ -578,8 +604,10 @@ function make(room, T) {
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
-      if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r, parts = -1] of now.bodies) if (slot >= 0 && form !== -2) {
-        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */ const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
+      if (now && now.bodies) for (const row of now.bodies) if (row[1] >= 0 && row[2] !== -2) {
+        const [, slot, form, , , , qx, qy, qz, qw, , , , r, parts = -1] = row;
+        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */
+        const [px, pz, py] = location(row);
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
         const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };
         l(P, b, gave[slot] || given(t, step));

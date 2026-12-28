@@ -82,16 +82,18 @@ S88TableLook('trombone', {
     const whole = parts(t), far = pulled(t), low = BOW - far, high = Math.max(1, face(t)), told = t.told.length > 9, ring = t.still || !told ? 0 : t.told[10] % 1, shake = told && !t.still ? t.eased(11) : 0, blur = [Math.min(1, ring * 1.4)], breath = told ? t.eased(4) : 0, tone = t.still ? 0 : Math.min(1, 0.7 * breath + 0.5 * ring), k = t.keep;
     const broken = hurt(t).off;
     const bell = whole === 0 || whole === 2, slide = whole === 0 || whole === 1, sunk = -(RIM - 2.4), fell = -(BOW - 12);
-    P.part('foot', 'walnut', null, { x: CX }); P.part('board', 'ivorySubstitute', [0.80, 0.79, 0.74], { x: CX, y: 90.6, z: -D / 2 - 1.1 }); P.part('post', 'springSteel');
-    // ---- the player: a chest that is pressed, and two lips over the mouthpiece
-    const mouth = slide ? IN : whole === 2 ? OUT : (IN + OUT) / 2 - 1, tall = 11 - 5 * breath, open = told ? 0.12 + 0.5 * t.eased(1) : 0.12, from = TOP + 4.6;
-    P.in({ x: mouth, y: shake * 0.4 }, () => {
-      P.part('cup', 'springSteel', null, { y: TOP });
-      for (const s of [-1, 1]) P.part('lip', 'rubber', 'red', { x: s * (0.9 + open * 0.5), y: from, size: [1, 0.8, 1] });
-      P.part('cheek', 'beech', null, { y: from + 2.4 }); for (let i = 0; i < 5; ++i) { const y = from + 3 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', null, { y, size: [1, tall / 4.4, 1] }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
-      P.part('lid', 'beech', null, { y: from + 3.4 + tall });
-    });
-    P.part('guide', 'springSteel', null, { x: mouth, y: from + 4 + tall, size: [1, 169.5 - from - 4 - tall, 1] }); // (its lid is held from above, and slides there)
+    if (!t.bare) {
+      P.part('foot', 'walnut', null, { x: CX }); P.part('board', 'ivorySubstitute', [0.80, 0.79, 0.74], { x: CX, y: 90.6, z: -D / 2 - 1.1 }); P.part('post', 'springSteel');
+      // ---- the player: a chest that is pressed, and two lips over the mouthpiece
+      const mouth = slide ? IN : whole === 2 ? OUT : (IN + OUT) / 2 - 1, tall = 11 - 5 * breath, open = told ? 0.12 + 0.5 * t.eased(1) : 0.12, from = TOP + 4.6;
+      P.in({ x: mouth, y: shake * 0.4 }, () => {
+        P.part('cup', 'springSteel', null, { y: TOP });
+        for (const s of [-1, 1]) P.part('lip', 'rubber', 'red', { x: s * (0.9 + open * 0.5), y: from, size: [1, 0.8, 1] });
+        P.part('cheek', 'beech', null, { y: from + 2.4 }); for (let i = 0; i < 5; ++i) { const y = from + 3 + tall * (i + 0.5) / 5; P.part('pleat', 'rubber', null, { y, size: [1, tall / 4.4, 1] }); P.part('fold', 'rubber', 'red', { y: y + tall / 10 }); }
+        P.part('lid', 'beech', null, { y: from + 3.4 + tall });
+      });
+      P.part('guide', 'springSteel', null, { x: mouth, y: from + 4 + tall, size: [1, 169.5 - from - 4 - tall, 1] }); // (its lid is held from above, and slides there)
+    } else P.part('cup', 'springSteel', null, { x: IN, y: TOP });
     // ---- the horn
     P.in({ y: whole === 3 ? fell : slide ? shake * 0.4 : fell, x: 0 }, () => {
       P.part('tube', 'springSteel', null, { x: IN, y: BOW + 4, size: [1, TOP - BOW - 4, 1], how: blur }); if (broken) P.part('tornSlide', 'springSteel', null, { x: OUT, y: BOW + 4 });
@@ -100,7 +102,7 @@ S88TableLook('trombone', {
       P.in({ y: slide ? low : BOW }, () => {
         for (const x of [IN, OUT]) { P.part('sleeve', 'brass', null, { x, size: [1, 66, 1] }); P.part('cuff', 'brass', null, { x, y: 65 }); }
         P.part('bow', 'brass', null, { x: (IN + OUT) / 2 }); P.part('spit', 'springSteel', null, { x: (IN + OUT) / 2 }); P.part('grip', 'rubber', slide ? 'blue' : 'black', { x: (IN + OUT) / 2, y: 58 });
-        if (slide) P.part('arm', 'springSteel', null, { x: (IN + OUT) / 2, y: 58 });
+        if (slide && !t.bare) P.part('arm', 'springSteel', null, { x: (IN + OUT) / 2, y: 58 });
       });
     });
     P.in({ y: bell ? shake * 0.4 : sunk }, () => {
@@ -124,6 +126,7 @@ S88TableLook('trombone', {
         }
       });
     }
+    if (t.bare) return;
     // ---- the hammer, on its bar. Drawn back it is out of the way of the bell, and without a bell it hangs there
     P.part('gantry', 'springSteel'); P.in({ x: PIN[0], y: PIN[1], z: PIN[2], tip: LEAN, roll: ASIDE }, () => { P.part('pin', 'brass'); P.in({ tip: swing(t) }, () => { P.part('haft', 'beech'); P.part('sleeve_', 'rubber', 'blue'); P.part('head', 'springSteel'); }); });
     // ---- the wheel. Each rod slides in a tube with a spring in it, so it gives where the two ends come nearer: one pin draws the slide's arm up as the other shuts the valve. When the breath bursts out it kicks the valve over

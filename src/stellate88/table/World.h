@@ -56,7 +56,11 @@ struct Put {
     float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
     // During a blow the instrument still asks for places in its own frame.
+    bool original = false; // films made with the original frames and contact law
+    Vec release;
+    bool horn() const { return !original && kind && !std::strcmp(kind->id, "trombone"); }
     const Pose* moving = nullptr;
+    Vec direction(Vec d) const { return moving ? along(inverse(moving->turn), d) : d; }
     Vec local(Vec p) const {
         if (moving) return along(inverse(moving->turn), p - moving->at);
         const float c = s88m::cos(turn), s = s88m::sin(turn);
@@ -136,7 +140,7 @@ public:
                                          // stopped it goes on by itself: what keeps to bars reads this
     bool running = false;                // the song is
     bool silent = false;                 // catching up: movement only, nobody is listening
-    uint32_t impacts = 0;                // sample boundaries shared by both ends of a blow
+
     int span = STEP;                     // the samples this step is to last: fewer at the end of a round
     int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
     bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
@@ -286,7 +290,7 @@ public:
     std::array<float, STEP> heard(Vec p, float gives = 0.25f, bool placed = false) {
         std::array<float, STEP> out {};
         if (silent || self < 0 || (bodies && bodies->waiting(self)) || asked[self] >= MOST_EARS) return out;
-        if (!placed && bodies && bodies->flying(self)) p = point(bodies->stood(*this, self), me().local(p));
+        if (!placed && flying()) p = carriedPoint(me().local(p));
         Ear* ear = ears[self][asked[self]++];
         hears |= 1u << self;
         struct { float far, gain, clear; } to[MOST_THINGS];
@@ -303,8 +307,7 @@ public:
                 const float c = std::clamp(dot(way, d) / cm, -0.9999f, 1.f), off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
                 to[i].clear = 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
             }
-            if (bodies && bodies->foot(self).on == i) {
-                to[i].far = float(STEP);
+            if (bodies && (bodies->foot(self).on == i || bodies->foot(i).on == self)) {
                 to[i].gain = std::max(to[i].gain, 0.6f);
             }
             if (hearing >> i & 1) round += to[i].gain;
@@ -552,10 +555,18 @@ public:
         const Kind& k = *put[i].kind;
         return std::clamp(k.bell.on ? k.bell.r : 0.5f * std::min(k.w, k.d), 3.f, 30.f);
     }
+    // Looking up a launched pose does not need a physics arena on
+    // tables that have no flings or loose bodies of their own.
+    bool flying() const { return bodies && bodies->flying(self); }
+    Vec carriedPoint(Vec p) const { return point(bodies->stood(*this, self), p); }
     Vec source(int i) const {
         const Put& p = put[i];
         if (bodies && bodies->flying(i))
             return point(bodies->stood(*this, i), p.kind->bell.on ? p.kind->bell.at : Vec { 0, 0, p.kind->h * 0.6f });
+        if (bodies && bodies->waiting(i)) {
+            const Vec at = p.kind->bell.on ? p.kind->bell.at : Vec { 0, 0, p.kind->h * 0.6f };
+            return p.release + (p.place(at) - p.place({}));
+        }
         if (p.kind->bell.on) return p.place(p.kind->bell.at);
         const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
         return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };

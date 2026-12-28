@@ -14,14 +14,15 @@
 namespace s88 {
 namespace tabletop {
 
-template <int MODES> class Rough {
+template <int MODES, int Bass = 158, int Treble = 4200> class Rough {
     static constexpr int TOUCHES = 12, PARTS = 6;
-    static constexpr float LOW = 158, HIGH = 4200;
+    static constexpr float LOW = Bass, HIGH = Treble;
     struct Mode { float re = 0, im = 0, c = 1, s = 0, high = 0; } mode[MODES];           // high: octaves over LOW
     struct Touch { int wait = -1; float how = 0, high = 0, wide = 1; uint32_t n = 0; } touch[TOUCHES];
     struct Part { int hops = 0, wait = 0; float gap = 0, less = 0, how = 0, high = 0; uint32_t n = 0; } part[PARTS];
     float rate = 48000, loud = 0;
     bool on = false;
+    int phase = 0;
     static float some(uint32_t n) { return World::some(n); }
     void kick(const Touch& t) {
         for (int i = 0; i < MODES; ++i) {
@@ -42,7 +43,7 @@ public:
         }
         reset();
     }
-    void reset() { for (Mode& m : mode) m.re = m.im = 0; for (Touch& t : touch) t.wait = -1; for (Part& p : part) p.hops = 0; loud = 0; on = false; }
+    void reset() { for (Mode& m : mode) m.re = m.im = 0; for (Touch& t : touch) t.wait = -1; for (Part& p : part) p.hops = 0; loud = 0; on = false; phase = 0; }
     // how: how loud. high: octaves over 158 Hz of the middle of it. hard: 0 a boot, 1 iron on iron. weight: 0 a click, 1 as much as there is. at: samples from now
     // One touch, and no more: whatever touches again the bodies' engine tells of again (Bodies::meets)
     void contact(float how, float high, float hard, float weight, uint32_t n, int at = 0) {
@@ -62,7 +63,12 @@ public:
     }
     void play(float* l, float* r, int n, float left, float right) {
         if (!on) return;
-        float most = 0;
+        if (n > STEP - phase) {
+            const int m = STEP - phase;
+            play(l, r, m, left, right);
+            play(l + m, r + m, n - m, left, right);
+            return;
+        }
         for (int from = 0; from < n;) {
             int to = n;
             for (Part& p : part) if (p.hops > 0) {
@@ -85,15 +91,17 @@ public:
                     for (int i = 0; i < m; ++i) { const float v = re * q.c - im * q.s; im = re * q.s + im * q.c; re = v; y[i] += im; }
                     q.re = re; q.im = im;
                 }
-                for (int i = 0; i < m; ++i) { l[a + i] += y[i] * left; r[a + i] += y[i] * right; most = std::max(most, std::fabs(y[i])); }
+                for (int i = 0; i < m; ++i) { l[a + i] += y[i] * left; r[a + i] += y[i] * right; loud = std::max(0.998f * loud, std::fabs(y[i])); }
             }
             const int gone = to - from;
             for (Part& p : part) if (p.hops > 0) p.wait -= gone;
             for (Touch& t : touch) if (t.wait >= 0) t.wait -= gone;
             from = to;
         }
+        phase += n;
+        if (phase < STEP) return;
+        phase = 0;
         for (Mode& q : mode) if (std::fabs(q.re) + std::fabs(q.im) < 1e-8f) q.re = q.im = 0; // (each by itself: the short ones are gone long before the others)
-        loud = std::max(most, loud * (1 - 0.002f * float(n)));
         bool waits = loud > 1e-5f;
         for (const Part& p : part) waits = waits || p.hops > 0;
         for (const Touch& t : touch) waits = waits || t.wait >= 0;

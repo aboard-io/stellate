@@ -330,7 +330,7 @@ public:
     // ---- struck: on the skin, or on the shell
     void hit(World& w, const Blow& q) {
         const auto at = w.me().local(q.met.on ? q.met.at : q.at); const float r = std::sqrt(at.x * at.x + at.y * at.y) / WIDE, force = Rung::force(q.grams, q.speed, 300), soft = Rung::softOf(q.with);
-        const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || q.way.z < -0.7f;
+        const bool heard = !w.unheard(int(q.when)), top = at.z > HIGH - 4 || w.me().direction(q.way).z < -0.7f;
         if (w.me().moving && !top) {
             // A hoop driven out of round slackens its nearest lug.
             int lug = 0;

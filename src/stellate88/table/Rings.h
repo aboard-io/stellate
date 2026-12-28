@@ -24,10 +24,80 @@ class Rings {
     float bre[BOARD] = {}, bim[BOARD] = {}, bc[BOARD] = {}, bs[BOARD] = {}, bhz[BOARD] = {}, bgain[BOARD] = {}, bl[BOARD] = {}, br[BOARD] = {};
     struct Click { float at = -1, all = 1, l = 0, r = 0; } click[CLICKS];
     struct Due { int at = -1; Strike s; int who = -1; Vec size; float grams = 0; Of of = Of::OAK; bool lies = false; int what = 0; } due[DUE];
-    Vec mic[2];
+    Vec mic[2], half { 1800, 1800, 0 };
     float sr = 48000, board = 0;
     uint32_t used = 0;
     int nextClick = 0, lasted = STEP;
+
+    // A loose brass washer from a heavy frame. Like the small screws
+    // in Rough, it carries too little momentum to move the frame back.
+    // cm, seconds. One rim defect taps the floor once per revolution.
+    struct Washer {
+        Vec at, way;
+        float up = 0, speed = 0, phase = 0, tilt = 0;
+        bool down = false;
+    } disc;
+    uint32_t lost = 0;
+    void roll(int span) {
+        if (!(disc.speed > 0)) return;
+        constexpr float r = 2.1f, g = Bodies::G, grams = 21;
+        const float dt = float(span) / sr;
+        const auto tap = [&](float speed, float late) {
+            Strike hit;
+            hit.at = disc.at;
+            hit.at.z = 0;
+            hit.when = std::clamp(late, 0.f, float(span - 1));
+            hit.push = speed * grams;
+            hit.secs = .00008f;
+            hit.of = Of::BRASS;
+            hit.stuff = Of::OAK;
+            strike(hit, 998, { 2*r, 2*r, .12f }, grams, hit.of, false);
+            onTable(hit);
+        };
+        if (!disc.down) {
+            disc.at = disc.at + disc.way * (dt * disc.speed);
+            disc.up -= g * dt;
+            disc.at.z += disc.up * dt;
+            if (disc.at.z <= r && disc.up < 0) {
+                tap(-disc.up * .34f, span - sr * (disc.at.z - r) / disc.up);
+                disc.at.z = r;
+                disc.up *= -.34f;
+                disc.down = disc.up < 8;
+            }
+            return;
+        }
+        if (!disc.tilt) {
+            // Rolling resistance. Below the balance speed it tips.
+            disc.speed = std::max(0.f, disc.speed - .023f * g * dt);
+            disc.at = disc.at + disc.way * (dt * disc.speed);
+            disc.phase += dt * disc.speed / r;
+            if (disc.speed < .56f * std::sqrt(g * r)) disc.tilt = 1.1f;
+        } else {
+            // Precession of a disc about its contact point. As the
+            // centre drops, each circuit loses energy and takes less time.
+            const float omega = std::sqrt(4 * g / (r * disc.tilt));
+            disc.phase += omega * dt;
+            disc.tilt -= .018f * omega * dt;
+            if (disc.tilt < .025f) {
+                tap(std::sqrt(2 * g * r * .025f), 0);
+                disc = {};
+                return;
+            }
+        }
+        const auto edge = [&](float& x, float& d, float width) {
+            if (std::fabs(x) > width && x * d > 0) {
+                d = -d;
+                disc.speed *= .7f;
+                tap(0.45f * disc.speed, 0);
+            }
+        };
+        edge(disc.at.x, disc.way.x, half.x);
+        edge(disc.at.y, disc.way.y, half.y);
+        if (disc.phase >= 6.2831853f) {
+            disc.phase -= 6.2831853f;
+            tap(disc.tilt ? 9 * std::sqrt(disc.tilt) : .09f * disc.speed, 0);
+        }
+    }
 
     // how much of a push that lasts so long is left at that frequency (half a sine)
     static float left(float hz, float secs) {
@@ -152,10 +222,26 @@ public:
         }
         reset();
     }
-    void reset() { for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
-    void listens(const Vec* m) { mic[0] = m[0]; mic[1] = m[1]; }
+    void reset() { disc = {}; lost = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void listens(const Vec* m, float width, float depth) {
+        mic[0] = m[0]; mic[1] = m[1];
+        half = { width / 2, depth / 2, 0 };
+    }
+    void seam() { lost = 0; }
     // the step before is over
-    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; }
+    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; roll(span); }
+    void loosen(const Strike& s, const Moving& m) {
+        if (!m.launched || m.slot < 0 || m.grams < 20000 || s.rub ||
+            s.speed < 90 || s.push < 9 * m.grams || (lost >> m.slot & 1) || disc.speed > 0) return;
+        if (m.grams < 300000 && s.at.z > 4) return;
+        lost |= 1u << m.slot;
+        const float angle = 6.2831853f * World::some(31u * uint32_t(m.slot) + uint32_t(std::fabs(s.at.x)));
+        disc.at = s.at;
+        disc.way = { s88m::cos(angle), s88m::sin(angle), 0 };
+        disc.up = .12f * s.speed;
+        const float speed = .22f * s.speed;
+        disc.speed = std::clamp(speed, 30.f, m.grams < 300000 ? 47.f : 155.f);
+    }
     // what met, on the side of one that it met: who (any number of its own), how large it is, cm, what it weighs and is made of, and whether it lies on something
     void strike(const Strike& s, int who, Vec size, float grams, Of of, bool lies) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, who, size, grams, of, lies, 0 }; return; } }
     void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
@@ -168,7 +254,7 @@ public:
         sounds(l, r, n, into);
         for (int i = 0; i < n; ++i) { outL[i] += takes(l[i]); outR[i] += takes(r[i]); }
     }
-    bool quiet() const { if (board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
+    bool quiet() const { if (disc.speed > 0 || board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
 };
 
 } // namespace tabletop
