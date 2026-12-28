@@ -404,9 +404,11 @@ void Line::give(Score& to, const Kept& k) const {
         // a small gap, or two notes over each other: she sings the first until the second
         if (beat - l.end < SMALL) plan.carryTo(beat);
     }
-    if (n.kind == CARRY && plan.singing() && beat - plan.current().end <= GAP) { plan.carry(start, end, n.midi, &n.s); return; }
+    // (a tune with no words: each phrase of it, and each pattern, is an ah of its own)
+    const bool anew = n.s.read.begins() && plan.singing() && plan.current().wordless;
+    if (n.kind == CARRY && !anew && plan.singing() && beat - plan.current().end <= GAP) { plan.carry(start, end, n.midi, &n.s); return; }
     Syllable x = n.kind == WORD ? n.s : to.haveVowel ? to.vowel : ah();
-    x.start = start; x.late = start - beat; x.read = n.s.read; x.end = end; x.midi = n.midi; x.level = n.level; x.note = n.s.note;
+    x.start = start; x.late = start - beat; x.read = n.s.read; x.end = end; x.midi = n.midi; x.level = n.level; x.note = n.s.note; x.wordless = n.kind != WORD;
     to.vowel = ah();
     to.vowel.core[0] = x.core[size_t(x.nCore - 1)];
     to.haveVowel = true;

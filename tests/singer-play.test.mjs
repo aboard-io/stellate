@@ -52,6 +52,19 @@ async function open(s, options) {
 const byHand = lyric => song([track([], { lyric, midiCh: 1 })]);
 
 const tests = {
+  async 'a tune with no words goes on over the line into the next section as loud as before'() {
+    const tune = (from, more = {}) => [0, 12, 24, 36, 48].map((s, i) => note(s + (i ? 0 : from), [64, 67, 69, 67, 65][i], 12 - (i ? 0 : from), undefined, more));
+    const patterns = [0, 0, 4].map((from, i) => ({ name: 'P' + i, len: 64, notes: [...tune(from), note(60, 64, i === 1 ? 8 : 4)] }));
+    const s = song([track([], { patterns, patch: patchOf({ phrasing: 80, phraseAs: 0 }) })], { bpm: 150,
+      scenes: [0, 1, 2].map(i => ({ id: 's' + i, name: 'S' + i, pats: [i] })), sections: [0, 1, 2].map(i => ({ scene: 's' + i, bars: 4 })) });
+    const e = await start();
+    assert.equal(e.call('setSong', JSON.stringify(s)), true); e.call('transport', { mode: 'SONG' }); e.call('play');
+    const x = e.process(Math.round(19.2 * RATE))[0], bar = 1.6;
+    for (const at of [4, 8]) for (let q = 1; q < 6; ++q) {
+      const before = db(x, 1 * bar, 3 * bar), now = db(x, (at + q / 2) * bar, (at + q / 2 + 0.5) * bar);
+      assert.ok(now > before - 9, `bar ${at + q / 2}: ${now.toFixed(0)} dB, and ${before.toFixed(0)} in the first section`);
+    }
+  },
   async 'all notes off (CC 123) and all sound off (CC 120) end her note'() {
     for (const cc of [123, 120]) {
       const e = await open(byHand('la'));

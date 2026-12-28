@@ -311,6 +311,8 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
     if (line.read.on()) {
         start += slip;
         const Reading r = more && more->read.on() ? more->read : line.read;
+        // the next pattern goes on with this vowel, and was read as if it began there: it is held for as long again
+        if (more && r.begins()) line.read.held = start - line.start + r.held;
         if (nWaves > 0) waves[size_t(nWaves - 1)].end = start;
         if (!stays(midi) && plain()) {
             straight(start, 0, midi, more && more->slides);
