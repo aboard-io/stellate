@@ -608,6 +608,18 @@ struct rack {
         { "STRIP", LINEAR, 0.f, 24.f, 0.f },
     };
 };
+struct robot {
+    enum { NERVE, REACH, OIL, WINE, LEFT, RIGHT, WEAR };
+    static constexpr Dial LIST[] = {
+        { "NERVE", LINEAR, 0.f, 100.f, 50.f },
+        { "REACH", LINEAR, 10.f, 30.f, 60.f },
+        { "OIL", LINEAR, 0.f, 100.f, 86.f },
+        { "WINE", LINEAR, 0.f, 100.f, 0.f },
+        { "LEFT", LINEAR, -60.f, 60.f, 50.f },
+        { "RIGHT", LINEAR, -60.f, 60.f, 50.f },
+        { "WEAR", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct saxophone {
     enum { BREATH, LIPS, REED, GROWL, PARTS, WATER, HEARS, LOUD };
     static constexpr Dial LIST[] = {

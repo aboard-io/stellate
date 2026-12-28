@@ -96,7 +96,7 @@ struct Blow {
 
 // A hold (docs/TABLE-THINGS.md, "A hold"): what a limb is to an instrument, as a blow is what a hammer is. A machine says which part of it, and again at every
 // step for as long as it has hold of it; what it leaves alone the instrument does by itself, as under a key
-enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES, LIMBS };
+enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES, PEDALS, SWEEP, LIMBS };
 struct Hold { float to = 0, how = 0, press = 1; }; // where it has that part, how fast that goes, and how hard it leans on it, 1 as it should
 
 class World;

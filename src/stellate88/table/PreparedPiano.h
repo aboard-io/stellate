@@ -259,8 +259,9 @@ public:
         life.step(w, b.life, s);
         if (life.fell) { if (life.fell > 1) blow.falls_(b.life.blows * 7919u); life.fell = 0; }
         if (!w.silent) { // (the strings are for whoever listens)
-            const float to[3] = { std::max({ w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) }), std::max(w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f),
-                std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life) }) };
+            Hold shoe {0,0,0}; w.held(PEDALS,shoe);
+            const float to[3] = { std::max({ shoe.to, w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) }), std::max({shoe.how, w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f }),
+                std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life), shoe.press }) };
             for (int i = 0; i < 3; ++i) foot[i] += stood ? std::clamp(to[i] - foot[i], -w.dt / FOOT_S, w.dt / FOOT_S) : to[i] - foot[i]; // (no foot is quicker)
             stood = true;
             s.slack(PianoLife::slack(b.life));

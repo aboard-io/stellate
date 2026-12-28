@@ -29,7 +29,7 @@ class Automaton : public Thing {
         float cx = .9f, ca = 1, cx2 = .4f, ca2 = 1;
         float area[tract::NS] {}, lung = 1, pressure = 0, intake = 0, voice = 0, gap = 0;
         float vel = .75f, stroke = 1, wait = 0, pin = 0, length = 17.5f;
-        float age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
+        float gulp = 0, age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
         float kick = 0, recoil = 0, point = .5f, weight = 0, loadAt = .5f, scar = 0;
         Spring chest, load, impact;
         double extra = 0;
@@ -132,6 +132,9 @@ class Automaton : public Thing {
         // stroke opens the outlet directly instead of pinching the pharynx.
         const float flare = jaw > 0 && !(b.broken & Jaw) ? jaw*unit((g.q1-2)/3) : 0;
         if (!(b.broken & Jaw)) { g.q1 += 3*(jaw-flare)*a; g.q2 += 3*(jaw-flare)*c; }
+        // The nose flap steals travel from the jaw on a short throat.
+        const float mutter = unit((17-b.length)/2)*b.nose.x;
+        g.q1 -= mutter*(1.2f+.85f*b.flutter);
         const float give = b.chest.x*(.12f*b.rock + .21f*(1-b.lung) + .13f*b.flutter);
         g.q1 += give;
         g.q2 -= .8f*give;
@@ -210,6 +213,9 @@ public:
     void key(World& w,int note,float how) override {
         if (sung(w) || note < 0 || note >= 128) return;
         b.down = true; b.note = note; b.vel = unit(how); b.age = 0;
+        // A nearly empty short bellows snatches the beginning of the
+        // next syllable to refill. A single held note cannot do this.
+        if (b.length<17.5f && b.lung<.14f && !(b.broken & Split)) b.gulp=.09f;
         b.stroke = .95f + .1f*w.dice(++b.serial);
         if (!b.pressure) b.cam = {float(note),0};
     }
@@ -298,26 +304,32 @@ public:
         const float choke = hit*unit((.81f-b.recoil)*16);
         bool lead = false;
         mouth(w,read(w,lead,speed));
-        const bool sings = b.down || lead;
+        const bool gulp = b.gulp>0;
+        b.gulp=std::max(0.f,b.gulp-w.dt);
+        const bool sings = !gulp && (b.down || lead);
         const float load = .4f + .011f*w.dial(D::WEIGHT);
         const float leak = (b.broken & Split) ? .43f : 0;
         const float heavy = unit((b.length-17.5f)/1.5f);
         // A torn fold gulps air when empty, then loses pressure even at rest.
-        const float refill = leak ? (2.2f+5*leak*unit((.9f-b.lung)*4))*unit((1-b.lung)*6) : 2.2f;
-        b.lung = unit(b.lung + w.dt * (speed*.72f - leak + (sings ? -load*(.09f+.06f*b.vel) : refill)/(1+.48f*heavy)));
+        const float refill = gulp ? 5.8f : leak ? (2.2f+5*leak*unit((.9f-b.lung)*4))*unit((1-b.lung)*6) : 2.2f;
+        // Small bellows spend their reserve on sustained vowels.
+        const float small = unit((17.5f-b.length)/2);
+        const float held = unit((b.age-.13f)*5);
+        const float pant = small*held;
+        b.lung = unit(b.lung + w.dt * (speed*.72f - leak + (sings ? -load*(.09f+.06f*b.vel+pant*.76f) : refill)/(1+.48f*heavy)));
         b.intake += ((!sings && b.lung < (leak ? .93f : .999f) ? 1.f : 0.f)-b.intake)*w.dt*24;
         World::settle(b.intake);
         b.age = sings ? std::min(60.f,b.age+w.dt) : 0;
         b.swing += w.dt*(4.6f-.7f*heavy+.45f*(1-b.lung)+2*(b.stroke-1));
         b.swing -= std::floor(b.swing);
         b.flutter = s88m::sin(19*b.age)*.68f + s88m::sin(49*b.age)*.32f;
-        b.rock = unit((b.age-.29f)*2.7f)*s88m::sin(6.2831853f*b.swing);
-        const float pulse = load*(.36f+.64f*b.vel)*b.stroke*(1+.06f*b.rock+.035f*b.flutter);
+        b.rock = unit((b.age-.29f)*2.7f+pant)*s88m::sin(6.2831853f*b.swing);
+        const float pulse = load*(.36f+.64f*b.vel)*b.stroke*(1+.06f*b.rock+(.035f+.23f*small*b.nose.x)*b.flutter);
         b.pressure = ((sings ? unit(b.lung*4)*pulse : 0) + 1.65f*hit) * (1-unit(1.65f*choke))/(1+leak);
         b.chest.move(b.pressure,w.dt,32-11*heavy);
         b.tap = w.running ? unit(1-std::fabs(float(std::remainder(w.pos16,4.)))*1.6f)*b.stroke : 0;
         const float bend = std::isfinite(w.bend) ? std::clamp(w.bend,-96.f,96.f) : 0;
-        const float cents = (15+15*(1-b.lung))*b.rock + 2*b.flutter;
+        const float cents = (15+15*(1-b.lung)+32*pant)*b.rock + 2*b.flutter;
         b.cam.move(b.note + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke,w.dt,285);
         casework.step();
     }
@@ -336,7 +348,9 @@ public:
         int row; float mix;
         const float small = unit((17.5f-b.length)/3.5f), heavy = unit((b.length-17.5f)/1.5f);
         const float give = .11f*b.flutter + .09f*b.rock;
-        sing::lfRow(1.34f + .85f*small + .27f*heavy - .32f*b.pressure + give, row,mix);
+        // A firm, short reed closes abruptly. The long bass reed stays soft.
+        const float brass = unit((17.5f-b.length)*3)*unit((b.length-15)/1.5f);
+        sing::lfRow(1.34f - .64f*brass + .85f*small + .27f*heavy - .32f*b.pressure + give, row,mix);
         tube.shape(0,b.area,b.length,std::max(0.f,b.nose.x),b.gap,true);
         const float dt = 1/float(w.sr), hit = b.kick*b.recoil;
         const float loose = (b.broken & Split) ? b.lung*unit(b.chest.x+b.intake) : 0;

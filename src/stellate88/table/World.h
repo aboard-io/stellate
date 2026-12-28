@@ -235,7 +235,7 @@ public:
         uint32_t playing[4] = {}; // this machine's own fingers, on a single instrument
         int target = -1;
         Hold hold[LIMBS];
-        long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
+        long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
         bool any() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } limbs[MOST_THINGS];
     static constexpr int PRESSES = 2 * MOST_THINGS * 10; // ten fingers per player, up and down

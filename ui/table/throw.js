@@ -59,7 +59,11 @@ function fly(T, s, loop, o) {
   const world = new R.World({ x: 0, y: -981, z: 0 }), of = new Map(); world.lengthUnit = 10; world.timestep = STEP;
   of.set(world.createCollider(R.ColliderDesc.cuboid(5000, 10, 5000).setTranslation(0, -10, 0).setFriction(0.6).setRestitution(0.1)).handle, -1);
   for (const b of T.bodies(s, loop)) {
-    const slot = b.id[0] === 'g' ? +b.id.slice(1) : -2, t = slot >= 0 && T.at(s, slot), state = t && t.kind === 'piano' ? root.S88TableThrow.hangs?.(t) : null, lean = hung(state && state.lean); for (const q of b.solids) if (!state?.gone(q)) stands(world, q, b, slot, of, lean);
+    const slot = b.id[0] === 'g' ? +b.id.slice(1) : -2, t = slot >= 0 && T.at(s, slot), state = t && t.kind === 'piano' ? root.S88TableThrow.hangs?.(t) : null, lean = hung(state && state.lean);
+    const now = root.S88?.status?.tabletop, arms = t && t.kind === 'robot' && root.S88TableStand?.LOOKS.robot;
+    const pose = arms && now?.things?.[slot];
+    const solids = pose && arms.catches ? b.solids.slice(0,4).concat(arms.catches(pose.slice(3),T.more(now,slot)||[])) : b.solids;
+    for (const q of solids) if (!state?.gone(q)) stands(world, q, b, slot, of, lean);
     if (t && t.kind === 'piano') { // (its lid, as it stands open)
       const a = b.turn * Math.PI / 180; for (const [x, y, z, w, h, d, open] of root.S88TableThrow.roofs?.(t) || []) { const p = lean ? lean.at(x, y, z) : [x, y, z], r = { x: Math.sin(open / 2), y: 0, z: 0, w: Math.cos(open / 2) }; of.set(world.createCollider(R.ColliderDesc.cuboid(w / 2, h / 2, d / 2).setTranslation(b.x + p[0] * Math.cos(a) - p[2] * Math.sin(a), p[1], b.y + p[0] * Math.sin(a) + p[2] * Math.cos(a)).setRotation(times(about(a), lean ? times(lean.q, r) : r)).setFriction(0.35)).handle, slot); }
     }
@@ -93,7 +97,26 @@ function fly(T, s, loop, o) {
   return { what: o.what, blows, path, secs: n * STEP, rest: [t ? lies : -1, r2(dx * Math.cos(a) + dz * Math.sin(a)), r2(dz * Math.cos(a) - dx * Math.sin(a)), r2(p.y), r4(lq.x), r4(lq.y), r4(lq.z), r4(lq.w)] };
 }
 /** one that lies there, as it is in the room: { x, y (its height), z, q } */
-const placed = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any[]} */ q) => { const t = q[1] >= 0 ? T.at(s, q[1]) : null; if (q[1] >= 0 && !t) return null; const a = t ? t.turn * Math.PI / 180 : 0, c = Math.cos(a), n = Math.sin(a); return { x: (t ? t.x : 0) + q[2] * c - q[3] * n, y: q[4], z: (t ? t.y : 0) + q[2] * n + q[3] * c, q: times(about(a), { x: q[5], y: q[6], z: q[7], w: q[8] }) }; };
+// The forearm pushes a brick towards the player, then gravity takes it.
+// Both picking and drawing use its position in this performance.
+const placed = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any[]} */ q) => {
+  const t = q[1] >= 0 ? T.at(s, q[1]) : null;
+  if (q[1] >= 0 && !t) return null;
+  const a = t ? t.turn * Math.PI / 180 : 0, c = Math.cos(a), n = Math.sin(a);
+  let x = q[2], y = q[4];
+  const now = root.S88?.status?.tabletop;
+  if (now && t?.kind === 'piano' && q[0] === 'brick') {
+    const i = s.thrown.filter((/** @type {any[]} */ p) => p[1] === q[1]).indexOf(q);
+    for (const r of s.things) if (r.kind === 'robot' && now.things?.[r.slot]?.[14] === q[1]) {
+      const m = T.more(now,r.slot);
+      if (!m || i < 0) continue;
+      const u = m[35] === i+1 ? m[37]/255 : ((m[33]+256*m[34])>>i)&1;
+      x -= 32*Math.min(1,Math.max(0,(u-.31)*2.8));
+      y = Math.max(3.25,y-490*Math.pow(Math.max(0,u-.48)/1.25,2));
+    }
+  }
+  return { x: (t ? t.x : 0) + x*c - q[3]*n, y, z: (t ? t.y : 0) + x*n + q[3]*c, q: times(about(a), { x:q[5], y:q[6], z:q[7], w:q[8] }) };
+};
 /** where to throw it from, and how, to hit a thing or a place: from the side one looks from, over what is in the way */
 const aim = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any} */ o) => {
   const t = o.slot != null ? T.at(s, o.slot) : null, grand = t && !o.to && t.kind === 'piano', keys = grand && (o.what === 'brick' || o.what === 'coin'); let [x, y] = o.to || [t ? t.x : 0, t ? t.y : 0];

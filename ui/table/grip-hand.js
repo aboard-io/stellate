@@ -23,17 +23,18 @@ function make(o) {
   const next = (t, id) => { const k = T.dial(T.kind(t.kind), id), n = Math.round(k.hi - k.lo), i = Math.round(T.value(t, id) / 100 * n); return Math.round((i + 1) % (n + 1) / n * 1000) / 10; };
   const shown = (t, id) => { const d = T.dial(T.kind(t.kind), id); return d.name + ' ' + T.shown(d, T.value(t, id)); };
   /** dials as thick as a finger together (pegs, the levers of a small part), seen from afar: closer, about the finger, so that each is one. true: it goes there */
-  const drawn = g => !!(g.dial || g.lies != null), closer = (slot, q, xy, thick) => {
+  const drawn = g => !!(g.dial || g.remove != null || g.lies != null), closer = (slot, q, xy, thick) => {
     const some = stand.grips(slot).filter(g => drawn(g) && far(g.xy, q.xy) < thick); let gap = thick; for (const a of some) for (const b of some) if (a !== b) gap = Math.min(gap, far(a.xy, b.xy));
     if (some.length < 2 || gap > thick - 2) return false; o.deeper(); room.about(stand.spot(slot, q.at), xy[0], xy[1], Math.min(9, thick * 1.12 / Math.max(3, gap))); return true;
   };
   /** the one that is meant, while they are being chosen from */
   const choosing = (g, xy) => {
-    let best = null, d = 1e9; for (const q of stand.grips(g.slot)) if (drawn(q)) { const l = far(q.xy, xy); if (l < d) { d = l; best = q; } } if (!best) return; const t = it(g.slot); if (best.dial !== g.q.dial || best.lies !== g.q.lies || !g.named) { g.q = best; g.named = true; }
+    let best = null, d = 1e9; for (const q of stand.grips(g.slot)) if (drawn(q)) { const l = far(q.xy, xy); if (l < d) { d = l; best = q; } } if (!best) return; const t = it(g.slot); if (best.dial !== g.q.dial || best.remove !== g.q.remove || best.lies !== g.q.lies || !g.named) { g.q = best; g.named = true; }
+    if (best.remove != null) { stand.take(g.slot, 'finger' + best.remove); o.says(xy, msg('tabletop-worn-finger') + ' ' + (best.remove + 1)); return; }
     stand.take(g.slot, best.dial || 'lies' + best.lies); o.says(xy, best.dial ? shown(t, best.dial) : said(t, t.lies[best.lies][0], t.lies[best.lies][1]));
   };
   /** the finger has rested on it: it has hold of it */
-  const holds = g => { if (!g.chooses || !hands.size) return; if (room.state.goal || !g.seen) { if (!room.state.goal) g.seen = true; g.rest = setTimeout(() => holds(g), g.seen ? FIRST : 40); return; } choosing(g, g.at); const { q } = g; g.chooses = false; g.from = g.at; if (q.dial) g.value = T.value(it(g.slot), q.dial); else { picked = q.lies; } room.held(true); root.navigator.vibrate?.(12); };
+  const holds = g => { if (!g.chooses || !hands.size) return; if (room.state.goal || !g.seen) { if (!room.state.goal) g.seen = true; g.rest = setTimeout(() => holds(g), g.seen ? FIRST : 40); return; } choosing(g, g.at); const { q } = g; g.chooses = false; g.from = g.at; if (q.dial) g.value = T.value(it(g.slot), q.dial); else if (q.lies != null) { picked = q.lies; } room.held(true); root.navigator.vibrate?.(12); };
   const rests = g => { clearTimeout(g.rest); g.rest = setTimeout(() => holds(g), RESTS); };
   // ---- strings
   /** the string nearest to a point: { t, w (which), along (0..1 from a to b), d (px off it) } */
@@ -55,6 +56,7 @@ function make(o) {
       if (q.dial) g.value = T.value(t, q.dial); hands.set(ev.pointerId, g); ev.preventDefault();
       if (drawn(q) && closer(t.slot, q, xy, touch ? FINGER : POINT)) { g.chooses = true; room.held(true); choosing(g, xy); rests(g); return true; } if (q.lies != null) { picked = q.lies; room.held(true); } return true;
     },
+    aboveKeys(xy) { const q = under(xy)?.q; return q && (q.remove != null || q.spring); },
     has: id => hands.has(id),
     /** is there something to take hold of here? For the pointer's own shape */ over: xy => !!under(xy) || !!wire(xy, 14),
     move(ev, xy) {
@@ -86,6 +88,8 @@ function make(o) {
         else if (q.lies != null && t.lies[q.lies]) { const x = t.lies[q.lies]; o.says(g.at, said(t, x[0], x[1])); o.linger(); }
         o.choose('g' + g.slot); taps(g);
       }
+      if (up && g.moved && q.remove != null) run('room.wear', { slot:g.slot, what:'finger', which:q.remove, how:1 }, g.id);
+      if (g.moved && q.spring) run('room.set', { slot:g.slot, key:q.dial, value:g.value }, g.id);
       if (up && g.off) run('room.lift', { slot: g.slot, one: q.lies }, g.id);
       if (g.moved || !up) o.hush(); if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
     },

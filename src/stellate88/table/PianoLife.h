@@ -143,7 +143,8 @@ private:
             const Put::Rest& q = p.rests[i];
             now[i] = { q, w.flying, true }; // (one that is new is still on its way, for as long as that takes. Another thrown after it is not waited for)
             for (const Came& c : came) if (c.on && c.what.x == q.x && c.what.y == q.y && c.what.z == q.z && c.what.turn == q.turn && c.what.grams == q.grams) { now[i].wait = std::max(0.f, c.wait - w.dt); break; }
-            if (now[i].wait <= 0) lies(q, q.z - hang.at(q.x, q.y), pressed);
+            Hold sweep;
+            if (now[i].wait <= 0 && !(w.held(SWEEP,sweep) && (int(sweep.to) & (1<<i)))) lies(q, q.z - hang.at(q.x, q.y), pressed);
         }
         std::copy_n(now, MOST_THROWN, came);
     }

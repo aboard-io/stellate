@@ -1,0 +1,41 @@
+# @title Piano robot
+# @about Ten little hammers on two sliding shoulders. Put the bench 184 cm from the grand's centre, facing its way.
+thing robot v1
+  native robot
+  faces 270
+  stands 60 106 138
+  weighs 46000
+  solid box 0 0 0 35 58 48
+  solid box 0 0 48 23 30 58
+  solid box 3 0 100 14 104 10
+  solid box 6 0 110 22 19 28
+  solid box 23 -20 74 30 19 24
+  solid box 23 20 74 30 19 24
+  price 1
+  wears
+  knob NERVE = 50
+  knob REACH = 60
+  knob OIL = 86
+  knob WINE = 0
+  knob LEFT = 50
+  knob RIGHT = 50
+  knob WEAR = 50
+  control NERVE "Nerve" linear 0 100 "%" "Strike harder and risk longer leaps."
+  control REACH "Reach" linear 10 30 "cm" "From thumb to little finger."
+  control OIL "Oil" linear 0 100 "%" "A dry elbow sticks and sings."
+  control WINE "Wine" linear 0 100 "%" "Loosen the timing."
+  control LEFT "Left hand" linear -60 60 "cm" "Pull the wrist off course."
+  control RIGHT "Right hand" linear -60 60 "cm" "Pull the wrist off course."
+  control WEAR "Wear" linear 0 100 "%" "How easily a catch gives way."
+  main NERVE
+  handle NERVE up
+  group "Touch" NERVE REACH OIL WINE
+  group "Hands" LEFT RIGHT WEAR
+  preset "Cold start" OIL 5 NERVE 30
+  preset "Last orders" WINE 80 NERVE 92
+  out "Rail"
+  when knocked "Brass rings. A blow startles the player and can spring a catch."
+  when wet "Nothing."
+  when blown "Nothing."
+  when tied "Nothing."
+  when alone "It waits for keys."
