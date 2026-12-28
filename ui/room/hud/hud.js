@@ -55,6 +55,21 @@ function placePlate(thingBox, plateW, plateH, vp, existingCount = 0) {
   return { x: Math.round(x), y, side, panPx: Math.round(panPx) };
 }
 
+/** Check whether any two 3D screen-space HUD boxes intersect in both screen XY and depth Z. */
+function checkOverlap3d(boxes) {
+  const hits = [];
+  for (let i = 0; i < boxes.length; ++i) {
+    for (let j = i + 1; j < boxes.length; ++j) {
+      const a = boxes[i], b = boxes[j];
+      const ox = a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5;
+      const oy = a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5;
+      const oz = a.z0 < b.z1 && a.z1 > b.z0;
+      if (ox && oy && oz) hits.push([a.tag, b.tag]);
+    }
+  }
+  return hits;
+}
+
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
   const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal } = o;
@@ -106,7 +121,7 @@ function make(o) {
     const nut = shapes.lathe([[0.001, 0], [1, 0], [1, 0.7], [0.7, 1], [0.001, 1]], 6);
     const led = shapes.lathe([[0.001, 0], [1, 0], [0.95, 0.6], [0.55, 1], [0.001, 1]], 16);
     const disc = shapes.lathe([[0.001, 0.02], [1, 0.02], [1, 0.06], [0.001, 0.06]], 32);
-    const wire = shapes.tube([[0, 0, 0], [0, 1, 0]], 0.16, 6);
+    const wire = shapes.tube([[0, 0, 0], [0, 1, 0]], 0.065, 8);
     hudMeshes = {
       box: room.mesh(shapes.box(1, 1, 1, 0.06)),
       quad: room.mesh(quad),
@@ -437,6 +452,17 @@ function make(o) {
     }
     if (id.startsWith('tray:mix:mute:')) { run('track.mute', { t: Number(id.slice(14)) }); return; }
     if (id.startsWith('tray:mix:solo:')) { run('track.solo', { t: Number(id.slice(14)) }); return; }
+    if (id.startsWith('tray:part:')) {
+      const k = Number(id.slice(10));
+      run('section.select', { k });
+      return;
+    }
+    if (id.startsWith('tray:act:')) {
+      const lay = currentTrayLayout();
+      const act = lay?.actions?.find(a => a.id === id.slice(9));
+      if (act) { run('room.menu', { open: false }); run(act.command, act.args || {}); }
+      return;
+    }
     if (id.startsWith('ring:')) {
       const tok = currentRingTokens().find(t => t.id === id.slice(5));
       if (tok) runRingAction(tok);
@@ -626,6 +652,26 @@ function make(o) {
         const val = Slide.valueFrom(hit.strip.slide, u, 0, 100);
         applyMixLevel(hit.strip, val, merge);
         ui.drag = { kind: 'mixSlide', strip: hit.strip, trayX: trayLay.x, pointerId: ev.pointerId, merge };
+        return true;
+      }
+      if (hit.kind === 'filmAct') {
+        run('room.menu', { open: false });
+        run(hit.action.command, hit.action.args || {});
+        return true;
+      }
+      if (hit.kind === 'camLook') {
+        run('room.menu', { open: false });
+        run('room.look', { slot: hit.camera.slot, at: 'near' });
+        return true;
+      }
+      if (hit.kind === 'camAdjust') {
+        run('room.menu', { open: false });
+        run('room.adjust', { slot: hit.camera.slot, open: true });
+        return true;
+      }
+      if (hit.kind === 'songPart') {
+        run('section.select', { k: hit.part.index });
+        say?.('Part: ' + hit.part.label);
         return true;
       }
       if (trayLay.swipeable && (hit.kind === 'cell' || hit.kind === 'case')) {
@@ -870,7 +916,7 @@ function make(o) {
   function step(dt, ms) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
-    if (ui.tray.open && ui.tray.section === 'add' && !reduced) {
+    if (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === '') && !reduced) {
       ui.spin = (ui.spin + dt * 0.72) % (Math.PI * 2);
     }
 
@@ -899,8 +945,8 @@ function make(o) {
       playing,
       canUndo: !bUndo.disabled,
       tray: ui.tray.open ? currentTrayLayout() : null,
-      plates: currentPlates(),
-      ring: currentRingTokens(),
+      plates: ui.tray.open ? [] : currentPlates(),
+      ring: (ui.tray.open || ui.plates.length) ? [] : currentRingTokens(),
     });
     labels.sweep();
 
@@ -931,17 +977,27 @@ function make(o) {
       }
     }
 
-    // 2. Visible thin brass tether lines from open desk plates' inner edge to their thing
-    const plates = currentPlates();
+    // While the flight case is open, Adjust plates step aside cleanly so nothing cuts through anything else.
+    const trayOpen = springs.value('tray:open', 0);
+    const caseBlocksPlates = ui.tray.open || trayOpen > 0.08;
+    ui.activeBoxes = [];
+
+    // 2. Thin taut gleaming brass tether wire + small machined brass clip on the thing
+    const plates = caseBlocksPlates ? [] : currentPlates();
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
       if (prog < 0.05 || p.layout.phone) continue;
+      const s = table(), thing = s && T.at(s, p.slot), k = thing && T.kind(thing.kind);
       const m = room.middle('g' + p.slot);
       if (!m) continue;
-      const a = [m[0] - B.S.view.x, m[1], m[2] - B.S.view.y];
+      const rad = k ? Math.max(k.size[0], k.size[1]) * 0.36 : 12;
       const edgeX = p.state.side === 'left' ? (p.frame.x + p.frame.w) : p.frame.x;
-      const edgeY = p.frame.y + p.frame.h * 0.42;
-      const b = screenToCam(B, edgeX, edgeY, 0.2);
+      const edgeY = p.frame.y + p.frame.h * 0.44;
+      const b = screenToCam(B, edgeX, edgeY, 0.3);
+      const cx = m[0] - B.S.view.x, cy = m[1], cz = m[2] - B.S.view.y;
+      const vx = b[0] - cx, vz = b[2] - cz, vl = Math.hypot(vx, vz) || 1;
+      // Anchor the small brass clip at the nearest side rim of the thing so the wire is short, clean, and taut!
+      const a = [cx + (vx / vl) * rad, cy + 4, cz + (vz / vl) * rad];
       const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
       const len = Math.hypot(dx, dy, dz);
       if (len > 1) {
@@ -956,12 +1012,14 @@ function make(o) {
           fx, fy, fz, 0,
           a[0], a[1], a[2], 1,
         ]);
-        world.push([hudMeshes.wire, tm, 50, Panel.TETHER_COL, 0.22, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
+        world.push([hudMeshes.wire, tm, 50, [0.94, 0.74, 0.36], 0.22, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
+        // Small machined brass clip where the wire meets the thing
+        world.push([hudMeshes.nut, K.mul(K.at(a[0], a[1], a[2]), K.size(1.6, 1.6, 1.6)), 50, [0.94, 0.74, 0.36], 0.25, null, { kind: 'hud.clip', one: p.slot, id: -1 }]);
       }
     }
 
-    // 3. Radial action ring tokens around pressed thing
-    const ringTokens = currentRingTokens();
+    // 3. Radial action ring tokens around pressed thing (never drawn while case or plates are open)
+    const ringTokens = (!caseBlocksPlates && !plates.length) ? currentRingTokens() : [];
     if (ringTokens.length) {
       const scRing = scaleAt(B, 0);
       const rootM = frameMatrix(B, B.S.w * 0.5, B.S.h * 0.5, 0, B.px * 0.4, B.py * 0.4);
@@ -972,9 +1030,10 @@ function make(o) {
         z: 0,
         scale: scRing,
       }), labels, { hoverId: ui.hoverId, focusId: ui.focusId.replace(/^ring:/, ''), highContrast: hc });
+      for (const tok of ringTokens) ui.activeBoxes.push({ tag: 'ring:' + tok.id, x: tok.x, y: tok.y, w: tok.w, h: tok.h, z0: -0.3, z1: 0.3 });
     }
 
-    // 4. Adjust plates (lit brushed aluminium, walnut cheeks, tilted slightly toward the viewer on desk)
+    // 4. Adjust plates (step aside while flight case is open!)
     const scPlate = scaleAt(B, 0.5);
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
@@ -982,7 +1041,6 @@ function make(o) {
       const dropY = (1 - prog) * (p.layout.phone ? 120 : 26);
       const cx = p.frame.x + p.frame.w * 0.5;
       const cy = p.frame.y + p.frame.h * 0.5 + dropY;
-      // Turn desk plate ~8 deg inward toward the viewer/thing so walnut cheeks & bevels show!
       const sideTurn = p.layout.phone ? 0 : (p.state.side === 'left' ? 0.14 : -0.14);
       const tiltX = sideTurn + B.px + (1 - prog) * 0.14;
       const tiltY = B.py;
@@ -1008,10 +1066,10 @@ function make(o) {
         focusId: ui.focusId.replace(/^plate:\d+:ctrl:/, ''),
         spring: (k, def) => springs.value(k, def),
       });
+      ui.activeBoxes.push({ tag: 'plate:' + p.slot, x: p.frame.x, y: p.frame.y, w: p.frame.w, h: p.frame.h, z0: 0.0, z1: 1.0 });
     }
 
-    // 5. Flight-case menu (lit walnut + aluminium + brass + green felt + Add/Rooms/Room/Mix)
-    const trayOpen = springs.value('tray:open', 0);
+    // 5. Flight-case menu (lit walnut + aluminium + brass + dark felt + Add/Rooms/Room/Mix/Film/Songs)
     const trayLay = trayOpen > 0.02 ? currentTrayLayout() : null;
     if (trayLay) {
       const scTray = scaleAt(B, 1.5);
@@ -1026,6 +1084,8 @@ function make(o) {
         trayLay.cells.map(c => c.id).join(','),
         trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
         trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
+        trayLay.cameras.map(c => c.id + ':' + c.lens).join(','),
+        trayLay.parts.map(p => p.label + (p.active ? '*' : '')).join(','),
       ].join('|');
       const pic = labels.draw('tray:face', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
         Tray.paintFace(ctx, w, h, pal, trayLay, {
@@ -1052,6 +1112,7 @@ function make(o) {
         focusId: ui.focusId.replace(/^tray:cell:/, ''),
         swipePx: swipeOffset,
       });
+      ui.activeBoxes.push({ tag: 'tray:' + trayLay.kind, x: trayLay.x, y: trayLay.y, w: trayLay.w, h: trayLay.h, z0: 0.2, z1: 2.6 });
     }
 
     return { world, front };
@@ -1105,11 +1166,12 @@ function make(o) {
     onKeyDown,
     liftOf,
     isModal,
+    activeBoxes: () => ui.activeBoxes || [],
     openPlates: () => ui.plates.map(p => p.slot),
-    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && ui.tray.section === 'add')),
+    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === ''))),
     off,
   };
 }
 
-root.S88RoomHud = { make, placePlate };
+root.S88RoomHud = { make, placePlate, checkOverlap3d };
 })(typeof window !== 'undefined' ? window : globalThis);

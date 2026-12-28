@@ -1,13 +1,13 @@
 // 3D choice keys: recessed studio push-keys that depress on damped springs.
-// Key captions are painted on a front overlay plane in front of the key tops
-// so every key label is razor-sharp with >= 7:1 contrast.
+// Key widths grow from the actual longest label (or wrap cleanly into rows)
+// so words like "Half open" are never truncated and never pass the plate edge.
 // Defines window.S88HudChoice.
 (function (root) {
 'use strict';
 
-const KEY_UP = [0.92, 0.89, 0.82];      // warm lit studio ivory enamel
+const KEY_UP = [0.93, 0.90, 0.83];      // warm lit studio ivory enamel
 const KEY_DOWN = [0.16, 0.18, 0.22];    // pressed dark bakelite
-const KEY_HOVER = [0.97, 0.94, 0.88];
+const KEY_HOVER = [0.98, 0.95, 0.90];
 const BLUE_MARK = [0.10, 0.34, 0.78];
 const ORANGE_ON = [1.0, 0.52, 0.14];
 const WELL_DARK = [0.04, 0.045, 0.052];
@@ -16,6 +16,19 @@ const MIN_KEY_W = 44;
 const MIN_KEY_H = 44;
 const GAP = 4;
 
+/** Minimum key width in px so no mark's label is ever truncated. */
+function minWidthFor(marks) {
+  if (!Array.isArray(marks) || !marks.length) return MIN_KEY_W;
+  const L = root.S88HudLabel;
+  let need = MIN_KEY_W;
+  for (const m of marks) {
+    const label = String(m?.[1] ?? m ?? '');
+    const px = L?.measure ? L.measure(label, 12, 700).width : Math.ceil(label.length * 7.5);
+    need = Math.max(need, px + 18);
+  }
+  return need;
+}
+
 /** Compute row-wrapped sub-rects for a choice control's marks inside `rect`. */
 function keyRects(rect, marks) {
   const n = marks.length;
@@ -23,7 +36,8 @@ function keyRects(rect, marks) {
   const headH = rect.labelH ?? 18;
   const innerY = rect.y + headH;
   const innerH = Math.max(MIN_KEY_H, rect.h - headH);
-  const maxPerRow = Math.max(1, Math.floor((rect.w + GAP) / (MIN_KEY_W + GAP)));
+  const reqW = Math.min(rect.w, minWidthFor(marks));
+  const maxPerRow = Math.max(1, Math.floor((rect.w + GAP) / (reqW + GAP)));
   const cols = Math.min(n, maxPerRow);
   const rows = Math.ceil(n / cols);
   const keyH = Math.max(MIN_KEY_H, (innerH - (rows - 1) * GAP) / rows);
@@ -46,10 +60,13 @@ function keyRects(rect, marks) {
   return out;
 }
 
-/** Height required in pixels for `n` choice keys at width `w`. */
-function heightFor(n, w, labelH = 18) {
+/** Height required in pixels for `marksOrCount` choice keys at width `w`. */
+function heightFor(marksOrCount, w, labelH = 18) {
+  const isArr = Array.isArray(marksOrCount);
+  const n = isArr ? marksOrCount.length : Number(marksOrCount) || 0;
   if (!n) return labelH + MIN_KEY_H;
-  const maxPerRow = Math.max(1, Math.floor((w + GAP) / (MIN_KEY_W + GAP)));
+  const reqW = isArr ? Math.min(w, minWidthFor(marksOrCount)) : MIN_KEY_W;
+  const maxPerRow = Math.max(1, Math.floor((w + GAP) / (reqW + GAP)));
   const cols = Math.min(n, maxPerRow);
   const rows = Math.ceil(n / cols);
   return labelH + rows * MIN_KEY_H + (rows - 1) * GAP;
@@ -81,7 +98,7 @@ function activeIndex(marks, value) {
 }
 
 /** Z height of the front face of an unpressed key, so caption overlay sits cleanly in front. */
-const KEY_FRONT_Z = 0.46;
+const KEY_FRONT_Z = 0.44;
 
 /** Emit 3D recessed well and sculpted enamel push-keys. */
 function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
@@ -97,7 +114,7 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   for (const k of keys) {
     const on = k.index === cur;
     const press = opts.pressAt ? opts.pressAt(k.index) : (on ? 1 : 0);
-    const depth = 0.34 - press * 0.14;
+    const depth = 0.32 - press * 0.14;
     const kx = (k.x + k.w * 0.5 - plateW * 0.5) * scale;
     const ky = (plateH * 0.5 - (k.y + k.h * 0.5)) * scale;
     const kw = Math.max(0.2, (k.w - 3) * scale);
@@ -146,7 +163,7 @@ function paintKeyCaps(ctx, rect, marks, pal, opts) {
 }
 
 root.S88HudChoice = {
-  keyRects, heightFor, hit, valueFor, activeIndex, emit3d, paintLabel, paintKeyCaps,
+  minWidthFor, keyRects, heightFor, hit, valueFor, activeIndex, emit3d, paintLabel, paintKeyCaps,
   MIN_KEY_W, MIN_KEY_H, KEY_FRONT_Z,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

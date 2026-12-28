@@ -82,6 +82,8 @@ const Hud = w.S88RoomHud;
     const pal = Label.palette(hc);
     assert(Label.contrastRatio(pal.plateInk, pal.plateBg) >= 7.0, `plateInk contrast < 7:1 (hc=${hc})`);
     assert(Label.contrastRatio(pal.plateMuted, pal.plateBg) >= 7.0, `plateMuted contrast < 7:1 (hc=${hc})`);
+    assert(Label.contrastRatio(pal.plateInk, pal.brassTag) >= 7.0, `brassTag contrast < 7:1 (hc=${hc})`);
+    assert(Label.contrastRatio(pal.plateInk, pal.ivoryTag) >= 7.0, `ivoryTag contrast < 7:1 (hc=${hc})`);
     assert(Label.contrastRatio(pal.ink, pal.caseBg) >= 7.0, `case ink contrast < 7:1 (hc=${hc})`);
     assert(Label.contrastRatio(pal.muted, pal.caseBg) >= 7.0, `case muted contrast < 7:1 (hc=${hc})`);
     assert(Label.contrastRatio(pal.darkInk, '#ebe6da') >= 7.0, `up choice key contrast < 7:1 (hc=${hc})`);
@@ -160,6 +162,10 @@ for (const k of T.THINGS) {
             assert(key.w >= 44 && key.h >= 44, `${k.id}.${it.id} choice ${key.label} @ ${vp.name}: key < 44px (${key.w}x${key.h})`);
             assert(key.x >= it.x - 0.5 && key.x + key.w <= it.x + it.w + 0.5, `${k.id}.${it.id}: choice key overflows width`);
             assert(key.y >= it.y - 0.5 && key.y + key.h <= it.y + it.h + 0.5, `${k.id}.${it.id}: choice key overflows height`);
+            const needText = Label.measure(key.label, 12, 700).width + 8;
+            if (needText <= it.w) {
+              assert(key.w >= needText, `${k.id}.${it.id} choice "${key.label}" @ ${vp.name}: truncated (${key.w} < ${needText})`);
+            }
           }
           assertNoOverlap(keys.map(q => ({ ...q, tag: 'key:' + q.index })), `${k.id}.${it.id} choices @ ${vp.name}`);
         }
@@ -245,11 +251,26 @@ for (const k of T.THINGS) {
   assert(pianoAdd.cells[0].w >= 340, `Pianos cubby should be large when only 2 items, got w=${pianoAdd.cells[0].w}`);
   assert(pianoAdd.h <= 420, `Pianos shelf height should hug contents, got h=${pianoAdd.h}`);
 
-  // Flight-case tray layout & hit test across lid, add (9 shelves), rooms (all folders), room, mix
+  // 3D overlap checker sanity
+  assert.deepEqual(Hud.checkOverlap3d([
+    { tag: 'a', x: 0, y: 0, w: 100, h: 100, z0: 0, z1: 1 },
+    { tag: 'b', x: 120, y: 0, w: 100, h: 100, z0: 0, z1: 1 },
+  ]), []);
+  assert.equal(Hud.checkOverlap3d([
+    { tag: 'a', x: 0, y: 0, w: 100, h: 100, z0: 0, z1: 1 },
+    { tag: 'b', x: 50, y: 50, w: 100, h: 100, z0: 0.5, z1: 1.5 },
+  ]).length, 1);
+
+  // Flight-case tray layout & hit test across lid, add (9 shelves), rooms (all folders), room, mix, film, songs
   const folders = Tray.roomFolders(T);
   assert(folders.length >= 6, `expected Rooms grouped into folders, got ${folders.length}`);
+  assert(!folders.some(f => ['First', 'How', 'Pieces'].includes(f.label)), 'old vague folder labels should be replaced');
+  assert(Tray.SECTIONS.every(s => s.ready && !s.sub), 'all six first-tray sections must be live with no subtitle clutter');
   const sampleTable = T.state(T.START[0]);
-  const sampleSong = { tracks: [{ name: 'Room', level: 90, mute: 0, solo: 0, host: { id: 'tabletop' } }] };
+  const sampleSong = {
+    sections: [{ name: 'Intro', bars: 4 }, { name: 'Verse', bars: 8 }],
+    tracks: [{ name: 'Room', level: 90, mute: 0, solo: 0, host: { id: 'tabletop' } }],
+  };
   for (const vp of VIEWPORTS) {
     for (const st of [
       { section: '', shelf: 'pianos', folder: 'first', page: 0 },
@@ -257,6 +278,8 @@ for (const k of T.THINGS) {
       ...folders.map(f => ({ section: 'rooms', shelf: 'pianos', folder: f.id, page: 0 })),
       { section: 'room', shelf: 'pianos', folder: 'first', page: 0 },
       { section: 'mix', shelf: 'pianos', folder: 'first', page: 0 },
+      { section: 'film', shelf: 'pianos', folder: 'first', page: 0 },
+      { section: 'songs', shelf: 'pianos', folder: 'first', page: 0 },
     ]) {
       const lay = Tray.layout(st, vp, T, C, null, { tableState: sampleTable, song: sampleSong, A });
       const boxes = [{ ...lay.closeBtn, tag: 'close' }];
@@ -269,6 +292,9 @@ for (const k of T.THINGS) {
         if (strip.muteBtn) boxes.push({ ...strip.muteBtn, tag: 'mute:' + strip.id });
         if (strip.soloBtn) boxes.push({ ...strip.soloBtn, tag: 'solo:' + strip.id });
       }
+      for (const act of lay.actions) boxes.push({ ...act, tag: 'act:' + act.id });
+      for (const cam of lay.cameras) boxes.push({ ...cam.lookBtn, tag: 'camLook:' + cam.slot }, { ...cam.adjustBtn, tag: 'camAdj:' + cam.slot });
+      for (const part of lay.parts) boxes.push({ ...part, tag: 'part:' + part.index });
       if (lay.pager) boxes.push({ ...lay.pager.prev, tag: 'prev' }, { ...lay.pager.next, tag: 'next' });
       for (const b of boxes) {
         assert(b.w >= 44 && b.h >= 44, `tray ${st.section}/${st.shelf}/${st.folder} ${b.tag} < 44px @ ${vp.name} (${b.w}x${b.h})`);
@@ -374,6 +400,8 @@ for (const k of T.THINGS) {
   for (const b of Tray.roomBoxes(T)) assert(C.get(b.command), `Room ${b.id} command ${b.command} not in S88C`);
   for (const rc of Tray.roomControls(r.table())) assert(C.get(rc.command), `Room ctrl ${rc.id} command ${rc.command} not in S88C`);
   for (const st of Tray.mixStrips(r.table(), r.M.song, A)) assert(C.get(st.command), `Mix strip ${st.id} command ${st.command} not in S88C`);
+  for (const act of Tray.filmData(r.table(), T).actions) assert(C.get(act.command), `Film act ${act.id} command ${act.command} not in S88C`);
+  for (const part of Tray.songsData(r.M.song, T).parts) assert(C.get(part.command), `Song part command ${part.command} not in S88C`);
 
   const s = r.table();
   for (const t of s.things) {

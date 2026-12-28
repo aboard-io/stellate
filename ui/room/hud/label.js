@@ -58,7 +58,9 @@ function palette(highContrast = false) {
       // Dark surface (flight case & action ring)
       ink: '#ffffff',
       muted: '#eceef2',
-      caseBg: '#0c0f12',
+      caseBg: '#0b100d',
+      brassTag: '#e6c882',
+      ivoryTag: '#f4f0e6',
       // Light brushed-aluminium plate surface
       plateBg: '#f4f1ea',
       plateInk: '#0a0b0d',
@@ -75,10 +77,13 @@ function palette(highContrast = false) {
     };
   }
   return {
-    // Dark surface (flight case & action ring): #f6f2e8 on #16241c > 13.5:1
+    // Dark surface (flight case & action ring): #f6f2e8 on #0e1913 > 15:1
     ink: '#f6f2e8',
     muted: '#dcd5c6',
-    caseBg: '#16241c',
+    caseBg: '#0e1913',
+    // Brushed brass nameplate (#d7ba7a with #14161a dark ink -> 9.7:1) & ivory tag (#e6e1d6 -> 13.5:1)
+    brassTag: '#d7ba7a',
+    ivoryTag: '#e6e1d6',
     // Light brushed-aluminium plate surface: #14161a on #ddd8ce > 12.2:1; #2c3038 > 8.9:1
     plateBg: '#ddd8ce',
     plateInk: '#14161a',

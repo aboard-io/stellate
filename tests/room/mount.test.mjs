@@ -26,6 +26,10 @@ function make2dCtx() {
 }
 
 function makeWebGL2() {
+  let texSeq = 0;
+  let activeUnit = 0x84C0;
+  let boundTex0 = null;
+  const drawnTexIds = [];
   const gl = {
     VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81,
     ARRAY_BUFFER: 0x8892, ELEMENT_ARRAY_BUFFER: 0x8893, STATIC_DRAW: 0x88E4, DYNAMIC_DRAW: 0x88E8,
@@ -45,6 +49,8 @@ function makeWebGL2() {
     LESS: 0x0201, LEQUAL: 0x0203, TRIANGLES: 4, TRIANGLE_STRIP: 5, NONE: 0,
     MAX_VERTEX_UNIFORM_VECTORS: 0x8DFB, MAX_FRAGMENT_UNIFORM_VECTORS: 0x8DFD,
     calls: 0,
+    _drawnTexIds: drawnTexIds,
+    _resetTexLog() { drawnTexIds.length = 0; },
     isContextLost: () => false,
     getParameter: () => 512,
     getExtension: () => null,
@@ -57,8 +63,11 @@ function makeWebGL2() {
     createVertexArray: () => ({}), bindVertexArray() {}, deleteVertexArray() {},
     createBuffer: () => ({}), bindBuffer() {}, bufferData() {}, bufferSubData() {}, deleteBuffer() {},
     enableVertexAttribArray() {}, vertexAttribPointer() {}, vertexAttribDivisor() {},
-    createTexture: () => ({ id: Math.random() }), bindTexture() {}, texImage2D() {}, texSubImage2D() {},
-    texParameteri() {}, generateMipmap() {}, activeTexture() {}, pixelStorei() {}, deleteTexture() {},
+    createTexture: () => ({ id: ++texSeq }),
+    activeTexture(u) { activeUnit = u; },
+    bindTexture(target, t) { if (activeUnit === 0x84C0 && target === 0x0DE1) boundTex0 = t; },
+    texImage2D() {}, texSubImage2D() {},
+    texParameteri() {}, generateMipmap() {}, pixelStorei() {}, deleteTexture() {},
     createFramebuffer: () => ({}), bindFramebuffer() {}, framebufferTexture2D() {}, drawBuffers() {},
     createRenderbuffer: () => ({}), bindRenderbuffer() {}, renderbufferStorage() {}, framebufferRenderbuffer() {},
     viewport() {}, scissor() {}, clearColor() {}, clear() {},
@@ -66,7 +75,8 @@ function makeWebGL2() {
     uniform1i() {}, uniform1f() {}, uniform2f() {}, uniform2fv() {}, uniform3f() {}, uniform3fv() {},
     uniform4f() {}, uniform4fv() {}, uniformMatrix4fv() {},
     drawArrays() { gl.calls++; }, drawElements() { gl.calls++; },
-    drawArraysInstanced() { gl.calls++; }, drawElementsInstanced() { gl.calls++; },
+    drawArraysInstanced() { gl.calls++; },
+    drawElementsInstanced() { gl.calls++; if (boundTex0?.id) drawnTexIds.push(boundTex0.id); },
   };
   return new Proxy(gl, {
     get(target, prop) {
@@ -170,28 +180,43 @@ function makeDoc(wPx, hPx) {
 // ---- Load real WebGL2 renderer, stand, hands, HUD kit, and page.js
 const doc = makeDoc(1440, 900);
 const rafQueue = [];
+const winListeners = new Map();
 let nowMs = 1000;
 let roomsStand = null;
 let leaveCount = 0;
 
+class StubImage {
+  set src(v) { this._src = v; if (this.onload) this.onload(); }
+  get src() { return this._src || ''; }
+}
+const addWinListener = (t, fn) => { if (!winListeners.has(t)) winListeners.set(t, []); winListeners.get(t).push(fn); };
+const remWinListener = (t, fn) => { if (winListeners.has(t)) winListeners.set(t, winListeners.get(t).filter(f => f !== fn)); };
+const fireWinKey = key => {
+  const ev = { type: 'keydown', key, target: doc.body, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() {} };
+  for (const fn of winListeners.get('keydown') || []) fn(ev);
+  return ev;
+};
+
 Object.assign(globalThis, {
   document: doc,
+  Image: StubImage,
   devicePixelRatio: 2,
   requestAnimationFrame: fn => { rafQueue.push(fn); return rafQueue.length; },
   cancelAnimationFrame: () => {},
   matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
   IntersectionObserver: class { constructor(cb) { this.cb = cb; } observe() { this.cb([{ isIntersecting: true }]); } disconnect() {} },
-  addEventListener: () => {},
-  removeEventListener: () => {},
+  addEventListener: addWinListener,
+  removeEventListener: remWinListener,
 });
 Object.assign(w, {
   document: doc,
+  Image: StubImage,
   devicePixelRatio: 2,
   requestAnimationFrame: globalThis.requestAnimationFrame,
   cancelAnimationFrame: () => {},
   matchMedia: globalThis.matchMedia,
-  addEventListener: () => {},
-  removeEventListener: () => {},
+  addEventListener: addWinListener,
+  removeEventListener: remWinListener,
   S88Rooms: { stand(api) { roomsStand = api; } },
   S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
   S88VideoPlay: { revision: 0, release() {} },
@@ -278,7 +303,7 @@ assert(w.S88Table.page, 'S88Table.mount failed to create page');
 assert(roomsStand, 'S88Table.mount did not register S88Rooms.stand');
 
 // Navigate to #room/two-hands (or first valid preset if two-hands is a shelf script).
-roomsStand.go('recital');
+roomsStand.go('piano-prepared');
 stepFrames(4);
 assert.equal(Boolean(A.roomUi?.menu?.open), false, 'opening a named room must NOT auto-open the flight case');
 
@@ -296,12 +321,77 @@ for (let i = 0; i < 4; ++i) {
 assert.equal(leaveCount, 0, 'Escape pressed multiple times with nothing open must NEVER call host.leave()');
 
 // -----------------------------------------------------------------------------
-// 2. Open flight case at EVERY section (lid, add x9, rooms x folders, room, mix)
+// 1b. Stub-GL distinct-texture proof (Ring 6 tokens & Phone Rooms 4 photos)
 // -----------------------------------------------------------------------------
 const hud = w.S88Table.page.hud;
+const gl = canvas.getContext('webgl2');
 const Tray = w.S88HudTray;
 const Panel = w.S88HudPanel;
 const Choice = w.S88HudChoice;
+const Hud = w.S88RoomHud;
+
+{
+  // Open 6-token ring on the piano and verify 6 DISTINCT badge textures are bound & drawn!
+  const piano = A.tabletop().things.find(t => t.kind === 'piano');
+  assert(piano, 'piano-prepared should contain a piano');
+  hud.openRing(piano.slot);
+  stepFrames(3);
+  gl._resetTexLog();
+  stepFrames(1);
+  const ringDistinct = new Set(gl._drawnTexIds);
+  assert(ringDistinct.size >= 6, `expected >= 6 distinct textures drawn for 6 ring tokens, got ${ringDistinct.size}`);
+  hud.closeRing();
+  stepFrames(2);
+
+  // Open Rooms on phone (390x844) -> 4 room boxes must draw with 4 DISTINCT WebP photo textures!
+  resizeRoot(stageEl, 390, 844);
+  C.exec('room.menu', { open: true, section: 'rooms' });
+  stepFrames(4);
+  gl._resetTexLog();
+  stepFrames(1);
+  const phoneRoomDistinct = new Set(gl._drawnTexIds);
+  assert(phoneRoomDistinct.size >= 5, `expected >= 5 distinct textures (4 room photos + tray face), got ${phoneRoomDistinct.size}`);
+  C.exec('room.menu', { open: false });
+  stepFrames(2);
+  resizeRoot(stageEl, 1440, 900);
+}
+
+// -----------------------------------------------------------------------------
+// 1c. Plate steps aside while case is open (ZERO 3D overlap) + Window Escape step-back!
+// -----------------------------------------------------------------------------
+{
+  const piano = A.tabletop().things.find(t => t.kind === 'piano');
+  hud.openPlate(piano.slot);
+  stepFrames(3);
+  assert(roomsStand.view().includes('@plate=' + piano.slot), 'address should include open plate');
+  assert.deepEqual(Hud.checkOverlap3d(hud.activeBoxes()), [], 'no 3D overlap with open plate');
+
+  // Open Mix while plate is open -> plate must step aside (ZERO overlap with case!)
+  C.exec('room.menu', { open: true, section: 'mix' });
+  stepFrames(6);
+  const boxes = hud.activeBoxes();
+  assert(!boxes.some(b => b.tag.startsWith('plate:')), 'plate must step aside while flight case is open');
+  assert.deepEqual(Hud.checkOverlap3d(boxes), [], 'no 3D overlap while Mix case is open');
+
+  // Simulate desk Escape when focus fell to document.body: each Escape closes ONE layer!
+  doc.activeElement = doc.body;
+  fireWinKey('Escape'); // 1: Mix -> Lid
+  assert.equal(A.roomUi.menu.open, true);
+  assert.equal(A.roomUi.menu.section, '');
+  fireWinKey('Escape'); // 2: Lid -> closes case (plate remains)
+  assert.equal(A.roomUi.menu.open, false);
+  assert.equal(hud.openPlates().length, 1);
+  fireWinKey('Escape'); // 3: closes Piano plate -> @plate= gone!
+  assert.equal(hud.openPlates().length, 0);
+  assert(!roomsStand.view().includes('@plate='), 'address should drop @plate= after Escape closes plate');
+  fireWinKey('Escape'); // 4-5: never leaves room
+  fireWinKey('Escape');
+  assert.equal(leaveCount, 0, 'Escape on window must never leave the room');
+}
+
+// -----------------------------------------------------------------------------
+// 2. Open flight case at EVERY section (lid, add x9, rooms x folders, room, mix, film, songs)
+// -----------------------------------------------------------------------------
 
 // Lid
 C.exec('room.menu', { open: true, section: '' });
@@ -374,6 +464,49 @@ for (const folder of Tray.roomFolders(T)) {
     }
   }
   stepFrames(2);
+}
+
+// Film tray: Add camera + Look + Adjust
+{
+  C.exec('room.menu', { open: true, section: 'film' });
+  stepFrames(2);
+  const lay = Tray.layout({ section: 'film', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
+  const addCam = lay.actions.find(a => a.id === 'add-camera');
+  assert(addCam, 'Film tray should offer Add camera');
+  hud.onPointerDown({ pointerId: 5, button: 0 }, [lay.x + addCam.x + 12, lay.y + addCam.y + 12]);
+  hud.onPointerUp({ pointerId: 5 });
+  stepFrames(2);
+  C.exec('room.menu', { open: true, section: 'film' });
+  stepFrames(2);
+  const lay2 = Tray.layout({ section: 'film', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
+  assert(lay2.cameras.length >= 1, 'Film tray should list the camera in the room');
+  hud.onPointerDown({ pointerId: 5, button: 0 }, [lay2.x + lay2.cameras[0].lookBtn.x + 10, lay2.y + lay2.cameras[0].lookBtn.y + 10]);
+  hud.onPointerUp({ pointerId: 5 });
+  stepFrames(2);
+}
+
+// Songs tray: click a song part + open a room song
+{
+  C.exec('room.menu', { open: true, section: 'songs' });
+  stepFrames(2);
+  const lay = Tray.layout({ section: 'songs', page: 0 }, { w: 1440, h: 900 }, T, C, null, { song: M.song });
+  assert(lay.parts.length >= 1, 'Songs tray should show song parts strip');
+  hud.onPointerDown({ pointerId: 6, button: 0 }, [lay.x + lay.parts[0].x + 10, lay.y + lay.parts[0].y + 10]);
+  hud.onPointerUp({ pointerId: 6 });
+  stepFrames(2);
+}
+
+// Play: fly camera to piano keys on 390x844 phone
+{
+  C.exec('room.menu', { open: false });
+  roomsStand.go('piano-prepared');
+  resizeRoot(stageEl, 390, 844);
+  stepFrames(2);
+  const piano = A.tabletop().things.find(t => t.kind === 'piano');
+  C.exec('room.look', { slot: piano.slot, at: 'keys' });
+  stepFrames(3);
+  assert.equal(A.tabletop().chosen, piano.slot, 'Play should select the piano for live notes');
+  resizeRoot(stageEl, 1440, 900);
 }
 
 // Close case cleanly

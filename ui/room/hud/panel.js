@@ -9,7 +9,7 @@
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 const MIN_TARGET = 44;
-const PAD = 10;
+const PAD = 14;
 const GAP = 8;
 const HEAD_H = 44;
 const TAB_H = 44;
@@ -89,7 +89,7 @@ function itemHeight(item, colW) {
   const Choice = root.S88HudChoice;
   if (item.type === 'switch') return Math.max(MIN_TARGET, SWITCH_H);
   if (item.type === 'choice') {
-    return Choice ? Choice.heightFor(item.marks.length, colW) : Math.max(MIN_TARGET, 64);
+    return Choice ? Choice.heightFor(item.marks, colW) : Math.max(MIN_TARGET, 64);
   }
   return Math.max(MIN_TARGET, SLIDE_H);
 }
@@ -111,10 +111,10 @@ function layout(spec, viewport, pageIndex = 0) {
     ? Math.min(Math.floor(vh * 0.50), Math.floor((vh - 20) * 0.48))
     : Math.min(540, Math.floor(vh * 0.72));
   const plateW = landscapePhone
-    ? Math.min(vw - 16, spec.totalControls > 1 ? 680 : 380)
+    ? Math.min(vw - 16, spec.totalControls > 1 ? 720 : 400)
     : phone
       ? Math.min(vw - 16, 440)
-      : Math.min(vw - 48, spec.totalControls > 6 ? 460 : 300);
+      : Math.min(vw - 48, spec.totalControls > 6 ? 488 : 316);
 
   // Header buttons: Close (always), Mend (if wears), Preset (if presets exist).
   const headButtons = [];
@@ -162,44 +162,59 @@ function layout(spec, viewport, pageIndex = 0) {
         continue;
       }
       const it = entry.item;
-      const h = itemHeight(it, colW);
-      if (pendingGroup) col = shortestCol(colY);
+      const fullW = plateW - pad * 2;
+      let useW = colW;
+      let spanAll = false;
+      let h = itemHeight(it, useW);
+      // On short landscape phone, span a wide choice across all columns so its keys sit on 1 row without wrapping past maxH.
+      if (cols > 1 && it.type === 'choice' && h > bodyMaxH && itemHeight(it, fullW) <= bodyMaxH) {
+        spanAll = true;
+        useW = fullW;
+        h = itemHeight(it, fullW);
+      }
+      if (pendingGroup) col = spanAll ? 0 : shortestCol(colY);
 
-      const isTopOfFreshPage = cur.items.length === 0 && colY[col] === 0;
+      const curColY = spanAll ? Math.max(...colY) : colY[col];
+      const isTopOfFreshPage = cur.items.length === 0 && curColY === 0;
       const skipHeading = suppressFirstHeading && isTopOfFreshPage && pendingGroup;
       const headH = (pendingGroup && !skipHeading) ? GROUP_LABEL_H + 2 : 0;
       const need = headH + h;
 
-      if (colY[col] > 0 && colY[col] + need > bodyMaxH) {
-        const other = colY.findIndex(y => y + need <= bodyMaxH);
+      if (curColY > 0 && curColY + need > bodyMaxH) {
+        const other = spanAll ? -1 : colY.findIndex(y => y + need <= bodyMaxH);
         if (other >= 0) col = other;
         else {
           pushPage();
+          col = 0;
           if (!pendingGroup && lastGroup) pendingGroup = lastGroup;
         }
       }
-      const nowFreshTop = cur.items.length === 0 && colY[col] === 0;
+      const startY = spanAll ? Math.max(...colY) : colY[col];
+      const nowFreshTop = cur.items.length === 0 && startY === 0;
       if (pendingGroup && !cur.firstGroup) cur.firstGroup = pendingGroup;
       const skipNow = suppressFirstHeading && nowFreshTop && Boolean(pendingGroup);
-      if (pendingGroup && !skipNow && colY[col] + GROUP_LABEL_H + 2 + h <= bodyMaxH) {
+      let y = startY;
+      if (pendingGroup && !skipNow && y + GROUP_LABEL_H + 2 + h <= bodyMaxH) {
         cur.headings.push({
           title: pendingGroup,
-          x: pad + col * (colW + gap),
-          y: colY[col],
-          w: colW,
+          x: pad + (spanAll ? 0 : col * (colW + gap)),
+          y,
+          w: useW,
           h: GROUP_LABEL_H,
         });
-        colY[col] += GROUP_LABEL_H + 2;
+        y += GROUP_LABEL_H + 2;
       }
       pendingGroup = null;
       cur.items.push({
         ...it,
-        x: pad + col * (colW + gap),
-        y: colY[col],
-        w: colW,
+        x: pad + (spanAll ? 0 : col * (colW + gap)),
+        y,
+        w: useW,
         h,
       });
-      colY[col] += h + gap;
+      const nextY = y + h + gap;
+      if (spanAll) colY.fill(nextY);
+      else colY[col] = nextY;
     }
     cur.h = Math.max(...colY, 0);
     if (cur.items.length || !pages.length) pages.push(cur);

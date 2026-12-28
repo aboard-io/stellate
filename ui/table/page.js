@@ -181,9 +181,15 @@ function mount(el, host) {
       const l = stand.look(t.kind);
       if (l?.close) {
         kept();
+        choose('g' + t.slot, true);
+        if (T.playable(t.kind)) run('room.choose', { slot: t.slot });
         nearTo = t.slot; inner = [null]; nearAt = sized();
         if (goal.at === 'pedals') stand.close(t.slot, 'pedals', 0, 36);
-        else stand.close(t.slot, 'keys', 0, Math.min(124, room.state.w / 43 * (l.wide || 2.35)));
+        else {
+          // On a 390 px phone, 34 cm frames ~2 full octaves (~27 px/white key) so both hands play comfortably.
+          const span = room.state.w < 500 ? 34 : Math.min(124, room.state.w / 43 * (l.wide || 2.35));
+          stand.close(t.slot, 'keys', 0, span);
+        }
         nearD = room.state.goal?.d || 80;
         soon();
         return;
@@ -447,8 +453,12 @@ function mount(el, host) {
     else did = false;
     if (did) { ev.preventDefault(); ev.stopPropagation(); }
   };
+  const onWindowKey = ev => {
+    if (ev.defaultPrevented || ev.target === canvas) return;
+    if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); }
+  };
   canvas.addEventListener('keydown', onKey);
-  box.addEventListener('keydown', ev => { if (ev.target !== canvas && ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); } });
+  root.addEventListener?.('keydown', onWindowKey);
 
   // ---- Paint & frame loop (sleeps when nothing moves)
   const PREVIEW = T.state(T.START[0]);
@@ -539,6 +549,7 @@ function mount(el, host) {
   page = {
     box, room, stand, hud, choose, get sel() { return sel; }, get grip() { return grip; },
     off() {
+      root.removeEventListener?.('keydown', onWindowKey);
       watching.disconnect();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);

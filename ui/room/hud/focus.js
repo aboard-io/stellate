@@ -51,6 +51,12 @@ function order(snapshot) {
       if (st.muteBtn) list.push({ id: `tray:mix:mute:${st.track}`, role: 'button', label: `${st.label} mute`, pressed: st.mute, rect: absRect(t, st.muteBtn) });
       if (st.soloBtn) list.push({ id: `tray:mix:solo:${st.track}`, role: 'button', label: `${st.label} solo`, pressed: st.solo, rect: absRect(t, st.soloBtn) });
     }
+    for (const p of t.parts || []) {
+      list.push({ id: 'tray:part:' + p.index, role: 'button', label: p.label, pressed: p.active, rect: absRect(t, p) });
+    }
+    for (const b of t.actions || []) {
+      list.push({ id: 'tray:act:' + b.id, role: 'button', label: b.label, rect: absRect(t, b) });
+    }
     if (t.pager) {
       if (!t.pager.prev.disabled) list.push({ id: 'tray:prev', role: 'button', label: 'Previous page', rect: absRect(t, t.pager.prev) });
       if (!t.pager.next.disabled) list.push({ id: 'tray:next', role: 'button', label: 'Next page', rect: absRect(t, t.pager.next) });
@@ -200,6 +206,8 @@ function mount(container, actions) {
     if (prevFocus) {
       const same = layer.querySelector(`[data-rh-id="${prevFocus.replace(/"/g, '\\"')}"]`);
       if (same) same.focus({ preventScroll: true });
+      else if (nodes.length) nodes[0].focus({ preventScroll: true });
+      else container.querySelector?.('.rh-canvas')?.focus?.({ preventScroll: true });
     }
   }
 
