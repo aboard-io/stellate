@@ -73,7 +73,7 @@ function checkOverlap3d(boxes) {
 
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
-  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal, isPlaying, isRecording } = o;
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onModal, isPlaying, isRecording } = o;
   const Springs = root.S88HudSprings;
   const Sound = root.S88HudSound;
   const Label = root.S88HudLabel;
@@ -1378,7 +1378,7 @@ function make(o) {
     const playing = Boolean(host?.playing?.());
     if (bPlay.dataset.on !== (playing ? '1' : '0')) bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
     bPlay.dataset.on = playing ? '1' : '0';
-    const bar = host?.bar?.() || '1.1';
+    const bar = where?.() || '1.1';
     if (bBar.textContent !== bar) bBar.textContent = bar;
     bBar.dataset.playing = playing ? '1' : '0';
     bUndo.disabled = host?.canUndo ? !host.canUndo() : false;

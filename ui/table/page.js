@@ -213,6 +213,8 @@ function mount(el, host) {
   const startsHere = () => host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
   const hud = room && root.S88RoomHud ? root.S88RoomHud.make({
     room, stand, stage: box, host, run, table, T, C, A, say, startsHere,
+    /** the bar and the beat that are heard, as the song's own counter counts them */
+    where: () => { const at = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(at / bar) + 1}.${Math.floor(at % bar / beat) + 1}`; },
     onBack: back,
     onLook: flyLook,
     onModal: modal => tray?.paint(table(), modal),
