@@ -271,7 +271,9 @@ class Robot : public Thing {
         for (int k=0;k<w.things;++k) {
             const Put& p=w.put[k];
             if (!p.kind || std::strcmp(p.kind->id,"piano")) continue;
-            if (w.bodies && w.bodies->waiting(k)) continue;
+            // A broken action no longer presents a working keyboard.
+            // Release the held keys and cancel any sweep on losing it.
+            if (w.bodies && (w.bodies->waiting(k) || w.bodies->level(k) >= BROKEN)) continue;
             const Pose pose = Keybed::pose(w, k);
             const Vec at=along(inverse(pose.turn), w.me().place({}) - pose.at);
             const float d=length({at.x+130,at.y-std::clamp(at.y,-60.f,60.f),0});

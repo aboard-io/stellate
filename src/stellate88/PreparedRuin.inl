@@ -184,17 +184,17 @@ void Ruin::jolt(Strings& s, float how) {
 }
 void Ruin::burst(Strings& s, float how) {
     // Bridge recoil. Calibrated leakage into the broken case, about
-    // 25 s T60 in the bass, progressively faster at shorter lengths.
+    // 15 s T60 in the bass, progressively faster at shorter lengths.
     remaining = int(40 * s.sr);
     for (int i = 0; i < KEYS; ++i) {
         const auto& q = s.k[i];
-        const float radius = float(s88m::exp(-(0.265 + 0.00045 * q.o.f0) / s.sr));
+        const float radius = float(s88m::exp(-(0.46 + 0.00045 * q.o.f0) / s.sr));
         for (int j = 0; j < 3; ++j) {
             auto& a = modes[i][j]; a = {};
             if (j >= q.S || gone(i, j)) continue;
             const float phase = turn[i][j * q.P] * s88m::exp2(now[i].cents[j] / 1200);
             a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
-            a.y = .045f * how * (some(7919u * i + j + 17) - .5f);
+            a.y = .32f * how * (some(7919u * i + j + 17) - .5f);
         }
     }
 }

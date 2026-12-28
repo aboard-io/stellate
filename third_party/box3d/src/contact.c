@@ -157,7 +157,14 @@ void b3CreateContact( b3World* world, b3Shape* shapeA, b3Shape* shapeB, int chil
 	}
 
 	// S88: so many and no more, so that a step never asks for more memory than there is
-	if ( b3GetIdCount( &world->contactIdPool ) >= S88_MOST_CONTACTS )
+	// Leave the last eighth for static supports. Losing the floor under one
+	// end of a board can wedge it through the slab. The two opposing
+	// penetration corrections then do work on it indefinitely.
+	int count = b3GetIdCount( &world->contactIdPool );
+	if ( count >= S88_MOST_CONTACTS ||
+		 ( count >= S88_DYNAMIC_CONTACTS &&
+		   b3Array_Get( world->bodies, shapeA->bodyId )->setIndex != b3_staticSet &&
+		   b3Array_Get( world->bodies, shapeB->bodyId )->setIndex != b3_staticSet ) )
 	{
 		return;
 	}

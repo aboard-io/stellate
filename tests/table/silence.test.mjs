@@ -12,7 +12,10 @@ const NOTES = Array.from({ length: 64 }, (_, i) => [i * 2, i % 2 ? 50 : 53, 1.6]
 // (a gong struck before the fall rings on under the piano, so it starts after)
 async function level(kind, falls, plays) {
   const things = [[kind, 0, 0, kind === 'piano' ? { LID: 0 } : {}], ['piano', 500, 0, { LID: 0 }]];
-  const flings = falls ? [[0, 101, 0, 0, T.kind(kind).size[2] + 300, 0, 0, 0]] : [];
+  // The 38 cm mattress fits between the legs, below the case.
+  // Centre the rear castor (99, -26) over it to actually land on it.
+  const [x, y] = kind === 'airbed' ? [-99, 26] : [0, 0];
+  const flings = falls ? [[0, 101, x, y, T.kind(kind).size[2] + 300, 0, 0, 0]] : [];
   const e = await start(table(things, [], { bars: 8, chosen: 0, flings }), { notes: plays ? NOTES.slice(kind === 'gong' ? 8 : 0) : [] });
   e.render(6);
   return [rms(e.render(2)), e.status().tabletop.damage[0][0]];

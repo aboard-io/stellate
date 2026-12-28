@@ -243,7 +243,7 @@ private:
         struct Restore { Pose at; uint32_t state = 0; float grams = 0; } restore[MOST_THINGS];
         uint64_t off[MOST_THINGS] = {};                                // the solids that each thing has lost
         Some hidden = 0, airborne = 0;
-        bool heavy = false, walls = false;
+        bool heavy = false, walls = false, packed = false;
         struct Stress {
             int level = 0;
             float peak = 0;

@@ -775,6 +775,9 @@ void Bodies::wake(Vec at, float far, float hop) {
         if (!m.on || m.whole || m.held != Held::FREE) continue;
         const float d = length(m.is.at - at);
         if (d > far) continue;
+        // A loaded board cannot hop off its support from a neighbour's
+        // knock. A change to the stand (hop == 0) must still wake it.
+        if (hop > 0 && (heavy() || now->packed) && m.supported && (m.piece || m.scheduled)) continue;
         const float up = hop * (1 - d / far) * BOARD / (BOARD + m.grams); // (so what comes down never throws itself up again as high)
         if (up > 0.5f && std::fabs(m.v.z) < 1) sends(i, m.v + Vec { 0, 0, up }, m.spin);
         else if (!m.awake) sends(i, m.v, m.spin);
@@ -837,6 +840,9 @@ void Bodies::step(World& w) {
                 now->creep[i] = 0;
                 continue;
             }
+            // Creep is a foot slipping on a small bearing. After collapse
+            // the solver already has the broken surfaces in sliding contact.
+            if (now->packed || of(n).collapsed || now->stress[i].level >= BROKEN) continue;
             if (f.on < 0) { if (!w.put[i].original) now->creep[i] = 0; continue; }
             const float load = f.load / (of(n).grams * G * float(DT));
             now->creep[i] += w.dt * std::min(1.f, load) * std::max(0.f, f.slope - 0.05f);
@@ -885,7 +891,26 @@ static b3ShapeProxy panelProxy(b3ShapeId shape, b3Vec3* points) {
 }
 void Bodies::release(int n) {
     const auto body = b3LoadBodyId(now->id[n]);
-    for (auto shape : List(body)) {
+    const List shapes(body);
+    // A crushed frame may already have sunk past the mounting point
+    // of a newly detached fitting. Resolve its initial overlap on the
+    // upper face of the floor, before finding the faces it broke from.
+    // A rotated hull's bounding box includes empty space at its corners.
+    float low = 0;
+    for (auto shape : shapes) {
+        if (b3Shape_GetAABB(shape).lowerBound.z >= 0) continue;
+        if (b3Shape_GetType(shape) == b3_hullShape) {
+            b3Vec3 points[B3_MAX_SHAPE_CAST_POINTS];
+            const auto proxy = panelProxy(shape, points);
+            for (int i = 0; i < proxy.count; ++i) low = std::min(low, points[i].z);
+        } else low = std::min(low, b3Shape_GetAABB(shape).lowerBound.z + B3_SPECULATIVE_DISTANCE);
+    }
+    if (low < -B3_LINEAR_SLOP) {
+        Pose& pose = now->body[n].is;
+        pose.at.z -= low;
+        b3Body_SetTransform(body, b(pose.at), b(pose.turn));
+    }
+    for (auto shape : shapes) {
         if (b3Shape_GetType(shape) != b3_hullShape) continue;
         b3Vec3 points[B3_MAX_SHAPE_CAST_POINTS];
         const auto proxy = panelProxy(shape, points);
@@ -962,6 +987,17 @@ void Bodies::tick(World& w) {
             was[i].v = m.v;
         }
     }
+    // When a crush has exhausted the supply of dynamic contacts, a
+    // pair may first be solved well inside each other. Limit correction
+    // to one gravity step instead of driving the pile apart at 1 m/s.
+    // Keep the softer limit until there is room for the dropped pairs
+    // again. Otherwise each contact freed can switch the bias back on.
+    const int contacts = b3World_GetCounters(engine->id).contactCount;
+    const bool packed = contacts >= (now->packed ? S88_DYNAMIC_CONTACTS * 3 / 4 : S88_DYNAMIC_CONTACTS);
+    if (packed != now->packed) {
+        now->packed = packed;
+        b3World_SetContactTuning(engine->id, 120, 10, packed ? G * dt : 100.f);
+    }
     b3World_Step(engine->id, dt, 2);
     for (int i = now->overlaps; i-- > 0;) {
         const auto p = now->overlap[i];
@@ -1014,12 +1050,15 @@ void Bodies::meets(const World& w, const Moving* was) {
         // Heavy rolling frames keep their momentum. A light instrument
         // rocking on its metalwork and a grand on a broken support
         // dissipate the last of their swing through those contacts.
-        const bool broken = (m.launched || m.piece) && now->stress[m.slot].level >= BROKEN;
+        const bool broken = m.slot >= 0 && now->stress[m.slot].level >= BROKEN;
+        // A torn-off hand or a key can be a free body without being
+        // a shard. Its bearing on the pile dissipates motion too.
+        const bool loose = (heavy() || now->packed) && broken && !m.launched && !m.piece;
         const bool light = (m.launched || m.piece) && (w.put[m.slot].kind->grams < 20000 ||
             (broken && w.put[m.slot].kind->grams < 50000));
         const bool wreck = m.launched && !w.put[m.slot].original &&
             ((w.put[m.slot].kind->grams >= 300000 && now->off[m.slot]) || light);
-        if ((m.piece && (!w.put[m.slot].original || !m.frail)) || wreck || m.scheduled) {
+        if ((m.piece && (!w.put[m.slot].original || !m.frail)) || wreck || m.scheduled || loose) {
             bool supported = false;
             for (int j = 0; j < many; ++j) for (int k = 0; k < list[j].manifoldCount; ++k) {
                 const auto& f = list[j].manifolds[k];
@@ -1035,6 +1074,8 @@ void Bodies::meets(const World& w, const Moving* was) {
             const bool rocking = light && many && dot(m.v, m.v) < 900;
             if (light) b3Body_SetSleepThreshold(id, rocking ? 12.f : 3.f);
             now->body[i].supported = supported;
+            if ((heavy() || now->packed) && supported) b3Body_SetSleepThreshold(id, rocking ? 12.f : 8.f);
+            if ((m.piece || loose) && supported && !w.silent && w.rings) w.rings->rests(i);
             if (light && wreck && dot(m.v, m.v) >= 3600) supported = false;
             // A loose thin panel has considerably more air resistance per
             // gram than an intact case. Estimate drag from the residual mass.
@@ -1078,6 +1119,16 @@ void Bodies::meets(const World& w, const Moving* was) {
                         bearing = { s.slot, at, load, length(v(f.frictionImpulse)) / push_ };
                 }
                 if (second) continue;
+                // The closing speed from falling through a millimetre is
+                // 14 cm/s. Smaller returns on debris are surface motion,
+                // including the solver's gravity and penetration impulses.
+                const bool debris = loose || m.piece || m.whole || (with && (with->piece || with->whole)) ||
+                    (m.scheduled && (heavy() || now->packed));
+                if (debris && speed < 14) continue;
+                // A loaded contact can carry the entire stack. Only the
+                // momentum of the approaching body is a fresh blow.
+                if (debris && speed < 85 && was[i].supported)
+                    s.push = push_ = std::min(push_, 2 * m.grams * speed);
                 for (int p = 0; p < f.pointCount; ++p) for (int o_ = 0; o_ < p; ++o_) s.wide = std::max(s.wide, length(v(first ? f.points[p].anchorA : f.points[p].anchorB) - v(first ? f.points[o_].anchorA : f.points[o_].anchorB)));
                 const float ball = std::max(m.r, with && with->r > 0 ? with->r : 0.f);
                 s.r = ball > 0 ? m.r > 0 && with && with->r > 0 ? m.r * with->r / (m.r + with->r) : ball : 0.3f; // (an edge is as round as a pencil)
@@ -1981,12 +2032,17 @@ bool World::strikes(const Strike& s, const Moving& m) {
     if (const float how = std::min(1.f, s.push / 20000); how > 0.002f) thing[self]->knocked(*this, how);
     return false;
 }
-void World::sounds(const Strike& s, const Moving& m, bool mine, bool its) const {
+void World::sounds(const Strike& contact, const Moving& m, bool mine, bool its) const {
+    Strike s = contact;
     if (!rings || s.push < 1) return;
+    const Moving& other = bodies->of(s.other);
+    const bool loose = m.piece || other.piece;
+    if (loose && !rings->debris(s, (double(now) * STEP + s.when) / sr)) return;
     if (m.launched) rings->loosen(s, m);
     if (s.other >= 0) rings->loosen(s, bodies->of(s.other));
     // What meets the floor, or hardly moves, is damped by what bears it. Two that meet in the air ring free
-    const bool lies = s.speed < 85 || (s.other < 0 && s.slot < 0);
+    const bool lies = s.speed < 85 || (s.other < 0 && s.slot < 0) ||
+        (loose && (m.supported || other.supported));
     const auto size = [](const Solid& q_) -> Vec {
         if (q_.shape == Solid::BOX || q_.shape == Solid::SHARD) return q_.half * 2;
         const float r = q_.radius * 1.7320508f; // (a round bar bends like a square one of that side)
