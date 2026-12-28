@@ -105,7 +105,8 @@ const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6,
 /** T: S88Tabletop. room: S88TapeRoom.make's */
 function make(room, T, units = () => []) {
   const made = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
-  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null, liftFn = null;
+  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null, liftFn = null, assembleAt = -1;
+  const ASSEMBLE_DUR = 0.5;
   const FLOWN = { kind: 'thrown', one: 0, id: -1 }, Throw = root.S88TableThrow;
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const coming = new Set();
@@ -265,7 +266,10 @@ function make(room, T, units = () => []) {
       const list = []; if (G.optics) G.optics.length = 0; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(); P.list = list; P.spots = spots; P.room = room;
       const lift = state.cloth ? 0.16 : 0;
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
-      for (const t of state.things) {
+      const asmElapsed = assembleAt >= 0 && !still ? (secs - assembleAt) : ASSEMBLE_DUR;
+      if (assembleAt >= 0 && asmElapsed >= ASSEMBLE_DUR) assembleAt = -1;
+      for (let ti = 0; ti < state.things.length; ++ti) {
+        const t = state.things[ti];
         const k = kindOf(t); const g = given(t, step); const z = T.sizeOf(t); if (small(t.x, t.y, Math.max(...z) * 0.6, z[2] / 2)) continue;
         if (!LOOKS[t.kind] && root.S88RoomParts?.load) {
           waits = true;
@@ -278,7 +282,18 @@ function make(room, T, units = () => []) {
         }
         if (t.kind === 'rack') g.units = units(t);
         const up = liftFn ? liftFn(t.slot) : 0;
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift + up); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
+        let asmDrop = 0, asmSc = 1;
+        if (assembleAt >= 0 && !still) {
+          const delay = Math.min(0.18, ti * 0.03);
+          const span = Math.max(0.18, ASSEMBLE_DUR - delay);
+          const u = clamp((asmElapsed - delay) / span, 0, 1);
+          const easeOut = 1 - Math.pow(1 - u, 3);
+          asmDrop = -(1 - easeOut) * Math.min(28, Math.max(12, z[2] * 0.45));
+          asmSc = 0.86 + 0.14 * easeOut;
+        }
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot };
+        P.M = asmSc < 0.999 ? mul(frame(t, X, Z, lift + up + asmDrop), size(asmSc, asmSc, asmSc)) : frame(t, X, Z, lift + up + asmDrop);
+        gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
       if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
@@ -364,6 +379,9 @@ function make(room, T, units = () => []) {
     },
     /** extra vertical lift for a pressed thing whose action ring is open */
     lift(fn) { liftFn = fn; },
+    /** rise all things out of the dark in 0.5 s when a new room is chosen (at once with reduced motion) */
+    assemble(reduced = false) { assembleAt = (reduced || still) ? -1 : secs; },
+    assembling: () => assembleAt >= 0 && !still && (secs - assembleAt) < ASSEMBLE_DUR,
     /** draw any thing's real 3D look at an arbitrary matrix and scale (Add shelves & floor placement ghost) */
     miniature(kind, rootMatrix, sc, outList) {
       const k = T.kind(kind); if (!k) return;

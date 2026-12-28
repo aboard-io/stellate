@@ -1,6 +1,6 @@
-// 3D physical studio slide control: milled recessed channel, sculpted
-// brushed-aluminium fader cap with cobalt blue drag stripe, engraved
-// label and live value on the plate.
+// 3D vintage broadcast studio slide control: milled recessed channel,
+// sculpted ivory fader cap with cobalt blue index groove and upper-left
+// moving drop shadow, plus graduated scale markings in black screen-printing.
 // Defines window.S88HudSlide.
 (function (root) {
 'use strict';
@@ -9,12 +9,13 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 const BLUE_DRAG = [0.10, 0.33, 0.76];
 const ORANGE_SOUND = [0.96, 0.46, 0.12];
-const CAP_BODY = [0.22, 0.24, 0.28];
-const CAP_TOP = [0.76, 0.78, 0.80];
-const CAP_ACTIVE = [0.88, 0.90, 0.92];
-const SLOT_DARK = [0.025, 0.028, 0.034];
-const SLOT_LIP = [0.86, 0.84, 0.78];
+const CAP_SKIRT = [0.14, 0.14, 0.16];
+const CAP_IVORY = [0.93, 0.89, 0.80];
+const CAP_ACTIVE = [0.98, 0.95, 0.88];
+const SLOT_DARK = [0.022, 0.024, 0.028];
+const SLOT_LIP = [0.89, 0.85, 0.77];
 const TICK_BRASS = [0.68, 0.50, 0.22];
+const SHADOW_COL = [0.04, 0.04, 0.045];
 
 /** Normalised position (0..1) of a slide's cap from its min..max value. */
 function ratio(value, min = 0, max = 100) {
@@ -34,50 +35,55 @@ function hit(rect, u, v) {
   return u >= rect.x && u <= rect.x + rect.w && v >= rect.y && v <= rect.y + rect.h;
 }
 
-/** Emit 3D milled slot, travel bar, and sculpted studio fader cap sized in logical pixels * scale. */
+/** Emit 3D milled slot, travel bar, ivory fader cap, and moving cast shadow. */
 function emit3d(emit, rect, plateW, plateH, scale, opts) {
   const f = ratio(opts.value, opts.min ?? 0, opts.max ?? 100);
   const padPx = Math.min(rect.w * 0.08, 14);
   const cx = (rect.x + rect.w * 0.5 - plateW * 0.5) * scale;
   const cy = (plateH * 0.5 - (rect.y + rect.h * 0.68)) * scale;
   const trackW = Math.max(24, rect.w - padPx * 2) * scale;
-  const slotH = 8 * scale;
+  const slotH = 7.5 * scale;
   const capW = Math.max(22, Math.min(30, rect.w * 0.14)) * scale;
   const capH = Math.max(18, Math.min(22, rect.h * 0.42)) * scale;
-  const capD = (opts.active ? 14 : 11) * scale;
+  const capD = (opts.active ? 15 : 12) * scale;
   const capX = cx + (f - 0.5) * (trackW - capW);
 
-  // Subtle bright bottom bevel lip + deeply milled dark fader channel
-  emit('box', 'aluminium', SLOT_LIP, { x: cx, y: cy - slotH * 0.56, z: 0.03, size: [trackW + 2 * scale, 2 * scale, 0.05] }, 0);
+  // Bright milled bottom lip + dark channel recess
+  emit('box', 'aluminium', SLOT_LIP, { x: cx, y: cy - slotH * 0.56, z: 0.03, size: [trackW + 2 * scale, 2 * scale, 0.04] }, 0);
   emit('box', 'dark', SLOT_DARK, { x: cx, y: cy, z: 0.06, size: [trackW, slotH, 0.12] }, 0);
 
-  // Cobalt-blue travel fill inside the slot (orange when sounding)
+  // Subtle cobalt-blue travel bar inside the slot (orange when sounding)
   const fillW = Math.max(2 * scale, f * (trackW - capW) + capW * 0.5);
   const fillX = cx - trackW * 0.5 + fillW * 0.5;
   emit('box', opts.sound ? 'lamp' : 'enamel', opts.sound ? ORANGE_SOUND : BLUE_DRAG, {
-    x: fillX, y: cy, z: 0.10, size: [fillW, slotH * 0.58, 0.08],
+    x: fillX, y: cy, z: 0.10, size: [fillW, slotH * 0.54, 0.07],
   }, opts.sound ? 0.55 : 0.10);
 
-  // Brass detent marker at default resting value
+  // Brass zero/rest detent pip beneath the slot
   if (opts.def != null) {
     const df = ratio(opts.def, opts.min ?? 0, opts.max ?? 100);
     const dx = cx + (df - 0.5) * (trackW - capW);
-    emit('box', 'brass', TICK_BRASS, { x: dx, y: cy - slotH * 1.15, z: 0.06, size: [2.2 * scale, 5 * scale, 0.08] }, 0);
+    emit('box', 'brass', TICK_BRASS, { x: dx, y: cy - slotH * 1.15, z: 0.06, size: [2.2 * scale, 4.5 * scale, 0.08] }, 0);
   }
 
-  // Sculpted two-piece studio fader cap (dark machined skirt + brushed aluminium top + cobalt grip bar)
-  emit('box', 'dark', CAP_BODY, {
-    x: capX, y: cy, z: 0.10 + capD * 0.35, size: [capW, capH, capD * 0.70],
+  // Moving shadow cast down-right from upper-left studio key light
+  emit('box', 'dark', SHADOW_COL, {
+    x: capX + 3.2 * scale, y: cy - 3.6 * scale, z: 0.045, size: [capW * 1.04, capH * 1.02, 0.04],
   }, 0);
-  emit('box', 'aluminium', opts.hover || opts.active ? CAP_ACTIVE : CAP_TOP, {
-    x: capX, y: cy, z: 0.10 + capD * 0.78, size: [capW * 0.88, capH * 0.86, capD * 0.36],
+
+  // Sculpted ivory fader cap on dark Bakelite skirt with cobalt-blue centre line
+  emit('box', 'dark', CAP_SKIRT, {
+    x: capX, y: cy, z: 0.10 + capD * 0.30, size: [capW, capH, capD * 0.60],
+  }, 0);
+  emit('box', 'ivorySubstitute', opts.hover || opts.active ? CAP_ACTIVE : CAP_IVORY, {
+    x: capX, y: cy, z: 0.10 + capD * 0.72, size: [capW * 0.90, capH * 0.88, capD * 0.44],
   }, 0);
   emit('box', 'enamel', BLUE_DRAG, {
-    x: capX, y: cy, z: 0.12 + capD, size: [Math.max(4 * scale, capW * 0.24), capH * 0.88, 2.5 * scale],
+    x: capX, y: cy, z: 0.12 + capD, size: [Math.max(3.6 * scale, capW * 0.20), capH * 0.90, 2.4 * scale],
   }, opts.active ? 0.32 : 0.10);
 }
 
-/** Paint engraved label, live value, and subtle scale ticks in 1:1 logical pixels. */
+/** Paint screen-printed label, live value, and graduated scale in 1:1 logical pixels. */
 function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
   const x = rect.x;
@@ -85,7 +91,7 @@ function paintLabel(ctx, rect, pal, opts) {
   const w = rect.w;
   const h = rect.h;
   const pad = 8;
-  const rowY = y + h * 0.27;
+  const rowY = y + h * 0.25;
   const darkSurface = Boolean(opts.dark);
   const ink = darkSurface ? pal.ink : pal.plateInk;
   const muted = darkSurface ? pal.muted : pal.plateMuted;
@@ -102,17 +108,18 @@ function paintLabel(ctx, rect, pal, opts) {
   ctx.textAlign = 'right';
   L.fitText(ctx, opts.shown || '', x + w - pad, rowY, w * 0.40 - pad);
 
-  // Fine engraved scale ticks flanking the fader channel
+  // Real graduated broadcast scale: 11 precision ticks (major at 0/25/50/75/100%)
   const slotY = y + h * 0.68;
   const left = x + Math.min(w * 0.08, 14);
   const right = x + w - Math.min(w * 0.08, 14);
-  ctx.strokeStyle = darkSurface ? 'rgba(246,242,232,0.28)' : 'rgba(20,22,26,0.26)';
+  ctx.strokeStyle = darkSurface ? 'rgba(246,242,232,0.34)' : 'rgba(20,21,24,0.38)';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let i = 0; i <= 4; ++i) {
-    const tx = left + (right - left) * (i / 4);
-    ctx.moveTo(tx, slotY - 8);
-    ctx.lineTo(tx, slotY - 5);
+  for (let i = 0; i <= 10; ++i) {
+    const tx = left + (right - left) * (i / 10);
+    const major = i % 2 === 0;
+    ctx.moveTo(tx, slotY - (major ? 10 : 7.5));
+    ctx.lineTo(tx, slotY - 4.5);
   }
   ctx.stroke();
 }

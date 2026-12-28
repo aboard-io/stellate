@@ -1,20 +1,23 @@
-// 3D radial action ring around a pressed thing: 3 to 6 physical brass-rimmed
-// bakelite tokens built dynamically from the command graph and thing capabilities.
+// 3D mechanical action ring around a selected thing: six small enamelled
+// studio tool heads (wrench, hand, turn arrow, tuning fork, spanner, and
+// red-enamel scissors reserved strictly for removal). Dragging toward a tool
+// raises it, tilts it into the light, and shows one short verb beside it.
 // Defines window.S88HudRing.
 (function (root) {
 'use strict';
 
 const MIN_TARGET = 44;
-const TOKEN_W = 92;
-const TOKEN_H = 44;
-const BRASS = [0.88, 0.65, 0.28];
-const BAKELITE = [0.09, 0.10, 0.12];
-const BLUE = [0.12, 0.36, 0.80];
-const ORANGE = [1.0, 0.52, 0.14];
-const RED_DARK = [0.58, 0.14, 0.10];
+const HEAD_SIZE = 54;
+const BRASS_RIM = [0.80, 0.62, 0.30];
+const ENAMEL_IVORY = [0.91, 0.87, 0.79];
+const ENAMEL_ACTIVE = [0.97, 0.94, 0.88];
+const ENAMEL_RED = [0.58, 0.10, 0.09];
+const ENAMEL_RED_ACTIVE = [0.72, 0.13, 0.11];
+const SHADOW_COL = [0.015, 0.016, 0.020];
 
 /**
  * Build the 3 to 6 ring actions for a thing from the command graph & thing.spl.
+ * Red enamel is reserved strictly for removal (`take`).
  */
 function actionsFor(thing, T, C, A) {
   if (!thing || !T) return [];
@@ -25,7 +28,7 @@ function actionsFor(thing, T, C, A) {
 
   if (k.dials.length && can('room.adjust', { slot: thing.slot })) {
     out.push({
-      id: 'adjust', label: 'Adjust', accent: 'blue',
+      id: 'adjust', label: 'Adjust', icon: 'wrench', accent: 'blue',
       command: 'room.adjust', args: { slot: thing.slot, open: true },
     });
   }
@@ -33,14 +36,14 @@ function actionsFor(thing, T, C, A) {
   const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
   if ((isKeys || k.near) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
-      id: 'play', label: isKeys ? 'Play' : 'Near', accent: 'orange',
+      id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',
       command: 'room.look', args: { slot: thing.slot, at: isKeys ? 'keys' : 'near' },
     });
   }
 
   if (thing.kind !== 'tape' && can('room.turn', { slot: thing.slot, value: (thing.turn + 45) % 360 })) {
     out.push({
-      id: 'turn', label: 'Turn', accent: 'brass',
+      id: 'turn', label: 'Turn', icon: 'turn', accent: 'brass',
       command: 'room.turn', args: { slot: thing.slot, value: (thing.turn + 45) % 360 },
     });
   }
@@ -48,39 +51,39 @@ function actionsFor(thing, T, C, A) {
   const standing = A?.standBy ? A.standBy(thing.slot) : [];
   if (standing.length && can('track.solo', { t: standing[0] })) {
     out.push({
-      id: 'solo', label: 'Hear alone', accent: 'orange',
+      id: 'solo', label: 'Hear alone', icon: 'fork', accent: 'orange',
       command: 'track.solo', args: { t: standing[0] },
     });
   } else if (T.playable?.(thing.kind) && can('room.choose', { slot: thing.slot })) {
     out.push({
-      id: 'solo', label: 'Hear', accent: 'orange',
+      id: 'solo', label: 'Hear', icon: 'fork', accent: 'orange',
       command: 'room.choose', args: { slot: thing.slot },
     });
   }
 
   if (k.wears && can('room.mend', { slot: thing.slot })) {
     out.push({
-      id: 'mend', label: 'Mend', accent: 'brass',
+      id: 'mend', label: 'Mend', icon: 'mend', accent: 'brass',
       command: 'room.mend', args: { slot: thing.slot },
     });
   }
 
   if (!T.plain?.(thing.kind) && can('room.take', { slot: thing.slot })) {
     out.push({
-      id: 'take', label: 'Take away', accent: 'red',
+      id: 'take', label: 'Take away', icon: 'scissors', accent: 'red',
       command: 'room.take', args: { slot: thing.slot },
     });
   }
 
   if (out.length < 3 && !out.some(a => a.id === 'play') && can('room.look', { slot: thing.slot, at: 'near' })) {
     out.push({
-      id: 'look', label: 'Look', accent: 'blue',
+      id: 'look', label: 'Look', icon: 'hand', accent: 'blue',
       command: 'room.look', args: { slot: thing.slot, at: 'near' },
     });
   }
   if (out.length < 3 && can('room.look', { at: 'all' })) {
     out.push({
-      id: 'whole', label: 'Whole', accent: 'brass',
+      id: 'whole', label: 'Whole', icon: 'turn', accent: 'brass',
       command: 'room.look', args: { at: 'all' },
     });
   }
@@ -89,31 +92,35 @@ function actionsFor(thing, T, C, A) {
 }
 
 /**
- * Lay out ring tokens on screen about `(cx, cy)` without overlapping one another
- * or escaping viewport safe margins. Guarantees every target >= 44 x 44 px.
+ * Lay out six compact enamelled tool heads fanning cleanly around `(cx, cy)`.
+ * Every target is guaranteed >= 44 x 44 px with zero overlaps and safe margins.
  */
 function layout(actions, cx, cy, viewport, open = 1) {
   const n = actions.length;
   if (!n) return [];
   const vw = Math.max(320, viewport?.w || 1440);
   const vh = Math.max(320, viewport?.h || 900);
-  const padX = 14;
+  const padX = 18;
   const padTop = 64;
-  const padBot = 24;
-  const w = Math.max(MIN_TARGET, Math.min(TOKEN_W, Math.floor((vw - padX * 2) / Math.min(n, 4))));
-  const h = Math.max(MIN_TARGET, TOKEN_H);
-  const rx = Math.max(w * 0.92, Math.min(142, vw * 0.24)) * open;
-  const ry = Math.max(h * 1.15, Math.min(106, vh * 0.18)) * open;
+  const padBot = vh < 600 ? 64 : 84;
+  const size = Math.max(MIN_TARGET, HEAD_SIZE);
+  const rx = Math.max(size * 1.48, Math.min(132, vw * 0.25)) * open;
+  const ry = Math.max(size * 1.32, Math.min(104, vh * 0.18)) * open;
 
-  const anchorX = Math.max(padX + rx + w * 0.5, Math.min(vw - padX - rx - w * 0.5, cx));
-  const anchorY = Math.max(padTop + ry + h * 0.5, Math.min(vh - padBot - ry - h * 0.5, cy));
+  const anchorX = Math.max(padX + rx + size * 0.5, Math.min(vw - padX - rx - size * 0.5, cx));
+  const anchorY = Math.max(padTop + ry + size * 0.5, Math.min(vh - padBot - ry - size * 0.5, cy));
 
   const out = [];
   for (let i = 0; i < n; ++i) {
     const a = -Math.PI * 0.5 + (i / n) * Math.PI * 2;
-    const x = Math.round(anchorX + Math.cos(a) * rx - w * 0.5);
-    const y = Math.round(anchorY + Math.sin(a) * ry - h * 0.5);
-    out.push({ ...actions[i], index: i, x, y, w, h, cx: x + w * 0.5, cy: y + h * 0.5, angle: a });
+    const x = Math.round(anchorX + Math.cos(a) * rx - size * 0.5);
+    const y = Math.round(anchorY + Math.sin(a) * ry - size * 0.5);
+    out.push({
+      ...actions[i],
+      index: i, x, y, w: size, h: size,
+      cx: x + size * 0.5, cy: y + size * 0.5,
+      anchorX, anchorY, angle: a,
+    });
   }
   for (let pass = 0; pass < 4; ++pass) {
     for (let i = 0; i < out.length; ++i) {
@@ -122,7 +129,7 @@ function layout(actions, cx, cy, viewport, open = 1) {
         const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
         const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
         if (ox > 0 && oy > 0) {
-          const push = Math.ceil(oy * 0.5) + 2;
+          const push = Math.ceil(oy * 0.5) + 3;
           if (a.cy <= b.cy) { a.y -= push; b.y += push; }
           else { a.y += push; b.y -= push; }
           a.y = Math.max(padTop, Math.min(vh - padBot - a.h, a.y));
@@ -136,7 +143,7 @@ function layout(actions, cx, cy, viewport, open = 1) {
   return out;
 }
 
-/** Hit-test screen point `(px, py)` against laid-out ring tokens. */
+/** Direct hit-test on a tool head. */
 function hit(tokens, px, py) {
   for (const t of tokens) {
     if (px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h) return t;
@@ -144,31 +151,183 @@ function hit(tokens, px, py) {
   return null;
 }
 
-/** Emit lit 3D brass-rimmed bakelite tokens for the ring. */
+/**
+ * Mechanical ritual drag selector: when dragging from the ring centre toward
+ * the tool fan (`dist >= 24 px`), seat the tool closest in direction/position.
+ */
+function pickByDrag(tokens, originX, originY, px, py) {
+  if (!tokens.length) return null;
+  const direct = hit(tokens, px, py);
+  if (direct) return direct;
+  const dx = px - originX, dy = py - originY;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 24) return null;
+  const ang = Math.atan2(dy, dx);
+  let best = null, bestErr = 0.62;
+  for (const t of tokens) {
+    let diff = Math.abs(Math.atan2(Math.sin(t.angle - ang), Math.cos(t.angle - ang)));
+    if (diff < bestErr) { bestErr = diff; best = t; }
+  }
+  return best;
+}
+
+/** Draw a crisp enamel studio tool head icon in 1:1 logical pixels. */
+function drawToolIcon(ctx, icon, w, h, ink) {
+  const cx = w * 0.5, cy = h * 0.5, r = Math.min(w, h) * 0.28;
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = ink;
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  if (icon === 'wrench') {
+    // Open-jaw studio spanner
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.72, cy + r * 0.72);
+    ctx.lineTo(cx + r * 0.25, cy - r * 0.25);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + r * 0.45, cy - r * 0.45, r * 0.46, 0.35, Math.PI * 1.65);
+    ctx.stroke();
+  } else if (icon === 'hand') {
+    // Stylized playing hand / finger keys icon
+    for (let i = -1; i <= 1; ++i) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * r * 0.42, cy - r * 0.78 + Math.abs(i) * 2.5);
+      ctx.lineTo(cx + i * r * 0.42, cy + r * 0.15);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.62, cy + r * 0.12);
+    ctx.lineTo(cx - r * 0.62, cy + r * 0.68);
+    ctx.lineTo(cx + r * 0.62, cy + r * 0.68);
+    ctx.lineTo(cx + r * 0.62, cy + r * 0.12);
+    ctx.stroke();
+  } else if (icon === 'turn') {
+    // Circular turn arrow
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.72, -Math.PI * 0.75, Math.PI * 0.75);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.24, cy + r * 0.72);
+    ctx.lineTo(cx - r * 0.72, cy + r * 0.56);
+    ctx.lineTo(cx - r * 0.54, cy + r * 0.12);
+    ctx.stroke();
+  } else if (icon === 'fork') {
+    // Acoustic tuning fork
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.42, cy - r * 0.85);
+    ctx.lineTo(cx - r * 0.42, cy - r * 0.05);
+    ctx.arc(cx, cy - r * 0.05, r * 0.42, Math.PI, 0, true);
+    ctx.lineTo(cx + r * 0.42, cy - r * 0.85);
+    ctx.moveTo(cx, cy + r * 0.37);
+    ctx.lineTo(cx, cy + r * 0.88);
+    ctx.stroke();
+  } else if (icon === 'mend') {
+    // Crossed fine needle / screwdriver
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.68, cy + r * 0.68);
+    ctx.lineTo(cx + r * 0.68, cy - r * 0.68);
+    ctx.moveTo(cx - r * 0.35, cy - r * 0.68);
+    ctx.lineTo(cx + r * 0.68, cy + r * 0.35);
+    ctx.stroke();
+  } else {
+    // Scissors (removal)
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.46, cy + r * 0.52, r * 0.28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + r * 0.46, cy + r * 0.52, r * 0.28, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.26, cy + r * 0.28);
+    ctx.lineTo(cx + r * 0.52, cy - r * 0.76);
+    ctx.moveTo(cx + r * 0.26, cy + r * 0.28);
+    ctx.lineTo(cx - r * 0.52, cy - r * 0.76);
+    ctx.stroke();
+  }
+}
+
+/** Emit 3D enamelled brass-rimmed studio tool heads + single active verb tag. */
 function emit3d(emit, tokens, projectToCamera, labels, uiState = {}) {
+  const L = root.S88HudLabel;
+  const activeId = uiState.dragId || uiState.hoverId || uiState.focusId || '';
+
   for (const t of tokens) {
     const p = projectToCamera(t.cx, t.cy);
     if (!p) continue;
-    const hover = uiState.hoverId === t.id || uiState.focusId === t.id;
-    const accent = t.accent === 'blue' ? BLUE : t.accent === 'orange' ? ORANGE : t.accent === 'red' ? RED_DARK : BRASS;
+    const isRed = t.accent === 'red';
+    const active = activeId === t.id;
+    const lift = uiState.spring ? uiState.spring('ring:lift:' + t.id, active ? 1 : 0) : (active ? 1 : 0);
     const sw = t.w * p.scale;
     const sh = t.h * p.scale;
-    const zLift = hover ? 0.42 : 0;
+    const zLift = lift * 0.85;
+    const tiltX = active ? Math.cos(t.angle) * -0.18 : 0;
+    const tiltY = active ? Math.sin(t.angle) * 0.16 : 0;
 
-    emit('box', 'brass', BRASS, { x: p.x, y: p.y, z: p.z + zLift - 0.16, size: [sw + 5 * p.scale, sh + 5 * p.scale, 0.26] }, 0);
-    emit('box', 'dark', BAKELITE, { x: p.x, y: p.y, z: p.z + zLift, size: [sw, sh, 0.36] }, 0);
-    emit('box', t.accent === 'orange' ? 'lamp' : 'enamel', accent, {
-      x: p.x, y: p.y - sh * 0.40, z: p.z + zLift + 0.20, size: [sw * 0.66, 3 * p.scale, 0.08],
-    }, t.accent === 'orange' ? 0.85 : (hover ? 0.35 : 0.12));
+    // Subtle moving drop shadow behind the tool head
+    emit('disc', 'dark', SHADOW_COL, {
+      x: p.x + 0.14 + lift * 0.16, y: p.y - 0.18 - lift * 0.20, z: p.z - 0.34,
+      roll: Math.PI * 0.5, size: [sw * 0.54, 0.08, sh * 0.54],
+    }, 0);
 
-    const pic = labels?.badge?.('ring:' + t.id + ':' + t.label, t.label, '', t.w, t.h, {
-      accent: t.accent, highContrast: uiState.highContrast,
-    });
-    if (pic?.tex) {
-      emit('quad', 'printAlpha', [1, 1, 1], { x: p.x, y: p.y, z: p.z + zLift + 0.22, size: [sw, sh, 1] }, 1.0, pic.tex);
+    // Turned satin-brass bezel + enamelled tool medallion (red enamel ONLY for Take away)
+    emit('disc', 'brass', BRASS_RIM, {
+      x: p.x, y: p.y, z: p.z + zLift - 0.08,
+      roll: Math.PI * 0.5 + tiltY, turn: tiltX,
+      size: [sw * 0.54, 0.24, sh * 0.54],
+    }, 0);
+    const faceCol = isRed
+      ? (active ? ENAMEL_RED_ACTIVE : ENAMEL_RED)
+      : (active ? ENAMEL_ACTIVE : ENAMEL_IVORY);
+    emit('disc', 'enamel', faceCol, {
+      x: p.x, y: p.y, z: p.z + zLift + 0.06,
+      roll: Math.PI * 0.5 + tiltY, turn: tiltX,
+      size: [sw * 0.46, 0.22, sh * 0.46],
+    }, active ? 0.14 : 0);
+
+    // Crisp engraved icon on the enamel face
+    const iconPic = labels?.draw?.('ring-icon:' + t.id, t.icon + (isRed ? ':r' : ':i') + (active ? ':1' : ':0'), t.w, t.h, (ctx, w, h, pal) => {
+      const ink = isRed ? pal.ink : pal.plateInk;
+      drawToolIcon(ctx, t.icon || 'wrench', w, h, ink);
+    }, uiState.highContrast);
+    if (iconPic?.tex) {
+      emit('quad', 'printAlpha', [1, 1, 1], {
+        x: p.x, y: p.y, z: p.z + zLift + 0.16, turn: tiltX, roll: tiltY, size: [sw * 0.86, sh * 0.86, 1],
+      }, 1.0, iconPic.tex);
+    }
+
+    // One short verb appears cleanly beside the active tool under the finger/focus
+    if (active && labels?.draw) {
+      const verbW = Math.max(72, Math.min(116, (L?.measure ? L.measure(t.label, 12, 700).width : t.label.length * 7) + 22));
+      const verbH = 26;
+      const side = Math.cos(t.angle) >= -0.2 ? 1 : -1;
+      const vxPx = t.cx + side * (t.w * 0.5 + verbW * 0.5 + 8);
+      const vp = projectToCamera(vxPx, t.cy);
+      if (vp) {
+        const vw = verbW * vp.scale;
+        const vh = verbH * vp.scale;
+        const vPic = labels.draw('ring-verb:' + t.id, t.label + (isRed ? ':r' : ':n'), verbW, verbH, (ctx, w, h, pal) => {
+          ctx.fillStyle = isRed ? '#741614' : '#ece5d6';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = isRed ? '#d4b472' : 'rgba(20,22,26,0.38)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(0.6, 0.6, w - 1.2, h - 1.2);
+          ctx.fillStyle = isRed ? pal.ink : pal.plateInk;
+          ctx.font = `700 12px ${L.FONT_FAMILY}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          L.fitText(ctx, t.label, w * 0.5, h * 0.52, w - 10);
+        }, uiState.highContrast);
+        if (vPic?.tex) {
+          emit('quad', 'printAlpha', [1, 1, 1], {
+            x: vp.x, y: vp.y, z: vp.z + zLift + 0.24, size: [vw, vh, 1],
+          }, 1.0, vPic.tex);
+        }
+      }
     }
   }
 }
 
-root.S88HudRing = { MIN_TARGET, actionsFor, layout, hit, emit3d };
+root.S88HudRing = { MIN_TARGET, HEAD_SIZE, actionsFor, layout, hit, pickByDrag, emit3d };
 })(typeof window !== 'undefined' ? window : globalThis);

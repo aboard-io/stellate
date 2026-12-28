@@ -1,16 +1,23 @@
-// 3D choice keys: recessed studio push-keys that depress on damped springs.
-// Key widths grow from the actual longest label (or wrap cleanly into rows)
-// so words like "Half open" are never truncated and never pass the plate edge.
+// 3D choice keys & 4-position mechanical selector lever (e.g. Piano Lid).
+// - Standard choices: recessed warm-ivory enamel / pressed-Bakelite push-keys
+//   that grow or wrap cleanly so words are never truncated.
+// - Lever choices (`lever: true`, e.g. LID): slotted 4-stop broadcast lever
+//   with notched brass detents and an ivory/Bakelite handle that can be clicked
+//   OR dragged continuously while the actual 3D instrument part follows it.
 // Defines window.S88HudChoice.
 (function (root) {
 'use strict';
 
-const KEY_UP = [0.93, 0.90, 0.83];      // warm lit studio ivory enamel
-const KEY_DOWN = [0.16, 0.18, 0.22];    // pressed dark bakelite
-const KEY_HOVER = [0.98, 0.95, 0.90];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+const KEY_UP = [0.93, 0.89, 0.80];      // warm lit studio ivory enamel
+const KEY_DOWN = [0.13, 0.14, 0.17];    // pressed dark Bakelite
+const KEY_HOVER = [0.98, 0.95, 0.88];
 const BLUE_MARK = [0.10, 0.34, 0.78];
 const ORANGE_ON = [1.0, 0.52, 0.14];
-const WELL_DARK = [0.04, 0.045, 0.052];
+const WELL_DARK = [0.035, 0.038, 0.044];
+const BRASS = [0.84, 0.64, 0.30];
+const SHADOW_COL = [0.04, 0.04, 0.045];
 
 const MIN_KEY_W = 44;
 const MIN_KEY_H = 44;
@@ -36,6 +43,19 @@ function keyRects(rect, marks) {
   const headH = rect.labelH ?? 18;
   const innerY = rect.y + headH;
   const innerH = Math.max(MIN_KEY_H, rect.h - headH);
+  // Mechanical lever arranges its 2..4 detents in one horizontal row of stops.
+  if (rect.lever && n <= 4) {
+    const rw = (rect.w - (n - 1) * GAP) / n;
+    return marks.map((m, i) => ({
+      index: i,
+      value: m[0],
+      label: m[1],
+      x: rect.x + i * (rw + GAP),
+      y: innerY,
+      w: rw,
+      h: innerH,
+    }));
+  }
   const reqW = Math.min(rect.w, minWidthFor(marks));
   const maxPerRow = Math.max(1, Math.floor((rect.w + GAP) / (reqW + GAP)));
   const cols = Math.min(n, maxPerRow);
@@ -60,11 +80,12 @@ function keyRects(rect, marks) {
   return out;
 }
 
-/** Height required in pixels for `marksOrCount` choice keys at width `w`. */
-function heightFor(marksOrCount, w, labelH = 18) {
+/** Height required in pixels for `marksOrCount` choice keys or lever at width `w`. */
+function heightFor(marksOrCount, w, labelH = 18, lever = false) {
   const isArr = Array.isArray(marksOrCount);
   const n = isArr ? marksOrCount.length : Number(marksOrCount) || 0;
   if (!n) return labelH + MIN_KEY_H;
+  if (lever && n <= 4) return labelH + 54;
   const reqW = isArr ? Math.min(w, minWidthFor(marksOrCount)) : MIN_KEY_W;
   const maxPerRow = Math.max(1, Math.floor((w + GAP) / (reqW + GAP)));
   const cols = Math.min(n, maxPerRow);
@@ -72,12 +93,23 @@ function heightFor(marksOrCount, w, labelH = 18) {
   return labelH + rows * MIN_KEY_H + (rows - 1) * GAP;
 }
 
-/** Find the index of the key under local point (u, v), or -1. */
+/** Find the index of the key/stop under local point (u, v), or -1. */
 function hit(rect, marks, u, v) {
   for (const k of keyRects(rect, marks)) {
     if (u >= k.x && u <= k.x + k.w && v >= k.y && v <= k.y + k.h) return k.index;
   }
   return -1;
+}
+
+/** Continuous value (0..100) while dragging a 4-position mechanical lever. */
+function leverValueFrom(rect, marks, u) {
+  if (!marks || marks.length < 2) return 0;
+  const keys = keyRects(rect, marks);
+  const left = keys[0].x + keys[0].w * 0.5;
+  const right = keys[keys.length - 1].x + keys[keys.length - 1].w * 0.5;
+  const f = clamp((u - left) / Math.max(1, right - left), 0, 1);
+  const lo = marks[0][0], hi = marks[marks.length - 1][0];
+  return Math.round((lo + f * (hi - lo)) * 10) / 10;
 }
 
 /** Return the numeric value for mark at `index`. */
@@ -100,11 +132,62 @@ function activeIndex(marks, value) {
 /** Z height of the front face of an unpressed key, so caption overlay sits cleanly in front. */
 const KEY_FRONT_Z = 0.44;
 
-/** Emit 3D recessed well and sculpted enamel push-keys. */
+/** Emit 3D recessed well & push-keys, OR a 4-position slotted broadcast lever. */
 function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   const keys = keyRects(rect, marks);
   const cur = activeIndex(marks, opts.value);
   const headH = rect.labelH ?? 18;
+
+  if (rect.lever && marks.length >= 2) {
+    const leftPx = keys[0].x + keys[0].w * 0.5;
+    const rightPx = keys[keys.length - 1].x + keys[keys.length - 1].w * 0.5;
+    const lo = marks[0][0], hi = marks[marks.length - 1][0];
+    const frac = clamp((opts.value - lo) / Math.max(1e-6, hi - lo), 0, 1);
+    const trackCx = ((leftPx + rightPx) * 0.5 - plateW * 0.5) * scale;
+    const trackCy = (plateH * 0.5 - (rect.y + headH + 17)) * scale;
+    const trackW = Math.max(24, rightPx - leftPx + 16) * scale;
+    const slotH = 9 * scale;
+
+    // Brass-framed gated lever track
+    emit('box', 'brass', BRASS, { x: trackCx, y: trackCy, z: 0.04, size: [trackW + 5 * scale, slotH + 5 * scale, 0.08] }, 0);
+    emit('box', 'dark', WELL_DARK, { x: trackCx, y: trackCy, z: 0.08, size: [trackW, slotH, 0.14] }, 0);
+
+    // Engraved brass detent notches at each stop
+    for (const k of keys) {
+      const kx = (k.x + k.w * 0.5 - plateW * 0.5) * scale;
+      const on = k.index === cur;
+      emit('box', on ? 'lamp' : 'brass', on ? ORANGE_ON : BRASS, {
+        x: kx, y: trackCy - slotH * 0.95, z: 0.08, size: [3 * scale, 6 * scale, 0.08],
+      }, on ? 0.75 : 0);
+    }
+
+    // Mechanical lever handle (continuous position along gate + moving shadow!)
+    const hx = (leftPx + frac * (rightPx - leftPx) - plateW * 0.5) * scale;
+    const tilt = (frac - 0.5) * 0.36;
+    const handleD = (opts.active ? 20 : 17) * scale;
+    emit('box', 'dark', SHADOW_COL, {
+      x: hx + 4 * scale, y: trackCy - 4 * scale, z: 0.06, size: [18 * scale, 22 * scale, 0.05],
+    }, 0);
+    // Steel shaft emerging from slot
+    emit('box', 'aluminium', [0.76, 0.78, 0.80], {
+      x: hx, y: trackCy, z: 0.10 + handleD * 0.32, tip: -tilt, size: [6.5 * scale, 7.5 * scale, handleD * 0.64],
+    }, 0);
+    // Fluted Bakelite + ivory lever grip with cobalt blue drag stripe
+    emit('box', 'dark', KEY_DOWN, {
+      x: hx + Math.sin(tilt) * 5 * scale, y: trackCy, z: 0.12 + handleD * 0.76, tip: -tilt,
+      size: [18 * scale, 24 * scale, 8 * scale],
+    }, 0);
+    emit('box', 'ivorySubstitute', opts.active ? KEY_HOVER : KEY_UP, {
+      x: hx + Math.sin(tilt) * 7 * scale, y: trackCy, z: 0.14 + handleD, tip: -tilt,
+      size: [14 * scale, 22 * scale, 5 * scale],
+    }, 0);
+    emit('box', 'enamel', BLUE_MARK, {
+      x: hx + Math.sin(tilt) * 8 * scale, y: trackCy, z: 0.16 + handleD + 2.6 * scale, tip: -tilt,
+      size: [4 * scale, 20 * scale, 2 * scale],
+    }, opts.active ? 0.35 : 0.12);
+    return;
+  }
+
   const wx = (rect.x + rect.w * 0.5 - plateW * 0.5) * scale;
   const wy = (plateH * 0.5 - (rect.y + headH + (rect.h - headH) * 0.5)) * scale;
   emit('box', 'dark', WELL_DARK, {
@@ -121,7 +204,12 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
     const kh = Math.max(0.2, (k.h - 3) * scale);
     const hover = opts.hoverIndex === k.index;
     const col = on ? KEY_DOWN : (hover ? KEY_HOVER : KEY_UP);
-    emit('box', on ? 'dark' : 'enamel', col, {
+    if (!on) {
+      emit('box', 'dark', SHADOW_COL, {
+        x: kx + 1.8 * scale, y: ky - 2.0 * scale, z: 0.06, size: [kw, kh, 0.04],
+      }, 0);
+    }
+    emit('box', on ? 'dark' : 'ivorySubstitute', col, {
       x: kx, y: ky, z: 0.08 + depth * 0.5, size: [kw, kh, depth],
     }, 0);
     if (on) {
@@ -136,7 +224,7 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   }
 }
 
-/** Paint the control heading on the base plate face in 1:1 logical pixels. */
+/** Paint the control heading (and lever stop labels) on the aluminium plate face. */
 function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
   const headH = rect.labelH ?? 18;
@@ -146,10 +234,23 @@ function paintLabel(ctx, rect, pal, opts) {
   ctx.font = `600 12px ${L.FONT_FAMILY}`;
   ctx.fillStyle = opts.focused ? (darkSurface ? pal.blue : pal.plateBlue) : (darkSurface ? pal.muted : pal.plateMuted);
   L.fitText(ctx, opts.name || '', rect.x + 8, rect.y + headH * 0.5, rect.w - 16);
+
+  if (rect.lever && opts.marks?.length) {
+    const keys = keyRects(rect, opts.marks);
+    const cur = activeIndex(opts.marks, opts.value ?? 0);
+    ctx.textAlign = 'center';
+    for (const k of keys) {
+      const on = k.index === cur;
+      ctx.font = `${on ? 700 : 600} 11px ${L.FONT_FAMILY}`;
+      ctx.fillStyle = on ? (darkSurface ? pal.orange : pal.plateOrange) : (darkSurface ? pal.ink : pal.plateInk);
+      L.fitText(ctx, k.label, k.x + k.w * 0.5, k.y + k.h - 10, k.w - 4);
+    }
+  }
 }
 
-/** Paint crisp key captions onto the front transparent overlay quad (drawn IN FRONT of the 3D keys). */
+/** Paint crisp key captions onto the front transparent overlay quad (drawn IN FRONT of 3D keys). */
 function paintKeyCaps(ctx, rect, marks, pal, opts) {
+  if (rect.lever) return; // Lever stop labels live cleanly on the plate beneath the gate.
   const L = root.S88HudLabel;
   const cur = activeIndex(marks, opts.value);
   ctx.textBaseline = 'middle';
@@ -158,12 +259,13 @@ function paintKeyCaps(ctx, rect, marks, pal, opts) {
     const on = k.index === cur;
     ctx.font = `700 12px ${L.FONT_FAMILY}`;
     ctx.fillStyle = on ? pal.keyOnInk : pal.darkInk;
-    L.fitText(ctx, String(k.label || ''), k.x + k.w * 0.5, k.y + k.h * 0.46, k.w - 8);
+    L.fitText(ctx, k.label, k.x + k.w * 0.5, k.y + k.h * 0.5, k.w - 8);
   }
 }
 
 root.S88HudChoice = {
-  minWidthFor, keyRects, heightFor, hit, valueFor, activeIndex, emit3d, paintLabel, paintKeyCaps,
-  MIN_KEY_W, MIN_KEY_H, KEY_FRONT_Z,
+  KEY_FRONT_Z, MIN_KEY_W, MIN_KEY_H,
+  minWidthFor, keyRects, heightFor, hit, leverValueFrom, valueFor, activeIndex,
+  emit3d, paintLabel, paintKeyCaps,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

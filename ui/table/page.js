@@ -70,6 +70,7 @@ function mount(el, host) {
     if (!C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start();
     const r = C.exec(id, args, merge ? { merge } : {});
+    if (id === 'room.use') stand?.assemble?.(calm.matches);
     soon();
     return r;
   };
@@ -206,6 +207,7 @@ function mount(el, host) {
     onLook: flyLook,
     onModal: modal => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0,
+    isRecording: () => A.tapeNow()?.state === 'REC' || Boolean(host?.recording?.()),
     selected: () => Boolean(sel),
     deselect: () => choose('', true),
   }) : null;
@@ -499,7 +501,7 @@ function mount(el, host) {
   const stirs = (n, ms, hudBusy) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
     const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
-    let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || A.playing() || turns() || hudBusy;
+    let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose]); if (now !== told) moves = true; told = now; heard = n; }
     if (stand && room.state.guests?.optics?.some(o => o.kind === 'monitor')) { const v = root.S88VideoPlay.revision; if (arrived !== v) { arrived = v; moves = true; } }
@@ -575,7 +577,7 @@ function mount(el, host) {
   const other_ = v => T.START.find(p => p.id !== v && like(p) && stood(T.state(p, solids())) === stood(table()));
   const pieceHere = id => begunIn === M.song.id && startsHere().some(p => p.id === id && p.path);
   const begin_ = preset => {
-    if (startsHere().find(p => p.id === preset)?.path) return C.exec('room.use', { preset });
+    if (startsHere().find(p => p.id === preset)?.path) { stand?.assemble?.(calm.matches); return C.exec('room.use', { preset }); }
     run('room.use', { t: here(), preset });
     sel = ''; if (room) { follow(); room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; }
     paint();

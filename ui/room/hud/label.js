@@ -48,24 +48,24 @@ function contrastRatio(hexA, hexB) {
 }
 
 /**
- * Resolve studio hardware palettes (both >= 7:1 contrast):
- * - Plates: warm brushed satin aluminium (`#ddd8ce`) with engraved dark ink (`#14161a`).
- * - Flight case & ring: dark studio enamel / forest felt with warm cream lettering (`#f6f2e8`).
+ * Resolve studio hardware palettes (all >= 7:1 contrast):
+ * - Plates & desk: champagne anodised aluminium (`#e2d8c5`) with black screen-printing (`#141518`).
+ * - Touring case: black vinyl & oxblood felt (`#2e0c10`) with ivory engraved nameplates (`#ece5d6`).
+ * - Proof book & bound score: warm cream archival rag paper (`#efe7d6`) with pencil/charcoal ink.
  */
 function palette(highContrast = false) {
   if (highContrast) {
     return {
-      // Dark surface (flight case & action ring)
       ink: '#ffffff',
       muted: '#eceef2',
-      caseBg: '#0b100d',
+      caseBg: '#180608',
       brassTag: '#e6c882',
-      ivoryTag: '#f4f0e6',
-      // Light brushed-aluminium plate surface
-      plateBg: '#f4f1ea',
+      ivoryTag: '#f5f1e8',
+      paperBg: '#f6f2e8',
+      plateBg: '#f4f0e6',
       plateInk: '#0a0b0d',
-      plateMuted: '#1f2228',
-      plateRule: 'rgba(10,11,13,0.42)',
+      plateMuted: '#1c1e24',
+      plateRule: 'rgba(10,11,13,0.44)',
       plateBtn: 'rgba(10,11,13,0.12)',
       darkInk: '#0a0b0d',
       keyOnInk: '#ffffff',
@@ -77,25 +77,26 @@ function palette(highContrast = false) {
     };
   }
   return {
-    // Dark surface (flight case & action ring): #f6f2e8 on #0e1913 > 15:1
+    // Dark surface (oxblood touring case & dark Bakelite): #f6f2e8 on #2e0c10 > 14:1
     ink: '#f6f2e8',
-    muted: '#dcd5c6',
-    caseBg: '#0e1913',
-    // Brushed brass nameplate (#d7ba7a with #14161a dark ink -> 9.7:1) & ivory tag (#e6e1d6 -> 13.5:1)
-    brassTag: '#d7ba7a',
-    ivoryTag: '#e6e1d6',
-    // Light brushed-aluminium plate surface: #14161a on #ddd8ce > 12.2:1; #2c3038 > 8.9:1
-    plateBg: '#ddd8ce',
-    plateInk: '#14161a',
-    plateMuted: '#2c3038',
-    plateRule: 'rgba(20,22,26,0.22)',
-    plateBtn: 'rgba(20,22,26,0.10)',
-    darkInk: '#14161a',
+    muted: '#e0d6c6',
+    caseBg: '#2e0c10',
+    // Satin aged brass (#c9ad6e with #141518 -> 8.3:1) & engraved ivory (#ece5d6 -> 14.1:1)
+    brassTag: '#c9ad6e',
+    ivoryTag: '#ece5d6',
+    paperBg: '#efe7d6',
+    // Champagne anodised aluminium plate: #141518 on #e2d8c5 -> 12.5:1; #2a2c32 -> 9.2:1
+    plateBg: '#e2d8c5',
+    plateInk: '#141518',
+    plateMuted: '#2a2c32',
+    plateRule: 'rgba(20,21,24,0.24)',
+    plateBtn: 'rgba(20,21,24,0.09)',
+    darkInk: '#141518',
     keyOnInk: '#f6f2e8',
     blue: '#6ea8ff',
-    plateBlue: '#174ba6',
+    plateBlue: '#1649a4',
     orange: '#ff9633',
-    plateOrange: '#b84b06',
+    plateOrange: '#b64a06',
     rule: 'rgba(246,242,232,0.22)',
   };
 }

@@ -42,6 +42,8 @@ function order(snapshot) {
         for (const k of keys) {
           list.push({ id: `tray:room:${it.id}:${k.index}`, role: 'radio', label: `${it.name}: ${k.label}`, checked: k.index === cur, rect: absRect(t, k) });
         }
+      } else if (it.type === 'switch') {
+        list.push({ id: `tray:room:${it.id}`, role: 'switch', label: it.name, checked: it.value > 0, rect: absRect(t, it) });
       } else {
         list.push({ id: `tray:room:${it.id}`, role: 'slider', label: it.name, value: it.value, valueText: it.shown, min: 0, max: 100, rect: absRect(t, it) });
       }

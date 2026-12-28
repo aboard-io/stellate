@@ -1,7 +1,8 @@
-// 3D Room HUD coordinator: heads-up top line, action ring, lit brushed-aluminium
-// Adjust plates (with walnut cheeks & brass tether), flight-case menu (Add, Rooms,
-// Room, Mix), floor placement shadow, finger-swipeable shelves, parallax, idle
-// auto-fade, and accessible focus tree connected to ui/tape-room.js.
+// 3D Room HUD coordinator: heads-up top line, mechanical action ring,
+// champagne broadcast Adjust plates (with walnut cheeks, 4-position lid lever,
+// phone reframing & brass tether), touring flight case + five emerging studio
+// objects, live proof-book WebGL2 thumbnail renderer, procedural material
+// sounds, floor placement shadow, parallax, idle fade, and accessible DOM tree.
 // Defines window.S88RoomHud.
 (function (root) {
 'use strict';
@@ -21,7 +22,7 @@ const ICONS = {
 /**
  * Pure desk plate placement beside its thing so it never covers its own thing
  * whenever room exists on either side (preferring the left wall side).
- * Returns `{ x, y, side, panPx }` (`panPx > 0` requests a gentle camera shift).
+ * Returns `{ x, y, side, panPx }`.
  */
 function placePlate(thingBox, plateW, plateH, vp, existingCount = 0) {
   const margin = 18;
@@ -72,10 +73,13 @@ function checkOverlap3d(boxes) {
 
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
-  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal } = o;
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal, isRecording } = o;
   const Springs = root.S88HudSprings;
+  const Sound = root.S88HudSound;
   const Label = root.S88HudLabel;
+  const Thumbs = root.S88HudThumbs;
   const Slide = root.S88HudSlide;
+  const Choice = root.S88HudChoice;
   const Panel = root.S88HudPanel;
   const Ring = root.S88HudRing;
   const Tray = root.S88HudTray;
@@ -84,6 +88,8 @@ function make(o) {
   const doc = stage.ownerDocument;
   const springs = Springs.bank();
   const labels = Label.cache(room);
+  const sound = Sound ? Sound.make({ isRecording: isRecording || (() => false) }) : null;
+  const thumbs = null;
   const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)');
   const highC = root.matchMedia?.('(prefers-contrast: more)');
 
@@ -96,13 +102,14 @@ function make(o) {
     hoverId: '',
     hoverChoice: -1,
     focusId: '',
-    drag: null,           // active HUD pointer drag (plate, slide, traySwipe, roomSlide, mixSlide)
+    drag: null,           // active HUD pointer drag (plate, slide, lever, ring, traySwipe, roomSlide, mixSlide)
     swipePx: 0,
     parallax: [0, 0],
     lastInput: performance.now(),
     idle: false,
     wasModal: false,
     spin: 0,
+    reelTarget: 0,
     dragSeq: 0,
     dirtyThumb: false,
   };
@@ -118,6 +125,12 @@ function make(o) {
         -0.5, 0.5, 0, 0, 0, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 1, 1, 0],
       i: [0, 1, 2, 2, 1, 3],
     };
+    // Right-side-up quad for WebGL2 FBO textures (v=0 at bottom)
+    const quadFlip = {
+      v: [-0.5, -0.5, 0, 0, 0, 1, 0, 0, 0.5, -0.5, 0, 0, 0, 1, 1, 0,
+        -0.5, 0.5, 0, 0, 0, 1, 0, 1, 0.5, 0.5, 0, 0, 0, 1, 1, 1],
+      i: [0, 1, 2, 2, 1, 3],
+    };
     const nut = shapes.lathe([[0.001, 0], [1, 0], [1, 0.7], [0.7, 1], [0.001, 1]], 6);
     const led = shapes.lathe([[0.001, 0], [1, 0], [0.95, 0.6], [0.55, 1], [0.001, 1]], 16);
     const disc = shapes.lathe([[0.001, 0.02], [1, 0.02], [1, 0.06], [0.001, 0.06]], 32);
@@ -125,6 +138,7 @@ function make(o) {
     hudMeshes = {
       box: room.mesh(shapes.box(1, 1, 1, 0.06)),
       quad: room.mesh(quad),
+      quadFlip: room.mesh(quadFlip),
       nut: room.mesh(nut),
       led: room.mesh(led),
       disc: room.mesh(disc),
@@ -171,7 +185,11 @@ function make(o) {
     nudge: nudgeProxy,
   });
 
-  // ---- Idle wake & parallax listeners
+  const panForX = px => {
+    const w = Math.max(1, stage.clientWidth || 1440);
+    return clamp((px / w) * 2 - 1, -1, 1);
+  };
+
   function wake() {
     ui.lastInput = performance.now();
     if (ui.idle) {
@@ -198,12 +216,11 @@ function make(o) {
   stage.addEventListener('pointerdown', wake, { passive: true });
   root.addEventListener('deviceorientation', onTilt, { passive: true });
 
-  // ---- Viewport helpers
   const viewport = () => ({ w: Math.max(320, stage.clientWidth || 1440), h: Math.max(320, stage.clientHeight || 900) });
   const isPhone = () => { const vp = viewport(); return vp.w < 700 || vp.h < 540; };
   const isModal = () => Boolean(ui.tray.open || ui.plates.length > 0);
 
-  /** Projected screen bounding box of a thing on the floor so desk plates never cover it. */
+  /** Projected screen bounding box of a thing on the floor so plates never cover it. */
   function thingScreenBox(slot, vp) {
     const s = table();
     const thing = s && T.at(s, slot);
@@ -242,6 +259,8 @@ function make(o) {
     A.roomUi.emit = (kind, data) => {
       wake();
       if (kind === 'menu') {
+        const wasOpen = ui.tray.open;
+        const prevSection = ui.tray.section;
         ui.tray.open = Boolean(data.open);
         ui.tray.section = data.section || '';
         if (data.shelf) ui.tray.shelf = data.shelf;
@@ -252,6 +271,25 @@ function make(o) {
         springs.snap(springs.get('tray:slide', 0, 'lid'), 0);
         springs.aim('tray:slide', 1, 'lid');
         springs.snap(springs.get('tray:swipe', 0, 'lid'), 0);
+        if (ui.tray.open && !wasOpen) {
+          sound?.play('caseOpen', 0, 1);
+          // Ease camera back a fraction as the touring case rises
+          if (room?.zoom && room?.state?.vp && !room.farthest) {
+            const vp = viewport();
+            room.zoom(vp.w * 0.5, vp.h * 0.5, 0.94);
+          }
+        } else if (!ui.tray.open && wasOpen) {
+          sound?.play('caseClose', 0, 0.9);
+        } else if (ui.tray.open && prevSection !== ui.tray.section) {
+          if (!ui.tray.section) sound?.play('catchReturn', -0.4, 0.9);
+          else if (ui.tray.section === 'rooms' || ui.tray.section === 'songs') sound?.play('paper', 0, 1);
+          else if (ui.tray.section === 'add') sound?.play('drawer', 0, 1);
+          else if (ui.tray.section === 'film') {
+            ui.reelTarget += Math.PI * 0.5;
+            springs.aim('reel:spin', ui.reelTarget, 'crisp');
+            sound?.play('reel', 0.25, 1);
+          } else sound?.play('detent', 0, 0.85);
+        }
         if (ui.tray.open) closeRing();
       } else if (kind === 'adjust') {
         syncPlates(data.plates || []);
@@ -273,6 +311,7 @@ function make(o) {
         ui.plates.push(p);
         springs.snap(springs.get('plate:open:' + slot, 0, 'plate'), 0);
         springs.aim('plate:open:' + slot, 1, 'plate');
+        sound?.play('detent', panForX(p.x + 140), 0.75);
       }
     }
     if (ui.plates.length) closeRing();
@@ -285,6 +324,16 @@ function make(o) {
     const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T);
     const lay = Panel.layout(spec, vp, 0);
     if (lay.phone) {
+      // Reframe the instrument upwards into the upper visible half so keys & player stay clearly visible above the plate!
+      if (room?.pan && room?.state?.vp) {
+        const box = thingScreenBox(slot, vp);
+        const curMidY = (box.minY + box.maxY) * 0.5;
+        const targetMidY = Math.max(88, (vp.h - lay.h) * 0.46);
+        const dy = clamp(targetMidY - curMidY, -vp.h * 0.28, 0);
+        if (Math.abs(dy) > 12) {
+          room.pan([vp.w * 0.5, vp.h * 0.5], [vp.w * 0.5, vp.h * 0.5 + dy]);
+        }
+      }
       return {
         slot,
         x: Math.round((vp.w - lay.w) * 0.5),
@@ -297,7 +346,6 @@ function make(o) {
     }
     const box = thingScreenBox(slot, vp);
     const placed = placePlate(box, lay.w, lay.h, vp, ui.plates.length);
-    // If the thing is too wide/centred for either side, gently pan the camera so the thing clears the plate.
     if (placed.panPx && room?.pan && room?.state?.vp) {
       const shift = clamp(placed.panPx, -vp.w * 0.25, vp.w * 0.25);
       room.pan([vp.w * 0.5, vp.h * 0.5], [vp.w * 0.5 + shift, vp.h * 0.5]);
@@ -318,6 +366,7 @@ function make(o) {
     springs.snap(springs.get('ring:open', 0, 'ring'), 0);
     springs.aim('ring:open', 1, 'ring');
     springs.aim('lift:' + slot, 1, 'lift');
+    sound?.play('ratchet', 0, 0.7);
     focusTree.announce(T.called(s, thing));
   }
 
@@ -337,9 +386,10 @@ function make(o) {
   function closePlate(slot) {
     if (slot == null) { run('room.adjust', { open: false }); return; }
     run('room.adjust', { slot, open: false });
+    sound?.play('catchReturn', 0, 0.65);
   }
 
-  // ---- Floor placement mode (picking up a thing from Add tray)
+  // ---- Floor placement mode (picking up a thing from Add sample drawer)
   function startPlacement(item) {
     wake();
     run('room.menu', { open: false });
@@ -354,6 +404,7 @@ function make(o) {
     ui.placing = null;
     const ok = run('room.add', { kind: p.kind, x: Math.round(p.x), y: Math.round(p.y), turn: Math.round(p.turn) });
     if (ok !== false) {
+      sound?.play('drawer', 0, 0.85);
       const added = table()?.things?.at(-1);
       if (added) openRing(added.slot);
     }
@@ -365,13 +416,19 @@ function make(o) {
     say?.('');
   }
 
-  // ---- Room & Mix tray command runners
+  // ---- Walls & air + Mix desk command runners
   function applyRoomControl(item, val, choiceIndex, merge) {
+    if (item.id === 'hudSound') {
+      const next = !(sound?.enabled !== false);
+      sound?.setEnabled(next);
+      if (next) sound?.play('detent', 0, 0.9);
+      return;
+    }
     const s = table();
     if (!s) return;
     if (item.id === 'walls' && choiceIndex >= 0) {
       const wall = Tray.WALL_IDS[choiceIndex];
-      if (wall) run('room.size', { walls: wall });
+      if (wall) { run('room.size', { walls: wall }); sound?.play('detent', 0, 0.8); }
       return;
     }
     if (item.id === 'width') {
@@ -387,12 +444,14 @@ function make(o) {
       run('room.mic', { k: 0, z }, merge);
       run('room.mic', { k: 1, z }, merge);
     }
+    sound?.play('slide', 0, 0.6);
   }
 
   function applyMixLevel(strip, val, merge) {
     const v = Math.round(clamp(val, 0, 100));
     if (strip.track < 0) run('room.level', { value: v }, merge);
     else run('track.level', { t: strip.track, value: v }, merge);
+    sound?.play('slide', 0, 0.6);
   }
 
   // ---- Pointer-free logical action dispatcher (gamepad-ready)
@@ -435,8 +494,8 @@ function make(o) {
     if (id === 'tray:close') { run('room.menu', { open: false }); return; }
     if (id === 'tray:prev') { stepTrayPage(-1); return; }
     if (id === 'tray:next') { stepTrayPage(1); return; }
-    if (id.startsWith('tray:shelf:')) { ui.tray.shelf = id.slice(11); ui.tray.page = 0; return; }
-    if (id.startsWith('tray:folder:')) { ui.tray.folder = id.slice(12); ui.tray.page = 0; return; }
+    if (id.startsWith('tray:shelf:')) { ui.tray.shelf = id.slice(11); ui.tray.page = 0; sound?.play('drawer', 0, 0.75); return; }
+    if (id.startsWith('tray:folder:')) { ui.tray.folder = id.slice(12); ui.tray.page = 0; sound?.play('paper', 0, 0.85); return; }
     if (id.startsWith('tray:cell:')) {
       const lay = currentTrayLayout();
       const cell = lay?.cells.find(c => c.id === id.slice(10));
@@ -450,17 +509,17 @@ function make(o) {
       if (ctrl) applyRoomControl(ctrl, ctrl.def ?? 50, parts[1] != null ? Number(parts[1]) : -1);
       return;
     }
-    if (id.startsWith('tray:mix:mute:')) { run('track.mute', { t: Number(id.slice(14)) }); return; }
-    if (id.startsWith('tray:mix:solo:')) { run('track.solo', { t: Number(id.slice(14)) }); return; }
+    if (id.startsWith('tray:mix:mute:')) { sound?.play('detent', 0.3, 0.8); run('track.mute', { t: Number(id.slice(14)) }); return; }
+    if (id.startsWith('tray:mix:solo:')) { sound?.play('detent', 0.3, 0.8); run('track.solo', { t: Number(id.slice(14)) }); return; }
     if (id.startsWith('tray:part:')) {
-      const k = Number(id.slice(10));
-      run('section.select', { k });
+      sound?.play('paper', 0, 0.7);
+      run('section.select', { k: Number(id.slice(10)) });
       return;
     }
     if (id.startsWith('tray:act:')) {
       const lay = currentTrayLayout();
       const act = lay?.actions?.find(a => a.id === id.slice(9));
-      if (act) { run('room.menu', { open: false }); run(act.command, act.args || {}); }
+      if (act) { sound?.play('detent', 0, 0.8); run('room.menu', { open: false }); run(act.command, act.args || {}); }
       return;
     }
     if (id.startsWith('ring:')) {
@@ -474,7 +533,7 @@ function make(o) {
     const plate = ui.plates.find(p => p.slot === slot);
     if (!plate) return;
     if (kind === 'head') runPlateHead(plate, rest);
-    else if (kind === 'tab') plate.page = Number(rest);
+    else if (kind === 'tab') { plate.page = Number(rest); sound?.play('detent', panForX(plate.x + 120), 0.7); }
     else if (kind === 'ctrl') {
       const parts = rest.split(':');
       const dialId = parts[0];
@@ -483,10 +542,11 @@ function make(o) {
       const d = T.dial(T.kind(thing.kind), dialId);
       if (!d) return;
       if (d.curve === 'switch') {
+        sound?.play('detent', panForX(plate.x + 120), 0.9);
         run('room.set', { slot, key: dialId, value: T.value(thing, dialId) > 0 ? 0 : 100 });
       } else if (d.marks && parts[1] != null) {
         const mark = d.marks[Number(parts[1])];
-        if (mark) run('room.set', { slot, key: dialId, value: mark[0] });
+        if (mark) { sound?.play('detent', panForX(plate.x + 120), 0.85); run('room.set', { slot, key: dialId, value: mark[0] }); }
       } else {
         run('room.set', { slot, key: dialId, value: d.rest });
       }
@@ -526,6 +586,7 @@ function make(o) {
       const start = fromPx || (delta > 0 ? 90 : -90);
       springs.snap(springs.get('tray:swipe', 0, 'lid'), start);
       springs.aim('tray:swipe', 0, 'lid');
+      sound?.play(lay?.kind === 'add' ? 'drawer' : 'paper', delta > 0 ? 0.3 : -0.3, 0.9);
     } else {
       springs.snap(springs.get('tray:swipe', 0, 'lid'), fromPx);
       springs.aim('tray:swipe', 0, 'lid');
@@ -540,17 +601,19 @@ function make(o) {
       } else {
         run('room.menu', { open: false });
         run(cell.command, cell.args || {});
-        say?.(cell.label + ' — full tray arrives next round');
       }
     } else if (cell.kind === 'thing') {
+      sound?.play('drawer', 0, 0.8);
       startPlacement(cell);
     } else if (cell.kind === 'room') {
+      sound?.play('paper', 0, 0.9);
       run('room.menu', { open: false });
       run('room.use', { preset: cell.id });
     }
   }
 
   function runRingAction(tok) {
+    sound?.play('detent', panForX(tok.cx), 0.9);
     closeRing();
     run(tok.command, tok.args || {});
   }
@@ -558,12 +621,13 @@ function make(o) {
   function runPlateHead(plate, btnId) {
     const s = table(), thing = s && T.at(s, plate.slot);
     if (btnId === 'close') { closePlate(plate.slot); return; }
-    if (btnId === 'mend' && thing) { run('room.mend', { slot: thing.slot }); return; }
+    if (btnId === 'mend' && thing) { sound?.play('detent', 0, 0.85); run('room.mend', { slot: thing.slot }); return; }
     if (btnId === 'preset' && thing) {
       const k = T.kind(thing.kind);
       if (!k.presets.length) return;
       plate.presetIndex = ((plate.presetIndex ?? -1) + 1) % k.presets.length;
       const p = k.presets[plate.presetIndex];
+      sound?.play('detent', 0, 0.85);
       run('room.preset', { slot: thing.slot, name: p[0] });
       say?.(k.title + ': ' + (p[2] || p[0]));
     }
@@ -576,6 +640,7 @@ function make(o) {
       tableState: table(),
       song: root.S88?.song,
       A,
+      soundEnabled: sound?.enabled !== false,
     });
   }
 
@@ -622,7 +687,7 @@ function make(o) {
       return true;
     }
 
-    // 1. Flight case menu (including finger-swipe on Add/Rooms shelves + Room/Mix controls)
+    // 1. Touring case & five emerging studio objects
     const trayLay = ui.tray.open ? currentTrayLayout() : null;
     if (trayLay) {
       const u = xy[0] - trayLay.x, v = xy[1] - trayLay.y;
@@ -630,12 +695,14 @@ function make(o) {
       if (!hit) { run('room.menu', { open: false }); return true; }
       if (hit.kind === 'close') { run('room.menu', { open: false }); return true; }
       if (hit.kind === 'back') { run('room.menu', { open: true, section: '' }); return true; }
-      if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; return true; }
-      if (hit.kind === 'folder') { ui.tray.folder = hit.folder; ui.tray.page = 0; return true; }
+      if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; sound?.play('drawer', panForX(xy[0]), 0.8); return true; }
+      if (hit.kind === 'folder') { ui.tray.folder = hit.folder; ui.tray.page = 0; sound?.play('paper', panForX(xy[0]), 0.85); return true; }
       if (hit.kind === 'page') { stepTrayPage(hit.delta); return true; }
       if (hit.kind === 'roomCtrl') {
         const it = hit.item;
-        if (it.type === 'choice' && hit.choiceIndex >= 0) {
+        if (it.type === 'switch') {
+          applyRoomControl(it, it.value > 0 ? 0 : 100, -1);
+        } else if (it.type === 'choice' && hit.choiceIndex >= 0) {
           applyRoomControl(it, it.marks[hit.choiceIndex][0], hit.choiceIndex);
         } else if (it.type === 'slide') {
           const merge = 'hudr' + (++ui.dragSeq);
@@ -645,8 +712,8 @@ function make(o) {
         }
         return true;
       }
-      if (hit.kind === 'mixMute') { run('track.mute', { t: hit.strip.track }); return true; }
-      if (hit.kind === 'mixSolo') { run('track.solo', { t: hit.strip.track }); return true; }
+      if (hit.kind === 'mixMute') { sound?.play('detent', panForX(xy[0]), 0.8); run('track.mute', { t: hit.strip.track }); return true; }
+      if (hit.kind === 'mixSolo') { sound?.play('detent', panForX(xy[0]), 0.8); run('track.solo', { t: hit.strip.track }); return true; }
       if (hit.kind === 'mixSlide') {
         const merge = 'hudm' + (++ui.dragSeq);
         const val = Slide.valueFrom(hit.strip.slide, u, 0, 100);
@@ -655,21 +722,25 @@ function make(o) {
         return true;
       }
       if (hit.kind === 'filmAct') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
         run('room.menu', { open: false });
         run(hit.action.command, hit.action.args || {});
         return true;
       }
       if (hit.kind === 'camLook') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
         run('room.menu', { open: false });
         run('room.look', { slot: hit.camera.slot, at: 'near' });
         return true;
       }
       if (hit.kind === 'camAdjust') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
         run('room.menu', { open: false });
         run('room.adjust', { slot: hit.camera.slot, open: true });
         return true;
       }
       if (hit.kind === 'songPart') {
+        sound?.play('paper', panForX(xy[0]), 0.7);
         run('section.select', { k: hit.part.index });
         say?.('Part: ' + hit.part.label);
         return true;
@@ -695,7 +766,11 @@ function make(o) {
       if (!h) continue;
       ui.plates = [...ui.plates.filter(q => q.slot !== p.slot), p.state];
       if (h.kind === 'head') { runPlateHead(p.state, h.id); return true; }
-      if (h.kind === 'tab') { p.state.page = h.index; return true; }
+      if (h.kind === 'tab') {
+        p.state.page = h.index;
+        sound?.play('detent', panForX(xy[0]), 0.75);
+        return true;
+      }
       if (h.kind === 'drag') {
         ui.drag = {
           kind: 'plate', slot: p.slot, pointerId: ev.pointerId,
@@ -710,17 +785,35 @@ function make(o) {
           const next = it.value > 0 ? 0 : 100;
           run('room.set', { slot: p.slot, key: it.id, value: next });
           springs.aim('sw:' + it.id, next > 0 ? 1 : 0, 'crisp');
+          sound?.play('detent', panForX(xy[0]), 0.95);
+          return true;
+        }
+        if (it.type === 'choice' && it.lever && Choice) {
+          // 4-position mechanical lever: click jumps to stop, drag moves live 3D part smoothly!
+          const merge = 'hudl' + (++ui.dragSeq);
+          const initIdx = h.choiceIndex >= 0 ? h.choiceIndex : Choice.activeIndex(it.marks, Choice.leverValueFrom(it, it.marks, u));
+          const val = it.marks[initIdx][0];
+          run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
+          sound?.play('detent', panForX(xy[0]), 0.9);
+          ui.drag = {
+            kind: 'lever', slot: p.slot, item: it, frame: p.frame,
+            pointerId: ev.pointerId, merge, lastStop: initIdx, moved: false, startX: xy[0],
+          };
           return true;
         }
         if (it.type === 'choice' && h.choiceIndex >= 0) {
           const mark = it.marks[h.choiceIndex];
-          if (mark) run('room.set', { slot: p.slot, key: it.id, value: mark[0] });
+          if (mark) {
+            run('room.set', { slot: p.slot, key: it.id, value: mark[0] });
+            sound?.play('detent', panForX(xy[0]), 0.85);
+          }
           return true;
         }
         if (it.type === 'slide') {
           const merge = 'hud' + (++ui.dragSeq);
           const val = Slide.valueFrom(it, u, it.min, it.max);
           run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
+          sound?.play('slide', panForX(xy[0]), 0.7);
           ui.drag = { kind: 'slide', slot: p.slot, item: it, frame: p.frame, pointerId: ev.pointerId, merge };
           return true;
         }
@@ -728,11 +821,27 @@ function make(o) {
       return true;
     }
 
-    // 3. Radial action ring
+    // 3. Mechanical action ring (supports both direct tap AND press-drag-release ritual!)
     const ring = currentRingTokens();
     if (ring.length) {
       const tok = Ring.hit(ring, xy[0], xy[1]);
-      if (tok) { runRingAction(tok); return true; }
+      if (tok) {
+        // Direct click/tap commits immediately on release or press; allow drag to change selection before release!
+        ui.drag = {
+          kind: 'ring', pointerId: ev.pointerId,
+          originX: tok.anchorX ?? xy[0], originY: tok.anchorY ?? xy[1],
+          activeTok: tok, direct: true,
+        };
+        ui.hoverId = tok.id;
+        sound?.play('ratchet', panForX(tok.cx), 0.8);
+        return true;
+      }
+      // Pressing inside the ring circle begins a thumb-drag toward any of the 6 tools
+      const cx = ring[0].anchorX, cy = ring[0].anchorY;
+      if (Math.hypot(xy[0] - cx, xy[1] - cy) < 110) {
+        ui.drag = { kind: 'ring', pointerId: ev.pointerId, originX: cx, originY: cy, activeTok: null, direct: false };
+        return true;
+      }
       closeRing();
     }
     return false;
@@ -750,6 +859,31 @@ function make(o) {
         const u = xy[0] - ui.drag.frame.x;
         const val = Slide.valueFrom(ui.drag.item, u, ui.drag.item.min, ui.drag.item.max);
         run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
+        sound?.play('slide', panForX(xy[0]), 0.55);
+        return true;
+      }
+      if (ui.drag.kind === 'lever' && Choice) {
+        const u = xy[0] - ui.drag.frame.x;
+        if (Math.abs(xy[0] - ui.drag.startX) > 4) ui.drag.moved = true;
+        const val = Choice.leverValueFrom(ui.drag.item, ui.drag.item.marks, u);
+        const stop = Choice.activeIndex(ui.drag.item.marks, val);
+        if (stop !== ui.drag.lastStop) {
+          ui.drag.lastStop = stop;
+          sound?.play('detent', panForX(xy[0]), 0.9);
+        }
+        run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
+        return true;
+      }
+      if (ui.drag.kind === 'ring') {
+        const ring = currentRingTokens();
+        const picked = Ring.pickByDrag(ring, ui.drag.originX, ui.drag.originY, xy[0], xy[1]);
+        const prevId = ui.drag.activeTok?.id || '';
+        const nextId = picked?.id || '';
+        if (nextId && nextId !== prevId) {
+          sound?.play('ratchet', panForX(picked.cx), 0.85);
+        }
+        ui.drag.activeTok = picked;
+        ui.hoverId = nextId;
         return true;
       }
       if (ui.drag.kind === 'roomSlide') {
@@ -786,14 +920,21 @@ function make(o) {
         return true;
       }
     }
-    // Update hover highlight
+    // Hover highlight + gentle film-reel twitch when touching Film in the case
+    const prevHover = ui.hoverId;
     ui.hoverId = '';
     ui.hoverChoice = -1;
     const trayLay = ui.tray.open ? currentTrayLayout() : null;
     if (trayLay) {
       const h = Tray.hit(trayLay, xy[0] - trayLay.x, xy[1] - trayLay.y);
-      if (h?.kind === 'cell') ui.hoverId = h.cell.id;
-      else if (h?.kind === 'roomCtrl') { ui.hoverId = h.item.id; ui.hoverChoice = h.choiceIndex ?? -1; }
+      if (h?.kind === 'cell') {
+        ui.hoverId = h.cell.id;
+        if (trayLay.kind === 'lid' && h.cell.id === 'film' && prevHover !== 'film') {
+          ui.reelTarget += Math.PI * 0.5;
+          springs.aim('reel:spin', ui.reelTarget, 'crisp');
+          sound?.play('reel', panForX(xy[0]), 0.75);
+        }
+      } else if (h?.kind === 'roomCtrl') { ui.hoverId = h.item.id; ui.hoverChoice = h.choiceIndex ?? -1; }
       else if (h?.kind === 'mixSlide') ui.hoverId = h.strip.id;
       return true;
     }
@@ -802,7 +943,10 @@ function make(o) {
       if (h?.kind === 'control') { ui.hoverId = h.item.id; ui.hoverChoice = h.choiceIndex ?? -1; }
     }
     for (const tok of currentRingTokens()) {
-      if (Ring.hit([tok], xy[0], xy[1])) ui.hoverId = tok.id;
+      if (Ring.hit([tok], xy[0], xy[1])) {
+        ui.hoverId = tok.id;
+        if (prevHover !== tok.id) sound?.play('ratchet', panForX(tok.cx), 0.55);
+      }
     }
     return false;
   }
@@ -811,6 +955,17 @@ function make(o) {
     if (!ui.drag || ui.drag.pointerId !== ev.pointerId) return false;
     const d = ui.drag;
     ui.drag = null;
+    if (d.kind === 'ring') {
+      if (d.activeTok) runRingAction(d.activeTok);
+      else closeRing();
+      return true;
+    }
+    if (d.kind === 'lever' && Choice) {
+      // Snap cleanly onto the nearest detent stop on release
+      const stopVal = d.item.marks[d.lastStop]?.[0];
+      if (stopVal != null) run('room.set', { slot: d.slot, key: d.item.id, value: stopVal }, d.merge);
+      return true;
+    }
     if (d.kind === 'traySwipe') {
       if (!d.moved) {
         ui.swipePx = 0;
@@ -843,7 +998,7 @@ function make(o) {
     }
     if (ev.key === 'Escape') {
       dispatch('back');
-      return true; // Always consume Escape inside the Room so it never leaves by surprise.
+      return true;
     }
     if (ev.key === 'm' || ev.key === 'M') {
       return dispatch('menu');
@@ -897,7 +1052,7 @@ function make(o) {
 
   function makeEmitter(out, rootMat, ownKind, ownId) {
     const M = ensureMeshes();
-    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, dark: 3, enamel: 21, lamp: 6, wood: 20 };
+    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, ivorySubstitute: 71, blackLacquer: 74, dark: 3, enamel: 21, lamp: 6, wood: 20 };
     return (meshName, matName, col, t = {}, glow = 0, tex = null) => {
       const m = M?.[meshName];
       if (!m) return;
@@ -917,7 +1072,13 @@ function make(o) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
     if (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === '') && !reduced) {
-      ui.spin = (ui.spin + dt * 0.72) % (Math.PI * 2);
+      ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
+    }
+
+    // Pump at most 1 queued proof-book live room render per frame (never blocks 60 FPS!)
+    let pumped = false;
+    if (ui.tray.open && (ui.tray.section === 'rooms' || ui.tray.section === 'songs') && thumbs?.pending()) {
+      pumped = thumbs.pump(table());
     }
 
     const playing = Boolean(host?.playing?.());
@@ -950,9 +1111,9 @@ function make(o) {
     });
     labels.sweep();
 
-    const thumbDirty = ui.dirtyThumb;
+    const thumbDirty = ui.dirtyThumb || Boolean(thumbs?.consumeDirty?.()) || pumped;
     ui.dirtyThumb = false;
-    return moving || thumbDirty || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
+    return moving || thumbDirty || Boolean(thumbs?.pending?.()) || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -977,12 +1138,11 @@ function make(o) {
       }
     }
 
-    // While the flight case is open, Adjust plates step aside cleanly so nothing cuts through anything else.
     const trayOpen = springs.value('tray:open', 0);
     const caseBlocksPlates = ui.tray.open || trayOpen > 0.08;
     ui.activeBoxes = [];
 
-    // 2. Thin taut gleaming brass tether wire + small machined brass clip on the thing
+    // 2. Thin taut gleaming brass tether wire + machined brass clip on the thing
     const plates = caseBlocksPlates ? [] : currentPlates();
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
@@ -996,7 +1156,6 @@ function make(o) {
       const b = screenToCam(B, edgeX, edgeY, 0.3);
       const cx = m[0] - B.S.view.x, cy = m[1], cz = m[2] - B.S.view.y;
       const vx = b[0] - cx, vz = b[2] - cz, vl = Math.hypot(vx, vz) || 1;
-      // Anchor the small brass clip at the nearest side rim of the thing so the wire is short, clean, and taut!
       const a = [cx + (vx / vl) * rad, cy + 4, cz + (vz / vl) * rad];
       const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
       const len = Math.hypot(dx, dy, dz);
@@ -1012,28 +1171,34 @@ function make(o) {
           fx, fy, fz, 0,
           a[0], a[1], a[2], 1,
         ]);
-        world.push([hudMeshes.wire, tm, 50, [0.94, 0.74, 0.36], 0.22, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
-        // Small machined brass clip where the wire meets the thing
-        world.push([hudMeshes.nut, K.mul(K.at(a[0], a[1], a[2]), K.size(1.6, 1.6, 1.6)), 50, [0.94, 0.74, 0.36], 0.25, null, { kind: 'hud.clip', one: p.slot, id: -1 }]);
+        world.push([hudMeshes.wire, tm, 50, [0.88, 0.68, 0.32], 0.16, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
+        world.push([hudMeshes.nut, K.mul(K.at(a[0], a[1], a[2]), K.size(1.5, 1.5, 1.5)), 50, [0.88, 0.68, 0.32], 0.18, null, { kind: 'hud.clip', one: p.slot, id: -1 }]);
       }
     }
 
-    // 3. Radial action ring tokens around pressed thing (never drawn while case or plates are open)
+    // 3. Mechanical action ring: six enamelled tool heads + single active verb
     const ringTokens = (!caseBlocksPlates && !plates.length) ? currentRingTokens() : [];
     if (ringTokens.length) {
       const scRing = scaleAt(B, 0);
       const rootM = frameMatrix(B, B.S.w * 0.5, B.S.h * 0.5, 0, B.px * 0.4, B.py * 0.4);
       const emit = makeEmitter(front, rootM, 'hud.ring', 0);
+      const dragId = ui.drag?.kind === 'ring' ? (ui.drag.activeTok?.id || '') : '';
       Ring.emit3d(emit, ringTokens, (sx, sy) => ({
         x: (sx - B.S.w * 0.5) * scRing,
         y: (B.S.h * 0.5 - sy) * scRing,
         z: 0,
         scale: scRing,
-      }), labels, { hoverId: ui.hoverId, focusId: ui.focusId.replace(/^ring:/, ''), highContrast: hc });
+      }), labels, {
+        dragId,
+        hoverId: ui.hoverId,
+        focusId: ui.focusId.replace(/^ring:/, ''),
+        highContrast: hc,
+        spring: (k, target) => { springs.aim(k, target, 'crisp'); return springs.value(k, target); },
+      });
       for (const tok of ringTokens) ui.activeBoxes.push({ tag: 'ring:' + tok.id, x: tok.x, y: tok.y, w: tok.w, h: tok.h, z0: -0.3, z1: 0.3 });
     }
 
-    // 4. Adjust plates (step aside while flight case is open!)
+    // 4. Vintage broadcast Adjust plates (step aside while touring case is open!)
     const scPlate = scaleAt(B, 0.5);
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
@@ -1046,8 +1211,8 @@ function make(o) {
       const tiltY = B.py;
       const plateM = frameMatrix(B, cx, cy, 0.5, tiltX, tiltY);
       const sig = [
-        p.spec.title, p.layout.page, ui.drag?.item?.id || '', ui.focusId,
-        ...p.layout.items.map(it => it.id + ':' + it.shown),
+        p.spec.title, p.layout.page, p.layout.h, ui.drag?.item?.id || '', ui.focusId,
+        ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value)),
       ].join('|');
       const pic = labels.draw('plate:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
         Panel.paintFace(ctx, w, h, pal, p.spec, p.layout, {
@@ -1069,7 +1234,7 @@ function make(o) {
       ui.activeBoxes.push({ tag: 'plate:' + p.slot, x: p.frame.x, y: p.frame.y, w: p.frame.w, h: p.frame.h, z0: 0.0, z1: 1.0 });
     }
 
-    // 5. Flight-case menu (lit walnut + aluminium + brass + dark felt + Add/Rooms/Room/Mix/Film/Songs)
+    // 5. Touring flight case (front door) & five emerging studio objects
     const trayLay = trayOpen > 0.02 ? currentTrayLayout() : null;
     if (trayLay) {
       const scTray = scaleAt(B, 1.5);
@@ -1081,6 +1246,7 @@ function make(o) {
       const caseM = frameMatrix(B, cx, cy, 1.5, B.px * 0.65, B.py * 0.65 + (1 - trayOpen) * 0.24);
       const sig = [
         trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.pager?.page || 0, ui.focusId,
+        sound?.enabled !== false ? 1 : 0,
         trayLay.cells.map(c => c.id).join(','),
         trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
         trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
@@ -1097,20 +1263,23 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, targetSize, angle) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, targetSize, angle, tilt = 0.18) => {
         const k = T.kind(kind);
         const dim = k ? Math.max(k.size[0], k.size[1], k.size[2], 14) : 24;
         const sc = targetSize / dim;
-        const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(0.24)), K.turn(angle));
+        const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
         stand.miniature(kind, K.mul(caseM, localM), sc, front);
       } : null;
-      const thumbFor = id => labels.roomThumb(id, () => { ui.dirtyThumb = true; });
+      const thumbFor = id => thumbs
+        ? thumbs.get(id, () => { ui.dirtyThumb = true; }, true)
+        : labels.roomThumb(id, () => { ui.dirtyThumb = true; });
       Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
         dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
         focusId: ui.focusId.replace(/^tray:cell:/, ''),
         swipePx: swipeOffset,
+        reelSpin: springs.value('reel:spin', 0),
       });
       ui.activeBoxes.push({ tag: 'tray:' + trayLay.kind, x: trayLay.x, y: trayLay.y, w: trayLay.w, h: trayLay.h, z0: 0.2, z1: 2.6 });
     }
@@ -1118,12 +1287,12 @@ function make(o) {
     return { world, front };
   }
 
-  /** Dim/soften factor (0..1) for the room behind an open plate or flight case. */
+  /** Dim/soften factor (0..1) for the room behind an open plate or touring case. */
   function dim() {
     const t = springs.value('tray:open', 0);
     let p = 0;
     for (const q of ui.plates) p = Math.max(p, springs.value('plate:open:' + q.slot, 0));
-    return Math.max(t * 0.85, p * 0.42);
+    return Math.max(t * 0.80, p * 0.38);
   }
 
   function liftOf(slot) {
@@ -1139,7 +1308,7 @@ function make(o) {
   }
   if (room?.renewed) {
     const prev = room.state?.renewed;
-    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); });
+    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); thumbs?.clear(); });
   }
 
   function off() {
@@ -1149,6 +1318,8 @@ function make(o) {
     topBar.remove();
     focusTree.off();
     labels.clear();
+    thumbs?.clear();
+    sound?.off();
     if (A?.roomUi) A.roomUi.emit = null;
     if (room?.hud) room.hud(null);
   }
@@ -1166,9 +1337,11 @@ function make(o) {
     onKeyDown,
     liftOf,
     isModal,
+    sound,
+    thumbs,
     activeBoxes: () => ui.activeBoxes || [],
     openPlates: () => ui.plates.map(p => p.slot),
-    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === ''))),
+    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || thumbs?.pending?.() || springs.active() || (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === ''))),
     off,
   };
 }

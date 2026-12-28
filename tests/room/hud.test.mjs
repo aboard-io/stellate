@@ -15,7 +15,9 @@ import { room } from './machine.mjs';
 
 const HUD_FILES = [
   'ui/room/hud/springs.js',
+  'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
+  'ui/room/hud/thumbs.js',
   'ui/room/hud/slide.js',
   'ui/room/hud/switch.js',
   'ui/room/hud/choice.js',
@@ -50,7 +52,9 @@ for (const file of HUD_FILES) {
 }
 
 const Springs = w.S88HudSprings;
+const Sound = w.S88HudSound;
 const Label = w.S88HudLabel;
+const Thumbs = w.S88HudThumbs;
 const Slide = w.S88HudSlide;
 const Switch = w.S88HudSwitch;
 const Choice = w.S88HudChoice;
@@ -174,6 +178,59 @@ for (const k of T.THINGS) {
     }
 
     assert.equal(seenIds.size, k.dials.length, `${k.id} @ ${vp.name}: missing dials across pages (${seenIds.size}/${k.dials.length})`);
+    // Every group on a paged thing must be named on at least one page's tab (no hidden groups!).
+    if (first.pageCount > 1 && first.tabs.length && !first.tabs.some(t => t.label.includes('Prev'))) {
+      const tabText = first.tabs.map(t => t.label.toLowerCase()).join(' ');
+      for (const g of spec.groups) {
+        const short = Panel.shortGroupLabel(g.title).toLowerCase();
+        assert(tabText.includes(short), `${k.id} @ ${vp.name}: group "${g.title}" hidden from plate tabs (${tabText})`);
+      }
+    }
+  }
+}
+
+// Piano-specific Round 4 checks: all 5 groups have tabs on phone, shorter pages shrink, LID is a 4-position lever
+{
+  const pianoSpec = Panel.specFor(T.kind('piano'), { slot: 0, kind: 'piano', set: {} }, T);
+  const phoneVp = { w: 390, h: 844 };
+  const p0 = Panel.layout(pianoSpec, phoneVp, 0);
+  const p1 = Panel.layout(pianoSpec, phoneVp, 1);
+  assert.equal(p0.tabs.length, 5, `Piano on phone should show all 5 group tabs, got ${p0.tabs.length}`);
+  assert.deepEqual(p0.tabs.map(t => t.label), ['Pedals', 'Lid', 'Sound', 'Roll', 'Ruin']);
+  assert(p1.h < p0.h, `Piano Lid page (${p1.h}px) should shrink below Pedals page (${p0.h}px)`);
+  const lidCtrl = p1.items.find(it => it.id === 'LID');
+  assert(lidCtrl && lidCtrl.lever === true, 'Piano LID control should use 4-position mechanical lever');
+  assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x), 0);
+  assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x + lidCtrl.w), 100);
+}
+
+// Procedural interface sound model: Materials.h constants, recording silence, and one-switch off
+{
+  let recording = false;
+  const sfx = Sound.make({ isRecording: () => recording });
+  assert(Sound.speedOf('brass') > 3000 && Sound.speedOf('walnut') > 3000);
+  assert.equal(sfx.play('caseOpen', 0), true);
+  assert.equal(sfx.recent().at(-1).kind, 'caseOpen');
+  recording = true;
+  assert.equal(sfx.play('detent', 0.2), false, 'interface sounds must be silent while recording');
+  recording = false;
+  sfx.setEnabled(false);
+  assert.equal(sfx.play('paper', 0), false, 'interface sounds must mute when disabled');
+  sfx.setEnabled(true);
+  assert.equal(sfx.play('reel', 0.4), true);
+  sfx.off();
+}
+
+// Ring drag-pick mechanical ritual + red enamel reserved strictly for Take away
+{
+  const pianoActions = Ring.actionsFor({ slot: 0, kind: 'piano', turn: 0, set: {} }, T, null, null);
+  const reds = pianoActions.filter(a => a.accent === 'red');
+  assert.equal(reds.length, 1);
+  assert.equal(reds[0].id, 'take', 'red enamel must be reserved strictly for removal');
+  const toks = Ring.layout(pianoActions, 720, 450, { w: 1440, h: 900 }, 1);
+  for (const tok of toks) {
+    const picked = Ring.pickByDrag(toks, tok.anchorX, tok.anchorY, tok.anchorX + Math.cos(tok.angle) * 60, tok.anchorY + Math.sin(tok.angle) * 60);
+    assert.equal(picked?.id, tok.id, `drag toward ${tok.id} should seat ${tok.id}`);
   }
 }
 
@@ -266,6 +323,7 @@ for (const k of T.THINGS) {
   assert(folders.length >= 6, `expected Rooms grouped into folders, got ${folders.length}`);
   assert(!folders.some(f => ['First', 'How', 'Pieces'].includes(f.label)), 'old vague folder labels should be replaced');
   assert(Tray.SECTIONS.every(s => s.ready && !s.sub), 'all six first-tray sections must be live with no subtitle clutter');
+  assert(!Tray.SECTIONS.some(s => s.label === 'Room'), 'touring case section should use "Walls & air" instead of repeating "Room"');
   const sampleTable = T.state(T.START[0]);
   const sampleSong = {
     sections: [{ name: 'Intro', bars: 4 }, { name: 'Verse', bars: 8 }],

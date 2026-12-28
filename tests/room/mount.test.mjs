@@ -17,9 +17,9 @@ const { w, C, A, T, M } = await room();
 // ---- Minimal stub DOM + 2D Canvas + WebGL2 context
 function make2dCtx() {
   return {
-    fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left', textBaseline: 'alphabetic',
+    fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: 'butt', lineJoin: 'miter', font: '', textAlign: 'left', textBaseline: 'alphabetic',
     setTransform() {}, clearRect() {}, fillRect() {}, strokeRect() {},
-    beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText() {},
+    beginPath() {}, moveTo() {}, lineTo() {}, arc() {}, stroke() {}, fillText() {},
     createLinearGradient() { return { addColorStop() {} }; },
     measureText(s) { return { width: String(s || '').length * 7 }; },
   };
@@ -242,7 +242,9 @@ const LOAD_ORDER = [
   'ui/table/throw-hand.js',
   'ui/room/synth-hand.js',
   'ui/room/hud/springs.js',
+  'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
+  'ui/room/hud/thumbs.js',
   'ui/room/hud/slide.js',
   'ui/room/hud/switch.js',
   'ui/room/hud/choice.js',
@@ -351,9 +353,67 @@ const Hud = w.S88RoomHud;
   stepFrames(1);
   const phoneRoomDistinct = new Set(gl._drawnTexIds);
   assert(phoneRoomDistinct.size >= 5, `expected >= 5 distinct textures (4 room photos + tray face), got ${phoneRoomDistinct.size}`);
+  // Verify proof-book on-demand WebGL2 thumbnail renderer caches each room once (never renders twice)
+  assert(hud.thumbs, 'HUD should expose on-demand proof-book renderer');
+  stepFrames(6);
+  const renderedFirst = hud.thumbs.renderCount();
+  assert(renderedFirst >= 1, `expected live proof-book rooms rendered via room.render, got ${renderedFirst}`);
+  stepFrames(4);
+  assert.equal(hud.thumbs.renderCount(), renderedFirst, 'proof book must never re-render an already cached room');
+
   C.exec('room.menu', { open: false });
   stepFrames(2);
   resizeRoot(stageEl, 1440, 900);
+}
+
+// 1d. Room assembly animation (0.5 s) + Interface sounds switch in Walls & air + Piano 4-position Lid lever drag
+{
+  const stand = w.S88Table.page.stand;
+  roomsStand.go('first');
+  stepFrames(1);
+  roomsStand.go('piano-prepared');
+  assert.equal(stand.assembling(), true, 'switching room should trigger 0.5 s assembly animation');
+  for (let i = 0; i < 35; ++i) stepFrames(1); // ~0.58 s -> assembly complete
+  assert.equal(stand.assembling(), false, 'room assembly must finish within 0.5 s');
+
+  // Toggle Interface sounds off & back on via Walls & air console
+  C.exec('room.menu', { open: true, section: 'room' });
+  stepFrames(2);
+  const rLay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), soundEnabled: hud.sound.enabled });
+  const sw = rLay.controls.find(c => c.id === 'hudSound');
+  assert(sw, 'Walls & air should include Interface sounds toggle switch');
+  hud.onPointerDown({ pointerId: 11, button: 0 }, [rLay.x + sw.x + sw.w * 0.5, rLay.y + sw.y + sw.h * 0.5]);
+  hud.onPointerUp({ pointerId: 11 });
+  assert.equal(hud.sound.enabled, false, 'Interface sounds switch should mute HUD sounds');
+  hud.onPointerDown({ pointerId: 11, button: 0 }, [rLay.x + sw.x + sw.w * 0.5, rLay.y + sw.y + sw.h * 0.5]);
+  hud.onPointerUp({ pointerId: 11 });
+  assert.equal(hud.sound.enabled, true, 'Interface sounds switch should re-enable HUD sounds');
+  C.exec('room.menu', { open: false });
+  stepFrames(2);
+
+  // Drag the Piano's 4-position Lid lever continuously across stops
+  const piano = A.tabletop().things.find(t => t.kind === 'piano');
+  hud.openPlate(piano.slot);
+  stepFrames(2);
+  const pSpec = Panel.specFor(T.kind('piano'), { ...piano, _table: A.tabletop() }, T);
+  const pLay = Panel.layout(pSpec, { w: 1440, h: 900 }, 0);
+  const lid = pLay.items.find(it => it.id === 'LID');
+  assert(lid && lid.lever, 'desk Piano plate should have 4-position LID lever');
+  const closeProxy = stageEl.querySelectorAll('.rh-proxy').find(e => e.dataset.rhId === `plate:${piano.slot}:head:close`);
+  const st = closeProxy.getAttribute('style');
+  const cb = pLay.headButtons.find(b => b.id === 'close');
+  const ox = Number(/left:(-?\d+)px/.exec(st)[1]) - cb.x;
+  const oy = Number(/top:(-?\d+)px/.exec(st)[1]) - cb.y;
+  const ly = oy + lid.y + lid.h * 0.5;
+  hud.onPointerDown({ pointerId: 12, button: 0 }, [ox + lid.x + lid.w * 0.1, ly]);
+  hud.onPointerMove({ pointerId: 12 }, [ox + lid.x + lid.w * 0.5, ly]);
+  const midLid = T.value(T.at(A.tabletop(), piano.slot), 'LID');
+  assert(midLid > 20 && midLid < 80, `dragging Lid lever should move piano lid continuously, got ${midLid}`);
+  hud.onPointerMove({ pointerId: 12 }, [ox + lid.x + lid.w * 0.92, ly]);
+  hud.onPointerUp({ pointerId: 12 });
+  assert.equal(T.value(T.at(A.tabletop(), piano.slot), 'LID'), 100, 'releasing Lid lever should snap cleanly onto stop');
+  hud.closePlate(piano.slot);
+  stepFrames(1);
 }
 
 // -----------------------------------------------------------------------------

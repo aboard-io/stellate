@@ -240,8 +240,11 @@ S88TableLook('piano', {
     const loft = i => t.more(KEYS + i) / 20;
     t.lies.forEach(([what, k, a], i) => { const h = ease('o' + i, loft(i), 30), free = what === 'coin' || what === 'paper' || what === 'chain' || what === 'ball', [x, y, z] = place(k, a / 100); this.put(P, what, { x, y: y + 0.06 + (free ? Math.min(3, h) : 0), z: z + (what === 'bolt' || what === 'screw' ? beside(k) / 2 : 0), turn: what === 'coin' ? 0.4 : what === 'bolt' ? k : 0, roll: free ? Math.min(0.12, h * 0.1) : what === 'eraser' ? 0.05 : 0.03, jump: Math.min(1, h) }); });
 
-    // ---- the lid. It is black wood. Only who comes close to the strings from over it looks through it, or it would be in his way
-    const n = lidAt(t.at('LID')), a = ease('lid', n === 3 ? LID[2] : LID[n], 7), leaf = ease('leaf', n === 0 ? 0 : 1, 7), away = ease('away', n === 3 ? 1 : 0, 6);
+    // ---- the lid. Follows the 4-position lever continuously while dragged (0=Shut, 1=Half, 2=Open, 3=Off).
+    const lv = clamp(t.at('LID') / 100 * 3, 0, 3), n = lidAt(t.at('LID'));
+    const rawAng = lv <= 1 ? LID[0] + (LID[1] - LID[0]) * lv : lv <= 2 ? LID[1] + (LID[2] - LID[1]) * (lv - 1) : LID[2];
+    const rawAway = lv <= 2 ? 0 : (lv - 2);
+    const a = ease('lid', rawAng, 14), leaf = ease('leaf', clamp(lv * 2.2, 0, 1), 12), away = ease('away', rawAway, 12);
     P.part('shelf', 'blackLacquer'); if (n !== 0 || a > 0.05) { // (the shelf of the music desk, with one of each thing on it)
       OBJECTS.forEach((what, i) => { const [x, z] = bay(i), lie = what === 'bolt' || what === 'screw'; this.put(P, what, { x, z, y: SHELF[1] + (what === 'eraser' ? 0.8 : lie ? 0.7 : 0.12), turn: what === 'felt' || what === 'paper' ? 0 : 0.5 + i * 0.7, roll: lie ? Math.PI / 2 : 0, jump: 0 }); });
     }

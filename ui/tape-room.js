@@ -196,10 +196,23 @@ void main() { float e = float(gl_VertexID & 1), s = float((gl_VertexID >> 1) & 1
   vec2 d = (Q.xy / Q.w - P.xy / P.w) * size; float l = length(d); d = l > 1e-4 ? d / l : vec2(1., 0.); vec2 off = (vec2(-d.y, d.x) * s + d * (e * 2. - 1.) * (wide < 4. ? .4 : 0.)) * wide; p.xy += off / size * p.w; gl_Position = p; q = vec2(mix(a.z, b.z, mix(ta, tb, e)), s); seen = smoothstep(9., 3., tall / p.w); }`;
 const LINE_F = READ + `in vec2 q; in float seen; uniform float pos, have, soft; out vec4 o;
 void main() { float u = fract(pos - q.x + 2.), lev; vec4 m; tapeAt(u, m, lev); lev *= have; float whole = mix(1., (m.r + m.g) * .5, have), e = abs(q.y); vec3 c = mix(vec3(.22, .27, .34), mix(vec3(.62, .27, .10), vec3(1.25, .74, .28), lev), smoothstep(.02, .6, whole)) * (.75 + .9 * lev * whole); float a = soft > .5 ? exp(-e * e * 5.) * smoothstep(1., .7, e) * .22 * (.5 + 1.3 * lev) : smoothstep(1., .45, e); o = vec4(c * a * seen, a * seen * (1. - soft)); }`;
-const RING_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out float rad;
-void main() { rad = length(p.xz); gl_Position = vp * model * vec4(p, 1.); }`;
-const RING_F = `in float rad; uniform vec3 col; uniform float glow; out vec4 o;
-void main() { float pool = exp(-rad * rad * 2.2) * .28 + smoothstep(1.16, .98, rad) * smoothstep(.86, .99, rad) * .22; o = vec4(col * glow * pool, 1.); }`;
+const RING_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out float rad; out float ang; out vec3 at;
+void main() { rad = length(p.xz); ang = atan(p.z, p.x); vec4 w = model * vec4(p, 1.); at = w.xyz; gl_Position = vp * w; }`;
+const RING_F = `in float rad; in float ang; in vec3 at; uniform vec3 col; uniform float glow; uniform float broken; out vec4 o;
+void main() {
+  if (broken > .5) {
+    // Thin broken brass floor inlay catching existing warm studio light (8 arc segments, no neon bloom)
+    float band = smoothstep(1.032, 1.006, rad) * smoothstep(.948, .974, rad);
+    float seg = smoothstep(.18, .25, fract(ang * 1.2732395 + .5)) * smoothstep(.96, .89, fract(ang * 1.2732395 + .5));
+    float sheen = .52 + .48 * pow(max(0., cos(ang - .85)), 2.);
+    float a = band * seg * clamp(glow * 1.35, 0., .86);
+    if (a < .01) discard;
+    o = vec4(col * sheen, a);
+    return;
+  }
+  float ring = smoothstep(1.04, 1.00, rad) * smoothstep(.94, .98, rad);
+  o = vec4(col * glow * ring, ring * clamp(glow * 2., 0., .45));
+}`;
 // subtle room darkening behind an open 3D plate or flight case (zero cost when closed)
 const DIM_V = `out vec2 e; void main() { e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 0., 1.); }`;
 const DIM_F = `in vec2 e; uniform float dim; out vec4 o; void main() { float r = clamp(dot(e, e), 0., 2.); o = vec4(0.025, 0.024, 0.028, clamp(dim * (0.28 + 0.16 * r), 0., 0.56)); }`;
@@ -525,8 +538,9 @@ function make(canvas) {
     // ---- under the table's shine, the room upside down; then the table over it; then the room
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
-    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); const on = S.table.dish > 0 ? S.table.things.filter(Path.wraps) : []; if (on.length) { const cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
-      for (const [id, g] of [[S.over, 0.14], [S.sel, 0.34]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [0.96, 0.72, 0.38]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
+    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); const on = S.table.dish > 0 ? S.table.things.filter(Path.wraps) : []; if (on.length) { const cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; gl.uniform1f(pr.u('broken'), 0); for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+      gl.uniform1f(pr.u('broken'), 1);
+      for (const [id, g] of [[S.over, 0.34], [S.sel, 0.62]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.03, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [0.80, 0.62, 0.30]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
     if (S.guests?.optics) root.S88RoomOptics.draw(gl, {
       eye: S.eye, to: standing(S.view).look, lens: { vp: S.vp, fov: S.shot ? S.shot.fov : fov() }, size: [W,H],
