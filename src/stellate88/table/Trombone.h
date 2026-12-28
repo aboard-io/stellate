@@ -331,12 +331,13 @@ public:
     // ---- struck
     // what a hard blow leaves: a tank without its side, a dent, and at last a joint that lets go
     void harm(const Blow& q, Vec p) {
-        const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
+        float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1) return;
         if (q.met.solid >= 1 && q.met.solid <= 4) { // (thing.spl's four panes)
             const float to = std::clamp(p.z - 10 - 6 * hard, 12.f, 130.f);
             b.leak = b.leak > 0 ? std::min(b.leak, to) : to;
-            return;
+            if (hard < 8) return;
+            hard *= 0.6f; // (through the glass, and on to the horn behind it)
         }
         const int side = p.x > 0 ? 0 : 1; // the bell's, or the slide's
         if (p.z < 40 || (parts & (side ? NO_SLIDE : NO_BELL))) return;

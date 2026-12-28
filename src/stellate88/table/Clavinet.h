@@ -16,6 +16,7 @@
 #include "../ClavHarp.h"
 #include "../Kinds.h"
 #include "../Model.h"
+#include "Under.h"
 
 namespace s88 {
 namespace tabletop {
@@ -59,6 +60,7 @@ private:
         float rest[KEYS] = {};     // how hard a finger lies on the string
         float jolt = 0, wet = 0;   // the case, struck; water in the rubber
         uint32_t strokes = 0;
+        uint64_t dead = 0;         // keys whose tip is knocked off: they go down, and pin nothing
     } b;
     static_assert(sizeof(Body) <= 1024);
     struct alignas(16) Voice {
@@ -189,7 +191,7 @@ public:
     }
     void reset() override { for (Voice& v : voices) v.key = -1; tails.rest(); strung.rest(); std::fill(went.begin(), went.end(), 0.f); head = 0; away = close = 0; pinned = 0; shake = loud = low = 0; fuller = 0; born = grain = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { std::fill_n(b.off, KEYS, 0.f); b.strokes = 0; }
+    void seam(World&) override { std::fill_n(b.off, KEYS, 0.f); b.strokes = 0; b.dead = 0; }
 
     void step(World& w) override {
         pressed(w);
@@ -226,6 +228,7 @@ public:
 
     void key(World& w, int note, float how) override {
         const int i = note - LOW;
+        if (i >= 0 && i < KEYS && !sung(w) && (b.dead >> i & 1)) { jolted(w, 0.07f * how); return; }
         if (i >= 0 && i < KEYS && !sung(w)) sound(w, i, how, -1); // (what plays beside it only holds its keys down)
     }
     void hand(World& w, Touch what, int part, float at, float how) override {
@@ -247,7 +250,20 @@ public:
             return true;
         }
         if (std::fabs(q.way.z) < 0.7f) jolted(w, 0.7f * forceOf(q.grams, q.speed), q.when); // (against a leg, or the case)
-        else lands(w, p, forceOf(q.grams, q.speed), q.wide, 0.12f, q.when);
+        else {
+            float wide = q.wide;
+            if (q.body >= 0) { const Sole f = footprint(w.bodies->of(q.body), w.bodies->stood(w, w.self), 2, [](Vec) { return true; }); wide = std::max(wide, f.y1 - f.y0); }
+            lands(w, p, forceOf(q.grams, q.speed), wide, 0.12f, q.when);
+        }
+        // (what falls on its keys takes their tips off, and what falls on its case shakes the pins loose under it: they are small iron ones in a light frame)
+        if (q.body >= 0 && q.joules() > 15) {
+            const float half = std::max(q.wide, 12.f) * 0.5f, more = std::min(1.f, q.joules() / 120); const bool keys = p.x > FRONT - 1 && p.x < HINGE + 0.6f;
+            for (int i = 0; i < KEYS; ++i) {
+                const float off = std::fabs(p.y - middle(LOW + i)); const uint32_t n = q.n + uint32_t(i) * 31u;
+                if (keys && off < half && World::some(n) < 0.35f + 0.6f * more) b.dead |= uint64_t(1) << i;
+                else if (off < (keys ? 25.f : 50.f)) b.off[i] = std::clamp(b.off[i] - (keys ? 60.f : 220.f) * more * (1 - off / 60) * World::some(n + 7u), -300.f, 300.f);
+            }
+        }
         return true;
     }
     bool spot(const World& w, int me, int note, Vec& at) const override {
