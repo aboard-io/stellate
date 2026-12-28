@@ -1047,6 +1047,18 @@ for (const k of T.THINGS) {
       assert(ratio >= 4.5, `Idle ${role} on ${wallName} contrast ${ratio.toFixed(2)} < 4.5:1 (${toHex(idleFg)} on ${toHex(idleBg)})`);
     }
   }
+  // Round 11 #3: "Set down" (satin brass) & "Put back" (dark matte enamel/felt, NOT red) >= 4.5:1 across all 5 light envs
+  const styles = Hud.PLACE_BTN_STYLE;
+  assert(styles && styles.set && styles.cancel, 'PLACE_BTN_STYLE must define set and cancel materials');
+  assert(styles.cancel.albedo[0] < 0.15 && styles.cancel.albedo[0] <= styles.cancel.albedo[2] + 0.05,
+    `Put back must be dark neutral case material (not red), got albedo=${styles.cancel.albedo}`);
+  for (const [role, st] of [['Set down', styles.set], ['Put back', styles.cancel]]) {
+    for (const env of Label.LIGHT_ENVS) {
+      const lit = Label.litColourOf(st.albedo, st.mat, env);
+      const ratio = Label.contrastRatio(st.ink, lit);
+      assert(ratio >= 4.5, `${role} contrast ${ratio.toFixed(2)} < 4.5:1 under ${env.id} (${st.ink} on ${lit})`);
+    }
+  }
 }
 
 // -----------------------------------------------------------------------------

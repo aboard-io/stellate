@@ -71,65 +71,435 @@ function checkOverlap3d(boxes) {
   return hits;
 }
 
+/** Safe screen area clear of the top bar, throw belt, and bottom hint/status line. */
+function safeAreaFor(vp, forPlacement = false) {
+  const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
+  const phone = vw < 700 || vh < 540;
+  if (phone) {
+    return { left: 14, top: 58, right: vw - 14, bottom: vh - (forPlacement ? 108 : 66) };
+  }
+  return { left: 68, top: 60, right: vw - 20, bottom: vh - 56 };
+}
+
+/** Exact 3D ray segment `E -> P` (t in (0.01, 0.98)) vs an extruded solid flat `{ p, r, lo, hi, x, y, far }`. */
+function rayHitsFlat(E, P, f) {
+  const dx = P[0] - E[0], dy = P[1] - E[1], dz = P[2] - E[2];
+  let t0 = 0.01, t1 = 0.98;
+  if (Math.abs(dy) < 1e-6) {
+    if (E[1] < f.lo || E[1] > f.hi) return false;
+  } else {
+    const ta = (f.lo - E[1]) / dy, tb = (f.hi - E[1]) / dy;
+    t0 = Math.max(t0, Math.min(ta, tb));
+    t1 = Math.min(t1, Math.max(ta, tb));
+    if (t0 > t1) return false;
+  }
+  const ax = E[0] + dx * t0, az = E[2] + dz * t0;
+  const bx = E[0] + dx * t1, bz = E[2] + dz * t1;
+  const sx = bx - ax, sz = bz - az, l2 = sx * sx + sz * sz;
+  const uNear = l2 > 1e-8 ? clamp(((f.x - ax) * sx + (f.y - az) * sz) / l2, 0, 1) : 0;
+  const d2 = (ax + sx * uNear - f.x) ** 2 + (az + sz * uNear - f.y) ** 2;
+  if (d2 >= (f.far + 0.5) ** 2) return false;
+  const pts = f.p;
+  if (!pts || pts.length <= 1) {
+    const cx = pts?.[0]?.[0] ?? f.x, cz = pts?.[0]?.[1] ?? f.y;
+    const u0 = l2 > 1e-8 ? clamp(((cx - ax) * sx + (cz - az) * sz) / l2, 0, 1) : 0;
+    return (ax + sx * u0 - cx) ** 2 + (az + sz * u0 - cz) ** 2 <= (f.r + 0.25) ** 2;
+  }
+  if (pts.length === 2) {
+    const [p0, p1] = pts;
+    const ex = p1[0] - p0[0], ez = p1[1] - p0[1], el2 = ex * ex + ez * ez || 1;
+    const r2 = (f.r + 0.25) ** 2;
+    for (let i = 0; i <= 4; ++i) {
+      const qx = ax + sx * (i / 4), qz = az + sz * (i / 4);
+      const w = clamp(((qx - p0[0]) * ex + (qz - p0[1]) * ez) / el2, 0, 1);
+      if ((qx - (p0[0] + ex * w)) ** 2 + (qz - (p0[1] + ez * w)) ** 2 <= r2) return true;
+    }
+    return false;
+  }
+  // Convex polygon Cyrus-Beck clip (expanded by rounding radius f.r)
+  let u0 = 0, u1 = 1;
+  for (let i = 0; i < pts.length; ++i) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const ex = b[0] - a[0], ez = b[1] - a[1];
+    const el = Math.hypot(ex, ez);
+    if (el < 1e-6) continue;
+    let nx = ez / el, nz = -ex / el;
+    if ((f.x - a[0]) * nx + (f.y - a[1]) * nz > 0) { nx = -nx; nz = -nz; }
+    const num = (ax - a[0]) * nx + (az - a[1]) * nz - (f.r + 0.2);
+    const den = sx * nx + sz * nz;
+    if (Math.abs(den) < 1e-8) {
+      if (num > 0) return false;
+    } else if (den > 0) {
+      u1 = Math.min(u1, -num / den);
+    } else {
+      u0 = Math.max(u0, -num / den);
+    }
+    if (u0 > u1) return false;
+  }
+  return u0 <= u1;
+}
+
 /**
- * Find a free, on-screen floor spot `[x, y]` for placing a thing:
- * never inside another thing (checked via S88TableSolid) and never off screen.
+ * Evaluate visibility of a thing of size `box = [bw, bd, bh]` standing at `(x, y)`
+ * under camera view `v`:
+ * - casts rays from eye to 9 points of the body (4 top corners, 4 mid corners, middle)
+ *   against all existing standing bodies (`flatsList`)
+ * - checks safe area (clear of top bar, throw belt, bottom hint) and screen size (`shortSide`).
  */
-function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp) {
+function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlacement = false, turnDeg = 0) {
+  const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
+  const phone = vw < 700 || vh < 540;
+  const safe = safeAreaFor(vp, forPlacement);
+  const minShort = phone ? 60 : 40;
+  const bw = Math.max(6, box[0] || 24), bd = Math.max(6, box[1] || 24), bh = Math.max(6, box[2] || 24);
+  const hx = bw * 0.44, hz = bd * 0.44;
+  const rad = (turnDeg || 0) * Math.PI / 180;
+  const ct = Math.cos(rad), st = Math.sin(rad);
+  const rot = (lx, lz) => [x + lx * ct - lz * st, y + lx * st + lz * ct];
+  const hMid = bh * 0.52, hTop = Math.max(hMid + 1, bh * 0.92);
+  const corners2d = [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].map(([lx, lz]) => rot(lx, lz));
+  const samplePts = [
+    [x, hMid, y],
+    ...corners2d.map(([px, pz]) => [px, hTop, pz]),
+    ...corners2d.map(([px, pz]) => [px, hMid, pz]),
+  ];
+  const floorPts = corners2d.map(([px, pz]) => [px, 0.5, pz]);
+
+  if (!room?.projectAt || !room?.eyeAt || (!viewOpt && !room?.state?.vp)) {
+    return { openFrac: 1, inSafe: true, shortSide: Math.max(minShort, 80), ok: true, box: null };
+  }
+  const eye = room.eyeAt(viewOpt);
+  let openCount = 0;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let allInFront = true;
+
+  for (const pt of samplePts) {
+    const sc = room.projectAt(pt, viewOpt);
+    if (!sc || sc[2] <= 5) { allInFront = false; continue; }
+    if (sc[0] < minX) minX = sc[0];
+    if (sc[0] > maxX) maxX = sc[0];
+    if (sc[1] < minY) minY = sc[1];
+    if (sc[1] > maxY) maxY = sc[1];
+    let blocked = false;
+    for (let i = 0; i < flatsList.length; ++i) {
+      if (rayHitsFlat(eye, pt, flatsList[i])) { blocked = true; break; }
+    }
+    if (!blocked) openCount++;
+  }
+  for (const pt of floorPts) {
+    const sc = room.projectAt(pt, viewOpt);
+    if (sc && sc[2] > 5) {
+      if (sc[0] < minX) minX = sc[0];
+      if (sc[0] > maxX) maxX = sc[0];
+      if (sc[1] < minY) minY = sc[1];
+      if (sc[1] > maxY) maxY = sc[1];
+    }
+  }
+  const openFrac = openCount / samplePts.length;
+  const projW = Number.isFinite(minX) ? Math.max(0, maxX - minX) : 0;
+  const projH = Number.isFinite(minY) ? Math.max(0, maxY - minY) : 0;
+  const shortSide = Math.min(projW, projH);
+  const inSafe = allInFront && Number.isFinite(minX)
+    && minX >= safe.left && maxX <= safe.right && minY >= safe.top && maxY <= safe.bottom;
+  const ok = openFrac >= 0.70 && inSafe && shortSide >= minShort;
+  return { openFrac, inSafe, shortSide, minShort, ok, box: { minX, maxX, minY, maxY, w: projW, h: projH } };
+}
+
+/**
+ * Find a free, SEEN floor spot `[x, y]` for placing a thing:
+ * - never inside another thing (S88TableSolid.clear) and inside room walls
+ * - >= 70% of 9 body sample rays open (not hidden behind another body like a robot)
+ * - inside the safe area (clear of top bar, throw belt, and hint)
+ * - short side >= 60 px on phone (>= 40 px on desk).
+ * When `opts.allowCamera` is true and no spot passes in the current view, steps the camera
+ * gently back/around (clamped inside the room) and returns `{ x, y, turn, view, vis }`.
+ */
+function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts = {}) {
   const Solid = root.S88TableSolid;
   const k = T?.kind?.(kindId);
   const box = (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
   const solids = synthFace ? [['box', 0, 0, 0, box[0], box[1], box[2]]] : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]);
-  const halfX = box[0] * 0.52, halfY = box[1] * 0.52;
-  const maxX = tableState?.room ? Math.max(20, tableState.room.w * 0.5 - halfX - 4) : 340;
-  const maxY = tableState?.room ? Math.max(20, tableState.room.d * 0.5 - halfY - 4) : 340;
+  const turns = Math.abs(box[0] - box[1]) > 20 ? [0, 90] : [0];
+  const extOf = turn => (turn % 180 === 90 ? [box[1] * 0.52, box[0] * 0.52] : [box[0] * 0.52, box[1] * 0.52]);
+  const halfX0 = box[0] * 0.52, halfY0 = box[1] * 0.52;
+  const roomW = tableState?.room?.w, roomD = tableState?.room?.d;
+  const studioHall = room?.state?.studio?.room?.();
+  const limitOf = turn => {
+    const [hx, hy] = extOf(turn);
+    if (roomW && roomD) {
+      return [
+        Math.max(10, roomW * 0.5 - hx - 4),
+        Math.max(10, roomD * 0.5 - hy - 4),
+        -(roomW * 0.5 - hx - 4),
+        -(roomD * 0.5 - hy - 4),
+      ];
+    }
+    // Unwalled studio floor: allow extra 120 cm bays beyond current hall so a grand piano has breathing room
+    const pad = Math.max(box[0], box[1]) >= 180 ? 360 : 0;
+    if (studioHall) {
+      const x0 = studioHall[0] - pad + hx + 8, x1 = studioHall[2] + pad - hx - 8;
+      const y0 = studioHall[1] - pad + hy + 8, y1 = studioHall[3] + pad - hy - 8;
+      if (x1 > x0 + 10 && y1 > y0 + 10) return [x1, y1, x0, y0];
+    }
+    return [340, 340, -340, -340];
+  };
+  const [maxX0, maxY0, minX0, minY0] = limitOf(0);
   const others = (tableState && T?.bodies) ? T.bodies(tableState) : [];
+  const flatsList = Solid?.flats ? others.flatMap(b => Solid.flats(b)) : [];
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
+  const safe = safeAreaFor(vp, true);
+  const safeCx = (safe.left + safe.right) * 0.5, safeCy = (safe.top + safe.bottom) * 0.5;
+  const hasCam = Boolean(room?.projectAt && room?.eyeAt && room?.state?.vp);
 
-  const inWalls = (x, y) => Math.abs(x) <= maxX && Math.abs(y) <= maxY;
-  const inView = (x, y) => {
-    if (!room?.at || !room?.state?.vp) return true;
-    const p = room.at([x, 0, y]);
-    return Boolean(p && p[2] > 5 && p[0] >= 36 && p[0] <= vw - 36 && p[1] >= 64 && p[1] <= vh - 86);
+  const inWalls = (x, y, turn = 0) => {
+    const [x1, y1, x0, y0] = limitOf(turn);
+    return x >= x0 && x <= x1 && y >= y0 && y <= y1;
   };
-  const isClear = (x, y, wallCheck = true) => {
-    if (wallCheck && !inWalls(x, y)) return false;
+  const isClear = (x, y, turn = 0, wallCheck = true) => {
+    if (wallCheck && !inWalls(x, y, turn)) return false;
     if (!Solid?.clear || !others.length) return true;
-    return Solid.clear({ id: 'place', x, y, turn: 0, solids }, others, 0.5);
+    return Solid.clear({ id: 'place', x, y, turn, solids }, others, 0.5);
   };
 
-  let sx = clamp(wantXY?.[0] ?? 0, -maxX, maxX);
-  let sy = clamp(wantXY?.[1] ?? 0, -maxY, maxY);
-  if (isClear(sx, sy) && inView(sx, sy)) return [Math.round(sx), Math.round(sy)];
+  let sx = clamp(wantXY?.[0] ?? 0, minX0, maxX0);
+  let sy = clamp(wantXY?.[1] ?? 0, minY0, maxY0);
 
-  let nearSpot = null;
+  // Fast path without a camera (unit tests without WebGL view)
+  if (!hasCam) {
+    if (isClear(sx, sy, 0)) return { x: Math.round(sx), y: Math.round(sy), turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+    let nearSpot = null;
+    if (Solid?.near && others.length) {
+      const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
+      nearSpot = [Math.round(nx), Math.round(ny)];
+      if (inWalls(nx, ny, 0) && isClear(nx, ny, 0)) return { x: nearSpot[0], y: nearSpot[1], turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+    }
+    const step = Math.max(12, Math.min(28, Math.max(halfX0, halfY0) * 0.35));
+    for (let r = step; r <= Math.max(maxX0 - minX0, maxY0 - minY0) + 80; r += step) {
+      for (let i = 0; i < 24; ++i) {
+        const a = (i / 24) * Math.PI * 2;
+        const cx = sx + Math.cos(a) * r, cy = sy + Math.sin(a) * r;
+        if (isClear(cx, cy, 0)) return { x: Math.round(cx), y: Math.round(cy), turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+      }
+    }
+    const fb = nearSpot || [Math.round(sx), Math.round(sy)];
+    return { x: fb[0], y: fb[1], turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+  }
+
+  // Search clear candidates under a specific camera view `v`
+  const searchInView = (v, strictWant = false) => {
+    const cands = [];
+    const seenKey = new Set();
+    const pushCand = (x, y, turn = 0) => {
+      const rx = Math.round(x), ry = Math.round(y);
+      const key = (rx >> 2) + ',' + (ry >> 2) + ',' + turn;
+      if (seenKey.has(key)) return;
+      seenKey.add(key);
+      if (isClear(rx, ry, turn)) cands.push([rx, ry, turn]);
+    };
+
+    const tryTurns = strictWant ? [0] : turns;
+    if (strictWant) {
+      pushCand(sx, sy, 0);
+      if (Solid?.near && others.length) {
+        const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
+        if (inWalls(nx, ny, 0)) pushCand(nx, ny, 0);
+      }
+      const step = Math.max(10, Math.min(24, Math.max(halfX0, halfY0) * 0.35));
+      for (let r = step; r <= 120; r += step) {
+        for (let i = 0; i < 16; ++i) {
+          const a = (i / 16) * Math.PI * 2;
+          pushCand(sx + Math.cos(a) * r, sy + Math.sin(a) * r, 0);
+        }
+      }
+    } else {
+      // Sample screen rays across the safe area -> floor points!
+      if (room.floor) {
+        for (let gy = 0; gy < 5; ++gy) {
+          const syPx = safe.top + ((gy + 0.5) / 5) * (safe.bottom - safe.top);
+          for (let gx = 0; gx < 7; ++gx) {
+            const sxPx = safe.left + ((gx + 0.5) / 7) * (safe.right - safe.left);
+            const fl = room.floor(sxPx, syPx, 0, v);
+            if (fl) for (const tn of tryTurns) pushCand(fl[0], fl[1], tn);
+          }
+        }
+      }
+      // Also spiral around desired spot & sample room floor grid (reaches opposite ends of the room)
+      for (const tn of tryTurns) {
+        pushCand(sx, sy, tn);
+        const [x1, y1, x0, y0] = limitOf(tn);
+        const spanX = x1 - x0, spanY = y1 - y0;
+        for (let gy = 0; gy <= 4; ++gy) {
+          for (let gx = 0; gx <= 4; ++gx) {
+            pushCand(x0 + (gx / 4) * spanX, y0 + (gy / 4) * spanY, tn);
+          }
+        }
+      }
+      const step = Math.max(18, Math.min(48, Math.max(halfX0, halfY0) * 0.55));
+      const maxR = Math.min(Math.max(maxX0 - minX0, maxY0 - minY0), 420);
+      for (let r = step; r <= maxR; r += step) {
+        for (let i = 0; i < 12; ++i) {
+          const a = (i / 12) * Math.PI * 2;
+          for (const tn of tryTurns) pushCand(sx + Math.cos(a) * r, sy + Math.sin(a) * r, tn);
+        }
+      }
+    }
+
+    let bestOk = null;
+    let bestAny = null;
+    for (const [cx, cy, tn] of cands) {
+      const vis = spotVisibility(cx, cy, box, room, flatsList, vp, v, true, tn);
+      const bcx = vis.box ? (vis.box.minX + vis.box.maxX) * 0.5 : safeCx;
+      const bcy = vis.box ? (vis.box.minY + vis.box.maxY) * 0.5 : safeCy;
+      const distPref = strictWant
+        ? Math.hypot(cx - sx, cy - sy)
+        : Math.hypot(bcx - safeCx, bcy - safeCy) * 0.35 + Math.hypot(cx - sx, cy - sy) * 0.15 + (tn ? 12 : 0);
+      const score = vis.openFrac * 1000 - distPref;
+      if (vis.ok) {
+        if (!bestOk || score > bestOk.score) bestOk = { x: cx, y: cy, turn: tn, vis, score };
+      }
+      const anyScore = (vis.openFrac >= 0.70 ? 500 : vis.openFrac * 400) + (vis.inSafe ? 250 : 0) + Math.min(100, vis.shortSide) - distPref * 0.3;
+      if (!bestAny || anyScore > bestAny.score) bestAny = { x: cx, y: cy, turn: tn, vis, score: anyScore };
+    }
+    return { bestOk, bestAny };
+  };
+
+  const baseV = room.state.goal || room.state.view;
+  const first = searchInView(baseV, Boolean(opts.strictWant));
+  if (first.bestOk) return { x: first.bestOk.x, y: first.bestOk.y, turn: first.bestOk.turn, view: null, vis: first.bestOk.vis };
+
+  if (opts.allowCamera && room.clampView) {
+    const phone = vw < 700 || vh < 540;
+    const minPx = phone ? 60 : 40;
+    const fovV = phone ? 0.86 : 0.72;
+    const tfV = Math.tan(fovV * 0.5);
+    const tfH = tfV * (vw / vh);
+    const safeWFrac = (safe.right - safe.left) / vw;
+    const safeHFrac = (safe.bottom - safe.top) / vh;
+    const spanMax = Math.max(box[0], box[1]);
+    const spanMin = Math.min(box[0], box[1]);
+    const rHoriz = Math.hypot(box[0], box[1]) * 0.5;
+    // Distance where the thing fits comfortably inside safe height AND safe width (accounting for front corners)
+    const dNeedV = (box[2] * 0.68) / Math.max(0.08, tfV * safeHFrac) + rHoriz * 0.65;
+    const dNeedHMin = (spanMin * 0.68) / Math.max(0.08, tfH * safeWFrac) + spanMax * 0.52;
+    const dNeedHMax = (spanMax * 0.64) / Math.max(0.08, tfH * safeWFrac) + rHoriz * 0.52;
+    const dIdeal = clamp(Math.max(dNeedV, dNeedHMin), 95, 1100);
+
+    // 1. Gently step the camera back (keeping room walls respected) until a seen free spot appears
+    let bestCamFallback = null;
+    const considerFallback = (x, y, tn, v, vis) => {
+      const overflow = vis.box
+        ? Math.max(0, safe.left - vis.box.minX) + Math.max(0, vis.box.maxX - safe.right)
+          + Math.max(0, safe.top - vis.box.minY) + Math.max(0, vis.box.maxY - safe.bottom)
+        : 9999;
+      const sc = (vis.openFrac >= 0.70 ? 2000 : vis.openFrac * 1200)
+        + (vis.shortSide >= minPx ? 400 : vis.shortSide * 4)
+        - overflow * 2;
+      if (!bestCamFallback || sc > bestCamFallback.score) {
+        bestCamFallback = { x, y, turn: tn, view: v, vis, score: sc };
+      }
+    };
+    const pullScales = [1.22, 1.55, 2.0, 2.65, 3.6, 5.0];
+    const extraBase = [sx - halfX0 - 20, sy - halfY0 - 20, sx + halfX0 + 20, sy + halfY0 + 20];
+    for (const mult of pullScales) {
+      const vTry = room.clampView({ ...baseV, d: Math.max(baseV.d * mult, dIdeal * (mult * 0.7)), pitch: Math.max(baseV.pitch, 0.44) }, extraBase);
+      const res = searchInView(vTry, false);
+      if (res.bestOk) return { x: res.bestOk.x, y: res.bestOk.y, turn: res.bestOk.turn, view: vTry, vis: res.bestOk.vis };
+      if (res.bestAny) considerFallback(res.bestAny.x, res.bestAny.y, res.bestAny.turn || 0, vTry, res.bestAny.vis);
+    }
+
+    // 2. Collect clear floor spots across the entire room for EVERY orientation (interleaved so turn=90 is never starved!)
+    const perTurn = turns.map(tn => {
+      const list = [];
+      const seenSeed = new Set();
+      const add = (cx, cy) => {
+        const rx = Math.round(cx), ry = Math.round(cy);
+        const k = (rx >> 3) + ',' + (ry >> 3);
+        if (seenSeed.has(k) || !isClear(rx, ry, tn)) return;
+        seenSeed.add(k);
+        list.push([rx, ry, tn]);
+      };
+      if (first.bestAny && (first.bestAny.turn || 0) === tn) add(first.bestAny.x, first.bestAny.y);
+      const [x1, y1, x0, y0] = limitOf(tn);
+      const spanX = x1 - x0, spanY = y1 - y0;
+      // Room edges & corners first (maximises sightline depth in compact rooms!), then interior
+      for (const gy of [0.02, 0.98, 0.5, 0.22, 0.78]) {
+        for (const gx of [0.02, 0.98, 0.5, 0.22, 0.78]) {
+          add(x0 + gx * spanX, y0 + gy * spanY);
+        }
+      }
+      const step = Math.max(20, Math.min(48, Math.max(halfX0, halfY0) * 0.5));
+      for (let r = 0; r <= Math.min(Math.max(spanX, spanY) * 0.7, 360); r += step) {
+        const n = r === 0 ? 1 : 8;
+        for (let i = 0; i < n; ++i) {
+          const a = (i / n) * Math.PI * 2;
+          add(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+        }
+      }
+      return list;
+    });
+    const seedList = [];
+    const maxLen = Math.max(...perTurn.map(l => l.length));
+    for (let i = 0; i < maxLen && seedList.length < 48; ++i) {
+      for (const l of perTurn) if (i < l.length) seedList.push(l[i]);
+    }
+
+    const tallYaw = vh > vw ? Math.PI * 0.5 : 0;
+    const dList = [dIdeal, dIdeal * 1.35, Math.min(1300, Math.max(dNeedHMax, dIdeal * 1.7)), dIdeal * 0.8, Math.min(1500, dIdeal * 2.3)];
+    const pitchList = [clamp(Math.max(baseV.pitch, 0.44), 0.26, 0.82), 0.26, 0.65, 0.95];
+    for (const pitch of pitchList) {
+      for (const [cx, cy, tn] of seedList) {
+        const [hx, hy] = extOf(tn);
+        const extra = [cx - hx - 20, cy - hy - 20, cx + hx + 20, cy + hy + 20];
+        // Align camera along the thing's long axis first (narrow side faces the narrow portrait phone screen!)
+        const longAlongX = (tn % 180 === 0) ? (box[0] >= box[1]) : (box[1] > box[0]);
+        const axisYaws = longAlongX
+          ? [Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, -tallYaw, Math.PI - tallYaw]
+          : [-tallYaw, Math.PI - tallYaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw];
+        const roomAngle = Math.atan2(-cx, -cy) - tallYaw;
+        const yaws = [...axisYaws, roomAngle, baseV.yaw + 0.55, baseV.yaw - 0.55];
+        for (const yaw of yaws) {
+          for (const dTry of dList) {
+            const vTry = room.clampView({ x: cx, y: cy, h: 0, d: dTry, yaw, pitch }, extra);
+            const vis = spotVisibility(cx, cy, box, room, flatsList, vp, vTry, true, tn);
+            if (vis.ok && vis.shortSide >= minPx) {
+              return { x: cx, y: cy, turn: tn, view: vTry, vis };
+            }
+            considerFallback(cx, cy, tn, vTry, vis);
+          }
+        }
+      }
+    }
+    if (bestCamFallback) {
+      return { x: bestCamFallback.x, y: bestCamFallback.y, turn: bestCamFallback.turn, view: bestCamFallback.view, vis: bestCamFallback.vis };
+    }
+  }
+
+  // Fallback: best clear spot found
+  if (first.bestAny) return { x: first.bestAny.x, y: first.bestAny.y, turn: first.bestAny.turn || 0, view: null, vis: first.bestAny.vis };
+  let nearSpot = [Math.round(sx), Math.round(sy)];
   if (Solid?.near && others.length) {
     const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
     nearSpot = [Math.round(nx), Math.round(ny)];
-    if (inWalls(nx, ny) && inView(nx, ny) && isClear(nx, ny)) return nearSpot;
   }
+  return { x: nearSpot[0], y: nearSpot[1], turn: 0, view: null, vis: spotVisibility(nearSpot[0], nearSpot[1], box, room, flatsList, vp, baseV, true, 0) };
+}
 
-  // Spiral search around desired spot preferring on-screen free locations inside the walls
-  const step = Math.max(12, Math.min(28, Math.max(halfX, halfY) * 0.35));
-  let fallback = null;
-  const maxR = Math.max(maxX, maxY) * 1.8 + 80;
-  for (let r = step; r <= maxR; r += step) {
-    for (let i = 0; i < 24; ++i) {
-      const a = (i / 24) * Math.PI * 2;
-      const cx = sx + Math.cos(a) * r;
-      const cy = sy + Math.sin(a) * r;
-      if (!isClear(cx, cy)) continue;
-      if (inView(cx, cy)) return [Math.round(cx), Math.round(cy)];
-      if (!fallback) fallback = [Math.round(cx), Math.round(cy)];
-    }
-  }
-  return fallback || nearSpot || [Math.round(sx), Math.round(sy)];
+/** Convenience wrapper returning `[x, y]` for free-spot callers. */
+function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp) {
+  const res = findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, { allowCamera: false, strictWant: true });
+  return [res.x, res.y];
 }
 
 /** Short placement prompt (<= 5 words), different for touch and mouse. */
 function placePrompt(touch) {
   return touch ? 'Drag, tap Set down' : 'Click to set down';
 }
+
+/** Case-material palette for the two placement buttons (satin brass & matte dark enamel/felt, >= 4.5:1 even at peak glare, no red). */
+const PLACE_BTN_STYLE = {
+  set: { mat: 'brass', albedo: [0.78, 0.60, 0.28], ink: '#141518', label: 'Set down' },
+  cancel: { mat: 'damperFelt', albedo: [0.004, 0.0045, 0.0055], ink: '#f6f2e8', label: 'Put back' },
+};
 
 /** Screen rects for the two small 3D placement buttons (Set down & Put back). */
 function placeButtonsLayout(p, room, vp) {
@@ -141,8 +511,8 @@ function placeButtonsLayout(p, room, vp) {
   const x0 = Math.round(cx - total * 0.5);
   const y0 = Math.round(by);
   return [
-    { id: 'place:set', label: 'Set down', x: x0, y: y0, w: bw, h: bh, accent: 'blue' },
-    { id: 'place:cancel', label: 'Put back', x: x0 + bw + gap, y: y0, w: bw, h: bh, accent: 'red' },
+    { id: 'place:set', label: 'Set down', x: x0, y: y0, w: bw, h: bh, style: 'set' },
+    { id: 'place:cancel', label: 'Put back', x: x0 + bw + gap, y: y0, w: bw, h: bh, style: 'cancel' },
   ];
 }
 
@@ -521,6 +891,54 @@ function make(o) {
     sound?.play('catchReturn', 0, 0.65);
   }
 
+  /** Ensure a standing thing `slot` meets the visibility measure (>= 70% open, in safe area, >= 60 px on phone) for its ring. */
+  function ensureThingSeen(slot) {
+    const s = table(), thing = s && T.at(s, slot);
+    if (!thing || !room?.projectAt || !room?.eyeAt || !room?.state?.vp) return;
+    stand?.table?.(s);
+    const vp = viewport();
+    const k = T.kind(thing.kind);
+    const box = (thing.face && T.stands?.faceSize ? T.stands.faceSize(thing.face) : null) || thing.box || k?.size || [24, 24, 24];
+    const Solid = root.S88TableSolid;
+    const others = T.bodies ? T.bodies(s).filter(b => b.id !== 'g' + slot) : [];
+    const flatsList = Solid?.flats ? others.flatMap(b => Solid.flats(b)) : [];
+    const curV = room.state.goal || room.state.view;
+    const turn = thing.turn || 0;
+    const vis0 = spotVisibility(thing.x, thing.y, box, room, flatsList, vp, curV, false, turn);
+    if (vis0.ok) return;
+    // Try framing first, then verify against the exact visibility measure; step camera gently if still blocked
+    const safe = safeAreaFor(vp, false);
+    if (room.frameSlot) {
+      room.frameSlot(slot, safe, { fill: 0.62, minFill: 0.25 });
+      const vFramed = room.state.goal || room.state.view;
+      if (spotVisibility(thing.x, thing.y, box, room, flatsList, vp, vFramed, false, turn).ok) return;
+    }
+    if (!room.clampView || !room.setView) return;
+    const vw = Math.max(320, vp.w || 1440), vh = Math.max(320, vp.h || 900);
+    const phone = vw < 700 || vh < 540;
+    const tfV = Math.tan((phone ? 0.86 : 0.72) * 0.5), tfH = tfV * (vw / vh);
+    const safeWFrac = (safe.right - safe.left) / vw, safeHFrac = (safe.bottom - safe.top) / vh;
+    const rH = Math.hypot(box[0], box[1]) * 0.5;
+    const dNeed = clamp(Math.max(
+      (box[2] * 0.68) / Math.max(0.08, tfV * safeHFrac) + rH * 0.65,
+      (Math.min(box[0], box[1]) * 0.68) / Math.max(0.08, tfH * safeWFrac) + Math.max(box[0], box[1]) * 0.52
+    ), 95, 1100);
+    const tallYaw = vh > vw ? Math.PI * 0.5 : 0;
+    const extra = [thing.x - box[0] * 0.6 - 16, thing.y - box[1] * 0.6 - 16, thing.x + box[0] * 0.6 + 16, thing.y + box[1] * 0.6 + 16];
+    const yaws = [curV.yaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, -tallYaw, Math.PI - tallYaw, curV.yaw + 0.6, curV.yaw - 0.6];
+    for (const pitch of [clamp(Math.max(curV.pitch, 0.44), 0.28, 0.82), 0.30, 0.68]) {
+      for (const yaw of yaws) {
+        for (const dTry of [dNeed, dNeed * 1.35, dNeed * 1.75, dNeed * 0.8]) {
+          const vTry = room.clampView({ x: thing.x, y: thing.y, h: 0, d: dTry, yaw, pitch }, extra);
+          if (spotVisibility(thing.x, thing.y, box, room, flatsList, vp, vTry, false, turn).ok) {
+            room.setView(vTry, true);
+            return;
+          }
+        }
+      }
+    }
+  }
+
   // ---- Floor placement mode (picking up a thing from Add sample drawer)
   function startPlacement(item) {
     wake();
@@ -531,25 +949,31 @@ function make(o) {
       if (ok !== false) {
         sound?.play('drawer', 0, 0.85);
         const added = table()?.things?.at(-1);
-        if (added) openRing(added.slot);
+        if (added) {
+          ensureThingSeen(added.slot);
+          openRing(added.slot);
+        }
       }
       return;
     }
     const vp = viewport();
-    const v = room?.state?.view || { x: 0, y: 0 };
+    const v = room?.state?.goal || room?.state?.view || { x: 0, y: 0 };
     const centerFloor = (room?.floor && room?.state?.vp) ? room.floor(vp.w * 0.5, vp.h * 0.52) : null;
     const seed = centerFloor || [v.x, v.y];
     const kind = item.repKind || item.id;
     const synthFace = item.synthFace || '';
-    const [fx, fy] = findFreeSpot(kind, synthFace, seed, room, table(), T, vp);
+    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true });
     ui.placing = {
       kind,
       synthFace,
       imgPath: item.imgPath || '',
       title: item.title,
-      x: fx, y: fy, turn: 0,
+      x: picked.x, y: picked.y, turn: picked.turn || 0,
       playable: item.playable,
     };
+    if (picked.view && room?.setView) {
+      room.setView(picked.view, true);
+    }
     springs.snap(springs.get('place:lift', 0, 'lift'), 0);
     springs.aim('place:lift', 1, 'lift');
     const touch = isPhone() || ui.lastPointerType === 'touch';
@@ -569,7 +993,10 @@ function make(o) {
       if (ok === false) return;
       sound?.play('drawer', 0, 0.85);
       const added = table()?.things?.at(-1);
-      if (added) openRing(added.slot);
+      if (added) {
+        ensureThingSeen(added.slot);
+        openRing(added.slot);
+      }
     };
     if (res && typeof res.then === 'function') res.then(finish);
     else finish(res);
@@ -1252,6 +1679,18 @@ function make(o) {
         sound?.play('ratchet', panForX(tok.cx), 0.8);
         return true;
       }
+      // Pressing outside the ring's buttons but ON the same chosen thing (e.g. far piano strings/keys):
+      // close the ring and let the press pass straight through to the thing's hand so it goes straight close!
+      const slot = ui.ringSlot;
+      const onSameThing = slot >= 0 && (
+        Boolean(stand?.touch?.(slot, xy[0], xy[1]))
+        || Boolean(stand?.sees?.(slot, xy[0], xy[1]))
+        || room?.pick?.(xy[0], xy[1], isPhone() ? 18 : 10)?.id === 'g' + slot
+      );
+      if (onSameThing) {
+        closeRing();
+        return false;
+      }
       const cx = ring[0].anchorX, cy = ring[0].anchorY;
       if (Math.hypot(xy[0] - cx, xy[1] - cy) < 110) {
         ui.drag = { kind: 'ring', pointerId: ev.pointerId, originX: cx, originY: cy, activeTok: null, direct: false };
@@ -1602,20 +2041,21 @@ function make(o) {
       } else if (stand?.miniature) {
         stand.miniature(p.kind, ghostMat, 1, world);
       }
-      // On phone/touch, draw two small 3D buttons right beside the carried thing: Set down & Put back
+      // On phone/touch, draw two small 3D buttons in the case's own materials (satin brass & dark enamel, >= 4.5:1)
       const pBtns = currentPlaceButtons();
       if (pBtns.length) {
         const scBtn = scaleAt(B, 0.6);
         const rootM = frameMatrix(B, B.S.w * 0.5, B.S.h * 0.5, 0.6, B.px * 0.3, B.py * 0.3);
         const emit = makeEmitter(front, rootM, 'hud.placeBtn', 0);
         for (const b of pBtns) {
+          const st = PLACE_BTN_STYLE[b.style] || PLACE_BTN_STYLE.cancel;
           const cx = (b.x + b.w * 0.5 - B.S.w * 0.5) * scBtn;
           const cy = (B.S.h * 0.5 - (b.y + b.h * 0.5)) * scBtn;
           const bw3 = b.w * scBtn, bh3 = b.h * scBtn;
-          const bodyCol = b.accent === 'blue' ? [0.06, 0.19, 0.44] : [0.34, 0.06, 0.06];
-          emit('box', 'dark', [0.02, 0.02, 0.025], { x: cx + 0.05, y: cy - 0.07, z: -0.22, size: [bw3 + 0.12, bh3 + 0.12, 0.10] }, 0);
-          emit('box', 'enamel', bodyCol, { x: cx, y: cy, z: 0, size: [bw3, bh3, 0.34] }, 0);
-          const pic = labels.badge('place:' + b.id, b.label, '', b.w, b.h, { ink: '#f6f2e8', highContrast: hc });
+          // Crisp dark rim/shadow + satin brass (Set down) or dark enamel (Put back) body
+          emit('box', 'dark', [0.015, 0.016, 0.020], { x: cx + 0.05, y: cy - 0.07, z: -0.22, size: [bw3 + 0.14, bh3 + 0.14, 0.10] }, 0);
+          emit('box', st.mat, st.albedo, { x: cx, y: cy, z: 0, size: [bw3, bh3, 0.34] }, 0);
+          const pic = labels.badge('place:' + b.id, b.label, '', b.w, b.h, { ink: st.ink, highContrast: hc });
           if (pic?.tex) emit('quad', 'printAlpha', [1, 1, 1], { x: cx, y: cy, z: 0.21, size: [bw3, bh3, 1] }, 1.0, pic.tex);
         }
       }
@@ -1790,6 +2230,14 @@ function make(o) {
       active: () => Boolean(ui.placing || ui.ringSlot >= 0 || ui.plates.length || ui.tray.open || springs.active()),
       dim,
       solids: drawSolids,
+      placeBounds: () => {
+        if (!ui.placing) return null;
+        const p = ui.placing;
+        const k = T.kind(p.kind);
+        const box = (p.synthFace && T.stands?.faceSize ? T.stands.faceSize(p.synthFace) : null) || k?.size || [24, 24, 24];
+        const hx = box[0] * 0.55 + 20, hy = box[1] * 0.55 + 20;
+        return [p.x - hx, p.y - hy, p.x + hx, p.y + hy];
+      },
     });
   }
   if (room?.renewed) {
@@ -1849,5 +2297,9 @@ function make(o) {
   };
 }
 
-root.S88RoomHud = { make, placePlate, checkOverlap3d, findFreeSpot, placePrompt, placeButtonsLayout };
+root.S88RoomHud = {
+  make, placePlate, checkOverlap3d,
+  safeAreaFor, spotVisibility, findSeenSpot, findFreeSpot,
+  placePrompt, placeButtonsLayout, PLACE_BTN_STYLE,
+};
 })(typeof window !== 'undefined' ? window : globalThis);
