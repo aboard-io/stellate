@@ -96,6 +96,15 @@ interface S88AppApi {
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
   hasVoiceRoom(song: any, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
+  /** the server's searchable score library, if served (os/app/scores.js) */
+  scores: {
+    available(): boolean;
+    check(): Promise<boolean>;
+    search(a: any): Promise<any>;
+    people(shelf: string, from: number): Promise<{ more: boolean; items: any[] }>;
+    summary(): any;
+    reset(): void;
+  };
   /** a song saved since the disk box last asked */
   filesDirty: boolean; // (files.js)
   filesParts: FilesParts; // (files.js)

@@ -23,6 +23,8 @@ const LIST = {
   video: { get name() { return msg('rooms-video'); }, files: ['room-video.js'] },
   export: { get name() { return msg('rooms-export'); }, files: ['room-export.js'] },
   score: { get name() { return msg('rooms-score'); }, files: ['room-score.js'] },
+  // (the server's library: where a server has none, there is no such place)
+  scores: { get name() { return msg('rooms-scores'); }, files: ['kit/keybed.js', 'room-scores.js'], gone: () => !root.S88App.scores?.available() },
   neuron: { get name() { return msg('rooms-neuron'); }, files: ['room-neuron.js'] },
   face: { get name() { return msg('rooms-face'); }, files: ['room-face.js'] },
   recording: { get name() { return msg('rooms-recording'); }, files: ['room-recording.js'] },

@@ -1,0 +1,35 @@
+/* SCORES, as a room (ui/room-scores.js): what is asked stays at the top, the answers run under it */
+.nroom.sc { --sc: #8a5a12 }
+.sc .sc-ask { position: sticky; top: -18px; z-index: 2; margin: -18px -12px 12px; padding: 18px 12px 12px; background: #fff; display: grid; gap: 6px }
+.sc .rbar .pl-in { flex: 1 1 240px; height: 44px; font-size: 17px }
+.sc .sc-who { display: flex; flex-wrap: wrap; gap: 6px }
+.sc .sc-who:empty { display: none }
+.sc .sc-who .pl-b { min-height: 44px; font-weight: 700 }
+.sc .sc-tune { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--pl-soft) }
+.sc .sc-tune b { color: var(--pl-ink); font-size: 16px; min-width: 0 }
+.sc .sc-tune .pl-b { min-height: 44px; flex: none }
+.sc .sc-keys { position: relative; height: 84px; max-width: 720px }
+.sc .sc-keys button { position: absolute; top: 0; height: 100%; background: #fff; border-radius: 0 0 5px 5px; box-shadow: 0 0 0 1px #aab0b0 inset }
+.sc .sc-keys button.dark { z-index: 1; background: #24272b; box-shadow: none }
+.sc .sc-keys button:active { background: var(--sc) }
+.sc .sc-people { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px }
+.sc .sc-shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px }
+.sc .sc-people button { min-height: 44px; padding: 6px 12px; display: flex; align-items: center; gap: 9px; background: #f0f2f2; border-radius: 6px }
+.sc .sc-shelves button, .sc .sc-piece { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 12px; text-align: start; background: #f0f2f2; border-radius: 6px }
+.sc .sc-people b { font-weight: 600 }
+.sc .sc-shelves b { flex: 1; min-width: 0; font-size: 18px; font-weight: 700 }
+.sc .sc-shelves button { min-height: 66px }
+.sc .sc-shelves span, .sc .sc-people span, .sc .sc-long { color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.sc .sc-row { display: flex; gap: 3px; margin-bottom: 3px }
+.sc .sc-row.in { margin-inline-start: 30px }
+.sc .sc-row .sc-piece { flex: 1; min-width: 0 }
+.sc .sc-more-of { flex: none; min-width: 60px; padding: 0 9px; display: flex; align-items: center; justify-content: center; gap: 6px; background: #f0f2f2; border-radius: 6px; font-variant-numeric: tabular-nums }
+.sc .sc-more-of[aria-expanded=true] { background: var(--sc); color: #fff }
+.sc .sc-piece:hover, .sc .sc-shelves button:hover, .sc .sc-people button:hover { background: #e4e8e8 }
+.sc .sc-piece.on { box-shadow: 0 0 0 3px var(--sc) inset }
+.sc .sc-go { color: var(--sc) }
+.sc .sc-name { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: anywhere }
+.sc .sc-name b { font-size: 16px; font-weight: 700 }
+.sc .sc-name span { color: var(--pl-soft) }
+.sc .sc-more { min-height: 48px; width: 100%; margin-top: 6px }
+@media (max-width: 820px) { .sc .sc-ask { top: -12px; margin: -12px -12px 12px; padding-top: 12px } }

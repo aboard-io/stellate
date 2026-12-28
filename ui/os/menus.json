@@ -830,6 +830,8 @@
 "glitches.copy": "Page > Feedback > Copy audio glitches",
 "faults.copy": "Page > Feedback > Copy faults",
 "song.import": "Song > Import notes",
+"scores.find": "",
+"scores.open": "",
 "song.line": "Song > Song in one line",
 "band.seed": "Band > The seed",
 "band.member": "Band > Member",
