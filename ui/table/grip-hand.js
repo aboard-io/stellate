@@ -23,9 +23,9 @@ function make(o) {
   const next = (t, id) => { const k = T.dial(T.kind(t.kind), id), n = Math.round(k.hi - k.lo), i = Math.round(T.value(t, id) / 100 * n); return Math.round((i + 1) % (n + 1) / n * 1000) / 10; };
   const shown = (t, id) => { const d = T.dial(T.kind(t.kind), id); return d.name + ' ' + T.shown(d, T.value(t, id)); };
   /** dials as thick as a finger together (pegs, the levers of a small part), seen from afar: closer, about the finger, so that each is one. true: it goes there */
-  const drawn = g => !!(g.dial || g.remove != null || g.lies != null), closer = (slot, q, xy, thick) => {
+  const drawn = g => !!(g.dial || g.remove != null || g.lies != null), closer = (slot, q, xy, thick, ask) => {
     const some = stand.grips(slot).filter(g => drawn(g) && far(g.xy, q.xy) < thick); let gap = thick; for (const a of some) for (const b of some) if (a !== b) gap = Math.min(gap, far(a.xy, b.xy));
-    if (some.length < 2 || gap > thick - 2) return false; o.deeper(); room.about(stand.spot(slot, q.at), xy[0], xy[1], Math.min(9, thick * 1.12 / Math.max(3, gap))); return true;
+    if (some.length < 2 || gap > thick - 2) return false; if (ask) return true; o.deeper(); room.about(stand.spot(slot, q.at), xy[0], xy[1], Math.min(9, thick * 1.12 / Math.max(3, gap))); return true;
   };
   /** the one that is meant, while they are being chosen from */
   const choosing = (g, xy) => {
@@ -52,6 +52,8 @@ function make(o) {
       // (a second finger beside the first, that has done nothing yet: the two of them pinch, and what the first was on is left alone)
       if (line && !pinch) { const g = { wire: line.w, along: line.along, slot: line.t.slot, q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (o.table().chosen !== g.slot) run('room.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
       if (!hit && one && !one.moved && !one.pinch && !one.done) { room.held(false); one.wire = null; /* (a string that has not been plucked is let be) */ const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
+      // (small parts crowded together, on a thing that is not chosen yet: the first press chooses the thing, the next goes closer)
+      if (hit && !pinch && drawn(hit.q) && o.mine && !o.mine(hit.t.slot) && closer(hit.t.slot, hit.q, xy, touch ? FINGER : POINT, true)) return false;
       if (!hit || pinch) return !!pinch; const { t, q } = hit, g = { q, slot: t.slot, from: xy, at: xy, touch, t0: performance.now(), id: 'gr' + (++count) };
       if (q.dial) g.value = T.value(t, q.dial); hands.set(ev.pointerId, g); ev.preventDefault();
       if (drawn(q) && closer(t.slot, q, xy, touch ? FINGER : POINT)) { g.chooses = true; room.held(true); choosing(g, xy); rests(g); return true; } if (q.remove != null) { room.held(true); choosing(g,xy); }

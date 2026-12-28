@@ -289,7 +289,7 @@ function mount(el, host) {
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   const hands_ = room && {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    kept: () => kept(), deeper, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
+    kept: () => kept(), deeper, mine: sl => nearTo === sl || sel === 'g' + sl, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     paint: () => soon(), hush: () => { long.hidden = true; },
     linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); },
   };
