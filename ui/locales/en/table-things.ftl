@@ -2450,6 +2450,29 @@ tablething-screen-dial-lean-name = Lean
 tablething-screen-dial-lean-unit = °
 tablething-screen-dial-lean-hint = Back or forward.
 
+# Singer
+tablething-singer-title = Singer
+tablething-singer-about = A plain box with a mouth that speaks its track's voice into the room and moves to the words.
+tablething-singer-when-knocked = The chest rings gently and a hard knock makes it flinch.
+tablething-singer-when-blown = Nothing.
+tablething-singer-when-wet = Nothing.
+tablething-singer-when-tied = The voice leaves down the string instead of into the microphones.
+tablething-singer-when-alone = It stands still and waits for its track to sing.
+tablething-singer-outs-0 = Mouth
+tablething-singer-group-0 = Voice
+tablething-singer-preset-0 = Whole
+tablething-singer-preset-1 = Resonant
+tablething-singer-preset-2 = Sturdy
+tablething-singer-dial-level-name = Voice
+tablething-singer-dial-level-unit = %
+tablething-singer-dial-level-hint = How loud it sings in the room. Fifty matches the track.
+tablething-singer-dial-chest-name = Chest
+tablething-singer-dial-chest-unit = %
+tablething-singer-dial-chest-hint = How much the wooden box rings with the voice.
+tablething-singer-dial-wear-name = Wear
+tablething-singer-dial-wear-unit = %
+tablething-singer-dial-wear-hint = How easily a blow damages the box. Zero never breaks.
+
 # Singing wheel
 tablething-singwheel-title = Singing wheel
 tablething-singwheel-about = Leather on the wheel's rim rubs two glasses, bars, strings or bowls, and they sing while it goes by.

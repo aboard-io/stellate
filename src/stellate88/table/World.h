@@ -213,7 +213,8 @@ public:
         bool sostenuto = false, on = false, was = false;
         int note = -1;
         bool mute = false;
-        const float *l = nullptr, *r = nullptr; // what its track sounds like in this block, before anything is done to it (Synth.h plays it)
+        const float *l = nullptr, *r = nullptr; // what its track sounds like in this block, before anything is done to it (Synth.h / SingingBody.h)
+        VoiceCues cues;                         // phones sounding in this block, with block-relative times
         bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } player[MOST_THINGS + 1];           // (the last: nobody)
     bool band = false;

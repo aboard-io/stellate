@@ -4987,6 +4987,7 @@
   "lab-parts": "labs/lab-parts.spl",
   "lab-presets": "labs/lab-presets.spl",
   "limitlab": "labs/limitlab.spl",
+  "modlab": "labs/modlab.spl",
   "movement": "labs/movement.spl",
   "path": "labs/path.spl",
   "verblab": "labs/verblab.spl",

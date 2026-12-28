@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { layout, pathCode } from '../tools/spl_labs.mjs';
 const trial = `use "frame" as F
 def layout()
@@ -21,3 +22,16 @@ assert.equal(room.geometry.beats.length,room.fields[7][3].length);
 assert.equal(room.geometry.walls.length,8);
 assert.ok(room.geometry.walls.every(t=>t>0 && t*1.55<.08));
 assert.ok(room.geometry.four.every(t=>t>0 && t*2<.14));
+const mod=await layout('use "modlab"');
+const faces=JSON.parse(readFileSync(new URL('../docs/EFFECT-LABS-FACES.json',import.meta.url)));
+const spec=faces.find(x=>x.name==='Modlab');
+assert.deepEqual(mod.fields[9][3].slice(1),spec.parts);
+assert.deepEqual(mod.bank.slice(0,6).map(x=>x[0]),spec.presets);
+assert.equal(mod.geometry.parts.length,1+spec.parts.length);
+assert.equal(mod.count,8);
+assert.match(pathCode(mod.paths),/input\(\); part\(0\); .*part\(7\); output\(\)/);
+for(let i=0;i<4;i++) {
+  const [,name,v]=mod.fields[i];
+  assert.equal(name,spec.front[i].name);
+  assert.ok(Math.abs(v/100-spec.front[i].at)<.00001);
+}

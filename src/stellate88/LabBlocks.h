@@ -7,9 +7,22 @@
 
 namespace s88::lab {
 inline double clean(double x) { return std::isfinite(x) && std::abs(x) >= 1e-60 ? x : 0; }
-inline double norm(double x) { return std::clamp(x, 0., 100.) * .01; }
+inline double norm(double x) { return std::isfinite(x) ? std::clamp(x,0.,100.)*.01 : 0.; }
 inline double db(double x) { return s88m::exp2(x / 6.020599913279624); }
 inline double scale(double x, double lo, double hi) { return lo * s88m::pow(hi/lo, norm(x)); }
+// A quarter turn at the split keeps opposite dry paths from nulling
+// halfway through a fade. Run the state even at the ends of the fade.
+inline double bridge(double diff,double pole,double& state) {
+    double v=state-pole*diff;
+    state=clean(diff+pole*v);
+    return v;
+}
+inline double motionCorner(const float* p) {
+    if(norm(p[4])*11>=.5) return 0;
+    for(int k=9;k<89;k+=10)
+        if(norm(p[k])*12>=.5 && p[k+1]>=25) return scale(p[k+6],30,5000);
+    return 0;
+}
 struct Stereo {
     double l = 0, r = 0;
     Stereo operator+(Stereo x) const { return {l+x.l, r+x.r}; }
@@ -93,7 +106,7 @@ struct Movement {
     int missing=0;
     double before[4]{};
     bool begun[4]{};
-    static int index(float v) { return int(std::clamp(v,0.f,100.f)+.5f); }
+    static int index(float v) { return int(norm(v)*100+.5); }
     // Integers keep the original depth and Mix codes. A quarter step
     // selects a field in the second bank without moving any old address.
     static int destination(float v) {

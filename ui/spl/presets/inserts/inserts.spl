@@ -261,7 +261,7 @@ push(presets, insert({
 push(presets, insert({
   name: "Track flanger", cat: "Modulation", group: "Flanger and phaser",
   about: "A flanger on this track alone.",
-  insert: {type: "FLANGER", p: [20, 70, 60, 40]},
+  insert: {type: "FLANGER", p: [9, 25, 52, 40]},
 }))
 
 push(presets, insert({

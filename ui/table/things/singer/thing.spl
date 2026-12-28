@@ -1,0 +1,30 @@
+# Plain test body for singing robots (src/stellate88/table/Singer.h, docs/SINGING-ROBOTS.md).
+# @title Singer
+# @about A plain box with a mouth that speaks its track's voice into the room and moves to the words.
+thing singer v1
+  native singer
+  stands 28 24 84
+  weighs 5000
+  solid box 0 0 0 28 24 58
+  solid box 0 0 58 22 20 26
+  price 0.5
+  wears
+  knob LEVEL = 50
+  knob CHEST = 50
+  knob WEAR = 50
+  control LEVEL "Voice" linear 0 100 "%" "How loud it sings in the room. Fifty matches the track."
+  control CHEST "Chest" linear 0 100 "%" "How much the wooden box rings with the voice."
+  control WEAR "Wear" linear 0 100 "%" "How easily a blow damages the box. Zero never breaks."
+  main LEVEL
+  handle LEVEL up
+  handle CHEST across
+  group "Voice" LEVEL CHEST WEAR
+  out "Mouth"
+  preset "Whole" LEVEL 50 CHEST 50 WEAR 50
+  preset "Resonant" LEVEL 50 CHEST 100 WEAR 50
+  preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
+  when knocked "The chest rings gently and a hard knock makes it flinch."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The voice leaves down the string instead of into the microphones."
+  when alone "It stands still and waits for its track to sing."
