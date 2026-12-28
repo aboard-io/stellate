@@ -1,0 +1,251 @@
+/* Inside the Room (ui/room/hud/): full screen, edge to edge, safe areas respected.
+   Grown-up studio hardware feel: no white panels, no app bars, no scrolling. */
+.rh-root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0d0f12;
+  color: #f1ece2;
+  font: 500 14px/1.3 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.rh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.rh-canvas:focus { outline: none; }
+.rh-canvas:focus-visible { outline: 2px solid #5a94eb; outline-offset: -3px; }
+
+/* Heads-up top line: few bare signs, no plates behind them unless needed to be read */
+.rh-top {
+  position: absolute;
+  z-index: 20;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.rh-root[data-idle="1"] .rh-top { opacity: 0.18; }
+.rh-root[data-idle="1"] .rh-top:focus-within { opacity: 1; }
+
+.rh-top-gap { flex: 1 1 auto; }
+
+.rh-sign {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #f1ece2;
+  font: 600 14px/1 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rh-sign:hover { background: rgba(20, 22, 26, 0.42); }
+.rh-sign:active { transform: translateY(1px); }
+.rh-sign:disabled { opacity: 0.34; cursor: default; }
+.rh-sign:focus-visible { outline: 2px solid #5a94eb; outline-offset: 2px; background: rgba(20, 22, 26, 0.65); }
+
+.rh-sign[data-on="1"] { color: #f28b30; }
+.rh-sign svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85)); }
+
+.rh-bar {
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font: 700 14px/1 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: rgba(241, 236, 226, 0.88);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.65);
+}
+.rh-bar[data-playing="1"] { color: #f28b30; }
+
+/* Tools to throw: compact belt at the hand edge, fades with HUD when idle */
+.rh-root .tb-tray {
+  position: absolute;
+  z-index: 18;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: opacity 0.45s ease;
+}
+@media (max-width: 699px) {
+  .rh-root .tb-tray {
+    flex-direction: row;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+}
+.rh-root[data-idle="1"] .tb-tray { opacity: 0.14; }
+.rh-root[data-idle="1"] .tb-tray:focus-within { opacity: 1; }
+.rh-root[data-modal="1"] .tb-tray { opacity: 0.12; pointer-events: none; }
+.rh-root .tb-tray[hidden], .rh-root .tb-tray button[hidden] { display: none; }
+.rh-root .tb-tray button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(18, 20, 24, 0.56);
+  color: #5a94eb;
+  box-shadow: inset 0 0 0 1px rgba(241, 236, 226, 0.14);
+  cursor: grab;
+  touch-action: none;
+}
+.rh-root .tb-tray .bin { color: #f1ece2; cursor: pointer; }
+.rh-root .tb-tray button:hover { background: rgba(34, 38, 44, 0.82); }
+.rh-root .tb-tray button:focus-visible { outline: 2px solid #5a94eb; outline-offset: 2px; }
+.rh-root .tb-tray.takes { outline: 2px dashed #5a94eb; outline-offset: 3px; border-radius: 8px; }
+.rh-root .tb-tray svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+
+/* Floating value readout over a finger while dragging in the room */
+.rh-say-float {
+  position: absolute;
+  z-index: 26;
+  left: 0;
+  top: 0;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: rgba(16, 18, 22, 0.88);
+  color: #f1ece2;
+  font: 700 14px/1.2 "Avenir Next", Avenir, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(241, 236, 226, 0.18);
+}
+.rh-say-float[hidden] { display: none; }
+
+/* Brief status whisper & floor placement prompt */
+.rh-status {
+  position: absolute;
+  z-index: 19;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 5px;
+  background: rgba(16, 18, 22, 0.72);
+  color: #f1ece2;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+.rh-status:empty { display: none; }
+
+/* Edge pin slider for off-screen grips (e.g. clavinet mute) */
+.rh-root .tb-pin {
+  position: absolute;
+  z-index: 19;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  width: 48px;
+  height: min(42%, 220px);
+  border-radius: 8px;
+  background: rgba(20, 22, 26, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(241, 236, 226, 0.16);
+  touch-action: none;
+  cursor: ns-resize;
+}
+.rh-root .tb-pin[hidden] { display: none; }
+.rh-root .tb-pin span { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font-size: 11px; font-weight: 700; color: #f1ece2; pointer-events: none; }
+.rh-root .tb-pin::before { content: ""; position: absolute; left: 22px; width: 4px; top: 30px; bottom: 20px; border-radius: 2px; background: #090a0c; }
+.rh-root .tb-pin i { position: absolute; left: 7px; right: 7px; height: 22px; bottom: calc(10px + var(--at, 0) * (100% - 54px)); border-radius: 4px; background: linear-gradient(#dad5c8 40%, #2f6fd0 40% 60%, #c6c0b0 60%); pointer-events: none; }
+
+/* Tape vertical lift handle when a tape part is selected */
+.rh-root .tt-lift {
+  position: absolute;
+  z-index: 19;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(20, 22, 26, 0.82);
+  color: #f28b30;
+  box-shadow: inset 0 0 0 1px rgba(241, 236, 226, 0.18);
+  cursor: ns-resize;
+  touch-action: none;
+}
+.rh-root .tt-lift[hidden] { display: none; }
+
+/* Accessible backing tree mirroring active 3D controls */
+.rh-a11y {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+.rh-proxy {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  pointer-events: none;
+  border-radius: 4px;
+}
+.rh-proxy:focus-visible {
+  outline: 3px solid #5a94eb;
+  outline-offset: 2px;
+  background: rgba(90, 148, 235, 0.14);
+}
+.rh-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* High contrast mode */
+@media (prefers-contrast: more) {
+  .rh-sign { background: rgba(0, 0, 0, 0.82); border: 1px solid #fff; color: #fff; text-shadow: none; }
+  .rh-root[data-idle="1"] .rh-top { opacity: 0.72; }
+  .rh-proxy:focus-visible { outline: 3px solid #fff; background: rgba(108, 176, 255, 0.25); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .rh-top, .rh-root .tb-tray { transition: none; }
+}
+
+/* Landscape phone: tighten top safe area */
+@media (max-height: 460px) {
+  .rh-top { top: max(4px, env(safe-area-inset-top, 0px)); }
+  .rh-sign { min-height: 44px; padding: 0 10px; font-size: 13px; }
+}

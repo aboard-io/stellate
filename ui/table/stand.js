@@ -105,7 +105,7 @@ const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6,
 /** T: S88Tabletop. room: S88TapeRoom.make's */
 function make(room, T, units = () => []) {
   const made = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
-  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null;
+  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null, liftFn = null;
   const FLOWN = { kind: 'thrown', one: 0, id: -1 }, Throw = root.S88TableThrow;
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const coming = new Set();
@@ -277,7 +277,8 @@ function make(room, T, units = () => []) {
           continue;
         }
         if (t.kind === 'rack') g.units = units(t);
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
+        const up = liftFn ? liftFn(t.slot) : 0;
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot }; P.M = frame(t, X, Z, lift + up); gave[t.slot] = g; lookOf(t.kind).draw(P, g);
       }
       if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
@@ -360,6 +361,33 @@ function make(room, T, units = () => []) {
     works(slot, at, wide, rect) {
       const t = state && thing(slot), l = t && lookOf(t.kind), q = rect && l && l.works && l.works(id => T.value(t, id), at); if (!q) { room.window(null); return false; }
       const p = out(t, q.at), a = t.turn * Math.PI / 180; room.window({ rect, at: [p[0], p[2], p[1]], yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), pitch: q.pitch, wide }); return true;
+    },
+    /** extra vertical lift for a pressed thing whose action ring is open */
+    lift(fn) { liftFn = fn; },
+    /** draw any thing's real 3D look at an arbitrary matrix and scale (Add shelves & floor placement ghost) */
+    miniature(kind, rootMatrix, sc, outList) {
+      const k = T.kind(kind); if (!k) return;
+      if (!LOOKS[kind] && root.S88RoomParts?.load) {
+        waits = true;
+        if (!coming.has(kind)) {
+          coming.add(kind);
+          root.S88RoomParts.load('table/things/' + kind + '/look.js').catch(() => { LOOKS[kind] = PLAIN; });
+        }
+        return;
+      }
+      const was = { list: P.list, spots: P.spots, M: P.M, meshes: P.meshes, own: P.own };
+      const quiet = {
+        v: id => { const d = T.dial(k, id); return d ? T.meant(d, d.rest) : 0; },
+        at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
+        loud: 0, wind: [0, 0], told: [], eased: () => 0, goes: () => 0, stroke: () => 1,
+        secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
+        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1,
+        lies: [], made: (part) => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],
+      };
+      P.list = outList; P.spots = []; P.meshes = meshes(kind); P.own = { kind: 'mini.' + kind, one: 0, id: -1 };
+      P.M = sc === 1 ? rootMatrix : mul(rootMatrix, size(sc, sc, sc));
+      try { lookOf(kind).draw(P, quiet); } catch { /* preview fallback */ }
+      Object.assign(P, was);
     },
     /** something of it is still on its way */ get waits() { return waits; },
     /** what a hand can take hold of on a thing, by its own look: each with where it is on the picture, and where a dial's far end is */
