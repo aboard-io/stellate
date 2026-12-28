@@ -1,6 +1,7 @@
 // The units that ring: a string, a body of any size, material and shape, a tube, a piano's open strings (Unit.h).
 #include "ModeBank.h"
 #include "Maths.h"
+#include "table/Materials.h"
 #include <algorithm>
 #include <cmath>
 
@@ -17,6 +18,27 @@ template <class T> std::unique_ptr<Unit> makeOf(const Decl& d, const Json& c, do
     u->reset();
     return u;
 }
+
+// WHAT A PART IS MADE OF (docs/INSTRUMENTS.md): a name from the one table of materials and its sizes, in metres and millimetres. A part
+// that is given them sounds as that would; one that is not is played by its own inputs, as ever.
+//   of     the material          long  m      thick  mm (a string's gauge, a bar's or a plate's thickness)      wide  m
+//   at     the key these sizes are for       shrink  how far the length follows the key: 1 as frets do, 0 the tension does it all
+//   thin   the same for the gauge            wound   mm across, over a core of `thick`, in copper
+struct Made {
+    int of = -1; double lon = 0, thick = 0, wide = 0, at = 60, shrink = 0, thin = 0, wound = 0;
+    bool is() const { return of >= 0; }
+    bool read(const Json& c, std::string* why, double defLong, double defThick, double defWide) {
+        if (!c["of"].isString()) return true;
+        of = stuff::named(c["of"].str("").c_str());
+        if (of < 0) { if (why) *why = "there is no material called " + c["of"].str(""); return false; }
+        const auto num = [&](const char* k, double def, double lo, double hi) { return std::min(hi, std::max(lo, c[k].num(def))); };
+        lon = num("long", defLong, .01, 30); thick = num("thick", defThick, .02, 200) * 1e-3; wide = num("wide", defWide, .001, 20);
+        at = num("at", 60, 0, 127); shrink = num("shrink", 0, 0, 1); thin = num("thin", 0, 0, 1); wound = num("wound", 0, 0, 30) * 1e-3;
+        return true;
+    }
+    const stuff::Material& m() const { return stuff::OF[of]; }
+    double inner(double hz) const { return PI * hz * stuff::loss(of, float(hz)); } // amplitude's e-folds a second, by the material alone
+};
 
 // what the modal units share: the bank between its ports and its outputs, an audio input that pushes at port 0
 struct Ringing : Unit {
@@ -55,9 +77,13 @@ struct Ringing : Unit {
 struct String : Ringing {
     enum { Push, Tune, Decay, Bright, Stiff, Place, Weight, Damp };
     float seen[8] = {}; double hzSeen = 0;
-    static constexpr int modes = 56;
-    double Z = .4;
-    bool prepare(const Json&, std::string*) { pushIn = Push; bank.prepare(modes, sr); return true; }
+    int modes = 56;
+    double Z = .4; Made made;
+    bool prepare(const Json& c, std::string* why) {
+        if (!made.read(c, why, .65, .5, 0)) return false;
+        modes = std::min(192, std::max(8, c["partials"].integer(56)));
+        pushIn = Push; bank.prepare(modes, sr); return true;
+    }
     double nominalY(int p) const override { return (p == 1 ? .004 : 1) / (2 * .4); } // (the bridge hardly moves: a body joined there is matched to that)
     void start(const NoteOn& n) override { held = true; if (!n.slur) hzSeen = 0; level = 1; }
     void control(const Block& c) override {
@@ -70,12 +96,21 @@ struct String : Ringing {
         fresh = false; hzSeen = hz; for (int i = 1; i < 8; ++i) seen[i] = c.in[i];
         Z = c.in[Weight];
         const double B = c.in[Stiff], s0 = 6.91 / std::max(.02f, c.in[Decay]) + (c.held ? 0 : 1) * 60.0 * c.in[Damp], s1 = 6.0 * s88m::pow(400.0, 1.0 - double(c.in[Bright]));
+        double stiff = B, air = 0, airRoot = 0, bend = 0;
+        if (made.is()) { // its tension is what brings it to the note
+            const double off = hz / (440 * semis(made.at - 69)), L = made.lon * s88m::pow(off, -made.shrink), d = made.thick * s88m::pow(off, -made.thin), D = std::max(d, made.wound * s88m::pow(off, -made.thin));
+            const double mu = PI / 4 * (made.m().density * d * d + .9 * stuff::OF[stuff::COPPER].density * (D * D - d * d)), T = 4 * L * L * hz * hz * mu;
+            Z = std::sqrt(T * mu); stiff = std::min(.05, PI * PI * PI * made.m().along * 1e9 * d * d * d * d / (64 * T * L * L));
+            const double thickness = 1.8e-5, all = (1.6 - c.in[Bright]) / (2 * mu); // (the air it drags along: Stokes, by its own width)
+            air = 2 * PI * thickness * all; airRoot = 2 * PI * D * std::sqrt(PI * thickness * 1.2) * all; bend = 1.6 - c.in[Bright];
+        }
         const double x = c.in[Place], g = 2 * std::sqrt(hz / Z);
         int k = 0;
         for (; k < modes; ++k) {
-            const double m = k + 1, f = hz * m * std::sqrt((1 + B * m * m) / (1 + B));
+            const double m = k + 1, f = hz * m * std::sqrt((1 + stiff * m * m) / (1 + stiff));
             if (f > .47 * sr && k > 0) break;
-            const float on = bank.mode(k, f, s0 + s1 * (f * 1e-3) * (f * 1e-3) * .05);
+            const double dies = made.is() ? air + airRoot * std::sqrt(f) + bend * made.inner(f) * stiff * m * m / (1 + stiff * m * m) : s1 * (f * 1e-3) * (f * 1e-3) * .05;
+            const float on = bank.mode(k, f, s0 + dies);
             bank.b[0][k] = Real(on * g * s88m::sin(PI * m * x));
             bank.b[1][k] = Real(on * g * s88m::sin(PI * m * .985));
             bank.op[0][k] = 0; bank.oq[0][k] = Real((k & 1 ? -1 : 1) * on * std::sqrt(4 * hz * Z) * .2); // the force on the bridge, N, over 5
@@ -106,10 +141,54 @@ struct Ratios {
 };
 const Ratios& ratios() { static const Ratios r; return r; }
 
+// a bar that is free at both ends, x from 0 to 1 along it: its own shape, whose mean square is 1
+double freeBar(int k, double x) {
+    static const double beta[4] = { 4.730040745, 7.853204624, 10.995607838, 14.137165491 };
+    const double b = k < 4 ? beta[k] : (k + 1.5) * PI, y = std::min(x, 1 - x), turn = x > .5 && (k & 1) ? -1 : 1;
+    const double e2 = s88m::exp(-b), sig = (1 + e2 * e2 - 2 * e2 * s88m::cos(b)) / (1 - e2 * e2 - 2 * e2 * s88m::sin(b)), rise = s88m::exp(b * y), fall = s88m::exp(-b * y);
+    return turn * (.5 * (rise + fall) - sig * .5 * (rise - fall) + s88m::cos(b * y) - sig * s88m::sin(b * y));
+}
+
 struct Body : Ringing {
     enum { Push, Tune, Follow, Size, Material, Shape, Place, Decay, Damp };
     float seen[9] = {}; double hzSeen = 0;
-    bool prepare(const Json&, std::string*) { (void)ratios(); pushIn = Push; bank.prepare(bodyModes, sr); return true; }
+    Made made; bool plate = false; double own = 0, ratio[bodyModes] = {}; int mx[bodyModes] = {}, my[bodyModes] = {};
+    // {of, long, wide, thick} is a bar free at both ends; with cut "plate" a plate held at its edges, its grain along `long`
+    bool prepare(const Json& c, std::string* why) {
+        if (!made.read(c, why, .3, 8, .04)) return false;
+        plate = c["cut"].str("") == "plate";
+        (void)ratios(); pushIn = Push; bank.prepare(bodyModes, sr);
+        if (!made.is()) return true;
+        const auto& m = made.m(); const double t = made.thick;
+        if (!plate) {
+            const double c1 = std::sqrt(m.along * 1e9 / (12 * m.density)) * t / (2 * PI * made.lon * made.lon);
+            own = 4.730040745 * 4.730040745 * c1;
+            for (int k = 0; k < bodyModes; ++k) { const double b = k ? (k + 1.5) * PI : 4.730040745; ratio[k] = b * b / (4.730040745 * 4.730040745); }
+            return true;
+        }
+        const double x = std::sqrt(m.along * 1e9) / (made.lon * made.lon), y = std::sqrt(m.across * 1e9) / (made.wide * made.wide), c1 = PI / 2 * t / std::sqrt(12 * .91 * m.density);
+        struct One { double f; int a, b; }; std::vector<One> all;
+        for (int a = 1; a <= bodyModes; ++a) for (int b = 1; b <= bodyModes; ++b) all.push_back({ c1 * (x * a * a + y * b * b), a, b });
+        std::sort(all.begin(), all.end(), [](const One& p, const One& q) { return p.f < q.f; });
+        own = all[0].f;
+        for (int k = 0; k < bodyModes; ++k) { ratio[k] = all[size_t(k)].f / own; mx[k] = all[size_t(k)].a; my[k] = all[size_t(k)].b; }
+        return true;
+    }
+    // `follow` cuts it to the note, and `size` makes all of it larger
+    void real(const Block& c) {
+        const auto& q = made.m();
+        const double f1 = own / c.in[Size] * s88m::exp2(double(c.in[Follow]) * s88m::log2(std::max(8.0, c.hz) / own) + c.in[Tune] / 12.0), cut = std::sqrt(own / f1), wide = made.wide * (plate ? cut : c.in[Size]);
+        const double kg = q.density * made.lon * cut * wide * made.thick * (plate ? 1 : c.in[Size]), g = std::sqrt(1 / kg), s0 = 6.91 / std::max(.02f, c.in[Decay]) + (c.held ? 0 : 1) * 80.0 * c.in[Damp];
+        const double x = .5 * c.in[Place], loud = .84 * std::min(3.0, std::sqrt(made.lon * cut * wide / .012));
+        for (int k = 0; k < bodyModes; ++k) {
+            const double f = f1 * ratio[k]; const float on = bank.mode(k, std::max(4.0, f), s0 + made.inner(f));
+            const auto shape = [&](double a) { return plate ? 2 * s88m::sin(PI * mx[k] * a) * s88m::sin(PI * my[k] * a * .83) : freeBar(k, a); };
+            bank.b[0][k] = Real(on * g * shape(plate ? .04 + x : x)); bank.b[1][k] = Real(on * g * shape(plate ? .31 : .2242));
+            bank.op[0][k] = Real(on * g * (k & 1 ? -1 : 1) * std::min(1.0, f / 90) * loud); bank.oq[0][k] = 0;
+            bank.op[1][k] = bank.b[1][k]; bank.oq[1][k] = 0;
+        }
+        bank.count(bodyModes); lines();
+    }
     double nominalY(int) const override { return 1; }
     void start(const NoteOn& n) override { held = true; if (!n.slur) hzSeen = 0; level = 1; }
     void control(const Block& c) override {
@@ -120,6 +199,7 @@ struct Body : Ringing {
         const bool up = held && !c.held; held = c.held;
         if (same && !up && !fresh) return;
         fresh = false; hzSeen = hz; for (int i = 1; i < 9; ++i) seen[i] = c.in[i];
+        if (made.is()) { real(c); return; }
         const double size = c.in[Size], base = s88m::log2(hz / size);
         const double z = std::min(double(bodyShapes - 1) - 1e-6, std::max(0.0, double(c.in[Shape]))); const int zi = int(z); const double zf = z - zi;
         // material: skin and wood lose their high modes first, metal hardly at all
@@ -146,9 +226,11 @@ struct Tube : Ringing {
     enum { Push, Tune, Size, Cone, Loss, Bell };
     static constexpr int modes = 32;
     float seen[6] = {}; double hzSeen = 0;
-    double Zc = 1, inY = 1; bool open = false;
+    double Zc = 1, inY = 1, lon = 0, walls = 1; bool open = false;
+    // long, m: a tube of that length, whatever the key; what blows it finds a note that it has. tune adds valves' tubing, 2 semitones down 12 %
     bool prepare(const Json& c, std::string*) {
         const double mm = std::min(80.0, std::max(1.0, c["bore"].num(14)));
+        lon = c["long"].num(0) > 0 ? std::min(60.0, std::max(.02, c["long"].num(0))) : 0; if (lon > 0) walls = 7 / (mm * .5) * .99; // (the air rubs on them: a narrow tube more)
         Zc = 1.2 * 345 / (PI * mm * mm * 2.5e-7);
         ports = 1; outs = 2; pushIn = -1; bank.prepare(modes, sr); line[1] = { 0, 1 / Zc };
         return true;
@@ -157,7 +239,7 @@ struct Tube : Ringing {
     void start(const NoteOn& n) override { held = true; if (!n.slur) hzSeen = 0; level = 1; }
     void control(const Block& c) override {
         bank.still(); held = c.held;
-        const double hz = std::min(.4 * sr, std::max(8.0, c.hz * semis(c.in[Tune]) / c.in[Size]));
+        const double hz = std::min(.4 * sr, std::max(lon > 0 ? 1.0 : 8.0, (lon > 0 ? 345 / (4 * lon) * (joinedPorts & 2 ? 2 : 1 + c.in[Cone]) : double(c.hz)) * semis(c.in[Tune]) / c.in[Size]));
         bool same = std::fabs(hz - hzSeen) < 1e-7 * hz;
         for (int i = 1; i < 6; ++i) same = same && c.in[i] == seen[i];
         if (same && !fresh) return;
@@ -170,7 +252,7 @@ struct Tube : Ringing {
             const double f = hz * (1 + step * k);
             if (f > .47 * sr && k > 0) break;
             const double rad = f * f / (f * f + cut * cut);
-            const float on = bank.mode(k, f, (2 + 26 * c.in[Loss]) * std::sqrt(f / 100) + 240 * rad * f / (f + 2000));
+            const float on = bank.mode(k, f, (lon > 0 ? walls * 14.7 * (.5 + 2.5 * c.in[Loss]) : 2 + 26 * c.in[Loss]) * std::sqrt(f / 100) + 240 * rad * f / (f + 2000));
             bank.b[0][k] = Real(on * g);
             bank.op[0][k] = Real((k & 1 ? -1 : 1) * on * g * (.12 + .88 * rad) * air); bank.oq[0][k] = 0;
             bank.op[1][k] = Real(on * g * air); bank.oq[1][k] = 0;
@@ -239,7 +321,7 @@ struct OpenStrings : Ringing {
 } // namespace
 
 const Decl& string() {
-    static const Decl d { "string", "A string: plucked, struck, bowed or blown at a place along it",
+    static const Decl d { "string", "A string: plucked, struck, bowed or blown at a place along it. config: of a material, long m, thick mm, wound mm, at a key, shrink, thin, partials",
         { { "push", "N", -20, 20, 0, Rate::Audio, Curve::Lin, "A force where it is played" },
           { "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" },
           { "decay", "s", .05f, 30, 4, Rate::Control, Curve::Log, "How long it rings" },
@@ -254,7 +336,7 @@ const Decl& string() {
     return d;
 }
 const Decl& body() {
-    static const Decl d { "body", "A body of any size, material and shape: string, tube, bar, skin, plate, bell, room",
+    static const Decl d { "body", "A body of any size, material and shape: string, tube, bar, skin, plate, bell, room. config: of a material, long m, wide m, thick mm, cut bar or plate",
         { { "push", "N", -20, 20, 0, Rate::Audio, Curve::Lin, "A force where it is struck" },
           { "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" },
           { "follow", "", 0, 1, 1, Rate::Control, Curve::Lin, "How far the keys tune it" },
@@ -270,7 +352,7 @@ const Decl& body() {
     return d;
 }
 const Decl& tube() {
-    static const Decl d { "tube", "A tube, open at the far end; shut by what blows it at the mouth, or blown across its edge. config: bore, mm",
+    static const Decl d { "tube", "A tube, open at the far end; shut by what blows it at the mouth, or blown across its edge. config: bore, mm; long, m",
         { { "blow", "", -1, 1, 0, Rate::Audio, Curve::Lin, "Air pushed in beside the mouth" },
           { "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" },
           { "size", "times", .25f, 4, 1, Rate::Control, Curve::Log, "Its length" },
