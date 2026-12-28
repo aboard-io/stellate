@@ -72,6 +72,12 @@ def settle(sung, made):
     return out
 
 
+def positions(free, length, times):
+    """Source frame at each target time, relative to the phone start."""
+    ends = np.append(0, np.cumsum(spread(free, length)))
+    return np.interp(times, ends, np.arange(len(ends)))
+
+
 def retime(frames, sung, made):
     """(the frames at our times, where each came from in the recording's frames)."""
     count, last = len(made['f0']), len(frames['voiced']) - 1
@@ -87,20 +93,26 @@ def retime(frames, sung, made):
             then = np.maximum(i1 - (t1 - now[inside]), i0)
             at[inside] = np.where(now[inside] < (t0 + t1) / 2, first, then) if t0 > 0 else then
         else:
-            ends = t0 + np.append(0, np.cumsum(spread(free[i0:i1], t1 - t0)))
-            at[inside] = np.interp(now[inside], ends, np.arange(i0, i1 + 1))
+            at[inside] = i0 + positions(free[i0:i1], t1 - t0, now[inside] - t0)
     at = np.clip(at, 0, last)
-    under = np.minimum(at.astype(int), last - 1)
+    return sample(frames, at), at
+
+
+def sample(frames, at):
+    """Interpolate steady bands. Keep sharp changes on one frame."""
+    last = len(frames['voiced']) - 1
+    at = np.clip(at, 0, last)
+    under = np.minimum(at.astype(int), max(last - 1, 0))
     w = (at - under)[:, None]
     near = np.round(at).astype(int)
 
     def moved(x):
-        a, b = x[under], x[under + 1]
+        a, b = x[under], x[np.minimum(under + 1, last)]
         jump = np.abs(b - a) > JUMP
         return np.where(jump, x[near], a * (1 - w) + b * w)
     out = {'env': moved(frames['env']), 'noise': np.maximum(moved(frames['noise']), FLOOR),
            'voiced': frames['voiced'][near], 'hop': HOP}
-    return out, at
+    return out
 
 
 def speeds(at, frames):
