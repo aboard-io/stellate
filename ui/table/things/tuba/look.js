@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('tuba', (() => {
 'use strict';
-const { path, buttons, travels, open, draw } = {
+const { path, draw, motions, handles, wear, outlets } = {
  "path": [
   [-31,69,0,0],
   [-16,69,0,0.027212],
@@ -128,19 +128,11 @@ const { path, buttons, travels, open, draw } = {
   [21,31.98381,-4.5,0.8563636],
   [21,110.98381,-4.5,1]
  ],
- "buttons": [
-  [-16,82.35,0],
-  [-12.2,82.35,0],
-  [-8.4,82.35,0],
-  [-4.6,82.35,0]
- ],
- "travels": [1.5,1.5,1.5,1.5],
- "open": 550,
  "draw": [
   {
    "of": "walnut",
-   "at": [-5.5,0.9,0],
-   "size": [63,1.8,34],
+   "at": [3.65,0.9,-4.5],
+   "size": [81.3,1.8,46.6],
    "piece": -1
   },
   {
@@ -362,7 +354,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 0,
-   "piece": 6
+   "piece": 6,
+   "stretch": true
   },
   {
    "of": "nickelSilver",
@@ -480,7 +473,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 1,
-   "piece": 8
+   "piece": 8,
+   "stretch": true
   },
   {
    "of": "nickelSilver",
@@ -598,7 +592,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 2,
-   "piece": 10
+   "piece": 10,
+   "stretch": true
   },
   {
    "of": "nickelSilver",
@@ -716,7 +711,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 3,
-   "piece": 12
+   "piece": 12,
+   "stretch": true
   },
   {
    "of": "nickelSilver",
@@ -911,6 +907,7 @@ const { path, buttons, travels, open, draw } = {
     [21,31.98381,-4.5]
    ],
    "radius": 1.67,
+   "inlet": 1.05,
    "piece": 14
   },
   {
@@ -1013,22 +1010,138 @@ const { path, buttons, travels, open, draw } = {
    "axis": "y",
    "piece": 16
   }
+ ],
+ "motions": {
+  "0": {
+   "dial": "FIRST",
+   "told": 0,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "1": {
+   "dial": "SECOND",
+   "told": 1,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "2": {
+   "dial": "THIRD",
+   "told": 2,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "3": {
+   "dial": "FOURTH",
+   "told": 12,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "upper": {
+   "dial": "LIPS",
+   "rest": 100,
+   "factor": -0.0022,
+   "told": 3,
+   "gain": 0.25,
+   "move": [0,1,0]
+  },
+  "lower": {
+   "dial": "LIPS",
+   "rest": 100,
+   "factor": -0.0022,
+   "told": 3,
+   "gain": 0.25,
+   "move": [0,-1,0]
+  },
+  "slide": {
+   "dial": "LENGTH",
+   "rest": 100,
+   "factor": 2.75,
+   "gain": 0,
+   "move": [1,0,0]
+  },
+  "bag": {
+   "told": 4,
+   "raw": true,
+   "gain": 0.42,
+   "bias": -0.28,
+   "scale": [0,0,1]
+  }
+ },
+ "handles": [
+  {
+   "dial": "FIRST",
+   "at": [-16,82.35,0],
+   "by": [0,-3,0],
+   "motion": 0
+  },
+  {
+   "dial": "SECOND",
+   "at": [-12.2,82.35,0],
+   "by": [0,-3,0],
+   "motion": 1
+  },
+  {
+   "dial": "THIRD",
+   "at": [-8.4,82.35,0],
+   "by": [0,-3,0],
+   "motion": 2
+  },
+  {
+   "dial": "FOURTH",
+   "at": [-4.6,82.35,0],
+   "by": [0,-3,0],
+   "motion": 3
+  },
+  {
+   "dial": "LIPS",
+   "at": [-31,69,0],
+   "by": [0,3,0]
+  }
+ ],
+ "wear": {
+  "joint": {
+   "slot": 5
+  },
+  "dent": {
+   "slot": 6,
+   "count": 3,
+   "at": 35,
+   "depth": 40
+  }
+ },
+ "outlets": [
+  [21,110.98381,-4.5]
  ]
 };
-const names = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'];
-const down = (t, i) => {
-  const v = t.v(names[i]);
-  if (t.told.length) return t.eased(i === 3 ? 12 : i) || 0;
-  return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
-};
-const slide = t => (t.v('LENGTH') - 100) * open / 200;
 const half = Math.PI / 2;
-const bell = path.at(-1).slice(0, 3);
-const lip = path[0].slice(0, 3);
-const strap = draw.find(q => q.motion === 'bag' && q.colour);
-const swell = t => .72 + .42 * (t.told[4] || 0);
-const end = draw.find(q => q.motion === 'slide')?.line;
-const nose = end && end[Math.floor(end.length / 2)];
+const pinch = Object.values(wear || {}).find(q => q.count);
+const bell = path?.at(-1).slice(0, 3);
+const motion = key => typeof key === 'object' ? key : motions[key];
+
+function value(t, m) {
+  if (m.centre) {
+    if (t.told.length) return t.eased(m.told) || 0;
+    const v = t.v(m.dial);
+    return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
+  }
+  const live = m.channel != null ? t.more(m.channel) :
+    m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.threshold != null) return +(live >= m.threshold);
+  return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
+    (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
+}
+
+function pose(t, at, m) {
+  if (!m) return at;
+  if (m.vector != null) return at.map((x, i) => x + t.more(m.vector + i));
+  const u = value(t, m);
+  if (m.pivot) {
+    const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
+    const a = u * m.roll, c = Math.cos(a), s = Math.sin(a);
+    return [x, c*y - s*z, s*y + c*z].map((v, i) => v + m.pivot[i]);
+  }
+  return at.map((v, i) => v + (m.move?.[i] || 0) * u);
+}
 
 function along(f) {
   for (let i = 1; i < path.length; i++) {
@@ -1039,8 +1152,9 @@ function along(f) {
   return bell;
 }
 function dents(t) {
+  if (!pinch) return [];
   const list = t.lies.map(([, depth, at]) => [at / 100, depth]);
-  for (let i = 6; i < 12; i += 2)
+  for (let i = pinch.slot; i < pinch.slot + 2 * pinch.count; i += 2)
     if (t.told[i + 1]) list.push([t.told[i], t.told[i + 1]]);
   return list;
 }
@@ -1057,7 +1171,26 @@ function divide(rows, spacing) {
 }
 
 function shape(K, q, fine, damaged = false, tiny = false) {
-  if (q.size) return K.box(...q.size, .15);
+  if (q.arch) {
+    // A strip between each pair of stations. The arch falls to the
+    // rib on either side and flattens at the two ends.
+    const mesh = { v: [], i: [] }, n = fine ? 16 : 6;
+    q.arch.forEach(([x, w], i) => {
+      const rise = q.rise * Math.sin(Math.PI * i / (q.arch.length - 1));
+      for (let j = 0; j <= n; j++) {
+        const u = 2*j/n - 1, a = mesh.v.length/8;
+        const slope = 2 * rise * u / w, scale = Math.sign(q.rise) / Math.hypot(1, slope);
+        mesh.v.push(x, rise * (1 - u*u), w*u, 0, scale, scale*slope, x, w*u);
+        if (i && j) {
+          const b = a - n - 1;
+          const face = [a, b, b-1, a, b-1, a-1];
+          mesh.i.push(...(q.rise > 0 ? face.reverse() : face));
+        }
+      }
+    });
+    return mesh;
+  }
+  if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
     const points = fine ? q.line : q.line.filter((_, i) =>
       !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
@@ -1066,7 +1199,26 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     const side = points.every(p => p[0] === points[0][0]);
     const line = side ? points.map(([x,y,z]) => [z,y,-x]) : points;
     const sides = fine ? 16 : 6;
-    const mesh = K.tube(damaged ? divide(line, .7) : line, q.radius, sides);
+    const run = damaged ? divide(line, .7) : line;
+    const mesh = K.tube(run, q.radius, sides);
+    if (q.depth) {
+      for (let i = 1; i < mesh.v.length; i += 8) mesh.v[i] =
+        run[0][1] + (mesh.v[i] - run[0][1]) * q.depth / (2*q.radius);
+    }
+    if (q.inlet) {
+      let d = 0;
+      const lengths = run.map((p, i) => {
+        if (i) d += Math.hypot(...p.map((v, k) => v - run[i-1][k]));
+        return d;
+      });
+      for (let i = 0; i < run.length; i++) {
+        const scale = 1 + (q.inlet / q.radius - 1) * (1 - lengths[i] / d);
+        for (let j = 0; j <= sides; j++) for (let k = 0; k < 3; k++) {
+          const index = ((sides + 1) * i + j) * 8 + k;
+          mesh.v[index] = run[i][k] + (mesh.v[index] - run[i][k]) * scale;
+        }
+      }
+    }
     mesh.i.length -= 6 * sides;
     return side ? K.join([mesh, K.turn(half)]) : mesh;
   }
@@ -1096,29 +1248,31 @@ function render(P, t, bits) {
     // Below 150 pixels, omit the narrow collars, stops and washers.
     if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
     if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
-    const [x, y, z] = q.at, pos = { x, y, z };
-    if (q.axis === 'x') pos.tip = -half;
+    const m = motion(q.motion);
+    const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
+    if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
     if (q.axis === 'z') pos.roll = half;
-    const m = q.motion;
-    if (typeof m === 'number') {
-      pos.y -= travels[m] * down(t, m);
-      if (q.of === 'springSteel' && q.axis === 'y') pos.size = [1, 1 + travels[m] * down(t, m) / q.rod[1], 1];
-    }
-    if (m === 'slide') pos.x += slide(t);
-    if (m === 'bag') pos.size = [1, 1, swell(t)];
-    if (m === 'upper' || m === 'lower') {
-      const gap = .22 * (1 - t.at('LIPS') / 100) + .25 * (t.eased(3) || 0);
-      pos.y += m === 'upper' ? gap : -gap;
+    if (q.axis === 'y' && q.angle) pos.roll = q.angle;
+    if (m) {
+      const u = value(t, m);
+      if (m.roll) pos.roll = (pos.roll || 0) + u * m.roll;
+      if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
+      if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
-    if (damage.length && (q.line || q.rings) && m !== 'bag') {
+    if (damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
-    P.part(name, q.of, q.colour, pos);
+    if (q.turn) P.in({ turn: q.turn }, () => P.part(name, q.of, q.colour, pos));
+    else P.part(name, q.of, q.colour, pos);
   });
   if (bits == null) {
-    if (nose) P.part('pull', 'rubber', 'blue', { x: nose[0]+slide(t), y: nose[1], z: nose[2] });
+    for (const h of handles) if (h.shape) {
+      const [x, y, z] = pose(t, h.at, motion(h.motion));
+      P.part(h.shape, 'rubber', 'blue', { x, y, z });
+    }
+    if (!path) return;
     for (const [, depth, at] of t.lies) {
       const [x, y, z] = along(at / 100);
       P.part('mark', 'rubber', 'blue', { x, y, z, size: 1 + depth / 200 });
@@ -1127,7 +1281,7 @@ function render(P, t, bits) {
 }
 
 return {
-  ends: { out: [bell] },
+  ends: { out: outlets },
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };
@@ -1160,17 +1314,10 @@ return {
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts),
   grips(t) {
-    const grips = buttons.map(([x, y, z], i) => ({
-      dial: names[i], at: [x, y - travels[i] * down(t, i), z], by: [0, -travels[i] * 2, 0]
+    const grips = handles.map(h => ({
+      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
     }));
-    if (nose) grips.push({ dial: 'LENGTH', at: [nose[0]+slide(t), nose[1], nose[2]],
-      by: [open * .03, 0, 0] });
-    if (draw.some(q => q.motion === 'upper')) grips.push({ dial: 'LIPS', at: lip, by: [0, 3, 0] });
-    if (strap) {
-      const [x, y, z] = strap.at, [[r, a], [, b]] = strap.rings;
-      grips.push({ dial: 'BREATH', at: [x + (a+b)/2, y, z + r * swell(t)],
-        by: [0, -2 * r, 0] });
-    }
+    if (!path) return grips;
     t.lies.forEach((q, i) => grips.push({
       lies: i, at: along(q[2] / 100), way: v => along(v / 100)
     }));

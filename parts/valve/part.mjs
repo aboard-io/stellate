@@ -11,7 +11,8 @@ export function valve(shop, p, tube, x, y) {
   const top = y + a, button = top + p.travel + p.rise;
   if (p.rotor) {
     rotary(shop, p, x, y, i);
-    return branch(shop, p, tube, x, y, i);
+    if (!p.bypass) branch(shop, p, tube, x, y, i);
+    return;
   }
   rod(p.of, [x, y - a, 0], d, p.height);
   weigh(p.of, shell(p.piston, d - p.piston / 2, p.height));
@@ -27,6 +28,7 @@ export function valve(shop, p, tube, x, y) {
     p.stem, 'y', i, 'blue');
   rod(p.spring, [x, button + p.stem, 0], p.stem / 2,
     shop.rail - button - p.stem + .006, 'y', i);
+  shop.draw.at(-1).stretch = true;
   box(p.of, [x, (shop.rail + y - a) / 2, 0],
     [2 * d, shop.rail - y + a, 2 * d]);
   shop.buttons[i] = [x, button + p.stem, 0];
@@ -57,7 +59,7 @@ function rotary(shop, p, x, y, i) {
   rod('rubber', [x, y + .052, .018], .009, .004, 'y', i, 'blue');
   shop.buttons[i] = [x, y + .056, .018];
   shop.weigh(p.of, Math.PI * r * r * .024);
-  box(p.of, [x, y + .022, .004], [2*r, .068, .036]);
+  box(p.of, [x, y + .022, .025], [2*r, .068, .078]);
 }
 
 function branch(shop, p, tube, x, y, i) {
@@ -81,4 +83,34 @@ function branch(shop, p, tube, x, y, i) {
     shop.rod(p.sleeve, [x + dx, start - leg * .68, z], tube.ferrule / 2, .014);
   shop.pipe(tube, points, p.length);
   shop.bounds(tube.of, points, tube.bore / 2 + tube.wall);
+}
+
+export function block(shop, back, mid, y, tube, bank) {
+  const { post, plank, pipe } = shop;
+  if (!bank.length) return 0;
+  const spacing = bank[0].spacing;
+  const span = spacing * (bank.length - 1);
+  shop.rail = y + Math.max(...bank.map(p => p.height / 2 + p.travel + p.rise)) + .05;
+  if (!bank[0].rotor) {
+    const depth = back.bows ? .095 : .055;
+    post(mid, -depth, shop.rail);
+    plank('iron', [mid, shop.rail, .005 - depth / 2], [span + .033, .014, depth + .025]);
+  }
+  for (const [i, p] of bank.entries()) {
+    const x = mid + i * spacing - span / 2;
+    if (i) pipe(tube, [[x - spacing, y, 0], [x, y, 0]], spacing - p.casing);
+    valve(shop, p, tube, x, y);
+  }
+  return span / 2;
+}
+
+export function controls({ cm, point, buttons }, valves, motions) {
+  return valves.map((p, i) => {
+    const dial = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'][i], at = point(buttons[i]);
+    const travel = cm(p.travel);
+    motions[i] = { dial, told: i === 3 ? 12 : i, centre: true,
+      ...(p.rotor ? { pivot: [at[0], at[1] - 5.6, at[2]], roll: Math.acos(1 - travel / 5.6) } :
+        { move: [0, -travel, 0] }) };
+    return { dial, at, by: [0, -2 * travel, 0], motion: i };
+  });
 }

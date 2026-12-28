@@ -1,44 +1,37 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('flugelhorn', (() => {
 'use strict';
-const { path, buttons, travels, open, draw } = {
+const { path, draw, motions, handles, wear, outlets } = {
  "path": [
-  [-22.5,37.03316,2.6,0],
-  [14,37.03316,2.6,0.2468858],
-  [15.65644,36.81963,2.5557,0.2581867],
-  [17.2,36.19359,2.42583,0.2694875],
-  [18.52548,35.19772,2.21924,0.2807884],
-  [19.54256,33.89987,1.95,0.2920892],
-  [20.18193,32.38849,1.63646,0.3033901],
-  [20.4,30.76658,1.3,0.3146909],
-  [20.18193,29.14467,0.96354,0.3259918],
-  [19.54256,27.63329,0.65,0.3372926],
-  [18.52548,26.33544,0.38076,0.3485935],
-  [17.2,25.33956,0.17417,0.3598943],
-  [15.65644,24.71353,0.0443,0.3711951],
+  [-22.5,36.32497,4.9,0],
+  [14,36.32497,4.9,0.2468858],
+  [15.65644,36.12351,4.81652,0.2581867],
+  [17.2,35.53285,4.57176,0.2694875],
+  [18.52548,34.59325,4.18241,0.2807884],
+  [19.54256,33.36873,3.675,0.2920892],
+  [20.18193,31.94275,3.08411,0.3033901],
+  [20.4,30.41249,2.45,0.3146909],
+  [20.18193,28.88222,1.81589,0.3259918],
+  [19.54256,27.45624,1.225,0.3372926],
+  [18.52548,26.23173,0.71759,0.3485935],
+  [17.2,25.29212,0.32824,0.3598943],
+  [15.65644,24.70146,0.08348,0.3711951],
   [14,24.5,0,0.382496],
   [-16.5,24.5,0,0.5887979],
-  [-18.15644,24.71353,-0.0443,0.6000987],
-  [-19.7,25.33956,-0.17417,0.6113996],
-  [-21.02548,26.33544,-0.38076,0.6227004],
-  [-22.04256,27.63329,-0.65,0.6340012],
-  [-22.68193,29.14467,-0.96354,0.6453021],
-  [-22.9,30.76658,-1.3,0.6566029],
-  [-22.68193,32.38849,-1.63646,0.6679038],
-  [-22.04256,33.89987,-1.95,0.6792046],
-  [-21.02548,35.19772,-2.21924,0.6905055],
-  [-19.7,36.19359,-2.42583,0.7018063],
-  [-18.15644,36.81963,-2.5557,0.7131072],
-  [-16.5,37.03316,-2.6,0.724408],
-  [24.28761,37.03316,-2.6,1]
+  [-18.15644,24.70146,-0.08348,0.6000987],
+  [-19.7,25.29212,-0.32824,0.6113996],
+  [-21.02548,26.23173,-0.71759,0.6227004],
+  [-22.04256,27.45624,-1.225,0.6340012],
+  [-22.68193,28.88222,-1.81589,0.6453021],
+  [-22.9,30.41249,-2.45,0.6566029],
+  [-22.68193,31.94275,-3.08411,0.6679038],
+  [-22.04256,33.36873,-3.675,0.6792046],
+  [-21.02548,34.59325,-4.18241,0.6905055],
+  [-19.7,35.53285,-4.57176,0.7018063],
+  [-18.15644,36.12351,-4.81652,0.7131072],
+  [-16.5,36.32497,-4.9,0.724408],
+  [24.28761,36.32497,-4.9,1]
  ],
- "buttons": [
-  [-3.9,35.35,0],
-  [-1.5,35.35,0],
-  [0.9,35.35,0]
- ],
- "travels": [1.5,1.5,1.5],
- "open": 148,
  "draw": [
   {
    "of": "walnut",
@@ -48,77 +41,77 @@ const { path, buttons, travels, open, draw } = {
   },
   {
    "of": "iron",
-   "at": [-26,1.8,2.6],
-   "rod": [0.7,35.23316],
+   "at": [-26,1.8,4.9],
+   "rod": [0.7,34.52497],
    "axis": "y",
    "piece": 0
   },
   {
    "of": "brass",
-   "at": [-26,1.8,2.6],
+   "at": [-26,1.8,4.9],
    "rod": [1.7,1.8],
    "axis": "y",
    "piece": 0
   },
   {
    "of": "brass",
-   "at": [-26,34.73316,2.6],
+   "at": [-26,34.02497,4.9],
    "rod": [1,2.3],
    "axis": "y",
    "piece": 0
   },
   {
    "of": "rubber",
-   "at": [-29,37.03316,2.6],
+   "at": [-29,36.32497,4.9],
    "rod": [2.1,5.5],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "copper",
-   "at": [-29,37.03316,2.6],
+   "at": [-29,36.32497,4.9],
    "rod": [2.4,0.4],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "copper",
-   "at": [-28.1,37.03316,2.6],
+   "at": [-28.1,36.32497,4.9],
    "rod": [2.4,0.4],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "copper",
-   "at": [-27.2,37.03316,2.6],
+   "at": [-27.2,36.32497,4.9],
    "rod": [2.4,0.4],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "copper",
-   "at": [-26.3,37.03316,2.6],
+   "at": [-26.3,36.32497,4.9],
    "rod": [2.4,0.4],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "copper",
-   "at": [-25.4,37.03316,2.6],
+   "at": [-25.4,36.32497,4.9],
    "rod": [2.4,0.4],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "copper",
-   "at": [-24.5,37.03316,2.6],
+   "at": [-24.5,36.32497,4.9],
    "rod": [2.4,0.4],
    "axis": "x",
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [-23,36.47316,1.45],
+   "at": [-23,35.76497,3.75],
    "rod": [0.5,2.3],
    "axis": "z",
    "motion": "lower",
@@ -127,7 +120,7 @@ const { path, buttons, travels, open, draw } = {
   },
   {
    "of": "rubber",
-   "at": [-23,37.59316,1.45],
+   "at": [-23,36.88497,3.75],
    "rod": [0.5,2.3],
    "axis": "z",
    "motion": "upper",
@@ -136,7 +129,7 @@ const { path, buttons, travels, open, draw } = {
   },
   {
    "of": "silver",
-   "at": [-22.5,37.03316,2.6],
+   "at": [-22.5,36.32497,4.9],
    "rings": [
     [0.85,0],
     [1.23669,0],
@@ -157,7 +150,7 @@ const { path, buttons, travels, open, draw } = {
   },
   {
    "of": "silver",
-   "at": [-16.237,37.03316,2.6],
+   "at": [-16.237,36.32497,4.9],
    "rod": [0.8,4.5],
    "axis": "x",
    "piece": 2
@@ -255,7 +248,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 0,
-   "piece": 5
+   "piece": 5,
+   "stretch": true
   },
   {
    "of": "brassLacquered",
@@ -372,7 +366,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 1,
-   "piece": 7
+   "piece": 7,
+   "stretch": true
   },
   {
    "of": "brassLacquered",
@@ -473,7 +468,8 @@ const { path, buttons, travels, open, draw } = {
    "rod": [0.3,5],
    "axis": "y",
    "motion": 2,
-   "piece": 9
+   "piece": 9,
+   "stretch": true
   },
   {
    "of": "brassLacquered",
@@ -522,7 +518,7 @@ const { path, buttons, travels, open, draw } = {
   },
   {
    "of": "brassLacquered",
-   "at": [-16.237,37.03316,2.6],
+   "at": [-16.237,36.32497,4.9],
    "rings": [
     [0.525,0],
     [0.575,24.237]
@@ -532,50 +528,50 @@ const { path, buttons, travels, open, draw } = {
   },
   {
    "of": "nickelSilver",
-   "at": [8,37.03316,2.6],
+   "at": [8,36.32497,4.9],
    "rod": [0.75,6],
    "axis": "x",
    "piece": 12
   },
   {
    "of": "nickelSilver",
-   "at": [-8.1,24.5,-2.6],
-   "rod": [0.25,12.53316],
+   "at": [-8.1,24.5,-4.9],
+   "rod": [0.25,11.82497],
    "axis": "y",
    "piece": 13
   },
   {
    "of": "nickelSilver",
-   "at": [-8.1,24.5,-2.6],
-   "rod": [0.25,2.6],
+   "at": [-8.1,24.5,-4.9],
+   "rod": [0.25,4.9],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "nickelSilver",
-   "at": [-8.1,37.03316,-2.6],
-   "rod": [0.25,5.2],
+   "at": [-8.1,36.32497,-4.9],
+   "rod": [0.25,9.8],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "nickelSilver",
-   "at": [5.1,24.5,-2.6],
-   "rod": [0.25,12.53316],
+   "at": [5.1,24.5,-4.9],
+   "rod": [0.25,11.82497],
    "axis": "y",
    "piece": 14
   },
   {
    "of": "nickelSilver",
-   "at": [5.1,24.5,-2.6],
-   "rod": [0.25,2.6],
+   "at": [5.1,24.5,-4.9],
+   "rod": [0.25,4.9],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "nickelSilver",
-   "at": [5.1,37.03316,-2.6],
-   "rod": [0.25,5.2],
+   "at": [5.1,36.32497,-4.9],
+   "rod": [0.25,9.8],
    "axis": "z",
    "piece": 14
   },
@@ -583,19 +579,19 @@ const { path, buttons, travels, open, draw } = {
    "of": "brassLacquered",
    "at": [0,0,0],
    "line": [
-    [8,37.03316,2.6],
-    [14,37.03316,2.6],
-    [15.65644,36.81963,2.5557],
-    [17.2,36.19359,2.42583],
-    [18.52548,35.19772,2.21924],
-    [19.54256,33.89987,1.95],
-    [20.18193,32.38849,1.63646],
-    [20.4,30.76658,1.3],
-    [20.18193,29.14467,0.96354],
-    [19.54256,27.63329,0.65],
-    [18.52548,26.33544,0.38076],
-    [17.2,25.33956,0.17417],
-    [15.65644,24.71353,0.0443],
+    [8,36.32497,4.9],
+    [14,36.32497,4.9],
+    [15.65644,36.12351,4.81652],
+    [17.2,35.53285,4.57176],
+    [18.52548,34.59325,4.18241],
+    [19.54256,33.36873,3.675],
+    [20.18193,31.94275,3.08411],
+    [20.4,30.41249,2.45],
+    [20.18193,28.88222,1.81589],
+    [19.54256,27.45624,1.225],
+    [18.52548,26.23173,0.71759],
+    [17.2,25.29212,0.32824],
+    [15.65644,24.70146,0.08348],
     [14,24.5,0],
     [8,24.5,0]
    ],
@@ -650,25 +646,25 @@ const { path, buttons, travels, open, draw } = {
    "line": [
     [-3.9,24.5,0],
     [-16.5,24.5,0],
-    [-18.15644,24.71353,-0.0443],
-    [-19.7,25.33956,-0.17417],
-    [-21.02548,26.33544,-0.38076],
-    [-22.04256,27.63329,-0.65],
-    [-22.68193,29.14467,-0.96354],
-    [-22.9,30.76658,-1.3],
-    [-22.68193,32.38849,-1.63646],
-    [-22.04256,33.89987,-1.95],
-    [-21.02548,35.19772,-2.21924],
-    [-19.7,36.19359,-2.42583],
-    [-18.15644,36.81963,-2.5557],
-    [-16.5,37.03316,-2.6]
+    [-18.15644,24.70146,-0.08348],
+    [-19.7,25.29212,-0.32824],
+    [-21.02548,26.23173,-0.71759],
+    [-22.04256,27.45624,-1.225],
+    [-22.68193,28.88222,-1.81589],
+    [-22.9,30.41249,-2.45],
+    [-22.68193,31.94275,-3.08411],
+    [-22.04256,33.36873,-3.675],
+    [-21.02548,34.59325,-4.18241],
+    [-19.7,35.53285,-4.57176],
+    [-18.15644,36.12351,-4.81652],
+    [-16.5,36.32497,-4.9]
    ],
    "radius": 0.575,
    "piece": 17
   },
   {
    "of": "brassLacquered",
-   "at": [-16.5,37.03316,-2.6],
+   "at": [-16.5,36.32497,-4.9],
    "rings": [
     [0.57498,-0.00157],
     [0.66576,2.89576],
@@ -745,22 +741,133 @@ const { path, buttons, travels, open, draw } = {
    "axis": "x",
    "piece": 18
   }
+ ],
+ "motions": {
+  "0": {
+   "dial": "FIRST",
+   "told": 0,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "1": {
+   "dial": "SECOND",
+   "told": 1,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "2": {
+   "dial": "THIRD",
+   "told": 2,
+   "centre": true,
+   "move": [0,-1.5,0]
+  },
+  "upper": {
+   "dial": "LIPS",
+   "rest": 100,
+   "factor": -0.0022,
+   "told": 3,
+   "gain": 0.25,
+   "move": [0,1,0]
+  },
+  "lower": {
+   "dial": "LIPS",
+   "rest": 100,
+   "factor": -0.0022,
+   "told": 3,
+   "gain": 0.25,
+   "move": [0,-1,0]
+  },
+  "slide": {
+   "dial": "LENGTH",
+   "rest": 100,
+   "factor": 0.74,
+   "gain": 0,
+   "move": [1,0,0]
+  },
+  "bag": {
+   "told": 4,
+   "raw": true,
+   "gain": 0.42,
+   "bias": -0.28,
+   "scale": [0,0,1]
+  }
+ },
+ "handles": [
+  {
+   "dial": "FIRST",
+   "at": [-3.9,35.35,0],
+   "by": [0,-3,0],
+   "motion": 0
+  },
+  {
+   "dial": "SECOND",
+   "at": [-1.5,35.35,0],
+   "by": [0,-3,0],
+   "motion": 1
+  },
+  {
+   "dial": "THIRD",
+   "at": [0.9,35.35,0],
+   "by": [0,-3,0],
+   "motion": 2
+  },
+  {
+   "dial": "LENGTH",
+   "at": [20.4,30.41249,2.45],
+   "by": [4.4399999999999995,0,0],
+   "motion": "slide",
+   "shape": "pull"
+  },
+  {
+   "dial": "LIPS",
+   "at": [-22.5,36.32497,4.9],
+   "by": [0,3,0]
+  }
+ ],
+ "wear": {
+  "joint": {
+   "slot": 5
+  },
+  "dent": {
+   "slot": 6,
+   "count": 3,
+   "at": 35,
+   "depth": 40
+  }
+ },
+ "outlets": [
+  [24.28761,36.32497,-4.9]
  ]
 };
-const names = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'];
-const down = (t, i) => {
-  const v = t.v(names[i]);
-  if (t.told.length) return t.eased(i === 3 ? 12 : i) || 0;
-  return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
-};
-const slide = t => (t.v('LENGTH') - 100) * open / 200;
 const half = Math.PI / 2;
-const bell = path.at(-1).slice(0, 3);
-const lip = path[0].slice(0, 3);
-const strap = draw.find(q => q.motion === 'bag' && q.colour);
-const swell = t => .72 + .42 * (t.told[4] || 0);
-const end = draw.find(q => q.motion === 'slide')?.line;
-const nose = end && end[Math.floor(end.length / 2)];
+const pinch = Object.values(wear || {}).find(q => q.count);
+const bell = path?.at(-1).slice(0, 3);
+const motion = key => typeof key === 'object' ? key : motions[key];
+
+function value(t, m) {
+  if (m.centre) {
+    if (t.told.length) return t.eased(m.told) || 0;
+    const v = t.v(m.dial);
+    return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
+  }
+  const live = m.channel != null ? t.more(m.channel) :
+    m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.threshold != null) return +(live >= m.threshold);
+  return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
+    (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
+}
+
+function pose(t, at, m) {
+  if (!m) return at;
+  if (m.vector != null) return at.map((x, i) => x + t.more(m.vector + i));
+  const u = value(t, m);
+  if (m.pivot) {
+    const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
+    const a = u * m.roll, c = Math.cos(a), s = Math.sin(a);
+    return [x, c*y - s*z, s*y + c*z].map((v, i) => v + m.pivot[i]);
+  }
+  return at.map((v, i) => v + (m.move?.[i] || 0) * u);
+}
 
 function along(f) {
   for (let i = 1; i < path.length; i++) {
@@ -771,8 +878,9 @@ function along(f) {
   return bell;
 }
 function dents(t) {
+  if (!pinch) return [];
   const list = t.lies.map(([, depth, at]) => [at / 100, depth]);
-  for (let i = 6; i < 12; i += 2)
+  for (let i = pinch.slot; i < pinch.slot + 2 * pinch.count; i += 2)
     if (t.told[i + 1]) list.push([t.told[i], t.told[i + 1]]);
   return list;
 }
@@ -789,7 +897,26 @@ function divide(rows, spacing) {
 }
 
 function shape(K, q, fine, damaged = false, tiny = false) {
-  if (q.size) return K.box(...q.size, .15);
+  if (q.arch) {
+    // A strip between each pair of stations. The arch falls to the
+    // rib on either side and flattens at the two ends.
+    const mesh = { v: [], i: [] }, n = fine ? 16 : 6;
+    q.arch.forEach(([x, w], i) => {
+      const rise = q.rise * Math.sin(Math.PI * i / (q.arch.length - 1));
+      for (let j = 0; j <= n; j++) {
+        const u = 2*j/n - 1, a = mesh.v.length/8;
+        const slope = 2 * rise * u / w, scale = Math.sign(q.rise) / Math.hypot(1, slope);
+        mesh.v.push(x, rise * (1 - u*u), w*u, 0, scale, scale*slope, x, w*u);
+        if (i && j) {
+          const b = a - n - 1;
+          const face = [a, b, b-1, a, b-1, a-1];
+          mesh.i.push(...(q.rise > 0 ? face.reverse() : face));
+        }
+      }
+    });
+    return mesh;
+  }
+  if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
     const points = fine ? q.line : q.line.filter((_, i) =>
       !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
@@ -798,7 +925,26 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     const side = points.every(p => p[0] === points[0][0]);
     const line = side ? points.map(([x,y,z]) => [z,y,-x]) : points;
     const sides = fine ? 16 : 6;
-    const mesh = K.tube(damaged ? divide(line, .7) : line, q.radius, sides);
+    const run = damaged ? divide(line, .7) : line;
+    const mesh = K.tube(run, q.radius, sides);
+    if (q.depth) {
+      for (let i = 1; i < mesh.v.length; i += 8) mesh.v[i] =
+        run[0][1] + (mesh.v[i] - run[0][1]) * q.depth / (2*q.radius);
+    }
+    if (q.inlet) {
+      let d = 0;
+      const lengths = run.map((p, i) => {
+        if (i) d += Math.hypot(...p.map((v, k) => v - run[i-1][k]));
+        return d;
+      });
+      for (let i = 0; i < run.length; i++) {
+        const scale = 1 + (q.inlet / q.radius - 1) * (1 - lengths[i] / d);
+        for (let j = 0; j <= sides; j++) for (let k = 0; k < 3; k++) {
+          const index = ((sides + 1) * i + j) * 8 + k;
+          mesh.v[index] = run[i][k] + (mesh.v[index] - run[i][k]) * scale;
+        }
+      }
+    }
     mesh.i.length -= 6 * sides;
     return side ? K.join([mesh, K.turn(half)]) : mesh;
   }
@@ -828,29 +974,31 @@ function render(P, t, bits) {
     // Below 150 pixels, omit the narrow collars, stops and washers.
     if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
     if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
-    const [x, y, z] = q.at, pos = { x, y, z };
-    if (q.axis === 'x') pos.tip = -half;
+    const m = motion(q.motion);
+    const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
+    if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
     if (q.axis === 'z') pos.roll = half;
-    const m = q.motion;
-    if (typeof m === 'number') {
-      pos.y -= travels[m] * down(t, m);
-      if (q.of === 'springSteel' && q.axis === 'y') pos.size = [1, 1 + travels[m] * down(t, m) / q.rod[1], 1];
-    }
-    if (m === 'slide') pos.x += slide(t);
-    if (m === 'bag') pos.size = [1, 1, swell(t)];
-    if (m === 'upper' || m === 'lower') {
-      const gap = .22 * (1 - t.at('LIPS') / 100) + .25 * (t.eased(3) || 0);
-      pos.y += m === 'upper' ? gap : -gap;
+    if (q.axis === 'y' && q.angle) pos.roll = q.angle;
+    if (m) {
+      const u = value(t, m);
+      if (m.roll) pos.roll = (pos.roll || 0) + u * m.roll;
+      if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
+      if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
-    if (damage.length && (q.line || q.rings) && m !== 'bag') {
+    if (damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
-    P.part(name, q.of, q.colour, pos);
+    if (q.turn) P.in({ turn: q.turn }, () => P.part(name, q.of, q.colour, pos));
+    else P.part(name, q.of, q.colour, pos);
   });
   if (bits == null) {
-    if (nose) P.part('pull', 'rubber', 'blue', { x: nose[0]+slide(t), y: nose[1], z: nose[2] });
+    for (const h of handles) if (h.shape) {
+      const [x, y, z] = pose(t, h.at, motion(h.motion));
+      P.part(h.shape, 'rubber', 'blue', { x, y, z });
+    }
+    if (!path) return;
     for (const [, depth, at] of t.lies) {
       const [x, y, z] = along(at / 100);
       P.part('mark', 'rubber', 'blue', { x, y, z, size: 1 + depth / 200 });
@@ -859,7 +1007,7 @@ function render(P, t, bits) {
 }
 
 return {
-  ends: { out: [bell] },
+  ends: { out: outlets },
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };
@@ -892,17 +1040,10 @@ return {
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts),
   grips(t) {
-    const grips = buttons.map(([x, y, z], i) => ({
-      dial: names[i], at: [x, y - travels[i] * down(t, i), z], by: [0, -travels[i] * 2, 0]
+    const grips = handles.map(h => ({
+      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
     }));
-    if (nose) grips.push({ dial: 'LENGTH', at: [nose[0]+slide(t), nose[1], nose[2]],
-      by: [open * .03, 0, 0] });
-    if (draw.some(q => q.motion === 'upper')) grips.push({ dial: 'LIPS', at: lip, by: [0, 3, 0] });
-    if (strap) {
-      const [x, y, z] = strap.at, [[r, a], [, b]] = strap.rings;
-      grips.push({ dial: 'BREATH', at: [x + (a+b)/2, y, z + r * swell(t)],
-        by: [0, -2 * r, 0] });
-    }
+    if (!path) return grips;
     t.lies.forEach((q, i) => grips.push({
       lies: i, at: along(q[2] / 100), way: v => along(v / 100)
     }));

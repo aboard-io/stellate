@@ -213,7 +213,7 @@ function mount(el, host) {
   const startsHere = () => host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
   const worn = sl => {
     const n = M.status?.tabletop, more = T.more(n, sl), t = T.at(table(), sl), k = T.kind(t?.kind);
-    return more || (n?.things[sl] && (!k?.lays || k.native === 'trumpet'))
+    return more || (n?.things[sl] && (!k?.lays || k.wear))
       ? { told: n.things[sl]?.slice(3) || [], more: more || [] } : T.asWorn(t);
   };
   const hud = room && root.S88RoomHud ? root.S88RoomHud.make({

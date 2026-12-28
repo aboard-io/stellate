@@ -5,6 +5,9 @@ namespace s88::parts {
 struct BagpipeTrumpetParts {
     using Dials = tabletop::dials::bagpipe_trumpet;
     static constexpr int model = 0;
+    static constexpr bool metal = true;
+    static constexpr int holes = 0;
+    static constexpr double shortAdd[] = { 0 };
     static constexpr bool player = true;
     static constexpr double reference = 0;
     static constexpr int valves = 3, drones = 2;

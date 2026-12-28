@@ -16,6 +16,7 @@ class Trumpet : public Thing {
     struct Body {
         Mouth player;
         float fingers[4] {};
+        bool manual[4] {};
         float pressure = 0;
         parts::Dent dents[3];
         int broken = 0;
@@ -34,6 +35,12 @@ class Trumpet : public Thing {
         { 1320, .46f, 1, 3 }, { 1920, .36f, .8f, 4 },
         { 2650, .26f, .66f, 5 }, { 3480, .22f, .54f, 6 },
         { 4450, .18f, .42f, 7 }, { 5610, .14f, .32f, 8 }
+    };
+
+    // Longitudinal bending of a wooden body, with shorter decays.
+    static constexpr Rung::Shape wood[] = {
+        { 310, .21f, 1, 1 }, { 853, .15f, .75f, 2 },
+        { 1675, .11f, .48f, 3 }, { 2769, .08f, .31f, 4 }
     };
 
     void dent(float at, float work) {
@@ -64,12 +71,14 @@ class Trumpet : public Thing {
         horn.z = 0;
         for (int i = 0; i < P::valves; ++i) {
             const float hand = w.dial(P::keys[i]);
-            grip = std::max(grip, std::min(1.f, 8 * std::abs(hand)));
+            if (P::steps[i] > 0)
+                grip = std::max(grip, std::min(1.f, 8 * std::abs(hand)));
             float v = parts::finger(hand, mask & (1 << i));
-            if (moving && hand != 0) {
+            if (moving && (hand != 0 || b.manual[i])) {
                 const float travel = 80 * w.dt;
                 v = std::clamp(v, b.fingers[i] - travel, b.fingers[i] + travel);
             }
+            b.manual[i] = hand != 0 || v != float(bool(mask & (1 << i)));
             b.fingers[i] = v;
             horn.z = std::max(horn.z, 4 * v * (1 - v));
         }
@@ -77,7 +86,14 @@ class Trumpet : public Thing {
         map.length = parts::lengthRatio<P>(mask, b.fingers, scale, grip);
         if constexpr (P::player) {
             horn.lip = w.dial(D::LIPS) * .01f;
-            horn.breath = bagged ? b.pressure : w.dial(D::BREATH) * .01f;
+            float ask = w.dial(D::BREATH) * .01f;
+            // The double horn saturates at full pressure. Ease the last
+            // fifth of the bellows stroke into the player's upper range.
+            if constexpr (P::steps[3] < 0)
+                if (ask > .8f) ask -= 2.5f * (ask - .8f) * (ask - .8f);
+            const float rise = 9 * w.dt;
+            horn.breath = bagged ? b.pressure : moving ?
+                std::clamp(ask, horn.breath - rise, horn.breath + rise) : ask;
         }
         d.spots = 0;
         for (const auto& q : b.dents) q.apply(d, P::bore);
@@ -94,7 +110,7 @@ class Trumpet : public Thing {
             if (std::abs(r.x - rim[0]) < r.a + P::rim * 100 &&
                 std::abs(r.y - rim[2]) < r.b + P::rim * 100) d.shut = .72f;
         }
-        const float pitch = float(P::ring / (map.rim * map.rim));
+        const float pitch = float(P::ring);
         metal.tuned(d.shut * 6 + (b.broken ? 4 : 0), pitch);
     }
 public:
@@ -122,7 +138,8 @@ public:
         map.loss = P::loss;
         map.pop = P::pop;
         map.width = P::width;
-        metal.provision(sr, modes, 8, true);
+        if constexpr (P::metal) metal.provision(sr, modes, std::size(modes), true);
+        else metal.provision(sr, wood, std::size(wood));
     }
     void reset() override {
         horn.rest();
@@ -244,7 +261,9 @@ public:
             to[7 + 2*i] = b.dents[i].depth;
         }
         to[12] = b.fingers[3];
-        return 13;
+        if constexpr (P::holes)
+            to[13] = b.player.held ? float(P::holes - (b.player.note + 3) % 12 / 2) : 0;
+        return P::holes ? 14 : 13;
     }
 };
 }

@@ -151,7 +151,8 @@ struct Brass {
     // the bore: the main tap (samples), a change of fingering's tap and how far over (valves), the half-valve's tap
     double dA = 100, dB = 100, dH = 100, dT = 100;
     float hX = 0, hXk = 0.01f, kSlide = 0.01f;
-    bool moving = false;
+    bool moving = false, queued = false;
+    double tubing = 1;
     // the reflection at the bell (the cutoff, the low cut under the second resonance, the dispersion) and the walls
     Biquad bellLp, cut;
     Ap1 ap0, ap1, ap2;
@@ -333,7 +334,9 @@ void handled(Brass& S, const Deeds& d, bool first, double boreHz, double lr0, do
         S.ap1.set(.42 * S.fsV, S.fsV); S.ap2.set(.42 * S.fsV, S.fsV);
         S.cut.set(1, 0, 0, 1, 0, 0);
     }
-    S.small = d.mouth > 0 ? 2.f : 1.f; // (heard close by)
+    // A severed tube has lost its flare. A pinch leaves less still.
+    // A removed section can still be played close to its open end.
+    S.small = d.mouth <= 0 ? 1.f : d.horn ? float(.09 * keep) : .25f;
     // The lips go to a resonance that is there. Where they are is not worked out but looked up, in what the mouthpiece sees of the
     // tube as it now is (zAt): a new note takes the peak nearest to what is written, and one that is held goes with its own
     S.walled = S.shutT > .5f;
@@ -539,15 +542,25 @@ void control(Mem m, const Ctl& c, bool first, int model) {
             D = Df - NSEC * NLD;
         }
         const double Dc = D < 3 ? 3 : D > MAXD ? MAXD : D;
-        if (first) { S.dA = S.dB = S.dT = Dc; S.hX = 0; S.moving = false; }
-        else if (H.slide || !slur) { // (the slide, or a bend, glides there; before the note has spoken it is simply there)
+        if (first) { S.dA = S.dB = S.dT = Dc; S.hX = 0; S.moving = S.queued = false; }
+        else if (map && (map->length != S.tubing || S.queued || (S.moving && S.tubing != 1))) {
+            // A hand on the ports is not a pitch bend. Finish reading
+            // both taps before starting another fade, even on reversal.
+            S.dT = Dc;
+            S.queued = S.moving;
+            if (!S.moving) {
+                S.dB = Dc;
+                S.hX = 0;
+                S.moving = true;
+            }
+        } else if (H.slide || !slur) { // (the slide, or a bend, glides there; before the note has spoken it is simply there)
             S.dT = Dc;
             if (S.moving) S.dB = Dc;
             if (S.t < 0.03 && !slur) { S.dA = Dc; S.leadW = float(target / size / fsR); }
             // (past half a semitone the player leans on the note as it moves, as in a slur: the high slots lie closer
             // together than a wheel's travel, and the lips let the bore slide by and took the next one)
             const double moved = 12 * std::fabs(s88m::log2(target / S.tunedHz)), bent = 12 * std::fabs(s88m::log2(target / S.keyHz));
-            if (!slur && bent > 0.5) {
+            if (!slur && bent > 0.5 && (!map || map->length == 1)) {
                 S.lead = clip(S.lead + float(FITP("blead", 3) * moved), 0, float(FITP("bcap", 1.5))); S.leadW = float(target / size / fsR);
                 S.leadK = float(s88m::exp(-1 / (FITP("bfade", .06) * fsR)));
             }
@@ -556,6 +569,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
             if (S.moving) S.dA = S.hX < 0.5f ? S.dA : S.dB;
             S.dB = S.dT = Dc; S.hX = 0; S.moving = true;
         } else S.dA = S.dT = Dc;
+        if (map) S.tubing = map->length;
         S.tunedHz = target;
     }
     S.hXk = rate(0.004, fsR); // (a valve travels in about 10 ms)
@@ -565,7 +579,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.offK = rate(0.015, fsR); S.offG = float(s88m::exp(-S.dA / fsR / 0.06));
     S.kSlide = rate(H.slide ? 0.025 * s88m::pow(12.0, double(SL)) : FITP("bglide", 0.012), fsR);
     // the half valve (VALVE): a second path a semitone longer (or shorter, if valve two is down), mixed in
-    S.hvT = H.slide ? 0 : 0.5f * clip(c.posZ, 0, 1);
+    // Joined valves already supply the two delay taps and port loss.
+    S.hvT = H.slide || map ? 0 : 0.5f * clip(c.posZ, 0, 1);
     S.dH = S.dA * (S.vSemis == 1 || S.vSemis == 3 || S.vSemis >= 5 ? s88m::pow(2.0, -1 / 12.0) : s88m::pow(2.0, 1 / 12.0));
     if (S.dH > MAXD) S.dH = MAXD;
     // ---- the player
@@ -856,7 +871,13 @@ float core(Brass& S, float* b, float pmod) {
     double xb;
     if (S.moving && !wait) {
         S.hX += (1.05f - S.hX) * S.hXk;
-        if (S.hX >= 1) { S.hX = 0; S.dA = S.dB; S.moving = false; }
+        if (S.hX >= 1) {
+            S.hX = 0;
+            S.dA = S.dB;
+            S.moving = S.queued && S.dB != S.dT;
+            S.queued = false;
+            if (S.moving) S.dB = S.dT;
+        }
     }
     if (!S.moving) S.dA += (S.dT - S.dA) * double(S.kSlide);
     {
@@ -963,7 +984,8 @@ float core(Brass& S, float* b, float pmod) {
     if (S.holdK > 0 && S.tn > 0.05) S.earErr = S.ear.run(pcN);
     if (S.deeds) { // (under water the bell is heard through it: dull, and far softer. A hole speaks for itself)
         S.wetLp += (tx - S.wetLp) * .06f;
-        tx = S.small * (tx + S.shut * (.4f * S.wetLp - tx)) + 1.2f * S.walls.heard();
+        if (S.small < 1) tx -= S.wetLp;
+        tx = S.small * (tx + S.shut * (.4f * S.wetLp - tx) + 1.2f * S.walls.heard());
     }
     float out = tx;
     if (S.muted) out = S.m3.run(S.m2.run(S.m1.run(out))) * S.mG; // (a mute, or the horn's hand: its own radiation)

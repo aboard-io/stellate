@@ -16,18 +16,26 @@ inline float finger(float hand, bool down) {
 template<class P>
 double lengthRatio(int mask, const float* valves, double scale, float grip) {
     const double open = P::reference > 0 ? P::reference : fittedLength(P::model);
-    double actual = P::open * scale, reference = open;
+    // The thumb swaps the entire bank. Interpolate both the open tube
+    // and each slide between its F and B flat lengths.
+    constexpr bool dual = P::valves == 4 && P::steps[3] < 0;
+    const double thumb = dual ? valves[3] : 0;
+    const double side = dual && (mask & 8) ? open + P::normal[3] : open;
+    double actual = P::open * scale, reference = side;
+    if constexpr (dual) actual += thumb * P::add[3];
     int steps = 0;
-    for (int i = 0; i < P::valves; ++i) {
-        if (valves[i] > .5f) actual += P::add[i];
+    for (int i = 0; i < P::valves - int(dual); ++i) {
+        double add = P::add[i];
+        if constexpr (dual) add += thumb * (P::shortAdd[i] - add);
+        actual += valves[i] * add;
         if (mask & (1 << i)) {
-            reference += P::normal[i];
+            if constexpr (dual) reference += mask & 8 ? P::shortNormal[i] : P::normal[i];
+            else reference += P::normal[i];
             steps += P::steps[i];
         }
     }
-    // The fitted player compensates for combinations. Taking the
-    // valves by hand leaves the shortfall of the separate loops.
-    if (grip > 0 && steps) reference += grip * (open * s88m::exp2(steps / 12.) - reference);
+    // Only the player compensates for combinations of separate loops.
+    if (grip > 0 && steps) reference += grip * (side * s88m::exp2(steps / 12.) - reference);
     return std::clamp(actual / reference, .5, 2.);
 }
 }

@@ -9,6 +9,8 @@ import { readParts, assemble } from '../../tools/instrument.mjs';
 const horn = instrument('trumpet');
 const spec = assemble(readParts('trumpet'));
 const tell = e => e.status().tabletop.things[0].slice(3);
+for (const [id, note] of [['flugelhorn', 58], ['cornett', 69], ['horn', 53], ['tuba', 34]])
+  standard(id, { note, air: true, silent: {} });
 standard('trumpet', { note: 58, air: true, silent: {} });
 standard('bagpipe-trumpet', { note: 60, air: true, silent: { BREATH: 0 } });
 
@@ -214,4 +216,53 @@ test('the new rooms sound and remember their dents', async () => {
     worn.render(.1);
     assert.equal(tell(worn)[7], 72);
   }
+});
+
+test('holding the thumb on the B flat side leaves the compensation alone', async () => {
+  const make = instrument('horn');
+  for (const note of [54, 55, 57, 60]) {
+    const play = async set => (await start(make(set), { note })).render(.6);
+    same(await play({}), await play({ FOURTH: 1 }));
+  }
+});
+
+test('a severed or crushed bore gives less sound', async () => {
+  for (const [id, note] of [['trumpet', 60], ['flugelhorn', 60], ['cornett', 69], ['horn', 53], ['tuba', 34]]) {
+    const whole = instrument(id)();
+    const level = async s => rms((await start(s, { note })).render(.8), 9600);
+    const ref = await level(whole);
+    for (const how of [3, 4]) {
+      const cut = T.acts.scars(whole, { slot: 0, list: [['joint', 0, how]], broken: [] });
+      assert(await level(cut) < ref, id + ' ' + how);
+    }
+  }
+});
+
+test('the opening rooms are within three decibels of trumpet', async () => {
+  const level = async id => {
+    const room = T.START.find(q => q.id === id);
+    const notes = room.riff.notes.map(([s, n, l, v]) => [s, n, l, v]);
+    const e = await start(T.state(room), { notes, bpm: room.brings.bpm, bars: room.bars });
+    return 20 * Math.log10(rms(e.render(3), 4800));
+  };
+  const ref = await level('trumpet');
+  for (const name of ['horn', 'tuba', 'flugelhorn', 'cornett'])
+    assert(Math.abs(await level(name) - ref) <= 3, name);
+});
+
+test('the rotary arms pivot with the thumb and cornett covers stay on the wood', () => {
+  const up = drawn('horn'), down = drawn('horn', { told: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] });
+  const top = q => Math.max(...q.points.map(p => p[1]));
+  const arms = up.flatMap((q, i) => q.material === 'springSteel' ? [i] : []);
+  assert.equal(arms.length, 4);
+  for (const i of arms) {
+    assert(top(down[i]) < top(up[i]) - 1);
+    assert(top(down[i]) < top(down[i+1]));
+  }
+  const { draw } = assemble(readParts('cornett'));
+  const body = draw.find(q => q.inlet);
+  assert(body.inlet < body.radius);
+  const covers = draw.filter(q => q.motion?.threshold);
+  assert.equal(covers.length, 12);
+  assert(covers.every(q => q.piece === body.piece));
 });

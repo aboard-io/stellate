@@ -374,7 +374,10 @@ C.defs('tabletop', [
     const t = wornOut(c, {});
     if (!t) return null;
     const { slot, kind } = t, k = T.kind(kind);
-    if (k.native === 'trumpet') return { slot, what: 'dent', which: 35, how: 40 };
+    if (k.wear) {
+      const what = Object.keys(k.wear).find(key => k.wear[key].depth);
+      if (what) return { slot, what, which: k.wear[what].at, how: k.wear[what].depth };
+    }
     if (k.shelf === 'singers') return { slot, what: 'turned', how: 1 };
     if (kind === 'robot') return { slot, what: 'finger', which: 4, how: 1 };
     if (kind === 'automaton') return { slot, what: 'jaw', how: 1 };

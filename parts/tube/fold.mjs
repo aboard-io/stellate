@@ -18,7 +18,7 @@ export function folded(shop, { t, back, flare, valves, feed, slide }) {
   const right = mid + .1475;
   plank('walnut', [(left + right) / 2, .009, 0], [right - left, .018, .196]);
   const joint = shop.player(high);
-  const half = shop.block(mid, y, t, [...valves].reverse());
+  const half = shop.valves(mid, y, t, [...valves].reverse());
   const inlet = mid + half, outlet = mid - half;
   if (valves.length) {
     const low = y - valves[0].height / 2;

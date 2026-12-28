@@ -8,5 +8,5 @@ valve first after lead length=0.67354 spacing=0.038 casing=0.033 height=0.155 pi
 valve second after first length=0.32705 casing=0.033 height=0.155 piston=0.028 button=0.025
 valve third after second length=1.04064 casing=0.033 height=0.155 piston=0.028 button=0.025
 valve fourth after third length=1.84162 casing=0.033 height=0.155 piston=0.028 button=0.025
-tube bows after fourth length=4.446 bows=7 bend=0.032 bore=0.032 wall=0.0007
+tube bows after fourth length=4.446 bows=7 inlet=0.0196 bend=0.032 bore=0.032 wall=0.0007
 bell flare after bows span=0.79 rim=0.215 radius=0.025,0.036,0.052,0.069,0.089,0.116,0.146,0.17,0.19,0.205

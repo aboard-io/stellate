@@ -6,7 +6,7 @@
 //   node tools/table-things.mjs --check    change nothing: put the five questions to every thing, and say what is missing
 //   node tools/table-things.mjs --check fan
 // When two people have each added a thing, take either side of a conflict in the generated files and run it again.
-import { readParts, assemble, header } from './instrument.mjs';
+import { readParts, assemble, header, lookSource } from './instrument.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -163,6 +163,7 @@ export const load = name => {
   if (spec) {
     q.mouth = spec.mouth;
     q.instrument = spec;
+    q.thing.wear = spec.wear;
   }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
   try { const shelf = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').shelf; if (shelf) q.thing.shelf = shelf; } catch { /* (the same) */ }
@@ -405,12 +406,7 @@ export function written() {
   for (const { thing, instrument: spec } of all) if (spec) {
     const id = thing.id;
     instruments[WOOD + '/' + upper(id) + 'Parts.h'] = header(upper(id) + 'Parts', spec, thing);
-    const { path: route, buttons, travels, draw, open } = spec;
-    const look = read(path.join(root, 'parts/look.js'))
-      .replace('INSTRUMENT', id)
-      .replace('DESCRIPTION', JSON.stringify({ path: route, buttons, travels, open, draw }, null, 1)
-        .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
-    instruments['ui/table/things/' + id + '/look.js'] = look;
+    instruments['ui/table/things/' + id + '/look.js'] = lookSource(id, spec);
   }
   return { ...instruments, ...wordsForTable(list, starts, WAY), [`${WOOD}/Walls.inc`]: wallFile, [`${WOOD}/Forms.h`]: forms, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }

@@ -87,8 +87,8 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       { id: 'act:mend', name: 'Mend', type: 'action', command: 'room.mend', shown: '' },
       { id: 'act:scars', name: 'Keep scars', type: 'action', command: 'room.scars', shown: '' },
     ];
-    if (k.native === 'trumpet' && ctx.worn) {
-      const lines = root.S88PianoRoll.hornWear(ctx.worn(thingState.slot)?.told || []);
+    if (k.wear && ctx.worn) {
+      const lines = root.S88PianoRoll.partWear(k.wear, ctx.worn(thingState.slot)?.told || []);
       const shown = lines.join('\n') || root.S88L10n.t('tabletop-whole');
       wearItems.unshift({ id: 'wear', type: 'status', name: shown, shown });
     }

@@ -5,6 +5,9 @@ namespace s88::parts {
 struct TubaParts {
     using Dials = tabletop::dials::tuba;
     static constexpr int model = 4;
+    static constexpr bool metal = true;
+    static constexpr int holes = 0;
+    static constexpr double shortAdd[] = { 0 };
     static constexpr bool player = true;
     static constexpr double reference = 0;
     static constexpr int valves = 4, drones = 0;
@@ -19,7 +22,7 @@ struct TubaParts {
     static constexpr double loss = 1;
     static constexpr double pop = 1;
     static constexpr double width = 1;
-    static constexpr double ring = 1.4;
+    static constexpr double ring = 0.1164218496;
     static constexpr double mass = 2001.540545;
     static constexpr double wall = 1;
     static constexpr double stiffness = 1;
