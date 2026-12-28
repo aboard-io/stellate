@@ -541,7 +541,7 @@ function make(room, T, units = () => []) {
       MATERIAL[material] ?? MATERIAL.beech, REAL.COLOUR[material] || COLOUR.white, 0, null, P.own]);
   };
   const cuts = new Map();
-  const carved = new Set(['snare', 'kick', 'saxophone', 'trombone', 'marimba', 'cello', 'guitar']);
+  const carved = { has: kind => kind !== 'piano' }; // (a grand has cuts of its own)
   function wreck(t, g, form = -1, mask = 0) {
     const k = kindOf(t);
     const lost = k.bodies.map((_, i) => g.detached(i));

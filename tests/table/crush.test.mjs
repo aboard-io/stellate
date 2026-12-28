@@ -16,7 +16,7 @@ function drop(source, target, h) {
   const things = target === 'floor' ? [] : [[target, 0, 0, { LID: 0 }]];
   const n = things.length, what = items[source] ?? 100 + n;
   if (what >= 100) things.push([source, 400, 0, { LID: 0 }]);
-  const [x, y, z] = surfaces[target] || more[target];
+  const [x, y, z] = surfaces[target] || more[target] || [0, 0, T.kind(target).size[2]];
   const [dx, dy] = source === 'piano' && target !== 'piano' ? [114, 67.4] :
     source === 'marimba' && target !== 'piano' ? [62.5, 0] : [0, 0];
   const r = what === 0 ? 3.25 : what === 5 ? 3.3 : 0;
@@ -180,7 +180,7 @@ test('the loose tail has no legs or rim and every piece clears the floor', async
 test('a broken frame retains vertices from the original look', async () => {
   const draw = display();
   const key = (x, y, z) => [x, y, z].map(v => Math.round(v * 100)).join('/');
-  for (const kind of ['snare', 'trombone', 'kick', 'saxophone', 'marimba', 'cello', 'guitar']) {
+  for (const kind of ['snare', 'trombone', 'kick', 'saxophone', 'marimba', 'cello', 'guitar', 'clarinet', 'harp', 'vibraphone']) {
     const s = drop('piano', kind, 150), e = await start(s);
     e.render(2.5);
     const t = read(e);
