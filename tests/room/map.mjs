@@ -27,10 +27,10 @@ export const KINDS = names().map(id => {
     grips: LIMBS.filter(l => new RegExp(`\\b${l}\\b`).test(grip)), takes: player ? LIMBS.filter(l => new RegExp(`(?:offers|hold|reach|Part|part)[^;\\n]*\\b${l}\\b`).test(src)) : [] } };
 });
 export const kindOf = id => KINDS.find(k => k.id === id);
-/** a track can play it: its engine has a use for keys. Not the fan and the tremolo wheel, whose own switch gives them to the keys, nor The Drop, whose strings only sing along */
 /** what of a kind can be broken, as room.wear asks for it; a string where nothing else is said */
 const BROKEN = { automaton: 'jaw', robot: 'finger', singer: 'leak', baritone: 'leak', choristers: 'leak', giant: 'leak', kettle: 'leak' };
 export const breaks = id => BROKEN[id] || 'string';
+/** a track can play it: its engine has a use for keys. Not the fan and the tremolo wheel, whose own switch gives them to the keys, nor The Drop, whose strings only sing along */
 export const plays = k => k.engine.key && !['fan', 'quills', 'the-drop'].includes(k.id);
 const plain = k => k.class === 'end', nothing = s => /^Nothing\b/.test(String(s || '').trim());
 
