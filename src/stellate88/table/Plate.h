@@ -18,6 +18,7 @@ class Plate : public Thing {
     // rocks much more slowly, changing the pull along the two axes.
     float headX=0, headV=0, headC=0, headS=0;
     float rock=0, speed=0, strain=0, flex=0;
+    float feltEnergy=0, compression=0, stored=0, flow=0, fine=0;
     struct Point {
         Bank weight{}, target{}, delta{};
         int moving=0;
@@ -57,9 +58,13 @@ class Plate : public Thing {
         // sooner. Width is a diameter in cm, converted to an effective radius.
         constexpr float duration[]={.00068f,.00031f,.00011f,.000032f,.000011f};
         const float time=duration[std::clamp(head,0,4)], radius=width*.0025f;
+        float prior=0, strikeEnergy=0;
         for (int i=0;i<N;++i) {
             const float t=time*omega[i];
-            v[i]+=amount*contact.weight[i]/((1+t*t)*(1+k2[i]*radius*radius));
+            const float kick=amount*contact.weight[i]/((1+t*t)*(1+k2[i]*radius*radius));
+            prior+=x[i]*x[i]+v[i]*v[i];
+            strikeEnergy+=kick*kick;
+            v[i]+=kick;
         }
         // Local indentation at impact. The broad head compresses against
         // the sheet. It stiffens under a harder blow.
@@ -68,9 +73,12 @@ class Plate : public Thing {
             const float release=s88m::exp(-245/sr);
             headC=release*s88m::cos(rad);
             headS=release*s88m::sin(rad);
-            headV+=.30f*amount;
-        }
-        flex+=amount*amount;
+            // A moving sheet yields under the felt. Only the local
+            // compression makes a fresh thud. The whole push still rings.
+            compression=strikeEnergy/(strikeEnergy+8*prior+1e-12f);
+            headV+=.30f*amount*compression;
+            feltEnergy+=strikeEnergy;
+        } else flex+=amount*amount;
         strike=u; high=h; flash=1; live=true;
     }
     // Impact bends the sheet locally. As this strain spreads, transfer
@@ -78,10 +86,37 @@ class Plate : public Thing {
     // The weights sum to one. A node takes none and the small floor avoids
     // excessive gain in modes barely excited at the point of contact.
     void spread(float energy, float dt) {
-        flex*=1-2.4f*dt;
-        const float bending=flex/(flex+.22f);
-        strain+=dt*(bending>strain ? 3.f : 1.f)*(bending-strain);
-        const float share=dt*1.2f*strain, keep=std::sqrt(1-share);
+        float rate=0, top=1;
+        if (flex>0) {
+            flex*=1-2.4f*dt;
+            const float bending=flex/(flex+.22f);
+            strain+=dt*(bending>strain ? 3.f : 1.f)*(bending-strain);
+            rate=strain;
+            if (strain<1e-6f && bending<1e-6f) strain=flex=0;
+        }
+        if (feltEnergy>0) {
+            // Average the strain energy of the long waves over 200 ms.
+            // Twice the mean potential energy estimates total motion.
+            // A later electrical drive cannot keep an old blow alive.
+            float bend=0;
+            for (int i=0;i<N;++i) if (scatter[i]==0) bend+=x[i]*x[i];
+            feltEnergy*=1-2.4f*dt;
+            stored+=dt*5*(2*std::min(bend,feltEnergy)-stored);
+            const float load=stored/(stored+2.6f);
+            // The small distributed contribution persists through a roll.
+            // Local strain couples more strongly on an isolated blow.
+            constexpr float distributed=.011f;
+            const float target=load*(distributed*load+(1-distributed)*compression*compression);
+            flow+=dt*(target>flow ? 8.f : 10.f)*(target-flow);
+            fine+=dt*5*(flow-fine);
+            const float soft=flow*std::min(1.f,stored/energy);
+            rate+=soft;
+            // A second stage feeds the finest waves later. Its product
+            // with the falling flow shortens their tail. Leave steel alone.
+            if (rate>0) top=1-soft/rate*(1-std::min(1.f,1.55f*fine));
+            if (feltEnergy<1e-8f && stored<1e-8f) feltEnergy=stored=flow=fine=0;
+        }
+        const float share=dt*1.2f*rate, keep=std::sqrt(1-share);
         float given=0;
         for (int i=0;i<N;++i) if (scatter[i]==0) {
             given+=x[i]*x[i]+v[i]*v[i];
@@ -90,10 +125,11 @@ class Plate : public Thing {
         given*=share;
         const float floor=1e-7f+.00001f*energy;
         for (int i=0;i<N;++i) if (scatter[i]>0) {
-            const float gain=std::sqrt(1+given*scatter[i]/(floor+x[i]*x[i]+v[i]*v[i]));
+            const float mix=std::clamp((omega[i]/(2*PI)-2700)/1800,0.f,1.f);
+            const float added=given*scatter[i]*(1-mix*(1-top));
+            const float gain=std::sqrt(1+added/(floor+x[i]*x[i]+v[i]*v[i]));
             x[i]*=gain; v[i]*=gain;
         }
-        if (strain<1e-6f && bending<1e-6f) strain=flex=0;
     }
     // Normalised phase space: x²+v² is modal energy. Stretch changes only
     // rotation angle. The small extra angle is under .007 rad at 44.1 kHz.
@@ -103,7 +139,7 @@ class Plate : public Thing {
         rock+=dt*speed;
         const float sway=360*std::clamp(rock-pull,-1.f,1.f);
         const float tension=2400*pull;
-        if (flex>0) spread(energy,dt);
+        if (flex>0 || feltEnergy>0) spread(energy,dt);
         if (std::fabs(headX)+std::fabs(headV)<1e-12f) headX=headV=0;
         for (int i=0;i<N;++i) {
             const float w=omega[i], delta=(tension+sway*skew[i])*k2[i]/7.85f;
@@ -155,6 +191,7 @@ public:
     }
     void reset() override {
         headX=headV=rock=speed=strain=flex=0;
+        feltEnergy=compression=stored=flow=fine=0;
         x.fill(0); v.fill(0); c=baseC; s=baseS;
         left.last=right.last=driver.last=-1;
         pending=0; live=false; peak=flash=0; strike=.5f; high=.46f;
