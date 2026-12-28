@@ -30,8 +30,8 @@ To listen: `S88_ENGINE_DIR=build/mine node tools/listen/table.mjs kick` (eight s
 
 | | stands by | what it does | what is its own |
 |---|---|---|---|
-| **Foot** | the kick drum | a cam treads a board, a chain on a sprocket throws the beater, a spring brings it back | buried or let off. A second stroke before the spring has it back goes from where the beater is, and is softer |
-| **Sticks** | the snare | two arms that let a stick fall, and a third on the lever of the wires | how high it falls is how loud it is; a press makes the bounces come closer, and a long note is a roll of them |
+| **Foot** | the kick drum | a cam treads a board, a chain on a sprocket throws the beater, a spring brings it back | the beater is a body on a hinge ([PHYSICS.md](../PHYSICS.md)). Buried or let off. A second stroke before the spring has it back has less way to gather speed on, and is softer |
+| **Sticks** | the snare | two arms that throw a stick, and a third on the lever of the wires | each stick is a body on a hinge and bounces by itself; a press makes the bounces come closer, and a long note is a roll of them |
 | **Slide** | the trombone | a rack and pinion on the slide, a bellows and a valve at the lips | it leaves in time for the next place, or is late if there is no time. Loose, it runs past and has to find it. A long note empties the bellows |
 | **Bow** | the cello | a rocker holds the frog, and a wheel swings it to and fro | a new stroke for a new note, and it turns where the hair ends |
 | **Fingers** | piano, cello, guitar, clarinet | ten rods with pads | they are there before the note. Beside a bow or picks they only stop the strings |
@@ -43,9 +43,16 @@ is on `S88Works.player`, and `tests/table/players.mjs` holds it to what they all
 
 ### In time
 
-A machine and a key of the track, the same note on each instrument, compared where the two sounds are most alike: foot 2 to 6 samples apart, sticks 1 to 2, slide 0 to 4,
+A machine and a key of the track, the same note on each instrument, compared where the two sounds are most alike: foot 16 to 19 samples apart (0.4 ms), sticks 4, slide 0 to 4,
 fingers 3, picks 0, bow 0 to 6 with each note alone (under a string that still rings the comparison means nothing). The first sound of a bowed note is on the same sample.
 The same in blocks of any size, and after a jump.
+
+What is thrown needs time to come. On the first beat of a round, and on a key played by hand, the foot is 4 ms late; the sticks are 0.3 ms late there.
+
+### What a stick does
+
+One stroke, leaned on fully: it lands at 499 ms, and then at 531, 551, 565, 575, 583, 589, 595 and 601. Leaned on a third: 499, 578, 635, 672. Not at all: once, and the hand has it.
+The skin gives back two thirds of its speed, which is chosen; when it lands again follows from that and from the finger.
 
 ### Wear
 
@@ -73,8 +80,25 @@ To listen: `S88_ENGINE_DIR=build/mine node tools/listen/players.mjs [foot | stic
 ![](band-nobody-desk.jpg)
 ![](bow-near.jpg)
 
+## On the engine, and not yet
+
+The foot and the sticks are bodies of the one physics engine. The other four still go by a reckoning of their own. As real parts they are:
+
+| | bodies (cm, g) | joints | driven by | what gives first |
+|---|---|---|---|---|
+| **Slide** | the outer slide 75 long, 230; a rack 70 × 1 × 1 of steel, 540; a pinion of 3 cm, 90 | slide and rack on one rail along the horn; the pinion on a hinge; a clasp between rack and brace | a motor on the pinion with a most it can pull. Late is then what it is when the way is too long | the clasp: the slide goes on by itself and falls |
+| **Bow** | the bow 74 long, 80; a rocker 45, 260; a wheel of 6.6, 700 | rocker and wheel on hinges, a rod between them; the bow on the string is a touch that is leaned on and rubs | a motor on the wheel | the clasp at the frog, then hair by hair |
+| **Fingers** | ten rods 30 × 0.5, 45 each, a pad of felt or rubber, 3 | each on a rail, down the string or key, with a spring under it | a weight let down on the rod | the rod's nut: the finger comes down beside the place |
+| **Picks** | a wheel of 5, 60, with six picks of nylon, 1 each | hinge, on a carriage of 180 on a rail across the strings | a motor for the wheel, one for the carriage | a pick, at its root |
+| **Foot** | is there: beater 90 at 17.6. To come: shoe 420, board 18 × 6, 310 | board and leg on hinges, a chain as a rope of one length | the crank | the chain, then the beater's nut |
+| **Sticks** | is there: stick 46 at 38 | | | the stick, at its neck |
+
+For that the ground (`table/Bodies.h`) lacks: a rail (a joint that slides) with a motor and a most force, a motor on a hinge, a joint between two bodies, and the load on a joint with what it bears.
+With the last of these, `WEAR` is no longer a formula but how much less each joint bears, and what falls off is a body that falls.
+
 ## Doubts
 
+- Wear in the foot and the sticks is still the formula above. Only the blow that comes of it is the engine's.
 - Nobody has heard any of it: it was measured. The kick, the balance of the band and the tune itself want ears first.
 - The foot is a second pedal beside the one the kick drum brings. With the foot there, the drum's own beater only stands about.
 - Worn fingers on the piano are mostly late; a wrong key is rare.

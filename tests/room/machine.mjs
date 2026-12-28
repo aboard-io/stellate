@@ -14,7 +14,27 @@ export const room = () => made || (made = (async () => {
   const say = console.error, H = require('../headless.js').boot(); await H.ready; console.error = say;
   globalThis.document ||= { baseURI: new URL('../../ui/', import.meta.url).href };
   const w = globalThis.window, { S88C: C, S88App: A, S88Doc: Doc, S88Tabletop: T, S88Spl: Spl } = w, M = w.S88;
-  await w.S88TableThrow?.load(import(new URL('../../ui/lib/rapier/rapier.js', import.meta.url)));
+  // There is no running worklet here. Give a throw its own copy of this
+  // song, including its previous landings, and advance it between polls.
+  const { engine } = await import('./sound.mjs'), call = M.call;
+  let flight;
+  M.call = function (cmd, ...args) {
+    if (cmd === 'tabletopThrow') return engine().then(e => {
+      flight = e;
+      e.call('setSong', JSON.stringify(w.S88Hosts.expand(M.song, false)));
+      e.render(128 / 48000);
+      return e.call(cmd, ...args);
+    });
+    if (cmd === 'tabletopLies' && flight) {
+      for (let i = 0; i < 120; ++i) {
+        flight.render(0.1);
+        const at = flight.call(cmd, ...args);
+        if (at) { flight = null; return at; }
+      }
+      throw new Error('The throw has not settled in twelve seconds');
+    }
+    return call.call(this, cmd, ...args);
+  };
   const song = () => JSON.stringify(M.song), load = text => { Doc.load(JSON.parse(text)); Object.assign(w.S88State.U, { track: 0, page: 'notes', pad: 0, op: 0 }); H.errors.length = 0; };
   /** one step by a command: { id, args, ok, why, was, now, steps (how many Undos it is), threw } */
   const did = async (id, args = {}) => {

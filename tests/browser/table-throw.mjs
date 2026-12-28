@@ -39,7 +39,7 @@ const one = async width => {
   { const a = await middle('throwball'), n = await p.evaluate(() => JSON.stringify(S88App.tabletop().thrown)); await p.page.mouse.move(...a); await p.page.mouse.down(); await p.page.mouse.move(...over, { steps: 6 }); await p.page.keyboard.press('Escape'); await p.page.mouse.move(over[0] + 9, over[1]); await p.page.mouse.up(); await p.waitForTimeout(200);
     assert.equal(await p.evaluate(() => JSON.stringify(S88App.tabletop().thrown)), n, 'Escape throws nothing'); }
   // ---- taken up again, and back into the tray
-  const lies = await p.place(() => { const s = S88App.tabletop(), q = S88TableThrow.placed(S88Tabletop, s, s.thrown[0]), r = document.querySelector('.tb canvas').getBoundingClientRect(), a = S88Table.page.room.at([q.x, q.y, q.z]); return [r.left + a[0], r.top + a[1]]; });
+  const lies = await p.place(() => { const s = S88App.tabletop(), q = S88Tabletop.lying(s, s.thrown[0]), r = document.querySelector('.tb canvas').getBoundingClientRect(), a = S88Table.page.room.at([q.x, q.y, q.z]); return [r.left + a[0], r.top + a[1]]; });
   const bin = await middle('gather'); await drag(lies, [(lies[0] + bin[0]) / 2, (lies[1] + bin[1]) / 2 - 60], bin); await until('it is back in the tray', () => !S88App.tabletop().thrown?.length);
   await p.evaluate(() => S88Doc.undo()); assert.equal((await lying()).length, 1, 'and one Undo'); await p.locator('.tb-tray [data-k="gather"]').click(); await until('all of it gathered', () => !S88App.tabletop().thrown?.length);
   await p.page.close();

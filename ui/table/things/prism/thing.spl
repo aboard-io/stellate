@@ -3,8 +3,9 @@
 thing prism v1
   native glass
   stands 40 16 36
+  of walnut
   solid box 0 0 0 40 16 3
-  solid box 0 0 3 36 14 33
+  solid box 0 0 3 36 14 33 of glass
   weighs 10800
   price 0.8
   out "Glass"

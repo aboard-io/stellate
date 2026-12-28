@@ -13,6 +13,7 @@ thing needleplate v1
   stands 18 18 17
   weighs 1600
   gear COUNT 3.6 6
+  of brass
   solid cylinder 0 0 6 8.8 10.6
   price 0.2
   control COUNT "Steps round" choice 16 32 "" "How many steps its wheel has. The first arm goes round once in as many."

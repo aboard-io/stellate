@@ -128,14 +128,13 @@ public:
     float turns() const override { return b.rev; }
     // what drops on the strings plucks the one it lands on, and is thrown up again
     bool meets(World& w, Loose& q) override {
-        if (q.at.z < OVER - 2 || q.at.z > OVER + q.r || q.v.z >= 0) return false;
+        if (q.at.z < OVER - 2 || q.at.z > OVER + q.r + 0.5f || q.v.z >= 0) return false;
         const Vec here = w.me().local(q.at);
         if (std::fabs(here.x) > 5.5f + q.r || std::fabs(here.y) > LONG / 2) return false;
         const float a = w.me().turn, x = here.x;
         const int n = int(w.dial(D::COUNT)), i = std::clamp(int((x / 11 + 0.5f) * float(n)), 0, n - 1);
         if (!w.silent) pluck(i, std::min(1.f, -q.v.z * std::sqrt(q.grams) / 500), 0.8f);
         const float up = -0.7f * q.bounce * q.v.z, way = w.dice(uint32_t(w.now)) < 0.5f ? -1.f : 1.f, roll = up < 25 ? 45 : 5; // (it does not come to rest there: it rolls off)
-        q.at.z = OVER + q.r + 0.1f;
         q.v = { q.v.x + way * roll * s88m::cos(a), q.v.y + way * roll * s88m::sin(a), std::max(up, 25.f) };
         return true;
     }

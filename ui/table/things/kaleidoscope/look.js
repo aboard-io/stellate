@@ -2,7 +2,14 @@
 (function () {
 'use strict';
 const G = S88OpticsKit, pitch = -.306;
+const tubes = new Map();
 S88TableLook('kaleidoscope', {
+  /** a chip in the cell, where the engine has it: across the tube, up it, and turned so far */
+  body(P,b) {
+    const o = tubes.get(P.own.id); if (b.form!=='chip' || !o || !P.optic) return;
+    const m = o.model, M = P.M, on = (k,x,y,z) => m[4*k]*x+m[4*k+1]*y+m[4*k+2]*z, d = [M[12]-m[12],M[13]-m[13],M[14]-m[14]];
+    o.chips.push([on(0,...d),on(1,...d),Math.atan2(on(1,M[0],M[1],M[2]),on(0,M[0],M[1],M[2]))]);
+  },
   front:true, optical:true, ends:{out:[[3,1,0]],wheel:[0,13,0,1.6]}, grips:G.grip(0,27,14,6,'TURN'),
   shapes(K) {
     const { lathe, join, roll, at, mul, tip, box } = K, side = roll(Math.PI/2);
@@ -32,7 +39,8 @@ S88TableLook('kaleidoscope', {
         P.part('bezel','springSteel'); P.part('flutes','enamel','blue');
         P.part('cell','brassLacquered',null,{z:-length});
       });
-      P.optic?.('kaleidoscope',7,7,length,turn,G.dial(t,1,'MIRRORS'),G.dial(t,2,'SLIP')*.01,G.dial(t,3,'BITS'));
+      const o = P.optic?.('kaleidoscope',7,7,length,turn,G.dial(t,1,'MIRRORS'),G.dial(t,2,'SLIP')*.01,G.dial(t,3,'BITS'));
+      if (o) { o.chips = []; tubes.set(P.own.id,o); }
     });
   },
 });

@@ -12,10 +12,11 @@ struct Contact {
 };
 
 struct Solid {
-    enum Shape { BOX, CYLINDER, SPHERE, CAPSULE };
+    enum Shape { BOX, CYLINDER, SPHERE, CAPSULE, SHARD };
     Shape shape;
     Vec centre, half;
     float radius, c, s, up, across;
+    float corner[3][2] = {};         // SHARD: along and up, from its middle
 
     Solid(Shape what, float x, float y, float low, float a, float b = 0,
           float h = 0, float turn = 0, float tip = 0) : shape(what) {
@@ -28,6 +29,22 @@ struct Solid {
         if (shape == CAPSULE) half.x = b / 2;
         centre = { x, y, low + (shape == BOX ? std::fabs(up) * half.x +
             std::fabs(across) * half.z : shape == CYLINDER ? half.z : radius) };
+    }
+
+    // a triangle cut out of a plate that stands upright, so thick. Its middle is where its weight is, and `half` how far it goes from there
+    Solid(Shape what, float, float y, float, float, float thick, float, float x1, float z1, float x2, float z2, float x3, float z3) :
+          shape(what), centre { (x1 + x2 + x3) / 3, y, (z1 + z2 + z3) / 3 }, half { 0, thick / 2, 0 }, radius(0), c(1), s(0), up(0), across(1),
+          corner { { x1 - centre.x, z1 - centre.z }, { x2 - centre.x, z2 - centre.z }, { x3 - centre.x, z3 - centre.z } } {
+        for (const auto& p : corner) { half.x = std::max(half.x, std::fabs(p[0])); half.z = std::max(half.z, std::fabs(p[1])); }
+    }
+
+    // cubic cm
+    float volume() const {
+        constexpr float pi = 3.14159265f;
+        if (shape == SHARD) return half.y * std::fabs((corner[1][0] - corner[0][0]) * (corner[2][1] - corner[0][1]) - (corner[1][1] - corner[0][1]) * (corner[2][0] - corner[0][0]));
+        if (shape == BOX) return 8 * half.x * half.y * half.z;
+        const float ends = 4 * pi / 3 * radius * radius * radius;
+        return shape == SPHERE ? ends : 2 * pi * radius * radius * (shape == CYLINDER ? half.z : half.x) + (shape == CAPSULE ? ends : 0);
     }
 
     // Turn about the upright, then tip the nose of a box up.

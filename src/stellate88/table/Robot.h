@@ -227,7 +227,9 @@ class Robot : public Thing {
         for (int k=0;k<w.things;++k) {
             const Put& p=w.put[k];
             if (!p.kind || std::strcmp(p.kind->id,"piano")) continue;
-            const Vec at=p.local(w.me().place({}));
+            if (w.bodies && w.bodies->waiting(k)) continue;
+            const Pose pose = Keybed::pose(w, k);
+            const Vec at=along(inverse(pose.turn), w.me().place({}) - pose.at);
             const float d=length({at.x+130,at.y-std::clamp(at.y,-60.f,60.f),0});
             if (d<best) { best=d; slot=k; }
         }
@@ -236,10 +238,10 @@ class Robot : public Thing {
             b.swept=0; b.brush=-1; b.slot=slot;
         }
         if (slot<0) { b.near=false; return; }
-        const Put& p=w.put[slot];
-        Vec centre=w.me().local(p.place({}));
+        const Pose pose = Keybed::pose(w, slot);
+        Vec centre=w.me().local(pose.at);
         b.depth=centre.x; b.across=centre.y;
-        b.keys=Keybed::from(p,w.thing[slot]?w.thing[slot]->incline():Vec{},w.me());
+        b.keys=Keybed::from(pose,w.me());
         // Follow a moving target with a short delay and a speed limit.
         const float dt=8*w.dt;
         auto chase=[&](Vec& at,Vec goal,float speed) {
@@ -318,7 +320,7 @@ class Robot : public Thing {
                 b.marks[i]=mark; b.swept&=~(1<<i);
                 if (b.brush==i) b.brush=-1;
             }
-            if (!w.running || !mark || (b.swept>>i&1) || b.brush>=0 || w.flying>0) continue;
+            if (!w.running || !mark || (b.swept>>i&1) || b.brush>=0) continue;
             int h=q.y>0;
             if (!arm(h)) h=1-h;
             if (arm(h) && span(h,b.keys.point(q.y))<=limit) { b.side=h; b.brush=i; b.sweep=0; }
@@ -329,7 +331,17 @@ class Robot : public Thing {
             if (!arm(b.side)) b.brush=-1;
             else if (std::fabs(a.x-p.rests[b.brush].y)<1 || b.sweep>0) {
                 b.sweep+=w.dt*1.25f;
-                if (b.sweep>.48f) b.swept|=1<<b.brush;
+                if (b.sweep>.48f && !(b.swept>>b.brush&1)) {
+                    b.swept|=1<<b.brush;
+                    const int id=w.restingBody(p.rests[b.brush]);
+                    if (w.bodies && w.bodies->there(id)) {
+                        const Moving& m=w.bodies->of(id);
+                        const Pose at=Keybed::pose(w,b.slot);
+                        const Vec local=along(inverse(at.turn),m.is.at-at.at);
+                        if (m.flung && std::fabs(local.x+127)<16 && std::fabs(local.z-78)<8)
+                            w.bodies->push(id,along(at.turn,{-194,-245,32})*m.grams,m.is.at);
+                    }
+                }
                 if (b.sweep>=1) {
                     b.brush=-1;
                     ++b.serial;
@@ -685,7 +697,7 @@ public:
         shiftWeight(w,pace);
         b.travel=0;
         for (auto& a:b.arm) a.load=0;
-        if (w.flying<=0) for (int i=0;i<w.me().rested;++i) {
+        for (int i=0;i<w.me().rested;++i) {
             const auto& obj=w.me().rests[i];
             if (obj.z>=73 && obj.z<=107 && obj.x>8 && obj.x<61)
                 for (auto& a:b.arm) if (std::fabs(obj.y-a.x)<11) a.load+=.001f*obj.grams;

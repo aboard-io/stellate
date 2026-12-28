@@ -5,9 +5,29 @@ thing kaleidoscope v1
   stands 42 42 38
   gear 36 3.6 16
   belt 0 0 13 1.6
+  of brass
   solid box 0 0 13 21 36 25
+  # the cell at the end of the tube, about its middle: a ring of staves between two panes, one chip deep
+  body cell
+    part box 7.600 0 -2.200 1.2 1.8 4.4 tip 0 of brass
+    part box 6.582 0 1.595 1.2 1.8 4.4 tip 30 of brass
+    part box 3.800 0 4.962 1.2 1.8 4.4 tip 60 of brass
+    part box 0.000 0 7.000 1.2 1.8 4.4 tip 90 of brass
+    part box -3.800 0 4.962 1.2 1.8 4.4 tip 120 of brass
+    part box -6.582 0 1.595 1.2 1.8 4.4 tip 150 of brass
+    part box -7.600 0 -2.200 1.2 1.8 4.4 tip 180 of brass
+    part box -6.582 0 -6.005 1.2 1.8 4.4 tip 210 of brass
+    part box -3.800 0 -8.201 1.2 1.8 4.4 tip 240 of brass
+    part box 0 0 -8.200 1.2 1.8 4.4 tip 270 of brass
+    part box 3.800 0 -8.201 1.2 1.8 4.4 tip 300 of brass
+    part box 6.582 0 -6.005 1.2 1.8 4.4 tip 330 of brass
+    part box 0 -1.1 -8.2 16.4 1.2 16.4 of glass
+    part box 0 1.1 -8.2 16.4 1.2 16.4 of glass
+  # a chip, as large as its picture (ui/room/optics.js)
+  body chip
+    part shard 1.302 0.71 -1.1 0.71 -0.094 -1.106 0.8 of glass
   weighs 3200
-  price 0.8
+  price 2.6
   out "Glass"
   knob PITCH = 50
   knob RING = 76

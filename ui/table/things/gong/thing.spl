@@ -14,12 +14,13 @@ thing gong v1
   native gong
   stands 30 73 105
   weighs 60000
-  solid box 0 0 0 29.6 62.6 38
+  of springSteel
+  solid box 0 0 0 29.6 62.6 38 of beech
   solid box 0 -33 0 26 2.4 1.8
   solid box 0 33 0 26 2.4 1.8
   solid box 0 -33 0 3.6 2.2 102
   solid box 0 33 0 3.6 2.2 102
-  solid box 3.6 0 38 19.6 60 62
+  solid box 3.6 0 38 19.6 60 62 of bronze
   solid box 0 -36.6 92 13 5 12
   solid cylinder 0 33 102 2.6 3.2
   price 0.9

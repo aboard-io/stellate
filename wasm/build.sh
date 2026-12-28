@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 SRC=src/stellate88
 EMCC=${EMCC:-em++}
 OBJ=build-wasm
+if [ -n "$S88_ENGINE_DIR" ]; then OBJ="$S88_ENGINE_DIR/obj"; fi
 # every engine source but the plugin's own (Plugin.cpp and AppInput.cpp, and Files.cpp: the desktop's disk): a new file needs no line here
 SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Plugin|Files|AppInput) ;; (*) echo $n ;; esac; done)
 # Optional multi-core WebAssembly threads (requires COOP/COEP headers, e.g. node tools/serve.mjs):
@@ -25,7 +26,7 @@ fi
 # the list of the Table's things comes first: an engine built with an old one leaves the new things out, and says nothing
 node tools/table-things.mjs >/dev/null || exit 1
 mkdir -p "${S88_ENGINE_DIR:-ui}"
-CFLAGS="-I$OBJ -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
+CFLAGS="-I$OBJ -Ithird_party/box3d/include -std=c++17 -O3 -msimd128 -fno-exceptions -DNDEBUG -ffp-contract=off $THREAD_FLAGS" # (off, as CMakeLists.txt: nothing fuses, here or in the plugin; ENGINE-REVIEW change 10)
 # the engine's maths (src/stellate88/Maths.h): musl's, renamed s88m_*, built as CMakeLists.txt builds s88_musl_math
 MUSL=third_party/musl-math
 MFLAGS="-std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF -I$MUSL -include $MUSL/s88m_prefix.h -w"
@@ -59,7 +60,8 @@ done
 if [ -n "$STALE" ]; then
   echo "compiling:$STALE"
   JOBS=${JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 8)}
-  printf '%s\n' $STALE | xargs -P "$JOBS" -I{} sh -c "$EMCC $CFLAGS -MMD -MF $OBJ/{}.d -c $SRC/{}.cpp -o $OBJ/{}.o || { rm -f $OBJ/{}.o; exit 255; }"
+  export EMCC CFLAGS OBJ SRC # (each name as $1: xargs -I caps its command's length. Under another name until it is whole)
+  printf '%s\n' $STALE | xargs -P "$JOBS" -n1 sh -c '$EMCC $CFLAGS -MMD -MF $OBJ/$1.d -c $SRC/$1.cpp -o $OBJ/$1.part.o && mv $OBJ/$1.part.o $OBJ/$1.o || exit 255' sh
 fi
 
 # the maths library: a file again only when it or a header here is newer than its object
@@ -90,8 +92,19 @@ if [ ! -f "$OBJ/yyjson.o" ] || [ "$YYJSON/yyjson.c" -nt "$OBJ/yyjson.o" ] || [ "
   STALE="$STALE yyjson"
 fi
 
+# the engine that moves what is on the Table (docs/PHYSICS.md): Box3D, as one library, and again only when a file of it is newer
+BOX=third_party/box3d
+if [ ! -f "$OBJ/box3d.o" ] || [ -n "$(find $BOX wasm/build.sh -newer "$OBJ/box3d.o" -type f 2>/dev/null | head -1)" ]; then
+  echo "compiling: box3d"
+  mkdir -p $OBJ/box3d
+  export EMC BOX OBJ THREAD_FLAGS
+  ls $BOX/src/*.c | xargs -P "${JOBS:-8}" -n1 sh -c '$EMC -std=gnu17 -O3 -msimd128 -msse2 -ffp-contract=off -DNDEBUG -w -I$BOX/include -I$BOX/src $THREAD_FLAGS -c "$1" -o "$OBJ/box3d/$(basename "$1" .c).o" || exit 255' sh
+  $EMC -r $OBJ/box3d/*.o -o "$OBJ/box3d.o"
+  STALE="$STALE box3d"
+fi
+
 OBJS=""; for n in $SRCS; do OBJS="$OBJS $OBJ/$n.o"; done
-OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o"
+OBJS="$OBJS $(ls $OBJ/musl/*.o | tr '\n' ' ') $OBJ/pocketfft.o $OBJ/yyjson.o $OBJ/box3d.o"
 # (nothing compiled and the module newer than every object, post.js and this script: nothing to link)
 if [ -z "$STALE" ] && [ -f "${OUT_BASE}.wasm" ] && [ -z "$(find $OBJ/*.o wasm/post.js wasm/started.js wasm/memory.js wasm/build.sh -newer "${OUT_BASE}.wasm" 2>/dev/null)" ]; then
   echo "up to date"; ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"; exit 0
@@ -106,6 +119,6 @@ $EMCC $CFLAGS -fexceptions -fwasm-exceptions $OBJS \
   -sMODULARIZE=1 -sEXPORT_NAME=S88Engine -sENVIRONMENT=web,worker,node $THREAD_FLAGS \
   $HEAP_FLAGS -sSTACK_SIZE=2MB \
   -sFILESYSTEM=0 -sINCOMING_MODULE_JS_API=wasmBinary,instantiateWasm,locateFile,print,printErr \
-  -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_need,_s88_piece,_s88_pieces_done,_s88_lacked,_s88_call,_s88_midi,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_status_numbers,_s88_idle,_s88_resting,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_s88_stems,_s88_stem_layout,_s88_take_put,_s88_take_part,_s88_take_part_frames,_s88_tap_watch,_s88_tap_stop,_s88_tap_stop_all,_s88_tap_active,_s88_tap_pack,_s88_tap_data,_s88_tap_error,_s88_heap,_s88_heap_top,_s88_heap_ask,_malloc,_free \
+  -sEXPORTED_FUNCTIONS=_s88_init,_s88_load_library,_s88_load_tables,_s88_load_card,_s88_need,_s88_piece,_s88_pieces_done,_s88_lacked,_s88_call,_s88_midi,_s88_live,_s88_process,_s88_out_left,_s88_out_right,_s88_in_left,_s88_in_right,_s88_input,_s88_status,_s88_status_numbers,_s88_idle,_s88_resting,_s88_midi_out,_s88_midi_out_data,_s88_host_clock,_s88_stems,_s88_stem_layout,_s88_take_put,_s88_take_part,_s88_take_part_frames,_s88_tap_watch,_s88_tap_stop,_s88_tap_stop_all,_s88_tap_active,_s88_tap_pack,_s88_tap_data,_s88_tap_error,_s88_heap,_s88_heap_top,_s88_heap_ask,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToUTF8,lengthBytesUTF8,HEAPU8,HEAP32,HEAPF32
 ls -l "${OUT_BASE}.js" "${OUT_BASE}.wasm"

@@ -16,6 +16,7 @@ thing singwheel v1
   stands 30 17 15
   weighs 1700
   gear COUNT 3.6 12 reach 4.5
+  of walnut
   solid box 4.2 0 0 8.4 17 15 rim
   solid cylinder 0 0 0 1.8 15
   price 1.2

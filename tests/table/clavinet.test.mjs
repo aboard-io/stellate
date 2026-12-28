@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { standard, start, table, change, rms, peak, same, T, SR } from './harness.mjs';
+import { standard, start, table, change, rms, peak, same, T, SR, tosses } from './harness.mjs';
 
 standard('clavinet', { note: 48, silent: {}, near: 6e-6, air: true });
 const K = T.kind('clavinet'), at = (set = {}, more = []) => T.state({ ...table([['clavinet', 0, 0, set], ['out', 80, 0], ...more], [[0, 0, 1, 0, 100, 0]]), from: 'KEYS', chosen: 0 });
@@ -31,7 +31,7 @@ test('a finger plucks a string: it rings if its key is down, and is a short knoc
 test('a finger that rests on a string stops it, until it is lifted', async () => { const go = async press => { const e = await start(at(), { note: null }); e.render(0.05); if (press) hand(e, 'FINGER', 45, 0.5, 0.6); e.render(0.05); if (press) assert(more(e)[16] & 128); e.call('noteOn', 0, 45, 100); return db(e.render(0.6), 0.3, 0.5); }; assert(await go(true) < await go(false) - 25); });
 test('things that fall on it: a ball is heard and seen on the key where it lands; a blow on the case shakes what rings, and how hard is told', async () => {
   // (a ball is dropped on its keys, seventy centimetres up: 60 g, at the end of a fall of half a metre)
-  const e = await start(at(), { note: null }), [x, , z] = (await import('./drawn.mjs')).Stand.LOOKS.clavinet.spot('key', 60), hit = new Set(); e.render(0.05); assert.equal(e.call('tabletopThrown', 0, 0, [0.1, 0, x, z, 72.6, 0, 0, -1, 60, 310, 0, 1, 0, 1], 0.5), true);
+  const e = await start(at(), { note: null }), [x, , z] = (await import('./drawn.mjs')).Stand.LOOKS.clavinet.spot('key', 60), hit = new Set(); e.render(0.05); assert(tosses(e, 'ball', [x, z, 120]));
   let most = 0; for (let i = 0; i < 20; ++i) { most = Math.max(most, peak(e.render(0.03))); more(e).forEach((b, n) => { if (b & 127) hit.add(29 + n); }); } assert(most > 0.01, 'heard ' + most); assert.deepEqual([...hit], [60]);
   const blow = async how => { const q = await start(at(), { note: null }); q.render(0.1); assert.equal(hand(q, 'HIT', 0, 0.5, how), true); return rms(q.render(0.4)); }, a = await blow(0.3), b = await blow(1); assert(a > 1e-5 && b > 1.5 * a, `${a} ${b}`);
 });

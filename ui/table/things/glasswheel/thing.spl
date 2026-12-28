@@ -5,6 +5,7 @@ thing glasswheel v1
   stands 51 51 151
   gear 44 3.6 16
   belt 0 0 13 1.6
+  of brass
   solid cylinder 0 -4 16 2 113
   solid box 0 -2 105 46 11 46
   weighs 7600

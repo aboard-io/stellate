@@ -110,7 +110,7 @@ test('settled pitch, weight runs down and the bellows refill', async () => {
 });
 
 test('each catch lets go once, the damage can be kept and mended', async () => {
-  const strike = e => e.call('tabletopThrown',0,0,[0,0,0,0,177,0,0,-1,2200,390,10,.3,0,3],.25);
+  const strike = e => e.call('tabletopThrow',0,0,0,[0,0,202],[0,0,-390]);
   const safe = await held({WEAR:0}); safe.render(.2);
   assert(strike(safe)); safe.render(.43); assert.equal(pose(safe)[6],0);
   const e = await held({VOWEL:2}); e.render(.2);
@@ -256,7 +256,9 @@ test('a blow plays the reed, chokes it, and leaves a dent or releases one catch'
     for(const speed of [75,390]) {
       const e=await held({});
       e.render(.3);
-      assert(e.call('tabletopThrown',0,0,[0,0,x,0,z,0,0,-1,2200,speed,10,.3,0,3],.25));
+      const side = z < 135;
+      assert(e.call('tabletopThrow',0,0,0,side?[x,-21.5,z]:[x,0,z+3.6],
+        side?[0,speed,0]:[0,0,-speed]));
       const yelp=e.render(.04);
       assert(peak(yelp)>.01 && pose(e)[5]>49);
       assert.equal(pose(e)[6],speed===390?part:0);
