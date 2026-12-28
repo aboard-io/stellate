@@ -23,7 +23,7 @@ async function band(b) {
   s.name = 'REHEARSAL'; s.sections = [{ scene: 's1', bars: 8 }]; 
   // (three buses with an effect each, as many songs have them)
   await C.run('song.load', { song: s, fresh: true });
-  for (const type of ['ECHO', 'ENSEMBLE', 'HALL']) { const r = await C.run('bus.add', { type }); if (!r.ok) throw Error(r.why); }
+  for (const type of ['DELAYLAB', 'MODLAB', 'VERBLAB']) { const r = await C.run('bus.add', { type }); if (!r.ok) throw Error(r.why); }
   await C.run('song.load', { song: JSON.parse(JSON.stringify(b.M.song)), fresh: true });
 }
 
