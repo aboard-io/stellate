@@ -174,8 +174,33 @@ async function openPiece(/** @type {string} */ id) {
   const src = await window.S88L.fetchText('spl/' + piece(id) + '.spl');
   return !!src && (await A.runHere(src, {}, msg('tablething-start-' + id))).ok;
 }
+// A song that nobody has touched: track for track, chord for chord, what one
+// of the empty songs begins with, and still under the name that it was given.
+const UNNAMED = /^(NEW SONG|UNTITLED|)$/i;
+const plain = (/** @type {any} */ s) => {
+  const q = S88Schema.migrate(O.clone(s));
+  return JSON.stringify([q.tracks, q.progs, q.sections.map((/** @type {any} */ x) => x.bars), q.scenes.length]);
+};
+const untouched = (/** @type {any} */ s) => {
+  if (!UNNAMED.test(s.name || '') || s.tracks.some((/** @type {any} */ t) => t.host || t.lyric)) return false;
+  const now = plain(s), blank = /** @type {any} */ (window).S88DawBlank;
+  return [blank, A.INIT.song, () => M.initSong(s.tracks.length)].some(make => make && plain(make()) === now);
+};
+// It takes the room's name, and the starters that the room has no use for go.
+// (a title holds 24 letters: a longer one ends with a whole word)
+const titled = (/** @type {string} */ id) => {
+  const name = T.START.find((/** @type {any} */ x) => x.id === id).name;
+  return name.length > 24 ? name.slice(0, 25).replace(/\s+\S*$/, '') : name;
+};
+const roomSong = (/** @type {any} */ c, /** @type {any} */ a, /** @type {string} */ name) => {
+  let s = c.s, to = a.t ?? c.t; const ops = [O.set(['name'], name), O.set(['tracks', to, 'name'], 'ROOM')];
+  for (let k = s.tracks.length - 1; k >= 0; --k) if (k !== to) {
+    const l = E.removeTrack(s, k); s = O.applyAll(s, l); ops.push(...l); if (k < to) --to;
+  }
+  return { ops, s: O.applyAll(c.s, ops), t: to };
+};
 C.defs('tabletop', [
-  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['tracks', 'scenes', 'tapeTable', 'bpm', 'key', 'scale', 'sections', 'mix'], icon,
+  { id: 'room.use', args: { t: 'int?', preset: 'str?', notes: 'bool?' }, writes: ['name', 'tracks', 'scenes', 'tapeTable', 'bpm', 'key', 'scale', 'sections', 'mix'], icon,
     label: () => msg('tabletop-use'), tip: () => msg('tabletop-use-tip'),
     opts: () => T.START.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })).concat(A.splFiles.room.map((/** @type {string} */ id) => ({ label: '♪ ' + msg('tablething-start-' + id), value: id }))),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!c.s.tracks[a.t ?? c.t] && (a.preset == null || T.START.some((/** @type {any} */ p) => p.id === a.preset)) && !crowded(c, a) || !!piece(a.preset),
@@ -183,9 +208,19 @@ C.defs('tabletop', [
     gen: () => ({ preset: 'first' }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       if (piece(a.preset)) return openPiece(a.preset);
+      if (a.preset && untouched(c.s)) {
+        const next = roomSong(c, a, titled(a.preset));
+        return [...next.ops, ...C.get('room.use').run({ ...c, s: next.s, t: next.t }, { ...a, t: next.t })];
+      }
+      // (a room that takes another's place takes over the title too)
+      if (a.preset && trackOf(c.s) >= 0 && T.START.some((/** @type {any} */ x) => x.id !== a.preset && titled(x.id) === c.s.name)) {
+        const name = O.set(['name'], titled(a.preset));
+        return [name, ...C.get('room.use').run({ ...c, s: O.applyAll(c.s, [name]) }, a)];
+      }
       // (the players that the last start brought go, if nothing was written on them)
       const gone = T.stands.brought(c.s).filter((/** @type {number} */ k) => k !== (a.t ?? c.t)).reverse(); if (gone.length) {
         let s = c.s, to = a.t ?? c.t; const ops = []; for (const k of gone) { const l = E.removeTrack(s, k); s = O.applyAll(s, l); ops.push(...l); if (k < to) --to; }
+        const scenes = T.stands.cleared(s); s = O.applyAll(s, scenes); ops.push(...scenes);
         return [...ops, ...C.get('room.use').run({ ...c, s, t: to }, { ...a, t: to })];
       }
       const t = a.t ?? c.t, p = T.START.find((/** @type {any} */ x) => x.id === (a.preset || 'first')), laid_out = p.tape ? C.get('room.tape.use').run(c, { value: p.tape }) : [], S = laid_out.length ? O.applyAll(c.s, laid_out) : c.s, state = T.state(p, loop(S, p.things.some((/** @type {any} */ x) => x.kind === 'tape')));
