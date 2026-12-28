@@ -238,12 +238,15 @@ Wet wetOf(const Render& r, double masterGain) {
 // a send effect's tail, measured: an impulse through the slot as the song sets it (its DSP, FxSlotProc), the decay of
 // its energy (the backward integral of the decay) from -5 to -25 dB, times three: T60, s. 0: no tail
 thread_local double slotGain = 0;
-double slotT60(const FxSlot& slot, double bpm) {
+double slotT60(InsertSlot slot, double bpm) {
     slotGain = -200;
-    if (slot.type == FX_OFF) return 0;
-    FxSlotProc fx;
+    InsertProc fx;
     fx.prepare(SR);
-    fx.set(slot, bpm);
+    fx.provisionPack(slot.type);
+    fx.provisionSteps(slot);
+    fx.provisionSteps(slot);
+    Clock clock;
+    clock.sr=SR; clock.running=true; clock.bpm=bpm; clock.inc16=bpm/60*4/SR;
     const int N = int(SR * 10);
     std::vector<float> inL(BLOCK, 0.f), inR(BLOCK, 0.f), oL(BLOCK), oR(BLOCK);
     std::vector<double> e;
@@ -253,10 +256,10 @@ double slotT60(const FxSlot& slot, double bpm) {
     for (int b = 0; b * BLOCK < N; ++b) {
         std::fill(inL.begin(), inL.end(), 0.f); std::fill(inR.begin(), inR.end(), 0.f);
         if (b == 0) { inL[0] = 1; inR[0] = 1; }
-        fx.set(slot, bpm);
-        fx.setClock(pos, inc / BLOCK);
-        pos += inc;
-        fx.process(inL.data(), inR.data(), oL.data(), oR.data(), BLOCK);
+        clock.pos16=pos;
+        pos+=inc;
+        fx.process(slot,inL.data(),inR.data(),BLOCK,clock,1);
+        oL=inL; oR=inR;
         for (int i = 0; i < BLOCK; ++i) e.push_back(double(oL[size_t(i)]) * oL[size_t(i)] + double(oR[size_t(i)]) * oR[size_t(i)]);
     }
     std::vector<double> edc(e.size() + 1, 0);
@@ -298,15 +301,6 @@ int main(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--wavdir") && i + 1 < argc) wavdir = argv[++i];
         else if (!std::strcmp(argv[i], "--wav") && i + 1 < argc) { std::string s = argv[++i]; for (size_t a = 0, b; a <= s.size(); a = b + 1) { b = s.find(',', a); if (b == std::string::npos) b = s.size(); wavs.insert(s.substr(a, b - a)); } }
         else if (argv[i][0] != '-') ui = argv[i];
-    }
-    // --fxgrid: each room's and echo's impulse response energy (dB) and T60 against its first parameter (SMART MIX's space table)
-    for (int i = 2; i < argc; ++i) if (!std::strcmp(argv[i], "--fxgrid")) {
-        for (int ty = 1; ty < FX_COUNT; ++ty) {
-            std::printf("%-10s", FX_NAMES[ty]);
-            for (int p0 = 0; p0 <= 100; p0 += 10) { FxSlot sl; sl.type = ty; sl.p[0] = float(p0); sl.sync = 0; const double t = slotT60(sl, 120); std::printf(" %5.1f/%4.1f", slotGain, t); }
-            std::printf("\n");
-        }
-        return 0;
     }
     lib = readFile(ui + "/samples.json"); wav = readFile(ui + "/samples.wav"); tj = readFile(ui + "/tables.json"); tw = readFile(ui + "/tables.wav");
     bool ok = false;
@@ -382,15 +376,7 @@ int main(int argc, char** argv) {
                 Song sg;
                 { auto st = fresh(); st->setSong(doc); sg = songFromJson(st->song()); }
                 for (int k = 0; k < sg.nBuses; ++k) for (const InsertSlot& is : sg.buses[size_t(k)].inserts) {
-                    FxSlot sl;
-                    sl.type = is.on ? insertSendFx(is.type) : FX_OFF;
-                    if (sl.type == FX_OFF) continue;
-                    for (int q = 0; q < 4; ++q) sl.p[q] = is.p[q];
-                    if (is.sync > 0) { // (an echo's P1 is its division then, as the engine reads it: Insert.cpp)
-                        const bool echo = sl.type == FX_ECHO || sl.type == FX_PINGPONG || sl.type == FX_TAPE;
-                        sl.sync = 1; sl.div = echo ? std::clamp(int(std::lround(is.p[0])), 0, numEchoSync - 1) : is.div;
-                        if (echo) sl.p[0] = 50;
-                    }
+                    if (!is.on || (is.type!=INS_DELAYLAB && is.type!=INS_VERBLAB)) continue;
                     double wk = 0;
                     for (size_t t = 0; t < A.tl.size() && int(t) < sg.nTracks; ++t) {
                         double et = 0;
@@ -399,9 +385,9 @@ int main(int argc, char** argv) {
                     }
                     wk *= std::pow(sg.buses[size_t(k)].level / 100.0 * 1.4, 2);
                     if (wk <= 0) continue;
-                    const double tt = slotT60(sl, c["bpm"].num(120));
+                    const double tt = slotT60(is, c["bpm"].num(120));
                     t60w += wk * tt; t60e += wk;
-                    slots += (slots.empty() ? "" : ",") + std::string("{\"k\":") + std::to_string(k) + ",\"type\":\"" + FX_NAMES[sl.type] + "\",\"t60\":" + num(tt, 2) + ",\"gain\":" + num(slotGain, 2) + ",\"share\":" + num(wk, 6) + "}";
+                    slots += (slots.empty() ? "" : ",") + std::string("{\"k\":") + std::to_string(k) + ",\"type\":\"" + INSERT_NAMES[is.type] + "\",\"t60\":" + num(tt, 2) + ",\"gain\":" + num(slotGain, 2) + ",\"share\":" + num(wk, 6) + "}";
                 }
             }
             const double t60 = t60e > 0 ? t60w / t60e : 0;

@@ -22,7 +22,7 @@ let genre = {
   bass: {level: 4, chorus: 10},
   chords: {
     sound: "Electric guitar, model", amp: "clean", level: -5, dark: 1, pan: -22, chorus: 15,
-    echo: 10, reverb: 31, grows: {type: "TAPE", low: 5, high: 16},
+    echo: 10, reverb: 31, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {sings: "DEADPAN", pan: 6, chorus: 5, echo: 20, reverb: 35, grows: none},
   bassline: {style: "post-punk"},

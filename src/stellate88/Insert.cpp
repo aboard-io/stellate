@@ -2,7 +2,6 @@
 #include "LabBlocks.h"
 #include "Camshaft.h"
 #include "Furnace.h"
-#include "Mortar.h"
 #include "Taps.h"
 #include "Net.h"
 #include "NetInsert.h"
@@ -39,32 +38,21 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (fixAsked.load()) fix.reset(new intone::Fix(int(sr)));
     delete noticeStore.exchange(nullptr);
     if (noticeMade) { notices.reset(new AdvanceNotice(sr)); noticeMade = notices.get(); }
-    lines.reset();
-    delete linesStore.exchange(nullptr);
-    if (!lazyPack || linesAsked) { lines.reset(new Lines(sr)); mmf.xf.lend(lines->comb.data()); }
-    else mmf.xf.lend(nullptr);
     // (the pack's programs: at once, or, lazy, at the new rate if a song has asked for them already)
     if (PackSet* q = packStore.exchange(nullptr)) pks.reset(q);
     if (!pks && !lazyPack) pks.reset(new PackSet());
     packMade = pks.get();
     if (pks) pks->prepare(sr, ring);
     if (!lazyPack) for (int k = 0; k < PackSet::PROGRAMS; ++k) if (!pks->has(k)) pks->make(k, sr, ring);
-    if (host) host->prepare(sr, hostFor);
     if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
-    if (FxSlotProc* sp = spare.load()) sp->prepare(sr, hostFor);
     if (mcm) mcm->prepare(sr);
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);
     for (int i = 0; i < fxl::COUNT; ++i) { if (libs[i]) libs[i]->prepare(sr); if (fxl::Fx* f = libNew[i].load()) f->prepare(sr); }
-    for (auto& b : bend) b.prepare(sr);
     clean = false;
     reset();
 }
 
 void InsertProc::provisionRing(int t) {
-    if (t == INS_SURGICAL) {
-        if (!surgicalAsked.exchange(true)) surgicalStore.store(new SurgicalEq());
-        return;
-    }
     if (t == INS_PITCHFIX) {
         if (!fixAsked.exchange(true)) fixStore.store(new intone::Fix(int(sr)));
         return;
@@ -79,17 +67,15 @@ void InsertProc::provisionRing(int t) {
 // the effects that run on the pack: past HARMONIZER, all but those that have a program of their own
 bool InsertProc::packed(int t) {
     switch (t) {
-    case INS_USER: case INS_CONVOLVER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_PITCHFIX: case INS_SURGICAL:
-    case INS_MULTIMODE: case INS_TEST_DELAY: return false;
-    case INS_SHOEBOX: return true;
-    default: return t >= INS_HARMONIZER && !fxl::isLib(t) && insertSendFx(t) == FX_OFF;
+    case INS_USER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_PITCHFIX:
+    case INS_TEST_DELAY: return false;
+    default: return t >= INS_HARMONIZER && !fxl::isLib(t);
     }
 }
 
 // Is what the slot asks for made already? (Reckon.h: then it takes nothing more.) An effect's settings are not in it, only
 // what makes it another: a program, an impulse, a rack's cables, how early a shadow is
 bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
-    if (s.type == INS_CONVOLVER) return cvKey == convKey(s);
     if (s.type == INS_NOTICE) return noticeMade != nullptr && noticeMade->madeFor() == notice::lead(s.p[notice::EARLY], song.bpm, sr);
     if (lab::blockOf(s.type)==lab::Block::drive) {
         auto f=fuzzMade.load();
@@ -118,47 +104,29 @@ int InsertProc::PackSet::programOf(int t) {
     switch (t) {
     case INS_HARMONIZER: case INS_AUTOTALENT: return HARM;
     case INS_VOCODER: return VOC;
-    case INS_SPRING: return SPRING;
-    case INS_ROTARY: return ROT;
-    case INS_SPACE: return DIM;
     case INS_RESONATOR: return RESO;
-    case INS_PINGPONG2: case INS_MAILECHO: case INS_WIDER: case INS_SPONSOR: case INS_LAUGH: case INS_VHS: case INS_SHOEBOX: return DOOM;
-    case INS_BBD: return BBD;
-    case INS_FIRECHO: return ECHO;
-    default: return PK;
+    case INS_SPONSOR: case INS_LAUGH: return DOOM;
+    default: return HARM;
     }
 }
 void InsertProc::PackSet::make(int k, double rate, std::vector<int16_t>* rg) {
     switch (k) {
-    case PK: pk.prepare(rate, rg); break;
     case HARM: harm.prepare(rate); break;
     case VOC: voc.prepare(rate); break;
-    case SPRING: spring.prepare(rate); break;
-    case ROT: rot.prepare(rate); break;
-    case DIM: dim.prepare(rate); break;
     case RESO: reso.prepare(rate); break;
     case DOOM: doom.prepare(rate, rg); break;
-    case BBD: bbd.prepare(rate, 0.75); break;
-    default: echo.prepare(rate); break;
     }
     ready.fetch_or(1u << k, std::memory_order_release); // (each has reset itself)
 }
 void InsertProc::PackSet::reset() {
-    if (has(PK)) pk.reset();
     if (has(HARM)) harm.reset();
     if (has(VOC)) voc.reset();
-    if (has(SPRING)) spring.reset();
-    if (has(ROT)) rot.reset();
-    if (has(DIM)) dim.reset();
     if (has(RESO)) reso.reset();
     if (has(DOOM)) doom.reset();
-    if (has(BBD)) bbd.reset();
-    if (has(ECHO)) echo.reset();
 }
 
 void InsertProc::provisionPack(int t) {
-    if (t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
-    if (t == INS_DOUBLER || t == INS_MULTIMODE) { provisionLines(t); return; }
+    if (t == INS_PITCHFIX) { provisionRing(t); return; } // pad strips too
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || !packed(t)) return;
     const int k = PackSet::programOf(t);
@@ -167,20 +135,6 @@ void InsertProc::provisionPack(int t) {
     q->make(k, sr, ring);
     packMade = q;
     delete packStore.exchange(q, std::memory_order_acq_rel);
-}
-
-InsertProc::Lines::Lines(double sr) : comb(size_t(2 * isd::XFilter::LINE), 0.f) { dbl.init(size_t(sr * 0.08)); }
-
-void InsertProc::provisionLines(int t) {
-    if ((t != INS_DOUBLER && t != INS_MULTIMODE) || !packLazy || linesAsked) return;
-    linesAsked = true;
-    delete linesStore.exchange(new Lines(sr), std::memory_order_acq_rel);
-}
-
-void InsertProc::takeLines() {
-    if (lines) return;
-    lines.reset(linesStore.exchange(nullptr, std::memory_order_acq_rel));
-    if (lines) mmf.xf.lend(lines->comb.data());
 }
 
 void InsertProc::provisionLib(int t) {
@@ -261,44 +215,10 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
 void InsertProc::forget() {
     if(auto f=fuzzMade.load()) f->reclaim();
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel);
-    delete cvOld.exchange(nullptr, std::memory_order_acq_rel);
-    delete hostSpent.exchange(nullptr, std::memory_order_acq_rel);
     if (NetInsert* q = net.load(std::memory_order_acquire)) q->forget();
 }
 
-uint64_t InsertProc::convKey(const InsertSlot& s) const {
-    return (uint64_t(s.mode) + 1) * 1469598103934665603ull ^ (s.mode >= CONV_SAMPLE ? uint64_t(reinterpret_cast<uintptr_t>(s.irData.get())) + uint64_t(s.irRate) : 0) ^ uint64_t(sr);
-}
-void InsertProc::provisionConv(const InsertSlot& s) {
-    provisionSteps(s);
-    if (s.type != INS_CONVOLVER) return;
-    const bool own = s.mode >= CONV_SAMPLE;
-    const uint64_t key = convKey(s);
-    if (key == cvKey) return;
-    cvKey = key;
-    std::vector<std::vector<float>> ir;
-    if (!own) for (int c = 0; c < 2; ++c) ir.push_back(mc::factoryImpulse(s.mode, c, sr, mc::CONVOLVER_SECS));
-    else if (s.irData && !s.irData->empty()) ir.push_back(mc::sampleImpulse(s.irData->data(), s.irData->size(), s.irRate, sr, mc::CONVOLVER_SECS));
-    else ir.push_back(std::vector<float>(1, 0.f)); // (a sample not found: no wet)
-    delete cvOld.exchange(nullptr, std::memory_order_acq_rel);
-    auto* c = new ConvSet();
-    c->cv.build(ir, 2, mc::convolverSizes(), mc::convolverUntil());
-    c->pre.assign(size_t(2 * std::max(1.0, std::ceil(0.25 * sr) + 1)), 0.f);
-    delete cvNew.exchange(c, std::memory_order_acq_rel);
-}
-
-void InsertProc::provision(int t) {
-    const int want = insertSendFx(t);
-    if (want == FX_OFF || want == hostFor) return;
-    delete hostSpent.exchange(nullptr, std::memory_order_acq_rel); // (the one the audio thread let go of)
-    hostFor = want;
-    auto* f = new FxSlotProc();
-    f->prepare(sr, want);
-    delete spare.exchange(f, std::memory_order_acq_rel);
-}
-
 void InsertProc::restart(bool seeking) {
-    if (host) host->restart();
     if (!isLab(type)) return;
     if(auto& f=libs[fxl::place(type)]) f->reset();
     labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
@@ -332,26 +252,11 @@ void InsertProc::reset() {
     ramp = {};
     std::fill(ring[0].begin(), ring[0].end(), int16_t(0));
     std::fill(ring[1].begin(), ring[1].end(), int16_t(0));
-    mmf.reset(); mmFresh = true;
-    ic1[0] = ic1[1] = ic2[0] = ic2[1] = 0;
-    cPk = cMs = cGr = 0; cMk = -1.f;
-    cHitArmed = true;
-    tA1 = tA2 = tR1 = tR2 = 0;
     gPk = 0; gGain = 1; gHold = 0; gOpen = true;
     gHitPrev = true;
     stepGatePrev = false;
     keyHpf.reset(); keyHz = -1;
-    for (Biquad* b : { &fzHp1, &fzLp1, &fzHp2, &fzLp2, &fzMid, &dblLp }) b->reset();
-    for (auto& b : bend) b.reset();
     thru = 0;
-    fzEnv = 0;
-    fzTl[0] = fzTl[1] = fzTh[0] = fzTh[1] = 0;
-    for (float& f : fzLast) f = -1;
-    if (lines) lines->dbl.clear();
-    dblPh[0] = 0; dblPh[1] = 0.37; dblDrift = 0; dblDriftT = 0; dblNow = -1; dblRs = 0x2545F491u; dblLast = -1;
-    tone.reset();
-    hold[0] = hold[1] = 0;
-    holdN = 0;
     gateEnv = 1;
     slice = -1;
     rd[0] = rd[1] = Reader {};
@@ -361,14 +266,11 @@ void InsertProc::reset() {
     if (PdcLine* l = userDry.get()) l->reset();
     if (fix) fix->reset();
     if (notices) notices->reset();
-    if (surgical) surgical->reset();
     phOff = 0;
     lastBeats = -1;
     if (pks) pks->reset();
-    if (host) host->reset();
     if (mcm) mcm->reset();
     for (auto& f : libs) if (f) f->reset();
-    if (cvs) { cvs->cv.reset(); std::fill(cvs->pre.begin(), cvs->pre.end(), 0.f); cvs->pw = 0; cvs->lo.reset(); cvs->hi.reset(); }
 }
 
 // ---- PDC (section 69). A USER program's latency: the one function the frame ops' report reaches the engine through.
@@ -381,10 +283,7 @@ static int bendLatency(const InsertSlot& s, double sr) {
     if(lab::blockOf(s.type)==lab::Block::drive) return lab::latency(s.p,sr);
     if(lab::blockOf(s.type)==lab::Block::dynamics && s.p[lab::matrixOf(s.type)+97]>=50) return 32;
     if (s.mix <= 0) return 0;
-    const int one = sr > 50000 ? 2 : 4;
-    if (s.type == INS_FURNACE) return furnace::late(sr);
-    if (s.type == INS_MORTAR) return mortar::late(sr);
-    return s.type == INS_DRIVE || s.type == INS_EXCITER || s.type == INS_DIODE || s.type == INS_AMP || (s.type == INS_MULTIMODE && s.p[3] > 0) ? one : s.type == INS_FUZZ ? 2 * one - (sr > 50000 ? 0 : 1) : 0;
+    return 0;
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_PITCHFIX) return intone::Fix::delay(sr, s.p[7]);
@@ -394,14 +293,12 @@ int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_EXT_HW) return 0; // (nothing goes out to the hardware yet: the sound passes as it is, so it is not late either)
     if (s.type == INS_USER && s.net) return s.netLate; // (a rack: Net.h, look)
     if (s.type == INS_USER) return s.prog >= 0 && s.prog < int(song.micro.size()) ? microLatency(song.micro[size_t(s.prog)], s.p, sr) : 0;
-    if (s.type == INS_LIMITER) return fxl::limiterLook(s.p[3], sr); // (section 71: LOOK, its look-ahead)
     return bendLatency(s, sr); // (every other native type: see Insert.h)
 }
 int insertMostLate(const InsertSlot& s, const Song& song, double sr) {
     if(isLab(s.type)) return 32;
     int most = insertLatency(s, song, sr);
     if (s.type == INS_PITCHFIX) for (int r = 0; r < 4; ++r) most = std::max(most, intone::Fix::delay(sr, float(r)));
-    if (s.type == INS_LIMITER) most = std::max(fxl::limiterLook(0, sr), fxl::limiterLook(100, sr));
     if (s.type == INS_USER && !s.net && s.prog >= 0 && s.prog < int(song.micro.size())) {
         float least[16] = {}, full[16];
         std::fill_n(full, 16, 100.f);
@@ -505,36 +402,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if(!bypassLine.get()->gliding()) { type=INS_OFF; bypass=0; }
         return;
     }
-    if (s.type == INS_SURGICAL || (type == INS_SURGICAL && s.type == INS_OFF)) {
-        if (!surgical) surgical.reset(surgicalStore.exchange(nullptr));
-        if (!surgical) return;
-        if (type != INS_SURGICAL) {
-            reset();
-            surgical->reset();
-            type = INS_SURGICAL;
-        }
-        clean = false;
-        lat = 0;
-        const float hz = key && s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0;
-        if (hz != 0 && hz != keyHz) {
-            if (keyHz <= 0) keyHpf.reset();
-            keyHpf.highpass(hz, .7071, sr);
-        }
-        keyHz = hz;
-        if (hz == 0) surgical->process(s, sr, L, R, n, key, audition);
-        else for (int at = 0; at < n; at += 128) {
-            float filtered[128];
-            const int count = std::min(n - at, 128);
-            for (int j = 0; j < count; ++j) {
-                filtered[j] = keyHpf.run(key[at + j], 0);
-                if (tapSink) tapSink->pushKeySample(filtered[j]);
-            }
-            surgical->process(s, sr, L + at, R + at, count, filtered, audition);
-        }
-        wet = surgical->wet() ? 1.f : 0.f;
-        if (s.type == INS_OFF && wet == 0) type = INS_OFF;
-        return;
-    }
     if (s.type == INS_PITCHFIX) {
         if (!fix) fix.reset(fixStore.exchange(nullptr));
         if (!fix) { lat = 0; type = INS_OFF; return; }
@@ -568,8 +435,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (PdcLine* l = testLine.get()) l->hold(L, R, n, lat); else lat = 0;
         return;
     }
-    lat = type == INS_USER && mcm ? microLatency(mcm->prog(), s.p, sr)
-        : s.type == INS_LIMITER && type == INS_LIMITER && libs[INS_LIMITER - INS_HALL16] ? fxl::limiterLook(s.p[3], sr) : bendLatency(s, sr); // (section 71: dry until made)
+    lat = type == INS_USER && mcm ? microLatency(mcm->prog(), s.p, sr) : bendLatency(s, sr);
     if (RingStore* r = ringStore.exchange(nullptr, std::memory_order_acq_rel)) { // (a ring made for it: no allocation here)
         ring[0].swap(r->ch[0]); ring[1].swap(r->ch[1]);
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
@@ -609,7 +475,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             if(s.type!=INS_OFF) std::copy_n(s.labClock,4,labClock);
             c.labClock=labClock; c.labRecall=s.labRecall;
         }
-        if (type == INS_FURNACE || isLab(type)) c.side = key;
+        if (isLab(type)) c.side = key;
         if (type == INS_CAMSHAFT) c.cams = s.cams.get();
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && !fading()) { type=INS_OFF; bypass=0; }
@@ -671,168 +537,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         }
         break;
     }
-    case INS_FILTER: {
-        const double beats = rateBeats(p[3]);
-        syncPhase(beats);
-        double base = 40 * s88m::pow(2.0, clampf(p[0], 0, 100) / 100 * 8.6), depthOct = clampf(p[2], 0, 100) / 100 * 4;
-        k = 2 - clampf(p[1], 0, 100) / 100 * 1.9;
-        for (int i = 0; i < n; i += 16) {
-            const int m = std::min(16, n - i);
-            if (moving) { // (the coefficients every 16 samples, from the parameters there)
-                base = 40 * s88m::pow(2.0, clampf(at(0, i), 0, 100) / 100 * 8.6); depthOct = clampf(at(2, i), 0, 100) / 100 * 4;
-                k = 2 - clampf(at(1, i), 0, 100) / 100 * 1.9;
-            }
-            const double ph = (clk.pos16 + clk.inc16 * i) / (beats * 4) + phOff;
-            const double hz = std::clamp(base * s88m::pow(2.0, depthOct * s88m::sin(2 * PI * ph)), 20.0, sr * 0.45);
-            const double g = s88m::tan(PI * hz / sr);
-            a1 = 1 / (1 + g * (g + k)); a2 = g * a1; a3 = g * a2;
-            for (int j = i; j < i + m; ++j) {
-                wet += (target - wet) * wk;
-                float* io[2] = { &L[j], &R[j] };
-                for (int c = 0; c < 2; ++c) {
-                    const double x = *io[c], v3 = x - ic2[c], v1 = a1 * ic1[c] + a2 * v3, v2 = ic2[c] + a2 * ic1[c] + a3 * v3;
-                    ic1[c] = 2 * v1 - ic1[c];
-                    ic2[c] = 2 * v2 - ic2[c];
-                    const double y = s.mode == 1 ? v1 * k : s.mode == 2 ? x - k * v1 - v2 : v2;
-                    *io[c] = float(x + (y - x) * wet);
-                }
-            }
-        }
-        break;
-    }
-    case INS_DRIVE: {
-        float drive = 1 + clampf(p[0], 0, 100) / 100 * 24, bias = clampf(p[2], 0, 100) / 100 * 0.4f, lev = clampf(p[3], 0, 100) / 100 * 1.6f;
-        const float trim = std::fabs(s.gain) > 1e-6f ? float(s88m::pow(10.0, double(s.gain) / 20)) : 1.f;
-        if (!moving) tone.lowpass(800 + clampf(p[1], 0, 100) / 100 * 16000, 0.7, sr);
-        float comp = 1 / std::sqrt(drive);
-        for (int i = 0; i < n; ++i) {
-            if (moving) {
-                drive = 1 + clampf(at(0, i), 0, 100) / 100 * 24; bias = clampf(at(2, i), 0, 100) / 100 * 0.4f; lev = clampf(at(3, i), 0, 100) / 100 * 1.6f;
-                comp = 1 / std::sqrt(drive);
-                if ((i & 15) == 0) tone.lowpass(800 + clampf(at(1, i), 0, 100) / 100 * 16000, 0.7, sr);
-            }
-            wet += (target - wet) * wk;
-            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
-            float io[2] = { L[i], R[i] }, y[2], dry[2];
-            bend[0].run(curve::Soft(), io, io, drive, bias, y, dry);
-            const float rest = softClip(bias);
-            for (int c = 0; c < 2; ++c) {
-                y[c] = tone.run((y[c] - rest) * comp * 1.6f, c) * lev * trim;
-                io[c] += (dry[c] - io[c]) * thru + (y[c] - dry[c]) * wet;
-            }
-            L[i] = io[0]; R[i] = io[1];
-        }
-        bend[0].flush();
-        break;
-    }
-    case INS_CRUSHER: {
-        float steps = s88m::pow(2.f, 1 + (1 - clampf(p[0], 0, 100) / 100) * 14);
-        int every = 1 + int(s88m::pow(clampf(p[1], 0, 100) / 100, 2.f) * 31);
-        float drive = 1 + clampf(p[2], 0, 100) / 100 * 6;
-        if (!moving) tone.lowpass(1000 + clampf(p[3], 0, 100) / 100 * 17000, 0.7, sr);
-        const float trim = std::fabs(s.gain) > 1e-6f ? float(s88m::pow(10.0, double(s.gain) / 20)) : 1.f;
-        for (int i = 0; i < n; ++i) {
-            if (moving) {
-                steps = s88m::pow(2.f, 1 + (1 - clampf(at(0, i), 0, 100) / 100) * 14);
-                every = 1 + int(s88m::pow(clampf(at(1, i), 0, 100) / 100, 2.f) * 31);
-                drive = 1 + clampf(at(2, i), 0, 100) / 100 * 6;
-                if ((i & 15) == 0) tone.lowpass(1000 + clampf(at(3, i), 0, 100) / 100 * 17000, 0.7, sr);
-            }
-            wet += (target - wet) * wk;
-            if (--holdN <= 0) {
-                holdN = every;
-                hold[0] = std::round(softClip(L[i] * drive) * steps) / steps;
-                hold[1] = std::round(softClip(R[i] * drive) * steps) / steps;
-            }
-            const float yl = tone.run(hold[0], 0) * trim, yr = tone.run(hold[1], 1) * trim;
-            L[i] += (yl - L[i]) * wet;
-            R[i] += (yr - R[i]) * wet;
-        }
-        break;
-    }
-    case INS_AUTOPAN: {
-        const double beats = rateBeats(p[0]);
-        syncPhase(beats);
-        float depth = clampf(p[1], 0, 100) / 100, shape = clampf(p[2], 0, 100) / 100, off = clampf(p[3], 0, 100) / 100;
-        for (int i = 0; i < n; ++i) {
-            if (moving) { depth = clampf(at(1, i), 0, 100) / 100; shape = clampf(at(2, i), 0, 100) / 100; off = clampf(at(3, i), 0, 100) / 100; }
-            wet += (target - wet) * wk;
-            const double ph = (clk.pos16 + clk.inc16 * i) / (beats * 4) + off + phOff;
-            const float sn = float(s88m::sin(2 * PI * ph));
-            const float sq = clampf(sn * 6, -1, 1);
-            const float pan = (sn + (sq - sn) * shape) * depth * wet; // -1..1
-            const float a = (pan + 1) * float(PI) / 4;
-            const float gl = s88m::cos(a) * 1.4142f, gr = s88m::sin(a) * 1.4142f;
-            L[i] *= gl;
-            R[i] *= gr;
-        }
-        break;
-    }
-    case INS_COMPRESSOR: {
-        // Feed-forward, stereo-linked. The detector: half a peak follower (instant up, down over the release) and half a
-        // 5 ms mean square, in dB; the gain computer (dyn::compGainDb: a 6 dB soft knee); the reduction smoothed with
-        // the attack going down and the release coming back; auto makeup (what it takes off a -12.6 dBFS level); the
-        // slot's MIX is the dry/wet: parallel ("New York") compression. Parameters glide across the block when they
-        // move: the curve every sample, the times every 16.
-        float thr = dyn::thresholdDb(p[0]), rat = dyn::ratio(p[1]);
-        double atk = s88m::exp(-1 / (dyn::attackMs(p[2]) * 0.001 * sr)), rel = s88m::exp(-1 / (dyn::releaseMs(p[3]) * 0.001 * sr));
-        // (keyed by another part, section 35, it ducks: no makeup, the part as it was between the key's hits)
-        const bool duck = key != nullptr && s.key >= 0;
-        float mk = duck ? 0.f : dyn::makeupDb(thr, rat);
-        const double msK = 1 - s88m::exp(-1 / (0.005 * sr));
-        const float mkK = float(1 - s88m::exp(-1 / (0.015 * sr)));
-        if (cMk < 0.f) cMk = mk;
-        if (!moving && !tapSink && cPk < 1e-7f && cMs < 1e-14f && std::fabs(cGr) < 1e-4f && std::fabs(wet - target) < 1e-5f) {
-            bool silent = true;
-            for (int i = 0; i < n && silent; ++i) {
-                const float ax = std::max(std::fabs(L[i]), std::fabs(R[i]));
-                if (!(ax < 1e-7f) || (key != nullptr && !(std::fabs(key[i]) < 1e-7f))) silent = false;
-            }
-            if (silent) { cMk = mk; break; }
-        }
-        for (int i = 0; i < n; ++i) {
-            if (moving) { // the curve every sample (its makeup glides); the times every 16
-                thr = dyn::thresholdDb(at(0, i)); rat = dyn::ratio(at(1, i)); mk = duck ? 0.f : dyn::makeupDb(thr, rat);
-                if ((i & 15) == 0) { atk = s88m::exp(-1 / (dyn::attackMs(at(2, i)) * 0.001 * sr)); rel = s88m::exp(-1 / (dyn::releaseMs(at(3, i)) * 0.001 * sr)); }
-            }
-            cMk += (mk - cMk) * mkK;
-            if (!std::isfinite(L[i])) L[i] = 0.f;
-            if (!std::isfinite(R[i])) R[i] = 0.f;
-            // the detector hears the track, or its key (section 35: another track, a pad, the track high-passed)
-            const float rawK = key != nullptr ? keyAt(i) : 0.f;
-            const float kx = std::isfinite(rawK) ? clampf(rawK, -16.f, 16.f) : 0.f;
-            if (tapSink && key != nullptr) tapSink->pushKeySample(kx);
-            const float dl = clampf(L[i], -16.f, 16.f), dr = clampf(R[i], -16.f, 16.f);
-            const float x = key != nullptr ? std::fabs(kx) : std::max(std::fabs(dl), std::fabs(dr));
-            cPk = x > cPk ? x : float(cPk * rel + x * (1 - rel));
-            cMs += float(((key != nullptr ? kx * kx : (dl * dl + dr * dr) * 0.5f) - cMs) * msK);
-            // (half the peak's dB and half the mean square's, as one logarithm of their product: 5 log10(pk^2 ms),
-            // taken in base 2; the floors' product, 1e-30, is still a normal float)
-            const float pk = cPk + 1e-9f, lv = 1.50514998f * s88m::log2(pk * pk * (cMs + 1e-12f));
-            const float want = dyn::compGainDb(lv, thr, rat);
-            cGr = want < cGr ? float(want + (cGr - want) * atk) : float(want + (cGr - want) * rel);
-            const float g = s88m::exp2((cGr + cMk) * 0.166096405f); // (10^(dB/20), as a power of two: the cheaper call)
-            wet += (target - wet) * wk;
-            if (tapSink) {
-                const float cut = duck ? g : s88m::exp2(cGr * 0.166096405f);
-                const float grDb = TapGrSink::mixedDb(cut, wet);
-                tapSink->pushSample1(grDb);
-                if (tapSink->wantHits) {
-                    if (cHitArmed && grDb < -1.f) {
-                        tapSink->pushHit(i, clampf(-grDb / 24.f, 0.f, 1.f));
-                        cHitArmed = false;
-                    } else if (!cHitArmed && grDb > -0.3f) {
-                        cHitArmed = true;
-                    }
-                }
-            }
-            L[i] += (L[i] * g - L[i]) * wet;
-            R[i] += (R[i] * g - R[i]) * wet;
-        }
-        if (std::fabs(cPk) < 1e-20f) cPk = 0;
-        if (cMs < 1e-30f) cMs = 0;
-        break;
-    }
     case INS_NGATE: {
         // NOISE GATE (section 35): a peak follower (instant up, 10 ms down) on the track or its key, in dB; open over the
         // threshold, closed 3 dB under it after a 15 ms hold; the gain glides open over the attack and closed over the
@@ -869,115 +573,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (gPk < 1e-20f) gPk = 0;
         break;
     }
-    case INS_TRANSIENT: {
-        // The differential envelope of the SPL Transient Designer: two followers with the same release and a fast and a
-        // slow attack (their ratio, in dB, is how much a sound is rising: the attack), two with the same fast attack and
-        // a fast and a slow release (how much it is dying away: the sustain). ATTACK and SUSTAIN (50: none) scale those
-        // into a gain, at most 18 dB either way; SPEED scales the times (x 0.5 .. 2); OUTPUT -12 .. +12 dB.
-        float aAmt = dyn::transientAmount(p[0]), sAmt = dyn::transientAmount(p[1]), spd = dyn::transientSpeed(p[2]), out = dyn::outputDb(p[3]);
-        auto coef = [&](float ms) { return float(s88m::exp(-1 / (double(ms) * spd * 0.001 * sr))); };
-        float kFastA = coef(1), kSlowA = coef(25), kRelA = coef(60), kRelFast = coef(15), kRelSlow = coef(250);
-        for (int i = 0; i < n; ++i) {
-            if (moving && (i & 15) == 0) {
-                aAmt = dyn::transientAmount(at(0, i)); sAmt = dyn::transientAmount(at(1, i)); out = dyn::outputDb(at(3, i));
-                const float sp2 = dyn::transientSpeed(at(2, i));
-                if (sp2 != spd) { spd = sp2; kFastA = coef(1); kSlowA = coef(25); kRelA = coef(60); kRelFast = coef(15); kRelSlow = coef(250); }
-            }
-            const float x = std::max(std::fabs(L[i]), std::fabs(R[i]));
-            auto follow = [x](float& e, float up, float down) { const float k = x > e ? up : down; e = x + (e - x) * k; };
-            follow(tA1, kFastA, kRelA);
-            follow(tA2, kSlowA, kRelA);
-            follow(tR1, kFastA, kRelFast);
-            follow(tR2, kFastA, kRelSlow);
-            const float attackDb = 20 * s88m::log10((tA1 + 1e-6f) / (tA2 + 1e-6f)), sustainDb = 20 * s88m::log10((tR2 + 1e-6f) / (tR1 + 1e-6f));
-            const float gDb = clampf(aAmt * std::max(0.f, attackDb) + sAmt * std::max(0.f, sustainDb), -18, 18) + out;
-            const float g = s88m::pow(10.f, gDb / 20);
-            wet += (target - wet) * wk;
-            L[i] += (L[i] * g - L[i]) * wet;
-            R[i] += (R[i] * g - R[i]) * wet;
-        }
-        for (float* e : { &tA1, &tA2, &tR1, &tR2 }) if (*e < 1e-20f) *e = 0;
-        break;
-    }
-    case INS_FUZZ: {
-        // The two-stage fuzz pedal's circuit, by its parts: a coupling high-pass; two gain stages, each clipped by a diode pair
-        // (antialiased) and rounded off by its capacitor (a low-pass), with a coupling high-pass between; the tone
-        // stack, a first-order low-pass (720 Hz) and high-pass (1.8 kHz), as the circuit's resistors and capacitors make
-        // them, blended by TONE (in the middle, the scoop its sound is known for), MIDS filling the scoop back with the
-        // band between; the volume. SUSTAIN is the gain (each stage 2 .. 60 times), LEVEL the output. An expander at the
-        // input (1:3 under -70 dBFS) keeps the fuzz from raising the converter's floor into a hiss between notes.
-        if (fzLast[2] < 0) { fzLast[2] = 1; fzHp1.highpass(70, 0.6, sr); fzLp1.lowpass(5600, 0.6, sr); fzHp2.highpass(110, 0.6, sr); fzLp2.lowpass(4200, 0.6, sr); fzMid.lowpass(2500, 0.6, sr); }
-        const float envUp = float(1 - s88m::exp(-1 / (0.001 * sr))), envDn = float(1 - s88m::exp(-1 / (0.08 * sr)));
-        const float kLo = float(1 - s88m::exp(-2 * PI * 720 / sr)), kHi = float(1 - s88m::exp(-2 * PI * 1800 / sr)), thr = 3.1623e-4f; // (-70 dBFS)
-        for (int i = 0; i < n; ++i) {
-            const float sus = clampf(moving ? at(0, i) : p[0], 0, 100) / 100, tn = clampf(moving ? at(1, i) : p[1], 0, 100) / 100;
-            const float mids = clampf(moving ? at(2, i) : p[2], 0, 100) / 100, lev = clampf(moving ? at(3, i) : p[3], 0, 100) / 100;
-            const float g = 2 + sus * sus * 58;
-            const float a = std::max(std::fabs(L[i]), std::fabs(R[i]));
-            fzEnv += (a - fzEnv) * (a > fzEnv ? envUp : envDn);
-            const float ex = fzEnv >= thr ? 1.f : (fzEnv / thr) * (fzEnv / thr); // 1:3 below: 2 dB down for each dB under
-            wet += (target - wet) * wk;
-            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
-            float io[2] = { L[i], R[i] }, a1_[2], a2_[2], dry[2];
-            for (int c = 0; c < 2; ++c) a1_[c] = fzHp1.run(io[c] * ex, c);
-            bend[0].run(curve::Diode(), a1_, io, g, 0, a2_, dry);
-            for (int c = 0; c < 2; ++c) a1_[c] = fzHp2.run(fzLp1.run(a2_[c], c), c);
-            bend[1].run(curve::Diode(), a1_, dry, g, 0, a2_, dry);
-            for (int c = 0; c < 2; ++c) {
-                const float x = fzLp2.run(a2_[c], c);
-                fzTl[c] += (x - fzTl[c]) * kLo;
-                fzTh[c] += (x - fzTh[c]) * kHi;
-                const float lo = fzTl[c], hi = x - fzTh[c], mid = fzMid.run(x - lo, c);
-                const float y = (lo * (1 - tn) + hi * tn + mid * mids * 0.9f) * lev * 0.5f;
-                io[c] += (dry[c] - io[c]) * thru + (y - dry[c]) * wet;
-            }
-            L[i] = io[0]; R[i] = io[1];
-        }
-        if (fzEnv < 1e-20f) fzEnv = 0;
-        for (auto& b : bend) b.flush();
-        for (int c = 0; c < 2; ++c) { if (std::fabs(fzTl[c]) < 1e-20f) fzTl[c] = 0; if (std::fabs(fzTh[c]) < 1e-20f) fzTh[c] = 0; }
-        break;
-    }
-    case INS_DOUBLER: {
-        // ADT, the studio's double-tracking: the track (its two sides as one) a second time, 10 .. 45 ms late (TIME), its
-        // speed wandering as a second tape machine's would (two slow wows and a seeded drift: DEPTH, up to about 15
-        // cents), a little duller (TONE); the original towards one side and the double towards the other (SPREAD), each
-        // equal-power. MIX brings the double in: at 0 the track is as it was.
-        takeLines();
-        if (!lines) break; // (not made yet: dry)
-        DelayLine& dbl = lines->dbl;
-        const uint32_t sd = seed;
-        if (dblLast < 0) { dblRs = sd | 1u; dblLast = 0; }
-        float tonePrev = -1, oc = 0, os = 1, dc = 1, ds = 1;
-        for (int i = 0; i < n; ++i) {
-            const float tm = clampf(moving ? at(0, i) : p[0], 0, 100) / 100, dp = clampf(moving ? at(1, i) : p[1], 0, 100) / 100;
-            const float tn = clampf(moving ? at(3, i) : p[3], 0, 100) / 100, spread = clampf(moving ? at(2, i) : p[2], 0, 100) / 100;
-            if (i == 0 || (moving && (i & 15) == 0)) {
-                if (tn != tonePrev) { dblLp.lowpass(2500 + tn * 15000, 0.6, sr); tonePrev = tn; }
-                // (the original as a stereo panner moves a stereo pair: the right folded into the left as it goes)
-                const float xo = (1 - spread) * float(PI) / 2, ad = (1 + spread) * float(PI) / 4;
-                oc = s88m::cos(xo); os = s88m::sin(xo); dc = 1.41421f * s88m::cos(ad); ds = 1.41421f * s88m::sin(ad);
-            }
-            const double want = (0.010 + tm * 0.035) * sr;
-            if (dblNow < 0) dblNow = want;
-            dblNow += (want - dblNow) * 0.0005;
-            dblPh[0] += 0.43 / sr; if (dblPh[0] >= 1) dblPh[0] -= 1;
-            dblPh[1] += 1.13 / sr; if (dblPh[1] >= 1) dblPh[1] -= 1;
-            if (--dblDriftT <= 0) { dblRs = dblRs * 1664525u + 1013904223u; dblDriftT = sr * 0.25; }
-            dblDrift += ((float(dblRs >> 8) / float(1 << 24)) * 2 - 1 - dblDrift) * 1.5e-5;
-            // a wow of depth D samples at f Hz bends the pitch by 2 pi f D / sr: at DEPTH 100 about 15 cents
-            const double wander = dp * sr * (0.0018 * s88m::sin(2 * PI * dblPh[0]) + 0.0005 * s88m::sin(2 * PI * dblPh[1]) + 0.004 * dblDrift);
-            dbl.push((L[i] + R[i]) * 0.5f);
-            const float x = dblLp.run(dbl.tap(dblNow + dp * sr * 0.0025 + wander), 0);
-            // the original pans to -spread, the double to +spread (at 0 both in the middle), each at 0.72
-            const float ol = L[i] + R[i] * oc, orr = R[i] * os;
-            const float yl = 0.72f * (ol + x * dc), yr = 0.72f * (orr + x * ds);
-            wet += (target - wet) * wk;
-            L[i] += (yl - L[i]) * wet;
-            R[i] += (yr - R[i]) * wet;
-        }
-        break;
-    }
     default: break;
     }
     for (int q = 0; q < 4; ++q) lastP[q] = p[q];
@@ -985,22 +580,18 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
 }
 
-// The pack's programs and the sends' (section 37): in pieces of 256, the program's output against the track by MIX. A
-// reverb or an echo: an ECHO's TIME is a division of the beat (or free: InsertSlot::sync), its wet x 1.4; a FLANGER's and a PHASER's (which carry the dry already) and an ENSEMBLE's (its lines add
-// up) brought to about the track's level.
 // An effect that takes its knobs once a block has them step at every block's edge while they move (a hand's, an LFO's, a lane's).
 // So it runs a few samples at a time then, each with the knobs as they are there. Still, it runs the block as ever, bit for bit.
 // Those not here take them through the block by themselves
 static bool rampsItself(int type) {
     switch (type) {
     case INS_USER: // (its own way: user())
-    case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT:
+    case INS_SAWMILL: case INS_CAMSHAFT:
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
 
-    case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
-    case INS_HARMONIZER: case INS_VOCODER: case INS_SPRING: case INS_ROTARY: case INS_SPACE: case INS_RESONATOR: case INS_AUTOTALENT: return true;
+    case INS_HARMONIZER: case INS_VOCODER: case INS_RESONATOR: case INS_AUTOTALENT: return true;
     default: return false;
     }
 }
@@ -1032,42 +623,18 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
-    case INS_MULTIMODE: multimode(s, L, R, n, target, wk); return;
-    case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
-    case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
-    case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: case INS_AMP: case INS_FURNACE: case INS_MORTAR: case INS_SAWMILL: case INS_CAMSHAFT:
+    case INS_GRANULAR: case INS_SAWMILL: case INS_CAMSHAFT:
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"
 #undef LAB
         lib(s, L, R, n, c, target, wk, tapSink); return;
-    case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
-        if (pks) pks->pk.process(type, p, L, R, n, c, target, wet, tapSink);
-        return;
-    case INS_PINGPONG2: case INS_MAILECHO: case INS_WIDER: case INS_SPONSOR: case INS_LAUGH: case INS_VHS:
+    case INS_SPONSOR: case INS_LAUGH:
         if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
         return;
     default: break;
     }
-    const int fxT = insertSendFx(type);
-    if (!pks && (fxT == FX_OFF || type == INS_SHOEBOX)) return; // (the pack's programs not made yet: dry)
-    if (fxT != FX_OFF && hostSpent.load(std::memory_order_acquire) == nullptr)
-        if (FxSlotProc* sp = spare.exchange(nullptr, std::memory_order_acq_rel)) {
-            hostSpent.store(host.release(), std::memory_order_release);
-            host.reset(sp); host->reset(); hosted.store(true, std::memory_order_release);
-        }
-    if (fxT != FX_OFF && !host) return; // (not made yet: dry)
+    if (!pks) return;
     float g = 1;
-    if (fxT != FX_OFF) {
-        FxSlot fs;
-        fs.type = fxT;
-        for (int q = 0; q < 4; ++q) fs.p[q] = clampf(p[q], 0, 100);
-        if (fxT == FX_ECHO || fxT == FX_PINGPONG || fxT == FX_TAPE) { if (s.sync != 0) { fs.sync = 1; fs.div = std::clamp(int(std::lround(p[0])), 0, numEchoSync - 1); fs.p[0] = 50; } }
-        else if (s.sync > 0) { fs.sync = 1; fs.div = s.div; }
-        if (type == INS_SHOEBOX) { fs.p[0] = 60 + 0.4f * clampf(p[0], 0, 100); fs.p[1] = 0; fs.p[2] = clampf(p[3], 0, 100); fs.p[3] = 80; } // (the cathedral: a big hall, SIZE 60..100)
-        host->set(fs, clk.bpm);
-        g = fxT == FX_FLANGER || fxT == FX_PHASER ? 0.7f : fxT == FX_ENSEMBLE ? 0.45f : 1.4f;
-    }
     if (std::fabs(s.gain) > 1e-6f) g *= float(s88m::pow(10.0, double(s.gain) / 20)); // (the preset's trim)
     for (int i0 = 0; i0 < n; i0 += 256) {
         const int m = std::min(256, n - i0);
@@ -1079,16 +646,9 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
         if (c.side) cc.side = c.side + i0;
         float* yl = tw[0];
         float* yr = tw[1];
-        if (fxT != FX_OFF) {
-            host->setClock(cc.pos16, cc.inc16); host->setCtx(&cc); host->process(xl, xr, yl, yr, m); host->setCtx(nullptr);
-            if (type == INS_SHOEBOX) pks->doom.swell(p, xl, xr, yl, yr, m);
-        }
-        else switch (type) {
+        switch (type) {
             case INS_HARMONIZER: pks->harm.process(p, xl, xr, yl, yr, m, cc); break;
             case INS_VOCODER: pks->voc.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_SPRING: pks->spring.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_ROTARY: pks->rot.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_SPACE: pks->dim.process(p, xl, xr, yl, yr, m, cc); break;
             case INS_RESONATOR: pks->reso.process(p, xl, xr, yl, yr, m, cc); break;
             case INS_AUTOTALENT: pks->harm.autoTalent(p, xl, xr, yl, yr, m, cc); break;
             default: return;
@@ -1116,7 +676,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         if(cc.waveOwner) for(int j=0;j<4;j++) cc.waveTurns[j]+=i0*cc.waveHz[j]/sr;
         cc.struckFrom = c.struckFrom + i0;
         float heard[256]; // (what it hears, through the slot's own high-pass where it has one)
-        if ((type == INS_FURNACE || isLab(type)) && c.side) {
+        if ((isLab(type)) && c.side) {
             const float hz = s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0.f;
             if (hz > 0 && hz != keyHz) { if (keyHz <= 0) keyHpf.reset(); keyHpf.highpass(hz, 0.7071, sr); }
             keyHz = hz;
@@ -1166,8 +726,8 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                 thru+=std::clamp((!retiring && (goal>0 || wet>0) ? 1.f:0.f)-thru,-step,step);
                 // Original heads have their own Mix ramp. A chain of
                 // banded parts must also fade in its matched dry path.
-                bool original=type==INS_MODLAB && s.p[4]>=50.f/11;
-                if((original || type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0)
+
+                if((type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0)
                     thru=1;
                 if(thru==0 || asleep) {
                     xl[j]=d; xr[j]=e;
@@ -1450,12 +1010,13 @@ struct InsertNative final : mc::Native {
         s.type = t;
         s.mode = mode;
         for (int q = 0; q < std::max(16, insertKnobs(t)); ++q) s.p[q] = insertUnset(t, q);
+        // Studio studies expose the four front controls of one lab.
+        if (t == INS_VERBLAB) s.p[4] = mode * 100.f / 11;
         ip.prepare(rate, true, true, true); // (what its own type runs on, and no more)
-        ip.provision(t);
         ip.provisionRing(t);
         ip.provisionPack(t);
-        ip.provisionConv(s);
         ip.provisionLib(t);
+        ip.provisionSteps(s);
     }
     void reset() override { ip.reset(); }
     void run(float* L, float* R, int n, const float p[4], double bpm, double pos16, double inc16) override {
@@ -1475,70 +1036,4 @@ std::unique_ptr<mc::Native> mc::makeNative(const std::string& name, double sr) {
 
 // CONVOLVER (49.6): P1 PRE-DELAY 0..250 ms, P2 DECAY (100 the impulse as it is; less, its tail cut shorter: at 0 it
 // falls 60 dB more in a quarter second), P3 LOW CUT 20 Hz..1 kHz, P4 HIGH CUT 1..20 kHz, both on the wet
-void InsertProc::convolver(const InsertSlot& s, float* L, float* R, int n, float target, float wk) {
-    if (ConvSet* c = cvNew.load(std::memory_order_acquire)) { // (a new impulse: taken up when the old one can be handed back)
-        if (cvOld.load(std::memory_order_acquire) == nullptr && cvNew.compare_exchange_strong(c, nullptr, std::memory_order_acq_rel)) {
-            cvOld.store(cvs.release(), std::memory_order_release);
-            cvs.reset(c);
-        }
-    }
-    if (!cvs) return; // (none yet: dry)
-    ConvSet& c = *cvs;
-    const float* p = s.p;
-    const double decay = (100 - clampf(p[1], 0, 100)) / 100 * 6.907755278982137 / (0.25 * sr); // (ln 1000 over a quarter second)
-    if (decay != c.decay) { c.cv.setDecay(decay); c.decay = decay; }
-    const float loHz = float(20 * s88m::pow(50.0, double(clampf(p[2], 0, 100)) / 100)), hiHz = float(std::min(1000 * s88m::pow(20.0, double(clampf(p[3], 0, 100)) / 100), sr * 0.45));
-    if (loHz != c.loHz) { c.lo.highpass(loHz, 0.7071, sr); c.loHz = loHz; }
-    if (hiHz != c.hiHz) { c.hi.lowpass(hiHz, 0.7071, sr); c.hiHz = hiHz; }
-    const int half = int(c.pre.size() / 2), dl = std::clamp(int(std::lround(clampf(p[0], 0, 100) / 100 * 0.25 * sr)), 0, half - 1);
-    for (int j = 0; j < n; ++j) {
-        c.pre[size_t(2 * c.pw)] = L[j]; c.pre[size_t(2 * c.pw + 1)] = R[j];
-        int rp = c.pw - dl; if (rp < 0) rp += half;
-        c.pw = c.pw + 1 == half ? 0 : c.pw + 1;
-        const double x[2] = { c.pre[size_t(2 * rp)], c.pre[size_t(2 * rp + 1)] };
-        double y[2];
-        c.cv.tick(x, y);
-        float l = c.lo.run(float(y[0]), 0), r = c.lo.run(float(y[1]), 1);
-        if (hiHz < sr * 0.45 - 1) { l = c.hi.run(l, 0); r = c.hi.run(r, 1); }
-        if (!std::isfinite(l) || !std::isfinite(r)) { l = r = 0; }
-        wet += (target - wet) * wk;
-        L[j] += (l - L[j]) * wet;
-        R[j] += (r - R[j]) * wet;
-    }
-}
-
-// MULTIMODE (section 50): P1 CUTOFF (20 Hz .. 20 kHz, as an octave scale), P2 RESONANCE, P3 SHAPE, P4 DRIVE (into the
-// filter, tanh, its level given back); its mode the type
-void InsertProc::multimode(const InsertSlot& s, float* L, float* R, int n, float target, float wk) {
-    takeLines();
-    const int m = std::clamp(s.mode + 1, 1, isd::FILTER_COUNT - 1);
-    const float* p = s.p;
-    const double fc = std::min(20 * s88m::pow(2.0, double(clampf(p[0], 0, 100)) / 100 * 9.97), sr * 0.45);
-    const double res = clampf(p[1], 0, 100) / 100, shape = clampf(p[2], 0, 100) / 100;
-    const float drive = 1 + clampf(p[3], 0, 100) / 100 * 7, gk = 1 / std::sqrt(drive);
-    for (int i = 0; i < n; i += 16) {
-        mmf.set(m, fc, res, sr, false, mmFresh ? 0 : 16, shape);
-        mmFresh = false;
-        for (int j = i; j < std::min(n, i + 16); ++j) {
-            float l = L[j], r = R[j];
-            wet += (target - wet) * wk;
-            // (with DRIVE at nothing the curve is not run, and the dry is the track itself)
-            const bool bent = drive > 1;
-            thru += ((target > 0 && bent ? 1.f : 0.f) - thru) * wk;
-            if (bent || thru > 1e-4f) {
-                float io[2] = { l, r }, y[2], dry[2];
-                bend[0].run(curve::Tanh(), io, io, drive, 0, y, dry);
-                l = bent ? y[0] * gk : dry[0]; r = bent ? y[1] * gk : dry[1];
-                L[j] += (dry[0] - L[j]) * thru; R[j] += (dry[1] - R[j]) * thru;
-                if (!bent) { l = L[j]; r = R[j]; }
-            }
-            mmf.tick(l, r);
-            L[j] += (l - L[j]) * wet;
-            R[j] += (r - R[j]) * wet;
-        }
-    }
-    mmf.flush();
-    bend[0].flush();
-}
-
 } // namespace s88

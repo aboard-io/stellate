@@ -245,46 +245,6 @@ int main(int argc, char** argv) {
         check(dith < plain - 15, "TPDF dither removes the quantiser's distortion at low bit depths");
     }
 
-    // ---------------------------------------------------------------- the reverbs, against the old network
-    {
-        struct V { const char* name; int type; float p[4]; double rt60, energy; };
-        const V verbs[] = { { "HALL", FX_HALL, { 60, 20, 50, 80 }, 1.91, -10.3 }, { "PLATE", FX_PLATE, { 50, 40, 20, 80 }, 1.13, -8.8 },
-                            { "ROOM", FX_ROOM, { 40, 50, 50, 70 }, 0.36, -14.5 }, { "SHIMMER", FX_SHIMMER, { 70, 50, 40, 90 }, 2.20, -8.9 },
-                            { "GATED", FX_GATED, { 50, 60, 40, 80 }, -1, -2.4 } };
-        for (const auto& v : verbs) {
-            FxSlotProc fx;
-            fx.prepare(SR);
-            FxSlot s;
-            s.type = v.type;
-            for (int k = 0; k < 4; ++k) s.p[k] = v.p[k];
-            fx.set(s, 120);
-            const size_t n = size_t(SR * 5);
-            std::vector<float> iL(n, 0.f), iR(n, 0.f), oL(n), oR(n);
-            iL[0] = iR[0] = 1;
-            for (size_t i = 0; i < n; i += BLOCK) fx.process(&iL[i], &iR[i], &oL[i], &oR[i], int(std::min<size_t>(BLOCK, n - i)));
-            double e = 0, tail = 0, pk = 0;
-            bool finite = true;
-            for (size_t i = 0; i < n; ++i) {
-                finite = finite && std::isfinite(oL[i]) && std::isfinite(oR[i]);
-                e += double(oL[i]) * oL[i] + double(oR[i]) * oR[i];
-                pk = std::max(pk, double(std::fabs(oL[i])));
-                if (i > n - size_t(SR * 0.2)) tail = std::max(tail, double(std::fabs(oL[i])));
-            }
-            std::vector<double> sch(n);
-            double acc = 0;
-            for (size_t i = n; i-- > 0;) { acc += 0.25 * (double(oL[i]) + oR[i]) * (double(oL[i]) + oR[i]); sch[i] = acc; }
-            double t5 = -1, t25 = -1;
-            for (size_t i = 0; i < n; ++i) {
-                const double d = 10 * std::log10(sch[i] / sch[0] + 1e-30);
-                if (t5 < 0 && d <= -5) t5 = double(i) / SR;
-                if (t25 < 0 && d <= -25) { t25 = double(i) / SR; break; }
-            }
-            const double rt = 3 * (t25 - t5), en = 10 * std::log10(e);
-            char line[200];
-            std::snprintf(line, sizeof line, "%s: RT60 %.2f s (was %.2f), energy %.1f dB (was %.1f), finite, dies away", v.name, rt, v.rt60, en, v.energy);
-            check(finite && tail < pk * 1e-3 && (v.rt60 < 0 || std::fabs(rt / v.rt60 - 1) < 0.15) && std::fabs(en - v.energy) < 1.5, line);
-        }
-    }
 
     // ---------------------------------------------------------------- REMIX: SLOWDOWN's pitch curve, SHUFFLE per seed
     {

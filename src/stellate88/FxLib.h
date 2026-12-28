@@ -32,10 +32,11 @@ struct TapGrSink;
 namespace fxl {
 
 // Library storage packs the two contiguous groups of inserts together.
-constexpr int classicCount = INS_AMP - INS_HALL16 + 1;
-constexpr int COUNT = classicCount + (INS_COUNT - INS_FURNACE);
-inline bool isLib(int t) { return (t >= INS_HALL16 && t <= INS_AMP) || (t >= INS_FURNACE && t < INS_COUNT); }
-inline int place(int t) { return t >= INS_FURNACE ? classicCount + (t - INS_FURNACE) : t - INS_HALL16; }
+constexpr int COUNT = 1 + INS_COUNT - INS_SAWMILL;
+inline bool isLib(int t) { return t == INS_GRANULAR || (t >= INS_SAWMILL && t < INS_COUNT); }
+inline int place(int t) { return t == INS_GRANULAR ? 0 : 1 + t - INS_SAWMILL; }
+struct Fx;
+std::unique_ptr<Fx> space(bool hall);
 
 struct Fx {
     virtual ~Fx() = default;
@@ -64,9 +65,6 @@ struct Fx {
     virtual void setTapSink(TapGrSink* /*sink*/, int /*sampleOff*/ = 0) {}
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
-std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
-std::unique_ptr<Fx> makeFurnace();      // (Furnace.cpp)
-std::unique_ptr<Fx> makeMortar();       // (Mortar.cpp)
 std::unique_ptr<Fx> makeSawmill();      // (Sawmill.cpp)
 std::unique_ptr<Fx> makeLab(int type);
 std::unique_ptr<Fx> makeCamshaft();     // (Camshaft.cpp)
@@ -75,14 +73,10 @@ std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 // ---- for the tests: the parameters in their units
 float hall16Time(float p);      // DECAY: the mid band's RT60, s (0.3 .. 30)
 float hall16Mult(float p, int band); // LOW (band 0): x0.25 .. x4 of the mid's; HIGH (band 2): x0.05 .. x1
-float limiterCeilingDb(float p); // -24 .. 0 dB
-int limiterLook(float p, double sr); // the look-ahead, samples
 double granularBack(float p, double sr);  // GRANULAR's POSITION: how far back, samples (0 .. 3 s)
 double granularSize(float p, double sr);  // SIZE: a grain's length, samples (10 .. 600 ms)
 double granularRate(float p);             // DENSITY: grains a second (1 .. 200)
-float shiftHz(float p);          // FREQ SHIFT's SHIFT: -2047 .. +2047 Hz (50: none)
 // the omega function (y + log y = x), to about 2e-6 relative
-float omega(float x);
 
 } // namespace fxl
 } // namespace s88

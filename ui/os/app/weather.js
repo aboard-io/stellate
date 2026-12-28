@@ -45,7 +45,7 @@ function umbrellaError(c, a) {
 
 C.defs('weather', [
   { id: 'weather.use', args: { t: 'int?', preset: 'str?' }, writes,
-    label: () => msg('weather-use'), tip: () => msg('weather-use-tip'), icon: 'fx:CLOUD',
+    label: () => msg('weather-use'), tip: () => msg('weather-use-tip'), icon: 'fx:DELAYLAB',
     when: (c, a) => !addError(c, a), whyNot: addError,
     gen: () => ({ preset: 'pier' }),
     run(c, a) {
@@ -62,7 +62,7 @@ C.defs('weather', [
     } },
   { id: 'weather.umbrella', args: { t: 'int?', side: 'str' }, writes,
     label: () => msg('weather-umbrella'), tip: () => msg('weather-umbrella-help'),
-    icon: 'fx:CLOUD',
+    icon: 'fx:DELAYLAB',
     when: (c, a) => !umbrellaError(c, a), whyNot: umbrellaError,
     needs: c => locate(c, {}).slot < 0 ? ['weather.use', {}] : null,
     gen: () => ({ side: 'right' }),
@@ -74,7 +74,7 @@ C.defs('weather', [
       });
     } },
   { id: 'weather.set', args: { t: 'int?', key: 'str', value: 'int' }, writes,
-    label: () => msg('weather-set'), tip: () => msg('weather-about'), icon: 'fx:CLOUD',
+    label: () => msg('weather-set'), tip: () => msg('weather-about'), icon: 'fx:DELAYLAB',
     when: (c, a) => !editError(c, a), whyNot: editError,
     needs: c => locate(c, {}).slot < 0 ? ['weather.use', {}] : null,
     gen: () => ({ key: 'rain', value: 70 }),

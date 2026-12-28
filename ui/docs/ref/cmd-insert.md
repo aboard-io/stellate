@@ -24,16 +24,14 @@ Table: Commands on this page
 | [`insert.add`](#insert-add) | Adds an insert after the ones that are already there. |
 | [`insert.bypass`](#insert-bypass) | Turns an insert off, or on again. |
 | [`insert.copy`](#insert-copy) | Copies an insert to another place or another track. |
-| [`insert.div`](#insert-div) | Sets the note length for the time or the rate of an effect, and turns its sync on. |
 | [`insert.duration`](#insert-duration) | Sets the length of the loop in a TAPE LOOP insert to a note length. |
-| [`insert.fir`](#insert-fir) | Sets one of the 8 numbers that shape the tone of a FIR ECHO. |
 | [`insert.gate`](#insert-gate) | Turns one step of a gate on or off. |
 | [`insert.key`](#insert-key) | Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down. |
 | [`insert.keyHp`](#insert-keyhp) | Takes the low sounds out of the control sound of an insert, so that bass does not set it off. |
+| [`insert.lab`](#insert-lab) | Recall a lab sound and its movement together. |
 | [`insert.lay`](#insert-lay) | Moves the first three settings of an insert along a path that the song keeps. |
 | [`insert.makeRoom`](#insert-makeroom) | Dips a track each time that another track hits, so that the other is heard. |
 | [`insert.mix`](#insert-mix) | Sets how much of the effect you hear against the sound that came in. |
-| [`insert.mode`](#insert-mode) | Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER. |
 | [`insert.move`](#insert-move) | Moves an insert to another place or another track. |
 | [`insert.param`](#insert-param) | Sets one setting of an insert. |
 | [`insert.path`](#insert-path) | Moves the first three settings of an insert along a path in each pass of the pattern. |
@@ -41,7 +39,6 @@ Table: Commands on this page
 | [`insert.program`](#insert-program) | Plays a track through an effect written in SPL. |
 | [`insert.remove`](#insert-remove) | Takes an insert out. |
 | [`insert.row`](#insert-row) | The steps of one lane: a number, or . for a rest; ?60 by chance, _ tied to the next, / gliding to it. |
-| [`insert.sync`](#insert-sync) | Turns tempo sync on or off for an echo, or for an effect that turns. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
 | [`notice.hear`](#notice-hear) | Plays what was listened to round and round, apart from the song. |
@@ -68,7 +65,7 @@ Table: Arguments of insert.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `type` | string | Yes |  |  | The kind of insert, such as `"COMPRESSOR"` or `"TAPE ECHO"`. |
+| `type` | string | Yes |  |  | The kind of insert, such as `"LIMITLAB"` or `"DELAYLAB"`. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
@@ -79,12 +76,12 @@ Errors: No track, bus or loop is named. The message is SAY WHICH TRACK: T=2. All
 > **Note:** A pad cannot have a CHOPPER.
 
 ```spl alone
-insert.add track=2 type="TAPE ECHO"
+insert.add track=2 type="DELAYLAB"
 insert.mix track=2 slot=0 value=45
 ```
 
 ```result
-song.tracks[2].inserts[0].mix: was 30, now 45
+song.tracks[2].inserts[0].mix: was 14, now 45
 ```
 
 See also: [`insert.type`](cmd-insert.md#insert-type), [`insert.param`](cmd-insert.md#insert-param), [`insert.remove`](cmd-insert.md#insert-remove), [The effects rack](../effects-rack.md).
@@ -108,7 +105,7 @@ Table: Arguments of insert.bypass
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add track=2 type="PHASER"
+insert.add track=2 type="MODLAB"
 insert.bypass track=2 slot=0
 ```
 
@@ -138,7 +135,7 @@ Table: Arguments of insert.copy
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
 ```spl alone
-insert.add track=2 type="ENSEMBLE"
+insert.add track=2 type="MODLAB"
 insert.param track=2 slot=0 setting=1 value=70
 insert.copy track=2 slot=0 toTrack=3
 ```
@@ -148,36 +145,6 @@ song.tracks[3].inserts length: was 0, now 1
 ```
 
 See also: [`insert.move`](cmd-insert.md#insert-move), [`insert.add`](cmd-insert.md#insert-add).
-
-## insert.div
-
-```text
-insert.div value=WHOLE [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
-```
-
-Sets the note length for the time or the rate of an effect, and turns its sync on.
-
-Table: Arguments of insert.div
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes | a name in the list |  | The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32. |
-| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  | The track, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
-| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
-
-```spl alone
-insert.add track=2 type="ECHO"
-insert.div track=2 slot=0 value="1/4"
-```
-
-```result
-song.tracks[2].inserts[0].sync: added -1
-```
-
-See also: [`insert.sync`](cmd-insert.md#insert-sync), [`insert.param`](cmd-insert.md#insert-param).
 
 ## insert.duration
 
@@ -213,40 +180,6 @@ and 5 more changes
 ```
 
 See also: [`studio.put`](cmd-studio.md#studio-put), [`insert.param`](cmd-insert.md#insert-param).
-
-## insert.fir
-
-```text
-insert.fir tap=WHOLE [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
-```
-
-Sets one of the 8 numbers that shape the tone of a FIR ECHO. The mode becomes OWN.
-
-Table: Arguments of insert.fir
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `tap` | whole number | Yes |  |  | The number to set, counted from 0 to 7. |
-| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  | The track, counted from 0. |
-| `value` | whole number | Yes |  |  | The value, from -128 to 127. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
-| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
-
-Needs: a FIR ECHO.
-
-```spl alone
-insert.add track=2 type="FIR ECHO"
-insert.fir track=2 slot=0 tap=0 value=90
-```
-
-```result
-song.tracks[2].inserts[0].mode: was 0, now 5
-song.tracks[2].inserts[0].fir: added [90,0,0,0,0,0,0,0]
-```
-
-See also: [`insert.mode`](cmd-insert.md#insert-mode).
 
 ## insert.gate
 
@@ -299,10 +232,10 @@ Table: Arguments of insert.key
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
-Needs: an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER.
+Needs: an insert that has a control input, such as Limitlab, NOISE GATE or VOCODER.
 
 ```spl alone
-insert.add track=1 type="COMPRESSOR"
+insert.add track=1 type="LIMITLAB"
 insert.key track=1 slot=0 value=1
 say song.tracks[1].inserts[0].key
 ```
@@ -331,10 +264,10 @@ Table: Arguments of insert.keyHp
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
-Needs: an insert with a control input that measures how loud the sound is, such as a COMPRESSOR.
+Needs: an insert with a control input that measures how loud the sound is, such as Limitlab.
 
 ```spl alone
-insert.add track=2 type="COMPRESSOR"
+insert.add track=2 type="LIMITLAB"
 insert.keyHp track=2 slot=0 value=50
 ```
 
@@ -343,6 +276,33 @@ song.tracks[2].inserts[0].keyHp: added 50
 ```
 
 See also: [`insert.key`](cmd-insert.md#insert-key).
+
+## insert.lab
+
+```text
+insert.lab [track=WHOLE] slot=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE] type=TEXT progression=LIST [mix=NUMBER] [on=WHOLE] [labClock=LIST] [ir=TEXT] [recall=WHOLE]
+```
+
+Recall a lab sound and its movement together.
+
+Table: Arguments of insert.lab
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
+| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
+| `type` | string | Yes |  |  | The kind of insert. |
+| `progression` | list | Yes |  |  | Its knobs, each 0 to 127. |
+| `mix` | number | No |  |  |  |
+| `on` | whole number | No |  |  | On or off. |
+| `labClock` | list | No |  |  |  |
+| `ir` | string | No |  |  |  |
+| `recall` | whole number | No |  |  |  |
+
+See also: [`insert.key`](cmd-insert.md#insert-key), [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.lay`](cmd-insert.md#insert-lay), [`insert.makeRoom`](cmd-insert.md#insert-makeroom).
 
 ## insert.lay
 
@@ -365,7 +325,7 @@ Needs: a path in the song, and an insert on a track with at least 3 settings.
 ```spl alone
 prog.write text="C Am F G"
 prog.keep progression=0
-insert.add track=2 type="FILTER"
+insert.add track=2 type="FILTERLAB"
 insert.lay track=2 slot=0 path=0
 ```
 
@@ -381,7 +341,7 @@ See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md
 insert.makeRoom [track=WHOLE] [key=WHOLE] [keyPad=WHOLE]
 ```
 
-Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.
+Dips a track each time that another track hits, so that the other is heard. Limitlab’s Duck part listens to that track.
 
 Table: Arguments of insert.makeRoom
 
@@ -402,7 +362,7 @@ song.tracks[2].inserts length: was 0, now 1
 song.micro: added a list of 1
 ```
 
-See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.md#insert-param), [Pump](../pump.md).
+See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.md#insert-param), [Limitlab](../limitlab.md).
 
 ## insert.mix
 
@@ -424,47 +384,15 @@ Table: Arguments of insert.mix
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add track=2 type="HALL"
+insert.add track=2 type="VERBLAB"
 insert.mix track=2 slot=0 value=25
 ```
 
 ```result
-song.tracks[2].inserts[0].mix: was 30, now 25
+song.tracks[2].inserts[0].mix: was 12, now 25
 ```
 
 See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.bypass`](cmd-insert.md#insert-bypass).
-
-## insert.mode
-
-```text
-insert.mode [slot=WHOLE] [track=WHOLE] value=WHOLE [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
-```
-
-Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER.
-
-Table: Arguments of insert.mode
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  | The track, counted from 0. |
-| `value` | whole number | Yes |  |  | The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
-| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
-
-Needs: a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes.
-
-```spl alone
-insert.add track=2 type="FILTER"
-insert.mode track=2 slot=0 value="HIGH"
-```
-
-```result
-song.tracks[2].inserts[0].mode: was 0, now 2
-```
-
-See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.fir`](cmd-insert.md#insert-fir).
 
 ## insert.move
 
@@ -486,17 +414,17 @@ Table: Arguments of insert.move
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
 ```spl alone
-insert.add track=2 type="ECHO"
-insert.add track=2 type="DRIVE"
+insert.add track=2 type="DELAYLAB"
+insert.add track=2 type="FUZZLAB"
 insert.move track=2 slot=1 to=0
 ```
 
 ```result
-song.tracks[2].inserts[0].type: was "ECHO", now "DRIVE"
-song.tracks[2].inserts[0].p[0]: was 5, now 40
-song.tracks[2].inserts[0].p[1]: was 35, now 60
-song.tracks[2].inserts[0].p[2]: was 60, now 20
-and 8 more changes
+song.tracks[2].inserts[0].type: was "DELAYLAB", now "FUZZLAB"
+song.tracks[2].inserts[0].p length: was 210, now 160
+song.tracks[2].inserts[0].mix: was 14, now 65
+song.tracks[2].inserts[1].type: was "FUZZLAB", now "DELAYLAB"
+and 2 more changes
 ```
 
 See also: [`insert.copy`](cmd-insert.md#insert-copy), [The effects rack](../effects-rack.md).
@@ -513,7 +441,7 @@ Table: Arguments of insert.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `setting` | whole number | Yes |  |  | The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO. |
+| `setting` | whole number | Yes |  |  | The setting, counted from 0 in the order of [its entry](ref-inserts.md). For Limitlab, 0 is THRESHOLD and 1 is RATIO. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
@@ -522,16 +450,16 @@ Table: Arguments of insert.param
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add track=1 type="COMPRESSOR"
+insert.add track=1 type="LIMITLAB"
 insert.param track=1 slot=0 setting=0 value=40
 insert.param track=1 slot=0 setting=1 value=60
 ```
 
 ```result
-song.tracks[1].inserts[0].p[1]: was 20, now 60
+song.tracks[1].inserts[0].p[1]: was 25, now 60
 ```
 
-See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.mode`](cmd-insert.md#insert-mode), [`insert.path`](cmd-insert.md#insert-path).
+See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.path`](cmd-insert.md#insert-path).
 
 ## insert.path
 
@@ -552,7 +480,7 @@ Table: Arguments of insert.path
 Needs: an insert on a track, with at least 3 settings.
 
 ```spl alone
-insert.add track=2 type="FILTER"
+insert.add track=2 type="FILTERLAB"
 insert.path track=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]
 ```
 
@@ -650,7 +578,7 @@ Table: Arguments of insert.remove
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add track=2 type="DRIVE"
+insert.add track=2 type="FUZZLAB"
 insert.remove track=2 slot=0
 ```
 
@@ -680,39 +608,7 @@ Table: Arguments of insert.row
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
-See also: [`insert.program`](cmd-insert.md#insert-program), [`insert.remove`](cmd-insert.md#insert-remove), [`insert.sync`](cmd-insert.md#insert-sync), [`insert.type`](cmd-insert.md#insert-type).
-
-## insert.sync
-
-```text
-insert.sync [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
-```
-
-Turns tempo sync on or off for an echo, or for an effect that turns. With it, its time or its rate is a note length, which `insert.div` sets.
-
-Table: Arguments of insert.sync
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
-| `track` | whole number | No |  |  | The track, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
-| `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
-
-Needs: an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER, PHASER or another effect with a time.
-
-```spl alone
-insert.add track=2 type="ECHO"
-insert.sync track=2 slot=0
-```
-
-```result
-song.tracks[2].inserts[0].p[0]: was 5, now 50
-song.tracks[2].inserts[0].sync: added 0
-```
-
-See also: [`insert.div`](cmd-insert.md#insert-div), [`song.bpm`](cmd-song.md#song-bpm).
+See also: [`insert.program`](cmd-insert.md#insert-program), [`insert.remove`](cmd-insert.md#insert-remove), [`insert.type`](cmd-insert.md#insert-type), [`insert.wander`](cmd-insert.md#insert-wander).
 
 ## insert.type
 
@@ -734,16 +630,11 @@ Table: Arguments of insert.type
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add track=1 type="DRIVE"
-insert.type track=1 slot=0 value="FUZZ"
+insert.add track=1 type="FUZZLAB"
+insert.type track=1 slot=0 value="FUZZLAB"
 ```
 
-```result
-song.tracks[1].inserts[0].type: was "DRIVE", now "FUZZ"
-song.tracks[1].inserts[0].p[0]: was 40, now 70
-song.tracks[1].inserts[0].p[1]: was 60, now 50
-song.tracks[1].inserts[0].p[2]: was 20, now 30
-```
+The song does not change.
 
 See also: [`insert.add`](cmd-insert.md#insert-add), [`insert.param`](cmd-insert.md#insert-param).
 
@@ -766,7 +657,7 @@ Table: Arguments of insert.wander
 Needs: an insert on a track, with at least 3 settings.
 
 ```spl alone
-insert.add track=2 type="PHASER"
+insert.add track=2 type="MODLAB"
 insert.wander track=2 slot=0 seed=8
 ```
 

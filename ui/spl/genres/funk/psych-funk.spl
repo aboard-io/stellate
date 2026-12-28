@@ -25,7 +25,7 @@ let genre = {
   chords: {
     sound: "Clav, model", player: "CLAV", amp: none, level: 0, dark: 1, pan: -16,
     reverb: 17, effect: {type: "phaser", amount: 50, mix: 70},
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     player: "CAPTAIN", level: -6, pan: -1, echo: 30, reverb: 24,

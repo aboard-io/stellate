@@ -110,20 +110,19 @@ function put(song, set, t = 0) {
 }
 
 // ---- an effect, on a dry sound
-/** "effect:FUZZ" is an insert of the engine, "filter:LADDER 24" a filter of its library on the whole track, "circuit:one-cell" one of ui/micro */
-const works = name => /^(effect|filter|circuit):/.test(name);
+const works = name => /^(effect|circuit):/.test(name);
 const circuits = new Map();
 async function machineOf(name) {
-  const m = M(), [, kind, id] = /^(\w+):(.+)$/.exec(name), type = kind === 'effect' ? id : 'MULTIMODE';
+  const m = M(), [, kind, id] = /^(\w+):(.+)$/.exec(name);
   if (kind === 'circuit') {
     if (!circuits.has(id)) circuits.set(id, JSON.parse(await root.S88L.fetchText('micro/' + id + '.json') || 'null'));
     const c = circuits.get(id);
     if (!c) throw new Error('There is no ' + name);
     return { circuit: c, insert: m.insert({ type: 'USER', prog: 0, p: c.defaults.slice(0, 16) }), params: c.knobs.slice(0, 16).map((k, i) => ({ id: fold(k), label: k, min: 0, max: 100, def: c.defaults[i] })) };
   }
-  const t = m.INSERT_TYPES.find(x => x.name === type), mode = kind === 'filter' ? t.modes.indexOf(id) : 0;
-  if (!t || type === 'OFF' || mode < 0) throw new Error('The engine has no ' + name);
-  return { insert: m.insert({ type, mode }), params: t.params };
+  const t = m.INSERT_TYPES.find(x => x.name === id);
+  if (!t || id === 'OFF') throw new Error('The engine has no ' + name);
+  return { insert: m.insert({ type: id }), params: t.params };
 }
 /** the insert as SET has it. Its settings go by the id each has in the engine's own table, and "mix" is how much of it is heard */
 function dialled({ insert, params }, set) {

@@ -1313,7 +1313,7 @@ Table: Parameters of CONV
 | `ir` | 0 to 4 | 3 | Sets the response: 0 room, 1 sheet, 2 coil, 3 small box, 4 large box. |
 | `ms` | 1 to 50 | 20 | Sets how much of the start of it is used, in milliseconds. |
 
-See also: [`CONVOLVER`](ref-inserts.md#convolver), [`DELAY`](words-dsp.md#delay).
+See also: [`CONVOLVER`](ref-inserts.md#verblab), [`DELAY`](words-dsp.md#delay).
 
 ## CLOCK
 

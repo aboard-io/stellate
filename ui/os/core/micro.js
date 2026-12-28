@@ -125,26 +125,32 @@
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
   const NATIVES = /** @type {[string, number][]} */ (/*NATIVE*/[
-    ["TRANCE GATE", 20], ["CHOPPER", 56], ["FILTER", 24], ["DRIVE", 244], ["CRUSHER", 84], ["AUTOPAN", 72], ["COMPRESSOR", 68], ["TRANSIENT", 104],
-    ["FUZZ", 368], ["DOUBLER", 100], ["NOISE GATE", 44], ["HARMONIZER", 100], ["VOCODER", 300], ["SPRING", 416], ["ROTARY", 236], ["WAH", 64],
-    ["TREMOLO", 184], ["EXCITER", 252], ["FORMANT", 60], ["DE-ESSER", 52], ["RING MOD", 96], ["SPACE", 56], ["TAPE", 156], ["RESONATOR", 100],
-    ["LO-FI", 60], ["VINYL", 188], ["HALL", 196], ["PLATE", 196], ["ROOM", 248], ["GATED", 208], ["SHIMMER", 348], ["REVERSE", 312], ["ECHO", 92],
-    ["PING-PONG", 120], ["TAPE ECHO", 128], ["ENSEMBLE", 192], ["FLANGER", 76], ["PHASER", 164], ["PING-PONG II", 120], ["MAIL ECHO", 136],
-    ["WIDER", 32], ["SPONSOR DUCK", 32], ["LAUGH TRACK", 160], ["VHS", 132], ["AUTO-TALENT", 100], ["SHOEBOX", 280],
-    ["CONVOLVER", 172], ["FIR ECHO", 76], ["BBD", 88], ["HALL 16", 364], ["TANK", 180], ["CLOUD", 184], ["MULTIBAND", 192], ["LIMITER", 236], ["FREQ SHIFT", 188], ["DIODE CLIP", 748], ["GRANULAR", 280], ["AMP", 568], ["EXT HW", 0],
+    ["TRANCE GATE", 20],
+    ["CHOPPER", 56],
+    ["NOISE GATE", 44],
+    ["HARMONIZER", 100],
+    ["VOCODER", 300],
+    ["RESONATOR", 100],
+    ["SPONSOR DUCK", 32],
+    ["LAUGH TRACK", 160],
+    ["AUTO-TALENT", 100],
+    ["GRANULAR", 280],
+    ["EXT HW", 0],
     ["WEATHER", 224],
-    ["PITCH FIX", 420], ["ADVANCE NOTICE", 300], ["SURGICAL EQ", 960], ["FURNACE", 480], ["MORTAR", 400], ["SAWMILL", 24], ["CAMSHAFT", 355]
+    ["PITCH FIX", 420],
+    ["ADVANCE NOTICE", 300],
+    ["SAWMILL", 24],
+    ["CAMSHAFT", 355],
+    ["VERBLAB", 392],
+    ["FUZZLAB", 575]
   ]/*NEND*/);
   const NNAT = 4;
   /** a native block's price in cycles a sample, or -1 for a name that is none (as the engine's mc::nativeCost) */
   const nativeCost = name => {
-    const m = /^(.*?)(?::([0-9]))?$/.exec(String(name)); const r = m && NATIVES.find(x => x[0] === (m[1] === 'DIMENSION' ? 'SPACE' : m[1]));
-    if (r && r[0] === 'CONVOLVER') { const k = +(m[2] || 0); return k < 5 ? convolverCost(S88MicroFrame.IMPULSE_SECS[k]) : -1; } // (49.6: a factory impulse, by mode)
-    if (r && (r[0] === 'FIR ECHO' || r[0] === 'BBD') && +(m[2] || 0) > (r[0] === 'BBD' ? 4 : 5)) return -1; // (FIR ECHO: a preset or OWN; BBD: CHORUS I .. FLANGE)
-    return r ? r[1] : -1;
-  }; // (DIMENSION: SPACE's name in an older program)
-  /** (49.6) CONVOLVER's price for an impulse of secs (Model.cpp convolverCost) */
-  const convolverCost = (/** @type {number} */ secs) => secs > 1024 / 48000 ? Math.round((430 + 75 * secs) / 4) * 4 : 172;
+    const match = /^(.*?)(?::([0-9]))?$/.exec(String(name));
+    const entry = match && NATIVES.find(x => x[0] === match[1]);
+    return entry ? entry[1] : -1;
+  };
   const NTAB = 4, TAB_POINTS = 262144; // (TREAD's tables: T0..T3, their points in all)
   /** a program's tables as the engine reads them: [{ frames, data: Float32Array }] (a table is [points] or { frames, data }) */
   const tablesOf = p => (Array.isArray(p.tables) ? p.tables : []).map(t => {

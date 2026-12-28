@@ -20,7 +20,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 # Composable JUCE-free static libraries (downstream projects can link s88_dsp_core, s88_micro, s88_vse, or all of s88_engine)
 set(S88_DSP_CORE_SOURCES
   src/stellate88/Json.cpp src/stellate88/Eq.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp
-  src/stellate88/Bbd.cpp src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
+  src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
   src/stellate88/Glottis.cpp src/stellate88/FmVoice.cpp)
 set(S88_MICRO_SOURCES
   src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp src/stellate88/MicroRest.cpp)
@@ -32,13 +32,13 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Octave.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Lanes.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
-  src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/Stage.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Mortar.cpp src/stellate88/Sawmill.cpp src/stellate88/Camshaft.cpp src/stellate88/Labs.cpp
+  src/stellate88/Song3.cpp src/stellate88/Song5.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/Stage.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Sawmill.cpp src/stellate88/Camshaft.cpp src/stellate88/Labs.cpp
   src/stellate88/Prof.cpp src/stellate88/Taps.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Remix.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartListen.cpp src/stellate88/SmartClear.cpp src/stellate88/SmartEq.cpp
   src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Section.cpp src/stellate88/Wood.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Choir.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/Drones.cpp src/stellate88/Tonewheel.cpp src/stellate88/Organ.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
-  src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
+  src/stellate88/Vintage.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Drone.cpp) # the Drone Lab's instrument (docs/DRONE.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tabletop.cpp) # the Table and what stands on it (docs/TABLE-THINGS.md)
@@ -46,7 +46,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/FourthHand.cpp) # the Fourth Hand 
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/PreparedStrings.cpp) # its strings, open to a hand: the piano on the Table
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
@@ -205,12 +205,6 @@ endif()
 add_executable(s88freeform tests/s88freeform.cpp)
 target_link_libraries(s88freeform PRIVATE s88_engine)
 add_test(NAME s88freeform COMMAND s88freeform)
-add_executable(s88furnace tests/furnace.cpp)
-target_link_libraries(s88furnace PRIVATE s88_engine)
-add_test(NAME s88furnace COMMAND s88furnace)
-add_executable(s88mortar tests/mortar.cpp)
-target_link_libraries(s88mortar PRIVATE s88_engine)
-add_test(NAME s88mortar COMMAND s88mortar)
 add_executable(s88sawmill tests/sawmill.cpp)
 target_link_libraries(s88sawmill PRIVATE s88_engine)
 add_executable(sawmill_lab tools/sawmill_lab.cpp) # (not a test: the page's fixture, and takes for the ear)
@@ -219,9 +213,6 @@ add_test(NAME s88sawmill COMMAND s88sawmill)
 add_executable(s88camshaft tests/camshaft.cpp)
 target_link_libraries(s88camshaft PRIVATE s88_engine)
 add_test(NAME s88camshaft COMMAND s88camshaft)
-add_executable(s88surgical tests/surgical-eq.cpp)
-target_link_libraries(s88surgical PRIVATE s88_engine)
-add_test(NAME s88surgical COMMAND s88surgical)
 add_executable(s88taps tests/s88taps.cpp src/stellate88/WasmApi.cpp)
 target_link_libraries(s88taps PRIVATE s88_engine)
 add_test(NAME s88taps COMMAND s88taps)
@@ -418,9 +409,6 @@ target_link_libraries(s88voice PRIVATE s88_engine)
 target_compile_definitions(s88voice PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 add_test(NAME s88voice COMMAND s88voice WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # The choir tuned (COARSE, FINE) and the voice types' tracts, ranges and levels (roadmap 14.2, 14.3)
-add_executable(s88fxlib tests/s88fxlib.cpp)
-target_link_libraries(s88fxlib PRIVATE s88_engine)
-add_test(NAME s88fxlib COMMAND s88fxlib WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88limiter tests/s88limiter.cpp)
 target_link_libraries(s88limiter PRIVATE s88_engine)
 add_test(NAME s88limiter COMMAND s88limiter)

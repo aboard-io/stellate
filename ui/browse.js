@@ -18,7 +18,7 @@ const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r =>
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
-  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
+  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:VERBLAB', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
   ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Synths, drum machines and modular racks to put on a track'], ['room', 'Room', 'cube16', 'Instruments, machines and tape that act on each other'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
   ['learn', 'Learn', 'mCOURSE', 'Lessons to do'], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', 'Everything the app can do, by name'],
 ];
@@ -39,7 +39,7 @@ root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
 const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'NEURON voices': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'HALL', Echo: 'ECHO', Modulation: 'ENSEMBLE', Drive: 'DRIVE', Dynamics: 'COMPRESSOR', Filter: 'FILTER', Pitch: 'DOUBLER', Rhythm: 'TRANCE GATE', Wear: 'TAPE', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'TAPE', Grooves: '', Mangles: '' };
+  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'MODLAB', Rhythm: 'TRANCE GATE', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {
@@ -97,7 +97,6 @@ const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n
 const chainSends = (s, t, c, fx) => {
   const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n; if (!n || all > M.MAX_BUSES) return [];
-  M.delayRecipes(own);
   c.fx.filter(Boolean).forEach((name, k) => { own.buses[k].name = name.slice(0, 24); });
   const later = l => (l || []).length ? Array(at).fill(0).concat(l) : [];
   return [O.set(['buses'], list.concat(own.buses.map(b => ({ ...b, sends: later(b.sends), sendPre: later(b.sendPre) })))),

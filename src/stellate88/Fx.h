@@ -1,7 +1,3 @@
-// DSP-88: the three effect slots every track sends to (the master is Master.h).
-// Native equivalents of the WebAudio graphs in engine.js's buildFx(). All memory is
-// allocated in prepare(); process() does not allocate. The engine makes a slot for the one program its song has there
-// (only): a hall has no echo's three seconds of line.
 #pragma once
 #include "Shaper.h"
 #include "Model.h"
@@ -62,72 +58,6 @@ struct DelayLine {
         const float a = buf[ia], b = buf[ib];
         return a + (b - a) * t.fr;
     }
-};
-
-class Reverb; // (Reverb.h)
-class Spring; class Harmonizer; class Rotary; class Space; class Resonator; struct FxCtx; // the effects pack (FxPack.h)
-class Echo;
-class Reverse;
-
-class FxSlotProc {
-public:
-    FxSlotProc();
-    ~FxSlotProc();
-    static constexpr int ALL = -1;
-    void prepare(double sr, int only = ALL); // only: the one program it will run (another passes nothing)
-    int madeFor() const { return only; }
-    // called every block; cheap when nothing changed
-    void set(const FxSlot& slot, double bpm);
-    void setClock(double pos16, double inc16) { clkPos = pos16; clkInc = inc16; } // musical time, for synced rates
-    void setCtx(const FxCtx* c) { ctx = c; } // the song as it plays (the pack's programs: its key, its chord), or nullptr
-    void process(const float* inL, const float* inR, float* outL, float* outR, int n);
-    void reset();
-    bool sleeping() const { return asleep; } // asleep on silence (Fx.cpp process)
-    void restart(); // at PLAY: its oscillators where a new slot's start, so a song replays the same (its tails ring on)
-    static bool sleepOn;                      // (tests: off, to compare)
-
-private:
-    double lfoInc(double freeHz, int k); // per sample; synced: locked to the clock (and phase set from it)
-    void ensemble(const float* inL, const float* inR, float* outL, float* outR, int n);
-    void run(const float* inL, const float* inR, float* outL, float* outR, int n); // the program, awake
-    double holds() const; // samples a sound can be inside with nothing heard (the echoes, REVERSE)
-    bool asleep = false;
-    double quietN = 0;
-    int sleptType = -1;
-    double clkPos = 0, clkInc = 0;
-    // HALL PLATE ROOM GATED SHIMMER are Reverb, ECHO PING-PONG TAPE ECHO are Echo (Reverb.cpp)
-    std::unique_ptr<Reverb> verb;
-    std::unique_ptr<Echo> echo;
-    std::unique_ptr<Reverse> rvs; // REVERSE (Reverb.cpp)
-    // the effects pack's send programs (FxPack.h): their parameters as the slot has them (raw: a list's index)
-    std::unique_ptr<Spring> spring;
-    std::unique_ptr<Harmonizer> harm;
-    std::unique_ptr<Rotary> rotary;
-    std::unique_ptr<Space> dim;
-    std::unique_ptr<Resonator> reso;
-    bool has(int type) const; // it was made with what the program needs
-    float raw[4] = { 50, 50, 50, 50 };
-    const FxCtx* ctx = nullptr;
-
-    double sr = 48000;
-    int type = FX_OFF, only = ALL;
-    float p[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
-    double bpm = 120;
-    int sync = 0, div = 0;
-    bool dirty = true;
-
-    // chorus, flanger
-    DelayLine dl[2], ens[2];
-    Biquad lp2, tone;
-    Near bend[2]; // the DRIVE's curve, half a sample late: a send always stands beside its own dry sound
-    double lfo[3] = { 0, 0, 0 };
-    double ensSlow = 0, ensFast = 0; // ENSEMBLE: its two oscillators' phases (the voices are offsets of them)
-    // phaser
-    Biquad aps[10];
-    float phFb[2] = { 0, 0 };
-    // crusher
-    float hold[2] = { 0, 0 };
-    int holdN = 0;
 };
 
 } // namespace s88

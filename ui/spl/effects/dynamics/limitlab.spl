@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Limitlab
 # @insert LIMITLAB
-# @icon fx:LIMITER
+# @icon fx:LIMITLAB
 # @about Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path.
 effect LIMITLAB
   about "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path."
@@ -17,7 +17,7 @@ effect LIMITLAB
   knob RELTIME = 14
   control RELTIME "Release" linear 0 1000 "ms"
   knob JOIN = 0
-  control JOIN "Path" choice 0 2 ""
+  control JOIN "Routing" choice 0 2 ""
   mark JOIN 0 "Series"
   mark JOIN 50 "Parallel"
   mark JOIN 100 "3 bands"

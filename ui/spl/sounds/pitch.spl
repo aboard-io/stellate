@@ -5,10 +5,11 @@ let section = {
   about: "Every part of the sound is moved to another height.",
   pages: {
     "ring-modulator": {
-      title: "Ring modulator", sound: "effect:RING MOD", input: "voice",
-      say: "Two sounds multiplied. Neither comes out: only their sums and their differences do, so a voice turns to metal and a chord to a gong. At the bottom the frequency is a rough buzz, thirty beats a second. Slide it up and find the place where it becomes a bell.",
-      dials: {freq: "Frequency", drift: "Drift", shape: "Shape", mix: "Mix"},
-      draw: [["ring", "freq", "shape"]],
+      title: "Ring modulator", sound: "effect:MODLAB", input: "voice",
+      set: {kind1: 67, plane1: 0, mix: 30},
+      say: "Multiply the voice by a wave. Each partial splits into two, one above and one below.",
+      dials: {waitms1: "Frequency", travel1: "Drift", mix: "Mix"},
+      draw: [["ring", "waitms1", "travel1"]],
     },
   },
 }

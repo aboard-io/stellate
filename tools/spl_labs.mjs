@@ -49,8 +49,8 @@ end`;
 async function build() {
   let kernels='// Generated from SPL. Verify again before loading.\n';
   for (const [name,source] of Object.entries({ear:detectorSource,
-    predict:read('ui/spl/effects/filter/line-enhancer.spl'),
-    smooth:read('ui/spl/effects/dynamics/smoother.spl')})) {
+    predict:read('src/stellate88/LabPredict.spl'),
+    smooth:read('src/stellate88/LabSmooth.spl')})) {
     const prog=lower(source);
     if(prog.init.some(Boolean) || prog.lines.length) throw Error('Unexpected '+name+' storage');
     kernels+='static constexpr int '+name+'Cost='+prog.cost+';\nstatic constexpr mc::Ins '+name+'Code[]={\n'+
@@ -78,7 +78,7 @@ async function build() {
     const about = strings.match(new RegExp('^'+key+' = (.*)$','m'))[1];
     const spectrum=solvers || kind==='eq', echo=kind==='delay';
     const lines = ['# Generated from libraries/labs by tools/spl_labs.mjs', '# @title '+name, '# @insert '+type,
-      '# @icon fx:'+(kind==='modulation'?'ENSEMBLE':kind==='space'?'HALL':spectrum?'FILTER':echo?'ECHO':kind==='dynamics'?'LIMITER':'DRIVE'), '# @about '+about, 'effect '+type,
+      '# @icon fx:'+type, '# @about '+about, 'effect '+type,
       '  about "'+about+'"','  family '+(solvers?'eq':echo?'echo':kind==='modulation'?'movement':kind),'  faceplate "'+name+'"'];
     if (id>=3) lines.push('  input B optional "Hears"');
     for (const [id,label,v,scale,lo,hi,unit] of fields) {

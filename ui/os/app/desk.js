@@ -291,7 +291,7 @@ A.busName = (s, k) => (busAt(s, k) || {}).name || 'Bus ' + (k + 1);
 A.busHolding = (s, kind) => buses(s).findIndex(b => (b.inserts || []).some((/** @type {Insert} */ x) => x && x.on !== 0 && (M.INSERT_TYPES.find(t => t.name === x.type) || {}).kind === kind));
 /** a bus holding one effect, from a kind of effect or a saved one (a send's, or an insert's) @param {Song} s @param {{ type?: string, preset?: any, name?: string }} o */
 A.busWith = (s, o) => {
-  const sent = o.preset && window.S88SendsToBuses.effect(o.preset, o.preset.type), x = sent ? M.insert(M.delayRecipe(sent)) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
+  const sent = o.preset && o.preset, x = sent ? M.insert(sent) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
   const named = o.name || (x ? (window.S88SendsToBuses.NAMES[x.type] || x.type.charAt(0) + x.type.slice(1).toLowerCase()) : ''), taken = new Set(buses(s).map(b => b.name));
   let name = named, i = 1; while (name && taken.has(name)) name = named + ' ' + ++i;
   return M.newBus(buses(s).length, { ...(name ? { name: name.slice(0, 24) } : {}), ...(x ? { inserts: [x] } : {}) });

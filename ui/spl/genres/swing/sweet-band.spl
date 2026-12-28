@@ -32,7 +32,7 @@ let genre = {
   lead: {
     sound: "Lead singer, sung", player: "SINGER", in_thirds: false, sings: "CROONER", level: 2,
     pan: 0, echo: 10, effect: {type: "warm", amount: 40, mix: 60}, moves: none,
-    grows: {type: "HALL 16", low: 4, high: 14},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "two beat"},
   comping: {style: "boom chick"},

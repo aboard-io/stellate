@@ -1,12 +1,12 @@
 # EURORACK modules that are effects: every effect there is, as one module each, by one word. docs/RACKS.md, "Effects as
 # modules". A library (use "euro-systems" brings it). An effect stands once for the track, so an echo rings on from note to
 # note. Its settings, its words and where they start are the effect's own.
-#   let hall = effect(r, "HALL", "HALL")
+#   let hall = effect(r, "VERBLAB", "HALL")
 #   turned(hall, "size", 80)
-#   cords([[v.out1, hall.in_l], [lfo.out, cv(hall, "damping")], [hall.out_l, y.in1], [hall.out_r, y.in2]])
+#   cords([[v.out1, hall.in_l], [lfo.out, cv(hall, "tone")], [hall.out_l, y.in1], [hall.out_r, y.in2]])
 use "euro"
 
-# the effect KIND ("HALL", "TAPE ECHO", "FLOAT DELAY", or one of the song's own) as a module: its sounds in and out, left
+# the effect KIND ("VERBLAB", "DELAYLAB", "FLOAT DELAY", or one of the song's own) as a module: its sounds in and out, left
 # and right, and KEY, what a compressor, a gate or a vocoder listens to
 def effect(r, name, kind)
   let m = unit(r, name, "EFFECT", 38, 60, 50, "")

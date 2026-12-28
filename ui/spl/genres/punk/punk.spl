@@ -25,7 +25,7 @@ let genre = {
     level: -1, dark: 1, pan: 12, echo: 15, reverb: 20,
     effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
-    grows: {type: "HALL 16", low: 4, high: 12},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   bassline: {style: "punk eighths"},
   comping: {style: "punk chords"},

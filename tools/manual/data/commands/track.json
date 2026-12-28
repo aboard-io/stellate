@@ -66,7 +66,7 @@
    },
    "changes": "the song's list of buses. No track goes to the bus until `track.out` or `track.send` sends it there",
    "needs": "fewer than 16 buses in the song",
-   "example": "bus.add type=\"HALL\"\ntrack.send track=2 send=0 value=40\nsay song.buses[0].name",
+   "example": "bus.add type=\"VERBLAB\"\ntrack.send track=2 send=0 value=40\nsay song.buses[0].name",
    "see": [
     "track.out",
     "track.send",
@@ -163,7 +163,7 @@
     "value": "The amount. 0 sends nothing.",
     "k": "The bus it goes to, counted from 0."
    },
-   "example": "bus.add\nbus.add type=\"HALL\"\nbus.send bus=0 send=1 value=30",
+   "example": "bus.add\nbus.add type=\"VERBLAB\"\nbus.send bus=0 send=1 value=30",
    "see": [
     "bus.sendPre",
     "track.send"
@@ -171,7 +171,7 @@
   },
   "bus.sendPre": {
    "about": "Changes a send of a bus between before and after its fader. A send before the fader stays up when the bus is turned down.",
-   "example": "bus.add\nbus.add type=\"HALL\"\nbus.sendPre bus=0 send=1",
+   "example": "bus.add\nbus.add type=\"VERBLAB\"\nbus.sendPre bus=0 send=1",
    "see": [
     "bus.send",
     "track.sendPre"
@@ -724,7 +724,7 @@
    "args": {
     "value": "The amount. 0 sends nothing."
    },
-   "example": "bus.add type=\"HALL\"\ntrack.send track=2 send=0 value=40",
+   "example": "bus.add type=\"VERBLAB\"\ntrack.send track=2 send=0 value=40",
    "see": [
     "track.sendPre",
     "bus.add",
@@ -733,7 +733,7 @@
   },
   "track.sendPre": {
    "about": "Changes a send of a track between before and after its fader. A send before the fader stays up when the track is turned down.",
-   "example": "bus.add type=\"HALL\"\ntrack.send track=2 send=0 value=40\ntrack.sendPre track=2 send=0",
+   "example": "bus.add type=\"VERBLAB\"\ntrack.send track=2 send=0 value=40\ntrack.sendPre track=2 send=0",
    "see": [
     "track.send",
     "bus.sendPre"
@@ -1408,7 +1408,7 @@
     "from": "The bus, counted from 0.",
     "to": "Its new place, counted from 0."
    },
-   "example": "bus.add type=\"ECHO\"\nbus.add type=\"HALL\"\nbus.move from=1 to=0\nsay song.buses[0].name",
+   "example": "bus.add type=\"DELAYLAB\"\nbus.add type=\"VERBLAB\"\nbus.move from=1 to=0\nsay song.buses[0].name",
    "see": [
     "bus.add",
     "track.move"

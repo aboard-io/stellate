@@ -1,5 +1,5 @@
 # @title Dynamics and compression
-# @icon fx:COMPRESSOR
+# @icon fx:LIMITLAB
 # @order 3
 # @about What a compressor does: which notes it catches, how firmly, and how soon
 use "room"

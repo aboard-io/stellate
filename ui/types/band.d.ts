@@ -45,7 +45,7 @@ interface BandCycle { id: string; name: string; by: string; meter: any; steps: n
 /** by player, and `last` (the lead's last time), `harmony` (other chords) and `turn` (a bar that leads back) */
 type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean | undefined };
 interface BandGenre {
-  motion?: { m: number; type: string; low: number; high: number }[];
+  motion?: { m: number; type: string; part?: string; low: number; high: number }[];
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
   /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
   played?: Partial<Record<'repeats' | 'dynamics' | 'accents' | 'strums' | 'room', string | Record<string, string>>>;
@@ -393,7 +393,7 @@ type BandEqLean = {
 };
 /** a profile's drums: their own space on send C, compression, punch, tape, width, toms' and cymbals' dB */
 interface BandDrumSpace {
-  space: string; size: number; preDelay: number; send: number; parallel: number; punch: number; tape: number; width: number; toms: number; cymbals: number;
+  space: BandFx; send: number; parallel: number; punch: number; tape: number; width: number; toms: number; cymbals: number;
 }
 /** a profile's dynamics by role */
 interface BandDyn {
@@ -418,7 +418,7 @@ interface BandSmartProfile {
 }
 /** a style's sound (B.STYLE_SOUND): the reverb's tail and kind, the wet by role, the spread, ensemble, double, loudness ... */
 interface BandStyleSound {
-  tail: number; rev: [string, number[]]; wet: number[]; spread: number; ens: number; dbl: number; lufs: number; limit: number; drr: number; voice?: number;
+  tail: number; rev: BandFx; hall?: BandFx; wet: number[]; spread: number; ens: number; dbl: number; lufs: number; limit: number; drr: number; voice?: number;
 }
 /** a section of the budget (B.budget) */
 interface BandBudget { sections: { si: number; slots: number }[]; peak: number }

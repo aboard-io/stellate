@@ -87,11 +87,10 @@ def deck(name)
   return len(song.tracks) - 1
 end
 
-# the echo the decks share: its time (0 to 100: 60 to 960 ms, where it is not to be a part of the beat), feedback and level
+# Delaylab time, feedback and level for all the decks.
 def echo(decks, time, feedback, level)
-  bus.add type="ECHO"
+  bus.add type="DELAYLAB"
   let b = len(song.buses) - 1
-  insert.sync bus=b slot=0
   insert.param bus=b slot=0 setting=0 value=time
   insert.param bus=b slot=0 setting=1 value=feedback
   insert.param bus=b slot=0 setting=2 value=60

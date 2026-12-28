@@ -33,7 +33,7 @@ let genre = {
   },
   lead: {
     player: "SYNTH", phrases: "hold", sings: "JAZZ", level: 4, pan: 8, chorus: 15, echo: 15,
-    reverb: 18, moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 14},
+    reverb: 18, moves: {shape: "vibrato", depth: 1}, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "busy soul"},
   comping: {style: "jazz comping"},

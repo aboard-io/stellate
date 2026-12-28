@@ -28,7 +28,7 @@ let genre = {
   },
   chords: {
     sound: "Reed piano, model", player: "WORN PIANO", level: 4, pan: -14, echo: 35, reverb: 30,
-    effect: {type: "phaser", amount: 40, mix: 60}, grows: {type: "VINYL", low: 10, high: 26},
+    effect: {type: "phaser", amount: 40, mix: 60}, grows: {type: "FUZZLAB", part: "vinyl", low: 10, high: 26},
   },
   lead: {
     sound: "Lead singer, sung", player: "MC", sings: "WHISPERED", octave: -1, level: 10,

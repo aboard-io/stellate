@@ -21,7 +21,7 @@ let genre = {
   bass: {reverb: 2},
   chords: {
     sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -28, reverb: 17,
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {in_thirds: false, pan: 24, grows: none},
   bassline: {style: "melodic pop"},

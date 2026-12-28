@@ -121,56 +121,18 @@ struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
     float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : level; }
 };
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
-enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO, FX_PINGPONG, FX_ENSEMBLE, FX_FLANGER, FX_PHASER, FX_CRUSHER, FX_DRIVE,
-              FX_TAPE, FX_SHIMMER, FX_REVERSE,
-              FX_SPRING, FX_HARMONIZER, FX_ROTARY, FX_SPACE, FX_RESONATOR, // (the effects pack, section 37: appended)
-              FX_COUNT };
-// the reverbs (a chain puts them last, section 3.1): HALL PLATE ROOM GATED SHIMMER REVERSE SPRING
-inline bool isReverbFx(int t) { return t == FX_HALL || t == FX_PLATE || t == FX_ROOM || t == FX_GATED || t == FX_SHIMMER || t == FX_REVERSE || t == FX_SPRING; }
+// Internal algorithms shared with the stage, Verblab and Camshaft.
+enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO,
+              FX_PINGPONG, FX_TAPE, FX_SHIMMER, FX_REVERSE };
 // the per-track insert (section 3 of docs/STELLATE88.md)
 // (FUZZ and DOUBLER, section 3.1; NOISE GATE, section 35: a gate and expander on the track's level, keyable. Appended,
 // the numbering above holds)
-enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRUSHER, INS_AUTOPAN, INS_COMPRESSOR, INS_TRANSIENT,
-                  INS_FUZZ, INS_DOUBLER, INS_NGATE, // (NOISE GATE, section 35: before the pack, whose code takes every type from HARMONIZER on)
-                  // the effects pack (section 37: FxPack.h), then the send slots' programs as inserts (their code, Fx.cpp)
-                  INS_HARMONIZER, INS_VOCODER, INS_SPRING, INS_ROTARY, INS_WAH, INS_TREMOLO, INS_EXCITER, INS_FORMANT, INS_DEESSER,
-                  INS_RINGMOD, INS_SPACE, INS_TAPE, INS_RESONATOR, INS_LOFI, INS_VINYL,
-                  INS_HALL, INS_PLATE, INS_ROOM, INS_GATED, INS_SHIMMER, INS_REVERSE, INS_ECHO, INS_PINGPONG, INS_TAPEECHO,
-                  INS_ENSEMBLE, INS_FLANGER, INS_PHASER,
-                  // the effects that were obviously bad in retrospect (section 37.1: Doomed.h; AUTO-TALENT the HARMONIZER's
-                  // shifter, SHOEBOX a HALL's program swelled)
-                  INS_PINGPONG2, INS_MAILECHO, INS_WIDER, INS_SPONSOR, INS_LAUGH, INS_VHS, INS_AUTOTALENT, INS_SHOEBOX,
-                  // USER (section 49): a program in the DSP-88's microcode, the song's own (song.micro[prog])
-                  INS_USER,
-                  // MULTIMODE (section 50): any type of the filter library on a track (its `mode` the type, LOW 12 first)
-                  INS_MULTIMODE,
-                  // CONVOLVER (49.6): a track through an impulse, a room's or a body's (its `mode` the factory's impulse, or
-                  // CONV_SAMPLE: the sample named `ir`)
-                  INS_CONVOLVER,
-                  // FIR ECHO (section 62): the early-90s console chip's echo, an 8-tap FIR in its feedback (FirEcho.h)
-                  INS_FIRECHO,
-                  // BBD (section 66): a bucket-brigade line, modelled (its stages and clock, the clock's whine, the compander,
-                  // the anti-alias filters, the soft clip); its mode CHORUS I, CHORUS II, I+II, ECHO, FLANGE
-                  INS_BBD,
-                  // the library inserts (section 71, FxLib.h): rebuilt from published methods
-                  INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE,
-                  // GRANULAR (71.1, GrainFx.cpp): the track's last seconds as a cloud of grains; seven settings, P1 .. P7
-                  INS_GRANULAR,
-                  // AMP (71.2, AmpFx.cpp): a guitar amplifier and its cabinet; six settings
-                  INS_AMP,
-                  // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
-                  INS_EXT_HW, INS_WEATHER, INS_PITCHFIX,
-                  // ADVANCE NOTICE (docs/ADVANCE-NOTICE.md): what a lossy codec gets wrong, let through before each hit; six settings
-                  INS_NOTICE, INS_SURGICAL,
-                  // FURNACE (docs/FURNACE.md, Furnace.cpp): three stages of saturation and a loop round them
-                  INS_FURNACE,
-                  // MORTAR (docs/MORTAR.md, Mortar.cpp): drive, punch, crunch, a tone under the kick and glue, for a whole kit
-                  INS_MORTAR,
-                  // SAWMILL (docs/SAWMILL.md, Sawmill.cpp): the last bar cut in time and played again
-                  INS_SAWMILL,
-                  // CAMSHAFT (docs/CAMSHAFT.md, Camshaft.cpp): seven small effects on one grid of steps
-                  INS_CAMSHAFT,
-
+enum InsertType {
+    INS_OFF, INS_GATE, INS_CHOPPER, INS_NGATE,
+    INS_HARMONIZER, INS_VOCODER, INS_RESONATOR, INS_SPONSOR,
+    INS_LAUGH, INS_AUTOTALENT, INS_USER, INS_GRANULAR,
+    INS_EXT_HW, INS_WEATHER, INS_PITCHFIX, INS_NOTICE,
+    INS_SAWMILL, INS_CAMSHAFT,
 #define LAB(id,name,n,price,matrix,block) INS_##id,
 #include "LabRegistry.inc"
 #undef LAB
@@ -205,17 +167,12 @@ int cost(int type, const float* p);
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
 constexpr int INS_TEST_DELAY = INS_COUNT + 1;
-// an insert that runs a send slot's program (HALL .. PHASER: FxSlotProc, its MIX the dry and wet): its FxType, else FX_OFF
-int insertSendFx(int insType);
-constexpr int FIR_PRESETS = 5; // FIR ECHO's modes: five presets (FirEcho.h), then OWN (the slot's own taps)
-// an insert that runs one of the pack's send-capable programs (SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR): its FxType
-int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
-inline bool insertKeyed(int type) { return isLab(type) || type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
+inline bool insertKeyed(int type) { return isLab(type) || type == INS_NGATE; }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return isLab(type) || type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
+inline bool insertWide(int type) { return isLab(type) || type == INS_SAWMILL || type == INS_CAMSHAFT; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
-inline bool insertRinged(int type) { return type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
+inline bool insertRinged(int type) { return type == INS_WEATHER || type == INS_CHOPPER; }
 extern const char* const INSERT_NAMES[INS_COUNT];
 // synced times: ECHO_SYNC for the delays (beats), RATE_SYNC for modulation, inserts and the stutter (beats)
 constexpr int numEchoSync = 9, numRateSync = 8;
@@ -237,7 +194,6 @@ extern const Algo ALGOS[numAlgos];
 extern const double SYNC_BEATS[13];
 extern const double DIV_STEPS[5];   // per track division, in sixteenths
 extern const double ECHO_BEATS[6]; // v1's echo divisions, for migration
-extern const char* const FX_NAMES[FX_COUNT];
 extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 
 // ---- the budget: the operator slots and the memory a song uses, held to song.limits where it has them (SongLimits.h).
@@ -566,7 +522,6 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
                     std::shared_ptr<const tabletop::Spec> tabletop; // (or the Table: Tabletop.h)
                     std::shared_ptr<const fourth::Spec> fourth;     // (or the Fourth Hand: FourthHand.h)
-                    std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
                     std::shared_ptr<const camshaft::Rows> cams; // (CAMSHAFT's steps: none, as it starts. Camshaft.h)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
@@ -598,28 +553,18 @@ private:
     std::vector<InsertSlot> at;
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
-namespace furnace { float unset(int q); }
-namespace mortar { float unset(int q); }
 namespace sawmill { float unset(int q); }
 namespace camshaft { float unset(int q); }
 inline float insertUnset(int type, int q) {
     if (isLab(type)) return lab::start(type, q);
-    if (type == INS_FURNACE) return furnace::unset(q);
-    if (type == INS_MORTAR) return mortar::unset(q);
     if (type == INS_SAWMILL) return sawmill::unset(q);
     if (type == INS_CAMSHAFT) return camshaft::unset(q);
-    if (type == INS_SURGICAL && q >= 0 && q < insertWideKnobs) {
-        if (q == surgical::zoom) return 67;
-        if (q >= surgical::bypass) return q == surgical::trim ? 50 : 0;
-        constexpr float defaults[] = { 0, 50, 30, 0, 0, 60, 50, 50, 50, 100 };
-        return q % 10 ? defaults[q % 10] : float(6 + 12 * (q / 10));
-    }
     constexpr float fix[] = { 0, 0, 0, 20, 85, 30, 50, 0 };
     if (type == INS_PITCHFIX && q >= 0 && q < 8) return fix[q];
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
-    return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f;
+    return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : 50.f;
 }
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
@@ -630,7 +575,7 @@ inline int insertKnobs(int type) { switch(type) {
 #undef LAB
     default: break;
     }
-    return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
+    return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,
@@ -1164,19 +1109,14 @@ bool trackSings(const Track& tr, int snd = 0);
 
 // what an effect of its own program is set to (FxSlotProc, Fx.h). sync/div: for the delays, div indexes ECHO_SYNC; for the
 // modulated effects, RATE_SYNC
-struct FxSlot { int type = FX_OFF; float p[4] = { 50, 50, 50, 50 }; int sync = 0, div = 0; };
 
 // ---- the effects' budget (section 22.8): what each insert costs, in cycles a sample. Where
 // song.limits.effects caps them, the buses' load first, then the tracks' in their order, and an
 // insert that does not fit is bypassed (counted in the status). Each one's `fits` says whether it runs.
-extern const int FX_COST[FX_COUNT], INS_COST[INS_COUNT];
+extern const int INS_COST[INS_COUNT];
 struct Song;
 // an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or a refused one)
 int insertCost(const Song& s, const InsertSlot& is);
-// CONVOLVER (49.6): its impulse's length in seconds (a factory one's; a sample's as found, at most 8; 0 none), and its
-// price for that length
-double convolverSecs(const InsertSlot& is);
-int convolverCost(double secs);
 int dspLoad(const Song& s, int* bypassed = nullptr);
 
 // ---- MXA-88: song.mix, the track trim and the master section (Mix.h, Master.h); an old song's "arbiter" is ignored
@@ -1443,7 +1383,6 @@ void resolveTables(Song& s, const TableRom* rom);
 std::vector<int> scaleSteps(const std::string& name);
 // notes over a root written out, "0 3.5 7": at most `most`, each on its nearest key, from 0 up; empty: it is a name, or wrong
 std::vector<int> notesWritten(const std::string& s, size_t most);
-int fxTypeIndex(const std::string& name);
 int insertTypeIndex(const std::string& name);
 bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out, const KeyOctave* oct = nullptr); // Mangles.cpp
 

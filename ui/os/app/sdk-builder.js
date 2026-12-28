@@ -1154,10 +1154,10 @@ function composeStudioFromIdea(rawIdea) {
     effects.push({ track: 1, type: has(/tape/) ? 'TAPE' : 'VINYL', mix: 58, params: [45, 55, 35, 0] });
   } else if (has(/acid|squelch|303|bass/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.38, res: 0.82, drive: 0.64, space: 0.22 });
-    effects.push({ track: 1, type: 'DRIVE', mix: 50, params: [65, 45, 50, 50] });
+    effects.push({ track: 1, type: 'FUZZLAB', mix: 50, params: [65, 45, 50, 50] });
   } else if (has(/ambient|dream|pad|space|ethereal/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.62, res: 0.25, drive: 0.10, space: 0.86 });
-    effects.push({ track: 1, type: 'TAPE', mix: 55, params: [60, 50, 45, 50] });
+    effects.push({ track: 1, type: 'FUZZLAB', mix: 55, params: [35, 50, 50, 50] });
   } else if (has(/glitch|crush|chip|bit/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.78, res: 0.45, drive: 0.40, space: 0.20 });
     effects.push({ track: 1, type: 'CRUSHER', mix: 48, params: [40, 55, 50, 50] });

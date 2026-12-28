@@ -56,7 +56,7 @@ set("crescendo.r", "v", 700)
 patch(jack(out, 0), vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-design.whole id="solina" fx=["ENSEMBLE"]
+design.whole id="solina" fx=["MODLAB"]
 play(r, 5000)
 patch.value key="gain" value=-1.00
 pattern.length value=32

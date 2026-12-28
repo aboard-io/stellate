@@ -32,7 +32,7 @@ let genre = {
   },
   chords: {
     sound: "Poly brass", player: "SYNTH", amp: none, level: 4, chorus: 20, echo: 20,
-    reverb: 25, effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    reverb: 25, effect: none, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     phrases: "vary", level: 4, pan: 8, chorus: 15, echo: 20, reverb: 30, effect: none,

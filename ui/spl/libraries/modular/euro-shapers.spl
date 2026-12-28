@@ -322,7 +322,8 @@ def echo(r, name)
   dialed(g, "amt", 0.8, "%", 0, 100)
   capped(g, "amt", "md", "pale")
   wire(f, g, 0)
-  insert.add track=here.track type="BBD"
+  insert.add track=here.track type="DELAYLAB"
+  insert.param track=here.track slot=0 setting=5 value=50
   return {input: jack(f, 0), out: jack(g, 0)}
 end
 
@@ -347,7 +348,8 @@ def springs(r, name)
   capped(mix, "x", "sm", "pale")
   wire(i, mix, 0)
   wire(prev, mix, 1)
-  insert.add track=here.track type="SPRING"
+  insert.add track=here.track type="VERBLAB"
+  insert.param track=here.track slot=0 setting=4 value=55
   return {input: jack(i, 0), out: jack(mix, 0)}
 end
 

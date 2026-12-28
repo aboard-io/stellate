@@ -1143,7 +1143,6 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
-| `fir` | list, 0 to 8 of -128 to 127 | empty | The eight taps of a FIR ECHO of your own |
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |
 | `extHwLat` | whole number, 0 to 65535 | 0 | How late it comes back, in samples |

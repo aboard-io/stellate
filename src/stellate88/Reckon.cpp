@@ -40,11 +40,7 @@ Need libNeed(int type, double sr) {
         return n;
     }
     switch (type) {
-    case INS_HALL16: return kb(310, 27, sr);
-    case INS_TANK: return kb(320, 45, sr);
-    case INS_CLOUD: return kb(970, 450, sr);
     case INS_GRANULAR: return kb(1830, 1700, sr);
-    case INS_FURNACE: return kb(740, 520, sr); // (its loop, 1.2 s, and three combs)
     case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.46) n *= 2; return { size_t(n * 8) + 72 * KB, size_t(n * 8) }; } // (its ring is a power of two)
     case INS_CAMSHAFT: return {}; // (by its lanes: insertNeed)
     default: return kb(24, 8, sr);
@@ -53,10 +49,6 @@ Need libNeed(int type, double sr) {
 // one of the pack's programs (Insert.h, PackSet), and the set that it stands in
 Need packNeed(int type, double sr) {
     switch (type) {
-    case INS_BBD: return kb(172, 142, sr);
-    case INS_FIRECHO: return kb(120, 50, sr);
-    case INS_EXCITER: return kb(82, 30, sr);
-    case INS_SPRING: return kb(70, 18, sr);
     case INS_RESONATOR: return kb(74, 16, sr);
     default: return kb(32, 16, sr);
     }
@@ -76,9 +68,7 @@ Need convolverNeed(const InsertSlot& s, double sr) {
 
 Need sendNeed(int type, double sr) {
     switch (type) {
-    case FX_OFF: return {};
     case FX_HALL: case FX_PLATE: case FX_ROOM: case FX_GATED: case FX_SHIMMER: return kb(820, 52, sr);
-    case FX_ECHO: case FX_PINGPONG: case FX_TAPE: return kb(1310, 640, sr);
     case FX_REVERSE: return kb(530, 230, sr);
     default: return kb(60, 26, sr);
     }
@@ -122,13 +112,11 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     const int t = s.type;
     if (t == INS_OFF || t >= INS_COUNT) return t == INS_OFF ? Need() : n;
     if (insertRinged(t)) n += kb(620, 300, sr);
-    if (insertSendFx(t) != FX_OFF) n += sendNeed(insertSendFx(t), sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
-    if(t==INS_MODLAB && s.p[4]>=4.54f) n+=kb(384,192,sr);
     if(t==INS_VERBLAB) {
         switch(int(lab::norm(s.p[4])*11+.5)) {
         case 5: n+=sendNeed(FX_REVERSE,sr); break;
-        case 6: n+=packNeed(INS_SPRING,sr); break;
+        case 6: n+=kb(70,18,sr); break;
         case 8: case 9: n+=kb(320,45,sr); break;
         case 11: n+=kb(212,0,sr); break;
         case 10: {
@@ -140,18 +128,13 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
         }
         }
     }
-    if(t==INS_DELAYLAB && s.p[210]>=43.75f) n+=kb(970,450,sr);
     if(lab::needsReturn(s)) n+=kb(380,380,sr);
     if (t == INS_CAMSHAFT) { const size_t b = camshaft::bytes(s.cams.get(), sr); n += Need(b, std::min(b, size_t(sr * 1.6) * sizeof(float))); }
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
-    case INS_DRIVE: case INS_FUZZ: n += Need(10 * KB, 4 * KB); break;
-    case INS_DOUBLER: case INS_MULTIMODE: n += kb(48, 18, sr); break;
     case INS_PITCHFIX: n += kb(340, 210, sr); break;
-    case INS_SURGICAL: n += kb(20, 17, sr); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
-    case INS_CONVOLVER: n += convolverNeed(s, sr); break;
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)
         else if (s.tabletop) n += kb(4096, 720, sr); // (its things, each made once)

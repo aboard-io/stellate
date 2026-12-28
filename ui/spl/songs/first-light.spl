@@ -1,122 +1,123 @@
 # FIRST LIGHT: 76 BPM, D MAJOR, 6 tracks, 32 bars
-# A tune said by birds. The birdsong library turns a melody into syllables: rises, falls, trills, a motif said three
-# times. A bird blows a cello's string for the bass, a swarm holds the chord, and a harp plays the tune plainly
-# once, so that you can hear what the birds were saying.
-# Change the line of signs in birdsong(...) and RUN: - / \ ^ v t6 < > ~ x 3 . and ! for a wide sweep.
-use "birdsong"
+# A tune said by birds: the birdsong library turns a melody into rises, falls and trills. A bird blows a cello's
+# string, a swarm holds the chord, and a harp plays the tune plainly.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
 
 let data = {
-  name: "FIRST LIGHT", bpm: 76, swing: 50, key: 2, scale: "MAJOR", id: "demo-first-light",
-  mix: {gain: 3, monoHz: 90, glue: 20, tape: 20},
-  fx: [
-    {type: "ECHO", p: [50, 45, 50, 60], ret: 40, sync: 1, div: 2, feed: 20},
-    {type: "PLATE", p: [60, 40, 40, 80], ret: 50, sync: 0},
-    {type: "HALL", p: [90, 35, 45, 90], ret: 80, sync: 0},
+  name: "FIRST LIGHT", bpm: 76, key: 2, scale: "MAJOR", prog: {text: "i VI III VII", bars: 2},
+  buses: [
+    {
+      name: "Echo", color: "TEAL", level: 40,
+      inserts: [
+        {
+          "type": "DELAYLAB",
+          p: [
+            50, 45, 86, 0, 0, 0, 0, 0, 0, 100, 50, 18.75, 100, 50, 0, 50, 12.5, 100, 50, 0, 50, 18.75, 100, 50,
+            0, 50, 25, 100, 50, 0, 50, 31.25, 100, 50, 0, 50, 37.5, 100, 50, 0, 50, 43.75, 100, 50, 0, 50, 50,
+            100, 50, 0, 50, 56.25, 100, 50, 0, 50, 62.5, 100, 50, 0, 50, 68.75, 100, 50, 0, 50, 75, 100, 50, 0,
+            50, 81.25, 100, 50, 0, 50, 87.5, 100, 50, 0, 50, 93.75, 100, 50, 0, 50, 100, 100, 50, 46, 0, 0, 46,
+            0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+            0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+            0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+            0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+          ],
+          mix: 100, gain: -0.4,
+        },
+      ],
+      sends: [0, 14.286, 0], sendPre: [0, 1, 0],
+    },
+    {
+      name: "Plate", color: "SKY", level: 50,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            49.79856, 14, 20, 100, 9.090909, 50, 34, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 93.02326, 8, 80, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+            46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100,
+        },
+      ],
+    },
+    {
+      name: "Hall", color: "PURPLE", level: 80,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            63.828654, 73, 35, 100, 18.181818, 50, 32, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 90, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+            46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100,
+        },
+      ],
+    },
   ],
+  id: "demo-first-light", mix: {gain: 3, monoHz: 90, glue: 20, tape: 20},
 }
+
+# ---- chords: a degree of the key, its quality and its length in beats
 data.progs = [
-  {id: "p1", name: "DARK", chords: [
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "A", q: "SUS4", inv: 1, beats: 4},
-    {root: "B", q: "M7", inv: 1, beats: 4},
-    {root: "G", q: "MAJ", inv: 2, beats: 2},
-    {root: "A", q: "SUS4", inv: 1, beats: 2}
-  ]},
-  {id: "p2", name: "ONE", chords: [
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "A", q: "SUS4", inv: 0, beats: 4},
-    {root: "B", q: "M7", inv: 0, beats: 4},
-    {root: "G", q: "MAJ", inv: 0, beats: 2},
-    {root: "A", q: "SUS4", inv: 0, beats: 2}
-  ]},
-  {id: "p3", name: "SAID", chords: [
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "A", q: "SUS4", inv: 0, beats: 4},
-    {root: "B", q: "M7", inv: 0, beats: 2},
-    {root: "B", q: "MIN", inv: 0, beats: 2},
-    {root: "G", q: "MAJ", inv: 0, beats: 2},
-    {root: "A", q: "SUS4", inv: 0, beats: 2},
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "A", q: "SUS4", inv: 0, beats: 4},
-    {root: "B", q: "M7", inv: 0, beats: 2},
-    {root: "B", q: "MIN", inv: 0, beats: 2},
-    {root: "G", q: "MAJ", inv: 0, beats: 2},
-    {root: "A", q: "SUS4", inv: 0, beats: 2}
-  ]},
-  {id: "p4", name: "PLAIN", chords: [
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "A", q: "SUS4", inv: 0, beats: 4},
-    {root: "B", q: "M7", inv: 0, beats: 4},
-    {root: "G", q: "MAJ", inv: 0, beats: 2},
-    {root: "A", q: "SUS4", inv: 0, beats: 2}
-  ]},
-  {id: "p5", name: "ALL", chords: [
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "D", q: "MAJ", inv: 2, beats: 1},
-    {root: "A", q: "SUS4", inv: 0, beats: 3},
-    {root: "B", q: "M7", inv: 0, beats: 4},
-    {root: "A", q: "0 5 7 10", inv: 3, beats: 2},
-    {root: "A", q: "SUS4", inv: 0, beats: 2},
-    {root: "D", q: "MAJ", inv: 0, beats: 4},
-    {root: "D", q: "MAJ", inv: 2, beats: 1},
-    {root: "A", q: "SUS4", inv: 0, beats: 3},
-    {root: "B", q: "M7", inv: 0, beats: 4},
-    {root: "A", q: "0 5 7 10", inv: 3, beats: 2},
-    {root: "A", q: "SUS4", inv: 0, beats: 2}
-  ]}
+  {
+    id: "p1", name: "DARK",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "SUS4", inv: 1, beats: 4},
+      {root: "B", q: "M7", inv: 1, beats: 4}, {root: "G", q: "MAJ", inv: 2, beats: 2},
+      {root: "A", q: "SUS4", inv: 1, beats: 2},
+    ],
+  },
+  {
+    id: "p2", name: "ONE",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "SUS4", inv: 0, beats: 4},
+      {root: "B", q: "M7", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 2},
+      {root: "A", q: "SUS4", inv: 0, beats: 2},
+    ],
+  },
+  {
+    id: "p3", name: "SAID",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "SUS4", inv: 0, beats: 4},
+      {root: "B", q: "M7", inv: 0, beats: 2}, {root: "B", q: "MIN", inv: 0, beats: 2},
+      {root: "G", q: "MAJ", inv: 0, beats: 2}, {root: "A", q: "SUS4", inv: 0, beats: 2},
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "SUS4", inv: 0, beats: 4},
+      {root: "B", q: "M7", inv: 0, beats: 2}, {root: "B", q: "MIN", inv: 0, beats: 2},
+      {root: "G", q: "MAJ", inv: 0, beats: 2}, {root: "A", q: "SUS4", inv: 0, beats: 2},
+    ],
+  },
+  {
+    id: "p4", name: "PLAIN",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "SUS4", inv: 0, beats: 4},
+      {root: "B", q: "M7", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 2},
+      {root: "A", q: "SUS4", inv: 0, beats: 2},
+    ],
+  },
+  {
+    id: "p5", name: "ALL",
+    chords: [
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "D", q: "MAJ", inv: 2, beats: 1},
+      {root: "A", q: "SUS4", inv: 0, beats: 3}, {root: "B", q: "M7", inv: 0, beats: 4},
+      {root: "A", q: "0 5 7 10", inv: 3, beats: 2}, {root: "A", q: "SUS4", inv: 0, beats: 2},
+      {root: "D", q: "MAJ", inv: 0, beats: 4}, {root: "D", q: "MAJ", inv: 2, beats: 1},
+      {root: "A", q: "SUS4", inv: 0, beats: 3}, {root: "B", q: "M7", inv: 0, beats: 4},
+      {root: "A", q: "0 5 7 10", inv: 3, beats: 2}, {root: "A", q: "SUS4", inv: 0, beats: 2},
+    ],
+  },
 ]
 
-let tune = [
-  ["D6", 4], ["F#6", 2], ["A6", 2], ["B6", 4], ["A6", 4], ["F#6", 2], ["E6", 2], ["D6", 4], ["E6", 4], ["A5", 4],
-  ["D6", 4], ["F#6", 2], ["A6", 2], ["D7", 4], ["B6", 4], ["A6", 2], ["F#6", 2], ["E6", 4], ["D6", 8],
-]
-# the tune's rows, each note after the last, KEYS higher or lower
-def rows(tune, keys_up)
-  let out = []
-  let at = 0
-  for t in tune
-    push(out, [at, pitch(t[0]) + keys_up, t[1]])
-    at = at + t[1]
-  end
-  return out
-end
-def pattern_of(name, s)
-  return {name: name, len: 64, notes: s.notes, lanes: s.lanes}
-end
-
-let wren = {name: "WREN", mode: "MONO", role: "LEAD", sound: "Small bird", level: 72, pan: -28, sends: [18, 0, 44], follow: "OFF"}
-wren.patterns = [
-  pattern_of("SAID", birdsong(rows(tune, 0), "/! - , t6 \\ ^ 3 v t4! - /", 64)),
-  pattern_of("SAID AGAIN", birdsong(rows(tune, 0), "t8 / \\! ~ < - 3 ^! t6, >", 64)),
-  pattern_of("A LITTLE", birdsong([[8, "A6", 4], [40, "D7", 4], [46, "B6", 2]], "3 /! t6", 64)),
-]
-let thrush = {name: "THRUSH", mode: "MONO", role: "LEAD", sound: "Two-voice bird", level: 100, pan: 34, sends: [26, 0, 44], follow: "OFF"}
-thrush.patterns = [
-  pattern_of("ANSWER", birdsong([[12, "A5", 4], [28, "F#5", 4], [44, "B5", 4], [58, "A5", 6]], "^ v / 3", 64)),
-  pattern_of("UNDER", birdsong(rows(tune, -12), "- . ^ . v - . \\", 64)),
-]
-let night = {name: "FAR BIRD", mode: "MONO", role: "OTHER", sound: "Night bird", level: 48, pan: 60, sends: [0, 0, 70], follow: "OFF"}
-night.patterns = [{name: "SINGS", len: 64, notes: [[2, "D7", 20, 84], [36, "A6", 22, 78]]}]
-
-let cello = {name: "CELLO", mode: "MONO", role: "BASS", sound: "Bird on a cello", level: 84, sends: [0, 0, 24], follow: "OFF"}
-cello.patterns = [
-  {name: "D A B G", len: 64, notes: [[0, "D3", 15, 96], [16, "A2", 15, 92], [32, "B2", 15, 94], [48, "G2", 8, 92], [56, "A2", 8, 96]]},
-]
-let swarm = {name: "SWARM", mode: "POLY", role: "PAD", sound: "Insect swarm", level: 40, sends: [0, 0, 50], follow: "OFF"}
-swarm.patterns = [
-  {name: "HELD", len: 64, notes: [
-    [0, "D4", 32, 70], [0, "A4", 32, 62], [0, "F#4", 16, 60], [16, "E4", 16, 60], [32, "D4", 32, 70], [32, "B4", 16, 62],
-    [32, "F#4", 16, 60], [48, "G4", 8, 62], [48, "B4", 8, 58], [56, "A4", 8, 64], [56, "E4", 8, 58],
-  ]},
-]
-let harp = {name: "HARP", mode: "POLY", role: "KEYS", sound: "Harp, model", level: 58, pan: -8, sends: [0, 0, 36], follow: "OFF"}
-let plain = []
-for r in rows(tune, -12)
-  push(plain, [r[0], r[1], r[2], 88])
-end
-harp.patterns = [{name: "PLAINLY", len: 64, notes: plain}]
-
-# ---- scenes: wren, thrush, far bird, cello, swarm, harp
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
   {id: "s1", name: "DARK", color: "SKY", pats: [-1, -1, 0, -1, 0, -1], prog: "p1"},
   {id: "s2", name: "ONE", color: "GREEN", pats: [2, 0, 0, 0, 0, -1], prog: "p2"},
@@ -124,16 +125,358 @@ data.scenes = [
   {id: "s4", name: "PLAIN", color: "YELLOW", pats: [2, -1, 0, 0, 0, 0], prog: "p4"},
   {id: "s5", name: "ALL", color: "RED", pats: [1, 1, 0, 0, 0, 0], prog: "p5"},
 ]
+
+# ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, {scene: "s2", bars: 4}, {scene: "s3", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8}, {scene: "s2", bars: 4},
+  {scene: "s1", bars: 4}, # DARK
+  {scene: "s2", bars: 4}, # ONE
+  {scene: "s3", bars: 8}, # SAID
+  {scene: "s4", bars: 4}, # PLAIN
+  {scene: "s5", bars: 8}, # ALL
+  {scene: "s2", bars: 4}, # ONE
 ]
-data.tracks = [wren, thrush, night, cello, swarm, harp]
+
+# ---- 1 WREN
+let wren = {
+  name: "WREN", mode: "MONO", level: 72, pan: -28, sends: [18, 0, 44], follow: "OFF", role: "LEAD",
+  sound: "Small bird",
+}
+wren.patterns = [
+  {name: "SAID", "len": 64, notes: [
+    [0, "D6", 3.68], [4, "F#6", 1.84], [6, "A6", 1.84], [8, "B6", 0.8, 82, {r: 6}], [9, "B6", 0.8, 100, {r: 6}],
+    [10, "B6", 0.8, 82, {r: 6}], [11, "B6", 0.8, 100, {r: 6}], [12, "A6", 3.68],
+    [16, "F#6", 1.84], [18, "E6", 0.7], [19, "E6", 0.7, 92], [20, "D6", 3.68], [24, "E6", 0.8, 82, {r: 4}],
+    [25, "E6", 0.8, 100, {r: 4}], [26, "E6", 0.8, 82, {r: 4}], [27, "E6", 0.8, 100, {r: 4}], [28, "A5", 3.68],
+    [32, "D6", 3.68], [36, "F#6", 1.84], [38, "A6", 1.84], [40, "D7", 3.68], [44, "B6", 0.8, 82, {r: 6}],
+    [45, "B6", 0.8, 100, {r: 6}], [46, "B6", 0.8, 82, {r: 6}], [47, "B6", 0.8, 100, {r: 6}],
+    [48, "A6", 1.84], [50, "F#6", 1.84], [52, "E6", 0.7], [53, "E6", 0.7, 92], [54, "E6", 0.7, 84],
+    [56, "D6", 7.36],
+  ],
+   lanes: [
+     {
+       dst: "OP A TABLE Y",
+       vals: [
+         32, 32, 32, 32, 64, 64, 64, 64, 64, 64, 64, 64, 95, 95, 95, 95, 64, 64, 64, 64, 0, 0, 0, 0, 64, 64, 64,
+         64, 64, 64, 64, 64, 32, 32, 32, 32, 32, 32, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 95, 95, 64, 64, 64,
+         64, 64, 64, 0, 0, 0, 0, 0, 0, 0, 0,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A TABLE Z",
+       vals: [
+         116, 116, 116, 116, 5, 5, 16, 16, 30, 30, 30, 30, 48, 48, 48, 48, 48, 48, 5, 5, 48, 48, 48, 48, 80, 80,
+         80, 80, 5, 5, 5, 5, 48, 48, 48, 48, 116, 116, 5, 5, 16, 16, 16, 16, 30, 30, 30, 30, 48, 48, 48, 48, 5,
+         5, 5, 5, 48, 48, 48, 48, 48, 48, 48, 48,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {dst: "OP A SNAP", vals: list(64, 12), play: "LOOP", on: 1},
+   ]},
+  {name: "SAID AGAIN", "len": 64, notes: [
+    [0, "D6", 0.8, 82, {r: 8}], [1, "D6", 0.8, 100, {r: 8}], [2, "D6", 0.8, 82, {r: 8}],
+    [3, "D6", 0.8, 100, {r: 8}], [4, "F#6", 1.84], [6, "A6", 1.84], [8, "B6", 0.9, 92], [9, "C#7", 0.9, 92],
+    [10, "B6", 0.9, 92], [11, "C#7", 0.9, 92], [12, "A6", 0.8, 76], [13, "A6", 0.8, 87, {r: 2}],
+    [14, "A6", 0.8, 98, {r: 4}], [15, "A6", 0.8, 110, {r: 6}],
+    [16, "F#6", 1.84], [18, "E6", 0.7], [19, "E6", 0.7, 92], [20, "D6", 3.68], [24, "E6", 0.8, 82, {r: 6}],
+    [25, "E6", 0.8, 100, {r: 6}], [26, "E6", 0.8, 82, {r: 6}], [27, "E6", 0.8, 100, {r: 6}],
+    [28, "A5", 0.8, 110, {r: 6}], [29, "A5", 0.8, 98, {r: 4}], [30, "A5", 0.8, 87, {r: 2}], [31, "A5", 0.8, 76],
+    [32, "D6", 0.8, 82, {r: 8}], [33, "D6", 0.8, 100, {r: 8}], [34, "D6", 0.8, 82, {r: 8}],
+    [35, "D6", 0.8, 100, {r: 8}], [36, "F#6", 1.84], [38, "A6", 1.84], [40, "D7", 0.9, 92], [41, "E7", 0.9, 92],
+    [42, "D7", 0.9, 92], [43, "E7", 0.9, 92], [44, "B6", 0.8, 76], [45, "B6", 0.8, 87, {r: 2}],
+    [46, "B6", 0.8, 98, {r: 4}], [47, "B6", 0.8, 110, {r: 6}],
+    [48, "A6", 1.84], [50, "F#6", 0.7], [51, "F#6", 0.7, 92], [52, "E6", 3.68], [56, "D6", 0.8, 82, {r: 6}],
+    [57, "D6", 0.8, 100, {r: 6}], [58, "D6", 0.8, 82, {r: 6}], [59, "D6", 0.8, 100, {r: 6}],
+    [60, "D6", 0.8, 82, {r: 6}], [61, "D6", 0.8, 100, {r: 6}], [62, "D6", 0.8, 82, {r: 6}],
+    [63, "D6", 0.8, 100, {r: 6}],
+  ],
+   lanes: [
+     {
+       dst: "OP A TABLE Y",
+       vals: [
+         64, 64, 64, 64, 32, 32, 95, 95, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64,
+         64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 32, 32, 95, 95, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64,
+         64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A TABLE Z",
+       vals: [
+         30, 30, 30, 30, 48, 48, 116, 116, 5, 5, 5, 5, 30, 30, 30, 30, 5, 5, 5, 5, 116, 116, 116, 116, 10, 10,
+         10, 10, 30, 30, 30, 30, 30, 30, 30, 30, 48, 48, 116, 116, 5, 5, 5, 5, 30, 30, 30, 30, 5, 5, 5, 5, 116,
+         116, 116, 116, 10, 10, 10, 10, 10, 10, 10, 10,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {dst: "OP A SNAP", vals: list(64, 12), play: "LOOP", on: 1},
+   ]},
+  {name: "A LITTLE", "len": 64, notes: [
+    [8, "A6", 0.7], [9, "A6", 0.7, 92], [10, "A6", 0.7, 84],
+    [40, "D7", 3.68], [46, "B6", 0.8, 82, {r: 6}], [47, "B6", 0.8, 100, {r: 6}],
+  ],
+   lanes: [
+     {
+       dst: "OP A TABLE Y",
+       vals: [
+         -1, -1, -1, -1, -1, -1, -1, -1, 64, 64, 64, 64, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 32, 32, 32, 32, -1, -1, 64, 64, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A TABLE Z",
+       vals: [
+         -1, -1, -1, -1, -1, -1, -1, -1, 5, 5, 5, 5, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 116, 116, 116, 116, -1, -1, 30, 30, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A SNAP",
+       vals: [
+         -1, -1, -1, -1, -1, -1, -1, -1, 12, 12, 12, 12, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 12, 12, 12, 12, -1, -1, 12, 12, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- 2 THRUSH
+let thrush = {
+  name: "THRUSH", mode: "MONO", level: 100, pan: 34, sends: [26, 0, 44], follow: "OFF", role: "LEAD",
+  sound: "Two-voice bird",
+}
+thrush.patterns = [
+  {name: "ANSWER", "len": 64, notes: [
+    [12, "A5", 3.68],
+    [28, "F#5", 3.68],
+    [44, "B5", 3.68],
+    [58, "A5", 0.7], [59, "A5", 0.7, 92], [60, "A5", 0.7, 84],
+  ],
+   lanes: [
+     {
+       dst: "OP A TABLE Y",
+       vals: [
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 64, 64, 64, 64, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+         -1, -1, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 32, 32, 32, 32, -1, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, 64, 64, 64, 64, 64, 64,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A TABLE Z",
+       vals: [
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 48, 48, 48, 48, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+         -1, -1, 48, 48, 48, 48, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 48, 48, 48, 48, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, 5, 5, 5, 5, 5, 5,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A SNAP",
+       vals: [
+         -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 12, 12, 12, 12, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+         -1, -1, 12, 12, 12, 12, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 12, 12, 12, 12, -1, -1, -1, -1,
+         -1, -1, -1, -1, -1, -1, 12, 12, 12, 12, 12, 12,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+  {name: "UNDER", "len": 64, notes: [
+    [0, "D5", 3.68], [6, "A5", 1.84], [12, "A5", 3.68],
+    [16, "F#5", 1.84], [20, "D5", 3.68], [24, "E5", 3.68],
+    [32, "D5", 3.68], [38, "A5", 1.84], [40, "D6", 3.68],
+    [48, "A5", 1.84], [50, "F#5", 1.84], [56, "D5", 7.36],
+  ],
+   lanes: [
+     {
+       dst: "OP A TABLE Y",
+       vals: [
+         64, 64, 64, 64, -1, -1, 64, 64, -1, -1, -1, -1, 0, 0, 0, 0, 64, 64, -1, -1, 95, 95, 95, 95, 64, 64, 64,
+         64, -1, -1, -1, -1, 64, 64, 64, 64, -1, -1, 0, 0, 64, 64, 64, 64, -1, -1, -1, -1, 95, 95, 64, 64, -1,
+         -1, -1, -1, 64, 64, 64, 64, 64, 64, 64, 64,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A TABLE Z",
+       vals: [
+         5, 5, 5, 5, -1, -1, 48, 48, -1, -1, -1, -1, 48, 48, 48, 48, 5, 5, -1, -1, 48, 48, 48, 48, 5, 5, 5, 5,
+         -1, -1, -1, -1, 48, 48, 48, 48, -1, -1, 48, 48, 5, 5, 5, 5, -1, -1, -1, -1, 48, 48, 5, 5, -1, -1, -1,
+         -1, 48, 48, 48, 48, 48, 48, 48, 48,
+       ],
+       play: "LOOP", on: 1,
+     },
+     {
+       dst: "OP A SNAP",
+       vals: [
+         12, 12, 12, 12, -1, -1, 12, 12, -1, -1, -1, -1, 12, 12, 12, 12, 12, 12, -1, -1, 12, 12, 12, 12, 12, 12,
+         12, 12, -1, -1, -1, -1, 12, 12, 12, 12, -1, -1, 12, 12, 12, 12, 12, 12, -1, -1, -1, -1, 12, 12, 12, 12,
+         -1, -1, -1, -1, 12, 12, 12, 12, 12, 12, 12, 12,
+       ],
+       play: "LOOP", on: 1,
+     },
+   ]},
+]
+
+# ---- 3 FAR BIRD
+let far_bird = {
+  name: "FAR BIRD", mode: "MONO", level: 48, pan: 60, sends: [0, 0, 70], follow: "OFF", role: "OTHER",
+  sound: "Night bird",
+}
+far_bird.patterns = [
+  {name: "SINGS", "len": 64, notes: [
+    [2, "D7", 20, 84],
+    [36, "A6", 22, 78],
+  ]},
+]
+
+# ---- 4 CELLO
+let cello = {
+  name: "CELLO", mode: "MONO", level: 84, sends: [0, 0, 24], follow: "OFF", role: "BASS",
+  sound: "Bird on a cello",
+}
+cello.patterns = [
+  {name: "D A B G", "len": 64, notes: [
+    [0, "D3", 15, 96],
+    [16, "A2", 15, 92],
+    [32, "B2", 15, 94],
+    [48, "G2", 8, 92], [56, "A2", 8, 96],
+  ]},
+]
+
+# ---- 5 SWARM
+let swarm = {
+  name: "SWARM", mode: "POLY", level: 40, sends: [0, 0, 50], follow: "OFF", role: "PAD", sound: "Insect swarm",
+}
+swarm.patterns = [
+  {name: "HELD", "len": 64, notes: [
+    [0, "D4", 32, 70], [0, "A4", 32, 62], [0, "F#4", 16, 60],
+    [16, "E4", 16, 60],
+    [32, "D4", 32, 70], [32, "B4", 16, 62], [32, "F#4", 16, 60],
+    [48, "G4", 8, 62], [48, "B4", 8, 58], [56, "A4", 8, 64], [56, "E4", 8, 58],
+  ]},
+]
+
+# ---- 6 HARP
+let harp = {
+  name: "HARP", mode: "POLY", level: 58, pan: -8, sends: [0, 0, 36], follow: "OFF", role: "KEYS",
+  sound: "Harp, model",
+}
+harp.patterns = [
+  {name: "PLAINLY", "len": 64, notes: [
+    [0, "D5", 4, 88], [4, "F#5", 2, 88], [6, "A5", 2, 88], [8, "B5", 4, 88], [12, "A5", 4, 88],
+    [16, "F#5", 2, 88], [18, "E5", 2, 88], [20, "D5", 4, 88], [24, "E5", 4, 88], [28, "A4", 4, 88],
+    [32, "D5", 4, 88], [36, "F#5", 2, 88], [38, "A5", 2, 88], [40, "D6", 4, 88], [44, "B5", 4, 88],
+    [48, "A5", 2, 88], [50, "F#5", 2, 88], [52, "E5", 4, 88], [56, "D5", 8, 88],
+  ]},
+]
+
+# ---- the sounds
+# WREN
+wren.patch = {
+  name: "Small bird", "filter": 0, gain: 3.13, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 3, pos: 84, detune: 40, cons: 0, breath: 10, env: {d: 200, s: 100, r: 60},
+      table: "", posY: 64, posZ: 40, morph: {stages: []}, damp: 14, snap: 12, dens: 60,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A SUB", amt: 60},
+  ],
+}
+
+# THRUSH
+thrush.patch = {
+  name: "Two-voice bird", "filter": 0, gain: 0.38, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 3, pos: 100, detune: 40, cons: 0, breath: 10, env: {a: 8, d: 200, s: 100, r: 120},
+      table: "", posY: 32, posZ: 6, morph: {stages: []}, damp: 45, snap: 40, sub: 72, dens: 30,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A SUB", amt: 60},
+  ],
+}
+
+# FAR BIRD
+far_bird.patch = {
+  name: "Night bird", "filter": 0, gain: 4.59, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 3, pos: 80, detune: 40, cons: 85.71428571428571, breath: 10,
+      env: {d: 200, s: 100, r: 120}, table: "", posY: 40, posZ: 58, morph: {stages: []}, damp: 20, snap: 18,
+      sub: 30, dens: 56,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A DENSITY", amt: 60},
+  ],
+}
+
+# CELLO
+cello.patch = {
+  name: "Bird on a cello", "filter": 0, gain: -10.08, slop: 0, n9Mat: [[0, 1, 4, 100], [1, 0, 1, 14]],
+  ops: [
+    {
+      "type": "WILD", wave: 3, pos: 96, level: 34, detune: 40, cons: 57.142857142857146, breath: 10,
+      env: {a: 20, d: 200, s: 100, r: 200}, table: "", posY: 60, posZ: 34, morph: {stages: []}, snap: 60,
+      dens: 40,
+    },
+    {
+      "type": "WILD", wave: 12, pos: 70, detune: 40, cons: 62, breath: 10, env: {a: 0, d: 200, s: 100, r: 1500},
+      table: "", posY: 6, posZ: 64, morph: {stages: []}, damp: 34, snap: 0, dens: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A DENSITY", amt: 60},
+  ],
+}
+
+# SWARM
+swarm.patch = {
+  name: "Insect swarm", "filter": 0, gain: 8.67, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 8, pos: 70, detune: 34, cons: 0, breath: 10, env: {a: 300, s: 100, r: 900},
+      table: "", posY: 74, posZ: 60, morph: {stages: []}, damp: 10, snap: 20, dens: 100,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A SNAP", amt: 60},
+  ],
+}
+
+# HARP
+harp.patch = {
+  name: "Harp, model", "filter": 0, gain: 13.81, slop: 0, player: 50, handling: 20,
+  ops: [
+    {"type": "GUITAR", wave: 6, pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+}
+
+data.tracks = [wren, thrush, far_bird, cello, swarm, harp]
 song.put value=data
-# each track's sound, from the library by name
-for t in data.tracks as i
-  if t.mode == "DRUMS"
-    preset.load for="kit" name=t.sound track=i
-  else
-    preset.load for="patch" name=t.sound track=i
-  end
-end

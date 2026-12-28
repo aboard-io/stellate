@@ -32,7 +32,7 @@ let genre = {
   lead: {
     sound: {"Tenor sax, model": 3, "Alto sax, model": 3, "Trumpet, model": 3},
     player: "TENOR SAX", in_thirds: false, level: 0, pan: 12, echo: 15, reverb: 45,
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "two then walk"},
   melody: {style: "bebop"},

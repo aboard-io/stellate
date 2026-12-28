@@ -17,7 +17,7 @@
 //
 // An item: id, label; group (the shelf it is on); sub (under its name in the list: short); line (one sentence, in hand);
 // words (more to search by); first (a number: it is also in the shelf of good starting points, in this order);
-// art (an icon of the library, "fx:ECHO", when the source draws nothing); facts [[name, value]]; near [ids like it].
+// art (an icon of the library, "fx:DELAYLAB", when the source draws nothing); facts [[name, value]]; near [ids like it].
 //
 // A source knows more than data can say. S88Kit.picker.source(name, {items, picture, big, facts, near, hear, stop, firstName})
 //   items()          the items, or a promise of them

@@ -1,5 +1,5 @@
 # @title Space, stereo and depth
-# @icon fx:HALL
+# @icon fx:VERBLAB
 # @order 4
 # @about Left and right, near and far, and what is left on one speaker
 use "room"

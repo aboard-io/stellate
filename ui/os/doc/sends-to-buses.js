@@ -8,9 +8,8 @@
 'use strict';
 const LETTERS = 'ABCDEFGHIJKLMNOP', COLOURS = ['TEAL', 'SKY', 'PURPLE', 'PINK', 'RED', 'ORANGE', 'YELLOW', 'GREEN'];
 /** each effect as a bus is named by it @type {Record<string, string>} */
-const NAMES = { HALL: 'Hall', PLATE: 'Plate', ROOM: 'Room', GATED: 'Gated', SHIMMER: 'Shimmer', REVERSE: 'Reverse', ECHO: 'Echo', 'PING-PONG': 'Ping-pong', 'TAPE ECHO': 'Tape echo', ENSEMBLE: 'Ensemble',
-  FLANGER: 'Flanger', PHASER: 'Phaser', CRUSHER: 'Crusher', DRIVE: 'Drive', SPRING: 'Spring', HARMONIZER: 'Harmonizer', ROTARY: 'Rotary', SPACE: 'Space', RESONATOR: 'Resonator' };
-const ECHOES = ['ECHO', 'PING-PONG', 'TAPE ECHO'], WET = 1.4; // (a send came back at 1.4 of its return)
+const NAMES = { VERBLAB:'Verblab', DELAYLAB:'Delaylab', MODLAB:'Modlab', FUZZLAB:'Fuzzlab', LIMITLAB:'Limitlab', FILTERLAB:'Filterlab', FREQLAB:'Freqlab', HARMONIZER:'Harmonizer', RESONATOR:'Resonator' };
+const WET = 1.4; // (a send came back at 1.4 of its return)
 const isObj = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (/** @type {any} */ x, /** @type {number} */ d) => typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'boolean' ? +x : d; // (as Json.h)
 const clamp = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => x < a ? a : x > b ? b : x;
@@ -19,30 +18,15 @@ const dB = (/** @type {number} */ x) => 20 * Math.log10(x);
 
 /** a send's effect as an effect of a bus @param {any} f @param {string} type */
 function effect(f, type) {
-  const p = [0, 1, 2, 3].map(k => clamp(num(Array.isArray(f.p) ? f.p[k] : null, 50), 0, 100)), boost = clamp(num(f.boost, 0), 0, 24), synced = !!num(f.sync, 0), div = Math.trunc(num(f.div, 0));
-  /** @type {any} */ const x = { type, p, mix: 100 };
-  let gain = boost;
-  if (ECHOES.includes(type)) { if (synced) p[0] = div; else x.sync = 0; } // (TIME is a division of the beat, or free)
-  else if (synced) { x.sync = 1; x.div = div; }
-  if (type === 'DRIVE') { // (the desk's drive is the same curve on other scales)
-    const d = 1 + p[0] / 10; gain += dB(WET * WET * (1 - 0.3 * p[2] / 100) * Math.sqrt(d) / 2.56);
-    p[0] = p[0] * 10 / 24; p[1] = (700 + 150 * p[1]) / 160; p[2] = 0;
-  } else if (type === 'CRUSHER') {
-    gain += dB(WET);
-    p[0] = 100 - 100 * (1 + Math.floor((100 - p[0]) / 10 + 0.5)) / 14; p[1] *= Math.sqrt(24 / 31); p[2] = Math.min(100, p[2] * 10 / 6); p[3] = (200 + 160 * p[3]) / 170;
-  } else if (type === 'ENSEMBLE') gain += dB(WET / 0.45);
-  else if (type === 'FLANGER' || type === 'PHASER') gain += dB(WET / 0.7);
-  else if (['SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR'].includes(type)) gain += dB(WET);
-  x.p = p.map(v => round(clamp(v, 0, 100))); // (an old division may be past the end of a list: Insert.cpp holds it in)
-  if (round(gain)) x.gain = round(gain);
-  return x;
+  const { name, ret, feed, ...slot } = f;
+  return {mix:100,...slot,type};
 }
 
 /** @param {any} s @returns {any} */
 function toBuses(s) {
   if (Array.isArray(s.buses)) return s; // (it has them already)
   const groups = (Array.isArray(s.groups) ? s.groups : []).filter(isObj).slice(0, 4), slots = (Array.isArray(s.fx) ? s.fx : []).slice(0, 8), G = groups.length;
-  const type = (/** @type {number} */ k) => { const t = isObj(slots[k]) ? slots[k].type : null, n = t === 'DIMENSION' ? 'SPACE' : t; return NAMES[n] ? n : ''; };
+  const type = (/** @type {number} */ k) => { const t = isObj(slots[k]) ? slots[k].type : null; return t && t !== 'OFF' ? t : ''; };
   /** @type {number[]} */ const on = [], off = /** @type {number[]} */ ([]);
   for (let k = 0; k < 8; ++k) (type(k) ? on : off).push(k);
   /** the bus each send is now @type {number[]} */ const to = [];
@@ -63,7 +47,7 @@ function toBuses(s) {
   // each send's effect on a bus of its own; a slot that fed the next of the chain sends to it, before its fader
   const order = (() => { const o = Array.isArray(s.fxOrder) ? s.fxOrder.filter((/** @type {any} */ k, /** @type {number} */ i, /** @type {any[]} */ all) => Number.isInteger(k) && k >= 0 && k < 8 && all.indexOf(k) === i) : []; for (let k = 0; k < 8; ++k) if (!o.includes(k)) o.push(k); return o; })();
   const said = /** @type {Record<string, number>} */ ({}), made = on.map((k, i) => {
-    const f = slots[k], name = NAMES[type(k)]; said[name] = (said[name] || 0) + 1;
+    const f = slots[k], name = f.name || NAMES[type(k)] || type(k); said[name] = (said[name] || 0) + 1;
     /** @type {any} */ const bus = { name: said[name] > 1 ? name + ' ' + said[name] : name, color: COLOURS[(G + i) % 8], level: clamp(num(f.ret, 0), 0, 100), inserts: [effect(f, type(k))] };
     const next = order.slice(order.indexOf(k) + 1).find((/** @type {number} */ q) => on.includes(q)), feed = clamp(num(f.feed, 0), 0, 100);
     if (next != null && feed > 0) {
@@ -127,7 +111,7 @@ function follow(s, next, map) {
 }
 
 /** what a bus is for: 'space', 'echo', or what else its first effect is ('' with none) @param {any} b @returns {string} */
-const kindOf = b => { const x = ((b && b.inserts) || []).find((/** @type {any} */ q) => q && q.on !== 0 && q.type && q.type !== 'OFF'); return !x ? '' : /HALL|PLATE|ROOM|SPRING|SHIMMER|GATED|SPACE|CHAMBER|CHURCH|CAVE|REVERB/.test(x.type) ? 'space' : /ECHO|PING|DELAY/.test(x.type) ? 'echo' : 'colour'; };
+const kindOf = b => { const x = ((b && b.inserts) || []).find((/** @type {any} */ q) => q && q.on !== 0 && q.type && q.type !== 'OFF'); return !x ? '' : x.type === 'VERBLAB' ? 'space' : x.type === 'DELAYLAB' ? 'echo' : 'colour'; };
 /** the buses that things are sent to and nothing plays into, by number @param {any} s @returns {number[]} */
 const returns = s => (s.buses || []).map((/** @type {any} */ _, /** @type {number} */ k) => k).filter((/** @type {number} */ k) => ![...(s.tracks || []), ...s.buses].some((/** @type {any} */ x) => x && x.out === k + 1));
 /** for each bus of FROM the one of TO that does the same work, or -1: the same effect first, then the same kind

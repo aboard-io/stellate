@@ -1289,93 +1289,31 @@ window.S88App.splFiles = {
     "velocity"
   ],
   "effects": [
-    "amp-tremolo",
-    "autopan",
     "band-shuffle",
     "camshaft",
     "chaos-vocoder",
     "chopper",
-    "compressor",
-    "crusher",
-    "de-esser",
     "delaylab",
-    "diffuser",
-    "diode-wdf",
-    "doubler",
-    "drive",
-    "duck",
-    "echo",
     "eight-strings",
-    "ensemble",
-    "exciter",
-    "filter",
     "filterlab",
-    "flanger",
-    "float-delay",
-    "folder",
-    "folder-2x",
-    "formant",
     "freqlab",
-    "furnace",
-    "fuzz-2x",
     "fuzzlab",
-    "half-squash",
-    "key-swell",
     "limitlab",
-    "line-enhancer",
-    "lo-fi",
-    "look-comp",
-    "lowpass",
-    "machine-echo",
-    "magnetic-tape",
-    "mid-side",
     "modlab",
-    "mortar",
     "noise-gate",
-    "one-cell",
-    "ota-filter",
-    "patch-auto-wah",
     "patch-bank-vocoder",
-    "patch-bass-split",
-    "patch-cab-sim",
-    "patch-dirt-box",
     "patch-escalator",
-    "patch-fdn-4",
-    "patch-isolator",
-    "patch-orbit",
-    "patch-ring-mod",
-    "patch-spectral-blur",
-    "patch-spectral-freeze",
     "patch-spectral-morph",
-    "patch-steep-band",
-    "patch-tape-delay",
-    "patch-tremolo",
     "patch-whisper-robot",
-    "ping-pong",
     "pitch-fix",
-    "pitch-ring",
     "plucked-string",
-    "pump",
-    "ring-mod",
     "sawmill",
-    "smoother",
     "sponsor-duck",
     "stiff-string",
     "string",
-    "surgical-eq",
-    "tape",
-    "thick-bass",
     "three-combs",
     "trance-gate",
-    "transient",
-    "tremolo",
-    "verblab",
-    "vhs",
-    "vinyl",
-    "wah",
-    "wider",
-    "zdf-filter",
-    "zdf-ladder"
+    "verblab"
   ],
   "transitions": [
     "auto",
@@ -3199,84 +3137,23 @@ window.S88App.splModules = [
 ];
 window.S88App.splPaths = {
   "effects/delaylab": "effects/delay/delaylab",
-  "effects/doubler": "effects/delay/doubler",
-  "effects/echo": "effects/delay/echo",
-  "effects/float-delay": "effects/delay/float-delay",
-  "effects/machine-echo": "effects/delay/machine-echo",
-  "effects/patch-tape-delay": "effects/delay/patch-tape-delay",
-  "effects/ping-pong": "effects/delay/ping-pong",
-  "effects/tape": "effects/delay/tape",
-  "effects/crusher": "effects/drive/crusher",
-  "effects/drive": "effects/drive/drive",
-  "effects/exciter": "effects/drive/exciter",
-  "effects/folder-2x": "effects/drive/folder-2x",
-  "effects/folder": "effects/drive/folder",
-  "effects/furnace": "effects/drive/furnace",
-  "effects/fuzz-2x": "effects/drive/fuzz-2x",
   "effects/fuzzlab": "effects/drive/fuzzlab",
-  "effects/half-squash": "effects/drive/half-squash",
-  "effects/lo-fi": "effects/drive/lo-fi",
-  "effects/magnetic-tape": "effects/drive/magnetic-tape",
-  "effects/one-cell": "effects/drive/one-cell",
-  "effects/patch-bass-split": "effects/drive/patch-bass-split",
-  "effects/patch-cab-sim": "effects/drive/patch-cab-sim",
-  "effects/patch-dirt-box": "effects/drive/patch-dirt-box",
-  "effects/thick-bass": "effects/drive/thick-bass",
-  "effects/compressor": "effects/dynamics/compressor",
-  "effects/de-esser": "effects/dynamics/de-esser",
-  "effects/duck": "effects/dynamics/duck",
-  "effects/key-swell": "effects/dynamics/key-swell",
   "effects/limitlab": "effects/dynamics/limitlab",
-  "effects/look-comp": "effects/dynamics/look-comp",
-  "effects/mortar": "effects/dynamics/mortar",
   "effects/noise-gate": "effects/dynamics/noise-gate",
-  "effects/pump": "effects/dynamics/pump",
-  "effects/smoother": "effects/dynamics/smoother",
   "effects/sponsor-duck": "effects/dynamics/sponsor-duck",
-  "effects/transient": "effects/dynamics/transient",
-  "effects/diode-wdf": "effects/filter/diode-wdf",
-  "effects/filter": "effects/filter/filter",
   "effects/filterlab": "effects/filter/filterlab",
-  "effects/formant": "effects/filter/formant",
   "effects/freqlab": "effects/filter/freqlab",
-  "effects/line-enhancer": "effects/filter/line-enhancer",
-  "effects/lowpass": "effects/filter/lowpass",
-  "effects/ota-filter": "effects/filter/ota-filter",
-  "effects/patch-auto-wah": "effects/filter/patch-auto-wah",
-  "effects/patch-isolator": "effects/filter/patch-isolator",
-  "effects/patch-steep-band": "effects/filter/patch-steep-band",
-  "effects/surgical-eq": "effects/filter/surgical-eq",
-  "effects/wah": "effects/filter/wah",
-  "effects/zdf-filter": "effects/filter/zdf-filter",
-  "effects/zdf-ladder": "effects/filter/zdf-ladder",
-  "effects/amp-tremolo": "effects/modulation/amp-tremolo",
-  "effects/autopan": "effects/modulation/autopan",
   "effects/camshaft": "effects/modulation/camshaft",
   "effects/chopper": "effects/modulation/chopper",
-  "effects/ensemble": "effects/modulation/ensemble",
-  "effects/flanger": "effects/modulation/flanger",
   "effects/modlab": "effects/modulation/modlab",
-  "effects/patch-orbit": "effects/modulation/patch-orbit",
-  "effects/patch-ring-mod": "effects/modulation/patch-ring-mod",
-  "effects/patch-tremolo": "effects/modulation/patch-tremolo",
-  "effects/pitch-ring": "effects/modulation/pitch-ring",
-  "effects/ring-mod": "effects/modulation/ring-mod",
   "effects/sawmill": "effects/modulation/sawmill",
   "effects/trance-gate": "effects/modulation/trance-gate",
-  "effects/tremolo": "effects/modulation/tremolo",
-  "effects/vhs": "effects/modulation/vhs",
   "effects/pitch-fix": "effects/pitch/pitch-fix",
-  "effects/diffuser": "effects/space/diffuser",
-  "effects/mid-side": "effects/space/mid-side",
-  "effects/patch-fdn-4": "effects/space/patch-fdn-4",
   "effects/verblab": "effects/space/verblab",
-  "effects/wider": "effects/space/wider",
   "effects/band-shuffle": "effects/spectral/band-shuffle",
   "effects/chaos-vocoder": "effects/spectral/chaos-vocoder",
   "effects/patch-bank-vocoder": "effects/spectral/patch-bank-vocoder",
   "effects/patch-escalator": "effects/spectral/patch-escalator",
-  "effects/patch-spectral-blur": "effects/spectral/patch-spectral-blur",
-  "effects/patch-spectral-freeze": "effects/spectral/patch-spectral-freeze",
   "effects/patch-spectral-morph": "effects/spectral/patch-spectral-morph",
   "effects/patch-whisper-robot": "effects/spectral/patch-whisper-robot",
   "effects/eight-strings": "effects/string/eight-strings",
@@ -3827,180 +3704,20 @@ window.S88App.splMetadata = {
   "effects/delaylab": {
     "title": "Delaylab",
     "insert": "DELAYLAB",
-    "icon": "fx:ECHO",
+    "icon": "fx:DELAYLAB",
     "about": "Place answers on the beat and choose which one repeats."
-  },
-  "effects/doubler": {
-    "title": "Doubler",
-    "insert": "DOUBLER",
-    "icon": "fx:DOUBLER",
-    "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right."
-  },
-  "effects/echo": {
-    "title": "Echo",
-    "icon": "mg:ECHO",
-    "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
-  },
-  "effects/float-delay": {
-    "title": "Float Delay",
-    "factory": "15",
-    "icon": "fx:TAPE ECHO",
-    "about": "Set Speed to -1x and hold a chord. Each repeat comes back in reverse, a little darker and further out of tune."
-  },
-  "effects/machine-echo": {
-    "title": "Machine Echo",
-    "insert": "ECHO",
-    "icon": "fx:ECHO",
-    "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop."
-  },
-  "effects/patch-tape-delay": {
-    "title": "Tape Delay patch",
-    "icon": "link",
-    "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass."
-  },
-  "effects/ping-pong": {
-    "title": "Ping-Pong",
-    "insert": "PING-PONG",
-    "icon": "fx:PING-PONG",
-    "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle."
-  },
-  "effects/tape": {
-    "title": "Tape",
-    "insert": "TAPE",
-    "icon": "fx:TAPE",
-    "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast."
-  },
-  "effects/crusher": {
-    "title": "Crusher",
-    "insert": "CRUSHER",
-    "icon": "fx:CRUSHER",
-    "about": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time."
-  },
-  "effects/drive": {
-    "title": "Drive",
-    "insert": "DRIVE",
-    "icon": "fx:DRIVE",
-    "about": "Raise Drive and watch the peaks flatten. Turn Bite up to clip one side sooner, then soften the edge with Tone."
-  },
-  "effects/exciter": {
-    "title": "Exciter",
-    "insert": "EXCITER",
-    "icon": "fx:EXCITER",
-    "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens."
-  },
-  "effects/folder-2x": {
-    "title": "Folder 2X",
-    "factory": "7",
-    "icon": "fx:DRIVE",
-    "about": "Raise Fold slowly. The peaks turn back on themselves. Lower Tone to take the edge off."
-  },
-  "effects/folder": {
-    "title": "Wavefolder",
-    "icon": "fx:DRIVE",
-    "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back."
-  },
-  "effects/furnace": {
-    "title": "Furnace",
-    "insert": "FURNACE",
-    "icon": "fx:FURNACE",
-    "about": "Heat a sound through up to three curves, then feed it back into itself."
-  },
-  "effects/fuzz-2x": {
-    "title": "Fuzz 2X",
-    "factory": "6",
-    "icon": "fx:FUZZ",
-    "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven."
   },
   "effects/fuzzlab": {
     "title": "Fuzzlab",
     "insert": "FUZZLAB",
-    "icon": "fx:DRIVE",
+    "icon": "fx:FUZZLAB",
     "about": "Mix bends and grit across the bands of a sound."
-  },
-  "effects/half-squash": {
-    "title": "Half Squash",
-    "factory": "19",
-    "icon": "fx:COMPRESSOR",
-    "about": "Lower Threshold on a bass. Only the top half of the wave folds down, which adds an octave's worth of bite."
-  },
-  "effects/lo-fi": {
-    "title": "Lo-Fi",
-    "insert": "LO-FI",
-    "icon": "fx:LO-FI",
-    "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle."
-  },
-  "effects/magnetic-tape": {
-    "title": "Magnetic Tape",
-    "factory": "20",
-    "icon": "fx:TAPE",
-    "about": "Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine."
-  },
-  "effects/one-cell": {
-    "title": "One Cell",
-    "factory": "22",
-    "icon": "fx:EXCITER",
-    "about": "Raise Stab on a held chord, then on drums. The cell starts to hang on to loud notes. Add Ring to give it a pitch."
-  },
-  "effects/patch-bass-split": {
-    "title": "Bass Split patch",
-    "icon": "link",
-    "about": "Raise Drive. Move Split to hear how much of the bass stays clean."
-  },
-  "effects/patch-cab-sim": {
-    "title": "Cab Sim patch",
-    "icon": "link",
-    "about": "Turn Drive up and Level down. Listen to the speaker cabinet soften the top of the distorted sound."
-  },
-  "effects/patch-dirt-box": {
-    "title": "Dirt Box patch",
-    "icon": "link",
-    "about": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften."
-  },
-  "effects/thick-bass": {
-    "title": "Thick Bass",
-    "factory": "21",
-    "icon": "fx:FUZZ",
-    "about": "Play a low note and raise Growl. Small speakers start to hear it. Then try each Type with Drive up."
-  },
-  "effects/compressor": {
-    "title": "Compressor",
-    "insert": "COMPRESSOR",
-    "icon": "fx:COMPRESSOR",
-    "about": "Start gently. Raise Ratio, then lengthen Attack to let the start of the hit through."
-  },
-  "effects/de-esser": {
-    "title": "De-esser",
-    "insert": "DE-ESSER",
-    "icon": "fx:DE-ESSER",
-    "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold."
-  },
-  "effects/duck": {
-    "title": "Duck",
-    "icon": "mixSidechain",
-    "about": "Hear the dip as B hits. Raise Release."
-  },
-  "effects/key-swell": {
-    "title": "Key swell",
-    "icon": "fx:TRANSIENT",
-    "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike."
   },
   "effects/limitlab": {
     "title": "Limitlab",
     "insert": "LIMITLAB",
-    "icon": "fx:LIMITER",
+    "icon": "fx:LIMITLAB",
     "about": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path."
-  },
-  "effects/look-comp": {
-    "title": "Look Comp",
-    "factory": "14",
-    "icon": "fx:COMPRESSOR",
-    "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften."
-  },
-  "effects/mortar": {
-    "title": "Mortar",
-    "insert": "MORTAR",
-    "icon": "fx:MORTAR",
-    "about": "Make a kit one thing: drive it, shape its hits, and put a low note under the kick."
   },
   "effects/noise-gate": {
     "title": "Noise Gate",
@@ -4008,127 +3725,23 @@ window.S88App.splMetadata = {
     "icon": "fx:NOISE GATE",
     "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
   },
-  "effects/pump": {
-    "title": "Pump",
-    "factory": "24",
-    "icon": "fx:PUMP",
-    "about": "Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still."
-  },
-  "effects/smoother": {
-    "title": "Smoother",
-    "factory": "12",
-    "icon": "fx:FILTER",
-    "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft."
-  },
   "effects/sponsor-duck": {
     "title": "Sponsor Duck",
     "insert": "SPONSOR DUCK",
     "icon": "fx:SPONSOR DUCK",
     "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return."
   },
-  "effects/transient": {
-    "title": "Transient",
-    "insert": "TRANSIENT",
-    "icon": "fx:TRANSIENT",
-    "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape."
-  },
-  "effects/diode-wdf": {
-    "title": "Diode WDF",
-    "factory": "9",
-    "icon": "fx:DRIVE",
-    "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix."
-  },
-  "effects/filter": {
-    "title": "Sweeping filter",
-    "insert": "FILTER",
-    "icon": "fx:FILTER",
-    "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge."
-  },
   "effects/filterlab": {
     "title": "Filterlab",
     "insert": "FILTERLAB",
-    "icon": "fx:FILTER",
+    "icon": "fx:FILTERLAB",
     "about": "Sweep two filters together or split a sound between them."
-  },
-  "effects/formant": {
-    "title": "Formant",
-    "insert": "FORMANT",
-    "icon": "fx:FORMANT",
-    "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together."
   },
   "effects/freqlab": {
     "title": "Freqlab",
     "insert": "FREQLAB",
-    "icon": "fx:FILTER",
+    "icon": "fx:FREQLAB",
     "about": "Add a point to cut a ring or lift a note. Let a second track move the curve."
-  },
-  "effects/line-enhancer": {
-    "title": "Line enhancer",
-    "factory": "13",
-    "icon": "fx:FILTER",
-    "about": "Turn Mode from tones to noise. What can the filter predict?"
-  },
-  "effects/lowpass": {
-    "title": "Low pass",
-    "icon": "fx:FILTER",
-    "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle."
-  },
-  "effects/ota-filter": {
-    "title": "OTA filter",
-    "factory": "5",
-    "icon": "fx:FILTER",
-    "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom."
-  },
-  "effects/patch-auto-wah": {
-    "title": "Auto-Wah patch",
-    "icon": "link",
-    "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider."
-  },
-  "effects/patch-isolator": {
-    "title": "Isolator patch",
-    "icon": "link",
-    "about": "Turn Mid down. Move Split and listen for which frequencies disappear between the bass and treble."
-  },
-  "effects/patch-steep-band": {
-    "title": "Steep Band patch",
-    "icon": "link",
-    "about": "Raise Low to cut the bass. Lower High until only a narrow band remains."
-  },
-  "effects/surgical-eq": {
-    "title": "Surgical EQ",
-    "insert": "SURGICAL EQ",
-    "icon": "fx:FILTER",
-    "about": "Drag a point to lift or cut. Hold it to hear the band alone."
-  },
-  "effects/wah": {
-    "title": "Wah",
-    "insert": "WAH",
-    "icon": "fx:WAH",
-    "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit."
-  },
-  "effects/zdf-filter": {
-    "title": "ZDF filter",
-    "factory": "3",
-    "icon": "fx:FILTER",
-    "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own."
-  },
-  "effects/zdf-ladder": {
-    "title": "ZDF ladder",
-    "factory": "8",
-    "icon": "fx:FILTER",
-    "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften."
-  },
-  "effects/amp-tremolo": {
-    "title": "Amp Tremolo",
-    "insert": "TREMOLO",
-    "icon": "fx:TREMOLO",
-    "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch."
-  },
-  "effects/autopan": {
-    "title": "Autopan",
-    "insert": "AUTOPAN",
-    "icon": "fx:AUTOPAN",
-    "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides."
   },
   "effects/camshaft": {
     "title": "Camshaft",
@@ -4142,50 +3755,11 @@ window.S88App.splMetadata = {
     "icon": "fx:CHOPPER",
     "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
   },
-  "effects/ensemble": {
-    "title": "Ensemble",
-    "insert": "ENSEMBLE",
-    "icon": "fx:ENSEMBLE",
-    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
-  },
-  "effects/flanger": {
-    "title": "Flanger",
-    "insert": "FLANGER",
-    "icon": "fx:FLANGER",
-    "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep."
-  },
   "effects/modlab": {
     "title": "Modlab",
     "insert": "MODLAB",
-    "icon": "fx:ENSEMBLE",
+    "icon": "fx:MODLAB",
     "about": "Move copies, notches and spinning voices on one path."
-  },
-  "effects/patch-orbit": {
-    "title": "Orbit patch",
-    "icon": "link",
-    "about": "Use headphones. Turn Mix up and listen for the sound circling in time with the song."
-  },
-  "effects/patch-ring-mod": {
-    "title": "Ring Mod patch",
-    "icon": "link",
-    "about": "Move Pitch slowly. Listen for the two new tones spreading away from the original pitch."
-  },
-  "effects/patch-tremolo": {
-    "title": "Tremolo patch",
-    "icon": "link",
-    "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed."
-  },
-  "effects/pitch-ring": {
-    "title": "Pitch Ring",
-    "factory": "17",
-    "icon": "fx:RING MOD",
-    "about": "Play one note at a time. The sine follows your pitch, so the clang stays in tune up and down the keyboard."
-  },
-  "effects/ring-mod": {
-    "title": "Ring Mod",
-    "insert": "RING MOD",
-    "icon": "fx:RING MOD",
-    "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs."
   },
   "effects/sawmill": {
     "title": "Sawmill",
@@ -4199,51 +3773,17 @@ window.S88App.splMetadata = {
     "icon": "fx:TRANCE GATE",
     "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step."
   },
-  "effects/tremolo": {
-    "title": "Tremolo",
-    "icon": "pMod",
-    "about": "Set Depth to full. Double the pulse and count the swells between beat lines."
-  },
-  "effects/vhs": {
-    "title": "VHS",
-    "insert": "VHS",
-    "icon": "fx:VHS",
-    "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
-  },
   "effects/pitch-fix": {
     "title": "Pitch fix",
     "insert": "PITCH FIX",
     "icon": "fx:AUTO-TALENT",
     "about": "Sing one long note. Bring Speed down until the slide into each note becomes a step, then ease it back."
   },
-  "effects/diffuser": {
-    "title": "Diffuser",
-    "factory": "10",
-    "icon": "fx:HALL",
-    "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
-  },
-  "effects/mid-side": {
-    "title": "Mid Side",
-    "factory": "18",
-    "icon": "fx:WIDER",
-    "about": "Raise Side low cut to 150 Hz. The bass moves to the centre and the rest keeps its width."
-  },
-  "effects/patch-fdn-4": {
-    "title": "Fdn 4 patch",
-    "icon": "link",
-    "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room."
-  },
   "effects/verblab": {
     "title": "Verblab",
     "insert": "VERBLAB",
-    "icon": "fx:HALL",
+    "icon": "fx:VERBLAB",
     "about": "Set the first walls and let the high notes fade first."
-  },
-  "effects/wider": {
-    "title": "Wider",
-    "insert": "WIDER",
-    "icon": "fx:WIDER",
-    "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet."
   },
   "effects/band-shuffle": {
     "title": "Band shuffle",
@@ -4267,16 +3807,6 @@ window.S88App.splMetadata = {
     "icon": "link",
     "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards."
   },
-  "effects/patch-spectral-blur": {
-    "title": "Spectral Blur patch",
-    "icon": "link",
-    "about": "Raise Blur while playing short sounds. Listen to their edges melt into one another."
-  },
-  "effects/patch-spectral-freeze": {
-    "title": "Spectral Freeze patch",
-    "icon": "link",
-    "about": "Move Hold above halfway during a sound, then stop playing. Listen to the captured spectrum."
-  },
   "effects/patch-spectral-morph": {
     "title": "Spectral Morph patch",
     "icon": "link",
@@ -4289,19 +3819,19 @@ window.S88App.splMetadata = {
   },
   "effects/eight-strings": {
     "title": "Eight Strings",
-    "factory": "23",
+    "factory": "6",
     "icon": "fx:RESONATOR",
     "about": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive."
   },
   "effects/plucked-string": {
     "title": "Plucked string",
-    "factory": "4",
+    "factory": "3",
     "icon": "oPLUCK",
     "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note."
   },
   "effects/stiff-string": {
     "title": "Stiff string",
-    "factory": "11",
+    "factory": "4",
     "icon": "oPLUCK",
     "about": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines."
   },
@@ -4312,15 +3842,9 @@ window.S88App.splMetadata = {
   },
   "effects/three-combs": {
     "title": "Three Combs",
-    "factory": "16",
+    "factory": "5",
     "icon": "fx:RESONATOR",
     "about": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit."
-  },
-  "effects/vinyl": {
-    "title": "Vinyl",
-    "insert": "VINYL",
-    "icon": "fx:VINYL",
-    "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns."
   },
   "films/afterimage": {
     "title": "Afterimage",
@@ -7823,7 +7347,7 @@ window.S88App.splMetadata = {
   },
   "studios/prod-dynamics": {
     "title": "Dynamics and compression",
-    "icon": "fx:COMPRESSOR",
+    "icon": "fx:LIMITLAB",
     "about": "What a compressor does: which notes it catches, how firmly, and how soon"
   },
   "studios/prod-eq": {
@@ -7843,7 +7367,7 @@ window.S88App.splMetadata = {
   },
   "studios/prod-space": {
     "title": "Space, stereo and depth",
-    "icon": "fx:HALL",
+    "icon": "fx:VERBLAB",
     "about": "Left and right, near and far, and what is left on one speaker"
   },
   "studios/rhythm-aksak": {
@@ -8481,36 +8005,23 @@ window.S88App.splMetadata = {
   }
 };
 window.S88App.splPatches = [
-  {"name":"TAPE DELAY","about":"AN ECHO THROUGH A DARKENING LOOP","knobs":["TIME","FEEDBACK","TONE","DRIVE"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["time","KNOB",30,40,{"knob":0,"lo":0.05,"hi":1.2,"curve":1}],["fb","KNOB",150,40,{"knob":1,"lo":0,"hi":0.9}],["tone","KNOB",270,40,{"knob":2,"lo":800,"hi":12000,"curve":1}],["drv","KNOB",390,40,{"knob":3,"lo":1,"hi":4}],["dl","DELAY",150,260,{"secs":0.3,"max":1.3}],["dr","DELAY",150,360,{"secs":0.3,"max":1.3}],["lp","LOWPASS",270,260],["rp","LOWPASS",270,360],["sl","DRIVE",390,260],["sr","DRIVE",390,360],["gl","GAIN",510,260],["gr","GAIN",510,360],["al","ADD",150,170],["ar","ADD",270,170]],"wires":[["in","L","al","a"],["in","R","ar","a"],["gl",0,"al","b"],["gr",0,"ar","b"],["al",0,"dl","in"],["ar",0,"dr","in"],["time",0,"dl","secs"],["time",0,"dr","secs"],["dl",0,"lp","in"],["dr",0,"rp","in"],["tone",0,"lp","hz"],["tone",0,"rp","hz"],["lp",0,"sl","in"],["rp",0,"sr","in"],["drv",0,"sl","drive"],["drv",0,"sr","drive"],["sl",0,"gl","in"],["sr",0,"gr","in"],["fb",0,"gl","amt"],["fb",0,"gr","amt"],["sl",0,"out","L"],["sr",0,"out","R"]]},
-  {"name":"AUTO-WAH","about":"A LOW-PASS OPENED BY HOW LOUD THE TRACK IS","knobs":["FROM","RANGE","SPEED","PEAK"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["env","FOLLOW",130,40,{"ms":30}],["ctl","CONTROL",240,40],["from","KNOB",30,300,{"knob":0,"lo":200,"hi":2000,"curve":1}],["rng","KNOB",130,300,{"knob":1,"lo":0,"hi":12000}],["amt","Cx",340,60],["hz","C+",340,160],["l","LOWPASS",470,120,{"q":4}],["r","LOWPASS",470,220,{"q":4}]],"wires":[["in","L","env","in"],["env",0,"ctl","in"],["ctl",0,"amt","a"],["rng",0,"amt","b"],["amt",0,"hz","a"],["from",0,"hz","b"],["in","L","l","in"],["in","R","r","in"],["hz",0,"l","hz"],["hz",0,"r","hz"],["l",0,"out","L"],["r",0,"out","R"]]},
-  {"name":"TREMOLO","about":"THE LEVEL SWUNG BY A SINE","knobs":["RATE","DEPTH","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["rate","KNOB",30,40,{"knob":0,"lo":0.5,"hi":12,"curve":1}],["dep","KNOB",150,40,{"knob":1,"lo":0,"hi":0.5}],["lfo","LFO",270,40],["one","NUMBER",270,300,{"v":1}],["sum","ADD",390,60],["ml","MULT",480,130],["mr","MULT",480,210]],"wires":[["rate",0,"lfo","hz"],["dep",0,"lfo","depth"],["lfo",0,"sum","a"],["one",0,"sum","b"],["in","L","ml","a"],["sum",0,"ml","b"],["in","R","mr","a"],["sum",0,"mr","b"],["ml",0,"out","L"],["mr",0,"out","R"]]},
-  {"name":"RING MOD","about":"THE TRACK TIMES A SINE, FOR BELLS AND ROBOTS","knobs":["PITCH","DEPTH","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["hz","KNOB",30,40,{"knob":0,"lo":30,"hi":2000,"curve":1}],["lfo","LFO",150,40],["ml","MULT",300,130],["mr","MULT",300,210],["dep","KNOB",300,300,{"knob":1,"lo":0,"hi":1}],["xl","MIX",450,130],["xr","MIX",450,210]],"wires":[["hz",0,"lfo","hz"],["in","L","ml","a"],["lfo",0,"ml","b"],["in","R","mr","a"],["lfo",0,"mr","b"],["in","L","xl","a"],["ml",0,"xl","b"],["in","R","xr","a"],["mr",0,"xr","b"],["dep",0,"xl","x"],["dep",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]]},
-  {"name":"DIRT BOX","about":"DRIVEN, THEN TAMED","knobs":["DRIVE","TONE","LEVEL","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["drv","KNOB",30,40,{"knob":0,"lo":1,"hi":30,"curve":1}],["tone","KNOB",150,40,{"knob":1,"lo":600,"hi":9000,"curve":1}],["lvl","KNOB",270,40,{"knob":2,"lo":0.1,"hi":1}],["dl","DRIVE",150,130],["dr","DRIVE",150,210],["fl","LOWPASS",300,130],["fr","LOWPASS",300,210],["gl","GAIN",450,130],["gr","GAIN",450,210]],"wires":[["in","L","dl","in"],["in","R","dr","in"],["drv",0,"dl","drive"],["drv",0,"dr","drive"],["dl",0,"fl","in"],["dr",0,"fr","in"],["tone",0,"fl","hz"],["tone",0,"fr","hz"],["fl",0,"gl","in"],["fr",0,"gr","in"],["lvl",0,"gl","amt"],["lvl",0,"gr","amt"],["gl",0,"out","L"],["gr",0,"out","R"]]},
-  {"name":"SPECTRAL FREEZE","about":"HOLD PAST HALF: THE SOUND HELD STILL, STILL MOVING","knobs":["HOLD","P2","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["hold","KNOB",30,40,{"knob":0,"lo":0,"hi":1}],["fl","FFT",150,130,{"size":2048}],["fr","FFT",150,230,{"size":2048}],["zl","FREEZE",300,130],["zr","FREEZE",300,230],["il","IFFT",450,130],["ir","IFFT",450,230]],"wires":[["in","L","fl","in"],["in","R","fr","in"],["fl",0,"zl","spec"],["fr",0,"zr","spec"],["hold",0,"zl","hold"],["hold",0,"zr","hold"],["zl",0,"il","spec"],["zr",0,"ir","spec"],["il",0,"out","L"],["ir",0,"out","R"]]},
-  {"name":"SPECTRAL BLUR","about":"EACH PARTIAL SMEARED INTO THE NEXT","knobs":["BLUR","P2","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["amt","KNOB",30,40,{"knob":0,"lo":0.5,"hi":0.995}],["fl","FFT",150,130,{"size":2048}],["fr","FFT",150,230,{"size":2048}],["bl","BLUR",300,130],["br","BLUR",300,230],["il","IFFT",450,130],["ir","IFFT",450,230]],"wires":[["in","L","fl","in"],["in","R","fr","in"],["fl",0,"bl","spec"],["fr",0,"br","spec"],["amt",0,"bl","amt"],["amt",0,"br","amt"],["bl",0,"il","spec"],["br",0,"ir","spec"],["il",0,"out","L"],["ir",0,"out","R"]]},
   {"name":"SPECTRAL MORPH","about":"THE TRACK BECOMING ITS KEY: LEVELS, THEN PHASES","knobs":["LEVELS","PHASES","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",640,150],["mag","KNOB",250,30,{"knob":0,"lo":0,"hi":1}],["ph","KNOB",370,30,{"knob":1,"lo":0,"hi":1}],["key","KEY",30,260],["sum","ADD",110,100],["mid","GAIN",170,100,{"amt":0.5}],["xa","MIX",250,130],["xb","MIX",250,230],["fl","FFT",340,130,{"size":2048}],["fr","FFT",340,230,{"size":2048}],["m","MORPH",440,170],["i","IFFT",540,170]],"wires":[["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mid","in"],["in","L","xa","a"],["mid",0,"xa","b"],["key","on","xa","x"],["in","R","xb","a"],["key","key","xb","b"],["key","on","xb","x"],["xa",0,"fl","in"],["xb",0,"fr","in"],["fl",0,"m","a"],["fr",0,"m","b"],["mag",0,"m","mag"],["ph",0,"m","phase"],["m",0,"i","spec"],["i",0,"out","L"],["i",0,"out","R"]]},
   {"name":"WHISPER/ROBOT","about":"EVERY PHASE ZERO, OR EVERY PHASE AT RANDOM","knobs":["WHISPER","P2","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["x","KNOB",30,40,{"knob":0,"lo":0,"hi":1}],["fl","FFT",130,130],["fr","FFT",130,270],["rl","ROBOT",240,100],["wl","ROBOT",240,160,{"whisper":1}],["rr","ROBOT",240,240],["wr","ROBOT",240,300,{"whisper":1}],["al","IFFT",350,100],["bl","IFFT",350,160],["ar","IFFT",350,240],["br","IFFT",350,300],["ml","MIX",470,130],["mr","MIX",470,270]],"wires":[["in","L","fl","in"],["in","R","fr","in"],["fl",0,"rl","spec"],["fl",0,"wl","spec"],["fr",0,"rr","spec"],["fr",0,"wr","spec"],["rl",0,"al","spec"],["wl",0,"bl","spec"],["rr",0,"ar","spec"],["wr",0,"br","spec"],["al",0,"ml","a"],["bl",0,"ml","b"],["ar",0,"mr","a"],["br",0,"mr","b"],["x",0,"ml","x"],["x",0,"mr","x"],["ml",0,"out","L"],["mr",0,"out","R"]]},
-  {"name":"CAB SIM","about":"DRIVEN INTO A SMALL CLOSED BOX","knobs":["DRIVE","LEVEL","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["drv","KNOB",30,40,{"knob":0,"lo":1,"hi":30,"curve":1}],["lvl","KNOB",300,40,{"knob":1,"lo":0.02,"hi":0.5}],["dl","DRIVE",150,130],["dr","DRIVE",150,230],["cl","CONV",300,130,{"ir":3,"ms":20}],["cr","CONV",300,230,{"ir":3,"ms":20}],["gl","GAIN",450,130],["gr","GAIN",450,230]],"wires":[["in","L","dl","in"],["in","R","dr","in"],["drv",0,"dl","drive"],["drv",0,"dr","drive"],["dl",0,"cl","in"],["dr",0,"cr","in"],["cl",0,"gl","in"],["cr",0,"gr","in"],["lvl",0,"gl","amt"],["lvl",0,"gr","amt"],["gl",0,"out","L"],["gr",0,"out","R"]]},
   {"name":"ESCALATOR","about":"THE LOUDEST PARTIALS, BY ROBOT, CLIMBING FOREVER","knobs":["KEEP","CLIMB","HEIGHT","P4"],"nodes":[["in","IN",30,150],["out","OUT",600,150],["n","KNOB",30,40,{"knob":0,"lo":2,"hi":64}],["hz","KNOB",130,40,{"knob":1,"lo":0.05,"hi":2,"curve":1}],["top","KNOB",230,40,{"knob":2,"lo":4,"hi":200}],["ramp","RAMP",130,300],["ctl","CONTROL",230,300],["up","Cx",330,300],["sum","ADD",100,150],["f","FFT",200,150],["k","KEEP",300,150],["s","SHIFT",400,150],["r","ROBOT",470,220],["i","IFFT",520,150]],"wires":[["in","L","sum","a"],["in","R","sum","b"],["sum",0,"f","in"],["f",0,"k","spec"],["n",0,"k","n"],["k",0,"s","spec"],["hz",0,"ramp","hz"],["ramp",0,"ctl","in"],["ctl",0,"up","a"],["top",0,"up","b"],["up",0,"s","bins"],["s",0,"r","spec"],["r",0,"i","spec"],["i",0,"out","L"],["i",0,"out","R"]]},
-  {"name":"ISOLATOR","about":"THREE BANDS ON CROSSOVERS THAT ADD BACK FLAT, EACH TURNED UP OR OFF","knobs":["LOW","MID","HIGH","SPLIT"],"nodes":[["in","IN",30,230],["out","OUT",870,230],["low","KNOB",30,20,{"knob":0,"lo":0,"hi":2}],["mid","KNOB",150,20,{"knob":1,"lo":0,"hi":2}],["high","KNOB",270,20,{"knob":2,"lo":0,"hi":2}],["f1","KNOB",390,20,{"knob":3,"lo":100,"hi":800,"curve":1}],["f2","Cx",510,20,{"b":8}],["llo1","LOWPASS",150,120],["llo2","LOWPASS",270,120],["lap","ALLPASS",390,120],["lup1","HIGHPASS",150,180],["lup2","HIGHPASS",270,180],["lmi1","LOWPASS",390,180],["lmi2","LOWPASS",510,180],["lhi1","HIGHPASS",390,240],["lhi2","HIGHPASS",510,240],["lgl","GAIN",510,120],["lgm","GAIN",630,180],["lgh","GAIN",630,240],["la1","ADD",750,120],["la2","ADD",750,180],["rlo1","LOWPASS",150,360],["rlo2","LOWPASS",270,360],["rap","ALLPASS",390,360],["rup1","HIGHPASS",150,420],["rup2","HIGHPASS",270,420],["rmi1","LOWPASS",390,420],["rmi2","LOWPASS",510,420],["rhi1","HIGHPASS",390,480],["rhi2","HIGHPASS",510,480],["rgl","GAIN",510,360],["rgm","GAIN",630,420],["rgh","GAIN",630,480],["ra1","ADD",750,360],["ra2","ADD",750,420]],"wires":[["f1",0,"f2","a"],["in","L","llo1","in"],["llo1",0,"llo2","in"],["llo2",0,"lap","in"],["in","L","lup1","in"],["lup1",0,"lup2","in"],["lup2",0,"lmi1","in"],["lmi1",0,"lmi2","in"],["lup2",0,"lhi1","in"],["lhi1",0,"lhi2","in"],["f1",0,"llo1","hz"],["f1",0,"llo2","hz"],["f1",0,"lup1","hz"],["f1",0,"lup2","hz"],["f2",0,"lap","hz"],["f2",0,"lmi1","hz"],["f2",0,"lmi2","hz"],["f2",0,"lhi1","hz"],["f2",0,"lhi2","hz"],["lap",0,"lgl","in"],["lmi2",0,"lgm","in"],["lhi2",0,"lgh","in"],["low",0,"lgl","amt"],["mid",0,"lgm","amt"],["high",0,"lgh","amt"],["lgl",0,"la1","a"],["lgm",0,"la1","b"],["la1",0,"la2","a"],["lgh",0,"la2","b"],["la2",0,"out","L"],["in","R","rlo1","in"],["rlo1",0,"rlo2","in"],["rlo2",0,"rap","in"],["in","R","rup1","in"],["rup1",0,"rup2","in"],["rup2",0,"rmi1","in"],["rmi1",0,"rmi2","in"],["rup2",0,"rhi1","in"],["rhi1",0,"rhi2","in"],["f1",0,"rlo1","hz"],["f1",0,"rlo2","hz"],["f1",0,"rup1","hz"],["f1",0,"rup2","hz"],["f2",0,"rap","hz"],["f2",0,"rmi1","hz"],["f2",0,"rmi2","hz"],["f2",0,"rhi1","hz"],["f2",0,"rhi2","hz"],["rap",0,"rgl","in"],["rmi2",0,"rgm","in"],["rhi2",0,"rgh","in"],["low",0,"rgl","amt"],["mid",0,"rgm","amt"],["high",0,"rgh","amt"],["rgl",0,"ra1","a"],["rgm",0,"ra1","b"],["ra1",0,"ra2","a"],["rgh",0,"ra2","b"],["ra2",0,"out","R"]]},
-  {"name":"FDN 4","about":"FOUR DELAYS FED BACK THROUGH A MIXING MATRIX: A SMALL, DENSE ROOM","knobs":["DECAY","TONE","SIZE","P4"],"nodes":[["in","IN",30,300],["out","OUT",990,300],["decay","KNOB",150,20,{"knob":0,"lo":0,"hi":0.49}],["tone","KNOB",270,20,{"knob":1,"lo":1000,"hi":16000,"curve":1}],["size","KNOB",30,60,{"knob":2,"lo":0.5,"hi":2,"curve":1}],["x1","ADD",270,150],["d1","DELAY",390,150,{"secs":0.0446,"max":0.14}],["t1","Cx",150,190,{"b":0.0446}],["lp1","LOWPASS",750,150],["g1","GAIN",870,150],["x2","ADD",270,240],["d2","DELAY",390,240,{"secs":0.0557,"max":0.14}],["t2","Cx",150,280,{"b":0.0557}],["lp2","LOWPASS",750,240],["g2","GAIN",870,240],["x3","ADD",270,330],["d3","DELAY",390,330,{"secs":0.0617,"max":0.14}],["t3","Cx",150,370,{"b":0.0617}],["lp3","LOWPASS",750,330],["g3","GAIN",870,330],["x4","ADD",270,420],["d4","DELAY",390,420,{"secs":0.0656,"max":0.14}],["t4","Cx",150,460,{"b":0.0656}],["lp4","LOWPASS",750,420],["g4","GAIN",870,420],["n2","GAIN",510,150,{"amt":-1}],["n4","GAIN",510,330,{"amt":-1}],["s12","ADD",510,60],["m12","ADD",510,240],["s34","ADD",510,420],["m34","ADD",510,510],["ns","GAIN",630,420,{"amt":-1}],["nm","GAIN",630,510,{"amt":-1}],["h1","ADD",630,60],["h2","ADD",630,150],["h3","ADD",630,240],["h4","ADD",630,330],["ol","ADD",870,510],["or","ADD",990,510]],"wires":[["size",0,"t1","a"],["size",0,"t2","a"],["size",0,"t3","a"],["size",0,"t4","a"],["t1",0,"d1","secs"],["t2",0,"d2","secs"],["t3",0,"d3","secs"],["t4",0,"d4","secs"],["in","L","x1","a"],["g1",0,"x1","b"],["x1",0,"d1","in"],["h1",0,"lp1","in"],["tone",0,"lp1","hz"],["lp1",0,"g1","in"],["decay",0,"g1","amt"],["in","R","x2","a"],["g2",0,"x2","b"],["x2",0,"d2","in"],["h2",0,"lp2","in"],["tone",0,"lp2","hz"],["lp2",0,"g2","in"],["decay",0,"g2","amt"],["in","L","x3","a"],["g3",0,"x3","b"],["x3",0,"d3","in"],["h3",0,"lp3","in"],["tone",0,"lp3","hz"],["lp3",0,"g3","in"],["decay",0,"g3","amt"],["in","R","x4","a"],["g4",0,"x4","b"],["x4",0,"d4","in"],["h4",0,"lp4","in"],["tone",0,"lp4","hz"],["lp4",0,"g4","in"],["decay",0,"g4","amt"],["d2",0,"n2","in"],["d4",0,"n4","in"],["d1",0,"s12","a"],["d2",0,"s12","b"],["d1",0,"m12","a"],["n2",0,"m12","b"],["d3",0,"s34","a"],["d4",0,"s34","b"],["d3",0,"m34","a"],["n4",0,"m34","b"],["s34",0,"ns","in"],["m34",0,"nm","in"],["s12",0,"h1","a"],["s34",0,"h1","b"],["m12",0,"h2","a"],["m34",0,"h2","b"],["s12",0,"h3","a"],["ns",0,"h3","b"],["m12",0,"h4","a"],["nm",0,"h4","b"],["d1",0,"ol","a"],["d3",0,"ol","b"],["d2",0,"or","a"],["d4",0,"or","b"],["ol",0,"out","L"],["or",0,"out","R"]]},
   {"name":"BANK VOCODER","about":"THE TRACK'S BANDS' LEVELS ON THE KEY'S BANDS","knobs":["RELEASE","SPREAD","LEVEL","P4"],"nodes":[["in","IN",30,150],["out","OUT",740,150],["key","KEY",30,300],["sum","ADD",130,100],["src","MIX",250,260],["b1","BANK",250,100,{"bands":16,"lo":120,"hi":7200,"q":5,"steep":1}],["e","ENVS",370,100,{"rise":2}],["b2","BANK",370,260,{"bands":16,"lo":120,"hi":7200,"q":5,"steep":1}],["x","TIMES",490,180],["s","SPREAD",610,180],["g","GAIN",650,80],["h","GAIN",650,280],["rel","KNOB",370,20,{"knob":0,"lo":10,"hi":300,"curve":1}],["wid","KNOB",490,20,{"knob":1,"lo":0,"hi":1}],["lvl","KNOB",610,20,{"knob":2,"lo":0,"hi":4}]],"wires":[["in","L","sum","a"],["in","R","sum","b"],["sum",0,"b1","in"],["b1",0,"e","bands"],["rel",0,"e","fall"],["sum",0,"src","a"],["key","key","src","b"],["key","on","src","x"],["src",0,"b2","in"],["e",0,"x","a"],["b2",0,"x","b"],["x",0,"s","bands"],["wid",0,"s","width"],["s","L","g","in"],["s","R","h","in"],["lvl",0,"g","amt"],["lvl",0,"h","amt"],["g",0,"out","L"],["h",0,"out","R"]]},
-  {"name":"BASS SPLIT","about":"THE LOWS KEPT CLEAN UNDER SPLIT, THE REST DRIVEN","knobs":["SPLIT","DRIVE","LOW","HIGH"],"nodes":[["in","IN",30,150],["out","OUT",750,150],["sp","KNOB",30,20,{"knob":0,"lo":60,"hi":480,"curve":1}],["dr","KNOB",150,20,{"knob":1,"lo":1,"hi":30,"curve":1}],["lo","KNOB",270,20,{"knob":2,"lo":0,"hi":2}],["hi","KNOB",390,20,{"knob":3,"lo":0,"hi":2}],["xl","XOVER",150,120,{"slope":1}],["dl","DRIVE",270,150],["gl","GAIN",390,100],["hl","GAIN",390,150],["al","ADD",510,120],["xr","XOVER",150,300,{"slope":1}],["dR","DRIVE",270,330],["gr","GAIN",390,280],["hr","GAIN",390,330],["ar","ADD",510,300]],"wires":[["in","L","xl","in"],["sp",0,"xl","hz"],["xl","low","gl","in"],["xl","high","dl","in"],["dr",0,"dl","drive"],["dl",0,"hl","in"],["lo",0,"gl","amt"],["hi",0,"hl","amt"],["gl",0,"al","a"],["hl",0,"al","b"],["al",0,"out","L"],["in","R","xr","in"],["sp",0,"xr","hz"],["xr","low","gr","in"],["xr","high","dR","in"],["dr",0,"dR","drive"],["dR",0,"hr","in"],["lo",0,"gr","amt"],["hi",0,"hr","amt"],["gr",0,"ar","a"],["hr",0,"ar","b"],["ar",0,"out","R"]]},
-  {"name":"STEEP BAND","about":"A BAND CUT OUT STEEPLY: AN EIGHTH-ORDER BUTTERWORTH BELOW, AN ELLIPTIC ABOVE","knobs":["LOW","HIGH","P3","P4"],"nodes":[["in","IN",30,150],["out","OUT",630,150],["lo","KNOB",150,20,{"knob":0,"lo":20,"hi":2000,"curve":1}],["hi","KNOB",270,20,{"knob":1,"lo":500,"hi":20000,"curve":1}],["bl","BUTTER",150,120,{"order":8,"high":1}],["el","ELLIPTIC",390,120,{"order":6,"ripple":0.5,"stop":70}],["br","BUTTER",150,260,{"order":8,"high":1}],["er","ELLIPTIC",390,260,{"order":6,"ripple":0.5,"stop":70}]],"wires":[["in","L","bl","in"],["lo",0,"bl","hz"],["bl",0,"el","in"],["hi",0,"el","hz"],["el",0,"out","L"],["in","R","br","in"],["lo",0,"br","hz"],["br",0,"er","in"],["hi",0,"er","hz"],["er",0,"out","R"]]},
-  {"name":"ORBIT","about":"THE TRACK PLACED IN A SOUND FIELD AND TURNED ROUND THE LISTENER WITH THE SONG","knobs":["PLACE","BEATS","HEIGHT","MIX"],"nodes":[["in","IN",30,150],["out","OUT",870,150],["az","KNOB",150,20,{"knob":0,"lo":-180,"hi":180}],["bt","KNOB",270,20,{"knob":1,"lo":1,"hi":32,"curve":1}],["el","KNOB",390,20,{"knob":2,"lo":0,"hi":60}],["mx","KNOB",510,20,{"knob":3,"lo":0,"hi":1}],["sum","ADD",150,150],["half","GAIN",270,150,{"amt":0.5}],["clk","CLOCK",270,260],["cv","CONTROL",390,260],["deg","Cx",510,260,{"b":360}],["enc","ENCODE",390,150],["rot","ROTATE",510,150],["dec","DECODE",630,150,{"width":60,"shape":0.5}],["ml","MIX",750,100],["mr","MIX",750,200]],"wires":[["in","L","sum","a"],["in","R","sum","b"],["sum",0,"half","in"],["half",0,"enc","in"],["az",0,"enc","az"],["el",0,"enc","el"],["bt",0,"clk","beats"],["clk",0,"cv","in"],["cv",0,"deg","a"],["deg",0,"rot","yaw"],["enc","w","rot","w"],["enc","x","rot","x"],["enc","y","rot","y"],["enc","z","rot","z"],["rot","w","dec","w"],["rot","x","dec","x"],["rot","y","dec","y"],["rot","z","dec","z"],["in","L","ml","a"],["dec","l","ml","b"],["mx",0,"ml","x"],["in","R","mr","a"],["dec","r","mr","b"],["mx",0,"mr","x"],["ml",0,"out","L"],["mr",0,"out","R"]]},
 ];
-window.S88App.studioPatches = {"ECHO CHAMBER":{"name":"ECHO CHAMBER","knobs":["SIZE","DAMPING","TONE","DISTANCE"],"defaults":[60,40,60,35],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":28,"p3":40,"p4":80}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOUDSPEAKER AND A MICROPHONE IN A BARE ROOM: THE MACHINE'S ROOM BETWEEN TWO FILTERS","tip":"A loudspeaker and a microphone in a bare room"},"GENERATION LOSS":{"name":"GENERATION LOSS","knobs":["LEVEL","WOW","HISS","TOP"],"defaults":[45,25,30,55],"nodes":[["in","IN",12,152,{}],["out","OUT",796,152,{}],["drive","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["wow","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["hiss","KNOB",236,8,{"knob":2,"lo":0,"hi":100}],["top","KNOB",348,8,{"knob":3,"lo":2500,"hi":15000,"curve":1}],["copy1","NATIVE",124,104,{"fx":22,"p4":0}],["l1","LOWPASS",236,104,{}],["r1","LOWPASS",236,176,{}],["copy2","NATIVE",348,104,{"fx":22,"p4":0}],["l2","LOWPASS",460,104,{}],["r2","LOWPASS",460,176,{}],["copy3","NATIVE",572,104,{"fx":22,"p4":0}],["l3","LOWPASS",684,104,{}],["r3","LOWPASS",684,176,{}]],"wires":[["in","L","copy1","L"],["in","R","copy1","R"],["drive",0,"copy1","p1"],["wow",0,"copy1","p2"],["hiss",0,"copy1","p3"],["copy1","L","l1","in"],["copy1","R","r1","in"],["top",0,"l1","hz"],["top",0,"r1","hz"],["l1","out","copy2","L"],["r1","out","copy2","R"],["drive",0,"copy2","p1"],["wow",0,"copy2","p2"],["hiss",0,"copy2","p3"],["copy2","L","l2","in"],["copy2","R","r2","in"],["top",0,"l2","hz"],["top",0,"r2","hz"],["l2","out","copy3","L"],["r2","out","copy3","R"],["drive",0,"copy3","p1"],["wow",0,"copy3","p2"],["hiss",0,"copy3","p3"],["copy3","L","l3","in"],["copy3","R","r3","in"],["top",0,"l3","hz"],["top",0,"r3","hz"],["l3","out","out","L"],["r3","out","out","R"]],"about":"A COPY OF A COPY OF A COPY: THE MACHINE'S TAPE THREE TIMES OVER, THE TOP LOST AGAIN EACH TIME","tip":"A copy of a copy of a copy, each duller, noisier and less steady"},"GRAIN CLOUD":{"name":"GRAIN CLOUD","knobs":["SIZE","PITCH","POSITION","SPRAY"],"defaults":[55,50,10,20],"nodes":[["in","IN",12,344,{}],["out","OUT",1020,296,{}],["rate","KNOB",12,8,{"knob":0,"lo":50,"hi":2.5,"curve":1}],["size","KNOB",12,56,{"knob":0,"lo":0.02,"hi":0.4,"curve":1}],["pitch","KNOB",12,104,{"knob":1,"lo":0.5,"hi":2,"curve":1}],["pos","KNOB",12,152,{"knob":2,"lo":0.005,"hi":1.5}],["spray","KNOB",12,200,{"knob":3,"lo":0,"hi":0.5}],["less","Cx",124,104,{"b":-1}],["slip","C+",236,104,{"b":1}],["cross","Cx",348,80,{}],["from","C+",124,152,{}],["sum","ADD",124,344,{}],["mono","GAIN",236,344,{"amt":0.5}],["tape","TAPE",684,248,{"max":2.6}],["go1","RAMP",348,248,{"phase":0}],["env1","RAMP",348,296,{"phase":0.75}],["win1","SINE",460,296,{}],["move1","MULT",460,248,{}],["off1","Cx",124,248,{"b":0}],["at1","C+",236,248,{}],["time1","ADD",572,248,{}],["shut1","MULT",796,248,{}],["grain1","ADD",796,296,{}],["go2","RAMP",348,368,{"phase":0.25}],["env2","RAMP",348,416,{"phase":0}],["win2","SINE",460,416,{}],["move2","MULT",460,368,{}],["off2","Cx",124,368,{"b":0.61}],["at2","C+",236,368,{}],["time2","ADD",572,368,{}],["shut2","MULT",796,368,{}],["grain2","ADD",796,416,{}],["go3","RAMP",348,488,{"phase":0.5}],["env3","RAMP",348,536,{"phase":0.25}],["win3","SINE",460,536,{}],["move3","MULT",460,488,{}],["off3","Cx",124,488,{"b":0.27}],["at3","C+",236,488,{}],["time3","ADD",572,488,{}],["shut3","MULT",796,488,{}],["grain3","ADD",796,536,{}],["go4","RAMP",348,608,{"phase":0.75}],["env4","RAMP",348,656,{"phase":0.5}],["win4","SINE",460,656,{}],["move4","MULT",460,608,{}],["off4","Cx",124,608,{"b":0.89}],["at4","C+",236,608,{}],["time4","ADD",572,608,{}],["shut4","MULT",796,608,{}],["grain4","ADD",796,656,{}],["l","ADD",908,248,{}],["r","ADD",908,368,{}],["gl","GAIN",908,296,{"amt":0.5}],["gr","GAIN",908,416,{"amt":0.5}],["span1","SH",460,272,{}],["start1","SH",572,272,{}],["span2","SH",460,392,{}],["start2","SH",572,392,{}],["span3","SH",460,512,{}],["start3","SH",572,512,{}],["span4","SH",460,632,{}],["start4","SH",572,632,{}]],"wires":[["pitch",0,"less","a"],["less",0,"slip","a"],["size",0,"cross","a"],["slip",0,"cross","b"],["pos",0,"from","a"],["size",0,"from","b"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"tape","in"],["rate",0,"go1","hz"],["rate",0,"env1","hz"],["env1",0,"win1","in"],["spray",0,"off1","a"],["from",0,"at1","a"],["off1",0,"at1","b"],["move1",0,"time1","a"],["time1",0,"tape","t1"],["tape","h1","shut1","a"],["win1",0,"shut1","b"],["shut1",0,"grain1","a"],["tape","h1","grain1","b"],["rate",0,"go2","hz"],["rate",0,"env2","hz"],["env2",0,"win2","in"],["spray",0,"off2","a"],["from",0,"at2","a"],["off2",0,"at2","b"],["move2",0,"time2","a"],["time2",0,"tape","t2"],["tape","h2","shut2","a"],["win2",0,"shut2","b"],["shut2",0,"grain2","a"],["tape","h2","grain2","b"],["rate",0,"go3","hz"],["rate",0,"env3","hz"],["env3",0,"win3","in"],["spray",0,"off3","a"],["from",0,"at3","a"],["off3",0,"at3","b"],["move3",0,"time3","a"],["time3",0,"tape","t3"],["tape","h3","shut3","a"],["win3",0,"shut3","b"],["shut3",0,"grain3","a"],["tape","h3","grain3","b"],["rate",0,"go4","hz"],["rate",0,"env4","hz"],["env4",0,"win4","in"],["spray",0,"off4","a"],["from",0,"at4","a"],["off4",0,"at4","b"],["move4",0,"time4","a"],["time4",0,"tape","t4"],["tape","h4","shut4","a"],["win4",0,"shut4","b"],["shut4",0,"grain4","a"],["tape","h4","grain4","b"],["grain1",0,"l","a"],["grain3",0,"l","b"],["grain2",0,"r","a"],["grain4",0,"r","b"],["l",0,"gl","in"],["r",0,"gr","in"],["gl",0,"out","L"],["gr",0,"out","R"],["cross",0,"span1","in"],["go3",0,"span1","trig"],["at1",0,"start1","in"],["go3",0,"start1","trig"],["go1",0,"move1","a"],["span1",0,"move1","b"],["start1",0,"time1","b"],["cross",0,"span2","in"],["go4",0,"span2","trig"],["at2",0,"start2","in"],["go4",0,"start2","trig"],["go2",0,"move2","a"],["span2",0,"move2","b"],["start2",0,"time2","b"],["cross",0,"span3","in"],["go1",0,"span3","trig"],["at3",0,"start3","in"],["go1",0,"start3","trig"],["go3",0,"move3","a"],["span3",0,"move3","b"],["start3",0,"time3","b"],["cross",0,"span4","in"],["go2",0,"span4","trig"],["at4",0,"start4","in"],["go2",0,"start4","trig"],["go4",0,"move4","a"],["span4",0,"move4","b"],["start4",0,"time4","b"]],"about":"FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED","tip":"Four grains at once from the last seconds of the track"},"PLATE":{"name":"PLATE","knobs":["DECAY","DAMPING","TONE","DISTANCE"],"defaults":[55,35,75,30],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":27,"p3":40,"p4":80}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS","tip":"A steel plate on springs, driven and heard"},"TAPE LOOP":{"name":"TAPE LOOP","knobs":["LENGTH","AGAIN","TONE","MIX"],"defaults":[55,60,60,50],"nodes":[["in","IN",12,200,{}],["out","OUT",908,200,{}],["len","KNOB",12,8,{"knob":0,"lo":0.08,"hi":1.5,"curve":1}],["fb","KNOB",460,8,{"knob":1,"lo":0,"hi":0.95}],["tone","KNOB",572,8,{"knob":2,"lo":600,"hi":12000,"curve":1}],["mix","KNOB",684,8,{"knob":3,"lo":0,"hi":1}],["q1","GAIN",348,8,{"amt":0.25}],["q2","GAIN",348,56,{"amt":0.5}],["q3","GAIN",348,104,{"amt":0.75}],["glide","SLEW",236,8,{"up":4,"down":4}],["sum","ADD",124,200,{}],["mono","GAIN",236,200,{"amt":0.5}],["rec","ADD",348,200,{}],["tape","TAPE",460,152,{"max":1.6}],["dull","LOWPASS",572,296,{}],["sat","SATURATE",460,296,{}],["again","GAIN",348,296,{}],["hl","ADD",572,104,{}],["hr","ADD",572,200,{}],["gl","GAIN",684,104,{"amt":0.7}],["gr","GAIN",684,200,{"amt":0.7}],["xl","MIX",796,104,{}],["xr","MIX",796,200,{}]],"wires":[["len",0,"glide","in"],["glide",0,"q1","in"],["glide",0,"q2","in"],["glide",0,"q3","in"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"rec","a"],["rec",0,"tape","in"],["q1",0,"tape","t1"],["q2",0,"tape","t2"],["q3",0,"tape","t3"],["glide",0,"tape","t4"],["tape","h4","dull","in"],["tone",0,"dull","hz"],["dull",0,"sat","in"],["sat",0,"again","in"],["fb",0,"again","amt"],["again",0,"rec","b"],["tape","h1","hl","a"],["tape","h3","hl","b"],["tape","h2","hr","a"],["tape","h4","hr","b"],["hl",0,"gl","in"],["hr",0,"gr","in"],["in","L","xl","a"],["gl",0,"xl","b"],["mix",0,"xl","x"],["in","R","xr","a"],["gr",0,"xr","b"],["mix",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOOP OF TAPE PAST FOUR PLAYBACK HEADS, A QUARTER OF IT APART; THE LAST HEAD RECORDED AGAIN","tip":"A loop of tape past four playback heads, the last recorded again"},"WOW AND FLUTTER":{"name":"WOW AND FLUTTER","knobs":["WOW","FLUTTER","WOW RATE","FLUT RATE"],"defaults":[35,30,50,50],"nodes":[["in","IN",12,200,{}],["out","OUT",684,200,{}],["wow","KNOB",12,8,{"knob":0,"lo":0,"hi":0.006}],["flut","KNOB",12,56,{"knob":1,"lo":0,"hi":0.0004}],["wrate","KNOB",12,104,{"knob":2,"lo":0.2,"hi":2,"curve":1}],["frate","KNOB",12,152,{"knob":3,"lo":4,"hi":14,"curve":1}],["slow","LFO",124,8,{}],["quick","LFO",124,80,{}],["both","ADD",236,32,{}],["rest","NUMBER",236,104,{"v":0.008}],["time","ADD",348,56,{}],["tl","TAPE",460,104,{"max":0.05}],["tr","TAPE",460,224,{"max":0.05}]],"wires":[["wrate",0,"slow","hz"],["wow",0,"slow","depth"],["frate",0,"quick","hz"],["flut",0,"quick","depth"],["slow",0,"both","a"],["quick",0,"both","b"],["both",0,"time","a"],["rest",0,"time","b"],["in","L","tl","in"],["in","R","tr","in"],["time",0,"tl","t1"],["time",0,"tr","t1"],["tl","h1","out","L"],["tr","h1","out","R"]],"about":"A TRANSPORT NEVER QUITE STEADY: A SLOW WOW AND A QUICK FLUTTER MOVE THE HEAD, SO THE PITCH","tip":"A transport never quite steady, so the pitch wanders and shakes"}};
-window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear.","play":"Play once. Listen to what comes back.","tools":[{"name":"TAPE LOOP","units":{"len":"ms","fb":"%","tone":"Hz","mix":"%"},"knob":"LENGTH","values":[20,80],"labels":["Short gaps","Long gaps"],"hint":"Four tape heads play the same sound. Can you hear the echoes alternate left and right?"},{"name":"WOW AND FLUTTER","units":{"wow":"ms","flut":"ms","wrate":"Hz","frate":"Hz"},"knob":"WOW","values":[0,75],"labels":["No wow","Wandering"],"hint":"Wow is the slow pitch drift of uneven tape speed. Listen for it on a long sound."},{"name":"GENERATION LOSS","units":{"top":"Hz"},"knob":"TOP","values":[15,90],"labels":["Dull","Bright"],"hint":"This tape passes through three copies. Listen for the edges of drum hits getting softer."}]},{"id":"echo","title":"Echo room","icon":"fx:HALL","about":"Put a sound in a room, or on a sheet of metal.","play":"Play a short sound, then stop.","tools":[{"name":"ECHO CHAMBER","units":{"tone":"Hz","far":"%"},"knob":"DISTANCE","values":[8,80],"labels":["Near","Far"],"hint":"Imagine moving a microphone away from a speaker. Listen for the room between the sounds."},{"name":"PLATE","units":{"tone":"Hz","far":"%"},"knob":"DECAY","values":[10,85],"labels":["Short","Long"],"hint":"A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?"}]},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording.","play":"Play a sound and listen for its fragments.","tools":[{"name":"GRAIN CLOUD","units":{"size":"ms","pitch":"x","pos":"ms","spray":"ms"},"knob":"SIZE","values":[8,85],"labels":["Tiny grains","Long grains"],"hint":"The cloud replays four fragments at once. How small can they get before you lose the rhythm?"}]},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes.","tabs":[{"id":"sends","label":"Tracks","hint":"Raise a track send to feed this loop."},{"id":"machine","label":"Machine","hint":"Choose Machine to change how the loop copies itself."},{"id":"motion","label":"LFO","hint":"Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine."}]}];
+window.S88App.studioPatches = {"ECHO CHAMBER":{"name":"ECHO CHAMBER","knobs":["SIZE","DAMPING","TONE","DISTANCE"],"defaults":[60,40,60,35],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":16,"p3":3,"p4":88}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOUDSPEAKER AND A MICROPHONE IN A BARE ROOM: THE MACHINE'S ROOM BETWEEN TWO FILTERS","tip":"A loudspeaker and a microphone in a bare room"},"GENERATION LOSS":{"name":"GENERATION LOSS","knobs":["LEVEL","WOW","HISS","TOP"],"defaults":[45,25,30,55],"nodes":[["in","IN",12,152,{}],["out","OUT",796,152,{}],["drive","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["wow","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["hiss","KNOB",236,8,{"knob":2,"lo":0,"hi":100}],["top","KNOB",348,8,{"knob":3,"lo":2500,"hi":15000,"curve":1}],["copy1","NATIVE",124,104,{"fx":17,"p4":50}],["l1","LOWPASS",236,104,{}],["r1","LOWPASS",236,176,{}],["copy2","NATIVE",348,104,{"fx":17,"p4":50}],["l2","LOWPASS",460,104,{}],["r2","LOWPASS",460,176,{}]],"wires":[["in","L","copy1","L"],["in","R","copy1","R"],["drive",0,"copy1","p1"],["wow",0,"copy1","p2"],["hiss",0,"copy1","p3"],["copy1","L","l1","in"],["copy1","R","r1","in"],["top",0,"l1","hz"],["top",0,"r1","hz"],["l1","out","copy2","L"],["r1","out","copy2","R"],["drive",0,"copy2","p1"],["wow",0,"copy2","p2"],["hiss",0,"copy2","p3"],["copy2","L","l2","in"],["copy2","R","r2","in"],["top",0,"l2","hz"],["top",0,"r2","hz"],["l2","out","out","L"],["r2","out","out","R"]],"about":"A COPY OF A COPY OF A COPY: THE MACHINE'S TAPE THREE TIMES OVER, THE TOP LOST AGAIN EACH TIME","tip":"A copy of a copy of a copy, each duller, noisier and less steady"},"GRAIN CLOUD":{"name":"GRAIN CLOUD","knobs":["SIZE","PITCH","POSITION","SPRAY"],"defaults":[55,50,10,20],"nodes":[["in","IN",12,344,{}],["out","OUT",1020,296,{}],["rate","KNOB",12,8,{"knob":0,"lo":50,"hi":2.5,"curve":1}],["size","KNOB",12,56,{"knob":0,"lo":0.02,"hi":0.4,"curve":1}],["pitch","KNOB",12,104,{"knob":1,"lo":0.5,"hi":2,"curve":1}],["pos","KNOB",12,152,{"knob":2,"lo":0.005,"hi":1.5}],["spray","KNOB",12,200,{"knob":3,"lo":0,"hi":0.5}],["less","Cx",124,104,{"b":-1}],["slip","C+",236,104,{"b":1}],["cross","Cx",348,80,{}],["from","C+",124,152,{}],["sum","ADD",124,344,{}],["mono","GAIN",236,344,{"amt":0.5}],["tape","TAPE",684,248,{"max":2.6}],["go1","RAMP",348,248,{"phase":0}],["env1","RAMP",348,296,{"phase":0.75}],["win1","SINE",460,296,{}],["move1","MULT",460,248,{}],["off1","Cx",124,248,{"b":0}],["at1","C+",236,248,{}],["time1","ADD",572,248,{}],["shut1","MULT",796,248,{}],["grain1","ADD",796,296,{}],["go2","RAMP",348,368,{"phase":0.25}],["env2","RAMP",348,416,{"phase":0}],["win2","SINE",460,416,{}],["move2","MULT",460,368,{}],["off2","Cx",124,368,{"b":0.61}],["at2","C+",236,368,{}],["time2","ADD",572,368,{}],["shut2","MULT",796,368,{}],["grain2","ADD",796,416,{}],["go3","RAMP",348,488,{"phase":0.5}],["env3","RAMP",348,536,{"phase":0.25}],["win3","SINE",460,536,{}],["move3","MULT",460,488,{}],["off3","Cx",124,488,{"b":0.27}],["at3","C+",236,488,{}],["time3","ADD",572,488,{}],["shut3","MULT",796,488,{}],["grain3","ADD",796,536,{}],["go4","RAMP",348,608,{"phase":0.75}],["env4","RAMP",348,656,{"phase":0.5}],["win4","SINE",460,656,{}],["move4","MULT",460,608,{}],["off4","Cx",124,608,{"b":0.89}],["at4","C+",236,608,{}],["time4","ADD",572,608,{}],["shut4","MULT",796,608,{}],["grain4","ADD",796,656,{}],["l","ADD",908,248,{}],["r","ADD",908,368,{}],["gl","GAIN",908,296,{"amt":0.5}],["gr","GAIN",908,416,{"amt":0.5}],["span1","SH",460,272,{}],["start1","SH",572,272,{}],["span2","SH",460,392,{}],["start2","SH",572,392,{}],["span3","SH",460,512,{}],["start3","SH",572,512,{}],["span4","SH",460,632,{}],["start4","SH",572,632,{}]],"wires":[["pitch",0,"less","a"],["less",0,"slip","a"],["size",0,"cross","a"],["slip",0,"cross","b"],["pos",0,"from","a"],["size",0,"from","b"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"tape","in"],["rate",0,"go1","hz"],["rate",0,"env1","hz"],["env1",0,"win1","in"],["spray",0,"off1","a"],["from",0,"at1","a"],["off1",0,"at1","b"],["move1",0,"time1","a"],["time1",0,"tape","t1"],["tape","h1","shut1","a"],["win1",0,"shut1","b"],["shut1",0,"grain1","a"],["tape","h1","grain1","b"],["rate",0,"go2","hz"],["rate",0,"env2","hz"],["env2",0,"win2","in"],["spray",0,"off2","a"],["from",0,"at2","a"],["off2",0,"at2","b"],["move2",0,"time2","a"],["time2",0,"tape","t2"],["tape","h2","shut2","a"],["win2",0,"shut2","b"],["shut2",0,"grain2","a"],["tape","h2","grain2","b"],["rate",0,"go3","hz"],["rate",0,"env3","hz"],["env3",0,"win3","in"],["spray",0,"off3","a"],["from",0,"at3","a"],["off3",0,"at3","b"],["move3",0,"time3","a"],["time3",0,"tape","t3"],["tape","h3","shut3","a"],["win3",0,"shut3","b"],["shut3",0,"grain3","a"],["tape","h3","grain3","b"],["rate",0,"go4","hz"],["rate",0,"env4","hz"],["env4",0,"win4","in"],["spray",0,"off4","a"],["from",0,"at4","a"],["off4",0,"at4","b"],["move4",0,"time4","a"],["time4",0,"tape","t4"],["tape","h4","shut4","a"],["win4",0,"shut4","b"],["shut4",0,"grain4","a"],["tape","h4","grain4","b"],["grain1",0,"l","a"],["grain3",0,"l","b"],["grain2",0,"r","a"],["grain4",0,"r","b"],["l",0,"gl","in"],["r",0,"gr","in"],["gl",0,"out","L"],["gr",0,"out","R"],["cross",0,"span1","in"],["go3",0,"span1","trig"],["at1",0,"start1","in"],["go3",0,"start1","trig"],["go1",0,"move1","a"],["span1",0,"move1","b"],["start1",0,"time1","b"],["cross",0,"span2","in"],["go4",0,"span2","trig"],["at2",0,"start2","in"],["go4",0,"start2","trig"],["go2",0,"move2","a"],["span2",0,"move2","b"],["start2",0,"time2","b"],["cross",0,"span3","in"],["go1",0,"span3","trig"],["at3",0,"start3","in"],["go1",0,"start3","trig"],["go3",0,"move3","a"],["span3",0,"move3","b"],["start3",0,"time3","b"],["cross",0,"span4","in"],["go2",0,"span4","trig"],["at4",0,"start4","in"],["go2",0,"start4","trig"],["go4",0,"move4","a"],["span4",0,"move4","b"],["start4",0,"time4","b"]],"about":"FOUR GRAINS AT ONCE FROM THE TRACK'S LAST SECONDS: THEIR SIZE, THEIR PITCH, HOW FAR BACK, AND HOW SCATTERED","tip":"Four grains at once from the last seconds of the track"},"PLATE":{"name":"PLATE","knobs":["DECAY","DAMPING","TONE","DISTANCE"],"defaults":[55,35,75,30],"nodes":[["in","IN",12,152,{}],["out","OUT",684,152,{}],["k1","KNOB",12,8,{"knob":0,"lo":0,"hi":100}],["k2","KNOB",124,8,{"knob":1,"lo":0,"hi":100}],["tone","KNOB",348,8,{"knob":2,"lo":1200,"hi":14000,"curve":1}],["far","KNOB",460,8,{"knob":3,"lo":0,"hi":1}],["thinl","HIGHPASS",124,128,{"hz":160}],["thinr","HIGHPASS",124,200,{"hz":160}],["room","NATIVE",236,128,{"fx":16,"mode":1,"p3":8,"p4":90}],["darkl","LOWPASS",348,128,{}],["darkr","LOWPASS",348,200,{}],["xl","MIX",572,104,{}],["xr","MIX",572,200,{}]],"wires":[["in","L","thinl","in"],["in","R","thinr","in"],["thinl",0,"room","L"],["thinr",0,"room","R"],["k1",0,"room","p1"],["k2",0,"room","p2"],["room","L","darkl","in"],["room","R","darkr","in"],["tone",0,"darkl","hz"],["tone",0,"darkr","hz"],["in","L","xl","a"],["darkl",0,"xl","b"],["far",0,"xl","x"],["in","R","xr","a"],["darkr",0,"xr","b"],["far",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A STEEL PLATE ON SPRINGS, DRIVEN AND HEARD: THE MACHINE'S PLATE BETWEEN TWO FILTERS","tip":"A steel plate on springs, driven and heard"},"TAPE LOOP":{"name":"TAPE LOOP","knobs":["LENGTH","AGAIN","TONE","MIX"],"defaults":[55,60,60,50],"nodes":[["in","IN",12,200,{}],["out","OUT",908,200,{}],["len","KNOB",12,8,{"knob":0,"lo":0.08,"hi":1.5,"curve":1}],["fb","KNOB",460,8,{"knob":1,"lo":0,"hi":0.95}],["tone","KNOB",572,8,{"knob":2,"lo":600,"hi":12000,"curve":1}],["mix","KNOB",684,8,{"knob":3,"lo":0,"hi":1}],["q1","GAIN",348,8,{"amt":0.25}],["q2","GAIN",348,56,{"amt":0.5}],["q3","GAIN",348,104,{"amt":0.75}],["glide","SLEW",236,8,{"up":4,"down":4}],["sum","ADD",124,200,{}],["mono","GAIN",236,200,{"amt":0.5}],["rec","ADD",348,200,{}],["tape","TAPE",460,152,{"max":1.6}],["dull","LOWPASS",572,296,{}],["sat","SATURATE",460,296,{}],["again","GAIN",348,296,{}],["hl","ADD",572,104,{}],["hr","ADD",572,200,{}],["gl","GAIN",684,104,{"amt":0.7}],["gr","GAIN",684,200,{"amt":0.7}],["xl","MIX",796,104,{}],["xr","MIX",796,200,{}]],"wires":[["len",0,"glide","in"],["glide",0,"q1","in"],["glide",0,"q2","in"],["glide",0,"q3","in"],["in","L","sum","a"],["in","R","sum","b"],["sum",0,"mono","in"],["mono",0,"rec","a"],["rec",0,"tape","in"],["q1",0,"tape","t1"],["q2",0,"tape","t2"],["q3",0,"tape","t3"],["glide",0,"tape","t4"],["tape","h4","dull","in"],["tone",0,"dull","hz"],["dull",0,"sat","in"],["sat",0,"again","in"],["fb",0,"again","amt"],["again",0,"rec","b"],["tape","h1","hl","a"],["tape","h3","hl","b"],["tape","h2","hr","a"],["tape","h4","hr","b"],["hl",0,"gl","in"],["hr",0,"gr","in"],["in","L","xl","a"],["gl",0,"xl","b"],["mix",0,"xl","x"],["in","R","xr","a"],["gr",0,"xr","b"],["mix",0,"xr","x"],["xl",0,"out","L"],["xr",0,"out","R"]],"about":"A LOOP OF TAPE PAST FOUR PLAYBACK HEADS, A QUARTER OF IT APART; THE LAST HEAD RECORDED AGAIN","tip":"A loop of tape past four playback heads, the last recorded again"},"WOW AND FLUTTER":{"name":"WOW AND FLUTTER","knobs":["WOW","FLUTTER","WOW RATE","FLUT RATE"],"defaults":[35,30,50,50],"nodes":[["in","IN",12,200,{}],["out","OUT",684,200,{}],["wow","KNOB",12,8,{"knob":0,"lo":0,"hi":0.006}],["flut","KNOB",12,56,{"knob":1,"lo":0,"hi":0.0004}],["wrate","KNOB",12,104,{"knob":2,"lo":0.2,"hi":2,"curve":1}],["frate","KNOB",12,152,{"knob":3,"lo":4,"hi":14,"curve":1}],["slow","LFO",124,8,{}],["quick","LFO",124,80,{}],["both","ADD",236,32,{}],["rest","NUMBER",236,104,{"v":0.008}],["time","ADD",348,56,{}],["tl","TAPE",460,104,{"max":0.05}],["tr","TAPE",460,224,{"max":0.05}]],"wires":[["wrate",0,"slow","hz"],["wow",0,"slow","depth"],["frate",0,"quick","hz"],["flut",0,"quick","depth"],["slow",0,"both","a"],["quick",0,"both","b"],["both",0,"time","a"],["rest",0,"time","b"],["in","L","tl","in"],["in","R","tr","in"],["time",0,"tl","t1"],["time",0,"tr","t1"],["tl","h1","out","L"],["tr","h1","out","R"]],"about":"A TRANSPORT NEVER QUITE STEADY: A SLOW WOW AND A QUICK FLUTTER MOVE THE HEAD, SO THE PITCH","tip":"A transport never quite steady, so the pitch wanders and shakes"}};
+window.S88App.editorStudios = [{"id":"tape","title":"Tape","icon":"studioTape","about":"Change playback speed, pitch and tape wear.","play":"Play once. Listen to what comes back.","tools":[{"name":"TAPE LOOP","units":{"len":"ms","fb":"%","tone":"Hz","mix":"%"},"knob":"LENGTH","values":[20,80],"labels":["Short gaps","Long gaps"],"hint":"Four tape heads play the same sound. Can you hear the echoes alternate left and right?"},{"name":"WOW AND FLUTTER","units":{"wow":"ms","flut":"ms","wrate":"Hz","frate":"Hz"},"knob":"WOW","values":[0,75],"labels":["No wow","Wandering"],"hint":"Wow is the slow pitch drift of uneven tape speed. Listen for it on a long sound."},{"name":"GENERATION LOSS","units":{"top":"Hz"},"knob":"TOP","values":[15,90],"labels":["Dull","Bright"],"hint":"This tape passes through three copies. Listen for the edges of drum hits getting softer."}]},{"id":"echo","title":"Echo room","icon":"fx:VERBLAB","about":"Put a sound in a room, or on a sheet of metal.","play":"Play a short sound, then stop.","tools":[{"name":"ECHO CHAMBER","units":{"tone":"Hz","far":"%"},"knob":"DISTANCE","values":[8,80],"labels":["Near","Far"],"hint":"Imagine moving a microphone away from a speaker. Listen for the room between the sounds."},{"name":"PLATE","units":{"tone":"Hz","far":"%"},"knob":"DECAY","values":[10,85],"labels":["Short","Long"],"hint":"A plate reverb imitates a vibrating metal sheet. How long does the last hit hang in the air?"}]},{"id":"grains","title":"Grains","icon":"studioGrains","about":"Scatter tiny fragments of a recording.","play":"Play a sound and listen for its fragments.","tools":[{"name":"GRAIN CLOUD","units":{"size":"ms","pitch":"x","pos":"ms","spray":"ms"},"knob":"SIZE","values":[8,85],"labels":["Tiny grains","Long grains"],"hint":"The cloud replays four fragments at once. How small can they get before you lose the rhythm?"}]},{"id":"loss","title":"Loss","icon":"studioLoss","about":"Send tracks to four loops and listen as each copy changes.","tabs":[{"id":"sends","label":"Tracks","hint":"Raise a track send to feed this loop."},{"id":"machine","label":"Machine","hint":"Choose Machine to change how the loop copies itself."},{"id":"motion","label":"LFO","hint":"Playback bends pitch live, even on Freeze. For other targets, choose Recopy in Machine."}]}];
 window.S88App.splStudios = ["acid","pulse"];
 window.S88App.splPicks = [
   {"path":"lessons/one","title":"One note","cue":"Tap along with the pluck. Leave a space for the lower voice to answer."},
   {"path":"voices/sine","title":"Sine wave","cue":"Hold one key. Listen for a single pitch before adding another sound."},
   {"path":"voices/organ","title":"Drawbar organ","cue":"Hold the same key. Raise the fifth and listen for a chord inside the note."},
-  {"path":"effects/tremolo","title":"Tremolo","cue":"Hold a chord. Turn Depth up until you can tap along with its pulse."},
+  {"path":"effects/modlab","title":"Modlab","cue":"Hold a chord. Turn Depth up and listen to the copies move."},
   {"path":"lessons/three","title":"Three against two","cue":"Follow the piano in pairs. Where does the harpsichord meet it?"},
   {"path":"panels/orbit","title":"Pitch orbit","cue":"Move a melody round the circle and hear which notes stay put"},
   {"path":"panels/ripple","title":"Ripple","cue":"Select one short note. Turn its echoes on and off to make a rhythm."},
-  {"path":"effects/echo","title":"Echo","cue":"Play two short notes. Listen for the repeats growing darker."},
+  {"path":"effects/delaylab","title":"Delaylab","cue":"Play two short notes. Listen for the repeats growing darker."},
   {"path":"racks/east","title":"East bass","cue":"Open the filter. How much buzz can you add before the low note disappears?"},
   {"path":"lessons/bell","title":"A bell from two waves","cue":"Follow the bright strike into the quiet ring. Which pitch stays longest?"},
   {"path":"songs/necklaces","title":"Necklaces","cue":"Follow the highest drum. How often does it land with the lowest one?"},

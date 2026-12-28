@@ -1,7 +1,3 @@
-# @title Smoother
-# @factory 12
-# @icon fx:FILTER
-# @about Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft.
 effect SMOOTHER
   about "Two filters in series open together when the input changes quickly."
   knob BASE = 40

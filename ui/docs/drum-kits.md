@@ -130,7 +130,7 @@ let hats_level = slider("hats_level", "Level of the hats", 0, 100, 60)
 pad.send track=0 pad=1 send=2 value=snare_room.value
 pad.pan track=0 pad=3 value=hats.value
 pad.level track=0 pad=3 value=hats_level.value
-insert.add track=0 pad=1 type="GATED"
+insert.add track=0 pad=1 type="VERBLAB"
 say song.tracks[0].kit[1].strip
 ```
 

@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Fuzzlab
 # @insert FUZZLAB
-# @icon fx:DRIVE
+# @icon fx:FUZZLAB
 # @about Mix bends and grit across the bands of a sound.
 effect FUZZLAB
   about "Mix bends and grit across the bands of a sound."
@@ -16,7 +16,7 @@ effect FUZZLAB
   knob TOUCH = 56
   control TOUCH "Touch" linear -100 100 "%"
   knob JOIN = 0
-  control JOIN "Path" choice 0 4 ""
+  control JOIN "Routing" choice 0 4 ""
   mark JOIN 0 "Series"
   mark JOIN 25 "Parallel"
   mark JOIN 50 "2 bands"
@@ -446,8 +446,8 @@ effect FUZZLAB
   preset "Mix polish" {DRIVE: 29, TONE: 53, BITE: 50, TOUCH: 50, KIND2: 68, AMOUNT2: 12, SAFE: 0}
   preset "Keep the bottom" {DRIVE: 33, BITE: 50, TOUCH: 50, JOIN: 50, CUT: 33, KIND1: 11, BAND1: 33, AMOUNT1: 25, BLEND1: 65, LEVEL1: 16, KIND2: 79, BAND2: 33, AMOUNT2: 80, BLEND2: 25, SAFE: 0, EVEN: 0}
   preset "Kit together" {KIND1: 11, KIND2: 89, AMOUNT2: 35, KIND3: 93, AMOUNT3: 35, OUTPUT: 55}
-  preset "Broken speaker" {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, KIND4: 4, OUTPUT: 53}
-  preset "Answer the pluck" {KIND1: 4, OUTPUT: 47, RETURN: 29, TUNE: 18}
+  preset "Broken speaker" {KIND1: 82, AMOUNT1: 18, KIND2: 54, AMOUNT2: 42, KIND3: 86, AMOUNT3: 64, KIND4: 4, OUTPUT: 50}
+  preset "Answer the pluck" {KIND1: 4, OUTPUT: 48.5, RETURN: 29, TUNE: 18}
   preset "Snare wire" {JOIN: 75, KIND1: 14, BAND1: 33, AMOUNT1: 31, OUTPUT: 46}
   preset "Room microphones" {JOIN: 25, BALANCE: 28, KIND2: 18, AMOUNT2: 22, KIND3: 89, AMOUNT3: 70, OUTPUT: 48}
   preset "Three guitars" {KIND1: 57, AMOUNT1: 18, KIND2: 86, AMOUNT2: 75, OUTPUT: 45.5}

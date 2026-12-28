@@ -27,7 +27,7 @@ let genre = {
     sound: "Electric guitar, model", player: "ELECTRIC", level: 2, pan: -12, reverb: 12,
     effect: {type: "phaser", amount: 55, mix: 60},
   },
-  lead: {phrases: "vary", reverb: 16, grows: {type: "TAPE", low: 4, high: 12}},
+  lead: {phrases: "vary", reverb: 16, grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12}},
   bassline: {style: "two beat"},
   comping: {style: "rock and roll guitar"},
   melody: {rests: 36, range: [-5, 5], shape: {falls: 4, level: 1}},

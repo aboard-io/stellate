@@ -125,8 +125,8 @@ int main() {
     // the song's route
     const Song none = songFromJson(Json::parse("{\"v\":4,\"loss\":[{\"on\":1,\"copy\":2}]}"));
     check(none.loss[0].inserts.size() == 0, "a loss route without \"inserts\" has none");
-    const Song filt = songWith("{\"type\":\"FILTER\",\"p\":[75,10,0,50],\"mode\":0},{\"type\":\"OFF\"}");
-    check(filt.loss[0].inserts.size() == 2 && filt.loss[0].inserts[0].type == INS_FILTER, "a loss route reads its inserts with the slots' own reader");
+    const Song filt = songWith("{\"type\":\"FILTERLAB\",\"p\":[75,10,0,50],\"mode\":0},{\"type\":\"OFF\"}");
+    check(filt.loss[0].inserts.size() == 2 && filt.loss[0].inserts[0].type == INS_FILTERLAB, "a loss route reads its inserts with the slots' own reader");
 
     // exact without, growing with
     const auto dry = sine(2000, .5);
@@ -145,7 +145,7 @@ int main() {
     const Song lim = songWith("{\"type\":\"LIMITER\",\"p\":[50,50,50,100]}");
     check(insertLatency(lim.loss[0].inserts[0], lim, SR) > 100, "the LIMITER is late (" + std::to_string(insertLatency(lim.loss[0].inserts[0], lim, SR)) + " samples)");
     for (const char* ins : { "{\"type\":\"LIMITER\",\"p\":[50,50,50,100]}", "{\"type\":\"DRIVE\",\"p\":[30,100,0,50]}",
-                             "{\"type\":\"CRUSHER\",\"p\":[60,0,50,50]}", "{\"type\":\"FILTER\",\"p\":[95,10,0,50]}" }) {
+                             "{\"type\":\"CRUSHER\",\"p\":[60,0,50,50]}", "{\"type\":\"FILTERLAB\",\"p\":[95,10,0,50]}" }) {
         const Run g = generations(songWith(ins), imp, 10, 128);
         long worst = 0;
         for (const auto& x : g.gens) worst = std::max(worst, std::labs(onset(x) - 1000));

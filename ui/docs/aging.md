@@ -2,45 +2,14 @@
 
 <!-- guide -->
 
-Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.
-
-## Purpose
-
-Use wear to make a clean part softer, less exact or older, or to turn a loop into another sound over several minutes. A small amount on one track is often enough.
-
-For distortion without the other faults of tape, use [the effects rack](effects-rack.md). For a recording that is old already, see [samples](samples.md).
-
-Table: Ways to add wear
-
-| Way | Use it for |
-| --- | --- |
-| The effects [Tape](ref/ref-inserts.md#tape), [Vinyl](ref/ref-inserts.md#vinyl), [VHS](ref/ref-inserts.md#vhs), [Lo-fi](ref/ref-inserts.md#lo-fi) and [Crusher](ref/ref-inserts.md#crusher) | One fault on a whole track, with settings that you can automate. |
-| [Generation Loss](#studio:tool-generation-loss/in) and [Tape Loop](#studio:tool-tape-loop/in) | Three copies in one effect, or a loop that wears as it repeats. |
-| **Tape** on [the whole song](mixing.md#finishing-on-the-master) | A little rounding on the whole song. |
-| The bits and the rate of [a sound](sound.md) | The noise of a low sample rate in one instrument. |
-| [A loop](#a-loop-that-copies-itself) with a machine | A recording of the song that is copied over and over. |
+A little drive softens the attacks of a clean sound.
+A loop can lose a little more on each trip round the recorder.
 
 ## Ageing a track
 
-To put a track on tape:
-
-1. Click the name of the track.
-2. Open the tab **Devices**.
-3. Click **Add effect**.
-4. Choose **Tape** in the list, under **Wear**.
-   A box with **Drive**, **Wow**, **Hiss**, **Amount** and **Stop** appears.
-5. Raise **Wow** while the track plays.
-   The pitch moves slowly up and down.
-6. Lower **Amount** until the effect is as strong as you want.
-
-To add three tape copies in one effect:
-
-1. Click the name of the track.
-2. Open the studio [Generation Loss](#studio:tool-generation-loss/in).
-3. Click **Add to the track**.
-4. Click the cross at the top right.
-5. Open the tab **Devices**.
-   The effect has a box with the settings **P1** to **P4**, in the order of the studio: the level, the slow change of pitch, the hiss and the high notes. **Amount** sets how much of the effect you hear.
+Choose [Fuzzlab](fuzzlab.md) and try **Keys on old tape**.
+Use **Tone** to take the edge off the notes.
+Bring the clean attacks back with **Mix**.
 
 ## In SPL
 
@@ -69,68 +38,12 @@ clean()
 
 ### Tape
 
-The controls set the drive, the slow change of pitch and the noise. Listen to the long chords for the movement of the pitch.
+Set the first stage to Tape and push the level into it.
 
 ```spl
-let push_ = slider("push_", "Drive", 0, 100, 55)
-let wow = slider("wow", "Wow", 0, 100, 45)
-let hiss = slider("hiss", "Hiss", 0, 100, 25)
-```
-
-```spl
-song.init
-song.name value="ON TAPE"
-clean()
-for t in [2, 5]
-  insert.add track=t type="TAPE"
-  insert.param track=t slot=0 setting=0 value=push_.value
-  insert.param track=t slot=0 setting=1 value=wow.value
-  insert.param track=t slot=0 setting=2 value=t == 2 ? hiss.value : 0
-end
-```
-
-### A record
-
-The crackle comes from wear, and the slow change of pitch from a bent disc. A turn at 33 takes nearly two seconds.
-
-```spl
-let speed_ = choice("speed_", "Speed", ["33", "45", "78"], 0)
-let wear_ = slider("wear_", "Wear", 0, 100, 60)
-let warp_ = slider("warp_", "Warp", 0, 100, 40)
-```
-
-```spl
-song.init
-song.name value="ON A RECORD"
-clean()
-for t in [2, 5]
-  insert.add track=t type="VINYL"
-  insert.param track=t slot=0 setting=0 value=speed_.value
-  insert.param track=t slot=0 setting=1 value=t == 2 ? wear_.value : 0
-  insert.param track=t slot=0 setting=2 value=warp_.value
-end
-```
-
-### A copy of a copy
-
-A track has three places for effects, so it can go through three machines, one after another. Listen for the high notes, which leave first.
-
-```spl
-let copies = slider("copies", "Copies", 0, 3, 3)
-let machine_ = choice("machine_", "Copied on", ["TAPE", "VHS", "LO-FI", "CRUSHER"], 1)
-```
-
-```spl
-song.init
-song.name value="GENERATIONS"
-clean()
-let kind = ["TAPE", "VHS", "LO-FI", "CRUSHER"][machine_.value]
-for t in [2, 5]
-  for i in 0..copies.value
-    insert.add track=t type=kind
-  end
-end
-say f"{copies.value} times through {kind}"
+insert.add track=2 type="FUZZLAB"
+insert.param track=2 slot=0 setting=9 value=7
+insert.param track=2 slot=0 setting=0 value=38
 ```
 
 ### Fewer bits and samples
@@ -170,8 +83,8 @@ for t in [2, 5]
   lane("AGE", ramp(64, 0, oldest.value))
   lane.shape lane=0 value="GLIDE"
 end
-insert.add track=2 type="TAPE"
-insert.param track=2 slot=0 setting=1 value=35
+insert.add track=2 type="FUZZLAB"
+insert.param track=2 slot=0 setting=9 value=7
 ```
 
 ### A loop that copies itself
@@ -285,7 +198,6 @@ Table: Settings of the machine Disc
 ## Notes
 
 - The order of the machines matters. Hiss that goes into a second machine is copied, and its high notes are lost too.
-- The noise of three effects adds up. Lower **Hiss** on all but one track.
 - [Tape](#studio:tape/in) is a studio with a loop of tape that you slow, turn round, cut and record over.
 
 ## Related topics

@@ -229,7 +229,7 @@
    },
    "needs": "a loop that records the audio input, not one that `loss.source` feeds from the tracks",
    "changes": "the looper, not the song",
-   "example": "insert.add track=2 type=\"TAPE\"\nloop.track loop=0 value=2",
+   "example": "insert.add track=2 type=\"FUZZLAB\"\nloop.track loop=0 value=2",
    "see": [
     "loop.level",
     "insert.add"

@@ -26,7 +26,7 @@ let genre = {
   bass: {level: 2, chorus: 0, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
     level: 2, pan: -18, echo: 0, reverb: 10, effect: {type: "warm", amount: 20, mix: 40},
-    grows: {type: "BBD", low: 8, high: 24},
+    grows: {type: "MODLAB", part: "bbd", low: 8, high: 24},
   },
   lead: {
     level: 0, dark: 0, pan: 12, chorus: 0, echo: 10, reverb: 16, effect: none,

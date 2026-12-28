@@ -66,7 +66,7 @@ const fxAt = (/** @type {any} */ x, /** @type {string} */ k) => { const type = l
 const dial = (/** @type {any} */ g, /** @type {Map<string, any>} */ at, /** @type {string} */ name0 = '') => {
   let n = 0;
   for (const [k, value] of at) {
-    if (/^fx\d\//.test(k)) { const x = fxOwner(g, name0), q = x && fxAt(x, k); if (q) { const key = k.slice(4), i = /^p(\d)$/.exec(key); if (i) { q.p = q.p.slice(); q.p[+i[1]] = value; } else q[key] = value; ++n; } }
+    if (/^fx\d\//.test(k)) { const x = fxOwner(g, name0), q = x && fxAt(x, k); if (q) { const key = k.slice(4), i = /^p(\d+)$/.exec(key); if (i) { q.p = q.p.slice(); q.p[+i[1]] = value; } else q[key] = value; ++n; } }
     if (OUTSIDE.test(k)) continue;
     const i = k.lastIndexOf('/'), own = k.slice(0, i), name = k.slice(i + 1), id = root.S88Wholes.find(g, own, name0) || own, node = root.S88Wholes.nodeOf(g, id); // (its rack is one instrument, and this a part inside: rack-whole.js)
      if (!node || !root.S88Micro.NODES[node.type].params.some((/** @type {any[]} */ q) => q[0] === name)) throw new Error('The rack has no ' + k);
@@ -88,7 +88,7 @@ const outside = (/** @type {any} */ p, /** @type {Map<string, any>} */ at, /** @
       if (was) out[out.indexOf(was)] = op; else out.push(op);
     }
     else if (where === 'track' || where === 'patch') out.push(O.set(['tracks', t, ...(where === 'patch' ? ['patch'] : []), key], v));
-    else { const type = p.fx[+where.slice(2)], slot = list(tr.inserts).findIndex((/** @type {any} */ x) => x && x.type === type); if (slot >= 0) out.push(O.set(['tracks', t, 'inserts', slot, ...(/^p\d$/.test(key) ? ['p', +key[1]] : [key])], v)); }
+    else { const type = p.fx[+where.slice(2)], slot = list(tr.inserts).findIndex((/** @type {any} */ x) => x && x.type === type); if (slot >= 0) out.push(O.set(['tracks', t, 'inserts', slot, ...(/^p\d+$/.test(key) ? ['p', +key.slice(1)] : [key])], v)); }
   }
   return out;
 };

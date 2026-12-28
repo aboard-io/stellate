@@ -31,7 +31,7 @@ let genre = {
     effect: {type: "chorus", amount: 55, mix: 70}, grows: none,
   },
   lead: {
-    sings: "SMOOTH", level: 0, pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18},
+    sings: "SMOOTH", level: 0, pan: 13, reverb: 36, grows: {type: "FUZZLAB", part: "tape", low: 6, high: 18},
   },
   comping: {style: "smooth keys"},
   melody: {

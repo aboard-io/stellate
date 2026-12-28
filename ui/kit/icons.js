@@ -1,6 +1,6 @@
-// The Studio's icons for named things: effects (fx:ECHO), sounds, video parts, pages. They are the drawn icon library
+// The Studio's icons for named things: effects (fx:DELAYLAB), sounds, video parts, pages. They are the drawn icon library
 // (tools/icons/svg, made into iconsvg.js beside this), so one thing has one picture everywhere.
-//   S88Icons.svg('fx:ECHO', 16)      the SVG's text, in currentColor
+//   S88Icons.svg('fx:DELAYLAB', 16)      the SVG's text, in currentColor
 //   S88Icons.effect('PING-PONG')     {icon, family, colour, word}: what an effect is, for a badge or a list
 (function (root) {
 'use strict';
@@ -38,15 +38,15 @@ const FAMILIES = {
   width:   { word: 'Width',      colour: 'var(--fx-util)',   picture: 'field' },
 };
 const MEMBERS = {
-  delay: 'DELAYLAB|ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|BBD|CLOUD|WEATHER|ADVANCE NOTICE',
-  space: 'VERBLAB|HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX|GRANULAR',
-  mod: 'MODLAB|ENSEMBLE|FLANGER|PHASER|TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|CAMSHAFT|CHOPPER|SAWMILL|SPONSOR DUCK|LAUGH TRACK',
-  dyn: 'LIMITLAB|COMPRESSOR|PUMP|MORTAR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER|TRANSIENT',
-  filter: 'FREQLAB|FILTERLAB|SURGICAL EQ|FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER',
-  drive: 'FUZZLAB|DRIVE|FURNACE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP|VHS|VINYL|LO-FI',
-  pitch: 'PITCH FIX|HARMONIZER|AUTO-TALENT|FREQ SHIFT|RING MOD',
+  delay: 'DELAYLAB|WEATHER|ADVANCE NOTICE',
+  space: 'VERBLAB|GRANULAR',
+  mod: 'MODLAB|TRANCE GATE|CAMSHAFT|CHOPPER|SAWMILL|SPONSOR DUCK|LAUGH TRACK',
+  dyn: 'LIMITLAB|NOISE GATE',
+  filter: 'FREQLAB|FILTERLAB|RESONATOR|VOCODER',
+  drive: 'FUZZLAB',
+  pitch: 'PITCH FIX|HARMONIZER|AUTO-TALENT',
   out: 'EXT HW',
-  width: 'WIDTH|WIDER|DOUBLER|SPACE',
+  width: 'WIDTH',
 };
 /** @type {Record<string, string>} */ const FAMILY_OF = {};
 for (const [f, names] of Object.entries(MEMBERS)) for (const n of names.split('|')) FAMILY_OF[n] = f;

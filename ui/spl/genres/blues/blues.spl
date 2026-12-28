@@ -26,7 +26,7 @@ let genre = {
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 4, reverb: 0},
   chords: {
     sound: "Electric guitar, model", level: 1, pan: -14, reverb: 18,
-    effect: {type: "warm", amount: 55, mix: 80}, grows: {type: "HALL 16", low: 4, high: 12},
+    effect: {type: "warm", amount: 55, mix: 80}, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   lead: {hers: false, phrases: "vary", level: 2, echo: 10, reverb: 20},
   bassline: {style: "blues shuffle"},

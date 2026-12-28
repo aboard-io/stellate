@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Verblab
 # @insert VERBLAB
-# @icon fx:HALL
+# @icon fx:VERBLAB
 # @about Set the first walls and let the high notes fade first.
 effect VERBLAB
   about "Set the first walls and let the high notes fade first."
@@ -221,18 +221,6 @@ effect VERBLAB
   mark IR 60 "Small"
   mark IR 80 "Large"
   mark IR 100 "Sample"
-  knob ORIGINAL = 0
-  control ORIGINAL "Tuning" choice 0 1 ""
-  mark ORIGINAL 0 "Lab"
-  mark ORIGINAL 100 "Original"
-  knob TRIM1 = 50
-  control TRIM1 "Setting 1" linear 0 100 "%"
-  knob TRIM2 = 50
-  control TRIM2 "Setting 2" linear 0 100 "%"
-  knob TRIM3 = 50
-  control TRIM3 "Setting 3" linear 0 100 "%"
-  knob TRIM4 = 50
-  control TRIM4 "Setting 4" linear 0 100 "%"
   knob RATE1 = 46
   control RATE1 "Rate 1" exp 0.02 20 "Hz"
   knob WAVE1 = 0
@@ -447,7 +435,7 @@ effect VERBLAB
   group "Part 6" KIND6 DOSE6 CORNER6 SPAN6 WET6
   group "Part 7" KIND7 DOSE7 CORNER7 SPAN7 WET7
   group "Part 8" KIND8 DOSE8 CORNER8 SPAN8 WET8
-  group "Space" DIFFUSION DRIFT WIDTH LOWCUT IR ORIGINAL TRIM1 TRIM2 TRIM3 TRIM4
+  group "Space" DIFFUSION DRIFT WIDTH LOWCUT IR
   group "Movement" RATE1 WAVE1 PHASE1 RATE2 WAVE2 PHASE2 RATE3 WAVE3 PHASE3 RATE4 WAVE4 PHASE4 RISE1 FALL1 RISE2 FALL2 ATTACK RELEASE INPUT OUTPUT SAFE EVEN ORDER
   group "Routes 1" SRC1 DST1 DEPTH1 SRC2 DST2 DEPTH2 SRC3 DST3 DEPTH3 SRC4 DST4 DEPTH4 SRC5 DST5 DEPTH5 SRC6 DST6 DEPTH6 SRC7 DST7 DEPTH7 SRC8 DST8 DEPTH8
   group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16

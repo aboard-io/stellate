@@ -26,7 +26,7 @@ let genre = {
   chords: {
     sound: "Steel guitar, model", player: "GUITAR", plays: "chords", pan: -8, reverb: 12,
     level: 4,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   lead: {
     sound: "Soprano, sung", player: "SINGER", phrases: "vary", sings: "OUTLAW", octave: 1,

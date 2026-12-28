@@ -1,11 +1,11 @@
 // STELLATE 88 core: AN EFFECT AS A MODULE OF A RACK (docs/RACKS.md, "Effects as modules"). Every effect there
 // is, by one adapter. What an effect is called, its settings, their ends, their words and where they start are
 // read from the effect's own description, and nothing of it is written again here:
-//   the machine's inserts     S88.INSERT_TYPES (ui/model.js); in the engine "fx:HALL" (src/stellate88/UnitFx.cpp)
+//   the machine's inserts     S88.INSERT_TYPES (ui/model.js); in the engine "fx:VERBLAB" (src/stellate88/UnitFx.cpp)
 //   the factory's microcode   S88Micro.OWN, from ui/spl/effects; in the engine "fx:program" with its program
 //   one of the song's own     a design made with MUSIC EFFECT; its program is copied into the module
 // The module is a MODEL of the rack's (os/core/rack-net.js), so it is patched, turned and undone as they are:
-//   MODEL         unit "fx:HALL"; PATCH: which of its modes. An own effect keeps { program } in its config
+//   MODEL         unit "fx:VERBLAB"; PATCH: which of its modes. An own effect keeps { program } in its config
 //   in_l, in_r    the sound in (the left alone is both); in_key: what a COMPRESSOR or a VOCODER listens to
 //   i_ID          a setting, by its id in the effect's description (never its place or its label, which may change): its
 //                 knob, and a jack where a voltage makes sense. i_mix: from dry to the effect
@@ -197,7 +197,7 @@ const crowded = (song, prog, g, to) => {
   });
   return full ? CROWDED : '';
 };
-/** the module put on graph G: { unit: "fx:HALL", mod, id, x, y, face, row, patch (its mode), config }. '' or why not
+/** the module put on graph G: { unit: "fx:VERBLAB", mod, id, x, y, face, row, patch (its mode), config }. '' or why not
  * @param {Any} g @param {Any} a */
 const add = (g, a) => {
   const name = String(a.unit).slice(3).toUpperCase(), given = a.config && a.config.program;

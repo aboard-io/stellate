@@ -27,7 +27,7 @@ let genre = {
   chords: {
     sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 5, chorus: 60,
     echo: 50, reverb: 60, effect: {type: "chorus", amount: 60, mix: 80},
-    grows: {type: "BBD", low: 9, high: 21},
+    grows: {type: "MODLAB", part: "bbd", low: 9, high: 21},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "AIRY", chorus: 40,

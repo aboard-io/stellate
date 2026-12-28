@@ -31,7 +31,7 @@ let genre = {
   },
   chords: {
     sound: {"Upright piano, model": 3, "Tine piano, model": 3, "Electric guitar, model": 2},
-    pan: -8, reverb: 20, grows: {type: "VINYL", low: 14, high: 26},
+    pan: -8, reverb: 20, grows: {type: "FUZZLAB", part: "vinyl", low: 14, high: 26},
   },
   lead: {
     sound: {"Vibraphone, model": 2, "Nylon guitar, model": 2, "Flute, model": 1},

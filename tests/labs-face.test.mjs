@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const H = require('./headless.js').boot();
 await H.ready;
-for (const file of ['fx-shapes','fx-furnace','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
+for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 const { S88:M, S88Labs:B, S88FxFace:F } = window;
 for (const type of Object.keys(M.LABS)) {
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
@@ -17,21 +17,6 @@ for (const type of Object.keys(M.LABS)) {
   const face={sheet,p:()=>x.p};
   if(type==='MODLAB') {
     const q=k=>B.field({sheet,full:face.p},k);
-    const {real,knobAt}=window.S88FxShapes;
-    for(const old of M.modTypes) {
-      x.p=M.modRecipe(M.insert({type:old})).p;
-      const {at}=B.shape(face).look(310,180);
-      assert.ok(Object.keys(at).some(key=>key.startsWith('old')));
-      for(let k=5;k<9;++k) {
-        const field=q(k);
-        if(field.list || field.marks) assert.equal(field.movable,false);
-        else for(const v of [0,25,50,74,100])
-          assert.ok(Math.abs(knobAt(field,real(field,v))-v)<1e-6,old);
-      }
-      if(old==='FLANGER') assert.deepEqual([q(5).unit,q(6).unit,q(8).unit],['Hz','ms','ms']);
-      if(old==='DOUBLER') assert.equal(q(6).unit,'cent');
-      if(old==='FREQ SHIFT') assert.equal(real(q(5),100),2047);
-    }
     x.p=M.insert({type}).p;
     x.p[9]=75;
     assert.equal(q(11).def,51);

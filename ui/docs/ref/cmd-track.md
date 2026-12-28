@@ -146,7 +146,7 @@ Table: Arguments of bus.add
 Needs: fewer than 16 buses in the song. Changes: the song's list of buses. No track goes to the bus until `track.out` or `track.send` sends it there.
 
 ```spl alone
-bus.add type="HALL"
+bus.add type="VERBLAB"
 track.send track=2 send=0 value=40
 say song.buses[0].name
 ```
@@ -336,8 +336,8 @@ Table: Arguments of bus.move
 | `to` | whole number | Yes |  |  | Its new place, counted from 0. |
 
 ```spl alone
-bus.add type="ECHO"
-bus.add type="HALL"
+bus.add type="DELAYLAB"
+bus.add type="VERBLAB"
 bus.move from=1 to=0
 say song.buses[0].name
 ```
@@ -528,7 +528,7 @@ Table: Arguments of bus.send
 
 ```spl alone
 bus.add
-bus.add type="HALL"
+bus.add type="VERBLAB"
 bus.send bus=0 send=1 value=30
 ```
 
@@ -555,7 +555,7 @@ Table: Arguments of bus.sendPre
 
 ```spl alone
 bus.add
-bus.add type="HALL"
+bus.add type="VERBLAB"
 bus.sendPre bus=0 send=1
 ```
 
@@ -2256,7 +2256,7 @@ Table: Arguments of track.send
 | `value` | number | Yes | 0 to 100 |  | The amount. 0 sends nothing. |
 
 ```spl alone
-bus.add type="HALL"
+bus.add type="VERBLAB"
 track.send track=2 send=0 value=40
 ```
 
@@ -2282,7 +2282,7 @@ Table: Arguments of track.sendPre
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 
 ```spl alone
-bus.add type="HALL"
+bus.add type="VERBLAB"
 track.send track=2 send=0 value=40
 track.sendPre track=2 send=0
 ```

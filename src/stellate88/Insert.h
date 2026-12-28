@@ -4,13 +4,11 @@
 #include "Weather.h"
 #include "AdvanceNotice.h"
 #include "Pitch.h"
-#include "SurgicalEq.h"
 #include "Shaper.h"
 #include "Fx.h"
 #include "FxPack.h"
 #include "FxLib.h"
 #include "Doomed.h"
-#include "FirEcho.h"
 #include "Micro.h"
 #include <atomic>
 #include <memory>
@@ -19,7 +17,6 @@
 #include <vector>
 #include "Maths.h"
 #include "Filter.h"
-#include "Bbd.h"
 #include "Pdc.h"
 #include "LabBlocks.h"
 #include "Turning.h"
@@ -85,19 +82,13 @@ public:
     ~InsertProc(); // (Insert.cpp)
     void forget(); // (the message thread's: what the audio thread has done with since the effect was changed, freed)
     void letGo() {
-        delete spare.exchange(nullptr);
-        delete hostSpent.exchange(nullptr);
-        delete linesStore.exchange(nullptr);
         delete ringStore.exchange(nullptr);
         delete ringSpent;
-        delete surgicalStore.exchange(nullptr);
         delete fixStore.exchange(nullptr);
         delete noticeStore.exchange(nullptr);
         delete packStore.exchange(nullptr);
         delete mcNew.exchange(nullptr);
         delete mcOld.exchange(nullptr);
-        delete cvNew.exchange(nullptr);
-        delete cvOld.exchange(nullptr);
         for (auto& f : libNew) delete f.exchange(nullptr);
     }
     // withRing false: no CHOPPER, TAPE or VINYL, which pass the track dry (a pad strip). lazyRing (the engine's track and
@@ -119,17 +110,10 @@ public:
     void reset();
     void restart(bool seeking=false); // at PLAY: a reverb's, an echo's or a chorus's oscillators where a new one's start (its tail rings on)
     void atOnce() { whole = true; } // the next effect to come is at its MIX from its first sample: nothing was heard here before it
-    // A send slot's program as an insert (HALL .. PHASER) runs on a FxSlotProc of its own, with the send's delay memory:
-    // made for that one program, off the audio thread (Engine::setSnapshot calls this), and taken up by
-    // process() (until then the insert passes the track dry).
-    void provision(int insType);
     // a USER insert (section 49): its program's machine made off the audio thread (Engine::setSnapshot), when the
     // song's program for it is new or changed, and taken up by process(); the one it replaces handed back and freed
     // here at the next provision. song: the song whose micro[] s.prog indexes.
     void provisionMicro(InsertSlot& s, const Song& song);
-    // a CONVOLVER (49.6): its impulse's partitions made off the audio thread (Engine::setSnapshot) when its impulse is
-    // new or changed (the factory's, or a sample's found by resolveSamples), taken up by process() as a program is
-    void provisionConv(const InsertSlot& s);
     // the library inserts (section 71, FxLib.h): each made the first time a song asks for it, off the audio thread
     // (provisionPack hands them here; the tests and a NATIVE block call it), and taken up by process(); until then the
     // insert passes the track dry. Once made it stays.
@@ -138,14 +122,6 @@ public:
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[fxl::place(insType)] || libNew[fxl::place(insType)].load(std::memory_order_acquire)); }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
-        if (s.type == INS_SURGICAL && !s.on) {
-            // A live input can be sounding with the transport stopped.
-            if (heldType == s.type && bypass < 1) return true;
-            if (surgical && (heldType != INS_OFF || bypass < 1)) surgical->reset();
-            heldType = INS_OFF;
-            bypass = 1;
-            return false;
-        }
         if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
@@ -159,10 +135,7 @@ public:
     // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS). A SAWMILL's: Sawmill.h.
     void bandMeters(float* dst,int count=0) const {
         if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }
-        for (int b = 0; b < 8; ++b) {
-            dst[b] = surgical ? surgical->move(b) : 0;
-            dst[8 + b] = surgical ? surgical->level(b) : -120;
-        }
+        std::fill_n(dst,16,0.f);
     }
     void routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n, const Clock& clk,
                 uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
@@ -175,12 +148,9 @@ public:
     tabletop::Unit* tabletopHand() { return tabletopU.load(std::memory_order_acquire); }
     fourth::Unit* fourthHand() { return fourthU.load(std::memory_order_acquire); }
     const fourth::Unit* fourthUnit() const { return fourthU.load(std::memory_order_acquire); }
-    bool hosting() const { return hosted.load(std::memory_order_acquire); }
     // (the pack's programs, for the tests: an insert prepared without lazyPack always has them)
-    const PackInsert& packInsert() const { return pks->pk; }
     const Harmonizer& harmonizer() const { return pks->harm; }
     const Vocoder& vocoder() const { return pks->voc; }
-    const Rotary& rotaryProc() const { return pks->rot; }
     const Doomed& doomed() const { return pks->doom; }
     bool hasPack() const { return pks != nullptr; }
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
@@ -189,23 +159,23 @@ public:
     bool waiting() const { return fxl::isLib(type) && libs[fxl::place(type)] && libs[fxl::place(type)]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
-    void provisionLines(int insType); // (a DOUBLER's take, MULTIMODE's combs; provisionPack hands them here)
     bool fading() const {
         if(!isLab(type)) return type != INS_OFF && wet > 1e-4f;
         return thru>0 || labDry.left || labDry.delay>0 ||
                (bypass==1 && bypassLine.get() && bypassLine.get()->gliding());
     }
-    float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
+    float reduction() const { return type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
 
 private:
     void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
-    // Each effect has one of its programs: that one alone gets its lines (BBD's is 140 kB), and is `ready` when it has them
     struct PackSet {
-        PackInsert pk; Harmonizer harm; Vocoder voc; Spring spring; Rotary rot; Space dim; Resonator reso; Doomed doom; Bbd bbd;
-        FirEcho echo; // (FIR ECHO, section 62)
-        enum { PK, HARM, VOC, SPRING, ROT, DIM, RESO, DOOM, BBD, ECHO, PROGRAMS };
+        Harmonizer harm;
+        Vocoder voc;
+        Resonator reso;
+        Doomed doom;
+        enum { HARM, VOC, RESO, DOOM, PROGRAMS };
         std::atomic<unsigned> ready { 0 };
         static int programOf(int type);
         bool has(int program) const { return ready.load(std::memory_order_acquire) >> program & 1; }
@@ -224,18 +194,7 @@ private:
     std::atomic<fxl::Fx*> camshaftMade { nullptr }; // (the same one as in libs or libNew: it stays as long as this does)
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
-    // MULTIMODE (section 50): the voice's filter, any type, stereo; its parameters set a 16-sample block at a time and glided
     bool clean = false; // (reset, and nothing run since: a second reset has nothing to do)
-    void multimode(const InsertSlot& s, float* L, float* R, int n, float target, float wk);
-    isd::Filter mmf;
-    bool mmFresh = true;
-    // CONVOLVER (49.6): P1 PRE-DELAY, P2 DECAY, P3 LOW CUT, P4 HIGH CUT; the wet through its impulse, its MIX the slot's
-    void convolver(const InsertSlot& s, float* L, float* R, int n, float target, float wk);
-    struct ConvSet { mc::InsertConvolver cv; std::vector<float> pre; int pw = 0; Biquad lo, hi; float loHz = -1, hiHz = -1; double decay = -1; };
-    std::unique_ptr<ConvSet> cvs;
-    std::atomic<ConvSet*> cvNew { nullptr }, cvOld { nullptr };
-    uint64_t cvKey = 0;
-    uint64_t convKey(const InsertSlot& s) const;
     std::unique_ptr<mc::Machine> mcm;
     std::atomic<NetInsert*> net { nullptr }; // (a rack or a patch as the effect: made the first time one is asked for, then kept)
     std::atomic<drone::Unit*> droneU { nullptr }; // (the Drone Lab: likewise)
@@ -243,10 +202,6 @@ private:
     std::atomic<fourth::Unit*> fourthU { nullptr };     // (the Fourth Hand: likewise)
     std::atomic<mc::Machine*> mcNew { nullptr }, mcOld { nullptr };
     uint64_t mcHash = 0; // (provisionMicro's: the program last made)
-    std::unique_ptr<FxSlotProc> host;
-    std::atomic<FxSlotProc*> spare { nullptr }, hostSpent { nullptr };
-    std::atomic<bool> hosted { false };
-    int hostFor = 0; // (provision's: the program it was last made for)
     bool whole = false; // (atOnce)
     float tw[2][256] = {};
     int lat = 0;
@@ -261,9 +216,6 @@ private:
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
     int audition = -1;
-    std::unique_ptr<SurgicalEq> surgical;
-    std::atomic<SurgicalEq*> surgicalStore { nullptr };
-    std::atomic<bool> surgicalAsked { false };
     std::unique_ptr<intone::Fix> fix;
     std::atomic<intone::Fix*> fixStore { nullptr };
     std::atomic<bool> fixAsked { false };
@@ -287,15 +239,6 @@ private:
     float lastP[4] = {};
     bool haveLast = false;
     double phOff = 0, lastBeats = -1;
-    // filter (TPT state variable)
-    double ic1[2] = {}, ic2[2] = {}, a1 = 0, a2 = 0, a3 = 0, k = 1;
-    // drive, crusher
-    Biquad tone;
-    float hold[2] = {};
-    int holdN = 0;
-    // COMPRESSOR: the detector (a peak and a mean square, stereo-linked), the gain reduction (dB) and its coefficients
-    float cPk = 0, cMs = 0, cGr = 0, cMk = -1.f;
-    bool cHitArmed = true;
     // NOISE GATE: the detector (a peak follower), its gain (0..1), the hold left, open or closed
     float gPk = 0, gGain = 1;
     int gHold = 0;
@@ -305,26 +248,7 @@ private:
     // the key's high-pass (section 35), mono, and the frequency it is set to
     Biquad keyHpf;
     float keyHz = -1;
-    // TRANSIENT: four followers of the level (the SPL differential: fast and slow attack, fast and slow release)
-    float tA1 = 0, tA2 = 0, tR1 = 0, tR2 = 0;
-    // FUZZ: the coupling high-passes, each stage's low-pass, the tone stack's two paths and its mids, each clipper's last
-    // input (the antiderivative's), the input's level (an expander under the floor: the fuzz does not hiss when it rests)
-    Biquad fzHp1, fzLp1, fzHp2, fzLp2, fzMid;
-    Shaper bend[2]; // the DRIVE's, MULTIMODE's and FUZZ's curves (Shaper.h)
     float thru = 0; // how much of the dry is the one in step with them
-    float fzEnv = 0, fzTl[2] = {}, fzTh[2] = {};
-    float fzLast[4] = { -1, -1, -1, -1 };
-    // DOUBLER: the second take, a line of the track (mono) read 10..45 ms late and wandering; its tone; its wander's state
-    // (its line, and the two a MULTIMODE's combs run on: made for these two alone)
-    struct Lines { DelayLine dbl; std::vector<float> comb; explicit Lines(double sr); };
-    std::unique_ptr<Lines> lines;
-    std::atomic<Lines*> linesStore { nullptr };
-    bool linesAsked = false; // (the thread that makes them)
-    void takeLines();
-    Biquad dblLp;
-    double dblPh[2] = { 0, 0.37 }, dblDrift = 0, dblDriftT = 0, dblNow = -1;
-    uint32_t dblRs = 0x2545F491u;
-    float dblLast = -1;
     // chopper: a ring of the track, two readers crossfading at the slice boundaries
     std::vector<int16_t> ring[2]; // 16-bit, 3 s: 3 inserts x 16 tracks of them
     struct RingStore { std::vector<int16_t> ch[2]; };

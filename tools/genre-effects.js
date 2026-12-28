@@ -8,7 +8,7 @@ B.setGenres(require('../ui/genres.json'));
 B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
 
 function inspect(song) {
-  const fx = song.fx, dsp = M.dspLoad(require('../ui/os/doc/sends-to-buses.js').asBuses(song)), issues = new Set(), inserts = new Set(), lanes = new Set();
+  const fx = song.fx || song.buses.map(b => ({...b.inserts[0],ret:b.level})), dsp = M.dspLoad(require('../ui/os/doc/sends-to-buses.js').asBuses(song)), issues = new Set(), inserts = new Set(), lanes = new Set();
   const scenes = new Map(song.scenes.map(s => [s.id, s.pats]));
   const patterns = song.sections.map(x => scenes.get(x.scene));
   const enabled = song.tracks.map((tr, t) => !tr.mute && patterns.some(row => {
@@ -36,7 +36,7 @@ function inspect(song) {
         if (slot) {
           const i = +slot[1] - 1, x = tr.inserts[i];
           if (!x?.on || !dsp.fits[t][i]) issues.add('inactive ' + d);
-          if (slot[2] === 'P1' && !(x?.type === 'FILTER' && x.band === 'hp' && x.mode === 2)) issues.add('misrouted sweep');
+          if (slot[2] === 'P1' && !(x?.type === 'FILTERLAB' && x.band === 'hp' && x.p[9] === 4)) issues.add('misrouted sweep');
           if (slot[2] === 'MIX' && l.vals.some(v => v > 0)) wet.add(i);
         }
         const send = /^(FX|SEND) ([ABC])/.exec(d);
@@ -44,7 +44,7 @@ function inspect(song) {
         const i = 'ABC'.indexOf(send[2]), f = fx[i];
         if (!f?.ret || f.type === 'OFF') issues.add('silent ' + d);
         if (send[1] === 'SEND' && enabled[t] && l.vals.some(v => v > 0)) sends.add(i);
-        if ((d === 'SEND A' || d === 'FX A P2') && !(M.FX_SYNC[f.type] === 'ECHO' && f.sync)) issues.add('wrong delay');
+        if ((d === 'SEND A' || d === 'FX A P2') && f.type !== 'DELAYLAB') issues.add('wrong delay');
         if (d === 'SEND C' && !M.isReverbFx(f.type)) issues.add('wrong reverb');
         if (send[1] === 'FX') {
           if (new Set(l.vals).size < 2) issues.add('flat ' + d);

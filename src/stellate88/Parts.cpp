@@ -353,11 +353,10 @@ void Engine::makeParts(Song& S) {
     const auto fill = [&](Part<InsertProc>& p, InsertSlot& s) {
         InsertProc* i = p.newest();
         if (i == nullptr) return;
-        i->provision(s.type); // (a send's program)
         i->provisionRing(s.type); // (a CHOPPER's, TAPE's or VINYL's)
         i->provisionPack(s.type);
         i->provisionMicro(s, S);
-        i->provisionConv(s);
+        i->provisionSteps(s);
         i->provisionTest(s.type);
     };
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {

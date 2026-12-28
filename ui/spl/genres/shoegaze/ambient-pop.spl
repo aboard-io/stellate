@@ -21,7 +21,7 @@ let genre = {
   bass: {sound: "Fretless bass, sampled", chorus: 5, reverb: 0},
   chords: {
     sound: "Chorus pad", player: "PAD", amp: none, level: -2, pan: -3, chorus: 20, echo: 0,
-    reverb: 28, effect: none, grows: {type: "CLOUD", low: 10, high: 28},
+    reverb: 28, effect: none, grows: {type: "DELAYLAB", part: "cloud", low: 10, high: 28},
   },
   lead: {level: 3, dark: 1, chorus: 10, reverb: 60, moves: none},
   bassline: {style: "ballad"},

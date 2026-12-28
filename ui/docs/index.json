@@ -1622,99 +1622,31 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert is an effect that the whole sound of one track goes through. A track, a bus, a drum pad and the master each have a chain of them, as long as you like. The tab Devices, in the editor under the song, holds the ones of the chosen track.",
+  "about": "An insert processes the whole sound of a track, a drum pad, a bus or the master. Each insert hears the one before it.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.19",
-  "cells": 36,
+  "cells": 1,
   "heads": [
-   {
-    "id": "purpose",
-    "text": "Purpose"
-   },
-   {
-    "id": "the-inserts-of-a-track",
-    "text": "The inserts of a track"
-   },
-   {
-    "id": "reading-the-picture",
-    "text": "Reading the picture"
-   },
    {
     "id": "adding-an-effect",
     "text": "Adding an effect"
-   },
-   {
-    "id": "comparing-and-removing",
-    "text": "Comparing and removing"
    },
    {
     "id": "choosing-an-effect",
     "text": "Choosing an effect"
    },
    {
-    "id": "ordering-the-effects",
-    "text": "Ordering the effects"
+    "id": "reading-the-picture",
+    "text": "Reading the picture"
    },
    {
-    "id": "the-bench",
-    "text": "The bench"
-   },
-   {
-    "id": "dynamics",
-    "text": "Dynamics"
-   },
-   {
-    "id": "distortion",
-    "text": "Distortion"
-   },
-   {
-    "id": "movement",
-    "text": "Movement"
-   },
-   {
-    "id": "chorus-and-width",
-    "text": "Chorus and width"
-   },
-   {
-    "id": "echo",
-    "text": "Echo"
-   },
-   {
-    "id": "reverb",
-    "text": "Reverb"
-   },
-   {
-    "id": "special-reverb",
-    "text": "Special reverb"
-   },
-   {
-    "id": "pitch-and-harmony",
-    "text": "Pitch and harmony"
-   },
-   {
-    "id": "rhythm",
-    "text": "Rhythm"
-   },
-   {
-    "id": "age-and-wear",
-    "text": "Age and wear"
-   },
-   {
-    "id": "the-vocoder",
-    "text": "The vocoder"
-   },
-   {
-    "id": "order-in-practice",
-    "text": "Order in practice"
+    "id": "comparing-and-removing",
+    "text": "Comparing and removing"
    },
    {
     "id": "in-spl",
     "text": "In SPL"
-   },
-   {
-    "id": "notes",
-    "text": "Notes"
    },
    {
     "id": "related-topics",
@@ -1929,72 +1861,21 @@
   ]
  },
  {
-  "name": "pump",
-  "title": "Pump",
-  "about": "Pump turns a sound down and lets it come back, on every beat or whenever another track hits. It makes room for a kick, or makes a held chord breathe with the song.",
+  "name": "limitlab",
+  "title": "Limitlab",
+  "about": "Use Compress to hold loud notes still. Lower Threshold until you see the peaks bend. Raise Ratio for a firmer grip.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.26",
-  "cells": 1,
-  "heads": [
-   {
-    "id": "purpose",
-    "text": "Purpose"
-   },
-   {
-    "id": "making-room-for-another-sound",
-    "text": "Making room for another sound"
-   },
-   {
-    "id": "drawing-the-dip",
-    "text": "Drawing the dip"
-   },
-   {
-    "id": "settings",
-    "text": "Settings"
-   },
-   {
-    "id": "moving-a-setting",
-    "text": "Moving a setting"
-   },
-   {
-    "id": "in-time",
-    "text": "In time"
-   },
-   {
-    "id": "in-spl",
-    "text": "In SPL"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
-   }
-  ]
- },
- {
-  "name": "drive",
-  "title": "Drive",
-  "about": "Drive pushes a sound into a limit, so that its loud parts bend. Bending adds harmonics, which are new sounds above each note. A little makes a voice warm, and a lot makes a guitar growl.",
-  "part": "studio",
-  "group": "Mixing",
-  "number": "2.27",
   "cells": 0,
   "heads": [
    {
-    "id": "purpose",
-    "text": "Purpose"
+    "id": "keeping-the-first-hit",
+    "text": "Keeping the first hit"
    },
    {
-    "id": "warming-a-sound",
-    "text": "Warming a sound"
-   },
-   {
-    "id": "reading-the-picture",
-    "text": "Reading the picture"
-   },
-   {
-    "id": "settings",
-    "text": "Settings"
+    "id": "making-room-for-words",
+    "text": "Making room for words"
    },
    {
     "id": "related-topics",
@@ -2008,7 +1889,7 @@
   "about": "Pitch fix listens to one voice and moves each note to the nearest note of a scale. It can do this so gently that nobody notices, or so hard that the voice sounds like a robot.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.28",
+  "number": "2.27",
   "cells": 0,
   "heads": [
    {
@@ -2040,16 +1921,12 @@
  {
   "name": "aging",
   "title": "Ageing and loss",
-  "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
+  "about": "A little drive softens the attacks of a clean sound. A loop can lose a little more on each trip round the recorder.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.29",
-  "cells": 13,
+  "number": "2.28",
+  "cells": 8,
   "heads": [
-   {
-    "id": "purpose",
-    "text": "Purpose"
-   },
    {
     "id": "ageing-a-track",
     "text": "Ageing a track"
@@ -2066,16 +1943,6 @@
    {
     "id": "tape",
     "text": "Tape",
-    "sub": 1
-   },
-   {
-    "id": "a-record",
-    "text": "A record",
-    "sub": 1
-   },
-   {
-    "id": "a-copy-of-a-copy",
-    "text": "A copy of a copy",
     "sub": 1
    },
    {
@@ -2113,7 +1980,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.30",
+  "number": "2.29",
   "cells": 8,
   "heads": [
    {
@@ -2162,7 +2029,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.31",
+  "number": "2.30",
   "cells": 11,
   "heads": [
    {
@@ -2255,7 +2122,7 @@
   "about": "Make a moving picture on the Table and play it with the notes of a song.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.32",
+  "number": "2.31",
   "cells": 0,
   "heads": [
    {
@@ -2286,7 +2153,7 @@
   "about": "See a sound, measure a note and use the moving trace in a film.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.33",
+  "number": "2.32",
   "cells": 0,
   "heads": [
    {
@@ -2325,7 +2192,7 @@
   "about": "Open the Console of the mixer, and choose Finish in the box Master. The page measures the sound after the master. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.34",
+  "number": "2.33",
   "cells": 0,
   "heads": [
    {
@@ -2356,7 +2223,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.35",
+  "number": "2.34",
   "cells": 1,
   "heads": [
    {
@@ -7576,7 +7443,7 @@
   "group": "Libraries",
   "number": "7.28",
   "path": "ref/lib-euro-effects",
-  "cells": 4,
+  "cells": 3,
   "heads": [
    {
     "id": "effect",
@@ -7589,10 +7456,6 @@
    {
     "id": "cv",
     "text": "cv"
-   },
-   {
-    "id": "mode",
-    "text": "mode"
    },
    {
     "id": "the-effects",
@@ -15532,7 +15395,7 @@
   "group": "Commands",
   "number": "7.118",
   "path": "ref/cmd-insert",
-  "cells": 29,
+  "cells": 25,
   "heads": [
    {
     "id": "insert-add",
@@ -15547,16 +15410,8 @@
     "text": "insert.copy"
    },
    {
-    "id": "insert-div",
-    "text": "insert.div"
-   },
-   {
     "id": "insert-duration",
     "text": "insert.duration"
-   },
-   {
-    "id": "insert-fir",
-    "text": "insert.fir"
    },
    {
     "id": "insert-gate",
@@ -15571,6 +15426,10 @@
     "text": "insert.keyHp"
    },
    {
+    "id": "insert-lab",
+    "text": "insert.lab"
+   },
+   {
     "id": "insert-lay",
     "text": "insert.lay"
    },
@@ -15581,10 +15440,6 @@
    {
     "id": "insert-mix",
     "text": "insert.mix"
-   },
-   {
-    "id": "insert-mode",
-    "text": "insert.mode"
    },
    {
     "id": "insert-move",
@@ -15613,10 +15468,6 @@
    {
     "id": "insert-row",
     "text": "insert.row"
-   },
-   {
-    "id": "insert-sync",
-    "text": "insert.sync"
    },
    {
     "id": "insert-type",
@@ -23932,7 +23783,7 @@
   "group": "Reference Tables",
   "number": "9.14",
   "path": "ref/ref-inserts",
-  "cells": 69,
+  "cells": 24,
   "heads": [
    {
     "id": "trance-gate",
@@ -23941,38 +23792,6 @@
    {
     "id": "chopper",
     "text": "CHOPPER"
-   },
-   {
-    "id": "filter",
-    "text": "FILTER"
-   },
-   {
-    "id": "drive",
-    "text": "DRIVE"
-   },
-   {
-    "id": "crusher",
-    "text": "CRUSHER"
-   },
-   {
-    "id": "autopan",
-    "text": "AUTOPAN"
-   },
-   {
-    "id": "compressor",
-    "text": "COMPRESSOR"
-   },
-   {
-    "id": "transient",
-    "text": "TRANSIENT"
-   },
-   {
-    "id": "fuzz",
-    "text": "FUZZ"
-   },
-   {
-    "id": "doubler",
-    "text": "DOUBLER"
    },
    {
     "id": "noise-gate",
@@ -23987,116 +23806,8 @@
     "text": "VOCODER"
    },
    {
-    "id": "spring",
-    "text": "SPRING"
-   },
-   {
-    "id": "rotary",
-    "text": "ROTARY"
-   },
-   {
-    "id": "wah",
-    "text": "WAH"
-   },
-   {
-    "id": "tremolo",
-    "text": "TREMOLO"
-   },
-   {
-    "id": "exciter",
-    "text": "EXCITER"
-   },
-   {
-    "id": "formant",
-    "text": "FORMANT"
-   },
-   {
-    "id": "de-esser",
-    "text": "DE-ESSER"
-   },
-   {
-    "id": "ring-mod",
-    "text": "RING MOD"
-   },
-   {
-    "id": "space",
-    "text": "SPACE"
-   },
-   {
-    "id": "tape",
-    "text": "TAPE"
-   },
-   {
     "id": "resonator",
     "text": "RESONATOR"
-   },
-   {
-    "id": "lo-fi",
-    "text": "LO-FI"
-   },
-   {
-    "id": "vinyl",
-    "text": "VINYL"
-   },
-   {
-    "id": "hall",
-    "text": "HALL"
-   },
-   {
-    "id": "plate",
-    "text": "PLATE"
-   },
-   {
-    "id": "room",
-    "text": "ROOM"
-   },
-   {
-    "id": "gated",
-    "text": "GATED"
-   },
-   {
-    "id": "shimmer",
-    "text": "SHIMMER"
-   },
-   {
-    "id": "reverse",
-    "text": "REVERSE"
-   },
-   {
-    "id": "echo",
-    "text": "ECHO"
-   },
-   {
-    "id": "ping-pong",
-    "text": "PING-PONG"
-   },
-   {
-    "id": "tape-echo",
-    "text": "TAPE ECHO"
-   },
-   {
-    "id": "ensemble",
-    "text": "ENSEMBLE"
-   },
-   {
-    "id": "flanger",
-    "text": "FLANGER"
-   },
-   {
-    "id": "phaser",
-    "text": "PHASER"
-   },
-   {
-    "id": "ping-pong-ii",
-    "text": "PING-PONG II"
-   },
-   {
-    "id": "mail-echo",
-    "text": "MAIL ECHO"
-   },
-   {
-    "id": "wider",
-    "text": "WIDER"
    },
    {
     "id": "sponsor-duck",
@@ -24107,72 +23818,16 @@
     "text": "LAUGH TRACK"
    },
    {
-    "id": "vhs",
-    "text": "VHS"
-   },
-   {
     "id": "auto-talent",
     "text": "AUTO-TALENT"
-   },
-   {
-    "id": "shoebox",
-    "text": "SHOEBOX"
    },
    {
     "id": "user",
     "text": "USER"
    },
    {
-    "id": "multimode",
-    "text": "MULTIMODE"
-   },
-   {
-    "id": "convolver",
-    "text": "CONVOLVER"
-   },
-   {
-    "id": "fir-echo",
-    "text": "FIR ECHO"
-   },
-   {
-    "id": "bbd",
-    "text": "BBD"
-   },
-   {
-    "id": "hall-16",
-    "text": "HALL 16"
-   },
-   {
-    "id": "tank",
-    "text": "TANK"
-   },
-   {
-    "id": "cloud",
-    "text": "CLOUD"
-   },
-   {
-    "id": "multiband",
-    "text": "MULTIBAND"
-   },
-   {
-    "id": "limiter",
-    "text": "LIMITER"
-   },
-   {
-    "id": "freq-shift",
-    "text": "FREQ SHIFT"
-   },
-   {
-    "id": "diode-clip",
-    "text": "DIODE CLIP"
-   },
-   {
     "id": "granular",
     "text": "GRANULAR"
-   },
-   {
-    "id": "amp",
-    "text": "AMP"
    },
    {
     "id": "ext-hw",
@@ -24191,24 +23846,40 @@
     "text": "ADVANCE NOTICE"
    },
    {
-    "id": "surgical-eq",
-    "text": "SURGICAL EQ"
-   },
-   {
-    "id": "furnace",
-    "text": "FURNACE"
-   },
-   {
-    "id": "mortar",
-    "text": "MORTAR"
-   },
-   {
     "id": "sawmill",
     "text": "SAWMILL"
    },
    {
     "id": "camshaft",
     "text": "CAMSHAFT"
+   },
+   {
+    "id": "fuzzlab",
+    "text": "FUZZLAB"
+   },
+   {
+    "id": "filterlab",
+    "text": "FILTERLAB"
+   },
+   {
+    "id": "limitlab",
+    "text": "LIMITLAB"
+   },
+   {
+    "id": "freqlab",
+    "text": "FREQLAB"
+   },
+   {
+    "id": "delaylab",
+    "text": "DELAYLAB"
+   },
+   {
+    "id": "verblab",
+    "text": "VERBLAB"
+   },
+   {
+    "id": "modlab",
+    "text": "MODLAB"
    },
    {
     "id": "related-topics",
