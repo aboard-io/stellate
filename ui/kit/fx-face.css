@@ -372,6 +372,7 @@
 .pl .lab-marks button[aria-pressed=true] { color: white; background: #0b75b8 }
 .ff .lab-target { outline: 3px solid #0b75b8; outline-offset: -2px }
 .lab-pane .ff-c.pick:has(.ff-seg) { grid-column: 1/-1 }
+.lab-group { grid-column: 1/-1; padding: 6px 8px 0 }
 .lab-pane.matrix .ff-c.line { grid-column: 1/-1 }
 .pl .lab .ff-c.line { grid-template-columns: minmax(0,1fr) 26px; column-gap: 0 }
 .pl .lab .ff-c.line .ff-name { min-width: 0 }

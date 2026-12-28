@@ -202,7 +202,7 @@ const wrap = (x, id, fx = []) => {
   if (w.unit) { for (const q of list(g)) if (q.whole === w) plate(g, q.node, w); return ''; }
   const e = R().entry(g, x.name, x.about); if (e.error) return String(e.error);
   const { moves, instrument, case: _c, ...flat } = g, mod = String(x.name).toUpperCase().slice(0, 16).trim(), head = id + SEP;
-  const own = fx.map(type => root.S88.insert({ type }));
+  const own = fx.map(type => root.S88.modRecipe(root.S88.insert({ type })));
   const n = /** @type {any} */ ({ id: id + '.model', type: 'MODEL', mod, x: 200, y: 60, p: {}, unit: 'rack', whole: id, inner: flat, gain: +e.gain.toPrecision(6), ...(own.length ? { fx: own } : {}) });
   if (w.lab && lab(w)) { lab(w).ship(n); n.inner = R().retire(n.inner); }
   const next = /** @type {any} */ ({ knobs: g.knobs, defaults: g.defaults, juice: 0, nodes: [{ id: 'in', type: 'IN', x: 30, y: 150 }, n], wires: [], ...(moves && moves.length ? { moves: moves.map((/** @type {any} */ m) => ({ ...m, node: head + m.node })) } : {}), ...(instrument ? { instrument } : {}) });

@@ -22,7 +22,7 @@ end
 
 # the buses that most songs have, those of them that this one has not: an echo, a chorus and a hall
 def usual()
-  for q in [["ECHO", 60, [3, 40, 50, 20]], ["ENSEMBLE", 50, [30, 50, 80, 60]], ["HALL", 70, [60, 20, 50, 80]]] as g
+  for q in [["ECHO", 60, [3, 40, 50, 20]], ["MODLAB", 50, [41.4346016,30,65,50,9,30,50,80,60]], ["HALL", 70, [60, 20, 50, 80]]] as g
     if g >= len(song.buses)
       bus.add type=q[0]
       bus.level bus=g value=q[1]

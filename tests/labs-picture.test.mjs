@@ -24,6 +24,22 @@ for (const type of Object.keys(M.LABS)) {
     assert.notEqual(test.html,stopped.html);
   }
   assert.doesNotMatch(test.html,/NaN|Infinity/);
+  if(type==='MODLAB') {
+    assert.match(stopped.html,/>5<.*>15 ms</);
+    assert.equal(stopped.html.match(/<circle/g).length,4);
+    for(let n=1;n<=4;n++) {
+      x.p[9]=33;
+      x.p[14]=Math.round((n-1)*100/3);
+      const d=shape.look(310,180);
+      assert.equal(d.html.match(/<circle/g).length,n*2);
+      const old=d.at.x11[0];
+      x.p[11]+=10;
+      assert.ok(shape.look(310,180).at.x11[0]>old);
+    }
+    x.p[9]=58;
+    assert.match(shape.look(310,180).html,/>L<.*>R</);
+    x.p=M.insert({type}).p;
+  }
   if(type==='VERBLAB') {
     const response=X.measure(engine,{...x,view:'decay'});
     assert.equal(response.low.length,200);
@@ -75,8 +91,8 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      assert.match(d.html,type==='VERBLAB'||type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
-      live.push(d.at[type==='VERBLAB'?'x5':sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
+      assert.match(d.html,type==='MODLAB'||type==='VERBLAB'||type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
+      live.push(type==='MODLAB'?+d.html.match(/<circle cx="([^"]+)/)[1]:d.at[type==='VERBLAB'?'x5':sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
     }
   }
   off.forEach(stop=>stop());
@@ -87,7 +103,7 @@ for (const type of Object.keys(M.LABS)) {
 }
 
 // The bridge must watch the same strip that supplies slider positions.
-for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB']) for(const g of [-1,0]) {
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for(const g of [-1,0]) {
   const place=F.meterPlace({at:{g,slot:0}});
   assert.deepEqual(place,{bus:g,slot:0});
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
@@ -107,6 +123,7 @@ for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB']) for(const g of [
   assert.notEqual(B.position(sheet,row,0),x.p[0]);
   const pos=shape.look(310,180,'live');
   assert.equal(pos.word,'live');
-  assert.notDeepEqual(pos.at,shape.look(310,180,'').at);
+  if(type==='MODLAB') assert.notEqual(pos.html,shape.look(310,180,'').html);
+  else assert.notDeepEqual(pos.at,shape.look(310,180,'').at);
   stop();
 }

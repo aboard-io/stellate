@@ -19,7 +19,7 @@ function order(n, code) {
 
 // Group by the job of the sound, keeping the original choice numbers in songs.
 function groups(kind, pick) {
-  if (kind==='space' || kind==='eq' || kind==='delay') return [['',[pick[0]]],[msg('parts'),pick.slice(1)]];
+  if (kind==='modulation' || kind==='space' || kind==='eq' || kind==='delay') return [['',[pick[0]]],[msg('parts'),pick.slice(1)]];
   const jobs = kind === 'dynamics' ? { level:[1,2,3,4,5,6,7] } : kind === 'filter' ? {
     cuts: [1,2,3,4,5,22,23,24,25,38,39,40],
     peaks: [6,7,26,27,48,56],
@@ -38,8 +38,41 @@ function groups(kind, pick) {
   return [['', [pick[0]]], ...Object.entries(jobs).map(([name, ids]) => [msg(name), ids.map(i => pick[i])])];
 }
 
+// Local axes follow the part. Band, channel and blend have fixed addresses.
+const motionAxes=[[],[2,3,5,4,8],[2,3,4],[2,3,4,8],[2,3,5,4],
+  [2],[2],[2,3],[2,3],[2],[2],[2],[2,3,8]];
 function field(ctx, k) {
   const { sheet } = ctx, q = sheet.params[k];
+  if(sheet.lab.kind==='modulation') {
+    const p=ctx.full();
+    if(k>=5 && k<=8) {
+      const type=W.S88.modTypes[Math.round(p[4]*.11)-1];
+      const old=W.S88.INSERT_TYPES.find(t=>t.name===type)?.params[k-5];
+      if(old) return {...q,label:old.label,list:old.list,max:old.max??100,min:old.min??0,def:old.def};
+    }
+    if(k>=9 && k<89) {
+      const j=(k-9)%10, id=Math.round(p[k-j]*.12);
+      const slider=(label,low,high,unit,scale='linear')=>({...q,label:msg(label),low,high,unit,scale});
+      if(j===2) {
+        if(id===3) return {...q,high:5};
+        if(id===4 || id===12) return slider('centre',40,10240,'Hz','exp');
+        if([5,6,11].includes(id)) return slider('start-angle',0,360,'°');
+        if(id===7) return slider('horn',0,8,'×');
+        if(id===8) return slider('frequency',30,3000,'Hz','exp');
+        if(id===9) return slider('shift-label',-500,500,'Hz');
+        if(id===10) return slider('width-label',50,150,'%');
+      }
+      if(j===3) {
+        if(id===3) return {...q,high:5};
+        if(id===4 || id===12) return slider('sweep',0,id===4?4:3,'oct');
+        if(id===7) return slider('drum',0,8,'×');
+        if(id===8) return slider('leak',0,8,'%');
+      }
+      if(j===5 && id===4) return {...q,label:msg('notches')};
+      if(j===8 && id===3) return {...q,label:msg('through'),scale:'switch'};
+      if(j===8 && id===12) return {...q,label:msg('direction'),marks:{0:msg('low'),100:msg('high')}};
+    }
+  }
   if(sheet.lab.kind==='space') {
     const p=ctx.full();
     if(k>=55 && k<59) {
@@ -82,7 +115,8 @@ function position(sheet,row,k) {
 
 function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   const { host } = ctx, { sources, matrix } = sheet.lab;
-  const {count,stride,orders:last}=sheet.lab, space=sheet.lab.kind==='space', taps=count===16, eq=count===8 && !space;
+  const {count,stride,orders:last}=sheet.lab, space=sheet.lab.kind==='space', taps=count===16, eq=sheet.lab.kind==='eq';
+  const mod=sheet.lab.kind==='modulation';
   const name=i=>String.fromCharCode(65+i);
   const encodeOrder=seq=>{
     const a=sequence(seq.length);
@@ -113,6 +147,23 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     action(p);
     ctx.recall(p,{recall:0});
   };
+  // A different part gives these addresses different units. Start it
+  // in stereo, keeping the letter, its band, blend and all its wires.
+  const startPart=(p,k,value)=>{
+    p[k]=value;
+    if(!value) return;
+    if(k===4) {
+      const type=W.S88.modTypes[Math.round(value*.11)-1];
+      W.S88.insert({type}).p.forEach((v,i)=>{ p[5+i]=v; });
+      return;
+    }
+    const id=Math.round(value*.12);
+    p[k+2]=[0,20,50,20,50,0,0,26,40,51,80,0,62][id];
+    p[k+3]=id===7?16:50;
+    p[k+4]=50;
+    p[k+7]=p[k+8]=0;
+  };
+  if(mod) ctx.choosePart=(k,value)=>change(p=>startPart(p,k,value));
   ctx.admit = p => {
     if (W.S88.labCost(ctx.x().type, p) <= 1536) return true;
     status(msg('full'));
@@ -230,7 +281,16 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       const tab = (label, active, go) => {
         const b = btn(label, go); b.setAttribute('aria-pressed', String(active)); return b;
       };
-      const head=taps && p[210]>=6.25;
+      const head=(taps && p[210]>=6.25) || (mod && p[4]>=4.54);
+      if(mod) {
+        const kinds=sequence(count).map(i=>Math.round(p[9+stride*i]*.12));
+        const uses=[[1,2,3,4,5,6,7,11,12],[1,2,3,4,5,6,7,11,12],
+          [1,2,4,5,6,7,10,11],[1,2,3,4,5,7]];
+        for(const [j,c] of Array.from(front.children).slice(0,4).entries()) {
+          c.inert=head || !kinds.some(id=>uses[j].includes(id));
+          if(c.style) c.style.opacity=c.inert?'.45':'';
+        }
+      }
       if(head && page==='parts') page='path';
       const parts=head?[]:taps?sequence(16):seq;
       // Early and Diffuser have their own order ahead of the space.
@@ -270,7 +330,17 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
         if(next!=null) {
           const plus=btn('+',()=>{
             const vacant=space && [33,89,56,78,67,44,100,11,22].find(id=>!seq.some(i=>Math.round(p[9+i*stride]*.09)===Math.round(id*.09)));
-            ctx.choose(next); change(v=>{v[9+stride*next]=vacant || (eq?8:100);});
+            const after=selected;
+            ctx.choose(next);
+            change(v=>{
+              if(mod) startPart(v,9+stride*next,42);
+              else v[9+stride*next]=vacant || (eq?8:100);
+              if(mod && next!==after) {
+                const ids=seq.filter(i=>i!==next);
+                ids.splice(ids.indexOf(after)+1,0,next);
+                v[matrix-1]=encodeOrder(ids);
+              }
+            });
           });
           plus.setAttribute('aria-label',msg('add-point'));
           tabs.append(plus);
@@ -285,8 +355,13 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       pane.replaceChildren();
       pane.classList.toggle('matrix', page === 'matrix');
       if (page === 'path') {
-        if(!head) pane.append(add(4));
-        if(space) {
+        if(!head || mod) pane.append(add(4));
+        if(mod) {
+          if(head) {
+            const type=W.S88.modTypes[Math.round(p[4]*.11)-1];
+            W.S88.INSERT_TYPES.find(t=>t.name===type)?.params.forEach((_,i)=>pane.append(add(5+i)));
+          }
+        } else if(space) {
           const model=Math.round(p[4]*.11);
           if(model<10) pane.append(add(54));
           if(model<10 && p[54]>=50) {
@@ -362,6 +437,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           const hear=hears(); controls.push(hear); pane.append(hear);
         }
         for (let k=matrix+96;k<p.length;++k) {
+          if(mod && k===209 && (!head || p[4]>30)) continue;
           if(taps && k>=211 && !p[210]) continue;
           if(taps && (k===212 || k===213) && (p[210]>38 || (k===213 && !p[212]))) continue;
           if(taps && k===214 && Math.round(p[210]*.08)!==7) continue;
@@ -372,7 +448,13 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       } else if (page === 'parts') {
         const k = 9 + stride * selected;
         pane.append(add(k));
-        if(space && p[k]) {
+        if(mod && p[k]) {
+          const id=Math.round(p[k]*.12);
+          for(const j of motionAxes[id]) pane.append(add(k+j));
+          pane.append(h('strong',{class:'lab-group'},msg('band-settings')),add(k+1));
+          if(p[k+1]) pane.append(add(k+6));
+          pane.append(add(k+7),add(k+9));
+        } else if(space && p[k]) {
           const id=Math.round(p[k]*.09);
           pane.append(add(k+(id===3?2:1)));
           if([5,8,9].includes(id)) pane.append(add(k+3));
@@ -390,10 +472,25 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
         }
       } else {
         const sourcesList = sequence(7).map(i => [i + 1, wave(i + 1)]);
-        const dests = sheet.params.flatMap((q, i) => sheet.lab.fields[i][3] || (local && codeOf(i)<0) || (i>=matrix && i<matrix+96 && !p[i-2]) ? [] :
-          [[local ? codeOf(i) : i, (i >= 9 && i < (space?9+count*stride:sources) ? String.fromCharCode(65 + Math.floor((i - 9) / stride)) + ' · ' : '') + q.label]]);
+        const dests = sheet.params.flatMap((q, i) => {
+          if(sheet.lab.fields[i][3] || (local && codeOf(i)<0)) return [];
+          if(i>=matrix && i<matrix+96 && !p[i-2]) return [];
+          const part=i>=9 && i<(space?9+count*stride:sources);
+          const letter=part?String.fromCharCode(65+Math.floor((i-9)/stride))+' · ':'';
+          if(mod && i<sources) {
+            if(head && (part || i<4)) return [];
+            if(!head && i>=5 && i<9) return [];
+            if(part) {
+              const j=(i-9)%stride, kind=Math.round(p[i-j]*.12);
+              if(!kind || !(j===9 || (j===6 && p[i-j+1]) || motionAxes[kind].includes(j))) return [];
+            }
+            q=field(ctx,i);
+            if(q.list) return [];
+          }
+          return [[local?codeOf(i):i,letter+q.label]];
+        });
         if (local) dests.push([99,W.S88L10n.t('fxface-amount')]);
-        if (!dests.some(([k]) => k === dst)) dst = 0;
+        if (!dests.some(([k]) => k === dst)) dst = dests[0]?.[0]??0;
         const MV = W.S88Movers, track = MV.ALL.map(n => [n, MV.name(n)]);
         if (!local && !track.some(([k]) => k === src)) src = track[0][0];
         pane.append(btn(msg('track'), () => { local = false; src = MV.LFOS[0]; choose('matrix'); }),
@@ -512,11 +609,12 @@ function library(ctx, status) {
 // Stopped faces use an engine probe, with a settings sketch while it arrives.
 let gesture=0;
 function shape(face) {
-  const {count,stride,matrix}=face.sheet.lab, space=face.sheet.lab.kind==='space', eq=count===8 && !space, taps=count===16;
+  const {count,stride,matrix}=face.sheet.lab, space=face.sheet.lab.kind==='space', eq=face.sheet.lab.kind==='eq', taps=count===16;
+  const mod=face.sheet.lab.kind==='modulation';
   const dynamics=face.sheet.lab.kind==='dynamics';
   let left=0,top=0,travel=1;
-  const axis=(p,k)=>eq?clamp(p[k]+(p[0]-50)*.203795):taps?clamp(p[k]*multiplier(p)/travel):pitch(p,k);
-  const heightOf=(p,k)=>eq?clamp(50+(p[k+1]-50)*p[1]*.02):taps?p[k+1]:resonance(p,k);
+  const axis=(p,k)=>mod?p[k]:eq?clamp(p[k]+(p[0]-50)*.203795):taps?clamp(p[k]*multiplier(p)/travel):pitch(p,k);
+  const heightOf=(p,k)=>mod?p[k+1]:eq?clamp(50+(p[k+1]-50)*p[1]*.02):taps?p[k+1]:resonance(p,k);
   const filter = face.sheet.lab.kind === 'filter', small = face.small;
   let w = 1, h = 1, peaks=null, last=null, when=0, spectrum=null, marks=[];
   const trail=[];
@@ -549,7 +647,7 @@ function shape(face) {
   })) : dynamics ? [
     {k:0,role:'x',drag:(dx,dy,v)=>clamp(v+dx*100/w)},
     {k:1,role:'y',drag:(dx,dy,v)=>clamp(v+dy*100/h)}
-  ] : filter || eq || taps ? sequence(count).map(i=>11+i*stride).map((k,part) => ({
+  ] : mod || filter || eq || taps ? sequence(count).map(i=>11+i*stride).map((k,part) => ({
     k, part, role: 'x',
     bind(e, el, show) {
       const letter=String.fromCharCode(65+part);
@@ -562,6 +660,12 @@ function shape(face) {
       e.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight ArrowUp ArrowDown');
       e.sees = () => {
         const p=face.p(), x=axis(p,k), y=heightOf(p,k);
+        if(mod) {
+          const ctx={sheet:face.sheet,full:()=>p};
+          const kind=Math.round(p[k-2]*.12);
+          const other=motionAxes[kind].includes(3)?' ↔ '+field(ctx,k+1).label+' ↕':'';
+          e.setAttribute('aria-label',letter+' · '+field(ctx,k).label+other);
+        }
         e.setAttribute('aria-valuenow',String(+x.toFixed(2)));
         e.setAttribute('aria-valuetext',filter?face.value(0,x)+' · '+face.value(1,y):face.value(k,p[k])+' · '+face.value(k+1,p[k+1]));
         e.style.zIndex=face.selected()===part ? '1' : '';
@@ -573,6 +677,14 @@ function shape(face) {
         show(true);
       };
       const move = (p,dx,dy,id) => {
+        if(mod) {
+          const kind=Math.round(p[k-2]*.12);
+          if(!kind) return;
+          const scale=[0,Math.max(10,p[1]*p[k+1]*.002)/50,1.2,3,1.25][kind]??1;
+          if(Math.abs(dx)>=100) dx=Math.sign(dx)*100/scale;
+          const vertical=![5,6,9,10,11].includes(kind);
+          return edit(clamp(p[k]+dx*scale),vertical?clamp(p[k+1]+dy):p[k+1],id);
+        }
         if(eq || taps) return edit(clamp(p[k]+dx*(taps?travel/multiplier(p):1)),
           clamp(p[k+1]+dy*(eq?50/Math.max(1,p[1]):1)),id);
         const x=dx ? clamp(50+(clamp(pitch(p,k)+dx)-p[0])*span/100) : p[k];
@@ -580,7 +692,7 @@ function shape(face) {
         edit(x,y,id);
       };
       e.addEventListener('keydown', ev => {
-        if((eq || taps) && ev.key==='Delete') {
+        if((mod || eq || taps) && ev.key==='Delete') {
           ev.preventDefault(); face.put(k-2,0,'remove'+(++gesture)); face.done(); return;
         }
         const dx=Number(ev.key==='ArrowRight')-Number(ev.key==='ArrowLeft');
@@ -597,8 +709,12 @@ function shape(face) {
         edit(face.sheet.params[k].def,face.sheet.params[k+1].def,'point-reset'+(++gesture));
         face.done();
       });
-      e.addEventListener('pointerdown', ev => {
-        if (ev.button) return;
+      // One selected part owns the whole plot, including every copy
+      // and notch. Keep a single focusable address for the keyboard.
+      const surface=mod?el:e;
+      if(mod) el.style.touchAction='none';
+      surface.addEventListener('pointerdown', ev => {
+        if (ev.button || (mod && (e.hidden || ev.target.closest('button,select')))) return;
         ev.preventDefault(); ev.stopPropagation();
         e.focus({preventScroll:true});
         const start=face.p().slice(), id='point'+(++gesture);
@@ -627,17 +743,17 @@ function shape(face) {
     const live=word && peaks && Math.max(...peaks)>-90;
     // The probe engine has no song recordings.
     const recorded=space && Math.round(p[4]*.11)===10 && p[53]>=90;
-    const test=!recorded && !dynamics && !small && !live && track && face.unit && track.see(face.unit({view:space?'decay':filter||eq?'response':taps?'taps':'transfer'}));
+    const test=!recorded && !dynamics && !small && !live && track && face.unit && track.see(face.unit({view:mod?'field':space?'decay':filter||eq?'response':taps?'taps':'transfer'}));
     if (measured) {
       for (let k=0;k<4;k++) p[k]=measured[k];
-      if(space || eq || taps) {
+      if(mod || space || eq || taps) {
         const row=W.S88FxShapes.insertRow(face.place);
         for(let k=4;k<matrix;k++) p[k]=row[k+3];
       } else for (let i=0;i<count;i++) {
         p[11+7*i]=measured[4+2*i]; p[12+7*i]=measured[5+2*i];
       }
       if (filter) p[0]+=measured[12]*(p[3]-50)/50*4*10.0343;
-      else if(!space && !dynamics && !eq && !taps) p[0]+=measured[12]*(p[3]-50)/50*25;
+      else if(!mod && !space && !dynamics && !eq && !taps) p[0]+=measured[12]*(p[3]-50)/50*25;
     }
     const at = {}, a = small ? 2 : 36, b = small ? 2 : filter || taps || eq ? 24 : 48;
     w = Math.max(1, width - a - (small?2:filter||eq||taps?24:18)); h = Math.max(1, height - b - (small ? 2 : 30));
@@ -650,7 +766,89 @@ function shape(face) {
     let text = '';
     const kind = k => Math.round(p[k] * (filter ? .57 : .28));
     left=a; top=b;
-    if(space) {
+    if(mod) {
+      const i=face.selected?.()??0, k=11+stride*i, head=Math.round(p[4]*.11);
+      const id=head?0:Math.round(p[k-2]*.12), x=p[k]/100, y=p[k+1]/100;
+      const tau=2*Math.PI, phase=live && measured ? measured[4] : 0;
+      const depth=p[1]/100, spread=p[2]/100, offset=p[3]/100;
+      const n=1+Math.round(p[k+3]*.03);
+      const dot=(x,y,r,alpha=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+
+        '" fill="var(--f)" opacity="'+alpha+'"/>';
+      const baseline=(l,r)=>label(a,height-7,l)+label(X(.92),height-7,r);
+      const name=head?4:k-2;
+      text=(head?'':String.fromCharCode(65+i)+' · ')+W.S88FxShapes.markAt(face.sheet.params[name],p[name]);
+      if([4,8,10].includes(head) || [3,6,7,11].includes(id) || (!head && id!==1 && p[k+5]===100)) text+=' · '+msg('fold');
+      if(test?.width) for(const [j,v] of test.width.entries())
+        html+=line('M'+X(j/10+.05)+' '+Y(0)+'v'+(-v*h*.3));
+      if(id) at['x'+k]=[X(x),Y(y)];
+      if(id>=1 && id<=3) {
+        const flange=id===3, zero=flange && p[k+6]>=50;
+        const reach=depth*y*(flange?5:10), centre=x*(flange?5:50)+(zero?reach:0);
+        const span=id===1?Math.max(10,2*reach):flange?15:60;
+        const from=id===1?Math.max(0,centre-span/2):0;
+        const time=t=>X(Math.max(0,(t-from)/span));
+        html+=baseline(String(+from.toFixed(1)),+(from+span).toFixed(1)+' ms');
+        if(zero) html+=line('M'+time(centre)+' '+b+'v'+h,'fs-out thin');
+        const total=id===1?n:1;
+        for(let j=0;j<total;j++) for(let ch=0;ch<2;ch++) {
+          const t=phase+j/(total+1)+ch*offset;
+          const drift=id===2?.78*Math.sin(tau*t)+.22*Math.sin(3*tau*t):Math.sin(tau*t);
+          const v=Y((2*j+ch+.5)/(2*total));
+          html+=line('M'+time(centre-reach)+' '+v+'H'+time(centre+reach),'fs-out thin');
+          html+=dot(time(centre+reach*drift),v,4,ch?.65:1);
+        }
+        at['x'+k]=[time(centre),Y(y)];
+      } else if(id===4) {
+        const sr=W.S88FxShapes.rate(), sx=f=>X(clamp(100*Math.log2(f/20)/10)/100);
+        html+=baseline('20','20 kHz');
+        for(let ch=0;ch<2;ch++) {
+          const sweep=Math.sin(tau*(phase+ch*offset*spread));
+          const fc=Math.min(.43*sr,Math.max(20,40*2**(8*x+4*y*depth*sweep)));
+          const g=Math.tan(Math.PI*fc/sr);
+          for(let j=0;j<n;j++) {
+            const hz=sr/Math.PI*Math.atan(g*Math.tan((2*j+1)*Math.PI/(4*n)));
+            const u=sx(hz),v=Y(ch?.22:.7);
+            html+=line('M'+(u-9)+' '+(v-20)+'Q'+u+' '+(v+20)+' '+(u+9)+' '+(v-20),'fs-out');
+            html+=dot(u,v,3);
+            if(!ch && j===Math.floor(n/2)) at['x'+k]=[u,v];
+          }
+        }
+      } else if(id===7) {
+        const packed=live && measured ? measured[5+i] : 0;
+        const cx=X(.5), cy=Y(.5);
+        for(let j=0;j<2;j++) {
+          const r=Math.min(w,h)*(j?.25:.45);
+          const t=tau*(j?packed%4096:Math.floor(packed/4096))/4096;
+          const u=cx+r*Math.cos(t),v=cy+r*Math.sin(t);
+          html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fs-in" fill="none"/>';
+          html+=line('M'+cx+' '+cy+'L'+u+' '+v,'fs-out')+dot(u,v,j?4:6);
+          const ear=(j?-1:1)*tau*spread*offset*.5;
+          const ly=cy+.45*h*Math.sin(ear);
+          html+=label(cx+.41*w*Math.cos(ear),ly+4,j?'R':'L');
+        }
+        at['x'+k]=[cx,cy];
+        html+=baseline(msg('horn')+' '+ +(8*x).toFixed(1)+'×',
+          msg('drum')+' '+ +(8*y).toFixed(1)+'×');
+      } else if(id) {
+        const fixed=[8,9,10].includes(id);
+        if(fixed) {
+          html+=line('M'+X(x)+' '+Y(0)+'V'+Y(1),'fs-out');
+          html+=baseline(...(id===8?['30','3 kHz']:id===9?['−500','+500 Hz']:['50','150%']));
+        } else {
+          const curve=f=>graph(f)+(depth && (id===5 || (id===12?y:spread))?dot(X(phase),Y(clamp(100*f(phase))/100),4):'');
+          if(id===5) {
+            for(const ear of [0,offset*spread])
+              html+=curve(t=>1-.5*depth*(1+Math.sin(tau*(t+x+ear))));
+          } else if(id===12) {
+            html+=curve(t=>x+3/8*y*depth*Math.sin(tau*t));
+          } else html+=curve(t=>.5+.5*depth*spread*Math.sin(tau*(t+x)));
+          if(id===5 || id===6 || id===11) at['x'+k]=[X(x),Y(.5)];
+          html+=baseline('0','360°');
+        }
+      } else if(head && test?.pan) {
+        html+=line(test.pan.map((v,j)=>(j?'L':'M')+X((j+.5)/10)+' '+Y(.5+.5*v)).join(' '),'fs-out');
+      }
+    } else if(space) {
       const model=Math.round(p[4]*.11), sync=Math.round(p[7]*.06);
       const {beats,walls}=face.sheet.lab.geometry;
       const wait=sync?Math.min(1,beats[sync]*60/(face.bpm?.()||120)):p[2]*.002;
@@ -819,7 +1017,7 @@ function shape(face) {
     return { html, at, word: live ? word : test ? 'test' : 'settings', text };
   }
   function mount(el) {
-    if (small || filter || dynamics || space) return;
+    if (small || filter || dynamics || space || mod) return;
     if(eq || taps) {
       el.addEventListener('click',ev=>{
         if(ev.target.closest('.fs-grip') || ev.detail>1 || (taps && face.p()[210]>=6.25)) return;

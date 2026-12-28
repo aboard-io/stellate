@@ -220,7 +220,8 @@ const netOf = (e, o = {}) => {
       const {p,cv,lab}=s.config, base=s.name+'.p';
       for(let j=0;j<p.length;j++) {
         const key='p'+(j+1);
-        if(s.set[key]!=null) p[j]=s.set[key];
+        // A seven-digit cord value can round an untouched lab setting.
+        if(s.set[key]!=null && s.set[key]!==round(p[j])) p[j]=s.set[key];
         delete s.set[key];
       }
       for(const wire of cables) if(wire[1].startsWith(base)) {

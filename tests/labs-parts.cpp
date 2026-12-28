@@ -17,6 +17,140 @@ int main() {
         l[i]=float(.11*sin(i*.13));
         r[i]=float(.09*sin(i*.17));
     }
+    for(int sr:{44100,48000,96000}) {
+        auto host=fxl::makeLab(INS_MODLAB);
+        host->prepare(sr);
+        const double tau=2*std::acos(-1.);
+        Params p=start(INS_MODLAB);
+        auto take=[&](int id,int block,int frames,double hz,bool stereo=false) {
+            p[9]=std::round(id*100./12);
+            host->reset();
+            std::vector<float> out;
+            for(int k=0;k<frames;k+=block) {
+                int n=std::min(frames-k,block);
+                for(int j=0;j<n;j++) {
+                    l[j]=!hz?0:float(.1*std::cos(tau*hz*(k+j)/sr));
+                    r[j]=stereo?.4f*l[j]:l[j];
+                }
+                host->process(p.data(),l,r,a,b,n,{});
+                for(int j=0;j<n;j++) {
+                    assert(std::isfinite(a[j]) && std::isfinite(b[j]));
+                    if(id==6) assert(std::abs(a[j]*a[j]+b[j]*b[j]-l[j]*l[j]-r[j]*r[j])<1e-7);
+                    if(id==1 && p[16]==100) {
+                        auto mid=host->lateDry(0)[j]+host->lateDry(1)[j];
+                        assert(std::abs(a[j]+b[j]-mid)<1e-6);
+                    }
+                    out.push_back(a[j]);
+                }
+            }
+            return out;
+        };
+        // The motion meter stays parked after a quiet second.
+        take(1,63,sr/8,330,true);
+        float empty[128]{},meter[16]{};
+        for(int i=0;i<2*sr;i+=128) host->process(p.data(),empty,empty,a,b,128,{});
+        host->meters(meter);
+        assert(meter[4]==0);
+        host->process(p.data(),empty,empty,a,b,128,{});
+        host->meters(meter);
+        assert(meter[4]==0);
+        take(1,63,sr,330,true);
+        p[10]=50;
+        take(1,63,sr,77,true);
+        p[10]=p[16]=0;
+        for(int id=1;id<=12;id++) {
+            auto quiet=take(id,128,4096,0);
+            for(float v:quiet) assert(!v);
+            auto reference=take(id,1,sr/5,997,true);
+            for(int block:{16,63,128,256})
+                assert(reference==take(id,block,sr/5,997,true));
+        }
+        take(6,128,sr,997);
+        // Hold the read position still. The bucket line rolls off the top.
+        p[1]=0;
+        auto power=[](const std::vector<float>& data) {
+            double s=0;
+            for(size_t j=data.size()/2;j<data.size();++j) s+=data[j]*data[j];
+            return s;
+        };
+        double clean=power(take(1,128,sr/4,9000));
+        p[17]=100;
+        double dark=power(take(1,128,sr/4,9000));
+        assert(clean>0 && dark>0 && dark<.2*clean);
+        // Leakage is a copy of the input at the original frequency.
+        p[12]=0;
+        auto balanced=take(8,128,sr/4,997);
+        p[12]=100;
+        auto leak=take(8,128,sr/4,997);
+        for(size_t j=0;j<leak.size();++j)
+            assert(std::abs(leak[j]-balanced[j]-.008*std::cos(tau*997*j/sr))<1e-7);
+        p=start(INS_MODLAB);
+        p[16]=0;
+        // Compare both bearings through acceleration and braking. The horn
+        // gets up to speed first and the drum coasts longer.
+        p[11]=p[12]=25;
+        take(7,128,sr/4,997);
+        auto bearing=[&](int wheel) {
+            float m[16]{};
+            host->meters(m);
+            int packed=int(m[5]);
+            return wheel?(4096-packed%4096)%4096:packed/4096;
+        };
+        assert(bearing(0)>2*bearing(1) && bearing(1)>0);
+        auto travel=[&](int frames) {
+            int before[2]={bearing(0),bearing(1)};
+            for(int j=0;j<frames;j+=128)
+                host->process(p.data(),l,r,a,b,std::min(128,frames-j),{});
+            return std::array<int,2>{(bearing(0)-before[0]+4096)%4096,
+                                     (bearing(1)-before[1]+4096)%4096};
+        };
+        travel(4*sr);
+        auto fast=travel(sr/8);
+        assert(fast[0]>fast[1] && fast[1]>300);
+        p[11]=p[12]=0;
+        auto coast=travel(sr/8);
+        assert(coast[0]>250 && coast[1]>250);
+        travel(2*sr);
+        auto slow=travel(sr/8);
+        assert(slow[0]<10 && slow[1]>60);
+        p=start(INS_MODLAB);
+        p[16]=0;
+        for(int shift:{-100,100}) {
+            p[11]=float(50+shift/10);
+            auto out=take(9,63,sr*2,997);
+            auto level=[&](int f) {
+                double re=0,im=0;
+                for(int i=sr;i<2*sr;i++) {
+                    re+=out[i]*std::cos(tau*f*i/sr);
+                    im+=out[i]*std::sin(tau*f*i/sr);
+                }
+                return std::hypot(re,im)*2/sr;
+            };
+            double wanted=level(997+shift);
+            double image=20*std::log10(level(997-shift)/wanted);
+            std::printf("%d Hz, shift %+d Hz, wanted %.5f, image %.2f dBc\n",sr,shift,wanted,image);
+            assert(wanted>.099 && image < -85);
+        }
+        p[11]=20; p[17]=100; p[0]=100; p[3]=0;
+        auto flange=take(3,63,sr,461);
+        assert(std::abs(flange[sr/2])<1e-6);
+        assert(std::abs(flange[sr/2-80])>.001 && std::abs(flange[sr/2+80])>.001);
+        p[17]=0;
+        p[1]=0; p[11]=50; p[14]=100;
+        for(int j=0;j<4;j++) {
+            double g=std::tan(.5*tau*640/sr);
+            double f=sr*2/tau*std::atan(g*std::tan((2*j+1)*tau/32));
+            auto wave=take(4,128,sr,f);
+            for(int i=sr/2;i<sr;++i) assert(std::abs(wave[i])<1e-6);
+        }
+        p[13]=100; p[1]=100;
+        auto loud=take(4,128,sr,640);
+        for(float v:loud) assert(std::abs(v)<2);
+        float zero[256]{};
+        for(int i=0;i<sr*10;i+=256) host->process(p.data(),zero,zero,a,b,256,{});
+        for(int i=0;i<256;++i) assert(std::abs(a[i])+std::abs(b[i])<1e-5);
+        std::printf("ok   %d Hz, block invariance, mono, power, zero, notches, decay\n",sr);
+    }
     for (int type:{INS_FUZZLAB,INS_FILTERLAB}) {
         auto host=fxl::makeLab(type);
         const int last=type==INS_FUZZLAB?28:57;

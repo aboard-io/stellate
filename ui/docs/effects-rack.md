@@ -88,7 +88,7 @@ Table: The menu of effects
 | --- | --- |
 | **Space** | [Verblab](verblab.md) includes **Hall 16**, **Plate** and **Spring**. |
 | **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
-| **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
+| **Modulation** | [Modlab](modlab.md) moves copies, notches, level and stereo position. |
 | **Rhythm** | Effects that cut a sound up in time, such as **Trance gate**, **Chopper**, **Sawmill** and **Camshaft**. |
 | **Filter** | EQs and filters, such as **Surgical EQ**, **Filter** and **Wah**. |
 | **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
@@ -200,13 +200,35 @@ def play_on_track(t, what, bar_, bars_)
     end
   end
 end
+# The short names choose original paths in Modlab.
+def example_insert(t, kind)
+  let paths = {
+    "ENSEMBLE":[9,30,50,80,60], "FLANGER":[18,30,50,40,50],
+    "PHASER":[27,30,50,40,50], "ROTARY":[36,1,20,60,50],
+    "SPACE":[45,1,100,60,50], "TREMOLO":[55,0,45,50,0],
+    "RING MOD":[64,0,40,0,0], "WIDER":[73,70,40,0,30],
+    "FREQ SHIFT":[82,60,0,0,0], "AUTOPAN":[91,4,70,0,0],
+    "DOUBLER":[100,40,50,80,60]
+  }
+  let path = paths[kind] ?? []
+  if len(path) == 0
+    insert.add track=t type=kind
+    return 0
+  end
+  insert.add track=t type="MODLAB"
+  for value_ in path as k
+    insert.param track=t slot=0 setting=k + 4 value=value_
+  end
+  insert.mix track=t slot=0 value=path[0] <= 27 ? 50 : 100
+  return 5
+end
 def in_a_row(what, kinds)
   song.bpm value=108
   let bars_ = len(kinds) + 1
   play_on_track(0, what, 0, bars_)
   for kind in kinds as i
     play_on_track(i + 1, what, i + 1, bars_)
-    insert.add track=i + 1 type=kind
+    example_insert(i + 1, kind)
   end
   section.bars section=0 bars=bars_
   say "Plain, then " + join(kinds, ", ")
@@ -248,13 +270,14 @@ end
 def alone(what, kind, a, b, c, d, mix)
   song.bpm value=108
   play_on_track(1, what, 0, 1)
-  insert.add track=1 type=kind
+  let first_ = example_insert(1, kind)
   let many = choices_of(kind)
   for v in [a, b, c, d] as k
-    insert.param track=1 slot=0 setting=k value=many[k] > 0 ? round(v / 100 * (many[k] - 1)) : v
+    insert.param track=1 slot=0 setting=first_ + k value=many[k] > 0 ? round(v / 100 * (many[k] - 1)) : v
   end
   insert.mix track=1 slot=0 value=mix
-  say f"{kind}: " + join(song.tracks[1].inserts[0].p, ", ") + f", mix {mix}"
+  let p = song.tracks[1].inserts[0].p
+  say f"{kind} " + join([p[first_],p[first_+1],p[first_+2],p[first_+3]], ", ") + f", mix {mix}"
 end
 ```
 

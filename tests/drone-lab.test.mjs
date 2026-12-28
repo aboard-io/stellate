@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
@@ -14,9 +14,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join
 const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance,
   S88L10n: require(ui('lib/l10n/index.js')) });
 ctx.window = ctx;
-for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/hosts.js', 'os/core/host-studios.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
+for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js', 'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/schema.js', 'os/doc/edits.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/rack-tracks.js', 'os/core/hosts.js', 'os/core/host-studios.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
 const D = ctx.S88DroneVoices, M = ctx.S88, T = ctx.S88DroneTunings, H = ctx.S88Hosts, O = ctx.S88Ops, E = ctx.S88Edits, S = ctx.S88Schema;
-const S88Engine = require(ui('s88engine.js')), wasmBinary = readFileSync(ui('s88engine.wasm')), SR = 48000, N = 128;
+const base = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine');
+const S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm'), SR = 48000, N = 128;
 
 async function engine() {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
@@ -200,4 +201,16 @@ test('the track exposes both damper controls', () => {
     assert.match(param.name, /damper/i);
     assert.equal(param.value, value);
   }
+});
+
+test('the tray plays its original four controls through Modlab', async () => {
+  const x = M.insert({ type: 'ENSEMBLE' });
+  const s = plain({ inserts: [{ ...x, id: 9 }] });
+  const [slot] = JSON.parse(D.spec(s)).inserts;
+  assert.equal(slot.type, 'MODLAB');
+  assert.equal(M.modTypes[slot.head - 1], x.type);
+  assert.deepEqual(slot.p.slice(0, 4), Array.from(x.p));
+  const e = await start(s);
+  const sound = look(e.render(.5));
+  assert.ok(!sound.bad && sound.rms > .001);
 });

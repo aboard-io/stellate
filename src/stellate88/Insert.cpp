@@ -95,6 +95,7 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
         auto f=fuzzMade.load();
         return f && f->provided(s);
     }
+    if (s.type == INS_MODLAB) { auto f=modMade.load(); return f && f->provided(s); }
     if (s.type == INS_VERBLAB) { auto f=verbMade.load(); return f && f->provided(s); }
     if (s.type == INS_DELAYLAB) {
         auto f=delayMade.load();
@@ -188,6 +189,7 @@ void InsertProc::provisionLib(int t) {
     f->prepare(sr);
     f->reset();
     if (lab::blockOf(t)==lab::Block::drive) fuzzMade.store(f.get());
+    if (t == INS_MODLAB) modMade.store(f.get());
     if (t == INS_VERBLAB) verbMade.store(f.get());
     if (t == INS_DELAYLAB) delayMade.store(f.get());
     if (t == INS_CAMSHAFT) camshaftMade.store(f.get(), std::memory_order_release);
@@ -195,6 +197,10 @@ void InsertProc::provisionLib(int t) {
 }
 
 void InsertProc::provisionSteps(const InsertSlot& s) {
+    if(s.type==INS_MODLAB) {
+        provisionLib(s.type);
+        if(auto f=modMade.load()) f->provision(s);
+    }
     if(s.type==INS_VERBLAB) {
         provisionLib(s.type);
         if(auto f=verbMade.load()) f->provision(s);
@@ -1122,7 +1128,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         if(asleep) libs[i]->receive();
         if(labSlot && !retiring) {
             labGain=s.gain;
-            labCut=type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
+            labCut=type!=INS_MODLAB && type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
         }
         const bool split=labSlot && !asleep && labCut>0;
         const double g=split?s88m::tan(3.141592653589793*labCut/sr):0;
@@ -1149,9 +1155,11 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                 float d=float(direct.l), e=float(direct.r);
                 float step=retiring?1.f/PDC_FADE:float(100/sr);
                 thru+=std::clamp((!retiring && (goal>0 || wet>0) ? 1.f:0.f)-thru,-step,step);
-                // The delay has no matched crossover. Its own Mix ramp
-                // already joins from dry, just as on the original heads.
-                if((type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0) thru=1;
+                // Original heads have their own Mix ramp. A chain of
+                // banded parts must also fade in its matched dry path.
+                bool original=type==INS_MODLAB && s.p[4]>=50.f/11;
+                if((original || type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0)
+                    thru=1;
                 if(thru==0 || asleep) {
                     xl[j]=d; xr[j]=e;
                     if(closing && !labAsleep) { labAsleep=true; libs[i]->missed(); }

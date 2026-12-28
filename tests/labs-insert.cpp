@@ -109,6 +109,13 @@ static void transitions(int type,int block,int sr,float mix) {
     for(int count:{1,2,3,4,0,1}) {
         if(type==INS_LIMITLAB) s.p[150]=count%2*100;
         else if(type==INS_DELAYLAB) {s.p[5]=count*17;s.p[4]=count%2*100;s.p[0]=count*15;}
+        else if(type==INS_MODLAB) {
+            s.p[9]=count==4?8:count?42:0;
+            s.p[16]=0;
+            s.p[19]=count>1?50:0;
+            s.p[111]=count%2?0:100.f/40319;
+            if(count==3) ++s.labRecall;
+        }
         else if(type==INS_VERBLAB) {s.p[4]=count%3*9;s.p[0]=count*15;}
         else if(type==INS_FREQLAB) s.p[9]=count%2?8:23;
         else for(int j=0;j<4;j++) s.p[9+j*7]=j<count?4:0;
@@ -175,9 +182,10 @@ int main(){
         transitions(type,63,48000,100);
         transitions(type,1,96000,0);
     }
-    for(int type:{INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB}) for(int sr:{48000,96000})
+    for(int type:{INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB,INS_MODLAB}) for(int sr:{48000,96000})
         for(int block:{1,16,63,128,256}) for(float mix:{0.f,37.f})
             transitions(type,block,sr,mix);
+    for(int block:{1,16,63,128,256}) transitions(INS_MODLAB,block,44100,37);
     bypass();
     auto x=render(63,false,8000), y=render(1,false,8000,M_PI/2);
     double low=1,high=0;

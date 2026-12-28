@@ -500,7 +500,8 @@ push(presets, patch({
       slots: [
         {name: "organ", unit: "PHYS:TONEWHEEL", level: 0, set: {drawbars: 0.72, perc: 0, rotary: 0, click: 0.6, drive: 0.1, harmonic: 0, scanner: 1}},
         {name: "touch", unit: "gain", level: 0, set: {level: 0}},
-        {name: "speaker", unit: "fx:ROTARY", level: 1, set: {mix: 100, p1: 1, p2: 64, p3: 70, p4: 50}}],
+        {name: "speaker", unit: "fx:lab", level: 1, set: {mix: 100, p1: 1},
+         config: {lab: "MODLAB", cv: [5], p: [41.4346016,30,65,50,36,1,64,70,50]}}],
       cables: [["organ.sound", "touch.in", 1], ["note.vel", "touch.level", 0.8], ["touch.out", "speaker.left", 1], ["touch.out", "speaker.right", 1], ["knob.x", "speaker.p1", 1]], joints: []}},
       {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     mod: [{src: 7, dst: "OP A TABLE X", amt: 100}],
