@@ -71,6 +71,9 @@ if (process.argv[1].endsWith('budget.mjs')) {
     assert.equal(rest.styles + rest.layouts, 0, 'at rest the document does not change'); assert.ok(rest.timers < 1.5, 'at rest no timer but the clock\'s, once a second'); assert.ok(rest.script < 2.5, 'at rest under 2.5 ms of script a second (1.2 on a quiet machine): ' + rest.script);
     assert.equal(rest.wakes + rest.missed, 0, 'at rest the worker sleeps, and no block is missed');
     assert.ok(play.messages <= (o.sab ? 3 : 64), 'messages a second while it plays: ' + play.messages); assert.ok(play.kb <= (o.sab ? 1 : 110), 'KB a second while it plays: ' + play.kb);
+    assert.ok(play.layouts <= 25, 'layouts a second while it plays, those of the two clocks: ' + play.layouts);
+    // (Chromium gives what goes alone a layer in any case; Safari only for this, and would paint the window's picture for each move)
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.lvl-off, .lvl-top, .head2')].filter(e => !/transform/.test(getComputedStyle(e).willChange)).map(e => e.className)), [], 'what moves while it plays has a layer of its own');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 }

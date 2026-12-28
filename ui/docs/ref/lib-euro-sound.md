@@ -247,7 +247,7 @@ Table: Knobs of chaser
 
 ```spl alone
 use "euro-systems"
-track.select t=2
+track.select track=2
 let r = eurorack("CASE", 1, 104)
 let osc = oscillator(r, "OSC", 1)
 let c = chaser(r, "CHASER")
@@ -261,7 +261,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## digitalnoise

@@ -42,7 +42,7 @@ Returns: (map) The modules. Row one is `keys`, `fn1`, `fn2`, `any`, `det` and `e
 
 ```spl alone
 use "west200-cabinet"
-track.select t=2
+track.select track=2
 let r = rack("STRUCK BAR")
 let c = cabinet200(r)
 norepeats()
@@ -58,7 +58,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 6 more changes
+and 7 more changes
 ```
 
 See also: [`suitcase208`](lib-west200-cabinet.md#suitcase208), [`norepeats`](lib-west200-cabinet.md#norepeats), [`cabinet55`](lib-cabinet-systems.md#cabinet55).
@@ -84,7 +84,7 @@ Returns: (map) The modules `keys`, `pulser`, `seq`, `env`, `dice`, `osc`, `gates
 
 ```spl alone
 use "west200-cabinet"
-track.select t=2
+track.select track=2
 let r = rack("BONGOS")
 let c = suitcase208(r, 0.14)
 patch(c.pulser.pulse, c.dice.pulsein)
@@ -100,7 +100,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].env.r: was 300, now 500
-and 5 more changes
+and 6 more changes
 ```
 
 See also: [`cabinet200`](lib-west200-cabinet.md#cabinet200), [`complex208`](lib-west200.md#complex208), [`gates208`](lib-west200-shapers.md#gates208).

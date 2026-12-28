@@ -71,7 +71,7 @@ Table: Knobs of envelopes1003
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -90,7 +90,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## envelopes1033
@@ -136,7 +136,7 @@ Table: Knobs of envelopes1033
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -155,7 +155,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## envelopes1046
@@ -213,7 +213,7 @@ Table: Knobs of envelopes1046
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -232,7 +232,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## envelopes
@@ -289,7 +289,7 @@ Table: Parameters of shape
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -308,7 +308,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`envelopes1003`](lib-matrix-control.md#envelopes1003).
@@ -358,7 +358,7 @@ Table: Knobs of hold1036
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -376,7 +376,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## sequencer1027
@@ -423,7 +423,7 @@ Table: Knobs of sequencer1027
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -442,7 +442,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## steps
@@ -463,7 +463,7 @@ Table: Parameters of steps
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -482,7 +482,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`sequencer1027`](lib-matrix-control.md#sequencer1027).
@@ -544,7 +544,7 @@ Table: Knobs of mixsequencer1050
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -561,7 +561,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 3 more changes
+and 4 more changes
 ```
 
 ## voice1045
@@ -617,7 +617,7 @@ Table: Knobs of voice1045
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let one = voice1045(r, "VOICE")
@@ -631,7 +631,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## keyboard
@@ -668,7 +668,7 @@ Table: Knobs of keyboard
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -686,7 +686,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 ## stereomix
@@ -737,7 +737,7 @@ Table: Knobs of stereomix
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -758,7 +758,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 3 more changes
+and 4 more changes
 ```
 
 ## output
@@ -796,7 +796,7 @@ Table: Knobs of output
 
 ```spl alone
 use "matrix-systems"
-track.select t=2
+track.select track=2
 let r = rack("CABINET")
 matrixrack(r)
 let osc = osc1004(r, "OSC", 1)
@@ -810,7 +810,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 3 more changes
+and 4 more changes
 ```
 
 ## Related topics

@@ -44,7 +44,26 @@ What stops the browser's own sound thread, or the computer's, is still heard, ho
 
 Safari plays the sound in the process that also puts the page together on the screen. While a song plays, only what moves is painted: the meters, the clocks and the play line. Each has a small layer of its own.
 
-In Safari a changed `left`, `transform` or `opacity` can paint the whole window again. The line at a meter's top did, thirty times a second: 1,400 million pixels a second in a window of 3008 by 1692 on a sharp screen, and 20 million since. Such a line is now cut out of a layer that stands still (`clip-path`).
+In Safari a changed `left`, `transform` or `opacity` paints the layer that the thing is in, which can be the whole window's: 1,400 million pixels a second for the line at a meter's top, in a window of 3008 by 1692 on a sharp screen. Something that has a layer of its own is only moved, and nothing is painted.
+
+Chromium has another cost: for each moved place, clip or path it goes over the layers of the whole page, 12 ms a frame with the mixer open. It does not for a thing that has an animation, nor for a canvas.
+
+So what moves by itself is one of two things (`ui/kit/frames.js`):
+
+- `S88Frames.alone(e)`: its own layer (`will-change`), and an animation that never begins. The meters, the play lines and the marks of an LFO are such.
+- `S88Frames.pen(after)`: a canvas for a line whose shape changes.
+
+The two clocks keep their width while they say as many signs, and change in turns. Safari lays out such a box alone; for two at once it lays out the page, and it painted the whole middle of the bar for them.
+
+WebKit 2.52 (WebKitGTK, by its inspector; a window of 1440 by 900) painted this much each second, before and since:
+
+| While a song plays | Paints | Megapixels | Layouts |
+| --- | --- | --- | --- |
+| the song | 115, now 17 | 0.42, now 0.02 | 13, now 17 |
+| the mixer | 184, now 17 | 0.43, now 0.02 | 11, now 17 |
+| a sound with an LFO | 120, now 23 | 1.38, now 0.02 | 27, now 15 |
+
+What is left is the digits of the clocks. Safari itself on a Mac has not been measured since.
 
 ## Another buffer is another engine
 

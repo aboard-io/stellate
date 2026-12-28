@@ -33,8 +33,8 @@ end
 
 # beats a minute, and how far the off-beats lean late (0 straight, to 90)
 def tempo(bpm, swing)
-  design.genre.num f="bpm" value=bpm
-  design.genre.num f="swing" value=swing
+  design.genre.num field="bpm" value=bpm
+  design.genre.num field="swing" value=swing
 end
 
 # the swing the whole band plays, 50 even to 75, on eighths (8) or sixteenths (16)
@@ -45,7 +45,7 @@ end
 # Mix a built-in insert with the part's sweep or swell. Member 0..3, mix in percent.
 # Use "OFF" to remove it. Swap the two percentages to fade the effect out as the part opens.
 def motion_insert(m, device, low, high)
-  design.genre.motion m=m type=device low=low high=high
+  design.genre.motion member=m type=device low=low high=high
 end
 
 # An optional historical score game available in Compose.
@@ -65,36 +65,36 @@ end
 
 # Set the meter before writing the parts. 12/8 uses triplet steps, the rest sixteenths.
 def meter(m)
-  design.genre.pick f="meter" value=m
+  design.genre.pick field="meter" value=m
 end
 
 # the key the songs start in ("A", "C#"), the mode the chords are built in, the scale the themes walk
 def key(note, mode, scale)
-  design.genre.pick f="key" value=note
-  design.genre.pick f="mode" value=mode
-  design.genre.pick f="subj" value=scale
+  design.genre.pick field="key" value=note
+  design.genre.pick field="mode" value=mode
+  design.genre.pick field="subj" value=scale
 end
 
 # how rich the chords are (PLAIN SEVENS NINE DOM7 JAZZ) and how the themes move with them (DEG by degrees, SEMI by
 # semitones, NONE: they stay)
 def harmony(chords, follow)
-  design.genre.pick f="chord" value=chords
-  design.genre.pick f="follow" value=follow
+  design.genre.pick field="chord" value=chords
+  design.genre.pick field="follow" value=follow
 end
 
 # the form a song takes (SONG DANCE HEAD BLUES DUB ARC) and the bars of a full section (8, 12 or 16)
 def form(plan, bars)
-  design.genre.pick f="plan" value=plan
-  design.genre.pick f="secbars" value=str(bars) + " BARS"
+  design.genre.pick field="plan" value=plan
+  design.genre.pick field="secbars" value=f"{bars} BARS"
 end
 
 # ---- the changes: a bar a chord, numerals of the mode ("II V I VI"), or one of the named ones (cycle("HOUSE"),
 # in the grooves library)
 def changes(c, x)
   if type(x) == "map"
-    design.genre.chords c=c value=x.chords name=x.name
+    design.genre.chords section=c value=x.chords name=x.name
   else
-    design.genre.chords c=c value=x
+    design.genre.chords section=c value=x
   end
 end
 
@@ -160,41 +160,41 @@ end
 # one to three degrees below 1, . a rest, - the note before held; one bar, or two
 def themes(three)
   for t in three as i
-    design.genre.type t=i value=t
+    design.genre.type track=i value=t
   end
 end
 
 # one theme alone, by its chair
 def bassline(line)
-  design.genre.type t=0 value=line
+  design.genre.type track=0 value=line
 end
 
 def comp(line)
-  design.genre.type t=1 value=line
+  design.genre.type track=1 value=line
 end
 
 def tune(line)
-  design.genre.type t=2 value=line
+  design.genre.type track=2 value=line
 end
 
 # ---- the band. LEVEL is the member's level in half dB, TONE its low-pass (0 open .. 3 dark)
 # the drummer: the sound, the kit's character (10 TIGHT DEEP 80 STD PERC)
 def drummer(sound, kit, level, tone)
-  design.genre.member m=0 sound=sound trim=level tone=tone
-  design.genre.pick f="kit" value=kit
+  design.genre.member member=0 sound=sound trim=level tone=tone
+  design.genre.pick field="kit" value=kit
 end
 
 # the bass: the sound, who plays it, whether it walks in solos (1)
 def bass(sound, who, walk, level, tone)
-  design.genre.member m=1 sound=sound who=who trim=level tone=tone
-  design.genre.rule f="walk" value=walk
+  design.genre.member member=1 sound=sound who=who trim=level tone=tone
+  design.genre.rule field="walk" value=walk
 end
 
 # the keys: the sound, who plays and how they look, and whether the theme is played as chords (STAB) or as a line
 # (LINE)
 def keyplayer(sound, who, look, plays, level, tone)
-  design.genre.member m=2 sound=sound who=who look=look trim=level tone=tone
-  design.genre.pick f="keys" value=plays
+  design.genre.member member=2 sound=sound who=who look=look trim=level tone=tone
+  design.genre.pick field="keys" value=plays
 end
 
 # (the keys' old name, as the factory's scripts say it)
@@ -205,25 +205,25 @@ end
 # the lead: the sound, who and their look, how the sentences go (VARY LONG HOLD AABB), the amp (NONE CLEAN WAH JAZZ
 # DRIVE CRUNCH FUZZ NYLON WASH)
 def lead(sound, who, look, sentence, amp, level, tone)
-  design.genre.member m=3 sound=sound who=who look=look trim=level tone=tone
-  design.genre.pick f="sent" value=sentence
-  design.genre.pick f="amp" value=amp
+  design.genre.member member=3 sound=sound who=who look=look trim=level tone=tone
+  design.genre.pick field="sent" value=sentence
+  design.genre.pick field="amp" value=amp
 end
 
 # a member's colour (0 drums, 1 bass, 2 chair 3, 3 lead): the insert (OFF SOFT HARD FUZZ CRUSH CHOR PHASR FLANG), how
 # much and how wet; the chorus, delay and reverb sends; the LFO (NONE TREM WOB VIB), its depth and division (FREE 8 4
 # 2 1 2BAR 4BAR); the pan, left below 0
 def colour(m, insert, amount, mix, chorus, delay, reverb, lfo, depth, sync, pan)
-  design.genre.colour m=m insert=insert amount=amount mix=mix chorus=chorus delay=delay reverb=reverb lfo=lfo depth=depth sync=sync pan=pan
+  design.genre.colour member=m insert=insert amount=amount mix=mix chorus=chorus delay=delay reverb=reverb lfo=lfo depth=depth sync=sync pan=pan
 end
 
 # how the band plays together: HOLD (1: chords that change every bar are held two), ANCHOR (1: long notes off the
 # chord are moved onto it), GLUE (how hard the band is pressed together), and its habits (ACID HARM HUMAN LOCK SQUARE
 # LEADGTR LEAN SPLIT NOKIT TREM ROLLS)
 def rules(hold, anchor, glue, habits)
-  design.genre.rule f="hold" value=hold
-  design.genre.rule f="anchor" value=anchor
-  design.genre.rule f="glue" value=glue
+  design.genre.rule field="hold" value=hold
+  design.genre.rule field="anchor" value=anchor
+  design.genre.rule field="glue" value=glue
   for h in habits
     design.genre.flag name=h on=true
   end
@@ -254,20 +254,20 @@ def tags(words)
 end
 
 def tempos(lo, hi)
-  design.genre.range f="lo" value=lo
-  design.genre.range f="hi" value=hi
+  design.genre.range field="lo" value=lo
+  design.genre.range field="hi" value=hi
 end
 
 # ---- variations of theme T (0 bass, 1 keys, 2 lead): KIND UP (N degrees), SHIFT (N steps later), THIN (to every Nth
 # beat), ORN (a neighbour after every Nth note), REV (backwards); W its weight, 0..9. T 3 the drums: SHIFT, THIN, FILL
 # (the last N beats a roll), REV
 def variation(t, kind, n, w)
-  design.genre.var.add t=t kind=kind n=n w=w
+  design.genre.var.add track=t kind=kind amount=n weight=w
 end
 
 # one written out, a step a character as a theme (the drums: lane letters, each its steps)
 def edited(t, line, w, name)
-  design.genre.var.add t=t kind="EDIT" text=line w=w name=name
+  design.genre.var.add track=t kind="EDIT" text=line weight=w name=name
 end
 
 # how often (percent) a section plays a variation rather than the theme
@@ -279,12 +279,12 @@ end
 # BARS (0 the genre's section), REPS in a row, KEEP the chance it plays (percent); what the bass, keys and lead play
 # there: -1 any, 0 the theme, K its variation K
 def section(role, bars, reps, keep, low, mid, top)
-  design.genre.sec.add role=role bars=bars reps=reps keep=keep bass=low keys=mid lead=top
+  design.genre.sec.add role=role bars=bars repeats=reps keep=keep bass=low keys=mid lead=top
 end
 
 # and what the drums play there too: -1 any, 0 their pattern, K their variation K
 def sectiondrums(role, bars, reps, keep, low, mid, top, drums)
-  design.genre.sec.add role=role bars=bars reps=reps keep=keep bass=low keys=mid lead=top drums=drums
+  design.genre.sec.add role=role bars=bars repeats=reps keep=keep bass=low keys=mid lead=top drums=drums
 end
 
 # ---- the rules a song keeps (GENRE DESIGN's RULES)
@@ -295,8 +295,8 @@ end
 
 # the song's length in bars, at least LO and at most HI (0 any)
 def songlength(lo, hi)
-  design.genre.span f="lo" value=lo
-  design.genre.span f="hi" value=hi
+  design.genre.span field="lo" value=lo
+  design.genre.span field="hi" value=hi
 end
 
 # the sections every song has
@@ -331,17 +331,17 @@ end
 # mode, a quality after a colon (MAJ MIN 7 MAJ7 M7 DIM ...), beats after a star ("I VI:MIN IV V:7*2"); none of
 # either: the genre's CHORDS, a bar
 def prog(i, name, chords)
-  design.genre.prog.set p=i name=name value=chords
+  design.genre.prog.set progression=i name=name value=chords
 end
 
 # progression I taken out (the ones after it move up)
 def dropprog(i)
-  design.genre.prog.remove p=i
+  design.genre.prog.remove progression=i
 end
 
 # theme I of a chair ("bass", "keys" or "lead"; 0 is the chair's first, what themes() says), its name and its steps
 def theme(chair, i, name, line)
-  design.genre.tune.set c=index(["bass", "keys", "lead"], lower(chair)) k=i name=name value=line
+  design.genre.tune.set part=index(["bass", "keys", "lead"], lower(chair)) theme=i name=name value=line
 end
 
 # drum bar I (0 is the first, what drums() says), its name and its lanes, as drums() takes them
@@ -350,13 +350,13 @@ def drumbar(i, name, lanes)
   for k in keys(lanes)
     push(text, k + lanes[k])
   end
-  design.genre.beat.set k=i name=name value=join(text, " ")
+  design.genre.beat.set beat=i name=name value=join(text, " ")
 end
 
 # what the last section plays, each part by its name: "" its default (the progression its role plays, the first
 # theme, the first drum bar), "ANY" one the dice choose
 def sectionplays(changes, low, mid, top, kit)
-  design.genre.sec.parts prog=changes bass=low keys=mid lead=top drums=kit
+  design.genre.sec.parts progression=changes bass=low keys=mid lead=top drums=kit
 end
 
 # ---- a genre from the open song, to change: its sections, progressions, themes and drum bars (NEW GENRE FROM THIS

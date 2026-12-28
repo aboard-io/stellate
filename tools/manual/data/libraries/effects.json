@@ -12,7 +12,7 @@
     "p": "(map) The program as the block compiles it."
    },
    "returns": "`none`",
-   "example": "use \"effects\"\ntrack.select t=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nsay song.micro[0].name",
+   "example": "use \"effects\"\ntrack.select track=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nsay song.micro[0].name",
    "see": [
     "turn",
     "design.program",
@@ -29,7 +29,7 @@
    },
    "returns": "`none`",
    "errors": "Choose an insert on this track. Choose a programmable effect. Use a whole number from 0 to 100. HALVES has no control called GAIN",
-   "example": "use \"effects\"\ntrack.select t=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nturn_on(2, 0, \"level\", 80)\nsay song.tracks[2].inserts[0].p",
+   "example": "use \"effects\"\ntrack.select track=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nturn_on(2, 0, \"level\", 80)\nsay song.tracks[2].inserts[0].p",
    "see": [
     "turn",
     "insert.param"
@@ -43,7 +43,7 @@
    },
    "returns": "`none`",
    "errors": "More than one effect has LEVEL. Use turn_on(track, slot, name, amount). No effect on this track has a control called GAIN",
-   "example": "use \"effects\"\ntrack.select t=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nturn(\"level\", 80)\nsay song.tracks[2].inserts[0].p",
+   "example": "use \"effects\"\ntrack.select track=2\neffect HALVES\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend\ndesign.use\nturn(\"level\", 80)\nsay song.tracks[2].inserts[0].p",
    "see": [
     "turn_on",
     "insert.param",

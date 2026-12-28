@@ -7,8 +7,8 @@ Lists the sources of a route: what can move a control as a note plays.
 A route joins a source to a destination by an amount. Some sources go from 0 to 1 and push the control one way. Others go from -1 to 1 and move it both ways. Each note has its own copy of most sources.
 
 ```spl alone
-mod.wire src="VELOCITY" dst="CUTOFF" amt=40
-mod.wire src="LFO 2" dst="PAN" amt=60
+mod.wire source="VELOCITY" target="CUTOFF" amount=40
+mod.wire source="LFO 2" target="PAN" amount=60
 ```
 
 ```result

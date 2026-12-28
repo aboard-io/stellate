@@ -47,7 +47,7 @@ Returns: (map) A map of jacks: inputs `pitch` in octaves, `index` for more push 
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("COMPLEX")
 let osc = complexosc(r, "OSC")
 let env = function(r, "SHAPE", 5, 600)
@@ -61,7 +61,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "COMPLEX"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complex259`](lib-west200.md#complex259), [`wavefolder`](lib-west.md#wavefolder), [`complex`](lib-racks.md#complex).
@@ -85,7 +85,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("PLUCKED WOOD")
 let osc = complexosc(r, "OSC")
 let lp = gate(r, "GATE")
@@ -101,7 +101,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PLUCKED WOOD"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`function`](lib-west.md#function), [`lpg`](lib-racks.md#lpg), [`gates292`](lib-west200-shapers.md#gates292).
@@ -129,7 +129,7 @@ Returns: (map) A map of jacks: the input `trig`, and outputs `out` and `done`, w
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("PULSING")
 let osc = complexosc(r, "OSC")
 let lp = gate(r, "GATE")
@@ -146,7 +146,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PULSING"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`func`](lib-racks.md#func), [`functions281`](lib-west200-control.md#functions281).
@@ -173,7 +173,7 @@ Returns: (map) A map of jacks: outputs `noise`, `smooth` and `stepped`.
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("DICE MELODY")
 let osc = complexosc(r, "OSC")
 let dice = uncertainty(r, "DICE", 6)
@@ -187,7 +187,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "DICE MELODY"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`uncertainty266`](lib-west200.md#uncertainty266), [`random`](lib-racks.md#random), [`samplehold`](lib-east.md#samplehold).
@@ -211,7 +211,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("FOLD A SINE")
 let osc = complexosc(r, "OSC")
 let fold = wavefolder(r, "FOLD")
@@ -227,7 +227,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLD A SINE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`folder`](lib-racks.md#folder), [`complexosc`](lib-west.md#complexosc).
@@ -253,7 +253,7 @@ Returns: (map) A map of jacks: inputs `carrier` and `signal`, and the output `ou
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("CLANG")
 let osc = complexosc(r, "OSC")
 let ring = balanced(r, "RING")
@@ -268,7 +268,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "CLANG"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`ringmod`](lib-east.md#ringmod), [`shifter285`](lib-west200-shapers.md#shifter285).
@@ -292,7 +292,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2` and `in3`, and the output `ou
 
 ```spl alone
 use "west"
-track.select t=2
+track.select track=2
 let r = rack("SINE AND FOLD")
 let osc = complexosc(r, "OSC")
 let mix = mix3(r, "MIX")
@@ -307,7 +307,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SINE AND FOLD"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`mixer`](lib-racks.md#mixer), [`mixer207`](lib-west200-shapers.md#mixer207).

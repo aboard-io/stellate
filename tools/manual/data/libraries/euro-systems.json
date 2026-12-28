@@ -10,7 +10,7 @@
    "params": {
     "pairs": "(list) The cords, each a list of the output jack and the input jack"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, f.input], [f.out, way.in1]])\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet osc = oscillator(r, \"OSC\", 1)\nlet f = ladder(r, \"LADDER\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, f.input], [f.out, way.in1]])\nplay(r, 300)",
    "see": [
     "racks:patch",
     "euro:turn"

@@ -210,7 +210,7 @@ const REPL_SAMPLES = {
   'stats': () => 'stats',
   'clear': () => 'clear',
   'let': () => 'let x = 42',
-  'repeat': () => 'repeat 2 as i say i end',
+  'repeat': () => 'for i in 0..2 say i end',
   'for': () => 'for n in [60, 64, 67] say n end',
   'def': () => 'def f(a) return a + 1 end',
   'kind': () => 'kind',

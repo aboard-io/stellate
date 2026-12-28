@@ -43,7 +43,7 @@ Returns: a map with `s`, `n`, `l` and `v`.
 
 ```spl alone
 use "notes"
-track.select t=2
+track.select track=2
 note.add notes=[note_at(0, 60, 4, 96), note_at(4, 67, 4, 80)]
 ```
 
@@ -73,7 +73,7 @@ Returns: a list of notes, in the order of the rows. An empty list gives an empty
 ```spl alone
 use "notes"
 let tune = [[0, 60, 4], [4, 64, 4], [8, 67, 8]]
-track.select t=2
+track.select track=2
 note.add notes=note_rows(tune, 96)
 ```
 
@@ -205,7 +205,7 @@ Returns: a list of notes, each 1 step long. `n` is the number of the pad, from 0
 use "notes"
 let beat = {K: "x...x...|x...x...", S: "....X...|....X...", H: "..x...x."}
 let feel = {x: 100, X: {v: 120, a: 1}, hat: 70, steps: 16}
-track.select t=0
+track.select track=0
 note.add notes=drum_grid(beat, feel, 0)
 ```
 
@@ -237,7 +237,7 @@ Errors: `DIVIDED BY 0` for a length of `/0`. It gives `NOT A NUMBER: x` when the
 ```spl alone
 use "notes"
 for w in parse_line("c4 e4/2 g4@2! ~ c3,g3", 4)
-  say w.s + " for " + w.l + ": " + join(w.names, " ")
+  say f"{w.s} for {w.l}: " + join(w.names, " ")
 end
 ```
 

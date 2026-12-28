@@ -145,7 +145,6 @@ end
 # note stretch / gate (0% = 1/64th note, 50% = untouched original, 90% = full legato, 100% = overlapping legato)
 def op_stacc(ns, v, ctx)
   let s = motif_sort_t(ns)
-  let sz = len(s)
   let bar_l = 16
   if ctx != none and ctx.L != none
     bar_l = ctx.L
@@ -155,7 +154,7 @@ def op_stacc(ns, v, ctx)
     onsets = ctx.onsets
   else
     for nt in s
-      if len(onsets) == 0 or nt.t > onsets[len(onsets) - 1] + 0.000001
+      if len(onsets) == 0 or nt.t > onsets[-1] + 0.000001
         push(onsets, nt.t)
       end
     end
@@ -208,7 +207,7 @@ def op_slice(ns, v, ctx)
     let avail_steps = max(1, floor(nt.d))
     if nt.d >= cnt
       let sub_d = nt.d / cnt
-      repeat cnt as k
+      for k in 0..cnt
         let t_k = nt.t + k * sub_d
         if t_k < bar_l - 0.000001
           push(out, motif_nn(nt, {t: t_k, d: max(0.25, sub_d * 0.92), r: 1}))
@@ -216,7 +215,7 @@ def op_slice(ns, v, ctx)
       end
     else
       let per_step_r = clamp(ceil(cnt / avail_steps), 1, 16)
-      repeat avail_steps as k
+      for k in 0..avail_steps
         let t_k = nt.t + k
         if t_k < bar_l - 0.000001
           let d_k = min(1.0, max(0.25, nt.d - k))
@@ -456,7 +455,7 @@ def op_strum(ns, v, ctx)
       j = j + 1
     end
     let grp_len = j - i
-    for idx in range(grp_len)
+    for idx in 0..grp_len
       let nt = s[i + idx]
       let pos = idx
       if v < 0
@@ -501,7 +500,7 @@ def op_stutter(ns, v, ctx)
   let cnt = max(1, round(v))
   for nt in ns
     let d = max(0.5, nt.d / cnt)
-    repeat cnt as k
+    for k in 0..cnt
       push(out, motif_nn(nt, {t: nt.t + k * d, d: d}))
     end
   end
@@ -570,8 +569,8 @@ def op_rotp(ns, v)
   let s = motif_sort_t(ns)
   let k = round(v) % sz
   let ps = []
-  for i in range(sz)
-    let nt = s[(i + k) % sz]
+  for i in 0..sz
+    let nt = s[ (i + k) % sz]
     let a = 0
     if nt.acc != none
       a = nt.acc

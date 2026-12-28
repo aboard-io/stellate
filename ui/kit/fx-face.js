@@ -170,7 +170,7 @@ function context(host) {
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = ['surgical', 'furnace', 'mortar', 'camshaft'].includes(sheet.picture?.kind) && k !== 'mix'
+      const precision = ['surgical', 'furnace', 'mortar', 'camshaft', 'riveter'].includes(sheet.picture?.kind) && k !== 'mix'
         ? 10000 : host.fine ? 10 : 1;
       const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
@@ -205,7 +205,7 @@ function picture(ctx, small, say) {
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
-    p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
+    p: ctx.full, song: host.song, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...(sheet.rows.length && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().scaleSteps(s.scale) || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
@@ -414,7 +414,7 @@ function face(host, o = {}) {
   // Reuse the ordinary controls for the selected band only. Keep a numbered
   // row for coincident points and for a thumb on a narrow screen.
   const lamp = !host.whole && add(onLamp(ctx));
-  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar, sawmill: root.S88Sawmill, camshaft: root.S88Camshaft }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js, fx-sawmill.js, fx-camshaft.js)
+  const bank = sheet.picture?.kind === 'surgical', own = { furnace: root.S88Furnace, mortar: root.S88Mortar, sawmill: root.S88Sawmill, camshaft: root.S88Camshaft, riveter: root.S88Riveter }[sheet.picture?.kind], parts = !!own; // (parts: it lays its settings out itself, ui/kit/fx-furnace.js, fx-mortar.js, fx-sawmill.js, fx-camshaft.js)
   const groups = bank || parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = h('div', { class: 'ff-set' });

@@ -8,7 +8,7 @@
     "SMOOTH": "Rounds the edges of each step. At 0 the cuts are hard, and at 100 a step takes about 12 ms to open and 40 ms to close.",
     "SWING": "Delays every second step, by up to a third of a step."
    },
-   "example": "track.select t=2\ninsert.add t=2 type=\"TRANCE GATE\"\ninsert.mix t=2 slot=0 value=80",
+   "example": "track.select track=2\ninsert.add track=2 type=\"TRANCE GATE\"\ninsert.mix track=2 slot=0 value=80",
    "see": [
     "inserts:CHOPPER",
     "inserts:AUTOPAN",
@@ -163,7 +163,7 @@
     "SPREAD": "Moves the shifted voice to the right. In the **DETUNE** mode it moves the two copies apart."
    },
    "notes": "The shifted sound is made from both sides as one and is about 20 ms late. Harmony follows the newest note of the track, so it suits a line of single notes",
-   "example": "track.select t=2\ninsert.add t=2 type=\"HARMONIZER\"\ninsert.param t=2 slot=0 k=1 value=1\ninsert.mix t=2 slot=0 value=50",
+   "example": "track.select track=2\ninsert.add track=2 type=\"HARMONIZER\"\ninsert.param track=2 slot=0 setting=1 value=1\ninsert.mix track=2 slot=0 value=50",
    "see": [
     "inserts:DOUBLER",
     "inserts:AUTO-TALENT"
@@ -178,7 +178,7 @@
     "FORMANT": "Moves the bands of this track against those of the key, up to an octave down at 0 and an octave up at 100. At 50 they match."
    },
    "notes": "Without a key track the vocoder listens to its own track",
-   "example": "track.select t=2\ninsert.add t=2 type=\"VOCODER\"\ninsert.key t=2 slot=0 value=3",
+   "example": "track.select track=2\ninsert.add track=2 type=\"VOCODER\"\ninsert.key track=2 slot=0 value=3",
    "see": [
     "insert.key",
     "inserts:FORMANT"
@@ -631,7 +631,7 @@
     "SHAPE": "Sets what the filter calls its shape, such as a slope, a vowel or a number of stages. The table of filters says which.",
     "DRIVE": "Drives the track into the filter, by up to 8 times. The level is given back, so it adds harmonics more than loudness."
    },
-   "example": "track.select t=2\ninsert.add t=2 type=\"MULTIMODE\"\ninsert.mode t=2 slot=0 value=11\ninsert.param t=2 slot=0 k=0 value=45",
+   "example": "track.select track=2\ninsert.add track=2 type=\"MULTIMODE\"\ninsert.mode track=2 slot=0 value=11\ninsert.param track=2 slot=0 setting=0 value=45",
    "see": [
     "filters",
     "inserts:FILTER"
@@ -1168,7 +1168,7 @@
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
- "intro": "Every insert has a **MIX** from 0 to 100 besides the controls below. At 0 the original sound passes unchanged, and at 100 only the effect is heard. Reverbs and echoes start with a low **MIX**, and most other effects start at 100.\n\nA control without a list runs from 0 to 100. Its description gives what the ends stand for. A control with a list, such as a note length, stores the number of the choice, counted from 0. `insert.param k=0` sets the first control, `k=1` the second, and so on.\n\nThe effects processor has a fixed budget, and each effect takes a share of it. An insert that does not fit in what is left is bypassed.",
+ "intro": "Every insert has a **MIX** from 0 to 100 besides the controls below. At 0 the original sound passes unchanged, and at 100 only the effect is heard. Reverbs and echoes start with a low **MIX**, and most other effects start at 100.\n\nA control without a list runs from 0 to 100. Its description gives what the ends stand for. A control with a list, such as a note length, stores the number of the choice, counted from 0. `insert.param setting=0` sets the first control, `k=1` the second, and so on.\n\nThe effects processor has a fixed budget, and each effect takes a share of it. An insert that does not fit in what is left is bypassed.",
  "guide": [
   "effects-rack",
   "effects",

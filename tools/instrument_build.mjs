@@ -1,5 +1,5 @@
 // THE INSTRUMENT GRAPH's scripts (docs/INSTRUMENT.md 10, 11): runs each ui/spl/instruments/NAME.spl through
-// tools/spl.js (the app's own SPL: `use "instrument"`, then design.instrument inst=i), keeps the description it gives
+// tools/spl.js (the app's own SPL: `use "instrument"`, then design.instrument instrument=i), keeps the description it gives
 // the operator as ui/spl/instruments/NAME.json, tunes it key by key (build/s88instrumenttune: what each key sounds,
 // kept in it as its table) and checks it. Then the engine's library of the shipped ones, in the MODEL row's order:
 // src/stellate88/BuiltLib.h (their descriptions and the card's fields), and their slots on the screen (ui/model.js
@@ -39,7 +39,7 @@ if (!libOnly) {
     catch (e) { console.error(f + ': ' + String(e.stderr || e.message).trim()); bad++; continue; }
     const s = JSON.parse(fs.readFileSync(song, 'utf8'));
     const op = (s.tracks || []).flatMap(t => [t.patch, ...(t.kit || [])].flatMap(p => (p && p.ops) || [])).find(o => o && o.type === 'BUILT' && o.inst);
-    if (!op) { console.error(f + ': gave no operator an instrument (end it with design.instrument inst=i)'); bad++; continue; }
+    if (!op) { console.error(f + ': gave no operator an instrument (end it with design.instrument instrument=i)'); bad++; continue; }
     const desc = op.inst;
     delete desc.slots;
     const out = path.join(dir, name + '.json');

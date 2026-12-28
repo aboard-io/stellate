@@ -5,8 +5,8 @@
 # @about Weather, with teeth.
 use "monos"
 
-track.select t=1
+track.select track=1
 snapper(rack("SNAPPER STORM"), {wave1: 3, vol1: 0.9, vol2: 0.15, wave2: 0, hp_cutoff: 200, hp_peak: 0.8, lp_cutoff: 1400, lp_peak: 0.88, hp_lfo: 0.45, lp_lfo: 0.55, rate: 0.13, shape: 0.4, lp_env: 0.05, attack: 0.8, sustain: 1, release: 1.5, drive: 0.35})
 patch.value key="gain" value=-7.10
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

@@ -164,9 +164,9 @@ views.melody = c => {
   const locked = () => { const q = A.roomMelody(); return !q || q.demo || U.room.phase === 'show'; };
   const b = board(c, { name: 'Your tune: notes by eighths. The arrows move, Enter writes or takes out a note, Shift with left and right makes it shorter or longer', locked,
     tap: (/** @type {number} */ s, /** @type {number} */ n, /** @type {number} */ l) => ex('room.melody.tap', l ? { s, n, l } : { s, n }),
-    len: (/** @type {any} */ q, /** @type {number} */ d) => { ex('room.melody.pick', { s: q.s }); ex('room.melody.len', { d }); } });
+    len: (/** @type {any} */ q, /** @type {number} */ d) => { ex('room.melody.pick', { s: q.s }); ex('room.melody.length', { d }); } });
   const B = (/** @type {string} */ label, /** @type {string} */ id, /** @type {any} */ a, /** @type {string} */ icon) => { const x = kit.button(label, () => ex(id, a), { icon }); x._can = () => c.C.when(id, a || {}); return x; };
-  const last = [B('Down', 'room.melody.step', { d: -1 }, 'down'), B('Up', 'room.melody.step', { d: 1 }, 'up'), B('Shorter', 'room.melody.len', { d: -1 }, ''), B('Longer', 'room.melody.len', { d: 1 }, '')];
+  const last = [B('Down', 'room.melody.step', { d: -1 }, 'down'), B('Up', 'room.melody.step', { d: 1 }, 'up'), B('Shorter', 'room.melody.length', { d: -1 }, ''), B('Longer', 'room.melody.length', { d: 1 }, '')];
   const roll = B('Roll a motif', 'room.melody.roll', null, 'dice'), clear = B('Clear', 'room.melody.clear', null, 'eraser');
   const copy = B('Copy 1-4 to 5-8', 'room.melody.copy', null, 'dup'), bed = B('New bed', 'room.melody.bed', null, 'chord'), minor = B('Minor', 'room.melody.minor', null, 'chord');
   const half = kit.seg('Bars shown', [[0, 'Bars 1-4'], [1, 'Bars 5-8']], 0, (/** @type {number} */ k) => ex('room.melody.half', { h: k })), long = kit.seg('Length', [[4, '4 bars'], [8, '8 bars']], 4, (/** @type {number} */ n) => ex('room.melody.bars', { n }));
@@ -375,7 +375,7 @@ views.cube = c => {
     wire() { // a path through the cube
       const p = () => { const q = pathOf(); return q ? q.places.map((/** @type {any} */ x) => [x.x || 0, x.y || 0, x.z || 0]) : []; };
       return places({ name: 'The path', word: 'The point walks from 1 on', first: 'Press New path first', start: kit.button(msg('lesson-notes-new-path'), () => ex('cube.path', { k: 0 }), { icon: 'plus' }), on: () => !!pathOf(), can: () => C.when('cube.path', { k: 0 }), marks: p,
-        add: (/** @type {number[]} */ q) => { const r = pathOf(); if (r) ex('path.addPlace', { n: r.n, x: q[0], y: q[1], z: q[2] }); }, drop: () => p().length > 1, del: () => { const r = pathOf(); if (r) ex('path.delPlace', { n: r.n, i: r.places.length - 1 }); } });
+        add: (/** @type {number[]} */ q) => { const r = pathOf(); if (r) ex('path.addPlace', { n: r.n, x: q[0], y: q[1], z: q[2] }); }, drop: () => p().length > 1, del: () => { const r = pathOf(); if (r) ex('path.removePlace', { n: r.n, i: r.places.length - 1 }); } });
     },
     frames() { // the waves in their rows: an axis wrapped, the read stepped
       const what = String((c.step().check || {}).cube || ''), f = face({ ax: [0, 1], name: 'The point, X across and Y up. The arrows move it', move: (/** @type {number} */ x, /** @type {number} */ y) => put({ pos: x, posY: y }) }), big = wave();

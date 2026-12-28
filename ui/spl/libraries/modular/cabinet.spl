@@ -69,7 +69,7 @@ def vco921(r, name, tune)
   wire(pw, osc, 4)
   design.wire from=osc out=2 to=sine in=0
   return {freq1: jack(c1, 1), freq2: jack(c2, 1), linfm: jack(osc, 2), sync: jack(osc, 3), width: jack(pw, 1),
-          sine: jack(sine, 0), tri: jack(osc, 2), saw: jack(osc, 0), pulse: jack(osc, 1)}
+    sine: jack(sine, 0), tri: jack(osc, 2), saw: jack(osc, 0), pulse: jack(osc, 1)}
 end
 
 # @module CABINET 921A DRIVER
@@ -121,7 +121,7 @@ def osc921b(r, name, tune)
   wire(dp, osc, 1)
   design.wire from=osc out=2 to=sine in=0
   return {freqin: jack(p, 1), widthin: jack(osc, 4), linfm: jack(osc, 2), sync: jack(osc, 3), drift: dg,
-          sine: jack(sine, 0), tri: jack(osc, 2), saw: jack(osc, 0), pulse: jack(osc, 1)}
+    sine: jack(sine, 0), tri: jack(osc, 2), saw: jack(osc, 0), pulse: jack(osc, 1)}
 end
 
 # A bank: a 921B made and cabled to its driver D in one line
@@ -272,9 +272,9 @@ def trigdelay911a(r, name, d1, d2)
   let j = {}
   for d in [d1, d2] as k
     let n = str(k + 1)
-    let i = node(m, "in" + n, "GAIN", {in: "TRIG " + n}, {}, {})
-    let s = node(m, "s" + n, "SLEW", {}, {}, {up: "DELAY " + n})
-    let o = node(m, "out" + n, "GREATER", {}, {out: "OUT " + n}, {})
+    let i = node(m, f"in{n}", "GAIN", {in: f"TRIG {n}"}, {}, {})
+    let s = node(m, f"s{n}", "SLEW", {}, {}, {up: f"DELAY {n}"})
+    let o = node(m, f"out{n}", "GREATER", {}, {out: f"OUT {n}"}, {})
     set(s, "up", d)
     set(s, "down", 0)
     wire(key, i, 0)
@@ -289,8 +289,8 @@ def trigdelay911a(r, name, d1, d2)
       wire(together, after, 0)
       wire(after, s, 0)
     end
-    j["trig" + n] = jack(i, 0)
-    j["out" + n] = jack(o, 0)
+    j[f"trig{n}"] = jack(i, 0)
+    j[f"out{n}"] = jack(o, 0)
   end
   return j
 end

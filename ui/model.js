@@ -586,7 +586,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
+  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355, RIVETER: 960,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -941,6 +941,17 @@ M.INS_COST.BBD = 88;
     params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ /g, ''), label, min: 0, max: 100, def: M.CAMSHAFT[k] })),
   });
 }
+// RIVETER (Riveter.h). Each tap has its own six ordinary automation destinations.
+{
+  const labels = ['Length', 'Grid', 'Swing', 'Order', 'Move', 'From tap', 'Feedback', 'Tone', 'Drive', 'Diffusion', 'Duck', 'Width'];
+  const start = [50, 0, 100, 0, 0, 0, 24, 57, 10, 0, 25, 100];
+  for (let i = 0; i < 16; ++i) {
+    for (const name of ['Time', 'Level', 'Pan', 'Filter', 'Pitch', 'Play']) labels.push(name + ' ' + (i + 1));
+    start.push([19, 38, 56][i] ?? 50, [70, 43, 25][i] ?? 0, [25, 80, 40][i] ?? 50, 100, 50, 0);
+  }
+  M.INSERT_TYPES.push({ name: 'RIVETER', kind: 'echo', mix: 10, help: 'Draw a rhythm of echoes. Each tap has its own place, colour and pitch.',
+    params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ /g, ''), label, min: 0, max: 100, def: start[k] })) });
+}
 M.rowsOf = x => Array.from({ length: 7 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : M.CAMSHAFT_ROWS[l]));
 /** a lane's 32 steps from its text, as the engine reads it (Camshaft.cpp, readRow) */
 M.readRow = (text, lane) => {
@@ -963,6 +974,7 @@ M.FX_CUBE = {
   MORTAR: ['drive db linear 0 40 dB', 'under lin linear 0 150 %'],
   SAWMILL: ['size step', 'fall lin linear 0 12 dB', 'filter lin linear -100 100 %'],
   FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
+  RIVETER: ['feedback decay', 'tone lin', 'diffusion lin'],
   CAMSHAFT: ['long lin linear 5 100 %', 'cutoff oct exp 40 16000 Hz', 'filteramount lin'],
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],

@@ -66,7 +66,7 @@ Returns: (map) The rack. `r.keys` is the phase of the note, 0 to 1 in each cycle
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("ONE SAW")
 let osc = vco(r, "VCO")
 patch(osc.saw, r.out)
@@ -78,7 +78,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ONE SAW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`patch`](lib-racks.md#patch), [`play`](lib-racks.md#play), [`vco`](lib-racks.md#vco), [`design.new`](cmd-design.md#design-new).
@@ -101,7 +101,7 @@ Table: Parameters of row
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("TWO ROWS")
 let osc = vco(r, "VCO")
 row(r)
@@ -116,7 +116,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO ROWS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`style`](lib-racks.md#style).
@@ -202,7 +202,7 @@ Table: Parameters of patch
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("FILTERED SAW")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -216,7 +216,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FILTERED SAW"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`mixer`](lib-racks.md#mixer), [`wire`](lib-racks.md#wire).
@@ -238,7 +238,7 @@ Table: Parameters of play
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("PLUCK")
 let osc = vco(r, "VCO")
 let shape = env(r, "ENV", 2, 250, 0)
@@ -254,7 +254,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PLUCK"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`rack`](lib-racks.md#rack), [`design.use`](cmd-design.md#design-use), [`op.live`](cmd-op.md#op-live).
@@ -505,7 +505,7 @@ Returns: (map) A map of jacks: `k1`, `k2`, `k3` and `k4`, one for each name. Eac
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("KNOBS")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -522,7 +522,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 4 more changes
+and 5 more changes
 ```
 
 See also: [`design.knob`](cmd-design.md#design-knob), [`design.setting`](cmd-design.md#design-setting), [`rack`](lib-racks.md#rack).
@@ -548,7 +548,7 @@ Returns: (map) A map of jacks: inputs `key` and `pwm`, which moves the width of 
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("PULSE")
 let osc = vco(r, "VCO")
 let wob = lfo(r, "LFO", 0.01, 0.3)
@@ -562,7 +562,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PULSE"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`vco_free`](lib-racks.md#vco-free), [`complex`](lib-racks.md#complex), [`oscillator`](lib-east.md#oscillator).
@@ -589,7 +589,7 @@ Returns: (map) A map of jacks: outputs `saw`, `pulse` and `sine`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("FAT")
 let a = vco(r, "VCO 1")
 let b = vco_free(r, "VCO 2", 1.005)
@@ -605,7 +605,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FAT"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`vco`](lib-racks.md#vco), [`mixer`](lib-racks.md#mixer).
@@ -631,7 +631,7 @@ Returns: (map) A map of jacks: inputs `input`, `cv` for an envelope, `mod` for a
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("ZAP")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -647,7 +647,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "ZAP"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`lpg`](lib-racks.md#lpg), [`env`](lib-racks.md#env), [`ladder`](lib-east.md#ladder).
@@ -676,7 +676,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to 1.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("SWELL")
 let osc = vco(r, "VCO")
 let shape = env(r, "ENV", 400, 300, 0.7)
@@ -692,7 +692,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SWELL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`func`](lib-racks.md#func), [`vca`](lib-racks.md#vca), [`adsr`](lib-east.md#adsr).
@@ -716,7 +716,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("GATED")
 let osc = vco(r, "VCO")
 let shape = env(r, "ENV", 5, 100, 0.8)
@@ -732,7 +732,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "GATED"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`env`](lib-racks.md#env), [`mixer`](lib-racks.md#mixer), [`amp`](lib-east.md#amp).
@@ -756,7 +756,7 @@ Returns: (map) A map of jacks: inputs `in1`, `in2` and `in3`, and the output `ou
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("SAW AND HISS")
 let osc = vco(r, "VCO")
 let hiss = noise(r, "NOISE")
@@ -772,7 +772,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW AND HISS"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`patch`](lib-racks.md#patch), [`mixer4`](lib-east.md#mixer4).
@@ -796,7 +796,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("HAT")
 let hiss = noise(r, "NOISE")
 let shape = env(r, "ENV", 1, 60, 0)
@@ -812,7 +812,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HAT"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`random`](lib-racks.md#random), [`noisesource`](lib-east.md#noisesource).
@@ -840,7 +840,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("WAH")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -856,7 +856,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "WAH"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`lfo2`](lib-east.md#lfo2), [`random`](lib-racks.md#random).
@@ -882,7 +882,7 @@ Returns: (map) A map of jacks: the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("SAMPLE AND HOLD")
 let osc = vco(r, "VCO")
 let filter = vcf(r, "VCF")
@@ -898,7 +898,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "SAMPLE AND HOLD"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`noise`](lib-racks.md#noise), [`uncertainty`](lib-west.md#uncertainty), [`samplehold`](lib-east.md#samplehold).
@@ -924,7 +924,7 @@ Returns: (map) A map of jacks: inputs `key` and `fm`, which deepens the push, an
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("BELL")
 let osc = complex(r, "COMPLEX")
 let hit = func(r, "HIT", 1, 600)
@@ -938,7 +938,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BELL"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`complexosc`](lib-west.md#complexosc), [`folder`](lib-racks.md#folder).
@@ -964,7 +964,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, which folds further, and
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("FOLDED")
 let osc = vco(r, "VCO")
 let fold = folder(r, "FOLD")
@@ -980,7 +980,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "FOLDED"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`wavefolder`](lib-west.md#wavefolder), [`complex`](lib-racks.md#complex).
@@ -1006,7 +1006,7 @@ Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("BONGO")
 let osc = complex(r, "COMPLEX")
 let gate = lpg(r, "GATE")
@@ -1022,7 +1022,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BONGO"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`func`](lib-racks.md#func), [`vcf`](lib-racks.md#vcf), [`gate`](lib-west.md#gate).
@@ -1050,7 +1050,7 @@ Returns: (map) A map of jacks: the output `out`, 0 to the velocity.
 
 ```spl alone
 use "racks"
-track.select t=2
+track.select track=2
 let r = rack("BLIP")
 let osc = vco(r, "VCO")
 let hit = func(r, "HIT", 2, 120)
@@ -1066,7 +1066,7 @@ song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].env.a: was 2, now 1
 song.tracks[2].patch.ops[0].env.s: was 80, now 100
 song.tracks[2].patch.ops[0].table: was "BASICS", now "BLIP"
-and 3 more changes
+and 4 more changes
 ```
 
 See also: [`env`](lib-racks.md#env), [`function`](lib-west.md#function).

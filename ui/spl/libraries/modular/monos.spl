@@ -7,8 +7,8 @@ use "classics"
 # instrument KIND in rack R, RIDES the knobs on the twelve that lanes and controllers move, HOW it takes its keys
 def mono(r, kind, title, at, rides, hold, how)
   let c = classic(r, kind, title, at, rides, hold)
-  design.wire from=c.m.p + ".o_out" out=0 to="out" in=0
-  track.mode v=1
+  design.wire from=f"{c.m.p}.o_out" out=0 to="out" in=0
+  track.mode mode=1
   let q = {glide: 0, glideMode: 0, keep: 1, priority: 0, again: 0}
   for k in keys(how)
     q[k] = how[k]

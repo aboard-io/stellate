@@ -12,7 +12,7 @@
     "r": "(map) The rack that `rack` returned, with nothing else in it"
    },
    "returns": "(map) The modules. Row one is `keys`, `fn1`, `fn2`, `any`, `det` and `env`. Row two is `seq`, `long`, `dice`, `proc`, `cvs`, `shift` and `dly`. Row three is `cx1`, `cx2`, `cx3`, `duo1`, `duo2`, `comb` and `dodeca`. Row four is `lpg1`, `lpg2`, `filt`, `pair`, `spec`, `mix` and `face`",
-   "example": "use \"west200-cabinet\"\ntrack.select t=2\nlet r = rack(\"STRUCK BAR\")\nlet c = cabinet200(r)\nnorepeats()\nset(\"259complex1.mod\", \"hz\", 1.4)\npatch(c.cx1.out, c.lpg1.in1)\npatch(c.keys.pulse, c.lpg1.cv1)\npatch(c.lpg1.out1, r.out)\nplay(r, 1000)",
+   "example": "use \"west200-cabinet\"\ntrack.select track=2\nlet r = rack(\"STRUCK BAR\")\nlet c = cabinet200(r)\nnorepeats()\nset(\"259complex1.mod\", \"hz\", 1.4)\npatch(c.cx1.out, c.lpg1.in1)\npatch(c.keys.pulse, c.lpg1.cv1)\npatch(c.lpg1.out1, r.out)\nplay(r, 1000)",
    "see": [
     "west200-cabinet:suitcase208",
     "west200-cabinet:norepeats",
@@ -27,7 +27,7 @@
     "period": "(number) The time from one pulse of the clock to the next, in seconds"
    },
    "returns": "(map) The modules `keys`, `pulser`, `seq`, `env`, `dice`, `osc`, `gates`, `pre` and `mix`",
-   "example": "use \"west200-cabinet\"\ntrack.select t=2\nlet r = rack(\"BONGOS\")\nlet c = suitcase208(r, 0.14)\npatch(c.pulser.pulse, c.dice.pulsein)\npatch(c.dice.stored, c.osc.pitch)\npatch(c.osc.out, c.gates.in1)\npatch(c.pulser.pulse, c.gates.cv1)\npatch(c.gates.out1, r.out)\nplay(r, 500)",
+   "example": "use \"west200-cabinet\"\ntrack.select track=2\nlet r = rack(\"BONGOS\")\nlet c = suitcase208(r, 0.14)\npatch(c.pulser.pulse, c.dice.pulsein)\npatch(c.dice.stored, c.osc.pitch)\npatch(c.osc.out, c.gates.in1)\npatch(c.pulser.pulse, c.gates.cv1)\npatch(c.gates.out1, r.out)\nplay(r, 500)",
    "see": [
     "west200-cabinet:cabinet200",
     "west200:complex208",

@@ -63,7 +63,7 @@ This function makes a random walk. Each step goes up or down by at most `stride`
 def walk(steps, stride)
   let out = []
   let at = 0
-  for i in range(steps)
+  for i in 0..steps
     push(out, at)
     at = clamp(at + randint(-stride, stride), -5, 9)
   end
@@ -95,7 +95,7 @@ song.key value=4
 song.scale value="PENTA MINOR"
 seed(1 + dice.value)
 setup(2, 0, "WALKER", 70, [35, 0, 40])
-pattern.len value=64
+pattern.length value=64
 let steps_ = walk(64, stride.value)
 let notes = []
 for d in steps_ as i
@@ -105,7 +105,7 @@ for d in steps_ as i
 end
 note.add notes=notes
 setup(3, 0, "GROUND", 60, [0, 0, 50])
-phrase.put t=3 bar=1 bars=4 text="[e2,b2,g3]@16 | [e2,b2,a3]@16 | [d2,a2,g3]@16 | [e2,b2,d4]@16"
+phrase.put track=3 bar=1 bars=4 text="[e2,b2,g3]@16 | [e2,b2,a3]@16 | [d2,a2,g3]@16 | [e2,b2,d4]@16"
 ```
 
 ### A table of what follows
@@ -125,13 +125,13 @@ seed(chain.value)
 let follows = [[2, 4, 4, 1], [0, 2, 2], [1, 3, 4, 0], [2, 2, 4], [5, 3, 2, 0], [4, 4, 6], [7, 5], [4, 5, 4]]
 let now = 0
 let tune_ = []
-for i in range(32)
+for i in 0..32
   push(tune_, {s: i * 2, n: degree("C4", "MAJOR", now), l: 2, v: i % 4 == 0 ? 100 : 78})
   let next_ = follows[now]
   now = next_[randint(0, len(next_) - 1)]
 end
 setup(2, 0, "HABITS", 70, [0, 0, 20])
-pattern.len value=64
+pattern.length value=64
 note.add notes=tune_
 ```
 
@@ -144,14 +144,14 @@ In a cellular automaton, each cell in a row is on or off. The next row comes fro
 ```spl
 def grow(rule, width, rows)
   let row = []
-  for i in range(width)
+  for i in 0..width
     push(row, i == floor(width / 2) ? 1 : 0)
   end
   let out = []
   repeat rows
     push(out, row)
     let next = []
-    for i in range(width)
+    for i in 0..width
       let k = row[(i + width - 1) % width] * 4 + row[i] * 2 + row[(i + 1) % width]
       push(next, floor(rule / pow(2, k)) % 2)
     end
@@ -180,7 +180,7 @@ song.init
 song.name value="CELLS"
 song.bpm value=speed_.value
 setup(2, 0, "CELLS", 54, [20, 0, 40])
-pattern.len value=64
+pattern.length value=64
 let cells = []
 for row in grow([30, 54, 60, 90, 110, 150][rule.value], 13, 32) as i
   for c in row as k
@@ -203,7 +203,7 @@ song.bpm value=132
 let figure = [64, 66, 71, 73, 74, 66, 64, 73, 71, 66, 74, 73]
 let one = []
 let two = []
-for bar in range(16)
+for bar in 0..16
   for n in figure as i
     push(one, {s: bar * 12 + i, n: n, l: 1, v: i == 0 ? 100 : 80})
     push(two, {s: bar * 12 + i, n: figure[(i + floor(bar / 2)) % 12], l: 1, v: 80})
@@ -211,11 +211,11 @@ for bar in range(16)
 end
 for x in [[2, one, -60], [3, two, 60]]
   setup(x[0], 0, x[0] == 2 ? "STEADY" : "SLIPPING", 66, [0, 0, 20])
-  track.pan t=x[0] value=x[2]
-  pattern.len value=192
+  track.pan track=x[0] value=x[2]
+  pattern.length value=192
   note.add notes=x[1]
 end
-section.bars k=0 bars=12
+section.bars section=0 bars=12
 ```
 
 ### Chance inside a pattern
@@ -229,10 +229,10 @@ song.bpm value=120
 song.key value=0
 song.scale value="DORIAN"
 setup(2, 0, "ARP", 64, [30, 0, 35])
-phrase.put t=2 bar=1 bars=1 text="[c3,eb3,g3,d4]@16"
+phrase.put track=2 bar=1 bars=1 text="[c3,eb3,g3,d4]@16"
 mangle.add type="ARP"
-mangle.param i=0 k="oct" value=2
-mangle.param i=0 k="rate" value=1
+mangle.param slot=0 setting="oct" value=2
+mangle.param slot=0 setting="rate" value=1
 mangle.add type="HUMANIZE"
 ```
 

@@ -5,8 +5,8 @@
 # @about A set of cymbals made of nothing.
 use "monos"
 
-track.select t=1
+track.select track=1
 cricket(rack("CRICKET STATIC"), {vol1: 0, vol2: 0, noise: 1, mode: 2, cutoff: 5200, peak: 0.6, env: 0.08, keys: 0.2, decay2: 0.06, sustain2: 0, release2: 0.03, again2: 0})
 patch.value key="gain" value=1.50
-pattern.len value=16
+pattern.length value=16
 note.add notes=acid(60, "0 . 0 0 0! . 0 . 0 . 0 0 0! . 0 0")

@@ -1,0 +1,329 @@
+# @title Riveter
+# @insert RIVETER
+# @icon fx:ECHO
+# @about Draw up to sixteen echoes. Drag a tap out to take it away.
+# Native for the shared stereo history, the song's swing and the wave matching at each pitch splice.
+effect "RIVETER"
+  about "Draw a rhythm of echoes. Feed one of them round again."
+  family echo
+  faceplate "Riveter"
+  knob LENGTH = 50
+  control LENGTH "Length" steps 0 6 "" "Stretch the whole pattern to fit."
+  mark LENGTH 0 "1 beat"
+  mark LENGTH 17 "2 beats"
+  mark LENGTH 33 "3 beats"
+  mark LENGTH 50 "1 bar"
+  mark LENGTH 67 "2 bars"
+  mark LENGTH 83 "3 bars"
+  mark LENGTH 100 "4 bars"
+  knob GRID = 0
+  control GRID "Grid" steps 0 3 "" "Divide the line into sixteen parts, triplets or dotted steps. Free lets a tap fall anywhere."
+  mark GRID 0 "Straight"
+  mark GRID 33 "Triplet"
+  mark GRID 67 "Dotted"
+  mark GRID 100 "Free"
+  knob SWING = 100
+  control SWING "Swing" linear 0 100 "%" "Follow the song's swing and the track's shuffle. Triplets stay even."
+  knob ORDER = 0
+  control ORDER "Order" steps 0 1 "" "Turn the pattern round."
+  mark ORDER 0 "As drawn"
+  mark ORDER 100 "Mirror"
+  knob MOVE = 0
+  control MOVE "Move" steps 0 1 "" "Crossfade between times or let the pitch bend with the tape."
+  mark MOVE 0 "Fade"
+  mark MOVE 100 "Tape"
+  knob FROMTAP = 0
+  control FROMTAP "From tap" steps 1 16 "" "Which tap feeds the loop, after its level and filter."
+  knob FEEDBACK = 24
+  control FEEDBACK "Feedback" linear 0 95 "%" "How much comes round again."
+  knob TONE = 57
+  control TONE "Tone" exp 250 18000 "Hz" "Lower to darken each pass."
+  knob DRIVE = 10
+  control DRIVE "Drive" linear 0 100 "%" "Soften the peaks in the loop."
+  knob DIFFUSION = 0
+  control DIFFUSION "Diffusion" linear 0 100 "%" "Scatter the taps into a wash."
+  knob DUCK = 25
+  control DUCK "Duck" linear 0 100 "%" "Let the dry sound push the echoes down."
+  knob WIDTH = 100
+  control WIDTH "Width" linear 0 100 "%" "Bring the echoes in towards the centre."
+  knob TIME1 = 19
+  control TIME1 "Time 1" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL1 = 70
+  control LEVEL1 "Level 1" linear 0 100 "%" "At zero the tap is out."
+  knob PAN1 = 25
+  control PAN1 "Pan 1" linear -100 100 "%" "Left to right."
+  knob FILTER1 = 100
+  control FILTER1 "Filter 1" linear 0 100 "%" "Dark to open."
+  knob PITCH1 = 50
+  control PITCH1 "Pitch 1" steps -12 12 "st" "Shift in semitones."
+  knob PLAY1 = 0
+  control PLAY1 "Play 1" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY1 0 "Forward"
+  mark PLAY1 100 "Back"
+
+  knob TIME2 = 38
+  control TIME2 "Time 2" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL2 = 43
+  control LEVEL2 "Level 2" linear 0 100 "%" "At zero the tap is out."
+  knob PAN2 = 80
+  control PAN2 "Pan 2" linear -100 100 "%" "Left to right."
+  knob FILTER2 = 100
+  control FILTER2 "Filter 2" linear 0 100 "%" "Dark to open."
+  knob PITCH2 = 50
+  control PITCH2 "Pitch 2" steps -12 12 "st" "Shift in semitones."
+  knob PLAY2 = 0
+  control PLAY2 "Play 2" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY2 0 "Forward"
+  mark PLAY2 100 "Back"
+
+  knob TIME3 = 56
+  control TIME3 "Time 3" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL3 = 25
+  control LEVEL3 "Level 3" linear 0 100 "%" "At zero the tap is out."
+  knob PAN3 = 40
+  control PAN3 "Pan 3" linear -100 100 "%" "Left to right."
+  knob FILTER3 = 100
+  control FILTER3 "Filter 3" linear 0 100 "%" "Dark to open."
+  knob PITCH3 = 50
+  control PITCH3 "Pitch 3" steps -12 12 "st" "Shift in semitones."
+  knob PLAY3 = 0
+  control PLAY3 "Play 3" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY3 0 "Forward"
+  mark PLAY3 100 "Back"
+
+  knob TIME4 = 50
+  control TIME4 "Time 4" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL4 = 0
+  control LEVEL4 "Level 4" linear 0 100 "%" "At zero the tap is out."
+  knob PAN4 = 50
+  control PAN4 "Pan 4" linear -100 100 "%" "Left to right."
+  knob FILTER4 = 100
+  control FILTER4 "Filter 4" linear 0 100 "%" "Dark to open."
+  knob PITCH4 = 50
+  control PITCH4 "Pitch 4" steps -12 12 "st" "Shift in semitones."
+  knob PLAY4 = 0
+  control PLAY4 "Play 4" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY4 0 "Forward"
+  mark PLAY4 100 "Back"
+
+  knob TIME5 = 50
+  control TIME5 "Time 5" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL5 = 0
+  control LEVEL5 "Level 5" linear 0 100 "%" "At zero the tap is out."
+  knob PAN5 = 50
+  control PAN5 "Pan 5" linear -100 100 "%" "Left to right."
+  knob FILTER5 = 100
+  control FILTER5 "Filter 5" linear 0 100 "%" "Dark to open."
+  knob PITCH5 = 50
+  control PITCH5 "Pitch 5" steps -12 12 "st" "Shift in semitones."
+  knob PLAY5 = 0
+  control PLAY5 "Play 5" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY5 0 "Forward"
+  mark PLAY5 100 "Back"
+
+  knob TIME6 = 50
+  control TIME6 "Time 6" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL6 = 0
+  control LEVEL6 "Level 6" linear 0 100 "%" "At zero the tap is out."
+  knob PAN6 = 50
+  control PAN6 "Pan 6" linear -100 100 "%" "Left to right."
+  knob FILTER6 = 100
+  control FILTER6 "Filter 6" linear 0 100 "%" "Dark to open."
+  knob PITCH6 = 50
+  control PITCH6 "Pitch 6" steps -12 12 "st" "Shift in semitones."
+  knob PLAY6 = 0
+  control PLAY6 "Play 6" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY6 0 "Forward"
+  mark PLAY6 100 "Back"
+
+  knob TIME7 = 50
+  control TIME7 "Time 7" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL7 = 0
+  control LEVEL7 "Level 7" linear 0 100 "%" "At zero the tap is out."
+  knob PAN7 = 50
+  control PAN7 "Pan 7" linear -100 100 "%" "Left to right."
+  knob FILTER7 = 100
+  control FILTER7 "Filter 7" linear 0 100 "%" "Dark to open."
+  knob PITCH7 = 50
+  control PITCH7 "Pitch 7" steps -12 12 "st" "Shift in semitones."
+  knob PLAY7 = 0
+  control PLAY7 "Play 7" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY7 0 "Forward"
+  mark PLAY7 100 "Back"
+
+  knob TIME8 = 50
+  control TIME8 "Time 8" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL8 = 0
+  control LEVEL8 "Level 8" linear 0 100 "%" "At zero the tap is out."
+  knob PAN8 = 50
+  control PAN8 "Pan 8" linear -100 100 "%" "Left to right."
+  knob FILTER8 = 100
+  control FILTER8 "Filter 8" linear 0 100 "%" "Dark to open."
+  knob PITCH8 = 50
+  control PITCH8 "Pitch 8" steps -12 12 "st" "Shift in semitones."
+  knob PLAY8 = 0
+  control PLAY8 "Play 8" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY8 0 "Forward"
+  mark PLAY8 100 "Back"
+
+  knob TIME9 = 50
+  control TIME9 "Time 9" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL9 = 0
+  control LEVEL9 "Level 9" linear 0 100 "%" "At zero the tap is out."
+  knob PAN9 = 50
+  control PAN9 "Pan 9" linear -100 100 "%" "Left to right."
+  knob FILTER9 = 100
+  control FILTER9 "Filter 9" linear 0 100 "%" "Dark to open."
+  knob PITCH9 = 50
+  control PITCH9 "Pitch 9" steps -12 12 "st" "Shift in semitones."
+  knob PLAY9 = 0
+  control PLAY9 "Play 9" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY9 0 "Forward"
+  mark PLAY9 100 "Back"
+
+  knob TIME10 = 50
+  control TIME10 "Time 10" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL10 = 0
+  control LEVEL10 "Level 10" linear 0 100 "%" "At zero the tap is out."
+  knob PAN10 = 50
+  control PAN10 "Pan 10" linear -100 100 "%" "Left to right."
+  knob FILTER10 = 100
+  control FILTER10 "Filter 10" linear 0 100 "%" "Dark to open."
+  knob PITCH10 = 50
+  control PITCH10 "Pitch 10" steps -12 12 "st" "Shift in semitones."
+  knob PLAY10 = 0
+  control PLAY10 "Play 10" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY10 0 "Forward"
+  mark PLAY10 100 "Back"
+
+  knob TIME11 = 50
+  control TIME11 "Time 11" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL11 = 0
+  control LEVEL11 "Level 11" linear 0 100 "%" "At zero the tap is out."
+  knob PAN11 = 50
+  control PAN11 "Pan 11" linear -100 100 "%" "Left to right."
+  knob FILTER11 = 100
+  control FILTER11 "Filter 11" linear 0 100 "%" "Dark to open."
+  knob PITCH11 = 50
+  control PITCH11 "Pitch 11" steps -12 12 "st" "Shift in semitones."
+  knob PLAY11 = 0
+  control PLAY11 "Play 11" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY11 0 "Forward"
+  mark PLAY11 100 "Back"
+
+  knob TIME12 = 50
+  control TIME12 "Time 12" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL12 = 0
+  control LEVEL12 "Level 12" linear 0 100 "%" "At zero the tap is out."
+  knob PAN12 = 50
+  control PAN12 "Pan 12" linear -100 100 "%" "Left to right."
+  knob FILTER12 = 100
+  control FILTER12 "Filter 12" linear 0 100 "%" "Dark to open."
+  knob PITCH12 = 50
+  control PITCH12 "Pitch 12" steps -12 12 "st" "Shift in semitones."
+  knob PLAY12 = 0
+  control PLAY12 "Play 12" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY12 0 "Forward"
+  mark PLAY12 100 "Back"
+
+  knob TIME13 = 50
+  control TIME13 "Time 13" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL13 = 0
+  control LEVEL13 "Level 13" linear 0 100 "%" "At zero the tap is out."
+  knob PAN13 = 50
+  control PAN13 "Pan 13" linear -100 100 "%" "Left to right."
+  knob FILTER13 = 100
+  control FILTER13 "Filter 13" linear 0 100 "%" "Dark to open."
+  knob PITCH13 = 50
+  control PITCH13 "Pitch 13" steps -12 12 "st" "Shift in semitones."
+  knob PLAY13 = 0
+  control PLAY13 "Play 13" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY13 0 "Forward"
+  mark PLAY13 100 "Back"
+
+  knob TIME14 = 50
+  control TIME14 "Time 14" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL14 = 0
+  control LEVEL14 "Level 14" linear 0 100 "%" "At zero the tap is out."
+  knob PAN14 = 50
+  control PAN14 "Pan 14" linear -100 100 "%" "Left to right."
+  knob FILTER14 = 100
+  control FILTER14 "Filter 14" linear 0 100 "%" "Dark to open."
+  knob PITCH14 = 50
+  control PITCH14 "Pitch 14" steps -12 12 "st" "Shift in semitones."
+  knob PLAY14 = 0
+  control PLAY14 "Play 14" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY14 0 "Forward"
+  mark PLAY14 100 "Back"
+
+  knob TIME15 = 50
+  control TIME15 "Time 15" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL15 = 0
+  control LEVEL15 "Level 15" linear 0 100 "%" "At zero the tap is out."
+  knob PAN15 = 50
+  control PAN15 "Pan 15" linear -100 100 "%" "Left to right."
+  knob FILTER15 = 100
+  control FILTER15 "Filter 15" linear 0 100 "%" "Dark to open."
+  knob PITCH15 = 50
+  control PITCH15 "Pitch 15" steps -12 12 "st" "Shift in semitones."
+  knob PLAY15 = 0
+  control PLAY15 "Play 15" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY15 0 "Forward"
+  mark PLAY15 100 "Back"
+
+  knob TIME16 = 50
+  control TIME16 "Time 16" linear 0 100 "%" "Place on the line before swing."
+  knob LEVEL16 = 0
+  control LEVEL16 "Level 16" linear 0 100 "%" "At zero the tap is out."
+  knob PAN16 = 50
+  control PAN16 "Pan 16" linear -100 100 "%" "Left to right."
+  knob FILTER16 = 100
+  control FILTER16 "Filter 16" linear 0 100 "%" "Dark to open."
+  knob PITCH16 = 50
+  control PITCH16 "Pitch 16" steps -12 12 "st" "Shift in semitones."
+  knob PLAY16 = 0
+  control PLAY16 "Play 16" steps 0 1 "" "Read forwards or backwards."
+  mark PLAY16 0 "Forward"
+  mark PLAY16 100 "Back"
+
+  group "Line" LENGTH GRID SWING ORDER MOVE
+  group "Loop" FROMTAP FEEDBACK TONE DRIVE
+  group "Out" DIFFUSION DUCK WIDTH
+  group "Tap 1" TIME1 LEVEL1 PAN1 FILTER1 PITCH1 PLAY1
+  group "Tap 2" TIME2 LEVEL2 PAN2 FILTER2 PITCH2 PLAY2
+  group "Tap 3" TIME3 LEVEL3 PAN3 FILTER3 PITCH3 PLAY3
+  group "Tap 4" TIME4 LEVEL4 PAN4 FILTER4 PITCH4 PLAY4
+  group "Tap 5" TIME5 LEVEL5 PAN5 FILTER5 PITCH5 PLAY5
+  group "Tap 6" TIME6 LEVEL6 PAN6 FILTER6 PITCH6 PLAY6
+  group "Tap 7" TIME7 LEVEL7 PAN7 FILTER7 PITCH7 PLAY7
+  group "Tap 8" TIME8 LEVEL8 PAN8 FILTER8 PITCH8 PLAY8
+  group "Tap 9" TIME9 LEVEL9 PAN9 FILTER9 PITCH9 PLAY9
+  group "Tap 10" TIME10 LEVEL10 PAN10 FILTER10 PITCH10 PLAY10
+  group "Tap 11" TIME11 LEVEL11 PAN11 FILTER11 PITCH11 PLAY11
+  group "Tap 12" TIME12 LEVEL12 PAN12 FILTER12 PITCH12 PLAY12
+  group "Tap 13" TIME13 LEVEL13 PAN13 FILTER13 PITCH13 PLAY13
+  group "Tap 14" TIME14 LEVEL14 PAN14 FILTER14 PITCH14 PLAY14
+  group "Tap 15" TIME15 LEVEL15 PAN15 FILTER15 PITCH15 PLAY15
+  group "Tap 16" TIME16 LEVEL16 PAN16 FILTER16 PITCH16 PLAY16
+  main FEEDBACK
+  picture riveter
+  handle TIME1 across
+  handle LEVEL1 up
+  live level
+  native "RIVETER"
+
+  preset "Even steps" {TIME1: 25, TIME2: 50, TIME3: 75, TIME4: 100, LEVEL4: 15, FEEDBACK: 0}
+  preset "Dotted guitar" {GRID: "Dotted", TIME1: 19, TIME2: 38, TIME3: 56, DUCK: 40, FILTER3: 72}
+  preset "Three against four" {GRID: "Triplet", TIME1: 33, TIME2: 67, TIME3: 100, LEVEL2: 54, LEVEL3: 50, FEEDBACK: 0}
+  preset "Gallop" {LENGTH: "2 beats", TIME1: 50, TIME2: 75, TIME3: 100, LEVEL3: 61, FROMTAP: 13, FEEDBACK: 40}
+  preset "Bouncing ball" {GRID: "Free", TIME1: 30, TIME2: 52, TIME3: 68, TIME4: 80, TIME5: 89, TIME6: 95, TIME7: 99, LEVEL1: 88, LEVEL2: 71, LEVEL3: 56, LEVEL4: 43, LEVEL5: 32, LEVEL6: 24, LEVEL7: 15, PAN4: 75, PAN5: 32, PAN6: 63, FEEDBACK: 0}
+  preset "Crescendo into the beat" {LENGTH: "1 beat", TIME1: 25, TIME2: 50, TIME3: 75, TIME4: 100, LEVEL1: 12, LEVEL2: 25, LEVEL3: 50, LEVEL4: 93, FEEDBACK: 0}
+  preset "Son clave" {TIME1: 19, TIME2: 38, TIME3: 63, TIME4: 75, TIME5: 100, LEVEL2: 62, LEVEL3: 51, LEVEL4: 45, LEVEL5: 75, PAN5: 20, FEEDBACK: 0}
+  preset "Fan left to right" {TIME1: 13, TIME2: 25, TIME3: 38, TIME4: 50, TIME5: 63, PAN1: 0, PAN2: 25, PAN3: 50, PAN4: 75, PAN5: 100, LEVEL2: 55, LEVEL3: 50, LEVEL4: 44, LEVEL5: 40, FEEDBACK: 0}
+  preset "Glass arpeggio" {TIME1: 13, TIME2: 25, TIME3: 38, TIME4: 50, PITCH1: 67, PITCH2: 79, PITCH3: 100, PITCH4: 79, LEVEL3: 40, LEVEL4: 21, DIFFUSION: 18, FEEDBACK: 0}
+  preset "Whisper behind the voice" {LENGTH: "1 beat", TIME1: 38, LEVEL1: 50, LEVEL2: 0, LEVEL3: 0, PAN1: 50, FILTER1: 66, DUCK: 84, FEEDBACK: 35}
+  preset "Under the bass" {TIME1: 25, TIME2: 50, LEVEL3: 0, PITCH2: 0, FILTER2: 61, WIDTH: 12, DRIVE: 44, DUCK: 70}
+  preset "Backwards over two bars" {LENGTH: "2 bars", PLAY1: 100, PLAY2: 100, FILTER1: 73, DIFFUSION: 72, FROMTAP: 7, FEEDBACK: 68}
+  preset "Dub on the offbeat" {TIME1: 13, LEVEL1: 97, LEVEL2: 22, LEVEL3: 0, TONE: 40, DRIVE: 70, FEEDBACK: 84, MOVE: "Tape"}
+  preset "Four bars of mist" {LENGTH: "4 bars", DIFFUSION: 100, PITCH1: 100, PITCH3: 0, PLAY3: 100, LEVEL2: 70, LEVEL3: 65, FEEDBACK: 63, TONE: 49}
+end

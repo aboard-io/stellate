@@ -21,7 +21,7 @@ use "west200-generators"
 
 # a control voltage in, added to a knob: a jack NAME (CONTROL) and a knob KNOB at VALUE (C+), the sum a control
 def cvknob(m, part, name, knob, value)
-  let c = node(m, part + "cv", "CONTROL", {in: name}, {}, {})
+  let c = node(m, f"{part}cv", "CONTROL", {in: name}, {}, {})
   let k = node(m, part, "C+", {}, {}, {b: knob})
   set(k, "b", value)
   wire(c, k, 0)
@@ -41,11 +41,11 @@ def osc258(r, name)
   for ab in [["A", 1, 0], ["B", 1.5, 1]]
     let l = ab[0]
     let p = lower(l)
-    let fr = node(m, "freq" + p, "NUMBER", {}, {}, {v: "FREQ " + l})
-    let osc = node(m, "osc" + p, "VCO", {pitch: "PITCH " + l, fm: "FM " + l}, {}, {})
-    let sine = node(m, "sine" + p, "DRIVE", {}, {}, {})
-    let sh = cvknob(m, "shape" + p, "SHAPE " + l, "SHAPE " + l, 0)
-    let mix = node(m, "out" + p, "MIX", {}, {out: "OUT " + l}, {})
+    let fr = node(m, f"freq{p}", "NUMBER", {}, {}, {v: f"FREQ {l}"})
+    let osc = node(m, f"osc{p}", "VCO", {pitch: f"PITCH {l}", fm: f"FM {l}"}, {}, {})
+    let sine = node(m, f"sine{p}", "DRIVE", {}, {}, {})
+    let sh = cvknob(m, f"shape{p}", f"SHAPE {l}", f"SHAPE {l}", 0)
+    let mix = node(m, f"out{p}", "MIX", {}, {out: f"OUT {l}"}, {})
     set(fr, "v", ab[1])
     set(osc, "fmamt", 1)
     set(sine, "drive", 1.6)
@@ -54,10 +54,10 @@ def osc258(r, name)
     wire(sine, mix, 0)
     design.wire from=osc out=ab[2] to=mix in=1
     wire(sh.sum, mix, 2)
-    j["pitch" + p] = jack(osc, 1)
-    j["fm" + p] = jack(osc, 2)
-    j["shape" + p] = jack(sh.cv, 0)
-    j["out" + p] = jack(mix, 0)
+    j[f"pitch{p}"] = jack(osc, 1)
+    j[f"fm{p}"] = jack(osc, 2)
+    j[f"shape{p}"] = jack(sh.cv, 0)
+    j[f"out{p}"] = jack(mix, 0)
   end
   return j
 end
@@ -120,7 +120,7 @@ def complexbody(m)
   wire(f1, ord, 0)
   wire(f2, ord, 1)
   return {pitch: jack(pm, 1), fm: jack(fm.cv, 0), am: jack(am.cv, 0), timbre: jack(tim.cv, 0), symmetry: jack(sym.cv, 0),
-          out: jack(ord, 0), sine: jack(amp, 0), modsaw: jack(mod, 0), modsquare: jack(mod, 1), modtri: jack(mod, 2)}
+    out: jack(ord, 0), sine: jack(amp, 0), modsaw: jack(mod, 0), modsquare: jack(mod, 1), modtri: jack(mod, 2)}
 end
 
 # @module WEST 259 COMPLEX
@@ -161,16 +161,16 @@ def uncertainty266(r, name)
   let j = {noise: jack(w, 0)}
   let first = ""
   for k in [[1, 2], [2, 0.5]]
-    let d = node(m, "drift" + str(k[0]), "DRIFT", {}, {}, {rate: "RATE " + str(k[0])})
-    let u = formula(m, "u" + str(k[0]), "A * 0.5 + 0.5", {})
+    let d = node(m, f"drift{k[0]}", "DRIFT", {}, {}, {rate: f"RATE {k[0]}"})
+    let u = formula(m, f"u{k[0]}", "A * 0.5 + 0.5", {})
     set(d, "rate", k[1])
     set(d, "depth", 1)
     wire(d, u, 0)
-    let c = cvout(m, "fluct" + str(k[0]), u, 0, "FLUCT " + str(k[0]))
+    let c = cvout(m, f"fluct{k[0]}", u, 0, f"FLUCT {k[0]}")
     if k[0] == 1
       first = c
     end
-    j["fluct" + str(k[0])] = jack(c, 0)
+    j[f"fluct{k[0]}"] = jack(c, 0)
   end
   # the clock: a square at CLOCK Hz, a pulse while it is up
   let hz = node(m, "clock", "HERTZ", {}, {}, {hz: "CLOCK"})

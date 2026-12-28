@@ -12,12 +12,12 @@ const KW_DOCS = {
   if:       { sig: 'if cond ... elif ... else ... end', get desc() { return msg('spl-word-if'); }, ex: 'if n == 0\n  return "rest"\nelif n < 60\n  return "low"\nelse\n  return "high"\nend' },
   elif:     { sig: 'elif cond', get desc() { return msg('spl-word-elif'); }, ex: 'elif x == 2' },
   else:     { sig: 'else', get desc() { return msg('spl-word-else'); }, ex: 'else\n  return 0\nend' },
-  for:      { sig: 'for x in list ... end', get desc() { return msg('spl-word-for'); }, ex: 'for n in range(0, 8)\n  push(out, n * 2)\nend' },
+  for:      { sig: 'for x in list ... end', get desc() { return msg('spl-word-for'); }, ex: 'for n in 0..8\n  push(out, n * 2)\nend' },
   in:       { sig: 'for x in seq', get desc() { return msg('spl-word-in'); }, ex: 'for k in keys(m)' },
   while:    { sig: 'while cond ... end', get desc() { return msg('spl-word-while'); }, ex: 'while i < len(xs)\n  i = i + 1\nend' },
+  by:       { sig: 'a..b by step', get desc() { return msg('spl-word-by'); }, ex: 'for s in 0..64 by 16\n  push(bars, s)\nend' },
   repeat:   { sig: 'repeat n ... end', get desc() { return msg('spl-word-repeat'); }, ex: 'repeat 4\n  push(bar, 1)\nend' },
   oversample: { sig: 'oversample 2 ... end', get desc() { return msg('spl-word-oversample'); }, ex: 'oversample 4\n  left = saturate(left * drive)\nend' },
-  as:       { sig: 'repeat n as i', get desc() { return msg('spl-word-as'); }, ex: 'repeat 8 as i' },
   break:    { sig: 'break', get desc() { return msg('spl-word-break'); }, ex: 'if x == 0\n  break\nend' },
   continue: { sig: 'continue', get desc() { return msg('spl-word-continue'); }, ex: 'if x < 0\n  continue\nend' },
   use:      { sig: 'use "library"', get desc() { return msg('spl-word-use'); }, ex: 'use "theory"' },
@@ -38,7 +38,6 @@ const FN_DOCS = {
   all:       { sig: 'all(list)', get desc() { return msg('spl-word-all'); } },
   any:       { sig: 'any(list)', get desc() { return msg('spl-word-any'); } },
   atan2:     { sig: 'atan2(y, x)', get desc() { return msg('spl-word-atan2'); } },
-  call:      { sig: 'call(fn, ...args)', get desc() { return msg('spl-word-call'); } },
   ceil:      { sig: 'ceil(x)', get desc() { return msg('spl-word-ceil'); } },
   clamp:     { sig: 'clamp(x, lo, hi)', get desc() { return msg('spl-word-clamp'); } },
   copy:      { sig: 'copy(v)', get desc() { return msg('spl-word-copy'); } },
@@ -49,7 +48,6 @@ const FN_DOCS = {
   find:      { sig: 'find(str, sub)', get desc() { return msg('spl-word-find'); } },
   float32:   { sig: 'float32(x)', get desc() { return msg('spl-word-float32'); } },
   floor:     { sig: 'floor(x)', get desc() { return msg('spl-word-floor'); } },
-  format:    { sig: 'format(fmt, ...vals)', get desc() { return msg('spl-word-format'); } },
   has:       { sig: 'has(map, key)', get desc() { return msg('spl-word-has'); } },
   index:     { sig: 'index(list, val)', get desc() { return msg('spl-word-index'); } },
   join:      { sig: 'join(list, sep)', get desc() { return msg('spl-word-join'); } },
@@ -70,7 +68,6 @@ const FN_DOCS = {
   push:      { sig: 'push(list, val)', get desc() { return msg('spl-word-push'); } },
   rand:      { sig: 'rand()', get desc() { return msg('spl-word-rand'); } },
   randint:   { sig: 'randint(lo, hi)', get desc() { return msg('spl-word-randint'); } },
-  range:     { sig: 'range(a, b)', get desc() { return msg('spl-word-range'); } },
   reverse:   { sig: 'reverse(list)', get desc() { return msg('spl-word-reverse'); } },
   round:     { sig: 'round(x)', get desc() { return msg('spl-word-round'); } },
   seed:      { sig: 'seed(n)', get desc() { return msg('spl-word-seed'); } },
@@ -272,7 +269,7 @@ function validateDsp(src) {
         const rhs = clean.includes('=') ? clean.slice(clean.indexOf('=') + 1).trim() : '';
         if (rhs) {
           const ep = root.S88Spl.parse('let __x = ' + rhs);
-          if (ep && !ep.ok && !/WHAT IS|UNKNOWN/.test(String(ep.error || '').toUpperCase())) {
+          if (ep && !ep.ok && !/WHAT IS|UNKNOWN|THERE IS NO/.test(String(ep.error || '').toUpperCase())) {
             return { ok: false, line: i + 1, error: ep.error || 'Expression error' };
           }
         }
@@ -329,6 +326,29 @@ function extractCallsFromText(text, selfName) {
 
 // the commands and their arguments, from the graph: in a script with a host of its own, a command's name is not checked
 const commandCheck = () => { const A = root.S88App; return A && A.splHost && root.S88Spl.commandCheck ? A.splHost.inspect : undefined; };
+
+// what is left over or wrong in a script that parses (the linter's: ui/os/core/spl-lint.js), from the graph and the
+// functions each library gives (the catalogue), with nothing fetched and nothing run
+function notes(src) {
+  const A = root.S88App, C = root.S88C, S = root.S88Spl;
+  if (!String(src).trim() || !A?.splLibraries || !C || !S || !root.S88SplLint) return [];
+  const gives = (name, seen = new Set()) => {
+    if (/^fx-/.test(name)) return new Map([[name.replace('-', '_'), { params: null, ps: null, from: name }]]);
+    const lib = A.splLibraries[name];
+    if (!lib) return null;
+    if (seen.has(name)) return new Map();
+    seen.add(name);
+    const out = new Map();
+    for (const u of lib.uses || []) for (const [f, d] of gives(u, seen) || []) out.set(f, d);
+    for (const f of Object.keys(lib.funcs || {})) out.set(f, { params: null, ps: null, from: name });
+    return out;
+  };
+  return root.S88SplLint.lint(src, {
+    parse: S.parse, gives, builtins: S.FUNCS, near: S.nearby,
+    command: id => (A.splHost.has(id) ? { args: C.argsOf(id), asks: true } : null),
+    commands: () => C.all().map(c => c.id),
+  });
+}
 
 function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
   const t0 = (root.performance && performance.now) ? performance.now() : Date.now();
@@ -716,6 +736,7 @@ root.S88Ide = {
   detectLang,
   buildSymbolIndex,
   analyze,
+  notes,
   renderHighlightedHtml,
   inspectCaret,
   getCompletions,

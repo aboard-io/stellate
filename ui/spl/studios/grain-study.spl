@@ -25,6 +25,6 @@ recording(1, "BELL", "HAND BELL", 90, 1500)
 score("BELLS", 64, [[8, 60, 6, 100], [24, 65, 6, 92], [40, 55, 6, 96], [52, 62, 6, 90]])
 tool(1, "GRAIN CLOUD", [12, 100, 60, 35])
 bus.add type="HALL"
-bus.level g=0 value=70
-track.send t=1 k=0 value=30
-say "GRAIN STUDY: " + len(song.micro) + " CLOUDS ON " + len(song.tracks) + " TRACKS"
+bus.level bus=0 value=70
+track.send track=1 send=0 value=30
+say f"GRAIN STUDY: {len(song.micro)} CLOUDS ON {len(song.tracks)} TRACKS"

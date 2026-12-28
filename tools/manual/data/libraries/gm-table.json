@@ -48,7 +48,7 @@
   "gm_table": {
    "about": "Returns all 128 entries of the single General MIDI table.",
    "returns": "(list of maps) 128 maps, each with `prog`, `name`, `label`, `family`, `cat`, `group`, `source`, `preset`, `trim`, `reason`, `needs_hearing` and `refit`",
-   "example": "use \"gm-table\"\nlet models = filter(gm_table(), g => g.source == \"model\")\nsay str(len(models)) + \" physical models\"",
+   "example": "use \"gm-table\"\nlet models = filter(gm_table(), g => g.source == \"model\")\nsay f\"{len(models)} physical models\"",
    "see": [
     "gm-table:gm_entry",
     "universal-gm:universal_gm_entry"
@@ -60,7 +60,7 @@
     "prog": "(number) Program number, 0 to 127. Numbers outside are clamped"
    },
    "returns": "(map) The entry for that program",
-   "example": "use \"gm-table\"\nlet e = gm_entry(0)\nsay e.source + \": \" + e.preset",
+   "example": "use \"gm-table\"\nlet e = gm_entry(0)\nsay f\"{e.source}: {e.preset}\"",
    "see": [
     "gm-table:gm_table",
     "gm-table:gm_names_table"

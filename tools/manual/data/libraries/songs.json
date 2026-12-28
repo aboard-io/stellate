@@ -92,7 +92,7 @@
    },
    "returns": "`none`",
    "errors": "note.add REFUSED when the lines hold no hit",
-   "example": "use \"songs\"\ntrack.select t=0\nbeat(\"MAIN\", {K: \"x...x...x...x...\", S: \"....X.......X...\", H: \"..x...x...x...x.\"}, 104, 78, 122, true)",
+   "example": "use \"songs\"\ntrack.select track=0\nbeat(\"MAIN\", {K: \"x...x...x...x...\", S: \"....X.......X...\", H: \"..x...x...x...x.\"}, 104, 78, 122, true)",
    "see": [
     "kit",
     "drumbars",
@@ -137,7 +137,7 @@
    },
    "returns": "`none`",
    "errors": "lane.add REFUSED: A PATTERN HOLDS 32 LANES AT MOST. A name that is not known gives the same text",
-   "example": "use \"songs\"\ntrack.select t=1\nlane(\"CUTOFF\", range(0, 128, 8))",
+   "example": "use \"songs\"\ntrack.select track=1\nlane(\"CUTOFF\", 0..128 by 8)",
    "see": [
     "fade",
     "ramp",
@@ -155,7 +155,7 @@
     "vars": "(list) The variants, each a list of notes. Their steps count from the start of the SUB, and each plays once."
    },
    "returns": "`none`",
-   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=line([[0, 60, 4], [8, 64, 4]], 96)\nsub(8, 8, 60, 72, 3, [line([[0, 67, 2], [4, 72, 4]], 100)])",
+   "example": "use \"songs\"\ntrack.select track=2\nnote.add notes=line([[0, 60, 4], [8, 64, 4]], 96)\nsub(8, 8, 60, 72, 3, [line([[0, 67, 2], [4, 72, 4]], 100)])",
    "see": [
     "line",
     "sub.add",
@@ -169,7 +169,7 @@
     "vals": "(list) The values, from 0 to 127, one for each step."
    },
    "returns": "`none`",
-   "example": "use \"songs\"\ntrack.select t=2\nfade(\"LEVEL\", ramp(16, 100, 0))\nsay song.tracks[2].patterns[0].lanes[0].play",
+   "example": "use \"songs\"\ntrack.select track=2\nfade(\"LEVEL\", ramp(16, 100, 0))\nsay song.tracks[2].patterns[0].lanes[0].play",
    "see": [
     "lane",
     "ramp",
@@ -201,7 +201,7 @@
     "v": "(number) The velocity, from 1 to 127."
    },
    "returns": "a note for `note.add`",
-   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=[n(0, 60, 4, 96), n(4, 64, 4, 80)]",
+   "example": "use \"songs\"\ntrack.select track=2\nnote.add notes=[n(0, 60, 4, 96), n(4, 64, 4, 80)]",
    "see": [
     "slide",
     "line",
@@ -217,7 +217,7 @@
     "v": "(number) The velocity, from 1 to 127."
    },
    "returns": "a note with `g: 1`",
-   "example": "use \"songs\"\ntrack.select t=1\nnote.add notes=[n(0, 36, 4, 110), slide(4, 48, 2, 96)]",
+   "example": "use \"songs\"\ntrack.select track=1\nnote.add notes=[n(0, 36, 4, 110), slide(4, 48, 2, 96)]",
    "see": [
     "n",
     "line"
@@ -230,7 +230,7 @@
     "v": "(number) The velocity, from 1 to 127."
    },
    "returns": "a list of notes",
-   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=line([[0, 60, 4], [4, 64, 4], [8, 67, 8]], 96)",
+   "example": "use \"songs\"\ntrack.select track=2\nnote.add notes=line([[0, 60, 4], [4, 64, 4], [8, 67, 8]], 96)",
    "see": [
     "pattern",
     "four",
@@ -244,7 +244,7 @@
     "lines": "(map) A line for each pad by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. `x` is a hit, `X` a loud one and `.` a rest. They sound at the velocities 104 and 120, and at 74 for `x` on the closed hat."
    },
    "returns": "a list of notes, their steps counted from the start of the pattern",
-   "example": "use \"songs\"\ntrack.select t=0\npattern.len value=32\nnote.add notes=kit(0, {K: \"x...x...\"}) + kit(1, {K: \"x...x...\", S: \"............X.XX\"})",
+   "example": "use \"songs\"\ntrack.select track=0\npattern.length value=32\nnote.add notes=kit(0, {K: \"x...x...\"}) + kit(1, {K: \"x...x...\", S: \"............X.XX\"})",
    "see": [
     "drumbars",
     "beat"
@@ -256,7 +256,7 @@
     "bars": "(list) The bars, each a map of lines as `kit` takes it."
    },
    "returns": "a list of notes",
-   "example": "use \"songs\"\nlet main = {K: \"x...x...x...x...\", H: \"..x...x...x...x.\"}\nlet turn = {K: \"x...x...x...x...\", S: \"........x.x.XXXX\"}\ntrack.select t=0\npattern(\"DRUMS\", 64, drumbars([main, main, main, turn]))",
+   "example": "use \"songs\"\nlet main = {K: \"x...x...x...x...\", H: \"..x...x...x...x.\"}\nlet turn = {K: \"x...x...x...x...\", S: \"........x.x.XXXX\"}\ntrack.select track=0\npattern(\"DRUMS\", 64, drumbars([main, main, main, turn]))",
    "see": [
     "kit",
     "beat",
@@ -270,7 +270,7 @@
     "figure": "(list) The figure: `[step, length, velocity, semitones]` for each note, with the semitones counted from the root."
    },
    "returns": "a list of notes",
-   "example": "use \"songs\"\ntrack.select t=1\npattern(\"BASS\", 32, bassline([36, 41], [[0, 4, 100, 0], [8, 4, 90, 12]]))",
+   "example": "use \"songs\"\ntrack.select track=1\npattern(\"BASS\", 32, bassline([36, 41], [[0, 4, 100, 0], [8, 4, 90, 12]]))",
    "see": [
     "comp",
     "writing:bassline"
@@ -284,7 +284,7 @@
     "up": "(number) Semitones to add to every note."
    },
    "returns": "a list of notes",
-   "example": "use \"songs\"\nlet chords = [[60, 64, 67], [57, 60, 64]]\ntrack.select t=2\npattern(\"KEYS\", 32, comp(chords, [[0, 2, 90], [6, 2, 70], [10, 4, 80]], 0))",
+   "example": "use \"songs\"\nlet chords = [[60, 64, 67], [57, 60, 64]]\ntrack.select track=2\npattern(\"KEYS\", 32, comp(chords, [[0, 2, 90], [6, 2, 70], [10, 4, 80]], 0))",
    "see": [
     "bassline",
     "theory:voice_lead"
@@ -312,11 +312,11 @@
    },
    "returns": "`none`",
    "errors": "note.add REFUSED when there are no notes",
-   "example": "use \"songs\"\ntrack.select t=2\npattern(\"THEME\", 32, line([[0, 60, 4], [16, 64, 4]], 96))",
+   "example": "use \"songs\"\ntrack.select track=2\npattern(\"THEME\", 32, line([[0, 60, 4], [16, 64, 4]], 96))",
    "see": [
     "line",
     "four",
-    "pattern.len"
+    "pattern.length"
    ]
   },
   "sing": {
@@ -326,7 +326,7 @@
     "words": "(string) The syllables with spaces between them. A hyphen at the end of one joins it to the next."
    },
    "returns": "`none`",
-   "example": "use \"songs\"\ntrack.select t=6\nsing(line([[0, 60, 4], [4, 64, 4], [8, 62, 8]], 96), \"wea- ther man\")\nfor note in song.tracks[6].patterns[0].notes\n  say note.w\nend",
+   "example": "use \"songs\"\ntrack.select track=6\nsing(line([[0, 60, 4], [4, 64, 4], [8, 62, 8]], 96), \"wea- ther man\")\nfor note in song.tracks[6].patterns[0].notes\n  say note.w\nend",
    "see": [
     "singer",
     "note.add"
@@ -337,7 +337,7 @@
    "params": {},
    "returns": "`none`",
    "notes": "It sets the first mangle of the pattern, so use it before you add others.",
-   "example": "use \"songs\"\ntrack.select t=2\nnote.add notes=[n(0, 60, 16, 96), n(0, 64, 16, 96), n(0, 67, 16, 96)]\narp()",
+   "example": "use \"songs\"\ntrack.select track=2\nnote.add notes=[n(0, 60, 16, 96), n(0, 64, 16, 96), n(0, 67, 16, 96)]\narp()",
    "see": [
     "mangle.add",
     "mangle.param"
@@ -416,7 +416,7 @@
     "level": "(number) The level of the track, from 0 to 100."
    },
    "returns": "a list of whole numbers, 127 at most",
-   "example": "use \"songs\"\ntrack.select t=2\nsay lane_levels([0, 50, 100], 80)\nfade(\"LEVEL\", lane_levels(ramp(16, 0, 100), song.tracks[2].level))",
+   "example": "use \"songs\"\ntrack.select track=2\nsay lane_levels([0, 50, 100], 80)\nfade(\"LEVEL\", lane_levels(ramp(16, 0, 100), song.tracks[2].level))",
    "see": [
     "fade",
     "ramp"

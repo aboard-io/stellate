@@ -5,8 +5,8 @@
 # @about A machine with a handle: put one in and it plucks.
 use "classics"
 
-track.select t=1
+track.select track=1
 promenade(rack("PROMENADE PENNY"), {saw: 0, pulse: 1, width: 0.12, sub: 0, cutoff: 1500, resonance: 0.3, env_amount: 0.3, attack: 0.001, decay: 0.22, sustain: 0, let_go: 0.2, touch: 0.6, walkers: 1, late: 1.2, stride: 0.6, pace: 1.6, apart: 0.6})
 patch.value key="gain" value=7.30
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 1, [0, 12]], [2, 1, [7]], [3, 1, [16]], [4, 1, [-5]], [6, 1, [11]], [7, 1, [14]], [8, 1, [-3, 9]], [10, 1, [4]], [11, 1, [12]], [12, 1, [-8]], [14, 1, [7]], [15, 1, [11]], [16, 1, [-7, 5]], [18, 1, [0]], [19, 1, [9]], [20, 1, [-5]], [22, 1, [2]], [23, 1, [11]], [24, 1, [0]], [26, 1, [4]], [27, 1, [7]], [28, 2, [12]]])

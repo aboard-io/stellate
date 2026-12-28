@@ -5,8 +5,8 @@
 # @about Somebody has opened a door: the arms lean one after another.
 use "classics"
 
-track.select t=1
+track.select track=1
 chandelier(rack("CHANDELIER DRAUGHT"), {saw3: 1, pulse3: 0, octave3: 1, cutoff: 500, emphasis: 0.45, contour: 0.18, attack: 2.5, decay: 4, loud_attack: 1.4, loud_let_go: 3, let_go: 3, lfo: 0.11, lfo_depth: 0.5, lfo_freq1: 0, lfo_freq2: 0, lfo_freq3: 0, lfo_filter: 1, noise: 0.12, unwell: 0.6, wide: 1, arm1: -7, arm2: -4, arm3: -1, arm4: 2, arm5: 5, arm6: 8})
 patch.value key="gain" value=-2.90
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 16, [-9, -2, 3, 8, 13]], [16, 16, [-11, -4, 1, 8, 12]]])

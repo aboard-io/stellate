@@ -21,7 +21,7 @@
     "p": "(number) The program, 0 to 127. A number outside goes to the nearest end, and a fraction is dropped"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"gm-bank\"\ntrack.select t=3\ndesign.instrument inst=gm_program(40)",
+   "example": "use \"gm-bank\"\ntrack.select track=3\ndesign.instrument instrument=gm_program(40)",
    "see": [
     "design.instrument",
     "gm-bank:gm_names",
@@ -73,5 +73,5 @@
  },
  "tableTitle": "Inside the library",
  "tableIntro": "`gm_program` uses these. Each family function takes `sub`, the number of the sound in its family from 0 to 7, and `name`, the name to show.",
- "tableExample": "use \"gm-bank\"\nlet i = _gm_piano(3, \"SALOON\")\nsay i.instrument + \", \" + str(len(i.parts)) + \" parts\"\ndesign.instrument inst=i"
+ "tableExample": "use \"gm-bank\"\nlet i = _gm_piano(3, \"SALOON\")\nsay f\"{i.instrument}, {len(i.parts)} parts\"\ndesign.instrument instrument=i"
 }

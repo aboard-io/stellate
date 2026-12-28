@@ -1,7 +1,7 @@
 use "mangles"
 
 def design_()
-  return song.micro[len(song.micro) - 1]
+  return song.micro[-1]
 end
 
 test "a mangle put together from its nodes"

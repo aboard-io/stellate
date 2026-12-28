@@ -54,6 +54,15 @@
    "icon": "fx:PING-PONG"
   },
   {
+   "id": "riveter",
+   "name": "RIVETER",
+   "path": "spl/effects/delay/riveter.spl",
+   "about": "Draw up to sixteen echoes. Drag a tap out to take it away.",
+   "folder": "delay",
+   "makes": "RIVETER",
+   "icon": "fx:ECHO"
+  },
+  {
    "id": "tape",
    "name": "TAPE",
    "path": "spl/effects/delay/tape.spl",

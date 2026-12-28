@@ -85,7 +85,7 @@ end` },
   end
   let curve = 0.06 + 1.94 * BELL
   let sum = 0
-  repeat 9 as i
+  for i in 0..9
     state turn = 0
     let x = i + place
     x = x - 9 * floor(x / 9)

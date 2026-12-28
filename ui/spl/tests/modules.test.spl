@@ -44,9 +44,9 @@ end
 
 test "{module.library}'s {module.name} goes in a rack" for module in modules()
   let r = rack("ONE")
-  let before = len(song.micro[len(song.micro) - 1].graph.nodes)
-  let jacks = run_with(module.library + "::" + module.name, [r, "IT"])
-  let design = song.micro[len(song.micro) - 1]
+  let before = len(song.micro[-1].graph.nodes)
+  let jacks = run_with(f"{module.library}::{module.name}", [r, "IT"])
+  let design = song.micro[-1]
   expect len(design.graph.nodes) > before
   expect len(keys(jacks)) > 0
   expect design.error is none

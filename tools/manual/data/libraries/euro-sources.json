@@ -6,7 +6,7 @@
  ],
  "functions": {
   "keyed": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [k.velocity, v.cv1], [v.out1, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet osc = oscillator(r, \"OSC\", 1)\nlet v = amplifiers(r, \"VCA\")\nlet way = output2(r, \"OUTPUT\")\ncords([[osc.saw, v.in1], [k.velocity, v.cv1], [v.out1, way.in1]])\nplay(r, 300)"
   },
   "oscillator": {
    "params": {

@@ -166,15 +166,15 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # A1
-  {scene: "s2", bars: 8}, # A2
-  {scene: "s3", bars: 8}, # B1
-  {scene: "s4", bars: 8}, # B2
-  {scene: "s5", bars: 8}, # A3
-  {scene: "s6", bars: 8}, # C1
-  {scene: "s7", bars: 8}, # C2
-  {scene: "s8", bars: 8}, # D1
-  {scene: "s9", bars: 8}, # D2
+  {scene: "s1", bars: 8},  # A1
+  {scene: "s2", bars: 8},  # A2
+  {scene: "s3", bars: 8},  # B1
+  {scene: "s4", bars: 8},  # B2
+  {scene: "s5", bars: 8},  # A3
+  {scene: "s6", bars: 8},  # C1
+  {scene: "s7", bars: 8},  # C2
+  {scene: "s8", bars: 8},  # D1
+  {scene: "s9", bars: 8},  # D2
 ]
 
 # ---- 1 UPRIGHT PIANO

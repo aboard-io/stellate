@@ -16,7 +16,7 @@
     "rides": "(list of strings) Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order",
     "hold": "(number) How long the voice runs on after the key lifts, in milliseconds"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nlet c = classic(rack(\"PLAIN\"), \"silverfish\", \"SILVERFISH\", {cutoff: 700}, [\"cutoff\"], 1500)\nsay c.m.name",
+   "example": "use \"classics\"\ntrack.select track=2\nlet c = classic(rack(\"PLAIN\"), \"silverfish\", \"SILVERFISH\", {cutoff: 700}, [\"cutoff\"], 1500)\nsay c.m.name",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "design.model",
@@ -30,7 +30,7 @@
    "params": {
     "values": "(map) The settings: `glide`, `glideMode`, `keep`, `priority`, `again` and `voices`. [The song format](../song-format.md#patch) says what each does"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nkeys_play({keep: 1, priority: 1, glide: 80})",
+   "example": "use \"classics\"\ntrack.select track=2\nkeys_play({keep: 1, priority: 1, glide: 80})",
    "see": [
     "patch.value",
     "track.mode"
@@ -41,7 +41,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nsilverfish(rack(\"BASS\"), {cutoff: 520, resonance: 0.78})\nnote.add notes=acid(36, \"0 0/ 12! . 3 - 0 10!\")",
+   "example": "use \"classics\"\ntrack.select track=2\nsilverfish(rack(\"BASS\"), {cutoff: 520, resonance: 0.78})\nnote.add notes=acid(36, \"0 0/ 12! . 3 - 0 10!\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:acid",
@@ -57,7 +57,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nwalnut(rack(\"LEAD\"), {cutoff: 900, emphasis: 0.4})\nnote.add notes=acid(48, \"0 . 7 . 3 - 12 .\")",
+   "example": "use \"classics\"\ntrack.select track=2\nwalnut(rack(\"LEAD\"), {cutoff: 900, emphasis: 0.4})\nnote.add notes=acid(48, \"0 . 7 . 3 - 12 .\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:quintet",
@@ -74,7 +74,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. With `unison` in the map, all five voices play one key"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nquintet(rack(\"BRASS\"), {attack: 0.05})\nnote.add notes=chords(48, [[0, 6, [0, 7, 12, 16]], [8, 6, [-3, 4, 9, 12]]])",
+   "example": "use \"classics\"\ntrack.select track=2\nquintet(rack(\"BRASS\"), {attack: 0.05})\nnote.add notes=chords(48, [[0, 6, [0, 7, 12, 16]], [8, 6, [-3, 4, 9, 12]]])",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:chords",
@@ -91,7 +91,7 @@
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is",
     "cords": "(list) The cords, each a list of an output and a jack, such as `[\"held\", \"fm3_noise\"]`. An empty list leaves it as it is wired"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nfieldcase(rack(\"CASE\"), {}, [[\"held\", \"fm3_noise\"]])\nnote.add notes=acid(36, \"0 - - . 7 - - .\")",
+   "example": "use \"classics\"\ntrack.select track=2\nfieldcase(rack(\"CASE\"), {}, [[\"held\", \"fm3_noise\"]])\nnote.add notes=acid(36, \"0 - - . 7 - - .\")",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:walnut",
@@ -109,7 +109,7 @@
     "waves": "(string) The name of a set of waves, such as \"VOWEL CUBE\"",
     "at": "(map) The settings to start from, by name, such as `{x: 0.4}`. `x`, `y` and `z` go from 0 to 1. The names are in the table, without `i_`. An empty map leaves every knob as it is"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nwave_cube(rack(\"CUBE\"), \"VOWEL CUBE\", {x: 0.3, wander: 0.5, round: 8})\nnote.add notes=chords(48, [[0, 14, [0, 7, 15]]])",
+   "example": "use \"classics\"\ntrack.select track=2\nwave_cube(rack(\"CUBE\"), \"VOWEL CUBE\", {x: 0.3, wander: 0.5, round: 8})\nnote.add notes=chords(48, [[0, 14, [0, 7, 15]]])",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:quintet",
@@ -171,7 +171,7 @@
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`",
     "routes": "(list) What moves what, up to 20 of them. Each is a mover, a setting and an amount, such as `[\"lfo1\", \"cutoff\", 0.3]`"
    },
-   "example": "use \"classics\"\ntrack.select t=2\norrery(rack(\"ORRERY\"), {cutoff: 900}, [[\"lfo1\", \"cutoff\", 0.3]])",
+   "example": "use \"classics\"\ntrack.select track=2\norrery(rack(\"ORRERY\"), {cutoff: 900}, [[\"lfo1\", \"cutoff\", 0.3]])",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:orrery_movers",
@@ -184,7 +184,7 @@
     "program": "(string) The program that it starts with, by its short name, such as `\"cab55\"`, `\"tanpura\"` or `\"bowls\"`",
     "at": "(map) What is added to the settings of the program: `x`, `y`, `z`, `feedback`, `drive`, `space` and `level`, each from -1 to 1. An empty map leaves them as they are"
    },
-   "example": "use \"classics\"\ntrack.select t=2\ndrone_lab(rack(\"DRONE LAB\"), \"cab55\", {space: 0.4})",
+   "example": "use \"classics\"\ntrack.select track=2\ndrone_lab(rack(\"DRONE LAB\"), \"cab55\", {space: 0.4})",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:fourth_hand",
@@ -197,7 +197,7 @@
     "start": "(string) The mechanism that it starts with: `\"tune\"`, `\"beat\"` or `\"three\"`",
     "at": "(map) What is added to the settings: `crank`, `wood` and `level`, each from -1 to 1. An empty map leaves them as they are"
    },
-   "example": "use \"classics\"\ntrack.select t=2\nfourth_hand(rack(\"FOURTH HAND\"), \"beat\", {wood: 0.5})",
+   "example": "use \"classics\"\ntrack.select track=2\nfourth_hand(rack(\"FOURTH HAND\"), \"beat\", {wood: 0.5})",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "classics:drone_lab",
@@ -211,7 +211,7 @@
     "part": "(string) What the keys play: `\"CHIP\"`, `\"FM\"`, `\"SPEECH\"`, `\"DRUMS\"`, or `\"ALL\"` for the three that have notes",
     "at": "(map) What is added to the settings: `level`, from -1 to 1. An empty map leaves it as it is"
    },
-   "example": "use \"classics\"\nuse \"s85\"\nlet sounds = [sound85(\"LEAD\", 11), sound85(\"BASS\", 14), sound85(\"ROBOT\", 13), sound85(\"PLAIN KIT\", 13)]\nlet bar = pattern85(16, notes85(2, \"a4 c5 e5@2\"), notes85(2, \"a2 a3 a2 a3\"), [], hits85(16, \"K.h.S.h.\"))\ntrack.select t=1\neighty_five(rack(\"STELLATE 85\"), piece85(\"ONE BAR\", 120, sounds, [bar], [0]), \"CHIP\", {})",
+   "example": "use \"classics\"\nuse \"s85\"\nlet sounds = [sound85(\"LEAD\", 11), sound85(\"BASS\", 14), sound85(\"ROBOT\", 13), sound85(\"PLAIN KIT\", 13)]\nlet bar = pattern85(16, notes85(2, \"a4 c5 e5@2\"), notes85(2, \"a2 a3 a2 a3\"), [], hits85(16, \"K.h.S.h.\"))\ntrack.select track=1\neighty_five(rack(\"STELLATE 85\"), piece85(\"ONE BAR\", 120, sounds, [bar], [0]), \"CHIP\", {})",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "s85:piece85",

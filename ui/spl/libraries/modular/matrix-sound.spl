@@ -50,7 +50,7 @@ def osc1004(r, name, tune)
   design.wire from=osc out=2 to=sine in=0
   let sum = ""
   for x in [["SINE", sine, 0, 0], ["TRI", osc, 2, 0], ["SQUARE", sq, 1, 0], ["SAW", osc, 0, 0.7], ["PULSE", osc, 1, 0]] as k
-    let g = node(m, "m" + str(k), "GAIN", {}, {}, {amt: x[0] + " LVL"})
+    let g = node(m, f"m{k}", "GAIN", {}, {}, {amt: f"{x[0]} LVL"})
     set(g, "amt", x[3])
     design.wire from=x[1] out=x[2] to=g in=0
     if k == 0
@@ -60,15 +60,15 @@ def osc1004(r, name, tune)
       if k == 4
         outs = {out: "MIX"}
       end
-      let s = node(m, "s" + str(k), "ADD", {}, outs, {})
+      let s = node(m, f"s{k}", "ADD", {}, outs, {})
       wire(sum, s, 0)
       wire(g, s, 1)
       sum = s
     end
   end
   return {fm1: into(f1, 0, "below"), fm2: into(f2, 0, "below"), pwm: into(wg, 0, "below"), sync: into(osc, 3, "both"),
-          sine: out(sine, 0, "both"), tri: out(osc, 2, "both"), square: out(sq, 1, "both"), saw: out(osc, 0, "both"), pulse: out(osc, 1, "both"),
-          mix: out(sum, 0, "both"), hz: hz}
+    sine: out(sine, 0, "both"), tri: out(osc, 2, "both"), square: out(sq, 1, "both"), saw: out(osc, 0, "both"), pulse: out(osc, 1, "both"),
+    mix: out(sum, 0, "both"), hz: hz}
 end
 
 # @module MATRIX 1023 TWO OSC 1 1.005
@@ -80,14 +80,14 @@ def osc1023(r, name, tune1, tune2)
   let j = {}
   let saws = []
   for t in [tune1, tune2] as k
-    let n = " " + str(k + 1)
+    let n = f" {k + 1}"
     let p = ["a", "b"][k]
     let hz = tuned(m, p, n, t, 5 - k)
-    let dr = node(m, p + "drift", "DRIFT", {}, {}, {})
-    let f = node(m, p + "f", "GAIN", {in: "FM" + n}, {}, {amt: "FM AMT" + n})
-    let pit = node(m, p + "pit", "ADD", {}, {}, {})
-    let osc = node(m, p + "osc", "VCO", {}, {saw: "SAW" + n, pulse: "SQUARE" + n, tri: "TRI" + n}, {})
-    let sine = node(m, p + "sine", "DRIVE", {}, {out: "SINE" + n}, {})
+    let dr = node(m, f"{p}drift", "DRIFT", {}, {}, {})
+    let f = node(m, f"{p}f", "GAIN", {in: f"FM{n}"}, {}, {amt: f"FM AMT{n}"})
+    let pit = node(m, f"{p}pit", "ADD", {}, {}, {})
+    let osc = node(m, f"{p}osc", "VCO", {}, {saw: f"SAW{n}", pulse: f"SQUARE{n}", tri: f"TRI{n}"}, {})
+    let sine = node(m, f"{p}sine", "DRIVE", {}, {out: f"SINE{n}"}, {})
     set(dr, "depth", 0.0015)
     set(dr, "mode", 1)
     set(f, "amt", 0.1)
@@ -99,14 +99,14 @@ def osc1023(r, name, tune1, tune2)
     wire(pit, osc, 1)
     design.wire from=osc out=2 to=sine in=0
     let q = str(k + 1)
-    j["fm" + q] = into(f, 0, "below")
-    j["saw" + q] = out(osc, 0, "both")
-    j["square" + q] = out(osc, 1, "both")
-    j["tri" + q] = out(osc, 2, "both")
-    j["sine" + q] = out(sine, 0, "both")
-    j["tune" + q] = m.p + "." + p + "tune"
-    j["keys" + q] = m.p + "." + p + "keys"
-    j["rate" + q] = m.p + "." + p + "rate"
+    j[f"fm{q}"] = into(f, 0, "below")
+    j[f"saw{q}"] = out(osc, 0, "both")
+    j[f"square{q}"] = out(osc, 1, "both")
+    j[f"tri{q}"] = out(osc, 2, "both")
+    j[f"sine{q}"] = out(sine, 0, "both")
+    j[f"tune{q}"] = f"{m.p}.{p}tune"
+    j[f"keys{q}"] = f"{m.p}.{p}keys"
+    j[f"rate{q}"] = f"{m.p}.{p}rate"
     saws = saws + [osc]
   end
   let s = node(m, "sum", "MIX", {}, {out: "MIX"}, {})
@@ -125,12 +125,12 @@ def noise1016(r, name)
   let m = module(r, name)
   let j = {}
   for p in ["a", "b"] as k
-    let n = " " + str(k + 1)
-    let s = node(m, p + "n", "NOISE", {}, {}, {})
-    let w = node(m, p + "w", "GAIN", {}, {out: "WHITE" + n}, {amt: "LEVEL" + n})
-    let lo = node(m, p + "lo", "SMOOTH", {}, {}, {})
-    let pink = formula(m, p + "pink", "B * 0.25 + A * 6", {out: "PINK" + n})
-    let slow = node(m, p + "slow", "DRIFT", {}, {out: "SLOW" + n}, {rate: "SPEED" + n})
+    let n = f" {k + 1}"
+    let s = node(m, f"{p}n", "NOISE", {}, {}, {})
+    let w = node(m, f"{p}w", "GAIN", {}, {out: f"WHITE{n}"}, {amt: f"LEVEL{n}"})
+    let lo = node(m, f"{p}lo", "SMOOTH", {}, {}, {})
+    let pink = formula(m, f"{p}pink", "B * 0.25 + A * 6", {out: f"PINK{n}"})
+    let slow = node(m, f"{p}slow", "DRIFT", {}, {out: f"SLOW{n}"}, {rate: f"SPEED{n}"})
     set(w, "amt", 0.6)
     set(lo, "ms", 1.6)
     set(slow, "rate", 0.6 + k * 0.5)
@@ -140,9 +140,9 @@ def noise1016(r, name)
     wire(lo, pink, 0)
     wire(w, pink, 1)
     let q = str(k + 1)
-    j["white" + q] = out(w, 0, "both")
-    j["pink" + q] = out(pink, 0, "both")
-    j["slow" + q] = out(slow, 0, "below")
+    j[f"white{q}"] = out(w, 0, "both")
+    j[f"pink{q}"] = out(pink, 0, "both")
+    j[f"slow{q}"] = out(slow, 0, "below")
   end
   return j
 end
@@ -192,7 +192,7 @@ def filtamp1006(r, name)
   wire(f, amp, 0)
   wire(open, amp, 1)
   return {in1: into(i1, 0, "above"), in2: into(i2, 0, "above"), fcv1: cv.in1, fcv2: cv.in2, acv1: into(a1, 0, "both"), acv2: into(a2, 0, "both"),
-          filter: out(f, 0, "both"), amp: out(amp, 0, "above")}
+    filter: out(f, 0, "both"), amp: out(amp, 0, "above")}
 end
 
 # @module MATRIX 1047 FILTER

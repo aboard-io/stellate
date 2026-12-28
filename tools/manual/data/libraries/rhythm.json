@@ -25,7 +25,7 @@
     "per_beat": "(number) How many steps a beat has. For 2, 3, 4 and 6 there are words. For any other number the result is the beat and the step in it, as in `\"2.3\"`."
    },
    "returns": "a string. The first step of a beat is the number of the beat alone, counted from 1",
-   "example": "use \"rhythm\"\nfor i in range(5)\n  say count_aloud(i, 4)\nend\nsay count_aloud(4, 3)\nsay count_aloud(7, 5)",
+   "example": "use \"rhythm\"\nfor i in 0..5\n  say count_aloud(i, 4)\nend\nsay count_aloud(4, 3)\nsay count_aloud(7, 5)",
    "see": [
     "grid_hits",
     "fraction"

@@ -12,7 +12,7 @@ end
 def rooms()
   let out = []
   for name in scripts("studios")
-    if has(script("studios/" + name), "let room =")
+    if has(script(f"studios/{name}"), "let room =")
       push(out, name)
     end
   end
@@ -32,7 +32,7 @@ def form()
 end
 
 test "the lessons of {id}: one to write by, one to listen by" for id in scripts("genres")
-  let name = upper(run_script("genres/" + id).made.genre.name)
+  let name = upper(run_script(f"genres/{id}").made.genre.name)
   for studio in ["genres", "genre-ears"]
     let made = room(studio, name, form())
     expect made has {genre: name, surface: "band"}

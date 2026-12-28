@@ -7,7 +7,7 @@ end
 
 def shape_()
   let shapes = song.video.motion[0].shapes
-  return shapes[len(shapes) - 1]
+  return shapes[-1]
 end
 
 test "shapes at their places"

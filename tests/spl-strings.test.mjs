@@ -23,7 +23,7 @@ use "room"
 say "Hello {name}"
 let title = "A title"
 let key = "not-words"
-design.control k=0 label="Bright" tip="Turn it up"
+design.control knob=0 label="Bright" tip="Turn it up"
 let r = {name: "OSC 1", tip: "Two oscillators", keys: ["A", "B"]}
 `).map(([t, , how]) => how + ' ' + t);
 assert.deepStrictEqual(found.sort(), ['@title Small room', 'design.control label= Bright', 'design.control tip= Turn it up', 'let title A title', 'map:tip Two oscillators', 'say Hello {name}'].sort());

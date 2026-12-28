@@ -18,11 +18,17 @@ end
 test "a listening step, and a mixing step"
   expect earstep("Goal", "Ask", ["A", "B"], 3, "Recap") has {check: {heard: 3}, choices: ["A", "B"],
     show: [{do: "choices"}]}
-  expect mixstep("Goal", 1, "level", 80, "Ask", between(1, 70, 90), "Recap") has {track: 1,
+  expect mixstep("Goal", 1, "level", 80, "Ask", level_between(1, 70, 90), "Recap") has {track: 1,
     show: [slowly(80), listen(2500)]}
 end
 
 test "a control for a part"
   expect onpart(2, bigknob("LADDER", "CUTOFF", "Cutoff")) is {module: "LADDER", knob: "CUTOFF",
     label: "Cutoff", track: 2}
+end
+
+test "a step says why it is asked"
+  let one = because("Low notes blur.", step("Goal", [], "Ask", none, "Recap"))
+  expect one.why is "Low notes blur."
+  expect one.goal is "Goal"
 end

@@ -15,7 +15,7 @@
     "damp": "(number) Where DAMPING stands at first, 0 to 1",
     "bend": "(number) How far the blow pushes the pitch up, in octaves"
    },
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"GLASS\", \"MODEL\", 30, 80, 60, \"#cfe1ee\")\nlet g = struck(m, [1, 2.3, 4.2], [1, 0.5, 0.3], [1, 1.5, 2], 0.1, 0)\nlet way = output2(r, \"OUTPUT\")\npatch(g.out, way.in1)\nplay(r, 300)",
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"GLASS\", \"MODEL\", 30, 80, 60, \"#cfe1ee\")\nlet g = struck(m, [1, 2.3, 4.2], [1, 0.5, 0.3], [1, 1.5, 2], 0.1, 0)\nlet way = output2(r, \"OUTPUT\")\npatch(g.out, way.in1)\nplay(r, 300)",
    "returns": "(map) The jacks `trig`, `force`, `tension`, `damping` and `out`, and `knock`, the node of the blow",
    "see": [
     "euro-models:bar",
@@ -24,7 +24,7 @@
   },
   "throat": {},
   "pipe": {
-   "example": "use \"euro-systems\"\ntrack.select t=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet p = pipe(r, \"PIPE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[k.gate, p.pressure], [p.out, way.in1]])\nplay(r, 300)"
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet k = keyed(r, \"KEYS\")\nlet p = pipe(r, \"PIPE\")\nlet way = output2(r, \"OUTPUT\")\ncords([[k.gate, p.pressure], [p.out, way.in1]])\nplay(r, 300)"
   }
  }
 }

@@ -5,8 +5,8 @@
 # @about Three footages of square wax: a small organ that breathes.
 use "classics"
 
-track.select t=1
+track.select track=1
 chandelier(rack("CHANDELIER NAVE"), {saw1: 0, pulse1: 1, saw2: 0, tri2: 1, octave2: 2, pulse3: 1, width3: 0.5, octave3: 0, freq2: 0, freq3: 0, mix1: 0.6, mix2: 0.8, mix3: 0.5, cutoff: 1500, emphasis: 0, contour: 0, loud_attack: 0.02, loud_sustain: 1, loud_let_go: 0.12, unwell: 0.45, lfo: 5.8, lfo_depth: 0.07, touch: 0})
 patch.value key="gain" value=-8.60
-pattern.len value=32
+pattern.length value=32
 note.add notes=chords(48, [[0, 4, [-12, 0, 4, 7]], [4, 4, [-13, 2, 7]], [8, 4, [-15, 0, 4, 9]], [12, 4, [-17, 0, 4, 7]], [16, 4, [-19, -3, 0, 5]], [20, 4, [-10, -3, 2, 6]], [24, 8, [-17, -5, 2, 7, 11]]])

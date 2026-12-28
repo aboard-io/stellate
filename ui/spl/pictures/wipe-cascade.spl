@@ -17,5 +17,5 @@ design.pixel name="CASCADE" wipe=true nodes=[
   ["edge", "ADD", 510, 20, {"a": "sweep", "b": "delay"}],
   ["out", "OUT", 630, 20, {"v": "edge"}]
 ]
-vid.sel ch=0
+vid.sel layer=0
 design.use
