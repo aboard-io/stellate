@@ -27,6 +27,35 @@ test('two pressure samples can excite the suspended plate without wiring',async(
   assert(a.L.some((v,i)=>Math.abs(v-b.L[i])>.001));
 });
 
+// Second differences put the weight on the short waves. Compare absolute
+// levels too, so just losing bass cannot pass for a bloom.
+function treble(b,from,to) {
+  let power=0;
+  for (const x of [b.L,b.R]) for(let i=from*SR+2;i<to*SR;i++)
+    power+=(x[i]-2*x[i-1]+x[i-2])**2;
+  return Math.sqrt(power/(2*(to-from)*SR));
+}
+
+test('a felt head makes contact, then the short waves rise with the blow',async()=>{
+  const s=table([['plate',0,0,{DAMP:2}],['out',110,0]],[[0,0,1,0]],{from:'KEYS'});
+  const hit=async v=>(await start(s,{notes:[[0,52,1,v]]})).render(1.5);
+  const soft=await hit(12), felt=await hit(25), steel=await hit(127);
+  const bloom=b=>treble(b,.3,.5)/treble(b,.04,.12);
+  assert(rms(felt,0,.01*SR)>2*rms(felt,.04*SR,.12*SR));
+  assert(bloom(felt)>1.5 && bloom(felt)>2*bloom(soft));
+  assert(treble(felt,1.2,1.5)>treble(felt,.3,.5)*.2);
+  assert(treble(steel,.04,.12)>50*treble(felt,.04,.12));
+});
+
+test('the driver favours long waves over the pitched middle of the sheet',async()=>{
+  const b=await driven({});
+  let slope=0;
+  const from=.04*SR, to=.4*SR;
+  for(const x of [b.L,b.R]) for(let i=from;i<to;i++) slope+=(x[i]-x[i-1])**2;
+  const hz=SR/(2*Math.PI)*Math.sqrt(slope/(2*(to-from)))/rms(b,from,to);
+  assert(hz<320, String(hz));
+});
+
 test('Steel and felt loads both players and retains all placements and connections', async()=>{
   const p=T.START.find(p=>p.id==='plate-room'), s=T.state(p);
   for (const t of p.things) {
@@ -38,6 +67,25 @@ test('Steel and felt loads both players and retains all placements and connectio
   const a=await go([128]);
   assert(rms(a)>.001 && peak(a)<2);
   same(a,await go([11,73,128,49]),2e-6);
+});
+
+test('Steel and felt leaves headroom and the wires settle through the last chimes',async()=>{
+  const p=T.START.find(p=>p.id==='plate-room');
+  const song=band(T.state(p),p.players,{bpm:p.brings.bpm});
+  // The harness disables the limiter. Undo the master fader for the peak.
+  Object.assign(song.mix,{monoBass:0,consoleOn:0,dither:0});
+  const e=await play(song), first=e.render(5.5);
+  const tail=Array.from({length:10},()=>{
+    const b=e.render(.25);
+    assert(e.status().tabletop.things[0][9]<.05,'snare wire lift');
+    return b;
+  });
+  assert(db(Math.max(peak(first),...tail.map(peak))/(song.master*.013))<-3);
+  assert(rms(tail.at(-1))<rms(first)*.02);
+  const dry=T.state(p);
+  T.at(dry,1).set.DRIVE=0;
+  const air=(await play(band(dry,p.players,{bpm:p.brings.bpm}))).render(5.5);
+  assert(rms(air)>.0001 && rms(first)>3*rms(air));
 });
 
 for (const rate of [44100,48000,96000]) for (const distance of [0,40,100,400]) {

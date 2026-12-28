@@ -13,6 +13,7 @@ room.add kind="snare" x=10 y=30
 room.set slot="Snare drum" key="WIRES" value=10
 room.set slot="Snare drum" key="LOUD" value=100
 room.tie from="Trombone" to="Snare drum"
+room.size mix=92
 room.level value=200
 track.remove track=0
 track.select track=1
