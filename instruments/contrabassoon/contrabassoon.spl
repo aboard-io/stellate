@@ -1,0 +1,21 @@
+fit woodwind contrabassoon
+frame stand width=.34 depth=.2 height=.01 lift=.086
+tube bore after stand of=maple length=5.50 bore=.005 outlet=.054 wall=.007 bend=.038 bocal=.35
+tube crook after bore of=nickelSilver finish=silver bore=.006 wall=.0005
+reed cane after bore blades=2 length=.039 width=.019 staple=.023 wall=.0015
+bank windbow turn after bore count=4 of=nickelSilver finish=silver wall=.0007
+bell flare after turn3 span=.245 rim=.052 wall=.00055 radius=.028,.029,.031,.033,.035,.037,.040,.043,.046,.048
+windkeys upper after bore of=silver axle=.0023
+bank pad left after upper count=3 at=.665 endAt=.815 diameter=.009 endDiameter=.013
+windkeys lower after bore of=silver axle=.0023 angle=-26
+bank pad right after lower count=3 at=.94 endAt=1.14 diameter=.012 endDiameter=.015
+windkeys back after bore of=silver axle=.0018 angle=180
+pad octave after back role=register at=.595 diameter=.005
+windkeys wing after bore of=silver axle=.002 angle=67
+bank pad side after wing count=6 at=.526 endAt=1.334 diameter=.008 endDiameter=.015
+windkeys second after bore of=silver axle=.0023 angle=20
+bank pad boot after second count=3 at=1.73 endAt=2.46 diameter=.017 endDiameter=.019
+windkeys third after bore of=silver axle=.0023 angle=-5
+bank pad long after third count=3 at=2.98 endAt=3.82 diameter=.021 endDiameter=.024
+windkeys fourth after bore of=silver axle=.0026 angle=22
+bank pad bass after fourth count=2 at=4.2 endAt=4.95 diameter=.026 endDiameter=.032

@@ -1,0 +1,19 @@
+fit woodwind bass-clarinet
+frame stand width=.21 depth=.18 height=.01 lift=.118
+tube bore after stand of=grenadilla length=1.505 bore=.023 outlet=.023 wall=.0076 bocal=.255 rings=.706,.992 sleeve=silver
+tube neck after bore of=nickelSilver finish=silver length=.113 rise=.085 lead=.14 wall=.0006
+reed cane after bore length=.08 width=.018
+windbow bow after bore radius=.048 of=nickelSilver finish=silver tilt=.4
+bell flare after bow of=nickelSilver finish=silver span=.168 rim=.057 wall=.00065
+windkeys upper after bore of=silver axle=.0034
+bank pad left after upper count=3 at=.461 endAt=.574 diameter=.012 endDiameter=.015
+windkeys lower after bore of=silver axle=.0034 angle=-12
+bank pad right after lower count=3 at=.678 endAt=.796 diameter=.014 endDiameter=.018
+windkeys register after bore of=silver axle=.003 angle=180
+pad speaker after register at=.336 diameter=.004 role=register
+windkeys extension after bore of=silver axle=.0036 angle=22
+bank pad deep after extension count=4 at=.954 endAt=1.137 diameter=.018 endDiameter=.022
+windkeys palm after bore of=silver axle=.0032 angle=67
+bank pad high after palm count=6 at=.362 endAt=.658 diameter=.008 endDiameter=.011
+windkeys side after bore of=silver axle=.0033 angle=-79
+bank pad low after side count=6 at=.612 endAt=.923 diameter=.012 endDiameter=.018

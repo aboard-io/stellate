@@ -1,0 +1,11 @@
+fit woodwind shakuhachi
+frame stand width=.125 depth=.125 height=.009
+tube bore after stand of=cane length=.552 bore=.020 outlet=.017 wall=.006 flare=.050 rings=.016,.036,.064,.124,.225,.364,.485
+jet edge after bore of=ebony width=.013 length=.008 wall=.001
+windfinger front after bore lift=.007
+hole first after front at=.252 diameter=.010
+hole second after front at=.308 diameter=.010
+hole third after front at=.369 diameter=.0105
+hole fourth after front at=.423 diameter=.011
+windfinger back after bore angle=180 lift=.007
+hole thumb after back at=.196 diameter=.010
