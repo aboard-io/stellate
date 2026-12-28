@@ -133,8 +133,8 @@ enum InsertType {
 #include "LabRegistry.inc"
 #undef LAB
 
-                  INS_COUNT };
-inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
+    INS_LOOPLAB, INS_COUNT };
+inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_LOOPLAB; }
 struct InsertSlot;
 namespace lab {
 enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation,pitch,beat};
@@ -166,7 +166,7 @@ constexpr int INS_TEST_DELAY = INS_COUNT + 1;
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
 inline bool insertKeyed(int type) { return isLab(type); }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return isLab(type); }
+inline bool insertWide(int type) { return isLab(type) || type == INS_LOOPLAB; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_WEATHER; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -545,6 +545,10 @@ private:
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) {
+    if (type == INS_LOOPLAB) {
+        constexpr float defaults[] = {0,16,0,40,100,75,0,0,0,0,16,0};
+        return defaults[q % 12];
+    }
     if (isLab(type)) return lab::start(type, q);
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
@@ -555,6 +559,7 @@ inline float insertUnset(int type, int q) {
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
 inline int insertKnobs(int type) { switch(type) {
+    case INS_LOOPLAB: return 48;
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return n;
 #include "LabRegistry.inc"
 #undef LAB

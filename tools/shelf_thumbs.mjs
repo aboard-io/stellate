@@ -28,7 +28,12 @@ const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
 const first = await ctx.newPage();
 let bytes = 0;
 /** a room that opens on a list is photographed with something of it open */
-const BEFORE = { 'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
+const BEFORE = {
+  'room-looplab': async p => {
+    await p.click('[data-k=looplab-add]');
+    await p.click('[data-k=looplab-palette]');
+  },
+  'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
     if (p) await p.page.close(); p = await room(ctx, x[1]);

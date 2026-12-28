@@ -1,15 +1,9 @@
-// Looplab shares the four transport loops with Playing. The engine copies
-// each generation, even with this page closed. No audio clock lives here.
+// Looplab edits one track insert. Only its processor owns and advances the takes.
 (function (W) {
 'use strict';
 const { h } = W.S88Plain, M = W.S88, A = W.S88App, C = W.S88C;
 const text = (key, args) => W.S88L10n.t('looplab-' + key, args);
-const decks = [0, 1, 2, 3], route = k => M.song.loss?.[k] || {};
-const process = [
-  { hz: 16000, bits: 10 }, { speed: 375, wear: 60, hiss: 5, wow: 25, dropout: 5 },
-  { reflections: 60, damping: 40 }, { contrast: 40, grain: 30, weave: 20, dust: 5 },
-  { groove: 40, scratch: 10, eccentric: 20, crackle: 5 },
-];
+const decks = [0,1,2,3];
 const states = { EMPTY:'empty', ARMED:'wait', REC:'recording', DUB:'dubbing', PLAY:'playing', STOP:'stopped' };
 const action = { EMPTY:'take', ARMED:'cancel', REC:'close', DUB:'close', PLAY:'dub', STOP:'play' };
 const lock = l => ['REC','ARMED','DUB'].includes(l.state);
@@ -28,25 +22,6 @@ function slider(name, max, change, tip) {
 }
 const send = (id, args, merge) => C.exec(id, args, merge ? { merge } : {});
 const start = () => { M.start(); if (!A.playing()) send('transport.play', {on:true}); };
-function connect(k, merge) {
-  if (!route(k).on) send('loss.source', { k }, merge);
-}
-function adjust(k, key, value, merge) {
-  connect(k, merge);
-  send('loss.set', { k, key, value }, merge);
-}
-function machine(k, medium, merge = 'looplab.machine.' + performance.now()) {
-  if (medium < 0) {
-    if (!route(k).on) return;
-    adjust(k, 'copy', 0, merge);
-    adjust(k, 'listen', 1, merge);
-    return;
-  }
-  adjust(k, 'medium', medium, merge);
-  for (const [key, v] of Object.entries(process[medium])) adjust(k, key, v, merge);
-  adjust(k, 'listen', 0, merge);
-  adjust(k, 'copy', 2, merge);
-}
 // A family of curves in each voice. The head travels along the curve in
 // recorded time. The contour spacing follows signal level and each completed
 // generation bends the whole family a little further from the first one.
@@ -129,184 +104,154 @@ function drawing(k, canvas) {
 }
 
 W.S88Rooms.made.looplab = (el, g) => {
-  const say = h('p', { role:'status' }, text('intro'));
-  const dry = slider('song', 100, value => send('loss.dry', { value }, 'looplab.dry'));
+  let t = g.U.t, slot = A.U.mix.slot, choices = '';
+  const at = () => ({ t, slot });
+  const insert = () => M.song.tracks[t]?.inserts?.[slot];
+  const enabled = () => insert()?.type === 'LOOPLAB' && insert().on !== 0;
+  const say = h('p', {role:'status'}, text('intro'));
+  const track = select([], v => {
+    [t,slot] = v.split('/').map(Number);
+    say.textContent = text('intro');
+    paint();
+  });
+  const add = button('add', () => {
+    slot = A.insertFree(M.song.tracks[t].inserts);
+    send('insert.add', {t,type:'LOOPLAB'});
+    paint();
+  });
+  const power = button('enable', () => send('insert.bypass',at()));
+  const wet = slider('wet',100,value => send('insert.mix',{...at(),value},'looplab.mix.'+t+'.'+slot));
+  function set(k,i,value,merge) {
+    if (enabled()) send('insert.param',{...at(),k:k*12+i,value},merge);
+  }
   const palette = button('palette', () => {
     const merge = 'looplab.palette.' + performance.now();
     decks.forEach(k => {
-      machine(k, [1,3,2,4][k], merge);
-      adjust(k, 'target', 1, merge);
-      adjust(k, 'amount', [5,10,20,10][k], merge);
-      adjust(k, 'period', [16,6,12,8][k], merge);
+      set(k,2,[2,4,3,5][k],merge);
+      set(k,3,[60,35,50,40][k],merge);
+      set(k,9,[5,10,20,10][k],merge);
+      set(k,10,[16,6,12,8][k],merge);
     });
     say.textContent = text('palette-tip');
   });
   palette.title = text('palette-title');
   const together = button('together', () => {
-    const free = cards.filter(c => c.available());
-    if (free.length < 2) { say.textContent = text('no-source'); return; }
     const merge = 'looplab.arm.' + performance.now();
-    for (const c of free) c.prepare(merge);
-    if (!A.lossGroup()) { say.textContent = text('no-source'); return; }
+    for (const c of cards) if (c.state === 'EMPTY') set(c.k,0,1,merge);
     start();
-    send('loss.capture', {});
     say.textContent = text('record-tip');
   });
   const stop = button('stop', () => {
-    if (M.song.loss?.some(r => r.on)) send('loss.stopAll', {});
-    for (const k of decks) if (!route(k).on && C.when('loop.stop', {k})) send('loop.stop', {k});
+    const merge = 'looplab.stop.' + performance.now();
+    for (const c of cards) if (c.state !== 'EMPTY') set(c.k,0,c.state === 'ARMED' ? 0 : 4,merge);
   });
+  const media = A.lossPanels.machines.find(c => c.key === 'medium');
+  const defaults = M.insert({type:'LOOPLAB'});
   const cards = decks.map(k => {
-    const loop = () => A.loopOf(k);
-    const exec = id => send('loop.' + id, { k });
-    const source = select([], v => {
-      if (v === 'mic') say.textContent = text('input-tip');
-      // A previous track send must not arm a microphone slot during a group capture.
-      if (loop().state !== 'EMPTY' || v === 'mic' && route(k).on) prepare('looplab.source.' + performance.now());
-      refresh();
+    let p, pending = 0, owner = '', last = '';
+    const card = { k, state:'EMPTY', refresh, box:null };
+    const material = select([[0,text('clean')],...media.options.map((s,i) => [i+1,s])], v => {
+      set(k,2,+v);
+      say.textContent = text(['intro','tip-digital','tip-tape','tip-room','tip-film','tip-disc'][+v]);
     });
-    const steps = route(k).length || route(k).inputSteps || 16;
-    const lengths = [...new Set([4,8,12,16,24,32,48,64,steps])].sort((a,b) => a-b);
-    const length = h('select', null, ...options(lengths.map(n => [n, text('steps',{n})])));
-    length.value = String(steps);
-    let names = '', prev = '', pending = 0, machineKey = '';
-    function sources() {
-      const tracks = M.song.tracks, key = tracks.map(t => t.id + '/' + t.name).join('|');
-      if (key === names) return;
-      names = key;
-      const sends = tracks.flatMap((t,i) => t.lossSends?.[k] ? [i] : []);
-      const blend = sends.length > 1 || sends.some(i => tracks[i].lossSends[k] !== 100);
-      source.replaceChildren(...options([...tracks.map((t,i) => [i, (i+1) + ' · ' + g.nice(t.name)]),
-        ...(blend ? [['blend',text('blend')]] : []), ['mic',text('input')]]));
-      source.value = !route(k).on && loop().state !== 'EMPTY' ? 'mic' : blend ? 'blend' : String(sends[0] ?? (k % tracks.length));
-    }
-    function prepare(merge) {
-      const value = +length.value;
-      if (source.value === 'mic') {
-        if (route(k).on) send('loss.source', {k}, merge);
-        send('loop.length', {k,value}, merge);
-        return;
-      }
-      if (source.value !== 'blend') M.song.tracks.forEach((t,i) => {
-        const level = i === +source.value ? 100 : 0;
-        if ((t.lossSends?.[k] || 0) !== level) send('loss.send', {k,t:i,value:level}, merge);
-      });
-      connect(k, merge);
-      if (loop().state === 'EMPTY') send('loss.length', {k,value,tracks:1}, merge);
-    }
+    material.setAttribute('aria-label',text('machine'));
+    const timing = i => select([1,2,4,6,8,12,16,24,32,48,64].map(n => [n,text('steps',{n})]),v => set(k,i,+v));
+    const length = timing(1), period = timing(10);
     const main = button('take', () => {
-      const state = loop().state;
-      if (state === 'PLAY' && !A.playing()) return start();
-      send('loop.pick', {k});
-      if (state === 'EMPTY' || state === 'PLAY') prepare('looplab.record.' + performance.now());
-      if (state !== 'ARMED') start();
-      exec(({EMPTY:'rec',ARMED:'clear',PLAY:'dub'})[state] || 'play');
-      say.textContent = text(source.value === 'mic' ? 'input-tip' : 'record-tip');
+      if (card.state === 'PLAY' && !A.playing()) return start();
+      set(k,0,({EMPTY:1,ARMED:0,PLAY:3})[card.state] ?? 2);
+      if (card.state !== 'ARMED') start();
+      say.textContent = text('record-tip');
     });
-    const stopOne = button('stop-one', () => exec('stop')), reverse = button('reverse', () => exec('reverse'));
-    const undo = button('undo', () => exec('undo'));
+    const stopOne = button('stop-one', () => set(k,0,4));
+    const toggle = (key,i) => button(key, () => set(k,i,+!p[i]));
+    const reverse = toggle('reverse',6), hold = toggle('frozen',7);
+    const trigger = i => {
+      const merge = 'looplab.restore.'+performance.now();
+      set(k,0,2,merge);
+      set(k,i,+!p[i],merge);
+    };
+    const reset = button('reset', () => trigger(8)), undo = button('undo', () => trigger(11));
     const clear = button('clear', () => {
-      if (pending > performance.now()) { exec('clear'); pending = 0; }
-      else pending = performance.now() + 2600;
-      refresh();
+      if (pending > performance.now()) { set(k,0,0); pending = 0; }
+      else pending = performance.now()+2600;
+      paint();
     });
-    const level = slider('level', 150, value => send('loop.level',{k,value}));
-    const feedback = slider('return', 100, value => send('loop.fade',{k,value}), text('return-tip'));
-    const amount = A.lossPanels.motion.find(c => c.key === 'amount');
-    const dip = select(amount.values.map((v,i) => [v,amount.options[i]]), value => {
-      const merge = 'looplab.dip.' + performance.now();
-      adjust(k,'target',+value ? 1 : 0,merge);
-      adjust(k,'amount',+value,merge);
-    });
-    const dipRow = label(text('breathe'),dip,text('pulse-tip'));
-    const media = A.lossPanels.machines.find(c => c.key === 'medium');
-    const material = select([[-1,text('clean')], ...media.options.map((s,i) => [i,s])], v => {
-      machine(k,+v);
-      if (+v >= 0) say.textContent = text('tip-' + A.lossMachine(k).panel);
-      refresh();
-    });
-    const hold = button('frozen', () => adjust(k,'copy',route(k).copy === 2 ? 0 : 2));
-    const reset = button('reset', () => {
-      adjust(k,'copy',0);
-      send('loss.reset',{k});
-    });
-    const settings = h('div',{class:'ll-settings'});
-    const details = h('details', null, h('summary',null,text('settings')),settings);
+    const range = (key,i,max=100,tip) => slider(key,max,v => set(k,i,v,['looplab',t,slot,k,i].join('.')),tip);
+    const level = range('level',5,150), feedback = range('return',4,100,text('return-tip'));
+    const wear = range('wear',3), dip = range('breathe',9,100,text('pulse-tip'));
     const meter = h('div',{class:'ll-meter'}), state = h('b'), pass = h('span');
-    const canvas = h('canvas', {'aria-hidden':'true'});
-    const draw = drawing(k,canvas);
-    const display = h('div',{class:'ll-display'},canvas,meter,h('div',null,state,pass));
-    const box = h('section',{class:'ll-deck','data-deck':k,'aria-label':text('title')+' '+(k+1)},
-      h('header',null,h('strong',null,'0'+(k+1)),source),display,
+    const canvas = h('canvas', {'aria-hidden':'true'}), draw = drawing(k,canvas);
+    card.box = h('fieldset',{class:'ll-deck','data-deck':k,'aria-label':text('title')+' '+(k+1)},
+      h('header',null,h('strong',null,'0'+(k+1)),material),
+      h('div',{class:'ll-display'},canvas,meter,h('div',null,state,pass)),
       h('div',{class:'ll-row'},main,stopOne),label(text('length'),length),level.el,feedback.el,
-      h('hr'),label(text('machine'),material),dipRow,h('div',{class:'ll-row'},hold,reset),details,
+      h('hr'),wear.el,dip.el,label(text('period'),period),h('div',{class:'ll-row'},hold,reset),
       h('footer',null,reverse,undo,clear));
-    source.setAttribute('aria-label',text('track'));
-    function refresh() {
-      sources();
-      const l = loop(), r = route(k), active = !!r.on, has = !!l.frames;
-      const pos = Math.min(1, Math.max(0, A.loopProgress(k) || 0));
-      draw(pos,l,r);
-      meter.style.transform = 'scaleX('+pos+')';
-      const key = [source.value,l.state,l.pend,l.generation,l.passFull,l.rev,l.undo,l.level,l.fade,JSON.stringify(r),pending > performance.now(),has,A.playing()].join();
-      if (key === prev) return;
-      prev = key;
-      box.dataset.state = l.state;
-      state.textContent = text(states[l.state] || 'empty');
-      pass.textContent = l.passFull ? text('full') : text('pass',{n:l.generation || 0});
+    function refresh(x,row,max) {
+      if (owner !== track.value) { owner = track.value; pending = 0; }
+      p = x.p.slice(k*12,k*12+12);
+      const j = 51+k*4, code = row?.[j] || 0, peak = (row?.[j+3] || 0)/100;
+      const generation = row?.[j+2] || 0;
+      card.state = ['EMPTY','REC','PLAY','DUB','STOP','ARMED'][code%10];
+      const l = {state:card.state,generation,peak,inputPeak:peak,copyPeak:peak};
+      draw((row?.[j+1] || 0)/1000,l,{medium:p[2]});
+      meter.style.transform = 'scaleX('+Math.min(1,peak)+')';
+      const confirm = pending > performance.now();
+      const key = [code,generation,p,confirm,A.playing(),max,enabled()].join();
+      if (key === last) return;
+      last = key;
+      card.box.disabled = !enabled();
+      card.box.dataset.state = l.state;
       const paused = l.state === 'PLAY' && !A.playing();
-      if (paused) state.textContent = text('stopped');
+      state.textContent = text(paused ? 'stopped' : states[l.state]);
+      pass.textContent = text('pass',{n:generation});
       main.textContent = text(paused ? 'play' : action[l.state]);
-      stopOne.disabled = !C.when('loop.stop',{k});
-      source.disabled = lock(l);
-      length.disabled = l.state !== 'EMPTY';
-      if (length.disabled && l.steps) {
-        if (![...length.options].some(o => +o.value === l.steps)) length.append(...options([[l.steps,text('steps',{n:l.steps})]]));
-        length.value = String(l.steps);
-      }
-      reverse.disabled = !C.when('loop.reverse',{k});
-      reverse.setAttribute('aria-pressed',String(!!l.rev));
-      undo.disabled = !l.undo;
+      clear.textContent = text(confirm ? 'confirm' : 'clear');
       clear.disabled = l.state === 'EMPTY';
-      clear.textContent = text(pending > performance.now() ? 'confirm' : 'clear');
-      level.set(l.level ?? 100);
-      feedback.set(l.fade ?? 100);
-      const clean = !active || (!r.copy && (r.listen === 1 || r.medium == null));
-      material.value = clean ? '-1' : String(r.medium || 0);
-      material.disabled = !active && lock(l) || source.value === 'mic' && !has;
-      hold.disabled = clean || !!l.passFull;
-      hold.textContent = text(r.copy === 2 ? 'frozen' : 'age');
-      reset.disabled = !C.when('loss.reset',{k});
-      dip.disabled = clean;
-      dip.value = r.target === 1 ? String(r.amount ?? 40) : '0';
-      details.hidden = clean;
-      const panel = A.lossMachine(k).panel;
-      if (machineKey !== panel) {
-        machineKey = panel;
-        const controls = [A.lossPanels.machines.find(c => c.key === 'listen'), ...A.lossControls(k), ...A.lossPanels.motion];
-        settings.replaceChildren(...controls.map(c => {
-          const picker = select(c.values.map((v,i) => [v,c.options[i]]), v => adjust(k,c.key,+v));
-          picker.dataset.key = c.key;
-          picker.dataset.initial = c.initial;
-          return label(c.key === 'target' ? text('pulse') : c.label,picker,c.key === 'target' ? text('pulse-tip') : c.tip);
-        }));
-      }
-      for (const item of settings.querySelectorAll('select')) item.value = String(r[item.dataset.key] ?? item.dataset.initial);
+      stopOne.disabled = !['PLAY','DUB','REC'].includes(l.state);
+      undo.disabled = code < 10;
+      reset.disabled = !generation;
+      length.disabled = l.state !== 'EMPTY';
+      for (const o of length.options) o.disabled = +o.value > max;
+      length.value = String(p[1]);
+      material.value = String(p[2]);
+      level.set(p[5]); feedback.set(p[4]); wear.set(p[3]); dip.set(p[9]);
+      period.value = String(p[10]);
+      period.disabled = !p[9] || !p[2];
+      wear.input.disabled = dip.input.disabled = hold.disabled = !p[2];
+      hold.setAttribute('aria-pressed',String(!!p[7]));
+      reverse.setAttribute('aria-pressed',String(!!p[6]));
     }
-    const mic = () => source.value === 'mic';
-    return {box, refresh, prepare, mic, available:() => loop().state === 'EMPTY' && !mic()};
+    return card;
   });
-  const page = h('div',{class:'ll-lab'},h('div',{class:'ll-bar'},h('h2',null,text('title')),palette,together,stop,dry.el),say,
+  const page = h('div',{class:'ll-lab'},h('div',{class:'ll-bar'},h('h2',null,text('title')),
+    label(text('track'),track),add,power,palette,together,stop,wet.el),say,
     h('div',{class:'ll-decks'},...cards.map(c => c.box)));
   el.replaceChildren(page);
-  const paint = () => {
-    cards.forEach(c => c.refresh());
-    palette.disabled = decks.some(k => lock(A.loopOf(k)) || cards[k].mic() && !A.loopOf(k).frames);
-    dry.input.disabled = !M.song.loss?.some(r => r.on);
-    dry.set(M.song.lossDry ?? 100);
-  };
+  function paint() {
+    const list = M.song.tracks.flatMap((tr,i) => {
+      const name = (i+1)+' · '+g.nice(tr.name);
+      const found = (tr.inserts || []).flatMap((x,j) => x.type === 'LOOPLAB' ? [[i+'/'+j,name+' · FX '+(j+1)]] : []);
+      return found.length ? found : [[i+'/-1',name]];
+    });
+    const key = JSON.stringify(list);
+    if (key !== choices) { choices = key; track.replaceChildren(...options(list)); }
+    if (insert()?.type !== 'LOOPLAB') [t,slot] = (list.find(([id]) => id.startsWith(t+'/')) || list[0])[0].split('/').map(Number);
+    track.value = t+'/'+slot;
+    add.hidden = slot >= 0;
+    power.hidden = slot < 0 || enabled();
+    const x = insert() || defaults;
+    const row = enabled() && M.status?.mix?.insertNow?.find(r => r[0] === t && r[1] === slot && r.length === 67);
+    const max = Math.floor(384000*M.song.bpm/(15*(M.sampleRate() || 48000)));
+    cards.forEach(c => c.refresh(x,row,max));
+    palette.disabled = wet.input.disabled = !enabled();
+    together.disabled = !enabled() || !cards.some(c => c.state === 'EMPTY');
+    stop.disabled = !enabled() || cards.every(c => ['STOP','EMPTY'].includes(c.state));
+    wet.set(x.mix);
+  }
   paint();
-  const close = W.S88Frames.on(page, () => { paint(); return A.playing() || decks.some(k => lock(A.loopOf(k))); });
+  const close = W.S88Frames.on(page, () => { paint(); return A.playing(); });
   return { paint, close };
 };
 })(window);

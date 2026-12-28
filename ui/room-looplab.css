@@ -30,5 +30,9 @@
 @container (max-width: 570px) { .ll-decks { grid-template-columns:minmax(0,1fr) } .ll-bar label,.ll-bar h2 { width:100% } }
 .nroom.r-looplab { padding:0 }
 .ll-lab { width:100%; box-sizing:border-box; margin:0 auto }
-.ll-deck .ll-row .pl-b[data-k="looplab-take"],.ll-deck footer .pl-b[aria-pressed=true] { background:var(--ink); color:white }
+.ll-deck .ll-row .pl-b[data-k="looplab-take"],.ll-deck .pl-b[aria-pressed=true] { background:var(--ink); color:white }
 @container (min-width: 1000px) and (max-width: 1250px) { .ll-decks { gap:8px } .ll-deck { padding:9px; font-size:13px } .ll-deck .pl-b { font-size:12px } }
+fieldset.ll-deck { margin:0; min-width:0; border-width:4px 0 0 }
+.ll-bar select { max-width:min(48vw,260px); height:34px; font:inherit; border-radius:6px }
+.ll-bar [hidden] { display:none }
+.ll-deck:disabled { opacity:.6 }

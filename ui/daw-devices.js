@@ -62,7 +62,9 @@ function plus(at, slot) {
   return { fixed: true, px: 30, w: [1, 1, 1], el: h('div', { class: 'dvplus' }, h('button', { type: 'button', class: 'pl-b', 'data-k': k, 'aria-haspopup': 'menu', 'aria-label': msg('districts-add-effect'), title: msg('districts-add-effect'),
     onclick: e => g.effectMenu(e.currentTarget, at, slot == null ? undefined : (name, group) => {
       const merge = 'fx+' + performance.now(), list = () => A.insList(S(), at), to = A.insertFree(list());
-      if (g.addEffect(at, name, group, merge) && to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);
+      if (!g.addEffect(at,name,group,merge)) return;
+      if (to !== slot) act('insert.move', { ...at, slot: to, to: slot }, merge);
+      if (name === 'LOOPLAB') return g.openLooplab(at.t,slot);
       paint();
     }) }, icon('plus', 18))) };
 }
