@@ -168,7 +168,8 @@ function bind(el, faces, track, hand) {
   if (!on.length) return;
   const run = () => {
     on = on.filter(q => { if (!q.box.isConnected && q.pause) q.pause(); return q.box.isConnected; }); if (!on.length) return;
-    for (const q of on) if (q.box.offsetParent && !root.document.hidden) q.live(); else if (q.pause) q.pause();
+    // (an undo can take the track away a frame before its panel goes)
+    for (const q of on) if (q.box.offsetParent && !root.document.hidden && root.S88.song.tracks[q.track]) q.live(); else if (q.pause) q.pause();
     frame = root.requestAnimationFrame(run);
   };
   run();
@@ -184,7 +185,7 @@ function one(box, face, track, hand) {
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box);
-  return { box, face, live, pause };
+  return { box, face, live, pause, track };
 }
 /** every wheel under a finger let go: the page is being left */
 const letGo = () => { if (inHand) root.S88Hold.finish(); };
