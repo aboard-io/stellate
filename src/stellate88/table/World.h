@@ -235,7 +235,7 @@ public:
         uint32_t playing[4] = {}; // this machine's own fingers, on a single instrument
         int target = -1;
         Hold hold[LIMBS];
-        long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
+        long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
         bool any() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } limbs[MOST_THINGS];
     static constexpr int PRESSES = 2 * MOST_THINGS * 10; // ten fingers per player, up and down
@@ -244,7 +244,18 @@ public:
     // a finger of a machine's goes down on a thing's note, or comes up, so many samples into this step
     void press(int slot, int note_, float how, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && self >= 0 && self < things && nPresses < PRESSES) presses[nPresses++] = { self, slot, note_, std::clamp(how, 0.03f, 1.f), when }; }
     void lift(int slot, int note_, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && self >= 0 && self < things && nPresses < PRESSES) presses[nPresses++] = { self, slot, note_, 0, when }; }
-    void hold(int slot, Limb part, float to, float how = 0, float press_ = 1) { if (slot >= 0 && slot < things) { limbs[slot].hold[part] = { to, how, press_ }; limbs[slot].at[part] = now; } }
+    void hold(int slot, Limb part, float to, float how = 0, float press_ = 1) {
+        if (slot < 0 || slot >= things) return;
+        auto& l=limbs[slot];
+        auto& h=l.hold[part];
+        if (l.at[part]==now && part==PEDALS)
+            h={std::max(h.to,to),std::max(h.how,how),std::max(h.press,press_)};
+        else if (l.at[part]==now && part==SWEEP) h.to=float(int(h.to)|int(to));
+        else h={to,how,press_};
+        l.at[part]=now;
+    }
+    bool track(int slot) const { return band ? player[slot].on : whose==slot; }
+    bool pressing=false; // distinguishes a limb from a direct keystroke
     bool holds(int slot, Limb part) const { return slot >= 0 && now - limbs[slot].at[part] <= 1 && now >= limbs[slot].at[part]; }
     bool held(Limb part, Hold& to) const { if (!holds(self, part)) return false; to = limbs[self].hold[part]; return true; }
     // those that are due are told to their things, `into` samples into the step. How many samples there are to the next one
@@ -264,12 +275,19 @@ public:
                 for (const Limbs& other : limbs) if (other.target == q.slot) key_ |= other.playing[q.note >> 5] & bit;
                 continue;
             }
+            // Owners share a depressed piano key. Only its first owner
+            // can send the hammer away. Each still owes its own release.
+            const bool sharedKey=(key_ & bit) || (track(q.slot) &&
+                ((band?player[q.slot].keys:keys)[q.note>>5] & bit));
             player_.target = q.slot;
             player_.playing[q.note >> 5] |= bit;
             key_ |= bit;
             const int was = self;
             turn(q.slot);
-            if (thing[q.slot]) thing[q.slot]->key(*this, q.note, q.how);
+            pressing=true;
+            if (thing[q.slot] && (!sharedKey || !put[q.slot].kind || std::strcmp(put[q.slot].kind->id,"piano")))
+                thing[q.slot]->key(*this, q.note, q.how);
+            pressing=false;
             turn(was);
         }
         nPresses = left;

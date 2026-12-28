@@ -1,0 +1,15 @@
+{
+  "id":"table/robot","shelf":"machines",
+  "sentence":"A pianist on a brass rail.",
+  "chain":{"makes":"Felt fingers press the grand’s keys","shapes":"Two weighted arms travel between chords","stands":"A walnut bench"},
+  "near":{"at":[36,86,0],"wide":105,"high":90,"from":-55,"down":49,"phone":{"wide":84}},
+  "play":{"how":"Stand a track here. Pull either wrist sideways. Pull a finger off to change the fingering.","range":[21,108],"riff":[[0,48,2],[2,67,2],[4,84,4]]},
+  "question":"Can the left hand get there in time?",
+  "defines":[
+    {"what":"A sliding shoulder","listen":"Play octaves.","remove":{"set":"REACH","to":0},"then":"Both hands help.","measure":{"of":"span","goes":"down"}},
+    {"what":"Oiled hinges","listen":"Leap two octaves.","remove":{"set":"OIL","to":0},"then":"The elbow squeaks.","measure":{"of":"delay","goes":"up"}},
+    {"what":"A steady cam","listen":"Repeat a chord.","remove":{"set":"WINE","to":100},"then":"The chord rolls.","measure":{"of":"spread","goes":"up"}}
+  ],
+  "strange":[{"name":"Cold start","why":"Stiff arms."},{"name":"Last orders","why":"Too much confidence."}],
+  "relatives":[{"id":"table/automaton","why":"A voice for the duet."},{"id":"table/piano","why":"The strings."}]
+}
