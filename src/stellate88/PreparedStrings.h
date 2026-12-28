@@ -78,7 +78,8 @@ public:
     // a blow on what the strings stand on, in newton seconds: the board sounds, and every string that has no felt on it hears it.
     // iron: on the plate, which gives the board little
     int listen = 37; // courses out of 37 that can answer through the bridge
-    bool compact() const { return listen <= 6; }
+    bool crowded = false; // much lies or comes down on it: contacts keep to their lower modes
+    bool compact() const { return crowded; }
     void thump(float push, bool iron = false);
 
     static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it

@@ -48,6 +48,8 @@ class PreparedPiano : public Thing {
     float loaded = 1, radiation = 1;
     int coveredFor = 0;
     int surge = 0;
+    float owed = 0;   // a crash its strings have still to take, once the felts are off them
+    float jumped = 0; // how far a crash has thrown its dampers up
     int rings = 0;                                   // samples until it is still
 
     static constexpr float OVER = 89.2f, SHUT = 102.2f, FOOT_S = 0.05f;
@@ -256,7 +258,7 @@ public:
     }
     void clear(const uint32_t* keep) {
         blend = 0; lastSample[0] = lastSample[1] = 0;
-        coveredFor = 0; loaded = radiation = 1; surge = 0;
+        coveredFor = 0; loaded = radiation = 1; surge = 0; owed = jumped = 0;
         s.reset(keep); life.reset(); blow.reset();
         for (Due& q : due) q.at = -1;
         for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
@@ -317,6 +319,7 @@ public:
             World::settle(b.spin);
         }
         surge = std::max(0, surge - w.span);
+        jumped = std::max(0.f, jumped - w.dt / 0.6f);
         int bearings = 0;
         if (w.bodies->movingSlots()) for (int i = 0; i < w.things; ++i)
             bearings += w.bodies->foot(i).on == w.self;
@@ -332,8 +335,8 @@ public:
             grands += w.put[i].kind == w.me().kind;
             thrown += w.bodies->waiting(i) || w.bodies->flying(i);
         }
-        s.listen = w.bodies->heavy() ? 2 : coveredFor ? 6 :
-                   grands > 1 ? 9 : thrown >= 3 ? 14 : 37;
+        s.crowded = w.bodies->heavy() || coveredFor;
+        s.listen = s.crowded ? CROWD : grands > 1 ? 14 : thrown >= 3 ? 14 : 37;
         lids(w);
         b.wet *= 1 - w.dt / 20;
         World::settle(b.wet);
@@ -360,7 +363,7 @@ public:
         if (!w.silent) { // (the strings are for whoever listens)
             Hold shoe {0,0,0}; w.held(PEDALS,shoe);
             const float to[3] = { std::max({ shoe.to, w.dial(D::SOFT) * 0.01f, mine ? w.soft : 0.f, life.soft(b.life) }), std::max({shoe.how, w.dial(D::SOSTENUTO) * 0.01f, mine && w.sostenuto ? 1.f : 0.f }),
-                std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life), shoe.press }) };
+                std::max({ w.dial(D::PEDAL) * 0.01f, mine ? w.pedal : 0.f, life.pedal(b.life), shoe.press, tipped(w) }) };
             for (int i = 0; i < 3; ++i) foot[i] += stood ? std::clamp(to[i] - foot[i], -w.dt / FOOT_S, w.dt / FOOT_S) : to[i] - foot[i]; // (no foot is quicker)
             stood = true;
             s.slack(PianoLife::slack(b.life));
@@ -375,11 +378,21 @@ public:
             life.down(b.life, w.chosen==w.self ? w.down : none, down);
             if (arriving) life.resume(w, b.life, s);
             s.keys(down, foot[2], foot[1] > 0.5f);
+            if (owed > 0 && foot[2] > .9f) { s.thump(owed); owed = 0; }
         } else stood = false;
         if (lid(w) == 0) { // (shut, it is a table: what falls stays on it, and its strings are out of reach)
             for (int& f : fingers) if (f >= 0) { s.finger(int(&f - fingers), f, 0.5f, 0); f = -1; }
         }
     }
+    // Its dampers lie on the strings by their weight alone: on its side
+    // they hardly touch, and upside down they hang away from them.
+    // When the whole piano is stopped dead they jump, and fall back.
+    float tipped(const World& w) const {
+        if (!w.bodies->flying(w.self)) return 0;
+        const Vec up = along(inverse(w.bodies->stood(w, w.self).turn), { 0, 0, 1 });
+        return std::max(jumped, std::clamp((0.8f - up.z) / 0.6f, 0.f, 1.f));
+    }
+    static constexpr int CROWD = 14; // courses of 37 that answer while much comes down
     void resumeKey(int note,float how,float age) override {
         if (note>=LOW && note<LOW+KEYS && !life.trapped(b.life,note) && !b.life.roll.holds(note))
             s.resume(note,how,age);
@@ -509,9 +522,15 @@ public:
         // A broad load drives the bridge as well as the strings it covers.
         if (w.me().moving || (q.from >= 0 && w.bodies->flying(q.from)))
             blow.panel(push, q.n, when);
-        if (q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f && !s.compact()) {
-            s.thump(std::min(5.f, 0.55f * push));
-            if (at_.part == STRING && !surge) {
+        // Its own weight, when it is the piano that comes down: the
+        // whole frame stops, and every string in it goes on.
+        if (w.me().moving && q.body < 0) {
+            if (push > 0.7f) owed = std::min(12.f, owed + 0.1f * push);
+            jumped = std::max(jumped, std::min(1.f, push / 60));
+        } else if (q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f) {
+            // (a snare gives what it has; a second piano gives far more)
+            s.thump(std::min(5.f, 0.55f * push) + std::min(7.f, push / 70));
+            if (at_.part == STRING && !surge && !s.compact()) {
                 s.ruin.jolt(s, std::min(0.22f, push * 0.035f));
                 surge = int(0.7f * rate);
             }
