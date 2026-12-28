@@ -6696,7 +6696,8 @@
     "note.add": [
       "mono",
       "notes",
-      "words"
+      "words",
+      "heardAt"
     ],
     "note.arp": [
       "every",
@@ -6706,24 +6707,28 @@
       "seed",
       "to",
       "velocity",
-      "way"
+      "way",
+      "heardAt"
     ],
     "note.chord": [
       "length",
       "pitch",
       "step",
       "shape",
-      "velocity"
+      "velocity",
+      "heardAt"
     ],
     "note.edit": [
       "note",
       "length",
       "pitch",
       "offset",
-      "step"
+      "step",
+      "heardAt"
     ],
     "note.join": [
-      "note"
+      "note",
+      "heardAt"
     ],
     "note.lead": [
       "note",
@@ -6734,7 +6739,8 @@
     ],
     "note.split": [
       "note",
-      "at"
+      "at",
+      "heardAt"
     ],
     "note.word": [
       "note",
@@ -6748,15 +6754,18 @@
       "notes"
     ],
     "notes.set": [
-      "to"
+      "to",
+      "heardAt"
     ],
     "notes.shape": [
       "line",
-      "notes"
+      "notes",
+      "heardAt"
     ],
     "notes.svg": [],
     "notes.transpose": [
-      "by"
+      "by",
+      "heardAt"
     ],
     "notice.hear": [
       "what"
@@ -7290,7 +7299,8 @@
     ],
     "pattern.new": [],
     "pattern.put": [
-      "pattern"
+      "pattern",
+      "heardAt"
     ],
     "pattern.queue": [
       "track",
@@ -8615,10 +8625,12 @@
       "bars",
       "hand",
       "track",
+      "heardAt",
       "how",
       "by"
     ],
     "score.chord": [
+      "heardAt",
       "bars",
       "chords",
       "style"
@@ -8641,13 +8653,15 @@
       "bars",
       "hand",
       "track",
+      "heardAt",
       "each",
       "beat"
     ],
     "score.read": [
       "bars",
       "hand",
-      "track"
+      "track",
+      "heardAt"
     ],
     "score.shade": [
       "bars",
@@ -8660,11 +8674,13 @@
       "accent"
     ],
     "score.under": [
+      "heardAt",
       "bars",
       "chords",
       "style"
     ],
     "score.write": [
+      "heardAt",
       "bar",
       "right",
       "left",
@@ -8812,29 +8828,40 @@
       "octaves",
       "seed",
       "to",
-      "way"
+      "way",
+      "heardAt"
     ],
     "sel.chord": [
-      "shape"
+      "shape",
+      "heardAt"
     ],
-    "sel.copy": [],
+    "sel.copy": [
+      "heardAt"
+    ],
     "sel.copyTo": [
       "up",
       "later",
-      "exact"
+      "exact",
+      "heardAt"
     ],
-    "sel.cut": [],
+    "sel.cut": [
+      "heardAt"
+    ],
     "sel.duplicate": [],
     "sel.field": [
       "field",
       "value"
     ],
-    "sel.flip": [],
+    "sel.flip": [
+      "heardAt"
+    ],
     "sel.humanize": [
       "amount",
       "seed"
     ],
-    "sel.join": [],
+    "sel.join": [
+      "heardAt"
+    ],
     "sel.legato": [],
     "sel.length": [
       "longer"
@@ -8846,44 +8873,57 @@
       "up",
       "later",
       "exact",
-      "wrap"
+      "wrap",
+      "heardAt"
     ],
     "sel.none": [],
     "sel.nudge": [
       "up",
       "later",
       "exact",
-      "wrap"
+      "wrap",
+      "heardAt"
     ],
     "sel.paste": [
-      "at"
+      "at",
+      "heardAt"
     ],
     "sel.quantize": [
       "grid",
-      "amount"
+      "amount",
+      "heardAt"
     ],
     "sel.remove": [],
     "sel.repeat": [
       "every",
       "to",
-      "shape"
+      "shape",
+      "heardAt"
     ],
-    "sel.reverse": [],
+    "sel.reverse": [
+      "heardAt"
+    ],
     "sel.set": [
       "add",
       "notes"
     ],
-    "sel.slide": [],
-    "sel.split": [],
+    "sel.slide": [
+      "heardAt"
+    ],
+    "sel.split": [
+      "heardAt"
+    ],
     "sel.stretch": [
       "longer"
     ],
     "sel.strum": [
-      "by"
+      "by",
+      "heardAt"
     ],
     "sel.time": [
       "by",
-      "from"
+      "from",
+      "heardAt"
     ],
     "sel.toggle": [
       "note"
@@ -9571,7 +9611,8 @@
     ],
     "synthbook.whole": [],
     "take.use": [
-      "take"
+      "take",
+      "heardAt"
     ],
     "tape.cut": [
       "strip",
