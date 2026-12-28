@@ -685,7 +685,7 @@ function kept(rows, id, from, make) {
   const had = rows.get(id);
   if (had && had.from.length === from.length && had.from.every((x, i) => x === from[i])) return had.it;
   // (a button that is held down stays the one that it is until it is let go of: made again under the finger, it would press nothing)
-  if (had && W.S88Pressed && had.it.contains(W.S88Pressed)) return had.it;
+  if (had && W.S88Pressed && [had.it].flat().some(e => e?.contains?.(W.S88Pressed))) return had.it;
   const it = make(had?.it);
   rows.set(id, { from, it });
   return it;
