@@ -978,7 +978,7 @@ struct Unit::State {
             const Kind& k = *s.put[i].kind;
             for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); }
             w.turn(i);
-            if (room.on || w.band) {
+            if (room.on || microphones) {
                 if (dozes >> i & 1) for (int e = 0; e < k.in && dozes >> i & 1; ++e) for (int x = 0; x < n; ++x) if (in[i].l[e][x] != 0 || in[i].r[e][x] != 0) { dozes &= ~tabletop::some(i); break; }
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
@@ -1015,7 +1015,7 @@ struct Unit::State {
             else a.valid = 0; // (nobody listens: it costs nothing)
         }
         w.hearing = w.hears;
-        if (room.on || w.band) {
+        if (room.on || microphones) {
             for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
             band.near(w, room, s.level, block, n);
             if (room.on) band.walls(w, room, mixL, mixR, n);
@@ -1066,7 +1066,7 @@ struct Unit::State {
                 const float cm = length(from - receiver);
                 far[m] = a.delay(cm, sr);
                 gain[m] = Air::level(cm)*w.pass(from, receiver)*(paths == 2 ? 1.f : .5f);
-                if (room.on || w.band) {
+                if (room.on || microphones) {
                     a.direct[m].aim(w.put[i], w.ray(i, receiver - from), cm, sr);
                     if (!a.mic) a.direct[m].reset();
                 }
@@ -1088,7 +1088,7 @@ struct Unit::State {
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
                 g += (gain[m] - g) * 0.002f;
                 const float sample = a.sample(at + 1, d + 1);
-                (m%2 ? mixR : mixL)[x] += g * (room.on || w.band ? a.direct[m].filter(sample) : sample);
+                (m%2 ? mixR : mixL)[x] += g * (room.on || microphones ? a.direct[m].filter(sample) : sample);
             }
         }
     }
@@ -1155,7 +1155,7 @@ struct Unit::State {
                 w.block = i;
                 if (!asleep() || clk.running) step(s, hands, true);
                 dozes = 0;
-                if (room.on || w.band) {
+                if (room.on || microphones) {
                     band.look(w, room, mic);
                     for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= tabletop::some(k);
                 }
@@ -1195,6 +1195,7 @@ struct Unit::State {
         says(n, other);
     }
     // who plays what in this block: the tracks that stand at a thing, and the Table's own at the chosen one, if nobody does there
+    bool microphones=false;
     void sit(const Spec& s, const FxCtx& c) {
         for (auto& l : w.lyrics) l = {};
         if (s.chosen >= 0) w.lyrics[s.chosen] = c.lyrics;
@@ -1207,8 +1208,10 @@ struct Unit::State {
             w.lyrics[q.slot] = q.lyrics;
             taken |= tabletop::some(q.slot); list[many++] = q;
         }
-        // Reacting hands need the same sample-timed lifts as a stand.
-        const bool timed = s.chosen >= 0 && c.struck && w.thing[s.chosen] && (s.nerves || w.thing[s.chosen]->timedLifts());
+        // Borrow the stand's timed lifts without changing the microphone path.
+        const bool own=s.chosen>=0 && c.struck && w.thing[s.chosen];
+        microphones=many || (own && w.thing[s.chosen]->timedLifts());
+        const bool timed=microphones || (own && s.nerves);
         if (!many && !timed) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
         if (!w.band) idle = 0;
         if (s.chosen >= 0 && !(taken >> s.chosen & 1) && c.struck && many < MOST_THINGS) {

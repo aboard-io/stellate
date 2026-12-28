@@ -17,6 +17,42 @@ test('one Room command, absent from old rooms', async () => {
 });
 
 const ball = (x, y, z) => [[8, 1, x, y, z, 0, 0, -240]];
+test('the players start at 55, the clockwork alone', () => {
+  const players = new Set([
+    'automaton', 'robot', 'singer', 'baritone', 'choristers', 'giant', 'kettle',
+    'bow', 'picks', 'fingers', 'foot', 'slide', 'sticks', 'mallets', 'snare',
+    'marimba', 'cello', 'harp', 'guitar', 'kick', 'trombone', 'clarinet',
+    'saxophone', 'clavinet', 'vibraphone'
+  ]);
+  for (const p of T.START) {
+    const passive = ['bass-wheel', 'water-and-glass'].includes(p.id);
+    const plays = !passive && p.things.some(t => players.has(t.kind));
+    assert.equal(p.nerves || 0, plays ? 55 : 0, p.id);
+  }
+});
+
+test('the sticks rebound, miss a beat, come back hard and flam once', async () => {
+  const s = table([['snare', 0, 0, { WEAR: 0 }]], [],
+    { from: 'KEYS', chosen: 0, nerves: 96, flings: [[8, 1, -29.7, 1, 142, 170, 0, -240]] });
+  const notes = Array.from({ length: 13 }, (_, i) => [2 * i, 38, .6, 60]);
+  const e = await start(s, { notes });
+  const hits = () => told(e, 0)[0] + told(e, 0)[10];
+  e.render(1.33);
+  assert(Math.abs(told(e, 0)[12]) > .2);
+  const rim = hits();
+  e.render(.65);
+  assert.equal(hits(), rim);
+  e.render(.06);
+  assert.equal(hits(), rim + 1);
+  assert(told(e, 0)[2] > .95);
+  e.render(.23);
+  assert.equal(hits(), rim + 2);
+  e.render(.05);
+  assert.equal(hits(), rim + 3);
+  e.render(.38);
+  assert.equal(hits(), rim + 4);
+});
+
 test('a blow pulls nearby arms round, in proportion to distance, then they settle', async () => {
   const s = table([['snare'], ['bow', 0, 65], ['bow', 0, 115], ['bow', 0, 240]], [],
     { from: 'KEYS', chosen: 0, nerves: 96, flings: ball(6, 1, 142), bars: 8 });

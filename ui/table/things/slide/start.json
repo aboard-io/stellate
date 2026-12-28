@@ -1,5 +1,6 @@
 {
   "id": "slide-trombone",
+  "nerves": 55,
   "name": "An arm for the trombone",
   "folder": "clockwork",
   "from": "KEYS",

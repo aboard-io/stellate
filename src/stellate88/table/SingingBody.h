@@ -161,7 +161,7 @@ public:
 
         const auto& reflex=w.reflex();
         if (reflex.strength) {
-            if (whoChanged(w)) b.scoop=w.driftTo(w.player[w.self].note);
+            if (whoChanged(w)) b.scoop=reflex.first ? 0 : w.driftTo(w.player[w.self].note);
             b.scoop*=1-9*dt;
         } else b.scoop=0;
 
@@ -215,8 +215,9 @@ public:
         // Critically damped muscle springs (agree with sound to < 15 ms, smooth like muscles)
         const float stiff = 1.f + 0.15f * reflex.shock;
         if (reflex.strength) {
-            goal.jaw=std::max(goal.jaw,.88f*reflex.shock)*(1-reflex.swallow());
-            goal.breath=std::max(goal.breath,reflex.hiccup);
+            const Catch c=catchAir(reflex);
+            goal.jaw=std::max(.5f*c.air,std::max(goal.jaw,.88f*reflex.shock)*c.voice);
+            goal.breath=std::max(goal.breath,std::max(c.air,reflex.hiccup));
         }
         b.jaw.move(unit(goal.jaw), dt, 125.f * stiff);
         b.lips.move(unit(goal.lips), dt, 165.f * stiff);
@@ -277,19 +278,19 @@ public:
         const float tiltGain = p.mouthTilt != 0.f ? s88m::pow(10.f, p.mouthTilt * 0.05f) - 1.f : 0.f;
 
         const auto& j=w.reflex();
-        const bool missing = b.missTimer > 0.f && b.crackTimer <= 0.01f &&
-            (!j.strength || j.age>.11f);
+        const Catch c=catchAir(j);
+        const bool missing=!j.shaken() && b.missTimer>0 && b.crackTimer<=.01f;
         const float missTarget = missing ? 0.04f : 1.0f;
         const float missRate = missing ? float(1.0 / (0.014 * sr)) : float(1.0 / (0.035 * sr));
-        const bool cracking = b.crackTimer > 0.f;
-        const bool gasping = b.gaspTimer > 0.f && b.gaspLen > 0.f;
-        const float gaspEnv = gasping ? s88m::sin(3.14159265f * unit(1.f - b.gaspTimer / b.gaspLen)) * b.shock : 0.f;
+        const bool cracking = b.crackTimer > 0.f && !j.shaken();
+        const bool gasping = j.shaken() ? c.air>0 : b.gaspTimer>0 && b.gaspLen>0;
+        const float gaspEnv = j.shaken() ? c.air : gasping ? s88m::sin(3.14159265f * unit(1.f - b.gaspTimer / b.gaspLen)) * b.shock : 0.f;
         const int nm = std::min(p.nModes, SingingProfile::MAX_MODES);
         float maxOut = 0.f;
         // Across a steady vowel only the three chest modes and meters move.
-        const float pitch=j.strength ? j.yelp()+b.scoop : 0;
+        const float pitch=j.strength ? c.pitch+b.scoop : 0;
         const float ratio=pitch ? s88m::exp2(pitch/12)-1 : 0;
-        const float catchBreath=j.strength ? (1-j.swallow())*(1-.9f*j.hiccup) : 1;
+        const float catchBreath=j.strength ? c.voice*(1-.82f*j.hiccup) : 1;
         const bool steady = !j.strength && nm==3 && !b.broken && !hitLeft && !gasping && !cracking &&
             open==1 && l && !who.mute && level==wantLevel && !missing && missGain==1 && !tiltGain;
 
@@ -470,6 +471,23 @@ protected:
     static float unit(float v) { return std::isfinite(v) ? std::clamp(v, 0.f, 1.f) : 0.f; }
 
 private:
+    struct Catch { float voice=1, air=0, pitch=0; };
+    static Catch catchAir(const Nerves& r) {
+        if (!r.strength) return {};
+        if (!r.shaken()) return {1-r.swallow(),0,r.yelp()};
+        // The fold stretches, lets go, then opens for the intake.
+        const float t=r.age/r.surprise;
+        const auto ease=[](float x) {
+            x=Nerves::unit(x);
+            return x*x*(3-2*x);
+        };
+        const float lift=ease(t/.085f)*(1-ease((t-.096f)/.115f));
+        const float miss=ease((t-.135f)/.085f)*(1-ease((t-.32f)/.13f));
+        const float gasp=ease((t-.13f)/.16f)*(1-ease((t-.29f)/.19f));
+        return { (1-.98f*miss)*(1+.23f*r.haste),
+                 r.strength*(.23f*lift+gasp)+.45f*r.hiccup,
+                 7*r.strength*lift-2*r.hiccup };
+    }
     bool whoChanged(const World& w) {
         const int last=b.last;
         b.last=w.player[w.self].note;

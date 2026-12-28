@@ -174,16 +174,24 @@ public:
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9); done(w);
-        pluck(w, note, std::clamp(how*w.reflex().push(), 0.05f, 1.f));
+        const auto& r=w.reflex();
+        if (!r.waits(.96f)) pluck(w,note,std::clamp(how*r.returnStroke(),.05f,1.f));
     }
     void step(World& w) override {
         if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.06f * more, 0.7f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
-        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running) {
+        const auto& r=w.reflex();
+        if (r.tick && r.shaken() && w.running) {
             const int i=r.side>0 ? r.strokes : STRINGS-1-r.strokes;
             // Brush the strings as they are stopped, without moving a finger.
             hand(w,PLUCK,OPEN[i],.32f,.95f*r.shock);
         }
+        // The heel of the picking hand falls across the bridge.
+        if (r.shaken() && w.running && r.age>=.18f && r.age-w.dt<.18f) {
+            for (auto& v:voice) v.held=false;
+            hit(w,340,375*r.strength,.7f,.32f,0);
+        }
+        if (r.after(w.dt) && w.running) hand(w,PLUCK,OPEN[3],.27f,.32f*r.strength);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 50, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         const bool look = ++since >= 4;
@@ -258,7 +266,9 @@ public:
             for (Voice& v : voice) if (v.on) { const float y = v.gain * kind::GUITAR_NYLON.tick({ v.buf, v.st }, 0); v.heard = std::max(v.heard * off, std::fabs(y)); sum += y; }
             tone += (std::fabs(sum) - tone) * 0.0008f;
             sum *= (1 - 0.72f * b.box.open) * (b.fell ? 0.3f : 1.f); // (what is left of its front moves less air, and with the bridge off it hardly any)
-            const float z = (sum + 0.09f * wood.tick(std::min(STEP - 1, w.into + i)) + cracks[0][i]) * gain, a = std::fabs(z);
+            const auto& r=w.reflex();
+            const float contact=r.shaken() && r.age>=.18f && r.age<.35f ? .31f : .09f;
+            const float z = (sum + contact * wood.tick(std::min(STEP - 1, w.into + i)) + cracks[0][i]) * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
         auto air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);

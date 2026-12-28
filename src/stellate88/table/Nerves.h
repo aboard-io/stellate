@@ -26,6 +26,7 @@ struct Nerves {
         // Do not take a run of diminishing bounces for a fresh fright.
         if (force<.025f || (age<.18f && force<strength*1.25f) ||
             force<.78f*unsteady) return false;
+        if (age<bar*.4f && force<.9f*strength) return false;
         strength=force;
         side=direction;
         bar=seconds;
@@ -54,6 +55,16 @@ struct Nerves {
         tick=age>=next && strokes<4;
         if (tick) { ++strokes; next+=.029f*surprise; }
         return true;
+    }
+    // A missed beat, an overconfident return, then one small afterthought.
+    bool shaken() const { return strength>.32f; }
+    bool waits(float beats=1) const { return shaken() && age<bar*.25f*beats; }
+    float returnStroke() const {
+        return shaken() ? 1+strength*.6f*unit(2-age*4/bar) : 1;
+    }
+    bool after(float dt) const {
+        const float at=bar*(.58f+.08f*surprise);
+        return shaken() && age>=at && age-dt<at;
     }
     float yelp() const {
         return 7*strength*unit((.143f*surprise-age)*24)-3*hiccup;

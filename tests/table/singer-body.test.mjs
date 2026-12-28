@@ -449,8 +449,13 @@ test('Nerves lifts the vowel, swallows it and hiccups a bar later', async () => 
   same(a, (await startSong(song)).render(4, [16, 128, 256, 17, 83, 13]));
   const hz = t => pitch(a.L, t * SR, 1650, 190, 550);
   const level = t => db(rms(a, Math.round(t * SR), Math.round(t * SR) + 1400));
-  assert(hz(1.25) > 1.35 * hz(.9));
-  assert(level(1.38) < level(.9) - 20);
+  assert(Math.abs(hz(1.21) - hz(.9)) < 10);
+  assert(hz(1.29) > 1.4 * hz(.9));
+  assert(hz(1.38) < hz(1.29) - 50);
+  // The breath fills the gap between syllables.
+  for (const t of [1.41, 1.45, 1.49, 1.53, 1.57]) {
+    assert(level(t) < level(.9) - 8 && level(t) > level(.9) - 24);
+  }
   assert(level(3.2) < level(3.4) - 6);
   assert(Math.abs(hz(3.4) - hz(.9)) < 5);
 });

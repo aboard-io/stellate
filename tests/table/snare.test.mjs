@@ -42,11 +42,19 @@ test('one that is soft is the left hand, two together are two hands, and C sharp
 const looks = async (list, set = {}) => { const { drawn } = await import('./drawn.mjs'); void drawn; const { Stand, T } = await import('./drawn.mjs'), L = Stand.LOOKS.snare, K = Stand.K, made = L.shapes(K), k = T.kind('snare'), keep = {}; let out;
   const at = id => set[id] ?? T.dial(k, id).rest, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
   const P = { M: K.at(), light() {}, in(o, f) { const was = P.M; P.M = move(was, o); f(); P.M = was; }, part(name, m, c, o = {}) { const M = move(P.M, o), v = made[name].v, points = []; for (let i = 0; i < v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * v[i] + M[4 + e] * v[i + 1] + M[8 + e] * v[i + 2] + M[12 + e])); out.push({ name, points }); } };
-  for (const told of list) { out = []; L.draw(P, { made: () => 'beech', v: at, at, told, still: false, keep, dt: 1 / 60, secs: 1, lies: [], dice: () => 0.5 }); } return n => out.filter(p => p.name === n).map(p => p.points); };
+  for (const told of list) { out = []; L.draw(P, { made: () => 'beech', v: at, at, told, eased: i => told[i] || 0, still: false, keep, dt: 1 / 60, secs: 1, lies: [], dice: () => 0.5 }); } return n => out.filter(p => p.name === n).map(p => p.points); };
 const says = (left, right, how, side, place) => [left, 1, how, side, 0, 0, 0, 0, 0, 0, right, place], low = l => l.reduce((a, b) => (b[1] < a[1] ? b : a));
 test('a stick is down on the skin when it strikes, at the place that was struck, and comes up from it', async () => {
   for (const place of [0, 0.25, 0.6, 1]) { const hit = await looks([says(0, 0, 0.5, 0, 0.2), says(0, 1, 0.9, 0, place)]), [left, right] = hit('stick').map(low); assert(Math.abs(right[1] - 72) < 0.06, `at ${place} its tip is at ${right[1]}`); assert(Math.hypot(right[0], right[2]) < 17.6); assert(left[1] > 74, 'the other one waits over it'); }
   const later = await looks([says(0, 0, 0.5, 0, 0.2), ...Array(14).fill(says(0, 1, 0.9, 0, 0.25))]); assert(low(later('stick')[1])[1] > 76);
+});
+test('one stick flies up while the other stays at the rim', async () => {
+  const rim = says(1, 0, .95, 1, .7);
+  const sticks = async bounce => (await looks([says(0, 0, .5, 0, .2),
+    [...rim, bounce]]))('stick').map(points => Math.max(...points.map(p => p[1])));
+  const rest = await sticks(0), up = await sticks(.85);
+  assert.deepEqual(up[0], rest[0]);
+  assert(up[1] > rest[1] + 4, JSON.stringify({ rest, up }));
 });
 test('the side stick lies across: its tip on the skin, its shaft on the hoop', async () => {
   const l = (await looks([says(0, 0, 0.5, 0, 0.2), says(1, 0, 0.9, 1, 1)]))('stick')[0], inside = l.filter(p => Math.hypot(p[0], p[2]) < 12), on = l.filter(p => Math.abs(Math.hypot(p[0], p[2]) - 18.2) < 3), end = low(inside); assert(Math.abs(end[1] - 72) < 0.15, 'its tip ' + end[1]);

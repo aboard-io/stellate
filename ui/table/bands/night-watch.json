@@ -1,5 +1,6 @@
 {
   "id": "night-watch",
+  "nerves": 55,
   "name": "Night watch",
   "folder": "quiet",
   "chosen": 0,

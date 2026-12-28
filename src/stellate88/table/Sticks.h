@@ -118,7 +118,7 @@ public:
             comes(w,{0x40000000L+b.live++,0,.8f*j.shock,j.strokes-1,j.strokes==1,false},0);
         notes(w, r, [&](const Event& e, int) { if (e.key < 36) b.lever = e.at + double(e.len); });
         const double pace = (r.to - r.from) / double(w.dt);
-        if (w.running && pace > 1e-3) {
+        if (w.running && pace > 1e-3 && !w.reflex().waits()) {
             Stroke next[2];
             strokes(w, r, pace, [&](const Stroke& q) { Stroke& o = next[q.hand]; if (uint32_t(q.n) != b.arm[q.hand].stick.stroke && (o.n < 0 || q.at < o.at)) o = q; });
             for (const Stroke& q : next) if (q.n >= 0) comes(w, q, std::max(0., (q.at - r.from) / pace));

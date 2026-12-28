@@ -51,6 +51,7 @@ class Marimba : public Thing {
         }
     } slabs[BARS];
     int clatter = 0;
+    Clash shafts;
     Rung frame, brass[2];
     int8_t rung[2] = { -1, -1 };             // whose tube each of the two is
     Tubes air;
@@ -234,11 +235,11 @@ class Marimba : public Thing {
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate); wood.prepare(BARS, rate); for (int k = 0; k < BARS; ++k) wood.op[0][k] = 1; wood.count(BARS); for (Rung& q : brass) q.provision(rate, SHEET, 5); }
+    void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); shafts.make(rate); frame.provision(rate, SHAPE, 8); air.provision(rate); wood.prepare(BARS, rate); for (int k = 0; k < BARS; ++k) wood.op[0][k] = 1; wood.count(BARS); for (Rung& q : brass) q.provision(rate, SHEET, 5); }
     void reset() override {
         clatter = 0;
         for (auto& q : slabs) q = {};
-        std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
+        std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); shafts.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
     void begin(World&) override { b = {}; }
     void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); std::fill_n(b.dent, BARS, uint8_t(0)); } // (somebody has put the bars back)
     void key(World& w, int note, float how) override {
@@ -248,8 +249,10 @@ public:
         const auto& r=w.reflex();
         note = home(note);
         if (r.strength) {
-            how*=r.push();
-            if (std::fabs(r.aim)>.46f) note=home(note+(r.aim>0?1:-1));
+            if (r.waits(.82f)) return;
+            how*=r.returnStroke();
+            if (std::fabs(r.aim)>.46f && r.age>.5f*r.bar)
+                note=home(note+(r.aim>0?1:-1));
         }
         how = std::clamp(how, 0.05f, 1.f);
         const int bar = note - LOW, i = hand(bar);
@@ -259,14 +262,16 @@ public:
     void step(World& w) override {
         if (const auto& r=w.reflex(); r.tick && r.strength>.4f && r.strokes<=2 && w.running) {
             const int last=int(std::min_element(b.ago,b.ago+HANDS)-b.ago);
-            const int bar=std::clamp(b.at[last]+(r.side>0?1:-1),0,BARS-1);
-            const int i=hand(bar);
-            if (i>=0) {
-                if (!w.silent && b.ago[last]<AGAIN && i!=last)
-                    frame.hit(.24f*r.shock,float(bar)/BARS,.08f,0,b.blows+w.seed);
-                plays(w,i,bar,.65f*r.shock);
+            if (r.strokes==1) {
+                if (!w.silent) shafts.hit(1.55f*r.strength,.17f,.04f,0,b.blows+w.seed);
+            } else {
+                const int bar=std::clamp(b.at[last]+(r.side>0?1:-1),0,BARS-1);
+                const int i=hand(bar);
+                if (i>=0) plays(w,i,bar,.98f);
             }
         }
+        if (w.running && !w.silent && w.reflex().after(w.dt))
+            shafts.hit(.33f*w.reflex().strength,.4f,.08f,0,b.blows+w.seed);
         for (float& t : b.ago) t = std::min(9.f, t + w.dt);
         while (b.waiting > 0) {
             const int bar = b.waits[0].bar, i = hand(bar);
@@ -278,7 +283,7 @@ public:
         for (int bar = 0; bar < BARS; ++bar) if (b.fall[bar] > 0 && b.fall[bar] < DOWN) falling(w, bar);
         if (w.silent) return;
         if (++turn >= 8) { turn = 0; done(w); for (int k = 0; k < BARS; ++k) bars.open(k, mouth(w, k)); } // (the slide is one for all the tubes)
-        bars.block(); frame.step(); air.step(); for (Rung& q : brass) q.step();
+        bars.block(); shafts.step(); frame.step(); air.step(); for (Rung& q : brass) q.step();
     }
     // part 0 a bar, 1 the frame
     void hand(World& w, Touch what, int part, float at, float how) override {
@@ -363,11 +368,11 @@ public:
             const float x = hears * std::clamp(0.5f * (in.l[0][i] + in.r[0][i]) + near[size_t(i)], -2.f, 2.f);
             float hum[1] = { 0 };
             if (hums || std::fabs(x) > 1e-6f) { hums = true; wood.free(nullptr, 0); const unit::Real e = x; wood.step(&e, 1, hum, 1, false); }
-            const float f = 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
+            const float f = (w.reflex().strength ? .85f*shafts.tick(at) : 0) + 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
             const auto held = [](float z) { const float a = std::fabs(z); return a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z); };
             out.l[0][i] = held((l + f) * gain); out.r[0][i] = held((r + f) * gain);
         }
-        if (w.ends(n)) { frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle(); }
+        if (w.ends(n)) { shafts.settle(); frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle(); }
     }
     bool quiet() const override { return !clatter && bars.still() && frame.quiet() && air.quiet() && !hums && brass[0].quiet() && brass[1].quiet(); }
     int tell(float* to) const override { for (int i = 0; i < HANDS; ++i) { to[i] = b.at[i]; to[HANDS + i] = b.hits[i]; } to[8] = b.how; to[9] = 0; for (float t : b.fall) to[9] += t > 0; return 10; }

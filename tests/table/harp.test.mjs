@@ -18,6 +18,27 @@ const corner = (b, from, to) => { let d = 0; for (const x of [b.L, b.R]) for (le
 const level = (b, from, to) => db(rms(b, Math.round(from * SR), Math.round(to * SR)));
 const PLAIN = { WEIGHT: 0, RING: 0 };
 
+test('after the rake a moving pin comes within 60 cents before the hand plucks', async () => {
+  const s = table([['harp', 0, 0, { WEAR: 0 }]], [], {
+    from: 'KEYS', chosen: 0, nerves: 96, knocks: 19,
+    flings: [[32, 1, -34.7, 1, 77, 170, 0, -240]],
+    mics: [[-32, 73, 121], [42, 85, 124]],
+    room: { w: 580, d: 510, h: 340, walls: 'WOOD', mix: 100 }
+  });
+  const notes = [[0,53,3], [3,55,1], [4,57,4], [8,60,3], [11,57,1],
+    [12,55,3], [16,51,4], [20,53,3], [23,55,1], [24,57,7],
+    [32,60,4], [36,57,4], [40,62,3]]
+    .map(([t, n, l]) => [t, n, l - .16, l === 1 ? 67 : t % 8 ? 88 : 100]);
+  const a = (await start(s, { notes })).render(5.4);
+  const back = much(a, hz(62), 5.07, .1);
+  assert(back > .005);
+  // No audible slide from the old stop two semitones above.
+  assert(much(a, hz(63.5), 5.01, .06) < back * .25);
+  for (const t of [5.05, 5.07, 5.09, 5.13]) {
+    assert(Math.abs(off(a, 62, t, .06, 200)) < 60);
+  }
+});
+
 test('a key is in tune, whichever way it is played', async () => {
   for (const KEYS of [50, 100]) for (const n of [38, 49, 64, 77]) { const e = await start(harp({ ...PLAIN, KEYS, SLIDE: 0 }), { note: n }), c = off(e.render(1), n, 0.3); assert(Math.abs(c) <= 6, `${n} is ${c} cents off`); }
   const e = await start(harp(), { note: 60 }), c = off(e.render(1), 60, 0.3); assert(Math.abs(c) <= 8, `with its ring on, ${c} cents`);
