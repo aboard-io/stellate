@@ -4,13 +4,13 @@ Build plan · 27 December 2026 · [For the owner](EFFECT-LABS-SHORT.md) · [Face
 
 Start with a bass that disappears on a small speaker. In Fuzzlab choose **Keep the bottom**. Put a valve on the upper band, move the dividing line and dig into the strings. Can you follow the notes at low volume? Does the kick still have room? Check in mono and compare at equal loudness with the drums playing. That is the first listening test.
 
-## The six shipping labs
+## The seven shipping labs
 
-Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md), [Delaylab](../ui/docs/delaylab.md) and [Verblab](../ui/docs/verblab.md) use the [same SPL frame](../ui/spl/libraries/labs/frame.spl). The rest of this document describes the target for all nine. All six share the editor, clocks, matrix, audition, preset bank and song storage. Their parts have permanent letters. Moving a section changes its order, moving a tap changes its time, and the wires stay with the letter.
+Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md), [Delaylab](../ui/docs/delaylab.md), [Verblab](../ui/docs/verblab.md) and [Modlab](../ui/docs/modlab.md) use the [same SPL frame](../ui/spl/libraries/labs/frame.spl). The rest of this document describes the target for all nine. All seven share the editor, clocks, matrix, audition, preset bank and song storage. Their parts have permanent letters. Moving a section changes its order, moving a tap changes its time, and the wires stay with the letter.
 
 ### Which sound moves where
 
-| Existing sound | Place in the six labs | What stays available |
+| Existing sound | Place in the seven labs | What stays available |
 |---|---|---|
 | Surgical EQ | Freqlab uses the original bell, shelves, cuts at 12, 24 and 48 dB/octave, notch, tilt, channel selection and dynamics. A local detector hears the input to its section. | Existing song reader and native face. Converted songs retain the external key. |
 | Line Enhancer, Smoother | Predict and Smooth use the SPL programs. Each can appear once. | Editable source and teaching examples. |
@@ -19,6 +19,7 @@ Fuzzlab, Filterlab, Limitlab, [Freqlab](../ui/docs/freqlab.md), [Delaylab](../ui
 | Ping-Pong II, Mail Echo, Cloud, FIR Echo, long BBD | Ball, Mail, Cloud, Chip and Buckets use those processors. | Custom FIR coefficients stay with the old reader. Short BBD chorus and flange still have their own uses. |
 | SPL Echo, machine echo, tape patch, ping-pong and float delay | Start with Shared quarter, One answer, Tape sway, Across the room or Open fifth. | The lessons and editable circuits keep their own timing and feedback. |
 | Room, Plate, Hall, Gated, Shimmer, Reverse, Spring, Shoebox, Hall 16, Tank | Verblab offers each space. Original retains the four old settings. | Existing readers, scripts and compact sends. |
+| Ensemble, Space chorus, Doubler, Flanger, Phaser, Tremolo, Autopan, Rotary, Ring Mod, Freq Shift and Wider | Modlab keeps their processors under Path. Parts has eight ordered places with separate bands, channels and blends. | Saved readers, compact sends, editable circuits and voice filters. Short BBD modes retain their own noise. |
 | Convolver, FDN 4, Diffuser, Spectral Blur and Freeze | Impulse takes a factory response or a song recording. Four lines, Diffuser, Blur and Freeze cover the other jobs. | The convolver and editable circuits remain. The lab holds overlapping stereo samples. |
 
 The [listening table](EFFECT-LABS-MOVES.md) compares starting sounds. Factory song conversion uses the settings of each insert. Of 540 genre seeds, 385 use a folded delay. Expansion happens after the arranger chooses the mix. No seed gained a DSP bypass. Stereo subtraction over the opening four seconds of each of 28 converted songs at 48 kHz gave a worst RMS difference of −136.1 dBFS. Some openings are silent. The [Stage 7 report](../build/LABS-STAGE7.md) gives separate tests with sounding inputs.

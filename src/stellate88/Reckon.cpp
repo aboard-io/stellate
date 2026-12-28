@@ -28,6 +28,7 @@ Need kb(double n, double piece, double sr) { return { size_t(n * longer(sr) * KB
 Need libNeed(int type, double sr) {
     if(isLab(type)) {
         Need n(96*KB,96*KB);
+        if(type==INS_MODLAB) n+=kb(256,48,sr);
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
         if(type==INS_DELAYLAB) n+=kb(2520,1260,sr);
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
@@ -123,6 +124,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     if (insertRinged(t)) n += kb(620, 300, sr);
     if (insertSendFx(t) != FX_OFF) n += sendNeed(insertSendFx(t), sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
+    if(t==INS_MODLAB && s.p[4]>=4.54f) n+=kb(384,192,sr);
     if(t==INS_VERBLAB) {
         switch(int(lab::norm(s.p[4])*11+.5)) {
         case 5: n+=sendNeed(FX_REVERSE,sr); break;

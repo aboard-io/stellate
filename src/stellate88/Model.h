@@ -179,7 +179,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
 struct InsertSlot;
 namespace lab {
-enum class Block {none,drive,filter,dynamics,eq,delay,space};
+enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation};
 inline Block blockOf(int type) {
     switch(type) {
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;

@@ -599,6 +599,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## K
 
 - [Keep it](../model-recording.md#keep-it), Model a recording
+- [Keeping the bass still](../modlab.md#keeping-the-bass-still), Modlab
 - [Keeping the low notes clear](../fuzzlab.md#keeping-the-low-notes-clear), Fuzzlab
 - [Keeping the note clear](../verblab.md#keeping-the-note-clear), Verblab
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
@@ -750,6 +751,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Model a recording](../model-recording.md)
 - [Modeler](../products.md#modeler), The seven products
 - [Models of instruments](../models.md)
+- [Modlab](../modlab.md)
 - [Modular racks](../racks.md)
 - [Modulation](../modulation.md)
 - [Modulation destinations](ref-destinations.md)
@@ -766,6 +768,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Move the filter](../play-acid.md#move-the-filter), Follow along: Acid house
 - [Movement](../effects-rack.md#movement), The effects rack
 - [Movement of a sound](ref-controls.md#movement-of-a-sound), Controls
+- [Moving a copy](../modlab.md#moving-a-copy), Modlab
 - [Moving a delay without a click](../effects.md#moving-a-delay-without-a-click), The effect block
 - [Moving a knob](../racks.md#moving-a-knob), Modular racks
 - [Moving a setting](../pump.md#moving-a-setting), Pump
@@ -1073,6 +1076,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Shapes that move](../spl-pictures.md#shapes-that-move), Picture programs
 - [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track
 - [Shaping each note with an envelope](../modulation.md#shaping-each-note-with-an-envelope), Modulation
+- [Shaping the motion](../modlab.md#shaping-the-motion), Modlab
 - [Sharing an effect between tracks](../mixing.md#sharing-an-effect-between-tracks), Mixing
 - [SHIMMER](ref-inserts.md#shimmer), Insert effects
 - [SHOEBOX](ref-inserts.md#shoebox), Insert effects

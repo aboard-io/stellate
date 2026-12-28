@@ -269,7 +269,12 @@ D.between = (a, b, x) => {
   s.routes = union(a.routes, b.routes, (l, o) => l.lfo === o.lfo && l.to === o.to, mix); return D.plain(D.state(s));
 };
 /** what the engine's drone unit is given: the state, the tuning's ratios, and which knobs of an insert are lists */
-const told = s => Object.assign({}, D.plain(s), { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)), inserts: s.inserts.map(x => ({ ...x, steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
+const told = s => Object.assign({}, D.plain(s), { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)), inserts: s.inserts.map(x => ({
+  ...x,
+  // The seven tray controls retain their own routes. Select the original
+  // Modlab path separately, leaving its four settings at the same addresses.
+  ...(M().modTypes.includes(x.type)?{type:'MODLAB',head:M().modTypes.indexOf(x.type)+1}:{}),
+  steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
 D.spec = s => JSON.stringify(Object.assign(told(s), { weight: s.weight || 0 }, s.travel ? { travel: { ...s.travel, from: told(s.travel.from) } } : {}));
 
 // ---------------------------------------------------------------- the kinds it starts from (ui/drone-kinds.js)

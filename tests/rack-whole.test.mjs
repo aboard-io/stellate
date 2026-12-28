@@ -150,7 +150,21 @@ test('it sounds the same whatever the block, and goes quiet when let go', async 
 });
 
 test('each drawn one sounds as it did before it was one, to the sample, with another module beside it too', async () => {
-  for (const w of W.ALL.filter(q => q.page)) { await before(w.id); const a = await heard(.5); await put(w.id); assert(same(a, await heard(.5)), w.id); await C.exec('rack.module', { def: LFO }); assert(same(a, await heard(.5)), w.id + ' beside a module'); }
+  for (const w of W.ALL.filter(q => q.page)) {
+    await before(w.id);
+    const s = clone(M.song), track = s.tracks[1];
+    if (track.inserts.some(x => M.modTypes.includes(x.type))) {
+      const original = await heard(.5);
+      track.inserts = track.inserts.map(M.modRecipe);
+      Doc.load(s);
+      assert(away(original, await heard(.5)) < -85, w.id + ' original');
+    }
+    const a = await heard(.5);
+    await put(w.id);
+    assert(same(a, await heard(.5)), w.id);
+    await C.exec('rack.module', { def: LFO });
+    assert(same(a, await heard(.5)), w.id + ' beside a module');
+  }
 });
 
 test('and with a cord in a jack of it, when it is one of several units: as loud, held as long, a soft key as soft', async () => {

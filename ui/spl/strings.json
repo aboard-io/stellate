@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10429,
+ "count": 10431,
  "strings": [
   {
    "id": "001698d357",
@@ -9862,7 +9862,7 @@
    "id": "22401a9926",
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
-    "presets/keys:658 map:about"
+    "presets/keys:659 map:about"
    ]
   },
   {
@@ -11825,7 +11825,7 @@
    "id": "28a40472a7",
    "text": "Bent cosines struck like a small digital piano.",
    "at": [
-    "presets/keys:645 map:about"
+    "presets/keys:646 map:about"
    ]
   },
   {
@@ -12300,7 +12300,7 @@
    "id": "2a168df1c8",
    "text": "A recorded accordion with a light tremolo.",
    "at": [
-    "presets/keys:564 map:about"
+    "presets/keys:565 map:about"
    ]
   },
   {
@@ -18401,7 +18401,7 @@
    "id": "3cf353ff61",
    "text": "Count four steady beats over the organ. Can you keep counting with your eyes closed?",
    "at": [
-    "lessons/tremolo:15 say"
+    "lessons/tremolo:13 say"
    ]
   },
   {
@@ -25842,7 +25842,7 @@
    "id": "56928ae3d3",
    "text": "A chain of waves, one after another, in time.",
    "at": [
-    "presets/keys:674 map:about"
+    "presets/keys:675 map:about"
    ]
   },
   {
@@ -27169,7 +27169,7 @@
    "id": "5b27641ea6",
    "text": "Keep tapping the original beat. Count two swells between taps.",
    "at": [
-    "lessons/tremolo:26 say"
+    "lessons/tremolo:28 say"
    ]
   },
   {
@@ -27704,7 +27704,7 @@
    "id": "5cb89fb18c",
    "text": "Check len(fields) <= 224",
    "at": [
-    "libraries/frame:75 fail"
+    "libraries/frame:78 fail"
    ]
   },
   {
@@ -37479,7 +37479,7 @@
    "id": "7c69974eb9",
    "text": "Your depth",
    "at": [
-    "lessons/tremolo:29 step(title)"
+    "lessons/tremolo:31 step(title)"
    ]
   },
   {
@@ -38062,7 +38062,7 @@
    "text": "Free reeds in a wooden box.",
    "at": [
     "presets/models:50 map:about",
-    "presets/keys:620 map:about"
+    "presets/keys:621 map:about"
    ]
   },
   {
@@ -39411,7 +39411,7 @@
    "id": "830404d4db",
    "text": "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
    "at": [
-    "presets/keys:514 map:about"
+    "presets/keys:515 map:about"
    ]
   },
   {
@@ -42387,7 +42387,7 @@
    "id": "8d251b88e5",
    "text": "A recorded harmonica over a reed wave, played as a melodica.",
    "at": [
-    "presets/keys:526 map:about"
+    "presets/keys:527 map:about"
    ]
   },
   {
@@ -42579,7 +42579,7 @@
    "id": "8d8408c73f",
    "text": "Hold a chord",
    "at": [
-    "lessons/tremolo:7 step(title)"
+    "lessons/tremolo:5 step(title)"
    ]
   },
   {
@@ -42609,7 +42609,7 @@
    "id": "8db037efc4",
    "text": "Seventeen bamboo pipes round a cup, played in still clusters that breathe in and out.",
    "at": [
-    "presets/keys:708 map:about"
+    "presets/keys:709 map:about"
    ]
   },
   {
@@ -42810,7 +42810,7 @@
    "id": "8e588df833",
    "text": "Can you keep the pulse going when the dips disappear?",
    "at": [
-    "lessons/tremolo:21 say"
+    "lessons/tremolo:23 say"
    ]
   },
   {
@@ -46827,7 +46827,7 @@
    "id": "9ac5b3be4f",
    "text": "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
    "at": [
-    "presets/keys:718 map:about"
+    "presets/keys:719 map:about"
    ]
   },
   {
@@ -46946,7 +46946,7 @@
    "text": "Brass tongues and the player's mouth.",
    "at": [
     "presets/models:48 map:about",
-    "presets/keys:609 map:about"
+    "presets/keys:610 map:about"
    ]
   },
   {
@@ -47870,7 +47870,7 @@
    "id": "9e6e63d118",
    "text": "A recorded reed organ over a reed wave.",
    "at": [
-    "presets/keys:545 map:about"
+    "presets/keys:546 map:about"
    ]
   },
   {
@@ -48500,6 +48500,13 @@
    "max": 40
   },
   {
+   "id": "a0919e625e",
+   "text": "Build a pulsing organ sound with Modlab.",
+   "at": [
+    "lessons/tremolo:1 @study"
+   ]
+  },
+  {
    "id": "a095c81baa",
    "text": "Press Play and listen for two bars. Leave it playing while you work.",
    "at": [
@@ -48695,7 +48702,7 @@
    "id": "a11313d371",
    "text": "Twice as fast",
    "at": [
-    "lessons/tremolo:24 step(title)"
+    "lessons/tremolo:26 step(title)"
    ]
   },
   {
@@ -48820,7 +48827,7 @@
    "id": "a16262486a",
    "text": "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo.",
    "at": [
-    "lessons/tremolo:20 say"
+    "lessons/tremolo:22 say"
    ]
   },
   {
@@ -49713,6 +49720,14 @@
    "at": [
     "studios/sound-partials:18 choosing(goal)"
    ]
+  },
+  {
+   "id": "a49aa89e42",
+   "text": "Modlab",
+   "at": [
+    "effects/modlab:2 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a4a884e1f4",
@@ -55937,7 +55952,7 @@
    "text": "Free reeds blown from a keyboard.",
    "at": [
     "presets/models:52 map:about",
-    "presets/keys:633 map:about"
+    "presets/keys:634 map:about"
    ]
   },
   {
@@ -56201,7 +56216,7 @@
    "id": "ba0a61293d",
    "text": "Two banks of steel tongues, a little apart.",
    "at": [
-    "presets/keys:581 map:about"
+    "presets/keys:582 map:about"
    ]
   },
   {
@@ -61817,13 +61832,6 @@
    ]
   },
   {
-   "id": "ccb0143c4c",
-   "text": "Build a pulsing organ sound with a short DSP program.",
-   "at": [
-    "lessons/tremolo:1 @study"
-   ]
-  },
-  {
    "id": "ccb0d8214e",
    "text": "Ab A Ab A Fbmaj7 Abm B D Fm7 Fb/Eb Ab D Fm7 Fb/Eb Ab",
    "at": [
@@ -61969,7 +61977,7 @@
    "text": "Tremolo",
    "at": [
     "effects/tremolo:1 @title",
-    "lessons/tremolo:17 step(title)"
+    "lessons/tremolo:15 step(title)"
    ],
    "max": 40
   },
@@ -62015,6 +62023,15 @@
    "at": [
     "studios/sound-difference:19 comparing(ask)"
    ]
+  },
+  {
+   "id": "cd6aa83ba5",
+   "text": "Move copies, notches and spinning voices on one path.",
+   "at": [
+    "effects/modlab:5 @about",
+    "effects/modlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "cd6c8422be",
@@ -62194,7 +62211,7 @@
    "id": "cdf38afa7e",
    "text": "A recorded breath for the attack, a saw for the note.",
    "at": [
-    "presets/keys:690 map:about"
+    "presets/keys:691 map:about"
    ]
   },
   {
@@ -65776,7 +65793,7 @@
    "id": "d95dcf0250",
    "text": "A PULSE INSIDE A NOTE",
    "at": [
-    "lessons/tremolo:5 lesson(title)"
+    "lessons/tremolo:3 lesson(title)"
    ]
   },
   {
@@ -69713,7 +69730,7 @@
    "id": "e6615b9a01",
    "text": "Pick a depth that leaves room for a melody and play over the chord.",
    "at": [
-    "lessons/tremolo:33 say"
+    "lessons/tremolo:35 say"
    ]
   },
   {
@@ -70704,7 +70721,7 @@
    "id": "e932834bd1",
    "text": "Choose BACK to compare the two speeds.",
    "at": [
-    "lessons/tremolo:27 say"
+    "lessons/tremolo:29 say"
    ]
   },
   {
@@ -71449,7 +71466,7 @@
    "id": "eb28bf0a0f",
    "text": "Two tongues an octave apart and no tremolo.",
    "at": [
-    "presets/keys:593 map:about"
+    "presets/keys:594 map:about"
    ]
   },
   {
@@ -73289,7 +73306,7 @@
    "id": "f17d1191d3",
    "text": "The dips are shallower now. Can you still feel the pulse?",
    "at": [
-    "lessons/tremolo:31 say"
+    "lessons/tremolo:33 say"
    ]
   },
   {

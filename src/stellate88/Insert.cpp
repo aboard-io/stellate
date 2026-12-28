@@ -95,6 +95,7 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
         auto f=fuzzMade.load();
         return f && f->provided(s);
     }
+    if (s.type == INS_MODLAB) { auto f=modMade.load(); return f && f->provided(s); }
     if (s.type == INS_VERBLAB) { auto f=verbMade.load(); return f && f->provided(s); }
     if (s.type == INS_DELAYLAB) {
         auto f=delayMade.load();
@@ -188,6 +189,7 @@ void InsertProc::provisionLib(int t) {
     f->prepare(sr);
     f->reset();
     if (lab::blockOf(t)==lab::Block::drive) fuzzMade.store(f.get());
+    if (t == INS_MODLAB) modMade.store(f.get());
     if (t == INS_VERBLAB) verbMade.store(f.get());
     if (t == INS_DELAYLAB) delayMade.store(f.get());
     if (t == INS_CAMSHAFT) camshaftMade.store(f.get(), std::memory_order_release);
@@ -195,6 +197,10 @@ void InsertProc::provisionLib(int t) {
 }
 
 void InsertProc::provisionSteps(const InsertSlot& s) {
+    if(s.type==INS_MODLAB) {
+        provisionLib(s.type);
+        if(auto f=modMade.load()) f->provision(s);
+    }
     if(s.type==INS_VERBLAB) {
         provisionLib(s.type);
         if(auto f=verbMade.load()) f->provision(s);
@@ -295,7 +301,7 @@ void InsertProc::restart(bool seeking) {
     if (host) host->restart();
     if (!isLab(type)) return;
     if(auto& f=libs[fxl::place(type)]) f->reset();
-    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=0;
+    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=seeking ? 96 : 0;
     bypassFresh=true;
     if(auto line=bypassLine.get()) line->reset();
@@ -305,7 +311,7 @@ void InsertProc::restart(bool seeking) {
 }
 
 void InsertProc::reset() {
-    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=0;
+    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=0; bypassFresh=true;
     if(isLab(type)) {
         if(auto line=bypassLine.get()) line->reset();
@@ -455,16 +461,24 @@ void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L
     }
     else prime = delay; // wait for a sleeping insert to refill its delay before fading it back in
     const float step = float(1 / (0.005 * sr));
+    const bool banded=s.type==INS_MODLAB && labCut>0;
+    const double g=banded?s88m::tan(3.141592653589793*labCut/sr):0;
+    const double pole=(1-g)/(1+g);
     for (int i = 0; i < n; ++i) {
         if (s.on && prime > 0) --prime;
         else bypass += std::clamp((s.on ? 0.f : 1.f) - bypass, -step, step);
         listening += std::clamp((difference && s.on ? 1.f : 0.f) - listening, -step, step);
-        auto out = [&](float dry, float mix) {
+        auto out = [&](int ch,float dry, float mix) {
             const float heard = listening == 1 ? dry - mix : mix + listening * (dry - 2 * mix);
+            if(!banded || bypass==1) bypassBridge[ch]=0;
+            else {
+                double turn=lab::bridge(dry-heard,pole,bypassBridge[ch]);
+                return float(heard+bypass*(dry-heard)+2*bypass*(1-bypass)*turn);
+            }
             return bypass == 1 ? dry : heard + bypass * (dry - heard);
         };
-        L[i] = out(dl[i], L[i]);
-        R[i] = out(dr[i], R[i]);
+        L[i] = out(0,dl[i], L[i]);
+        R[i] = out(1,dr[i], R[i]);
     }
     if(isLab(s.type) && n) {
         bypassFresh=false;
@@ -480,7 +494,7 @@ void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L
     if(retiring && bypass==1) {
         if(auto& f=libs[fxl::place(s.type)]) f->reset();
         keyHpf.reset(); wet=thru=0; prime=delay;
-        labBridge[0]=labBridge[1]=0;
+        labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
         labDry={};
     }
 }
@@ -1122,7 +1136,8 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         if(asleep) libs[i]->receive();
         if(labSlot && !retiring) {
             labGain=s.gain;
-            labCut=type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
+            labCut=type==INS_MODLAB ? float(lab::motionCorner(s.p)) :
+                type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
         }
         const bool split=labSlot && !asleep && labCut>0;
         const double g=split?s88m::tan(3.141592653589793*labCut/sr):0;
@@ -1149,9 +1164,11 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                 float d=float(direct.l), e=float(direct.r);
                 float step=retiring?1.f/PDC_FADE:float(100/sr);
                 thru+=std::clamp((!retiring && (goal>0 || wet>0) ? 1.f:0.f)-thru,-step,step);
-                // The delay has no matched crossover. Its own Mix ramp
-                // already joins from dry, just as on the original heads.
-                if((type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0) thru=1;
+                // Original heads have their own Mix ramp. A chain of
+                // banded parts must also fade in its matched dry path.
+                bool original=type==INS_MODLAB && s.p[4]>=50.f/11;
+                if((original || type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0)
+                    thru=1;
                 if(thru==0 || asleep) {
                     xl[j]=d; xr[j]=e;
                     if(closing && !labAsleep) { labAsleep=true; libs[i]->missed(); }
@@ -1163,8 +1180,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                     double bridge=0;
                     if(split) {
                         double diff=raw-aligned;
-                        bridge=labBridge[ch]-pole*diff; // low-frequency all-pass
-                        labBridge[ch]=lab::clean(diff+pole*bridge);
+                        bridge=lab::bridge(diff,pole,labBridge[ch]);
                     } else labBridge[ch]=0;
                     float y=wet==1 ? processed : aligned+(processed-aligned)*wet;
                     const float heard=thru==1 ? y : float(raw+(y-raw)*thru+2*thru*(1-thru)*bridge);

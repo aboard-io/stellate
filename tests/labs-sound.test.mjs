@@ -38,7 +38,7 @@ async function render(inserts, patch = held('tone'), swap = 0, place = 'track') 
 
 const dry = await render([]);
 assert.ok(rms(dry)>.001);
-for (const type of ['FILTERLAB','FUZZLAB','FREQLAB','DELAYLAB','VERBLAB']) {
+for (const type of ['FILTERLAB','FUZZLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) {
   const x=M.insert({type}), wet=await render([x]), mat=M.LABS[type].matrix;
   const gain=20*Math.log10(rms(wet)/rms(dry));
   console.log(type,'default',gain.toFixed(3),'dB');
@@ -78,14 +78,14 @@ for (const type of ['FILTERLAB','FUZZLAB','FREQLAB','DELAYLAB','VERBLAB']) {
   const partial={...x,mix:37}, heard=await render([partial]);
   const difference=await render([partial],held('tone'),0,'listen');
   assert.ok(rms(heard.map((v,i)=>v+difference[i]-delayed[i]))<1e-6,'Listen reconstructs dry');
-  const swapped=await render([x],held('tone'),type==='FILTERLAB'?4:type==='DELAYLAB'?1:type==='FREQLAB'?23:type==='VERBLAB'?33:11);
+  const swapped=await render([x],held('tone'),type==='FILTERLAB'?4:type==='DELAYLAB'?1:type==='FREQLAB'?23:type==='MODLAB'?17:type==='VERBLAB'?33:11);
   assert.notDeepEqual(swapped,wet);
   assert.equal(clicks(swapped),0,'swap');
   const drag=turn(e,{song:song({inserts:[x],patch:held('tone')}),path:['tracks',0,'inserts',0,'p',0],lo:32,hi:76},512);
   assert.equal(clicks(drag.L.slice(12000)),0,'drag');
   console.log('ok   dry, movement, swap and quick drag');
   const silentRoute = structuredClone(x);
-  silentRoute.p.splice(mat,3,1,type === 'FILTERLAB' ? 13 : type==='FREQLAB'?21:type==='VERBLAB'?20:18,80);
+  silentRoute.p.splice(mat,3,1,type === 'FILTERLAB' ? 13 : type==='FREQLAB'?21:type==='MODLAB'?21:type==='VERBLAB'?20:18,80);
   // A's simple Low ignores Shape. Fuzzlab's second part is off. Both hosts stay wet.
   assert.deepEqual(await render([silentRoute,x]),await render([x,x]),'local wave cannot move its neighbour');
   const pick=held('tone',{lfo:[{rate:64,shape:0,depth:100}],mod:[{src:2,dst:'INSERT 1 P10',amt:32}]});
@@ -125,7 +125,7 @@ async function removeLab(place,keep=false,refresh=false,type='LIMITLAB') {
  console.log('remove',place,keep,refresh,before,step);
  assert.ok(before>0 && step<1.5*before);
 }
-for(const p of ['track','bus','master','pad'])for(const type of ['LIMITLAB','FREQLAB','DELAYLAB','VERBLAB'])await removeLab(p,false,false,type);
+for(const p of ['track','bus','master','pad'])for(const type of ['LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB'])await removeLab(p,false,false,type);
 await removeLab('pad',true);
 await removeLab('track',false,true);
 
@@ -167,7 +167,7 @@ async function motion(bus,block,type) {
  engine.free();
  return y;
 }
-for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB']) for(const bus of [false,true]){
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for(const bus of [false,true]){
  const a=await motion(bus,128,type),b=await motion(bus,16,type);
  assert.ok(rms(a)>.001);
  assert.deepEqual(a,b,bus?'bus control cadence':'track control cadence');

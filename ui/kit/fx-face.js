@@ -120,20 +120,25 @@ function control(ctx, k, big) {
   const reach = ctx.within?.(k); // (a slider that goes only as far as it does something: { min, max, see(v) })
   // (an effect of ours may say more of a value: the note that sounds, where the key moves it)
   const own = sheet.picture?.kind === 'mortar' && root.S88Mortar.says, says = (v, text) => (own ? own(q, v, text, id => ctx.x().p[sheet.params.find(z => z.id === id).k] ?? sheet.params.find(z => z.id === id).def, host.song().key || 0) : text);
+  const choose = v => {
+    if (ctx.choosePart && (k===4 || /^KIND\d+$/.test(q.id))) ctx.choosePart(k,v);
+    else ctx.put(k,v,once());
+    host.paint();
+  };
   let ctl, sees;
   if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.focus(); n.click(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
   else if (sheet.lab && /^KIND\d+$/.test(q.id)) {
     const groups = root.S88Labs.groups(sheet.lab.kind, pick);
     ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name,
-      onchange: e => { ctx.put(k, +e.target.value, once()); host.paint(); } },
+      onchange: e => choose(+e.target.value) },
       groups.map(([label, options]) => {
         const items = options.map(([value, t]) => h('option', { value }, t));
         return label ? h('optgroup', { label }, items) : items[0];
       }));
     sees = v => { ctl.value = String(pick.reduce((a,b) => Math.abs(a[0]-v) < Math.abs(b[0]-v) ? a : b)[0]); };
   }
-  else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => { ctx.put(k, pick[e.target.selectedIndex][0], once()); host.paint(); } }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
+  else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => choose(pick[e.target.selectedIndex][0]) }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
   else { ctl = K().control({ id, k: q.id, label: name, value: reach?.see ? reach.see(read()) : read(), min: reach?.min ?? q.min, max: reach?.max ?? q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), ...(sheet.lab && { shape: 'slider' }), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => says(v, valueOf(q, v, nice)), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(reach?.see ? reach.see(v) : v); ctl.removeAttribute('title');
   }
   if (pick && q.list && k !== 'mix') { const plain = sees; sees = v => { [...(short ? ctl.children : ctl.options)].forEach((e, i) => { const t = lengthOf(ctx.x(), String(q.list[i]), nice, host.song?.()); if (e.textContent !== t) e.textContent = t; }); plain(v); }; }
@@ -282,7 +287,7 @@ function picture(ctx, small, say) {
     choose: i => ctx.choose?.(i), selected: () => ctx.selected ?? 0,
     cleared: () => ctx.cleared,
     other: () => ctx.other ?? -1, solo: b => ctx.solo?.(b),
-    put: ctx.put, rows: () => M().rowsOf(x()), setRow: (k, value, merge) => { ctx.change('insert.row', { k, value }, merge); ctx.refresh(); }, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
+    put: ctx.put, rows: () => M().rowsOf(x()), setRow: (k, value, merge) => { ctx.change('insert.row', { k, value }, merge); ctx.refresh(); }, done: host.paint, value: (k, v) => valueOf(sheet.lab ? root.S88Labs.field(ctx,k) : sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
 /** hear what one effect does: a track's, a group's, the master's (group -1) or a pad's. HOW: 0 no, 1 yes, more: a band of it */
 const listenTo = ({ t, g, pad, slot }, how) => M().call('insertListen', ...(g === -1 ? [0, slot, 3, how] : g != null ? [g, slot, 1, how] : pad != null ? [t, pad, 2, how, slot] : [t, slot, 0, how]));
@@ -608,7 +613,7 @@ function face(host, o = {}) {
     if (side.textContent !== label) side.textContent = label;
     const note = alerts.join(' · ');
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
-    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab && !['delay','space'].includes(sheet.lab.kind) ? (['filter','eq'].includes(sheet.lab.kind) ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
+    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab && !['delay','space','modulation'].includes(sheet.lab.kind) ? (['filter','eq'].includes(sheet.lab.kind) ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   // (the picture first, in every face: then what a band is set to, under the band)
   const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,

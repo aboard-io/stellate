@@ -33,15 +33,24 @@ const verb={
   CONVOLVER:'Stone chamber','HALL 16':'Long wood',TANK:'Soft sheet',DIFFUSER:'Close booth',
   'FDN 4':'Small room','SPECTRAL BLUR':'Held air','SPECTRAL FREEZE':'Held air'
 };
+const mod={
+  AUTOPAN:'Slow crossing', DOUBLER:'Double track', ROTARY:'Slow rotor',
+  TREMOLO:'Opposite pulses','RING MOD':'Walking bells',SPACE:'Side chorus',
+  ENSEMBLE:'Dark copies',FLANGER:'Bright fringe',PHASER:'Rising notches',
+  WIDER:'High sides','FREQ SHIFT':'Shifting highs',ORBIT:'Wide arc',
+  'PITCH RING':'Walking bells'
+};
+const modFiles=['amp-tremolo','autopan','ensemble','flanger','patch-orbit',
+  'patch-ring-mod','patch-tremolo','pitch-ring','ring-mod','tremolo','wider'];
 const rows=[];
 function add(label,old,name,variant) {
-  const type=fuzz[name]?'FUZZLAB':freq[name]?'FREQLAB':delay[name]?'DELAYLAB':verb[name]?'VERBLAB':'FILTERLAB';
-  const title=fuzz[name]||freq[name]||delay[name]||verb[name]||filter[name]||'Single filter';
+  const type=fuzz[name]?'FUZZLAB':freq[name]?'FREQLAB':delay[name]?'DELAYLAB':verb[name]?'VERBLAB':mod[name]?'MODLAB':'FILTERLAB';
+  const title=fuzz[name]||freq[name]||delay[name]||verb[name]||mod[name]||filter[name]||'Single filter';
   const next=preset(type,title);
   if(variant) next.p[9]=Math.round(100*variant.i/57);
   rows.push({label,old,next,goal:type[0]+type.slice(1).toLowerCase()+' / '+title+(variant?' / '+variant.title:'')});
 }
-for(const t of M.INSERT_TYPES) if(fuzz[t.name]||filter[t.name]||freq[t.name]||delay[t.name]||verb[t.name])
+for(const t of M.INSERT_TYPES) if(fuzz[t.name]||filter[t.name]||freq[t.name]||delay[t.name]||verb[t.name]||mod[t.name])
   add(t.name,M.insert({type:t.name,...(t.name==='BBD'?{mode:3}:{})}),t.name);
 const l=await layout('use "filterlab"');
 for(const [mode,[name]] of M.FILTER_LIB.slice(1).entries()) {
@@ -55,14 +64,14 @@ for(const dir of ['drive','filter','delay','modulation','dynamics','space','spec
   for(const file of readdirSync(folder).sort()) {
     if(!file.endsWith('.spl') || file.endsWith('lab.spl')) continue;
     const src=readFileSync(folder+'/'+file,'utf8');
-    if(!['drive','filter','delay'].includes(dir) && !['diffuser.spl','patch-fdn-4.spl','patch-spectral-blur.spl','patch-spectral-freeze.spl','mid-side.spl','tape.spl','vinyl.spl','vhs.spl','smoother.spl'].includes(file)) continue;
-    if(file==='doubler.spl' || /^\s*native /m.test(src)) continue;
+    if(!['drive','filter','delay'].includes(dir) && !modFiles.includes(file.slice(0,-4)) && !['diffuser.spl','patch-fdn-4.spl','patch-spectral-blur.spl','patch-spectral-freeze.spl','mid-side.spl','tape.spl','vinyl.spl','vhs.spl','smoother.spl'].includes(file)) continue;
+    if(/^\s*native /m.test(src)) continue;
     let micro;
     if(file.startsWith('patch-')) {
       assert.ok((await A.splRun(src)).ok,file);
       micro=M.song.micro.at(-1);
     } else micro=E.from(src,true).prog;
-    assert.ok(fuzz[micro.name]||filter[micro.name]||freq[micro.name]||delay[micro.name]||verb[micro.name],file);
+    assert.ok(fuzz[micro.name]||filter[micro.name]||freq[micro.name]||delay[micro.name]||verb[micro.name]||mod[micro.name],file);
     add('SPL / '+file,{type:'USER',p:micro.defaults,micro,on:1,mix:100},micro.name);
   }
 }
@@ -83,7 +92,7 @@ for(const [index,label] of ['drums','bass','keys'].entries()) {
 }
 const doc=`# Proposed effect moves
 
-Each row compares the old start with a playable lab preset. For Single filter, set A to the last name shown. These are suggestions for starting by ear. Converted songs use individual settings or the original delays and spaces described in [the folding notes](EFFECT-LABS.md#the-six-shipping-labs). Native SPL faces share the native row.
+Each row compares the old start with a playable lab preset. For Single filter, set A to the last name shown. These are suggestions for starting by ear. Converted songs use individual settings or the original delays, spaces and modulation paths described in [the folding notes](EFFECT-LABS.md#the-seven-shipping-labs). Native SPL faces share the native row.
 
 Run \`S88_ENGINE_DIR=build/mine node tools/labs-moves.mjs\` after building in \`build/mine\`. The engine renders two seconds each of River's first drum, bass and keys patterns separately at 120 BPM and 48 kHz. Each stereo clip is scaled to −20 LUFS integrated before the insert. Both versions use their starting Mix. SPL programs run as USER at full slot Mix. Numbers are lab minus old in LU. The last column is the largest RMS difference relative to the old output in dB across those clips, without shifting time or matching gain. More negative means closer. A null means sample equality on all three clips. Phase and latency count. Equal loudness can hide a different sound.
 
@@ -95,6 +104,7 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 - Freqlab uses the Surgical EQ sections. The comparison below puts a shallow bell against the old flat start. The factory songs keep their actual cuts, thresholds and trigger routing.
 - Delaylab retains the original Echo, Ping-pong, Tape echo, Ball, Mail, Chip, Cloud and long bucket processors under Path. The rows below compare the editable tap presets to the originals. BBD uses its long echo mode here and remains available for chorus and flange.
 - Verblab retains the ten original spaces under Tuning. Four lines follows the network example. Held air starts with Freeze off. The old spectral patches stay editable.
+- Modlab keeps eleven original paths. These rows compare parts presets instead. Orbit retains its height control in the editable patch. Pitch Ring can play its tracked sine alone.
 - DRIVE, CRUSHER, FUZZ, EXCITER and DIODE CLIP differ in curve, timing, oversampling or tone. AMP has its own cabinet. FURNACE keeps its flexible loop and MORTAR its detector and low note.
 - TAPE, LO-FI, VINYL and VHS retain their transport, noise and wear. All editable SPL programs stay available. Even the close level matches leave different audio, including the adaptive filters, isolator and patch examples.
 
