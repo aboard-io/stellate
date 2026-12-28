@@ -379,7 +379,7 @@ See also: [`insert.param`](cmd-insert.md#insert-param), [`insert.bypass`](cmd-in
 insert.move [slot=WHOLE] [track=WHOLE] [to=WHOLE] [toTrack=WHOLE] [pad=WHOLE] [bus=WHOLE]
 ```
 
-Moves an insert to another place or another track. The order matters: a DRIVE before an ECHO does not sound like a DRIVE after it.
+Moves an insert to another place or another track. The order matters: try Fuzzlab before Delaylab, then move it after the repeats.
 
 Table: Arguments of insert.move
 

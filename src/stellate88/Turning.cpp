@@ -1,5 +1,4 @@
 // A setting turned by hand (Turning.h): which ones there are, and their way there.
-#include "Furnace.h"
 #include "Turning.h"
 #include "Engine.h"
 #include "Model.h"

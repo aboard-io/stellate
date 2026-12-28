@@ -13,7 +13,13 @@
 let data = {
   name: "FUGUE 19 IN A MAJOR", bpm: 80, key: 9, scale: "MAJOR",
   prog: {text: "A D A/B F#m/D A/D# E A D G#m A C#m7 F#m E7 A E A", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-bach-wtc2-fugue-19", meter: {"num": 4, den: 4},
   play: {
     amount: 50, phrases: [2, 41, 66, 88, 131, 153, 195, 217, 259, 321, 337, 376, 401, 441, 464, 464],

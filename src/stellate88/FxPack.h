@@ -76,6 +76,7 @@ struct FxCtx {
     int trackCount = 0;
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample
     bool running = false;
+    bool live = false;                      // somebody listens to it as it is made: what takes long is spread over the blocks (Engine::live)
     double late = 0;                        // how many samples behind that place the sound going in is (upstream's latency)
     bool percussion = false, ownScale = false;
     int keyPc = 0;                          // the song's key, a pitch class
@@ -164,14 +165,14 @@ private:
 
 class Vocoder {
 public:
-    static constexpr int BANDS = 16;
+    static constexpr int BANDS = 24;
     void prepare(double sr);
     void reset();
     void process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
     int speech=0;
     float colour=0;
     float bandEnv(int k) const { return env[k]; } // (the modulator's envelope in band k, for the tests)
-    static double bandHz(int k) { return 120.0 * s88m::pow(7200.0 / 120.0, double(k) / (BANDS - 1)); }
+    static double bandHz(int k) { return 120.0 * s88m::pow(10800.0 / 120.0, double(k) / (BANDS - 1)); }
 
 private:
     void tune(float formant);

@@ -492,27 +492,22 @@ struct Driver {
     }
 };
 
-// key, keyPad, keyHp (section 35, the MXA-88 desk): what a COMPRESSOR or NOISE GATE listens to (key is the VOCODER's modulator too, section 37). key -1 the track itself,
+// key, keyPad, keyHp (section 35, the MXA-88 desk): what LIMITLAB or NOISE GATE listens to (key is the VOCODER's modulator too, section 37). key -1 the track itself,
 // 0..7 another track's voices (before its inserts, EQ and fader; heard muted too: a silent key track is a trick of the
 // trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-// Surgical EQ follows eight ten-knob bands with parallel switch and slope banks.
-namespace surgical {
-constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
-}
-constexpr int insertCapacity = 224, insertWideKnobs = surgical::slope + 8;
+constexpr int insertCapacity = 224;
 struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int labRecall=0, labClock[4]{};
                     bool labReturn=false;
                     float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
-                    // the song's time: an echo's P1 is a division of it (sync -1 or 1) or free (0); an ENSEMBLE, a FLANGER or a
-                    // PHASER turns freely (-1 or 0) or once each div (1: RATE_SYNC)
+                    // Timing fields carried by older songs.
                     int sync = -1, div = 4;
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
-                    // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
+                    // Resolve a named impulse response off the audio thread.
                     Name ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
                     std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; int netLate = 0; // (a USER insert that is a rack or a patch: NetInsert.h; netLate an ADVANCE NOTICE's too)
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
@@ -556,7 +551,7 @@ inline float insertUnset(int type, int q) {
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
     return 50.f;
 }
-// the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
+// The last mode accepted by this insert.
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
 inline int insertKnobs(int type) { switch(type) {
@@ -565,7 +560,7 @@ inline int insertKnobs(int type) { switch(type) {
 #undef LAB
     default: break;
     }
-    return insertWide(type) ? insertWideKnobs : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : 4; }
+    return type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,

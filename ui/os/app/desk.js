@@ -352,7 +352,7 @@ C.defs('mix', [
     needs: busNeeds, gen: (c, r) => buses(c.s).length ? { t: rnd(r, c.s.tracks.length), k: rnd(r, buses(c.s).length) } : null, run: (c, a) => [O.set(['tracks', a.t, 'sendPre'], flipPre(c.s.tracks[a.t].sendPre)(a.k))] },
   // ---- the buses (docs/machine/mix.md): what tracks play into and send to
   { id: 'bus.add', args: { type: 'str?', name: 'str?', preset: 'obj?' }, writes: ['buses'], label: 'ADD A BUS', short: 'BUS', icon: 'plus', when: (c, a) => buses(c.s).length < M.MAX_BUSES && (a?.type == null || M.INSERT_TYPES.some(t => t.name === a.type)), whyNot: (c, a) => buses(c.s).length < M.MAX_BUSES ? 'No effect called ' + a.type : 'A song has ' + M.MAX_BUSES + ' buses at most',
-    tip: 'Add a bus. Tracks can play into it or send to it, and it has its own effects', gen: (c, r) => (r() < 0.5 ? {} : { type: ['HALL', 'ECHO', 'COMPRESSOR'][rnd(r, 3)] }),
+    tip: 'Add a bus. Tracks can play into it or send to it, and it has its own effects', gen: (c, r) => (r() < 0.5 ? {} : { type: ['VERBLAB', 'DELAYLAB', 'LIMITLAB'][rnd(r, 3)] }),
     run: (c, a) => [O.set(['buses'], buses(c.s).concat([A.busWith(c.s, a || {})]))] },
   { id: 'bus.remove', args: { g: 'int' }, writes: ['tracks', 'scenes', 'perform', 'buses', 'automation', 'tapeTable', 'midiKnobs', 'stage'], label: 'REMOVE THE BUS', icon: 'trash', requires: ['desk.bus'], tip: (c, a) => 'Remove ' + ((busAt(c.s, a.g) || {}).name || 'the bus') + '. What played into it goes to the master', gen: busGen, needs: busNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null; return A.busesWent(c.s, buses(c.s).filter((_, i) => i !== a.g), i => (i === a.g ? -1 : i > a.g ? i - 1 : i)); } },

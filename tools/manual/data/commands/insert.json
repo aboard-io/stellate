@@ -98,7 +98,7 @@
    ]
   },
   "insert.move": {
-   "about": "Moves an insert to another place or another track. The order matters: a DRIVE before an ECHO does not sound like a DRIVE after it.",
+   "about": "Moves an insert to another place or another track. The order matters: try Fuzzlab before Delaylab, then move it after the repeats.",
    "args": {
     "to": "The new place, counted from 0. Without it, the insert goes after the last one.",
     "toT": "The new track, counted from 0. Without it, the insert stays on the same track."

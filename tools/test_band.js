@@ -93,14 +93,14 @@ function hears(patch, id) {
 }
 function prodCheck(song, name, seed) {
   const g = band.genre(name), say = x => prodBad.push(name + ' seed ' + seed + ': ' + x);
-  if (!song.fx || song.fx.length !== 3 || !/HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING/.test(song.fx[2].type || '')) say('no reverb on send C');
+  if (!song.fx || song.fx.length !== 3 || song.fx[2].type !== 'VERBLAB') say('no reverb on send C');
   if (!song.mix || song.mix.glue == null || song.mix.tape == null) say('no master (song.mix)');
   { // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C (no order of its own), the reverb in C, an echo with a reverb after it feeds it
-    const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'], o = [0, 1, 2];
+    const o = [0, 1, 2];
     if (song.fxOrder != null || song.fxPin) say('a chain order of its own (fxOrder): ' + JSON.stringify(song.fxOrder));
     else {
       o.forEach((k, i) => { const f = song.fx[k], next = o.slice(i + 1).map(q => song.fx[q]).find(x => x.type !== 'OFF');
-        if (/ECHO|PING-PONG/.test(f.type) && next && REV.includes(next.type) && !(f.feed > 0)) say('the ' + f.type + ' does not feed the ' + next.type); });
+        if (f.type === 'DELAYLAB' && next?.type === 'VERBLAB' && !(f.feed > 0)) say('the ' + f.type + ' does not feed the ' + next.type); });
     }
   }
   const members = song.band.members || [];
@@ -119,7 +119,7 @@ function prodCheck(song, name, seed) {
     if (!(tr.level >= lo && tr.level <= hi)) say(tr.name + ' level ' + tr.level + ' outside ' + lo + '..' + hi);
     if (!Array.isArray(tr.sends) || tr.sends.length !== 3) say(tr.name + ': no sends');
     if (m > 0 && !chant && !tr.eq) say(tr.name + ': no EQ');
-    if (col && !chant && ['SOFT', 'HARD', 'FUZZ', 'FOLD', 'CRUSH'].includes(col[0]) && !(tr.inserts || []).some(i => i.type === (col[0] === 'CRUSH' ? 'CRUSHER' : 'DRIVE'))) say(tr.name + ': the colour\'s ' + col[0] + ' insert is missing');
+    if (col && !chant && ['SOFT', 'HARD', 'FUZZ', 'FOLD', 'CRUSH'].includes(col[0]) && !(tr.inserts || []).some(i => i.type === 'FUZZLAB' && Math.round(i.p[9] * .28) === (col[0] === 'CRUSH' ? 10 : 1))) say(tr.name + ': the colour\'s ' + col[0] + ' insert is missing');
     if (m === 1 && (g.flags || []).includes('ACID') && !(tr.patch && tr.patch.glide > 0)) say('the acid bass does not slide');
     if (col && !chant && m > 0 && col[6] !== 'NONE' && tr.patch && !(tr.patch.mod || []).some(r => r && r.src === 3 && r.amt)) {
       const dst = col[6] === 'WOB' ? 'CUTOFF' : 'x';
@@ -252,7 +252,7 @@ if (pitchBad.length) { console.log('pitch: ' + pitchBad.length + ' problems'); p
 else console.log('pitch: every member has one vibrato at most, 30 cents at most; named chairs get their instrument');
 // the genre's EQ and dynamics (16.1's eq and dyn, docs/STELLATE88.md 17.3): BAND's strips differ by genre (a dub bass deep
 // and its highs dark, a house kit bright, jazz near flat, a chant's voices with air); restraint: most members one insert
-// or none, a pad none of its own, CRUSHER and the gates only where the genre's colour or kind asks
+// or none, a pad none of its own, crushing and gating only where the genre's colour or kind asks
 {
   const eqOf = (s, role) => { const t = s.tracks.find((tr, i) => band.roleOfMember(tr, (s.band.members || []).indexOf(i)) === role); return Object.assign({ low: 64, high: 64, mid: 64 }, (t && t.eq) || {}); };
   const S = n => band.build(null, { genre: n, seed: 3 }), dub = S('DUB'), house = S('HOUSE'), jazz = S('JAZZ'), greg = S('GREGORIAN'), post = S('POST-ROCK');
@@ -269,7 +269,7 @@ else console.log('pitch: every member has one vibrato at most, 30 cents at most;
   let members = 0, none = 0, one = 0, many = 0, padIns = 0;
   for (const n of ['DUB', 'HOUSE', 'JAZZ', 'POST-ROCK', 'GREGORIAN', 'METAL', 'BOSSA', 'TECHNO', 'AMBIENT', 'FUNK', 'COUNTRY', 'AFROBEAT']) {
     const s = S(n);
-    (s.band.members || []).forEach((t, m) => { if (t < 0) return; const tr = s.tracks[t], k = (tr.inserts || []).length; members++; if (!k) none++; else if (k === 1) one++; else many++; if (band.roleOfMember(tr, m) === 'pad' && (tr.inserts || []).some(x => x.type === 'COMPRESSOR' || x.type === 'TRANSIENT')) padIns++; });
+    (s.band.members || []).forEach((t, m) => { if (t < 0) return; const tr = s.tracks[t], k = (tr.inserts || []).length; members++; if (!k) none++; else if (k === 1) one++; else many++; if (band.roleOfMember(tr, m) === 'pad' && (tr.inserts || []).some(x => x.type === 'LIMITLAB' && [2, 3].includes(Math.round(x.p[9] * .07)))) padIns++; });
   }
   console.log('inserts: ' + members + ' members over 12 genres: ' + none + ' none, ' + one + ' one, ' + many + ' two or three');
   if (padIns) prodBad.push('inserts: a pad compressed');

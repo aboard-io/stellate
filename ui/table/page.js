@@ -123,7 +123,7 @@ function mount(el, host) {
   const kept_moves = () => { const m = moves; moves = null; if (m && m.list.length >= 4) { run('room.gesture', m); say(msg('tabletop-kept')); } };
 
   /** what can be added, in kinds: each is a list of its own. A kind with nothing in it is not said */
-  const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+  const KINDS = ['instruments', 'singers', 'synths', 'machines', 'tape', 'film', 'rooms'];
   const addTo = {
     instruments: at => crew.kinds(at), // (each with a player, who has a track; and the same without one)
     synths: () => crew.synths(), // (the song's own, each as itself)
@@ -137,7 +137,7 @@ function mount(el, host) {
   };
   const addMenu = at => P.menu(at, KINDS.map(k => kindMenu(at, k)).filter(Boolean), { label: msg('tabletop-add') });
   const MACHINES = T.START.filter(p => p.machine).map(p => p.id);
-  const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('room.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
+  const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('room.add', kind === 'robot' && table()?.things.some(t => t.kind === 'piano') ? { kind } : { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
   /** a tape just laid is what is chosen: how long it is comes next */
   const laid = () => { const q = table()?.things.find(x => x.kind === 'tape'); if (q) choose('g' + q.slot, true); };
   /** the rooms to begin with, in the folders that the library has them in (ui/kit/shelf.js) */
@@ -226,7 +226,7 @@ function mount(el, host) {
       btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('room.take', { slot: id }); }, { k: 'take' }));
     return [madeSet(t), k.lays && piano ? (k.takes ? grips : piano).set(t, { btn, set, byDrag }) : k.pins ? pegSet(s, t) : k.gear && k.gear.drives && !plain ? pegSet(s) : null, h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about, rod(s, t)), lone ? null : acts), lone ? parts.sets('') : null,
     ...(t.kind === 'rack' ? crew.cabinet(t) : crew.rack(t.slot)),
-    k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null,
+    k.wears && !k.lays && piano ? piano.sets(t, { btn, set }) : null, k.breaks && !k.wears ? set(msg('tabletop-ruin'), btn(msg('tabletop-mend'), null, () => run('room.mend', { slot: t.slot }), { k: 'mend' }), btn(msg('tabletop-scars'), null, () => run('room.scars', { slot: t.slot }), { k: 'scars', tip: msg('tabletop-scars-tip') })) : null,
     ...groups.filter(g => t.kind !== 'rack' && g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
     (l => l.some(Boolean) ? set(msg('tabletop-strings'), ...l) : null)(strings(s, t)), t.kind === 'screen' && T.meant(T.dial(k, 'HEAD'), T.value(t, 'HEAD')) > 0 ? set(msg('screen-clip-set'), btn(msg('screen-clip'), 'save', () => run('room.clip', { slot: t.slot }), { tip: msg('screen-clip-tip'), k: 'clip', off: !C.can('room.clip', { slot: t.slot }) })) : null, k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('room.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
     lone ? set('', acts) : null,
@@ -503,7 +503,7 @@ function mount(el, host) {
   const stirs = (n, ms) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
     const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches].join(); let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || A.playing() || turns(); last = is;
-    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose]); if (now !== told) moves = true; told = now; heard = n; }
+    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
     if (stand && room.state.guests?.optics?.some(o => o.kind === 'monitor')) {
       const v = root.S88VideoPlay.revision;
       if (arrived !== v) { arrived = v; moves = true; }

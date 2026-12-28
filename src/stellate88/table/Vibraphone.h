@@ -10,6 +10,8 @@
 //              height, the same at every turn
 #pragma once
 #include "Played.h"
+#include "Rung.h"
+#include "Under.h"
 
 namespace s88 {
 namespace tabletop {
@@ -23,6 +25,8 @@ class Vibraphone : public Thing {
         float belt = 0, rev = 0, spin = 0, spins = 0; // turns a second; and the shaft's
         float sweep = 0, wet = 0, shake = 0, hit[MANY] = {};
         uint32_t blows = 0;
+        float loose[MANY] = {};       // how far the cords of each bar have given: at 1 it is off, and lies in the frame
+        bool stuck = false;           // the shaft of its vanes is bent
     } b;
     struct Due { int at = -1, bar = 0; float force = 0; uint32_t n = 0; } due[24];
     Played bars;
@@ -39,6 +43,7 @@ class Vibraphone : public Thing {
         return 0.06f + 0.94f * s;
     }
     void blow(World& w, int bar, float force, int at = 0, float late = 0) {
+        if (b.loose[bar] >= 1) return; // (there is nothing there to strike)
         force = std::clamp(force, 0.02f, 1.f);
         ++b.blows;
         b.hit[bar] = std::max(b.hit[bar], force);
@@ -85,6 +90,7 @@ public:
             float to = w.dial(D::MOTOR);
             if (to <= 0) { const Vec u = w.wind({ w.me().x, w.me().y, HIGH - 8 }, w.self); to = std::min(4.f, std::sqrt(u.x * u.x + u.y * u.y) / 90); if (to < 0.02f) to = 0; }
             b.spin += (to - b.spin) * std::min(1.f, dt * 3); World::settle(b.spin);
+            if (b.stuck) b.spin = 0;
             b.vane += double(b.spin) * dt; b.spins = b.spin;
         }
         if (std::fabs(b.vane) > 4096) b.vane -= std::copysign(4096., b.vane);
@@ -109,6 +115,23 @@ public:
     bool meets(World& w, Loose& q) override {
         if (q.at.z > HIGH - 3 && q.v.z < -25) blow(w, std::clamp(int(std::floor(w.me().local(q.at).y / APART + MANY / 2.f)), 0, MANY - 1), std::min(1.f, -q.v.z / 260 * std::sqrt(q.grams / 5)));
         return false;
+    }
+    // a blow: every bar that it covers, and a hard one tears them off their cords, or bends the shaft of the vanes in the tubes
+    bool struck(World& w, const Blow& q) override {
+        if (q.with == WRENCH) return true;
+        const Vec at = w.me().local(q.met.on ? q.met.at : q.at); const float force = Rung::force(q.grams, q.speed, 250), hard = q.joules();
+        if (at.z > HIGH - 4) {
+            float y0 = at.y - q.wide * 0.5f, y1 = at.y + q.wide * 0.5f;
+            if (q.body >= 0) { const Sole f = footprint(*w.bodies, w.bodies->of(q.body), w.bodies->stood(w, w.self), 1.5f, [](Vec) { return true; }); y0 = f.y0; y1 = f.y1; }
+            int n = 0;
+            for (int pass = 0; pass < 2; ++pass) for (int k = 0; k < MANY; ++k) if (const float y = (float(k) + 0.5f - MANY / 2.f) * APART; b.loose[k] < 1 && y > y0 - APART * 0.45f && y < y1 + APART * 0.45f) {
+                if (!pass) { ++n; continue; }
+                blow(w, k, std::min(1.f, 0.35f + 0.5f * force), int(q.when));
+                if (q.body >= 0) b.loose[k] += hard / float(n) / 20;
+            }
+        } else if (hard > 20) b.stuck = true;
+        b.shake = std::min(1.f, b.shake + force);
+        return true;
     }
     void knocked(World& w, float how) override {
         b.shake = std::min(1.f, b.shake + how);
@@ -141,7 +164,7 @@ public:
     }
     bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return !sounding; }
     // the shaft, in turns, and how fast it goes; the barrel, in turns, and how fast; each bar's last blow, dying; water
-    int tell(float* to) const override { to[0] = float(b.vane - std::floor(b.vane)); to[1] = b.spins; to[2] = float(b.arm - std::floor(b.arm)); to[3] = b.rev; for (int k = 0; k < MANY; ++k) to[4 + k] = b.hit[k]; to[10] = b.wet; to[11] = b.shake; return 12; }
+    int tell(float* to) const override { to[0] = float(b.vane - std::floor(b.vane)); to[1] = b.spins; to[2] = float(b.arm - std::floor(b.arm)); to[3] = b.rev; for (int k = 0; k < MANY; ++k) to[4 + k] = b.hit[k]; to[10] = b.wet; to[11] = b.shake; to[12] = b.stuck ? 64.f : 0.f; for (int k = 0; k < MANY; ++k) if (b.loose[k] >= 1) to[12] += float(1 << k); return 13; } // (last which bars are off, a bit each, and whether the shaft is bent)
 };
 
 } // namespace tabletop

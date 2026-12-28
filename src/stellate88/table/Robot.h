@@ -1,6 +1,7 @@
 // SPL cannot read the next chord or send a physical key press to another body.
 #pragma once
 #include "Rung.h"
+#include "Keybed.h"
 #include "Fingering.h"
 #include "../Model.h"
 
@@ -9,14 +10,14 @@ class Robot : public Thing {
     using D = dials::robot;
     using F = Fingering;
     struct Finger {
-        int want=0, down=0, source=0, next=0;
+        uint8_t want=0, down=0, source=0, next=0, last=0;
         float side=0, on=0, gate=0, until=0, flash=0;
-        int last=0;
+        float hold=0;
         float centre=0, wait=0, age=0, force=0, cam=0, velocity=0, contact=0;
     };
     struct Arm {
         float x=0, v=0, aim=0, lift=0, rest=1;
-        float load=0;
+        float load=0, slide=0, speed=0;
     };
     struct Body {
         Arm arm[2];
@@ -25,13 +26,21 @@ class Robot : public Thing {
         uint32_t serial=0, wearing=0;
         float feet[3] {}, shock=0, delay=0, breath=0, lean=0, gaze=0, dry=0, sweep=0;
         float marks[MOST_THROWN] {};
-        bool running=false;
+        bool running=false, near=false;
+        Keybed keys, follow;
+        float stretch=0, shift=0, twist=0, glance=0, look=0, energy=0, turning=0, surprise=0;
         int slap=-1;
+        uint16_t learned[8] {};
+        unsigned practice=0, stroke=0;
+        int slip=0;
+        uint32_t beat=~0u;
+        float accent=0, late=0, recover=0;
+        float windup=0, weight=0, rock=0, bench=0, pull=0, flex=0, ready=0;
         float wine=0, sway=0, steady=0, reach=0, courage=0, plannedSpan=0, plannedNerve=0;
         float radius=11, nerve=.5f, travel=0, across=0, depth=184;
     } b;
     static_assert(sizeof(Body)<=1024);
-    Rung rail;
+    Rung rail, wood;
     float phase=0, rub=0;
     // Derived cache only. No borrowed score survives a block or a seek.
     F score;
@@ -100,17 +109,204 @@ class Robot : public Thing {
         return int(std::lower_bound(score.notes,score.notes+score.count,pos,
             [](const F::Note& n,float x){return n.at<x;})-score.notes);
     }
+    // The rail turns with the spine. The last joint includes the hand
+    // and felt. Beyond the stop the cam still falls, short of the key.
+    Vec shoulder(float slide) const {
+        return {3+b.bench+b.rock+15*b.stretch-b.twist*slide, b.shift+slide,105+6*b.stretch};
+    }
+    float railAt(float y) const { return std::clamp(y-b.shift,-48.f,48.f); }
+    float shortest(Vec p) const {
+        const Vec rail{-b.twist,1,0};
+        const float t=dot(p-shoulder(0),rail)/dot(rail,rail);
+        return length(p-shoulder(std::clamp(t,-48.f,48.f)));
+    }
+    float span(int h,Vec p) const { return length(p-shoulder(b.arm[h].slide)); }
+    static constexpr float limit=91;
+    float effort(int h,int key) const {
+        // Rising buys distance, but takes weight off the hammers.
+        const float easy=74-28*b.stretch;
+        return unit((span(h,b.keys.key(key))-easy)/(limit-easy));
+    }
+    // Remember the journey, not its position in the piece. A familiar
+    // leap starts while the last finger is still holding its key.
+    unsigned route(const F::Note& n) const {
+        if (!n.from || std::fabs(F::place(n.from)-F::place(n.key))<9) return 0;
+        return n.from*128+n.key;
+    }
+    bool familiar(const F::Note& n) const {
+        const unsigned path=route(n);
+        if (path) for (auto old:b.learned) if (old==path) return true;
+        return false;
+    }
+    // Both hands borrow time together. The widest opening and the most
+    // extended arm determine how much weight has to leave the seat.
+    void balance(World& w,const F::Note& note) {
+        if (b.beat==uint32_t(w.now)) return;
+        b.beat=uint32_t(w.now); b.accent=0; b.slip=0;
+        float low=61,high=-61,reach=0,leap=0,load=0;
+        bool known=false;
+        int edge=0,approach=0,outer=0;
+        const float pace=std::max(.1f,float(w.sr*w.inc16));
+        for (int i=first(note.at);i<score.count && score.notes[i].at==note.at;++i) {
+            const auto& n=score.notes[i];
+            if (n.finger<0 || !has(n.finger)) continue;
+            const float x=F::place(n.key);
+            low=std::min(low,x); high=std::max(high,x);
+            const float distance=span(n.finger/5,b.keys.key(n.key));
+            const float jump=n.from?std::fabs(x-F::place(n.from)):0;
+            const bool ready=familiar(n);
+            if (route(n) && !ready) b.learned[b.practice++%8]=route(n);
+            leap=std::max(leap,jump);
+            if (distance>reach) { reach=distance; outer=n.key; }
+            // Below half rise there is still enough purchase on the
+            // seat to change direction without heaving the trunk.
+            const float work=distance+.8f*jump*unit(2.25f*(b.stretch-.5f))-(ready?2.6f:0);
+            if (work>load) {
+                load=work; edge=n.key; approach=n.from; known=ready;
+            }
+        }
+        // Given a long enough hold, plant both shoes and drag the bench.
+        // A short note beyond the stop only gets a knock on the wood.
+        const float excess=reach-limit;
+        if (excess>1 && excess<10 && high==low && (note.end-note.at)/pace>.57f) {
+            b.pull=std::min(12.f,b.bench+excess*1.23f+2);
+            b.late=.18f+(b.pull-b.bench)/45;
+            b.accent=1.68f;
+        } else {
+            if (b.recover>0) return;
+            const float spread=unit((high-low-29)/10)*unit((leap-6)/7)*b.stretch;
+            const float risk=std::max({spread,(load-84)/8,(reach-82)/7});
+            if (risk<.32f) return;
+            const float strength=unit(.36f+.64f*risk);
+            b.accent=strength;
+            b.late=(.058f+.146f*strength)*(known?.82f:1);
+            // Catch the near edge on a long, poorly supported landing.
+            if (approach && edge!=approach && leap>=9 && load>86)
+                b.slip=reach>88?outer:edge;
+        }
+        b.recover=b.late+(.54f+.22f*b.accent);
+        b.windup=b.late;
+        b.weight=b.accent;
+    }
+    void shiftWeight(World& w,float pace) {
+        b.late=std::max(0.f,b.late-w.dt*std::clamp(pace*.054f,.34f,.58f));
+        b.recover=std::max(0.f,b.recover-w.dt);
+        b.windup=std::max(0.f,b.windup-w.dt);
+        // Rock back, then pitch forward. The feet move with stick-slip
+        // friction. Each release excites the same wood at a new point.
+        b.ready=std::max(0.f,b.ready-w.dt);
+        const float aim=b.windup>.105f?-1.8f*b.weight:b.windup>0?3.4f*b.weight:
+            b.ready>0?1.25f*b.stretch:0;
+        const float relax=8-5*b.stretch;
+        const float dx=(aim-b.rock)*w.dt*(b.windup>0?24:relax);
+        b.rock+=dx; World::settle(b.rock);
+        const float slide=std::min(b.pull-b.bench,45*w.dt);
+        b.bench+=slide;
+        if (!w.running || (!slide && !dx)) return;
+        b.flex+=std::fabs(dx)+slide;
+        const float tooth=(slide>0?.48f:.25f)*(1+.26f*w.dice(b.stroke+61));
+        if (b.flex>=tooth) {
+            b.flex-=tooth;
+            ++b.stroke;
+            const float force=slide>0?.23f:.065f*unit(std::fabs(dx)/(44*w.dt));
+            if (!w.silent) wood.hit(force,.15f+.06f*w.dice(b.stroke),.44f,0,b.stroke);
+        }
+    }
+    Vec stop(int h,Vec p) const {
+        const Vec origin=shoulder(b.arm[h].slide);
+        const float d=length(p-origin);
+        return d>limit ? origin+(p-origin)*((limit-9)/d) : p;
+    }
+    bool contact(int h,int k) const {
+        const Vec p=b.keys.key(k);
+        return b.near && span(h,p)<=limit && length(b.follow.key(k)-p)<.95f;
+    }
     void seat(World& w) {
         int slot=-1;
-        for (int k=0;k<w.things;++k) if (w.put[k].kind && !std::strcmp(w.put[k].kind->id,"piano")) {
-            Vec v=w.me().local(w.put[k].place({}));
-            if (std::fabs(v.x-184)>7 || std::fabs(v.y)>8 || s88m::cos(w.put[k].turn-w.me().turn)<.9999f) continue;
-            slot=k; b.depth=v.x; b.across=v.y; break;
+        float best=1e9f;
+        for (int k=0;k<w.things;++k) {
+            const Put& p=w.put[k];
+            if (!p.kind || std::strcmp(p.kind->id,"piano")) continue;
+            if (w.bodies && w.bodies->waiting(k)) continue;
+            const Pose pose = Keybed::pose(w, k);
+            const Vec at=along(inverse(pose.turn), w.me().place({}) - pose.at);
+            const float d=length({at.x+130,at.y-std::clamp(at.y,-60.f,60.f),0});
+            if (d<best) { best=d; slot=k; }
         }
         if (slot!=b.slot) {
             for (auto& f:b.fingers) { if (f.down) w.lift(b.slot,f.down,0); f={}; }
             b.swept=0; b.brush=-1; b.slot=slot;
         }
+        if (slot<0) { b.near=false; return; }
+        const Pose pose = Keybed::pose(w, slot);
+        Vec centre=w.me().local(pose.at);
+        b.depth=centre.x; b.across=centre.y;
+        b.keys=Keybed::from(pose,w.me());
+        // Follow a moving target with a short delay and a speed limit.
+        const float dt=8*w.dt;
+        auto chase=[&](Vec& at,Vec goal,float speed) {
+            const Vec d=goal-at;
+            at=at+d*std::min(dt*13,speed*dt/std::max(.001f,length(d)));
+        };
+        if (!w.now) b.follow=b.keys;
+        else {
+            chase(b.follow.middle,b.keys.middle,220);
+            chase(b.follow.along,b.keys.along,3);
+            chase(b.follow.raised,b.keys.raised,24);
+        }
+        const Vec mid=b.follow.middle;
+        const float stretch=unit((mid.x-57+.45f*std::fabs(mid.y)-9)/43);
+        const float shift=std::clamp(mid.y*.22f,-14.f,14.f);
+        const float twist=std::clamp(-b.follow.along.x*.42f,-.26f,.26f);
+        auto ease=[&](float& x,float aim) { x+= (aim-x)*(!w.now?1:dt*3); };
+        ease(b.stretch,stretch); ease(b.shift,shift); ease(b.twist,twist);
+        // Closest point of the key fronts to the sliding shoulder.
+        // Check the ends as well as the perpendicular from either stop.
+        b.near=false;
+        for (float slide:{-48.f,0.f,48.f}) {
+            const float cm=dot(shoulder(slide)-b.keys.middle,b.keys.along);
+            if (shortest(b.keys.point(std::clamp(cm,-60.f,60.f)))<=limit) {
+                b.near=true; break;
+            }
+        }
+        for (int h=0;h<2;++h) {
+            Arm& a=b.arm[h];
+            const float y=b.near?b.follow.point(a.aim).y:0;
+            const float goal=railAt(.82f*y+(h?9:-9));
+            if (!w.now) a.slide=goal;
+            else {
+                const float speed=std::clamp((goal-a.slide)*4,-88.f,88.f);
+                a.speed+=(speed-a.speed)*dt*10;
+                a.slide=std::clamp(a.slide+a.speed*dt,-48.f,48.f);
+            }
+        }
+    }
+    void glance(World& w,float pos,float pace) {
+        // Look into the next phrase. Only a fright can interrupt a glance.
+        b.glance-=w.dt;
+        if (b.glance<=0) {
+            b.glance=8/pace;
+            float place=0,weight=0;
+            for (int i=first(pos);i<score.count && score.notes[i].at<pos+8;++i) {
+                const auto& n=score.notes[i];
+                if (n.finger<0) continue;
+                const float far=std::fabs(n.centre-b.arm[n.finger/5].x);
+                const float amount=1+far*.25f;
+                place+=amount*n.centre; weight+=amount;
+            }
+            const Vec p=b.keys.point(weight && b.near?place/weight:0);
+            b.look=std::clamp(-p.y/std::max(72.f,p.x*1.7f),-.30f,.30f);
+        }
+        b.surprise=std::max(0.f,b.surprise-w.dt);
+        const float rate=std::clamp((b.look-b.gaze)*2.8f,-.65f,.65f);
+        b.turning+=(rate-b.turning)*w.dt*9;
+        b.gaze+=b.turning*w.dt;
+        b.energy*=1-2.3f*w.dt;
+        World::settle(b.energy);
+        const float bar=s88m::sin(.39269908f*float(std::fmod(w.pos16,16.)));
+        b.lean+=std::clamp((b.energy*.54f-b.lean)*w.dt*3,-.68f*w.dt,.68f*w.dt);
+        b.breath+=((.46f+.42f*bar)*b.energy-b.breath)*w.dt*2;
+        World::settle(b.lean); World::settle(b.breath);
     }
     // Each resting brick has its own place in Put::rests. A new landing
     // invalidates the old pass. The forearm must reach it before the sweep.
@@ -124,17 +320,28 @@ class Robot : public Thing {
                 b.marks[i]=mark; b.swept&=~(1<<i);
                 if (b.brush==i) b.brush=-1;
             }
-            if (!w.running || !mark || (b.swept>>i&1) || b.brush>=0 || w.flying>0) continue;
+            if (!w.running || !mark || (b.swept>>i&1) || b.brush>=0) continue;
             int h=q.y>0;
             if (!arm(h)) h=1-h;
-            if (arm(h)) { b.side=h; b.brush=i; b.sweep=0; }
+            if (arm(h) && span(h,b.keys.point(q.y))<=limit) { b.side=h; b.brush=i; b.sweep=0; }
         }
+        if (!b.near) b.brush=-1;
         if (b.brush>=0) {
             auto& a=b.arm[b.side];
             if (!arm(b.side)) b.brush=-1;
             else if (std::fabs(a.x-p.rests[b.brush].y)<1 || b.sweep>0) {
                 b.sweep+=w.dt*1.25f;
-                if (b.sweep>.48f) b.swept|=1<<b.brush;
+                if (b.sweep>.48f && !(b.swept>>b.brush&1)) {
+                    b.swept|=1<<b.brush;
+                    const int id=w.restingBody(p.rests[b.brush]);
+                    if (w.bodies && w.bodies->there(id)) {
+                        const Moving& m=w.bodies->of(id);
+                        const Pose at=Keybed::pose(w,b.slot);
+                        const Vec local=along(inverse(at.turn),m.is.at-at.at);
+                        if (m.flung && std::fabs(local.x+127)<16 && std::fabs(local.z-78)<8)
+                            w.bodies->push(id,along(at.turn,{-194,-245,32})*m.grams,m.is.at);
+                    }
+                }
                 if (b.sweep>=1) {
                     b.brush=-1;
                     ++b.serial;
@@ -157,10 +364,13 @@ class Robot : public Thing {
         bool busy=false;
         if (brush) a.aim=w.put[b.slot].rests[b.brush].y;
         else {
-            for (int j=h*5;j<h*5+5;++j) if (b.fingers[j].want) {
-                a.aim=b.fingers[j].centre; hurry=b.fingers[j].wait<-.02f; busy=true; break;
+            float soon=1e9f;
+            for (int j=h*5;j<h*5+5;++j) {
+                const auto& f=b.fingers[j];
+                if (!f.want || f.wait>=soon) continue;
+                soon=f.wait; a.aim=f.centre; hurry=f.wait<-.02f; busy=true;
             }
-            if (!busy && w.running) for (int i=first(pos+.0001f);i<score.count;++i) {
+            if (!busy && w.running && b.near) for (int i=first(pos+.0001f);i<score.count;++i) {
                 const auto& n=score.notes[i];
                 if (n.at-pos>pace*.55f) break;
                 if (n.finger>=0 && n.finger/5==h && has(n.finger)) {
@@ -169,7 +379,9 @@ class Robot : public Thing {
                     const float travel=distance<vmax*vmax/accel ? 2*std::sqrt(distance/accel)
                         : distance/vmax+vmax/accel;
                     const float until=(n.at-pos)/pace;
-                    if (until<travel+.065f) a.aim=n.centre;
+                    const bool ready=familiar(n);
+                    if (until<travel+.065f+(ready?.09f:0)) a.aim=n.centre;
+                    if (ready && until<.24f) b.ready=until;
                     // Prepare every finger of this chord while the rail travels.
                     for (;i<score.count && score.notes[i].at==n.at;++i) {
                         const auto& q=score.notes[i];
@@ -191,12 +403,14 @@ class Robot : public Thing {
         const float goal=std::clamp(a.aim+offset,-60.f,60.f);
         const float d=goal-a.x;
         // Accelerate the carriage, braking at v²/2a. Never reset it at a note.
-        const float v=std::copysign(std::min(vmax,std::sqrt(2*accel*std::fabs(d)*(hurry?1+.5f*b.nerve:1))),d);
+        // Keep some belt in reserve when changing register.
+        const float speed=vmax*(1-.21f*unit((std::fabs(d)-25)/36));
+        const float v=std::copysign(std::min(speed,std::sqrt(2*accel*std::fabs(d)*(hurry?1+.5f*b.nerve:1))),d);
         a.v+=std::clamp(v-a.v,-accel*w.dt,accel*w.dt);
         if (!arm(h)) a.v=0;
         if (std::fabs(d)<.012f && std::fabs(a.v)<12) { a.x=goal; a.v=0; }
         else a.x=std::clamp(a.x+a.v*w.dt,-61.f,61.f);
-        if (!h) b.gaze+=(unit((std::fabs(d)-6)/14)-b.gaze)*w.dt*17;
+
         b.travel+=std::fabs(a.v);
         a.rest=std::min(2.f,a.rest+w.dt);
         const float lift=std::max({unit((a.rest-.28f)*4),unit(std::fabs(a.v)/240),brush?1.f:0.f});
@@ -212,15 +426,23 @@ class Robot : public Thing {
             const bool shortTouch=f.gate<0 && f.until>0 && pos>=f.until+f.gate;
             const bool released=lifted && (wrapped || f.gate<=0 || pos>=f.until+f.gate);
             const bool flinching=b.shock>.5f && !(f.source==0 && f.age<.035f);
+            // A grazing touch slides on to its written note.
+            if (f.down && f.want && f.contact<0 && !flinching && !brush && contact(h,f.down)) {
+                f.contact+=w.dt;
+                if (f.contact<0) continue;
+                f.contact=0;
+            }
+            if (f.contact<0) f.contact=0;
             if (f.down) f.side=F::place(f.down)-a.x;
-            if (f.down && (!has(j) || brush || flinching || f.want ||
+            if (f.down && (!contact(h,f.down) || !has(j) || brush || flinching || f.want ||
                 std::fabs(F::place(f.down)-a.x)>b.radius ||
-                (f.age>.028f && (released || shortTouch)))) {
+                (f.age>std::max(.028f,f.hold) && (released || shortTouch)))) {
                 w.lift(b.slot,f.down,0); f.down=0;
             }
             // Motor speed relative to the carriage, in cm/s. While down,
             // the key anchors the tip until the wrist runs out of span.
-            const int target=f.want?f.want:f.next;
+            // A taut arm first drags the pad across the nearer lip.
+            const int target=f.next && f.want && f.wait>.003f ? f.next : f.want?f.want:f.next;
             const float delta=target ? F::place(target)-(std::fabs(offset)>.6f?(f.want?f.centre:a.aim):a.x) : (j%5-2)*b.radius*.39f;
             const float step=(345-145*b.dry)*w.dt;
             if (!f.down) f.side+=std::clamp(delta-f.side,-step,step);
@@ -231,18 +453,34 @@ class Robot : public Thing {
                 continue;
             }
             f.wait-=w.dt;
+            // Finish a failed stroke promptly. Do not let a note
+            // outside the arm's arc block the following playable chord.
+            if (f.wait<-.048f && !contact(h,f.want) &&
+                (!b.near || shortest(b.keys.key(f.want))>limit ||
+                    (std::fabs(d)<1 && std::fabs(a.speed)<12))) {
+                if (!b.surprise && b.near) {
+                    b.surprise=2;
+                    b.look=std::clamp(-b.keys.key(f.want).y/150,-.3f,.3f);
+                }
+                ++b.stroke;
+                if (!w.silent) wood.hit(.65f+.17f*w.dice(b.stroke),h?.85f:.15f,.75f,0,b.stroke);
+                f.next=f.want; f.want=0; f.cam=1; a.rest=0;
+                continue;
+            }
             if (f.wait<-.6f) { f.want=0; f.cam=0; continue; }
-            f.cam=unit(f.cam+w.dt*80);
-            if (brush || f.wait>0 || b.shock>.52f) continue;
+            f.cam=f.wait>.038f ? std::max(.2f,f.cam-w.dt*19) : unit(f.cam+w.dt*35);
+            const bool graze=f.next && f.wait>.003f && f.wait<.034f;
+            if (brush || (f.wait>0 && !graze) || b.shock>.52f) continue;
 
             int k=f.want;
+            if (graze) k=f.next;
             // With a wrist held aside the same cam meets a different key.
             if (std::fabs(offset)>.6f) {
                 const float at=a.x+f.side;
                 while (k<108 && std::fabs(F::place(k+1)-at)<std::fabs(F::place(k)-at)) ++k;
                 while (k>21 && std::fabs(F::place(k-1)-at)<std::fabs(F::place(k)-at)) --k;
             }
-            if (std::fabs(F::place(k)-a.x)>b.radius ||
+            if (!contact(h,k) || std::fabs(F::place(k)-a.x)>b.radius ||
                 std::fabs(a.x+f.side-F::place(k))>.65f) continue;
             bool taken=false;
             for (auto& g:b.fingers) if (g.down==k) taken=true;
@@ -258,9 +496,15 @@ class Robot : public Thing {
             const float rush=1+unit((-f.wait-.02f)*9)*.48f*b.nerve;
             f.velocity=std::min(140.f,100*f.force/.024f*time*rush);
             if (f.contact<.0009999f) continue;
-            f.source=f.want; f.down=k; f.want=0; f.cam=1; f.age=0;
+            f.source=f.want; f.down=k; f.cam=1; f.age=0;
+            if (graze) {
+                f.velocity*=.64f;
+                f.contact=-.032f; f.wait=.003f;
+            } else f.want=0;
+            f.next=0;
+            f.velocity=std::max(38.f,f.velocity);
             f.side=F::place(k)-a.x; f.last=k; f.flash=.055f;
-            a.rest=0; b.lean=unit(b.lean+.36f*f.velocity/140);
+            a.rest=0; b.energy=std::max(b.energy,f.velocity/140);
             w.press(b.slot,k,f.velocity/140,0);
             if (!w.silent) rail.hit(.009f*f.velocity/140,h?.72f:.28f,.36f,0,b.serial+j);
         }
@@ -269,11 +513,13 @@ public:
     void provision(double rate) override {
         static constexpr Rung::Shape modes[]={{176,.23f,.3f,1},{568,.36f,.18f,2},{1470,.15f,.09f,3}};
         rail.provision(rate,modes,3);
+        static constexpr Rung::Shape seat[]={{104,.18f,.47f,1},{287,.115f,.34f,2},{641,.069f,.23f,1},{1165,.047f,.13f,2}};
+        wood.provision(rate,seat,4);
     }
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     bool timedLifts() const override { return true; }
-    void reset() override { arriving=false; chased=-1; rail.rest(); phase=rub=0; stamp=0; score.count=0; planned=-1; origin=0; }
+    void reset() override { arriving=false; chased=-1; rail.rest(); wood.rest(); phase=rub=0; stamp=0; score.count=0; planned=-1; origin=0; }
     void jump(const uint32_t*) override { reset(); arriving=true; }
     void begin(World& w) override {
         chased=-1;
@@ -285,7 +531,7 @@ public:
     void key(World& w,int key,float how) override {
         if (key<21 || key>108 || !std::isfinite(how) || how<=0) return;
         if (b.slot<0) seat(w);
-        if (b.slot<0) return;
+        if (b.slot<0 || !b.near) return;
         const float pos=position(w);
         const F::Note* written=nullptr;
         int j=-1;
@@ -309,7 +555,9 @@ public:
         }
         if (j<0) return;
         for (auto& previous:b.fingers) {
-            if (previous.want==key) return; // unison
+            // A real repeat can queue behind the same pitch on a
+            // different digit. Only merge simultaneous requests.
+            if (previous.want==key && (!written || previous.on==written->at)) return;
             if (previous.down && previous.source==key) {
                 w.lift(b.slot,previous.down,0);
                 previous.down=0;
@@ -319,13 +567,37 @@ public:
         auto& f=b.fingers[j];
         f.want=key; f.centre=centre; f.velocity=f.contact=0; f.next=0;
         const float style=unit(2*b.nerve);
-        f.on=pos;
+        f.on=written?written->at:pos;
         f.until=written?written->end:0;
         f.gate=written?style*written->gate:0;
         if (written) how*=1+style*(written->level-1);
-        f.force=33.6f*unit(how*(.57f+.86f*b.nerve)); // N, up to 1.4 m/s
-        f.wait=(written?style*written->lag:0)+b.delay+.02f*a.load+.046f*b.dry+.0012f*dial(w,D::WINE)*w.dice(++b.serial);
-        b.breath=.7f+.3f*w.dice(b.serial+37);
+        if (written) balance(w,*written);
+        const float strain=effort(j/5,key);
+        const float accent=written?b.accent:0;
+        // The body adds its momentum to the cam. The following fingers
+        // inherit less of the delay on each stroke until both catch up.
+        const float shove=.19f*accent+.055f*strain*strain;
+        f.force=33.6f*unit(how*(.57f+.86f*b.nerve)+shove);
+        f.wait=(written?style*written->lag+b.late:0)+b.delay+.02f*a.load+.046f*b.dry
+            +.0012f*dial(w,D::WINE)*w.dice(++b.serial)+.023f*strain*strain;
+        f.hold=std::min(.072f,.55f*f.wait);
+        if (written && b.stretch>.05f && key==b.slip && !b.wine && std::fabs(dial(w,j<5?D::LEFT:D::RIGHT))<.6f) {
+            const int direction=written->from>key?1:-1;
+            int edge=key+direction;
+            if (edge>=21 && edge<=108 && F::black(edge) &&
+                shortest(b.keys.key(edge))>limit) edge+=direction;
+            if (edge>=21 && edge<=108 && std::fabs(F::place(edge)-centre)<=b.radius) f.next=edge;
+        }
+    }
+    void startled(World& w,int slot,const Blow& q) override {
+        if (!b.near || slot!=b.slot || b.shock>.35f) return;
+        const Vec at=w.put[slot].local(q.at);
+        if (!std::isfinite(at.y)) return;
+        b.shock=unit(std::sqrt(q.joules()*.7f));
+        b.delay=.14f*b.shock;
+        b.gaze=std::clamp(-b.keys.point(at.y).y/100,-.3f,.3f);
+        b.turning=0;
+        if (w.running && b.shock>.7f) b.slap=at.y>0;
     }
     bool struck(World& w,const Blow& q) override {
         const float e=q.joules();
@@ -340,7 +612,7 @@ public:
         if (fresh && p.z>60 && e>.45f) {
             const int h=std::fabs(p.y-b.arm[0].x)<std::fabs(p.y-b.arm[1].x)?0:1;
             b.arm[h].v+=std::copysign(125*b.shock,b.arm[h].x-p.y);
-            b.gaze=std::clamp(-p.y/22,-1.f,1.f);
+            b.gaze=std::clamp(-p.y/22,-.30f,.30f); b.turning=0;
             if (w.running && arm(h)) b.slap=h;
         }
         if (fresh && p.z>60 && work>1.2f) {
@@ -374,7 +646,7 @@ public:
         return n;
     }
     void step(World& w) override {
-        rail.step();
+        rail.step(); wood.step();
         if (w.me().wearing!=b.wearing) {
             restore(w.me()); b.shock=b.delay=0;
             Loose old; while (w.takeBack(old)) {}
@@ -387,10 +659,11 @@ public:
             for (auto& a:b.arm) { a.aim=a.x; a.v=0; }
             for (auto& pedal:b.feet) pedal=0;
             b.delay=b.shock=0; b.slap=b.brush=-1;
+            b.beat=~0u; b.windup=b.late=b.recover=b.ready=0; b.pull=b.bench;
             score.count=0; planned=-1;
         }
         b.running=w.running;
-        if (!(w.now%16)) seat(w);
+        if (!(w.now%8)) seat(w);
         if (b.slot<0) {
             arriving=false;
             b.travel=b.shock=b.delay=0;
@@ -408,7 +681,7 @@ public:
         const float pos=position(w), pace=std::max(.1f,float(w.inc16*w.sr));
         // Set the opening chord before the first event. Later chords,
         // including every live key, must travel from the previous position.
-        if (w.running && !w.now) {
+        if (w.running && b.near && !w.now) {
             for (int i=0;i<score.count && score.notes[i].at<=pos+.0001f;++i) {
                 const auto& note=score.notes[i];
                 if (note.finger<0 || note.at<pos-.0001f) continue;
@@ -420,11 +693,11 @@ public:
         }
         b.shock=std::max(0.f,b.shock-2.8f*w.dt);
         b.delay=std::max(0.f,b.delay-.19f*w.dt);
-        b.lean*=1-6*w.dt; b.breath*=1-2*w.dt;
-        World::settle(b.lean); World::settle(b.breath);
+        glance(w,pos,pace);
+        shiftWeight(w,pace);
         b.travel=0;
         for (auto& a:b.arm) a.load=0;
-        if (w.flying<=0) for (int i=0;i<w.me().rested;++i) {
+        for (int i=0;i<w.me().rested;++i) {
             const auto& obj=w.me().rests[i];
             if (obj.z>=73 && obj.z<=107 && obj.x>8 && obj.x<61)
                 for (auto& a:b.arm) if (std::fabs(obj.y-a.x)<11) a.load+=.001f*obj.grams;
@@ -438,7 +711,7 @@ public:
                 if (f.down || f.want) continue;
                 int k=21;
                 while (k<108 && F::place(k)<b.arm[h].x+f.side-.7f) ++k;
-                if (std::fabs(F::place(k)-b.arm[h].x)>b.radius) continue;
+                if (!contact(h,k) || std::fabs(F::place(k)-b.arm[h].x)>b.radius) continue;
                 f.source=0; f.down=f.last=k; f.age=f.gate=0; f.flash=.055f;
                 f.velocity=74; w.press(b.slot,k,f.velocity/140,0);
             }
@@ -464,11 +737,14 @@ public:
         }
         const float haze=b.wine*(.42f+.2f*w.drift(887,w.now*w.dt));
         const float target[]={unit(w.soft),w.sostenuto?1.f:0.f,std::max(unit(w.pedal),haze)};
-        for (int i=0;i<3;++i) b.feet[i]+=std::clamp((w.running && w.chosen==w.self?target[i]:0)-b.feet[i],-25*w.dt,25*w.dt);
+        const bool pedals=w.running && b.near && w.chosen==w.self &&
+            length(b.keys.middle-Vec{0,0,73})<91;
+        for (int i=0;i<3;++i)
+            b.feet[i]+=std::clamp((pedals?target[i]:0)-b.feet[i],-25*w.dt,25*w.dt);
         w.hold(b.slot,PEDALS,b.feet[0],b.feet[1],b.feet[2]);
     }
     bool quiet() const override {
-        if (b.brush>=0 || b.shock || b.delay || b.travel*b.dry || rub || !rail.quiet()) return false;
+        if (b.brush>=0 || b.shock || b.delay || b.travel*b.dry || rub || !rail.quiet() || !wood.quiet() || b.windup) return false;
         for (auto& f:b.fingers) if (f.want || f.down || f.flash) return false;
         for (float pedal:b.feet) if (pedal) return false;
         return true;
@@ -477,9 +753,9 @@ public:
         for (int i=0;i<n;++i) {
             rub+=(unit(b.travel/230)*b.dry-rub)*float(100/w.sr);
             phase+=float((630+1.8f*b.travel)/w.sr); phase-=std::floor(phase);
-            out.l[0][i]=out.r[0][i]=.09f*rail.tick(w.into+i)+.0015f*rub*s88m::sin(6.283185f*phase);
+            out.l[0][i]=out.r[0][i]=.09f*rail.tick(w.into+i)+.12f*wood.tick(w.into+i)+.0015f*rub*s88m::sin(6.283185f*phase);
         }
-        if (w.into+n==STEP) { World::settle(rub); rail.settle(); }
+        if (w.into+n==STEP) { World::settle(rub); rail.settle(); wood.settle(); }
     }
     int tell(float* t) const override {
         t[0]=b.arm[0].x; t[1]=b.arm[1].x; t[2]=b.lean; t[3]=b.breath; t[4]=b.gaze;
@@ -504,7 +780,33 @@ public:
             to[58+j]=f.flash>0?f.last:0;
         }
         to[68]=uint8_t(128+127*b.sway);
-        return 69;
+        if (most<171) return 69;
+        // Sixteenths of a centimetre. The drawing takes the actual
+        // contacts, including silent strokes at the end of the arm.
+        int n=69;
+        auto send=[&](Vec p) {
+            for (float x:{p.x,p.y,p.z}) {
+                const int v=int(16*std::clamp(x,-2000.f,2000.f));
+                to[n++]=v&255; to[n++]=(v>>8)&255;
+            }
+        };
+        const Keybed bed=b.near?b.follow:Keybed{};
+        send(bed.along*100);
+        send({b.stretch*100,b.shift,b.twist*100});
+        for (int h=0;h<2;++h) {
+            const Arm& a=b.arm[h];
+            send(shoulder(a.slide));
+            send(stop(h,bed.point(a.x)));
+            for (int j=h*5;j<h*5+5;++j) {
+                const Finger& f=b.fingers[j];
+                const int k=f.next && f.wait>.003f?f.next:f.want?f.want:f.next;
+                const Vec p=f.down?b.keys.key(f.down):bed.point(a.x+f.side,k && F::black(k));
+                send(stop(h,p));
+            }
+        }
+        send(bed.middle);
+        if (most>=177) send({b.bench,b.rock,0});
+        return n;
     }
 };
 }

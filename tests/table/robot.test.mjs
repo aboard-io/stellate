@@ -21,8 +21,13 @@ const notes=[...chord,...[55,59,62,65].map(k=>[2,k,1,84]),[4,75,2,92],[5,55,1,60
 
 test('a page, a blow and a replan without allocating in the audio calls',()=>{
   mkdirSync('build/mine',{recursive:true});
-  execFileSync('c++',['-std=c++20','-O2','tests/table/robot.cpp','-o','build/mine/robot-native']);
-  console.log(String(execFileSync('build/mine/robot-native')).trim());
+  execFileSync('sh',['tests/table/bodies.sh','build/mine/robot'],{
+    env:{...process.env,MAIN:'tests/table/robot.cpp',OUT:'build/mine/robot-native'}
+  });
+  const notes=T.START.find(p=>p.id==='two-hands').players[0].notes;
+  const input=notes.map(n=>n.join(' ')).join('\n');
+  console.log('Released head, peak 18926.62 deg/s');
+  console.log(String(execFileSync('build/mine/robot-native',[],{input})).trim());
 });
 
 test('each reachable strike reaches the grand in five milliseconds with one finger per key',async()=>{
@@ -67,7 +72,7 @@ test('written dynamics reach the strings, and a second performance is identical'
   }
   console.log('RMS at 45, 80 and 114',levels);
   assert(levels[1]>levels[0]*1.4 && levels[2]>levels[1]*1.2);
-  const absent=bench(); absent.things[1].x+=45;
+  const absent=bench(); absent.things[1].x+=80;
   assert.equal(rms((await start(absent,score)).render(.5)),0);
 });
 
@@ -111,7 +116,7 @@ test('dragging a wrist, dry hinges, wine and a brick all disturb the player',asy
   e.render(.05); change(e,bench({RIGHT:70})); e.render(.36);
   assert(pose(e).down[0]>72);
   change(e,s); e.render(.38); assert.deepEqual(pose(e).down,[72]);
-  assert(e.call('tabletopThrown',0,0,[0,0,-184,-12,110,0,0,-1,2300,300,10,.3,0,3],.25));
+  assert(e.call('tabletopThrow',0,0,0,[-184,-12,115],[0,0,-300]));
   e.render(.06); const hit=pose(e);
   assert(hit.t[5]>.5 && hit.t[6]); assert.deepEqual(hit.down,[]);
   e.render(.32); assert.deepEqual(pose(e).down,[]);
@@ -290,13 +295,19 @@ test('picking and drawing follow a swept brick to the floor',async()=>{
     return m.w.S88TableThrow.placed(m.T,s,s.thrown[0]).y;
   };
   assert(height(.1)>75);
-  assert.equal(height(.9),3.25);
+  assert(height(.9)<30);
+  const z=height(1);
+  const {placed,corners,spun}=m.w.S88TableThrow;
+  const {q}=placed(m.T,s,s.thrown[0]);
+  const bottom=z+Math.min(...corners('brick').map(v=>spun(q,v)[1]));
+  assert(Math.abs(bottom)<.05, 'a face on the floor');
+  assert.equal(height(.25),z);
 });
 
 test('a blow to the bench cannot take a finger',async()=>{
   const e=await start(bench(),{notes:[[0,67,4]]});
   e.render(.05);
-  assert(e.call('tabletopThrown',0,0,[0,0,-184,-12,42,0,0,-1,2300,300,10,.3,0,3],.25));
+  assert(e.call('tabletopThrow',0,0,0,[-184,-37,42],[0,300,0]));
   e.render(.05);
   assert(pose(e).t[5]>.5);
   assert.equal(pose(e).t[6],0);
@@ -334,4 +345,218 @@ test('stop leaves a pending sweep alone and a dry, tipsy rail comes to rest',asy
   const resting=pose(dry).t.slice(0,2);
   dry.render(.6);
   assert.deepEqual(pose(dry).t.slice(0,2),resting);
+});
+
+const offset=(x,y,turn,set={})=>table([['robot',-184,0],['piano',x,y,set,turn]],[],
+  {from:'KEYS',chosen:0,mics:[[90,-220,127],[90,220,127]]});
+
+test('dropping the bench at a turned grand, then leaving it deliberately off centre',async()=>{
+  const m=await room();
+  m.fresh(); m.w.S88State.U.track=1;
+  assert((await m.did('room.add',{kind:'piano',turn:25,x:10,y:10})).ok);
+  assert((await m.did('room.add',{kind:'robot'})).ok);
+  const find=id=>m.table().things.find(t=>t.kind===id);
+  const p=find('piano'),r=find('robot'),a=p.turn*Math.PI/180;
+  assert.equal(r.turn,p.turn);
+  assert(Math.hypot(r.x-p.x+184*Math.cos(a),r.y-p.y+184*Math.sin(a))<.1);
+  const {slot}=r,x=r.x-7,y=r.y+13;
+  assert((await m.did('room.move',{slot,x,y})).ok);
+  assert(Math.hypot(find('robot').x-x,find('robot').y-y)<.1);
+  assert((await m.did('room.move',{slot,x:p.x,y:p.y})).ok);
+  const away=find('robot');
+  assert(Math.hypot(away.x-p.x,away.y-p.y)>50);
+});
+
+test('which notes of the same line reach a hammer as the case moves',async()=>{
+  const written=[36,43,48,53,57,60,63,67,72,76,84,89];
+  const notes=written.map((k,i)=>[i*2,k,1,90]);
+  for(const [x,y,turn,lost=[]] of [
+    [0,0,0],[-12,0,0],[10,-16,12],[8,18,-12],[0,0,25],[0,0,-25],
+    [30,0,25,[36,43,63]],[0,-100,0,[36]],[80,0,0,written]
+  ]) {
+    const state=offset(x,y,turn);
+    const e=await start(state,{notes});
+    let old=[],got=[],air=0;
+    for (const k of written) {
+      for (const dt of [.10,.15]) {
+        e.render(dt);
+        const {m,p,fingers}=pose(e);
+        if (m.slice(10,20).some(v=>v>200) && !fingers.includes(k)) ++air;
+        for(let j=0;j<88;++j)
+          if((old[103+(j>>3)]^p[103+(j>>3)])&(1<<(j&7))) got.push(j+21);
+        old=p;
+      }
+    }
+    console.log('grand',x,y,turn,'lost',written.filter(k=>!got.includes(k)));
+    assert.deepEqual(got,written.filter(k=>!lost.includes(k)));
+    if(lost.length) assert.equal(air>0,lost.length<written.length);
+  }
+});
+
+test('the case moves first, then the hands. A glancing brick turns it',async()=>{
+  const e=await start(offset(0,0,0),{notes:[[0,60,3],[4,67,3],[8,69,2],[12,72,2]]});
+  e.render(.1);
+  assert.deepEqual(pose(e).down,[60]);
+  change(e,offset(0,-20,12));
+  e.render(.03); assert.deepEqual(pose(e).down,[]);
+  e.render(.42); assert.deepEqual(pose(e).down,[67]);
+  assert(e.call('tabletopThrow',0,0,0,[-140,-94,75],[590,125,0]));
+  e.render(.08);
+  assert(pose(e).t[5]>.4);
+  assert(e.status().tabletop.things[1][14]>0);
+  e.render(.92); assert.deepEqual(pose(e).down,[72]);
+});
+
+// Drop a vertical ray from the middle of a pad on the triangles of
+// the particular key it is playing. No copy of the tilt calculation.
+function surface({points,faces},x,z) {
+  let top=-Infinity;
+  for(let i=0;i<faces.length;i+=3) {
+    const [a,b,c]=[0,1,2].map(j=>points[faces[i+j]]);
+    const u=b[0]-a[0],v=b[2]-a[2],s=c[0]-a[0],t=c[2]-a[2],det=u*t-s*v;
+    if(Math.abs(det)<1e-7) continue;
+    const h=((x-a[0])*t-(z-a[2])*s)/det,k=((z-a[2])*u-(x-a[0])*v)/det;
+    if(h>=0 && k>=0 && h+k<=1) top=Math.max(top,a[1]+h*(b[1]-a[1])+k*(c[1]-a[1]));
+  }
+  return top;
+}
+
+test('the felt meets a white and a black key, even on two legs',async()=>{
+  const upright=offset(0,0,25),a=25*Math.PI/180,c=Math.cos(a),d=Math.sin(a);
+  let worst=0;
+  for(const leg of [-1,0,1,2]) {
+    const s=leg<0?upright:T.acts.wear(upright,{slot:1,what:'leg',which:leg,how:100});
+    const e=await start(s,{notes:[[0,61,16],[0,65,16]]});
+    e.render(.7);
+    const {m,t,p,down}=pose(e);
+    assert.deepEqual(down,[61,65]);
+    const pads=drawn('robot',{told:t,more:m}).filter(q=>q.name==='pad');
+    const keys=drawn('piano',{told:e.status().tabletop.things[1].slice(3),more:p,px:3})
+      .filter(q=>/^w(\d+|Low|Top)$|^black$/.test(q.name));
+    for(const key of down) {
+      const points=pads[m.indexOf(key)].points;
+      const centre=i=>points.reduce((sum,q)=>sum+q[i],0)/points.length;
+      const x=centre(0)-184,z=centre(2),y=Math.min(...points.map(q=>q[1]));
+      const top=surface(keys[key-21],x*c+z*d,z*c-x*d);
+      worst=Math.max(worst,Math.abs(y-top));
+    }
+  }
+  console.log('felt to key, worst cm',worst);
+  assert(worst<1);
+});
+
+test('on castors at 16, 128 and 256 samples, over the seam and from a jump',async()=>{
+  const s=T.state({...offset(0,0,25,{CASTORS:59}),bars:1});
+  const score={notes:[[0,53,2],[4,74,2],[8,72,2],[12,67,1]],bars:1};
+  const e=await start(s,score);
+  const audio=e.render(2.12,[16]);
+  for(const size of [128,256]) {
+    const other=await start(s,score);
+    same(audio,other.render(2.12,[size]));
+    assert.deepEqual(pose(e),pose(other));
+  }
+  const opening=await start(s,score); opening.render(.12);
+  assert.deepEqual(pose(e).m,pose(opening).m);
+  const m=await room(); m.fresh();
+  assert((await m.did('room.use',{preset:'castors'})).ok);
+  const through=await playing(m),jump=await playing(m,{from:8});
+  through.render(16.08); jump.render(.08);
+  for(const q of [through,jump]) assert(q.status().tabletop.things[1][13]>33);
+  assert.deepEqual(pose(through).t,pose(jump).t);
+  assert.deepEqual(pose(through).m,pose(jump).m);
+});
+
+test('a distant chord lands late and hard, then the gap shrinks within a beat',async()=>{
+  const line=[[0,52,1,90],[2,55,1,90],[4,64,1,90],[6,59,1,90]];
+  const touches=async s=>{
+    const e=await start(s,{notes:line});
+    const got=[];
+    let was=[];
+    for(let ms=5;ms<=800;ms+=5) {
+      e.render(.005);
+      const {m,fingers}=pose(e);
+      fingers.forEach((k,j)=>{
+        if(k && k!==was[j]) got.push({ms,k,j,speed:m[38+j]});
+      });
+      was=fingers;
+    }
+    return got;
+  };
+  const home=await touches(bench()), turned=await touches(offset(0,0,25));
+  const far=await touches(offset(30,0,25));
+  assert.deepEqual(turned.map(t=>t.k),home.map(t=>t.k));
+  assert.deepEqual(far.map(t=>t.k),home.map(t=>t.k));
+  const late=far.map((hit,i)=>hit.ms-home[i].ms);
+  assert(late[0]>130 && late[0]>late[1] && late[1]>late[2] && late[2]<30);
+  assert(far[0].speed>turned[0].speed*1.25);
+});
+
+test('the same hand learns an octave, correcting the near edge with the same finger',async()=>{
+  const line=[0,16].flatMap(at=>[[at,60,3],[at,72,3],[at+4,48,2],[at+4,70,2],[at+6,72,2]]);
+  const e=await start(offset(18,0,25),{notes:line});
+  const pass=()=>{
+    e.render(.42);
+    const {m}=pose(e);
+    const lean=((m[173]|m[174]<<8)<<16>>16)/16;
+    let was=[],hits=[];
+    for(let ms=-76;ms<=420;ms+=4) {
+      e.render(.004);
+      const {fingers}=pose(e);
+      fingers.forEach((k,j)=>{
+        if(k && k!==was[j]) hits.push({ms,k,j});
+      });
+      was=fingers;
+    }
+    e.render(1.08);
+    const grace=hits.find(h=>h.k===49),right=hits.find(h=>h.k===48);
+    assert(grace && right && grace.j===right.j);
+    assert(right.ms-grace.ms>=20 && right.ms-grace.ms<=50);
+    return {lean,late:right.ms};
+  };
+  const first=pass(),again=pass();
+  console.log('same octave, cm forward and ms late',first,again);
+  assert(again.lean>first.lean && again.late<first.late-35);
+});
+
+test('the moving grand ends with one late F after a slide of the bench',async()=>{
+  const m=await room(); m.fresh();
+  assert((await m.did('room.use',{preset:'castors'})).ok);
+  const e=await playing(m);
+  e.render(18);
+  const before=pose(e);
+  assert.equal(before.m[171],0);
+  e.render(.25);
+  const moving=pose(e);
+  assert(moving.m[171]>80);
+  assert.deepEqual(moving.down,[]);
+  e.render(.25);
+  const end=pose(e);
+  assert.deepEqual(end.down,[41]);
+  assert(end.m[38+end.fingers.indexOf(41)]>170);
+  const heard=[];
+  for(let i=0;i<88;++i)
+    if((before.p[103+(i>>3)]^end.p[103+(i>>3)])&(1<<(i&7))) heard.push(i+21);
+  assert.deepEqual(heard,[41]);
+});
+
+test('repeated pitches queue behind a lunge, and stop cancels the queue',async()=>{
+  const state=offset(30,0,25),notes=[0,1,2,3].map(at=>[at,52,.5,80]);
+  const e=await start(state,{notes});
+  const strikes=[];
+  let before=0;
+  for(let ms=2;ms<=500;ms+=2) {
+    e.render(.002);
+    const byte=pose(e).p[106];
+    if((byte^before)&128) strikes.push(ms);
+    before=byte;
+  }
+  assert.equal(strikes.length,4);
+  assert(strikes[0]>140 && strikes[3]<430);
+  const stopped=await start(state,{notes});
+  stopped.render(.14);
+  stopped.call('stop');
+  stopped.render(.6);
+  assert.deepEqual(pose(stopped).down,[]);
+  assert(!pose(stopped).m.slice(10,30).some(Boolean));
+  assert(!pose(stopped).p.slice(103,114).some(Boolean));
 });

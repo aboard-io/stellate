@@ -14,13 +14,6 @@ for (const c of ['gm']) { const k = J('cards/' + c + '.json'); for (const g of k
 for (const s of J('cards/archive.json').samples) SAMPLES.add(s.group);
 const TABLES = new Set(J('tables.json').map(t => t.name));
 const OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK', 'WILD', 'HAND'];
-const FX = ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER', 'REVERSE',
-  'SPRING', 'PITCHLAB', 'ROTARY', 'SPACE']; // (the effects pack's: section 37)
-const INSERTS = ['OFF', 'TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'TRANSIENT', 'FUZZ', 'DOUBLER',
-  'PITCHLAB', 'SPRING', 'ROTARY', 'WAH', 'TREMOLO', 'EXCITER', 'FORMANT', 'DE-ESSER', 'RING MOD', 'SPACE', 'TAPE', 'LO-FI', 'VINYL',
-  'HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER',
-  'PING-PONG II', 'MAIL ECHO', 'WIDER', 'SPONSOR DUCK', 'LAUGH TRACK', 'VHS', 'SHOEBOX', 'BBD', // (section 37.1; BBD 66)
-  'HALL 16', 'TANK', 'CLOUD', 'MULTIBAND', 'LIMITER', 'FREQ SHIFT', 'DIODE CLIP', 'GRANULAR', 'AMP']; // (section 71)
 const MANGLES = ['EUCLID', 'GROOVE', 'ARP', 'PROGRESSION', 'ACID', 'THEME', 'FOLLOW', 'SCALE', 'CHORD', 'HARMONY', 'STRUM', 'OCTAVE', 'SLIDE', 'VELOCITY', 'HUMANIZE', 'THIN', 'ROLL', 'ECHO', 'DEVELOP'];
 const SCALES = ['MAJOR', 'MINOR', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'HARMONIC MIN', 'PENTA MAJOR', 'PENTA MINOR', 'BLUES', 'HIJAZ', 'SHUR', 'HOMAYUN', 'CHAHARGAH', 'PELOG', 'CHROMATIC'];
 const COLORS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'];
@@ -28,6 +21,7 @@ const COLORS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PI
 // our files name every route's destination (an old number fails; 2026-12-09); a lane names a destination or one of M.LANES)
 global.window = global; require(path.join(UI, 'model.js'));
 const MM = window.S88, DEST_IDS = new Set(MM.DESTS.map(d => d.id)), LANE_IDS = new Set(MM.LANES.map(l => l.id).concat(MM.DESTS.map(d => d.id)));
+const FX = MM.FX_TYPES, INSERTS = MM.INSERT_TYPES.map(t => t.name);
 const okSrc = v => typeof v === 'number' ? v >= 0 && v < MM.MOD_SRCS.length : MM.MOD_SRCS.includes(v);
 const okDst = v => DEST_IDS.has(v);
 const rng = (w, k, v, a, b) => { if (typeof v !== 'number' || !(v >= a && v <= b)) err(w, k + ' = ' + v + ' (want ' + a + '..' + b + ')'); };

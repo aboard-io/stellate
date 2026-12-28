@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { splRead } from '../tools/spl_files.mjs';
+import { splNames, splRead } from '../tools/spl_files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = vm.createContext({ console }); ctx.window = ctx;
@@ -43,13 +43,13 @@ const withLines = (src, lines) => src.replace('  line tapeL = 3.1', lines + '\n 
 // each mistake, said plainly at its line (the line's own text given)
 const fails = [
   ['  picture taps\n  picture cycle\n  handle TIME across', 'Choose one picture.', 'picture cycle'],
-  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace or mortar.', 'picture radar'],
+  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour or notes.', 'picture radar'],
   ['  picture taps\n  handle TIME sideways', 'Use handle KNOB across, up, shade or width.', 'handle TIME sideways'],
   ['  picture taps\n  handle TIME', 'Use handle KNOB across, up, shade or width.', 'handle TIME'],
   ['  picture taps\n  handle SPEED across', 'Declare knob SPEED first.', 'handle SPEED across'],
   ['  picture taps\n  handle TIME across\n  handle WOW across', 'Give each role one handle. across is taken.', 'handle WOW across'],
   ['  picture taps\n  handle TIME across\n  handle TIME up', 'Give TIME one handle.', 'handle TIME up'],
-  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace or mortar.', 'handle TIME across'],
+  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour or notes.', 'handle TIME across'],
   ['  picture taps', 'Add one to three handle lines, like handle TIME across.', 'picture taps'],
 ];
 for (const [lines, want, text] of fails) {
@@ -183,7 +183,7 @@ const read = name => E.from(source(name));
   const third=t=>E.probe(read('echo'),[20,60,t,0],'taps').taps[2];
   check(third(0).tone<third(100).tone,'Tone colours the third repeat');
   // a draft (a handle dragged): a quarter of the work, cached apart
-  const tr = read('tremolo'), full = E.probe(tr, [11, 50], 'cycle'), draft = E.probe(tr, [11, 50], 'cycle', { draft: true });
+  const tr = read('tremolo'), full = E.probe(tr, [0, 11, 50, 0], 'cycle'), draft = E.probe(tr, [0, 11, 50, 0], 'cycle', { draft: true });
   check(draft !== full && near(draft.beats, full.beats, full.beats * 0.05), 'a draft measured apart, the same period: ' + draft.beats.toFixed(3));
   // the cache keeps the 64 used last: one asked again and again stays
   const ec = read('echo'), keep = E.probe(ec, [7, 50, 50, 50], 'taps');
@@ -207,7 +207,6 @@ const read = name => E.from(source(name));
 {
   // every effect that declares a picture: the real parser takes its lines, and its picture, measured at the defaults,
   // is there and finite and moves when each handle's knob is turned (at 10, 30, 70 and 90) (docs/PICTURES.md)
-  const { splNames } = await import('../tools/spl_files.mjs');
   const vec = d => d.kind === 'taps' ? [...d.taps.flatMap(q => [q.t, q.level, q.tone]), ...d.env] : d.kind === 'response' ? d.db
     : d.kind === 'transfer' ? d.y : d.kind === 'cycle' ? [d.beats, ...d.left, ...d.right] : [d.left, d.right, d.pan, d.width];
   const there = d => d.kind === 'taps' ? d.taps.length > 0 : d.kind === 'response' ? d.db.some(x => x > -90) : d.kind === 'transfer' ? d.y.some(x => Math.abs(x) > 1e-4)
@@ -221,6 +220,11 @@ const read = name => E.from(source(name));
     let r; try { r = E.from(src); } catch (e) { check(false, name + ': its picture lines read: line ' + e.line + ': ' + e.message); continue; }
     // (drawn from the settings and the sound as it plays: nothing to probe, ui/kit/fx-dip.js. The one beside it may be)
     const pic = E.DRAWN.includes(r.face.picture.kind) ? r.face.beside : r.face.picture; if (!pic || E.DRAWN.includes(pic.kind)) continue;
+    // The probe runs SPL. A native lab has its own engine and picture tests.
+    if (r.face.native) {
+      check(pic.handles.every(h => r.knobs[h.k] === h.knob), name + ': its native handles have controls');
+      continue;
+    }
     const defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), base = E.probe(r, defs, pic.kind);
     if (!(vec(base).every(Number.isFinite) && there(base))) { check(false, name + ': a ' + pic.kind + ' picture at its defaults'); continue; }
     for (const h of pic.handles) {

@@ -7450,7 +7450,7 @@
   "group": "Libraries",
   "number": "7.28",
   "path": "ref/lib-euro-effects",
-  "cells": 3,
+  "cells": 4,
   "heads": [
    {
     "id": "effect",
@@ -7463,6 +7463,10 @@
    {
     "id": "cv",
     "text": "cv"
+   },
+   {
+    "id": "mode",
+    "text": "mode"
    },
    {
     "id": "the-effects",
@@ -7574,7 +7578,7 @@
   "group": "Libraries",
   "number": "7.31",
   "path": "ref/lib-euro-shapers",
-  "cells": 17,
+  "cells": 18,
   "heads": [
    {
     "id": "ladder",
@@ -18670,7 +18674,7 @@
   "group": "Commands",
   "number": "7.133",
   "path": "ref/cmd-room-tape",
-  "cells": 65,
+  "cells": 66,
   "heads": [
    {
     "id": "room-air-amp",

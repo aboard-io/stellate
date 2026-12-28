@@ -1,0 +1,31 @@
+{
+  "id": "table/giant",
+  "shelf": "singers",
+  "plain": true,
+  "sentence": "An iron diving bell with a voice from the bottom of the sea.",
+  "near": {
+    "at": [
+      22,
+      87,
+      0
+    ],
+    "wide": 62,
+    "high": 52,
+    "from": 90,
+    "down": 8
+  },
+  "sounds": {
+    "at": [
+      22,
+      87,
+      0
+    ],
+    "way": [
+      1,
+      0,
+      0
+    ],
+    "r": 9,
+    "wide": 70
+  }
+}

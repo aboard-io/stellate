@@ -2310,7 +2310,7 @@ function dress(song, t, m, g, gx, o, sound) {
   if (col) {
     const [ins, ia, imix, cho, dly, rev, lfo, amt, sync, pan] = col;
     if (['SOFT', 'HARD', 'FUZZ', 'FOLD'].includes(ins)) tr.inserts = [warm([clamp(ins === 'SOFT' ? ia >> 1 : ia, 0, 100), 55, ins === 'FUZZ' ? 80 : 40, m === 0 ? 40 : 70], clamp(imix,0,100))];
-    else if (ins === 'CRUSH') tr.inserts = [steps([clamp(ia, 0, 100), 50, 30, 60], clamp(imix,0,100))];
+    else if (ins === 'CRUSH') tr.inserts = [steps(clamp(ia, 0, 100), clamp(imix,0,100))];
     // (who sings words has a touch of it at most: at a guitar's strength the words go, heard blind, from nine in ten to two)
     if (tr.lyric && (tr.patch?.ops || []).some(op => op.type === 'VOICE' && (op.engine || 0) >= 5)) for (const x of tr.inserts) { x.p[0] = Math.min(x.p[0], vocalDrive); x.mix = Math.min(x.mix ?? 100, 25); }
     tr.sends = [clamp(Math.round(rev * 0.9), 0, 60), clamp(dly, 0, 60), clamp(cho + (['PHASR', 'FLANG', 'CHOR'].includes(ins) ? 25 : 0), 0, 70)];
@@ -2429,26 +2429,37 @@ const lfoAt = (patch, k, o) => {
 const usesSrc = (patch, src) => (patch.mod || []).some(r => r && r.src === src && r.amt && r.dst && r.dst !== 'OFF');
 // the guitarist's amp (the firmware's ST_AMP): its insert, chorus and reverb (0..100 here)
 // Band settings are lab controls. A compressor and punch can share a strip.
+/** @typedef {[number, number, number, number]} BandControls */
+/** @param {string} type @param {Record<number, number>} values @param {number} mix
+ * @returns {BandInsert} */
 function setting(type, values, mix) {
-  const p = packM().insert({type}).p;
-  Object.assign(p,values);
-  return {type,p,mix,steps:65535,on:1};
+  /** @type {S88Model} */
+  const M = packM() || require('./model.js');
+  const p = M.insert({ type }).p;
+  Object.assign(p, values);
+  return packPreset(type, p, mix);
 }
+/** @type {(controls: BandControls, mix: number) => BandInsert} */
 const compress = ([threshold, ratio, rise, fall],mix) =>
   setting('LIMITLAB',[threshold,ratio*Math.log(20)/Math.log(16),.1*1000**(rise/100),100**(fall/100)],mix);
+/** @type {typeof compress} */
 const punch = (p,mix) => setting('LIMITLAB',{...p,9:43},mix);
-const driveLevel = amount => (12 + 20 * Math.log10(1 + .24 * amount)) / .48;
+const driveLevel = (/** @type {number} */ amount) => (12 + 20 * Math.log10(1 + .24 * amount)) / .48;
 const vocalDrive = driveLevel(25);
+/** @type {typeof compress} */
 const warm = ([drive,tone,bias,level],mix) => setting('FUZZLAB',{
   0:driveLevel(drive),1:tone,2:50,3:50,9:3.571429,
   12:50+.2*bias,15:50+20*Math.log10(.016*level)/.36,57:0,58:0
 },mix);
-const steps = ([depth],mix) => ({gain: 2, ...setting('FUZZLAB',{
+/** @param {number} depth @param {number} mix */
+const steps = (depth, mix) => ({gain: 2, ...setting('FUZZLAB',{
   0:25,1:44,2:50,3:50,9:35.714286,11:depth*.38,14:90,57:0,58:0
 },mix)});
-const cut = ([freq,res],mix) => ({
+/** @type {(controls: [number, number], mix: number) => BandInsert} */
+const cut = ([freq, res], mix) => ({
   ...setting('FILTERLAB',{0:freq,1:res,9:mix?6:4,16:0},mix),gain: mix ? -1.7 : 0, band:mix?'':'hp'
 });
+/** @type {Record<string, (mix: number) => BandInsert>} */
 const colours = {
   'bbd': mix => setting('MODLAB',{"0":63.660779,"1":26,"2":85,"9":8.333333,"11":24,"12":52,"14":67,"16":0,"17":100},mix),
   'cloud': mix => setting('DELAYLAB',{"0":66.666667,"1":50,"2":61,"3":0,"5":100},mix),
@@ -2469,13 +2480,16 @@ const colours = {
   'fast': mix => setting('MODLAB',{"0":39.442328,"1":40,"2":75,"9":58.333333,"11":68,"12":20,"16":0},mix),
   'slow': mix => setting('MODLAB',{"0":38.074433,"1":40,"2":60,"9":58.333333,"11":68,"12":20,"16":0},mix),
 };
-const colour = (name,mix) => {
+/** @param {string} name @param {number} mix */
+const colour = (name, mix) => {
   if (!Object.hasOwn(colours,name)) throw Error('Unknown band colour ' + name);
   const slot = colours[name](mix);
   if (name === 'tape') slot.gain = -1.5;
   return slot;
 };
 
+/** @type {Record<string, { ins?: () => BandInsert, also?: () => BandInsert,
+ *   cho?: number, rev: number, scoop?: number }>} */
 const AMP_FX = {
   CLEAN: { cho: 16, rev: 28 }, CRUNCH: { ins: () => warm([59, 55, 40, 70], 100), rev: 20 }, DRIVE: { ins: () => warm([55, 50, 40, 70], 100), rev: 20, scoop: 1 },
   FUZZ: { ins: () => warm([71, 45, 80, 65], 100), rev: 16, scoop: 1 }, JAZZ: { rev: 28 }, NYLON: { cho: 10, rev: 28 },
@@ -2661,10 +2675,10 @@ function profileTrack(song, t, m, g, gx) {
       /** @param {number} k @param {BandInsert} insert */
       const strip = (k, insert) => { /** @type {Patch[]} */ (tr.kit)[k] = Object.assign({}, /** @type {Patch[]} */ (tr.kit)[k], { strip: Object.assign({ level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], eq: null }, /** @type {Patch[]} */ (tr.kit)[k].strip || {}, { inserts: [insert] }) }); };   // (a kit: the if's)
       strip(kick, punch([Math.round(50 + D.punch * 0.8), 45, 50, 50], 100));
-      strip(snare, D.space.name === 'Gated' ? {"type":"LIMITLAB","p":[26.666666666666668,70,0.19905358527674866,3.0170881682725814,0,39,50,50,60,14.285714285714286,0,50,50,50,100,50,0,0,50,50,50,100,50,0,0,50,50,50,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,90],"steps":65535,"mix":100,"on":1}
+      strip(snare, D.space.name === 'Gated' ? {"type":"LIMITLAB","p":[26.666666666666668,70,0.19905358527674866,3.0170881682725814,0,39,50,50,60,14.285714285714286,0,50,50,50,100,50,0,0,50,50,50,100,50,0,0,50,50,50,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,90],"mix":100,"on":1}
         : punch([Math.round(50 + D.punch * 0.6), 55, 50, 50], 100));
     } else if (D.punch > 0 && B.hasInsert('LIMITLAB')) ins.push(punch([D.punch, 50, 50, 50], 100));
-    if (D.tape > 0 && !tr.inserts.some(x => x.type === 'FUZZLAB' && Math.round(x.p[9] * .28) === 10) && ins.length + tr.inserts.length < 3 && D.tape >= 40) ins.push(steps([10, 0, Math.round(D.tape / 3), 70], Math.round(D.tape * 0.6)));
+    if (D.tape > 0 && !tr.inserts.some(x => x.type === 'FUZZLAB' && Math.round(x.p[9] * .28) === 10) && ins.length + tr.inserts.length < 3 && D.tape >= 40) ins.push(steps(10, Math.round(D.tape * 0.6)));
     tr.inserts = tr.inserts.concat(ins).slice(0, 3);
     // the kit's width (hats, toms, ride spread) and its toms' and cymbals' prominence
     (tr.kit || []).forEach((pad, k) => {
@@ -2677,7 +2691,7 @@ function profileTrack(song, t, m, g, gx) {
   } else {
     const w = P.space.wet[role];
     if (w != null) tr.sends[0] = w;
-    if (tr.sends[2] && P.drums.space !== 'ENSEMBLE') tr.sends[2] = 0; // (send C is the drums' space now)
+    if (tr.sends[2] && P.drums.space.type !== 'MODLAB') tr.sends[2] = 0; // (send C is the drums' space now)
   }
 }
 B.profileTrack = profileTrack;
@@ -2687,7 +2701,7 @@ B.padOf = (tr, re, def) => { const k = (tr.kit || []).findIndex(p => p && re.tes
 // weight and attack (a full mix profile's own drums: profileTrack's); a COMPRESSOR on the bass, the voice, the lead
 // where the genre says. Pads and keys nothing. Two inserts at most on a member (a kit with its colour's: as it was).
 // SMART MIX sets their thresholds and times from each track's notes (src/stellate88/SmartEq.h)
-/** @type {Record<string, number[]>} */
+/** @type {Record<string, BandControls>} */
 const COMP_P = { bass: [55, 46, 45, 45], voice: [58, 30, 40, 50], lead: [58, 37, 45, 45], keys: [60, 23, 50, 50] };
 /** @param {BandSong} song @param {number} t @param {number} m @param {BandGenre} g @param {BandGx} gx */
 function dynTrack(song, t, m, g, gx) {
@@ -2695,7 +2709,7 @@ function dynTrack(song, t, m, g, gx) {
   if (!B.hasInsert('LIMITLAB')) return;
   if (!tr.inserts) tr.inserts = [];
 
-  const has = k => tr.inserts.some(x => x.type === 'LIMITLAB' && Math.round(x.p[9]*.07) === k);
+  const has = (/** @type {number} */ k) => tr.inserts.some(x => x.type === 'LIMITLAB' && Math.round(x.p[9]*.07) === k);
   if (m === 0) {
     if (P && P.drums && !gx.chant) return; // (profileTrack has given the drums theirs)
     const dd = /** @type {{ parallel: number, punch: number }} */ (D.drums || {});   // (none: undefined, never > 0)
@@ -2704,7 +2718,7 @@ function dynTrack(song, t, m, g, gx) {
     return;
   }
   const role = roleOf(tr, m);
-  if ((D.comp || {})[role] && !has(2) && tr.inserts.length < 2) tr.inserts.push(compress((COMP_P[role] || COMP_P.lead).slice(), 100));
+  if ((D.comp || {})[role] && !has(2) && tr.inserts.length < 2) tr.inserts.push(compress(COMP_P[role] || COMP_P.lead, 100));
 }
 B.dynTrack = dynTrack;
 /** @param {BandSong} out @param {BandGenre} g */
@@ -3082,8 +3096,8 @@ const packSinger = out => out.tracks.findIndex(tr => voiceOp(tr && tr.patch));
 function packDubSurf(out, g) {
   const k = kindsOf(g), surf = /SURF/.test(k.n), dub = k.dub || packStyle(g) === 'dub';
   if (!surf && !dub) return;
-  const r0 = out.fx && out.fx[0], M = packM();
-  if (r0 && r0.type === 'VERBLAB')
+  const r0 = out.fx?.[0];
+  if (out.fx && r0 && r0.type === 'VERBLAB')
     out.fx[0] = { ...(surf ? {type: "VERBLAB",p: [55,50,0,92,54.545455,50,35,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,85,45,100,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],mix: 100,gain: 2.923,name: "Spring"} : {type: "VERBLAB",p: [70,100,0,92,54.545455,50,35,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,70,60,100,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],mix: 100,gain: 2.923,name: "Spring"}), ret:r0.ret };
   const keys = packMember(out, 2);
   if (dub) packAdd(out, keys, colour('tape', 100), false, true);
@@ -4484,13 +4498,12 @@ B.describe = (song, bars, from) => {
 B.ECHO_FEED = 30;
 B.chainFx = song => {
   if (!song || !Array.isArray(song.fx)) return song;
-  const isRev = f => f?.type === 'VERBLAB';
   const fx = /** @type {BandFx[]} */ (song.fx);   // (fxFor's: three)
   const o = song.fxOrder, order = Array.isArray(o) && o.length === 3 && [0, 1, 2].every(k => o.includes(k)) ? o : [0, 1, 2];
   order.forEach((k, i) => {
     const f = fx[k]; if (!f || f.feed != null || !ECHO_TYPES.includes(f.type)) return;
     const next = order.slice(i + 1).map(q => fx[q]).find(x => x && x.type && x.type !== 'OFF');
-    f.feed = next && isRev(next) ? B.ECHO_FEED : 0;
+    f.feed = next?.type === 'VERBLAB' ? B.ECHO_FEED : 0;
   });
   return song;
 };
@@ -5112,7 +5125,7 @@ function arrangeSong(out, g, gx, units, lanesAt) {
       if (m === 1 || m === 2) {
         let q = (tr.inserts || []).findIndex(x => x.type === 'FILTERLAB' && x.band);
         if (q < 0 && (tr.inserts || []).length >= 3) return;
-        if (q < 0) { tr.inserts = (tr.inserts || []).concat([cut([0, 10, 0, 2], 0)]); q = tr.inserts.length - 1; }
+        if (q < 0) { tr.inserts = (tr.inserts || []).concat([cut([0, 10], 0)]); q = tr.inserts.length - 1; }
         setLane(pat, 'INSERT ' + (q + 1) + ' P1', ramp(L, 70 * a, 70 * b, 1.4)); setLane(pat, 'INSERT ' + (q + 1) + ' MIX', new Array(L).fill(127)); done.hp++;
       }
     });

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {preset} from '../tools/labs-audio.mjs';
 import {song,held} from '../tools/turns.mjs';
@@ -76,3 +77,39 @@ for(const key of [45,47]) {
 }
 stop();
 e.free();
+
+// A rising line over A minor. Overlapping vowels at the jump from E
+// to G used to suggest a note more than two octaves below the lead.
+const patches=JSON.parse(readFileSync(new URL('../ui/presets/patches.json',import.meta.url)));
+const patch=patches.find(x=>x.name==='Alto, sung').patch;
+patch.ops[0].fine=-23;
+const notes=[57,60,62,64,67,64,62,60].map((n,i)=>({
+  n,s:[0,6,10,12,18,22,24,28][i],l:[5,3,2,6,3,2,4,3][i],v:88+i%3*8
+}));
+const trio=await offline(48000);
+const take=song({patch,patterns:[{name:'Air',len:64,notes}],
+                 inserts:[preset(type,'Three voices')]});
+assert.ok(trio.call('setSong',JSON.stringify(take)));
+trio.call('transport',{mode:'SONG'});
+trio.call('play');
+const close=trio.watch({t:0,slot:0},'pitch',()=>{});
+let heard=0;
+for(let i=0;i<1400;i++){
+  trio.process(128);
+  if(i%4) continue;
+  const row=trio.status().mix.insertNow?.find(r=>!r[0] && !r[1]);
+  if(!row || !row.at(-11)) continue;
+  assert.ok(row.at(-11)>50,'false low note');
+  if(i<960 || i>1250) continue;
+  const chord=row.at(-12);
+  assert.equal(chord,529);
+  for(const note of row.slice(-9,-7)){
+    const key=Math.round(note);
+    assert.ok(note && (chord & 1<<(key%12)) && Math.abs(note-key)<.16,
+              'harmony lost the chord at '+note);
+  }
+  heard++;
+}
+assert.ok(heard>45);
+close();
+trio.free();

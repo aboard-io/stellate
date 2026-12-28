@@ -408,7 +408,7 @@ C.defs('mix', [
     when: (c, a) => {
       const x = ins(c, a), spec = x && M.LABS[x.type];
       if(a.rows && (x?.type!=='BEATLAB' || a.rows.length>8 ||
-        !a.rows.every(r=>typeof r==='string' && r.length<=480))) return false;
+        !a.rows.every((/** @type {unknown} */ r)=>typeof r==='string' && r.length<=480))) return false;
       if(a.ir!=null && (x?.type!=='VERBLAB' || a.ir.length>64)) return false;
       if(a.labClock && (a.labClock.length!==4 || !a.labClock.every((/** @type {number} */ v)=>Number.isInteger(v) && v>=0 && v<16384 && (v&7)<=4 && ((v>>3)&7)<=4))) return false;
       return !!spec && a.type === x.type && Array.isArray(a.p) && a.p.length === spec.fields.length &&

@@ -178,7 +178,7 @@ A song can also have a limit on the processing of its effects. The program then 
 | Takes saved in a song file | 300 MB |
 | Loops in the looper | 4, each of 30 seconds |
 | Layers that the looper can undo | 8, or fewer in a long loop |
-| Impulse of a CONVOLVER | 8 seconds |
+| Impulse in [Verblab](verblab.md) | 8 seconds |
 
 The samples that come with the program do not count.
 

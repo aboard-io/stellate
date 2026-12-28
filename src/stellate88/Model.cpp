@@ -1,5 +1,4 @@
 #include "BeatRows.h"
-#include "Furnace.h"
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
@@ -94,9 +93,8 @@ const char* const INSERT_NAMES[INS_COUNT] = {
 #include "LabRegistry.inc"
 #undef LAB
 };
-// a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
-// CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
-// slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
+// A native block may take a one-digit mode suffix. Only Verblab and
+// Fuzzlab are available as native blocks among the labs.
 int mc::nativeType(const std::string& name, int* mode) {
     const size_t c = name.find(':');
     const std::string base = name.substr(0, c);
@@ -107,7 +105,7 @@ int mc::nativeType(const std::string& name, int* mode) {
         m = tail[0] - '0';
     }
     if (mode) *mode = m;
-    for (int t = INS_OFF + 1; t < INS_COUNT; ++t) { // (USER and MULTIMODE are none)
+    for (int t = INS_OFF + 1; t < INS_COUNT; ++t) {
         if (base != INSERT_NAMES[t] || t == INS_USER) continue;
         if (isLab(t) && t != INS_VERBLAB && t != INS_FUZZLAB) continue;
         return t;

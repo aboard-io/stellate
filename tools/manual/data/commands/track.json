@@ -57,7 +57,7 @@
   "bus.add": {
    "about": "Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. Without arguments it has no effect on it.",
    "args": {
-    "type": "An effect to start with, such as `\"HALL\"`. All of its sound goes through the effect.",
+    "type": "An effect to start with, such as `\"VERBLAB\"`. All of its sound goes through the effect.",
     "name": "The name. Without it, the name is that of the effect, or Bus 1, Bus 2 and so on.",
     "preset": "The settings of the effect, as a preset has them."
    },

@@ -11,18 +11,13 @@
 const W = window, msg = W.S88L10n.t, P = W.S88Plain, { h, icon } = P, SMALL = 640;
 /** a kind: its name in the library, the colour of its cards (kit/fx-face.css), and those most used, first */
 const KINDS = [
-  ['space', () => msg('folder-space'), 'space', 'VERBLAB'],
-  ['echo', () => msg('folder-echo'), 'echo', 'DELAYLAB'],
-  ['modulation', () => msg('folder-modulation'), 'movement', 'MODLAB'],
-  ['rhythm', () => msg('folder-rhythm'), 'movement', 'BEATLAB'],
-  ['filter', () => msg('folder-filter'), 'eq', 'FREQLAB|FILTERLAB'],
-  ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCHLAB'],
-  ['drive', () => msg('folder-drive'), 'drive', 'FUZZLAB'],
-  ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'LIMITLAB'],
+  ['labs', () => msg('folder-labs'), 'drive', Object.keys(W.S88.LABS).join('|')],
+  ['experiments', () => msg('folder-experiments'), 'measure', 'WEATHER|ADVANCE NOTICE|LAUGH TRACK'],
 ];
 const CIRCUITS = 'circuits', KEPT = 's88.recent.effects', FEW = 6;
 const program = name => (W.S88Micro?.OWN || {})[name], type = name => W.S88.INSERT_TYPES.find(t => t.name === name);
-const kindOf = name => { const k = type(name)?.kind || 'echo'; return KINDS.some(q => q[0] === k) ? k : 'echo'; };
+const kindOf = name => KINDS.find(k => k[3].split('|').includes(name))?.[0]
+  || 'experiments';
 /** other words that a kind is looked for by: reverb, delay, distortion */
 const ALSO = { space: 'effects-words-space', echo: 'effects-words-echo', modulation: 'effects-words-modulation', filter: 'effects-words-filter',
   drive: 'effects-words-drive', dynamics: 'effects-words-dynamics', pitch: 'effects-words-pitch' };
@@ -108,7 +103,10 @@ function open(el, o) {
   };
   const group = (k, some) => h('div', { class: 'fxm-g fam-' + k.fam, role: 'group', 'aria-label': k.name }, h('h4', { role: 'none' }, k.name), h('div', { role: 'none' }, some.map(row)));
 
-  const words = x => { const k = kinds.find(q => q.id === x.kind); return [flat(x.text), flat(k?.name) + ' ' + flat(ALSO[x.kind] && msg(ALSO[x.kind])), flat(x.about)]; };
+  const words = x => {
+    const k = kinds.find(q => q.id === x.kind), alias = ALSO[type(x.name)?.kind];
+    return [flat(x.text), flat(k?.name) + ' ' + flat(alias && msg(alias)), flat(x.about)];
+  };
   /** how well it is meant by what is typed: 0 is not at all */
   const fit = (x, q) => { const [name, kind, more] = words(x); return x.words && flat(x.words).includes(q) && q.length > 2 ? 5 : name.startsWith(q) ? 4 : name.includes(q) ? 3 : kind.includes(q) ? 2 : q.length > 2 && more.includes(q) ? 1 : 0; };
   const LINE = finger ? 45 : 36, HEAD = 36, LEAST = small ? 150 : 176;

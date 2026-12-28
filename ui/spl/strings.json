@@ -3065,7 +3065,7 @@
    "id": "0bd519bace",
    "text": "Gm D/G Gm F/G Gm7 C Gm7 Cm7 F/G Gm7",
    "at": [
-    "scores/arbeau-belle-qui:20 map:text"
+    "scores/arbeau-belle-qui:26 map:text"
    ]
   },
   {
@@ -4077,7 +4077,7 @@
    "id": "0ef75f1787",
    "text": "G C/A Cm/A D7",
    "at": [
-    "scores/joplin-bethena:19 map:text"
+    "scores/joplin-bethena:25 map:text"
    ]
   },
   {
@@ -6399,7 +6399,7 @@
    "id": "1764aabfc7",
    "text": "Am E/A Am E7/A Am E7/A Am",
    "at": [
-    "scores/schubert-leiermann:18 map:text"
+    "scores/schubert-leiermann:24 map:text"
    ]
   },
   {
@@ -6683,7 +6683,7 @@
    "id": "186479a0cf",
    "text": "C G Am Fmaj7 G7 G7 C C",
    "at": [
-    "scores/joplin-solace:20 map:text"
+    "scores/joplin-solace:26 map:text"
    ]
   },
   {
@@ -7040,7 +7040,7 @@
    "id": "19c58e3cbf",
    "text": "Em Em B B7 F# F B D E7 Em7 E Am7 F# D# D7 Dm7 B",
    "at": [
-    "scores/chopin-prelude-4:36 map:text"
+    "scores/chopin-prelude-4:42 map:text"
    ]
   },
   {
@@ -7048,7 +7048,7 @@
    "text": "Teetotal",
    "at": [
     "repertoire/slip-jig:3 map:title",
-    "scores/gunn-teetotal:118 map:title"
+    "scores/gunn-teetotal:124 map:title"
    ]
   },
   {
@@ -7871,7 +7871,7 @@
    "id": "1cac97d4ef",
    "text": "Cm Bb Eb Ab Eb C A Bb7 Fm E Fm Abmaj7 G7",
    "at": [
-    "scores/beethoven-op18-4-minuet:18 map:text"
+    "scores/beethoven-op18-4-minuet:24 map:text"
    ]
   },
   {
@@ -8119,7 +8119,7 @@
    "id": "1d72250bbf",
    "text": "G Am D7 G D7/G G D7/G",
    "at": [
-    "scores/mozart-nachtmusik:19 map:text"
+    "scores/mozart-nachtmusik:25 map:text"
    ]
   },
   {
@@ -9148,7 +9148,7 @@
    "id": "20c546d578",
    "text": "Em B/E Em B/E Em B/E",
    "at": [
-    "scores/rameau-tambourin:19 map:text"
+    "scores/rameau-tambourin:25 map:text"
    ]
   },
   {
@@ -9195,7 +9195,7 @@
    "id": "20ec97e0f8",
    "text": "G C G D7 G Am Bm E7 Am D7 G",
    "at": [
-    "scores/bach-kommst-du:23 map:text"
+    "scores/bach-kommst-du:29 map:text"
    ]
   },
   {
@@ -9894,7 +9894,7 @@
    "id": "2363a22616",
    "text": "F F F F F F Dm G7 C",
    "at": [
-    "scores/mozart-horn-duet:20 map:text"
+    "scores/mozart-horn-duet:26 map:text"
    ]
   },
   {
@@ -10656,7 +10656,7 @@
    "id": "257679b528",
    "text": "Dm E D7 Gm F Eb F",
    "at": [
-    "scores/mozart-fantasy-d-minor:24 map:text"
+    "scores/mozart-fantasy-d-minor:30 map:text"
    ]
   },
   {
@@ -10670,7 +10670,7 @@
    "id": "2584aaa1c6",
    "text": "A Bb E A Bb E A Gm",
    "at": [
-    "scores/albeniz-malaguena:19 map:text"
+    "scores/albeniz-malaguena:25 map:text"
    ]
   },
   {
@@ -11135,7 +11135,7 @@
    "id": "27392c6995",
    "text": "Am B Am",
    "at": [
-    "scores/kappore:20 map:text"
+    "scores/kappore:26 map:text"
    ]
   },
   {
@@ -11281,7 +11281,7 @@
    "id": "278f57d072",
    "text": "Ab Eb7 Ab Eb7 Ab Fm Eb G Eb7 Ab F7 Bbm Eb7 Eb Ab",
    "at": [
-    "scores/beethoven-pathetique-2:19 map:text"
+    "scores/beethoven-pathetique-2:25 map:text"
    ]
   },
   {
@@ -11636,7 +11636,7 @@
    "id": "28fb9f6114",
    "text": "F Dm7 C F C Dm Bb F Am Dm Gm Dm Gm",
    "at": [
-    "scores/tallis-if-ye-love-me:19 map:text"
+    "scores/tallis-if-ye-love-me:25 map:text"
    ]
   },
   {
@@ -12396,7 +12396,7 @@
    "id": "2b5351bdac",
    "text": "Ab Cm Db F Db Db F Db",
    "at": [
-    "scores/chopin-minute-waltz:20 map:text"
+    "scores/chopin-minute-waltz:26 map:text"
    ]
   },
   {
@@ -12464,7 +12464,7 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title",
-    "scores/tchaikovsky-mazurka-in-d-minor:246 map:title"
+    "scores/tchaikovsky-mazurka-in-d-minor:252 map:title"
    ]
   },
   {
@@ -14014,7 +14014,7 @@
    "id": "303ea1995e",
    "text": "Dm Dm7 Dm",
    "at": [
-    "scores/dvorak-american-lento:25 map:text"
+    "scores/dvorak-american-lento:31 map:text"
    ]
   },
   {
@@ -14304,7 +14304,7 @@
    "text": "Polonaise in G minor",
    "at": [
     "repertoire/polonaise:3 map:title",
-    "scores/anon-polonaise-in-g-minor:128 map:title"
+    "scores/anon-polonaise-in-g-minor:134 map:title"
    ]
   },
   {
@@ -14470,7 +14470,7 @@
    "id": "3214deea1b",
    "text": "C#m F#m F#m D# Amaj7 D# G#7 C#m G#m C#m G#m C# G#m G#7",
    "at": [
-    "scores/scriabin-etude:19 map:text"
+    "scores/scriabin-etude:25 map:text"
    ]
   },
   {
@@ -14906,7 +14906,7 @@
    "text": "Maple Leaf Rag",
    "at": [
     "repertoire/maple-leaf-rag:4 map:title",
-    "scores/joplin-maple-leaf-rag:770 map:title"
+    "scores/joplin-maple-leaf-rag:776 map:title"
    ]
   },
   {
@@ -18080,7 +18080,7 @@
    "id": "3d9f63fc70",
    "text": "Db Bbm7 Ebm/Db A/Db Dbmaj7 A/Db Bbm Ebm7 Ab Ab7 Ebm7 Ab7 Gb",
    "at": [
-    "scores/beach-years-at-the-spring:18 map:text"
+    "scores/beach-years-at-the-spring:24 map:text"
    ]
   },
   {
@@ -18501,7 +18501,7 @@
    "id": "3fac1ef071",
    "text": "Eb Eb Cb Eb Eb Ab Eb Bb7 Eb",
    "at": [
-    "scores/foster-hard-times:19 map:text"
+    "scores/foster-hard-times:25 map:text"
    ]
   },
   {
@@ -18762,7 +18762,7 @@
    "id": "407f8cefb8",
    "text": "F Dm C Bb F Gm7",
    "at": [
-    "scores/saint-saens-romance:19 map:text"
+    "scores/saint-saens-romance:25 map:text"
    ]
   },
   {
@@ -20000,7 +20000,7 @@
    "id": "44bd26862e",
    "text": "Bm F#7/B Bm F#7/B Bm C# Bm F#7/B Bm",
    "at": [
-    "scores/burleigh-go-down-moses:18 map:text"
+    "scores/burleigh-go-down-moses:24 map:text"
    ]
   },
   {
@@ -20218,7 +20218,7 @@
    "id": "454b279d0d",
    "text": "D Bm7 D Bm A A G Em7",
    "at": [
-    "scores/grieg-troldhaugen:20 map:text"
+    "scores/grieg-troldhaugen:26 map:text"
    ]
   },
   {
@@ -20335,7 +20335,7 @@
    "id": "45c6a6519d",
    "text": "Gm D D7 Gm Gm Bb/C A Gm Gm/C Eb Eb D",
    "at": [
-    "scores/rameau-sauvages:19 map:text"
+    "scores/rameau-sauvages:25 map:text"
    ]
   },
   {
@@ -21135,7 +21135,7 @@
    "id": "487c376ae1",
    "text": "Dm Bb E A Dm Gm E A7 Dm",
    "at": [
-    "scores/schubert-standchen:18 map:text"
+    "scores/schubert-standchen:24 map:text"
    ]
   },
   {
@@ -22193,7 +22193,7 @@
    "id": "4ca19ea6e7",
    "text": "Db Gbm Gb Fm7 Bbm7 Ebm7 Ab7 Ebm7 Ab7 Eb Ebm7 F7 Bbm7 Gb Bb Bbm7 Ab7",
    "at": [
-    "scores/debussy-clair-de-lune:19 map:text"
+    "scores/debussy-clair-de-lune:25 map:text"
    ]
   },
   {
@@ -23277,7 +23277,7 @@
    "id": "50935ec488",
    "text": "E E7 Am E Am E7 Am E",
    "at": [
-    "scores/beethoven-fur-elise:19 map:text"
+    "scores/beethoven-fur-elise:25 map:text"
    ]
   },
   {
@@ -25012,7 +25012,7 @@
    "id": "562045e3e4",
    "text": "Db Bbm7 Ab7 Ab7 Db Ab7 Db Fm Db Ab7 Db Ab7 Ab7 Db Ab7 Db Fm7 Dbmaj7",
    "at": [
-    "scores/chopin-raindrop:19 map:text"
+    "scores/chopin-raindrop:25 map:text"
    ]
   },
   {
@@ -25172,7 +25172,7 @@
    "id": "56cbafbf20",
    "text": "Em Dm/G Am7 Em G C Cmaj7",
    "at": [
-    "scores/satie-je-te-veux:42 map:text"
+    "scores/satie-je-te-veux:48 map:text"
    ]
   },
   {
@@ -25209,7 +25209,7 @@
    "id": "56d71f2071",
    "text": "G7 G Dm Abmaj7 G7 G Dm Abmaj7 G7",
    "at": [
-    "scores/chopin-revolutionary:18 map:text"
+    "scores/chopin-revolutionary:24 map:text"
    ]
   },
   {
@@ -25277,7 +25277,7 @@
    "id": "56f406f8da",
    "text": "Dm C#m F Dm F F E C",
    "at": [
-    "scores/bach-contrapunctus-1:19 map:text"
+    "scores/bach-contrapunctus-1:25 map:text"
    ]
   },
   {
@@ -25739,7 +25739,7 @@
    "id": "589e62c9a7",
    "text": "G G C G Am G D G D",
    "at": [
-    "scores/bach-menuet-g:19 map:text"
+    "scores/bach-menuet-g:25 map:text"
    ]
   },
   {
@@ -26886,7 +26886,7 @@
    "id": "5c8a5ccc33",
    "text": "Em C B Em F#m E7 A Am D Bm Em7 Em Bm F# B Bm F# G# Am D7 Bm7 G D",
    "at": [
-    "scores/froberger-gigue:19 map:text"
+    "scores/froberger-gigue:25 map:text"
    ]
   },
   {
@@ -27113,7 +27113,7 @@
    "id": "5d3b651cb7",
    "text": "Em Am E7 Am G A Bm Am B7 E7 Am7 D Em Dm",
    "at": [
-    "scores/sanz-preludio:19 map:text"
+    "scores/sanz-preludio:25 map:text"
    ]
   },
   {
@@ -28777,7 +28777,7 @@
    "id": "62772252e3",
    "text": "C D Dm/G C G# C G C E7",
    "at": [
-    "scores/debussy-mandoline:18 map:text"
+    "scores/debussy-mandoline:24 map:text"
    ]
   },
   {
@@ -30577,7 +30577,7 @@
    "id": "685d344c72",
    "text": "Gm Gm Dm Em D Gm Bb C Dm",
    "at": [
-    "scores/janequin-oyseaux:19 map:text"
+    "scores/janequin-oyseaux:25 map:text"
    ]
   },
   {
@@ -31159,7 +31159,7 @@
    "id": "6a39bc126f",
    "text": "Am Dm Am C G7",
    "at": [
-    "scores/burgmuller-arabesque:19 map:text"
+    "scores/burgmuller-arabesque:25 map:text"
    ]
   },
   {
@@ -31790,7 +31790,7 @@
    "id": "6c4fb225e7",
    "text": "C Am Dm E7 Am G Dm7 E Am D7 Cmaj7 Dm G",
    "at": [
-    "scores/sor-etude-14:19 map:text"
+    "scores/sor-etude-14:25 map:text"
    ]
   },
   {
@@ -33233,7 +33233,7 @@
    "id": "711d85987e",
    "text": "Bm C#7 B Bm D Bm C#7 B Bm",
    "at": [
-    "scores/grieg-mountain-king:18 map:text"
+    "scores/grieg-mountain-king:24 map:text"
    ]
   },
   {
@@ -34233,7 +34233,7 @@
    "id": "74c9a87f20",
    "text": "F G7 C F Bb F C Gm Dm C F Gm7 C F C Dm Am",
    "at": [
-    "scores/gibbons-silver-swan:19 map:text"
+    "scores/gibbons-silver-swan:25 map:text"
    ]
   },
   {
@@ -36178,7 +36178,7 @@
    "id": "7bb546dfee",
    "text": "Dbmaj7 E C7 Dbmaj7 E C7 Dbmaj7 G G Fm Bbm7 Fm C Dbmaj7 E C7 Dbmaj7 E C7 Dbmaj7 G G Fm C",
    "at": [
-    "scores/clara-er-ist-gekommen:23 map:text"
+    "scores/clara-er-ist-gekommen:29 map:text"
    ]
   },
   {
@@ -36414,7 +36414,7 @@
    "id": "7c875649fe",
    "text": "D G D G A D G D Em7 D",
    "at": [
-    "scores/haydn-lark-4:18 map:text"
+    "scores/haydn-lark-4:24 map:text"
    ]
   },
   {
@@ -38559,7 +38559,7 @@
    "text": "Musette in D",
    "at": [
     "repertoire/musette:4 map:title",
-    "scores/anon-musette-in-d:127 map:title"
+    "scores/anon-musette-in-d:133 map:title"
    ]
   },
   {
@@ -38836,7 +38836,7 @@
    "id": "8534c7ea5d",
    "text": "Db Db/Eb Ab7 Db Db/Eb Ab7 Db Dbm Bb E Ab Gb C Db",
    "at": [
-    "scores/clara-liebst-du:39 map:text"
+    "scores/clara-liebst-du:45 map:text"
    ]
   },
   {
@@ -40698,7 +40698,7 @@
    "id": "8baf1b0993",
    "text": "G Am7 G Am7 F# D7 G Am G D G A A D G",
    "at": [
-    "scores/dowland-come-again:20 map:text"
+    "scores/dowland-come-again:26 map:text"
    ]
   },
   {
@@ -41063,7 +41063,7 @@
    "id": "8cc2103d43",
    "text": "A G#/A E Bm/A E7 G Bm F E",
    "at": [
-    "scores/borodin-nocturne:24 map:text"
+    "scores/borodin-nocturne:30 map:text"
    ]
   },
   {
@@ -41813,7 +41813,7 @@
    "id": "8f3ddbaa8c",
    "text": "G7 C G7 C G7 C Fm G7 C G7",
    "at": [
-    "scores/gonzaga-ai-que-broma:18 map:text"
+    "scores/gonzaga-ai-que-broma:24 map:text"
    ]
   },
   {
@@ -42377,7 +42377,7 @@
    "id": "90ee2562c1",
    "text": "Eb Eb Ebmaj7 Cm7 D/Eb Bb7 Eb Bb Abmaj7/Bb",
    "at": [
-    "scores/brahms-wiegenlied:19 map:text"
+    "scores/brahms-wiegenlied:25 map:text"
    ]
   },
   {
@@ -43571,7 +43571,7 @@
    "id": "94e2345d43",
    "text": "Dm C G#/C",
    "at": [
-    "scores/schubert-gretchen:19 map:text"
+    "scores/schubert-gretchen:25 map:text"
    ]
   },
   {
@@ -45166,7 +45166,7 @@
    "id": "99d162fbdc",
    "text": "Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7 Gmaj7 Dmaj7",
    "at": [
-    "scores/satie-gymnopedie-1:18 map:text"
+    "scores/satie-gymnopedie-1:24 map:text"
    ]
   },
   {
@@ -46116,7 +46116,7 @@
    "id": "9d0b783465",
    "text": "F F Dm G7 G C",
    "at": [
-    "scores/bach-invention-8:19 map:text"
+    "scores/bach-invention-8:25 map:text"
    ]
   },
   {
@@ -47201,7 +47201,7 @@
    "id": "a0d272e786",
    "text": "F Bb F C Dm Bb F C Gm Dm F C F Bb F C Dm Bb",
    "at": [
-    "scores/praetorius-es-ist-ein-ros:20 map:text"
+    "scores/praetorius-es-ist-ein-ros:26 map:text"
    ]
   },
   {
@@ -47269,7 +47269,7 @@
    "id": "a0fc2b1c64",
    "text": "G C Am D Em G C Am G G D7 G C Em Bm Em G C",
    "at": [
-    "scores/buxtehude-nun-bitten:19 map:text"
+    "scores/buxtehude-nun-bitten:25 map:text"
    ]
   },
   {
@@ -47646,7 +47646,7 @@
    "id": "a22c2c5fdf",
    "text": "Gm D7/G Gm G Gm",
    "at": [
-    "scores/anon-polonaise-in-g-minor:17 map:text"
+    "scores/anon-polonaise-in-g-minor:23 map:text"
    ]
   },
   {
@@ -48265,7 +48265,7 @@
    "id": "a48f735585",
    "text": "C Dm7 G7 C Am D7 G Cmaj7",
    "at": [
-    "scores/bach-prelude-c:19 map:text"
+    "scores/bach-prelude-c:25 map:text"
    ]
   },
   {
@@ -49009,7 +49009,7 @@
    "id": "a6ebf264b5",
    "text": "Am Am Am Am B Em B Em B Em",
    "at": [
-    "scores/mozart-alla-turca:20 map:text"
+    "scores/mozart-alla-turca:26 map:text"
    ]
   },
   {
@@ -49556,7 +49556,7 @@
    "id": "a8b9f2c41a",
    "text": "Eb Cm Cb Abm Bb Eb G7 Cm Fm Bb F7 Bb7",
    "at": [
-    "scores/sousa-stars-and-stripes:18 map:text"
+    "scores/sousa-stars-and-stripes:24 map:text"
    ]
   },
   {
@@ -52580,7 +52580,7 @@
    "id": "b3a921cdc9",
    "text": "Dm A/D D Bb Dm Bb A Bb7 A",
    "at": [
-    "scores/tchaikovsky-mazurka-in-d-minor:17 map:text"
+    "scores/tchaikovsky-mazurka-in-d-minor:23 map:text"
    ]
   },
   {
@@ -53158,7 +53158,7 @@
    "id": "b589818bbd",
    "text": "Am Em7 Am Em7 Am Am E Gm7 Dm Dm7",
    "at": [
-    "scores/satie-gymnopedie-3:18 map:text"
+    "scores/satie-gymnopedie-3:24 map:text"
    ]
   },
   {
@@ -53208,7 +53208,7 @@
    "id": "b5b7bf0046",
    "text": "Am F Am Am F G7 C Dm G7 G E Dm Bm G C C",
    "at": [
-    "scores/bach-sarabande-english-suite-no-2:17 map:text"
+    "scores/bach-sarabande-english-suite-no-2:23 map:text"
    ]
   },
   {
@@ -53686,7 +53686,7 @@
    "id": "b74457132c",
    "text": "Dm Gm Dm A7 C G7 Bb7 Dm A7 Dm E A7 Dm",
    "at": [
-    "scores/mozart-k421-minuet:18 map:text"
+    "scores/mozart-k421-minuet:24 map:text"
    ]
   },
   {
@@ -54761,7 +54761,7 @@
    "id": "baacec601f",
    "text": "F#m E7 A E A F# Bm F#m B7 E F#m E7 A E A C#m7 B7 C#m/B B7",
    "at": [
-    "scores/tchaikovsky-january:19 map:text"
+    "scores/tchaikovsky-january:25 map:text"
    ]
   },
   {
@@ -56424,7 +56424,7 @@
    "id": "c06d28f976",
    "text": "Bm D C# D F#7 Bm F# Bm Bm7 C#7",
    "at": [
-    "scores/franck-prelude:20 map:text"
+    "scores/franck-prelude:26 map:text"
    ]
   },
   {
@@ -56719,7 +56719,7 @@
    "id": "c162bf1eee",
    "text": "E D E D C A# E Bm E D",
    "at": [
-    "scores/boulanger-elle-etait:18 map:text"
+    "scores/boulanger-elle-etait:24 map:text"
    ]
   },
   {
@@ -56785,7 +56785,7 @@
    "id": "c1b9405dea",
    "text": "G Cm G Cm G F# G# E/C Em/C Am E7 Am Em",
    "at": [
-    "scores/coleridge-taylor-when-i-am-dead:18 map:text"
+    "scores/coleridge-taylor-when-i-am-dead:24 map:text"
    ]
   },
   {
@@ -56908,7 +56908,7 @@
    "id": "c261372aff",
    "text": "G Gmaj7 D7 Em D7 Em C# Gmaj7 G Gmaj7 D7 Em D7 Em C#",
    "at": [
-    "scores/haydn-emperor-2:18 map:text"
+    "scores/haydn-emperor-2:24 map:text"
    ]
   },
   {
@@ -57075,7 +57075,7 @@
    "id": "c2e106b0f7",
    "text": "Gm Gm Ebmaj7 Gm Cm Cm7 Gm D7 Gm",
    "at": [
-    "scores/tchaikovsky-old-french-song:19 map:text"
+    "scores/tchaikovsky-old-french-song:25 map:text"
    ]
   },
   {
@@ -57283,7 +57283,7 @@
    "id": "c3c314a7d7",
    "text": "Em Em B7 Em D7 G F#m/B Em Em B7 Em D7 G D/C",
    "at": [
-    "scores/bach-bourree-lute:19 map:text"
+    "scores/bach-bourree-lute:25 map:text"
    ]
   },
   {
@@ -57456,7 +57456,7 @@
    "id": "c45ccf7b92",
    "text": "C#m A Bm E A E7 A",
    "at": [
-    "scores/farrenc-berger:18 map:text"
+    "scores/farrenc-berger:24 map:text"
    ]
   },
   {
@@ -58143,7 +58143,7 @@
    "id": "c69c2930c4",
    "text": "Am E Am E E Am E Am E",
    "at": [
-    "scores/knize-monferrina:19 map:text"
+    "scores/knize-monferrina:25 map:text"
    ]
   },
   {
@@ -59056,7 +59056,7 @@
    "id": "c98983461b",
    "text": "Am E Am E Am E Am",
    "at": [
-    "scores/schumann-the-wild-rider:17 map:text"
+    "scores/schumann-the-wild-rider:23 map:text"
    ]
   },
   {
@@ -59790,7 +59790,7 @@
    "id": "cc108b99e6",
    "text": "Dm Dm Bb D C# A7 C#",
    "at": [
-    "scores/bach-toccata-fugue:19 map:text"
+    "scores/bach-toccata-fugue:25 map:text"
    ]
   },
   {
@@ -59948,7 +59948,7 @@
    "id": "ccb0d8214e",
    "text": "Ab A Ab A Fbmaj7 Abm B D Fm7 Fb/Eb Ab D Fm7 Fb/Eb Ab",
    "at": [
-    "scores/joplin-maple-leaf-rag:17 map:text"
+    "scores/joplin-maple-leaf-rag:23 map:text"
    ]
   },
   {
@@ -60198,7 +60198,7 @@
    "id": "cda42806b1",
    "text": "E Am E7 Am Dm/E Am E7 Am E Am Dm/E",
    "at": [
-    "scores/grieg-anitra:18 map:text"
+    "scores/grieg-anitra:24 map:text"
    ]
   },
   {
@@ -60242,7 +60242,7 @@
    "id": "cdc8f1eb1a",
    "text": "Dm Gm Bb/D Dm Dm7",
    "at": [
-    "scores/bach-prelude-lute:19 map:text"
+    "scores/bach-prelude-lute:25 map:text"
    ]
   },
   {
@@ -60322,7 +60322,7 @@
    "id": "cdf97243ad",
    "text": "Bb Eb Bb F C7 F Dm7 Gm7 C7 Am Am F Bbmaj7 Gm Cm Gm F Gm",
    "at": [
-    "scores/tchaikovsky-andante-cantabile:18 map:text"
+    "scores/tchaikovsky-andante-cantabile:24 map:text"
    ]
   },
   {
@@ -60737,7 +60737,7 @@
    "id": "cf5dea2f64",
    "text": "F Fmaj7 F Bb F C7 F C Fmaj7 F A7 Dm C",
    "at": [
-    "scores/schumann-traumerei:41 map:text"
+    "scores/schumann-traumerei:47 map:text"
    ]
   },
   {
@@ -60875,7 +60875,7 @@
    "text": "The Wild Rider",
    "at": [
     "repertoire/wild-rider:3 map:title",
-    "scores/schumann-the-wild-rider:169 map:title"
+    "scores/schumann-the-wild-rider:175 map:title"
    ]
   },
   {
@@ -61308,7 +61308,7 @@
    "id": "d10fe2433b",
    "text": "B F B Em",
    "at": [
-    "scores/sakura-miyotote:19 map:text"
+    "scores/sakura-miyotote:25 map:text"
    ]
   },
   {
@@ -61721,7 +61721,7 @@
    "id": "d28afb16f1",
    "text": "F#m C#/F# C# Bm/C# C# F#m",
    "at": [
-    "scores/mendelssohn-gondola:19 map:text"
+    "scores/mendelssohn-gondola:25 map:text"
    ]
   },
   {
@@ -62357,7 +62357,7 @@
    "id": "d4be30909e",
    "text": "Am C G G Am F E",
    "at": [
-    "scores/greensleeves:19 map:text"
+    "scores/greensleeves:25 map:text"
    ]
   },
   {
@@ -62796,7 +62796,7 @@
    "id": "d610e8e456",
    "text": "C D D7 G G7 Am Em D Dm Cmaj7 Bb F C Dm7 G C Dm Am G E",
    "at": [
-    "scores/bach-fugue-c:19 map:text"
+    "scores/bach-fugue-c:25 map:text"
    ]
   },
   {
@@ -64456,7 +64456,7 @@
    "id": "dbf0a2c937",
    "text": "Bb Dm Gm Cm F Bb Gm A7 F# Gm F G7 F",
    "at": [
-    "scores/schubert-ave-maria:19 map:text"
+    "scores/schubert-ave-maria:25 map:text"
    ]
   },
   {
@@ -65046,7 +65046,7 @@
    "id": "de1432600d",
    "text": "Fm F Fm Db F7 Bbm Fm",
    "at": [
-    "scores/schubert-moment-3:19 map:text"
+    "scores/schubert-moment-3:25 map:text"
    ]
   },
   {
@@ -65074,7 +65074,7 @@
    "id": "de20de3993",
    "text": "A D E7 A Bm A E C# D A B7 B7 G#m7 F#m7 B7",
    "at": [
-    "scores/brahms-intermezzo:19 map:text"
+    "scores/brahms-intermezzo:25 map:text"
    ]
   },
   {
@@ -66388,7 +66388,7 @@
    "text": "Sarabande, English Suite No. 2",
    "at": [
     "repertoire/sarabande:3 map:title",
-    "scores/bach-sarabande-english-suite-no-2:185 map:title"
+    "scores/bach-sarabande-english-suite-no-2:191 map:title"
    ]
   },
   {
@@ -67230,7 +67230,7 @@
    "id": "e58b88957f",
    "text": "C Am7 C Am7",
    "at": [
-    "scores/gunn-teetotal:17 map:text"
+    "scores/gunn-teetotal:23 map:text"
    ]
   },
   {
@@ -68155,7 +68155,7 @@
    "id": "e840c0b83b",
    "text": "F#m Bm C# Bm C# E7 A E7",
    "at": [
-    "scores/schumann-im-wunderschonen:18 map:text"
+    "scores/schumann-im-wunderschonen:24 map:text"
    ]
   },
   {
@@ -68408,7 +68408,7 @@
    "id": "e90a8b3ddb",
    "text": "Db",
    "at": [
-    "scores/schubert-forelle:19 map:text"
+    "scores/schubert-forelle:25 map:text"
    ]
   },
   {
@@ -71647,7 +71647,7 @@
    "id": "f34690fe4a",
    "text": "Gm Bb/G Cm A D7 Eb Bb7 Dm",
    "at": [
-    "scores/hensel-schwanenlied:27 map:text"
+    "scores/hensel-schwanenlied:33 map:text"
    ]
   },
   {
@@ -73987,7 +73987,7 @@
    "id": "fb8519469e",
    "text": "Fmaj7 Dm Am Fmaj7 Dm Am/D Am",
    "at": [
-    "scores/carcassi-etude-7:19 map:text"
+    "scores/carcassi-etude-7:25 map:text"
    ]
   },
   {
@@ -74496,7 +74496,7 @@
    "id": "fd230d7ad5",
    "text": "F G Dm C G D G C",
    "at": [
-    "scores/josquin-el-grillo:20 map:text"
+    "scores/josquin-el-grillo:26 map:text"
    ]
   },
   {
@@ -74687,7 +74687,7 @@
    "id": "fdac0c4067",
    "text": "Cm G Cm Cm Bb Eb",
    "at": [
-    "scores/mayer-scherzo:29 map:text"
+    "scores/mayer-scherzo:35 map:text"
    ]
   },
   {
@@ -75059,7 +75059,7 @@
    "id": "ff4adbcd56",
    "text": "Cm Ebmaj7 F7 Bb7 Eb7 Ab D G7 D/G G7",
    "at": [
-    "scores/faure-apres-un-reve:18 map:text"
+    "scores/faure-apres-un-reve:24 map:text"
    ]
   },
   {

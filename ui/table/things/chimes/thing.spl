@@ -13,11 +13,12 @@ thing chimes v1
   native chimes
   stands 27 27 95
   weighs 4200
+  of beech
   solid cylinder 0 0 0 13.3 1.7
   solid box -12.2 0 0 1.8 1.8 94
   solid box -4.8 0 89 16.4 1.8 5.2
-  solid cylinder 0 0 1.7 12.5 9
-  solid cylinder 0 0 10.7 10 80
+  solid cylinder 0 0 1.7 12.5 9 of brass
+  solid cylinder 0 0 10.7 10 80 of brass
   price 1.5
   control BREEZE "A window" linear 0 100 "%" "How far the window is open. It comes in gusts. Shut it, and only what blows on the table moves them."
   control HAND "The sail" linear -100 100 "%" "Draw it aside, and let it back."

@@ -139,7 +139,7 @@ Table: Arguments of bus.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `type` | string | No | the name of an insert |  | An effect to start with, such as `"HALL"`. All of its sound goes through the effect. |
+| `type` | string | No | the name of an insert |  | An effect to start with, such as `"VERBLAB"`. All of its sound goes through the effect. |
 | `name` | string | No |  |  | The name. Without it, the name is that of the effect, or Bus 1, Bus 2 and so on. |
 | `preset` | map | No |  |  | The settings of the effect, as a preset has them. |
 
@@ -152,7 +152,7 @@ say song.buses[0].name
 ```
 
 ```result
-Hall
+Verblab
 ```
 
 See also: [`track.out`](cmd-track.md#track-out), [`track.send`](cmd-track.md#track-send), [`insert.add`](cmd-insert.md#insert-add), [Mixing](../mixing.md).
@@ -343,7 +343,7 @@ say song.buses[0].name
 ```
 
 ```result
-Hall
+Verblab
 ```
 
 See also: [`bus.add`](cmd-track.md#bus-add), [`track.move`](cmd-track.md#track-move).

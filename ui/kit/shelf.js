@@ -21,8 +21,9 @@ const TREE = [
   { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
     ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.chandelier', 'Chandelier', 'grid16'], ['racks.promenade', 'Promenade', 'grid16'], ['racks.turnstile', 'Turnstile', 'grid16'], ['racks.vespers', 'Vespers', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.sextant', 'Sextant', 'piano'], ['racks.wavecube', 'Wave cubes', 'cube16'],
     ['racks.snapper', 'Snapper', 'studioAcid'], ['racks.basement', 'Basement', 'studioCabinet'], ['racks.cricket', 'Cricket', 'mixRoute'], ['racks.tandem', 'Tandem', 'grid16'], ['racks.taproot', 'Taproot', 'studioPulse'], ['racks.triphammer', 'Triphammer', 'studioPulse'], ['racks.bellwether', 'Bellwether', 'studioWest200'], ['racks.roundelay', 'Roundelay', 'studioWest200'], ['racks.brigade', 'Brigade', 'studioWest200'], ['racks.spindrift', 'Spindrift', 'studioWest200']] },
-  { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [['effects.delay', 'Echo', 'fx:DELAYLAB'], ['effects.space', 'Room and width', 'fx:VERBLAB'], ['effects.modulation', 'Modulation', 'fx:MODLAB'], ['effects.filter', 'Filter', 'fx:FILTERLAB'],
-    ['effects.drive', 'Distortion', 'fx:FUZZLAB'], ['effects.dynamics', 'Dynamics', 'fx:LIMITLAB'], ['effects.pitch', 'Pitch', 'fx:PITCHLAB'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:FUZZLAB']] },
+  { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [
+    ['effects.labs', 'Labs', 'fx:FUZZLAB'],
+    ['effects.aging', 'Aging', 'fx:FUZZLAB']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
     ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
   // Four parts, each with its subjects in the order they are taught. The fourth word is the part a subject stands in
@@ -120,6 +121,10 @@ const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
 const WHOLE = /^(sb-.+|field-case|model-d|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|fourth-hand|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
 
+// The labs have native faces in the scripts index, no separate microcode files.
+const effectLabs = scripts => scripts.effects.filter(e => e.makes?.endsWith('LAB'))
+  .map(e => ({ ...e, folder: 'labs' }));
+
 /** the one place a thing has: { node, head } (head: a heading inside that place). node 'more': nobody has given it one */
 function place(it) {
   const at = (node, head = '') => ({ node, head });
@@ -133,7 +138,11 @@ function place(it) {
     { const n = STUDIO.get(it.uid); return at(NODES.has(n) ? n : 'more'); }
     case 'eurorack': return at('racks.play');
     case 'rack': return at(WHOLE.test(it.id) ? 'racks.whole' : /^(hundred|fieldcase|field-case|orrery|quintet|chandelier|promenade|turnstile|vespers|silverfish|walnut)/.test(it.id) ? 'racks.' + /^[a-z]+/.exec(it.id.replace('-', ''))[0].replace(/^(hundred|fieldcase|orrery|quintet|chandelier|promenade|turnstile|vespers|silverfish|walnut).*/, '$1') : /^(snapper|basement|cricket|tandem|taproot|triphammer)-/.test(it.id) ? 'racks.' + it.id.split('-')[0] : /^sextant-/.test(it.id) ? 'racks.sextant' : /^wave-cube-/.test(it.id) ? 'racks.wavecube' : /^(bellwether|roundelay|brigade|spindrift)-/.test(it.id) ? 'racks.' + it.id.split('-')[0] : /^cabinet-/.test(it.id) ? 'racks.cabinet' : /^matrix-/.test(it.id) ? 'racks.matrix' : /^eurorack/.test(it.id) ? 'racks.eurorack' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
-    case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
+    case 'micro': {
+      const group = { modulation: 'rhythm', string: 'pitch', spectral: 'pitch' };
+      const folder = group[it.folder] || it.folder;
+      return at(NODES.has('effects.' + folder) ? 'effects.' + folder : 'more');
+    }
     case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
     case 'picture': return at(GALLERY[it.gallery] || PICTURE.get(it.id) || 'more');
     case 'course': case 'learn_studio': case 'ear': case 'cof': case 'tutorial': return at(STUDIO.get(it.uid) || 'more');
@@ -219,6 +228,6 @@ function take(catalog) {
   shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (/^songs\.(scores|beginner)$/.test(a.at.node) ? byComposer(a, b) : 0) || rank(a) - rank(b) || a.n - b.n);
   return true;
 }
-root.S88Shelf = { TREE, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
+root.S88Shelf = { TREE, effectLabs, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
 if (typeof module !== 'undefined') module.exports = root.S88Shelf;
 })(typeof window !== 'undefined' ? window : globalThis);

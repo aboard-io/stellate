@@ -265,6 +265,31 @@ tablething-ball-dial-hard-name = Hard
 tablething-ball-dial-hard-unit = %
 tablething-ball-dial-hard-hint = A soft ball stays a moment on the skin. A hard one clicks.
 
+# Him
+tablething-baritone-title = Him
+tablething-baritone-about = A walnut wardrobe. The lower he sings, the wider the doors.
+tablething-baritone-when-knocked = The chest rings. A blow takes the breath away.
+tablething-baritone-when-blown = Nothing.
+tablething-baritone-when-wet = Nothing.
+tablething-baritone-when-tied = The voice goes down the string.
+tablething-baritone-when-alone = It waits for its track.
+tablething-baritone-outs-0 = Mouth
+tablething-baritone-group-0 = Voice
+tablething-baritone-preset-0 = Whole
+tablething-baritone-preset-1 = Resonant
+tablething-baritone-preset-2 = Sturdy
+tablething-baritone-preset-3 = Song
+tablething-baritone-preset-4 = Folk
+tablething-baritone-dial-level-name = Voice
+tablething-baritone-dial-level-unit = %
+tablething-baritone-dial-level-hint = Fifty matches the track.
+tablething-baritone-dial-chest-name = Chest
+tablething-baritone-dial-chest-unit = %
+tablething-baritone-dial-chest-hint = How much the body rings with the voice.
+tablething-baritone-dial-wear-name = Wear
+tablething-baritone-dial-wear-unit = %
+tablething-baritone-dial-wear-hint = How easily a blow does harm. Zero never breaks.
+
 # Boot
 tablething-boot-title = Boot
 tablething-boot-about = It taps its toe in time. Every few bars it likes the tune too much, and kicks.
@@ -564,6 +589,31 @@ tablething-chimes-dial-ring-hint = How long a tube rings.
 tablething-chimes-dial-level-name = Loud
 tablething-chimes-dial-level-unit = %
 tablething-chimes-dial-level-hint = How loud it is on the table.
+
+# Choir
+tablething-choristers-title = Choir
+tablething-choristers-about = Eight pipes share a wind chest. One comes in late.
+tablething-choristers-when-knocked = The chest rings. A blow takes the breath away.
+tablething-choristers-when-blown = Nothing.
+tablething-choristers-when-wet = Nothing.
+tablething-choristers-when-tied = The voice goes down the string.
+tablething-choristers-when-alone = It waits for its track.
+tablething-choristers-outs-0 = Mouth
+tablething-choristers-group-0 = Voice
+tablething-choristers-preset-0 = Whole
+tablething-choristers-preset-1 = Resonant
+tablething-choristers-preset-2 = Sturdy
+tablething-choristers-preset-3 = High pipes
+tablething-choristers-preset-4 = Low pipes
+tablething-choristers-dial-level-name = Voice
+tablething-choristers-dial-level-unit = %
+tablething-choristers-dial-level-hint = Fifty matches the track.
+tablething-choristers-dial-chest-name = Chest
+tablething-choristers-dial-chest-unit = %
+tablething-choristers-dial-chest-hint = How much the body rings with the voice.
+tablething-choristers-dial-wear-name = Wear
+tablething-choristers-dial-wear-unit = %
+tablething-choristers-dial-wear-hint = How easily a blow does harm. Zero never breaks.
 
 # Clarinet
 tablething-clarinet-title = Clarinet
@@ -1026,6 +1076,31 @@ tablething-geneva-dial-level-hint = How loud it is on the table.
 tablething-geneva-dial-hammer-name = Hammer down
 tablething-geneva-dial-hammer-hint = Lift the hammer off, and the cage goes round without a sound.
 
+# Giant
+tablething-giant-title = Giant
+tablething-giant-about = An iron diving bell with a voice from the bottom of the sea.
+tablething-giant-when-knocked = The chest rings. A blow takes the breath away.
+tablething-giant-when-blown = Nothing.
+tablething-giant-when-wet = Nothing.
+tablething-giant-when-tied = The voice goes down the string.
+tablething-giant-when-alone = It waits for its track.
+tablething-giant-outs-0 = Mouth
+tablething-giant-group-0 = Voice
+tablething-giant-preset-0 = Whole
+tablething-giant-preset-1 = Resonant
+tablething-giant-preset-2 = Sturdy
+tablething-giant-preset-3 = Deep
+tablething-giant-preset-4 = Deeper
+tablething-giant-dial-level-name = Voice
+tablething-giant-dial-level-unit = %
+tablething-giant-dial-level-hint = Fifty matches the track.
+tablething-giant-dial-chest-name = Chest
+tablething-giant-dial-chest-unit = %
+tablething-giant-dial-chest-hint = How much the body rings with the voice.
+tablething-giant-dial-wear-name = Wear
+tablething-giant-dial-wear-unit = %
+tablething-giant-dial-wear-hint = How easily a blow does harm. Zero never breaks.
+
 # Glass wheel
 tablething-glasswheel-title = Glass wheel
 tablething-glasswheel-about = A gear turns six panes above the keys. Press twice to see through them.
@@ -1308,6 +1383,31 @@ tablething-kaleidoscope-dial-bits-hint = Pieces of coloured glass in the end cel
 tablething-kaleidoscope-dial-length-name = Length
 tablething-kaleidoscope-dial-length-unit = cm
 tablething-kaleidoscope-dial-length-hint = Draw out the tube for more reflections.
+
+# Chipmunk
+tablething-kettle-title = Chipmunk
+tablething-kettle-about = A little enamel kettle on wheels. It sings through its spout.
+tablething-kettle-when-knocked = The chest rings. A blow takes the breath away.
+tablething-kettle-when-blown = Nothing.
+tablething-kettle-when-wet = Nothing.
+tablething-kettle-when-tied = The voice goes down the string.
+tablething-kettle-when-alone = It waits for its track.
+tablething-kettle-outs-0 = Mouth
+tablething-kettle-group-0 = Voice
+tablething-kettle-preset-0 = Whole
+tablething-kettle-preset-1 = Resonant
+tablething-kettle-preset-2 = Sturdy
+tablething-kettle-preset-3 = Solo
+tablething-kettle-preset-4 = Twins
+tablething-kettle-dial-level-name = Voice
+tablething-kettle-dial-level-unit = %
+tablething-kettle-dial-level-hint = Fifty matches the track.
+tablething-kettle-dial-chest-name = Chest
+tablething-kettle-dial-chest-unit = %
+tablething-kettle-dial-chest-hint = How much the body rings with the voice.
+tablething-kettle-dial-wear-name = Wear
+tablething-kettle-dial-wear-unit = %
+tablething-kettle-dial-wear-hint = How easily a blow does harm. Zero never breaks.
 
 # Kick drum
 tablething-kick-title = Kick drum
@@ -1997,6 +2097,9 @@ tablething-piano-dial-paper-unit = x
 tablething-piano-dial-paper-hint = How fast its roll goes by: 1 with the song. Held back it stops, and pushed back it plays backwards.
 tablething-piano-dial-catches-name = Catches up
 tablething-piano-dial-catches-hint = Let go, the paper runs until it is where the song is, and plays all it had missed.
+tablething-piano-dial-castors-name = Castors
+tablething-piano-dial-castors-unit = cm
+tablething-piano-dial-castors-hint = How far it rolls away in four beats.
 
 # Picks
 tablething-picks-title = Picks
@@ -2247,7 +2350,7 @@ tablething-rack-dial-strip-hint = Choose the room or the instrument slot whose i
 
 # Piano robot
 tablething-robot-title = Piano robot
-tablething-robot-about = Ten little hammers on two sliding shoulders. Put the bench 184 cm from the grand's centre, facing its way.
+tablething-robot-about = Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
 tablething-robot-when-knocked = Brass rings. A blow startles the player and can spring a catch.
 tablething-robot-when-blown = Nothing.
 tablething-robot-when-wet = Nothing.
@@ -2446,6 +2549,31 @@ tablething-screen-dial-rise-hint = How high its middle is.
 tablething-screen-dial-lean-name = Lean
 tablething-screen-dial-lean-unit = °
 tablething-screen-dial-lean-hint = Back or forward.
+
+# Her
+tablething-singer-title = Her
+tablething-singer-about = A brass flower on a long stem. It sings through folded silk.
+tablething-singer-when-knocked = The chest rings. A blow takes the breath away.
+tablething-singer-when-blown = Nothing.
+tablething-singer-when-wet = Nothing.
+tablething-singer-when-tied = The voice goes down the string.
+tablething-singer-when-alone = It waits for its track.
+tablething-singer-outs-0 = Mouth
+tablething-singer-group-0 = Voice
+tablething-singer-preset-0 = Whole
+tablething-singer-preset-1 = Resonant
+tablething-singer-preset-2 = Sturdy
+tablething-singer-preset-3 = Song
+tablething-singer-preset-4 = Folk
+tablething-singer-dial-level-name = Voice
+tablething-singer-dial-level-unit = %
+tablething-singer-dial-level-hint = Fifty matches the track.
+tablething-singer-dial-chest-name = Chest
+tablething-singer-dial-chest-unit = %
+tablething-singer-dial-chest-hint = How much the body rings with the voice.
+tablething-singer-dial-wear-name = Wear
+tablething-singer-dial-wear-unit = %
+tablething-singer-dial-wear-hint = How easily a blow does harm. Zero never breaks.
 
 # Singing wheel
 tablething-singwheel-title = Singing wheel
@@ -3138,6 +3266,7 @@ tablething-start-plate-room = Steel and felt
 tablething-start-split-time = Pendulum in a prism
 tablething-start-two-hands = Invention No. 8 · Bach
 tablething-start-duck = Mind the hands
+tablething-start-castors = Too far left
 tablething-start-four-hands = One throat, ten fingers
 tablething-start-saxophone-snare = Saxophone into a snare
 tablething-start-bars-in-stereo = Bars in stereo
@@ -3169,6 +3298,13 @@ tablething-start-bright-stairs = Bright stairs
 tablething-start-drum-petals = Drum petals
 tablething-start-wire-ghosts = Wire ghosts
 tablething-start-apart = The band that falls apart
+tablething-start-bricks = Air, with bricks
+tablething-start-cello-bricks = Bach for a cello and bricks
+tablething-start-cello-everything = Bach against everything
 tablething-start-everybody = Everybody
+tablething-start-last-bell = The last bell
+tablething-start-little-lamb = Quite a large lamb
+tablething-start-night-watch = Night watch
 tablething-start-nobody = The band that nobody plays
+tablething-start-pile = Cellos into a piano
 tablething-start-trio-room = Trio in a room

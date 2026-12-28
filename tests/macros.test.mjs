@@ -230,7 +230,7 @@ C.front({ track: other });
 await roundTrip('Send B', () => press('track.send', { t: other, k: 1, value: 31 }));
 assert.doesNotMatch(shelf.get('Send B'), /send=here.tracks/);
 await roundTrip('Sidechain', () => {
-  press('insert.add', { t: other, type: 'COMPRESSOR' });
+  press('insert.add', { t: other, type: 'LIMITLAB' });
   const at = { t: other, slot: 1 };
   const value = A.keyChoices(M.song, at).findIndex(q => q.key === kit && q.keyPad === 2);
   press('insert.key', { ...at, value });

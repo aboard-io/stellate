@@ -10,10 +10,12 @@ const require = createRequire(import.meta.url), H = require('./headless.js').boo
 after(() => setTimeout(() => process.exit(), 50));
 const M = H.M || globalThis.window.S88, e = await require('../tools/spl-engine.js')(RATE), all = settings(M);
 
-const MOST = { Width:-42,'master Width':-42,'FUZZLAB DRIVE':-42,Split:-42,
-  'FILTERLAB RESONANCE':-36,'FILTERLAB CUTOFF':-28,'filter LOW 12 cutoff':-28,
-  'track EQ mid':-42,'bus EQ mid':-42,'track LEVEL':-50,'track PAN':-50,
-  'sound level':-45,'bus Phase depth':-26,MASTER:-45 };
+const MOST = { Width: -42, 'master Width': -42, Split: -42,
+  'MODLAB Width': -42, 'master MODLAB Width': -42, 'FUZZLAB Drive': -42,
+  'FILTERLAB Resonance': -36, 'FILTERLAB Cutoff': -28, 'FREQLAB Amount': -45,
+  'filter LOW 12 cutoff': -28, 'track EQ mid': -42, 'bus EQ mid': -42,
+  'track LEVEL': -50, 'track PAN': -50, 'sound level': -45,
+  'bus Phase depth': -26, 'bus MODLAB Depth': -26, MASTER: -45 };
 for (const [name, most] of Object.entries(MOST)) test(`${name}, twenty steps a second`, () => {
   const set = all.find(s => s.name === name); assert(set, 'there is such a setting');
   const got = score(turn(e, set, RATE / 20), turn(e, set, 16, 16)).steps;

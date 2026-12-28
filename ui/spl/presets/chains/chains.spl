@@ -22,7 +22,7 @@ push(presets, chain({
   name: "Swelled guitar chain", cat: "Chains", group: "Guitar",
   about: "A volume-swelled guitar, doubled, a tape echo into a long hall.",
   role: "GUITAR",
-  sound: {patch: "Swelled guitar"}, inserts: ["More sustain", "Wide double"], width: 120, sends: [50, 40, 0],
+  sound: {patch: "Swelled guitar"}, inserts: ["More sustain", "Double track"], width: 120, sends: [50, 40, 0],
   fx: ["Wobbling tape echo", "Long hall", none], feeds: [55, 0, 0], bpm: 90,
   notes: [[0, 52, 12, 100], [16, 55, 12, 100], [32, 59, 12, 100], [48, 57, 14, 100]],
 }))
@@ -91,7 +91,7 @@ push(presets, chain({
   name: "Soaring lead chain", cat: "Chains", group: "Lead",
   about: "A sync lead through drive and a doubler, an echo into a long hall.",
   role: "LEAD",
-  sound: {patch: "Soaring sync lead"}, inserts: ["Lead drive", "Wide double"], width: 120, sends: [35, 20, 0],
+  sound: {patch: "Soaring sync lead"}, inserts: ["Lead drive", "Double track"], width: 120, sends: [35, 20, 0],
   fx: ["Dotted-eighth echo", "Long hall", none], feeds: [40, 0, 0], bpm: 100,
   notes: [
     [0, 76, 6, 100], [6, 79, 4, 100], [10, 81, 6, 105], [16, 83, 12, 110], [28, 81, 4, 100], [32, 79, 6, 100],

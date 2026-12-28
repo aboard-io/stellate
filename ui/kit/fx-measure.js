@@ -191,7 +191,7 @@ const MEASURE = {
     return {step,given:round3(given),late:Math.round(late/SR*1000)};
   },
   taps(play, u, job) { // (after the click a hiss nobody hears: a slot with silence in and out for half a second is put to sleep, its echoes with it)
-    const spb = 60 / job.bpm, first = ECHO_BEATS[clamp(Math.round(u.sync === 0 ? 5 : /PING-PONG II/.test(u.type) ? u.p[1] : u.p[0]), 0, 8)] || 1;
+    const spb = 60 / job.bpm, first = ECHO_BEATS[clamp(Math.round(u.sync === 0 ? 5 : u.p[0]), 0, 8)] || 1;
     const beats = Math.min(16, Math.max(first >= 4 ? 16 : first >= 1.5 ? 8 : 4, 4)), secs = Math.min(8, beats * spb), n = 240;
     const y = play('tick', i => (i === 0 ? 0.5 : i & 1 ? 4e-6 : -4e-6), secs); let shown = secs, end = 0;
     for (let i = 0; i < y.L.length; ++i) if (Math.abs(y.L[i]) > 0.002 || Math.abs(y.R[i]) > 0.002) end = i / SR;

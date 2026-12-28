@@ -1,6 +1,5 @@
 #include "Insert.h"
 #include "LabBlocks.h"
-#include "Furnace.h"
 #include "Taps.h"
 #include "Net.h"
 #include "NetInsert.h"
@@ -82,7 +81,7 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
     }
     if (s.type != INS_USER) return true;
     if (s.drone) return droneU.load(std::memory_order_acquire) != nullptr;
-    if (s.tabletop) return tabletopU.load(std::memory_order_acquire) != nullptr;
+    if (s.tabletop) { const tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); return u != nullptr && (u->moves() || !tabletop::goes(*s.tabletop)); }
     if (s.fourth) return fourthU.load(std::memory_order_acquire) != nullptr;
     if (s.net) { const NetInsert* k_ = net.load(std::memory_order_acquire); const graph::Checked c = graph::check(*s.net); return !c.ok || (k_ != nullptr && k_->madeFor() == c.prog->key); }
     if (s.prog < 0 || s.prog >= int(song.micro.size())) return true;

@@ -2,51 +2,54 @@
 (function () {
 'use strict';
 const brass='brassLacquered', aged='brassTarnished', hide=[.32,.054,.023], half=Math.PI/2;
-const clamp=(x,r)=>Math.max(-r,Math.min(r,x));
-const black=k=>(0x54a>>(k%12))&1;
-function place(k) {
-  const white=Math.floor(k/12)*7+[0,0,1,1,2,3,3,4,4,5,5,6][k%12];
-  return (white-37.5+.5*black(k))*2.35+({1:-.15,3:.15,6:-.2,10:.2}[k%12]||0);
-}
+// Robot::more gives the stops and contacts in bench centimetres, z up.
+// Before the first report the hands wait at their home positions.
 function pose(t) {
-  const [left=-15,right=9,lean=0,breath=0,gaze=0,shock=0,lost=0,l=1,r=1,across=0,depth=184,slot=-1]=t.told;
-  const hands=[], grips=[], radius=t.v('REACH')/2;
+  const [left=-15,right=9,lean=0,breath=0,gaze=0,shock=0,lost=0,l=1,r=1]=t.told;
+  const hands=[], grips=[];
+  const cm=i=>((t.more(i)|t.more(i+1)<<8)<<16>>16)/16;
+  const point=i=>[cm(i),cm(i+4),cm(i+2)];
+  const live=cm(69)||cm(71)||cm(73);
+  const angle=live?Math.atan2(-cm(69),cm(71)):0;
+  const c=Math.cos(angle), d=Math.sin(angle);
+  const local=([x,y,z],u,v,w)=>[x+c*u-d*w,y+v,z+d*u+c*w];
+  const middle=live?point(165):[54,73,0];
+  const bench=cm(171),rock=cm(173);
+  const stretch=cm(75)/100, shift=cm(77), twist=cm(79)/100;
   const leanX=4*((t.more(68)||128)-128)/127+6*lean+2*breath-10*shock;
   for(let h=0;h<2;h++) {
     if(lost & (1024<<h)) continue;
-    const s=h?1:-1, centre=(h?right:left)+across, lift=h?r:l;
+    const s=h?1:-1, centre=h?right:left, lift=h?r:l, start=81+h*42;
     const sweep=t.more(35)&&t.more(36)===h ? Math.sin(Math.PI*t.more(37)/255) : 0;
     const cross=h===0 ? 9*Math.max(0,Math.min(1,(17+left-right)/9)) : 0;
-    const wrist=[depth-148-15*sweep-.52*cross,84+6*lift+cross+18*shock-7*sweep,centre];
+    const front=live?point(start+6):[54,73,centre];
+    const wrist=local(front,-18-15*sweep-.52*cross,11+6*lift+cross+18*shock-7*sweep,0);
     const dial=h?'RIGHT':'LEFT';
-    grips.push({dial,spring:true,at:[wrist[0],wrist[1]+4,centre],by:[0,0,120]});
-    const shoulder=[3,105,clamp(centre*.69+s*11,48)];
-    const elbow=[(shoulder[0]+wrist[0])*.5-5,74+lift*4+15*shock,
-      (centre+shoulder[2])*.5+12*s];
+    grips.push({dial,spring:true,at:local(wrist,0,4,0),by:[-120*d,0,120*c]});
+    const shoulder=live?point(start):[3,105,centre*.69+s*11];
+    const straight=Math.max(0,Math.min(1,(Math.hypot(...wrist.map((x,i)=>x-shoulder[i]))-39)/34));
+    const elbow=wrist.map((x,i)=>(x+shoulder[i])*.5+[-5,-20+lift*2+8*shock,12*s][i]*(1-straight));
     const fingers=[];
     for(let i=0;i<5;i++) {
       const j=h*5+i;
       if(lost&(1<<j)) continue;
-      const cam=t.more(j+10)/255, k=t.more(j), target=k||t.more(20+j);
-      const z=centre+(i-2)*3.15, rest=(i-2)*radius*.44;
-      const extend=k?1:Math.min(1,cam*1.8);
-      const motor=t.more(48+j);
-      const edge=k?place(k)+across-centre:motor?clamp((motor-128)/8,radius):target?rest+extend*(clamp(place(target)+across-centre,radius)-rest):rest;
-      const dark=target&&black(target), under=i===(h?0:4);
-      const x=(depth-130+7*(dark?extend:0)-(under&&!k?4:0))*(1-sweep)+(wrist[0]+3)*sweep;
-      const at=dark?74.6:73.1, up=wrist[1]-4+(under?-1:0)+16*sweep;
-      const level=globalThis.S88PianoLife?.level(slot,h=>[x-depth,centre+edge-across,h]);
-      const surface=level?level(at)[2]:at;
-      const y=k?surface:up+(surface+1-up)*cam*cam*(1-sweep);
-      const tip=[x,y,centre+edge], root=[wrist[0]+4,wrist[1],z];
-      const bend=[x-4,Math.max(wrist[1]+1,y+5)+cam*2,centre+edge*.75+.25*(z-centre)];
+      const cam=t.more(j+10)/255, k=t.more(j), under=i===(h?0:4);
+      const root=local(wrist,4,0,(i-2)*3.15);
+      const key=live?point(start+12+6*i):local(front,0,0,(i-2)*4);
+      const rest=local(key,under?-4:0,0,0);
+      rest[1]=wrist[1]-4+(under?-1:0)+16*sweep;
+      const tip=k?key:key.map((x,i)=>rest[i]+(x-rest[i])*cam*cam);
+      const swept=local(wrist,3,6,(i-2)*4);
+      if(sweep) tip.forEach((x,i)=>tip[i]+=sweep*(swept[i]-x));
+      const bend=local(tip,-4,0,0);
+      bend[1]=Math.max(wrist[1]+1,tip[1]+5)+cam*2;
       if(t.taken==='finger'+j) bend[1]+=2;
       fingers.push({j,root,bend,tip,cam,k:k||t.more(58+j)});
       grips.push({at:bend,remove:j});
     }
     hands.push({wrist,elbow,shoulder,fingers,dial,s});
   }
-  return {hands,grips,leanX,breath,lean,shock,gaze,depth,across};
+  return {hands,grips,leanX,breath,lean,shock,gaze,middle,local,stretch,shift,twist,angle,bench,rock};
 }
 S88TableLook('robot',{
   sits:true, ends:{out:[[2,105,-49]]}, grips:t=>pose(t).grips,
@@ -94,44 +97,54 @@ S88TableLook('robot',{
     });
   },
   draw(P,t) {
-    const {hands,leanX,lean,shock,gaze,breath,depth,across}=pose(t);
+    const {hands,leanX,lean,shock,gaze,breath,middle,local,stretch,shift,twist,angle,bench,rock}=pose(t);
     const put=(name,m,[x=0,y=0,z=0]=[],size=1,c=null,o={})=>P.part(name,m,c,{x,y,z,size,...o});
     const link=(a,b,r,m=brass,name='shaft')=>{
       const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
       put(name,m,a,[r,Math.hypot(x,y,z),r],null,{tip:Math.atan2(-x,y),roll:Math.atan2(z,Math.hypot(x,y))});
     };
     const hub=(a,r,m=aged,c=null)=>put('disc',m,a,r,c,{roll:half});
-    put('bench','walnut'); put('seat','leather',[0,45.5,0],1,hide);
-    put('spine','walnut'); put('lungs','leather',[0,58,0],[1,29+3*breath,1],hide);
-    put('rails',brass);
-    const head=[6+leanX,126+2*breath-3*lean+4*shock,-4*gaze];
-    link([3,105,0],head,1,brass,'neck');
+    put('bench','walnut',[bench]); put('seat','leather',[bench,45.5,0],1,hide);
+    const dx=15*stretch+rock, rise=6*stretch;
+    const rail=[bench+3+dx,105+rise,shift];
+    P.in({x:bench,y:48+rise,tip:-Math.atan(dx/57),roll:Math.atan(shift/57)},()=>{
+      put('spine','walnut',[0,-48,0]);
+      put('lungs','leather',[0,10,0],[1,29+3*breath,1],hide);
+    });
+    P.in({x:rail[0],y:rail[1],z:rail[2],turn:Math.atan(twist)},()=>{
+      put('rails',brass,[-3,-105,0],[1,1,Math.hypot(1,twist)]);
+    });
+    const head=[bench+6+leanX+dx,126+2*breath-3*lean+4*shock+rise,shift-4*gaze];
+    link(rail,head,1,brass,'neck');
     P.in({x:head[0],y:head[1],z:head[2],tip:-.35-.26*lean+.55*shock,turn:-.78*gaze},()=>{
       put('crown',brass); put('band','leather',[],1,hide);
       put('disc',aged,[9,0,0],[5,6,5],null,{tip:half});
       put('disc','ebony',[12,0,0],[3.8,1,3.8],null,{tip:half});
     });
     for(const s of [-1,1]) {
-      const middle=t.more(31)/255, foot=t.more(s===1?32:30)/255;
-      const heel=[depth-128,10-2*Math.max(foot,s<0?middle:0),across+7*s+(s<0?7*middle:0)];
-      const knee=[36,51+foot*2,s*12];
-      link([3,55,10*s],knee,5,'walnut'); link(knee,heel,3.6);
-      hub(knee,5); put('shoe','leather',[heel[0]+6,heel[1],heel[2]],1,hide,{tip:-.1*foot});
+      const sostenuto=t.more(31)/255, foot=t.more(s===1?32:30)/255;
+      const heel=local(middle,2,0,7*s+(s<0?7*sostenuto:0));
+      heel[1]=10-2*Math.max(foot,s<0?sostenuto:0);
+      const reach=Math.max(1,Math.hypot(heel[0],heel[2])/80);
+      heel[0]/=reach; heel[2]/=reach;
+      const knee=[36+bench*.6,51+foot*2,s*12];
+      link([bench+3,55+rise,10*s],knee,5,'walnut'); link(knee,heel,3.6);
+      hub(knee,5); put('shoe','leather',local(heel,6,0,0),1,hide,{tip:-.1*foot,turn:angle});
     }
     for(const {wrist:a,shoulder:b,elbow:e,fingers,dial,s} of hands) {
       put('joint','walnut',b); hub(b,5);
       link(b,e,4.6); hub(e,5,'walnut'); hub([e[0],e[1],e[2]+s*2.5],3,brass);
       link(e,a,4.2,'walnut'); link([e[0],e[1]+3,e[2]], [a[0],a[1]+3,a[2]],1.4);
-      put('palm','leather',a,1,hide);
-      put('axle',brass,[a[0]+4,a[1],a[2]]);
-      put('cuff','enamel',[a[0]-1,a[1]+3,a[2]],1,t.taken===dial?[.2,.62,1]:'blue');
+      put('palm','leather',a,1,hide,{turn:angle});
+      put('axle',brass,local(a,4,0,0),1,null,{turn:angle});
+      put('cuff','enamel',local(a,-1,3,0),1,t.taken===dial?[.2,.62,1]:'blue',{turn:angle});
       for(const {j,root,bend,tip,cam,k} of fingers) {
         hub(root,1.95,'walnut');
         link(root,bend,1.04,brass,'rod');
         put('disc','enamel',bend,[1.45,1.6,1.45],t.taken==='finger'+j?[.2,.62,1]:'blue',{roll:half,tip:cam});
         const top=[tip[0],tip[1]+1.45,tip[2]];
         link(bend,top,.91,'leather','rod');
-        put('pad','redFelt',[tip[0],tip[1]+.9,tip[2]]);
+        put('pad','redFelt',[tip[0],tip[1]+.9,tip[2]],1,null,{turn:angle});
         if(k) put('disc','lamp',[root[0],root[1]+1.85,root[2]],[1.12,.7,1.12],'sound',{glow:t.more(38+j)/255});
       }
     }

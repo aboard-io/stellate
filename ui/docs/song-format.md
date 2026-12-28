@@ -1134,7 +1134,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `p` | list, 0 to 160 of 0 to 100 | empty | The controls of the effect, in order |
 | `steps` | whole number, 0 to 65535 | 65535 | The pattern of a gate, one bit for each of 16 steps. 65535 is every step |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
-| `mode` | whole number, 0 to 39 | 0 | The mode of the effect, or the type of the filter in a MULTIMODE |
+| `mode` | whole number, 0 to 39 | 0 | The mode of the effect |
 | `on` | 0 or 1 | 1 | Runs the effect |
 | `gain` | number, -40 to 40 | 0 | More or less of what the effect adds, in decibels |
 | `sync` | whole number, -1 to 1 | -1 | Sets the time or the speed by the tempo. -1 is as the effect does by itself |

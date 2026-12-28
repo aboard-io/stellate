@@ -305,7 +305,7 @@
    },
    "needs": "a tape in the Room, from `room.tape.use`",
    "changes": "the tape in the Room",
-   "example": "room.tape.use value=\"BARK\"\nroom.tape.send slot=0 value=40"
+   "example": "room.tape.use value=\"BARK\"\nbus.add type=\"VERBLAB\"\nroom.tape.send slot=0 value=40"
   },
   "room.tape.headKind": {
    "about": "Sets what a head does.",

@@ -482,7 +482,8 @@ window.S88App.splFiles = {
     "tape-table",
     "videotape",
     "visual-lab",
-    "west"
+    "west",
+    "yard"
   ],
   "panels": [
     "accent",

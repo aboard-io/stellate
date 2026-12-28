@@ -14,7 +14,8 @@ thing saxophone v1
   native saxophone
   stands 52 30 112
   weighs 7000
-  solid box 0 0 0 50 28 1.8
+  of brass
+  solid box 0 0 0 50 28 1.8 of beech
   solid cylinder 5.2 -5 1.8 1.4 33
   solid cylinder -8.4 5.6 1.8 1.4 88
   solid cylinder -23.5 -6 1.8 1 108

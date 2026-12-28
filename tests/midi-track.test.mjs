@@ -115,7 +115,7 @@ const Looks = { toLevel: x => x, toUp: x => x, dbText: String, INK: '#000' };
     return said(box);
   };
   fresh(); assert.ok(seen().includes('volume near.lv' + PAD) && seen().includes('pan near.pn' + PAD));
-  fresh(into(PAD, KEYS), O.set(['tracks', PAD, 'inserts'], [{ type: 'DRIVE', mix: 80, p: [48, 64, 55, 64] }]));
+  fresh(into(PAD, KEYS), O.set(['tracks', PAD, 'inserts'], [{ type: 'FUZZLAB', mix: 80, p: [48, 64, 55, 64] }]));
   const all = seen();
   assert.ok(all.includes('MIDI to KEYS') && all.includes('M' + PAD) && all.includes('S' + PAD), all.join());
   assert.deepEqual(all.filter(x => new RegExp(`(near\\.(lv|pn|send|fx)|meter )${PAD}\\b`).test(x)), [], 'nothing of a channel that nothing goes through');

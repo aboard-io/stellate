@@ -91,7 +91,7 @@ test('the rod of a machine on a track moves that track\'s effects, and the sound
   const at = async (routes, beside) => {
     const s = F.read({ ...F.start('tune'), parts: F.start('tune').parts.concat(F.part('rod', 30, { teeth: 32, by: 2, at: 200 })) });
     let g = M.initSong(1); g.tracks[0].level = 0; g = O.applyAll(g, F.keep(s, g, O, E).ops); g.bpm = 120; const t = g.tracks[1];
-    t.inserts = [Object.assign(M.insert({ type: 'FILTER' }), { p: [45, 10, 0, 0], on: 1, mix: 100 })]; t.patch = { ...t.patch, mod: routes };
+    t.inserts = [Object.assign(M.insert({ type: 'FILTERLAB' }), { p: [45, 10, 0, 0], on: 1, mix: 100 })]; t.patch = { ...t.patch, mod: routes };
     if (beside) { t.level = 0; const q = g.tracks[0]; q.level = 80; q.patch = M.patch({ name: 'SAW', cut: 60, ops: [M.op({ type: 'OSC', level: 80, env: { a: 0, d: 100, s: 100, r: 50 } })] }); q.patch.mod = beside; q.patterns = [{ ...M.newPattern('A', 16), notes: [M.note({ s: 0, n: 60, l: 16 })] }]; }
     const song = H.expand(g), e = await engine(song); e.call('play'); return { song, x: e.render(6) };
   };

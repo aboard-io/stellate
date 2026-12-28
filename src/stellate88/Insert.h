@@ -123,8 +123,7 @@ public:
         difference = mode == 1;
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
-    // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
-    // A watched FURNACE's: what goes in and out of each stage, its loop, its reduction (Furnace.h, METERS).
+    // A watched insert reports its effective settings and up to 16 meters.
     void bandMeters(float* dst,int count=0) const {
         if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }
         std::fill_n(dst,16,0.f);

@@ -28,7 +28,7 @@ struct Fx {
     // Per-sample offset from a local wave, in Mix units (0..1).
     virtual const float* mixOffset() const { return nullptr; }
     virtual const float* lateDry(int) const { return nullptr; }
-    // what its picture shows of the sound, 16 numbers at most (FURNACE: Furnace.h, METERS); how many
+    // what its picture shows of the sound, 16 numbers at most; how many
     virtual void effective(float*,int) const {}
     virtual int meters(float*) const { return 0; }
     // is there more to come of it, however long it has been silent

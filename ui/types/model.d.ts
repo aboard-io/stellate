@@ -279,30 +279,22 @@ interface S88Model {
   REVERB_FX: string[];
   isReverbFx(type: string | undefined): boolean;
   dspText(d: { load: number; cap: number }): string; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;
-  /** (49.6) CONVOLVER: its factory impulses, their lengths, the mode of a sample's, its price for a length, an insert's length */
-  CONV_IMPULSES: string[]; CONV_SECS: number[]; CONV_SAMPLE: number; convolverCost(secs: number): number; convolverSecs(x: any): number; SEND_INSERTS: string[];
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number; p?: number[] } | null | undefined): number;
-  /** FURNACE's price, by what is on, in cycles a sample */ furnaceCost(p: number[]): number;
   rowsOf(x: any): string[];
   readRow(text: string, lane: number): BeatStep[]; writeRow(steps: BeatStep[]): string;
   dspLoad(song: { mix?: { inserts?: any[] }; buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
-  FIR_PRESETS: number[][];
-  FIR_MODES: string[];
-  firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
   LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
+  pitchDelay(p?: number[]): number;
+  labTerms(type: string): string;
+  labIndex(type: string, query: string): number;
+  labPart(type: string, index: number): number[];
+  upgradeEffects(song: unknown): string;
   labCost(type: string, p?: number[]): number;
   labMessage(kind: string, id: string): string;
-  delayRecipe(x: any): any;
-  verbTypes: string[];
-  verbRecipe(x: any): any;
-  modRecipe(x: any): any;
-  modTypes: string[];
-  delayRecipes<T extends { tracks?: any[]; buses?: any[] }>(song: T): T;
-  labReplaces(name: string): boolean;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: null };
   padStripPass(s: PadStrip | null | undefined): boolean;

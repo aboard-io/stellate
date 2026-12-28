@@ -599,4 +599,38 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     return true;
 }
 
+tabletop::VoiceCues Engine::singerCues(int t, int n) const {
+    tabletop::VoiceCues out;
+    if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return out;
+    const Track& tr = cur->song.tracks[size_t(t)];
+    if (singer::Line* line = lineOf(t)) {
+        singer::Line::Cue tmp[tabletop::VoiceCues::MOST];
+        const int k = line->cues(sampleClock, n, cardFor(tr), tmp, tabletop::VoiceCues::MOST);
+        if (k > 0) {
+            for (int i = 0; i < k; ++i) out.span[i] = { tmp[i].sound, tmp[i].flags, tmp[i].t0, tmp[i].t1 };
+            out.n = k; out.active = true;
+            return out;
+        }
+    }
+    const Voice* best = nullptr;
+    for (int i = 0; i < numVoices; ++i) {
+        const Voice& v = voices[size_t(t * numVoices + i)];
+        const Choir* ch = v.choirs[v.choirOp < 0 ? 0 : v.choirOp];
+        if (v.on && v.spOn && v.segs != nullptr && v.nsegs > 0 && ch != nullptr && ch->active() && (best == nullptr || v.age > best->age))
+            best = &v;
+    }
+    if (best != nullptr) {
+        const Choir* ch = best->choirs[best->choirOp < 0 ? 0 : best->choirOp];
+        const Singer& sg = ch->singer(0);
+        const int idx = std::clamp(ch->segIndex(), 0, best->nsegs - 1);
+        const Seg& g = best->segs[idx];
+        const int snd = sg.wait > 0 ? singer::PAU : singer::soundOfName(g.ph[0] ? g.ph : g.k);
+        const uint8_t flags = uint8_t((g.stress > 0 ? 2 : 0) | (g.av > 0.1f ? 4 : 0) | (sg.wait > 0 ? 1 : 0));
+        const float elapsed = float(sg.t * 0.001), dur = float(std::max(1.f, g.dur) * 0.001f);
+        out.span[0] = { uint8_t(snd < 0 ? singer::PAU : snd), flags, -elapsed, dur - elapsed };
+        out.n = 1; out.active = true;
+    }
+    return out;
+}
+
 } // namespace s88

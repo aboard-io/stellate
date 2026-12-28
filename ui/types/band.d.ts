@@ -290,7 +290,7 @@ type BandProg = Prog & { home: Chord; role?: string };
 /** a mangle on a track or a pattern */
 interface BandMangle { type: string; on: number; p: Record<string, number> }
 /** an insert as the band writes one */
-interface BandInsert { type: string; p: number[]; steps: number; mix: number; on: number; mode?: number; band?: string; key?: number }
+interface BandInsert { type: string; gain?: number; p: number[]; rows?: string[]; mix: number; on: number; mode?: number; band?: string; key?: number }
 /** an effects slot of the DSP-88 */
 interface BandFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 

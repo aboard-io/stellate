@@ -16,6 +16,8 @@ const horn = (u, v) => {
 };
 /** a bellows of five folds, one high and one wide */
 const folds = K => K.lathe([[0.001, 0], ...Array.from({ length: 11 }, (_, i) => [i & 1 ? 0.78 : 1, i / 10]), [0.001, 1]], 36);
+/** the suitcase: the more is in it the higher it is */
+const packed = (P, kg) => { const size = [1, 0.75 + kg / 60, 1]; P.part('case', 'enamel', 'red', { size }); P.part('brass', 'brass', null, { size }); };
 S88TableLook('airbed', {
   ends: { out: [[14, 2.2, 13]] },
   shapes(K) {
@@ -53,7 +55,7 @@ S88TableLook('airbed', {
     });
     // the marbles that wait lie against the skin and show through it
     for (let i = held >= 0 ? 1 : 0; i < inside; ++i) P.part('ball', 'skin', 'blue', { x: 4.2, y: TOP * high - 0.35, z: -30 + i * 7, size: 1.1 });
-    if (kg > 0.3) { const tall = 0.75 + kg / 60; P.in({ x: CASE[0], y: Math.max(0.2, TOP * high - sunk - 0.3), z: CASE[1] }, () => { P.part('case', 'enamel', 'red', { size: [1, tall, 1] }); P.part('brass', 'brass', null, { size: [1, tall, 1] }); }); }
+    if (kg > 0.3 && !t.told.length) P.in({ x: CASE[0], y: Math.max(0.2, TOP * high - sunk - 0.3), z: CASE[1] }, () => packed(P, kg));
     // the valve it is filled by, and the plug: in, or beside its hole
     P.part('collar', 'rubber', null, { x: FILL[0], y: TOP * high - 0.4, z: FILL[1], tip: Math.PI / 2, size: 2.2 });
     P.part('collar', 'rubber', null, { x: -9, y: 6 * high, z: 47, turn: Math.PI / 2, size: 2.4 });
@@ -70,6 +72,8 @@ S88TableLook('airbed', {
     P.part('folds', 'rubber', 'red', { x: BAG[0], y: 0.5, z: BAG[1], size: [4.4, bag, 4.4] });
     P.part('board', 'walnut', null, { x: BAG[0], y: bag + 0.9, z: BAG[1], size: [9.4, 0.9, 9.4] });
   },
+  /** the suitcase, as the engine has it: its middle lies 1.6 cm before the case's own, for the handle */
+  body(P, b, t) { if (b.form === 'suitcase') P.in({ x: CASE[0] + 7.4, y: -0.3 }, () => packed(P, t ? t.v('LOAD') : 20)); },
   loose(P, b) { P.part('ball', 'marble', 'green', { size: b.r, roll: b.rolled || 0 }); },
 });
 })();

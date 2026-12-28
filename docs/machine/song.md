@@ -781,52 +781,12 @@ The songs that come with it have eight tracks or fewer, and RIVER has a ninth of
 
 `song.limits.effects` sets the cycles a sample the effects may take; without it they are free. The buses' inserts are paid first, then the tracks' in order. An insert that does not fit is passed over and marked.
 
-| Send | Cycles | Send | Cycles |
-| --- | --- | --- | --- |
-| HALL, PLATE | 196 | CRUSHER | 88 |
-| ROOM | 248 | DRIVE | 208 |
-| GATED | 208 | TAPE ECHO | 128 |
-| ECHO | 92 | SHIMMER | 348 |
-| PING-PONG | 120 | REVERSE | 312 |
-| ENSEMBLE | 192 | SPRING | 416 |
-| FLANGER | 76 | HARMONIZER, RESONATOR | 100 |
-| PHASER | 164 | ROTARY | 236 |
-| | | SPACE | 56 |
-
-As an insert the same program costs the same. Some others:
-
-| Insert | Cycles |
-| --- | --- |
-| TRANCE GATE | 20 |
-| FILTER | 24 |
-| NOISE GATE | 44 |
-| DE-ESSER | 52 |
-| CHOPPER | 56 |
-| FORMANT, LO-FI | 60 |
-| WAH | 64 |
-| COMPRESSOR | 68 |
-| AUTOPAN | 72 |
-| CRUSHER | 84 |
-| RING MOD | 96 |
-| DOUBLER | 100 |
-| TRANSIENT | 104 |
-| VHS | 132 |
-| TAPE | 156 |
-| TREMOLO | 184 |
-| VINYL | 188 |
-| MULTIBAND | 192 |
-| LIMITER | 236 |
-| DRIVE | 244 |
-| EXCITER | 252 |
-| VOCODER | 300 |
-| FUZZ | 368 |
-| AMP | 568 |
-| DIODE CLIP | 748 |
-| MULTIMODE | 24 times the slots of its filter type, and 272 with its DRIVE up |
-| CONVOLVER | 172 up to 21 ms, more for a longer impulse |
-| USER | its program's own |
-
-The full tables are `FX_COST` and `INS_COST` in `src/stellate88/Model.cpp`, and `dspLoad` does the sum.
+A shared effect costs the same on a bus as on a track.
+The engine reads the seven lab prices from
+[`LabRegistry.inc`](../../src/stellate88/LabRegistry.inc).
+For example, Delaylab costs 192 cycles per sample and Verblab costs 392.
+A USER insert pays for its program. See `INS_COST` and `dspLoad`
+in `src/stellate88/Model.cpp`.
 
 ### 22.9 The CPU meter
 

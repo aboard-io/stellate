@@ -810,6 +810,12 @@
    "name": "WEST",
    "path": "spl/examples/west.spl",
    "about": "The West Distributor by commands: a patch, two leads moved, and its rack on a track that plays by itself."
+  },
+  {
+   "id": "yard",
+   "name": "YARD",
+   "path": "spl/examples/yard.spl",
+   "about": "Two planets mark three and five beats in the same turn."
   }
  ],
  "panels": [
