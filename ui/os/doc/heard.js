@@ -20,19 +20,34 @@ function pass(s, tr, len, k, bar) {
   const count = Math.max(1, Math.ceil(sec.bars * (sec.repeat || 1) * 16 / length - 1e-8));
   const i = Math.floor(((bar ?? 0) * 16 - start) / length + 1e-8);
   const index = i >= 0 && i < count ? i : 0;
-  // A change anywhere in the progression can matter, even on a row still empty.
-  const end = start + sec.bars * (sec.repeat || 1) * 16;
-  // Compare the progression with itself one loop later at every change of either.
-  let different = false;
-  if (count > 1 && follows(tr)) {
-    const spans = root.S88Lock.chords(s), at = lookup(spans);
-    for (let i = start; i + length < end - 1e-8;) {
-      const a = at(i + 1e-8), b = at(i + length + 1e-8);
-      if (a.id !== b.id) { different = true; break; }
-      i = Math.min(a.to, b.to - length);
+  const from = start + index * length, here = { index, count, length, from, different: false };
+  if (count < 2 || !follows(tr)) return here;
+  const end = start + sec.bars * (sec.repeat || 1) * 16, at = lookup(root.S88Lock.chords(s));
+  const { bar: unit } = root.S88Piece.metre(s);
+  const describe = pos => ({
+    from: pos, first: Math.floor(pos / unit + 1e-8) + 1,
+    last: Math.ceil(Math.min(pos + length, end) / unit - 1e-8), symbol: at(pos + 1e-8).symbol,
+  });
+  // Compare every change, including ones after the opening chord. A short final
+  // repeat ends at the section boundary, before the next section's chords.
+  function different(pos) {
+    const limit = Math.min(length, end - Math.max(from, pos));
+    for (let d = 0; d < limit - 1e-8;) {
+      const a = at(from + d + 1e-8), b = at(pos + d + 1e-8);
+      if (a.id !== b.id) return true;
+      d = Math.min(a.to - from, b.to - pos);
     }
+    return false;
   }
-  return { index, count, length, from: start + index * length, different };
+  function find(direction) {
+    for (let n = 1; n < count; ++n) {
+      const pos = start + ((index + n * direction + count) % count) * length;
+      if (different(pos)) return describe(pos);
+    }
+    return null;
+  }
+  const next = find(1);
+  return next ? { ...here, ...describe(from), different: true, next, previous: find(-1) } : here;
 }
 function view(s, tr, from, each = rate(tr)) {
   const L = root.S88Lock, on = follows(tr), spans = on && L.chords(s);

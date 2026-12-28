@@ -295,7 +295,7 @@ files: [
 {"file":"os/doc/piece-chords.js","lines":54,"hash":"c8b99ehttr","names":{"S88Piece.findChords":"f","S88Piece.withChords":"f"}},
 {"file":"os/doc/sung.js","lines":158,"hash":"um9iamoxc3","names":{"S88Sung":"o"}},
 {"file":"os/doc/lock.js","lines":175,"hash":"5p80nc7a62","names":{"S88Lock":"o"}},
-{"file":"os/doc/heard.js","lines":73,"hash":"1xny8t60b24","names":{"S88Heard":"o"}},
+{"file":"os/doc/heard.js","lines":88,"hash":"105bde9gmlp","names":{"S88Heard":"o"}},
 {"file":"os/doc/chalk.js","lines":367,"hash":"zg4azaht0d","names":{"S88Chalk":"o"}},
 {"file":"os/doc/song-spl.js","lines":258,"hash":"qgwe5cjv0l","names":{"S88SongSpl":"o"}},
 {"file":"os/doc/gm-table.js","lines":327,"hash":"qzim171ftl","names":{"S88GmTable":"o"}},

@@ -180,3 +180,52 @@ assert.ok((await C.run('score.chord', { ...atBar, chords: 'G', style: 'broken' }
 assert.ok(notesOf()[1].length && notesOf()[1].every(n => [7, 11, 2].includes(n % 12)));
 assert.deepEqual(C.argErrors, []);
 console.log('Typed lines, octave and two-hand chord change passed');
+
+// Read the dock's actual title and use its handlers without creating a page.
+const B = require('../ui/stellate.js');
+B.setGenres(require('../ui/genres.json'));
+B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
+const soul = B.build(null, { genre: 'SOUL', seed: 3 });
+D.load(soul);
+const songBefore = JSON.stringify(M.song), bass = M.song.tracks[1];
+const U = { tab: 'notes', k: 0, t: 1 };
+const g = { U, paint: noop, nice: x => x, color: noop, TR: { midiInto: () => -1 },
+  patAt: (k, t) => E.sceneOf(M.song, k).pats[t], chordName: c => window.S88ChordWhy.name(c, M.song) };
+window.S88Plain.h = (tag, props, ...children) => ({ tag, props, children });
+window.S88SynthIcons = { of: () => ({ id: 'bass' }) };
+require('../ui/daw-notes.js');
+require('../ui/daw-dock.js');
+g.N = window.S88DawNotes(g);
+const dock = window.S88DawDock(g, { isPhone: () => true, browser: () => false });
+const controls = () => dock.said().children[1].children[1].children;
+const title = () => controls()[1].children[0];
+assert.equal(title(), 'Bar 1 · A7');
+assert.match(controls()[2].props['aria-label'], /Bar 3 · F♯m7/);
+controls()[2].props.onclick();
+assert.equal(title(), 'Bar 3 · F♯m7');
+assert.equal(g.N.position(0, 1, 16).from, 32);
+controls()[2].props.onclick();
+assert.equal(title(), 'Bar 1 · A7');
+controls()[0].props.onclick();
+assert.equal(title(), 'Bar 4 · F♯m7');
+controls()[0].props.onclick();
+assert.equal(title(), 'Bar 2 · A7');
+assert.equal(JSON.stringify(M.song), songBefore);
+
+// Later bars count from the start of the song. Compare the entire progression.
+const pairs = JSON.parse(songBefore);
+pairs.sections = [pairs.sections[0], pairs.sections[0]];
+const prog = pairs.progs.find(q => q.id === E.sceneOf(pairs, 0).prog);
+const [a7, fs] = prog.chords;
+prog.chords = [a7, a7, a7, fs].map(c => ({ ...c, beats: 4 }));
+pairs.tracks[1].patterns[E.sceneOf(pairs, 1).pats[1]].len = 32;
+D.load(pairs);
+U.k = 1;
+assert.equal(title(), 'Bars 5–6 · A7');
+controls()[2].props.onclick();
+assert.equal(title(), 'Bars 7–8 · A7');
+assert.equal(R.pass(M.song, bass, 16, 1, 5).first, 6);
+const same = { ...pairs, progs: pairs.progs.map(p => ({ ...p, chords: [a7] })) };
+assert.equal(R.pass(same, bass, 16, 0).different, false);
+assert.equal(R.pass(pairs, { ...bass, follow: 'OFF' }, 16, 0).different, false);
+console.log('Clip title, chord spelling, skip, wrap and multi-bar changes passed');

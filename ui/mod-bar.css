@@ -25,6 +25,12 @@
 .dockhead > :is(.dktabs, .dktools) { flex: none }
 @container dock (max-width: 1170px) { .dockhead > .dkof { width: 126px } }
 @container dock (max-width: 930px) { .dockhead > .dkof { display: none } .dockhead > .mvbar { margin-inline: 6px } }
+/* Keep the clip's bar controls in reach as the title shortens. On narrow docks use the single movers button. */
+.dockhead > .dkof:has(> .dkclip) { display: flex; flex: 0 1 auto; width: auto !important }
+@container dock (max-width: 1100px) {
+  .dkof:has(> .dkclip) + .mvbar .mvchip:not(.one) { display: none }
+  .dkof:has(> .dkclip) + .mvbar .mvchip.one { display: flex }
+}
 @container dock (max-width: 810px) { .dockhead .mvchip.more span:last-child { display: none } .dockhead .mvchip.lfo { gap: 3px } .mvchip.lfo svg { width: 27px } }
 @media (max-width: 820px), (max-height: 559px) {
   .dockhead > .dktabs { flex: 1 1 0 }

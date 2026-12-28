@@ -26,7 +26,29 @@ function whose(tab) {
   if (tab !== 'clip') return U.bus ? { sign: 'mixer', c: U.bus === 'master' ? '#555a60' : g.busColor(+U.bus.slice(3)), name: g.busName(U.bus) } : { ...sound, name };
   if (U.tab === 'chords') return { sign: 'keys', c: '#555a60', name: msg('dock-two', { of: msg('tabs-chords'), name: g.secName(U.k) }) };
   const p = tr.patterns?.[g.patAt(U.k, t)];
-  return { ...sound, name: tr.mode === 4 || !p ? name : msg('dock-two', { of: name, name: g.nice(p.name) }) };
+  const pos = U.tab === 'notes' && p && W.S88Heard.follows(tr) && g.N.position(U.k, t, p.len);
+  const bars = pos?.different && { label: label(pos), previous: destination(pos.previous), next: destination(pos.next) };
+  return { ...sound, bars, name: tr.mode === 4 || !p ? name : msg('dock-two', { of: name, name: g.nice(p.name) }) };
+}
+/** Use the same spelling as the song's chord row, including the bass of a slash chord. */
+function label({ first, last, symbol }) {
+  const where = first === last ? msg('notes-at-bar', { first }) : msg('notes-at-bars', { first, last });
+  const chord = symbol && g.chordName(symbol).replace(/#/g, '♯').replace(/([A-G])b/g, '$1♭');
+  return chord ? msg('notes-bar-chord', { where, chord }) : where;
+}
+const destination = q => ({ from: q.from, label: label(q) });
+function title(it, phone, two) {
+  const { bars } = it, name = h('b', { title: it.name }, it.name);
+  const turn = (way, target, sign) => {
+    const label = msg(way === 'prev' ? 'notes-previous-chords' : 'notes-next-chords', { where: target.label });
+    return h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'chords:' + way,
+      'aria-label': label, title: label, onclick: () => g.N.showBar(target.from) }, sign);
+  };
+  const clip = bars && h('span', { class: 'dkclip' }, name,
+    h('span', { class: 'dkbars' }, turn('prev', bars.previous, '‹'),
+      h('span', { role: 'status', title: bars.label }, bars.label), turn('next', bars.next, '›')));
+  return h(phone ? 'div' : 'span', { class: phone ? 'dkof dkline' : 'dkof', style: { '--c': it.c } },
+    h('i', { 'aria-hidden': 'true' }, icon(it.sign, phone ? 14 : 16)), clip || name, two && two.pick());
 }
 /** a piece for two hands: which of them is in front stands with whose the clip is. Null for anything else */
 function hands() {
@@ -59,7 +81,7 @@ function draw(el) {
     all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
   } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, onclick: () => go(id) }, name)));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
-  movers.before(tabs, phone ? '' : it ? h('span', { class: 'dkof', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 16)), h('b', null, it.name), two && two.pick()) : h('span', { class: 'dkof' }));
+  movers.before(tabs, phone ? '' : it ? title(it, false, two) : h('span', { class: 'dkof' }));
   movers.after(...(phone ? [] : [
     h('span', { class: 'sp' }),
     tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
@@ -71,7 +93,7 @@ function draw(el) {
 /** on a phone, whose they are is a line over the clip and over the devices */
 function said() {
   const tab = now(), it = page.isPhone() && (tab === 'clip' || tab === 'devices') && whose(tab);
-  return it ? h('div', { class: 'dkof dkline', style: { '--c': it.c } }, h('i', { 'aria-hidden': 'true' }, icon(it.sign, 14)), h('b', null, it.name), tab === 'clip' && hands()?.pick()) : null;
+  return it ? title(it, true, tab === 'clip' && hands()) : null;
 }
 return {
   now, OF, said,
