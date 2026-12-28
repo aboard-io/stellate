@@ -14,7 +14,8 @@ thing clarinet v1
   native clarinet
   stands 26 24 90
   weighs 9000
-  solid cylinder 0 0 0 11.4 1.8
+  of springSteel
+  solid cylinder 0 0 0 11.4 1.8 of beech
   solid cylinder 9.60 0.00 1.8 1.5 61
   solid cylinder 9.13 2.97 1.8 1.5 61
   solid cylinder 7.77 5.64 1.8 1.5 61
@@ -35,8 +36,8 @@ thing clarinet v1
   solid cylinder 5.64 -7.77 1.8 1.5 61
   solid cylinder 7.77 -5.64 1.8 1.5 61
   solid cylinder 9.13 -2.97 1.8 1.5 61
-  solid cylinder 0 0 1.8 4 12
-  solid cylinder 0 0 13.8 3.1 55
+  solid cylinder 0 0 1.8 4 12 of grenadilla
+  solid cylinder 0 0 13.8 3.1 55 of grenadilla
   solid cylinder 6.4 4.6 1.8 1 65
   solid cylinder -6.4 4.6 1.8 1 65
   solid cylinder 4.6 -4.8 1.8 1 65

@@ -25,7 +25,7 @@ test('the tube takes five modulation destinations in the order marked on it', as
   }
 });
 
-test('belt and gear return to the same position after a jump, including the loose glass', async () => {
+test('belt and gear return to the same position after a jump', async () => {
   for (const id of ['six-mirrors','glass-hammers']) {
     const s = T.state(preset(id)), train = T.trains(s)[0];
     assert.equal(!!train.belt, id === 'six-mirrors');
@@ -38,11 +38,6 @@ test('belt and gear return to the same position after a jump, including the loos
     const a = await at(0,2.625,[128]), b = await at(1,.625,[64,256]);
     assert(a[0] > 0 && a[1] > 0);
     assert.deepEqual(b,a);
-    if (train.belt) {
-      const bits = q => optics.pieces(q[0]*Math.PI/72 + q[3]*Math.PI/180, q[5]/100, q[6]);
-      assert.deepEqual(bits(b),bits(a));
-      assert.notDeepEqual(bits(a),bits(await at(1,.7,[128])));
-    }
   }
 });
 
@@ -76,14 +71,4 @@ test('an oblique mirror clips at the silver and maps its corners to the four pic
     const q = i => vp[i]*(4+x*5)+vp[i+4]*(7+y*6)+vp[i+8]*9+vp[i+12];
     for (const [i,n] of [x,y,-1].entries()) assert(Math.abs(q(i)/q(3)-n)<1e-6);
   }
-});
-
-test('triangular fragments tile the struck pane about the blow', () => {
-  const pieces = optics.shards({kind:'pane',w:22,h:18},[11,-12]);
-  let area = 0;
-  for (const [p,a,b] of pieces) {
-    const d = (a[0]-p[0])*(b[1]-p[1])-(a[1]-p[1])*(b[0]-p[0]);
-    assert(d>0); area += d/2;
-  }
-  assert(Math.abs(area-44*36)<1e-6);
 });

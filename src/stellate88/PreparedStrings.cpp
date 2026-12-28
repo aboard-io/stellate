@@ -31,7 +31,7 @@ struct Made {
     double wide;         // how long the touch is, along the string
     double sideways;     // what it does to a string swinging sideways, N s/m
 };
-constexpr Made MADE[WHATS + 2] = {
+constexpr Made MADE[WHATS + 3] = {
     { 1, true, 9e-3, 1.1e-6, 1.6e5, 0.05, 1, 0, 0, 0, 1.2e-3, 0.02 },         // a bolt
     { 1, true, 4.5e-3, 0.5e-6, 1.1e5, 0.06, 1, 0, 0, 0, 1e-3, 0.02 },         // a screw, its nut loose
     { 1, true, 4e-3, 1.2e-6, 5e3, 0.22, 1, 0, 0, 0.12, 9e-3, 0.5 },            // an eraser
@@ -42,11 +42,12 @@ constexpr Made MADE[WHATS + 2] = {
     { 1, false, 2.7e-3, 7e-7, 5e3, 0, 0.6, 0, 0.003, 0, 5e-3, 0 },           // a table tennis ball
     { 1, true, 2e-3, 4e-7, 1.5e3, 0.5, 1, 0, 0, 1.1, 8e-3, 0.8 },             // a finger
     { 1, false, 0.7e-3, 3e-8, 2.4e4, 0, 0.3, 9, 0.012, 0, 2e-3, 0.004 },      // the end of a snapped string
+    { 1, false, 0.1, 1, 2.5e4, 0, 0.35, 0, 1.5, 0, 3e-2, 0.6 },                // what somebody threw there, as much of it as those strings carry
 };
 constexpr float RUSH_NOISE = 0.0055f, LAND_NOISE = 0.006f, RUSH_RUMBLE = 0.037f, LAND_RUMBLE = 0.012f, RUSH_STRINGS = 0.09f; // (set against a mf C4 as docs/PIANO.md 9.13 has them)
 constexpr double GAP = 0.14e-3, NUT = 1.6e-3;  // how far a nut may go on its thread, and its mass
 // how much of a damper's felt each keeps off the string, if that is where it lies
-constexpr float PROP[WIRE + 1] = { 1, 0.95f, 1, 0.3f, 0.75f, 0.1f, 0.7f, 1, 0, 0.3f };
+constexpr float PROP[LOAD + 1] = { 1, 0.95f, 1, 0.3f, 0.75f, 0.1f, 0.7f, 1, 0, 0.3f, 0 };
 constexpr float HALF = 0.45f, CLEAR = 0.55f;   // how far down a key is as its damper stirs, and as it is off the string
 constexpr double PRESS_S = 0.25, FOOT_S = 0.06; // a key that nobody is to hear goes down, and a foot
 constexpr double BEDS_S = 0.5;                  // a felt that has come down lies close after so long, and begins to half way there (a recorded release shows nothing of it)
@@ -76,7 +77,7 @@ void Strings::provision(double rate) {
     static constexpr double WIDER[2] = { 1, 1.17 };
     size_t air = 0;
     for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) air += size_t(spreadN[c][j] = std::max(1, int(B.spreadMs[j] * WIDER[c] * 1e-3 * sr)));
-    mem.assign(size + air + size_t(PARTS * MOST_PORTS + HAMMERS + KEYS) * MOST_PARTIALS, 0.f);
+    mem.assign(size + air + size_t(PARTS * 2 + HAMMERS + KEYS) * MOST_PARTIALS, 0.f);
     float* m = mem.data();
     const auto take = [&](int n) { float* was = m; m += n; return was; };
     for (int i = 0; i < KEYS; ++i) {
@@ -137,7 +138,7 @@ void Strings::provision(double rate) {
         bed(q);
         turns(q);
     }
-    for (int i = 0; i < PARTS * MOST_PORTS; ++i) ports[i].phi = take(MOST_PARTIALS);
+    contactShapes = take(PARTS * 2 * MOST_PARTIALS);
     hamPhi = take(HAMMERS * MOST_PARTIALS); plPhi = take(KEYS * MOST_PARTIALS);
     for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) { spread[c][j] = take(spreadN[c][j]); spreadAt[c][j] = 0; }
     for (int j = 0; j < CASE; ++j) band(sr, B.caseHz[j], B.caseQ, cA1[j], cA2[j], cG[j]);
@@ -349,6 +350,7 @@ void Strings::strike(int key, float vel, float stays) {
     const double v = vel * 127.;
     a->v = stays == 0 && v < 33 ? piano::touchSpeed(33. / 127, d.key, 50) * s88m::exp((v - 33) / 20)
                   : piano::touchSpeed(vel, d.key, 50);
+    if (vel > 1) a->v *= s88m::pow(vel, 1.6f);
     double y = 0;
     // (the action moved over to the right: the hammer leaves the left one of three strings, nearly leaves that of two, and what felt meets the others is softer)
     double all_ = 0;
@@ -381,7 +383,10 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
     {
         Hammer& a = freeHammer();
         const int i = int(&a - ham);
-        wake(q); q.act = q.P;
+        // A loaded board absorbs the short waves. Keep any note
+        // already sounding and the modes of deliberate preparations.
+        const bool buried = compact && !q.ports && !q.held && (!q.on || q.act <= 16);
+        wake(q); q.act = buried ? std::min(16, q.P) : q.P;
         a = Hammer {};
         a.own = true; a.key = key - LOW;
         float* phi = hamPhi + i * MOST_PARTIALS; float chi, rest;
@@ -392,6 +397,8 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
         double y = 0;
         for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
         a.y = y;
+        // (a string that is thrown down leaves the felt that lay on it: that comes back in its own time)
+        if (const float throws = std::clamp((grams * speed * 1e-3f - 0.02f) * 6, 0.f, 1.f); throws > 0 && 1 - throws < q.damp) { q.damp = 1 - throws; q.fall = 0; turns(q); }
     }
 }
 
@@ -403,11 +410,16 @@ void Strings::meet(Hammer& a) {
     if (!q.on) { a.key = -1; return; }
     double y = 0;
     for (int s = 0; s < S; ++s) y += a.hit[s] * place(q, s, a.phi);
-    double chi = 0;
-    for (int n = 0; n < q.act; ++n) chi += double(a.phi[n]) * a.phi[n] * q.gr[n];
-    double many2 = 0;
-    for (int s = 0; s < S; ++s) many2 += a.hit[s] * a.hit[s];
-    const double yh = a.y + a.v * h, give = chi * many2 + a.chi + h * h / (2 * a.kg), c0 = dir * (yh - y);
+    // The point, mass and unisons stay fixed throughout this
+    // contact. Recompute compliance only if more modes wake.
+    if (a.modes != q.act) {
+        a.modes = q.act;
+        double chi = 0, many2 = 0;
+        for (int n = 0; n < q.act; ++n) chi += double(a.phi[n]) * a.phi[n] * q.gr[n];
+        for (int s = 0; s < S; ++s) many2 += a.hit[s] * a.hit[s];
+        a.give = chi * many2 + a.chi + h * h / (2 * a.kg);
+    }
+    const double yh = a.y + a.v * h, give = a.give, c0 = dir * (yh - y);
     double F = 0;
     if (c0 > 0 || a.c > 0) {
         const double was = std::max(a.c, 0.0);
@@ -415,7 +427,7 @@ void Strings::meet(Hammer& a) {
         for (int it = 0; it < 6; ++it) { // (Newton: the force that leaves just this much felt pressed)
             const double c = std::max(c0 - give * F, 0.0), mid = 0.5 * (c + was), hy = std::max(0.0, 1 + a.mu * (c - was) / h);
             if (mid <= 0) { F *= 0.5; if (c0 <= 0) { F = 0; break; } continue; }
-            const double pw = a.K * s88m::pow(mid, a.p - 1), f = pw * mid * hy, slope = pw * a.p * 0.5 * hy + pw * mid * a.mu / h;
+            const double pw = a.K * (a.p == 1.5 ? std::sqrt(mid) : s88m::pow(mid, a.p - 1)), f = pw * mid * hy, slope = pw * a.p * 0.5 * hy + pw * mid * a.mu / h;
             const double step = (F - f) / (1 + (c > 0 ? slope * give : 0));
             F = std::max(0.0, F - step);
             if (std::fabs(step) < 1e-6 * (1 + F)) break;
@@ -449,7 +461,12 @@ void Strings::meet(Hammer& a) {
 // ---------------------------------------------------------------------------------------------------- what lies on them
 void Strings::port(Part& p, int key, int s, float at, float wide, float arm) {
     if (p.n >= MOST_PORTS || key < 0 || key >= KEYS || s < 0 || s >= k[key].S) return;
+    // All unisons under a contact share a shape. A wide felt has
+    // two edges, a coin can straddle two keys. Neither needs six copies.
+    const int second = p.n && (ports[p.first].key != key || p.at != at);
+    if (!p.n) p.at = at;
     Port& a = ports[p.first + p.n++];
+    a.phi = contactShapes + (2 * (p.first / MOST_PORTS) + second) * MOST_PARTIALS;
     a.key = key; a.s = s; a.arm = arm; a.y = a.was = a.F = 0;
     shape(k[key], at, wide, a.phi, a.chi, a.rest);
     const String& q = k[key];
@@ -562,6 +579,26 @@ void Strings::lay(const Laid* list, int n) {
     for (int i = 0; i < KEYS; ++i) if (touched[i]) leans(i);
 }
 
+void Strings::loads(const Laid* list, const float* grams, int n) {
+    if (mem.empty()) return;
+    n = std::min(n, LOADS);
+    bool there[LOADS] = {};
+    for (Part& p : part) if (p.n && p.what == LOAD) {
+        const int key = ports[p.first].key; bool stays = false;
+        for (int i = 0; i < n && !stays; ++i) if (!there[i] && int(list[i].key) == key + LOW && list[i].at == p.x && double(grams[i]) * 1e-3 == p.kg) stays = there[i] = true;
+        if (!stays) { p.n = 0; leans(key); }
+    }
+    for (int i = 0; i < n; ++i) if (const int key = int(list[i].key) - LOW; !there[i] && key >= 0 && key < KEYS) {
+        Part* p = spare();
+        if (!p) return;
+        const Made& made = MADE[LOAD];
+        p->object = -2 - FINGERS; p->what = LOAD; p->x = list[i].at;
+        p->kg = grams[i] * 1e-3; p->turn = made.turn; p->k = made.k; p->back = made.back; p->drag = made.drag;
+        for (int s = 0; s < k[key].S; ++s) port(*p, key, s, p->x, float(made.wide), 0);
+        ready(*p); leans(key);
+    }
+}
+
 void Strings::solve(Part& p) {
     const int n = p.n;
     double d0[MOST_PORTS], F[MOST_PORTS] = {};
@@ -584,7 +621,7 @@ void Strings::solve(Part& p) {
         for (int j = 0; j < n; ++j) for (int i = 0; i < n; ++i) F[j] += p.g[j][i] * b[i];
     } else {
         for (int j = 0; j < n; ++j) F[j] = ports[p.first + j].F;
-        for (int it = 0; it < 3; ++it) for (int j = 0; j < n; ++j) {
+        for (int it = 0; it < (n == 1 ? 1 : 3); ++it) for (int j = 0; j < n; ++j) {
             const Port& a = ports[p.first + j];
             const double own = a.chi + up + over * a.arm * a.arm, was = a.was;
             double free = d0[j];
@@ -771,8 +808,8 @@ void Strings::control() {
         if (!q.on || q.answer < 1) {
             const float threshold = q.open ? 0.006f : 0.02f;
             if (!q.on) {
-                if (q.damp >= 0.5f || heard <= threshold) continue;
-                wake(q); q.act = q.hears;
+                if (i * 7 % 37 >= (compact ? compact : listen) || q.damp >= 0.5f || heard <= threshold) continue;
+                wake(q); q.act = listen < 37 ? std::min(8, q.hears) : q.hears;
             }
             q.answer = std::clamp(heard / threshold - 1, 0.f, 1.f);
         }
@@ -798,6 +835,37 @@ void Strings::control() {
             firm(p);
         }
         f.v = float((f.at - was) * k[f.key].o.key.L / (16 * h));
+    }
+    if (compact) {
+        bool played[KEYS] = {};
+        for (const auto& a : ham) if (a.key >= 0) played[a.key] = true;
+        for (const auto& a : pl) if (a.key >= 0) played[a.key] = true;
+        // Let a wire or a fallen load buzz against the lower modes.
+        // Deliberate preparations and playing keep their full bandwidth.
+        for (const Part& p : part) if (p.n && p.what != WIRE && p.what != LOAD)
+            for (int j = 0; j < p.n; ++j) played[ports[p.first + j].key] = true;
+        for (int i = 0; i < KEYS; ++i) {
+            String& q = k[i];
+            if (!q.on || q.act <= 4 || played[i] || q.held) continue;
+            for (int g = 0; g < GROUPS; ++g) {
+                std::fill(q.zr[g] + 4, q.zr[g] + q.act, 0.f);
+                std::fill(q.zi[g] + 4, q.zi[g] + q.act, 0.f);
+            }
+            // Keep courses spread across the scale. Offset successive
+            // octaves so that the same pitch class never dominates.
+            q.act = (i * 7 % 37 < compact || q.ports || ruin.busy(i)) ? 4 : 0;
+            if (!q.act) {
+                for (int g = 0; g < GROUPS; ++g) {
+                    std::fill_n(q.zr[g], 4, 0.f);
+                    std::fill_n(q.zi[g], 4, 0.f);
+                }
+                q.on = false;
+                q.act = q.P;
+                q.f = q.see = 0;
+                q.hx1 = q.hx2 = q.hy1 = q.hy2 = q.px1 = q.px2 = q.py1 = q.py2 = 0;
+                --awake;
+            }
+        }
     }
     if (++tick % 16) return;
     // what has died away is let alone
@@ -895,8 +963,19 @@ float Strings::feet() {
 
 void Strings::play(float* L, float* R, int n, const float* in) {
     if (mem.empty()) return;
+    String* active[KEYS];
+    Part* touching[PARTS];
+    Hammer* hitting[HAMMERS];
+    int count = 0, contacts = 0, hits = 0;
     for (int t = 0; t < n; ++t) {
         if (sub == 0) control();
+        // Nothing can wake between control and the next incoming blow.
+        if (!t || !sub) {
+            count = contacts = hits = 0;
+            for (String& q : k) if (q.on) active[count++] = &q;
+            for (Part& p : part) if (p.n) touching[contacts++] = &p;
+            for (Hammer& a : ham) if (a.key >= 0) hitting[hits++] = &a;
+        }
         if (++sub >= 16) sub = 0;
         float led = in ? std::clamp(real(in[t], 0), -16.f, 16.f) * LEADS : 0;
         if (pushed != 0) { led += pushed; pushed *= pushFall; if (std::fabs(pushed) < 1e-3f) pushed = 0; }
@@ -905,17 +984,22 @@ void Strings::play(float* L, float* R, int n, const float* in) {
         led += brush;
         if (quiet() && std::fabs(led) < 0.006f) { all = heard = 0; continue; }
         // everything turns
-        for (String& q : k) if (q.on) {
+        for (int i = 0; i < count; ++i) {
+            String& q = *active[i];
             const float x = (all + led - q.f) * q.answer; // (the bridge, as the others move it)
             rotate(q);
-            if (q.damp < 0.99f) for (int s = 0; s < q.S; ++s) for (int j = 0; j < q.hears; ++j) q.zr[s][j] += q.far[j] * x;
+            if (q.damp < 0.99f) for (int j = 0; j < std::min(q.act, q.hears); j += 4) {
+                const Four push = at4(q.far + j) * x;
+                for (int s = 0; s < q.S; ++s) to4(q.zr[s] + j, at4(q.zr[s] + j) + push);
+            }
         }
         // everything touches
-        for (Hammer& a : ham) if (a.key >= 0) meet(a);
+        for (int i = 0; i < hits; ++i) if (hitting[i]->key >= 0) meet(*hitting[i]);
         while (pulls > 0 && pl[pulls - 1].key < 0) --pulls;
         if (!pulls) nextPull = 0;
         for (int i = 0; i < pulls; ++i) if (pl[i].key >= 0) {
             Pluck& a = pl[i];
+            if (a.key < 0) continue;
             if (a.wait > 0) { --a.wait; continue; }
             String& q = k[a.key];
             const int t1 = a.t - a.rise;
@@ -927,7 +1011,8 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             q.f += f * a.rest;
             ++a.t;
         }
-        for (Part& p : part) if (p.n) {
+        for (int i = 0; i < contacts; ++i) {
+            Part& p = *touching[i];
             bool on = false;
             for (int j = 0; j < p.n; ++j) on = on || k[ports[p.first + j].key].on;
             if (on) { p.moves = true; solve(p); }
@@ -936,7 +1021,8 @@ void Strings::play(float* L, float* R, int n, const float* in) {
         // the bridge, the board and the air
         float l = 0, r = 0, body = 0;
         all = 0;
-        for (String& q : k) if (q.on) {
+        for (int i = 0; i < count; ++i) {
+            String& q = *active[i];
             if (q.fade) { q.f *= float(q.fade) / 256; if (q.fade > 1) --q.fade; }
             all += q.f;
             const float f2 = q.f * q.f;

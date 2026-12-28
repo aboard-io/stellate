@@ -17,7 +17,8 @@ thing trombone v1
   native trombone
   stands 86 38 178
   weighs 220000
-  solid box 7.5 0 0 67 35.6 1.8
+  of brass
+  solid box 7.5 0 0 67 35.6 1.8 of beech
   solid box 7.5 17 1.8 66 0.9 140.4
   solid box 7.5 -17.6 1.8 66 2 178
   solid box -25 0 1.8 0.9 34 140.4

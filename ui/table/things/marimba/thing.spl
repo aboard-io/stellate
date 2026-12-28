@@ -13,7 +13,8 @@ thing marimba v1
   native marimba
   stands 142 78 98
   weighs 26000
-  solid box 0 -1 81.8 120 72 6.8
+  of beech
+  solid box 0 -1 81.8 120 72 6.8 of rosewood
   solid box 0 -1 19 120 40.4 66.2
   solid box -62.5 0 0 4.8 40.6 84.6
   solid box 62.5 0 0 4.8 40.6 84.6

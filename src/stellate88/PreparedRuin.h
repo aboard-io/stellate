@@ -32,6 +32,9 @@ public:
     void worn(Strings& s, int key, const Worn& w);      // (it does its sums only when something is another than it was)
     void cracked(Strings& s, float how);
     void snap(Strings& s, int key, int one, float how, uint32_t n);
+    // what a string of that key holds: joules; how fast it runs when it parts, cm a second; and what it weighs, grams
+    struct Held { float joules, fast, grams, cm; };
+    static Held held(const Strings& s, int key);
     void jolt(Strings& s, float how);                   // the whole of it falls: every damper leaps, and all the strings say so
     void tap(Strings& s, float how);                    // something small and hard against the case
 
@@ -54,10 +57,8 @@ public:
 
 private:
     struct Whip { int key = -1, s = 0, t = 0, secs = 0; };                       // a string that has just gone
-    struct Lash { int key = -1, wait = 0; float at = 0, grams = 0, speed = 0; }; // and its end
     void retune(Strings& s, int i);
     void wires(Strings& s, int i);
-    void lash(Strings& s, int i, int one, float how, uint32_t n);
     void whip(Strings& s, Whip& w);
     void board(Strings& s, float how);
     Worn now[MANY];
@@ -65,7 +66,6 @@ private:
     std::vector<float> mem;                             // how far each partial turns in a sample, and what is left of it, as it was built
     float *turn[MANY] = {}, *stay[MANY] = {};
     Whip whips[6];
-    Lash lashes[16];
     float spent = 0;                                    // how many strings have gone by just now: the tenth of a handful is heard as part of it
     float bang = 0, bangs = 0, clap = 0, low[2] = {}, lowK = 0;
     int leap = 0, ticks = 0;

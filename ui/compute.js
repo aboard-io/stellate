@@ -6,7 +6,7 @@
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
-importScripts('s88engine.js?v=157');
+importScripts('s88engine.js?v=158');
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
 const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
@@ -72,7 +72,7 @@ self.onmessage = async e => {
         m._s88_sung_build(1, 0);
         d.cmd = 'audioGc';
         d.args = [[]];
-      } else if (!/^(scala|sungFind|fourthHits)$/.test(d.cmd)) await (banks ??= loadBanks());
+      } else if (!/^(scala|sungFind|fourthHits|tabletopHits)$/.test(d.cmd)) await (banks ??= loadBanks());
       if (d.cmd === 'sungFind') {
         /** @type {any} */ (self).s88SungProgress = (/** @type {number} */ percent) =>
           self.postMessage({ type: 'sungProgress', media: d.args[0].original, percent });

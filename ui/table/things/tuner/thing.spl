@@ -14,6 +14,7 @@ thing tuner v1
   stands 19 30 130
   weighs 3100
   gear 16 3.6 6 alone
+  of springSteel
   solid cylinder 0 0 6 1.8 120
   solid box 0 -11 5.4 4 13.6 4
   solid box -3 -16.4 6 8.6 2.8 124

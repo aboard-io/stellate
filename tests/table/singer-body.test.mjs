@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { T, M, H, E, SR, table, rms, db, peak, same } from './harness.mjs';
+import { T, M, H, E, SR, table, rms, db, peak, same, tosses } from './harness.mjs';
 import { check } from '../../tools/table-things.mjs';
 import { room as stage } from '../room/machine.mjs';
 import { holds } from '../room/holds.mjs';
@@ -392,11 +392,12 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
   const refA = eRef.render(7.5);
   const eHit = await startSong(makeSingerSong({ notes, set: { WEAR: 0 } })); // WEAR=0 so blow tests transient response cleanly without permanent fault changing recovery
   const pre = eHit.render(2.0);
-  // Deliver a firm blow (~0.6 J: 400 g at 175 cm/s) right as the second syllable starts
-  assert.equal(eHit.call('tabletopThrown', 0, 0, [0.02, 0, 0, 14, 45, 0, -1, 0, 400, 175, 0, 6, 0, 2], 0.2), true);
-  let maxBreath = 0, maxShock = 0;
+  // A mallet is thrown at the chest right as the second syllable starts
+  assert(tosses(eHit, 'mallet', [0, 24, 48], [0, -230, 40]));
+  let maxBreath = 0, maxShock = 0, met = -1; // (met: seconds after the throw that it lands)
   const post = eHit.render(5.5, [128], (s, st) => {
     if (s / SR < 0.4) {
+      if (met < 0 && st.tabletop.things[0][11] > 0.05) met = s / SR;
       maxBreath = Math.max(maxBreath, st.tabletop.things[0][7]);
       maxShock = Math.max(maxShock, st.tabletop.things[0][11]);
     }
@@ -404,8 +405,8 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
   assert(maxShock > 0.3, `blow shock: ${maxShock}`);
   assert(maxBreath > 0.55, `blow catches breath: ${maxBreath}`);
   // During the missed-syllable window (0.09..0.24 s after blow), voice is markedly ducked
-  const missDb = db(rms(post, Math.round(0.09 * SR), Math.round(0.24 * SR)));
-  const refMissDb = db(rms(refA, Math.round(2.09 * SR), Math.round(2.24 * SR)));
+  const missDb = db(rms(post, Math.round((met + 0.09) * SR), Math.round((met + 0.24) * SR)));
+  const refMissDb = db(rms(refA, Math.round((met + 2.09) * SR), Math.round((met + 2.24) * SR)));
   assert(missDb < refMissDb - 5.0, `misses syllable: hit=${missDb.toFixed(1)} dB vs ref=${refMissDb.toFixed(1)} dB`);
   // After recovery (2.2..4.5 s after blow, i.e. 4.2..6.5 s of song), comes back in the exact right place!
   const recDb = db(rms(post, Math.round(2.2 * SR), Math.round(4.5 * SR)));
@@ -418,14 +419,14 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
     dot += a * b; p1 += a * a; p2 += b * b;
   }
   const corr = dot / Math.sqrt(p1 * p2 + 1e-20);
-  console.log(`  blow: breath=${maxBreath.toFixed(2)}, miss=${(missDb - refMissDb).toFixed(1)} dB, recovery corr=${corr.toFixed(4)}`);
+  console.log(`  blow: lands after ${met.toFixed(3)} s, breath=${maxBreath.toFixed(2)}, miss=${(missDb - refMissDb).toFixed(1)} dB, recovery corr=${corr.toFixed(4)}`);
   assert(corr > 0.99, `recovery stays phase-aligned with track: corr=${corr.toFixed(4)}`);
 
   // Hard blow with WEAR=100 breaks a fault and tabletopWorn reports it; mending restores it
   const eBreak = await startSong(makeSingerSong({ notes, set: { WEAR: 100 } }));
   eBreak.render(0.2);
-  eBreak.call('tabletopThrown', 0, 0, [0.01, 0, 0, 14, 30, 0, -1, 0, 900, 450, 0, 6, 0, 4], 0.2);
-  eBreak.render(0.3);
+  assert(tosses(eBreak, 'brick', [0, 32, 48], [0, -520, 20]));
+  eBreak.render(0.4);
   const wList = eBreak.call('tabletopWorn', 0, 0, 0);
   assert(wList.length >= 3 && wList[0] >= 18 && wList[0] <= 21, `hard blow records wear: ${JSON.stringify(wList)}`);
   const brokenMask = eBreak.status().tabletop.things[0][9];

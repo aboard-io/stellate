@@ -76,6 +76,17 @@ S88TableLook('saxophone', {
       dark: K.lathe([[1, 0], [0.001, 0.02]], 20), oring: K.lathe([[1.0, -0.1], [1.35, -0.1], [1.35, 0.18], [1.0, 0.18]], 24), bash: ball(1, 12), rag: K.lathe([[0.001, -1], [0.8, -0.9], [1, -0.3], [0.94, 0.3], [0.8, 0.9], [0.001, 1]], 22), ball: ball(1),
     };
   },
+  more(K, name) {
+    const patch = { tornBow: [BOW, BELL, 1], tornBody: [BODY, BOW, 2], tornBoth: [BODY, BOW, 3],
+      tornNeck: [NECK, BODY, 2], tornShort: [NECK, BODY, 3] }[name];
+    if (!patch) return null;
+    const [from, to, ends] = patch;
+    return K.torn((a, h, dent) => {
+      const s = from + h, p = way(s - 0.4), q = way(s + 0.4), [x, y] = way(s);
+      const r = wide(s) + dent, d = r * Math.cos(a) / Math.hypot(q[0] - p[0], q[1] - p[1]);
+      return [x + (q[1] - p[1]) * d, y - (q[0] - p[0]) * d, -Math.sin(a) * r];
+    }, to - from, 20, ends);
+  },
   draw(P, t) {
     const told = t.told.length > 10, harm = hurt(t), gone = parts(t), does = told ? t.told[0] : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], level = told ? t.eased(3) : t.v('WATER'), k = t.keep, soon = Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon), shake = told && !t.still ? t.eased(6) : 0;
     P.part('board', 'wood', 'walnut', { y: 0.9 }); P.part('stand', 'metal', 'steel'); P.part('rail', 'metal', 'steel'); P.part('post', 'metal', 'steel');
@@ -84,9 +95,9 @@ S88TableLook('saxophone', {
       const down = go('p' + bit + s, does & bit ? 1 : 0), up = 0.3 + 0.55 * (open ? 1 - down : down) * Math.min(1, 0.5 + r * 0.35), [x, y, z] = skin(s, a, up);
       P.in({ x, y, z, turn: -a, roll: PI / 2 }, () => { P.part('cup', 'metal', BRASS, { size: [r, 1, r] }); P.part('pad', 'felt', [0.52, 0.40, 0.26], { size: [r, 1, r], y: -0.02 }); });
     } };
-    const bell = () => { P.part('bow', 'glass', [0.90, 0.95, 0.96]); P.part('bell', 'metal', BRASS); P.part('inside', 'metal', [0.72, 0.50, 0.20]); P.part('rim', 'metal', BRASS); P.part('rings', 'metal', NICKEL); P.part('wells', 'metal', BRASS); pads(BOW, LONG); };
-    const body = () => { P.part('body', 'metal', BRASS); P.part('works', 'metal', NICKEL); FINGERS.forEach(([, s]) => { const [x, y, z] = skin(s, ROUND, 1.0); P.in({ x, y, z, turn: -ROUND, roll: PI / 2 }, () => P.part('pearl', 'enamel', [0.9, 0.88, 0.84])); }); pads(BODY, BOW); };
-    const neck = () => { P.part('neck', 'metal', BRASS); P.part('neckworks', 'metal', NICKEL); P.part('collar', 'metal', NICKEL); pads(NECK, BODY); };
+    const bell = () => { if (harm.off) P.part('tornBow', 'metal', BRASS); else P.part('bow', 'glass', [0.90, 0.95, 0.96]); P.part('bell', 'metal', BRASS); P.part('inside', 'metal', [0.72, 0.50, 0.20]); P.part('rim', 'metal', BRASS); P.part('rings', 'metal', NICKEL); P.part('wells', 'metal', BRASS); pads(BOW, LONG); };
+    const body = () => { P.part(harm.off > 1 ? 'tornBoth' : harm.off ? 'tornBody' : 'body', 'metal', BRASS); P.part('works', 'metal', NICKEL); FINGERS.forEach(([, s]) => { const [x, y, z] = skin(s, ROUND, 1.0); P.in({ x, y, z, turn: -ROUND, roll: PI / 2 }, () => P.part('pearl', 'enamel', [0.9, 0.88, 0.84])); }); pads(BODY, BOW); };
+    const neck = () => { P.part(harm.off > 2 ? 'tornShort' : harm.off > 1 ? 'tornNeck' : 'neck', 'metal', BRASS); P.part('neckworks', 'metal', NICKEL); P.part('collar', 'metal', NICKEL); pads(NECK, BODY); };
     P.in({ y: shake * 0.25 }, () => {
       if (gone < 1) { bell(); P.part('brace', 'metal', BRASS); } if (gone < 2) body(); if (gone < 3) neck();
       P.part('beak', 'rubber', [0.03, 0.03, 0.034]); P.part('reed', 'wood', [0.80, 0.63, 0.33], { y: -0.06 * (told ? t.eased(1) : 1) }); P.part('tie', 'metal', BRASS);

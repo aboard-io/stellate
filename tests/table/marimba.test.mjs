@@ -52,8 +52,8 @@ test('a bar that fell is where it fell for whoever comes later, and is back when
 // ---- what a machine meets
 const cc = async () => { const { readFileSync } = await import('node:fs'); return readFileSync(new URL('../../src/stellate88/table/Marimba.h', import.meta.url), 'utf8'); };
 test('a machine meets each bar at its own height, and the rail where the bars are gone', async () => {
-  const roof = async lies => { const s = steel({ CORDS: 0 }), e = await start({ ...s, things: s.things.map(t => (t.slot ? t : { ...t, lies })) }, { note: null }); e.render(0.6); const t = e.status().tabletop.things[2].slice(3); return [(t[2] % 4096) / 32, rms(e.render(1.5))]; };
-  const [bars, loud] = await roof([]), [rails, dull] = await roof([['lifted', 12, on(12)]]); assert(Math.abs(bars - 88.3) < 0.1, 'the highest of four bars: ' + bars); assert(Math.abs(rails - 84.2) < 0.1, 'and of the rails: ' + rails); assert(dull < loud * 0.6);
+  const roof = async lies => { const s = steel({ CORDS: 0 }), e = await start({ ...s, things: s.things.map(t => (t.slot ? t : { ...t, lies })) }, { note: null }); let loud = 0; const least = []; for (let i = 0; i < 1000; ++i) { loud += rms(e.render(0.002)) ** 2; e.status().tabletop.bodies.filter(q => q[1] === 2).forEach((q, k) => { least[k] = Math.min(least[k] ?? 1e9, q[5] - 0.6); }); } return [Math.min(...least), loud]; }; // (0.6: a steel head)
+  const [bars, loud] = await roof([]), [rails, dull] = await roof([['lifted', 12, on(12)]]); assert(Math.abs(bars - 84.9) < 0.1, 'the bar: ' + bars); assert(Math.abs(rails - 81.2) < 0.1, 'and the rail: ' + rails); assert(dull < loud * 0.6);
 });
 test('the engine has its bars, rails and tubes where they are drawn, and no bar is where there is a gap', async () => {
   const { Stand } = await import('./drawn.mjs'), L = Stand.LOOKS.marimba, c = await cc(), k = s => c.includes(s);

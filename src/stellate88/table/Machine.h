@@ -74,7 +74,7 @@ struct Works {
         whole = std::fabs(shaft.pace) > 0.01f ? every / std::fabs(shaft.pace) : 0;
         if (waits) {
             left = sprung > 0 ? sprung : -1;
-            if (sprung > 0 && (sprung -= dt) <= 0) { sprung = 0; wound = 1.6f; hit = 1; f(strokes++, 0); }
+            if (sprung > 0 && (sprung -= dt) <= 0) { sprung = 0; left = -1; wound = 1.6f; hit = 1; f(strokes++, 0); } // (the next is not on its way yet)
             return;
         }
         sprung = 0;

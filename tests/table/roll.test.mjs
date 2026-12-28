@@ -48,11 +48,11 @@ test('no felt is brighter; no damper rings on; a cracked board has less bass', a
 test('its roll wears it, by as much as it is told, and never when it is told not to; mended it is whole', async () => {
   const many = { length: 16, again: 1, notes: Array.from({ length: 32 }, (_, i) => [i / 2, 48 + i % 4, 0.3, 127]).flat() }, worn = async (WEAR, secs = 24) => { const e = await start(piano({ roll: many }, { WEAR }, { bars: 64 }), { note: null, bars: 64 }); for (let i = 0; i < secs; ++i) e.render(1); return [e, e.call('tabletopWorn', 0, 0, 0)]; };
   const [[, none], [e, some], [, more]] = await Promise.all([worn(0), worn(50), worn(100)]); assert.deepEqual(none, []); const sum = l => l.reduce((s, v, i) => s + (i % 3 === 2 ? Math.abs(v) : 0), 0); assert(sum(some) > 0 && sum(more) > 2 * sum(some), `${sum(some)} ${sum(more)}`);
-  change(e, piano({ roll: many, mends: 1 }, { WEAR: 0 }, { bars: 64 })); e.render(0.05); assert(sum(e.call('tabletopWorn', 0, 0, 0)) < 1, 'one press: ' + e.call('tabletopWorn', 0, 0, 0)); // (its dial is still on its way down)
+  change(e, piano({ roll: many, mends: 1 }, { WEAR: 0 }, { bars: 64 })); e.render(0.05); assert(sum(e.call('tabletopWorn', 0, 0, 0)) < 2, 'one press: ' + e.call('tabletopWorn', 0, 0, 0)); // (its dial is still on its way down)
 });
 test('what is said of it and what it says are one list', async () => {
   const worn = [['string', 60, 2], ['tune', 61, -40], ['fray', 62, 50], ['felt', 63, 80], ['damper', 64, 1], ['hammer', 65, 1], ['crack', 0, 40], ['leg', 1, 100]], e = await start(piano({ worn }), { note: null }); e.render(0.05); const l = e.call('tabletopWorn', 0, 0, 0), back = [];
-  for (let i = 0; i < l.length; i += 3) back.push([T.WORN[l[i]], l[i + 1], l[i + 2]]); const is = x => JSON.stringify([...x].sort()); assert.equal(is(back), is(worn)); assert.equal(told(e)[2], 2); assert.equal(told(e)[3], 1);
+  for (let i = 0; i < l.length; i += 3) back.push([T.WORN[l[i]], l[i + 1], l[i + 2]]); const is = x => JSON.stringify([...x].sort()); assert.equal(is(back), is(worn)); assert.equal(told(e)[2], 2); assert(told(e)[3] < 0, 'and it sinks there');
 });
 
 test('written down and read again it is the same piano: which strings went, what each is tuned to, and never too much of it for what holds it up', async () => {

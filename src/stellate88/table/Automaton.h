@@ -292,8 +292,8 @@ public:
         const float speed = std::fabs(b.shaft.rev);
         const double advance = w.inc16*w.span;
         b.extra += speed > .001f ? speed*32*w.dt - advance : (w.dial(D::CRANK)-1)*advance;
-        if (w.flying <= 0) b.weight = 0;
-        for (int i=0; w.flying <= 0 && i<w.me().rested; ++i) {
+        b.weight = 0;
+        for (int i=0; i<w.me().rested; ++i) {
             const auto& r = w.me().rests[i];
             if (r.z > 130 && unit(r.grams/2400) > b.weight) {
                 b.weight = unit(r.grams/2400); b.loadAt = unit(.5f+r.x/42);

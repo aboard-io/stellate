@@ -17,6 +17,7 @@ thing quills v1
   native quills
   stands 68 27 30
   weighs 1900
+  of walnut
   solid cylinder -14 0 0 13.2 8.6
   solid box 8 0 0 44 9 9
   solid box 28.6 0 0 2.6 10 25

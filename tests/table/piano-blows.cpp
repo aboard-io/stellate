@@ -1,4 +1,5 @@
 // What a blow meets on the piano, and what is heard of it (src/stellate88/table/PreparedPiano.h). Run by tests/table/piano-blows.test.mjs
+#include "../../src/stellate88/table/Bodies.h"
 #include "../../src/stellate88/table/PreparedPiano.h"
 #include "../../src/stellate88/table/Press.h"
 #include "../../src/stellate88/table/Tuner.h"
@@ -8,6 +9,7 @@ using namespace s88::tabletop;
 using P = PreparedPiano;
 static World w;
 static P piano;
+static Bodies bodies;
 static void lid(int n) { w.put[0].dial[dials::piano::LID] = float(n); }
 // so loud, and how much of that is over about 2 kHz. Then it is still again
 static float loud(float secs, float* bright = nullptr) {
@@ -29,7 +31,8 @@ static bool blow(Vec at, With with, float grams, float speed, float sharp, float
     return piano.struck(w, b);
 }
 int main() {
-    static const Kind kind { "piano", nullptr, 0, 274, 156, 101, 100, 0, 0, nullptr, 0, nullptr };
+    w.bodies = &bodies; bodies.make(); bodies.adopt();
+    static const Kind kind { "piano", nullptr, 0, 274, 156, 101, 480000, 0, 0, piano_parts, int(std::size(piano_parts)), nullptr, {}, {}, piano_of, forms::piano::LIST, int(std::size(forms::piano::LIST)) };
     w.things = 1; w.put[0].kind = &kind; w.thing[0] = &piano; w.self = 0;
     w.put[0].dial[dials::piano::LOUD] = 1; w.put[0].dial[dials::piano::HAMMER] = 50; lid(3);
     piano.provision(48000); piano.reset();
@@ -66,7 +69,7 @@ int main() {
         q.high = 100; assert(w.blow(q, -2, &m) == 0 && m.part == P::STRING && std::abs(m.which - 48) < 2 && std::fabs(m.at.z - 89.2f) < 0.1f && std::fabs(m.along - 0.4f) < 0.05f);
         lid(0); q.high = 1e4f; m = w.meet(q); assert(m.part == P::TOPLID && std::fabs(m.at.z - 102.2f) < 0.1f);
         lid(3); m = w.meet(q); assert(m.part == P::STRING);
-        w.self = 0; w.put[0].worn = &gone; w.put[0].wears = 1; piano.begin(w); piano.step(w); w.self = -1; // (the leg at its tail is gone)
+        w.self = 0; w.put[0].worn = &gone; w.put[0].wears = 1; bodies.gather(0); piano.begin(w); piano.builds(w); piano.step(w); w.self = -1; // (the leg at its tail is gone)
         q.at = { 90, -30, 1 }; m = w.meet(q); std::fprintf(stderr, "the tail hangs at %.1f, normal %.2f %.2f\n", m.at.z, m.normal.x, m.normal.z); assert(m.on && m.at.z < 50 && m.normal.x > 0.15f);
         q.at = { -124, 0, 1 }; m = w.meet(q); assert(m.part == P::KEY && std::fabs(m.at.z - 75) < 6);
         Blow k; k.way = { 0, 1, 0 }; k.at = { 99, -60, 20 }; k.reach = 40; assert(!w.meet(k).on || w.meet(k).which != 2); // (there is no leg there)
@@ -74,7 +77,7 @@ int main() {
     }
     // aslant from above, from every side, it meets what lies there and not the wall round it; an open lid first; and level it is the wall still
     {
-        w.self = 0; w.put[0].worn = nullptr; w.put[0].wears = 0; piano.begin(w); w.self = -1;
+        w.self = 0; w.put[0].worn = nullptr; w.put[0].wears = 0; bodies.gather(0); piano.begin(w); piano.builds(w); w.self = -1;
         const auto met = [&](Vec to, Vec way) { way = way * (1 / length(way)); return w.meet(to - way * 6, way, 12, 0); };
         const float keys = PIANO_SCALE[61 - 21].key - 1.2f;
         for (float down : { 0.69f, 0.65f, 0.4f, 0.25f }) for (int i = 0; i < 8; ++i) {
@@ -93,12 +96,12 @@ int main() {
         for (int i = 0; i < 400; ++i) { if (i % 30 == 0 && i < 180) *on.start(bank, 0, 1, 100.5 / 48000, 48000) = 1; on.tick(bank); if (i % 30 || i > 180) most = std::max(most, float(bank.q[0]) - was); was = float(bank.q[0]); }
         assert(on.left == 0 && std::fabs(was - 6) < 0.02f && most < 4.1f * 2 / 100);
     }
-    // each thing that comes to rest on the keys is waited for by itself
+    // what lies on the keys holds them, from the moment it lies there and until it goes
     {
-        lid(3); w.self = 0; w.put[0].worn = nullptr; w.put[0].wears = 0; piano.begin(w);
-        const auto down = [&](int k) { piano.more(told, MOST_MORE); return bool(told[k - 21] & 64); }; const auto go = [&](float secs) { for (int i = 0; i < int(secs / w.dt); ++i) { loud(w.dt * 1.01f); w.flying = std::max(0.f, w.flying - w.dt); } };
-        w.flying = 0.5f; w.put[0].rests[0] = { -127, PIANO_SCALE[40 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 1; go(0.3f); assert(!down(40));
-        w.flying = 1; w.put[0].rests[1] = { -127, PIANO_SCALE[80 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 2; go(0.3f); assert(down(40) && !down(80)); go(0.8f); assert(down(40) && down(80));
+        lid(3); w.self = 0; w.put[0].worn = nullptr; w.put[0].wears = 0; bodies.gather(0); piano.begin(w); piano.builds(w);
+        const auto down = [&](int k) { piano.more(told, MOST_MORE); return bool(told[k - 21] & 64); }; const auto go = [&](float secs) { for (int i = 0; i < int(secs / w.dt); ++i) loud(w.dt * 1.01f); };
+        w.put[0].rests[0] = { -127, PIANO_SCALE[40 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 1; go(0.3f); assert(down(40) && !down(80));
+        w.put[0].rests[1] = { -127, PIANO_SCALE[80 - 21].key, 75, 5, 2, 0, 2300 }; w.put[0].rested = 2; go(0.3f); assert(down(40) && down(80));
         w.put[0].rested = 0; go(0.1f); assert(!down(40) && !down(80));
     }
     // the tuner's four thousandth stroke turns as far as its first
