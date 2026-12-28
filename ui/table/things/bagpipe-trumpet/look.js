@@ -1021,22 +1021,26 @@ function divide(rows, spacing) {
 
 function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.arch) {
-    // A strip between each pair of stations. The arch falls to the
-    // rib on either side and flattens at the two ends.
-    const mesh = { v: [], i: [] }, n = fine ? 16 : 6;
-    q.arch.forEach(([x, w], i) => {
-      const rise = q.rise * Math.sin(Math.PI * i / (q.arch.length - 1));
-      for (let j = 0; j <= n; j++) {
-        const u = 2*j/n - 1, a = mesh.v.length/8;
-        const slope = 2 * rise * u / w, scale = Math.sign(q.rise) / Math.hypot(1, slope);
-        mesh.v.push(x, rise * (1 - u*u), w*u, 0, scale, scale*slope, x, w*u);
-        if (i && j) {
-          const b = a - n - 1;
-          const face = [a, b, b-1, a, b-1, a-1];
-          mesh.i.push(...(q.rise > 0 ? face.reverse() : face));
+    // Split each half of a plate at the edges of the sound hole.
+    const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
+    for (const side of [-1, 1]) for (const inner of [false, true]) {
+      if (inner && !q.arch.some(row => row[3])) continue;
+      q.arch.forEach(([x, w, height, lo = 0, hi = 0], i) => {
+        const rise = q.side * height;
+        const start = inner ? 0 : hi, end = inner ? lo : w;
+        for (let j = 0; j <= n; j++) {
+          const z = side * (start + (end-start)*j/n), u = z/w;
+          const slope = 2 * rise * u / w, scale = q.side / Math.hypot(1, slope);
+          const a = mesh.v.length/8;
+          mesh.v.push(x, rise * (1 - u*u), z, 0, scale, scale*slope, x, z);
+          if (i && j) {
+            const b = a - n - 1;
+            const face = [a, b, b-1, a, b-1, a-1];
+            mesh.i.push(...(side === q.side ? face.reverse() : face));
+          }
         }
-      }
-    });
+      });
+    }
     return mesh;
   }
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
@@ -1124,8 +1128,12 @@ function render(P, t, bits) {
       P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
         () => P.part(name, q.of, q.colour, { ...pos, x: 0, y: 0, z: 0 }));
     };
-    if (q.turn) P.in({ turn: q.turn }, part);
-    else part();
+    const place = () => {
+      if (q.turn || q.offset) P.in({ x: q.offset || 0, turn: q.turn || 0 }, part);
+      else part();
+    };
+    if (q.mount) P.in(q.mount, place);
+    else place();
   });
   if (bits == null) {
     for (const h of handles) if (h.shape) {

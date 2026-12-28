@@ -88,6 +88,18 @@ inline const Solid baritone_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 59.f, 14.f, 20.f },
     { Solid::BOX, 13.f, 0.f, 59.f, 9.f, 21.f, 15.f },
 };
+inline const Of bassoon_of[] = { Of::BEECH, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::BEECH };
+inline const Solid bassoon_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 22.f, 22.f, 2.f },
+    { Solid::BOX, 0.f, 0.f, 2.f, 12.4f, 3.78866f, 6.2f },
+    { Solid::BOX, -3.4f, 0.f, 8.2f, 3.83727f, 3.83727f, 84.51858f },
+    { Solid::BOX, 3.4f, 0.f, 8.2f, 5.8f, 5.8f, 127.8f },
+    { Solid::BOX, -16.76474f, 0.f, 91.96858f, 28.22948f, 1.5f, 12.39248f },
+    { Solid::BOX, -3.4f, 1.9815f, 18.71858f, 2.f, 2.91102f, 61.4f },
+    { Solid::BOX, -4.42641f, -0.38496f, 28.11858f, 4.05282f, 5.14031f, 62.f },
+    { Solid::BOX, 0.09002f, 1.46264f, 14.71858f, 13.25017f, 2.95993f, 56.25284f },
+    { Solid::BOX, 5.66629f, 1.90165f, 80.71429f, 2.52572f, 2.44113f, 29.68571f },
+};
 inline const Of boot_of[] = { Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL };
 inline const Solid boot_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 6.f, 1.8f, 50.f },
@@ -282,14 +294,17 @@ inline const Solid flugelhorn_parts[] = {
     { Solid::BOX, -13.4f, -2.45f, 23.925f, 20.15f, 6.05f, 12.97497f },
     { Solid::BOX, 3.89381f, -4.9f, 28.72497f, 40.78761f, 15.2f, 15.2f },
 };
-inline const Of flute_of[] = { Of::BEECH, Of::SILVER, Of::SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::BEECH };
+inline const Of flute_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::SILVER, Of::SILVER, Of::SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::BEECH };
 inline const Solid flute_parts[] = {
-    { Solid::BOX, 0.f, 0.f, 0.f, 14.f, 14.f, 2.f },
-    { Solid::BOX, 0.f, 0.f, 2.f, 2.18f, 2.18f, 67.f },
-    { Solid::BOX, 0.f, 1.09f, 63.4f, 2.7f, 0.1f, 1.2f },
-    { Solid::BOX, 0.f, 1.44f, 22.f, 2.f, 2.5f, 23.9f },
-    { Solid::BOX, -0.1138f, 0.87379f, 12.f, 4.69957f, 2.55758f, 38.4f },
-    { Solid::BOX, -1.24708f, 0.72f, 30.f, 2.43301f, 2.25f, 3.4f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 50.f, 8.f, 1.2f },
+    { Solid::BOX, -21.f, 0.f, 1.2f, 1.2f, 1.8f, 3.5f },
+    { Solid::BOX, 21.f, 0.f, 1.2f, 1.2f, 1.8f, 3.5f },
+    { Solid::BOX, 0.f, 0.f, 4.6f, 67.f, 2.18f, 2.18f },
+    { Solid::BOX, -33.1f, 0.f, 4.42676f, 0.8f, 2.52648f, 2.52648f },
+    { Solid::BOX, -28.5f, 1.09f, 4.34f, 1.2f, 0.1f, 2.7f },
+    { Solid::BOX, 1.55f, 1.44f, 4.69f, 23.9f, 2.5f, 2.f },
+    { Solid::BOX, 4.3f, 0.87379f, 3.22642f, 38.4f, 2.55758f, 4.69957f },
+    { Solid::BOX, 3.8f, 0.72f, 3.22642f, 3.4f, 2.25f, 2.43301f },
 };
 inline const Of flywheel_of[] = { Of::CAST_IRON, Of::CAST_IRON, Of::CAST_IRON, Of::CAST_IRON, Of::CAST_IRON };
 inline const Solid flywheel_parts[] = {
@@ -459,9 +474,9 @@ inline const Solid marimba_parts[] = {
 inline const Of melodic_tom_of[] = { Of::BEECH, Of::MAPLE_PLY, Of::CALFSKIN, Of::MAPLE, Of::BEECH };
 inline const Solid melodic_tom_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 28.f, 28.f, 2.f },
-    { Solid::BOX, 0.f, 0.f, 2.f, 30.f, 30.f, 24.f },
-    { Solid::BOX, 0.f, 0.f, 26.f, 30.f, 30.f, 0.05f },
-    { Solid::BOX, 0.f, 16.f, 31.05f, 1.4f, 33.4f, 1.4f },
+    { Solid::BOX, 0.f, 0.f, 2.f, 32.2f, 32.2f, 22.86f },
+    { Solid::BOX, 0.f, 0.f, 24.86f, 30.48f, 30.48f, 0.05f },
+    { Solid::BOX, 0.f, 16.f, 29.91f, 1.4f, 33.4f, 1.4f },
 };
 inline const Of mirror_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid mirror_parts[] = {
@@ -479,12 +494,33 @@ inline const Solid needleplate_parts[] = {
 inline const Of oboe_of[] = { Of::BEECH, Of::GRENADILLA, Of::CANE, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::BEECH };
 inline const Solid oboe_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 14.f, 14.f, 2.f },
-    { Solid::BOX, 0.f, 0.f, 2.f, 2.9f, 2.9f, 62.f },
-    { Solid::BOX, 0.f, 0.f, 64.f, 0.7f, 0.7f, 7.2f },
-    { Solid::BOX, 0.f, 1.49881f, 22.8f, 2.f, 2.68747f, 23.1f },
-    { Solid::BOX, 0.75504f, -0.40705f, 36.7f, 3.51008f, 4.41994f, 18.2f },
-    { Solid::BOX, -0.05041f, 0.73649f, 17.5f, 5.24198f, 2.30443f, 19.f },
-    { Solid::BOX, -1.49478f, 0.79479f, 10.5f, 2.47088f, 2.25037f, 6.9f },
+    { Solid::BOX, 0.f, 0.f, 2.f, 5.f, 5.f, 59.5f },
+    { Solid::BOX, 0.f, 0.f, 58.8f, 0.7f, 0.7f, 7.2f },
+    { Solid::BOX, 0.f, 1.56813f, 20.3f, 2.f, 2.73246f, 23.1f },
+    { Solid::BOX, 0.78156f, -0.41179f, 34.2f, 3.56312f, 4.48582f, 18.2f },
+    { Solid::BOX, -0.06251f, 0.77691f, 15.f, 5.40129f, 2.32116f, 19.f },
+    { Solid::BOX, -1.70608f, 0.90714f, 8.f, 2.69586f, 2.37f, 6.9f },
+};
+inline const Of open_piano_of[] = { Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::MAPLE, Of::BEECH };
+inline const Solid open_piano_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 96.f, 50.f, 4.f },
+    { Solid::BOX, -46.f, 0.f, 0.f, 4.f, 4.f, 681.6f },
+    { Solid::BOX, 46.f, 0.f, 0.f, 4.f, 4.f, 681.6f },
+    { Solid::BOX, 0.f, 0.f, 68.f, 96.f, 50.f, 4.f },
+    { Solid::BOX, 0.f, 0.f, 681.6f, 96.f, 4.f, 4.f },
+    { Solid::BOX, -39.6f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f },
+    { Solid::BOX, -32.4f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f },
+    { Solid::BOX, -25.8f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, -18.6f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, -11.4f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, -4.2f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, 2.4f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f },
+    { Solid::BOX, 9.f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, 16.2f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, 23.4f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, 30.6f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f },
+    { Solid::BOX, 37.2f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f },
+    { Solid::BOX, 42.f, 10.45f, 72.f, 2.3f, 21.1f, 609.6f },
 };
 inline const Of out_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid out_parts[] = {
@@ -719,20 +755,24 @@ inline const Solid springdrum_parts[] = {
     { Solid::BOX, 20.5f, 0.f, 0.f, 7.6f, 8.4f, 14.f },
     { Solid::CYLINDER, 5.f, 7.5f, 0.f, 2.2f, 13.f },
 };
-inline const Of steel_guitar_of[] = { Of::MAPLE, Of::MAPLE, Of::BONE, Of::EBONY, Of::EBONY, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::CELLULOID, Of::BEECH };
+inline const Of steel_guitar_of[] = { Of::MAPLE, Of::MAPLE, Of::ROSEWOOD, Of::BONE, Of::EBONY, Of::EBONY, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRUCE, Of::MAPLE, Of::NICKEL_SILVER, Of::CELLULOID, Of::BEECH };
 inline const Solid steel_guitar_parts[] = {
-    { Solid::BOX, 0.f, 0.f, 0.f, 49.f, 36.f, 10.8f },
-    { Solid::BOX, -38.f, 0.f, 6.9f, 45.f, 5.f, 3.8f },
-    { Solid::BOX, -55.f, 0.f, 10.65f, 0.5f, 4.8f, 0.7f },
-    { Solid::BOX, 10.f, 0.f, 10.6f, 2.f, 8.f, 1.4f },
-    { Solid::BOX, 12.f, 0.f, 10.6f, 2.f, 8.f, 1.f },
-    { Solid::BOX, -21.5f, -2.368f, 11.25f, 67.2f, 1.384f, 0.85f },
-    { Solid::BOX, -21.5f, -1.4208f, 11.25f, 67.2f, 0.9104f, 0.85f },
-    { Solid::BOX, -21.5f, -0.4736f, 11.25f, 67.2f, 0.4368f, 0.85f },
-    { Solid::BOX, -21.5f, 0.4736f, 11.25f, 67.2f, 0.4368f, 0.85f },
-    { Solid::BOX, -21.5f, 1.4208f, 11.25f, 67.2f, 0.9104f, 0.85f },
-    { Solid::BOX, -21.5f, 2.368f, 11.25f, 67.2f, 1.384f, 0.85f },
-    { Solid::BOX, -0.4f, -3.f, 11.84f, 1.8f, 0.1f, 2.7f },
+    { Solid::BOX, 26.7f, 0.f, 0.f, 48.6f, 39.4f, 10.2f },
+    { Solid::BOX, -13.05f, 0.f, 7.f, 30.9f, 5.f, 3.6f },
+    { Solid::BOX, -5.8f, 0.f, 10.5f, 45.f, 5.2f, 0.6f },
+    { Solid::BOX, -28.3f, 0.f, 10.95f, 0.5f, 4.8f, 0.7f },
+    { Solid::BOX, 36.7f, 0.f, 10.6f, 2.f, 8.f, 1.4f },
+    { Solid::BOX, 38.7f, 0.f, 10.6f, 2.f, 8.f, 1.f },
+    { Solid::BOX, 5.2f, -2.368f, 11.5f, 67.2f, 1.384f, 0.6f },
+    { Solid::BOX, 5.2f, -1.4208f, 11.5f, 67.2f, 0.9104f, 0.6f },
+    { Solid::BOX, 5.2f, -0.4736f, 11.5f, 67.2f, 0.4368f, 0.6f },
+    { Solid::BOX, 5.2f, 0.4736f, 11.5f, 67.2f, 0.4368f, 0.6f },
+    { Solid::BOX, 5.2f, 1.4208f, 11.5f, 67.2f, 0.9104f, 0.6f },
+    { Solid::BOX, 5.2f, 2.368f, 11.5f, 67.2f, 1.384f, 0.6f },
+    { Solid::BOX, 22.3f, 0.f, 10.f, 11.7f, 11.7f, 0.4f },
+    { Solid::BOX, -39.65f, 0.f, 9.5f, 22.7f, 10.8f, 3.2f },
+    { Solid::BOX, -5.55f, 0.f, 11.1f, 45.5f, 5.f, 0.2f },
+    { Solid::BOX, 26.3f, -3.f, 11.84f, 1.8f, 0.1f, 2.7f },
 };
 inline const Of stepgears_of[] = { Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS, Of::BRASS };
 inline const Solid stepgears_parts[] = {
@@ -887,19 +927,20 @@ inline const Of videosynth_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid videosynth_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 56.f, 34.f, 11.f },
 };
-inline const Of violin_of[] = { Of::MAPLE, Of::MAPLE, Of::EBONY, Of::EBONY, Of::MAPLE, Of::EBONY, Of::GUT, Of::GUT, Of::GUT, Of::SPRING_STEEL, Of::MAPLE, Of::BEECH };
+inline const Of violin_of[] = { Of::MAPLE, Of::MAPLE, Of::EBONY, Of::EBONY, Of::MAPLE, Of::EBONY, Of::GUT, Of::GUT, Of::GUT, Of::SPRING_STEEL, Of::MAPLE, Of::MAPLE, Of::BEECH };
 inline const Solid violin_parts[] = {
-    { Solid::BOX, 0.f, 0.f, 0.f, 35.5f, 20.5f, 5.8f },
-    { Solid::BOX, -20.5f, 0.f, 5.1f, 25.f, 3.f, 2.4f },
-    { Solid::BOX, -18.f, 0.f, 7.45f, 25.f, 3.6f, 0.9f },
-    { Solid::BOX, -31.f, 0.f, 7.5f, 4.5f, 3.1f, 1.2f },
-    { Solid::BOX, 1.8f, 0.f, 5.9f, 0.5f, 4.5f, 6.f },
-    { Solid::BOX, 13.1f, 0.f, 5.5f, 9.f, 4.2f, 1.4f },
-    { Solid::BOX, -8.95f, -1.406f, 6.8f, 44.3f, 0.718f, 5.2f },
-    { Solid::BOX, -8.95f, -0.46867f, 6.8f, 44.3f, 0.37267f, 5.2f },
-    { Solid::BOX, -8.95f, 0.46867f, 6.8f, 44.3f, 0.37267f, 5.2f },
-    { Solid::BOX, -8.95f, 1.406f, 6.8f, 44.3f, 0.718f, 5.2f },
-    { Solid::BOX, -1.8f, 0.f, 11.5f, 1.4f, 75.1f, 3.f },
+    { Solid::BOX, 12.f, 0.f, 0.f, 35.5f, 20.5f, 5.8f },
+    { Solid::BOX, -8.5f, 0.f, 4.4f, 21.f, 3.f, 2.4f },
+    { Solid::BOX, -6.f, 0.f, 6.75f, 26.f, 3.6f, 0.9f },
+    { Solid::BOX, -19.f, 0.f, 7.2f, 0.5f, 3.1f, 0.6f },
+    { Solid::BOX, 13.8f, 0.f, 5.8f, 0.5f, 4.5f, 3.3f },
+    { Solid::BOX, 25.1f, 0.f, 5.5f, 9.f, 4.2f, 1.4f },
+    { Solid::BOX, 3.05f, -1.406f, 6.8f, 44.3f, 0.718f, 2.4f },
+    { Solid::BOX, 3.05f, -0.46867f, 6.8f, 44.3f, 0.37267f, 2.4f },
+    { Solid::BOX, 3.05f, 0.46867f, 6.8f, 44.3f, 0.37267f, 2.4f },
+    { Solid::BOX, 3.05f, 1.406f, 6.8f, 44.3f, 0.718f, 2.4f },
+    { Solid::BOX, -24.375f, 0.f, 5.8f, 10.75f, 5.6f, 3.4f },
+    { Solid::BOX, 10.192f, 0.f, 8.6f, 1.4f, 74.9f, 3.f },
 };
 
 namespace forms {
@@ -1059,6 +1100,22 @@ namespace baritone {
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 11, 0, nullptr, 0, 0x1eull, false },
+    };
+}
+namespace bassoon {
+    enum { WRECKPARTS };
+    inline const Part wreckparts[] = {
+        { { Solid::BOX, 0.f, 0.f, 2.f, 12.4f, 3.78866f, 6.2f }, Of::MAPLE },
+        { { Solid::BOX, -3.4f, 0.f, 8.2f, 3.83727f, 3.83727f, 84.51858f }, Of::MAPLE },
+        { { Solid::BOX, 3.4f, 0.f, 8.2f, 5.8f, 5.8f, 127.8f }, Of::MAPLE },
+        { { Solid::BOX, -16.76474f, 0.f, 91.96858f, 28.22948f, 1.5f, 12.39248f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, -3.4f, 1.9815f, 18.71858f, 2.f, 2.91102f, 61.4f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, -4.42641f, -0.38496f, 28.11858f, 4.05282f, 5.14031f, 62.f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 0.09002f, 1.46264f, 14.71858f, 13.25017f, 2.95993f, 56.25284f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 5.66629f, 1.90165f, 80.71429f, 2.52572f, 2.44113f, 29.68571f }, Of::NICKEL_SILVER },
+    };
+    inline const Form LIST[] = {
+        { "wreckparts", wreckparts, 8, 0, nullptr, 0, 0x1feull, false },
     };
 }
 namespace boot {
@@ -1373,14 +1430,17 @@ namespace flugelhorn {
 namespace flute {
     enum { WRECKPARTS };
     inline const Part wreckparts[] = {
-        { { Solid::BOX, 0.f, 0.f, 2.f, 2.18f, 2.18f, 67.f }, Of::SILVER },
-        { { Solid::BOX, 0.f, 1.09f, 63.4f, 2.7f, 0.1f, 1.2f }, Of::SILVER },
-        { { Solid::BOX, 0.f, 1.44f, 22.f, 2.f, 2.5f, 23.9f }, Of::NICKEL_SILVER },
-        { { Solid::BOX, -0.1138f, 0.87379f, 12.f, 4.69957f, 2.55758f, 38.4f }, Of::NICKEL_SILVER },
-        { { Solid::BOX, -1.24708f, 0.72f, 30.f, 2.43301f, 2.25f, 3.4f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, -21.f, 0.f, 1.2f, 1.2f, 1.8f, 3.5f }, Of::BEECH },
+        { { Solid::BOX, 21.f, 0.f, 1.2f, 1.2f, 1.8f, 3.5f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 4.6f, 67.f, 2.18f, 2.18f }, Of::SILVER },
+        { { Solid::BOX, -33.1f, 0.f, 4.42676f, 0.8f, 2.52648f, 2.52648f }, Of::SILVER },
+        { { Solid::BOX, -28.5f, 1.09f, 4.34f, 1.2f, 0.1f, 2.7f }, Of::SILVER },
+        { { Solid::BOX, 1.55f, 1.44f, 4.69f, 23.9f, 2.5f, 2.f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 4.3f, 0.87379f, 3.22642f, 38.4f, 2.55758f, 4.69957f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 3.8f, 0.72f, 3.22642f, 3.4f, 2.25f, 2.43301f }, Of::NICKEL_SILVER },
     };
     inline const Form LIST[] = {
-        { "wreckparts", wreckparts, 5, 0, nullptr, 0, 0x3eull, false },
+        { "wreckparts", wreckparts, 8, 0, nullptr, 0, 0x1feull, false },
     };
 }
 namespace flywheel {
@@ -1835,9 +1895,9 @@ namespace marimba {
 namespace melodic_tom {
     enum { WRECKPARTS };
     inline const Part wreckparts[] = {
-        { { Solid::BOX, 0.f, 0.f, 2.f, 30.f, 30.f, 24.f }, Of::MAPLE_PLY },
-        { { Solid::BOX, 0.f, 0.f, 26.f, 30.f, 30.f, 0.05f }, Of::CALFSKIN },
-        { { Solid::BOX, 0.f, 16.f, 31.05f, 1.4f, 33.4f, 1.4f }, Of::MAPLE },
+        { { Solid::BOX, 0.f, 0.f, 2.f, 32.2f, 32.2f, 22.86f }, Of::MAPLE_PLY },
+        { { Solid::BOX, 0.f, 0.f, 24.86f, 30.48f, 30.48f, 0.05f }, Of::CALFSKIN },
+        { { Solid::BOX, 0.f, 16.f, 29.91f, 1.4f, 33.4f, 1.4f }, Of::MAPLE },
     };
     inline const Form LIST[] = {
         { "wreckparts", wreckparts, 3, 0, nullptr, 0, 0xeull, false },
@@ -1883,15 +1943,40 @@ namespace needleplate {
 namespace oboe {
     enum { WRECKPARTS };
     inline const Part wreckparts[] = {
-        { { Solid::BOX, 0.f, 0.f, 2.f, 2.9f, 2.9f, 62.f }, Of::GRENADILLA },
-        { { Solid::BOX, 0.f, 0.f, 64.f, 0.7f, 0.7f, 7.2f }, Of::CANE },
-        { { Solid::BOX, 0.f, 1.49881f, 22.8f, 2.f, 2.68747f, 23.1f }, Of::NICKEL_SILVER },
-        { { Solid::BOX, 0.75504f, -0.40705f, 36.7f, 3.51008f, 4.41994f, 18.2f }, Of::NICKEL_SILVER },
-        { { Solid::BOX, -0.05041f, 0.73649f, 17.5f, 5.24198f, 2.30443f, 19.f }, Of::NICKEL_SILVER },
-        { { Solid::BOX, -1.49478f, 0.79479f, 10.5f, 2.47088f, 2.25037f, 6.9f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 0.f, 0.f, 2.f, 5.f, 5.f, 59.5f }, Of::GRENADILLA },
+        { { Solid::BOX, 0.f, 0.f, 58.8f, 0.7f, 0.7f, 7.2f }, Of::CANE },
+        { { Solid::BOX, 0.f, 1.56813f, 20.3f, 2.f, 2.73246f, 23.1f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 0.78156f, -0.41179f, 34.2f, 3.56312f, 4.48582f, 18.2f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, -0.06251f, 0.77691f, 15.f, 5.40129f, 2.32116f, 19.f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, -1.70608f, 0.90714f, 8.f, 2.69586f, 2.37f, 6.9f }, Of::NICKEL_SILVER },
     };
     inline const Form LIST[] = {
         { "wreckparts", wreckparts, 6, 0, nullptr, 0, 0x7eull, false },
+    };
+}
+namespace open_piano {
+    enum { WRECKPARTS };
+    inline const Part wreckparts[] = {
+        { { Solid::BOX, -46.f, 0.f, 0.f, 4.f, 4.f, 681.6f }, Of::MAPLE },
+        { { Solid::BOX, 46.f, 0.f, 0.f, 4.f, 4.f, 681.6f }, Of::MAPLE },
+        { { Solid::BOX, 0.f, 0.f, 68.f, 96.f, 50.f, 4.f }, Of::MAPLE },
+        { { Solid::BOX, 0.f, 0.f, 681.6f, 96.f, 4.f, 4.f }, Of::MAPLE },
+        { { Solid::BOX, -39.6f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, -32.4f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, -25.8f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, -18.6f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, -11.4f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, -4.2f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 2.4f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 9.f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 16.2f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 23.4f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 30.6f, 10.45f, 72.f, 8.3f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 37.2f, 10.45f, 72.f, 7.1f, 21.1f, 609.6f }, Of::MAPLE },
+        { { Solid::BOX, 42.f, 10.45f, 72.f, 2.3f, 21.1f, 609.6f }, Of::MAPLE },
+    };
+    inline const Form LIST[] = {
+        { "wreckparts", wreckparts, 17, 0, nullptr, 0, 0x3fffeull, false },
     };
 }
 namespace out {
@@ -2314,20 +2399,24 @@ namespace springdrum {
 namespace steel_guitar {
     enum { WRECKPARTS };
     inline const Part wreckparts[] = {
-        { { Solid::BOX, -38.f, 0.f, 6.9f, 45.f, 5.f, 3.8f }, Of::MAPLE },
-        { { Solid::BOX, -55.f, 0.f, 10.65f, 0.5f, 4.8f, 0.7f }, Of::BONE },
-        { { Solid::BOX, 10.f, 0.f, 10.6f, 2.f, 8.f, 1.4f }, Of::EBONY },
-        { { Solid::BOX, 12.f, 0.f, 10.6f, 2.f, 8.f, 1.f }, Of::EBONY },
-        { { Solid::BOX, -21.5f, -2.368f, 11.25f, 67.2f, 1.384f, 0.85f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -21.5f, -1.4208f, 11.25f, 67.2f, 0.9104f, 0.85f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -21.5f, -0.4736f, 11.25f, 67.2f, 0.4368f, 0.85f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -21.5f, 0.4736f, 11.25f, 67.2f, 0.4368f, 0.85f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -21.5f, 1.4208f, 11.25f, 67.2f, 0.9104f, 0.85f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -21.5f, 2.368f, 11.25f, 67.2f, 1.384f, 0.85f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -0.4f, -3.f, 11.84f, 1.8f, 0.1f, 2.7f }, Of::CELLULOID },
+        { { Solid::BOX, -13.05f, 0.f, 7.f, 30.9f, 5.f, 3.6f }, Of::MAPLE },
+        { { Solid::BOX, -5.8f, 0.f, 10.5f, 45.f, 5.2f, 0.6f }, Of::ROSEWOOD },
+        { { Solid::BOX, -28.3f, 0.f, 10.95f, 0.5f, 4.8f, 0.7f }, Of::BONE },
+        { { Solid::BOX, 36.7f, 0.f, 10.6f, 2.f, 8.f, 1.4f }, Of::EBONY },
+        { { Solid::BOX, 38.7f, 0.f, 10.6f, 2.f, 8.f, 1.f }, Of::EBONY },
+        { { Solid::BOX, 5.2f, -2.368f, 11.5f, 67.2f, 1.384f, 0.6f }, Of::SPRING_STEEL },
+        { { Solid::BOX, 5.2f, -1.4208f, 11.5f, 67.2f, 0.9104f, 0.6f }, Of::SPRING_STEEL },
+        { { Solid::BOX, 5.2f, -0.4736f, 11.5f, 67.2f, 0.4368f, 0.6f }, Of::SPRING_STEEL },
+        { { Solid::BOX, 5.2f, 0.4736f, 11.5f, 67.2f, 0.4368f, 0.6f }, Of::SPRING_STEEL },
+        { { Solid::BOX, 5.2f, 1.4208f, 11.5f, 67.2f, 0.9104f, 0.6f }, Of::SPRING_STEEL },
+        { { Solid::BOX, 5.2f, 2.368f, 11.5f, 67.2f, 1.384f, 0.6f }, Of::SPRING_STEEL },
+        { { Solid::BOX, 22.3f, 0.f, 10.f, 11.7f, 11.7f, 0.4f }, Of::SPRUCE },
+        { { Solid::BOX, -39.65f, 0.f, 9.5f, 22.7f, 10.8f, 3.2f }, Of::MAPLE },
+        { { Solid::BOX, -5.55f, 0.f, 11.1f, 45.5f, 5.f, 0.2f }, Of::NICKEL_SILVER },
+        { { Solid::BOX, 26.3f, -3.f, 11.84f, 1.8f, 0.1f, 2.7f }, Of::CELLULOID },
     };
     inline const Form LIST[] = {
-        { "wreckparts", wreckparts, 11, 0, nullptr, 0, 0xffeull, false },
+        { "wreckparts", wreckparts, 15, 0, nullptr, 0, 0xfffeull, false },
     };
 }
 namespace stepgears {
@@ -2574,19 +2663,20 @@ namespace videosynth {
 namespace violin {
     enum { WRECKPARTS };
     inline const Part wreckparts[] = {
-        { { Solid::BOX, -20.5f, 0.f, 5.1f, 25.f, 3.f, 2.4f }, Of::MAPLE },
-        { { Solid::BOX, -18.f, 0.f, 7.45f, 25.f, 3.6f, 0.9f }, Of::EBONY },
-        { { Solid::BOX, -31.f, 0.f, 7.5f, 4.5f, 3.1f, 1.2f }, Of::EBONY },
-        { { Solid::BOX, 1.8f, 0.f, 5.9f, 0.5f, 4.5f, 6.f }, Of::MAPLE },
-        { { Solid::BOX, 13.1f, 0.f, 5.5f, 9.f, 4.2f, 1.4f }, Of::EBONY },
-        { { Solid::BOX, -8.95f, -1.406f, 6.8f, 44.3f, 0.718f, 5.2f }, Of::GUT },
-        { { Solid::BOX, -8.95f, -0.46867f, 6.8f, 44.3f, 0.37267f, 5.2f }, Of::GUT },
-        { { Solid::BOX, -8.95f, 0.46867f, 6.8f, 44.3f, 0.37267f, 5.2f }, Of::GUT },
-        { { Solid::BOX, -8.95f, 1.406f, 6.8f, 44.3f, 0.718f, 5.2f }, Of::SPRING_STEEL },
-        { { Solid::BOX, -1.8f, 0.f, 11.5f, 1.4f, 75.1f, 3.f }, Of::MAPLE },
+        { { Solid::BOX, -8.5f, 0.f, 4.4f, 21.f, 3.f, 2.4f }, Of::MAPLE },
+        { { Solid::BOX, -6.f, 0.f, 6.75f, 26.f, 3.6f, 0.9f }, Of::EBONY },
+        { { Solid::BOX, -19.f, 0.f, 7.2f, 0.5f, 3.1f, 0.6f }, Of::EBONY },
+        { { Solid::BOX, 13.8f, 0.f, 5.8f, 0.5f, 4.5f, 3.3f }, Of::MAPLE },
+        { { Solid::BOX, 25.1f, 0.f, 5.5f, 9.f, 4.2f, 1.4f }, Of::EBONY },
+        { { Solid::BOX, 3.05f, -1.406f, 6.8f, 44.3f, 0.718f, 2.4f }, Of::GUT },
+        { { Solid::BOX, 3.05f, -0.46867f, 6.8f, 44.3f, 0.37267f, 2.4f }, Of::GUT },
+        { { Solid::BOX, 3.05f, 0.46867f, 6.8f, 44.3f, 0.37267f, 2.4f }, Of::GUT },
+        { { Solid::BOX, 3.05f, 1.406f, 6.8f, 44.3f, 0.718f, 2.4f }, Of::SPRING_STEEL },
+        { { Solid::BOX, -24.375f, 0.f, 5.8f, 10.75f, 5.6f, 3.4f }, Of::MAPLE },
+        { { Solid::BOX, 10.192f, 0.f, 8.6f, 1.4f, 74.9f, 3.f }, Of::MAPLE },
     };
     inline const Form LIST[] = {
-        { "wreckparts", wreckparts, 10, 0, nullptr, 0, 0x7feull, false },
+        { "wreckparts", wreckparts, 11, 0, nullptr, 0, 0xffeull, false },
     };
 }
 } // namespace forms

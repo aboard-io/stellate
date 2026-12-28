@@ -106,6 +106,12 @@ struct baritone {
         { "WEAR", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct bassoon {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct boot {
     enum { EVERY, AT, FORCE, BEAT, TOE, REACH, LOOSE, NOISE, THREES, WAITS };
     static constexpr Dial LIST[] = {
@@ -568,6 +574,12 @@ struct needleplate {
     };
 };
 struct oboe {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct open_piano {
     enum { LOUD };
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },

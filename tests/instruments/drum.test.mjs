@@ -22,3 +22,21 @@ stick beater`);
   p.disc.of = 'aluminium';
   assert.notEqual(performance(assemble(p), 64).patch.ops[0].fine, 0);
 });
+
+test('a new drum freezes its own measurements, a variation keeps the old fit', () => {
+  for (const [name,type,wave] of [['bongo','PHYS',17], ['timbales','HAND',7],
+    ['taiko','PHYS',44], ['darbuka','PHYS',26], ['conga','PHYS',16]]) {
+    const p = parseParts(`fit drum ${name}
+frame post
+shell rim after post of=brass radius=.1 height=.15 wall=.002
+skin head after rim wall=.0003 tension=1.4
+stick beater of=rubber`);
+    const spec = assemble(p);
+    const op = performance(spec,64).patch.ops[0];
+    assert.deepEqual([op.type,op.wave], [type,wave]);
+    assert.equal(spec.voices[0].ratio, 1);
+    assert.deepEqual(spec.voices[0].controls, { pos: 1, damp: 1 });
+    p.rim.radius *= 1.5;
+    assert(Math.abs(assemble(p).voices[0].ratio-2/3) < 1e-12);
+  }
+});

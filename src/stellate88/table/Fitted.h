@@ -63,6 +63,7 @@ public:
         std::memset(v.state, 0, sizeof v.state);
         std::fill_n(v.line, kind::memLen, 0.f);
         const auto& p = P::voices[i];
+        v.op.dens = float(p.body);
         v.op.damp = float(p.damp); v.op.snap = float(p.snap);
         v.op.cons = float(p.cons); v.op.breath = float(p.breath);
         auto& c = v.c;
@@ -104,7 +105,9 @@ public:
     void play(World& w, const Sound&, Sound& out, int n) override {
         float dry[STEP] {};
         for (auto& v : voices) if (v.on) {
-            const float target = !model.done && (!v.c.held || (!bowed && v.age > 5)) ? 0 : left(v.part);
+            // A released bow stops driving. A struck head keeps ringing.
+            const bool fade = bowed ? !v.c.held : v.age > 5;
+            const float target = !model.done && fade ? 0 : left(v.part);
             for (int i = 0; i < n; ++i) {
                 v.gain += (target - v.gain) * .001f;
                 dry[i] += model.tick(v.mem(), 0) * v.gain;

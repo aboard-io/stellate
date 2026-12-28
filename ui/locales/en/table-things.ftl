@@ -325,6 +325,20 @@ tablething-baritone-dial-wear-name = Wear
 tablething-baritone-dial-wear-unit = %
 tablething-baritone-dial-wear-hint = How easily a blow does harm. Zero never breaks.
 
+# Bassoon
+tablething-bassoon-title = Bassoon
+tablething-bassoon-about = A double reed feeds a maple bore that turns back through the boot.
+tablething-bassoon-when-knocked = A hard blow can break the frame.
+tablething-bassoon-when-blown = Nothing.
+tablething-bassoon-when-wet = Nothing.
+tablething-bassoon-when-tied = The cord carries the sound.
+tablething-bassoon-when-alone = The player waits for a key.
+tablething-bassoon-outs-0 = Body
+tablething-bassoon-group-0 = Player
+tablething-bassoon-dial-loud-name = Loudness
+tablething-bassoon-dial-loud-unit = x
+tablething-bassoon-dial-loud-hint = The level in the Room.
+
 # Boot
 tablething-boot-title = Boot
 tablething-boot-about = It taps its toe in time. Every few bars it likes the tune too much, and kicks.
@@ -2021,6 +2035,20 @@ tablething-oboe-group-0 = Player
 tablething-oboe-dial-loud-name = Loudness
 tablething-oboe-dial-loud-unit = x
 tablething-oboe-dial-loud-hint = The level in the Room.
+
+# Open piano
+tablething-open-piano-title = Open piano
+tablething-open-piano-about = Felt hammers strike exposed twenty-foot steel strings.
+tablething-open-piano-when-knocked = A hard blow can break the frame.
+tablething-open-piano-when-blown = Nothing.
+tablething-open-piano-when-wet = Nothing.
+tablething-open-piano-when-tied = The cord carries the sound.
+tablething-open-piano-when-alone = The player waits for a key.
+tablething-open-piano-outs-0 = Body
+tablething-open-piano-group-0 = Player
+tablething-open-piano-dial-loud-name = Loudness
+tablething-open-piano-dial-loud-unit = x
+tablething-open-piano-dial-loud-hint = The level in the Room.
 
 # Way out
 tablething-out-title = Way out

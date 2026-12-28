@@ -29,17 +29,27 @@ export function workshop() {
   const draw = [], solids = [];
   const extent = [0, 0, 0];
   let grams = 0;
+  // Lay subsequent members on a horizontal support, mouth to the left.
+  let mount;
+  function across(x, y) {
+    mount = { x: cm(x), y: cm(y), tip: Math.PI/2 };
+    return ([u,v,w]) => [x-v, y+u, w];
+  }
   const weigh = (of, volume) => { grams += 1000 * material(of).density * volume; };
   // Each drawn member belongs to the next collision shape. Zero is the shoe.
   function add(of, at, shape, motion, colour) {
     material(of);
-    draw.push({ of, at: point(at), ...shape, motion, colour, piece: solids.length - 1 });
+    draw.push({ of, at: point(at), ...shape, motion, colour, mount, piece: solids.length - 1 });
   }
   function box(of, [x, y, z], [w, h, d]) {
     material(of);
     if (![x, y, z, w, h, d].every(Number.isFinite) || Math.min(w, h, d) <= 0)
       throw Error('Bad solid of ' + of);
     if (draw.at(-1)?.piece !== solids.length - 1) throw Error('Empty member');
+    if (mount) {
+      [x,y] = [mount.x/100-y, mount.y/100+x];
+      [w,h] = [h,w];
+    }
     extent[0] = Math.max(extent[0], cm(2 * Math.abs(x) + w));
     extent[1] = Math.max(extent[1], cm(2 * Math.abs(z) + d));
     extent[2] = Math.max(extent[2], cm(y + h / 2));
@@ -86,7 +96,7 @@ export function workshop() {
     rod(of, at, r, l, axis, motion);
     weigh(of, Math.PI * r * r * l);
   }
-  return { block, shaft, draw, solids, extent, get grams() { return grams; },
+  return { across, block, shaft, draw, solids, extent, get grams() { return grams; },
     add, rod, lathe, pipe, weigh, box, plank, post, bounds, cm, point };
 }
 

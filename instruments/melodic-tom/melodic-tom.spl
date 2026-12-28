@@ -1,5 +1,6 @@
 fit drum melodic-tom
 frame base width=0.28 depth=0.28 height=0.02
-shell rim after base
+shell rim after base radius=0.1524 height=0.2286
+hoop rims after rim
 skin head after rim
 stick beater

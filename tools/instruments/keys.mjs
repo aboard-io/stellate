@@ -1,14 +1,21 @@
+export { reference, degreeAt } from './struck.mjs';
 import { bank } from './struck.mjs';
 import { point } from './core.mjs';
+
+export function keyCap(shop, k, pivot, channel, sharp) {
+  const [keyX,y,z] = pivot;
+  const length = k.length * (sharp ? .62 : 1);
+  shop.block(sharp ? k.sharp : k.of, [keyX, y + (sharp ? .016 : 0), z + length/2],
+    [k.width * (sharp ? .52 : 1), k.height, length], { channel, pivot: point(pivot), roll: .06 });
+  return length;
+}
 
 function action({ b, x, keyX, y, z, i, sharp }, parts, shop) {
   const h = parts[b.after], k = parts[h.after];
   if (h.type !== 'hammer' || k.type !== 'key' || parts[k.after]?.type !== 'frame')
     throw Error('Join frame, key, hammer and bar');
   const pivot = [keyX, y - .15, .07], channel = i;
-  const length = k.length * (sharp ? .62 : 1);
-  shop.block(sharp ? k.sharp : k.of, [keyX, pivot[1] + (sharp ? .016 : 0), .07 + length/2],
-    [k.width * (sharp ? .52 : 1), k.height, length], { channel, pivot: point(pivot), roll: .06 });
+  const length = keyCap(shop, k, pivot, channel, sharp);
   shop.block(h.stick, [keyX, pivot[1], -.008], [.008, .008, .156],
     { channel, pivot: point(pivot), roll: .06 });
   shop.block(h.stick, [(x+keyX)/2, pivot[1], -.086], [Math.abs(x-keyX)+.006, .006, .006],

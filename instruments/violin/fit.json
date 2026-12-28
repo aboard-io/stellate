@@ -1,0 +1,39 @@
+{
+  "player": "horsehair",
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.003,
+      "length": 0.355,
+      "width": 0.205
+    },
+    {
+      "of": "maple",
+      "wall": 0.004,
+      "length": 0.355,
+      "width": 0.205
+    }
+  ],
+  "strings": [
+    {
+      "of": "gut",
+      "diameter": 0.00086,
+      "length": 0.328
+    },
+    {
+      "of": "gut",
+      "diameter": 0.00077,
+      "length": 0.328
+    },
+    {
+      "of": "gut",
+      "diameter": 0.00065,
+      "length": 0.328
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00027,
+      "length": 0.328
+    }
+  ]
+}

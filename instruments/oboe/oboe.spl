@@ -1,7 +1,7 @@
-fit woodwind oboe length=0.62
+fit woodwind oboe
 frame stand width=0.14 depth=0.14 height=0.02
-tube bore after stand of=grenadilla length=0.62 bore=0.0042 outlet=0.016 wall=0.0055 rings=0.02,0.46,0.94
-reed cane after bore blades=2 staple=0.025 length=0.047 width=0.007 wall=0.0015
+tube bore after stand of=grenadilla length=0.595 flare=.037 bell=.095 bore=0.0042 outlet=0.016 wall=0.0055 rings=0.02,0.46,0.94
+reed cane after bore blades=2 staple=.047 seat=.027 length=.025 width=0.007 wall=0.0015
 hole l1 after bore at=0.205 diameter=0.0045
 hole l2 after bore at=0.238 diameter=0.0050
 hole l3 after bore at=0.272 diameter=0.0055

@@ -6,7 +6,7 @@
 //   node tools/table-things.mjs --check    change nothing: put the five questions to every thing, and say what is missing
 //   node tools/table-things.mjs --check fan
 // When two people have each added a thing, take either side of a conflict in the generated files and run it again.
-import { readParts, assemble, header, lookSource } from './instrument.mjs';
+import { instruments, readParts, assemble, header, lookSource } from './instrument.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -414,6 +414,20 @@ export function written() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const asks = process.argv.includes('--check'), one = process.argv.slice(2).find(a => a[0] !== '-');
   let bad = 0;
+  // An instrument can own all its Room sources alongside its fit.
+  for (const [id, file] of instruments) {
+    const room = path.join(root, path.dirname(file), 'room');
+    if (!fs.existsSync(room)) continue;
+    const target = path.join(FOLDER, id);
+    if (!asks) fs.mkdirSync(target, { recursive: true });
+    for (const name of ['thing.spl', 'page.json']) {
+      const dest = path.join(target, name), source = read(path.join(room, name));
+      if (source === null) throw Error('Missing ' + name + ' for ' + id);
+      if (read(dest) === source) continue;
+      if (asks) { console.log('Regenerate ' + dest); ++bad; }
+      else fs.writeFileSync(dest, source);
+    }
+  }
   if (asks) for (const n of one ? [one] : names()) for (const w of check(n)) { console.log(`${n}: ${w}`); ++bad; }
   for (const n of asks ? [] : names()) for (const w of load(n).wrong) { console.log(`${n}: ${w}`); ++bad; }
   if (!bad || asks) for (const [f, text] of Object.entries(written())) {

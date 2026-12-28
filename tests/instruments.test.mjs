@@ -9,6 +9,8 @@ import { drawn, Stand, T } from './table/drawn.mjs';
 import { engine, peak, same, start, table } from './table/harness.mjs';
 
 const presets = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url)));
+const pads = JSON.parse(readFileSync(new URL('../ui/presets/kits.json', import.meta.url)))
+  .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);
 async function sound(patch, block) {
   const e = await engine(block);
   e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
@@ -26,7 +28,7 @@ for (const [name, path] of instruments) {
   if (filter && ![name, spec.family].includes(filter)) continue;
   found = true;
   const local = new URL('../' + path.replace(/[^/]+$/, 'test.mjs'), import.meta.url);
-  if (existsSync(local)) await import(local);
+  const { stock } = existsSync(local) ? await import(local) : {};
   if (!spec.voices) continue;
   test(name + ' joins, moves and fits one body', () => {
     const id = name + '-study';
@@ -74,8 +76,11 @@ for (const [name, path] of instruments) {
 
   if (spec.stroke) continue;
   test(name + ' matches the unhurt fit sample for sample', async () => {
+    const spec = assemble(stock ? stock(readParts(name)) : readParts(name));
     assert(spec.voices.every(v => v.ratio === 1));
-    const { patch } = library.named(presets, spec.name.replaceAll('-', ' ') + ', model');
+    const title = spec.name.replaceAll('-', ' ');
+    const patch = library.named(presets, title + ', model')?.patch ??
+      library.named(pads, title);
     const mapped = performance(spec, 64).patch;
     for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, patch);
     for (const block of [17, 128]) {

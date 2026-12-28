@@ -1,0 +1,50 @@
+{
+  "player": "celluloid",
+  "at": 0.16,
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.003,
+      "length": 0.486,
+      "width": 0.394
+    },
+    {
+      "of": "maple",
+      "wall": 0.004,
+      "length": 0.486,
+      "width": 0.394
+    }
+  ],
+  "strings": [
+    {
+      "of": "springSteel",
+      "diameter": 0.0012,
+      "length": 0.65
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.001,
+      "length": 0.65
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.0008,
+      "length": 0.65
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.0006,
+      "length": 0.65
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.0004,
+      "length": 0.65
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.0003,
+      "length": 0.65
+    }
+  ]
+}

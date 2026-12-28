@@ -16,3 +16,15 @@ test('a hand supplies a blow, the drum supplies the sound', async () => {
   same(a, await play(stroke.at[0], 128));
   assert.equal(peak(await play(100, 17)), 0);
 });
+
+test('a tapper blow and a short key leave the tom ringing', async () => {
+  const take = async (things, notes) => {
+    const e = await start(table(things), { note: 64, notes });
+    e.render(.15);
+    return e.render(.1);
+  };
+  const tom = [['melodic-tom']];
+  const held = await take(tom);
+  same(held, await take(tom, [[0,64,1]]));
+  assert(peak(await take([['tapper'],['melodic-tom',31]])) > .01);
+});

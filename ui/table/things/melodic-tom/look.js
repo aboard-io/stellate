@@ -13,11 +13,11 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "of": "maplePly",
    "at": [0,2,0],
    "rings": [
-    [15,0],
-    [15,24],
-    [14.3,24],
-    [14.3,0],
-    [15,0]
+    [15.24,0],
+    [15.24,22.86],
+    [14.54,22.86],
+    [14.54,0],
+    [15.24,0]
    ],
    "axis": "y",
    "motion": null,
@@ -25,9 +25,291 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 0
   },
   {
+   "of": "nickelSilver",
+   "at": [0,2,0],
+   "rings": [
+    [15.24,0],
+    [15.4,0],
+    [15.4,1.4],
+    [15.24,1.4],
+    [15.24,0]
+   ],
+   "axis": "y",
+   "motion": null,
+   "colour": null,
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,5.5,15.4],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,2,15.4],
+   "rod": [0.25,6.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,2,15.4],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,5.5,7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,2,7.7],
+   "rod": [0.25,6.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,2,7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,5.5,-7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,2,-7.7],
+   "rod": [0.25,6.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,2,-7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,5.5,-15.4],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,2,-15.4],
+   "rod": [0.25,6.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,2,-15.4],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,5.5,-7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,2,-7.7],
+   "rod": [0.25,6.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,2,-7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,5.5,7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,2,7.7],
+   "rod": [0.25,6.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,2,7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,23.86,0],
+   "rings": [
+    [15.24,0],
+    [15.4,0],
+    [15.4,1.4],
+    [15.24,1.4],
+    [15.24,0]
+   ],
+   "axis": "y",
+   "motion": null,
+   "colour": null,
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,18.36,15.4],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,19.86,15.4],
+   "rod": [0.25,5.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,23.86,15.4],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,18.36,7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,19.86,7.7],
+   "rod": [0.25,5.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,23.86,7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,18.36,-7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,19.86,-7.7],
+   "rod": [0.25,5.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.33679,23.86,-7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,18.36,-15.4],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,19.86,-15.4],
+   "rod": [0.25,5.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,23.86,-15.4],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,18.36,-7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,19.86,-7.7],
+   "rod": [0.25,5.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,23.86,-7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,18.36,7.7],
+   "rod": [0.7,3],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,19.86,7.7],
+   "rod": [0.25,5.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-13.33679,23.86,7.7],
+   "rod": [0.5,1.4],
+   "axis": "y",
+   "piece": 0
+  },
+  {
    "of": "calfskin",
-   "at": [0,26,0],
-   "rod": [15,0.05],
+   "at": [0,24.86,0],
+   "rod": [15.24,0.05],
    "axis": "y",
    "motion": {
     "channel": 0,
@@ -37,13 +319,23 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "maple",
-   "at": [0,31.75,0],
-   "rod": [0.7,32],
+   "at": [0,30.61,0],
+   "rings": [
+    [0.01,-0.7],
+    [0.7,0],
+    [0.42,0.7],
+    [0.315,1.4],
+    [0.7,9.6],
+    [0.7,32],
+    [0.01,32]
+   ],
    "axis": "z",
    "motion": {
     "channel": 0,
-    "move": [0,-5,0]
+    "pivot": [0,34.61,32],
+    "roll": -0.15499674192394097
    },
+   "colour": null,
    "piece": 2
   }
  ],
@@ -57,7 +349,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [0,26,0]
+  [0,24.86,0]
  ],
  "frames": [
   [0,1],
@@ -256,22 +548,26 @@ function divide(rows, spacing) {
 
 function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.arch) {
-    // A strip between each pair of stations. The arch falls to the
-    // rib on either side and flattens at the two ends.
-    const mesh = { v: [], i: [] }, n = fine ? 16 : 6;
-    q.arch.forEach(([x, w], i) => {
-      const rise = q.rise * Math.sin(Math.PI * i / (q.arch.length - 1));
-      for (let j = 0; j <= n; j++) {
-        const u = 2*j/n - 1, a = mesh.v.length/8;
-        const slope = 2 * rise * u / w, scale = Math.sign(q.rise) / Math.hypot(1, slope);
-        mesh.v.push(x, rise * (1 - u*u), w*u, 0, scale, scale*slope, x, w*u);
-        if (i && j) {
-          const b = a - n - 1;
-          const face = [a, b, b-1, a, b-1, a-1];
-          mesh.i.push(...(q.rise > 0 ? face.reverse() : face));
+    // Split each half of a plate at the edges of the sound hole.
+    const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
+    for (const side of [-1, 1]) for (const inner of [false, true]) {
+      if (inner && !q.arch.some(row => row[3])) continue;
+      q.arch.forEach(([x, w, height, lo = 0, hi = 0], i) => {
+        const rise = q.side * height;
+        const start = inner ? 0 : hi, end = inner ? lo : w;
+        for (let j = 0; j <= n; j++) {
+          const z = side * (start + (end-start)*j/n), u = z/w;
+          const slope = 2 * rise * u / w, scale = q.side / Math.hypot(1, slope);
+          const a = mesh.v.length/8;
+          mesh.v.push(x, rise * (1 - u*u), z, 0, scale, scale*slope, x, z);
+          if (i && j) {
+            const b = a - n - 1;
+            const face = [a, b, b-1, a, b-1, a-1];
+            mesh.i.push(...(side === q.side ? face.reverse() : face));
+          }
         }
-      }
-    });
+      });
+    }
     return mesh;
   }
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
@@ -359,8 +655,12 @@ function render(P, t, bits) {
       P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
         () => P.part(name, q.of, q.colour, { ...pos, x: 0, y: 0, z: 0 }));
     };
-    if (q.turn) P.in({ turn: q.turn }, part);
-    else part();
+    const place = () => {
+      if (q.turn || q.offset) P.in({ x: q.offset || 0, turn: q.turn || 0 }, part);
+      else part();
+    };
+    if (q.mount) P.in(q.mount, place);
+    else place();
   });
   if (bits == null) {
     for (const h of handles) if (h.shape) {

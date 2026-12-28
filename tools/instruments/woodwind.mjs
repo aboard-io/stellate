@@ -1,23 +1,30 @@
+import { folded } from '../../parts/tube/boot.mjs';
 import { cm, fitted, groups, material, speed } from './core.mjs';
 import { shell } from '../../parts/tube/part.mjs';
 
 export const enums = { role: ['tone', 'register'] };
-export const optional = ['length', 'outlet', 'rings', 'flare', 'bell'];
+export const optional = ['length', 'outlet', 'rings', 'flare', 'bell', 'seat', 'crown', 'fold', 'bocal', 'lift'];
 
 // A vent's leverage depends on its area and distance from the mouth.
 const vents = ports => ports.reduce((sum, p) => sum + p.diameter**2 / p.at, 0);
 
 export function reference(g) {
-  const [{ of, bore, outlet = bore, wall }] = g.all('tube');
+  const [{ of, bore, outlet = bore, wall, length: span }] = g.all('tube');
   const [player] = [...g.all('reed'), ...g.all('jet')];
   const ports = [...g.all('hole'), ...g.all('pad')];
-  return { of, bore, outlet, wall, length: player.length, width: player.width,
+  return { of, bore, outlet, wall, span, player: player.of, length: player.length, width: player.width,
     thickness: player.wall, vent: vents(ports), low: 60, masks: ports.map((_, i) => 2**i), grips: [] };
 }
 
 function mouth(shop, p, top, radius) {
   const { box, block, shaft } = shop;
   if (p.type === 'jet') {
+    if (p.crown) {
+      const d = radius*1.16;
+      shaft(p.of, [0,top-p.crown,0], d, p.crown);
+      shaft(p.of, [0,top-.002,0], d*1.1, .002);
+      box(p.of, [0,top-p.crown/2,0], [2.2*d,p.crown,2.2*d]);
+    }
     const at = [0, top - p.at, radius + p.wall];
     const size = [p.width, p.length, p.wall];
     block(p.of, at, size);
@@ -26,6 +33,7 @@ function mouth(shop, p, top, radius) {
     return;
   }
   if (![1, 2].includes(p.blades)) throw Error('One or two blades');
+  top -= p.seat || 0;
   const pair = p.blades === 2, bottom = pair ? top + p.staple : top - p.length;
   if (pair) shaft('brass', [0, top, 0], p.width*.45, p.staple, 'y');
   for (const side of pair ? [-1, 1] : [-1]) {
@@ -38,17 +46,14 @@ function mouth(shop, p, top, radius) {
     [p.width, height, pair ? p.width : p.wall]);
 }
 
-export function compile(parts, fit, g, shop) {
-  const [stand] = g.all('frame'), [b] = g.all('tube'), [player] = [...g.all('reed'), ...g.all('jet')];
-  if (parts[b.after] !== stand || parts[player.after] !== b) throw Error('Join stand, bore and player');
-  const { plank, lathe, block, box, weigh, shaft } = shop;
-  const h = stand.height, top = h + b.length, outlet = b.outlet ?? b.bore;
+function straight(shop, b, player, h) {
+  const { lathe, weigh, box } = shop;
+  const top = h + b.length, outlet = b.outlet ?? b.bore;
   const bell = b.bell ?? 0, flare = b.flare ?? outlet;
   if (bell >= b.length) throw Error('Bell longer than bore');
   const inside = y => y < bell ? flare + (outlet-flare)*y/bell :
     outlet + (b.bore-outlet)*(y-bell)/(b.length-bell);
   const radius = y => inside(y)/2 + b.wall;
-  plank(stand.of, [0, h/2, 0], [stand.width, h, stand.depth]);
   const stations = bell ? [0, bell, b.length] : [0, b.length];
   const outer = stations.map(y => [radius(y), y]);
   lathe(b.finish, [0, h, 0], [...outer, ...stations.reverse().map(y => [inside(y)/2, y]),
@@ -65,14 +70,33 @@ export function compile(parts, fit, g, shop) {
   box(b.of, [0, h + b.length/2, 0], [width, b.length, width]);
   mouth(shop, player, top, radius(b.length));
 
+  return { end: [0,h,0], port: at => ({ x: 0, y: top-at, r: radius(b.length-at) }) };
+}
+
+export function compile(parts, fit, g, shop) {
+  const [stand] = g.all('frame'), [b] = g.all('tube'), [player] = [...g.all('reed'), ...g.all('jet')];
+  if (parts[b.after] !== stand || parts[player.after] !== b) throw Error('Join stand, bore and player');
+  const { plank, block, shaft } = shop;
+  const h = stand.height, outlet = b.outlet ?? b.bore;
+  plank(stand.of, [0, h/2, 0], [stand.width, h, stand.depth]);
+  let place = p => p;
+  if (stand.lift) {
+    for (const side of [-1,1]) {
+      const x = side*stand.width*.42;
+      plank(stand.of, [x,h+stand.lift/2,0], [.012,stand.lift,.018]);
+    }
+    place = shop.across(b.length/2, h+stand.lift+b.bore/2+b.wall);
+  }
+  const path = b.fold ? folded(shop, b, player, h) :
+    straight(shop, b, player, stand.lift ? 0 : h);
   const ports = [...g.all('hole'), ...g.all('pad')];
   groups(ports, 6, group => {
     const ends = [];
     for (const p of group) {
       if (parts[p.after] !== b || p.at <= 0 || p.at >= b.length) throw Error('Port outside bore');
-      const a = (p.angle || 0) * Math.PI / 180, y = top - p.at;
-      const r = radius(b.length - p.at);
-      const pos = d => [Math.sin(a)*d, y, Math.cos(a)*d];
+      const a = (p.angle || 0) * Math.PI / 180;
+      const { x, y, r } = path.port(p.at);
+      const pos = d => [x + Math.sin(a)*d, y, Math.cos(a)*d];
       const pad = pos(r + .007), hinge = pos(r + .002);
       hinge[1] += .014;
       const channel = ports.indexOf(p) + 1;
@@ -82,10 +106,15 @@ export function compile(parts, fit, g, shop) {
       shaft('ebony', [0, y, r - .002], p.diameter/2, .003, 'z');
       shaft(p.type === 'hole' ? 'rubber' : p.of, [0, y, r + .006], p.diameter*.62, .003, 'z', motion);
       const lever = p.lever ?? 'nickelSilver';
+      if (p.type === 'pad')
+        shaft(lever, [0, y, r+.009], p.diameter*.69, .0014, 'z', motion);
       shaft(lever, [-.005, y + .014, r + .002], .0025, .01, 'x');
       block(lever, [0, y + .007, r + .006], [.003, .016, .002], motion);
       shaft(lever, [0, y + .014, r - .002], .0016, .009, 'z');
-      for (const q of shop.draw.slice(begin)) q.turn = -a;
+      for (const q of shop.draw.slice(begin)) {
+        q.turn = -a;
+        if (x) q.offset = cm(x);
+      }
       ends.push(hinge, pad);
     }
     shop.bounds('nickelSilver', ends, .01);
@@ -100,10 +129,10 @@ export function compile(parts, fit, g, shop) {
     breath: (material(b.of).loss/material(ref.of).loss * ref.wall/b.wall) ** .5,
     posY: (player.width/ref.width) ** .5,
     damp: player.type === 'jet' ? player.length/ref.length :
-      speed(player.of, 'cane') * player.wall/ref.thickness * (ref.length/player.length)**2
+      speed(player.of, ref.player) * player.wall/ref.thickness * (ref.length/player.length)**2
   };
-  return fitted('WIND', fit.model, tables, [[0, h, 0]],
-    [{ note: 0, part: player.after, ratio: fit.length / b.length, channel: 0, controls }],
+  return fitted(fit.type, fit.model, tables, [place(path.end)],
+    [{ note: 0, part: player.after, ratio: ref.span / b.length, channel: 0, controls }],
     (note, force) => {
       let i = note - ref.low;
       while (i < 0) i += 12;

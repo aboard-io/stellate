@@ -3,6 +3,7 @@
 #include "Forms.h"
 #include "World.h"
 #include "BagpipeTrumpetParts.h"
+#include "BassoonParts.h"
 #include "CelestaParts.h"
 #include "CornettParts.h"
 #include "FlugelhornParts.h"
@@ -10,6 +11,7 @@
 #include "HornParts.h"
 #include "MelodicTomParts.h"
 #include "OboeParts.h"
+#include "OpenPianoParts.h"
 #include "SteelGuitarParts.h"
 #include "TapperParts.h"
 #include "TrumpetParts.h"
@@ -22,11 +24,11 @@
 #include "Trumpet.h"
 #include "Ball.h"
 #include "Baritone.h"
+#include "Fitted.h"
 #include "Boot.h"
 #include "Bow.h"
 #include "Cam.h"
 #include "Cog.h"
-#include "Fitted.h"
 #include "Cello.h"
 #include "Chimes.h"
 #include "Choristers.h"
@@ -79,7 +81,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 87;
+constexpr int KINDS = 89;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -105,6 +107,9 @@ inline const Kind KIND[KINDS] = {
     { "baritone", dials::baritone::LIST, 3, 42.f, 58.f, 80.f, 12500.f, 0, 1,
       baritone_parts, 5, []() -> Thing* { return new Baritone(); }, {}, { true, { 14.f, 0.f, 69.f }, { 1.f, 0.f, 0.f }, 7.f, 65.f },
       baritone_of, forms::baritone::LIST, 1, false, true },
+    { "bassoon", dials::bassoon::LIST, 1, 62.f, 22.f, 136.f, 2394.f, 0, 1,
+      bassoon_parts, 9, []() -> Thing* { return new Fitted<parts::BassoonParts>(); }, {}, {},
+      bassoon_of, forms::bassoon::LIST, 1, false, true },
     { "boot", dials::boot::LIST, 10, 19.f, 19.f, 64.f, 4200.f, 0, 1,
       boot_parts, 5, []() -> Thing* { return new Boot(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f }, {},
       boot_of, forms::boot::LIST, 2, true, false },
@@ -156,8 +161,8 @@ inline const Kind KIND[KINDS] = {
     { "flugelhorn", dials::flugelhorn::LIST, 7, 59.f, 25.f, 44.f, 3117.f, 0, 1,
       flugelhorn_parts, 20, []() -> Thing* { return new Trumpet<parts::FlugelhornParts>(); }, {}, { true, { 24.28761f, -4.9f, 36.32497f }, { 1.f, 0.f, 0.f }, 7.6f, 45.f },
       flugelhorn_of, forms::flugelhorn::LIST, 1, false, true },
-    { "flute", dials::flute::LIST, 1, 14.f, 14.f, 69.f, 482.f, 0, 1,
-      flute_parts, 6, []() -> Thing* { return new Fitted<parts::FluteParts>(); }, {}, {},
+    { "flute", dials::flute::LIST, 1, 67.f, 8.f, 8.f, 627.f, 0, 1,
+      flute_parts, 9, []() -> Thing* { return new Fitted<parts::FluteParts>(); }, {}, {},
       flute_of, forms::flute::LIST, 1, false, true },
     { "flywheel", dials::flywheel::LIST, 5, 20.f, 18.f, 21.f, 6000.f, 0, 0,
       flywheel_parts, 4, []() -> Thing* { return new Flywheel(); }, { 3.6f, 16.f, 14.f, -1, 0u, true, false, 9.2f }, {},
@@ -216,7 +221,7 @@ inline const Kind KIND[KINDS] = {
     { "marimba", dials::marimba::LIST, 7, 142.f, 78.f, 98.f, 26000.f, 1, 1,
       marimba_parts, 14, []() -> Thing* { return new Marimba(); }, {}, { true, { 0.f, 0.f, 86.6f }, { 0.f, 0.f, 1.f }, 20.f, 110.f },
       marimba_of, forms::marimba::LIST, 5, true, false },
-    { "melodic-tom", dials::melodic_tom::LIST, 1, 30.f, 66.f, 33.f, 2304.f, 0, 1,
+    { "melodic-tom", dials::melodic_tom::LIST, 1, 33.f, 66.f, 32.f, 3358.f, 0, 1,
       melodic_tom_parts, 4, []() -> Thing* { return new Fitted<parts::MelodicTomParts>(); }, {}, {},
       melodic_tom_of, forms::melodic_tom::LIST, 1, false, true },
     { "mirror", dials::mirror::LIST, 4, 46.f, 12.f, 39.f, 4600.f, 0, 1,
@@ -228,9 +233,12 @@ inline const Kind KIND[KINDS] = {
     { "needleplate", dials::needleplate::LIST, 7, 18.f, 18.f, 17.f, 1600.f, 1, 1,
       needleplate_parts, 1, []() -> Thing* { return new Needleplate(); }, { 3.6f, 6.f, 0.f, 0, 0u, false, false, 9.2f }, {},
       needleplate_of, forms::needleplate::LIST, 2, false, false },
-    { "oboe", dials::oboe::LIST, 1, 14.f, 14.f, 72.f, 577.f, 0, 1,
+    { "oboe", dials::oboe::LIST, 1, 14.f, 14.f, 66.f, 633.f, 0, 1,
       oboe_parts, 7, []() -> Thing* { return new Fitted<parts::OboeParts>(); }, {}, {},
       oboe_of, forms::oboe::LIST, 1, false, true },
+    { "open-piano", dials::open_piano::LIST, 1, 96.f, 50.f, 686.f, 48205.f, 0, 1,
+      open_piano_parts, 18, []() -> Thing* { return new Fitted<parts::OpenPianoParts>(); }, {}, {},
+      open_piano_of, forms::open_piano::LIST, 1, false, true },
     { "out", nullptr, 0, 9.f, 6.f, 5.f, 600.f, 1, 0,
       out_parts, 1, nullptr, {}, {},
       out_of, forms::out::LIST, 2, false, false },
@@ -297,8 +305,8 @@ inline const Kind KIND[KINDS] = {
     { "springdrum", dials::springdrum::LIST, 7, 46.f, 20.f, 20.f, 1700.f, 1, 1,
       springdrum_parts, 4, []() -> Thing* { return new Springdrum(); }, {}, {},
       springdrum_of, forms::springdrum::LIST, 1, false, false },
-    { "steel-guitar", dials::steel_guitar::LIST, 1, 121.f, 36.f, 15.f, 1338.f, 0, 1,
-      steel_guitar_parts, 12, []() -> Thing* { return new Fitted<parts::SteelGuitarParts>(); }, {}, {},
+    { "steel-guitar", dials::steel_guitar::LIST, 1, 102.f, 40.f, 15.f, 1683.f, 0, 1,
+      steel_guitar_parts, 16, []() -> Thing* { return new Fitted<parts::SteelGuitarParts>(); }, {}, {},
       steel_guitar_of, forms::steel_guitar::LIST, 1, false, true },
     { "stepgears", nullptr, 0, 33.f, 31.f, 29.f, 2600.f, 0, 0,
       stepgears_parts, 15, []() -> Thing* { return new Stepgears(); }, { 3.6f, 6.f, 6.f, -1, 0u, false, false, 9.2f }, {},
@@ -339,8 +347,8 @@ inline const Kind KIND[KINDS] = {
     { "videosynth", dials::videosynth::LIST, 12, 56.f, 34.f, 11.f, 7200.f, 0, 0,
       videosynth_parts, 1, nullptr, {}, {},
       videosynth_of, forms::videosynth::LIST, 2, false, false },
-    { "violin", dials::violin::LIST, 1, 67.f, 76.f, 15.f, 593.f, 0, 1,
-      violin_parts, 11, []() -> Thing* { return new Fitted<parts::ViolinParts>(); }, {}, {},
+    { "violin", dials::violin::LIST, 1, 60.f, 75.f, 12.f, 632.f, 0, 1,
+      violin_parts, 12, []() -> Thing* { return new Fitted<parts::ViolinParts>(); }, {}, {},
       violin_of, forms::violin::LIST, 1, false, true },
 };
 } // namespace tabletop

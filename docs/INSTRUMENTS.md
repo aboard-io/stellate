@@ -6,7 +6,7 @@ Paul, 28 December 2026: "We should have one simple pipeline for making an instru
 
 Start at the repository root in your own worktree. Use an unused lowercase
 hyphenated id. The steps below retrace the oboe build. To try the
-pipeline now with an existing fit, copy the whole instrument first.
+pipeline with an existing fit, copy the part list first.
 
     mkdir instruments/study-oboe
     cp instruments/oboe/oboe.spl instruments/study-oboe/study-oboe.spl
@@ -17,7 +17,10 @@ a part.
 
 1. Run `node tools/instrument.mjs`. It lists every `instruments/*/*.spl` by
    filename. Look up the source sound in `ui/presets/patches.json` and its
-   controls in `src/stellate88/Kinds.cpp`. `Oboe, model` has WIND wave 4.
+   controls in `src/stellate88/Kinds.cpp`. For a drum also check the
+   model kits in `ui/presets/kits.json`. Patches take priority, then the
+   first matching model pad in file order. Use `fit drum bongo` or
+   `fit drum timbales`. The operator type travels with its wave number. `Oboe, model` has WIND wave 4.
    The compiler reads that wave from the preset. Spaces in the preset name
    become hyphens. Hands have no track preset.
 2. Create `instruments/oboe/oboe.spl`. Start with the nearest family example.
@@ -25,10 +28,10 @@ a part.
    for a pick, melodic-tom for a skin, marimba for bars, celesta for keys
    or tapper for a hand. Start an oboe like this, then add the ports.
 
-       fit woodwind oboe length=0.62
+       fit woodwind oboe
        frame stand width=0.14 depth=0.14 height=0.02
-       tube bore after stand of=grenadilla length=0.62 bore=0.0042 outlet=0.016 wall=0.0055 rings=0.02,0.46,0.94
-       reed cane after bore blades=2 staple=0.025 length=0.047 width=0.007 wall=0.0015
+       tube bore after stand of=grenadilla length=.595 bore=.0042 outlet=.016 wall=.0055 flare=.037 bell=.095
+       reed cane after bore blades=2 staple=.047 seat=.027 length=.025 width=0.007 wall=0.0015
        hole l1 after bore at=0.205 diameter=0.0045
 
    The fit supplies fixed reference measures in metres. Edit the part to
@@ -38,13 +41,21 @@ a part.
    Connect parts with `after`, `feeds` or `from nut over bridge to tail`.
    Leave a mallet free. `bank bar notes after stand count=37 endLength=0.21`
    grades lengths. A bank `after notes` pairs by index from zero.
-3. For a new wind fit, run this once, before creating fit.json.
+3. For a new wind, drum, string, guitar, struck or keys fit, run this once
+   with the stock dimensions. A hand uses its parts directly. Brass keeps
+   its existing model references.
 
        mkdir -p build
        node tools/instrument.mjs --reference oboe > build/oboe-reference.json
        cp build/oboe-reference.json instruments/oboe/fit.json
 
-   Edit `low` to the lowest sounding MIDI key (58). Give `grips` one integer
+   The folder's `fit.json` takes precedence over the preset's folder.
+   A variation can omit it to inherit the preset's fit. Keep that file
+   fixed as you edit the parts. A new small drum gets unity at its own
+   radius. Halving the radius later raises it an octave. An in-memory
+   `parseParts` sketch with no file freezes its initial measures.
+
+   For winds, edit `low` to the lowest sounding MIDI key (58). Give `grips` one integer
    per chromatic note, at least twelve. Each is a bit mask of closed keys.
    `masks` gives the bits that operate each port, holes first then pads in
    joint order. Repeat bits for linked pads. For example 63 closes six
@@ -54,9 +65,15 @@ a part.
    finished SPL, keep `fit woodwind oboe` and reuse that file unchanged.
 4. Run `node tools/instrument.mjs oboe`. Check the weight. Then run
    `node tools/instrument.mjs --room oboe` once. It creates a new
-   `ui/table/things/oboe/` with the player, controls and page. Edit the
-   description there. For a new family add `tools/instruments/<family>.mjs`
-   exporting `compile(parts, fit, graph, shop)`. Return `fitted(...)` like
+   `instruments/oboe/room/` with the player, controls and page. Edit the
+   description there. The table generator publishes these files under
+   `ui/table/things/`. Existing Room folders keep working.
+
+   For custom construction put `compiler.mjs` beside the SPL. Its exports
+   take precedence for this folder only. See `instruments/open-piano/`
+   for a complete example. Use `fit <family> <preset>` and export
+   `compile(parts, fit, graph, shop)` and `reference(graph, parts, fit)`.
+   Import shared parts and helpers. Return `fitted(fit.type, fit.model, ...)` like
    the other compilers. Use x along, y up, z towards you. The shop converts
    metres to centimetres. A box or bounds closes preceding meshes into a
    solid. The first stays on the frame and up to 24 others break away.
@@ -73,6 +90,9 @@ a part.
        node tools/table-things.mjs --check oboe
        node tests/instruments.test.mjs oboe
 
+   Put measured sizes, estimates and links in the instrument’s `MEASUREMENTS.md`.
+   A deliberate variation can export `stock(parts)` from its local test
+   to restore the borrowed measurements for the clean comparison.
    The test renders both poses, checks the solids and compares the fitted
    patch to the original sample for sample at 17 and 128. It plays the
    Room version at different block sizes and checks the broken joint.
@@ -184,7 +204,7 @@ keyed by speaking part id. Brass has its own slots below.
 
 ### Drums and percussion
 
-| Part | PHYS |
+| Part | Preset operator |
 | --- | --- |
 | Skin | √(tension / (density × thickness)) / radius sets pitch |
 | Cymbal | Wave speed × thickness / radius² sets pitch |
@@ -239,12 +259,22 @@ instrument and on a piece that has broken away.
 
 Force one way, movement back, in the same sample. A joint makes no energy, whatever is joined to whatever. So anything may be joined to anything, and what comes out is what would. It may be a bad instrument. It will not explode.
 
-## Further work
+## Two variations
 
-A bagpipe trumpet now joins a bag, two drones and a brass player.
-A six-metre upright piano still needs a string and hammer action that
-can be built at that scale. At unchanged gauge and tension its strings
-would sound roughly a third as high as a two-metre grand's.
+`bagpipe-trumpet` feeds the original trumpet and two stopped pipes from
+one bag. The Room tests measure the pressure change and both drones.
+`open-piano` borrows Grand piano and uses 61 exposed steel strings.
+Each is 6.096 m long against a common 2 m reference. At fixed tension
+and gauge A4 moves from 440 to about 144 Hz. The test checks that
+frequency in both the track and Room samples.
+
+The track regression hashes in `tests/instruments/baseline.test.mjs`
+come from the engine before round four. To check what the Room passes
+to a non-bowed model with the native maths archive built, run
+
+    c++ -std=c++17 -Ithird_party/box3d/include tests/fitted-controls.cpp \
+      build/native/libs88_musl_math.a -o build/fitted-controls
+    build/fitted-controls
 
 ## Where a cello is now
 

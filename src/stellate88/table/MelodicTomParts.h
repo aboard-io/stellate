@@ -9,6 +9,6 @@ struct MelodicTomParts {
         { 0, 1, 72, 64, 0, 50, 0, 0, 0, 50 },
     };
     static constexpr double env[] = { 0, 6000, 0, 900 };
-    static constexpr double radius[] = { 0.15 };
+    static constexpr double radius[] = { 0.1524 };
 };
 }
