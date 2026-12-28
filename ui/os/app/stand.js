@@ -8,7 +8,7 @@ const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t, ID = 'stand', icon = 'fx:SPACE';
 
 /** what can be played by a track's notes, in the order it is offered */
-const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope'], SYNTH = 'synth';
+const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton'], SYNTH = 'synth';
 /** a track is put at the thing its name, its sound or its kit is most like */
 const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|TRUMP|HORN|TUBA|BRASS/, 'trombone'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);
@@ -174,7 +174,7 @@ C.defs('stand', [
   does('knob', { slot: 'int|str', key: 'str?' }, { needs: aSynth, gen: (/** @type {any} */ c) => { const x = read(c.s)?.things.find((/** @type {any} */ o) => o.kind === SYNTH && o.knob); return x ? { slot: x.slot } : null; } }),
 ]);
 
-const steps = (/** @type {any} */ p) => p.steps || 16 * (p.brings?.bars || 4), noted = (/** @type {any} */ q) => q.notes.map((/** @type {number[]} */ n) => M.note({ s: Math.floor(n[0]), o: Math.round((n[0] % 1) * 100), n: n[1], l: n[2], v: n[3] }));
+const steps = (/** @type {any} */ p) => p.steps || 16 * (p.brings?.bars || 4), noted = (/** @type {any} */ q) => q.notes.map((/** @type {number[]} */ n, /** @type {number} */ i) => M.note({ s: Math.floor(n[0]), o: Math.round((n[0] % 1) * 100), n: n[1], l: n[2], v: n[3], ...(q.words?.[i] ? { w: q.words[i] } : {}) }));
 /** the tracks that a start brought and nobody has written on since: they go with it when another is begun @param {any} s @returns {number[]} */
 const brought = s => s.tracks.map((/** @type {any} */ _, /** @type {number} */ k) => k).filter((/** @type {number} */ k) => {
   const h = s.tracks[k].host, p = h?.id === ID && h.state?.start && T.START.find((/** @type {any} */ x) => x.id === h.state.start), q = p && p.players?.find((/** @type {any} */ x) => x.slot === h.state.slot);

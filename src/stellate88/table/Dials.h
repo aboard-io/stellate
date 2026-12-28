@@ -37,6 +37,23 @@ struct anvil {
         { "WAITS", SWITCH, 0.f, 1.f, 0.f },
     };
 };
+struct automaton {
+    enum { VOWEL, JAW, BACK, TIP, LIPS, NOSE, SIZE, WEIGHT, CRANK, HEARS, LAMP, WEAR };
+    static constexpr Dial LIST[] = {
+        { "VOWEL", CHOICE, 0.f, 4.f, 0.f },
+        { "JAW", LINEAR, -1.f, 1.f, 50.f },
+        { "BACK", LINEAR, -1.f, 1.f, 50.f },
+        { "TIP", LINEAR, 0.f, 100.f, 0.f },
+        { "LIPS", LINEAR, 0.f, 100.f, 0.f },
+        { "NOSE", LINEAR, 0.f, 100.f, 0.f },
+        { "SIZE", LINEAR, 14.f, 19.f, 70.f },
+        { "WEIGHT", LINEAR, 0.f, 100.f, 54.f },
+        { "CRANK", LINEAR, 0.f, 5.f, 20.f },
+        { "HEARS", LINEAR, 0.f, 100.f, 60.f },
+        { "LAMP", SWITCH, 0.f, 1.f, 0.f },
+        { "WEAR", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct axe {
     enum { EVERY, AT, FORCE, STEP, REACH, LOOSE, NOISE, THREES, WAITS };
     static constexpr Dial LIST[] = {

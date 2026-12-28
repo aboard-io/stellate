@@ -4,10 +4,15 @@
 
 namespace s88 {
 struct StruckNotes;
+struct Pattern;
 namespace tabletop {
+
+// Borrowed only for the duration of the block.
+struct Lyrics { const Pattern* pattern = nullptr; double origin = 0, length = 0; };
 
 // one player: the track's notes, and where its near microphone's sound goes (added to it)
 struct Stand {
+    Lyrics lyrics;
     int slot = -1;
     const StruckNotes* notes = nullptr;
     float pedal = 0, soft = 0, bend = 0, breath = -1; // breath: -1, as the thing has it

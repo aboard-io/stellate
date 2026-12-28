@@ -2,6 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "Room.h"
 #include "Materials.h"
 #include "Solid.h"
 #include "../TapeWind.h"
@@ -187,6 +188,7 @@ constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
 class World {
 public:
+    Lyrics lyrics[MOST_THINGS];
     // ---- time
     double sr = 48000;
     float dt = float(STEP / 48000.);     // seconds a step takes

@@ -90,6 +90,7 @@ const hand = (name, args, says) => ({ id: 'room.' + name, args: { ...args, t: 'i
 /** the program's genres that have a drummer */
 const plays_ = (/** @type {any} */ t) => !!T.kind(t.kind).roll, rolled_ = (/** @type {any} */ t) => plays_(t) && !!t.roll;
 const players = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c, undefined, rolled_) ? ['room.use', { preset: 'ruin' }] : null) };
+const repairs = { needs: (/** @type {any} */ c) => !wornOut(c, {}) ? ['room.use', { preset: 'recital' }] : null };
 const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, (/** @type {any} */ x) => T.kind(x.kind).wears && (a.slot == null || x.slot === a.slot));
 /** a roll cut for a piano: of a track's notes, all through the song, or of notes as they are given ([at, note, long, how hard, ...] in
  *  sixteenths). { t, next } or { why } */
@@ -305,9 +306,9 @@ C.defs('tabletop', [
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
   act('unroll', { slot: 'int|str' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
   act('tear', { slot: 'int|str', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
-  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...players, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
-  act('mend', { slot: 'int|str?' }, c => { const slot = slotOf(c, plays_); return slot == null ? null : { slot }; }, players),
-  act('scars', { slot: 'int|str?', list: 'list?' }, () => null, { ...players, noGen: true,
+  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const t = wornOut(c, {}); return !t ? null : t.kind === 'automaton' ? { slot: t.slot, what: 'jaw', how: 1 } : { slot: t.slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...repairs, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('mend', { slot: 'int|str?' }, c => { const t = wornOut(c, {}); return t ? { slot: t.slot } : null; }, repairs),
+  act('scars', { slot: 'int|str?', list: 'list?' }, () => null, { ...repairs, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const song = M.song, t = trackOf(c.s, a.t), slot = wornOut(c, a).slot; if (a.list) return [O.set(['tracks', t, 'host', 'state'], T.acts.scars(read(c.s, t), { slot, list: a.list }))];
