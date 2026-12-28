@@ -1,3 +1,4 @@
+import { holders, prepare, mounted } from '../parts/holder/part.mjs';
 import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import library from '../ui/library.js';
@@ -75,6 +76,11 @@ export function parseParts(text, seen = new Set(), owner) {
       if (!Number.isInteger(model) || !Object.values(ref).every(v => Number.isFinite(v) && v > 0)) throw Error(line);
       const data = readFit(owner) ?? readFit(name);
       parts[fit] = { ...ref, model, type: op?.type, family, name, owner, data };
+      continue;
+    }
+    if (type === 'holder' && parts[fit]) {
+      if (!holders.includes(id) || set.length) throw Error(line);
+      parts[fit].holder = id;
       continue;
     }
     if (type === 'room' && !id && parts[fit]) continue;
@@ -183,12 +189,16 @@ export function reference(parts) {
   return make(graph(parts), parts, ref);
 }
 
-export function assemble(parts, ref = parts[fit]) {
+export const assembleRoom = parts => assemble(parts, parts[fit], true);
+
+export function assemble(parts, ref = parts[fit], room = false) {
   if (!ref) throw Error('Choose a fit');
   const shop = workshop();
   const rules = compiler(ref);
   if (rules.reference && !ref.data) throw Error('Run --reference for ' + ref.owner);
-  const result = rules.compile(parts, ref, graph(parts), shop);
+  const g = graph(parts);
+  const holder = room && prepare(ref, g, shop);
+  const result = rules.compile(parts, ref, g, shop);
   const { extent, grams, draw, solids } = shop;
   if (!solids.length || solids.length > 25 || draw.some(q => q.piece > solids.length - 2))
     throw Error('Check members and the 24 piece limit');
@@ -199,7 +209,8 @@ export function assemble(parts, ref = parts[fit]) {
   if (!Number.isFinite(grams) || !(grams > 0) || !extent.every(v => v > 0) ||
       result.voices?.some(v => !(v.ratio > 0 && Number.isFinite(v.ratio))))
     throw Error('Check the measures of ' + ref.name);
-  return { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
+  const spec = { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
+  return holder ? mounted(spec, shop.boxes, holder, g) : spec;
 }
 
 export function header(name, spec, thing) {
@@ -224,7 +235,7 @@ export function lookSource(id, spec) {
   const frames = spec.frame && Array.from({ length: 128 }, (_, n) =>
     spec.frame(n, 1).flatMap((v, i) => v ? [i, +v.toFixed(5)] : []));
   return read('parts/look.js').replace('INSTRUMENT', id)
-    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames }, null, 1)
+    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }
 

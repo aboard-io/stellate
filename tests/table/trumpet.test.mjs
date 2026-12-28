@@ -251,7 +251,9 @@ test('the opening rooms are within three decibels of trumpet', async () => {
 });
 
 test('the rotary arms pivot with the thumb and cornett covers stay on the wood', () => {
-  const up = drawn('horn'), down = drawn('horn', { told: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] });
+  // Compare the mechanism without the spring-steel stand.
+  const detached = form => form === 1;
+  const up = drawn('horn', { detached }), down = drawn('horn', { detached, told: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] });
   const top = q => Math.max(...q.points.map(p => p[1]));
   const arms = up.flatMap((q, i) => q.material === 'springSteel' ? [i] : []);
   assert.equal(arms.length, 4);

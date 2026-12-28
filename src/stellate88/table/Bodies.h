@@ -38,8 +38,10 @@ struct Bolt { Vec at; float force, moment; };                 // what a form han
 // solids: it is a piece of the thing itself, those of its solids, until it comes off. stands: and the thing stands on it
 struct Form { const char* name; const Part* part; int parts; int grain = -1; const Bolt* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false;
     bool members() const { return std::strncmp(name, "wreck", 5) == 0; }
-    bool bundled() const { return solids && !holds && !members() && parts > 1; }
+    bool holder() const { return !std::strcmp(name, "holder"); }
+    bool bundled() const { return solids && !holds && !members() && !holder() && parts > 1; }
 };
+inline bool hasHolder(const Kind& k) { return k.forms && k.form[k.forms - 1].holder(); }
 enum class Held : uint8_t { STILL, LED, FREE };                // it stays where it is put; it goes where it is led, whatever is in its way; it goes as it is pushed
 
 constexpr int MOST_BODIES = 128;    // on one table, over the solids of the things that stand there

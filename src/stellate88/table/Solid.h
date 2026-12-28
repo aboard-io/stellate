@@ -38,6 +38,11 @@ struct Solid {
         for (const auto& p : corner) { half.x = std::max(half.x, std::fabs(p[0])); half.z = std::max(half.z, std::fabs(p[1])); }
     }
 
+    // A hollow member has less stock than its collision envelope.
+    float grams = 0;
+    Solid weighed(float g) const { Solid s = *this; s.grams = g; return s; }
+    float mass(Of of) const { return grams > 0 ? grams : volume() * made(of).dense; }
+
     // cubic cm
     float volume() const {
         constexpr float pi = 3.14159265f;

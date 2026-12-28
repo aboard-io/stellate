@@ -111,6 +111,40 @@ const seats = s => {
   for (const [i, row] of [...rows.entries()].reverse()) {
     if (!row.length) continue; const wide = row.reduce((a, q) => a + q.w + GAP, -GAP), deep = Math.max(...row.map(q => q.d)), off = (many - 1 - i) % 2 ? (row[0].w + GAP) / 2 : 0; let x = off - wide / 2, back = 0;
     for (const q of row) { q.x = Math.round(x + q.w / 2); const bow = 70 * (1 - (2 * (q.x - off) / Math.max(wide, 400)) ** 2); back = Math.max(back, bow); q.y = Math.round(y - deep / 2 - bow); x += q.w + GAP; }
+    // The broad foot and the raised instrument occupy different parts of
+    // the view. Stagger the row where the instruments clear the one ahead.
+    const front = rows[i+1];
+    if (front?.length && [...row,...front].some(q => T.kind(q.kind).holder)) {
+      const profile = (/** @type {any} */ q) => {
+        const k = T.kind(q.kind), h = k.size[2];
+        const middle = k.holder ? k.near.at[1] : h/2;
+        // The same 23° view, 8.5 m back, as tools/holder-proof.mjs.
+        const scale = 850/(850-.92*(q.y+145)-.39*(middle-80));
+        return { x:q.x*scale, y:(middle-.42*(q.y+145)-80)*scale, scale,
+          w:(q.w+5)*scale, h:(k.holder ? k.near.high : h)*scale };
+      };
+      const ahead = front.map(profile), behind = row.map(profile);
+      const offset = (/** @type {number} */ j, dx=0, gap=0) => Math.round(dx+gap*(j-(row.length-1)/2));
+      const overlap = (dx=0, gap=0) => {
+        let area = 0;
+        for (const [j,b] of behind.entries()) {
+          const d = offset(j,dx,gap);
+          area += .04*d*d;
+          for (const a of ahead) {
+            const w = (a.w+b.w)/2-Math.abs(a.x-b.x-d*b.scale);
+            const h = (a.h+b.h)/2-Math.abs(a.y-b.y);
+            if (w>0 && h>0) area += Math.min(w,a.w,b.w)*Math.min(h,a.h,b.h);
+          }
+        }
+        return area;
+      };
+      let shift = 0, extra = 0, best = overlap();
+      for (let gap=0; gap<=40 && best>0; gap+=5) for (let dx=-80; dx<=80; dx+=5) {
+        const score = overlap(dx,gap);
+        if (score < best) { shift = dx; extra = gap; best = score; }
+      }
+      for (const [j,q] of row.entries()) q.x += offset(j,shift,extra);
+    }
     y -= deep + back + DEEPER + 62;
   }
   return rows.flat();

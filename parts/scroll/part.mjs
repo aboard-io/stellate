@@ -14,5 +14,6 @@ export function volute(shop, p, nut, dx) {
     shaft('ebony', [u,y,-.021], .003, .042, 'z');
     shaft('ebony', [u,y,side*.024-.004], .008, .008, 'z');
   }
-  bounds(p.of, [[end-r,y-r,-.028],[x,y+r,.028]], 0);
+  const depth = Math.max(.028,r+.009);
+  bounds(p.of, [[end-r,y-r,-depth],[x,y+r,depth]], 0);
 }

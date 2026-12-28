@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('cornett', (() => {
 'use strict';
-const { path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "path": [
   [-32,31,0,0],
   [-27.43058,30.99259,0,0.0787836],
@@ -44,80 +44,53 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
  ],
  "draw": [
   {
-   "of": "walnut",
-   "at": [-6,0.9,0],
-   "size": [64,1.8,22],
-   "piece": -1
-  },
-  {
-   "of": "iron",
-   "at": [-35.5,1.8,0],
-   "rod": [0.7,29.2],
-   "axis": "y",
-   "piece": 0
-  },
-  {
-   "of": "brass",
-   "at": [-35.5,1.8,0],
-   "rod": [1.7,1.8],
-   "axis": "y",
-   "piece": 0
-  },
-  {
-   "of": "brass",
-   "at": [-35.5,28.7,0],
-   "rod": [1,2.3],
-   "axis": "y",
-   "piece": 0
-  },
-  {
    "of": "rubber",
    "at": [-38.5,31,0],
    "rod": [2.1,5.5],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "copper",
    "at": [-38.5,31,0],
    "rod": [2.4,0.4],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "copper",
    "at": [-37.6,31,0],
    "rod": [2.4,0.4],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "copper",
    "at": [-36.7,31,0],
    "rod": [2.4,0.4],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "copper",
    "at": [-35.8,31,0],
    "rod": [2.4,0.4],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "copper",
    "at": [-34.9,31,0],
    "rod": [2.4,0.4],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "copper",
    "at": [-34,31,0],
    "rod": [2.4,0.4],
    "axis": "x",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "rubber",
@@ -126,7 +99,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "z",
    "motion": "lower",
    "colour": "blue",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "rubber",
@@ -135,7 +108,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "z",
    "motion": "upper",
    "colour": "blue",
-   "piece": 1
+   "piece": -1
   },
   {
    "of": "walnut",
@@ -156,14 +129,14 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     [0.6,0]
    ],
    "axis": "x",
-   "piece": 2
+   "piece": 0
   },
   {
    "of": "walnut",
    "at": [-28.7,31,0],
    "rod": [0.8,2.16],
    "axis": "x",
-   "piece": 2
+   "piece": 0
   },
   {
    "of": "walnut",
@@ -209,28 +182,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    ],
    "radius": 1.2,
    "inlet": 0.975,
-   "piece": 3
-  },
-  {
-   "of": "iron",
-   "at": [15.6674,1.8,0],
-   "rod": [0.7,19.74038],
-   "axis": "y",
-   "piece": 4
-  },
-  {
-   "of": "brass",
-   "at": [15.6674,1.8,0],
-   "rod": [1.7,1.8],
-   "axis": "y",
-   "piece": 4
-  },
-  {
-   "of": "brass",
-   "at": [15.6674,19.24038,0],
-   "rod": [1,2.3],
-   "axis": "y",
-   "piece": 4
+   "piece": 1
   },
   {
    "of": "walnut",
@@ -261,7 +213,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     [0.6,0]
    ],
    "axis": "x",
-   "piece": 5,
+   "piece": 2,
    "angle": -0.42013129102844643
   },
   {
@@ -269,7 +221,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,29.38839,0.8762],
    "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -10.0528
   },
@@ -284,7 +236,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,30.78839,1.2762],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -10.0528
   },
@@ -293,7 +245,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-0.5,30.78839,1.2762],
    "rod": [0.25,1],
    "axis": "x",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -10.0528
   },
@@ -307,7 +259,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,30.78839,1.2762],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -10.0528
   },
@@ -316,7 +268,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,30.78839,0.8762],
    "rod": [0.16,0.9],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -10.0528
   },
@@ -325,7 +277,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,28.7954,0.89085],
    "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -6.91856
   },
@@ -340,7 +292,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,30.1954,1.29085],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -6.91856
   },
@@ -349,7 +301,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-0.5,30.1954,1.29085],
    "rod": [0.25,1],
    "axis": "x",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -6.91856
   },
@@ -363,7 +315,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,30.1954,1.29085],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -6.91856
   },
@@ -372,7 +324,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,30.1954,0.89085],
    "rod": [0.16,0.9],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -6.91856
   },
@@ -381,7 +333,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,28.11112,0.9055],
    "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -3.80297
   },
@@ -396,7 +348,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,29.51112,1.3055],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -3.80297
   },
@@ -405,7 +357,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-0.5,29.51112,1.3055],
    "rod": [0.25,1],
    "axis": "x",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -3.80297
   },
@@ -419,7 +371,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,29.51112,1.3055],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -3.80297
   },
@@ -428,7 +380,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,29.51112,0.9055],
    "rod": [0.16,0.9],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": -3.80297
   },
@@ -437,7 +389,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,26.30228,0.93746],
    "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 2.91655
   },
@@ -452,7 +404,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,27.70228,1.33746],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 2.91655
   },
@@ -461,7 +413,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-0.5,27.70228,1.33746],
    "rod": [0.25,1],
    "axis": "x",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 2.91655
   },
@@ -475,7 +427,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,27.70228,1.33746],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 2.91655
   },
@@ -484,7 +436,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,27.70228,0.93746],
    "rod": [0.16,0.9],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 2.91655
   },
@@ -493,7 +445,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,25.33065,0.95211],
    "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 5.95482
   },
@@ -508,7 +460,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,26.73065,1.35211],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 5.95482
   },
@@ -517,7 +469,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-0.5,26.73065,1.35211],
    "rod": [0.25,1],
    "axis": "x",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 5.95482
   },
@@ -531,7 +483,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,26.73065,1.35211],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 5.95482
   },
@@ -540,7 +492,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,26.73065,0.95211],
    "rod": [0.16,0.9],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 5.95482
   },
@@ -549,7 +501,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,24.26989,0.96676],
    "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 8.96312
   },
@@ -564,7 +516,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,25.66989,1.36676],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 8.96312
   },
@@ -573,7 +525,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-0.5,25.66989,1.36676],
    "rod": [0.25,1],
    "axis": "x",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 8.96312
   },
@@ -587,7 +539,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,25.66989,1.36676],
     "roll": 0.39
    },
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 8.96312
   },
@@ -596,9 +548,79 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,25.66989,0.96676],
    "rod": [0.16,0.9],
    "axis": "z",
-   "piece": 3,
+   "piece": 1,
    "turn": 0,
    "offset": 8.96312
+  },
+  {
+   "of": "springSteel",
+   "at": [3.60151,0,0],
+   "rings": [
+    [0.01,0],
+    [16.98579323681673,0],
+    [16.98579323681673,0.6],
+    [16.28579323681673,0.9],
+    [3,1.45],
+    [1.55,2.4],
+    [0.01,2.4]
+   ],
+   "axis": "y",
+   "holder": true,
+   "piece": 0
+  },
+  {
+   "of": "springSteel",
+   "at": [3.60151,0,0],
+   "rod": [1,67.1858208],
+   "axis": "y",
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "springSteel",
+   "at": [3.60151,67.18582,0],
+   "rod": [0.8,72.7846392],
+   "axis": "y",
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "rubber",
+   "at": [3.60151,66.18582,0],
+   "rod": [1.24,2],
+   "axis": "y",
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "springSteel",
+   "at": [3.60151,140.45046,0],
+   "size": [2.6,0.96,4.3],
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "rubber",
+   "at": [3.60151,141.43046,0],
+   "size": [2.6,1,3.1],
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "rubber",
+   "at": [3.60151,141.93046,-1.55],
+   "rod": [0.61,2.4],
+   "axis": "y",
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "rubber",
+   "at": [3.60151,141.93046,1.55],
+   "rod": [0.61,2.4],
+   "axis": "y",
+   "holder": true,
+   "piece": 2
   }
  ],
  "motions": {
@@ -652,8 +674,20 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [23.88471,17.86946,0]
- ]
+  [31.02723,132.86946,0]
+ ],
+ "stand": {
+  "type": "brass",
+  "pose": {
+   "x": 7.1425225,
+   "y": 115,
+   "z": 0,
+   "tip": 0,
+   "roll": 0
+  },
+  "centre": [0,140.04125,0],
+  "span": [63.11496,16.71749,4.8]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -743,6 +777,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     }
     return mesh;
   }
+  if (q.holder && q.size && !fine) return K.box(...q.size);
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
     const points = fine ? q.line : q.line.filter((_, i) =>
@@ -782,7 +817,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
       if (n < 20) return !tiny || i % 3 === 2;
       return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
     });
-    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : 12);
+    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
   }
   const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
   if (!fine) {
@@ -794,7 +829,19 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
 }
 
-function render(P, t, bits) {
+// The same outer transform carries the action and each detached member.
+// The holder has its own bit mask in form 1.
+function render(P, t, bits, holder = false) {
+  if (stand && bits == null) {
+    pieces(P, t, undefined, true);
+    P.in(stand.pose, () => pieces(P, t, t.detached?.(0) ? 0 : undefined, false));
+    return;
+  }
+  if (stand && !holder) P.in(stand.pose, () => pieces(P, t, bits, false));
+  else pieces(P, t, bits, holder);
+}
+function pieces(P, t, bits, holder) {
+  if (holder && bits == null && t.detached?.(1)) return;
   if (frames && t.told.length) {
     const row = frames[t.told[0]] || [], channels = [];
     for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
@@ -803,9 +850,11 @@ function render(P, t, bits) {
   const fine = t.px > 7, tiny = t.px < 2.5;
   const damage = dents(t);
   draw.forEach((q, i) => {
+    if (!!q.holder !== holder) return;
     // Below 150 pixels, omit the narrow collars, stops and washers.
-    if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
-    if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
+    if (holder && !fine && q.rod?.[1] === 2) return;
+    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
     const m = motion(q.motion);
     const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
@@ -818,7 +867,7 @@ function render(P, t, bits) {
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
-    if (damage.length && (q.line || q.rings) && !m?.scale) {
+    if (!holder && damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
@@ -835,7 +884,7 @@ function render(P, t, bits) {
     if (q.mount) P.in(q.mount, place);
     else place();
   });
-  if (bits == null) {
+  if (!holder && bits == null) {
     for (const h of handles) if (h.shape) {
       const [x, y, z] = pose(t, h.at, motion(h.motion));
       P.part(h.shape, 'rubber', 'blue', { x, y, z });
@@ -880,17 +929,23 @@ return {
     return mesh;
   },
   draw: (P, t) => render(P, t),
-  piece: (P, b, t) => render(P, t, b.parts),
+  piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),
   grips(t) {
+    const world = ([x,y,z]) => {
+      if (!stand) return [x,y,z];
+      const p = stand.pose, h = y*Math.cos(p.roll)-z*Math.sin(p.roll);
+      return [p.x+x*Math.cos(p.tip)-h*Math.sin(p.tip), p.y+x*Math.sin(p.tip)+h*Math.cos(p.tip),
+        p.z+y*Math.sin(p.roll)+z*Math.cos(p.roll)];
+    };
     const grips = handles.map(h => ({
-      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
+      dial: h.dial, by: h.by, at: world(pose(t, h.at, motion(h.motion)))
     }));
     if (!path) return grips;
     t.lies.forEach((q, i) => grips.push({
-      lies: i, at: along(q[2] / 100), way: v => along(v / 100)
+      lies: i, at: world(along(q[2] / 100)), way: v => world(along(v / 100))
     }));
     for (const at of [.1, .31, .5, .87, .99])
-      grips.push({ part: 0, along: at, at: along(at), r: 26 });
+      grips.push({ part: 0, along: at, at: world(along(at)), r: 26 });
     return grips;
   }
 };

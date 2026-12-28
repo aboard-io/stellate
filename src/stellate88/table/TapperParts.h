@@ -3,7 +3,7 @@
 #include "Thing.h"
 namespace s88::parts {
 struct TapperParts {
-    static constexpr double x = 30.98387, y = 0, z = 25.3;
+    static constexpr double x = 30.98387, y = 0, z = 70;
     static constexpr double grams = 29.866442773664986, speed = 240;
     static constexpr int with = tabletop::WOOD;
 };
