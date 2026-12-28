@@ -56,6 +56,7 @@ typecheck() { # TypeScript's checker over the JS that tsconfig.json lists (npm i
   [ ${pipestatus[1]} = 0 ] || fail "types (tsc -p tsconfig.worklet.json: the AudioWorklet's scope)"
   node tools/cache_tags.mjs || fail "a file loaded as name.js?N changed and its tag did not (tools/cache_tags.mjs)"
   node tools/tsc_ui.mjs || fail "a new type error in the Studio (tsconfig.ui.json, tools/tsc-ui-baseline.txt)"
+  node tools/names.mjs || fail "a name that nothing defines (node tools/names.mjs)"
   node tools/make_icon_svgs.mjs --check || fail "ui/kit/iconsvg.js is not what tools/icons/svg makes"
 }
 core_test() { # the core alone: no DOM (tests/core.test.mjs, spec 48)
