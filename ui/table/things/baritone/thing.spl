@@ -1,0 +1,35 @@
+# @title Him
+# @about A walnut wardrobe. The lower he sings, the wider the doors.
+thing baritone v1
+  native baritone
+  faces 90
+  stands 42 58 80
+  weighs 12500
+  solid box 0 0 0 28 48 13
+  solid box 1.8 0 12.5 37.6 56 47
+  solid box 20 0 32 3.2 10 8
+  solid cylinder 0 0 59 14 20
+  solid box 13 0 59 9 21 15
+  price 0.5
+  wears
+  knob LEVEL = 50
+  knob CHEST = 50
+  knob WEAR = 50
+  control LEVEL "Voice" linear 0 100 "%" "Fifty matches the track."
+  control CHEST "Chest" linear 0 100 "%" "How much the body rings with the voice."
+  control WEAR "Wear" linear 0 100 "%" "How easily a blow does harm. Zero never breaks."
+  main LEVEL
+  handle LEVEL up
+  handle CHEST across
+  group "Voice" LEVEL CHEST WEAR
+  out "Mouth"
+  preset "Whole" LEVEL 50 CHEST 50 WEAR 50
+  preset "Resonant" LEVEL 50 CHEST 100 WEAR 50
+  preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
+  preset "Song" LEVEL 50 CHEST 50 WEAR 50
+  preset "Folk" LEVEL 50 CHEST 50 WEAR 50
+  when knocked "The chest rings. A blow takes the breath away."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The voice goes down the string."
+  when alone "It waits for its track."

@@ -1547,6 +1547,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (S.tracks[size_t(t)].stands < 0 || t == room) continue;
         tabletop::Stand& q = stands[standing++];
         q.lyrics = lyrics(t);
+        q.cues = singerCues(t, n);
         q.slot = S.tracks[size_t(t)].stands; q.notes = &rt.struck; q.mute = handMuted(t);
         q.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); q.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); q.sostenuto = rt.sostenuto;
         q.bend = newestNote(t).bend; q.breath = rt.lane[LD_BREATH] >= 0 ? rt.lane[LD_BREATH] / 127.f : -1.f;

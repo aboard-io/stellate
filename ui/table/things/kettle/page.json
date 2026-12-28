@@ -1,0 +1,31 @@
+{
+  "id": "table/kettle",
+  "shelf": "singers",
+  "plain": true,
+  "sentence": "A little enamel kettle on wheels. It sings through its spout.",
+  "near": {
+    "at": [
+      18,
+      23,
+      0
+    ],
+    "wide": 34,
+    "high": 40,
+    "from": 90,
+    "down": 8
+  },
+  "sounds": {
+    "at": [
+      18,
+      23,
+      0
+    ],
+    "way": [
+      1,
+      0,
+      0
+    ],
+    "r": 3,
+    "wide": 58
+  }
+}

@@ -1,6 +1,7 @@
 // The room about the Table (docs/ROOM.md): who plays in it, and what it is like. Band.h makes the sound of it.
 #pragma once
 #include <algorithm>
+#include <cstdint>
 
 namespace s88 {
 struct StruckNotes;
@@ -10,9 +11,23 @@ namespace tabletop {
 // Borrowed only for the duration of the block.
 struct Lyrics { const Pattern* pattern = nullptr; double origin = 0, length = 0; };
 
+// A phone sounding during the current block, with block-relative times in seconds.
+struct PhoneSpan {
+    uint8_t sound = 0;    // singer::SoundName (0 = PAU, 1..39 ARPAbet)
+    uint8_t flags = 0;    // bit 0: breath intake, bit 1: stressed, bit 2: voiced
+    float t0 = 0, t1 = 0; // seconds from block start
+};
+struct VoiceCues {
+    static constexpr int MOST = 8;
+    PhoneSpan span[MOST] = {};
+    int n = 0;
+    bool active = false;
+};
+
 // one player: the track's notes, and where its near microphone's sound goes (added to it)
 struct Stand {
     Lyrics lyrics;
+    VoiceCues cues;
     int slot = -1;
     const StruckNotes* notes = nullptr;
     float pedal = 0, soft = 0, bend = 0, breath = -1; // breath: -1, as the thing has it

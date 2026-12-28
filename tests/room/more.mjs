@@ -3,7 +3,7 @@
 //   cases()        [{ what, run(m) }]    run gives { steps, wrong } as an edge does
 // What waits for its parts: a jump in the middle of feedback, and what stands before a mirror (the camera), ten minutes on a phone (a phone).
 import { holds, stands } from './holds.mjs';
-import { KINDS } from './map.mjs';
+import { KINDS, breaks } from './map.mjs';
 import { readFileSync } from 'node:fs';
 import { playing, db } from './sound.mjs';
 
@@ -44,7 +44,7 @@ const ring = (l, dress = []) => ({ what: `ring: ${l.join(', ')}`, async run(m) {
 // ---------------------------------------------------------------- a slot used again: nothing of the last one is left in it
 const again = (one, two) => ({ what: `again: ${two} where ${one} was`, async run(m) {
   m.fresh(); const s = at(m); await s.go(T_('add'), { kind: 'gong', x: -260, y: 0 }); await s.go(T_('add'), { kind: one, x: 0, y: 0 }); const slot = m.table().things.at(-1).slot, k = KINDS.find(q => q.id === one), gong = m.table().things.find(t => t.kind === 'gong').slot;
-  if (k.outs.length) await s.go(T_('tie'), { from: slot, to: 'Way out' }, false); if (k.lays?.length) await s.go(T_('lay'), { slot, what: k.lays[0], key: 60, along: 40 }, false); if (k.wears) await s.go(T_('wear'), { slot, what: one === 'automaton' ? 'jaw' : 'string', which: 60, how: 1 }, false);
+  if (k.outs.length) await s.go(T_('tie'), { from: slot, to: 'Way out' }, false); if (k.lays?.length) await s.go(T_('lay'), { slot, what: k.lays[0], key: 60, along: 40 }, false); if (k.wears) await s.go(T_('wear'), { slot, what: breaks(one), which: 60, how: 1 }, false);
   if (k.made?.length) await s.go(T_('make'), { slot, part: k.made[0].part, of: k.made[0].of[1] }, false); if (k.dials[0]) await s.go(T_('set'), { slot, key: k.dials[0].id, value: 3 }); await s.go('stand.by', { slot, fresh: true }, false);
   const e = await playing(m); e.render(0.5); await s.go(T_('take'), { slot }); await s.go(T_('add'), { kind: two, x: 0, y: 0 }); const t = m.table().things.at(-1); if (t.slot !== slot) return s;
   const table = m.table(), left = [t.lies?.length && 'what was laid', t.worn?.length && 'its wear', Object.keys(t.made || {}).length && 'its material', table.strings.some(q => q[0] === slot && q[2] !== gong) && m.T.at(table, slot).kind !== two && 'its strings', m.A.standBy(slot).length && 'its player'].filter(Boolean);

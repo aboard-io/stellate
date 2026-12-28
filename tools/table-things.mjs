@@ -18,7 +18,7 @@ export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', '
 /** the most pegs one wheel holds (World.h's MOST_PINS) */
 export const MOST_PINS = 48;
 /** the kinds a thing can stand with on the shelf one adds from (page.json: shelf) */
-export const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+export const KINDS = ['instruments', 'singers', 'synths', 'machines', 'tape', 'film', 'rooms'];
 /** the folders of the library that a whole room to begin with can stand in (start.json: folder. ui/kit/shelf.js has their names) */
 export const FOLDERS = ['first', 'bands', 'clockwork', 'tape', 'film', 'synths', 'quiet', 'disasters', 'how'];
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
@@ -183,7 +183,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|Keybed\.h|Fingering\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|Keybed\.h|Fingering\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|SingingBody\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -198,7 +198,7 @@ function wordsForTable(things, starts, way) {
   const word = (id, text) => {
     if (!text) return '';
     const key = 'tablething-' + id;
-    if (key.endsWith('-hint')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
+    if (key.endsWith('-hint') || key.includes('-when-')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
     lines.push(key + ' = ' + text);
     return '@' + key;
   };

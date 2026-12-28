@@ -158,6 +158,46 @@ int Line::singsWith() const {
     for (int i = 0; i < nNotes; ++i) if (kept[size_t(i)].note.kind != BREATH && !mute(kept[size_t(i)])) return kept[size_t(i)].note.s.note;
     return with;
 }
+int Line::cues(uint64_t fromSample, int n, const Card* c, Cue* out, int most) const {
+    if (!awake || score.plan.empty() || most <= 0 || rate <= 0) return 0;
+    const double blockT0 = (double(fromSample) - origin) / rate;
+    const double blockT1 = blockT0 + double(n) / rate;
+    const int first = score.plan.first(), count = score.plan.size();
+    if (first >= count) return 0;
+    const int idx = score.plan.placeOf(blockT0, first);
+    int k = 0;
+    for (int i = idx; i < count && k < most; ++i) {
+        const Phone& p = score.plan.phone(i);
+        if (p.t0 > blockT1) break;
+        if (p.t1 <= blockT0 && i + 1 < count) continue;
+        const double s0 = p.t0, s1 = p.t1 >= NEVER ? blockT1 + 1.0 : p.t1;
+        const uint8_t flags = uint8_t((p.stress > 0 ? 2 : 0) | (isVowel(p.sound) || isNasal(p.sound) || isNear(p.sound) ? 4 : 0));
+        if (p.sound == PAU) {
+            double b0 = -1, b1 = -1;
+            if (const Planner::Intake* in = score.plan.intakeAt(std::max(blockT0, s0) + 0.001)) {
+                b0 = in->start; b1 = in->end;
+            } else if (const Planner::Intake* in2 = score.plan.intakeAt(std::min(blockT1, s1) - 0.0005)) {
+                b0 = in2->start; b1 = in2->end;
+            } else if (c != nullptr && rested && p.t1 < NEVER && p.t1 - p.t0 >= double(c->life.rest)) {
+                const double lasts = std::min(p.t1 - p.t0 - 0.02, double(c->life.inhale));
+                if (lasts > 0.01) { b0 = p.t1 - lasts; b1 = p.t1; }
+            }
+            if (b0 >= 0 && b1 > b0 && b1 > blockT0 && b0 < blockT1) {
+                if (b0 > blockT0 && b0 > s0 && k < most)
+                    out[k++] = { PAU, 0, float(s0 - blockT0), float(b0 - blockT0) };
+                if (k < most)
+                    out[k++] = { PAU, 1, float(b0 - blockT0), float(b1 - blockT0) };
+                if (b1 < blockT1 && b1 < s1 && k < most)
+                    out[k++] = { PAU, 0, float(b1 - blockT0), float(s1 - blockT0) };
+                continue;
+            }
+        }
+        out[k++] = { p.sound, flags, float(s0 - blockT0), float(s1 - blockT0) };
+        if (s1 >= blockT1) break;
+    }
+    return k;
+}
+
 void Line::hush() {
     nKeys = nDone = nGiven = 0;
     down.reset();
