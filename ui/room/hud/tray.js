@@ -146,8 +146,8 @@ function bestTurn(kindDef) {
 /**
  * Fit a 3D miniature's exact perspective-projected bounding box after `bestTurn(k)`
  * and `tilt` strictly inside its Sample drawer recess with >= 6% margin on all 4 sides,
- * feet strictly ABOVE the engraved ivory nameplate, and front depth strictly BEHIND
- * the `faceTex` quad (`z = 0.46`) so nothing ever pokes over tabs or nameplates.
+ * feet strictly ABOVE the engraved ivory nameplate. The box is the thing's true hull,
+ * open lid and all, so nothing reaches over tabs or nameplates.
  */
 function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const sx = Math.max(4, kindDef?.size?.[0] || 24);
@@ -157,7 +157,6 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const yaw = bestTurn(kindDef);
   const tilt = 0.24;
   const mz = -1.45;
-  const maxFrontZ = 0.28; // Strictly behind faceTex at z = 0.46 (tabs + ivory nameplates)
 
   let minX = -sx * 0.5, maxX = sx * 0.5;
   let minY = 0, maxY = sz;
@@ -217,15 +216,13 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
       }
     }
   }
-  let minX2 = Infinity, maxX2 = -Infinity, minY2 = Infinity, maxY2 = -Infinity, maxZ2 = -Infinity;
-  for (const [x2, y2, z2] of corners) {
+  let minX2 = Infinity, maxX2 = -Infinity, minY2 = Infinity, maxY2 = -Infinity;
+  for (const [x2, y2] of corners) {
     if (x2 < minX2) minX2 = x2;
     if (x2 > maxX2) maxX2 = x2;
     if (y2 < minY2) minY2 = y2;
     if (y2 > maxY2) maxY2 = y2;
-    if (z2 > maxZ2) maxZ2 = z2;
   }
-  const maxScZ = maxZ2 > 1e-3 ? (maxFrontZ - mz) / maxZ2 : Infinity;
 
   const projectBounds = (mx, my, sc) => {
     let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
@@ -244,7 +241,7 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
     return { minU, maxU, minV, maxV };
   };
 
-  let sc = Math.min(maxScZ, (targetW * scale) / Math.max(1, maxX2 - minX2), (targetH * scale) / Math.max(1, maxY2 - minY2)) * 0.90;
+  let sc = Math.min((targetW * scale) / Math.max(1, maxX2 - minX2), (targetH * scale) / Math.max(1, maxY2 - minY2)) * 0.90;
   let mx = ((safeX0 + safeX1) * 0.5 - lay.w * 0.5) * scale;
   let my = (lay.h * 0.5 - safeY1) * scale - minY2 * sc;
 
@@ -253,7 +250,7 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
     const curW = Math.max(1e-3, b.maxU - b.minU);
     const curH = Math.max(1e-3, b.maxV - b.minV);
     const k = Math.min(targetW / curW, targetH / curH);
-    sc = Math.min(maxScZ, sc * k);
+    sc *= k;
     const b2 = projectBounds(mx, my, sc);
     const errU = ((safeX0 + safeX1) * 0.5) - ((b2.minU + b2.maxU) * 0.5);
     const errV = safeY1 - b2.maxV;
@@ -264,7 +261,6 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
   const projected = projectBounds(mx, my, sc);
   return {
     mx, my, mz, sc, yaw, tilt,
-    maxFrontZ: mz + maxZ2 * sc,
     projected,
     recess: { rx0, rx1, ry0, ry1, rw, rh },
     nameplateTop,
@@ -651,7 +647,8 @@ function layout(state, viewport, T, C, starts, extras = {}) {
   const finish = (kind, h, data) => {
     const clampedH = Math.min(maxH, Math.max(headH + pad * 2 + MIN_TARGET, h));
     const x0 = Math.round((vw - w) * 0.5);
-    const y0 = Math.round(Math.max(54, (vh - clampedH) * 0.52));
+    // The top holds still whatever is in the drawer: tabs never move from under a finger.
+    const y0 = Math.round(Math.max(54, (vh - (isObject ? maxH : clampedH)) * 0.52));
     return {
       kind, phone, x: x0, y: y0, w, h: clampedH, headH, backBtn, closeBtn,
       tabs: [], cells: [], controls: [], strips: [], actions: [], cameras: [], parts: [],

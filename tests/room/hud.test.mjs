@@ -308,7 +308,8 @@ for (const k of T.THINGS) {
           assert(fit.projected.minV > tabBottom, `${c.id} @ ${vp.name}: sticks over index tabs (${fit.projected.minV.toFixed(1)} <= ${tabBottom})`);
           assert(fit.projected.maxV <= fit.recess.ry1 - mY, `${c.id} @ ${vp.name}: overhangs bottom margin (${fit.projected.maxV.toFixed(1)} > ${(fit.recess.ry1 - mY).toFixed(1)})`);
           assert(fit.projected.maxV < fit.nameplateTop, `${c.id} @ ${vp.name}: feet cover nameplate (${fit.projected.maxV.toFixed(1)} >= ${fit.nameplateTop})`);
-          assert(fit.maxFrontZ <= 0.30, `${c.id} @ ${vp.name}: pokes in front of faceTex quad (z=${fit.maxFrontZ.toFixed(2)} > 0.30)`);
+          const fill = Math.max((fit.projected.maxU - fit.projected.minU) / fit.recess.rw, (fit.projected.maxV - fit.projected.minV) / fit.recess.rh);
+          assert(fill > 0.75, `${c.id} @ ${vp.name}: too small in its drawer (${fill.toFixed(2)})`);
           fittedCount++;
         }
       }
@@ -321,6 +322,12 @@ for (const k of T.THINGS) {
   // Piano must be posed from the keys' side in 3/4 view (never end-on!)
   const pYaw = Tray.bestTurn(T.kind('piano'));
   assert(-Math.sin(pYaw) > 0.5 && -Math.cos(pYaw) < -0.5, `piano bestTurn (${pYaw}) must face keys front-left toward viewer`);
+}
+
+// The tabs hold still from one drawer to the next
+for (const vp of [{ name: 'phone', w: 390, h: 844, fov: 0.9 }, { name: 'desk', w: 1440, h: 900, fov: 0.9 }]) for (const [section, key, ids] of [['add', 'shelf', Tray.addShelves(T, C).map(s => s.id)]]) {
+  const ys = new Set(ids.map(id => Tray.layout({ section, [key]: id, page: 0 }, vp, T, C).y));
+  assert.equal(ys.size, 1, `${section} @ ${vp.name}: the drawer moves between tabs (${[...ys]})`);
 }
 
 // Round 6: Phone tab grid equal width & vertical alignment (drawer & proof book), Singers tab next to Robots
