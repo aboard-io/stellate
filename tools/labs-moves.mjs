@@ -13,7 +13,7 @@ const fuzz={
   'CAB SIM':'Three guitars','DIRT BOX':'Soft edge','DIODE WDF':'Reactive pair'
 };
 const filter={
-  FILTER:'Sweep in time',WAH:'Pedal down',FORMANT:'Vowel centre',LOWPASS:'Single filter',
+  FILTER:'Sweep in time',WAH:'Pedal down',FORMANT:'Vowel center',LOWPASS:'Single filter',
   'OTA FILTER':'Ducking chords','ZDF FILTER':'Single filter','ZDF LADDER':'Four poles',
   'AUTO-WAH':'Pedal down',RESONATOR:'Ringing teeth'
 };

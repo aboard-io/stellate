@@ -9,7 +9,7 @@ const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI
 const S = () => M.song, busy = x => !!x && x.type !== 'OFF';
 const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 /** what of a sound is somewhere else here: its channel, its menu, and what moves it */
-const ELSEWHERE = /^(level|whole|lfos|routes)/;
+const ELSEWHERE = /^(level|whole|lfos|routes|padfx)/;
 
 W.S88DawDevices = g => {
 const { U, nice, color, act, paint, TR, K, Z } = g, R = W.S88DawMixing(g); let RK = null; // (it waits for the first card)
@@ -113,7 +113,7 @@ function cards(tab) {
     const t = U.t, tr = s.tracks[t];
     if (tab === 'mods' && moves(t)) return mover(t);
     if (tab !== 'effects') return instrument(t);
-    return [labs({ t }), ...tr.mode === 3 ? g.padEffects(t, U.pad) : [], ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t))];
+    return [labs({ t }), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
   if (id === 'master') {
     const { more, sections, ...card } = g.mixCards().find(q => q.id === 'song');
@@ -161,7 +161,7 @@ function drag(box, at) {
 
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
-  if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box); } finally { U.bus = was; } }
+  if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
   const of = shownOf(tab), chosen = U.t;
   if (of.t == null) return lay(box, of.list, null, tab);
   // (everything here is made for the chosen track: that is the other one while it is made)

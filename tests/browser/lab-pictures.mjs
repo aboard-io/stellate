@@ -101,7 +101,7 @@ async function exercise(p,type,width) {
     await set(loaded[type]);await choose(i);
     const failures=await lab.evaluate(async (root,{first,type,t})=>{
       const plot=()=>Array.from(root.querySelectorAll('.ff-pic svg path:not(.lab-live),.ff-pic svg text'),
-        e=>[e.getAttribute('d'),e.getAttribute('opacity'),e.getAttribute('transform'),e.getAttribute('stroke-width'),e.textContent].join()).join('|');
+        e=>[(e.getAttribute('class')?.match(/fs-\w+/g)||[]).join(' '),e.getAttribute('d'),e.getAttribute('opacity'),e.getAttribute('transform'),e.getAttribute('stroke-width'),e.textContent].join()).join('|');
       const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve()));
       const query=k=>root.querySelector('.lab-flow [data-lab-setting="'+k+'"]');
       const keys=Array.from(root.querySelectorAll('.lab-flow [data-lab-setting]'),e=>e.dataset.labSetting);

@@ -110,6 +110,8 @@ function address(id) {
     case 'c': return { tab: 'notes', t, clip: n };
     case 'pad': return { tab: 'sound', t, pad: n };
     case 'fx': case 'add': return { tab: 'effects', t };
+    case 'lfos': case 'routes': return { tab: 'mods', t, card: m[2] + t };
+    case 'eq': case 'channel': return { tab: 'effects', t, card: m[2] + (m[2] === 'eq' ? '' : 't') + t };
     case 'tone': return { tab: 'effects', t, card: 'eq' + t };
     case 'strip': return { tab: 'mix', t, card: 't' + t, place: `t${t}.strip` };
     case 'move': return { tab: 'lines', t };

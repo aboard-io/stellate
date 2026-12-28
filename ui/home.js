@@ -27,7 +27,7 @@ function question(q, yes, line) {
 }
 let frame = 0;
 /** where each place a command can name (ui/os/app/pages.js) is on this page: a tab of the editor @type {Record<string, string>} */
-const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'mods', mix: 'effects', fx: 'mix', vid: 'video', video: 'video' };
+const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'mods', mix: 'mix', fx: 'effects', vid: 'video', video: 'video' };
 // (what the commands ask of the page showing them: ui/os/host/host.js)
 window.S88Host.use({
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),

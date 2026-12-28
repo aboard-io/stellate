@@ -75,7 +75,7 @@ function draw(el) {
   let movers = el.querySelector('.mvbar');
   if (!movers) el.append(movers = g.movers.bar());
   // (a bus and the master have none)
-  movers.hidden = !!U.bus && tab === 'fx';
+  movers.hidden = !!U.bus;
   for (const e of [...el.children]) if (e !== movers) e.remove();
   const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', device], ['mods', msg('dock-mods')], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
   const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {

@@ -716,7 +716,7 @@ function make(canvas) {
     return bestHit.box;
   };
   const glide = dt => {
-    if (S.follow && !S.held) { const key = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h, front = guests().some(g => g.front), turned = front !== !!S.front; /* (its picture, which says that it has one, comes a moment after it) */ if (key !== S.fitted || turned) { S.fitted = key; S.front = front; const g = turned && front || performance.now() < S.straight ? best() : allOf(); S.most = Math.max(400, g.d * 2.5); if (!S.shown) { S.view = best(); S.goal = null; S.shown = true; } else S.goal = g; } }
+    if (S.follow && !S.held) { const key = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h, front = guests().some(g => g.front), turned = front !== !!S.front; /* (its picture, which says that it has one, comes a moment after it) */ if (key !== S.fitted || turned) { S.fitted = key; S.front = front; const g = uncut(turned && front || performance.now() < S.straight ? best() : allOf()); S.most = Math.max(400, g.d * 2.5); if (!S.shown) { S.view = uncut(best()); S.goal = null; S.shown = true; } else S.goal = g; } }
     else if (S.table && S.sized !== S.tapeKey) { S.sized = S.tapeKey; S.most = Math.max(400, allOf().d * 2.5); S.fitted = ''; }
     const v = S.view, rawG = S.goal; if (!rawG) return;
     const g = S.guests ? insideRoom(rawG) : rawG;
@@ -950,10 +950,10 @@ function make(canvas) {
   };
   // An overview aims at the instrument bodies instead of the floor under
   // them. Solve for the lens using the actual constrained eye position.
-  const overview = () => {
+  const overviewOf = () => {
     syncBounds();
     const pts = everything();
-    if (!pts.length) return;
+    if (!pts.length) return null;
     const mid = i => (Math.min(...pts.map(p => p[i])) + Math.max(...pts.map(p => p[i]))) / 2;
     const v = best();
     const g = insideRoom({ ...v, x: mid(0), y: mid(1), h: Math.max(0,mid(2)-EYE),
@@ -964,7 +964,20 @@ function make(canvas) {
       const w = Math.max(1 - 2*box.minY/S.h, 2*box.maxY/S.h - 1);
       g.lens = clamp(Math.max(u/.82,w/.72,1.35),1,widest());
     }
+    return g;
+  };
+  const overview = () => {
+    const g = overviewOf();
+    if (!g) return;
     S.hidden.clear(); S.follow = false; S.quick = false; S.goal = g;
+  };
+  // The walls can stop the eye before the whole room is in the picture.
+  // Then the overview shows it, and not a view that cuts heads off.
+  const uncut = v => {
+    if (!S.guests) return v;
+    const box = projectBox(everything(), v);
+    const cut = !box || box.minX < 0 || box.maxX > S.w || box.minY < 0 || box.maxY > S.h;
+    return cut && overviewOf() || v;
   };
   // Translate parallel to the picture. Floor intersections flip or disappear
   // at the horizon, and make a drag on a raised instrument run away.

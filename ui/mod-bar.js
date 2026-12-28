@@ -41,7 +41,8 @@ function waveChip(id) {
 W.S88ModBar = g => {
 const { U } = g, D = W.S88ModDrag(g), chips = new Set();
 /** whose the chips are: the chosen track, and its chosen drum */
-const whose = () => { const tr = M.song.tracks[U.t]; return { t: U.t, pad: tr?.mode === 3 ? Math.min(U.pad, (tr.kit || []).length - 1) : -1, tr }; };
+// (a track of notes only has the sound of the one that it plays)
+const whose = () => { const into = g.TR.midiInto(U.t), t = into < 0 ? U.t : into, tr = M.song.tracks[t]; return { t, pad: tr?.mode === 3 ? Math.min(U.pad, (tr.kit || []).length - 1) : -1, tr }; };
 /** the rod of a Fourth Hand is there where the song has one */
 const ROD = 30, rodded = tr => !!tr?.host?.state?.parts?.some?.(p => p.kind === 'rod');
 // (its own machine's; or, for a track with no rod of its own, the first that the song has: Engine::fourthAhead)
@@ -112,6 +113,7 @@ function bar() {
     const { t, pad, tr } = whose(), p = V.sound({ t, pad });
     const i = tr?.mode === 4 ? -1 : V.LFOS.findIndex(src => p?.mod?.some(r => V.uses(r, src)));
     const l = p?.lfo?.[Math.max(0, i)] || M.DEFAULTS.lfo, now = [W.S88L10n.lang(), t, pad, i, JSON.stringify(l)].join('|');
+    for (const e of [one, more]) e.hidden = tr?.mode === 4;
     if (now === key) return;
     key = now;
     dot.style.display = 'none';
@@ -126,7 +128,7 @@ function bar() {
     more.lastChild.textContent = msg('mod-more');
     for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
   } });
-  const el = h('div', { class: 'mvbar', role: 'group' }, V.LFOS.map(chip), chip(ROD), more, one);
+  const el = h('div', { class: 'mvbar', role: 'group', 'aria-label': msg('mod-chips') }, V.LFOS.map(chip), chip(ROD), more, one);
   for (const c of chips) c.show();
   return el;
 }

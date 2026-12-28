@@ -117,11 +117,11 @@ function midiFrom(t, name) {
 /** every head is made here, with the same things in the same places */
 let put = -1e9; // (when a track was let go of: the click that comes of it is no press)
 function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved, midi, from, takes }) {
-  const own = e => !e.target.closest('.hb, .rg');
+  const own = e => !e.target.closest('.hb, .rg, .midito');
   const el = h('div', { ...at, class: 'head' + cls + (midi ? ' midi' : '') + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     // (at the keyboard, what is chosen already is opened, as a clip is)
     onpointerdown: takes && (e => { if (own(e)) takes(e, el); }),
-    onkeydown: takes && (e => { const by = e.altKey && { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by && own(e)) { e.preventDefault(); e.stopPropagation(); takes(e, el, by); } }),
+    onkeydown: takes && (e => { const by = e.altKey && { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by && own(e) && takes(e, el, by) !== false) { e.preventDefault(); e.stopPropagation(); } }),
     onclick: e => { if (own(e) && performance.now() - put > 300) if (on && !e.detail && e.target.closest('.name')) open(); else choose(); }, ondblclick: e => { if (own(e)) open(); },
   },
   h('span', { class: 'tile', title }, icon(sign, 18)),
@@ -298,35 +298,56 @@ function head(t, small) {
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
 }
 // ======================================================================= the order of the tracks
-/** a track goes to another place in the list, and what is open or chosen goes with the tracks that it belongs to */
+/** What is open or chosen goes with its track, whoever moved it: the hand, a key, Undo or a script */
+W.S88Doc.listeners.push((_why, ops) => {
+  for (const o of ops || []) {
+    if (o.op !== 'move' || o.path.length !== 1 || o.path[0] !== 'tracks') continue;
+    const from = o.at, to = o.to;
+    const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
+    const renamed = k => String(k).replace(/^\d+/, n => String(goes(+n)));
+    A.U.track = U.t = goes(U.t);
+    if (U.mark) U.mark.t = goes(U.mark.t);
+    hand.follows(goes);
+    W.S88Moving?.follows(goes);
+    if (A.U.roll?.selKey) A.U.roll.selKey = renamed(A.U.roll.selKey);
+    for (const set of [kits, everyDrum, shown]) {
+      const all = [...set];
+      set.clear();
+      for (const k of all) set.add(typeof k === 'number' ? goes(k) : renamed(k));
+    }
+  }
+});
+/** a track goes to another place in the list */
 function moveTrack(from, to, keys) {
-  if (to < 0 || to >= S().tracks.length || to === from) return;
-  const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
-  const was = { t: U.t, mark: U.mark }, sets = [kits, everyDrum, shown].map(set => [set, [...set]]);
-  if (act('track.move', { from, to }) === false) return;
-  A.U.track = U.t = goes(was.t);
-  if (was.mark) U.mark = { ...was.mark, t: goes(was.mark.t) };
-  for (const [set, all] of sets) { set.clear(); for (const k of all) set.add(typeof k === 'number' ? goes(k) : String(k).replace(/^\d+/, n => String(goes(+n)))); }
+  if (to < 0 || to >= S().tracks.length || to === from) return false;
+  if (act('track.move', { from, to }) === false) return false;
   paint();
   if (keys) document.querySelector(`.surface .head[data-t="${to}"] .name`)?.focus();
 }
 /** a track taken by its head: a line shows where it will stand. A finger scrolls the song, and takes only the track that is chosen already */
 function pull(e, t, el) {
-  const box = el.closest('.surface'), all = [...box.querySelectorAll('.left > .head[data-t]')];
-  if (e.button || all.length < 2 || e.pointerType === 'touch' && U.t !== t) return;
-  const y0 = e.clientY, line = h('div', { class: 'guide lies', 'aria-hidden': 'true' }), off = () => { line.remove(); el.classList.remove('going'); el.style.transform = ''; };
+  const box = el.closest('.surface'), left = el.parentNode, all = [...left.querySelectorAll(':scope > .head[data-t]')];
+  if (e.button || all.length < 2 || e.pointerType === 'touch' && (U.bus || U.t !== t)) return;
+  const x0 = e.clientX, y0 = e.clientY, scroll0 = box.scrollTop, arr = box.querySelector('.arr');
+  const line = h('div', { class: 'guide lies', 'aria-hidden': 'true' }), off = () => { line.remove(); el.classList.remove('going'); el.style.transform = ''; };
+  // (where every track begins as it is taken, with the rows of its drums and its lines, and where the last of them ends)
+  const top = arr.getBoundingClientRect().top, scale = el.getBoundingClientRect().height / el.offsetHeight || 1;
+  const tops = all.map(q => q.getBoundingClientRect().top - top);
+  let last = all.at(-1);
+  while (last.nextElementSibling?.matches('.drumhead, .rh')) last = last.nextElementSibling;
+  tops.push(last.getBoundingClientRect().bottom - top);
   let to = -1;
   W.S88Hold.start(e, { waits: true,
     move(ev) {
-      if (to < 0 && Math.abs(ev.clientY - y0) < 5) return;
+      const dy = ev.clientY - y0;
+      if (to < 0 && (Math.abs(dy) < 5 || Math.abs(dy) < Math.abs(ev.clientX - x0))) return;
       P.dragging = true;
-      const r = all.map(q => q.getBoundingClientRect()), foot = r.at(-1).bottom, tops = [...r.map(q => q.top), foot], scale = r[0].height / all[0].offsetHeight || 1;
-      const gap = r.filter((_, i) => ev.clientY > (tops[i] + tops[i + 1]) / 2).length, arr = box.querySelector('.arr');
+      const y = ev.clientY - arr.getBoundingClientRect().top, gap = all.filter((_, i) => y > (tops[i] + tops[i + 1]) / 2).length;
       to = gap > t ? gap - 1 : gap;
-      line.style.top = (tops[gap] - arr.getBoundingClientRect().top) / scale - 1.5 + 'px';
+      line.style.top = tops[gap] / scale - 1.5 + 'px';
       if (!line.parentNode) arr.append(line);
       el.classList.add('going');
-      el.style.transform = `translateY(${(ev.clientY - y0) / scale}px)`;
+      el.style.transform = `translateY(${(dy + box.scrollTop - scroll0) / scale}px)`;
       const v = box.getBoundingClientRect();
       if (ev.clientY > v.bottom - 24) box.scrollTop += 10; else if (ev.clientY < v.top + 90) box.scrollTop -= 10;
     },
@@ -379,7 +400,8 @@ function chooseCell(k, t) {
 /** the place under the song, at one of its tabs */
 function openAt(tab, t) {
   // (its effects, its tone and its channel are in FX)
-  if (tab === 'sound' && /^(fx|eq|channel)/.test(U.seek || '')) tab = 'effects';
+  if (tab === 'sound' && /^(fx|padfx|labs|eq|channel)/.test(U.seek || '')) tab = 'effects';
+  if (tab === 'sound' && /^(lfos|routes)/.test(U.seek || '')) tab = 'mods';
   U.bus = null;
   if (t != null) { if (U.t !== t) U.sel = []; A.U.track = U.t = t; }
   U.tab = tab;
@@ -662,6 +684,8 @@ const views = new WeakMap();
 function kept(rows, id, from, make) {
   const had = rows.get(id);
   if (had && had.from.length === from.length && had.from.every((x, i) => x === from[i])) return had.it;
+  // (a button that is held down stays the one that it is until it is let go of: made again under the finger, it would press nothing)
+  if (had && W.S88Pressed && had.it.contains(W.S88Pressed)) return had.it;
   const it = make(had?.it);
   rows.set(id, { from, it });
   return it;

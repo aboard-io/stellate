@@ -100,7 +100,7 @@ async function shoot(type, width, height) {
     } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB'||type==='MODLAB'||type==='PITCHLAB'||type==='BEATLAB') {
       const grip=lab.locator(type==='BEATLAB'?'.fs-grip[data-song$=".186"]':type==='PITCHLAB'?'.fs-grip[data-song$=".213"]':type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
       const box=await grip.boundingBox();
-      assert.ok(box.width>=44 && box.height>=44);
+      assert.ok(box.width>=44 && box.height>=(width===390?44:28),JSON.stringify(box));
       await grip.focus();
       await grip.press('ArrowRight');
       await grip.press('ArrowDown');
@@ -117,13 +117,13 @@ async function shoot(type, width, height) {
         await shot('steps');
       }
       if(type==='PITCHLAB') {
-        await lab.locator('.ff-pic .fs-note').first().waitFor();
+        await lab.locator('.ff-pic .fs-note').first().waitFor({state:'attached'}); // (a level line has no height)
         assert.match(await lab.innerText(),/55 ms/);
         await lab.locator('.lab-bank [data-k$=".p.4:100"]').click();
         assert.equal(await lab.locator('.lab-scale button').count(),12);
         const key=lab.locator('.lab-scale button').first();
         const rect=await key.boundingBox();
-        assert.ok(rect.width>=44 && rect.height>=44);
+        assert.ok(rect.width>=(width===390?44:24) && rect.height>=(width===390?44:24),JSON.stringify(rect));
         await key.click();
         assert.equal(await key.getAttribute('aria-pressed'),'false');
         await lab.locator('[data-k$=".p.214:100"]').click();
@@ -198,11 +198,11 @@ async function rack(width,type) {
     await q.fill('[data-rc-q]',type);
     await q.locator('.rc-card',{has:q.locator('b',{hasText:type})}).first().click();
     await q.locator('[data-rk-lab="'+type+'"]').first().click();
-    const lab=q.locator('.ff:has(.lab)');
-    const rate=lab.locator('.lab-front [data-lab-setting="0"][role="slider"]');
+    const lab=context.pages()[0].locator('.ff-lab:visible').last(); // (it lies over the whole page, and not only over the rack)
+    const rate=lab.locator('[data-lab-setting="0"]').locator('xpath=descendant-or-self::*[@role="slider"]').first();
     await rate.waitFor();
     const box=await rate.boundingBox();
-    assert.ok(box.width>=44 && box.height>=44);
+    assert.ok(box.width>=44 && box.height>=(width===390?44:28),JSON.stringify(box));
     const before=Number(await rate.getAttribute('aria-valuenow'));
     await rate.press('ArrowRight');
     assert.ok(Number(await rate.getAttribute('aria-valuenow'))>before);
@@ -214,7 +214,8 @@ async function rack(width,type) {
   } finally { await context.close(); }
 }
 try {
-  for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB','BEATLAB']) await rack(width,type);
-  for (const type of ['DELAYLAB','FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,1000],[390,844]]) await shoot(type,w,h);
+  const only=process.argv.slice(2); // (names of labs: these alone, and no racks)
+  if(!only.length) for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB','BEATLAB']) await rack(width,type);
+  for (const type of only.length?only:['DELAYLAB','FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,1000],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

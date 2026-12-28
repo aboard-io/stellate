@@ -99,6 +99,7 @@
 .fs .fs-rule { stroke: var(--f); stroke-width: 1.5; stroke-opacity: .4 }
 .fs .fs-beat, .fs .fs-limit { stroke: var(--pl-ink); stroke-width: 1.5; stroke-dasharray: 5 5 } .fs .fs-beat { stroke-opacity: .55 }
 .fs .fs-note { stroke: #c6cccc; stroke-width: 1.5 }
+.fs-some { stroke-dasharray:6 6 }
 .fs .fs-stem { stroke: var(--f); stroke-width: 3; stroke-linecap: butt } .fs .fs-stem.was { stroke: #a2a9ad } .fs .fs-between { stroke: var(--pl-ink); stroke-opacity: .13; stroke-width: 4; stroke-linecap: butt }
 .fs .fs-hit { stroke: #7d868b; stroke-width: 3 }
 .fs .fs-reach { fill: var(--pl-ink); fill-opacity: .13; stroke: none }
@@ -170,6 +171,8 @@
 .pl .lab-waves .mvchip { touch-action:none !important; padding:0 3px; gap:4px; height:var(--line-h); min-height:var(--line-h) }
 .pl .lab-waves .mvchip.chosen { background:#e3f1fa; box-shadow:inset 0 0 0 2px var(--move) }
 .lab-waves .mvchip.chosen svg { stroke:var(--move) }
+.pl .lab-waves .mvchip { overflow:clip }
+.lab-waves .mvchip small { top:0; inset-inline-end:0 }
 .lab-presets { --ink:var(--f); display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:2px; flex:1 1 234px; max-width:300px; min-width:168px }
 .lab-presets span { display:block; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .lab-presets .edited span::after { content:" •" }
@@ -247,7 +250,9 @@
 .pl .ff-lab .lab-sort { cursor:grab }
 .lab-lift { opacity:.55 }
 .lab-drop { outline:2px solid var(--move); outline-offset:-2px }
-.lab-cells { --cell-w:25px }
+.lab-cells { --cell-w:25px; grid-template-columns:repeat(8,minmax(0,1fr)) }
+.lab-cells small { position:absolute; top:1px; left:0; right:0; text-align:center; font-size:12px; font-weight:600; line-height:15px; color:#1c1e21; text-shadow:0 0 2px #fff,0 0 2px #fff }
+.lab-cells small:is(button:nth-child(4n+1) > *) { font-weight:800 }
 .pl .ff-lab .lab-cells button { position:relative; cursor:ns-resize; overflow:hidden; height:max(var(--button),42px); font-variant-numeric:tabular-nums; font-size:13px }
 .lab-cells .bipolar::before { content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:var(--pl-line) }
 .lab-cells i { position:absolute; left:0; width:100%; background:color-mix(in srgb,var(--ink) 80%,transparent) }

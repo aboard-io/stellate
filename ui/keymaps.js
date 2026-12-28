@@ -227,17 +227,18 @@ if (typeof document !== 'undefined') {
   const BUTTON = 'button[data-k], summary[data-k], a[data-k], [role][data-k]';
   /** @type {{ el: HTMLElement, by: any, x: number, y: number } | null} */
   let down = null;
-  const goes = (e, el) => { down = el ? { el, by: e, x: e.clientX, y: e.clientY } : null; };
+  const goes = (e, el) => { root.S88Pressed = el || null; down = el ? { el, by: e, x: e.clientX, y: e.clientY } : null; };
   /** what stands now where the button that went down was */
   const instead = at => { const was = down; down = null; return was && !was.el.isConnected && !was.by.defaultPrevented && at?.dataset.k === was.el.dataset.k && !at.disabled ? was : null; };
   addEventListener('pointerdown', e => goes(e, e.isPrimary && !e.button && e.target.closest?.(BUTTON)), true);
-  addEventListener('pointercancel', () => { down = null; }, true);
+  addEventListener('pointercancel', () => { down = root.S88Pressed = null; }, true);
+  addEventListener('pointerup', () => { root.S88Pressed = null; }, true);
   addEventListener('blur', e => { if (e.target === root) down = null; }, true);
   addEventListener('pointerup', e => {
     if (!down || down.by.pointerId !== e.pointerId) return;
     const at = /** @type {any} */ (document.elementFromPoint(e.clientX, e.clientY))?.closest(BUTTON), was = instead(at);
     // (on the same button as it went down on, however far the hand slid over it)
-    if (was) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: root, detail: 1, clientX: e.clientX, clientY: e.clientY }));
+    if (was && !root.S88Plain?.dragging) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: root, detail: 1, clientX: e.clientX, clientY: e.clientY }));
   }, true);
   addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat) goes(e, e.target.closest?.(BUTTON)); }, true);
   addEventListener('keyup', e => {
@@ -255,8 +256,8 @@ const reached = el => !!el?.matches?.(':focus-visible') && !byHand;
 function inField(e) {
   const f = e.target.closest?.('input, select, textarea, [contenteditable]');
   if (!f) return false;
-  // (a menu that was used last has nothing to cut, copy or undo: those are the page's)
-  if (f.matches('select, input[type=checkbox], input[type=radio]') && (e.metaKey || e.ctrlKey) && !/^Arrow/.test(e.key)) return false;
+  // (a menu that was used last has nothing to cut, copy, delete or undo: those are the page's)
+  if (f.matches('select, input[type=checkbox], input[type=radio]') && !/^Arrow/.test(e.key) && (e.metaKey || e.ctrlKey || /^(Backspace|Delete)$/.test(e.key))) return false;
   return f.type !== 'range' || /^(Arrow|Page|Home$|End$)/.test(e.key);
 }
 

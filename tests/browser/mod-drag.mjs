@@ -47,7 +47,7 @@ for (const phone of [false, true]) {
     await p.waitForTimeout(250);
     return said;
   };
-  const ready = async place => { const e = at(place); await e.waitFor(); await e.scrollIntoViewIfNeeded(); await p.waitForTimeout(250); return e; };
+  const ready = async place => { const e = at(place); await e.waitFor(); await p.waitForTimeout(400); await e.scrollIntoViewIfNeeded(); await p.waitForTimeout(250); return e; };
   /** the marks of a control over half a second: where its second mark is, each time */
   const seen = sel => p.evaluate(async sel => {
     const got = new Set();

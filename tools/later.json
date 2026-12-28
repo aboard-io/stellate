@@ -155,7 +155,6 @@
   "os/app/capture.js",
   "generators/shelf.js",
   "os/music/world.js",
-  "generators/scales.js",
   "kit/fx-face.js",
   "os/app/ready.js",
   "os/app/shell.js",

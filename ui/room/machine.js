@@ -18,7 +18,7 @@ function panel(song, lab) {
   if (!fields.has(x.type)) fields.set(x.type,F.sheetOf(x,song));
   const sheet = fields.get(x.type), { count,stride,mix } = sheet.lab;
   const full = () => sheet.params.map((q,k) => x.p[k] ?? q.def);
-  const values = full(), ctx = { sheet, full:() => values, host:{ song:() => song } };
+  const values = full(), ctx = { sheet, x:() => x, full:() => values, host:{ song:() => song } };
   const field = k => W.S88Labs.field(ctx,k);
   const value = (k,v) => F.valueOf(field(k),v ?? values[k],String);
   const face = { sheet,p:ctx.full,value,selected:() => 0,rows:() => M.rowsOf(x),

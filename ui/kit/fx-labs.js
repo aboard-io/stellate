@@ -1035,13 +1035,13 @@ function board({ctx,sheet,control,shown,status}) {
     return press;
   }
   // Change only the value of a step. Keep chance, ties and glides in the song.
-  function stepCell(label,initial,lo,hi,on,write,order=false) {
+  function stepCell(label,initial,lo,hi,on,write,order=false,place=0) {
     const bar=h('i'), number=order && h('span'), key=order?'sequence':'step';
     let moved=false;
     const b=button(label,key,e=>{
       if(!moved || !e?.detail) write(initial?0:on);
       moved=false;
-    },[bar,number]);
+    },[bar,number,place && h('small',null,String(place))]);
     if(lo<0) b.classList.add('bipolar');
     b.setAttribute('role','slider');
     b.setAttribute('aria-orientation','vertical');
@@ -1098,7 +1098,7 @@ function board({ctx,sheet,control,shown,status}) {
     const hi=row===3?24:100,lo=row===3||row===4?-hi:0;
     line.forEach((s,i)=>{
       const on=row===3?7:row===4?i%2?-60:60:100;
-      cells.append(stepCell(names[row]+' '+(i+1),s.much,lo,hi,on,v=>write(i,v)));
+      cells.append(stepCell(names[row]+' '+(i+1),s.much,lo,hi,on,v=>write(i,v),false,i+1));
     });
     const lanes=choices(msg('beat-when-75'), names.map((t,i)=>[i,t,['level','filter','crush','pitch','pan','echo','room'][i]]),
       ()=>lane,i=>{lane=i;ctx.refresh();});
@@ -1933,6 +1933,8 @@ function shape(face) {
         const depth=.2+.5*norm(k+5)+.2*norm(3);
         const detector=curve(t=>.5+read(freq(t))/36,24,unit(x-rise),unit(x+fall));
         path(detector,trigger?'fs-limit':'fs-out thin',depth);
+        // (what it hears of another sound comes in from above)
+        if(trigger) line(x,1,x,y,'fs-limit',depth);
         if(range) line(x,y,x,unit(y+range),'fs-limit');
         if(id>=4 && id<=9) {
           const span=Math.asinh(.5/val(k+4))/Math.log(900);
@@ -2233,7 +2235,8 @@ function shape(face) {
       group([4,213,214,215,216,...sequence(12).map(i=>201+i)],()=>{
         for(let i=base;i<=base+24;i++) {
           const v=.15+.85*y(i),on=allowed.some(n=>Math.abs(n-i)<.5);
-          line(0,v,1,v,on?'fs-note':'fs-grid');
+          // (a chord takes some of the key's notes, and others at the next)
+          line(0,v,1,v,on?mode===1?'fs-note fs-some':'fs-note':'fs-grid');
           if(i%12===0) label(X0-5,Y(v)+4,'C'+(i/12-1),'end');
         }
         const v=.15+.85*y(selected);

@@ -128,7 +128,7 @@ function handAt(e) {
   return gone ? mapped() ? 'map' : 'song' : hand;
 }
 /** Mute, a level or a tool over the tracks is pressed on the way: the notes that are chosen stay in hand, and the next Cut is theirs */
-const BESIDE = '.hb, .rg, .rowtop', beside = (e, at) => at === 'song' && (e.type === 'pointerdown' || hand === 'dock') && !!e.target.closest?.(BESIDE);
+const BESIDE = '.hb, .rg, .rowtop, .nums', beside = (e, at) => at === 'song' && hand === 'dock' && !g.U.shut && !!e.target.closest?.(BESIDE);
 // (a press or a key of a person's. The page moves the keyboard about by itself too)
 let byKey = false; // (the last thing a person did was a key, and not a press)
 for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu' && !beside(e, at)) hand = at; }, true);
@@ -161,7 +161,7 @@ function follow() {
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
   // (the same editor, for another track: whoever goes along the tracks with the keyboard stays among them)
-  if (want && U.fromClip) atClip = document.activeElement?.dataset?.k || '';
+  if (want && U.fromClip) atClip = typeof U.fromClip === 'string' ? U.fromClip : '';
   if (!want) close(at); else if (U.fromClip || at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
   // (an editor that is opened, and not only shown for another track, is what one works in next)
   if (want && before !== U.tab && !mapped() && !U.fromClip) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
