@@ -26,6 +26,22 @@ export const SHELVES = [
  * - Bare surnames are included ONLY when unambiguous across distinct historical composers.
  */
 export const COMPOSER_TABLE = /** @type {[string, number | null, string[]][]} */ ([
+  ['John Stafford Smith', 1836, ['j stafford smith']],
+  ['Adolphe Adam', 1856, ['adolphe charles adam', 'a adam']],
+  ['John Francis Wade', 1786, ['j f wade']],
+  ['Harry Dacre', 1922, ['h dacre']],
+  ['Mildred J. Hill', 1916, ['mildred hill', 'mildred jane hill']],
+  ['Joey Tempest', null, []],
+  ['a-ha', null, ['aha', 'ah ha']],
+  ['Jack White', null, []],
+  ['Irving Berlin', 1989, []],
+  ['José Feliciano', null, []],
+  ['Jeff Lynne', null, []],
+  ['Bart Howard', 2004, []],
+  ['Carlos Gardel', 1935, []],
+  ['Christian Petzold', 1733, ['c petzold', 'christian petzoldt']],
+  ['James Lord Pierpont', 1893, ['j l pierpont', 'james pierpont']],
+  ['Claude Joseph Rouget de Lisle', 1836, ['rouget de lisle']],
   // --- Baroque, Renaissance & Early ---
   ['Johann Sebastian Bach', 1750, ['j s bach', 'js bach', 'bach', 'joh seb bach', 'jean sebastien bach', 'j sebastian bach', 'johann s bach', 'johann sebasitan bach', 'bach johann sebastian', 'bach j s', 'bach js']],
   ['Carl Philipp Emanuel Bach', 1788, ['c p e bach', 'cpe bach', 'karl philipp emanuel bach', 'bach carl philipp emanuel', 'bach c p e']],
@@ -486,3 +502,18 @@ export const MODERN_GENRES = new Set([
   'pop', 'rock', 'soundtrack', 'hip-hop', 'electronic', 'metal', 'disco',
   'r&b / funk / soul', 'reggae / ska', 'darkwave',
 ]);
+
+// Additional forms and life dates. Birth years disambiguate namesakes.
+export const AUTHORITIES = [
+  ['Ludwig van Beethoven', 1770, 1827, ['Людвиг ван Бетховен', 'Бетховен', 'ベートーヴェン']],
+  ['Johann Sebastian Bach', 1685, 1750, ['Иоганн Себастьян Бах', 'И С Бах', 'バッハ']],
+  ['Wolfgang Amadeus Mozart', 1756, 1791, ['Вольфганг Амадей Моцарт', 'モーツァルト']],
+  ['Frédéric Chopin', 1810, 1849, ['Фридерик Шопен', 'ショパン', 'Fryderyk Franciszek Chopin']],
+  ['Pyotr Ilyich Tchaikovsky', 1840, 1893, ['Пётр Ильич Чайковский', 'П И Чайковский', 'Chaïkovski']],
+  ['Franz Schubert', 1797, 1828, ['Франц Шуберт']],
+  ['Claude Debussy', 1862, 1918, ['Клод Дебюсси']],
+  ['Erik Satie', 1866, 1925, ['Эрик Сати']],
+  ['Mykola Leontovych', 1877, 1921, ['Микола Леонтович', 'M Leontovich']],
+  ['Johann Pachelbel', 1653, 1706, ['Иоганн Пахельбель']],
+  ['Franz Gruber', 1787, 1863, ['F X Gruber']],
+];
