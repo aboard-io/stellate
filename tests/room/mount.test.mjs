@@ -242,6 +242,8 @@ const LOAD_ORDER = [
   'ui/table/players.js',
   'ui/table/throw-hand.js',
   'ui/room/synth-hand.js',
+  'ui/room/seq.js',
+  'ui/room/cables.js',
   'ui/room/hud/springs.js',
   'ui/room/hud/sound.js',
   'ui/room/hud/label.js',

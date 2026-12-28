@@ -11,8 +11,8 @@ for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-
 export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand, Throw = w.S88TableThrow;
 w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
 w.TextDecoder = TextDecoder; w.DataView = DataView; w.Uint8Array = Uint8Array;
-w.S88 = { song: { tracks: [] } }; vm.runInContext(ui('model.js'), w, { filename: 'model.js' }); w.S88.song = { tracks: [] }; w.S88Tabletop.stands ||= { at: () => [], deskWidth: () => 120 }; // (an empty song: nobody stands at anything)
-for (const f of ['camera', 'synth-look-panel', 'synth-look-parts', 'synth-look', 'synth-look-console', 'synth-panel', 'synth-live', 'synth', 'desk', 'machine']) run(`room/${f}.js`);
+w.S88 = { song: { tracks: [] } }; vm.runInContext(ui('model.js'), w, { filename: 'model.js' }); w.S88.song = { tracks: [] }; w.S88Tabletop.stands ||= { at: () => [], labs: () => [], deskWidth: () => 120 }; // (an empty song: nobody stands at anything)
+for (const f of ['camera', 'synth-look-panel', 'synth-look-parts', 'synth-look', 'synth-look-console', 'synth-panel', 'synth-live', 'synth', 'desk', 'machine', 'seq']) run(`room/${f}.js`);
 run('room/optics-kit.js'); run('table/works.js'); run('table/piano-life.js'); run('table/throw-hand.js');
 for (const k of T.THINGS) run(`table/things/${k.id}/look.js`);
 { const b = readFileSync(new URL('../../ui/table/things/piano/case.bin', import.meta.url)); Stand.LOOKS.piano.take(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }

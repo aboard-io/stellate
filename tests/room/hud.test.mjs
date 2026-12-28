@@ -930,7 +930,8 @@ for (const k of T.THINGS) {
   assert(useRes.ok, `room.use failed: ${useRes.why}`);
 
   const shelves = Tray.addShelves(T, C);
-  assert.equal(shelves.length, 10);
+  assert.equal(shelves.length, 11);
+  assert.deepEqual(Array.from(shelves.find(s=>s.id==='sequencers').items,i=>i.id).sort(),['drumgrid','stepseq']);
   const allAdd = shelves.flatMap(s => s.items);
   const plainThings = allAdd.filter(x => !x.bring && !x.synthFace);
   const drawnSynths = allAdd.filter(x => x.synthFace);

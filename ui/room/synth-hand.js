@@ -8,8 +8,8 @@
 'use strict';
 const LONG = 170, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); // px from one end of a knob to the other
 function make(o) {
-  const { S88C: C, S88Tabletop: T, S88RoomSynth: Y, S88RoomLive: L } = root, { stand, room, run } = o, M = root.S88, hands = new Map(); let count = 0, pressed = [0, -1, ''];
-  const synths = () => (o.table()?.things || []).filter(t => ['synth','desk','machine'].includes(t.kind));
+  const { S88C: C, S88App:A, S88Tabletop: T, S88RoomSynth: Y, S88RoomLive: L } = root, { stand, room, run } = o, M = root.S88, hands = new Map(); let count = 0, pressed = [0, -1, ''];
+  const synths = () => (o.table()?.things || []).filter(t => t.seq || ['synth','desk','machine'].includes(t.kind));
   const trackOf = slot => T.stands.at(M.song, slot)[0];
   /** what a point of the picture is on, of whichever synth: { t, q: { part or key, at: [x, y] on its page, px } } */
   const under = (xy, touch) => {
@@ -39,17 +39,46 @@ function make(o) {
     if (p.command && p.step && v !== p.def) v = +(Math.round(v / p.step) * p.step).toFixed(5);
     else if (p.names || p.step && p.step >= 1) v = Math.round(v);
     if (v === g.value) return;
-    if (p.command === 'io.track.arm') {
+    if (p.bank != null) {
+      root.S88RoomSeq.banks.set(g.slot,p.bank);
+      stand.goNear(g.slot,true);
+    } else if (p.edit) {
+      const [id,args] = p.edit(v);
+      if (run(id,args,g.id,p.at)===false) return;
+    } else if (p.command === 'io.track.arm') {
       M.song.tracks.forEach((tr,t) => {
         const value = t === p.args.t && !!v;
         if (!!tr.arm !== value) run(p.command,{ t,value },g.id);
       });
     } else if (p.command) {
       const args = g.tap ? p.args : { ...p.args, value:v };
-      if (run(p.command,args,g.id) === false) return;
+      if (run(p.command,args,g.id,p.at) === false) return;
     } else run('track.knob', { t:trackOf(g.slot), key:p.key, value:v }, g.id);
     g.value = p.action ? 1 : v;
   };
+  // Hold a step, then slide left or right to choose a field. The edit
+  // commits on release, so crossing a detent leaves no intermediate edits.
+  function detail(g,xy) {
+    const p=g.p, n=p.n, dx=xy[0]-g.from[0], dy=g.from[1]-xy[1];
+    const {pad,s}=p;
+    let name, v, cmd;
+    if (dx < -22) {
+      name='chance'; v=clamp(Math.round(n.p+dy),0,100);
+      cmd=p.grid ? ['drum.step',{pad,s,p:v}] : p.editNote('p',v);
+    } else if (p.grid && dx>22) {
+      name='tune'; v=clamp(A.drumSteps.tuneOf(M.song.tracks[p.at.track].patterns[p.at.pattern],pad,s)+Math.round(dy/5),-24,24);
+      cmd=['drum.tune',{pad,s,semis:v}];
+    } else if (p.grid) {
+      name='roll'; v=clamp(Math.abs(dy)>6 ? n.r+Math.round(dy/12) : n.r%8+1,1,8);
+      cmd=['drum.step',{pad,s,r:v}];
+    } else {
+      name=dx>22 ? 'slide':'accent';
+      const field=dx>22 ? 'g':'a';
+      v=+!n[field]; cmd=p.editNote(field,v);
+    }
+    o.says(xy,root.S88L10n.t('seq-'+name)+' '+v);
+    return cmd;
+  }
   return {
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hidden(xy, hit.t.slot, hit.q.far)) return false;
@@ -58,7 +87,9 @@ function make(o) {
       else {
         g.p = q.part && !q.part.flat ? q.p : null;
         if (g.p) {
+          if (g.p.disabled) { o.say?.(root.S88L10n.t(t.seq?.track<0?'seq-empty':'macro-hit-outside')); return true; }
           g.e = q.part;
+          g.when = performance.now();
           g.value = g.p.read ? Number(g.p.read()) || 0 : g.p.live ?? g.p.value;
           g.start = g.p.up ? g.p.up(g.value)/100 : root.S88RoomPanel.along(g.value, g.p);
           g.tap = q.part.kind === 'switch';
@@ -78,6 +109,31 @@ function make(o) {
       const g = hands.get(ev.pointerId); if (!g) return false; g.at = xy; if (far(xy, g.from) > 4) g.moved = true;
       if (g.q.key) { const h = under(xy, false), k = h && h.t.slot === g.slot && h.q.key; if (k && k.note !== g.note?.n) { strike(g, k.note, hard(h.q)); o.says(xy, k.name); } else if (!k) quiet(g); return true; }
       if (g.press) { const at = Y.place(g.slot, stand.line(g.slot, xy[0], xy[1])); if (at && g.off) g.press.move(at[0] + g.off[0], at[1] + g.off[1]); if (g.moved && g.press.says()) o.says(xy, g.press.name + ' ' + g.press.says()); return true; }
+      if (g.p?.cell && g.moved) {
+        const p=g.p, dy=g.from[1]-xy[1];
+        if (!g.way && p.n && performance.now()-g.when>420) g.way='detail';
+        if (g.way==='detail') { detail(g,xy); return true; }
+        if (!g.way) g.way = Math.abs(dy)>Math.abs(xy[0]-g.from[0]) && p.n ? 'level':'paint';
+        if (g.way==='level') {
+          const v=clamp(Math.round(p.n.v+dy),1,127);
+          const [cmd,args]=p.editNote('v',v);
+          run(cmd,args,g.id,p.at); say(xy,p,v);
+        } else {
+          const hit=under(xy,ev.pointerType==='touch'), next=hit?.q.p;
+          if (!next?.cell || hit.t.slot!==g.slot || next.pad!==p.pad) return true;
+          const start=g.previous ?? p.s, end=next.s;
+          for (const cell of root.S88RoomDesk.laid.get(g.slot).body.lies.controls) {
+            if (!cell.cell || cell.pad!==p.pad || cell.disabled || cell.s<Math.min(start,end) || cell.s>Math.max(start,end)) continue;
+            if (g.painted?.has(cell.s)) continue;
+            (g.painted ||= new Set()).add(cell.s);
+            if (!!cell.n===!!p.n) {
+              const [cmd,args]=cell.toggle(!p.n); run(cmd,args,g.id,p.at);
+            }
+          }
+          g.previous=end;
+        }
+        return true;
+      }
       if (g.tap || !g.moved) return true;
       const way = g.e.across ? xy[0] - g.from[0] : g.from[1] - xy[1];
       const long = g.e.travel ? Math.max(40, g.e.travel * g.q.px) : LONG;
@@ -91,6 +147,12 @@ function make(o) {
     end(ev) {
       const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const up = ev.type === 'pointerup'; quiet(g);
       if (g.press) { if (up) g.press.end(); else g.press.cancel(); }
+      else if (up && g.p?.rowKey && !g.moved && performance.now()-g.when>420)
+        run('pad.solo',g.p.args,g.id,g.p.at);
+      else if (up && g.p?.cell && g.p.n && (g.way==='detail' || (!g.moved && performance.now()-g.when>420))) {
+        const [cmd,args]=detail(g,g.at);
+        run(cmd,args,g.id,g.p.at);
+      }
       else if (g.tap && up && !g.moved) {
         const D = root.S88Doc, mark = D.mark(), on = g.value <= (g.p.min + g.p.max) / 2;
         put(g, on ? g.p.max : g.p.min);

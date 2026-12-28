@@ -33,6 +33,7 @@ const SHELVES = [
   { id: 'winds', label: 'Winds' },
   { id: 'drums', label: 'Drums' },
   { id: 'machines', label: 'Machines' },
+  { id:'sequencers', label:root.S88L10n?.t('seq-shelf') },
   { id: 'robots', label: 'Robots' },
   { id: 'singers', label: 'Singers' },
   { id: 'tape', label: 'Tape' },
@@ -323,6 +324,7 @@ function photoRect(c) {
 
 function shelfOf(thingDef) {
   if (!thingDef) return 'machines';
+  if (root.S88Tabletop?.seqKinds?.includes(thingDef.id)) return 'sequencers';
   if (KIND_SHELF[thingDef.id]) return KIND_SHELF[thingDef.id];
   if (thingDef.shelf === 'singers') return 'singers';
   if (thingDef.shelf === 'film') return 'glass';
@@ -1236,7 +1238,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
     ctx.font = `700 11px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    L.fitText(ctx, t.label, t.x + t.w * 0.5, ty + th * 0.5, t.w - 6);
+    ctx.fillText(t.label, t.x + t.w * 0.5, ty + th * 0.5, t.w - 6);
   }
 
   // ---- Cell nameplates (front-door touring case, Sample drawer, Proof book)

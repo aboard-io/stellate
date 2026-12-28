@@ -153,6 +153,9 @@ template <class Out> void Studio::tell(Out& o) const {
     field(",\"id\":", cubeLast);
     truth("},\"fill\":", s.fill);
     list(",\"playStep\":", s.playStep, nt);
+    bool hits = false;
+    for (int i = 0; i < nt; ++i) hits |= s.stepHits[i] != 0;
+    o.option(hits, "stepHits", [&] { list("", s.stepHits, nt); });
     list(",\"playPass\":", s.playPass, nt);
     list(",\"playBefore\":", s.playBefore, nt);
     list(",\"cur\":", s.cur, nt);

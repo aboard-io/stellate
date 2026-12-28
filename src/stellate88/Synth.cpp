@@ -1241,7 +1241,17 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             for (int j = 0; j < 12; ++j) {
                 float& now = v.rackNow[j];
                 int& left = v.rackLeft[j];
-                const float goal = P.rack[j];
+                float goal = P.rack[j];
+                for (int i = 0; i < tr.controls; ++i) {
+                    const auto& lead = tr.control[i];
+                    if (lead.dial != j || lead.source >= S.nTracks) continue;
+                    const auto& source = trk[size_t(lead.source)];
+                    if (!source.hasDest(lead.lane)) continue;
+                    const float value = source.laneOf(lead.lane);
+                    if (value < 0) continue;
+                    goal = value * (100.f / 127);
+                    routedRack |= 1u << j;
+                }
                 // Routes and lanes already have their own smoothing above.
                 if (v.fresh || (routedRack & (1u << j))) left = 0;
                 else if (goal != v.rackGoal[j]) left = int(esr * .05);

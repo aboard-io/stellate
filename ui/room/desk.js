@@ -208,7 +208,7 @@ function look(kind) {
 }
 function under(t,line,touch,unit) {
   const entry = laid.get(t.slot);
-  if (!line || !entry || entry.song !== M.song) return null;
+  if (!line || !entry || (!t.seq && entry.song !== M.song)) return null;
   const l = entry.body.lies, c = Math.cos(l.roll), s = Math.sin(l.roll);
   const { from:f, dir:d } = line, fall = d[1]*c+d[2]*s;
   if (fall >= -.001) return null;
@@ -227,7 +227,8 @@ function under(t,line,touch,unit) {
   for (const q of l.controls) {
     const [a,b] = meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
     const dx = Math.max(0, Math.abs(a-q.x)-(q.strip ? 1.15 : 0)), dz = Math.max(0,Math.abs(b-q.z)-(q.travel || 0)/2);
-    const dist = Math.hypot(dx,dz);
+    if (q.cell && dx<2 && dz<2) return {part:q,p:q,far,px};
+    const dist = q.cell || (t.seq && q.bare) ? Math.max(dx,dz) : Math.hypot(dx,dz);
     if (dist > Math.max(q.r*1.22,(touch ? 22 : 4)/px) || dist >= least) continue;
     least = dist;
     best = { part:q,p:q,far,px };

@@ -182,7 +182,18 @@ const remapNames = (s, map) => {
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (map(t) < 0) return;
+    if (tr.host?.id === 'tabletop' && tr.host.state.cables) {
+      const lost = new Set(), gone = new Set();
+      for (const thing of tr.host.state.things)
+        if (thing.seq?.track >= 0 && map(thing.seq.track) < 0) lost.add(thing.slot);
+      s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+        if (map(i) < 0) gone.add(x.host?.id === 'stand' ? x.host.state.slot : x.stands);
+      });
+      list(T(t,'host','state','cables'), c =>
+        c[4] !== 'clock' && (lost.has(c[0]) || gone.has(c[2])) ? null : c);
+    }
     if (tr.host?.id === 'tabletop') list(T(t, 'host', 'state', 'things'), thing => {
+      if (thing.seq?.track >= 0) return { ...thing, seq:{ ...thing.seq, track:map(thing.seq.track) } };
       if (!thing.video) return thing;
       const follow = (/** @type {any} */ v) => {
         if (!v?.moves) return v;

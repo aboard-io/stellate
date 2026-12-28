@@ -65,7 +65,7 @@ function mount(el, host) {
   };
 
   let begun = '', begunIn = null;
-  const run = (id, args = {}, merge) => {
+  const run = (id, args = {}, merge, at) => {
     if (id === 'room.use') {
       if (args.preset) { begun = args.preset; begunIn = M.song.id; }
       for (const [n] of down) press(n, false);
@@ -77,9 +77,9 @@ function mount(el, host) {
       hud?.closeRing?.();
       for (const sl of (hud?.openPlates?.() || []).slice()) hud?.closePlate?.(sl);
     }
-    if (!C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
+    if (!at && !C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start();
-    const r = C.exec(id, args, merge ? { merge } : {});
+    const r = C.exec(id, args, { merge, at });
     if (id === 'room.use') stand?.assemble?.(calm.matches);
     soon();
     return r;
@@ -212,6 +212,7 @@ function mount(el, host) {
   // ---- 3D HUD (heads-up top line, flight case, action ring, Adjust plates)
   const startsHere = () => host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
   const hud = room && root.S88RoomHud ? root.S88RoomHud.make({
+    patch:slot=>cables?.start(slot,'note'),
     room, stand, stage: box, host, run, table, T, C, A, say, startsHere,
     /** the bar and the beat that are heard, as the song's own counter counts them */
     where: () => { const at = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(at / bar) + 1}.${Math.floor(at % bar / beat) + 1}`; },
@@ -297,7 +298,8 @@ function mount(el, host) {
   };
   const piano = room && root.S88TablePiano.make(hands_);
   const grips = room && root.S88TableGrip.make(hands_);
-  const held_ = room ? [root.S88RoomHand.make(hands_), piano, grips] : [];
+  const cables = room && root.S88RoomCables?.make({...hands_,reveal:()=>{ if (nearTo<0) return false; outer(); return true; }});
+  const held_ = room ? [cables,root.S88RoomHand.make(hands_), piano, grips].filter(Boolean) : [];
   const tray = room && root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } });
   if (tray) box.append(tray.box);
   parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
@@ -474,6 +476,7 @@ function mount(el, host) {
   }, { passive: false });
 
   const onKey = ev => {
+    if (cables?.key(ev,chosen())) { ev.preventDefault(); ev.stopPropagation(); return; }
     if (hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2;
@@ -567,7 +570,7 @@ function mount(el, host) {
     if (!box.isConnected) { stop(); return; }
     wants = root.requestAnimationFrame(frame);
     if (document.hidden) return;
-    if (M.song !== was) { was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
+    if (M.song !== was) { if (table()?.things.some(t=>t.seq)) last=''; was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
     if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = M.status?.tabletop;
