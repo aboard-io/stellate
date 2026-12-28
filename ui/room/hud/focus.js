@@ -28,7 +28,7 @@ function order(snapshot) {
     if (t.backBtn) list.push({ id: 'tray:back', role: 'button', label: 'Back', rect: absRect(t, t.backBtn) });
     list.push({ id: 'tray:close', role: 'button', label: 'Close menu', rect: absRect(t, t.closeBtn) });
     for (const tab of t.tabs || []) {
-      const tabPrefix = t.kind === 'rooms' ? 'tray:folder:' : 'tray:shelf:';
+      const tabPrefix = t.kind === 'rooms' ? 'tray:folder:' : t.kind === 'mix' ? 'tray:mixTab:' : 'tray:shelf:';
       list.push({ id: tabPrefix + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
     }
     for (const c of t.cells || []) {
@@ -44,6 +44,8 @@ function order(snapshot) {
         }
       } else if (it.type === 'switch') {
         list.push({ id: `tray:room:${it.id}`, role: 'switch', label: it.name, checked: it.value > 0, rect: absRect(t, it) });
+      } else if (it.type === 'action') {
+        list.push({ id: `tray:room:${it.id}`, role: 'button', label: it.name, rect: absRect(t, it) });
       } else {
         list.push({ id: `tray:room:${it.id}`, role: 'slider', label: it.name, value: it.value, valueText: it.shown, min: 0, max: 100, rect: absRect(t, it) });
       }
@@ -52,6 +54,10 @@ function order(snapshot) {
       list.push({ id: `tray:mix:slide:${st.id}`, role: 'slider', label: `${st.label} level`, value: st.level, valueText: st.shown, min: 0, max: 100, rect: absRect(t, st.slide) });
       if (st.muteBtn) list.push({ id: `tray:mix:mute:${st.track}`, role: 'button', label: `${st.label} mute`, pressed: st.mute, rect: absRect(t, st.muteBtn) });
       if (st.soloBtn) list.push({ id: `tray:mix:solo:${st.track}`, role: 'button', label: `${st.label} solo`, pressed: st.solo, rect: absRect(t, st.soloBtn) });
+    }
+    for (const th of t.roomThings || []) {
+      if (th.adjustBtn) list.push({ id: `tray:mix:adj:${th.slot}`, role: 'button', label: `${th.label} adjust`, rect: absRect(t, th.adjustBtn) });
+      if (th.takeBtn) list.push({ id: `tray:mix:take:${th.slot}`, role: 'button', label: `${th.label} take away`, rect: absRect(t, th.takeBtn) });
     }
     for (const p of t.parts || []) {
       list.push({ id: 'tray:part:' + p.index, role: 'button', label: p.label, pressed: p.active, rect: absRect(t, p) });
@@ -87,6 +93,10 @@ function order(snapshot) {
         list.push({
           id: `plate:${p.slot}:ctrl:${it.id}`, role: 'switch', label: it.name,
           checked: it.value > 0, rect: absRect(p.frame, it),
+        });
+      } else if (it.type === 'action') {
+        list.push({
+          id: `plate:${p.slot}:ctrl:${it.id}`, role: 'button', label: it.name, rect: absRect(p.frame, it),
         });
       } else if (it.type === 'choice') {
         const Choice = root.S88HudChoice;

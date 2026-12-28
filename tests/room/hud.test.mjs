@@ -111,7 +111,7 @@ let totalControlsChecked = 0;
 for (const k of T.THINGS) {
   const thing = { slot: 0, kind: k.id, x: 0, y: 0, turn: 0, set: {} };
   const spec = Panel.specFor(k, thing, T);
-  assert.equal(spec.totalControls, k.dials.length, `${k.id}: spec dropped dials`);
+  assert.equal(spec.dialCount, k.dials.length, `${k.id}: spec dropped dials`);
 
   for (const vp of VIEWPORTS) {
     const first = Panel.layout(spec, vp, 0);
@@ -176,7 +176,10 @@ for (const k of T.THINGS) {
       assertNoOverlap(boxes, `${k.id} page ${p} @ ${vp.name}`);
     }
 
-    assert.equal(seenIds.size, k.dials.length, `${k.id} @ ${vp.name}: missing dials across pages (${seenIds.size}/${k.dials.length})`);
+    assert.equal(seenIds.size, spec.totalControls, `${k.id} @ ${vp.name}: missing controls across pages (${seenIds.size}/${spec.totalControls})`);
+    for (const d of k.dials) {
+      assert(seenIds.has(d.id), `${k.id} @ ${vp.name}: missing dial ${d.id}`);
+    }
     // Every group on a paged thing must be named on at least one page's tab (no hidden groups!).
     if (first.pageCount > 1 && first.tabs.length && !first.tabs.some(t => t.label.includes('Prev'))) {
       const tabText = first.tabs.map(t => t.label.toLowerCase()).join(' ');
@@ -188,19 +191,123 @@ for (const k of T.THINGS) {
   }
 }
 
-// Piano-specific Round 4 checks: all 5 groups have tabs on phone, shorter pages shrink, LID is a 4-position lever
+// Piano-specific checks: all 6 groups have dedicated tabs on phone, shorter pages shrink, LID is a 4-position lever
 {
   const pianoSpec = Panel.specFor(T.kind('piano'), { slot: 0, kind: 'piano', set: {} }, T);
   const phoneVp = { w: 390, h: 844 };
   const p0 = Panel.layout(pianoSpec, phoneVp, 0);
   const p1 = Panel.layout(pianoSpec, phoneVp, 1);
-  assert.equal(p0.tabs.length, 5, `Piano on phone should show all 5 group tabs, got ${p0.tabs.length}`);
-  assert.deepEqual(p0.tabs.map(t => t.label), ['Pedals', 'Lid', 'Sound', 'Roll', 'Ruin']);
+  assert.equal(p0.tabs.length, 6, `Piano on phone should show all 6 group tabs, got ${p0.tabs.length}`);
+  assert.deepEqual(p0.tabs.map(t => t.label), ['Pedals', 'Lid', 'Sound', 'Roll', 'Ruin', 'More']);
   assert(p1.h < p0.h, `Piano Lid page (${p1.h}px) should shrink below Pedals page (${p0.h}px)`);
   const lidCtrl = p1.items.find(it => it.id === 'LID');
   assert(lidCtrl && lidCtrl.lever === true, 'Piano LID control should use 4-position mechanical lever');
   assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x), 0);
   assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x + lidCtrl.w), 100);
+}
+
+// Round 6: Post-tone() material depth + real background >= 7:1 contrast for EVERY title & tab
+{
+  const M = Label.HUD_MAT;
+  const feltHex = Label.toneOf(M.drawerFelt, 'damperFelt');
+  const walnutHex = Label.toneOf(M.walnut, 'walnut');
+  const walnutDarkHex = Label.toneOf(M.walnutDark, 'walnut');
+  const beechHex = Label.toneOf(M.beech, 'beech');
+  const feltLum = Label.luminance(feltHex);
+  assert(feltLum >= 0.10 && feltLum <= 0.18, `drawerFelt post-tone ${feltHex} luminance ${feltLum.toFixed(3)} out of Round 4 warm-grey range`);
+  assert(Label.luminance(walnutHex) < 0.09, `walnut post-tone ${walnutHex} too pale`);
+  assert(Label.luminance(beechHex) < 0.35, `beech post-tone ${beechHex} too pale`);
+
+  const pal = Label.palette(false);
+  for (const kind of ['add', 'rooms', 'room', 'mix', 'film', 'songs']) {
+    const bgHex = Tray.titleSurfaceHex(kind);
+    const titleInk = (kind === 'rooms' || kind === 'songs') ? pal.plateInk : pal.ink;
+    const ratio = Label.contrastRatio(titleInk, bgHex);
+    assert(ratio >= 7.0, `title contrast for "${kind}" is ${ratio.toFixed(2)} < 7:1 (${titleInk} on ${bgHex})`);
+  }
+  assert(Label.contrastRatio(pal.ink, walnutDarkHex) >= 7.0, `Sample drawer walnutDark rail ${walnutDarkHex} contrast < 7:1`);
+}
+
+// Round 6: ALL 71 kinds fitted strictly inside their Sample drawer recess (>= 6% margin, feet above nameplate) at desk & phone
+{
+  const viewports = [
+    { name: 'desk', w: 1440, h: 900, fov: 0.72 },
+    { name: 'phone', w: 390, h: 844, fov: 0.86 },
+  ];
+  const shelves = Tray.addShelves(T, C);
+  let fittedCount = 0;
+  for (const vp of viewports) {
+    const scTray = (Math.tan(vp.fov * 0.5) * (48 - 1.5) * 2) / vp.h;
+    for (const sh of shelves) {
+      const first = Tray.layout({ section: 'add', shelf: sh.id, page: 0 }, vp, T, C);
+      const pages = first.pager ? first.pager.pageCount : 1;
+      for (let p = 0; p < pages; ++p) {
+        const lay = Tray.layout({ section: 'add', shelf: sh.id, page: p }, vp, T, C);
+        for (const c of lay.cells) {
+          const k = T.kind(c.id);
+          const fit = Tray.fitMini(k, c, lay, scTray);
+          const mX = fit.recess.rw * 0.06 - 0.5;
+          const mY = fit.recess.rh * 0.06 - 0.5;
+          assert(fit.projected.minU >= fit.recess.rx0 + mX, `${c.id} @ ${vp.name}: overhangs left margin (${fit.projected.minU.toFixed(1)} < ${(fit.recess.rx0 + mX).toFixed(1)})`);
+          assert(fit.projected.maxU <= fit.recess.rx1 - mX, `${c.id} @ ${vp.name}: overhangs right margin (${fit.projected.maxU.toFixed(1)} > ${(fit.recess.rx1 - mX).toFixed(1)})`);
+          assert(fit.projected.minV >= fit.recess.ry0 + mY, `${c.id} @ ${vp.name}: overhangs top margin (${fit.projected.minV.toFixed(1)} < ${(fit.recess.ry0 + mY).toFixed(1)})`);
+          assert(fit.projected.maxV <= fit.recess.ry1 - mY, `${c.id} @ ${vp.name}: overhangs bottom margin (${fit.projected.maxV.toFixed(1)} > ${(fit.recess.ry1 - mY).toFixed(1)})`);
+          assert(fit.projected.maxV < fit.nameplateTop, `${c.id} @ ${vp.name}: feet cover nameplate (${fit.projected.maxV.toFixed(1)} >= ${fit.nameplateTop})`);
+          fittedCount++;
+        }
+      }
+    }
+  }
+  assert.equal(fittedCount, T.THINGS.length * 2, `expected all ${T.THINGS.length} kinds fitted at both sizes, got ${fittedCount}`);
+
+  // Piano must be posed from the keys' side in 3/4 view (never end-on!)
+  const pYaw = Tray.bestTurn(T.kind('piano'));
+  assert(-Math.sin(pYaw) > 0.5 && -Math.cos(pYaw) < -0.5, `piano bestTurn (${pYaw}) must face keys front-left toward viewer`);
+}
+
+// Round 6: Phone tab grid equal width & vertical alignment (drawer & proof book), Singers tab next to Robots
+{
+  const shelfIds = Tray.SHELVES.map(s => s.id);
+  const rIdx = shelfIds.indexOf('robots');
+  const sIdx = shelfIds.indexOf('singers');
+  assert.equal(sIdx, rIdx + 1, 'Singers tab must stand right next to Robots');
+  const singersShelf = Tray.addShelves(T, C).find(s => s.id === 'singers');
+  const expectedSingers = T.THINGS.filter(k => k.shelf === 'singers').map(k => k.id).sort();
+  assert.deepEqual(singersShelf.items.map(i => i.id).sort(), expectedSingers, 'Singers tab must hold all singing bodies');
+
+  const phoneVp = { w: 390, h: 844 };
+  for (const st of [{ section: 'add', shelf: 'pianos', page: 0 }, { section: 'rooms', folder: 'first', page: 0 }]) {
+    const lay = Tray.layout(st, phoneVp, T, C);
+    const w0 = lay.tabs[0].w;
+    for (const tab of lay.tabs) {
+      assert.equal(tab.w, w0, `${st.section} phone tab "${tab.label}" width ${tab.w} != ${w0} (ragged row!)`);
+    }
+    const row0 = lay.tabs.filter(t => t.row === 0);
+    const row1 = lay.tabs.filter(t => t.row === 1);
+    assert(row1.length > 0, `${st.section} on phone should span 2 aligned rows`);
+    for (let c = 0; c < row1.length; ++c) {
+      assert.equal(row1[c].x, row0[c].x, `${st.section} phone row 1 col ${c} x=${row1[c].x} misaligned with row 0 x=${row0[c].x}`);
+    }
+  }
+}
+
+// Round 6: k.breaks without k.wears (cello, guitar, pane) expose room.mend & room.scars, plus k.made -> room.make
+{
+  for (const id of ['cello', 'guitar', 'pane']) {
+    const k = T.kind(id);
+    assert(k.breaks && !k.wears, `${id} should be a breaking non-wearing kind`);
+    const spec = Panel.specFor(k, { slot: 0, kind: id, x: 0, y: 0, set: {} }, T);
+    const items = spec.groups.flatMap(g => g.items);
+    assert(items.some(it => it.command === 'room.mend'), `${id} plate must expose room.mend`);
+    assert(items.some(it => it.command === 'room.scars'), `${id} plate must expose room.scars`);
+    const actions = Ring.actionsFor({ slot: 0, kind: id, turn: 0, set: {} }, T, null, null);
+    assert(actions.some(a => a.command === 'room.mend'), `${id} ring must expose room.mend`);
+  }
+  for (const id of ['guitar', 'marimba', 'piano', 'snare', 'trombone']) {
+    const spec = Panel.specFor(T.kind(id), { slot: 0, kind: id, x: 0, y: 0, set: {} }, T);
+    const items = spec.groups.flatMap(g => g.items);
+    assert(items.some(it => it.command === 'room.make'), `${id} plate must expose room.make materials`);
+  }
 }
 
 // Procedural interface sound model: ON by default, silent while playing OR recording, one-switch off
@@ -273,13 +380,20 @@ for (const k of T.THINGS) {
     }
   }
 
-  // 2. Score: shows ONLY this song's parts, written out ("26 bars", "1 bar"), large when 1 part, NO room pictures
-  const onePartSong = { name: 'Nocturne', sections: [{ name: 'Nocturne', bars: 26 }] };
+  // 2. Score: ink on cream rag paper (NO heavy black panel!), preserves exact song casing ("VERSE"), NO room pictures
+  const onePartSong = { name: 'Nocturne', sections: [{ name: 'VERSE', bars: 26 }] };
   const s1 = Tray.layout({ section: 'songs', page: 0 }, { w: 1440, h: 900 }, T, C, null, { song: onePartSong });
   assert.equal(s1.cells.length, 0, 'Score must not repeat room pictures');
   assert.equal(s1.parts.length, 1);
   assert.equal(s1.parts[0].large, true, 'single-part song should show one large part card');
+  assert.equal(s1.parts[0].name, 'VERSE', 'Score must preserve exact part casing as the song writes it');
   assert.equal(s1.parts[0].barsLabel, '26 bars');
+  const s1Ctx = makePixelCtx(s1.w, s1.h);
+  Tray.paintFace(s1Ctx, s1.w, s1.h, Label.palette(false), s1, {});
+  const cardFill = s1Ctx.fills.find(f => Math.abs(f.x - s1.parts[0].x) <= 1 && f.w >= s1.parts[0].w - 2 && f.h >= 60);
+  assert(cardFill && Label.luminance(cardFill.col) > 0.75, `Score single-part card should be cream paper, got ${cardFill?.col}`);
+  const verseText = s1Ctx.texts.find(t => t.text === 'VERSE');
+  assert(verseText && Label.contrastRatio(verseText.fill, cardFill.col) >= 7.0, 'Score VERSE ink contrast < 7:1 on cream paper');
 
   const multiPartSong = {
     sections: [{ name: 'Intro', bars: 1 }, { name: 'Verse', bars: 8 }, { name: 'Chorus', bars: 16 }],
@@ -548,7 +662,7 @@ for (const k of T.THINGS) {
   assert(useRes.ok, `room.use failed: ${useRes.why}`);
 
   const shelves = Tray.addShelves(T, C);
-  assert.equal(shelves.length, 9);
+  assert.equal(shelves.length, 10);
   const allAdd = shelves.flatMap(s => s.items);
   assert.equal(allAdd.length, T.THINGS.length, `Add shelves have ${allAdd.length} items, expected ${T.THINGS.length}`);
   assert.equal(new Set(allAdd.map(x => x.id)).size, T.THINGS.length, 'duplicate thing in Add shelves');

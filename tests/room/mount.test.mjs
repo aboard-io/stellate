@@ -405,12 +405,21 @@ const Hud = w.S88RoomHud;
   C.exec('room.menu', { open: false });
   stepFrames(2);
 
-  // Toggle Interface sounds off & back on via Walls & air console
+  // Toggle Interface sounds off & back on via Walls & air console (locate page holding hudSound)
   C.exec('room.menu', { open: true, section: 'room' });
   stepFrames(2);
-  const rLay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), soundEnabled: hud.sound.enabled });
-  const sw = rLay.controls.find(c => c.id === 'hudSound');
+  let rPage = 0, sw = null, rLay = null;
+  for (let p = 0; p < 4; ++p) {
+    const candidate = Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), soundEnabled: hud.sound.enabled });
+    const hitSw = candidate.controls.find(c => c.id === 'hudSound');
+    if (hitSw) { rPage = p; sw = hitSw; rLay = candidate; break; }
+  }
   assert(sw, 'Walls & air should include Interface sounds toggle switch');
+  for (let p = 0; p < rPage; ++p) {
+    const cur = Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), soundEnabled: hud.sound.enabled });
+    hud.onPointerDown({ pointerId: 11, button: 0 }, [cur.x + cur.pager.next.x + 10, cur.y + cur.pager.next.y + 10]);
+    hud.onPointerUp({ pointerId: 11 });
+  }
   hud.onPointerDown({ pointerId: 11, button: 0 }, [rLay.x + sw.x + sw.w * 0.5, rLay.y + sw.y + sw.h * 0.5]);
   hud.onPointerUp({ pointerId: 11 });
   assert.equal(hud.sound.enabled, false, 'Interface sounds switch should mute HUD sounds');
@@ -419,6 +428,26 @@ const Hud = w.S88RoomHud;
   assert.equal(hud.sound.enabled, true, 'Interface sounds switch should re-enable HUD sounds');
   C.exec('room.menu', { open: false });
   stepFrames(2);
+
+  // Round 6: Adding a robot while a piano stands in the room calls room.add with ONLY { kind: 'robot' } (no x/y)
+  {
+    const beforeCount = A.tabletop().things.length;
+    C.exec('room.menu', { open: true, section: 'add', shelf: 'robots' });
+    stepFrames(2);
+    const addLay = Tray.layout({ section: 'add', shelf: 'robots', page: 0 }, { w: 1440, h: 900 }, T, C);
+    const robotCell = addLay.cells.find(c => c.id === 'robot');
+    assert(robotCell, 'Robots shelf should contain robot');
+    hud.onPointerDown({ pointerId: 13, button: 0 }, [addLay.x + robotCell.x + robotCell.w * 0.5, addLay.y + robotCell.y + robotCell.h * 0.5]);
+    hud.onPointerUp({ pointerId: 13 });
+    stepFrames(2);
+    const afterThings = A.tabletop().things;
+    assert.equal(afterThings.length, beforeCount + 1, 'Picking robot with piano present must add robot immediately (no floor placement)');
+    const addedRobot = afterThings.at(-1);
+    assert.equal(addedRobot.kind, 'robot');
+    // Reset back to clean piano-prepared
+    roomsStand.go('piano-prepared');
+    stepFrames(2);
+  }
 
   // Drag Piano's 4-position Lid lever continuously, then tap past plate to close it (1 layer)
   const piano = A.tabletop().things.find(t => t.kind === 'piano');
@@ -536,11 +565,11 @@ for (const folder of Tray.roomFolders(T)) {
   stepFrames(2);
 }
 
-// Mix tray: drag every slide + press Mute & Solo
+// Mix tray: drag every slide + press Mute & Solo + inspect In room list tab
 {
   C.exec('room.menu', { open: true, section: 'mix' });
   stepFrames(2);
-  const lay = Tray.layout({ section: 'mix', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), song: M.song, A });
+  const lay = Tray.layout({ section: 'mix', mixTab: 'levels', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), song: M.song, A });
   for (const st of lay.strips) {
     const sy = lay.y + st.slide.y + st.slide.h * 0.5;
     hud.onPointerDown({ pointerId: 4, button: 0 }, [lay.x + st.slide.x + st.slide.w * 0.4, sy]);
@@ -555,6 +584,10 @@ for (const folder of Tray.roomFolders(T)) {
       hud.onPointerUp({ pointerId: 4 });
     }
   }
+  const listTab = lay.tabs.find(t => t.id === 'list');
+  assert(listTab, 'Mix desk should offer In room tab');
+  hud.onPointerDown({ pointerId: 4, button: 0 }, [lay.x + listTab.x + 10, lay.y + listTab.y + 10]);
+  hud.onPointerUp({ pointerId: 4 });
   stepFrames(2);
 }
 
@@ -647,7 +680,7 @@ for (const kindDef of T.THINGS) {
   // Exercise every control on every page of this thing's plate via real HUD pointer calls!
   const curTable = A.tabletop();
   const curThing = T.at(curTable, thing.slot);
-  const spec = Panel.specFor(kindDef, { ...curThing, _table: curTable }, T);
+  const spec = Panel.specFor(kindDef, { ...curThing, _table: curTable }, T, { table: curTable, song: M.song, A });
   const lay0 = Panel.layout(spec, { w: vpW, h: vpH }, 0);
 
   // Locate the mounted plate's screen frame via the accessible proxy rects or known phone/desk placement
@@ -673,7 +706,14 @@ for (const kindDef of T.THINGS) {
     }
     const pageOrigin = findPlateOrigin() || origin;
     for (const it of lay.items) {
-      if (it.type === 'switch') {
+      if (it.type === 'action') {
+        // Avoid async audio-engine-only print/clip calls without engine; press all synchronous actions!
+        if (!['act:print', 'act:printAll', 'act:clip', 'act:scars', 'act:panel'].includes(it.id)) {
+          hud.onPointerDown({ pointerId: 10, button: 0 }, [pageOrigin.x + it.x + it.w * 0.5, pageOrigin.y + it.y + it.h * 0.5]);
+          hud.onPointerUp({ pointerId: 10 });
+          controlsPressed++;
+        }
+      } else if (it.type === 'switch') {
         hud.onPointerDown({ pointerId: 10, button: 0 }, [pageOrigin.x + it.x + it.w * 0.5, pageOrigin.y + it.y + it.h * 0.5]);
         hud.onPointerUp({ pointerId: 10 });
         controlsPressed++;

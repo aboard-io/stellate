@@ -61,7 +61,7 @@ function actionsFor(thing, T, C, A) {
     });
   }
 
-  if (k.wears && can('room.mend', { slot: thing.slot })) {
+  if ((k.wears || k.breaks) && can('room.mend', { slot: thing.slot })) {
     out.push({
       id: 'mend', label: 'Mend', icon: 'mend', accent: 'brass',
       command: 'room.mend', args: { slot: thing.slot },

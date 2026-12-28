@@ -34,6 +34,7 @@ const SHELVES = [
   { id: 'drums', label: 'Drums' },
   { id: 'machines', label: 'Machines' },
   { id: 'robots', label: 'Robots' },
+  { id: 'singers', label: 'Singers' },
   { id: 'tape', label: 'Tape' },
   { id: 'glass', label: 'Glass' },
   { id: 'synths', label: 'Synths' },
@@ -70,6 +71,23 @@ const WALL_MARKS = [
 ];
 const WALL_IDS = ['WOOD', 'PLASTER', 'STONE', 'FELT', 'CURTAIN', 'GLASS'];
 
+const ROOM_PRESETS = [
+  { id: 'booth', label: 'Booth', args: { w: 300, d: 300, h: 240, walls: 'FELT' } },
+  { id: 'studio', label: 'Studio', args: { w: 800, d: 600, h: 300, walls: 'WOOD' } },
+  { id: 'hall', label: 'Hall', args: { w: 1800, d: 1400, h: 650, walls: 'PLASTER' } },
+  { id: 'church', label: 'Church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } },
+  { id: 'none', label: 'None', args: { off: true } },
+];
+const ROOM_PRESET_MARKS = ROOM_PRESETS.map((p, i) => [i * 25, p.label]);
+const BARS_VALUES = [1, 2, 4, 8, 16, 32, 64];
+const BARS_MARKS = BARS_VALUES.map((n, i) => [Math.round((i / (BARS_VALUES.length - 1)) * 100), String(n)]);
+const FROM_MARKS = [[0, 'Track'], [100, 'Keys']];
+
+const MIX_TABS = [
+  { id: 'levels', label: 'Levels', items: [] },
+  { id: 'list', label: 'In room', items: [] },
+];
+
 const WALL_COL = {
   WOOD: [0.34, 0.19, 0.095],
   PLASTER: [0.68, 0.63, 0.54],
@@ -80,6 +98,147 @@ const WALL_COL = {
 };
 
 const CONSOLE_TINT = [0.64, 0.56, 0.43];
+
+function hudMat() {
+  return root.S88HudLabel?.HUD_MAT || {
+    drawerFelt: [0.064, 0.082, 0.104],
+    drawerBay: [0.046, 0.060, 0.076],
+    drawerHover: [0.082, 0.102, 0.126],
+    walnut: [0.068, 0.031, 0.015],
+    walnutDark: [0.034, 0.015, 0.008],
+    beech: [0.200, 0.122, 0.058],
+    beechDark: [0.145, 0.085, 0.038],
+    oxblood: [0.076, 0.010, 0.015],
+    oxbloodBay: [0.040, 0.005, 0.008],
+    oxbloodHover: [0.096, 0.014, 0.020],
+    oxbloodShade: [0.052, 0.007, 0.010],
+    champagne: [0.64, 0.56, 0.43],
+  };
+}
+
+/** Real post-tone() surface hex behind each emerging object's title (for >= 7:1 checks). */
+function titleSurfaceHex(kind) {
+  const L = root.S88HudLabel;
+  if (kind === 'rooms' || kind === 'songs') return '#efe7d6';
+  const m = hudMat();
+  return L?.toneOf ? L.toneOf(m.walnutDark, 'walnut') : '#402517';
+}
+
+/**
+ * Best three-quarter presentation angle (radians) for a kind in the Sample drawer.
+ * - Piano: keys (-x) angled front-left toward viewer, grand curve back-right (never end-on).
+ * - Clavinet / Robot / faces=270: front/keys toward viewer in 3/4 view.
+ * - Singers (faces=90): singing horn/face toward viewer in 3/4 view.
+ * - Broad-in-Z kinds: angled so broad side spans cleanly across recess width.
+ */
+function bestTurn(kindDef) {
+  if (!kindDef) return 0.46;
+  const id = kindDef.id;
+  if (id === 'piano') return -0.68;
+  if (id === 'clavinet' || id === 'robot' || kindDef.faces === 270) return -1.22;
+  if (kindDef.faces === 90) return 1.15;
+  const sx = kindDef.size?.[0] || 24;
+  const sy = kindDef.size?.[1] || 24;
+  if (sy > sx * 1.25) return -1.18;
+  return 0.46;
+}
+
+/**
+ * Fit a 3D miniature's exact perspective-projected bounding box after `bestTurn(k)`
+ * and `tilt` strictly inside its Sample drawer recess with >= 6% margin on all 4 sides
+ * and feet strictly ABOVE the engraved ivory nameplate.
+ */
+function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5) {
+  const sx = Math.max(4, kindDef?.size?.[0] || 24);
+  const sy = Math.max(4, kindDef?.size?.[1] || 24);
+  const sz = Math.max(4, kindDef?.size?.[2] || 24);
+  const yaw = bestTurn(kindDef);
+  const tilt = 0.24;
+  const mz = -1.35;
+
+  const tagH = 22;
+  const nameplateTop = cell.y + cell.h - tagH - 3;
+  const rx0 = cell.x + 3;
+  const rx1 = cell.x + cell.w - 3;
+  const ry0 = cell.y + 4;
+  const ry1 = Math.max(ry0 + 16, nameplateTop - 4);
+  const rw = Math.max(12, rx1 - rx0);
+  const rh = Math.max(12, ry1 - ry0);
+  // Target 7.5% inset so even rounded projections stay strictly >= 6% inside all 4 sides.
+  const padX = rw * 0.075;
+  const padY = rh * 0.075;
+  const safeX0 = rx0 + padX, safeX1 = rx1 - padX;
+  const safeY0 = ry0 + padY, safeY1 = ry1 - padY;
+  const targetW = Math.max(6, safeX1 - safeX0);
+  const targetH = Math.max(6, safeY1 - safeY0);
+
+  const cy = Math.cos(yaw), sya = Math.sin(yaw);
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  // Pre-rotate the 8 corners of [-sx/2..sx/2] x [0..sz] x [-sy/2..sy/2] by turn(yaw) then roll(tilt).
+  const corners = [];
+  for (const hx of [-sx * 0.5, sx * 0.5]) {
+    for (const hy of [0, sz]) {
+      for (const hz of [-sy * 0.5, sy * 0.5]) {
+        const x1 = hx * cy - hz * sya;
+        const y1 = hy;
+        const z1 = hx * sya + hz * cy;
+        const x2 = x1;
+        const y2 = y1 * ct - z1 * st;
+        const z2 = y1 * st + z1 * ct;
+        corners.push([x2, y2, z2]);
+      }
+    }
+  }
+  let minX2 = Infinity, maxX2 = -Infinity, minY2 = Infinity, maxY2 = -Infinity;
+  for (const [x2, y2] of corners) {
+    if (x2 < minX2) minX2 = x2;
+    if (x2 > maxX2) maxX2 = x2;
+    if (y2 < minY2) minY2 = y2;
+    if (y2 > maxY2) maxY2 = y2;
+  }
+
+  const projectBounds = (mx, my, sc) => {
+    let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+    for (const [x2, y2, z2] of corners) {
+      const px = mx + x2 * sc;
+      const py = my + y2 * sc;
+      const pz = mz + z2 * sc;
+      const persp = hudDepth / Math.max(10, hudDepth - pz);
+      const u = lay.w * 0.5 + (px / scale) * persp;
+      const v = lay.h * 0.5 - (py / scale) * persp;
+      if (u < minU) minU = u;
+      if (u > maxU) maxU = u;
+      if (v < minV) minV = v;
+      if (v > maxV) maxV = v;
+    }
+    return { minU, maxU, minV, maxV };
+  };
+
+  let sc = Math.min((targetW * scale) / Math.max(1, maxX2 - minX2), (targetH * scale) / Math.max(1, maxY2 - minY2)) * 0.90;
+  let mx = ((safeX0 + safeX1) * 0.5 - lay.w * 0.5) * scale;
+  let my = (lay.h * 0.5 - safeY1) * scale - minY2 * sc;
+
+  for (let pass = 0; pass < 5; ++pass) {
+    const b = projectBounds(mx, my, sc);
+    const curW = Math.max(1e-3, b.maxU - b.minU);
+    const curH = Math.max(1e-3, b.maxV - b.minV);
+    const k = Math.min(targetW / curW, targetH / curH);
+    sc *= k;
+    const b2 = projectBounds(mx, my, sc);
+    const errU = ((safeX0 + safeX1) * 0.5) - ((b2.minU + b2.maxU) * 0.5);
+    const errV = safeY1 - b2.maxV;
+    mx += errU * scale * 0.95;
+    my -= errV * scale * 0.95;
+  }
+
+  const projected = projectBounds(mx, my, sc);
+  return {
+    mx, my, mz, sc, yaw, tilt,
+    projected,
+    recess: { rx0, rx1, ry0, ry1, rw, rh },
+    nameplateTop,
+  };
+}
 
 /** Exact photo opening rectangle inside a proof-book room cell (shared by clearRect & 3D quad). */
 function photoRect(c) {
@@ -94,6 +253,7 @@ function photoRect(c) {
 function shelfOf(thingDef) {
   if (!thingDef) return 'machines';
   if (KIND_SHELF[thingDef.id]) return KIND_SHELF[thingDef.id];
+  if (thingDef.shelf === 'singers') return 'singers';
   if (thingDef.shelf === 'film') return 'glass';
   if (thingDef.shelf === 'tape') return 'tape';
   if (thingDef.shelf === 'synths') return 'synths';
@@ -106,7 +266,7 @@ function addShelves(T, C) {
   for (const k of things) {
     const can = !C?.when || C.when('room.add', { kind: k.id });
     by.get(shelfOf(k)).push({
-      id: k.id, title: k.title, about: k.about || '', size: k.size || [20, 20, 20],
+      id: k.id, title: k.title, about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
       playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id }, available: can,
     });
   }
@@ -141,15 +301,24 @@ function roomFolders(T, starts) {
   return ROOM_FOLDERS.map(f => ({ ...f, items: by.get(f.id) || [] })).filter(f => f.items.length > 0);
 }
 
-/** Build Walls & air console controls (+ Interface sounds Bakelite switch). */
+/** Build Walls & air console controls (room size presets, walls, mics, cloth, bars, from, gestures, sounds). */
 function roomControls(tableState, extras = {}) {
-  const r = tableState?.room || { w: 800, d: 600, h: 300, walls: 'WOOD', mix: 50 };
-  const wallIdx = Math.max(0, WALL_IDS.indexOf(String(r.walls || 'WOOD').toUpperCase()));
+  const r = tableState?.room;
+  const w = r?.w ?? 800, d = r?.d ?? 600, mix = r?.mix ?? 50;
+  const wallIdx = Math.max(0, WALL_IDS.indexOf(String(r?.walls || 'WOOD').toUpperCase()));
+  const presetIdx = !r
+    ? 4
+    : ROOM_PRESETS.findIndex(p => !p.args.off && Math.abs((p.args.w || 0) - w) < 120 && Math.abs((p.args.d || 0) - d) < 120);
   const light = tableState?.light ?? 80;
-  const micZ = tableState?.mics?.[0]?.[2] ?? 150;
+  const mic0Z = tableState?.mics?.[0]?.[2] ?? 150;
+  const mic1Z = tableState?.mics?.[1]?.[2] ?? 150;
+  const barsIdx = Math.max(0, BARS_VALUES.indexOf(Number(tableState?.bars) || 4));
+  const fromKeys = String(tableState?.from || 'TRACK').toUpperCase() === 'KEYS';
+  const clothOn = Boolean(tableState?.cloth);
+  const keepsOn = Boolean(extras.keeps);
   const soundOn = extras.soundEnabled !== false;
   const toPct = (v, lo, hi) => Math.round(clamp((v - lo) / (hi - lo), 0, 1) * 100);
-  return [
+  const out = [
     {
       id: 'walls', name: 'Walls', type: 'choice', marks: WALL_MARKS,
       value: WALL_MARKS[wallIdx][0], def: 0, min: 0, max: 100,
@@ -157,18 +326,18 @@ function roomControls(tableState, extras = {}) {
     },
     {
       id: 'width', name: 'Room width', type: 'slide',
-      value: toPct(r.w ?? 800, 300, 2400), def: 24, min: 0, max: 100,
-      shown: Math.round((r.w ?? 800) / 10) / 10 + ' m', command: 'room.size',
+      value: toPct(w, 300, 2400), def: 24, min: 0, max: 100,
+      shown: Math.round(w / 10) / 10 + ' m', command: 'room.size',
     },
     {
       id: 'depth', name: 'Room depth', type: 'slide',
-      value: toPct(r.d ?? 600, 300, 2400), def: 14, min: 0, max: 100,
-      shown: Math.round((r.d ?? 600) / 10) / 10 + ' m', command: 'room.size',
+      value: toPct(d, 300, 2400), def: 14, min: 0, max: 100,
+      shown: Math.round(d / 10) / 10 + ' m', command: 'room.size',
     },
     {
       id: 'mix', name: 'Room air', type: 'slide',
-      value: clamp(r.mix ?? 50, 0, 100), def: 50, min: 0, max: 100,
-      shown: Math.round(r.mix ?? 50) + '%', command: 'room.size',
+      value: clamp(mix, 0, 100), def: 50, min: 0, max: 100,
+      shown: Math.round(mix) + '%', command: 'room.size',
     },
     {
       id: 'light', name: 'Lamp light', type: 'slide',
@@ -176,9 +345,39 @@ function roomControls(tableState, extras = {}) {
       shown: Math.round(light) + '%', command: 'room.light',
     },
     {
-      id: 'mic', name: 'Microphones height', type: 'slide',
-      value: toPct(micZ, 20, 220), def: 65, min: 0, max: 100,
-      shown: Math.round(micZ) + ' cm', command: 'room.mic',
+      id: 'mic0', name: 'Mic 1 height', type: 'slide',
+      value: toPct(mic0Z, 20, 220), def: 65, min: 0, max: 100,
+      shown: Math.round(mic0Z) + ' cm', command: 'room.mic',
+    },
+    {
+      id: 'mic1', name: 'Mic 2 height', type: 'slide',
+      value: toPct(mic1Z, 20, 220), def: 65, min: 0, max: 100,
+      shown: Math.round(mic1Z) + ' cm', command: 'room.mic',
+    },
+    {
+      id: 'sizePreset', name: 'Room size', type: 'choice', marks: ROOM_PRESET_MARKS,
+      value: ROOM_PRESET_MARKS[Math.max(0, presetIdx)][0], def: 25, min: 0, max: 100,
+      shown: ROOM_PRESETS[Math.max(0, presetIdx)].label, command: 'room.size',
+    },
+    {
+      id: 'from', name: 'Plays from', type: 'choice', marks: FROM_MARKS,
+      value: fromKeys ? 100 : 0, def: 0, min: 0, max: 100,
+      shown: fromKeys ? 'Keys' : 'Track', command: 'room.from',
+    },
+    {
+      id: 'bars', name: 'Loop bars', type: 'choice', marks: BARS_MARKS,
+      value: BARS_MARKS[barsIdx][0], def: BARS_MARKS[2][0], min: 0, max: 100,
+      shown: String(BARS_VALUES[barsIdx]), command: 'room.bars',
+    },
+    {
+      id: 'cloth', name: 'Table cloth', type: 'switch',
+      value: clothOn ? 100 : 0, def: 0, min: 0, max: 100,
+      shown: clothOn ? 'ON' : 'OFF', command: 'room.cloth',
+    },
+    {
+      id: 'keeps', name: 'Keep moves', type: 'switch',
+      value: keepsOn ? 100 : 0, def: 0, min: 0, max: 100,
+      shown: keepsOn ? 'ON' : 'OFF', command: 'room.gesture',
     },
     {
       id: 'hudSound', name: 'Interface sounds', type: 'switch',
@@ -186,6 +385,32 @@ function roomControls(tableState, extras = {}) {
       shown: soundOn ? 'ON' : 'OFF', command: 'room.menu',
     },
   ];
+  if (tableState?.gestures?.length) {
+    out.push({ id: 'forget', name: 'Forget moves', type: 'action', shown: '', command: 'room.forget' });
+  }
+  if (extras.A?.tabletopAstray?.()?.length) {
+    out.push({ id: 'inTime', name: 'In time', type: 'action', shown: '', command: 'room.inTime' });
+  }
+  if (tableState?.pour) {
+    out.push({ id: 'dry', name: 'Dry room', type: 'action', shown: '', command: 'room.pour' });
+  }
+  return out;
+}
+
+/** In-room thing list for Mixing desk "In room" tab (replaces old page.js list/plain view). */
+function roomThingList(tableState, T) {
+  if (!tableState) return [];
+  return (tableState.things || []).map(th => {
+    const k = T?.kind?.(th.kind);
+    return {
+      id: 'thing:' + th.slot,
+      slot: th.slot,
+      kind: th.kind,
+      label: T?.called ? T.called(tableState, th) : (k?.title || th.kind),
+      canTake: !T?.plain?.(th.kind),
+      canAdjust: Boolean(k?.dials?.length || k?.made?.length || k?.wears || k?.breaks || k?.pins || k?.prints),
+    };
+  });
 }
 
 function mixStrips(tableState, song, A) {
@@ -282,7 +507,8 @@ function songsData(song, extras = {}) {
 }
 
 /**
- * Lay out staggered thumbable archive index tabs (every tab >= 44 x 44 px).
+ * Lay out aligned thumbable archive index tabs (every tab >= 44 x 44 px,
+ * IDENTICAL column width `tw` across every row so phone rows never look ragged).
  */
 function buildIndexTabs(list, activeId, w, headH, pad, phone, landscapePhone) {
   const n = list.length;
@@ -292,22 +518,22 @@ function buildIndexTabs(list, activeId, w, headH, pad, phone, landscapePhone) {
   const rows = Math.ceil(n / cols);
   const gap = 3;
   const th = MIN_TARGET;
+  const tw = Math.max(MIN_TARGET, Math.floor((innerW - (cols - 1) * gap) / cols));
   const tabs = [];
   for (let i = 0; i < n; ++i) {
     const r = Math.floor(i / cols);
     const c = i % cols;
-    const rowCols = r === rows - 1 ? n - r * cols : cols;
-    const tw = Math.floor((innerW - (rowCols - 1) * gap) / rowCols);
     tabs.push({
       id: list[i].id,
       label: list[i].label,
       count: list[i].items.length,
       active: list[i].id === activeId,
       row: r,
+      col: c,
       stagger: (c % 2) * 3,
       x: pad + c * (tw + gap),
       y: headH + 6 + r * (th + gap),
-      w: Math.max(MIN_TARGET, tw),
+      w: tw,
       h: th,
     });
   }
@@ -450,51 +676,104 @@ function layout(state, viewport, T, C, starts, extras = {}) {
     return finish('rooms', h, { folder: activeFolder, tabs, cells, pager, swipeable: pageCount > 1 });
   }
 
-  // ---- Walls & air: Acoustic console (walls, size, air, light, mics, Interface sounds)
+  // ---- Walls & air: Acoustic console (walls, room size presets, air, light, mics, cloth, bars, from, gestures, sounds)
   if (section === 'room') {
     const Choice = root.S88HudChoice;
     const ctrls = roomControls(extras.tableState, extras);
     const bodyTop = headH + pad;
     const innerW = w - pad * 2;
-    const wallsCtrl = ctrls[0];
-    const wallsH = Choice ? Choice.heightFor(wallsCtrl.marks, innerW) : 64;
-    const placed = [{ ...wallsCtrl, x: pad, y: bodyTop, w: innerW, h: wallsH }];
-
-    const rest = ctrls.slice(1);
     const cols = phone && !landscapePhone ? 1 : 2;
     const colW = Math.floor((innerW - (cols - 1) * gap) / cols);
-    const rowTop = bodyTop + wallsH + gap;
-    const rowH = 48;
-    const availH = Math.max(rowH, maxH - rowTop - pad);
-    const maxRowsFit = Math.max(1, Math.floor((availH + gap) / (rowH + gap)));
-    const totalRows = Math.ceil(rest.length / cols);
-    const needPager = totalRows > maxRowsFit;
-    const rowsPerPage = needPager ? Math.max(1, Math.floor((availH - MIN_TARGET - gap + gap) / (rowH + gap))) : maxRowsFit;
-    const perPage = cols * rowsPerPage;
-    const pageCount = Math.max(1, Math.ceil(rest.length / perPage));
+    const maxBodyH = Math.max(MIN_TARGET, maxH - bodyTop - pad);
+
+    const ctrlHeight = (it, useW) => {
+      if (it.type === 'choice') return Choice ? Choice.heightFor(it.marks, useW) : 64;
+      if (it.type === 'action') return MIN_TARGET;
+      return 48;
+    };
+
+    const packRoomPages = limitH => {
+      const pages = [];
+      let cur = [];
+      let colY = new Array(cols).fill(0);
+      const flush = () => {
+        if (cur.length) pages.push({ items: cur, h: Math.max(...colY, 0) });
+        cur = [];
+        colY = new Array(cols).fill(0);
+      };
+      for (const it of ctrls) {
+        const spanAll = cols > 1 && it.type === 'choice' && (it.marks?.length || 0) > 2;
+        const useW = spanAll ? innerW : colW;
+        const h = ctrlHeight(it, useW);
+        let col = 0;
+        if (!spanAll) {
+          for (let i = 1; i < cols; ++i) if (colY[i] < colY[col]) col = i;
+        }
+        const y0 = spanAll ? Math.max(...colY) : colY[col];
+        if (y0 > 0 && y0 + h > limitH) {
+          const alt = spanAll ? -1 : colY.findIndex(y => y + h <= limitH);
+          if (alt >= 0) col = alt;
+          else { flush(); col = 0; }
+        }
+        const y = spanAll ? Math.max(...colY) : colY[col];
+        cur.push({ ...it, x: pad + (spanAll ? 0 : col * (colW + gap)), y: bodyTop + y, w: useW, h });
+        const nextY = y + h + gap;
+        if (spanAll) colY.fill(nextY);
+        else colY[col] = nextY;
+      }
+      flush();
+      return pages.length ? pages : [{ items: [], h: 0 }];
+    };
+
+    let pages = packRoomPages(maxBodyH);
+    if (pages.length > 1) {
+      pages = packRoomPages(Math.max(MIN_TARGET, maxBodyH - MIN_TARGET - gap));
+    }
+    const pageCount = pages.length;
     const page = clamp(state.page | 0, 0, pageCount - 1);
-    const slice = rest.slice(page * perPage, (page + 1) * perPage);
-    slice.forEach((it, i) => {
-      placed.push({
-        ...it,
-        x: pad + (i % cols) * (colW + gap),
-        y: rowTop + Math.floor(i / cols) * (rowH + gap),
-        w: colW, h: rowH,
-      });
-    });
-    const usedRows = Math.max(1, Math.ceil(slice.length / cols));
-    const h = rowTop + usedRows * rowH + (usedRows - 1) * gap + (pageCount > 1 ? gap + MIN_TARGET : 0) + pad;
+    const activePage = pages[page];
+    const h = bodyTop + activePage.h + (pageCount > 1 ? gap + MIN_TARGET : 0) + pad;
     const pager = pageCount > 1 ? pagerRects(w, Math.min(maxH, h), pad, page, pageCount) : null;
-    return finish('room', h, { controls: placed, pager, hasChoices: true });
+    return finish('room', h, {
+      controls: activePage.items,
+      pager,
+      hasChoices: activePage.items.some(it => it.type === 'choice' && !it.lever),
+    });
   }
 
-  // ---- Mix: Small studio mixing desk
+  // ---- Mix: Small studio mixing desk (Levels + In room overview list)
   if (section === 'mix') {
-    const allStrips = mixStrips(extras.tableState, extras.song, extras.A);
-    const bodyTop = headH + pad;
+    const activeTab = state.mixTab === 'list' ? 'list' : 'levels';
+    const { tabs, bottomY } = buildIndexTabs(MIX_TABS, activeTab, w, headH, pad, phone, landscapePhone);
+    const bodyTop = bottomY + gap;
     const innerW = w - pad * 2;
+    const maxBodyH = Math.max(MIN_TARGET, maxH - bodyTop - pad);
+
+    if (activeTab === 'list') {
+      const allThings = roomThingList(extras.tableState, T);
+      const rowH = 50;
+      const btnW = 78;
+      const needPager = allThings.length * (rowH + gap) - gap > maxBodyH;
+      const availH = Math.max(rowH, maxBodyH - (needPager ? MIN_TARGET + gap : 0));
+      const perPage = Math.max(1, Math.floor((availH + gap) / (rowH + gap)));
+      const pageCount = Math.max(1, Math.ceil(allThings.length / perPage));
+      const page = clamp(state.page | 0, 0, pageCount - 1);
+      const slice = allThings.slice(page * perPage, (page + 1) * perPage);
+      const roomThings = slice.map((th, i) => {
+        const y = bodyTop + i * (rowH + gap);
+        const takeBtn = th.canTake ? { id: 'rtake:' + th.slot, label: 'Take', slot: th.slot, x: pad + innerW - btnW, y: y + 3, w: btnW, h: MIN_TARGET } : null;
+        const adjX = takeBtn ? takeBtn.x - gap - btnW : pad + innerW - btnW;
+        const adjustBtn = th.canAdjust ? { id: 'radj:' + th.slot, label: 'Adjust', slot: th.slot, x: adjX, y: y + 3, w: btnW, h: MIN_TARGET } : null;
+        return { ...th, x: pad, y, w: innerW, h: rowH, adjustBtn, takeBtn };
+      });
+      const usedH = Math.max(rowH, roomThings.length * rowH + Math.max(0, roomThings.length - 1) * gap);
+      const h = bodyTop + usedH + (pageCount > 1 ? gap + MIN_TARGET : 0) + pad;
+      const pager = pageCount > 1 ? pagerRects(w, Math.min(maxH, h), pad, page, pageCount) : null;
+      return finish('mix', h, { mixTab: activeTab, tabs, roomThings, pager });
+    }
+
+    const allStrips = mixStrips(extras.tableState, extras.song, extras.A);
     const rowH = 54;
-    const maxBodyH = Math.max(rowH, maxH - bodyTop - pad);
     const needPager = allStrips.length * (rowH + gap) - gap > maxBodyH;
     const availH = Math.max(rowH, maxBodyH - (needPager ? MIN_TARGET + gap : 0));
     const perPage = Math.max(1, Math.floor((availH + gap) / (rowH + gap)));
@@ -516,7 +795,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
     const usedH = strips.length * rowH + Math.max(0, strips.length - 1) * gap;
     const h = bodyTop + usedH + (pageCount > 1 ? gap + MIN_TARGET : 0) + pad;
     const pager = pageCount > 1 ? pagerRects(w, Math.min(maxH, h), pad, page, pageCount) : null;
-    return finish('mix', h, { strips, pager });
+    return finish('mix', h, { mixTab: activeTab, tabs, strips, roomThings: [], pager });
   }
 
   // ---- Film: Editing table (no empty-state nag; larger Add camera with 3D camera when none stand yet)
@@ -615,7 +894,10 @@ function hit(lay, u, v) {
   if (lay.backBtn && inRect(lay.backBtn, u, v)) return { kind: 'back' };
   if (inRect(lay.closeBtn, u, v)) return { kind: 'close' };
   for (const t of lay.tabs) {
-    if (inRect(t, u, v)) return { kind: lay.kind === 'rooms' ? 'folder' : 'shelf', id: t.id, shelf: t.id, folder: t.id };
+    if (inRect(t, u, v)) {
+      const kind = lay.kind === 'rooms' ? 'folder' : lay.kind === 'mix' ? 'mixTab' : 'shelf';
+      return { kind, id: t.id, shelf: t.id, folder: t.id, mixTab: t.id };
+    }
   }
   const Choice = root.S88HudChoice;
   for (const it of lay.controls || []) {
@@ -631,6 +913,10 @@ function hit(lay, u, v) {
     if (st.muteBtn && inRect(st.muteBtn, u, v)) return { kind: 'mixMute', strip: st };
     if (st.soloBtn && inRect(st.soloBtn, u, v)) return { kind: 'mixSolo', strip: st };
     if (inRect(st.slide, u, v)) return { kind: 'mixSlide', strip: st };
+  }
+  for (const th of lay.roomThings || []) {
+    if (th.adjustBtn && inRect(th.adjustBtn, u, v)) return { kind: 'roomThingAdjust', thing: th };
+    if (th.takeBtn && inRect(th.takeBtn, u, v)) return { kind: 'roomThingTake', thing: th };
   }
   for (const a of lay.actions || []) if (inRect(a, u, v)) return { kind: 'filmAct', action: a };
   for (const c of lay.cameras || []) {
@@ -764,9 +1050,9 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   for (const t of lay.tabs) {
     const ty = t.y + (t.active ? 2 : 6 + (t.stagger || 0));
     const th = t.h - (t.active ? 6 : 10 + (t.stagger || 0));
-    const tabFocused = fId === 'tray:shelf:' + t.id || fId === 'tray:folder:' + t.id;
+    const tabFocused = fId === 'tray:shelf:' + t.id || fId === 'tray:folder:' + t.id || fId === 'tray:mixTab:' + t.id;
     let textCol;
-    if (isBook) {
+    if (isBook || isConsole) {
       ctx.fillStyle = t.active ? '#231f1b' : '#e5dac4';
       ctx.fillRect(t.x, ty, t.w, th);
       ctx.strokeStyle = t.active ? '#c9ad6e' : 'rgba(20,21,24,0.26)';
@@ -774,7 +1060,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       ctx.strokeRect(t.x + 0.5, ty + 0.5, t.w - 1, th - 1);
       textCol = t.active ? pal.ink : pal.plateInk;
     } else {
-      ctx.fillStyle = t.active ? pal.ivoryTag : '#363430';
+      ctx.fillStyle = t.active ? pal.ivoryTag : '#2b2926';
       ctx.fillRect(t.x, ty, t.w, th);
       ctx.strokeStyle = t.active ? '#8a682a' : 'rgba(246,242,232,0.24)';
       ctx.lineWidth = 1;
@@ -826,10 +1112,23 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       Switch.paintLabel(ctx, it, pal, { name: it.name, on: it.value > 0, focused });
     } else if (it.type === 'choice' && Choice) {
       Choice.paintLabel(ctx, it, pal, { name: it.name, marks: it.marks, value: it.value, focused });
+    } else if (it.type === 'action') {
+      const ay = it.y + 4, ah = it.h - 8;
+      ctx.fillStyle = pal.ivoryTag;
+      ctx.fillRect(it.x, ay, it.w, ah);
+      ctx.strokeStyle = 'rgba(20,21,24,0.28)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(it.x + 0.5, ay + 0.5, it.w - 1, ah - 1);
+      if (focused) paintFocusFrame(ctx, it.x, ay, it.w, ah);
+      ctx.fillStyle = pal.plateInk;
+      ctx.font = `700 12px ${L.FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      L.fitText(ctx, it.name, it.x + it.w * 0.5, ay + ah * 0.5, it.w - 14);
     }
   }
 
-  // ---- Mix desk strips
+  // ---- Mix desk strips & In-room thing list
   for (const st of lay.strips || []) {
     if (Slide) {
       Slide.paintLabel(ctx, st.slide, pal, {
@@ -850,6 +1149,30 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(btn.label, btn.x + btn.w * 0.5, btn.y + btn.h * 0.5);
+    }
+  }
+  for (const th of lay.roomThings || []) {
+    ctx.strokeStyle = 'rgba(20,21,24,0.18)';
+    ctx.beginPath(); ctx.moveTo(th.x, th.y + th.h); ctx.lineTo(th.x + th.w, th.y + th.h); ctx.stroke();
+    ctx.fillStyle = pal.plateInk;
+    ctx.font = `700 13px ${L.FONT_FAMILY}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    L.fitText(ctx, th.label, th.x + 8, th.y + th.h * 0.5, Math.max(40, th.w - 178));
+    for (const [b, bg, fg, fid] of [
+      [th.adjustBtn, '#1649a4', pal.ink, 'tray:mix:adj:' + th.slot],
+      [th.takeBtn, '#741614', pal.ink, 'tray:mix:take:' + th.slot],
+    ]) {
+      if (!b) continue;
+      ctx.fillStyle = bg;
+      ctx.fillRect(b.x, b.y + 4, b.w, b.h - 8);
+      ctx.strokeStyle = 'rgba(20,21,24,0.28)';
+      ctx.strokeRect(b.x + 0.5, b.y + 4.5, b.w - 1, b.h - 9);
+      if (fId === fid) paintFocusFrame(ctx, b.x, b.y + 4, b.w, b.h - 8);
+      ctx.fillStyle = fg;
+      ctx.font = `700 12px ${L.FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5);
     }
   }
 
@@ -892,22 +1215,22 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
     }
   }
 
-  // ---- Bound Score: ONLY this song's parts in order, written out ("26 bars"), active lit
+  // ---- Bound Score: ink on cream rag paper (NO heavy black fill!), warm lamp + rule marks active
   for (const p of lay.parts || []) {
     const pf = fId === 'tray:part:' + p.index;
     const px = p.x, py = p.y + 3, pw = p.w, ph = p.h - 6;
-    ctx.fillStyle = p.active ? '#201d19' : '#e7ddc9';
+    ctx.fillStyle = p.active ? '#f8f2e4' : '#ece3d0';
     ctx.fillRect(px, py, pw, ph);
-    ctx.strokeStyle = p.active ? '#ff9633' : 'rgba(20,21,24,0.24)';
+    ctx.strokeStyle = p.active ? '#b64a06' : 'rgba(20,21,24,0.22)';
     ctx.lineWidth = p.active ? 1.5 : 1;
     ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
     if (p.active) {
-      ctx.fillStyle = '#ff9633';
+      ctx.fillStyle = '#d9691c';
       ctx.fillRect(px, py + ph - 4, pw, 4);
     }
     if (p.large) {
-      // Engraved five-line musical stave across the large single-part sheet
-      ctx.strokeStyle = p.active ? 'rgba(246,242,232,0.16)' : 'rgba(20,21,24,0.16)';
+      // Engraved five-line musical stave across the large single-part cream sheet
+      ctx.strokeStyle = 'rgba(20,21,24,0.16)';
       ctx.lineWidth = 1;
       for (let s = 0; s < 5; ++s) {
         const sy = py + ph * 0.24 + s * 7;
@@ -915,19 +1238,19 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       }
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = p.active ? pal.ink : pal.plateInk;
+      ctx.fillStyle = pal.plateInk;
       ctx.font = `700 24px ${L.FONT_FAMILY}`;
       L.fitText(ctx, p.name, px + pw * 0.5, py + ph * 0.56, pw - 36);
-      ctx.fillStyle = p.active ? pal.orange : pal.plateMuted;
+      ctx.fillStyle = pal.plateMuted;
       ctx.font = `600 15px ${L.FONT_FAMILY}`;
       L.fitText(ctx, p.barsLabel, px + pw * 0.5, py + ph * 0.76, pw - 36);
     } else {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = p.active ? pal.ink : pal.plateInk;
+      ctx.fillStyle = pal.plateInk;
       ctx.font = `700 15px ${L.FONT_FAMILY}`;
       L.fitText(ctx, p.name, px + 14, py + ph * 0.38, pw - 36);
-      ctx.fillStyle = p.active ? pal.muted : pal.plateMuted;
+      ctx.fillStyle = pal.plateMuted;
       ctx.font = `600 12px ${L.FONT_FAMILY}`;
       L.fitText(ctx, p.barsLabel, px + 14, py + ph * 0.72, pw - 36);
     }
@@ -949,7 +1272,12 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       ctx.textBaseline = 'middle';
       ctx.fillText(b.label, b.x + b.w * 0.5, b.y + b.h * 0.5);
     }
-    ctx.fillStyle = isBook ? pal.plateMuted : pal.ink;
+    if (!isBook && !isConsole) {
+      // Compact oiled-walnut pill behind page counter on Sample drawer (>= 12:1 contrast)
+      ctx.fillStyle = '#321e12';
+      ctx.fillRect(w * 0.5 - 32, prev.y + 10, 64, prev.h - 20);
+    }
+    ctx.fillStyle = (isBook || isConsole) ? pal.plateMuted : pal.ink;
     ctx.font = `700 12px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1023,16 +1351,17 @@ function emitSectionSilhouette(emit, id, cx, cy, cw, ch, spinAngle, reelSpin) {
       }, 0.55);
     }
   } else if (id === 'room') {
+    const M = hudMat();
     const wells = 7;
     const depths = [0.22, 0.62, 0.88, 0.36, 0.88, 0.62, 0.22];
     const sw = (w * 0.86) / wells;
-    emit('box', 'walnut', [0.22, 0.11, 0.055], {
+    emit('box', 'walnut', M.walnut, {
       x: cx, y: by, z: bz - 0.24, size: [w * 0.92, h * 0.88, 0.28],
     }, 0);
     for (let i = 0; i < wells; ++i) {
       const sx = cx - w * 0.43 + (i + 0.5) * sw;
       const d = depths[i] * 0.92;
-      const tone = i % 2 ? [0.64, 0.44, 0.24] : [0.48, 0.30, 0.15];
+      const tone = i % 2 ? M.beech : M.beechDark;
       emit('box', 'beech', tone, {
         x: sx, y: by, z: bz - 0.10 + d * 0.5, size: [sw * 0.82, h * 0.78, d],
       }, 0);
@@ -1118,6 +1447,8 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
   const cavDepth = 2.3;
   const slideX = (1 - trayProg) * pw * 0.14 + (uiState.swipePx || 0) * scale;
 
+  const M = hudMat();
+
   // =========================================================================
   // A. FRONT DOOR ONLY: Shallow black textured vinyl touring flight case
   // =========================================================================
@@ -1136,11 +1467,11 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     emit('box', 'aluminium', [0.70, 0.72, 0.75], {
       x: 0, y: lidY + lidH * 0.50, z: lidZ - 0.14, roll: lidPitch, size: [pw + (wallT + rim) * 2, 0.32, 0.52],
     }, 0);
-    emit('box', 'damperFelt', [0.22, 0.036, 0.046], {
+    emit('box', 'damperFelt', M.oxblood, {
       x: 0, y: lidY - 0.04, z: lidZ - 0.04, roll: lidPitch, size: [pw - 0.2, lidH - 0.4, 0.18],
     }, 0);
     for (const sx of [-0.28, 0, 0.28]) {
-      emit('box', 'damperFelt', [0.16, 0.026, 0.034], {
+      emit('box', 'damperFelt', M.oxbloodShade, {
         x: pw * sx, y: lidY - 0.10, z: lidZ + 0.06, roll: lidPitch, size: [pw * 0.22, lidH * 0.56, 0.08],
       }, 0);
     }
@@ -1154,7 +1485,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     emit('box', 'dark', [0.038, 0.040, 0.046], {
       x: 0, y: 0, z: -cavDepth - 0.38, size: [pw + wallT * 2, ph + wallT * 2, 0.36],
     }, 0);
-    emit('box', 'damperFelt', [0.24, 0.038, 0.048], {
+    emit('box', 'damperFelt', M.oxblood, {
       x: 0, y: 0, z: -cavDepth, size: [pw - 0.12, ph - 0.12, 0.34],
     }, 0);
 
@@ -1197,7 +1528,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
       const cw = (c.w - 4) * scale;
       const ch = (c.h - 4) * scale;
       const hover = uiState.hoverId === c.id || uiState.focusId === c.id;
-      emit('box', 'damperFelt', hover ? [0.19, 0.030, 0.040] : [0.13, 0.020, 0.028], {
+      emit('box', 'damperFelt', hover ? M.oxbloodHover : M.oxbloodBay, {
         x: cx, y: cy, z: -1.84, size: [cw - 0.12, ch - 0.12, 0.18],
       }, 0);
       emitSectionSilhouette(emit, c.id, cx, cy, cw, ch, spinAngle, uiState.reelSpin || 0);
@@ -1215,7 +1546,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
   emit('box', 'dark', [0.028, 0.030, 0.034], {
     x: 0, y: -0.9, z: -cavDepth - 2.6, size: [pw * 0.94, ph * 0.90, 0.26],
   }, 0);
-  emit('box', 'damperFelt', [0.16, 0.025, 0.032], {
+  emit('box', 'damperFelt', M.oxbloodShade, {
     x: 0, y: -0.9, z: -cavDepth - 2.42, size: [pw * 0.90, ph * 0.86, 0.10],
   }, 0);
 
@@ -1291,29 +1622,33 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     return;
   }
 
-  // ---- 2. Sample drawer (`add`): walnut box on wooden runners, warm grey felt, large 3/4 instruments ON felt
+  // ---- 2. Sample drawer (`add`): rich walnut box on beech runners, Round 4 slate-grey felt, fitted 3/4 instruments
   if (lay.kind === 'add') {
     emit('box', 'dark', [0.014, 0.014, 0.016], {
       x: 0.5, y: -0.65, z: -cavDepth - 0.85, size: [pw + 1.8, ph + 1.6, 0.16],
     }, 0);
     for (const s of [-1, 1]) {
-      emit('box', 'beech', [0.62, 0.44, 0.25], {
+      emit('box', 'beech', M.beech, {
         x: s * (pw * 0.5 + wallT + 0.32), y: 0, z: -1.15, size: [0.36, ph * 0.86, 0.55],
       }, 0);
     }
-    emit('box', 'walnut', [0.24, 0.125, 0.062], {
+    emit('box', 'walnut', M.walnut, {
       x: 0, y: 0, z: -cavDepth - 0.30, size: [pw + wallT * 2, ph + wallT * 2, 0.34],
     }, 0);
-    emit('box', 'damperFelt', [0.34, 0.34, 0.32], {
+    emit('box', 'damperFelt', M.drawerFelt, {
       x: 0, y: 0, z: -cavDepth, size: [pw - 0.12, ph - 0.12, 0.30],
+    }, 0);
+    // Deep oiled walnut header rail behind "Sample drawer" title (>= 12:1 contrast with #f6f2e8!)
+    emit('box', 'walnut', M.walnutDark, {
+      x: 0, y: ph * 0.5 - lay.headH * 0.5 * scale, z: -0.22, size: [pw - 0.06, lay.headH * scale, 0.42],
     }, 0);
     const wallZ = (-cavDepth + 0.40) * 0.5;
     const wallD = cavDepth + 0.40;
     for (const s of [-1, 1]) {
-      emit('box', 'walnut', [0.28, 0.145, 0.070], {
+      emit('box', 'walnut', M.walnut, {
         x: s * (pw * 0.5 + wallT * 0.5), y: 0, z: wallZ, size: [wallT, ph + wallT * 2, wallD],
       }, 0);
-      emit('box', 'walnut', [0.28, 0.145, 0.070], {
+      emit('box', 'walnut', M.walnut, {
         x: 0, y: s * (ph * 0.5 + wallT * 0.5), z: wallZ, size: [pw + wallT * 2, wallT, wallD],
       }, 0);
     }
@@ -1321,24 +1656,23 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
       x: 0, y: -ph * 0.5 - wallT - 0.24, z: 0.22, size: [pw * 0.18, 0.30, 0.44],
     }, 0);
 
-    // Big 3/4-posed instruments standing directly ON the warm grey felt (NO floating white plinth!)
+    // Three-quarter instruments strictly fitted inside each recess (>= 6% margin, feet above ivory nameplate)
     for (const c of lay.cells) {
       const cx = (c.x + c.w * 0.5 - lay.w * 0.5) * scale + slideX;
       const cy = (lay.h * 0.5 - (c.y + c.h * 0.5)) * scale;
       const cw = (c.w - 6) * scale;
       const ch = (c.h - 6) * scale;
       const hover = uiState.hoverId === c.id || uiState.focusId === c.id;
-      const feltY = cy - ch * 0.31;
-      // Warm grey felt recessed bay + soft contact shadow directly on the felt under the instrument
-      emit('box', 'damperFelt', hover ? [0.40, 0.40, 0.38] : [0.28, 0.28, 0.265], {
-        x: cx, y: cy + ch * 0.05, z: -1.96, size: [cw * 0.96, ch * 0.80, 0.12],
+      const fit = fitMini(c, c, lay, scale);
+      // Warm slate-grey recessed bay + grounded contact shadow directly under the instrument
+      emit('box', 'damperFelt', hover ? M.drawerHover : M.drawerBay, {
+        x: cx, y: cy + ch * 0.06, z: -1.96, size: [cw * 0.96, ch * 0.78, 0.12],
       }, 0);
-      emit('disc', 'dark', [0.06, 0.06, 0.06], {
-        x: cx + 0.16, y: feltY + 0.04, z: -0.78, roll: 0.34, size: [cw * 0.36, 0.05, cw * 0.24],
+      emit('disc', 'dark', [0.04, 0.045, 0.05], {
+        x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        // Fill ~80% of the recess from a three-quarter studio angle, standing cleanly on the felt
-        emitMini(c.id, cx, feltY + 0.06, -0.58, [cw * 0.82, ch * 0.72], 0.58 + spinAngle * 0.22 + c.x * 0.004, 0.34);
+        emitMini(c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt);
       }
     }
 
@@ -1356,11 +1690,11 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     x: 0, y: 0, z: -0.56, size: [pw, ph, 0.92],
   }, 0);
   for (const s of [-1, 1]) {
-    emit('box', 'walnut', [0.24, 0.125, 0.060], {
+    emit('box', 'walnut', M.walnut, {
       x: s * (pw * 0.5 + 0.42), y: 0, z: -0.48, size: [0.82, ph + 0.52, 1.18],
     }, 0);
   }
-  emit('box', 'walnut', [0.22, 0.115, 0.056], {
+  emit('box', 'walnut', M.walnutDark, {
     x: 0, y: ph * 0.5 - lay.headH * 0.5 * scale, z: -0.10, size: [pw, lay.headH * scale, 0.24],
   }, 0);
 
@@ -1424,7 +1758,9 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
 
 root.S88HudTray = {
   MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS,
-  photoRect, shelfOf, addShelves, roomBoxes, roomFolders, roomControls, mixStrips, filmData, songsData,
+  ROOM_PRESETS, BARS_VALUES,
+  photoRect, titleSurfaceHex, bestTurn, fitMini,
+  shelfOf, addShelves, roomBoxes, roomFolders, roomControls, roomThingList, mixStrips, filmData, songsData,
   layout, hit, paintFace, paintKeyOverlay, emit3d,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -98,7 +98,8 @@ function make(o) {
   const ui = {
     ringSlot: -1,
     plates: [],           // [{ slot, x, y, side, page, vx, vy }]
-    tray: { open: false, section: '', shelf: 'pianos', folder: 'first', page: 0 },
+    tray: { open: false, section: '', shelf: 'pianos', folder: 'first', mixTab: 'levels', page: 0 },
+    keeps: false,         // Keep moves: records Adjust drags into room.gesture
     placing: null,        // { kind, x, y, turn, playable }
     hoverId: '',
     hoverChoice: -1,
@@ -311,11 +312,20 @@ function make(o) {
     if (ui.plates.length) closeRing();
   }
 
+  function plateCtx() {
+    return {
+      table: table(),
+      song: root.S88?.song,
+      A,
+      filmList: root.S88RoomFilm?.list?.() || [],
+    };
+  }
+
   function createPlateState(slot, vp) {
     const s = table();
     const thing = s && T.at(s, slot);
     if (!thing) return null;
-    const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T);
+    const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
     const lay = Panel.layout(spec, vp, 0);
     if (lay.phone) {
       // Reframe the instrument upwards into the upper visible half so keys & player stay clearly visible above the plate!
@@ -387,6 +397,16 @@ function make(o) {
   function startPlacement(item) {
     wake();
     run('room.menu', { open: false });
+    // A robot added while a piano stands in the room sits straight down at it (no x/y).
+    if (item.id === 'robot' && table()?.things?.some(t => t.kind === 'piano')) {
+      const ok = run('room.add', { kind: 'robot' });
+      if (ok !== false) {
+        sound?.play('drawer', 0, 0.85);
+        const added = table()?.things?.at(-1);
+        if (added) openRing(added.slot);
+      }
+      return;
+    }
     const v = room?.state?.view || { x: 0, y: 0 };
     ui.placing = { kind: item.id, title: item.title, x: v.x, y: v.y, turn: 0, playable: item.playable };
     say?.('Move to place ' + item.title + ' — click to set down, [ / ] to turn, Esc to cancel');
@@ -418,6 +438,12 @@ function make(o) {
       if (next) sound?.play('detent', 0, 0.9);
       return;
     }
+    if (item.id === 'keeps') {
+      ui.keeps = !ui.keeps;
+      sound?.play('detent', 0, 0.85);
+      say?.(ui.keeps ? 'Keep moves on' : 'Keep moves off');
+      return;
+    }
     const s = table();
     if (!s) return;
     if (item.id === 'walls' && choiceIndex >= 0) {
@@ -425,6 +451,29 @@ function make(o) {
       if (wall) { run('room.size', { walls: wall }); sound?.play('detent', 0, 0.8); }
       return;
     }
+    if (item.id === 'sizePreset' && choiceIndex >= 0) {
+      const pr = Tray.ROOM_PRESETS?.[choiceIndex];
+      if (pr) { run('room.size', pr.args); sound?.play('detent', 0, 0.85); }
+      return;
+    }
+    if (item.id === 'from' && choiceIndex >= 0) {
+      run('room.from', { value: choiceIndex > 0 ? 'KEYS' : 'TRACK' });
+      sound?.play('detent', 0, 0.8);
+      return;
+    }
+    if (item.id === 'bars' && choiceIndex >= 0) {
+      const b = Tray.BARS_VALUES?.[choiceIndex];
+      if (b) { run('room.bars', { value: b }); sound?.play('detent', 0, 0.8); }
+      return;
+    }
+    if (item.id === 'cloth') {
+      run('room.cloth', { value: !s.cloth });
+      sound?.play('detent', 0, 0.85);
+      return;
+    }
+    if (item.id === 'forget') { run('room.forget', {}); sound?.play('detent', 0, 0.8); return; }
+    if (item.id === 'inTime') { run('room.inTime', {}); sound?.play('detent', 0, 0.8); return; }
+    if (item.id === 'dry') { run('room.pour', { x: 0, y: 0, grams: 0 }); sound?.play('detent', 0, 0.8); return; }
     if (item.id === 'width') {
       run('room.size', { w: Math.round(300 + (val / 100) * 2100) }, merge);
     } else if (item.id === 'depth') {
@@ -433,9 +482,11 @@ function make(o) {
       run('room.size', { mix: Math.round(val) }, merge);
     } else if (item.id === 'light') {
       run('room.light', { value: Math.round(val) }, merge);
-    } else if (item.id === 'mic') {
+    } else if (item.id === 'mic0' || item.id === 'mic') {
       const z = Math.round(20 + (val / 100) * 200);
       run('room.mic', { k: 0, z }, merge);
+    } else if (item.id === 'mic1') {
+      const z = Math.round(20 + (val / 100) * 200);
       run('room.mic', { k: 1, z }, merge);
     }
     sound?.play('slide', 0, 0.6);
@@ -490,6 +541,18 @@ function make(o) {
     if (id === 'tray:next') { stepTrayPage(1); return; }
     if (id.startsWith('tray:shelf:')) { ui.tray.shelf = id.slice(11); ui.tray.page = 0; sound?.play('drawer', 0, 0.75); return; }
     if (id.startsWith('tray:folder:')) { ui.tray.folder = id.slice(12); ui.tray.page = 0; sound?.play('paper', 0, 0.85); return; }
+    if (id.startsWith('tray:mixTab:')) { ui.tray.mixTab = id.slice(12); ui.tray.page = 0; sound?.play('detent', 0, 0.75); return; }
+    if (id.startsWith('tray:mix:adj:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.menu', { open: false });
+      run('room.adjust', { slot: Number(id.slice(13)), open: true });
+      return;
+    }
+    if (id.startsWith('tray:mix:take:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.take', { slot: Number(id.slice(14)) });
+      return;
+    }
     if (id.startsWith('tray:cell:')) {
       const lay = currentTrayLayout();
       const cell = lay?.cells.find(c => c.id === id.slice(10));
@@ -541,20 +604,34 @@ function make(o) {
     if (kind === 'head') runPlateHead(plate, rest);
     else if (kind === 'tab') { plate.page = Number(rest); sound?.play('detent', panForX(plate.x + 120), 0.7); }
     else if (kind === 'ctrl') {
-      const parts = rest.split(':');
-      const dialId = parts[0];
       const s = table(), thing = s && T.at(s, slot);
       if (!thing) return;
-      const d = T.dial(T.kind(thing.kind), dialId);
-      if (!d) return;
-      if (d.curve === 'switch') {
-        sound?.play('detent', panForX(plate.x + 120), 0.9);
-        run('room.set', { slot, key: dialId, value: T.value(thing, dialId) > 0 ? 0 : 100 });
-      } else if (d.marks && parts[1] != null) {
-        const mark = d.marks[Number(parts[1])];
-        if (mark) { sound?.play('detent', panForX(plate.x + 120), 0.85); run('room.set', { slot, key: dialId, value: mark[0] }); }
-      } else {
-        run('room.set', { slot, key: dialId, value: d.rest });
+      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
+      const allItems = spec.groups.flatMap(g => g.items);
+      const exact = allItems.find(it => it.id === rest);
+      if (exact) {
+        if (exact.type === 'action') { runPlateAction(plate, exact); return; }
+        if (exact.type === 'switch') {
+          sound?.play('detent', panForX(plate.x + 120), 0.9);
+          if (exact.id === 'sw:hear') run('stand.hear', { slot, value: !(exact.value > 0) });
+          else run('room.set', { slot, key: exact.id, value: exact.value > 0 ? 0 : 100 });
+          return;
+        }
+        if (exact.type === 'slide' && exact.stringIndex == null) {
+          run('room.set', { slot, key: exact.id, value: exact.def ?? 50 });
+          return;
+        }
+      }
+      const lastColon = rest.lastIndexOf(':');
+      if (lastColon > 0) {
+        const itemId = rest.slice(0, lastColon);
+        const cIdx = Number(rest.slice(lastColon + 1));
+        const ch = allItems.find(it => it.id === itemId);
+        if (ch && ch.type === 'choice' && Number.isFinite(cIdx)) {
+          sound?.play('detent', panForX(plate.x + 120), 0.85);
+          if (ch.part && ch.ofList?.[cIdx]) run('room.make', { slot, part: ch.part, of: ch.ofList[cIdx] });
+          else if (ch.marks?.[cIdx]) run('room.set', { slot, key: ch.id, value: ch.marks[cIdx][0] });
+        }
       }
     }
   }
@@ -629,13 +706,100 @@ function make(o) {
     if (btnId === 'close') { closePlate(plate.slot); return; }
     if (btnId === 'mend' && thing) { sound?.play('detent', 0, 0.85); run('room.mend', { slot: thing.slot }); return; }
     if (btnId === 'preset' && thing) {
-      const k = T.kind(thing.kind);
-      if (!k.presets.length) return;
-      plate.presetIndex = ((plate.presetIndex ?? -1) + 1) % k.presets.length;
-      const p = k.presets[plate.presetIndex];
+      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
+      if (!spec.presets.length) return;
+      plate.presetIndex = ((plate.presetIndex ?? -1) + 1) % spec.presets.length;
+      const p = spec.presets[plate.presetIndex];
       sound?.play('detent', 0, 0.85);
-      run('room.preset', { slot: thing.slot, name: p[0] });
-      say?.(k.title + ': ' + (p[2] || p[0]));
+      if (thing.kind === 'scope') run('scope.preset', { name: p.name });
+      else run('room.preset', { slot: thing.slot, name: p.name });
+      say?.(spec.title + ': ' + p.label);
+    }
+  }
+
+  function runPlateAction(plate, item) {
+    const s = table(), thing = s && T.at(s, plate.slot);
+    if (!thing) return;
+    const slot = thing.slot;
+    const k = T.kind(thing.kind);
+    sound?.play('detent', panForX(plate.x + 120), 0.85);
+    if (item.id === 'act:mend') { run('room.mend', { slot }); return; }
+    if (item.id === 'act:scars') { run('room.scars', { slot }); return; }
+    if (item.id === 'act:pour') { run('room.pour', { x: Math.round(thing.x), y: Math.round(thing.y), grams: 20 }); return; }
+    if (item.id.startsWith('act:untie:')) { run('room.untie', { string: item.stringIndex }); return; }
+    if (item.id === 'act:tie') {
+      const belt = Boolean(k.belt && !k.outs?.length);
+      const targets = (s.things || []).filter(o => {
+        if (o.slot === slot) return false;
+        const ok = T.kind(o.kind);
+        return belt ? Boolean(ok?.belt) : Boolean(ok?.ins?.length);
+      });
+      if (!targets.length) { say?.('Nothing in the room to connect to'); return; }
+      plate.tieIndex = ((plate.tieIndex ?? -1) + 1) % targets.length;
+      const to = targets[plate.tieIndex];
+      run('room.tie', { from: slot, to: to.slot, ...(belt ? { belt: true } : {}) });
+      return;
+    }
+    if (item.id === 'act:player') {
+      const standing = A?.standBy ? A.standBy(slot) : [];
+      const tracks = root.S88?.song?.tracks || [];
+      const hostIdx = A?.tabletopTrack ? A.tabletopTrack() : -1;
+      const avail = tracks.map((_, i) => i).filter(i => i !== hostIdx && (!tracks[i]?.host || tracks[i].host.id === 'stand'));
+      if (!standing.length) {
+        if (avail.length) run('stand.by', { slot, track: avail[0] });
+        else run('stand.by', { slot, fresh: true });
+      } else {
+        const idx = avail.indexOf(standing[0]);
+        if (idx >= 0 && idx + 1 < avail.length) run('stand.by', { slot, track: avail[idx + 1] });
+        else run('stand.by', { slot });
+      }
+      return;
+    }
+    if (item.id === 'act:playerNew') { run('stand.by', { slot, fresh: true }); return; }
+    if (item.id === 'act:knob') {
+      const opts = C?.get?.('stand.knob')?.opts?.() || [];
+      if (!opts.length) return;
+      plate.knobIndex = ((plate.knobIndex ?? -1) + 1) % opts.length;
+      run('stand.knob', { slot, knob: opts[plate.knobIndex].value });
+      return;
+    }
+    if (item.id === 'act:rack') {
+      const standing = A?.standBy ? A.standBy(slot) : [];
+      if (standing.length) root.dispatchEvent?.(new CustomEvent('room:face', { detail: { track: standing[0], slot } }));
+      return;
+    }
+    if (item.id === 'act:speaker') {
+      const opts = C?.get?.('stand.speaker')?.opts?.() || [];
+      if (!opts.length) return;
+      plate.spkIndex = ((plate.spkIndex ?? -1) + 1) % opts.length;
+      run('stand.speaker', { slot, kind: opts[plate.spkIndex].value });
+      return;
+    }
+    if (item.id === 'act:pattern') {
+      const beats = A?.tabletopBeats ? A.tabletopBeats() : [];
+      if (!beats.length) return;
+      plate.patIndex = ((plate.patIndex ?? -1) + 1) % beats.length;
+      run('room.pattern', { name: beats[plate.patIndex].name });
+      return;
+    }
+    if (item.id === 'act:learn') {
+      const tracks = root.S88?.song?.tracks || [];
+      const dt = tracks.findIndex(tr => tr?.mode === 3 && tr.patterns?.some(p => p.notes?.length));
+      if (dt >= 0) run('room.learn', { track: dt });
+      else say?.('No drum track in the song');
+      return;
+    }
+    if (item.id === 'act:clearPegs') { run('room.pins', { slot, list: [] }); return; }
+    if (item.id === 'act:print') { run('room.print', { slot }); return; }
+    if (item.id === 'act:printAll') { run('room.printAll', {}); return; }
+    if (item.id === 'act:clip') { run('room.clip', { slot }); return; }
+    if (item.id === 'act:panel') {
+      if (thing.kind === 'scope') run('scope.open', {});
+      else root.S88VideoPanel?.open?.();
+      return;
+    }
+    if (item.command && item.command.startsWith('room.tape.')) {
+      run(item.command, {});
     }
   }
 
@@ -647,6 +811,7 @@ function make(o) {
       song: root.S88?.song,
       A,
       playing: Boolean(host?.playing?.()),
+      keeps: ui.keeps,
       soundEnabled: sound?.enabled !== false,
     });
   }
@@ -669,7 +834,7 @@ function make(o) {
     for (const p of ui.plates) {
       const thing = T.at(s, p.slot);
       if (!thing) continue;
-      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T);
+      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
       const lay = Panel.layout(spec, vp, p.page);
       if (lay.phone) {
         p.x = Math.round((vp.w - lay.w) * 0.5);
@@ -704,10 +869,22 @@ function make(o) {
       if (hit.kind === 'back') { run('room.menu', { open: true, section: '' }); return true; }
       if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; sound?.play('drawer', panForX(xy[0]), 0.8); return true; }
       if (hit.kind === 'folder') { ui.tray.folder = hit.folder; ui.tray.page = 0; sound?.play('paper', panForX(xy[0]), 0.85); return true; }
+      if (hit.kind === 'mixTab') { ui.tray.mixTab = hit.mixTab; ui.tray.page = 0; sound?.play('detent', panForX(xy[0]), 0.8); return true; }
+      if (hit.kind === 'roomThingAdjust') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.menu', { open: false });
+        run('room.adjust', { slot: hit.thing.slot, open: true });
+        return true;
+      }
+      if (hit.kind === 'roomThingTake') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.take', { slot: hit.thing.slot });
+        return true;
+      }
       if (hit.kind === 'page') { stepTrayPage(hit.delta); return true; }
       if (hit.kind === 'roomCtrl') {
         const it = hit.item;
-        if (it.type === 'switch') {
+        if (it.type === 'switch' || it.type === 'action') {
           applyRoomControl(it, it.value > 0 ? 0 : 100, -1);
         } else if (it.type === 'choice' && hit.choiceIndex >= 0) {
           applyRoomControl(it, it.marks[hit.choiceIndex][0], hit.choiceIndex);
@@ -788,9 +965,14 @@ function make(o) {
       }
       if (h.kind === 'control') {
         const it = h.item;
+        if (it.type === 'action') {
+          runPlateAction(p.state, it);
+          return true;
+        }
         if (it.type === 'switch') {
           const next = it.value > 0 ? 0 : 100;
-          run('room.set', { slot: p.slot, key: it.id, value: next });
+          if (it.id === 'sw:hear') run('stand.hear', { slot: p.slot, value: next > 0 });
+          else run('room.set', { slot: p.slot, key: it.id, value: next });
           springs.aim('sw:' + it.id, next > 0 ? 1 : 0, 'crisp');
           sound?.play('detent', panForX(xy[0]), 0.95);
           return true;
@@ -805,23 +987,33 @@ function make(o) {
           ui.drag = {
             kind: 'lever', slot: p.slot, item: it, frame: p.frame,
             pointerId: ev.pointerId, merge, lastStop: initIdx, moved: false, startX: xy[0],
+            gesture: ui.keeps ? [[0, val]] : null, t0: performance.now(),
           };
           return true;
         }
         if (it.type === 'choice' && h.choiceIndex >= 0) {
-          const mark = it.marks[h.choiceIndex];
-          if (mark) {
-            run('room.set', { slot: p.slot, key: it.id, value: mark[0] });
+          if (it.part && it.ofList?.[h.choiceIndex]) {
+            run('room.make', { slot: p.slot, part: it.part, of: it.ofList[h.choiceIndex] });
             sound?.play('detent', panForX(xy[0]), 0.85);
+          } else {
+            const mark = it.marks[h.choiceIndex];
+            if (mark) {
+              run('room.set', { slot: p.slot, key: it.id, value: mark[0] });
+              sound?.play('detent', panForX(xy[0]), 0.85);
+            }
           }
           return true;
         }
         if (it.type === 'slide') {
           const merge = 'hud' + (++ui.dragSeq);
           const val = Slide.valueFrom(it, u, it.min, it.max);
-          run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
+          if (it.stringIndex != null) run('room.string', { string: it.stringIndex, value: val }, merge);
+          else run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
           sound?.play('slide', panForX(xy[0]), 0.7);
-          ui.drag = { kind: 'slide', slot: p.slot, item: it, frame: p.frame, pointerId: ev.pointerId, merge };
+          ui.drag = {
+            kind: 'slide', slot: p.slot, item: it, frame: p.frame, pointerId: ev.pointerId, merge,
+            gesture: ui.keeps && it.stringIndex == null ? [[0, val]] : null, t0: performance.now(),
+          };
           return true;
         }
       }
@@ -869,7 +1061,14 @@ function make(o) {
       if (ui.drag.kind === 'slide') {
         const u = xy[0] - ui.drag.frame.x;
         const val = Slide.valueFrom(ui.drag.item, u, ui.drag.item.min, ui.drag.item.max);
-        run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
+        if (ui.drag.item.stringIndex != null) run('room.string', { string: ui.drag.item.stringIndex, value: val }, ui.drag.merge);
+        else run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
+        if (ui.drag.gesture) {
+          const bars = Math.max(1, table()?.bars || 4);
+          const bpm = root.S88?.song?.bpm || 120;
+          const frac = clamp(((performance.now() - ui.drag.t0) / 1000) / (bars * 240 / bpm), 0, 0.99);
+          ui.drag.gesture.push([Math.round(frac * 1000) / 1000, val]);
+        }
         sound?.play('slide', panForX(xy[0]), 0.55);
         return true;
       }
@@ -971,10 +1170,17 @@ function make(o) {
       else closeRing();
       return true;
     }
+    if (d.kind === 'slide' && d.gesture && d.gesture.length >= 2) {
+      run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
+      return true;
+    }
     if (d.kind === 'lever' && Choice) {
       // Snap cleanly onto the nearest detent stop on release
       const stopVal = d.item.marks[d.lastStop]?.[0];
       if (stopVal != null) run('room.set', { slot: d.slot, key: d.item.id, value: stopVal }, d.merge);
+      if (d.gesture && d.gesture.length >= 2) {
+        run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
+      }
       return true;
     }
     if (d.kind === 'traySwipe') {
@@ -1082,7 +1288,7 @@ function make(o) {
   function step(dt, ms) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
-    if (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === '') && !reduced) {
+    if (ui.tray.open && ui.tray.section === '' && !reduced) {
       ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
     }
 
@@ -1118,7 +1324,7 @@ function make(o) {
 
     const thumbDirty = ui.dirtyThumb;
     ui.dirtyThumb = false;
-    return moving || thumbDirty || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
+    return moving || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -1253,11 +1459,12 @@ function make(o) {
       const cy = trayLay.y + trayLay.h * 0.5 + dropY;
       const caseM = frameMatrix(B, cx, cy, 1.5, B.px * 0.65, B.py * 0.65 + (1 - trayOpen) * 0.24);
       const sig = [
-        trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.pager?.page || 0, ui.focusId,
-        sound?.enabled !== false ? 1 : 0,
+        trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.mixTab || '', trayLay.pager?.page || 0, ui.focusId,
+        sound?.enabled !== false ? 1 : 0, ui.keeps ? 1 : 0,
         trayLay.cells.map(c => c.id).join(','),
         trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
         trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
+        (trayLay.roomThings || []).map(th => th.id + ':' + th.label).join(','),
         trayLay.cameras.map(c => c.id + ':' + c.lens).join(','),
         trayLay.parts.map(p => p.label + (p.active ? '*' : '')).join(','),
       ].join('|');
@@ -1271,19 +1478,7 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, targetBox, angle, tilt = 0.34) => {
-        const k = T.kind(kind);
-        const sx = k?.size?.[0] || 24, sy = k?.size?.[1] || 24, sz = k?.size?.[2] || 24;
-        let sc;
-        if (Array.isArray(targetBox)) {
-          // Fill ~80% of the recess box [w, h] in 3/4 view regardless of true real-world size
-          const horiz = Math.max(8, Math.hypot(sx, sy) * 0.72);
-          const vert = Math.max(8, sz * Math.cos(tilt) + Math.min(sx, sy) * Math.sin(tilt));
-          sc = Math.min(targetBox[0] / horiz, targetBox[1] / vert);
-        } else {
-          const dim = Math.max(sx, sy, sz, 14);
-          sc = targetBox / dim;
-        }
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
         stand.miniature(kind, K.mul(caseM, localM), sc, front);
       } : null;
@@ -1354,7 +1549,7 @@ function make(o) {
     sound,
     activeBoxes: () => ui.activeBoxes || [],
     openPlates: () => ui.plates.map(p => p.slot),
-    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && (ui.tray.section === 'add' || ui.tray.section === ''))),
+    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && ui.tray.section === '')),
     off,
   };
 }

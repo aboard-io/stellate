@@ -21,15 +21,24 @@ const GROUP_LABEL_H = 18;
 const ALUM_CHASSIS = [0.64, 0.56, 0.43]; // warm champagne anodised aluminium under studio lamp
 const ALUM_TRIM = [0.74, 0.66, 0.52];
 const FACE_TINT = [0.58, 0.57, 0.54];    // calibrates #e2d8c5 face through tone() to ~#e2d8c5 without glare
-const WALNUT_CHEEK = [0.24, 0.125, 0.060];
 const BRASS_SCREW = [0.84, 0.64, 0.30];
-const FELT_BACK = [0.22, 0.04, 0.05];    // oxblood lining on reverse
 const SHADOW_DARK = [0.015, 0.016, 0.020];
 const TETHER_COL = [0.84, 0.64, 0.30];
 
-/** Build a complete plate specification from a thing's `thing.spl` definition. */
-function specFor(kindDef, thingState, T) {
+const ACTION_H = 44;
+
+function panelMat() {
+  const m = root.S88HudLabel?.HUD_MAT;
+  return {
+    walnut: m?.walnut || [0.068, 0.031, 0.015],
+    oxblood: m?.oxblood || [0.076, 0.010, 0.015],
+  };
+}
+
+/** Build a complete plate specification from a thing's `thing.spl` definition & live room context. */
+function specFor(kindDef, thingState, T, ctx = {}) {
   const k = kindDef;
+  const tbl = ctx.table || thingState?._table || null;
   const val = id => (T?.value ? T.value(thingState, id) : (thingState?.set?.[id] ?? k.dials.find(d => d.id === id)?.rest ?? 0));
   const fmt = (d, v) => (T?.shown ? T.shown(d, v) : String(Math.round(v)));
   const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[k.title, k.dials.map(d => d.id)]] : []);
@@ -43,7 +52,7 @@ function specFor(kindDef, thingState, T) {
       const d = dialById.get(id);
       if (!d || seen.has(id)) continue;
       seen.add(id);
-      items.push(controlOf(d, val(d.id), fmt));
+      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
     }
     if (items.length) groups.push({ title: title || k.title, items });
   }
@@ -51,26 +60,188 @@ function specFor(kindDef, thingState, T) {
   for (const d of k.dials) {
     if (seen.has(d.id)) continue;
     seen.add(d.id);
-    extra.push(controlOf(d, val(d.id), fmt));
+    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
   }
   if (extra.length) groups.push({ title: k.title, items: extra });
+
+  // ---- Wear & Breakage (BOTH k.wears AND k.breaks, e.g. cello, guitar, pane, piano, singers)
+  const hurts = Boolean(k.wears || k.breaks);
+  if (hurts) {
+    const wearItems = [
+      { id: 'act:mend', name: 'Mend', type: 'action', command: 'room.mend', shown: '' },
+      { id: 'act:scars', name: 'Keep scars', type: 'action', command: 'room.scars', shown: '' },
+    ];
+    const ruinGroup = groups.find(g => /ruin|wear/i.test(g.title));
+    if (ruinGroup) ruinGroup.items.push(...wearItems);
+    else groups.push({ title: 'Wear', items: wearItems });
+  }
+
+  // ---- Additional studio controls (materials, player, strings, clockwork, pour, tape, screen, synth)
+  const more = [];
+  if (k.made?.length) {
+    for (const q of k.made) {
+      const curOf = thingState?.made?.[q.part] || q.of[0];
+      const idx = Math.max(0, q.of.indexOf(curOf));
+      const marks = q.of.map((of, i) => [Math.round((i / Math.max(1, q.of.length - 1)) * 100), capWord(of)]);
+      more.push({
+        id: 'made:' + q.part,
+        part: q.part,
+        ofList: q.of,
+        name: capWord(q.part.toLowerCase()),
+        type: 'choice',
+        lever: false,
+        value: marks[idx][0],
+        def: 0,
+        min: 0,
+        max: 100,
+        marks,
+        shown: capWord(curOf),
+        command: 'room.make',
+      });
+    }
+  }
+
+  // Live connected strings & belts for this thing
+  if (tbl && thingState) {
+    (tbl.strings || []).forEach((st, idx) => {
+      if (st[0] !== thingState.slot && st[2] !== thingState.slot) return;
+      const otherSlot = st[0] === thingState.slot ? st[2] : st[0];
+      const other = T?.at ? T.at(tbl, otherSlot) : null;
+      const otherName = other && T?.called ? T.called(tbl, other) : ('Thing ' + otherSlot);
+      if (!st[5]) {
+        more.push({
+          id: 'str:' + idx,
+          stringIndex: idx,
+          name: (st[0] === thingState.slot ? 'To ' : 'From ') + otherName,
+          type: 'slide',
+          value: st[4] ?? 50,
+          def: 50,
+          min: 0,
+          max: 100,
+          shown: Math.round(st[4] ?? 50) + '%',
+          command: 'room.string',
+        });
+      }
+      more.push({
+        id: 'act:untie:' + idx,
+        stringIndex: idx,
+        name: 'Untie ' + otherName,
+        type: 'action',
+        command: 'room.untie',
+        shown: '',
+      });
+    });
+  }
+  if (k.outs?.length || k.belt) {
+    more.push({
+      id: 'act:tie',
+      name: k.belt && !k.outs?.length ? 'Belt to next' : 'Lead to next',
+      type: 'action',
+      command: 'room.tie',
+      shown: '',
+    });
+  }
+
+  // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
+  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth');
+  if (canPlayer) {
+    const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
+    const who = standing.length && ctx.song?.tracks?.[standing[0]]
+      ? (ctx.song.tracks[standing[0]].name || ('Track ' + (standing[0] + 1)))
+      : 'Nobody';
+    more.push({ id: 'act:player', name: 'Player: ' + who, type: 'action', command: 'stand.by', shown: '' });
+    if (standing.length) {
+      more.push({ id: 'act:playerNew', name: 'New player', type: 'action', command: 'stand.by', shown: '' });
+    }
+  }
+  if (k.id === 'synth') {
+    const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
+    const host = standing.length ? ctx.song?.tracks?.[standing[0]]?.host : null;
+    more.push({
+      id: 'sw:hear', name: 'Hears room', type: 'switch',
+      value: host?.hears ? 100 : 0, def: 0, min: 0, max: 100,
+      shown: host?.hears ? 'ON' : 'OFF', command: 'stand.hear',
+    });
+    more.push({ id: 'act:knob', name: 'Rod turns', type: 'action', command: 'stand.knob', shown: '' });
+    more.push({ id: 'act:rack', name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
+    if (thingState?.horn) {
+      more.push({ id: 'act:speaker', name: 'Speaker', type: 'action', command: 'stand.speaker', shown: '' });
+    }
+  }
+
+  // Clockwork pegs & patterns
+  if (k.pins) {
+    more.push({ id: 'act:pattern', name: 'Next pattern', type: 'action', command: 'room.pattern', shown: '' });
+    more.push({ id: 'act:learn', name: 'Learn drums', type: 'action', command: 'room.learn', shown: '' });
+    more.push({ id: 'act:clearPegs', name: 'Clear pegs', type: 'action', command: 'room.pins', shown: '' });
+  }
+  if (k.gear?.drives) {
+    more.push({ id: 'act:printAll', name: 'Print all', type: 'action', command: 'room.printAll', shown: '' });
+  }
+  if (k.prints) {
+    more.push({ id: 'act:print', name: 'Print hits', type: 'action', command: 'room.print', shown: '' });
+  }
+
+  // Screen / Video / Scope / Tape actions
+  if (k.id === 'screen') {
+    more.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
+  }
+  if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
+    more.push({ id: 'act:panel', name: 'Open panel', type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
+  }
+  if (k.id === 'tape') {
+    more.push(
+      { id: 'act:tapeRec', name: 'Record tape', type: 'action', command: 'room.tape.record', shown: '' },
+      { id: 'act:tapeRun', name: 'Run / Stop', type: 'action', command: 'room.tape.run', shown: '' },
+      { id: 'act:tapeDub', name: 'Overdub', type: 'action', command: 'room.tape.dub', shown: '' },
+      { id: 'act:tapeHold', name: 'Hold tape', type: 'action', command: 'room.tape.hold', shown: '' },
+      { id: 'act:tapeBack', name: 'Backwards', type: 'action', command: 'room.tape.back', shown: '' },
+      { id: 'act:tapeClear', name: 'Clear tape', type: 'action', command: 'room.tape.clear', shown: '' },
+    );
+  }
+  if (!T?.plain?.(k.id)) {
+    more.push({ id: 'act:pour', name: 'Pour water', type: 'action', command: 'room.pour', shown: '' });
+  }
+
+  if (more.length) groups.push({ title: 'More', items: more });
+
+  const totalControls = groups.reduce((acc, g) => acc + g.items.length, 0);
+  const presets = (k.presets || []).map(p => ({ name: p[0], label: p[2] || p[0] }));
+  const scopePresets = k.id === 'scope' && root.S88C?.get?.('scope.preset')?.opts
+    ? (root.S88C.get('scope.preset').opts() || []).map(o => ({ name: o.value, label: o.label }))
+    : [];
 
   return {
     slot: thingState?.slot ?? 0,
     kind: k.id,
-    title: T?.called && thingState?._table ? T.called(thingState._table, thingState) : k.title,
+    title: T?.called && tbl ? T.called(tbl, thingState) : k.title,
     about: k.about || '',
     main: k.main || '',
     wears: Boolean(k.wears),
-    presets: (k.presets || []).map(p => ({ name: p[0], label: p[2] || p[0] })),
+    breaks: Boolean(k.breaks),
+    hurts,
+    presets: presets.length ? presets : scopePresets,
     groups,
-    totalControls: seen.size,
+    dialCount: seen.size,
+    totalControls,
   };
 }
 
-function controlOf(d, value, fmt) {
-  const type = d.curve === 'switch' ? 'switch' : (d.marks && d.marks.length <= 6 ? 'choice' : 'slide');
-  const lever = type === 'choice' && d.id === 'LID' && d.marks && d.marks.length <= 4;
+function capWord(s) {
+  const t = String(s || '').replace(/[_-]+/g, ' ').trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : t;
+}
+
+function controlOf(d, value, fmt, filmList) {
+  let marks = d.marks || null;
+  if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {
+    marks = filmList.slice(0, 6).map((label, i) => [
+      Math.round((i / Math.max(1, Math.min(6, filmList.length) - 1)) * 100),
+      String(label || ('Feed ' + (i + 1))),
+    ]);
+  }
+  const type = d.curve === 'switch' ? 'switch' : (marks && marks.length <= 6 ? 'choice' : 'slide');
+  const lever = type === 'choice' && d.id === 'LID' && marks && marks.length <= 4;
   return {
     id: d.id,
     name: d.name,
@@ -82,13 +253,13 @@ function controlOf(d, value, fmt) {
     max: 100,
     unit: d.unit || '',
     hint: d.hint || '',
-    marks: d.marks || null,
+    marks,
     shown: fmt(d, value),
     command: 'room.set',
   };
 }
 
-/** Compact tab label so 5 group tabs fit comfortably even on a 390 px phone. */
+/** Compact tab label so up to 6 group tabs fit comfortably even on a 360 px phone. */
 function shortGroupLabel(title) {
   const s = String(title || '').replace(/^The\s+/i, '').trim() || String(title || '');
   return s ? s[0].toUpperCase() + s.slice(1) : s;
@@ -97,6 +268,7 @@ function shortGroupLabel(title) {
 /** Measure one control's required height at column width `colW`. */
 function itemHeight(item, colW) {
   const Choice = root.S88HudChoice;
+  if (item.type === 'action') return Math.max(MIN_TARGET, ACTION_H);
   if (item.type === 'switch') return Math.max(MIN_TARGET, SWITCH_H);
   if (item.type === 'choice') {
     return Choice ? Choice.heightFor(item.marks, colW, 18, Boolean(item.lever)) : Math.max(MIN_TARGET, 64);
@@ -137,8 +309,8 @@ function layout(spec, viewport, pageIndex = 0) {
     rx -= 4;
   };
   addHeadBtn('close', 'Close', 'room.adjust');
-  if (spec.wears) addHeadBtn('mend', 'Mend', 'room.mend');
-  if (spec.presets.length) addHeadBtn('preset', 'Preset', 'room.preset');
+  if (spec.hurts) addHeadBtn('mend', 'Mend', 'room.mend');
+  if (spec.presets.length) addHeadBtn('preset', 'Preset', spec.kind === 'scope' ? 'scope.preset' : 'room.preset');
   const dragRect = { x: pad, y: 0, w: Math.max(MIN_TARGET, rx - pad), h: HEAD_H };
 
   const cols = landscapePhone ? (spec.totalControls > 1 ? 2 : 1) : (!phone && spec.totalControls > 6 ? 2 : 1);
@@ -246,8 +418,9 @@ function layout(spec, viewport, pageIndex = 0) {
   const tabGap = 4;
   if (paged) {
     const pagedLimit = Math.max(MIN_TARGET, maxH - HEAD_H - TAB_H - pad * 2 - gap);
-    // Give each group its own dedicated tab whenever <= 5 groups fit >= 44 px wide!
-    const wantGroupTabs = spec.groups.length > 1 && spec.groups.length <= 5
+    // On a phone, give each group its own dedicated tab when <= 6 groups fit >= 44 px wide;
+    // on a desk, pack full 2-column studio pages so primary dials & levers stay visible together.
+    const wantGroupTabs = phone && spec.groups.length > 1 && spec.groups.length <= 6
       && (spec.groups.length * MIN_TARGET + (spec.groups.length - 1) * tabGap <= availW);
     pages = packPages(pagedLimit, true, wantGroupTabs);
     // If splitting by group produced more pages than can show individual tabs, fall back to packed pages with full multi-group labels.
@@ -269,7 +442,7 @@ function layout(spec, viewport, pageIndex = 0) {
   const tabs = [];
   if (paged) {
     const n = placedPages.length;
-    const fitsAll = n <= 5 && n * MIN_TARGET + (n - 1) * tabGap <= availW;
+    const fitsAll = n <= 6 && n * MIN_TARGET + (n - 1) * tabGap <= availW;
     if (fitsAll) {
       const tw = Math.floor((availW - (n - 1) * tabGap) / n);
       for (let i = 0; i < n; ++i) {
@@ -458,6 +631,18 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
       Switch.paintLabel(ctx, it, pal, { name: it.name, on: it.value > 0, focused });
     } else if (it.type === 'choice' && Choice) {
       Choice.paintLabel(ctx, it, pal, { name: it.name, focused, marks: it.marks, value: it.value });
+    } else if (it.type === 'action') {
+      const ay = it.y + 4, ah = it.h - 8;
+      ctx.fillStyle = pal.ivoryTag;
+      ctx.fillRect(it.x, ay, it.w, ah);
+      ctx.strokeStyle = focused ? '#0b1018' : 'rgba(20,21,24,0.32)';
+      ctx.lineWidth = focused ? 2.5 : 1;
+      ctx.strokeRect(it.x + 0.5, ay + 0.5, it.w - 1, ah - 1);
+      ctx.fillStyle = focused ? pal.plateBlue : pal.plateInk;
+      ctx.font = `700 12px ${L.FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      L.fitText(ctx, it.name, it.x + it.w * 0.5, ay + ah * 0.52, it.w - 14);
     }
   }
 }
@@ -484,9 +669,10 @@ function emit3d(emit, lay, scale, faceTex, keyTex, uiState = {}) {
     x: 0.42, y: -0.52, z: -thick - 0.55, size: [pw + cheek * 2.2, ph + trim * 2.2, 0.14],
   }, 0);
 
-  // Main champagne anodised aluminium chassis & oxblood felt backing
+  // Main champagne anodised aluminium chassis & calibrated oxblood felt backing
+  const pm = panelMat();
   emit('box', 'aluminium', ALUM_CHASSIS, { x: 0, y: 0, z: -thick * 0.5 - 0.04, size: [pw, ph, thick] }, 0);
-  emit('box', 'damperFelt', FELT_BACK, { x: 0, y: 0, z: -thick - 0.12, size: [pw - 0.4, ph - 0.4, 0.12] }, 0);
+  emit('box', 'damperFelt', pm.oxblood, { x: 0, y: 0, z: -thick - 0.12, size: [pw - 0.4, ph - 0.4, 0.12] }, 0);
 
   // Bevelled top & bottom champagne aluminium trim rails
   for (const s of [-1, 1]) {
@@ -495,9 +681,9 @@ function emit3d(emit, lay, scale, faceTex, keyTex, uiState = {}) {
     }, 0);
   }
 
-  // Oiled walnut side cheeks
+  // Deep oiled walnut side cheeks (Round 4 depth)
   for (const s of [-1, 1]) {
-    emit('box', 'walnut', WALNUT_CHEEK, {
+    emit('box', 'walnut', pm.walnut, {
       x: s * (pw * 0.5 + cheek * 0.48), y: 0, z: -thick * 0.34, size: [cheek, ph + trim * 2.2, thick + 0.36],
     }, 0);
   }

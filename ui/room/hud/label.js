@@ -48,6 +48,54 @@ function contrastRatio(hexA, hexB) {
 }
 
 /**
+ * Calibrated linear RGB studio materials for foreground 3D HUD geometry under
+ * `drawHudBatch`'s warm studio key lamp (`sunCol = [1.85, 1.66, 1.38]`,
+ * `glows = [0.36, 0.44, 0.24]`, `nl = 0.852`). Only the champagne Adjust plate
+ * and consoles sit bright (~#e2d8c5); drawer felt, walnut, beech, and oxblood
+ * keep Round 4's rich physical depth.
+ */
+const HUD_MAT = {
+  drawerFelt: [0.064, 0.082, 0.104],    // -> ~#5e676c warm slate-grey felt
+  drawerBay: [0.046, 0.060, 0.076],     // -> ~#4e565c recessed felt bay
+  drawerHover: [0.082, 0.102, 0.126],   // -> ~#6c757a subtle hover lift
+  walnut: [0.068, 0.031, 0.015],        // -> ~#5f3922 deep oiled walnut
+  walnutDark: [0.034, 0.015, 0.008],    // -> ~#402517 header rail (>= 12:1 with #f6f2e8)
+  beech: [0.200, 0.122, 0.058],         // -> ~#aa8250 warm satin studio beech
+  beechDark: [0.145, 0.085, 0.038],     // -> ~#916b40 recessed beech slat
+  oxblood: [0.076, 0.010, 0.015],       // -> ~#671f23 deep oxblood touring-case felt
+  oxbloodBay: [0.040, 0.005, 0.008],    // -> ~#481418 deep oxblood recess
+  oxbloodHover: [0.096, 0.014, 0.020],  // -> ~#74262b hover recess
+  oxbloodShade: [0.052, 0.007, 0.010],  // -> ~#54191d lining sag
+  champagne: [0.64, 0.56, 0.43],        // warm champagne anodised aluminium plate
+};
+
+const MAT_SCALE = {
+  damperFelt: { mult: [0.89, 0.89, 0.88], sheen: 0.9 },
+  walnut: { mult: [0.86, 0.85, 0.86], sheen: 0 },
+  beech: { mult: [0.97, 0.96, 0.96], sheen: 0 },
+  plain: { mult: [1, 1, 1], sheen: 0 },
+};
+
+/**
+ * Compute the rendered sRGB hex (`#rrggbb`) of a linear HUD material colour
+ * after `drawHudBatch`'s key lamp and `ui/tape-studio.js`'s `tone()` curve.
+ */
+function toneOf(linearRgb, matKind = 'plain') {
+  const nl = 104 / Math.hypot(42, 48, 104);
+  const sunCol = [1.85, 1.66, 1.38];
+  const lie = [0.76 * 0.36, 0.79 * 0.36, 0.83 * 0.36];
+  const m = MAT_SCALE[matKind] || MAT_SCALE.plain;
+  const out = [0, 1, 2].map(i => {
+    const irr = nl * sunCol[i] + lie[i];
+    const lin = Math.max(0, linearRgb[i] * m.mult[i] * irr + (linearRgb[i] + 0.06) * m.sheen * 0.05 * lie[i]);
+    const a = Math.pow(Math.min(lin * (1 + lin * 0.18) / (1 + lin) * 1.32, 1), 0.4545);
+    const t = a + (a * a * (3 - 2 * a) - a) * 0.55;
+    return Math.round(Math.max(0, Math.min(1, t)) * 255).toString(16).padStart(2, '0');
+  });
+  return '#' + out.join('');
+}
+
+/**
  * Resolve studio hardware palettes (all >= 7:1 contrast):
  * - Plates & desk: champagne anodised aluminium (`#e2d8c5`) with black screen-printing (`#141518`).
  * - Touring case: black vinyl & oxblood felt (`#2e0c10`) with ivory engraved nameplates (`#ece5d6`).
@@ -235,5 +283,5 @@ function fitText(ctx, text, x, y, maxW) {
   ctx.fillText(out, x, y);
 }
 
-root.S88HudLabel = { FONT_FAMILY, MAX_TEX, sizeFor, measure, luminance, contrastRatio, palette, cache, fitText };
+root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, sizeFor, measure, luminance, contrastRatio, toneOf, palette, cache, fitText };
 })(typeof window !== 'undefined' ? window : globalThis);
