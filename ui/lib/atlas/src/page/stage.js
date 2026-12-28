@@ -198,7 +198,7 @@ function createStage(root, o) {
   /** what a place lies over is seen while the place is not whole. It rests all the same @param {Frame} f @param {boolean} on */
   function under(f, on) {
     for (const q of frames.values()) if (q.view !== null && q !== f) {
-      const seen = on && q.box0?.in === f.box0?.in && (q.box0?.z ?? 0) < (f.box0?.z ?? 0);
+      const seen = on && (q.box0?.in === f.box0?.in || q.view === 'map' && f.box0?.from === 'place') && (q.box0?.z ?? 0) < (f.box0?.z ?? 0);
       q.el.classList.toggle('under', seen);
       if (q.resting) call(q, seen ? 'wake' : 'rest');
     }
