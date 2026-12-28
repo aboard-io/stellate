@@ -17,7 +17,9 @@ const CLASS = {
   struck: 'piano marimba vibraphone gong tongues snare kick springdrum chimes', blown: 'automaton trumpet flugelhorn cornett horn tuba bagpipe-trumpet trombone clarinet saxophone airbed pipes', bowed: 'cello harp guitar', electric: 'clavinet', tape: 'tape',
   machine: 'anvil axe boot bow cam cog comb fan fingers flywheel foot geneva mainspring mallets marbles needleplate pegwheel pendulum picks quills robot singwheel slide stepgears sticks tuner', loose: 'ball paper the-drop', optical: 'pane prism lens mirror glasswheel kaleidoscope', end: 'in out',
 };
-export const classOf = id => Object.keys(CLASS).find(k => CLASS[k].split(' ').includes(id)) || 'none';
+/** (an instrument made of parts, by its family) */
+const FAMILY = { woodwind: 'blown', brass: 'blown', string: 'bowed', guitar: 'bowed', hand: 'machine' };
+export const classOf = id => { const own = Object.keys(CLASS).find(k => CLASS[k].split(' ').includes(id)), q = own ? null : load(id).instrument; return own || (q ? FAMILY[q.family] || 'struck' : 'none'); };
 
 /** each kind, and what it says of itself */
 export const KINDS = names().map(id => {
@@ -32,8 +34,8 @@ export const kindOf = id => KINDS.find(k => k.id === id);
 /** what of a kind can be broken, as room.wear asks for it; a string where nothing else is said */
 const BROKEN = { automaton: 'jaw', robot: 'finger', singer: 'leak', baritone: 'leak', choristers: 'leak', giant: 'leak', kettle: 'leak' };
 export const breaks = id => BROKEN[id] || 'string';
-/** a track can play it: its engine has a use for keys. Not the fan and the tremolo wheel, whose own switch gives them to the keys, nor The Drop, whose strings only sing along */
-export const plays = k => (k.engine.key || k.id === 'speaker') && !['fan', 'quills', 'the-drop'].includes(k.id);
+/** a track can play it: its engine has a use for keys. Not a hand, which needs something to tap, nor the fan and the tremolo wheel, whose own switch gives them to the keys, nor The Drop, whose strings only sing along */
+export const plays = k => (k.engine.key || k.id === 'speaker') && !['fan', 'quills', 'tapper', 'the-drop'].includes(k.id);
 const plain = k => k.class === 'end', nothing = s => /^Nothing\b/.test(String(s || '').trim());
 
 // ---------------------------------------------------------------- the relations

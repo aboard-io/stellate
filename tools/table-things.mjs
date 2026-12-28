@@ -165,6 +165,8 @@ export const load = name => {
   if (spec) {
     q.mouth = spec.mouth;
     q.instrument = spec;
+    // (a track's notes play it; and the unchanged one is the body of that model, wherever a track has its sound)
+    if (spec.voices && spec.type !== 'HAND') { q.thing.keys = true; if (spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name) q.thing.sounds = (spec.type || 'BRASS') + ':' + spec.model; }
     q.thing.wear = spec.voices ? { joint: { slot: 2 }, fray: { indexed: spec.voices.length, depth: 50 } } : spec.wear;
   }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
