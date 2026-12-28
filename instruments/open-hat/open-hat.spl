@@ -1,0 +1,5 @@
+fit drum open-hat
+frame post width=.04 height=.65 depth=.04
+cymbal disc after post radius=0.178
+stick beater
+room

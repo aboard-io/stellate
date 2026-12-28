@@ -1,6 +1,6 @@
-fit woodwind clarinet length=0.66
+fit woodwind clarinet
 frame stand width=0.15 depth=0.15 height=0.02
-tube bore after stand of=grenadilla length=0.66 bore=0.0148 wall=0.0065
+tube bore after stand of=grenadilla length=0.66 bore=0.0148 wall=0.0065 outlet=0.0148 flare=0.058 bell=0.104 rings=0.008,0.158,0.468,0.79,0.89
 reed tongue after bore
 hole l1 after bore at=0.252
 hole l2 after bore at=0.282

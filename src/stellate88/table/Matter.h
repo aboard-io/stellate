@@ -13,6 +13,9 @@ enum class Of : uint8_t { SPRUCE, MAPLE, BEECH, BIRCH, WALNUT, CEDAR, ROSEWOOD, 
     SPRING_STEEL, IRON, COPPER, BRASS, BRASS_LACQUERED, BRASS_TARNISHED, NICKEL_SILVER, SILVER, BRONZE, ALUMINIUM,
     CHROME, GLASS, HAMMER_FELT, DAMPER_FELT, RED_FELT, YARN, LEATHER, CORK, GUT, NYLON, POLYESTER, CALFSKIN,
     RUBBER, CELLULOID, IVORY_SUBSTITUTE, BONE, HORSEHAIR, BLACK_LACQUER, SHELLAC, CARD, TISSUE,
+#ifdef S88_LOCAL_NAMES
+    S88_LOCAL_NAMES
+#endif
     OAK, BRICK, STONE, CLOTH };
 constexpr int MATTERS = int(Of::CLOTH) + 1;
 static_assert(int(Of::OAK) == int(stuff::MANY), "Matter.h goes line by line with Materials.h");
@@ -70,6 +73,9 @@ inline constexpr Matter MATTER[MATTERS] = {
     { 0.38f, 40,  1,     0.2f,  0.28f, 0.55f, 1,   0.5f }, // shellac
     { 0.30f, 30,  0.50f, 6,     0.40f, 0.30f, 12,  0.3f }, // card
     { 0.30f, 20,  0.50f, 3,     0.40f, 0.10f, 15,  0.2f }, // tissue
+#ifdef S88_LOCAL_CONTACT
+    S88_LOCAL_CONTACT
+#endif
     { 0.35f, 95,  0.07f, 10,    0.45f, 0.45f, 18,  1.2f }, // oak
     { 0.20f, 4,   1,     0.05f, 0.60f, 0.35f, 150, 2.0f }, // brick
     { 0.25f, 12,  1,     0.1f,  0.55f, 0.55f, 40,  1.5f }, // stone

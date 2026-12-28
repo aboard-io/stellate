@@ -1,0 +1,4 @@
+use marimba
+set notes of=springSteel
+set pipes length=.76
+room

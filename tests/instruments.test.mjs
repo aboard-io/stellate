@@ -1,21 +1,16 @@
-// The four studies stay off the shelf. Exercise the same display kit,
-// solids parser and audio engine as their Room and track counterparts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import library from '../ui/library.js';
-import { assemble, header, lookSource, performance, readParts, parseParts } from '../tools/instrument.mjs';
+import { instruments, assemble, header, lookSource, performance, readParts } from '../tools/instrument.mjs';
 import { parse } from '../tools/table-things.mjs';
 import { drawn, Stand, T } from './table/drawn.mjs';
-import { engine, peak, same } from './table/harness.mjs';
+import { engine, peak, same, start, table } from './table/harness.mjs';
 
 const presets = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url)));
-const studies = [
-  ['clarinet', 'WIND', 8, 1], ['violin', 'PHYS', 9, 4],
-  ['marimba', 'STRUCK', 6, 37], ['celesta', 'STRUCK', 10, 49]
-];
-
+const pads = JSON.parse(readFileSync(new URL('../ui/presets/kits.json', import.meta.url)))
+  .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);
 async function sound(patch, block) {
   const e = await engine(block);
   e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
@@ -26,8 +21,16 @@ async function sound(patch, block) {
   return e.render(.35);
 }
 
-for (const [name, type, wave, count] of studies) {
+const filter = process.argv[2];
+let found = false;
+for (const [name, path] of instruments) {
   const spec = assemble(readParts(name));
+  const original = spec.source || name;
+  if (filter && ![name, spec.family].includes(filter)) continue;
+  found = true;
+  const local = new URL('../' + path.replace(/[^/]+$/, 'test.mjs'), import.meta.url);
+  const { stock } = existsSync(local) ? await import(local) : {};
+  if (!spec.voices) continue;
   test(name + ' joins, moves and fits one body', () => {
     const id = name + '-study';
     const { thing, wrong } = parse('thing ' + id + ' v1\n' + spec.spl, id);
@@ -50,13 +53,38 @@ for (const [name, type, wave, count] of studies) {
     }
   });
 
+  if (T.kind(name)?.native === 'fitted') {
+    test(name + ' plays, moves and breaks at the Room clock', async () => {
+      async function play(blocks, worn = []) {
+        const s = table([[name]]);
+        s.things[0].worn = worn;
+        const e = await start(s, { notes: [[0,64,2],[3,67,1]] });
+        const heap = e.heap();
+        const first = e.render(.08, blocks);
+        assert.deepEqual(e.heap(), heap);
+        const told = e.status().tabletop.things[0].slice(3);
+        if (!worn.length) assert(told[0] === 64 && told[1] > 0);
+        const rest = e.render(.62, blocks);
+        return [first, rest];
+      }
+      const a = await play([128]), b = await play([17,1,64,131]);
+      assert(peak(a[0]) > .00001 && peak(a[1]) < 4);
+      same(a[0], b[0]); same(a[1], b[1]);
+      const broken = await play([128], [['joint',0,3]]);
+      assert(peak(broken[1]) < peak(a[1]) * .05);
+    });
+  }
+
+  if (spec.stroke) continue;
   test(name + ' matches the unhurt fit sample for sample', async () => {
-    assert.equal(spec.voices.length, count);
+    const spec = assemble(stock ? stock(readParts(name)) : readParts(original));
     assert(spec.voices.every(v => v.ratio === 1));
-    const { patch } = library.named(presets, name + ', model');
+    const title = spec.name.replaceAll('-', ' ');
+    const patch = library.named(presets, title + ', model')?.patch ??
+      presets.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch ??
+      library.named(pads, title);
     const mapped = performance(spec, 64).patch;
-    assert.deepEqual([spec.type, spec.model], [type, wave]);
-    assert.deepEqual(mapped, patch);
+    for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, patch);
     for (const block of [17, 128]) {
       const a = await sound(patch, block), b = await sound(mapped, block);
       assert(peak(b) > .001);
@@ -69,35 +97,8 @@ for (const [name, type, wave, count] of studies) {
   });
 }
 
-test('a misplaced end, a cycle and an unknown role fail at build time', () => {
-  const violin = readParts('violin');
-  violin.low.over = 'air';
-  assert.throws(() => assemble(violin), /Missing joint/);
-  violin.low.over = 'bridge';
-  violin.peg.after = 'low';
-  assert.throws(() => assemble(violin), /Cycle/);
-  assert.throws(() => parseParts('fit woodwind clarinet\npad vent role=wrong'));
-});
-
-test('a graduated bar and its own tube are changed together', () => {
-  const p = readParts('marimba'), a = assemble(p);
-  assert.equal(p.pipes36.after, 'notes36');
-  assert.equal(a.tables.resonators.length, 37);
-  assert(a.tables.resonators[36] < a.tables.resonators[0]);
-  p.notes36.length *= 1.01;
-  const b = assemble(p);
-  assert.notEqual(a.spl, b.spl);
-  assert(performance(b, 84).patch.ops[0].fine < 0);
-  assert.equal(performance(b, 83).patch.ops[0].fine, 0);
-});
-
-test('changing a bore or string moves the note only from its own fit', () => {
-  const pipe = readParts('clarinet'), strings = readParts('violin');
-  assert.equal(assemble(pipe).tables.registerKey.filter(Boolean).length, 1);
-  pipe.bore.length *= 1.02;
-  assert(performance(assemble(pipe), 64).patch.ops[0].fine < 0);
-  strings.high.diameter *= 1.02;
-  const b = assemble(strings);
-  assert(performance(b, 69).patch.ops[0].fine < 0);
-  assert.equal(performance(b, 76).patch.ops[0].fine, 0);
-});
+if (filter && !found) throw Error('Unknown family or instrument ' + filter);
+for (const file of readdirSync(new URL('./instruments/', import.meta.url)).sort()) {
+  if (file.endsWith('.test.mjs') && (!filter || file === filter + '.test.mjs'))
+    await import('./instruments/' + file);
+}

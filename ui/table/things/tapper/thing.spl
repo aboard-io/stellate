@@ -1,0 +1,17 @@
+# @title Tapper
+# @about Place the stick over a drum and play a key.
+thing tapper v1
+  instrument tapper
+  native actuator
+  wears
+  price 0.5
+  knob SPEED = 50
+  control SPEED "Speed" exp 0.25 4 "x" "How fast the stick falls."
+  main SPEED
+  group "Player" SPEED
+
+  when knocked "A hard blow can break the frame."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing."
+  when alone "The player waits for a key."

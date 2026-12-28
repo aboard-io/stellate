@@ -1,0 +1,46 @@
+import { fitted } from '../../tools/instruments/core.mjs';
+import { soundboard, measures } from '../plate/part.mjs';
+import { anchor, coupling, measure, span } from '../bridge/part.mjs';
+import { courses, course, measure as gauge, stringFrame } from '../string/part.mjs';
+import { trim } from '../soundhole/part.mjs';
+import { volute } from '../scroll/part.mjs';
+import { tuners, frets } from '../headstock/part.mjs';
+
+export function reference(g, parts) {
+  const [player] = [...g.all('pick'), ...g.all('bow')], strings = courses(g);
+  return { player: player.of, at: player.at, bridge: measure(parts[strings[0].over]),
+    plates: g.all('plate').map(measures), strings: strings.map(p => gauge(p,parts)) };
+}
+
+export function mount(parts, fit, g, shop) {
+  const plates = g.all('plate'), [rib] = g.all('rib'), [hole] = g.all('soundhole');
+  const belly = rib ? parts[rib.after] : plates[0];
+  if (!belly || plates.length !== (rib ? 2 : 1)) throw Error('Join a solid plate or two plates and a rib');
+  const length = belly.length;
+  const anchors = g.all('anchor');
+  // Centre the whole instrument, including the head, on its Room origin.
+  const ends = [...g.all('scroll'), ...g.all('headstock')];
+  const left = Math.min(...anchors.map(p => p.x-p.width/2),
+    ...ends.map(p => parts[p.after].x-p.length));
+  const dx = -(length/2 + left)/2;
+  const strings = courses(g), [first] = strings;
+  const bridge = parts[first.over], ref = fit.data;
+  if (strings.length > ref.strings.length || plates.length > ref.plates.length)
+    throw Error('Supply a reference for every string and plate');
+  const { body, rim, surface } = soundboard(shop, plates, ref.plates, rib, belly, hole, dx);
+  for (const p of anchors) anchor(shop, p, dx, p.seat ? surface : null);
+  const voices = strings.map((p,i) => course(shop,p,parts,dx,i,strings.length,ref.strings[i]));
+  const scale = span(first,parts);
+  trim(shop, hole, belly, rim, dx);
+  for (const end of ends) {
+    const nut = parts[end.after];
+    if (end.type === 'scroll') volute(shop,end,nut,dx);
+    else { tuners(shop,end,nut,dx); frets(shop,nut,dx,scale); }
+  }
+  return { channel: strings.length, dx, bridge, span: scale, response: body * coupling(bridge,ref.bridge),
+    join(controls) {
+      for (const v of voices) v.controls = controls;
+      return fitted(fit.type, fit.model, { notes: voices.map(v => v.note), gauges: strings.map(s => s.diameter) },
+        [[dx,rim,0]], voices, (note,force) => stringFrame(voices,note,force));
+    } };
+}

@@ -59,6 +59,7 @@ struct Use {
     bool sameAs(const Use& u) const { return u.pool == pool && turned == u.turned && turnAt == u.turnAt && std::fabs(u.level - level) < 1e-6f && std::equal(knob, knob + 15, u.knob) && ((!u.text && !text) || (u.text && text && *u.text == *text)); }
     bool knows(const Pool* p) const { if (peers) for (const auto& q : *peers) if (q.get() == p) return true; return false; }
 };
+std::shared_ptr<Use> roomUse(const std::string& text, int wave, double sr, int voices);
 struct Registry {
     std::vector<std::shared_ptr<Pool>> pools;
     std::vector<std::shared_ptr<Use>> kept; // (a voice's moved copy of its patch may be the last to hold one: it must not be the audio thread that frees it)

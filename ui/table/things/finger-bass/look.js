@@ -1,0 +1,1267 @@
+// Generated from parts/look.js and the instrument's part list.
+S88TableLook('finger-bass', (() => {
+'use strict';
+const { path, draw, motions, handles, wear, outlets, frames } = {
+ "draw": [
+  {
+   "of": "walnut",
+   "at": [0,0,0],
+   "line": [
+    [8.600000000000001,2.2,-0.345],
+    [11.221050000000002,2.2,-8.28],
+    [13.842110000000002,2.2,-11.2125],
+    [16.46316,2.2,-12.42],
+    [19.08421,2.2,-12.075],
+    [21.705260000000003,2.2,-10.8675],
+    [24.326320000000003,2.2,-10.005],
+    [26.94737,2.2,-10.005],
+    [29.56842,2.2,-11.2125],
+    [32.18947,2.2,-13.455],
+    [34.81053,2.2,-15.525],
+    [37.43158,2.2,-16.7325],
+    [40.05263,2.2,-17.25],
+    [42.67368,2.2,-17.25],
+    [45.29474,2.2,-16.7325],
+    [47.91579,2.2,-15.525],
+    [50.53684,2.2,-13.455],
+    [53.157889999999995,2.2,-10.35],
+    [55.778949999999995,2.2,-5.865],
+    [58.4,2.2,-0.345]
+   ],
+   "radius": 0.6,
+   "depth": 4.2,
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [0,0,0],
+   "line": [
+    [8.600000000000001,2.2,0.345],
+    [11.221050000000002,2.2,8.28],
+    [13.842110000000002,2.2,11.2125],
+    [16.46316,2.2,12.42],
+    [19.08421,2.2,12.075],
+    [21.705260000000003,2.2,10.8675],
+    [24.326320000000003,2.2,10.005],
+    [26.94737,2.2,10.005],
+    [29.56842,2.2,11.2125],
+    [32.18947,2.2,13.455],
+    [34.81053,2.2,15.525],
+    [37.43158,2.2,16.7325],
+    [40.05263,2.2,17.25],
+    [42.67368,2.2,17.25],
+    [45.29474,2.2,16.7325],
+    [47.91579,2.2,15.525],
+    [50.53684,2.2,13.455],
+    [53.157889999999995,2.2,10.35],
+    [55.778949999999995,2.2,5.865],
+    [58.4,2.2,0.345]
+   ],
+   "radius": 0.6,
+   "depth": 4.2,
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [33.5,4.1,0],
+   "arch": [
+    [-24.9,0.345,0],
+    [-22.27895,8.28,0.04938],
+    [-19.65789,11.2125,0.09741],
+    [-17.03684,12.42,0.14278],
+    [-14.41579,12.075,0.18426],
+    [-11.79474,10.8675,0.22072],
+    [-9.17368,10.005,0.25115],
+    [-6.55263,10.005,0.27473],
+    [-3.93158,11.2125,0.29082],
+    [-1.31053,13.455,0.29898],
+    [1.31053,15.525,0.29898],
+    [3.93158,16.7325,0.29082],
+    [6.55263,17.25,0.27473],
+    [9.17368,17.25,0.25115],
+    [11.79474,16.7325,0.22072],
+    [14.41579,15.525,0.18426],
+    [17.03684,13.455,0.14278],
+    [19.65789,10.35,0.09741],
+    [22.27895,5.865,0.04938],
+    [24.9,0.345,0]
+   ],
+   "side": 1,
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [33.5,0.3,0],
+   "arch": [
+    [-24.9,0.345,0],
+    [-22.27895,8.28,0.04938],
+    [-19.65789,11.2125,0.09741],
+    [-17.03684,12.42,0.14278],
+    [-14.41579,12.075,0.18426],
+    [-11.79474,10.8675,0.22072],
+    [-9.17368,10.005,0.25115],
+    [-6.55263,10.005,0.27473],
+    [-3.93158,11.2125,0.29082],
+    [-1.31053,13.455,0.29898],
+    [1.31053,15.525,0.29898],
+    [3.93158,16.7325,0.29082],
+    [6.55263,17.25,0.27473],
+    [9.17368,17.25,0.25115],
+    [11.79474,16.7325,0.22072],
+    [14.41579,15.525,0.18426],
+    [17.03684,13.455,0.14278],
+    [19.65789,10.35,0.09741],
+    [22.27895,5.865,0.04938],
+    [24.9,0.345,0]
+   ],
+   "side": -1,
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [0,0,0],
+   "line": [
+    [17,2.2,-9.8],
+    [12,2.2,-12.5],
+    [6,2.2,-12.4],
+    [1.5,2.2,-10.4]
+   ],
+   "radius": 1.8,
+   "depth": 4.048,
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [1.5,0.5,-10.4],
+   "rod": [1.71,3.872],
+   "axis": "y",
+   "piece": -1
+  },
+  {
+   "of": "chrome",
+   "at": [58.4,2.2,0],
+   "rod": [0.6,1.2],
+   "axis": "x",
+   "piece": -1
+  },
+  {
+   "of": "chrome",
+   "at": [0.3,2.2,-10.4],
+   "rod": [0.5,1.2],
+   "axis": "x",
+   "piece": -1
+  },
+  {
+   "of": "celluloid",
+   "at": [27.5,4.55,0.25],
+   "size": [20,0.28,17.5],
+   "piece": 0
+  },
+  {
+   "of": "celluloid",
+   "at": [43.5,4.55,4.5],
+   "size": [12,0.28,17],
+   "piece": 0
+  },
+  {
+   "of": "chrome",
+   "at": [42,4.65,9.2],
+   "rod": [1.2,1.6],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "chrome",
+   "at": [46,4.65,11],
+   "rod": [1.2,1.6],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "chrome",
+   "at": [49,4.65,11.8],
+   "rod": [0.7,0.5],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "blackLacquer",
+   "at": [33.3,4.99914,-1.86624],
+   "size": [2.8,1.2,3.456],
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [33.3,5.59914,-3.04128],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [33.3,5.59914,-2.25792],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [33.3,5.59914,-1.47456],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [33.3,5.59914,-0.6912],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "blackLacquer",
+   "at": [36.1,4.99914,1.86624],
+   "size": [2.8,1.2,3.456],
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [36.1,5.59914,0.6912],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [36.1,5.59914,1.47456],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [36.1,5.59914,2.25792],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [36.1,5.59914,3.04128],
+   "rod": [0.28,0.22],
+   "axis": "y",
+   "piece": 1
+  },
+  {
+   "of": "maple",
+   "at": [-33.905,2.9925,0],
+   "size": [5.09,2.215,4.2385],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [-28.915,2.9775,0],
+   "size": [5.09,2.245,4.4555],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [-23.925,2.9625,0],
+   "size": [5.09,2.275,4.6725],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [-18.935,2.9475,0],
+   "size": [5.09,2.305,4.8895],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [-13.945,2.9325,0],
+   "size": [5.09,2.335,5.1065],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [-8.955,2.9175,0],
+   "size": [5.09,2.365,5.3235],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [-3.965,2.9025,0],
+   "size": [5.09,2.395,5.5405],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [1.025,2.8875,0],
+   "size": [5.09,2.425,5.7575],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [6.015,2.8725,0],
+   "size": [5.09,2.455,5.9745],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [11.005,2.8575,0],
+   "size": [5.09,2.485,6.1915],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [10.75,2.4,0],
+   "size": [5.5,3.4,5.355],
+   "piece": 2
+  },
+  {
+   "of": "rosewood",
+   "at": [-33.38,4.4,0],
+   "size": [6.12,0.6,4.2385],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [-27.34,4.4,0],
+   "size": [6.12,0.6,4.4555],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [-21.3,4.4,0],
+   "size": [6.12,0.6,4.6725],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [-15.26,4.4,0],
+   "size": [6.12,0.6,4.8895],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [-9.22,4.4,0],
+   "size": [6.12,0.6,5.1065],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [-3.18,4.4,0],
+   "size": [6.12,0.6,5.3235],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [2.86,4.4,0],
+   "size": [6.12,0.6,5.5405],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [8.9,4.4,0],
+   "size": [6.12,0.6,5.7575],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [14.94,4.4,0],
+   "size": [6.12,0.6,5.9745],
+   "piece": 3
+  },
+  {
+   "of": "rosewood",
+   "at": [20.98,4.4,0],
+   "size": [6.12,0.6,6.1915],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-31.55074,4.78,0],
+   "size": [0.14,0.16,4.13205],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-26.97365,4.78,0],
+   "size": [0.14,0.16,4.28992],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-22.65345,4.78,0],
+   "size": [0.14,0.16,4.43892],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-18.57573,4.78,0],
+   "size": [0.14,0.16,4.57956],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-14.72687,4.78,0],
+   "size": [0.14,0.16,4.71231],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-11.09403,4.78,0],
+   "size": [0.14,0.16,4.8376],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-7.66508,4.78,0],
+   "size": [0.14,0.16,4.95587],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-4.42859,4.78,0],
+   "size": [0.14,0.16,5.0675],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-1.37375,4.78,0],
+   "size": [0.14,0.16,5.17286],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [1.50964,4.78,0],
+   "size": [0.14,0.16,5.27231],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [4.23119,4.78,0],
+   "size": [0.14,0.16,5.36617],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [6.8,4.78,0],
+   "size": [0.14,0.16,5.45477],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [9.22463,4.78,0],
+   "size": [0.14,0.16,5.5384],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [11.51318,4.78,0],
+   "size": [0.14,0.16,5.61733],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [13.67327,4.78,0],
+   "size": [0.14,0.16,5.69183],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [15.71214,4.78,0],
+   "size": [0.14,0.16,5.76215],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [17.63657,4.78,0],
+   "size": [0.14,0.16,5.82852],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [19.45299,4.78,0],
+   "size": [0.14,0.16,5.89117],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [21.16746,4.78,0],
+   "size": [0.14,0.16,5.95031],
+   "piece": 3
+  },
+  {
+   "of": "nickelSilver",
+   "at": [22.78571,4.78,0],
+   "size": [0.14,0.16,6.00612],
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-24.81355,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-16.6513,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-9.37955,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-2.90117,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [5.5156,4.72,-1.2399],
+   "rod": [0.25,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [5.5156,4.72,1.2399],
+   "rod": [0.25,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [12.59323,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [16.67435,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [20.31022,4.72,0],
+   "rod": [0.28,0.06],
+   "axis": "y",
+   "piece": 3
+  },
+  {
+   "of": "bone",
+   "at": [-36.4,5.2,0],
+   "size": [0.5,0.8,4.13],
+   "piece": 4
+  },
+  {
+   "of": "maple",
+   "at": [-38.23333,4.1,-0.82051],
+   "size": [3.86667,1.6,9.74772],
+   "piece": 5
+  },
+  {
+   "of": "maple",
+   "at": [-41.9,4.1,-0.82952],
+   "size": [3.86667,1.6,10.78408],
+   "piece": 5
+  },
+  {
+   "of": "maple",
+   "at": [-45.56667,4.1,-0.93136],
+   "size": [3.86667,1.6,11.18913],
+   "piece": 5
+  },
+  {
+   "of": "maple",
+   "at": [-49.23333,4.1,-1.16003],
+   "size": [3.86667,1.6,10.7318],
+   "piece": 5
+  },
+  {
+   "of": "maple",
+   "at": [-52.9,4.1,-1.51552],
+   "size": [3.86667,1.6,9.41208],
+   "piece": 5
+  },
+  {
+   "of": "maple",
+   "at": [-56.56667,4.1,-1.96385],
+   "size": [3.86667,1.6,7.46105],
+   "piece": 5
+  },
+  {
+   "of": "maple",
+   "at": [-56.2,3.3,-1.372],
+   "rod": [3.332,1.6],
+   "axis": "y",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-39.48,4.1,-3.332],
+   "rod": [0.65,2.5],
+   "axis": "y",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-39.48,4.1,-5.732],
+   "rod": [0.3,2.4],
+   "axis": "z",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-39.48,4.1,-5.932],
+   "size": [2.8,2,0.5],
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-44.76,4.1,-3.332],
+   "rod": [0.65,2.5],
+   "axis": "y",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-44.76,4.1,-5.732],
+   "rod": [0.3,2.4],
+   "axis": "z",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-44.76,4.1,-5.932],
+   "size": [2.8,2,0.5],
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-50.04,4.1,-3.332],
+   "rod": [0.65,2.5],
+   "axis": "y",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-50.04,4.1,-5.732],
+   "rod": [0.3,2.4],
+   "axis": "z",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-50.04,4.1,-5.932],
+   "size": [2.8,2,0.5],
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-55.32,4.1,-3.332],
+   "rod": [0.65,2.5],
+   "axis": "y",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-55.32,4.1,-5.732],
+   "rod": [0.3,2.4],
+   "axis": "z",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-55.32,4.1,-5.932],
+   "size": [2.8,2,0.5],
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [-44.76,4.9,0.49],
+   "rod": [0.4,0.6],
+   "axis": "y",
+   "piece": 5
+  },
+  {
+   "of": "chrome",
+   "at": [50.42,4.50164,0],
+   "size": [3.92,0.5,8],
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [52.24,5.07582,0],
+   "size": [0.4,1.64836,8],
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [49.64,5.6,-2.96],
+   "size": [1,0.7,1.1232],
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [50.4,5.6,-2.96],
+   "rod": [0.15,2.1],
+   "axis": "x",
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [49.76,5.6,-0.98667],
+   "size": [1,0.7,1.1232],
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [50.4,5.6,-0.98667],
+   "rod": [0.15,2.1],
+   "axis": "x",
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [49.88,5.6,0.98667],
+   "size": [1,0.7,1.1232],
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [50.4,5.6,0.98667],
+   "rod": [0.15,2.1],
+   "axis": "x",
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [50,5.6,2.96],
+   "size": [1,0.7,1.1232],
+   "piece": 6
+  },
+  {
+   "of": "chrome",
+   "at": [50.4,5.6,2.96],
+   "rod": [0.15,2.1],
+   "axis": "x",
+   "piece": 6
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,0,0],
+   "line": [
+    [-36.4,5.6,-1.6107],
+    [50,5.9,-2.96],
+    [52.7,5.45,-2.812]
+   ],
+   "radius": 0.1335,
+   "motion": {
+    "channel": 0,
+    "move": [0,0.06,0]
+   },
+   "piece": 7
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,0,0],
+   "line": [
+    [-36.4,5.6,-0.5369],
+    [50,5.9,-0.98667],
+    [52.7,5.45,-0.93733]
+   ],
+   "radius": 0.108,
+   "motion": {
+    "channel": 1,
+    "move": [0,0.06,0]
+   },
+   "piece": 8
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,0,0],
+   "line": [
+    [-36.4,5.6,0.5369],
+    [50,5.9,0.98667],
+    [52.7,5.45,0.93733]
+   ],
+   "radius": 0.0825,
+   "motion": {
+    "channel": 2,
+    "move": [0,0.06,0]
+   },
+   "piece": 9
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,0,0],
+   "line": [
+    [-36.4,5.6,1.6107],
+    [50,5.9,2.96],
+    [52.7,5.45,2.812]
+   ],
+   "radius": 0.057,
+   "motion": {
+    "channel": 3,
+    "move": [0,0.06,0]
+   },
+   "piece": 10
+  },
+  {
+   "of": "chrome",
+   "at": [34.448,4.7,-6.4],
+   "rod": [0.6,4.6],
+   "axis": "y",
+   "piece": 11
+  },
+  {
+   "of": "rubber",
+   "at": [33.748,9.1,-6.4],
+   "rod": [0.75,1.4],
+   "axis": "x",
+   "motion": {
+    "channel": 4,
+    "pivot": [34.448,9.1,-6.4],
+    "roll": -0.34
+   },
+   "colour": "blue",
+   "piece": 11
+  },
+  {
+   "of": "rubber",
+   "at": [34.448,9.1,-2.75],
+   "size": [0.7,0.7,7.3],
+   "motion": {
+    "channel": 4,
+    "pivot": [34.448,9.1,-6.4],
+    "roll": -0.34
+   },
+   "colour": "blue",
+   "piece": 11
+  },
+  {
+   "of": "leather",
+   "at": [34.448,6.1,0.9],
+   "rod": [0.84,2.38],
+   "axis": "y",
+   "motion": {
+    "channel": 4,
+    "pivot": [34.448,9.1,-6.4],
+    "roll": -0.34
+   },
+   "colour": "blue",
+   "piece": 11
+  }
+ ],
+ "motions": {},
+ "handles": [],
+ "wear": {
+  "fourth": {
+   "channel": 0,
+   "note": 28,
+   "loss": 1
+  },
+  "third": {
+   "channel": 1,
+   "note": 33,
+   "loss": 1
+  },
+  "second": {
+   "channel": 2,
+   "note": 38,
+   "loss": 1
+  },
+  "first": {
+   "channel": 3,
+   "note": 43,
+   "loss": 1
+  }
+ },
+ "outlets": [
+  [34.7,4.4,0]
+ ],
+ "frames": [
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [0,1,4,1],
+  [1,1,4,1],
+  [1,1,4,1],
+  [1,1,4,1],
+  [1,1,4,1],
+  [1,1,4,1],
+  [2,1,4,1],
+  [2,1,4,1],
+  [2,1,4,1],
+  [2,1,4,1],
+  [2,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1],
+  [3,1,4,1]
+ ]
+};
+const half = Math.PI / 2;
+const pinch = Object.values(wear || {}).find(q => q.count);
+const bell = path?.at(-1).slice(0, 3);
+const motion = key => typeof key === 'object' ? key : motions[key];
+
+function value(t, m) {
+  if (m.centre) {
+    if (t.told.length) return t.eased(m.told) || 0;
+    const v = t.v(m.dial);
+    return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
+  }
+  const live = m.channel != null ? t.more(m.channel) :
+    m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.threshold != null) return +(live >= m.threshold);
+  return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
+    (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
+}
+
+function pose(t, at, m) {
+  if (!m) return at;
+  if (m.vector != null) return at.map((x, i) => x + t.more(m.vector + i));
+  const u = value(t, m);
+  if (m.pivot) {
+    const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
+    // Same order and handedness as K.turn * K.tip * K.roll.
+    const rotate = (a, b, angle = 0) => {
+      const c = Math.cos(u * angle), s = Math.sin(u * angle);
+      return [c*a - s*b, s*a + c*b];
+    };
+    const [up, near] = rotate(y, z, m.roll);
+    const [across, height] = rotate(x, up, m.tip);
+    const [left, depth] = rotate(across, near, m.turn);
+    return [left, height, depth].map((v, i) => v + m.pivot[i]);
+  }
+  return at.map((v, i) => v + (m.move?.[i] || 0) * u);
+}
+
+function along(f) {
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    if (b[3] >= f) return a.slice(0, 3).map((v, k) =>
+      v + (b[k] - v) * (f - a[3]) / (b[3] - a[3]));
+  }
+  return bell;
+}
+function dents(t) {
+  if (!pinch) return [];
+  const list = t.lies.map(([, depth, at]) => [at / 100, depth]);
+  for (let i = pinch.slot; i < pinch.slot + 2 * pinch.count; i += 2)
+    if (t.told[i + 1]) list.push([t.told[i], t.told[i + 1]]);
+  return list;
+}
+
+// Only damaged meshes need intermediate rings on their straight runs.
+function divide(rows, spacing) {
+  const out = [rows[0]];
+  for (let i = 1; i < rows.length; ++i) {
+    const a = rows[i-1], b = rows[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(...b.map((v,k) => v-a[k])) / spacing));
+    for (let j = 1; j <= n; ++j) out.push(b.map((v,k) => a[k]+(v-a[k])*j/n));
+  }
+  return out;
+}
+
+function shape(K, q, fine, damaged = false, tiny = false) {
+  if (q.arch) {
+    // Split each half of a plate at the edges of the sound hole.
+    const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
+    for (const side of [-1, 1]) for (const inner of [false, true]) {
+      if (inner && !q.arch.some(row => row[3])) continue;
+      q.arch.forEach(([x, w, height, lo = 0, hi = 0], i) => {
+        const rise = q.side * height;
+        const start = inner ? 0 : hi, end = inner ? lo : w;
+        for (let j = 0; j <= n; j++) {
+          const z = side * (start + (end-start)*j/n), u = z/w;
+          const slope = 2 * rise * u / w, scale = q.side / Math.hypot(1, slope);
+          const a = mesh.v.length/8;
+          mesh.v.push(x, rise * (1 - u*u), z, 0, scale, scale*slope, x, z);
+          if (i && j) {
+            const b = a - n - 1;
+            const face = [a, b, b-1, a, b-1, a-1];
+            mesh.i.push(...(side === q.side ? face.reverse() : face));
+          }
+        }
+      });
+    }
+    return mesh;
+  }
+  if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
+  if (q.line) {
+    const points = fine ? q.line : q.line.filter((_, i) =>
+      !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
+    // Sweep the outboard loop in its own plane. The fixed normal in
+    // K.tube would otherwise be parallel to both of its straight legs.
+    const side = points.every(p => p[0] === points[0][0]);
+    const line = side ? points.map(([x,y,z]) => [z,y,-x]) : points;
+    const sides = fine ? 16 : 6;
+    const run = damaged ? divide(line, .7) : line;
+    const mesh = K.tube(run, q.radius, sides);
+    if (q.depth) {
+      for (let i = 1; i < mesh.v.length; i += 8) mesh.v[i] =
+        run[0][1] + (mesh.v[i] - run[0][1]) * q.depth / (2*q.radius);
+    }
+    if (q.inlet) {
+      let d = 0;
+      const lengths = run.map((p, i) => {
+        if (i) d += Math.hypot(...p.map((v, k) => v - run[i-1][k]));
+        return d;
+      });
+      for (let i = 0; i < run.length; i++) {
+        const scale = 1 + (q.inlet / q.radius - 1) * (1 - lengths[i] / d);
+        for (let j = 0; j <= sides; j++) for (let k = 0; k < 3; k++) {
+          const index = ((sides + 1) * i + j) * 8 + k;
+          mesh.v[index] = run[i][k] + (mesh.v[index] - run[i][k]) * scale;
+        }
+      }
+    }
+    mesh.i.length -= 6 * sides;
+    return side ? K.join([mesh, K.turn(half)]) : mesh;
+  }
+  if (q.rings) {
+    const n = q.rings.length;
+    const rings = q.rings.filter((_, i) => {
+      if (fine || i === 0 || i === n - 1) return true;
+      if (n < 20) return !tiny || i % 3 === 2;
+      return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
+    });
+    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : 12);
+  }
+  const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
+  if (!fine) {
+    const wall = [[r, 0], [r, h]];
+    if (q.colour || r > 1) wall.push([.001, h]);
+    return K.lathe(wall, tiny ? 5 : 6);
+  }
+  return K.lathe([[.001, 0], [r-e, 0], [r, e],
+    [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
+}
+
+function render(P, t, bits) {
+  if (frames && t.told.length) {
+    const row = frames[t.told[0]] || [], channels = [];
+    for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
+    t = { ...t, more: i => channels[i] || 0 };
+  }
+  const fine = t.px > 7, tiny = t.px < 2.5;
+  const damage = dents(t);
+  draw.forEach((q, i) => {
+    // Below 150 pixels, omit the narrow collars, stops and washers.
+    if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
+    const m = motion(q.motion);
+    const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
+    if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
+    if (q.axis === 'z') pos.roll = half;
+    if (q.axis === 'y' && q.angle) pos.roll = q.angle;
+    if (m) {
+      const u = value(t, m);
+
+      if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
+      if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
+    }
+    let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
+    if (damage.length && (q.line || q.rings) && !m?.scale) {
+      for (const [at, depth] of damage)
+        name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
+    }
+    const part = () => {
+      if (!m?.roll && !m?.turn && !m?.tip) return P.part(name, q.of, q.colour, pos);
+      const u = value(t, m);
+      P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
+        () => P.part(name, q.of, q.colour, { ...pos, x: 0, y: 0, z: 0 }));
+    };
+    const place = () => {
+      if (q.turn || q.offset) P.in({ x: q.offset || 0, turn: q.turn || 0 }, part);
+      else part();
+    };
+    if (q.mount) P.in(q.mount, place);
+    else place();
+  });
+  if (bits == null) {
+    for (const h of handles) if (h.shape) {
+      const [x, y, z] = pose(t, h.at, motion(h.motion));
+      P.part(h.shape, 'rubber', 'blue', { x, y, z });
+    }
+    if (!path) return;
+    for (const [, depth, at] of t.lies) {
+      const [x, y, z] = along(at / 100);
+      P.part('mark', 'rubber', 'blue', { x, y, z, size: 1 + depth / 200 });
+    }
+  }
+}
+
+return {
+  ends: { out: outlets },
+  members: true, // use the actual detached members, including the thin bell
+  shapes(K) {
+    const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };
+    draw.forEach((q, i) => { list['far' + i] = shape(K, q, false); });
+    return list;
+  },
+  more(K, name) {
+    const [id, ...marks] = name.split('/');
+    const q = draw[+id.replace(/^\D+/, '')];
+    const mesh = shape(K, q, id.startsWith('near'), marks.length > 0, id.startsWith('tiny'));
+    if (!marks.length) return mesh;
+    // Subdivide straight runs through a dent, then pinch the opposing walls.
+    mesh.transient = true;
+    const v = mesh.v;
+    for (let j = 0; j < marks.length; j += 2) {
+      const [x, y, z] = along(marks[j] / 200);
+      for (let i = 0; i < v.length; i += 8) {
+        const upright = q.axis === 'y';
+        const dx = q.line ? v[i] - x : v[upright ? i : i+1] + q.at[0] - x;
+        const dy = q.line ? v[i+1] - y : (upright ? v[i+1] : -v[i]) + q.at[1] - y;
+        const dz = v[i+2] + q.at[2] - z;
+        const distance = q.rings?.length > 20 && Math.abs(z-q.at[2]) < 1 ?
+          (upright ? dy*dy : dx*dx) : dx*dx + dy*dy + dz*dz;
+        const amount = Math.max(0, 1 - distance / 8);
+        v[i + (q.line ? 1 : 0)] += (q.line ? -dy : upright ? -dx : dy) * marks[j+1] * .05 * amount;
+      }
+    }
+    return mesh;
+  },
+  draw: (P, t) => render(P, t),
+  piece: (P, b, t) => render(P, t, b.parts),
+  grips(t) {
+    const grips = handles.map(h => ({
+      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
+    }));
+    if (!path) return grips;
+    t.lies.forEach((q, i) => grips.push({
+      lies: i, at: along(q[2] / 100), way: v => along(v / 100)
+    }));
+    for (const at of [.1, .31, .5, .87, .99])
+      grips.push({ part: 0, along: at, at: along(at), r: 26 });
+    return grips;
+  }
+};
+})());

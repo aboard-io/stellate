@@ -1,36 +1,98 @@
-import { readFileSync } from 'node:fs';
+import { bindStrike } from '../parts/stick/part.mjs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import library from '../ui/library.js';
 import { workshop, baseOf, material, fields, fittedHeader } from './instruments/core.mjs';
-import * as brass from './instruments/brass.mjs';
-import * as woodwind from './instruments/woodwind.mjs';
-import * as string from './instruments/string.mjs';
-import * as struck from './instruments/struck.mjs';
-import * as keys from './instruments/keys.mjs';
+import { fileURLToPath } from 'node:url';
 
-const families = { brass, woodwind, string, struck, keys };
+const folder = path => new URL('../' + path + '/', import.meta.url);
+const families = Object.create(null);
+for (const file of readdirSync(folder('tools/instruments')).sort()) {
+  if (!file.endsWith('.mjs')) continue;
+  const family = await import('./instruments/' + file);
+  if (family.compile) families[file.slice(0, -4)] = family;
+}
+
+const local = new Map();
+export const instruments = new Map();
+for (const dir of readdirSync(folder('instruments'), { withFileTypes: true })) {
+  if (!dir.isDirectory()) continue;
+  const path = 'instruments/' + dir.name + '/';
+  for (const file of readdirSync(folder(path)).sort()) {
+    if (!file.endsWith('.spl')) continue;
+    const id = file.slice(0, -4);
+    if (instruments.has(id)) throw Error('Duplicate instrument ' + id);
+    instruments.set(id, path + file);
+    const module = new URL('compiler.mjs', folder(path));
+    if (existsSync(module)) local.set(id, await import(module.href));
+  }
+}
+
 const fit = Symbol('fit');
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 export function readParts(name, seen = new Set()) {
-  if (seen.has(name) || !/^[a-z-]+$/.test(name)) throw Error('Invalid use ' + name);
+  if (seen.has(name) || !instruments.has(name)) throw Error('Invalid use ' + name);
   seen.add(name);
-  return parseParts(read('instruments/' + name + '/' + name + '.spl'), seen);
+  return parseParts(read(instruments.get(name)), new Set(seen), name);
+}
+
+function compiler({ family, owner }) {
+  return local.get(owner) ?? families[family];
+}
+
+const fitFile = id => instruments.get(id)?.replace(/[^/]+$/, 'fit.json');
+const exists = path => path && existsSync(new URL('../' + path, import.meta.url));
+
+function readFit(id) {
+  const path = fitFile(id);
+  if (!exists(path)) return null;
+  const source = read(path).trim();
+  return source ? JSON.parse(source) : null;
 }
 
 // A bank is short for numbered parts. A joint to another bank pairs
 // members by index. endX graduates x from the first to the last.
-export function parseParts(text, seen = new Set()) {
+export function parseParts(text, seen = new Set(), owner) {
   const parts = {}, banks = new Set();
   for (const line of text.split('\n')) {
     let [type, id, ...set] = line.trim().split(/\s+/);
     if (!type || type.startsWith('#')) continue;
-    if (type === 'use') { Object.assign(parts, readParts(id, seen)); continue; }
+    if (type === 'use') {
+      if (!id || set.length || parts[fit]) throw Error(line);
+      Object.assign(parts, readParts(id, seen));
+      if (local.has(owner)) parts[fit].owner = owner;
+      parts[fit].source = id;
+      const own = readFit(owner);
+      if (own) parts[fit].data = own;
+      continue;
+    }
     if (type === 'fit') {
-      const family = Object.hasOwn(families, id) ? id : 'brass';
+      const family = Object.hasOwn(families, id) || local.has(owner) ? id : 'brass';
       const name = id === family ? set.shift() : id;
-      const model = families[family].models[name];
+      const familySpec = compiler({ family, owner });
+      const op = familySpec.patchless || familySpec.models ? null : preset(name)?.ops[0];
+      const model = familySpec.patchless ? 0 : familySpec.models?.[name] ?? op?.wave;
       const ref = fields(set);
       if (!Number.isInteger(model) || !Object.values(ref).every(v => Number.isFinite(v) && v > 0)) throw Error(line);
-      parts[fit] = { ...ref, model, family, name };
+      const data = readFit(owner) ?? readFit(name);
+      parts[fit] = { ...ref, model, type: op?.type, family, name, owner, data };
+      continue;
+    }
+    if (type === 'room' && !id && parts[fit]) continue;
+    // Edits reuse the same field and material checks as a fresh part.
+    if (type === 'set' || type === 'remove') {
+      if (!id) throw Error(line);
+      const keys = Object.keys(parts).filter(k => k === id || parts[k].bank === id);
+      if (!keys.length || (type === 'remove' ? set.length : !set.length)) throw Error(line);
+      const values = fields(set), rules = compiler(parts[fit]);
+      for (const k of keys) {
+        if (type === 'remove') { delete parts[k]; continue; }
+        const p = parts[k], base = baseOf(p.type, parts[fit].family);
+        for (const [key,v] of Object.entries(values)) {
+          if (!Object.hasOwn(base,key) && !rules.optional?.includes(key)) throw Error(line);
+          p[key] = v;
+        }
+        validate(p, values, rules, base, line);
+      }
       continue;
     }
     const bank = type === 'bank';
@@ -43,40 +105,49 @@ export function parseParts(text, seen = new Set()) {
       links[key] = target;
     }
     if (set.some(s => !s.includes('='))) throw Error(line);
-    const base = baseOf(type), values = fields(set);
+    const base = baseOf(type, parts[fit].family), values = fields(set);
     const count = bank ? values.count : 1;
     if (!Number.isInteger(count) || count < 1 || count > 128) throw Error(line);
     if (bank) delete values.count;
-    const compiler = families[parts[fit].family];
+    const rules = compiler(parts[fit]);
     for (let i = 0; i < count; i++) {
       const name = bank ? id + i : id;
       if (name in parts) throw Error(line);
       const p = { ...base };
       for (const [k, v] of Object.entries(values)) {
         if (bank && /^end[A-Z]/.test(k)) continue;
-        if (!Object.hasOwn(base, k) && !compiler.optional?.includes(k)) throw Error(line);
+        if (!Object.hasOwn(base, k) && !rules.optional?.includes(k)) throw Error(line);
         p[k] = v;
       }
       for (const [key, end] of Object.entries(values)) if (bank && /^end[A-Z]/.test(key)) {
         const k = key[3].toLowerCase() + key.slice(4);
+        if (!Number.isFinite(p[k]) || !Number.isFinite(end)) throw Error(line);
         p[k] += (end - p[k]) * i / Math.max(1, count - 1);
       }
-      for (const [k, v] of Object.entries(p)) {
-        if (typeof base[k] === 'string' && typeof v !== 'string') throw Error(line);
-        if (typeof v === 'string') {
-          if (compiler.enums?.[k]?.includes(v)) continue;
-          if (typeof base[k] !== 'string' || compiler.enums?.[k]) throw Error(line);
-          material(v);
-        } else if (![v].flat().every(n => Number.isFinite(n) &&
-            (n > 0 || ['at', 'offset', 'angle', 'x', 'y', 'z'].includes(k)))) throw Error(line);
-      }
-      if (p.finish && p.of !== base.of && !values.finish) p.finish = p.of;
+      validate(p, values, rules, base, line);
       parts[name] = { ...p, type, ...links, ...(bank && { bank: id, index: i, count }) };
     }
   }
   for (const p of Object.values(parts)) for (const key of joints)
     if (banks.has(p[key])) p[key] += p.index;
+  // An unregistered sketch has no folder. Freeze it before any edits.
+  if (!owner && parts[fit] && !parts[fit].data && compiler(parts[fit]).reference)
+    parts[fit].data = reference(parts);
   return parts;
+}
+
+function validate(p, values, rules, base, line) {
+  for (const [k, v] of Object.entries(p)) {
+    if (!Object.hasOwn(base,k) && !rules.optional?.includes(k)) continue;
+    if (typeof base[k] === 'string' && typeof v !== 'string') throw Error(line);
+    if (typeof v === 'string') {
+      if (rules.enums?.[k]?.includes(v)) continue;
+      if (typeof base[k] !== 'string' || rules.enums?.[k]) throw Error(line);
+      material(v);
+    } else if (![v].flat().every(n => Number.isFinite(n) &&
+        (n > 0 || ['at', 'offset', 'angle', 'x', 'y', 'z'].includes(k)))) throw Error(line);
+  }
+  if (p.finish && values.of && !values.finish) p.finish = p.of === base.of ? base.finish : p.of;
 }
 
 const joints = ['after', 'feeds', 'from', 'over', 'to'];
@@ -106,10 +177,18 @@ function graph(parts) {
   return { ordered, children, roots, all };
 }
 
+export function reference(parts) {
+  const ref = parts[fit], make = compiler(ref).reference;
+  if (!make) throw Error('This family uses inline measures');
+  return make(graph(parts), parts, ref);
+}
+
 export function assemble(parts, ref = parts[fit]) {
   if (!ref) throw Error('Choose a fit');
   const shop = workshop();
-  const result = families[ref.family].compile(parts, ref, graph(parts), shop);
+  const rules = compiler(ref);
+  if (rules.reference && !ref.data) throw Error('Run --reference for ' + ref.owner);
+  const result = rules.compile(parts, ref, graph(parts), shop);
   const { extent, grams, draw, solids } = shop;
   if (!solids.length || solids.length > 25 || draw.some(q => q.piece > solids.length - 2))
     throw Error('Check members and the 24 piece limit');
@@ -120,39 +199,130 @@ export function assemble(parts, ref = parts[fit]) {
   if (!Number.isFinite(grams) || !(grams > 0) || !extent.every(v => v > 0) ||
       result.voices?.some(v => !(v.ratio > 0 && Number.isFinite(v.ratio))))
     throw Error('Check the measures of ' + ref.name);
-  return { ...result, name: ref.name, family: ref.family, spl, draw };
+  return { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
 }
 
 export function header(name, spec, thing) {
-  return (families[spec.family].header ?? fittedHeader)(name, spec, thing);
+  const custom = compiler(spec).header;
+  if (custom) return custom(name, spec, thing);
+  const hard = thing?.dials?.findIndex(d => d.id === 'HARD') ?? -1;
+  const ops = spec.voices.map(v => mappedPatch(spec, v, hard >= 0).ops[0]);
+  const layers = preset(spec.name).ops.filter(o => o.type !== 'OFF');
+  if (layers.length === 1) return fittedHeader(name, spec, ops, hard);
+  const names = layers.map((_,i) => name + 'Layer' + i);
+  const headers = layers.map((op,i) => fittedHeader(names[i],
+    { ...spec, type: op.type, model: op.wave, tables: i ? {} : spec.tables },
+    i ? ops.map(() => op) : ops, hard, op));
+  return headers.join('\n') + 'namespace s88::parts { struct ' + name + ' : ' + names[0] +
+    ' { using More = std::tuple<' + names.slice(1).join(', ') + '>; }; }\n';
 }
 
 export function lookSource(id, spec) {
   const { path, draw, motions = {}, handles = [], wear, outlets = [spec.mouth?.at] } = spec;
+  // A Room player reports the key and its travel. Keep signed vectors
+  // out of the byte channels, and share the offline fingering exactly.
+  const frames = spec.frame && Array.from({ length: 128 }, (_, n) =>
+    spec.frame(n, 1).flatMap((v, i) => v ? [i, +v.toFixed(5)] : []));
   return read('parts/look.js').replace('INSTRUMENT', id)
-    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets }, null, 1)
+    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }
 
 // Offline and track builds use the actual fitted operator and its envelope.
 // No Room registration is needed to play a work in progress.
-let patches;
-export function performance(spec, note, force = 1, worn = {}) {
+let patches, pads;
+function preset(name) {
+  const title = name.replaceAll('-', ' ');
   patches ??= JSON.parse(read('ui/presets/patches.json'));
-  const found = library.named(patches, spec.name + ', model');
-  if (!found || !spec.voices) throw Error('Expected a fitted track study');
-  const { patch } = found;
+  const patch = library.named(patches, title + ', model')?.patch ??
+    patches.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch;
+  if (patch) return patch;
+  pads ??= JSON.parse(read('ui/presets/kits.json'))
+    .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);
+  return library.named(pads, title);
+}
+export function performance(spec, note, force = 1, worn = {}) {
   const voice = spec.voices.findLast(v => note >= v.note) ?? spec.voices[0];
-  const result = structuredClone(patch), op = result.ops[0];
-  op.type = spec.type;
-  op.wave = spec.model;
   const channels = spec.frame(note, force);
   const rule = spec.wear[voice.part];
   const damage = Math.max(0, Math.min(1, worn[voice.part] || 0));
-  if (voice.ratio !== 1) op.fine += 1200 * Math.log2(voice.ratio);
-  if (damage) {
-    op.level *= 1 - rule.loss * damage;
-    channels[rule.channel] *= 1 - damage;
+  if (damage) channels[rule.channel] *= 1 - damage;
+  if (spec.stroke) return { patch: null, channels, stroke: { ...spec.stroke,
+    speed: spec.stroke.speed * force * (1 - damage) } };
+  const patch = mappedPatch(spec, voice);
+  if (damage) patch.ops[0].level *= 1 - rule.loss * damage;
+  return { patch, channels };
+}
+
+function mappedPatch(spec, voice, dial = false) {
+  const result = structuredClone(preset(spec.name)), op = result?.ops[0];
+  if (!op || op.type !== spec.type || op.wave !== spec.model) throw Error('Wrong fit for ' + spec.name);
+  const bound = spec.family === 'drum' && bindStrike(op, voice.controls, dial);
+  for (const [key, ratio] of Object.entries(voice.controls || {})) {
+    if (bound && key === 'pos') continue;
+    if (!Number.isFinite(op[key]) || !(ratio > 0 && Number.isFinite(ratio))) throw Error('Bad ratio for ' + key);
+    if (ratio !== 1) op[key] = Math.min(key.startsWith('pos') ? 127 : 100, op[key] * ratio);
   }
-  return { patch: result, channels };
+  if (voice.ratio !== 1) op.fine += 1200 * Math.log2(voice.ratio);
+  return result;
+}
+
+// Author-owned Room files. Header and look are always generated separately.
+export function roomFiles(id, spec) {
+  if (!spec.voices || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Expected a fitted study');
+  const hand = !!spec.stroke, native = hand ? 'actuator' : 'fitted';
+  const dial = hand ? 'SPEED' : 'LOUD';
+  const title = id[0].toUpperCase() + id.slice(1).replaceAll('-', ' ');
+  const sentence = hand ? 'Place the stick over a drum and play a key.' :
+    'Play the ' + title.toLowerCase() + ' and hear how its parts respond.';
+  const hard = spec.type === 'BUILT' && spec.family === 'drum';
+  const page = JSON.stringify({
+    id: 'table/' + id, shelf: 'instruments', plain: true, sentence
+  }, null, 2) + '\n';
+  const thing = `# @title ${title}
+# @about ${sentence}
+thing ${id} v1
+  instrument ${id}
+  native ${native}
+  wears
+  price ${hand ? .5 : 3}
+  knob ${dial} = 50
+  control ${dial} "${hand ? 'Speed' : 'Loudness'}" exp 0.25 4 "x" "${hand ? 'How fast the stick falls.' : 'The level in the Room.'}"
+  main ${dial}
+  ${hard ? 'knob HARD = 50\n  control HARD "Stick hardness" linear 0 2 "x" "Multiply the fitted strike for the next blow."' : ''}
+  group "Player" ${dial}${hard ? ' HARD' : ''}
+  ${hand ? '' : 'out "Body"'}
+  when knocked "A hard blow can break the frame."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "${hand ? 'Nothing.' : 'The cord carries the sound.'}"
+  when alone "The player waits for a key."
+`.replace(/^ +$/gm, '');
+  return { 'page.json': page, 'thing.spl': thing };
+}
+
+function room(id, spec) {
+  const files = roomFiles(id, spec);
+  if (exists('ui/table/things/' + id)) throw Error('Room id in use: ' + id);
+  const dir = folder(instruments.get(id).replace(/[^/]+$/, 'room'));
+  mkdirSync(dir);
+  for (const [file, source] of Object.entries(files)) writeFileSync(new URL(file, dir), source);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2), make = args[0] === '--room';
+  if (args[0] === '--reference') {
+    const parts = readParts(args[1]);
+    console.log(JSON.stringify(reference(parts), null, 2));
+    process.exit(0);
+  }
+  if (make) {
+    args.shift();
+    if (!args.length) throw Error('Choose a new instrument id');
+  }
+  for (const id of args.length ? args : instruments.keys()) {
+    const spec = assemble(readParts(id));
+    if (make) room(id, spec);
+    console.log(id, spec.family, spec.name, spec.model ?? 'Room', spec.spl.split('\n')[1]);
+  }
 }
