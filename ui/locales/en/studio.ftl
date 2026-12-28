@@ -1259,7 +1259,13 @@ folder-synth-rooms = Synth rooms
 folder-quiet-rooms = Quiet rooms
 folder-disasters = Disasters
 folder-how-it-works = How it works
-folder-things-to-play-with = Things to play with
+folder-music-motion = Music from motion
+folder-generate-patterns = Generate patterns
+folder-play-record = Play and record
+folder-build-sounds = Build sounds
+folder-classics = Classics
+folder-modular = Modular
+folder-experimental = Experimental
 folder-titles-and-television = Titles and television
 folder-to-start-with = To start with
 # Music with no known composer.

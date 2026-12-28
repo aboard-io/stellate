@@ -52,9 +52,8 @@ function meaning(id) {
 const FIRST = [['world.sounds', 'surface-first-sound'], ['world.genres', 'surface-first-genre'], ['rooms.lessons', 'surface-first-lesson']];
 
 /** Everything there is, in the order of the plan (ui/surface-plan.js): the song as its sound flows, then the studios, the library and the
- * manual. rooms: [{ id, name }] a page of its own each. groups: { id, name, items, families } of studios, racks and lessons. book: the parts
- * of the manual, { id, title, chapters: [{ id, name }] }. shelves: those of the library */
-function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }) {
+ * manual. Studio groups may contain both individual editors and subfolders. */
+function tree(g, { groups = [], book = [], shelves = [] }) {
   const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
   const tracks = s.tracks.map((tr, t) => ({
     id: 't' + t, name: g.nice(tr.name), kind: 'track', color: g.color(t),
@@ -64,19 +63,21 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
   const over = [leaf('chords', OF_SONG.chords, 'chords'), ...Object.entries(ROWS).map(([id, q]) => leaf(id, q, id)),
     ...['video', 'mix'].map(tab => leaf(tab, OF_SONG[tab], tab))];
   const folder = (id, name, children, kind = 'work', more) => ({ id, name, kind, children, ...more });
-  /** studios of a kind, racks or lessons. first: those whose pictures stand for it. families: there are so many that they stand in these */
-  const roomsOf = ({ id, name, items, first = items.slice(0, 40), families }) => folder('rooms.' + id, name,
-    families ? families.map(roomsOf) : items.map(e => ({ id: e.id, name: e.name, kind: 'studio' })), 'studios', { data: { first: first.map(e => e.id) } });
+  const roomsOf = ({ id, name, items, families = [] }) => {
+    const kids = families.map(roomsOf);
+    const first = [...items.map(e => e.id), ...kids.flatMap(k => k.data.first.slice(0, 2))].slice(0, 40);
+    const entries = items.map(e => ({ id: e.id, name: e.name, kind: e.id.startsWith('room:') ? 'room' : 'studio' }));
+    return folder('rooms.' + id, name, [...entries, ...kids], 'studios', { data: { first } });
+  };
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
       { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
       ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...buses,
       leaf('master', OF_MIX.master, 'master'),
     ] },
-    folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),
-      ...groups.map(roomsOf)], 'band'),
+    folder('rooms', msg('shelves-studios'), [{id:'room', name:msg('studio-room'), kind:'studio'}, ...groups.map(roomsOf)], 'band'),
     folder('library', msg('app-library'), shelves.map(q => ({ id: 'world.' + q.id, name: q.name, kind: 'shelf' })), 'library'),
-    folder('manual', msg('app-manual'), [...lessons ? [roomsOf(lessons)] : [], ...book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' }))))], 'band'),
+    folder('manual', msg('app-manual'), book.map(p => folder('manual:' + p.id, p.title, p.chapters.map(c => ({ ...c, kind: 'chapter' })))), 'band'),
   ] };
 }
 

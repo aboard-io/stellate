@@ -133,7 +133,11 @@ const folderName = {
   'Quiet rooms': () => msg('folder-quiet-rooms'),
   'Disasters': () => msg('folder-disasters'),
   'How it works': () => msg('folder-how-it-works'),
-  'Things to play with': () => msg('folder-things-to-play-with'),
+  'Music from motion': () => msg('folder-music-motion'),
+  'Generate patterns': () => msg('folder-generate-patterns'),
+  'Play and record': () => msg('folder-play-record'),
+  Experimental: () => msg('folder-experimental'),
+  Video: () => msg('folder-video'),
   'Melody and harmony': () => msg('folder-melody-and-harmony'),
   'Beats and lines': () => msg('folder-beats-and-lines'),
   'Experiments': () => msg('folder-experiments'),
@@ -200,5 +204,41 @@ const shelf = id => {
   const [name, about] = shelves[id]?.() || [id, ''];
   return { name, about };
 };
-root.S88LibraryFamilies = { howMade, title, shelf };
+// Keep the instruments distinct from their banks of presets. The Map keeps
+// every preset, while the finder can supply just the playable heads.
+function rackGroups(list) {
+  const groups = ['classics', 'modular', 'experimental'].map(id => ({ id: 'racks.' + id, name: msg('folder-' + id), items: [], families: [] }));
+  for (const f of list) {
+    if (f.name === 'Whole instruments' || f.name === 'Experimental') {
+      for (const e of f.items) {
+        const id = e.src?.id || '';
+        const n = /^(sb-|model-d$|stellate-85$)/.test(id) ? 0 : /^(field-case|west-distributor)$/.test(id) ? 1 : 2;
+        groups[n].items.push(e);
+      }
+    } else {
+      const n = /^(Cabinets|Matrix Cabinet|Eurorack|East and west|Hundred|Field Case|To start with)$/.test(f.name) ? 1 : 2;
+      if (f.items.length) groups[n].families.push(f);
+    }
+  }
+  return groups.filter(g => g.items.length || g.families.length);
+}
+function studios(list, rooms) {
+  const take = (...ids) => rooms.filter(e => ids.includes(e.id.replace('room:', '')));
+  const video = [...take('video'), ...list.filter(f => f.id === 'studios.video').flatMap(f => f.items)];
+  const world = take('theory');
+  const experiments = list.filter(f => f.id !== 'studios.video').map(f => ({...f, name: title(f.name), items: f.items.slice()}));
+  const add = (id, name, items) => {
+    const group = experiments.find(f => f.id === 'studios.' + id);
+    if (group) group.items.push(...items);
+    else if (items.length) experiments.push({id: 'studios.' + id, name: msg(name), items});
+  };
+  add('control', 'folder-play-record', take('recording','decks','remix','io'));
+  add('tunes', 'folder-melody-and-harmony', take('compose','score','harmony','tuning'));
+  add('build', 'folder-build-sounds', take('model','face','neuron','script'));
+  add('finish', 'folder-mixing', take('reference','export'));
+  const placed = new Set([...video, ...world, ...experiments.flatMap(f => f.items)]);
+  add('control', 'folder-play-record', rooms.filter(e => !placed.has(e)));
+  return { video, world, experiments };
+}
+root.S88LibraryFamilies = { howMade, title, shelf, rackGroups, studios };
 })(globalThis);
