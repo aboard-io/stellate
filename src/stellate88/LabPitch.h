@@ -13,6 +13,7 @@ struct Choir {
         int note,root;
         uint16_t chord;
     };
+    enum Source { VoiceIn, Return, Keys, Ensemble, Pair, Diatonic=Return };
     struct Voice {
         intone::Shifter sh;
         Harmonizer keys;
@@ -29,10 +30,50 @@ struct Choir {
         // today's marks was especially rough at a change of register.
         std::vector<intone::Pair> delay;
         int filled=0;
+        DelayLine copies;
+        struct Singer {
+            double lag,phase,rate,pan;
+        } singers[12];
+        unsigned seed=1;
+        float feedbackSample=0,air=0;
+        double random() {
+            seed=seed*1664525u+1013904223u;
+            return (seed>>8)/16777216.;
+        }
+        void spread(double sr,double timing,double width,double cents,
+                    double breath,float& l,float& r) {
+            float x=.5f*(l+r);
+            copies.push(x);
+            Stereo out{};
+            // A slowly moving read point gives each singer a different
+            // pitch. Deeper excursions at lower rates keep the same cents.
+            for(auto& s:singers) {
+                s.phase+=s.rate/sr;
+                if(s.phase>=1) s.phase-=1;
+                double bend=s88m::sin(6.283185307*s.phase)*cents/(10878*s.rate);
+                double delay=.042+(s.lag-.030)*timing+bend;
+                float v=copies.tap(delay*sr);
+                double pan=s.pan*width;
+                out.l+=v*(1-pan);
+                out.r+=v*(1+pan);
+            }
+            // Shape a little air with the phrase. Never excite a rest.
+            air+=(std::abs(x)-air)*float(std::min(1.,180/sr));
+            if(air<1e-15f) air=0;
+            double noise=breath*air*.07;
+            l=float(out.l*.23+noise*(2*random()-1));
+            r=float(out.r*.23+noise*(2*random()-1));
+        }
         void reset() {
             std::fill_n(turns,3,0.);
             sh={}; keys.reset(); string.reset(); bank.reset();
             low={}; filled=0;
+            copies.clear();
+            feedbackSample=air=0; seed=1;
+            for(int i=0;i<12;i++) {
+                singers[i]={.005*(i+random()),random(),.28+.38*random(),
+                            (i%2?1:-1)*(.4+.6*random())};
+            }
             last=-1; interval=opening=phase=heard=0;
         }
     } voices[8];
@@ -61,6 +102,7 @@ struct Choir {
         while(size<sr*.2) size*=2;
         line.resize(size); mask=size-1;
         for(auto& a:voices) {
+            a.copies.init(size_t(sr*.38)+2);
             a.delay.resize(int(sr*.03)+2);
             a.keys.prepare(sr); a.string.prepare(sr); a.bank.prepare(sr);
         }
@@ -99,7 +141,7 @@ struct Choir {
         }
         for(int i=0;i<8;i++) {
             auto& a=voices[i];
-            int k=9+9*i,kind=int(norm(v[k])*9+.5),style=int(norm(v[k+4])*2+.5);
+            int k=9+9*i,kind=int(norm(v[k])*9+.5),style=int(norm(v[k+4])*4+.5);
             if(a.kind!=kind || a.style!=style) a.reset();
             a.kind=kind; a.style=style;
         }
@@ -153,14 +195,21 @@ struct Choir {
         // the lead and discourage both large jumps and doubled unisons.
         for(int i=0;i<8;i++) {
             auto& a=voices[i];
-            if(a.kind!=2 || a.style) continue;
+            if(a.kind!=2 || a.style>Diatonic) continue;
             double d=(v[10+9*i]-50)*.24,best=1e6;
             int found=-1;
             for(int k=0;k<128;k++) {
-                if(song.chord && notes<2 ? !(song.chord&(1<<(k%12))) :
+                if(a.style!=Diatonic && song.chord && notes<2 ? !(song.chord&(1<<(k%12))) :
                    !(song.scale&(1<<((k-song.keyPc+12)%12)))) continue;
                 const double delta=tuned(k)-input;
                 double cost=std::abs(delta-d);
+                // Scale follows the nearest degree instead of holding
+                // a common chord tone as the lead moves.
+                if(a.style==Diatonic && target>=0) {
+                    cost=std::abs(tuned(k)-tuned(target)-d);
+                    if(cost<best) { best=cost; found=k; }
+                    continue;
+                }
                 if(d*delta<0) cost+=8;
                 // Leave room for a moving lead. Avoid a second, even
                 // when it would mean holding a convenient common tone.
@@ -269,15 +318,23 @@ struct Choir {
         double colour=(p[2]-50)*.12,fine=(p[3]-50)*.006;
         float l=x.l,r=x.r,y=0,z=0;
         if(id==5) {
-            float controls[]={float(a.style==1?1:a.style==2?0:2),float(std::round(norm(p[1])*11)),
+            float controls[]={float(a.style==Keys?1:a.style==Pair?0:2),float(std::round(norm(p[1])*11)),
                               float(p[5]),float(100-p[6])};
             a.string.transpose=move+a.bend+a.retune*pull;
             a.string.process(controls,&l,&r,&y,&z,1,song);
+            // A held note at a string's exact pitch can build up
+            // over hundreds of cycles. Keep the quiet decay linear.
+            auto limit=[](float v) {
+                float over=std::max(0.f,std::abs(v)-.5f);
+                return over>0?std::copysign(.5f+over/(1+2*over),v):v;
+            };
+            y=limit(y);
+            z=limit(z);
         } else if(id>=6) {
             float mod=(l+r)*.5f;
-            if(a.style!=2) {
+            if(a.style!=Pair) {
                 double carrier=0;
-                if(a.style==1) carrier=key;
+                if(a.style==Keys) carrier=key;
                 else {
                     double speed=s88m::exp2((a.bend+a.retune*pull)/12);
                     for(int j=0;j<3;j++) {
@@ -303,13 +360,28 @@ struct Choir {
             a.bank.speech=id; a.bank.colour=norm(p[2]);
             a.bank.process(controls,&l,&r,&y,&z,1,song);
             song.side=external?&key:nullptr;
-        } else if(a.style && id!=4) {
-            float controls[]={float(12+interval+move+a.bend),float(a.style==2?2:id==2),
-                              float(std::abs(p[3]-50)*2),float(v[7])};
+        } else if(a.style && id!=4 && !(id==2 && a.style==Diatonic)) {
+            const bool echo=id==3 && a.style==Return;
+            const bool choir=id==3 && a.style==Ensemble;
+            float controls[]={float(12+interval+move+a.bend),float(a.style==Pair?2:id==2),
+                              float(choir?0:std::abs(p[3]-50)*2),float(echo || choir?0:v[7])};
+            if(echo) {
+                // The two shifting heads contribute 20 ms on average.
+                double delay=(.08+.30*norm(p[5]))*ear.rate;
+                float feedback=float(.9*norm(p[6]));
+                a.copies.push(.5f*(l+r)+feedback*a.feedbackSample);
+                l=r=a.copies.tap(delay);
+            }
             if(id==1) {
                 float snap[]={float(move),0,float((scale(v[2],5,1000)-1)/1.99),float(v[1])};
                 a.keys.snapNote(snap,&l,&r,&y,&z,1,song);
             } else a.keys.process(controls,&l,&r,&y,&z,1,song);
+            if(echo) {
+                a.feedbackSample=y/std::sqrt(1+y*y);
+                if(std::abs(a.feedbackSample)<1e-18f) a.feedbackSample=0;
+            }
+            if(choir) a.spread(ear.rate,norm(v[6]),norm(v[7]),
+                               30*norm(p[3]),norm(p[6]),y,z);
             a.heard=song.note<0?0:tuned(song.note)+a.keys.shiftNow();
         } else {
             const bool harmony=id==2;
@@ -318,7 +390,7 @@ struct Choir {
             double drift=harmony?s88m::sin(6.283185307*a.phase+i)*.055:0;
             double d=move+fine+(harmony?a.interval+drift:id==1?pull:id==3?interval:0);
             if(harmony) d+=a.bend+a.retune*pull-applied;
-            double lag=harmony?norm(v[6])*.03*ear.rate*(.46+.07*i):0;
+            double lag=harmony?norm(v[6])*.03*ear.rate*(1.-.045*i):0;
             auto read=[&](double where) {
                 auto get=[&](int64_t j){ return at(j); };
                 return where<0?intone::Pair{}:intone::between(where,get);

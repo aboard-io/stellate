@@ -106,6 +106,14 @@ function field(ctx, k) {
   if(sheet.lab.kind==='pitch' && k>=9 && k<81) {
     const j=(k-9)%9,id=Math.round(ctx.full()[k-j]*.09);
     if(j===4 && id===1) return {...q,marks:{0:q.marks[0],50:q.marks[50]}};
+    if(j===4 && id===2) return {...q,marks:{
+      0:q.marks[0],25:msg('pitch-diatonic'),50:q.marks[50],100:q.marks[100]}};
+    if(id===3 && j===3 && ctx.full()[k-j+4]===75)
+      return {...q,label:msg('pitch-detune'),low:0,high:30,unit:'cent'};
+    if(id===3 && ctx.full()[k-j+4]===25) {
+      if(j===5) return {...q,label:msg('time-label'),low:100,high:400,unit:'ms'};
+      if(j===6) return {...q,label:msg('feedback-label'),low:0,high:90,unit:'%'};
+    }
     if(j===4 && id>=6) return {...q,label:msg('pitch-carrier'),marks:{
       0:msg('pitch-chord'),50:msg('pitch-key'),100:msg('pitch-pair')}};
     if(j===4 && id===5) return {...q,label:msg('pitch-strings'),marks:{
@@ -596,7 +604,8 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           }
           laneEditor(add,lane);
         } else if(vocal && p[k]) {
-          const id=Math.round(p[k]*.09),style=Math.round(p[k+4]*.02);
+          const id=Math.round(p[k]*.09),style=p[k+4];
+          const sung=id===2 && (!style || style===25);
           if(id!==4 && id!==9) pane.append(add(k+4));
           if(id<=2 || id===5 || id===6) {
             pane.append(add(4));
@@ -616,10 +625,12 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
               v[214]=0; v[215]=50; v[216]=v[1];
             })));
           }
-          if(id===2 || id===3 || id===5 && style===1) pane.append(add(k+1));
-          if(id===4 || id<=3 && !style || id>=6) pane.append(add(k+2));
+          if(id===2 || id===3 || id===5 && style===50) pane.append(add(k+1));
+          if(id===4 || sung || id<=3 && !style || id>=6) pane.append(add(k+2));
           if(id===2 || id===3) pane.append(add(k+3));
-          if(id===2 && !style) pane.append(add(k+7),add(6),add(7));
+          if(sung) pane.append(add(k+7),add(6),add(7));
+          if(id===3 && style===25) pane.append(add(k+5),add(k+6));
+          if(id===3 && style===75) pane.append(add(6),add(7),add(k+6));
           if(id>=5) pane.append(add(k+5),add(k+6));
           pane.append(add(k+8));
         } else if(mod && p[k]) {

@@ -22,18 +22,23 @@ export def layout()
                  [f"INTERVAL{i}","Interval",50,"linear",-12,12,"st"],
                  [f"VOICE{i}","Throat",50,"linear",-6,6,"st"],
                  [f"FINE{i}","Fine",50,"linear",-30,30,"cent"],
-                 [f"STYLE{i}","Source",0,["Voice","Keys","Pair"]],
+                 [f"STYLE{i}","Source",0,["Voice","Return","Keys","Choir","Pair"]],
                  [f"RINGTIME{i}","Release",35,"linear",0,100,"%"],
                  [f"AIR{i}","Air",60,"linear",0,100,"%"],
                  [f"POSITION{i}","Pan",50,"linear",-100,100,"%"],
                  [f"BLENDPC{i}","Blend",100,"linear",0,100,"%"]])
   end
   let bank = [["Gentle tune",{}],
-              ["Double return",{KIND1:33,STYLE1:100,FINE1:65,SPREAD:89},32],
-              ["Third above",{KIND2:22,INTERVAL2:66.67,VOICE2:48,POSITION2:75,BLENDPC2:21}],
+              ["Double return",{KIND1:33,STYLE1:25,INTERVAL1:70.833,
+                                RINGTIME1:50,AIR1:84},48],
+              ["Third above",{LOOSE:100,SPREAD:94,KIND2:22,STYLE2:25,
+                              INTERVAL2:64.583,VOICE2:57,POSITION2:92,BLENDPC2:60}],
               ["Speak a chord",{KIND1:67,RINGTIME1:9,AIR1:100},66],
-              ["Ringing strings",{KIND1:56,RINGTIME1:73},38],
-              ["Stepped melody",{STRENGTH:100,SPEED:0,EASE:0,NOTES:33}]]
+              ["Ringing strings",{KIND1:56,RINGTIME1:100,AIR1:100},48],
+              ["Stepped melody",{STRENGTH:100,SPEED:0,EASE:0,NOTES:33}],
+              ["Giant",{KIND1:33,PITCH:25,FORMANT:33},92],
+              ["Breathing choir",{KIND1:33,STYLE1:75,LOOSE:86,SPREAD:94,
+                                  FINE1:60,AIR1:55},83]]
   let lab = F.assemble("pitch",front,parts,["Series"],bank)
   lab.geometry = {parts:[0,60,125,110,90,135,480,480,480,480]}
   return lab

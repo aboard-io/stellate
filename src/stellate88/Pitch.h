@@ -157,7 +157,7 @@ public:
 inline bool listens(const float* p) {
     for (int k=9;k<81;k+=9) {
         int kind=int(p[k]*.09+.5);
-        if (kind==4 || (kind>=1 && kind<=3 && p[k+4]<25)) return true;
+        if (kind==4 || (kind>=1 && kind<=3 && p[k+4]<(kind==2?37.5f:12.5f))) return true;
     }
     return false;
 }

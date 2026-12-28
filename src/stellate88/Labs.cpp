@@ -91,7 +91,11 @@ template<class L> int price(const float* p,bool admission=true) {
     }
     if constexpr(L::block==Block::pitch) {
         int total=intone::listens(p)?420:24;
-        for(int k=9;k<L::sources;k+=L::stride) total+=L::parts[choice(p[k],9)];
+        for(int k=9;k<L::sources;k+=L::stride) {
+            int id=choice(p[k],9);
+            total+=L::parts[id];
+            if(id==3 && choice(p[k+4],4)==3) total+=240;
+        }
         for(int r=matrix;r<matrix+96;r+=3) if(p[r]>=.5) total+=4;
         return total+((Movement::used(p+matrix)&224)?earCost:0);
     }

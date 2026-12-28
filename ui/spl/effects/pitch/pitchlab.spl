@@ -49,9 +49,11 @@ effect PITCHLAB
   knob FINE1 = 50
   control FINE1 "Fine" linear -30 30 "cent"
   knob STYLE1 = 0
-  control STYLE1 "Source" choice 0 2 ""
+  control STYLE1 "Source" choice 0 4 ""
   mark STYLE1 0 "Voice"
+  mark STYLE1 25 "Return"
   mark STYLE1 50 "Keys"
+  mark STYLE1 75 "Choir"
   mark STYLE1 100 "Pair"
   knob RINGTIME1 = 35
   control RINGTIME1 "Release" linear 0 100 "%"
@@ -80,9 +82,11 @@ effect PITCHLAB
   knob FINE2 = 50
   control FINE2 "Fine" linear -30 30 "cent"
   knob STYLE2 = 0
-  control STYLE2 "Source" choice 0 2 ""
+  control STYLE2 "Source" choice 0 4 ""
   mark STYLE2 0 "Voice"
+  mark STYLE2 25 "Return"
   mark STYLE2 50 "Keys"
+  mark STYLE2 75 "Choir"
   mark STYLE2 100 "Pair"
   knob RINGTIME2 = 35
   control RINGTIME2 "Release" linear 0 100 "%"
@@ -111,9 +115,11 @@ effect PITCHLAB
   knob FINE3 = 50
   control FINE3 "Fine" linear -30 30 "cent"
   knob STYLE3 = 0
-  control STYLE3 "Source" choice 0 2 ""
+  control STYLE3 "Source" choice 0 4 ""
   mark STYLE3 0 "Voice"
+  mark STYLE3 25 "Return"
   mark STYLE3 50 "Keys"
+  mark STYLE3 75 "Choir"
   mark STYLE3 100 "Pair"
   knob RINGTIME3 = 35
   control RINGTIME3 "Release" linear 0 100 "%"
@@ -142,9 +148,11 @@ effect PITCHLAB
   knob FINE4 = 50
   control FINE4 "Fine" linear -30 30 "cent"
   knob STYLE4 = 0
-  control STYLE4 "Source" choice 0 2 ""
+  control STYLE4 "Source" choice 0 4 ""
   mark STYLE4 0 "Voice"
+  mark STYLE4 25 "Return"
   mark STYLE4 50 "Keys"
+  mark STYLE4 75 "Choir"
   mark STYLE4 100 "Pair"
   knob RINGTIME4 = 35
   control RINGTIME4 "Release" linear 0 100 "%"
@@ -173,9 +181,11 @@ effect PITCHLAB
   knob FINE5 = 50
   control FINE5 "Fine" linear -30 30 "cent"
   knob STYLE5 = 0
-  control STYLE5 "Source" choice 0 2 ""
+  control STYLE5 "Source" choice 0 4 ""
   mark STYLE5 0 "Voice"
+  mark STYLE5 25 "Return"
   mark STYLE5 50 "Keys"
+  mark STYLE5 75 "Choir"
   mark STYLE5 100 "Pair"
   knob RINGTIME5 = 35
   control RINGTIME5 "Release" linear 0 100 "%"
@@ -204,9 +214,11 @@ effect PITCHLAB
   knob FINE6 = 50
   control FINE6 "Fine" linear -30 30 "cent"
   knob STYLE6 = 0
-  control STYLE6 "Source" choice 0 2 ""
+  control STYLE6 "Source" choice 0 4 ""
   mark STYLE6 0 "Voice"
+  mark STYLE6 25 "Return"
   mark STYLE6 50 "Keys"
+  mark STYLE6 75 "Choir"
   mark STYLE6 100 "Pair"
   knob RINGTIME6 = 35
   control RINGTIME6 "Release" linear 0 100 "%"
@@ -235,9 +247,11 @@ effect PITCHLAB
   knob FINE7 = 50
   control FINE7 "Fine" linear -30 30 "cent"
   knob STYLE7 = 0
-  control STYLE7 "Source" choice 0 2 ""
+  control STYLE7 "Source" choice 0 4 ""
   mark STYLE7 0 "Voice"
+  mark STYLE7 25 "Return"
   mark STYLE7 50 "Keys"
+  mark STYLE7 75 "Choir"
   mark STYLE7 100 "Pair"
   knob RINGTIME7 = 35
   control RINGTIME7 "Release" linear 0 100 "%"
@@ -266,9 +280,11 @@ effect PITCHLAB
   knob FINE8 = 50
   control FINE8 "Fine" linear -30 30 "cent"
   knob STYLE8 = 0
-  control STYLE8 "Source" choice 0 2 ""
+  control STYLE8 "Source" choice 0 4 ""
   mark STYLE8 0 "Voice"
+  mark STYLE8 25 "Return"
   mark STYLE8 50 "Keys"
+  mark STYLE8 75 "Choir"
   mark STYLE8 100 "Pair"
   knob RINGTIME8 = 35
   control RINGTIME8 "Release" linear 0 100 "%"
@@ -557,10 +573,12 @@ effect PITCHLAB
   group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
   group "Routing" CHANNEL ALLOW1 ALLOW2 ALLOW3 ALLOW4 ALLOW5 ALLOW6 ALLOW7 ALLOW8 ALLOW9 ALLOW10 ALLOW11 ALLOW12 SELECTED EXCEPTION CENTS AMOUNT
   preset "Gentle tune" {}
-  preset "Double return" {SPREAD: 89, KIND1: 33, FINE1: 65, STYLE1: 100}
-  preset "Third above" {KIND2: 22, INTERVAL2: 66.67, VOICE2: 48, POSITION2: 75, BLENDPC2: 21}
+  preset "Double return" {KIND1: 33, INTERVAL1: 70.833, STYLE1: 25, RINGTIME1: 50, AIR1: 84}
+  preset "Third above" {LOOSE: 100, SPREAD: 94, KIND2: 22, INTERVAL2: 64.583, VOICE2: 57, STYLE2: 25, POSITION2: 92, BLENDPC2: 60}
   preset "Speak a chord" {KIND1: 67, RINGTIME1: 9, AIR1: 100}
-  preset "Ringing strings" {KIND1: 56, RINGTIME1: 73}
+  preset "Ringing strings" {KIND1: 56, RINGTIME1: 100, AIR1: 100}
   preset "Stepped melody" {STRENGTH: 100, SPEED: 0, NOTES: 33, EASE: 0}
+  preset "Giant" {PITCH: 25, FORMANT: 33, KIND1: 33}
+  preset "Breathing choir" {LOOSE: 86, SPREAD: 94, KIND1: 33, FINE1: 60, STYLE1: 75, AIR1: 55}
   native "PITCHLAB"
 end

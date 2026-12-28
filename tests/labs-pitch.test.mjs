@@ -7,7 +7,7 @@ import offline from '../tools/spl-engine.js';
 const {S88:M,S88FxFace:F}=window;
 const type='PITCHLAB';
 const bank=F.sheetOf(M.insert({type}),M.song).presets.map(p=>preset(type,p.name));
-assert.equal(bank.length,6);
+assert.equal(bank.length,8);
 await import('../ui/audition.js');
 const preview=window.S88Audition.sung(bank[0]).tracks[0];
 assert.equal(preview.inserts[0].type,type);
@@ -96,7 +96,7 @@ const notes=[57,60,62,64,67,64,62,60].map((n,i)=>({
 const trio=await offline(48000);
 // Exercise both sides of the chord, including the discarded stack.
 const stack=preset(type,'Third above');
-Object.assign(stack.p,{27:22,28:29.17,35:17});
+Object.assign(stack.p,{22:0,27:22,28:29.17,35:17});
 const take=song({patch,patterns:[{name:'Air',len:64,notes}],
                  inserts:[stack]});
 assert.ok(trio.call('setSong',JSON.stringify(take)));
@@ -127,3 +127,48 @@ assert.ok(returned,'missed the G after two vowels overlapped');
 assert.ok(heard>45);
 close();
 trio.free();
+
+// A single A, with room after it to hear the returns and the chord.
+async function example(name,steps=8) {
+  const x=preset(type,name);
+  const patch=held('tone');
+  patch.ops[0].hz=220;
+  Object.assign(patch.ops[0],{pan:0,level:35,env:{a:3,d:0,s:100,r:12}});
+  patch.ops[1]={type:'OFF'};
+  const track={patch,inserts:[x],
+    patterns:[{name:'A',len:32,notes:[{n:57,s:0,l:steps,v:100}]}]};
+  const engine=await offline(48000);
+  assert.ok(engine.call('setSong',JSON.stringify(song(track))));
+  engine.call('transport',{mode:'SONG'});
+  engine.call('play');
+  const pair=[new Float32Array(57600),new Float32Array(57600)];
+  for(let i=0;i<pair[0].length;i+=128)
+    engine.process(128).forEach((v,c)=>pair[c].set(v,i));
+  engine.free();
+  return pair;
+}
+function amplitude(x,hz,start,duration=.09) {
+  let a=0,b=0;
+  for(let i=0;i<duration*48000;i++) {
+    const t=i*2*Math.PI*hz/48000,y=x[Math.round(start*48000)+i];
+    a+=y*Math.cos(t);
+    b+=y*Math.sin(t);
+  }
+  return Math.hypot(a,b)*2/(duration*48000);
+}
+const [returns]=await example('Double return',1);
+const [strings]=await example('Ringing strings',1);
+const [left,right]=await example('Third above');
+const [low]=await example('Giant');
+const [l,r]=await example('Breathing choir');
+const side=l.map((v,i)=>v-r[i]);
+const attack=amplitude(returns,220,.025);
+assert.ok(attack>.01);
+assert.ok(amplitude(returns,294,.27)>attack*.4,'first fifth');
+assert.ok(amplitude(returns,392,.52)>attack*.2,'second fifth');
+assert.ok(amplitude(strings,220,.6)>amplitude(strings,220,.025)*.2,'string faded early');
+const lead=amplitude(right,220,.6);
+assert.ok(lead>.01 && amplitude(right,261.6,.6)>lead*.5,'quiet harmony');
+assert.ok(amplitude(left,261.6,.6)<amplitude(right,261.6,.6)*.6,'narrow harmony');
+assert.ok(amplitude(low,110,.6)>attack*.5,'missing lower octave');
+assert.ok(amplitude(side,220,.6)>attack*.3,'choir collapsed');

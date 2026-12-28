@@ -36,7 +36,19 @@ Use **+** to add Harmony. Set its interval and pan.
 **Timing** separates the entrances. **Spread** opens the pair out.
 **Voice** listens to one singer. **Keys** uses the notes played
 on the track. **Pair** spreads two slightly different pitches.
-**Shift** moves by a fixed interval. **String** lets notes ring on.
+For **Third above**, Harmony follows the scale. Choose **Voice** instead
+to follow the chords. The second singer lets the lead take the consonants.
+
+## Hear the returns
+
+Choose **Double return** on short notes. Shift raises each echo by five
+semitones. Set **Time** for the gap and **Feedback** for how long it lasts.
+Try **Ringing strings** on plucked notes. Leave a gap for the notes
+of the chord to ring together. Shorten **Release** to damp the strings.
+
+**Giant** drops the voice an octave. **Breathing choir** spreads twelve
+singers across the room. **Timing** separates their entrances and
+**Detune** sets how far each singer wanders from the note.
 
 ## Carry words on a chord
 

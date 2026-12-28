@@ -1905,6 +1905,10 @@
     "text": "Add another voice"
    },
    {
+    "id": "hear-the-returns",
+    "text": "Hear the returns"
+   },
+   {
     "id": "carry-words-on-a-chord",
     "text": "Carry words on a chord"
    }
