@@ -43,7 +43,7 @@ SOFTEST, LOUDEST = -16.0, 9.0                # dB
 class Dice:
     """Chances that belong to a note: the same note throws the same, whatever is thrown for the others. So the engine,
     which hears of a note at a time, throws what is thrown here (src/stellate88/SingerPhrase.cpp)."""
-    KINDS = ('onset', 'coda', 'way', 'scoop', 'moves', 'pull', 'shake', 'end', 'shape')
+    KINDS = ('onset', 'coda', 'way', 'scoop', 'moves', 'pull', 'shake', 'end', 'shape', 'lands')
 
     def __init__(self, words):
         self.s = Chance(words).s
@@ -61,6 +61,12 @@ def draw(chance, at, low=0.0, high=1.0):
     """One of the sizes singers used: `at` holds their tenth, quarter, middle, three quarters and nine tenths."""
     u = low + (high - low) * chance.even()
     return float(np.interp(u, AT, at['at'] if isinstance(at, dict) else at))
+
+
+# How much of the singers' levels is given to the voice. They were measured on whole singers, and the voice's own vowels
+# and consonants have a good part of them already: with all of it she steps 3.7 dB from one syllable to the next where
+# singers of the same song step 2.1, and each vowel falls 4 dB at its end where theirs fall 1.8.
+LEVELS, SHAPED = 1.0, 1.0                # (the engine's. docs/SINGER.md, "Joins and held vowels", tried 0.4 and 0.35)
 
 
 def smooth(w):
@@ -411,7 +417,7 @@ def pulls(pitch, phones, words, dice, strength):
         pitch += deep * smooth(1 - np.abs(t - middle) / wide)
 
 
-def shake(pitch, plan, syl, at, h, dice, wanders, strength):
+def shake(pitch, plan, syl, at, h, dice, wanders, strength, slower=1.0, wider=1.0):
     """Vibrato: on some notes and not on others, later on a longer note, growing, quicker at the end, and gone a
     moment before the note is."""
     v = h['vibrato']
@@ -425,7 +431,7 @@ def shake(pitch, plan, syl, at, h, dice, wanders, strength):
             chance = dice.at('shake', s['notes'][j])
             u = chance.even()
             depth = draw(chance, v['depth'], 0.15, 0.85)
-            rate = draw(chance, v['rate'], 0.3, 0.7)
+            rate = draw(chance, v['rate'], 0.3, 0.7) * slower
             # of two long notes one after the other, one shakes early and one late
             delay = draw(chance, v['begins'] if held >= 1.0 else v['begins_short'],
                          *((0.2, 0.5) if early else (0.6, 0.95)))
@@ -441,7 +447,7 @@ def shake(pitch, plan, syl, at, h, dice, wanders, strength):
             wide = np.interp(along, (0.05, 0.25, 0.6, 0.85, 1), (0.55, 0.75, 1.0, 1.1, 1.0)) if held > 0.8 else GROWS[0]
             count = len(f)
             strays = (1 + quicker) * np.array(wanders.wander(count, HOP, 1.2 * RATE, SLOWLY))
-            size = depth * (0.25 + 0.75 * strength) * wide
+            size = depth * wider * (0.25 + 0.75 * strength) * wide
             size = size * (1 + np.array(wanders.wander(count, HOP, 1.3 * DEPTH, SLOWLY)))
             # turns made since the note began: the time, and what it gains as it quickens
             made = t + 0.15 * long * quicker * np.clip((along - 0.7) / 0.3, 0, 1)
@@ -504,7 +510,7 @@ def effort(syl, h, words, style, chance, strength):
         out[i] = lv
         if last:
             begin, phrase = i + 1, 0.8 * chance.normal()
-    return np.clip(out - np.median(out), -12, 6) * strength
+    return np.clip(out - np.median(out), -12, 6) * strength * LEVELS
 
 
 def swell(syl, phones, at, each, h, style, dice, strength, count):
@@ -522,7 +528,7 @@ def swell(syl, phones, at, each, h, style, dice, strength, count):
         lean = 1 + 0.25 * chance.normal()
         for a, v in zip(along, inside):
             points.append(at[i] + a * long)
-            sizes.append(lv + strength * lean * v)
+            sizes.append(lv + strength * SHAPED * lean * v)
         if last:
             fall = draw(chance, h['ends']['fall'], 0.5, 0.95)
             points += [max(s['stops'] - fall, points[-1] + 0.005), s['stops']]
@@ -571,7 +577,48 @@ def intake(gaps, syl):
 
 # ---- all of it
 
-def phrase(plan, strength=0.8, style='folk', seed=0):
+# Tried on her, and off unless asked for by name (docs/SINGER.md, "A long note's life"): phrase(..., more={'slower', 'arches', 'lands'})
+SLOWER, WIDER = 0.89, 1.5                    # her vibrato is 6.5 Hz and 0.37 of a semitone; singers' 5.7, folk's 0.58
+ARCH, BRIGHTER = 2.5, 1.0                    # dB: how far a long note swells; and how much brighter for each dB louder
+
+
+def arches(syl, at, strength, count):
+    """(count,) dB. A long note grows and goes. Early in a phrase it is still growing when it ends, late in one it is
+    mostly dying away, and the longer it is the further it goes."""
+    out, begin = np.zeros(count), 0
+    for i, s in enumerate(syl):
+        end = next((j for j in range(i, len(syl)) if syl[j]['rest'] or syl[j].get('breath')), len(syl) - 1)
+        if i == 0 or syl[i - 1]['rest'] or syl[i - 1].get('breath'):
+            begin = i
+        long = s['core_ends'] - at[i]
+        if long > 0.4:
+            peak = 0.75 - 0.4 * (i - begin) / max(end - begin, 1)
+            f = np.arange(round(at[i] / HOP), min(round(s['core_ends'] / HOP), count))
+            x = np.clip((f * HOP - at[i]) / long, 0, 1)
+            up = np.where(x < peak, smooth(x / peak), smooth((1 - x) / (1 - peak)))
+            out[f] = strength * ARCH * min(1.5, long / 0.8) * (up - 0.6)
+    k = np.hanning(17)
+    return np.convolve(np.pad(out, 8, mode='edge'), k / k.sum(), 'valid')
+
+
+def lands(pitch, syl, at, dice, strength):
+    """No two notes running are reached alike: one from over, one from under, one nearly straight, each in its own
+    time. On three notes of one pitch singers differ by 0.5 of a semitone as they arrive, and ours by 0.2."""
+    was = []
+    for i, s in enumerate(syl):
+        if s['long'] < 0.3:
+            continue
+        chance = dice.at('lands', s['k'])
+        left = [w for w in (-1, 0, 1) if w not in was]                      # all three before one comes again
+        way = left[int(chance.even() * len(left)) % len(left)]
+        was = [*was, way][-2:]
+        size = strength * (0.9 * way + 0.25 * chance.normal())
+        before, after = 0.05 + 0.04 * chance.even(), 0.06 + 0.12 * chance.even()
+        t = np.arange(len(pitch)) * HOP - at[i]
+        pitch += size * smooth(1 + t / before) * smooth(1 - t / after)
+
+
+def phrase(plan, strength=0.8, style='folk', seed=0, more=()):
     """The plan as a singer would give it. See the top of this file."""
     if style not in STYLES:
         raise ValueError(f'{style}: the styles are {", ".join(STYLES)}')
@@ -602,15 +649,25 @@ def phrase(plan, strength=0.8, style='folk', seed=0):
     begins(pitch, syl, at, h, dice, strength)
     moves(pitch, syl, at, h, dice, strength)
     pulls(pitch, phones, words, dice, strength)
-    ripple = shake(pitch, plan, syl, at, h, dice, lot['wander'], strength)
+    still = pitch.copy()
+    if 'lands' in more:
+        lands(pitch, syl, at, dice, strength)
+    ripple = shake(pitch, plan, syl, at, h, dice, lot['wander'], strength,
+                   *((SLOWER, WIDER) if 'slower' in more else (1.0, 1.0)))
+    swing = pitch - still
     lets_go(pitch, syl, h, dice, strength)
     for cents, forgets in WANDER:
         pitch += np.array(lot['wander'].wander(count, HOP, cents, forgets)) / 100
     each = effort(syl, h, words, style, lot['level'], strength)
     loud = np.clip(swell(syl, phones, at, each, h, style, dice, strength, count) + ripple, SOFTEST, LOUDEST)
     breaths, intakes = intake(gaps, syl)
-    return {**plan, 'phones': phones, 'f0': [round(float(f), 3) for f in hertz(pitch)],
+    extra = {}
+    if 'arches' in more:
+        arch = arches(syl, at, strength, count)
+        loud = loud + arch
+        extra['shade'] = [round(float(v), 2) for v in BRIGHTER * arch]
+    return {**plan, **extra, 'phones': phones, 'f0': [round(float(f), 3) for f in hertz(pitch)],
             'beats': [round(b + shift, 5) for b in plan['beats']], 'breaths': breaths,
             'loud': [round(float(v), 2) for v in loud],
             'airy': [round(float(v), 2) for v in air(syl, at, loud, strength, count)],
-            'intakes': intakes, 'phrased': asked}
+            'intakes': intakes, 'swing': [round(float(v), 4) for v in swing], 'phrased': asked}

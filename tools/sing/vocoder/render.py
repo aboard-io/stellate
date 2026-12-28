@@ -40,12 +40,19 @@ def turns(f0):
     return np.concatenate([[0], np.cumsum(steps)[:-1]])
 
 
-def harmonic_parts(env, voiced, f0, count):
-    """The size and phase (radians) of each harmonic at each frame."""
+def harmonic_parts(env, voiced, f0, count, seen=None, turned=None):
+    """The size and phase (radians) of each harmonic at each frame.
+
+    seen: the pitch at which the envelope is read, if it is not the pitch that is sung (a vibrato passes through real
+    resonances, which are narrower than these levels: learned/life.py, `through`). turned: radians added at each level."""
     hz = f0[:, None] * np.arange(1, count + 1)
     fade = np.clip((HIGH - hz) / FADE, 0, 1)
-    size = 10 ** (read(env, hz) / 20) * fade * voiced[:, None]
-    return size, read(env @ phase_matrix().T, hz)
+    at = hz if seen is None else np.clip(seen[:, None] * np.arange(1, count + 1), 0, HIGH)
+    phase = env @ phase_matrix().T
+    if turned is not None:
+        phase = phase + turned
+    size = 10 ** (read(env, at) / 20) * fade * voiced[:, None]
+    return size, read(phase, at)
 
 
 def render(frames, f0, seed=1, parts=False):
@@ -57,7 +64,7 @@ def render(frames, f0, seed=1, parts=False):
     if not len(env) == len(hiss) == len(voiced) == len(f0):
         raise ValueError('env, noise, voiced and f0 are not the same length')
     count = int(HIGH / f0.min())
-    size, phase = harmonic_parts(env, voiced, f0, count)
+    size, phase = harmonic_parts(env, voiced, f0, count, frames.get('seen'), frames.get('turned'))
     size2, phase2, f02 = held(size), held(phase), held(f0)
     start = turns(f0)
     t = np.arange(SPAN) / SPAN

@@ -24,9 +24,10 @@ from sheet import HOP, places, told
 from phrasing.phrase import phrase
 from vocoder import render, save, write_wav
 from vocoder.analyse import widen
-from vocoder.grid import EDGES, FLOOR, GRID
+from vocoder.grid import CENTRES, EDGES, FLOOR, GRID
 
 SHUT = 0.025                 # s: the shortest closure that is heard as one
+PLACE = dict(P=0, B=0, T=1, D=1, K=2, G=2, CH=1, JH=1)
 PHRASED = 0.8                # how much of a singer's phrasing
 LOUD = -16.0                 # dB rms of a phrase's loud half
 
@@ -40,6 +41,44 @@ def narrow(frames):
     out['env'][:, GRID > 0.47 * SLT] -= 60
     out['noise'][:, EDGES[1:] > 0.5 * SLT] = FLOOR
     return out
+
+
+TURNING = 25                 # frames: her mouth takes so long to come to a vowel, and as long to leave it
+QUICKER = 1.7                # and a singer's is so much quicker
+
+
+def hurried(frames, phones):
+    """She speaks: her mouth is on its way to the next sound from an eighth of a second before it. A singer stays in
+    the vowel and leaves it late, 50 ms or so. So the way into a long vowel and the way out of it are run through
+    quicker, and the middle, where nothing moves, is longer. The edges stay where they are. It looks 11 frames ahead."""
+    count = len(frames['env'])
+    at = np.arange(count, dtype=float)
+    for p in phones:
+        a, b = round(p['t0'] / HOP), min(round(p['t1'] / HOP), count)
+        if p['ph'] not in VOWELS or b - a < 38:
+            continue
+        x, half = np.arange(b - a), (b - a) / 2
+        lead = TURNING * (1 - 1 / QUICKER) * min(1, (b - a - 36) / 34)
+        near = np.minimum(x, b - a - x)
+        moved = np.interp(near, (0, TURNING / QUICKER, max(half, TURNING / QUICKER + 1)), (0, lead, 0))
+        at[a:b] += np.where(x < half, moved, -moved)
+    i = np.minimum(at.astype(int), count - 2)
+    w = (at - i)[:, None]
+    return {**frames, **{k: frames[k][i] * (1 - w) + frames[k][i + 1] * w for k in ('env', 'noise')}}
+
+
+# dB: the least that brings the roughness of a low held note near that of trained singers
+CLEAR = 8.0 if where.ME['kind'] == 'men' else 13.0
+
+
+def clearer(noise, phones):
+    """In speech there is breath in her vowels: over 2.6 kHz it is as strong as the voice, where six trained women
+    have it 20 dB under. Turned to a held note it is a buzz. In the sounds she sings on it is less, over 1.2 kHz."""
+    sung = np.array([p['ph'] in RINGING for p in phones], float)[places(phones, len(noise))]
+    # it goes after the consonant is over, and comes back before the next: never into a burst
+    inside = np.convolve(np.pad(sung, 3, mode='edge') < 0.5, np.ones(7), 'valid') == 0
+    share = np.convolve(np.pad(inside.astype(float), 3, mode='edge'), np.ones(7) / 7, 'valid')
+    return noise - CLEAR * share[:, None] * np.clip(np.log2(CENTRES / 800) / np.log2(1.5), 0, 1)
 
 
 def decide(score, phones):
@@ -95,7 +134,9 @@ class Singer:
                 long = p['t1'] - p['t0']
                 # the mouth has to be shut before it can burst: 25 ms, or half of a short stop
                 late = max(min(late, long - min(SHUT, 0.5 * long)), 2 * HOP)
-                stays = ' shut' in places[0] and often < 0.5
+                # two stops at one place, "deep blue": the mouth shuts once and opens once
+                once = 'onceshut' in life.MENDS and PLACE[p['ph']] == PLACE.get(after['ph'])
+                stays = once or ' shut' in places[0] and often < 0.5
                 p['burst'] = None if stays else round((p['t1'] - late) / HOP) * HOP
             out.append(p)
         return out
@@ -150,10 +191,22 @@ class Singer:
             return self.frames(phones, f0, seed=seed), f0
         rng = np.random.default_rng(seed + 2000)
         frames = self.frames(phones, f0, seed=seed)
+        if 'hurried' in life.MENDS:
+            frames = hurried(frames, phones)
+        if 'clearer' in life.MENDS:
+            frames['noise'] = clearer(frames['noise'], phones)
         frames['env'] = self.height(frames['env'], f0, phones)
+        if 'rounder' in life.MENDS:
+            frames['env'] = frames['env'] + life.rounder(phones, f0)
         level, airy = (np.asarray(plan[k][:count]) for k in ('loud', 'airy')) if 'loud' in plan else \
             life.effort(phones, count, rng)
         frames['env'] = frames['env'] + life.lean(level, frames['env'].shape[1]) + life.flicker(count, rng)
+        if 'shade' in plan:                 # (the phrasing at 6d8c46bc2 made one)
+            frames['env'] = frames['env'] + np.asarray(plan['shade'][:count])[:, None] * life.SHADE
+        if 'through' in life.MENDS and 'swing' in plan:
+            frames['seen'] = life.through(f0, plan['swing'][:count])
+        if 'turning' in life.MENDS:
+            frames['turned'] = life.turning(count, np.random.default_rng(seed + 3000))
         sung = level + airy * frames['voiced']
         intake = life.taken(plan, count, self.breath, rng)
         frames['noise'] = np.maximum(np.maximum(frames['noise'] + sung[:, None], intake), FLOOR)

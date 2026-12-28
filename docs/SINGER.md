@@ -131,6 +131,156 @@ The new plan has three things more. A voice that ignores them gets the timing an
 In the learned voice these take the place of what `life.effort` returns, and of the level in `life.taken`. The breath
 shape there is 34 dB under the voice, so its gain is the intake plus 34.
 
+### Held notes, and what the engine's voice must change
+
+Trained singers' solo songs (VocalSet) and ours went through the same trackers.
+
+| | Singers | Ours was | Ours is |
+| --- | --- | --- | --- |
+| Pitch as a repeated note begins | over half a semitone under in 7 to 10% | within 0.1 | the same |
+| Colour, 50 to 100 ms before a vowel ends | still the vowel's | on its way to the next sound | the vowel's |
+| Vibrato, rate | 5.1 to 6.2 Hz | 6.5 | 5.1 to 6.0 |
+| Vibrato, size | 0.4 to 1.3 of a semitone, middle 0.85 | 0.33 | 0.3 to 0.8, middle 0.6 |
+| Vibrato, colour | goes with it, 0.6 to 0.9 dB | 0.1 to 0.8 | 0.4 to 1.1 |
+| Vibrato, how many long notes | 34%, takes sung straight counted too | 9% | 19% |
+| Vibrato stops before the note's end | 0.06 s | 0.3 s | 0.36 s: no better |
+| A held note's colour, from moment to moment | moves 0.7 to 1.0 dB | about twice that | the same: not mended |
+| Breath over 1.5 kHz in a held note | 39 to 44 dB under | 32 to 37 | 40 to 43 |
+
+### Joins and held vowels, measured
+
+Blind listeners name her the weakest player for two things: how syllables join, and how held vowels ring. This is what
+the figures say, against women of VocalSet singing Row your boat (measured only; no recording of theirs was sent anywhere).
+
+| | hers | women | where it comes from |
+|---|---|---|---|
+| Colour, vowel into M or N | 30 ms | 30 ms (her speech 45, the net 40) | nothing to mend |
+| Level, one syllable to the next | 3.7 dB | 2.1 | the phrasing's levels: without them 2.4 |
+| Level, a vowel's end | falls 4.1 dB | 1.8 | the phrasing's shapes and levels: without them 2.3 |
+| A held harmonic's quick roughness, 1.8 to 2.8 kHz | 1.21 dB | 0.37 | the net's noise: without it 0.23 |
+| The same, 2.8 to 4.2 kHz | 1.71 dB | 0.52 | the same: 0.37 |
+| How far its harmonics turn against one another | 0.10 to 0.13 rad | 0.27 to 0.29 | the sound maker: a singer put through it drops from 0.32 to 0.01 |
+| EE, 1.5 to 4.5 kHz, same pitch | 11 to 15 dB under | | her speech colour, kept up to 370 Hz: with SUNG = 1, 1 to 6 under |
+| OH, 1.5 to 2.3 kHz, same pitch | 16 dB over | | the same: with SUNG = 1, 7 over |
+
+Some of the women's turning may be their room. The other vowels are mostly inside the women's own spread. 93 to 100 % of
+her sung vowel time is higher than all but 1 % of her training, and 64 to 98 % is longer; sung 9 semitones lower the
+steps are still 3.3 dB.
+
+Five mends were tried, each alone, on nine short cuts in both orders, against the present voice. None passed:
+
+| Mend | Figure after | Blind |
+|---|---|---|
+| `clearer`, 13 dB | 0.41 and 0.72 dB | 2 for, 3 split, 4 same; on another seed 0 for, 1 split, 8 same |
+| LEVELS 0.4, SHAPED 0.35 | step 3.0 dB, end 3.3 | same in 18 of 18 |
+| `turning`, 0.47 rad put in | 0.18 to 0.27 rad | same in 9 of 9 |
+| SUNG = 1 | as above | same in 9 of 9 |
+| SUNG = 1 and `own` = 3 | hardly further | same in 9 of 9 |
+
+`through` (a vibrato reads the envelope twice as far along) changed little and was not heard alone. That listener has also
+said `same` of large changes of colour, so this is no proof that nobody hears them. All are off (`MENDS`).
+
+**A long note's life.** Three more things were tried on her alone, all off (`phrase(..., more={...})` and `MENDS`).
+Vibrato was measured cycle by cycle in six women of VocalSet who had been asked for it, 165 notes, against 29 of ours:
+
+| | hers | women | with `slower` |
+|---|---|---|---|
+| rate, Hz | 6.5 | 5.7 | 5.4 |
+| depth, semitone | 0.37 | 0.95 (folk singers 0.58) | 0.51 |
+| rate wanders inside a note | 6 % | 6 % | 6 % |
+| depth wanders inside a note | 28 % | 23 % | 30 % |
+| rate, note to note | 5 % | 5 % | too few notes to say |
+
+So hers is not more regular than theirs; it is quicker and smaller. `arches` swells a long note by its place in the
+phrase, and brightens it 1 dB for each dB louder (women 0.8, ours 0.2).
+
+`row` and `your` differ in two ways that singers' do not. Our long OH at 260 Hz has a hump at 1.8 kHz, 11 dB over
+seven women's, which AO has not: `rounder` takes it out. And our three notes are reached alike, 0.1 to 0.2 of a semitone
+apart, where most singers are 0.3 to 0.5 apart: `lands` makes it 0.35 and 0.64. Singing the OH as an AO (`opened`) was
+tried and removed: it put a knock in the middle of `go`.
+
+In blind pairs, nine cuts, two seeds, both orders, one loudness: `slower` 18 same; `arches` 18 same; `opened` 2 for,
+3 against, 13 same; `rounder` and `lands` 18 same; those with `slower` and `arches` 18 same. Of the 18 pairs for
+`slower`, 5 were the same sound, having no vibrato in them. A vibrato made absurdly wide was heard and marked down in 3
+cuts of 9, and split in a fourth, so the listener misses anything smaller than that; "same" is not proof of no harm. It
+still says that `row` and `your` are two voices, so neither the hump nor the landings is what it hears.
+
+The engine has none of it. Its phrasing has moved on since, and `phrase.py` is the engine's again: numbers 1 and 8 below
+are as they stand at 6d8c46bc2. Numbers 2, 3, 6 and 7 are in `learned/`, off unless asked for
+(`MENDS=hurried,clearer,onceshut,breaths,turning,through`), and SUNG is 0.
+
+This is the one list of what a port made at 1c2ff6419 must change. All of it is in `tools/sing`, and the
+network's weights are the same.
+
+1. `phrasing/phrase.py`: `shake` (a rate for the singer and strays from it, depth by length, `song`'s odds and
+   beginnings for `folk`'s notes over 0.6 s), `opens` and `shade`, and `INSIDE`. No new look-ahead in the voice.
+2. `learned/sing.py`, `hurried`: the frames of a vowel of 38 frames or more are read at other places, the way in and
+   the way out 1.7 times as quick. It works on `env` and `noise`, straight after the network. On the way in it reads up to
+   11 frames ahead, on the way out as far behind, and it takes the vowel's length from the plan.
+3. `learned/sing.py`, `clearer`: 13 dB less `noise` (8 for the man; it was 8 for both) in the sounds that are sung on. It is all there from 1.2 kHz
+   up, none at 800 Hz. It keeps 3 frames from a consonant and takes 7 more to come in, so it looks 6 frames ahead.
+   Alone it was `the same` to the blind listener in 18 pairs of 18: it is here because it brings the breath to where
+   singers have it. Leave it out if the port has no room.
+4. `learned/height.py`, SUNG = 1: the table's first row is no longer nothing, so notes at 262 Hz and under change too.
+   Only the table's numbers are new, if the port reads it as a table.
+5. `life.SHADE`: `shade` goes onto `env` where `loud` does.
+
+6. `learned/life.py`, `taken`: each breath has a colour of its own (a tilt and a hump, drawn once for the breath) and
+   less of the top, as if further off. `phrase.py`, `intake`: quieter, less alike, some hardly heard.
+7. `learned/sing.py`, `timed`: of two stops at one place in a row ("deep blue") the first has no burst.
+
+8. `phrase.py`, `shake`: how unsteady a vibrato is differs from note to note (LOOSE). `hums`: a line that ends on M, N,
+   NG or R dies away by 10 dB on it. Both are in the plan alone.
+9. If `CHEST = ONE_THROAT` is chosen in `height.py`: the table's numbers, and nothing else.
+
+The order in a frame: network, `hurried`, `clearer`, height, `loud` and flicker, `shade`, then noise and breaths.
+
+A blind listener had nine short cuts of three songs, each in both orders, against the voice before. With the seed it
+was tuned on, two cuts were better both times and none worse. With a seed it had not met, none was better and none was
+worse. So a listener can hardly tell; the measures can. All six tests passed on
+these six takes. On eight seeds of the moon song `beat` still fails three, before and after: a note that swells
+slowly is late by its measure.
+
+### A man's voice
+
+`go.py rms prepare labels first second` makes one, and `go.py bdl ...` another; `SINGER=rms` sings with it. The songs go
+an octave down (G2 to E4), and `height-men.json` comes from the men of VocalSet. A port needs that table and his weights.
+
+| | rms | bdl |
+| --- | --- | --- |
+| Distance from his own recordings, 53 kept-back sentences | 6.1 dB | 6.5 dB |
+| Stops lost there | 16 of 163 (his recordings 24) | 19 of 164 (26) |
+| Six takes, all six tests passed | 4 | 3 |
+| Nine blind pairs, better in both orders | 3 | 1 |
+
+So the man is rms. Both are further from their recordings than she is (5.4 dB). Voicing is wrong in 12 to 14% of
+frames against her 4%. Looked into for bdl: in four of five of those the net sings where no voice was found in his
+recording. Half of all of them are in vowels, and at the end of a sentence it is every second vowel frame. That fits
+creak, which a sung vowel must not have, so nothing was done about it.
+
+### High and low as one throat
+
+On held notes she has what the nine trained women have, to 1 to 4 dB in each harmonic from C4 to D5. Such a voice is
+thin at the top by itself: in OW all the harmonics over the first are together as strong as it at C4 and 7 dB weaker
+at B4. Women who belt keep them. `ONE_THROAT` gives her little of that below and more as she climbs (0.1 at C4, 0.6
+from B flat 4): OW then stays within 3 dB from C4 to E5, and its colour at E5 is 9 dB from C4's and not 17. It is
+a choice of singer, so it is off until an ear has chosen.
+
+### Where the buzz comes from
+
+Measured, not heard. The wave of our sound maker is more peaked than the recording it copies (the highest point against
+the mean, in sung notes): men 3.05 against 2.34, women 2.45 against 1.98. In a real voice the harmonics under 500 Hz
+lag behind where the envelope's own filter puts them, by a fifth to a third of a turn, in all five groups tried. One
+fixed bend of the phase (-0.31 of a turn at 124 Hz, -0.19 at 217, -0.11 at 335, -0.07 at 484, 0 from 1.2 kHz) takes
+half or more of the difference away. It is not in the sound maker yet: an ear must say if it is a gain.
+
+The rest was not it. From moment to moment each band of a held note moves as far as trained singers' do, and the
+noise lies as far under the voice as theirs.
+
+**The blind listener cannot judge any of this.** It called the same take 12 dB darker over 2 kHz, or with 9 dB more
+breath, or with three times the flicker, "the same", every time and surely. It hears a missing breath, a vibrato and
+phrasing. So its "same" about a colour says nothing.
+
 ### What was measured
 
 | Column of `habits.json` | Recordings | Notes | What |
