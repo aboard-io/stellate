@@ -32,6 +32,18 @@ try {
   await panel(); await p.waitForTimeout(400);
   const wide = await see(); assert(!wide.side && Math.abs(wide.wide - wide.room) < 2, 'without them the notes are as wide as the window: ' + JSON.stringify(wide));
 
+  // at a zoom of one's own, a panel that opens keeps the chosen notes in sight, and moves nothing when they are already seen
+  const held = async (which, step) => {
+    await p.evaluate(([which, step]) => { const g = window.S88Surface.page.g, l = window.S88.song.tracks[g.U.t].patterns[g.patAt(g.U.k, g.U.t)].notes;
+      window.S88C.exec('roll.zoom', { axis: 'x', to: step }); const by = l.map((n, i) => [n.s, i]).sort((a, b) => a[0] - b[0]); g.U.sel = [by.at(which)[1]]; g.paint(); }, [which, step]);
+    await p.waitForTimeout(300); if (which) await roll.evaluate(r => { r.scrollLeft = r.scrollWidth; }); else await roll.evaluate(r => { r.scrollLeft = 0; }); await p.waitForTimeout(200);
+    const was = await see(); await panel(); await p.waitForTimeout(400);
+    const now = await see(), at = await p.evaluate(() => { const g = window.S88Surface.page.g, n = window.S88.song.tracks[g.U.t].patterns[g.patAt(g.U.k, g.U.t)].notes[g.U.sel[0]]; return n.s; });
+    await panel(); await p.waitForTimeout(300); return { was, now, x: at * step - now.left };
+  };
+  const far = await held(-1, 40); assert(far.now.room < far.was.room - 100 && far.x >= 0 && far.x < far.now.room, 'the chosen note at the end is still seen: ' + JSON.stringify(far));
+  const close = await held(0, 40); assert.equal(close.now.left, close.was.left, 'what is seen stays where it is: ' + JSON.stringify(close));
+
   // the notes low in the window, and nothing in its middle: nearer keeps them in it, by the button and by a pinch over nothing
   const place = async () => { await p.evaluate(() => window.S88C.exec('roll.zoom', { axis: 'both', to: 0 })); await p.evaluate(() => window.S88Surface.page.g.paint()); await p.waitForTimeout(300);
     await roll.evaluate(r => { r.scrollTop -= r.clientHeight * 0.38; }); await p.waitForTimeout(200); };
