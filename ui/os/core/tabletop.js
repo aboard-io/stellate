@@ -430,7 +430,8 @@ const seqKinds = ['stepseq', 'drumgrid'];
 const seqLimits = { page:[0,15], rows:[0,1], dir:[0,3], start:[0,255], end:[1,256],
   divNum:[1,16], divDen:[1,16], rowMode:[0,2], pad:[0,15] };
 function sequence(q = {}) {
-  const seq = { track:clamp(num(q.track,-1)|0,-1,31) };
+  const track = clamp(num(q.track,-1)|0,-1,31);
+  const seq = { track, start:0, end:256, ...(track >= 0 && q.auto === true && {auto:true}) };
   for (const [key,[lo,hi]] of Object.entries(seqLimits))
     seq[key] = clamp(num(q[key], key === 'end' ? 256 : lo)|0,lo,hi);
   seq.end = Math.max(seq.start+1,seq.end);

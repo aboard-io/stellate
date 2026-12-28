@@ -863,11 +863,20 @@ function make(room, T, units = () => []) {
     /** the middle of string i, for its value to stand by */
     along(i) { for (const c of cords.values()) if (c.string === i) return c.pts[c.pts.length >> 1]; return null; },
     world:out, patch(p) { patch=p; },
-    leadAt([x,y],reach) {
+    leadAt(xy,reach,touch=false) {
+      const [x,y] = xy;
+      let panel, eye;
       for (const c of cords.values()) if (c.cable>=0)
         for (const p of c.pts.slice(4,-4)) {
           const [a,b,w] = room.at(p);
-          if (w>.5 && Math.hypot(a-x,b-y)<reach) return c.cable;
+          if (w<=.5 || Math.hypot(a-x,b-y)>=reach) continue;
+          if (!eye) {
+            panel = root.S88RoomHand.panelAt(state,api,room,xy,touch);
+            if (!panel) return c.cable;
+            eye = room.ray(x,y).from;
+          }
+          if (Math.hypot(p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]) < panel.distance)
+            return c.cable;
         }
       return -1;
     },

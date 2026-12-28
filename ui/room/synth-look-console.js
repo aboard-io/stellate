@@ -68,10 +68,10 @@ function sequencer(P) {
     for (const s of [-1,1]) {
       block(P,wood,36*s,-3.7,0,1.98,9.4,50.6,'walnut',true);
       block(P,nickel,34.96*s,-.2,0,.17,1,49.8,'aluminium');
-      for (const z of [-23.5,-14,22.6]) bolt(P,33.7*s,z,.33);
+      for (const z of [-23.5,-15.6,22.6]) bolt(P,33.7*s,z,.33);
       block(P,nickel,0,-.34,24.65*s,70,.86,.31,'aluminium');
     }
-    for (let j=0;j<4;j++) pad(P,nickel,16*j-24,-0+.175,-13.52,14.8,.09);
+    for (let j=0;j<4;j++) pad(P,nickel,16*j-24,.175,-15.3,14.8,.09);
   });
 }
 function tower(P) {
@@ -109,6 +109,11 @@ function control(P,q,px) {
       pad(P,bright ? ivory : ink,x,.88,z-.94,1.6,.155,bright ? .4 : 0);
       if (q.n?.a) pad(P,ruby,x,.88,z+.96,1.6,.19,.62);
       if (q.n?.p<100 || q.n?.r>1 || q.n?.g) pad(P,ivory,x+.93,.88,z,.32,.32,.6);
+      return;
+    }
+    if (q.width) {
+      block(P,ink,x,.25,z,q.width,.32,2.86,'rubber',true);
+      block(P,on ? amber : ivory,x,.48,z,q.width-.31,.42,2.48,'lacquer',true,on ? .32 : 0);
       return;
     }
     if (q.strip) {
@@ -174,10 +179,6 @@ function lettering(p) {
       a.line(x+u*1.05,z+v*1.05,x+u*1.24,z+v*1.24,.044*r+.015,.195);
     }
     if (q.bare) continue;
-    if (q.side && q.z > 21 && p.cabinet === 'drumgrid') {
-      word(q.label,x+Math.sign(x)*3.5,z+.28,.65,3.85);
-      continue;
-    }
     const h = Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
     word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*1.5),
       h,q.side ? .5 : q.span || Math.max(.95,2.11*r));
@@ -239,7 +240,10 @@ function make(p) {
         if (names.length) {
           current = { id:'names'+type, mesh:() => {
             const a = A.print();
-            for (const q of names) a.word(q.legend,q.x,q.z+.22,.48,.44,'guide',3.18);
+            for (const q of names) {
+              if (q.width) a.word(q.legend.toUpperCase(),q.x,q.z+.46,1,.71,'guide',q.width-.8);
+              else a.word(q.legend,q.x,q.z+.22,.48,.44,'guide',3.18);
+            }
             return a;
           } };
           P.part(current.id,'enamel',ink);

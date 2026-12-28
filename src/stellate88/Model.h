@@ -946,7 +946,7 @@ struct Track {
     struct RoomSeq {
         uint32_t outputs = 0;
         bool patched = false, stopped = false;
-        int dir = 0, start = 0, end = 256;
+        int slot = -1, dir = 0, start = 0, end = 256;
         double period = 0, swing = 0;
     } seq;
     struct ControlLead { int source = -1, dial = 0, lane = 0; };

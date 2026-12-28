@@ -350,14 +350,20 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     const bool held = cur != nullptr;
     uint32_t disconnected = 0;
     bool clockChanged[numTracks] = {};
-    if (held) for (int t = 0; t < std::min(cur->song.nTracks, p->song.nTracks); ++t) {
+    if (held) for (int t = 0; t < cur->song.nTracks; ++t) {
         const auto& a = cur->song.tracks[size_t(t)].seq;
+        // A deleted source has no future note-offs. A replacement at the
+        // same index can even have the very same destination mask.
+        if (t >= p->song.nTracks) {
+            disconnected |= a.outputs;
+            continue;
+        }
         const auto& b = p->song.tracks[size_t(t)].seq;
         if (!a.patched && !b.patched) continue;
         if (a.outputs != b.outputs || a.stopped != b.stopped) trk[size_t(t)].stepHits = 0;
         clockChanged[t] = a.period != b.period || a.stopped != b.stopped || a.swing != b.swing;
         disconnected |= (a.patched ? a.outputs : 1u << t) & ~(b.patched ? b.outputs : 1u << t);
-        if (b.stopped && !a.stopped) disconnected |= a.outputs;
+        if (a.slot != b.slot || (b.stopped && !a.stopped)) disconnected |= a.outputs;
     }
     bool keysNow[numTracks] = {};
     if (held) for (int t = 0; t < numTracks; ++t) { const int m = cur->song.tracks[size_t(t)].mode; keysNow[t] = m != MODE_DRUMS && m != MODE_AUDIO; }
@@ -384,8 +390,10 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         if (keysNow[t]) for (int i = 0; i < 2 * numVoices; ++i) { Voice& v = voiceAt(t, i); if (v.on && v.held) release(v, false); }
     }
     link(S);
-    for (int t = 0; t < S.nTracks; ++t) {
+    // Removed destinations still have voice slots beyond the new track count.
+    if (disconnected) for (int t = 0; t < numTracks; ++t)
         if ((disconnected >> t) & 1u) releaseTrack(t, true);
+    for (int t = 0; t < S.nTracks; ++t) {
         if (!clockChanged[t] || !playing) continue;
         auto& rt = trk[size_t(t)];
         unschedule(t, pos16);
@@ -1330,7 +1338,9 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     }
     plate.prepare(family,sr);
     const auto renderSpan=[&](int begin,int end) {
-        const bool lanes = simdOn && tr.mode == MODE_POLY && !para;
+        // Group rendering advances envelopes by whole control blocks.
+        const bool vectorize = simdOn && !tr.seq.patched;
+        const bool lanes = vectorize && tr.mode == MODE_POLY && !para;
         Voice* group[4];
         int ng = 0, gsnd = -1; // (a group's voices play one sound's patch)
         for (int vi = 0; vi < numVoices; ++vi) {
@@ -1362,7 +1372,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             if (!v.on) continue;
             any = true;
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; } // (a layer's pad: its strip too)
-            if (simdOn && groupable(patchOf(v)) && laneable(v)) {
+            if (vectorize && groupable(patchOf(v)) && laneable(v)) {
                 if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 gsnd = v.snd;
                 glayer = v.layer;

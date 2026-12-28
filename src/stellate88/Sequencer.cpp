@@ -394,8 +394,9 @@ static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e
 bool Engine::even(const Track& tr) const { return tr.seq.swing ? tr.seq.swing == .5 : (cur->song.swing == 50 && tr.shuffle == 0) || triplet(tr.stepSize()); }
 double Engine::swayed(const Track& tr, double at) const {
     if (tr.seq.swing) {
-        const double u = at - 2 * std::floor(at / 2);
-        return at + (tr.seq.swing * 2 - 1) * std::min(u, 2 - u);
+        const double pair = 2 * tr.stepSize();
+        const double u = at - pair * std::floor(at / pair);
+        return at + (tr.seq.swing * 2 - 1) * std::min(u, pair - u);
     }
     return swayedAt(at, cur->song.swing, cur->song.swingDiv, tr.shuffle);
 }
@@ -406,7 +407,9 @@ double Engine::writtenAt(int t, double pos) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     const double at = pos - trk[size_t(t)].origin - tr.groove / 100 * 0.5;
     if (even(tr)) return at;
-    double lo = std::floor(at / 4) * 4, hi = lo + 4; // (a beat's ends stay where they are)
+    // The ends of a clock pair (or a song beat) stay where they are.
+    const double span = tr.seq.swing ? 2 * tr.stepSize() : 4;
+    double lo = std::floor(at / span) * span, hi = lo + span;
     for (int i = 0; i < 48; ++i) { const double mid = (lo + hi) / 2; (swayed(tr, mid) <= at ? lo : hi) = mid; }
     return hi;
 }

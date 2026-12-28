@@ -2028,6 +2028,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     if (const auto& q = tj["roomSeq"]; q.isObject()) {
         auto& r = tr.seq;
         r.patched = true;
+        r.slot = inum(q, "slot", -1);
         r.outputs = uint32_t(inum(q, "outputs", 0));
         r.dir = std::clamp(inum(q, "dir", 0), 0, 3);
         r.start = std::clamp(inum(q, "start", 0), 0, 255);

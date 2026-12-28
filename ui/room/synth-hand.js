@@ -7,21 +7,26 @@
 (function (/** @type {any} */ root) {
 'use strict';
 const LONG = 170, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); // px from one end of a knob to the other
+// A lead and a hand must agree on the nearest control and its camera distance.
+function panelAt(table,stand,room,xy,touch) {
+  let best = null;
+  for (const t of table?.things || []) {
+    if (!t.seq && !['synth','desk','machine'].includes(t.kind)) continue;
+    const line = stand.line(t.slot,xy[0],xy[1]);
+    const q = t.kind === 'synth' ? root.S88RoomSynth.under(t.slot,line,touch,room.state.unit)
+      : root.S88RoomDesk.under(t,line,touch,room.state.unit);
+    if (!q) continue;
+    // Synth hit distances are in the rack's own units before fitting the case.
+    const fit = t.kind==='synth' ? root.S88RoomSynth.laid.get(t.slot).fit : 1;
+    const distance = q.far*fit;
+    if (!best || distance < best.distance) best = {t,q,distance};
+  }
+  return best;
+}
 function make(o) {
   const { S88C: C, S88App:A, S88Tabletop: T, S88RoomSynth: Y, S88RoomLive: L } = root, { stand, room, run } = o, M = root.S88, hands = new Map(); let count = 0, pressed = [0, -1, ''];
-  const synths = () => (o.table()?.things || []).filter(t => t.seq || ['synth','desk','machine'].includes(t.kind));
   const trackOf = slot => T.stands.at(M.song, slot)[0];
-  /** what a point of the picture is on, of whichever synth: { t, q: { part or key, at: [x, y] on its page, px } } */
-  const under = (xy, touch) => {
-    let best = null, d = Infinity;
-    for (const t of synths()) {
-      const line = stand.line(t.slot, xy[0], xy[1]);
-      const q = t.kind === 'synth' ? Y.under(t.slot, line, touch, room.state.unit)
-        : root.S88RoomDesk.under(t, line, touch, room.state.unit);
-      if (q && q.far < d) { d = q.far; best = { t, q }; }
-    }
-    return best;
-  };
+  const under = (xy,touch) => panelAt(o.table(),stand,room,xy,touch);
   /** is something else before it, a microphone or another instrument? */
   const hidden = (xy, slot, d) => { const got = room.pick(xy[0], xy[1], 3); if (!got || got.id === 'g' + slot) return false; if (got.id[0] === 'm') return true; if (got.id[0] !== 'g') return false; const k = +got.id.slice(1), e = stand.eye(k); return !!e && Math.hypot(...e) < d && stand.sees(k, xy[0], xy[1]); };
   const say = (xy, p, v) => {
@@ -81,7 +86,7 @@ function make(o) {
   }
   return {
     begin(ev, xy, others) {
-      if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hidden(xy, hit.t.slot, hit.q.far)) return false;
+      if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hidden(xy, hit.t.slot, hit.distance)) return false;
       const { t, q } = hit, g = { slot: t.slot, mine: !o.mine || o.mine(t.slot), q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
       if (q.key) { strike(g, q.key.note, hard(q)); o.says(xy, q.key.name); }
       else {
@@ -177,5 +182,5 @@ function make(o) {
     off() { for (const g of hands.values()) { quiet(g); g.press?.cancel(); } hands.clear(); L.stop(); },
   };
 }
-root.S88RoomHand = { make };
+root.S88RoomHand = { make, panelAt };
 })(window);

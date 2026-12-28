@@ -6,17 +6,28 @@ const T = W.S88Tabletop, C = W.S88C, text = (k,a) => W.S88L10n.t('seq-'+k,a);
 const ink = [.011,.012,.014], blue = [.034,.17,.55], linen = [.74,.65,.45], brass = [.57,.32,.095];
 function sockets(t) {
   if (t.seq) return W.S88RoomSeq.ports(t.kind==='drumgrid').map(([name,x],i)=>({
-    pos:W.S88RoomSeq.point(x,-20.5,.36),kind:i===3?'mod':i===2?'note':'clock',input:!i,port:0
+    pos:W.S88RoomSeq.point(x,-20.5,.16),roll:W.S88RoomSeq.roll,
+    kind:i===3?'mod':i===2?'note':'clock',input:!i,port:0
   }));
   const jack = (pos,port=0,input=false) => ({pos,port,input,kind:input?'note':'clock'});
   if (t.kind==='mainspring') return [jack([0,27,0])];
   if (t.kind==='stepgears') return T.kind(t.kind).gear.arbors.map(([x,z],i)=>jack([x,28,z],i));
   if (t.box) {
-    const pos = n => [t.box[0]/2-1.8-n*4,T.lift(t.box)+t.box[2],-t.box[1]/2+2];
-    const inputs = [jack(pos(0),0,true)];
-    for (let port=0;port<4 && t.box[0]>=8+port*4;port++)
-      inputs.push({pos:pos(port+1),port,input:true,kind:'mod'});
-    return inputs;
+    // The box includes knob clearance. Seat the washers on the fitted
+    // vent rail, using the same origin and slope as the synth's deck.
+    const body = W.S88RoomSynth?.laid.get(t.slot), deck = body?.look.lies;
+    const roll = deck?.roll || 0, fit = body?.fit || 1;
+    const w = deck ? deck.wide*fit : t.box[0];
+    const rail = Math.min(5.8*fit,w*.13);
+    const scale = Math.min(1,rail/3.8,w/30);
+    const z = deck ? -deck.length*fit+rail/2 : -t.box[1]/2+rail/2;
+    const y = T.lift(t.box)+(deck ? deck.y*fit : t.box[2]);
+    const back = deck ? deck.z*fit : 0;
+    const socket = n => ({
+      pos:[w/2-rail*1.22-(2+4.25*n)*scale,y-z*Math.sin(roll),back+z*Math.cos(roll)],
+      input:true,port:n ? n-1 : 0,kind:n?'mod':'note',roll,scale
+    });
+    return Array.from({length:5},(_,i)=>socket(i));
   }
   if (t.kind==='speaker' || T.stands?.PLAYED?.includes(t.kind)) {
     const h = T.sizeOf(t)[2];
@@ -25,10 +36,17 @@ function sockets(t) {
   return [];
 }
 const here = (c,t,j) => c[4]===j.kind && (j.input ? c[2]===t.slot && c[3]===j.port : c[0]===t.slot && c[1]===j.port);
+function along(j,h) {
+  const [x,y,z] = j.pos, a = j.roll || 0;
+  return [x,y+h*Math.cos(a),z+h*Math.sin(a)];
+}
 function draw(P,t,state,active) {
   for (const j of sockets(t)) {
-    const [x,y,z] = j.pos, lead = state.cables?.find(c=>here(c,t,j));
-    const ring = (h,r,d,mat,c,glow=0)=>P.part('tube',mat,c,{x,y:y+h,z,size:[r,d,r],glow});
+    const lead = state.cables?.find(c=>here(c,t,j)), k = j.scale || 1;
+    const ring = (h,r,d,mat,c,glow=0)=>{
+      const [x,y,z] = along(j,h*k);
+      P.part('tube',mat,c,{x,y,z,roll:j.roll,size:[r*k,d*k,r*k],glow});
+    };
     const lit = j.input && active?.kind===j.kind && active.targets.includes(t.slot);
     ring(-.12,1.61,.62,'rubber',ink);
     ring(.27,1.42,.44,'brass',brass);
@@ -44,21 +62,63 @@ function draw(P,t,state,active) {
   }
 }
 const colour = kind => kind==='clock' ? linen : kind==='mod' ? [.035,.38,.23] : blue;
+// Short straight strain reliefs turn into a hanging span. Ease the
+// horizontal run into the bends, with gravity always in world Y.
 function path(a,b) {
-  const d = Math.hypot(a[0]-b[0],a[2]-b[2]), sag = Math.min(9,d*.08);
-  const pts = [];
-  for (let i=0;i<=32;i++) {
-    const u = i/32, v = u*u*(3-2*u);
-    const rise = Math.sin(Math.PI*u), h = 5.45 + 11*rise - sag*rise**3;
-    pts.push([a[0]+v*(b[0]-a[0]),a[1]+v*(b[1]-a[1])+h,a[2]+v*(b[2]-a[2])-12*rise]);
+  const d = Math.hypot(a[0]-b[0],a[2]-b[2]);
+  const sag = Math.min(24,.17*d+2), pts = [];
+  for (let i=0;i<=40;i++) {
+    const t = i/40, u = t*t*(3-2*t);
+    const drop = sag*(Math.cosh(1)-Math.cosh(2*u-1))/(Math.cosh(1)-1);
+    pts.push([a[0]+u*(b[0]-a[0]),Math.max(.6,a[1]+u*(b[1]-a[1])-drop),
+      a[2]+u*(b[2]-a[2])]);
   }
   return pts;
 }
 function lines(q,out,active,put,lay) {
   const end = (slot,kind,input,port=0) => {
-    const t = T.at(q,slot), j = t && sockets(t).find(j=>j.kind===kind && j.input===input && j.port===port);
-    return j && out(t,j.pos);
+    const t = T.at(q,slot);
+    const j = t && sockets(t).find(j=>j.kind===kind && j.input===input && j.port===port);
+    if (!j) return;
+    const k = j.scale || 1;
+    const tip = out(t,along(j,5.45*k));
+    const neck = out(t,along(j,7*k));
+    const bend = out(t,along(j,9*k));
+    return {tip,neck,bend,t};
   };
+  function span(i,a,b) {
+    const [x,,z] = a.tip;
+    const d = Math.hypot(x-b.tip[0],z-b.tip[2]);
+    const ends = [a,b].map((e,n)=>{
+      // Clear the back lip before falling below a sloped panel.
+      const p = e.bend.slice(), other = n ? a : b;
+      if (e.t?.seq) {
+        const angle = e.t.turn*Math.PI/180;
+        const dx = Math.sin(angle), dz = -Math.cos(angle);
+        const back = (other.tip[0]-p[0])*dx+(other.tip[2]-p[2])*dz;
+        const reach = Math.min(18,Math.max(0,18-back*.32));
+        p[0]+=dx*reach;
+        p[2]+=dz*reach;
+      }
+      return p;
+    });
+    const run = lay && d>135 && b.t ?
+      lay('lead'+i,'g'+a.t.slot,'g'+b.t.slot,...ends,[a.t.x,a.t.y],[b.t.x,b.t.y]) :
+      path(ends[0],ends[1]);
+    // Round each bend from the boot axis to the first free part of the span.
+    const cut = Math.min(8,Math.floor(run.length/4));
+    function boot(e,points) {
+      if (!e.t) return [e.tip];
+      const pts = [e.tip,e.neck], p = points[cut], q = points[1];
+      for (let j=1;j<12;j++) {
+        const u = j/12, v = 1-u;
+        pts.push(p.map((x,k)=>v**3*e.neck[k]+3*u*v*v*e.bend[k]+
+          3*u*u*v*q[k]+u**3*x));
+      }
+      return pts;
+    }
+    return [...boot(a,run),...run.slice(cut,-cut),...boot(b,run.slice().reverse()).reverse()];
+  }
   for (const [i,[from,p,to,input,kind]] of (q.cables||[]).entries()) {
     if (active?.instead===i) continue;
     const a = end(from,kind,false,p), b = end(to,kind,true,input);
@@ -67,21 +127,19 @@ function lines(q,out,active,put,lay) {
     const tick = kind==='clock', track = tick ? dest.seq.track : o.seq.track;
     const step = W.S88RoomSeq.playing(track);
     const lit = step>=0 && (tick ? step%2===0 : W.S88.status?.stepHits?.[track]);
-    const long = lay && Math.hypot(a[0]-b[0],a[2]-b[2])>135;
-    const tip = ([x,y,z]) => [x,y+5.45,z];
-    const pts = long ? lay('lead'+i,from,to,tip(a),tip(b),[o.x,o.y],[dest.x,dest.y]) : path(a,b);
+    const pts = span(i,a,b);
     put(i,pts,colour(kind),lit ? .32 : 0,kind);
   }
   if (active?.tip) {
     const a = end(active.from,active.kind,false,active.fromPort);
-    if (a) put(-1,path(a,active.tip),colour(active.kind),.42);
+    if (a) put(-1,span(-1,a,{tip:active.tip,bend:active.tip}),colour(active.kind),.42);
   }
 }
 function make(o) {
   const {table,stand,room,run,say} = o;
-  let active, hand, index = -1;
+  let active, hand, tap, previous, index = -1;
   const show = () => { stand.patch(active); o.paint(); };
-  const finish = () => { active = hand = null; index = -1; show(); };
+  const finish = () => { active = hand = tap = previous = null; index = -1; show(); };
   const args = (to,toPort=0) => ({toPort,from:active.from,fromPort:active.fromPort,kind:active.kind,to,
     ...(active.instead!=null && {instead:active.instead})});
   function start(from,kind,fromPort=0,instead) {
@@ -96,7 +154,8 @@ function make(o) {
     say(text(kind==='clock'?'tick':kind==='mod'?'cv':'patch')); show();
   }
   function connect(to,remove=false,port=0) {
-    const q = table(), old = q.cables?.findIndex(c=>c[0]===active.from && c[2]===to && c[4]===active.kind && c[3]===port && c[1]===active.fromPort);
+    const old = table().cables?.findIndex(c=>c[0]===active.from && c[2]===to &&
+      c[4]===active.kind && c[3]===port && c[1]===active.fromPort);
     if (remove || old>=0) {
       const cable = old>=0 ? old : active.instead;
       if (cable!=null) run('seq.unplug',{cable});
@@ -105,9 +164,11 @@ function make(o) {
   }
   function jack(xy,r) {
     let best;
+    const square = r>12;
     for (const t of table().things) for (const j of sockets(t)) {
-      const [x,y,w] = room.at(stand.world(t,j.pos)), d = Math.hypot(x-xy[0],y-xy[1]);
-      if (w>.5 && d<r) { r=d; best={...j,slot:t.slot}; }
+      const [x,y,w] = room.at(stand.world(t,j.pos)), dx = x-xy[0], dy = y-xy[1];
+      const d = square ? Math.max(Math.abs(dx),Math.abs(dy)) : Math.hypot(dx,dy);
+      if (w>.5 && d<=r) { r=d; best={...j,slot:t.slot}; }
     }
     return best;
   }
@@ -141,16 +202,21 @@ function make(o) {
     room.hover('g'+t.slot);
   }
   return {
+    watching:id=>tap?.id===id,
     begin(ev,xy,others) {
+      tap = null; // another finger starts a pinch
       if (others || hand || ev.altKey) return false;
       const touch = ev.pointerType==='touch', j = jack(xy,touch?22:12);
-      if (active) { hand={id:ev.pointerId,xy,second:true}; return true; }
-      const q = table();
-      if (!j) {
-        const cable = stand.leadAt(xy,touch?12:7);
-        if (cable<0 || (!touch && ev.button!==2 && ev.detail!==2)) return false;
-        run('seq.unplug',{cable}); return true;
+      if (!j && !active && (ev.button===0 || ev.button===2)) {
+        // Observe the camera gesture without capturing it.
+        const cable = stand.leadAt(xy,touch?12:7,touch);
+        if (cable>=0) tap={id:ev.pointerId,xy,cable,touch,right:ev.button===2};
+        return false;
       }
+      if (ev.button!==0) return false;
+      if (active) { hand={id:ev.pointerId,xy,second:true}; return true; }
+      if (!j) return false;
+      const q = table();
       if (j.input) {
         const i = q.cables?.findIndex(c=>c[2]===j.slot && c[4]===j.kind && c[3]===j.port);
         if (!(i>=0)) return false;
@@ -161,18 +227,32 @@ function make(o) {
       return true;
     },
     move(ev,xy) {
+      if (tap?.id===ev.pointerId && Math.hypot(xy[0]-tap.xy[0],xy[1]-tap.xy[1])>=5)
+        tap = previous = null;
       if (hand?.id!==ev.pointerId) return false;
       hand.last = xy;
       if (Math.hypot(xy[0]-hand.xy[0],xy[1]-hand.xy[1])>5) {
         if (!hand.drag && !hand.second) reveal();
         hand.drag=true;
         const h = 99, p = room.floor(...xy,h);
-        if (p) active.tip=[p[0],h-5,p[1]];
+        if (p) active.tip=[p[0],h,p[1]];
         show();
       }
       return true;
     },
-    end(ev) {
+    end(ev,xy) {
+      if (tap?.id===ev.pointerId) {
+        const {cable,touch,right,xy:origin} = tap;
+        tap = null;
+        if (ev.type!=='pointerup') return false;
+        if (xy && Math.hypot(xy[0]-origin[0],xy[1]-origin[1])>=5) return true;
+        const now = performance.now();
+        if (touch || right || (previous?.cable===cable && now-previous.time<330)) {
+          previous = null;
+          run('seq.unplug',{cable});
+        } else previous = {cable,time:now};
+        return true;
+      }
       if (hand?.id!==ev.pointerId) return false;
       const g=hand; hand=null;
       if (ev.type!=='pointerup') finish();

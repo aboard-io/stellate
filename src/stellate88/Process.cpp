@@ -1306,6 +1306,15 @@ void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
     }
 }
 
+// Engine::prepare has built the table. Compare literal names in place so
+// even the first block needs no temporary string storage.
+static int mixDest(const char* name) {
+    const auto& table = dests();
+    for (size_t i = 0; i < table.size(); ++i)
+        if (table[i].id == name) return int(i);
+    return -1;
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1361,9 +1370,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
     }
     auto tmove = [&](int t, int d, float own) { return trackMoved(t, d, own); };
-    static const int dLevel = destIndex("LEVEL"), dPan = destIndex("PAN"), dEq = destIndex("EQ LOW");
-    static const int dWidth = destIndex("TRACK WIDTH");
-    static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
+    static const int dLevel = mixDest("LEVEL"), dPan = mixDest("PAN"), dEq = mixDest("EQ LOW");
+    static const int dWidth = mixDest("TRACK WIDTH");
+    static const int dPlace = mixDest("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
     // ---- THE STAGE (Stage.h): its settings as they are this block, moved by any track; and who stands on it, where
     StageRoom* const stage = S.stage.here ? stageRoom.get() : nullptr;
     const bool stageOn = stage != nullptr && S.stage.on;
@@ -2210,7 +2219,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     st.remix = remixer.status();
     st.stutter = remixer.active();
     { // VIDEO's destinations: nothing here to move, the picture's to add (the status's vidMod)
-        static const int dVid = destIndex("VID 1 FADER");
+        static const int dVid = mixDest("VID 1 FADER");
         st.vidModOn = false;
         for (int i = 0; i < 32; ++i) {
             float v = 0;
@@ -2296,7 +2305,16 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             movingLab=(buses>>g&1) && row.has(0) && isLab(row[0].type);
         }
     }
-    const int most = movingLab ? std::min(maxBlock,16) : lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
+    int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock;
+    if (movingLab) most = std::min(maxBlock, 16);
+    // Keep Room sends and their control changes inside one control interval.
+    if (cur && n > eng::CTL && most > eng::CTL) {
+        for (int t = 0; t < cur->song.nTracks; ++t) {
+            if (!cur->song.tracks[size_t(t)].seq.patched) continue;
+            most = eng::CTL;
+            break;
+        }
+    }
     while (n - done > most) {
         const int end = done + most;
         const int m0 = mi;

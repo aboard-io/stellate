@@ -319,9 +319,13 @@ function mount(el, host) {
     const touch = ev.pointerType === 'touch';
     canvas.setPointerCapture(ev.pointerId);
     if (!grip && grips.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
-    if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return;
+    if (!grip && held_.some(q => !cables?.watching(ev.pointerId) && q.begin(ev, xy, fingers.size > 0))) return;
     fingers.set(ev.pointerId, xy);
     if (fingers.size === 2) { if (hand?.part) parts.end(hand.part, ev, hand.id); if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
+    if (cables?.watching(ev.pointerId) && ev.button === 0) {
+      hand = { what:'pan', from:xy, last:xy };
+      return;
+    }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
 
     const s = table(), past = nearTo >= 0 && !stand.sees(nearTo, ...xy), near_ = room.pick(xy[0], xy[1], touch ? 22 : 10);
@@ -423,7 +427,10 @@ function mount(el, host) {
   const end = ev => {
     if (hud?.onPointerUp(ev)) return;
     if (tray && tray.end(ev)) return;
-    if (room && held_.some(q => q.end(ev))) return;
+    if (room && held_.some(q => q === cables ? cables.end(ev,at(ev)) : q.end(ev))) {
+      if (fingers.delete(ev.pointerId)) hand = null;
+      return;
+    }
     fingers.delete(ev.pointerId);
     const g = hand; if (g && g.what === 'pinch' && fingers.size) return;
     hand = null; canvas.style.cursor = '';

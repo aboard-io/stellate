@@ -225,8 +225,22 @@ function under(t,line,touch,unit) {
   if (px*size < (touch ? 13 : 6)) return null;
   let best, least = Infinity;
   for (const q of l.controls) {
+    if (entry.bank>=0 && touch) {
+      // All keys share the same picking plane, even at knob edges.
+      const half = Math.max(2,22/px);
+      const dx = Math.abs(x-q.x), dz = Math.abs(z-q.z);
+      if (dx>Math.max(half,(q.width || 0)/2) || dz>half) continue;
+      const dist = Math.hypot(dx,dz);
+      if (dist < least) {
+        least = dist;
+        best = {part:q,p:q,far,px};
+      }
+      continue;
+    }
     const [a,b] = meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
-    const dx = Math.max(0, Math.abs(a-q.x)-(q.strip ? 1.15 : 0)), dz = Math.max(0,Math.abs(b-q.z)-(q.travel || 0)/2);
+    const inset = q.width ? Math.max(0,q.width/2-1.45) : q.strip ? 1.15 : 0;
+    const dx = Math.max(0,Math.abs(a-q.x)-inset);
+    const dz = Math.max(0,Math.abs(b-q.z)-(q.travel || 0)/2);
     if (q.cell && dx<2 && dz<2) return {part:q,p:q,far,px};
     const dist = q.cell || (t.seq && q.bare) ? Math.max(dx,dz) : Math.hypot(dx,dz);
     if (dist > Math.max(q.r*1.22,(touch ? 22 : 4)/px) || dist >= least) continue;

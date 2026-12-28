@@ -283,7 +283,7 @@ const solo = (t, name, tr) => key('s', `tr${t}.solo`, msg('daw-solo-short'), msg
 const armed = (t, name, tr) => records(tr) ? key('r', `tr${t}.arm`, h('u'), msg('track-arm', { name }), tr.arm, () => arm(t)) : h('i', { class: 'hb gap' });
 function head(t, small) {
   const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], midi = midiInto(t) >= 0, sound = midi ? { id: 'midi', name: msg('midi-only') } : SI.of(tr);
-  const unplugged = (tr.stands>=0 || tr.host?.id==='stand') && W.S88Tabletop?.seq?.unplugged(S(),t);
+  const unplugged = W.S88Tabletop?.seq?.unplugged(S(),t);
   const badge = unplugged ? h('em', { class:'ff-badge' }, msg('seq-unplugged')) : midi ? h('em', { class: 'ff-badge notes' }, 'MIDI') : tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : tr.host?.id === 'stand' ? h('em', { class: 'ff-badge', title: msg('stand-plays', { name: tr.host.name }) }, msg('stand-room')) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small, moved: small && !midi && !!moving(t),
     midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => soundOf(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),

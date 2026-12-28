@@ -7,8 +7,21 @@ const slot = (q,x) => typeof x === 'string' ? T.slotFor(q,x) : x;
 const track = (s,k) => H.at(s,k)[0];
 const kit = o => o.kind === 'drumgrid';
 const has = (q,t) => q.things.some(o => o.seq?.track === t);
-const leads = q => q.cables || [];
+const leads = q => q?.cables || [];
 const matches = (s,o,t) => s.tracks[t] && !H.cannot(s,t) && kit(o) === (s.tracks[t].mode === 3);
+
+function destination(s,q,from,to) {
+  const o = T.at(q,from), t = track(s,to);
+  return o?.seq && T.at(q,to) && matches(s,o,t) ? t : -1;
+}
+function outputsOf(s,q,slot) {
+  let outputs = 0;
+  for (const [from,,to,,kind] of leads(q)) if (from===slot && kind==='note') {
+    const t = destination(s,q,from,to);
+    if (t>=0) outputs |= 1 << t;
+  }
+  return outputs;
+}
 
 function whyNotPlug(s,q,row) {
   const [from,,to,,kind] = row, o = T.at(q,from), t = track(s,to);
@@ -32,6 +45,7 @@ function plug(s,q,row) {
       if (has(q,t)) {
         if (s.tracks.length >= A.maxTracks()) return { why:W.S88L10n.t('tabletop-why-tracks') };
         t = s.tracks.length;
+        o.seq.auto = true;
         ops = E.addTrack(s,{ name:T.kind(o.kind).title, mode:kit(o)?3:0, patterns:[E.newPattern('A',16)] });
       }
       o.seq.track = t;
@@ -100,6 +114,7 @@ function change(s,id,a) {
   if (id === 'print') return print(s,q,o,a.t ?? o.seq.track);
   let ops = [];
   if (id === 'track') {
+    delete o.seq.auto;
     if (a.fresh) {
       if (s.tracks.length >= A.maxTracks()) return {why:W.S88L10n.t('tabletop-why-tracks')};
       ops = E.addTrack(s,{name:T.kind(o.kind).title,mode:kit(o)?3:0,patterns:[E.newPattern('A',16)]});
@@ -171,13 +186,9 @@ function expand(s,out) {
   for (const o of q.things) {
     const t = o.seq?.track;
     if (t == null || !matches(s,o,t)) continue;
-    let outputs = 0;
-    for (const [from,,to,,kind] of leads(q)) if (from === o.slot && kind === 'note') {
-      const target = track(s,to);
-      if (matches(s,o,target)) outputs |= 1 << target;
-    }
+    const outputs = outputsOf(s,q,o.slot);
     const {dir,start,end} = o.seq;
-    const roomSeq = {outputs,dir,start,end,...clock(s,q,o)};
+    const roomSeq = {slot:o.slot,outputs,dir,start,end,...clock(s,q,o)};
     tracks[t] = {...tracks[t],roomSeq};
     // A second, unseated track on one instrument is a hand on its keys.
     // Keep the link on the engine copy so that unplug is reversible.
@@ -195,10 +206,54 @@ function expand(s,out) {
   }
   return {...out,tracks};
 }
+// Only an extra hand belongs to the box that is being taken away.
+function take(s,next,ops) {
+  const old = H.read(s);
+  if (!old) return;
+  for (const o of old.things) {
+    const t = o.seq?.track;
+    if (o.seq?.auto && t >= 0 && !T.at(next,o.slot) && H.slotAt(s,t)<0 && !s.tracks[t]?.host)
+      ops.push(...E.removeTrack(O.applyAll(s,ops),t));
+  }
+}
+
+// Resolve seats after the entire edit, including track renumbering. A pulled
+// plug leaves a seated instrument silent. Losing the instrument releases its
+// score once no other instrument is playing it.
+A.roomSeqRule = (was,s,q) => {
+  const old = was?.tracks.find(tr=>tr.host?.id===T.ID)?.host.state;
+  const seated = (from,to) => destination(s,q,from,to)>=0;
+  const released = new Set();
+  for (const o of q.things) {
+    if (!(o.seq?.track>=0) || o.seq.auto || outputsOf(s,q,o.slot)) continue;
+    // A machine may also be bound just for editing, without ever being patched.
+    const prev = old && T.at(old,o.slot)?.seq;
+    const away = H.slotAt(s,o.seq.track)<0;
+    const note = c => c[0]===o.slot && c[4]==='note';
+    const lost = leads(q).some(note) || leads(old).some(c=>note(c) && (away || !seated(o.slot,c[2])));
+    if (lost || (away && prev && H.slotAt(was,prev.track)>=0)) released.add(o.slot);
+  }
+  const cables = leads(q).filter(([from,,to,,kind])=>kind==='clock' ||
+    (!released.has(from) && seated(from,to)));
+  let changed = released.size || cables.length!==leads(q).length;
+  const things = q.things.map(o=>{
+    if (released.has(o.slot)) return {...o,seq:{...o.seq,track:-1}};
+    if (!o.patched) return o;
+    const patched = o.patched.filter(from=>!released.has(from) && seated(from,o.slot));
+    if (patched.length===o.patched.length) return o;
+    changed = true;
+    return {...o,patched};
+  });
+  return changed ? H.kept(s,T.state({...q,things,cables},T.loop(s))) : null;
+};
 function unplugged(s,t) {
   const q = s.tracks.find(tr=>tr.host?.id === T.ID)?.host.state;
   const k = H.slotAt(s,t);
+  if (q && k < 0) {
+    const source = q.things.find(o => o.seq?.track === t);
+    return !!source && !outputsOf(s,q,source.slot);
+  }
   return !!q && (has(q,t) || T.at(q,k)?.patched) && !leads(q).some(c => c[2] === k && c[4] === 'note');
 }
-T.seq = {whyNotPlug,seat,expand,unplugged,clock};
+T.seq = {take,whyNotPlug,seat,expand,unplugged,clock};
 })(window);
