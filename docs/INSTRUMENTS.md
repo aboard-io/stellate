@@ -6,15 +6,29 @@ This is the plan. Nothing has moved yet.
 
 ## The rule
 
-**A material and a part make sound. An instrument is only a list of parts, their sizes, and how they are joined.** If the trumpet needs code that only the trumpet has, a part is missing.
+Paul, the same morning: "The sound modeling is good so don't redo that. Map to it."
 
-    material   brass: density, stiffness, loss, strength, colour, roughness
-       |
-    part       a tube of brass, 1.4 m, 11.7 mm across, 0.5 mm thick
-       |          it rings, it is drawn, it weighs, it dents: all from that one line
-    joint      lips held to a mouthpiece, a bridge glued to a front
-       |
-    instrument a trumpet
+**The sound models stay as they are.** Parts and materials are a layer over them. A part says what it is, how big, and of what. A map says which numbers of the good model that is.
+
+    trumpet.spl   tube of brass, 1.48 m, bell 124 mm across
+       |  map
+    the sound     HORNS[0].len, BELL_R[0]: already there, in metres
+    the picture   the same tube, the same brass
+    the weight    the same tube, the same brass
+    a dent        the picture and the weight change, and the model is told: narrower here
+
+An instrument as it is now maps to exactly the numbers the model has now, so it sounds bit for bit the same. Only when somebody makes the tube longer or the string of gut do the numbers move, from there.
+
+| Sound model | Says already | The map adds |
+| --- | --- | --- |
+| Brass | length, bell, bore losses, breath | which piece of tube is which, metal, thickness |
+| Bowed | string and hand, a fitted body | size and wood as a change from the fitted ones |
+| Struck, plucked | keys, strings, hammers | length, gauge, metal as a change from the fitted ones |
+| Reeds | bore and holes | the same tube, drawn |
+
+**A change is a ratio.** A fitted body has 181 resonances from a real cello. Twice the size moves them all down an octave. Denser wood moves them by the root of stiffness over density. The fit keeps what makes it a cello.
+
+A new instrument joins good models at their ends: the trumpet's lips and tube on a bag, the grand's strings and hammers at three times the length.
 
 ## Materials
 
@@ -43,14 +57,11 @@ A tube's length and taper give its notes, its walls their ring when hit, its pic
 
 Force one way, movement back, in the same sample. A joint makes no energy, whatever is joined to whatever. So anything may be joined to anything, and what comes out is what would. It may be a bad instrument. It will not explode.
 
-## What there is
+## What is missing
 
-The modeller ([MODELLER-GUIDE.md](MODELLER-GUIDE.md)) has this shape already: units that ring, units that play, joints of three kinds, books kept on energy. What it lacks:
-
-- Its body takes a material as a slider from skin to metal, not one from the table. Its strings take a weight, not a gauge and a metal.
-- Its parts have no picture, no mass and no breaking.
-- The good cello, piano and trumpet are not made of its parts. They are closed models, fitted by hand.
-- The Room does not play its patches as things that stand there.
+- The good models are closed: lips, tube and bell are one thing inside the brass model. To put a bag on it, its breath must be an input that something else can feed. It nearly is.
+- No model reads the materials table, except some of the Room's things.
+- Sizes are written once for the sound and again for the picture.
 
 ## Two instruments that nobody has
 
@@ -79,13 +90,13 @@ Two sounds, three fitters, and its size written down more than once. A change to
 
     node tools/instrument.mjs new violin --like cello
     node tools/instrument.mjs violin            every step that is out of date
-    node tools/instrument.mjs violin --from fit
+    node tools/instrument.mjs violin --from map
     node tools/instrument.mjs                   the list: what each one has and lacks
 
 | Step | Does | Passes when |
 | --- | --- | --- |
 | **say** | reads `violin.spl`, puts its parts together | every size and material is known, every joint holds |
-| **fit** | measures real notes, fits what is left open | within 3 dB on brightness, flicker and grain; in tune to 3 cents |
+| **map** | ties sizes and materials to the sound model's numbers | the instrument as it is sounds exactly as before |
 | **build** | engine | same with any block size, after a jump, on repeat |
 | **look** | pictures, desk and phone | nothing floats, crosses or is cut off |
 | **break** | throws a coin, a ball, a brick, a piano | the sound changes, pieces lie still in two seconds, it can be mended |
@@ -98,14 +109,11 @@ A step runs again only when something it reads has changed. It stops at the firs
 
 ## Order
 
-1. The two pieces of work now on the piano and the cello land first, so that nothing moves under them.
-2. **Materials in the sound.** The modeller's string, bar, plate, tube and body take real sizes and a name from the table. Checked against known notes: a brass bar of this size sounds that.
-3. **Parts whole.** String and tube first: sound, picture, weight, hurt, in one folder each. The two test instruments are tried here, rough, to see what is missing.
-4. **The Room plays an instrument made of parts,** and one can join and part them by hand.
-5. The cello is made again of parts. It replaces the old one only when it is not worse, blind. Then violin, viola, double bass: the same page with other numbers.
-6. Tubes: trumpet, horn, tuba, trombone. Bars, skins, the piano last.
-7. A closed model goes when its successor wins. Until then it stays and plays.
-
-The deep parts cost more to run than a closed model. A track may use a cheaper drawing of the same instrument, made from the same page, when it cannot hear the difference.
+1. **The map, for one instrument: the trumpet.** Its model has its length and its bell in metres, and it has no picture yet, so it gets one from the same numbers. It must sound exactly as before.
+2. The other brass, by the same map: other lengths, the same brass.
+3. The Room's cello, piano, guitar and trombone get their one description. Nothing in their sound moves.
+4. Violin, viola, double bass: the cello's parts at their own sizes, each with the sound it has on a track.
+5. Then change one thing at a time and listen: a longer tube, gut for steel, a bell of glass.
+6. The bagpipe trumpet and the tall piano, from the brass model and the grand.
 
 Machines, films and rooms stay where they are. This is for instruments and singers.
