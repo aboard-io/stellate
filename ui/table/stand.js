@@ -845,7 +845,7 @@ function make(room, T, units = () => []) {
           continue;
         }
         l(P, b, gave[slot] || given(t, step));
-        if (parts >= 0) seat(start, b.boards, P.M, lift);
+        if (parts >= 0) seat(start, look.surfaces ? [] : b.boards, P.M, lift);
       }
       if (transient.size) sweep(transient, 0);
       for (const [key, entry] of cuts) if (entry.seen !== seen) {

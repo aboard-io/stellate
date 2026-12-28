@@ -26,11 +26,12 @@ async function reopen(s, e, slots) {
   for (const slot of slots) {
     const frame = q => q.bodies.find(b => b[1] === slot && b[2] <= -2);
     const before = frame(state(e)), after = frame(t);
-    assert.equal(after?.[2], before[2]);
-    for (let i = 3; i < 10; i++) assert(Math.abs(before[i] - after[i]) < (i < 6 ? .1 : .001), [before, after].join(' / '));
+    assert.equal(after?.[2], before?.[2]);
+    if (before) for (let i = 3; i < 10; i++)
+      assert(Math.abs(before[i] - after[i]) < (i < 6 ? .1 : .001), [before, after].join(' / '));
     if (s.things[slot].kind === 'piano') {
       // At rest the frame energy measures its mass at this height.
-      assert(Math.abs(after[14] - before[14]) < 2, [after[14], before[14]].join(' / '));
+      if (before) assert(Math.abs(after[14] - before[14]) < 2, [after[14], before[14]].join(' / '));
       assert.deepEqual(t.damage[slot], state(e).damage[slot]);
       const shapes = q => q.bodies.filter(b => b[1] === slot && b[2] >= 0)
         .map(b => [b[2], b[14]]).sort();
@@ -117,8 +118,7 @@ test('the two grands break open and the undamped wires die away over fifteen sec
   }
 });
 
-test('the long volley marks and weakens the piano before a corner gives under load', async () => {
-  assert.equal(volley(true).flings.length, 250);
+test('the long volley marks and weakens the piano without breaking a leg', async () => {
   const s = volley(), e = await start(s, options);
   e.render(6);
   assert.equal(state(e).things[0][5], 0);
@@ -132,16 +132,42 @@ test('the long volley marks and weakens the piano before a corner gives under lo
   assert.equal(state(there).things[0][5], 0);
   assert(state(there).things[0][4] > early);
   there.render(24);
-  const t = state(there), frame = t.bodies.find(b => b[2] === -3);
-  assert(frame && t.things[0][5]);
+  const t = state(there);
+  assert.equal(t.damage[0][0], 1); // MARKED
+  assert.equal(t.things[0][5], 0);
+  assert(!t.bodies.some(b => b[2] === -3));
+  assert(wear(there, 0, 'leg').some(loss => loss > 90));
   await reopen(s, there, [0]);
-  assert(Math.hypot(frame[6], frame[7]) > .02);
   assert(wear(there, 0, 'string').length > 0);
   assert(t.bodies.some(b => b[1] === 0 && [5, 6].includes(b[2])));
   const jump = await start(s, { ...options, from: 21 });
   jump.render(.1);
   assert.deepEqual(t.bodies, state(jump).bodies);
   assert.deepEqual(there.call('tabletopWorn', 0, 0, 0), jump.call('tabletopWorn', 0, 0, 0));
+});
+
+test('a corner gives under load in the full volley', async () => {
+  const s = volley(true);
+  assert.equal(s.flings.length, 250);
+  const e = await start(s, { ...options, from: 13 });
+  e.render(.1);
+  assert.equal(state(e).things[0][5], 0);
+  e.render(20);
+  const t = state(e), frame = t.bodies.find(b => b[2] === -3);
+  assert(frame && t.things[0][5]);
+  assert(Math.hypot(frame[6], frame[7]) > .02);
+  await reopen(s, e, [0]);
+});
+
+test('a late throw lands on the same sample in blocks of 1 and 128', async () => {
+  // A slow tempo and a late start expose clock accumulation in one bar.
+  const s = table([['piano']], [], {
+    bars: 32, flings: [[496, 0, 0, 0, 160, 0, 0, -750]],
+  });
+  const play = async block => (await start(s, { bars: 32, bpm: 32, from: 30, block })).render(8);
+  const a = await play(128);
+  assert(rms(a) > 0);
+  same(a, await play(1));
 });
 
 // Stereo float32 samples from the pre-falls WASM build, 48 kHz, 128 frames.
