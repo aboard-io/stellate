@@ -88,6 +88,7 @@ late: [
 ["room-harmony.js","2b969vho2hp"],
 ["room-io.js","1nttruthjga"],
 ["room-learn.js","13kuvypho53"],
+["room-looplab.js","26xb7kqo1q2"],
 ["room-model-audio.js","2bnxoh3g5ip"],
 ["room-model.js","noexcaghd7"],
 ["room-neuron.js","2m8ovprjf"],
@@ -602,7 +603,7 @@ files: [
 {"file":"daw-video.js","lines":224,"hash":"1nc2lhxbau6","names":{"S88DawVideo":"o"}},
 {"file":"chapter.js","lines":88,"hash":"va3qfmvqxi","names":{"S88Chapter":"o"}},
 {"file":"surface-pictures.js","lines":29,"hash":"kt5gq98w4d","names":{"S88SurfacePictures":"o"}},
-{"file":"surface-plan.js","lines":107,"hash":"8xwk2rkgpg","names":{"S88SurfacePlan":"o"}},
+{"file":"surface-plan.js","lines":107,"hash":"100875p70wn","names":{"S88SurfacePlan":"o"}},
 {"file":"kit/zoom.js","lines":114,"hash":"2bivcdv1shw","names":{"S88Zoom":"o"}},
 {"file":"feedback-names.js","lines":198,"hash":"17roxgps6ho","names":{"S88FeedbackNames":"o"}}
 ] };

@@ -1,0 +1,48 @@
+// Actual four-loop capture and generation history on the song's transport.
+import assert from 'node:assert/strict';
+import {chromium, home} from './site.mjs';
+const b = await chromium.launch(), errors = [];
+try {
+  const p = await b.newPage({viewport:{width:1350,height:900}});
+  p.setDefaultTimeout(18000);
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(home('#room:looplab/in'));
+  const cards = p.locator('.ll-deck'), one = cards.first();
+  await one.waitFor();
+  assert.equal(await cards.count(), 4);
+  const click = key => one.locator('[data-k="looplab-'+key+'"]').click();
+  await p.locator('[data-k=looplab-palette]').click();
+  assert.deepEqual(await p.evaluate(() => S88.song.loss.map(r => r.medium)), [1,3,2,4]);
+  for (let i=0; i<4; i++) await cards.nth(i).getByRole('combobox',{name:'Length',exact:true}).selectOption(String(i === 1 ? 8 : 4));
+  await p.locator('[data-k=looplab-together]').click();
+  await p.waitForFunction(() => S88.looper.loops.every(l => l.state === 'PLAY' && l.generation > 0));
+  assert.deepEqual(await p.evaluate(() => S88.looper.loops.map(l => l.steps)), [4,8,4,4]);
+  assert(await p.evaluate(() => S88.looper.loops.some(l => l.copyPeak > .001)));
+  await click('frozen');
+  await p.waitForFunction(() => !S88.song.loss[0].copy);
+  await p.waitForTimeout(450);
+  const [held, running] = await p.evaluate(() => S88.looper.loops.map(l => l.generation));
+  await p.waitForFunction(n => S88.looper.loops[1].generation > n, running);
+  assert.equal(await p.evaluate(() => S88App.loopOf(0).generation), held);
+  await click('reset');
+  await p.waitForFunction(() => !S88App.loopOf(0).generation);
+  await one.getByLabel('Machine',{exact:true}).selectOption('0');
+  await one.getByLabel('Feedback dip').selectOption('30');
+  assert.deepEqual(await p.evaluate(() => S88.song.loss.map(r => r.amount)), [30,10,20,10]);
+  await one.locator('input[type=range]').nth(1).press('Home');
+  await p.waitForFunction(() => S88App.loopOf(0).fade === 0);
+  assert.equal(await p.evaluate(() => S88App.loopOf(1).fade),100);
+  await click('take');
+  await p.waitForFunction(() => S88App.loopOf(0).state === 'DUB');
+  await click('take');
+  await p.waitForFunction(() => S88App.loopOf(0).state === 'PLAY');
+  await click('reverse');
+  await p.waitForFunction(() => S88App.loopOf(0).rev);
+  await p.locator('[data-k=looplab-stop]').click();
+  await p.waitForFunction(() => S88.looper.loops.every(l => l.state === 'STOP'));
+  await p.setViewportSize({width:390,height:844});
+  await p.waitForTimeout(300);
+  assert(await p.locator('.r-looplab').evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.deepEqual(errors, []);
+  console.log('Looplab captured four loops, recopied, froze, reset, overdubbed, reversed and stopped.');
+} finally { await b.close(); }
