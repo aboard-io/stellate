@@ -14,7 +14,7 @@ namespace tabletop {
 class PreparedPiano : public Thing {
     using D = dials::piano;
     static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS, TOP = LOW + KEYS - 1, FINGERS = 4;
-    static constexpr int SAID = KEYS + MOST_LAID + 3 + (KEYS + 7) / 8, ACTION = SAID + PianoLife::SAID, ALL = ACTION + KEYS + (KEYS + 7) / 8;
+    static constexpr int SAID = KEYS + MOST_LAID + 3 + (KEYS + 7) / 8, ACTION = SAID + PianoLife::SAID, ENDS = ACTION + KEYS + (KEYS + 7) / 8, ALL = ENDS + PianoLife::ENDS;
     static_assert(MOST_LAID == prepared::MOST_OBJECTS && MOST_MORE >= ALL);
     prepared::Strings s;
     struct Body { float wet = 0, lean = 0; int lid = -1, leaf = -1; uint32_t boards = ~0u, leaves = ~0u; Pose at; PianoLife::Body life {}; } b; // (boards: which of its lid's are there. at: where the lid was led to)
@@ -499,7 +499,7 @@ public:
             s.play(l + from, r + from, to - from, hears + from);
             from = to;
         }
-        if (s.ruin.loud()) blow.room(0.5f);
+        if (s.ruin.loud()) blow.room(0.8f);
         blow.play(l, r, n, loud);
         if (rings > 0) { // the plate
             rings -= n;
@@ -545,6 +545,7 @@ public:
     int worn(float* to, int most) const override { return b.life.wear.said(to, most); }
     // a key: how far its strings swing, 0..63, 64 if it is down, 128 if its damper is up. Then what lies there: how high it is, half
     // millimetres. Then the three pedals, how far down; and a bit for each key that is another after every blow of its hammer. Then how worn each key is (PianoLife.h).
+    // Last the loose ends of the strings that went last (Whip.h).
     // And of each key how far down it is, 0..15, and 16 times how high its damper stands, 0..15. And a bit for each key that is not there any more
     int more(uint8_t* to, int most) const override {
         if (most < ALL) return 0;
@@ -557,6 +558,7 @@ public:
         for (int i = 0; i < KEYS; ++i) to[ACTION + i] = uint8_t(int(s.depth(LOW + i) * 15 + 0.5f) | int(s.lifted(LOW + i) * 15 + 0.5f) << 4);
         uint8_t* gone = to + ACTION + KEYS;
         for (int i = 0; i < KEYS; i += 8) { *gone = 0; for (int j = 0; j < 8; ++j) *gone |= uint8_t((b.life.wear.key[i + j].gone & Wear::KEY ? 1 : 0) << j); ++gone; }
+        life.ends(gone);
         return ALL;
     }
 };

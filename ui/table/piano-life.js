@@ -9,7 +9,7 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LOW = 21, KEYS = 88, WORN = KEYS + 12 + 3 + 11, WORSE = WORN + KEYS, KEY_GONE = WORSE + 2 * KEYS; // (as the engine tells them: PreparedPiano::more)
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LOW = 21, KEYS = 88, WORN = KEYS + 12 + 3 + 11, WORSE = WORN + KEYS, KEY_GONE = WORSE + 2 * KEYS, ENDS = KEY_GONE + 11, WHIPS = 4, POINTS = 7, SAID = 4 + POINTS * 6; // (as the engine tells them: PreparedPiano::more)
 const FEET = [[-114, -67.4], [-114, 67.4], [99, -26]], LEG = 62;
 const lean = /** @type {any} */ ({});
 /** the paper: its middle [along, high], how it leans, how far apart its holes are (nine to an inch, as on any roll of eighty-eight notes), how wide it is, how far it goes from the bar to a spool, and how thick a spool is empty and full */
@@ -26,8 +26,18 @@ const isLeg = (x, y, z) => { if (y > LEG + 0.6) return -1; return FEET.findIndex
 const some = (m, many, which) => { const a = m.v.length / many, b = m.i.length / many, v = [], i = []; which.forEach((n, k) => { for (let q = 0; q < a; ++q) v.push(m.v[n * a + q]); for (let q = 0; q < b; ++q) i.push(m.i[n * b + q] + (k - n) * a / 8); }); return which.length ? { v, i } : null; };
 /** a loose end so many centimetres long: it lies along where it was, comes up, and curls the more the nearer its end */
 const curl = (K, long) => { const n = Math.round(30 + long * 1.6); return K.tube(Array.from({ length: n }, (_, i) => { const u = i / (n - 1), a = u * long * 0.62, r = 1.3 * u * u; return [u * long * 0.94, 0.7 + 1.7 * Math.sin(u * 2.6) + r * (1 + Math.sin(a)), u * u * (3 + long * 0.07) + r * Math.cos(a)]; }), 0.075, 5); };
+/** the loose ends of a string that has just gone, as the engine has them (Whip.h): each a chain of points from its own pin, a smooth line through them */
+const ends = (t, look) => {
+  const out = []; for (let w = 0; w < WHIPS; ++w) {
+    const o = ENDS + w * SAID, i = (t.more(o) || 0) - 1; if (i < 0) continue; const k = LOW + i, s = look.STRINGS[i], l = Math.hypot(s.x1 - s.x0, s.z1 - s.z0) || 1, ux = (s.x1 - s.x0) / l, uz = (s.z1 - s.z0) / l;
+    const at = n => { const q = o + 4 + n * 3, a = (t.more(q) - 20) / 215, y = (t.more(q + 1) - 128) / 2, p = look.place(k, a); return [p[0] - uz * y, p[1] + (t.more(q + 2) - 24) / 4, p[2] + ux * y]; };
+    out.push({ i, k, lines: [0, 1].map(e => { const p = Array.from({ length: POINTS }, (_, n) => at(e * POINTS + n)), line = [p[0]]; for (let n = 1; n < POINTS; ++n) { const a = p[Math.max(0, n - 2)], b = p[n - 1], c = p[n], d = p[Math.min(POINTS - 1, n + 1)]; line.push(b.map((v, j) => (9 * (v + c[j]) - a[j] - d[j]) / 16), c); } return line; }) });
+  } return out;
+};
+const link = (P, m, c, a, b, thick) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); if (l > 1e-3) P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part('link', m, c, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [thick, l, thick] })); };
 const whole = new Map(), once = (name, given) => { if (!whole.has(name)) { const m = given(name); if (!m || m === 'wait') return m; whole.set(name, m); } return whole.get(name); };
 const shapes = {
+  link: K => K.tube([[0, 0, 0], [0, 1, 0]], 0.5, 6),
   tuft: K => K.join(...Array.from({ length: 7 }, (_, i) => [K.box(0.05, 0.75, 0.05, 0.01), K.mul(K.at((i - 3) * 0.12, 0.2, 0), K.mul(K.tip((i - 3) * 0.32), K.roll(Math.sin(i * 4) * 0.7)))])),
   crack: K => K.sheet((u, v) => [u, 0, (u * 7.3 % 1 < 0.5 ? u * 7.3 % 1 : 1 - u * 7.3 % 1) * 0.12 - 0.03 + (v - 0.5) * 0.09 * Math.sin(Math.PI * Math.min(1, u * 1.02))], 60, 1, 0.02),
   // the paper goes from the upper spool over a brass bar with a hole for every key, down to the lower one
@@ -74,8 +84,10 @@ function stand(look, P, t) {
     rest(px) {
       const crack = t.told[1] || 0;
       if (crack > 0.01) [[-34, -44, 92, 0.10], [6, -30, 78, -0.2], [-20, 4, 60, 0.30], [-52, -20, 88, 0.55]].forEach(([x, z, long, a], i) => { const u = Math.min(1, crack * 2.2 - i * 0.35); if (u > 0) P.part('crack', 'flat', [0.02, 0.012, 0.008], { x, y: 85.1, z, turn: a, size: [long * u, 1, 16 * (0.4 + crack)] }); });
+      const loose = ends(t, look), flies = new Set(loose.map(q => q.i));
+      for (const { k, lines } of loose) { const [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'], thick = Math.max(look.thick(k), 1.1 / Math.max(1, px)); for (const line of lines) { for (let n = 1; n < line.length; ++n) link(P, m, c, line[n - 1], line[n], thick); if (look.wound(k) && px > 2.4) { const [x, y, z] = line[line.length - 1]; P.part('tuft', m, c, { x, y, z, turn: x, size: 1.4 }); } } } // (a wound one comes undone a little at its end)
       if (px > 2.4) for (let i = 0; i < KEYS; ++i) {
-        const wire = worse(i) >> 4, fray = worn(i) >> 4 & 3; if (!wire && !fray) continue; const k = LOW + i, s = look.STRINGS[i], a = Math.atan2(s.z1 - s.z0, s.x1 - s.x0), [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'];
+        const wire = flies.has(i) ? 0 : worse(i) >> 4, fray = worn(i) >> 4 & 3; if (!wire && !fray) continue; const k = LOW + i, s = look.STRINGS[i], a = Math.atan2(s.z1 - s.z0, s.x1 - s.x0), [m, c] = look.wound(k) ? ['copper', null] : ['steel', 'steel'];
         if (wire) P.part('loose_' + Math.max(1, Math.round(s.L * (0.25 + (wire & 7) / 11) / 8)) * 8, m, c, { x: s.x0 + 0.4, y: look.place(k, 0)[1], z: s.z0, turn: a, size: [1, 1, wire & 8 ? 1 : -1] });
         if (fray && px > 6.5) { const [x, y, z] = look.place(k, 0.2 + t.dice(k) * 0.4); P.part('tuft', m, c, { x, y, z, turn: a, size: 0.6 + fray * 0.3 }); }
       }

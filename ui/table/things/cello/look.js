@@ -109,13 +109,13 @@ S88TableLook('cello', {
         for (const k of [0, 1]) if (has(18 + k)) P.part('block' + k, 'spruce', RAW); // (what the sides meet on, at each end)
         // the sound post stands between the front and the back, and nothing else holds it: with the front off it lies where it fell
         if (has(9)) P.part('stem', 'spruce', RAW, has(1) ? { x: STEM[0], y: STEM[1], z: BACK - 2 } : { x: STEM[0] + 3, y: 22, z: BACK - 1.1, tip: 0.35, roll: -PI / 2 });
-      } P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); P.part('bridge', 'maple');
+      } P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); const fell = broke >> 4 & 1; if (fell) P.in({ x: 1.5, y: BRIDGE - 1, z: FRONT + 1.4, turn: 0.2, roll: -1.45 }, () => P.part('bridge', 'maple', null, { y: -BRIDGE, z: -FRONT - 1 })); else P.part('bridge', 'maple');
       // ---- the strings: to the nut, or to where a finger holds one down
       const down = f => heldAt(s, f), at = 1 - Math.pow(2, -stop / 12);
       for (let i = 0; i < 4; ++i) {
         const g = pegAt(i), d = g[0]; P.in({ x: d * 1.4, y: g[1], z: g[2], turn: d > 0 ? 0 : PI }, () => { const how = { roll: t.v(PEGS[i]) * 0.5 }; P.part('peg', 'ebony', null, how); P.part('thumb', 'lacquer', t.taken === PEGS[i] ? [0.45, 0.68, 1] : 'blue', how); });
         if (gone(i)) { const n = atNut(i), b = atBridge(i); P.part('curl', 'springSteel', null, { x: b[0], y: b[1], z: b[2] - 1, turn: i }); P.part('curl', 'springSteel', null, { x: n[0], y: n[1], z: n[2], tip: PI - 0.2 * (i - 1.5), turn: i }); beam(P, 'string', 'springSteel', null, b, [across(i) * 1.1, 31, FRONT + 5.6], undefined, THICK[i]); continue; } // (it snapped)
-        const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
+        const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = fell ? [across(i) * 2.2, BRIDGE, FRONT + 5.2 - Math.abs(across(i)) * 0.3] : atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
         const swung = f => [b[0] + (end[0] - b[0]) * f + wave * Math.sin(PI * f) * Math.sin(t.secs * 83 + i), b[1] + (end[1] - b[1]) * f, b[2] + (end[2] - b[2]) * f];
         if (wave > 0.004) for (let j = 0; j < 4; ++j) line(j ? swung(j / 4) : b, j < 3 ? swung((j + 1) / 4) : end); else line(b, end);
         if (held) line(end, nut); line(b, [across(i) * 1.1, 31, FRONT + 5.6]);

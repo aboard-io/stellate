@@ -100,7 +100,7 @@ S88TableLook('guitar', {
     if (!lost) { P.part('back', 'rosewood'); P.part('ribs', 'rosewood', null, { how: [48, 9.5, 1] }); P.part('top', 'spruce', TOP); P.part('edge', 'rosewood'); P.part('inside', 'rosewood', INSIDE); }
     else { for (let i = 0; i < 12; ++i) if (has(i)) { P.part('board' + i, i < 6 ? 'spruce' : 'rosewood', i < 6 ? TOP : null, i > 7 ? { how: [48, 9.5, 1] } : {}); P.part('raw' + i, i < 6 ? 'spruce' : 'rosewood', i < 6 ? RAW : BARE); } for (const k of [0, 1]) if (has(12 + k)) P.part('block' + k, 'cedar'); }
     if (has(7)) P.part('label', 'card', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
-    P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); P.part('neck', 'cedar'); P.part('board', 'ebony'); P.part('frets', 'nickelSilver'); P.part('nut', 'bone'); P.part('plates', 'brass');
+    { const torn = told && t.told[3] >> 10 & 1, how = torn ? { x: 0.8, y: -3.4, z: 0.5, turn: 0.02 } : {}; if (torn) P.in(how, () => { P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); }); else { P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); } } P.part('neck', 'cedar'); P.part('board', 'ebony'); P.part('frets', 'nickelSilver'); P.part('nut', 'bone'); P.part('plates', 'brass');
     P.part('tiesWound', 'silver'); P.part('tiesPlain', t.made('STRINGS')); P.part('runs', 'springSteel');
     const at = capo(t), y0 = standsAt(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where, nth], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(nth ?? n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {

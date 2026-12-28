@@ -24,7 +24,7 @@ namespace tabletop {
 class Clavinet : public Thing {
     using D = dials::clavinet;
     static constexpr int LOW = 29, KEYS = 60, VOICES = 14; // (F1 to E6)
-    static_assert(MOST_MORE >= KEYS);
+    static_assert(MOST_MORE >= KEYS + 8);
 public:
     // cm, x from the player to the back, y from the bass to the treble (look.js has the same; the harp itself is in ClavHarp.h). The keys,
     // where they turn, how high the strings and the keys are
@@ -349,11 +349,12 @@ public:
         to[0] = std::min(1.f, loud); to[1] = float(many); to[2] = b.jolt; to[3] = b.wet;
         return 4;
     }
-    // a key: how far its string swings, 0..63, 64 if it is down, 128 if a finger lies on its string
+    // a key: how far its string swings, 0..63, 64 if it is down, 128 if a finger lies on its string. Then a bit for each whose tip is off
     int more(uint8_t* to, int most) const override {
-        if (most < KEYS) return 0;
+        if (most < KEYS + 8) return 0;
         for (int i = 0; i < KEYS; ++i) to[i] = uint8_t(int(std::min(1.f, std::max(b.swing[i], 3 * strung.swing(i))) * 63) | (down(i) ? 64 : 0) | (b.rest[i] > 0 ? 128 : 0));
-        return KEYS;
+        for (int i = 0; i < 8; ++i) to[KEYS + i] = uint8_t(b.dead >> (8 * i));
+        return KEYS + 8;
     }
 };
 

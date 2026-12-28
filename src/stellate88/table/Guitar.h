@@ -262,6 +262,7 @@ public:
     int tell(float* to) const override {
         // (each string: the fret and one more while a finger is there, how often it was plucked, eight and then round again, whether a hand did it last, and whether it is gone. The first three each have a crack too)
         for (int s = 0; s < STRINGS; ++s) { to[s] = float((b.s[s].note >= 0 ? b.s[s].fret + 1 : 0) + 32 * int(b.s[s].plucks % 8) + (b.s[s].by ? 256 : 0) + (b.ruin.gone[s] ? 512 : 0) + (s < 3 ? 1024 * b.box.crackAt(s) : 0)); to[STRINGS + s] = voice[size_t(s)].on ? std::min(1.f, voice[size_t(s)].heard * 3) : 0; to[STRINGS + s] = std::min(1.f, to[STRINGS + s] + near.swings(s)); }
+        if (b.fell) to[3] += 1024; // (its bridge is off)
         to[12] = b.box.lost(forms::guitar::LIST[0]);
         return 13;
     }

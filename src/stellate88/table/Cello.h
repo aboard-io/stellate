@@ -361,6 +361,7 @@ public:
         to[8] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[9] = std::min(1.f, tone * 3);
         to[10] = to[11] = 0; // (which strings are gone, a bit each; and three cracks)
         for (int s = 0; s < STRINGS; ++s) to[10] += b.ruin.gone[s] ? float(1 << s) : 0.f;
+        if (b.fell) to[10] += 16; // (and the bridge)
         to[11] = float(b.box.crackAt(0) + 256 * b.box.crackAt(1) + 65536 * b.box.crackAt(2));
         to[12] = b.box.lost(forms::cello::LIST[0]);
         return 13;

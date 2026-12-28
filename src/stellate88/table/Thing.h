@@ -110,7 +110,7 @@ class World;
 struct Strike;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 392;
+constexpr int MOST_MORE = 576;
 
 class Thing {
 public:

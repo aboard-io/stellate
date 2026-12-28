@@ -165,7 +165,7 @@ public:
     }
     bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return !sounding; }
     // the shaft, in turns, and how fast it goes; the barrel, in turns, and how fast; each bar's last blow, dying; water
-    int tell(float* to) const override { to[0] = float(b.vane - std::floor(b.vane)); to[1] = b.spins; to[2] = float(b.arm - std::floor(b.arm)); to[3] = b.rev; for (int k = 0; k < MANY; ++k) to[4 + k] = b.hit[k]; to[10] = b.wet; to[11] = b.shake; return 12; }
+    int tell(float* to) const override { to[0] = float(b.vane - std::floor(b.vane)); to[1] = b.spins; to[2] = float(b.arm - std::floor(b.arm)); to[3] = b.rev; for (int k = 0; k < MANY; ++k) to[4 + k] = b.hit[k]; to[10] = b.wet; to[11] = b.shake; to[12] = b.stuck ? 64.f : 0.f; for (int k = 0; k < MANY; ++k) if (b.loose[k] >= 1) to[12] += float(1 << k); return 13; } // (last which bars are off, a bit each, and whether the shaft is bent)
 };
 
 } // namespace tabletop
