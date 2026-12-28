@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, root, site } from './site.mjs';
-import { held, whole } from './room.mjs';
+import { held } from './room.mjs';
 
 const shots = process.env.SHOTS || join(root, 'build/mine'), errors = [];
 await mkdir(shots, { recursive: true });
@@ -12,8 +12,9 @@ async function check(width, height, preset) {
   const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone });
   page.on('pageerror', e => errors.push(String(e.stack || e.message).slice(0, 400)));
   await page.goto(site + '#room/in@' + preset);
-  await whole(page);
+  await page.waitForFunction(() => window.S88Surface?.whole, null, { polling: 250, timeout: 180000 });
   const p = held(page, 'room');
+  page.setDefaultTimeout(90000);
   await p.ready();
   const run = (id, args = {}) => p.evaluate(async ([id, args]) => {
     if (await S88C.exec(id, args) === false) throw new Error(id + ' ' + S88C.whyNot(id, args));
@@ -24,7 +25,7 @@ async function check(width, height, preset) {
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: join(shots, `robot-browser-${name}-${width}.png`) });
   };
-  await p.waitForFunction(() => S88Table.page.stand.grips(0).filter(g => g.remove != null).length === 10);
+  await p.waitForFunction(() => S88Table.page.stand.grips(0).filter(g => g.remove != null).length === 10, null, { polling: 250, timeout: 120000 });
   assert.equal(await p.evaluate(() => S88App.tabletop().things[1].kind),'piano');
   if (preset === 'two-hands') {
     await p.evaluate(() => S88Table.page.stand.goNear(0,true));

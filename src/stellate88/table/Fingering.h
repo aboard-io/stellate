@@ -1,5 +1,5 @@
-// A desk copy, in keyboard centimetres. Only the track can give the downbeat.
-// Finger numbers run from bass to treble on each hand (4 and 5 are thumbs).
+// A desk copy in keyboard centimetres. Fingers run from bass to treble
+// on each hand. 4 and 5 are thumbs. Times are in sixteenths.
 #pragma once
 #include "PianoScale.h"
 #include <algorithm>
@@ -10,7 +10,8 @@ struct Fingering {
     struct Note {
         float at, end;
         int key, finger = -1;
-        float centre = 0;
+        float centre = 0, level = 1, lag = 0, gate = 0;
+        int velocity = 100, next = -1;
     };
     static constexpr int page = 1024;
     Note notes[page];
@@ -18,8 +19,8 @@ struct Fingering {
     static float place(int key) { return PIANO_SCALE[key-21].key; }
     static bool black(int key) { return (0x54a >> (key%12)) & 1; }
     struct Hand {
-        float centre, free[5] {};
-        int last = -1, key = 0;
+        float centre, free[5] {}, at=-100;
+        int last=-1, key=0, held[5] {};
     };
     struct Choice {
         float cost = 1e9f, centre = 0;
@@ -30,75 +31,169 @@ struct Fingering {
         for (; mask; mask &= mask-1) ++n;
         return n;
     }
-    // Try every ordered subset of the surviving fingers. Slide the palm
-    // towards their natural spacing, within the intersection of their spans.
-    Choice fit(int h, Hand hand, int from, int to, float radius, int lost, float nerve) const {
-        if (from == to) return {0,hand.centre,0};
-        const float low = place(notes[to-1].key)-radius, high = place(notes[from].key)+radius;
-        if (low > high || to-from > 5 || (lost & (1024<<h))) return {};
-        Choice best;
-        for (int mask=1; mask<32; ++mask) {
-            if ((mask & (lost >> (5*h))) || bits(mask)!=to-from) continue;
-            float aim = 0, cost = 0;
-            int i = from;
-            for (int j=0; j<5; ++j) if ((mask>>j)&1) {
-                const auto& n = notes[i++];
-                const int thumb = h ? 0 : 4;
-                const float x = place(n.key);
-                aim += x - (j-2)*radius*.39f;
-                if (hand.free[j] > n.at+.001f) cost += 32;
-                if (j==thumb && black(n.key)) cost += 2;
-                if (hand.last>=0 && hand.key!=n.key) {
-                    const int dir = n.key > hand.key ? 1 : -1;
-                    // Crossing a thumb costs less than turning the whole wrist.
-                    if ((j-hand.last)*dir<=0)
-                        cost += j!=hand.last && (j==thumb || hand.last==thumb) ? 2 : 7;
+    // Share of the dial's span. In thumb-first order the ring and little
+    // fingers have much less freedom than the thumb and index.
+    static float width(int h,int a,int b) {
+        static constexpr float reach[5][5] = {
+            {0,.57f,.76f,.91f,1}, {0,0,.33f,.55f,.72f},
+            {0,0,0,.28f,.49f}, {0,0,0,0,.26f}, {}
+        };
+        return h ? reach[a][b] : reach[4-b][4-a];
+    }
+    static float turn(int h,int a,int b) {
+        const int thumb=h?0:4;
+        if (a!=thumb && b!=thumb) return 9;
+        constexpr float crossing[]={8,3,1,4,14};
+        return crossing[std::abs(a-b)];
+    }
+    // Follow pitches before assigning hands. Match a chord to the nearest
+    // continuing lines, never to another note at the same instant.
+    void phrasing() {
+        int tail[10], n=0;
+        for (int a=0;a<count;) {
+            int end=a+1;
+            while (end<count && notes[end].at==notes[a].at) ++end;
+            int used=0;
+            for (int i=end-1;i>=a;--i) {
+                auto& q=notes[i]; q.next=q.finger=-1;
+                int line=-1; float best=14;
+                for (int l=0;l<n;++l) if (!(used>>l&1)) {
+                    const auto& old=notes[tail[l]];
+                    const float cost=std::abs(old.key-q.key)+2*std::fabs(q.at-old.end)
+                        + (old.end>q.at+.01f?10:0);
+                    if (cost<best) { best=cost; line=l; }
                 }
-                if (to==from+1 && to<count && std::abs(notes[to].key-n.key)<6) {
-                    const int dir = notes[to].key-n.key;
-                    if ((j==4 && dir>0) || (!j && dir<0)) cost += 3;
-                }
-                cost += .21f*std::max(0.f,h ? -x-7 : x+7);
+                if (line>=0) notes[tail[line]].next=i;
+                else if (n<10) line=n++;
+                else for (int l=0;l<n;++l) if (!(used>>l&1) && (line<0 || tail[l]<tail[line])) line=l;
+                if (line>=0) { tail[line]=i; used|=1<<line; }
+                // Balance a simultaneous chord even where the hands cross.
+                q.level=i==end-1?1.f:.86f;
+                q.lag=.00048f*std::min(3,end-1-i);
             }
-            // Leave half a millimetre for carriage settling where possible.
-            const float margin = std::min(.05f,(high-low)*.45f);
-            const float centre = std::clamp(aim/(to-from),low+margin,high-margin);
-            cost += std::fabs(centre-hand.centre)*(1.25f-.65f*nerve);
-            cost += .48f*std::fabs(centre-(h?9:-15));
-            if (cost<best.cost) best = {cost,centre,mask};
+            a=end;
+        }
+        // Each line has its own breath. Recognise the opening figure by
+        // intervals so that an imitation can enter in another register.
+        float start[page], theme[page];
+        for (int i=0;i<count;++i) { start[i]=notes[i].at; theme[i]=-100; }
+        for (int i=0;i<count;++i) {
+            auto& q=notes[i];
+            int a=0,b=i;
+            for (int j=0;j<3;++j) {
+                int u=notes[a].next,v=notes[b].next;
+                if (u<0 || v<0 || notes[u].key-notes[a].key!=notes[v].key-notes[b].key) break;
+                if (j==2) theme[i]=q.at;
+                a=u; b=v;
+            }
+            const float duration=q.end-q.at;
+            const bool last=q.next<0 || notes[q.next].at>q.end+.6f;
+            const float interval=last?0:std::abs(notes[q.next].key-q.key);
+            if (q.at-start[i]>=24 || theme[i]==q.at) start[i]=q.at;
+            const float t=(q.at-start[i])/24;
+            const float arc=4*t*(1-t);
+            const float high=std::clamp((q.key-49)/15.f,0.f,1.f);
+            const float entry=std::clamp(1-(q.at-theme[i])/10,0.f,1.f);
+            q.level*= (.68f+.35f*high+.10f*entry)*(.94f+.16f*arc);
+            if (last) q.level*=.86f;
+            // Let the singing part lead, rolling the lower notes behind it.
+            q.lag=std::min(.0031f,q.lag+.00016f+.0013f*(1-arc)+.00085f*(1-high)+(last?.00055f:0));
+            q.gate=last?-.18f*duration:interval>4?-.19f*duration:
+                   interval==0?-.14f*duration:.065f*std::min(2.f,duration);
+            if (!last) { start[q.next]=start[i]; theme[q.next]=theme[i]; }
+        }
+    }
+    Choice fit(int h,const Hand& hand,const int* seq,int size,float radius,int lost,float nerve,float pace,bool release) const {
+        if (!size) return {0,hand.centre,0};
+        if (lost & (1024<<h)) return {};
+        const auto& first=notes[seq[0]];
+        if (place(notes[seq[size-1]].key)-place(first.key)>2*radius) return {};
+        Choice best;
+        for (int mask=1;mask<32;++mask) {
+            if ((mask & (lost>>(5*h))) || bits(mask)!=size) continue;
+            float aim=0,cost=0,low=-60,high=60;
+            int i=0,k[5]={};
+            for (int j=0;j<5;++j) {
+                if (!(mask>>j&1)) {
+                    if (!release && hand.free[j]>first.at+.001f) k[j]=hand.held[j];
+                    continue;
+                }
+                const auto& q=notes[seq[i++]];
+                k[j]=q.key;
+                const int thumb=h?0:4;
+                aim+=place(q.key)-(j-2)*radius*.39f;
+                if (hand.free[j]>q.at+.001f && hand.held[j]!=q.key) cost+=100;
+                if (j==thumb && black(q.key)) cost+=2;
+                if (hand.last>=0) {
+                    if (hand.key==q.key) {
+                        if (j==hand.last) cost+=13;
+                        else if (std::abs(j-hand.last)>1) cost+=3;
+                    } else if ((j-hand.last)*(q.key-hand.key)<=0) cost+=turn(h,hand.last,j);
+                }
+                if (q.next>=0) {
+                    const int dir=notes[q.next].key-q.key;
+                    if (std::abs(dir)<6 && ((j==4 && dir>0) || (!j && dir<0))) cost+=3;
+                }
+                cost+=.21f*std::max(0.f,h?-place(q.key)-7:place(q.key)+7);
+            }
+            bool ok=true;
+            for (int j=0;j<5 && ok;++j) if (k[j]) {
+                low=std::max(low,place(k[j])-radius);
+                high=std::min(high,place(k[j])+radius);
+                for (int l=0;l<j;++l) if (k[l]) {
+                    float d=place(k[j])-place(k[l]);
+                    if (d<=0 || d>2*radius*width(h,l,j)) ok=false;
+                }
+            }
+            if (!ok || low>high || (!release && cost>=100)) continue;
+            const float margin=std::min(.05f,(high-low)*.45f);
+            const float centre=std::clamp(aim/size,low+margin,high-margin);
+            const float distance=std::fabs(centre-hand.centre);
+            const float time=(first.at-hand.at)/pace;
+            const float accel=3400+5200*nerve, speed=185+230*nerve;
+            const float possible=time<2*speed/accel ? accel*time*time*.25f : speed*(time-speed/accel);
+            cost+=distance*(1.25f-.65f*nerve)+4*std::max(0.f,distance-possible);
+            cost+=.48f*std::fabs(centre-(h?9:-15));
+            if (cost<best.cost) best={cost,centre,mask};
         }
         return best;
     }
-    void plan(float radius, int lost, float nerve) {
+    void plan(float radius,int lost,float nerve,float pace=8) {
         std::sort(notes,notes+count,[](const Note& a,const Note& b){
             return a.at!=b.at ? a.at<b.at : a.key<b.key;
         });
+        phrasing();
         Hand hand[2] {{-15},{9}};
-        for (int a=0; a<count;) {
-            int end = a+1;
+        for (int a=0;a<count;) {
+            int end=a+1;
             while (end<count && notes[end].at==notes[a].at) ++end;
-            for (int i=a;i<end;++i) notes[i].finger=-1;
-            // Split each chord. Allow crossed hands, charging clearance.
             Choice winner[2];
-            int first[2] {};
+            int first[2] {},seq[10],size=std::min(end-a,10);
+            // Keep the melody, then the bass. Shed inner doublings first.
+            for (int i=0;i<size;++i) seq[i]=i==size-1?end-1:a+i;
             float best=1e9f;
-            for (int last=std::min(end,a+10); last>a && best==1e9f; --last)
-                for (int split=std::max(a,last-5);split<=std::min(a+5,last);++split)
-                    for (int cross=0;cross<2;++cross) {
-                        if (cross && (split==a || split==last)) continue;
-                        auto l=fit(cross,hand[cross],a,split,radius,lost,nerve);
-                        auto r=fit(1-cross,hand[1-cross],split,last,radius,lost,nerve);
-                        const float cost=l.cost+r.cost+(cross ? 6 : 0);
-                        if (cost>=best) continue;
-                        best=cost; winner[cross]=l; winner[1-cross]=r;
-                        first[cross]=a; first[1-cross]=split;
-                    }
+            while (size) {
+                for (int release=0;release<2 && best==1e9f;++release)
+                    for (int split=std::max(0,size-5);split<=std::min(5,size);++split)
+                        for (int cross=0;cross<2;++cross) {
+                            if (cross && (!split || split==size)) continue;
+                            auto l=fit(cross,hand[cross],seq,split,radius,lost,nerve,pace,release);
+                            if (l.cost>=best) continue;
+                            auto r=fit(1-cross,hand[1-cross],seq+split,size-split,radius,lost,nerve,pace,release);
+                            const float cost=l.cost+r.cost+(cross?6:0);
+                            if (cost>=best) continue;
+                            best=cost; winner[cross]=l; winner[1-cross]=r;
+                            first[cross]=0; first[1-cross]=split;
+                        }
+                if (best<1e9f || --size==0) break;
+                seq[size-1]=end-1;
+            }
             for (int h=0;h<2;++h) {
                 auto& p=hand[h];
                 for (int j=0;j<5;++j) if ((winner[h].mask>>j)&1) {
-                    auto& n=notes[first[h]++];
+                    auto& n=notes[seq[first[h]++]];
                     n.finger=h*5+j; n.centre=p.centre=winner[h].centre;
-                    p.last=j; p.key=n.key; p.free[j]=n.end;
+                    p.last=j; p.key=p.held[j]=n.key; p.free[j]=n.end; p.at=n.at;
                 }
             }
             a=end;

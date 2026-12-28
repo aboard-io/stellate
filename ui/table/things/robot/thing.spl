@@ -20,7 +20,7 @@ thing robot v1
   knob LEFT = 50
   knob RIGHT = 50
   knob WEAR = 50
-  control NERVE "Nerve" linear 0 100 "%" "Strike harder and risk longer leaps."
+  control NERVE "Nerve" linear 0 100 "%" "At zero, even as clockwork. Turn up for phrasing, force and longer leaps."
   control REACH "Reach" linear 10 30 "cm" "From thumb to little finger."
   control OIL "Oil" linear 0 100 "%" "A dry elbow sticks and sings."
   control WINE "Wine" linear 0 100 "%" "Loosen the timing."

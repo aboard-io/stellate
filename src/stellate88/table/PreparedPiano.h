@@ -252,7 +252,7 @@ public:
         World::settle(b.wet);
         prepared::Laid list[MOST_LAID];
         const Put& p = w.me();
-        const bool mine = w.chosen == w.self; // (the track's notes and pedals are its own)
+        const bool mine = w.track(w.self); // (the track's notes and pedals are its own)
         if (!w.silent) { for (int i = 0; i < p.laid; ++i) list[i] = { p.lies[i].what, p.lies[i].key, p.lies[i].at }; s.lay(list, p.laid); }
         for (Due& q : due) if (q.at >= 0) q.at = 0; // (a step that was cut short)
         const bool arriving = !w.silent && !stood && b.life.roll.pumps;
@@ -273,7 +273,7 @@ public:
             s.action(std::clamp(w.dial(D::HAMMER) * 0.01f - 0.4f * b.wet, 0.f, 1.f), foot[0]);
             const uint32_t none[4] = {};
             uint32_t down[4];
-            life.down(b.life, mine ? w.down : none, down);
+            life.down(b.life, w.chosen==w.self ? w.down : none, down);
             if (arriving) life.resume(w, b.life, s);
             s.keys(down, foot[2], foot[1] > 0.5f);
         } else stood = false;
@@ -296,8 +296,16 @@ public:
             }
         }
     }
+    void resumeKey(int note,float how,float age) override {
+        if (note>=LOW && note<LOW+KEYS && !life.trapped(b.life,note) && !b.life.roll.holds(note))
+            s.resume(note,how,age);
+    }
     void keyUp(int note, int speed) override { s.keyUp(note, speed); }
-    void key(World& w, int note, float how) override { if (!w.silent) s.strike(note, how); }
+    void key(World& w, int note, float how) override {
+        if (w.silent || note<LOW || note>=LOW+KEYS || life.trapped(b.life,note) || b.life.roll.holds(note)) return;
+        if (!w.pressing && (w.limbs[w.self].keys[note>>5] & (1u<<(note&31)))) return;
+        s.strike(note,how);
+    }
     void hand(World& w, Touch what, int note, float along, float how) override {
         if (lid(w) == 0 && how > 0) return;
         if (what == PLUCK) { s.pluck(note, along, how); return; }

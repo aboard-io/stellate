@@ -147,6 +147,7 @@ public:
     // ---- played
     virtual void keyUp(int, int) {}                 // final release and MIDI release velocity
     virtual bool timedLifts() const { return false; } // hear releases at their sample even on the Table’s own track
+    virtual void resumeKey(int, float, float) {}     // a machine arrived with this key held, at this speed, for this many seconds
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
     virtual void held(World&, bool) {}               // whether any key is still down. Which: World::down
     virtual void hand(World&, Touch, int, float, float) {} // a hand on its strings: which, how far along 0..1, how hard 0..1

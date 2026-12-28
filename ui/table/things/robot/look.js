@@ -9,9 +9,9 @@ function place(k) {
   return (white-37.5+.5*black(k))*2.35+({1:-.15,3:.15,6:-.2,10:.2}[k%12]||0);
 }
 function pose(t) {
-  const [left=-15,right=9,lean=0,breath=0,gaze=0,shock=0,lost=0,l=1,r=1,across=0,depth=184]=t.told;
+  const [left=-15,right=9,lean=0,breath=0,gaze=0,shock=0,lost=0,l=1,r=1,across=0,depth=184,slot=-1]=t.told;
   const hands=[], grips=[], radius=t.v('REACH')/2;
-  const leanX=6*lean+2*breath-10*shock;
+  const leanX=4*((t.more(68)||128)-128)/127+6*lean+2*breath-10*shock;
   for(let h=0;h<2;h++) {
     if(lost & (1024<<h)) continue;
     const s=h?1:-1, centre=(h?right:left)+across, lift=h?r:l;
@@ -30,13 +30,18 @@ function pose(t) {
       const cam=t.more(j+10)/255, k=t.more(j), target=k||t.more(20+j);
       const z=centre+(i-2)*3.15, rest=(i-2)*radius*.44;
       const extend=k?1:Math.min(1,cam*1.8);
-      const edge=target?rest+extend*(clamp(place(target)+across-centre,radius)-rest):rest;
+      const motor=t.more(48+j);
+      const edge=k?place(k)+across-centre:motor?clamp((motor-128)/8,radius):target?rest+extend*(clamp(place(target)+across-centre,radius)-rest):rest;
       const dark=target&&black(target), under=i===(h?0:4);
       const x=(depth-130+7*(dark?extend:0)-(under&&!k?4:0))*(1-sweep)+(wrist[0]+3)*sweep;
-      const y=k ? (dark?74.6:73.1) : wrist[1]-4+cam*3+(under?-1:0)+16*sweep;
+      const at=dark?74.6:73.1, up=wrist[1]-4+(under?-1:0)+16*sweep;
+      const level=globalThis.S88PianoLife?.level(slot,h=>[x-depth,centre+edge-across,h]);
+      const surface=level?level(at)[2]:at;
+      const y=k?surface:up+(surface+1-up)*cam*cam*(1-sweep);
       const tip=[x,y,centre+edge], root=[wrist[0]+4,wrist[1],z];
       const bend=[x-4,Math.max(wrist[1]+1,y+5)+cam*2,centre+edge*.75+.25*(z-centre)];
-      fingers.push({j,root,bend,tip,cam,k});
+      if(t.taken==='finger'+j) bend[1]+=2;
+      fingers.push({j,root,bend,tip,cam,k:k||t.more(58+j)});
       grips.push({at:bend,remove:j});
     }
     hands.push({wrist,elbow,shoulder,fingers,dial,s});
@@ -47,10 +52,10 @@ S88TableLook('robot',{
   sits:true, ends:{out:[[2,105,-49]]}, grips:t=>pose(t).grips,
   // For a throw, freeze the actual hands where the player saw them.
   // They may pass over the keyboard so are absent from placement tests.
-  catches(told,more) {
-    return pose({told,more:i=>more[i]||0,v:()=>22}).hands.flatMap(({wrist:[x,y,z],elbow:e})=>[
+  catches(told,more,reach=22) {
+    return pose({told,more:i=>more[i]||0,v:()=>reach}).hands.flatMap(({wrist:[x,y,z],elbow:e})=>[
       ['box',x,z,y-3,10,17,7],
-      ['box',x+10,z,y-5,12,16,5],
+      ['box',x+10,z,y-5,12,reach*.88,5],
       ['box',e[0],e[2],e[1]-4,10,10,9]
     ]);
   },
