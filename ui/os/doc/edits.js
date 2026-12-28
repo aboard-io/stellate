@@ -173,16 +173,27 @@ E.followKnobs = (path, knobs, prefix, map) => {
 };
 // what else names a track by its place, in the song and in its tracks' sounds: each follows it. Of a track removed it is what it is
 // when nobody has chosen one (its own words, the whole mix, the master); a list of tracks, or a voice's ear for another, is without it
-/** @param {any} s @param {(t: number) => number} map @returns {Op[]} */
-const remapNames = (s, map) => {
+/** @param {any} s @param {(t: number) => number} map @param {any} [room] @returns {Op[]} */
+const remapNames = (s, map, room = s) => { // (room: the song with what the machines in the Room have already followed)
   /** @type {Op[]} */ const ops = [];
   const one = (/** @type {Path} */ path) => { const t = O.get(s, path); if (!(t >= 0)) return; const n = map(t); if (n !== t) ops.push(O.set(path, n)); };
-  const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
+  const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(path[2] === 'host' ? room : s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
   const heard = (/** @type {Path} */ path) => list(path.concat('n9Input'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (map(t) < 0) return;
+    if (tr.host?.id === 'tabletop' && tr.host.state.cables) {
+      const lost = new Set(), gone = new Set();
+      for (const thing of tr.host.state.things)
+        if (thing.seq?.track >= 0 && map(thing.seq.track) < 0) lost.add(thing.slot);
+      s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+        if (map(i) < 0) gone.add(x.host?.id === 'stand' ? x.host.state.slot : x.stands);
+      });
+      list(T(t,'host','state','cables'), c =>
+        c[4] !== 'clock' && (lost.has(c[0]) || gone.has(c[2])) ? null : c);
+    }
     if (tr.host?.id === 'tabletop') list(T(t, 'host', 'state', 'things'), thing => {
+      if (thing.seq?.track >= 0) return { ...thing, seq:{ ...thing.seq, track:map(thing.seq.track) } };
       if (!thing.video) return thing;
       const follow = (/** @type {any} */ v) => {
         if (!v?.moves) return v;
@@ -226,13 +237,19 @@ const remapNames = (s, map) => {
   list(['band', 'layers'], x => (map(x.track) < 0 || map(x.of) < 0 ? null : { ...x, track: map(x.track), of: map(x.of) }));
   return ops;
 };
+/** Everything in the song that names a track. The machines in the Room follow their inserts first, and what else stands there is
+ * read as they left it: two changes of one list would undo each other. @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
+const follows = (s, map) => {
+  const keys = remapKeys(s, map), room = keys.some(o => o.path[2] === 'host') ? O.applyAll(s, keys) : s;
+  return keys.concat(remapInto(s, map), remapNames(s, map, room));
+};
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
   // (with the track that is the room goes the place of everybody who stands in it: they play their own sounds again)
   const left = s.tracks[i].host?.id !== 'tabletop' ? [] : s.tracks.flatMap((/** @type {any} */ x, /** @type {number} */ t) => [...(x.stands == null ? [] : [O.set(['tracks', t, 'stands'], undefined)]), ...(x.host?.id === 'stand' ? [O.set(['tracks', t, 'host'], null)] : [])]);
-  return left.concat(remapKeys(s, map), remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
+  return left.concat(follows(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 // A copied voice must have a private program and table, even for layered racks.
 /** @param {any} s @param {any} copy @returns {Op[] | null} */
@@ -264,7 +281,7 @@ E.duplicateTrack = (s, i) => {
   /** @param {number} t */
   const map = t => t > i ? t + 1 : t;
   // (the tracks' names for each other first: the copy is of the track as it is after that)
-  const names = remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map)), c = clone(O.applyAll(s, names).tracks[i]);
+  const names = follows(s, map), c = clone(O.applyAll(s, names).tracks[i]);
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
   delete c.stands; // (one plays a synth in the room, and its copy is heard as any track is)
@@ -297,7 +314,7 @@ E.moveTrack = (s, from, to) => {
   const n = s.tracks.length; if (from === to || from < 0 || to < 0 || from >= n || to >= n) return [];
   /** @param {number} t */
   const map = t => { if (t === from) return to; if (from < to && t > from && t <= to) return t - 1; if (from > to && t >= to && t < from) return t + 1; return t; };
-  return remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map), [O.move(['tracks'], from, 1, to)], remapScenes(s, map));
+  return follows(s, map).concat([O.move(['tracks'], from, 1, to)], remapScenes(s, map));
 };
 
 // ======================================================================= track sounds (docs/STELLATE88.md 22)

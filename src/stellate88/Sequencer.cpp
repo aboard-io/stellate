@@ -12,15 +12,23 @@ namespace {
 // Which pattern plays track step k: the track's own (looping a scene), or the one its section's scene names (the song)
 bool stepSource(const Song& S, int t, int mode, int curPat, bool silent, long k, int& pat, int& local, int& pass) {
     const Track& tr = S.tracks[size_t(t)];
+    const auto locate = [&](long n) {
+        const int len = tr.patterns[size_t(pat)].len;
+        const auto& r = tr.seq;
+        const int lo = std::min(r.start, len - 1), count = std::min(r.end, len) - lo;
+        pass = int(n / count);
+        local = int(n % count);
+        if (r.dir == 1 || (r.dir == 2 && (pass & 1))) local = count - 1 - local;
+        if (r.dir == 3) local = int(hash32(S.seed, uint32_t(t), uint32_t(n), 317u) % uint32_t(count));
+        local += lo;
+    };
     if (mode == 0 || S.sections.empty()) {
         if (silent) return false;
         pat = std::clamp(curPat, 0, int(tr.patterns.size()) - 1);
-        const int len = tr.patterns[size_t(pat)].len;
-        local = int(k % len);
-        pass = int(k / len);
+        locate(k);
         return true;
     }
-    const double D = DIV_STEPS[tr.div];
+    const double D = tr.stepSize();
     const double p16 = double(k) * D;
     const long bar = long(std::floor(p16 / 16 + 1e-9));
     long into = 0;
@@ -29,9 +37,7 @@ bool stepSource(const Song& S, int t, int mode, int curPat, bool silent, long k,
     pat = S.scenes[size_t(S.sections[size_t(sec)].scene)].pats[t];
     if (pat < 0 || pat >= int(tr.patterns.size())) return false;
     const long steps = tr.freeClock ? long(std::lround(p16 / D)) : long(std::lround((p16 - double(bar - into) * 16) / D)); // from the section's start (FREE: the song's)
-    const int len = tr.patterns[size_t(pat)].len;
-    local = int(steps % len);
-    pass = int(steps / len);
+    locate(steps);
     return true;
 }
 
@@ -39,7 +45,7 @@ bool stepSource(const Song& S, int t, int mode, int curPat, bool silent, long k,
 long playsBefore(const Song& S, int t, int mode, long k) {
     if (mode == 0 || S.secPlays.empty()) return 0;
     long into = 0;
-    const int sec = S.sectionAt(long(std::floor(double(k) * DIV_STEPS[S.tracks[size_t(t)].div] / 16 + 1e-9)), into);
+    const int sec = S.sectionAt(long(std::floor(double(k) * S.tracks[size_t(t)].stepSize() / 16 + 1e-9)), into);
     return sec < 0 ? 0 : S.secPlays[size_t(sec)][size_t(t)];
 }
 
@@ -93,7 +99,7 @@ double Engine::sceneEnd16() const {
             const Track& tr = S.tracks[size_t(t)];
             if (rt.silent || tr.patterns.empty()) continue;
             const int pat = std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1);
-            const double c = double(std::max(1, tr.patterns[size_t(pat)].len)) * DIV_STEPS[tr.div];
+            const double c = double(std::max(1, tr.patterns[size_t(pat)].len)) * tr.stepSize();
             if (c > cyc + 1e-9) { cyc = c; origin = rt.origin; }
         }
         if (cyc <= 0) { cyc = 16; origin = double(sceneOrigin) * 16; } // (nothing playing: the bar)
@@ -299,7 +305,7 @@ void Engine::stop() {
     numPending = 0;
     for (auto& rt : trk) {
         rt.laneSost = rt.laneSustain = false;
-        rt.laneNow = -1; rt.playStep = -1; rt.nShp = 0; rt.firstShp = -1;
+        rt.laneNow = -1; rt.playStep = -1; rt.stepHits = 0; rt.nShp = 0; rt.firstShp = -1;
         rt.silent = false; // (stopped: every track on its current pattern again)
         for (float& l : rt.lane) l = -1;
         for (float& h : rt.hand) h = -1;
@@ -350,7 +356,7 @@ void Engine::relocate(double pos) {
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];
-        const double D = DIV_STEPS[tr.div];
+        const double D = tr.stepSize();
         rt.origin = mode == 1 ? std::floor(pos / loopLen + 1e-9) * loopLen : 0;
         rt.k = long(std::ceil((pos - rt.origin) / D - 1e-6));
         if (rt.k < 0) rt.k = 0;
@@ -385,23 +391,32 @@ static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e
 // Where a written place falls, in sixteenths from its track's start: the song's swing, and the track's own shuffle, which holds
 // back every second sixteenth. One rule for a note's start, its end and the lanes, and no place overtakes another: with both the
 // second sixteenth is held back no further than half way to the next. A triplet is played as it is written
-bool Engine::even(const Track& tr) const { return (cur->song.swing == 50 && tr.shuffle == 0) || triplet(DIV_STEPS[tr.div]); }
-double Engine::swayed(const Track& tr, double at) const { return swayedAt(at, cur->song.swing, cur->song.swingDiv, tr.shuffle); }
-double Engine::place(const Track& tr, double at) const { return even(tr) || onThird(at) ? at : swayed(tr, at); }
+bool Engine::even(const Track& tr) const { return tr.seq.swing ? tr.seq.swing == .5 : (cur->song.swing == 50 && tr.shuffle == 0) || triplet(tr.stepSize()); }
+double Engine::swayed(const Track& tr, double at) const {
+    if (tr.seq.swing) {
+        const double pair = 2 * tr.stepSize();
+        const double u = at - pair * std::floor(at / pair);
+        return at + (tr.seq.swing * 2 - 1) * std::min(u, pair - u);
+    }
+    return swayedAt(at, cur->song.swing, cur->song.swingDiv, tr.shuffle);
+}
+double Engine::place(const Track& tr, double at) const { return even(tr) || (!tr.seq.swing && onThird(at)) ? at : swayed(tr, at); }
 
 // the other way: what was written, for it to fall here (a note played live, as it is recorded)
 double Engine::writtenAt(int t, double pos) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     const double at = pos - trk[size_t(t)].origin - tr.groove / 100 * 0.5;
     if (even(tr)) return at;
-    double lo = std::floor(at / 4) * 4, hi = lo + 4; // (a beat's ends stay where they are)
+    // The ends of a clock pair (or a song beat) stay where they are.
+    const double span = tr.seq.swing ? 2 * tr.stepSize() : 4;
+    double lo = std::floor(at / span) * span, hi = lo + span;
     for (int i = 0; i < 48; ++i) { const double mid = (lo + hi) / 2; (swayed(tr, mid) <= at ? lo : hi) = mid; }
     return hi;
 }
 
 double Engine::stepPos(int t, long k) const { // swing, shuffle and groove, in sixteenths
     const Track& tr = cur->song.tracks[size_t(t)];
-    const double local16 = double(k) * DIV_STEPS[tr.div], at = trk[size_t(t)].origin;
+    const double local16 = double(k) * tr.stepSize(), at = trk[size_t(t)].origin;
     return at + (even(tr) ? local16 : place(tr, local16)) + tr.groove / 100 * 0.5; // (groove: the track early, negative, or late)
 }
 
@@ -415,7 +430,7 @@ void Engine::buildTrackBar(int t, long k0) {
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
-    const double D = DIV_STEPS[tr.div];
+    const double D = tr.stepSize();
     const int K = barSteps(D);
     MangleCtx c;
     c.song = &S; c.track = &tr; c.t = t; c.mode = tr.mode; c.steps = K; c.D = D; c.bpm = bpmNear(rt.origin + double(k0) * D);
@@ -440,7 +455,7 @@ void Engine::buildTrackBar(int t, long k0) {
     // the MANGLE operators' layers of the sound the bar plays (docs/STELLATE88.md 1)
     const int in = playsOn[t]; // (PLAYS INTO: the instrument's)
     const Track& ins = S.tracks[size_t(in)];
-    const int ks = soundAt(in, in == t ? k0 : long(std::floor(double(k0) * D / DIV_STEPS[ins.div] + 1e-9)));
+    const int ks = soundAt(in, in == t ? k0 : long(std::floor(double(k0) * D / ins.stepSize() + 1e-9)));
     const int pg = tr.mode == MODE_DRUMS ? 0 : ins.soundOk(ks >= 0 ? ks : trk[size_t(in)].snd);
     const std::vector<OpLayer>& Ls = tr.mode == MODE_DRUMS ? tr.layers : ins.layersOf(pg);
     bool follows = false;
@@ -481,7 +496,7 @@ int Engine::soundAt(int t, long k) const {
     const Song& S = cur->song;
     if (S.tracks[size_t(t)].sounds.empty()) return -1;
     if (mode == 1 && !S.sections.empty()) {
-        const long bar = long(std::floor(double(k) * DIV_STEPS[S.tracks[size_t(t)].div] / 16 + 1e-9));
+        const long bar = long(std::floor(double(k) * S.tracks[size_t(t)].stepSize() / 16 + 1e-9));
         long into = 0;
         const int sec = S.sectionAt(bar, into);
         return sec >= 0 && sec < int(S.secSound.size()) ? S.secSound[size_t(sec)][size_t(t)] : -1;
@@ -493,7 +508,7 @@ void Engine::scheduleStep(int t, long k) {
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
-    const double D = DIV_STEPS[tr.div];
+    const double D = tr.stepSize();
     const int K = barSteps(D);
     const long k0 = k - rtmod(k, K);
     if (rt.barK0 != k0 || rt.barDirty) buildTrackBar(t, k0);
@@ -542,9 +557,10 @@ void Engine::scheduleStep(int t, long k) {
         rt.lanePadMask &= has;
         padDrop = rt.barPadMask | rt.lanePadMask;
     }
+    if (tr.seq.patched && !tr.seq.outputs) return;
     const int in = playsOn[t]; // (PLAYS INTO: the sound is the instrument's)
     const Track& ins = S.tracks[size_t(in)];
-    const int snd = soundAt(in, in == t ? k : long(std::floor(double(k) * D / DIV_STEPS[ins.div] + 1e-9)));
+    const int snd = soundAt(in, in == t ? k : long(std::floor(double(k) * D / ins.stepSize() + 1e-9)));
     const Patch& sp = ins.sound(snd >= 0 ? snd : trk[size_t(in)].snd);
     bool singing = false; // a track that sings (a VOICE operator)
     if (!drum) for (const auto& o : sp.ops) singing = singing || isSingingOp(o);
@@ -593,7 +609,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
-    const double D = DIV_STEPS[tr.div];
+    const double D = tr.stepSize();
     const int K = barSteps(D);
     const bool drum = tr.mode == MODE_DRUMS;
     const Track& ins = S.tracks[size_t(playsOn[t])];
@@ -836,11 +852,11 @@ void Engine::sequenceTo(double p1, double limit) {
     if (playUntil > 0) limit = limit < 0 ? playUntil : std::min(limit, playUntil);
     for (int t0 = 0; t0 < 2 * S.nTracks; ++t0) {
         const int t = t0 % S.nTracks;
-        if (S.tracks[size_t(t)].free) continue;
+        if (S.tracks[size_t(t)].free || S.tracks[size_t(t)].seq.stopped) continue;
         if ((S.tracks[size_t(t)].wordsFrom >= 0) != (t0 >= S.nTracks)) continue;
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];
-        const double D = DIV_STEPS[tr.div];
+        const double D = tr.stepSize();
         double fast = bpm; // (the fastest it is about to be)
         if (warpOn) for (double q = 0; q <= 16; q += 2) fast = std::max(fast, bpmNear(p1 + q));
         if (tempoSteps) for (int q = 0; q <= 2; ++q) fast = std::max(fast, S.bpmAt(S.loop[0] + int(std::fmod(std::floor(p1 / 16) + q, loopLen / 16))));

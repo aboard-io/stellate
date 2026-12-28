@@ -110,7 +110,7 @@ const seats = s => {
   for (const [i, row] of [...rows.entries()].reverse()) {
     if (!row.length) continue; const wide = row.reduce((a, q) => a + q.w + GAP, -GAP), deep = Math.max(...row.map(q => q.d)), off = (many - 1 - i) % 2 ? (row[0].w + GAP) / 2 : 0; let x = off - wide / 2, back = 0;
     for (const q of row) { q.x = Math.round(x + q.w / 2); const bow = 70 * (1 - (2 * (q.x - off) / Math.max(wide, 400)) ** 2); back = Math.max(back, bow); q.y = Math.round(y - deep / 2 - bow); x += q.w + GAP; }
-    y -= deep + back + DEEPER;
+    y -= deep + back + DEEPER + 62;
   }
   return rows.flat();
 };
@@ -195,7 +195,7 @@ function furnish(s, table) {
     const q = stood(next, 'machine', { x, y }, { insert: lab.insert });
     if (q.next) next = q.next;
   }
-  return next;
+  return T.seq.seat(s,next);
 }
 const NAMES = (/** @type {any} */ s, /** @type {any} */ v) => { const q = read(s); return q == null ? null : typeof v === 'string' ? T.slotFor(q, v) : v; };
 
@@ -227,7 +227,7 @@ const DOES = {
   },
   /** every track that has no place yet gets one: the arrangement is played in the room */
   all(/** @type {any} */ c) {
-    const plan = seats(c.s);
+    const plan = seats(c.s).slice(0,T.MOST - (read(c.s)?.things.length || 0));
     if (!plan.length) {
       const table = read(c.s), next = table && furnish(c.s, table);
       return next && next !== table ? { ops: kept(c.s, next) } : { why: msg('stand-why-all') };
@@ -463,7 +463,7 @@ async function addFace(_c, a) {
 const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
 /** HER VOICES as it is read: Her voices @param {any} name */
 const named = name => { const n = String(name || ''); return /[a-z]/.test(n) ? n : n.charAt(0) + n.slice(1).toLowerCase(); };
-T.stands = { followLabs, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
+T.stands = { followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

@@ -54,6 +54,27 @@ function frame(P,w) {
   part(P,'rail','rubber',dark,0,74,39.6,[w-4,1,1]);
   block(P,nickel,0,73,34.7,w-4,2,.64,'aluminium');
 }
+function sequencer(P) {
+  for (const s of [-1,1]) {
+    const x = s*27;
+    block(P,ink,x,2,0,5,4,41,'rubber',true);
+    block(P,nickel,x,4,0,4.7,.46,40,'metal');
+    block(P,steel,x,43,0,4,78,12,'metal',true);
+    block(P,dark,x,42,6,3,67,.7);
+    block(P,steel,x,80,0,5,3,39,'metal',true);
+  }
+  block(P,steel,0,64,-3,54,5,3,'metal');
+  P.in({y:94,roll:.32},()=>{
+    block(P,ink,0,-4,0,71,7.9,49.8,'metal',true);
+    for (const s of [-1,1]) {
+      block(P,wood,36*s,-3.7,0,1.98,9.4,50.6,'walnut',true);
+      block(P,nickel,34.96*s,-.2,0,.17,1,49.8,'aluminium');
+      for (const z of [-23.5,-15.6,22.6]) bolt(P,33.7*s,z,.33);
+      block(P,nickel,0,-.34,24.65*s,70,.86,.31,'aluminium');
+    }
+    for (let j=0;j<4;j++) pad(P,nickel,16*j-24,.175,-15.3,14.8,.09);
+  });
+}
 function tower(P) {
   block(P,steel,0,79,-2,64,150,45);
   block(P,ink,0,4,-2,61,8,46,'rubber',true);
@@ -80,9 +101,25 @@ function control(P,q,px) {
   if (q.kind === 'knob') return knob(P,q,px);
   if (q.kind === 'switch') {
     const on = q.read ? q.read() : q.live ?? q.value;
+    if (q.cell) {
+      const hot = q.hot(), bright = on && !q.disabled;
+      block(P,ink,x,.28,z,3.65,.32,3.58,'rubber',true);
+      const c = bright ? hot ? [1,.34,.025] : [.86,.20,.012] :
+        q.disabled ? dark : hot ? nickel : q.s%4 ? [.19,.185,.16] : [.39,.365,.3];
+      block(P,c,x,.55,z,3.27,.64,3.18,'lacquer',true,bright ? hot ? 1 : .36 : 0);
+      pad(P,bright ? ivory : ink,x,.88,z-.94,1.6,.155,bright ? .4 : 0);
+      if (q.n?.a) pad(P,ruby,x,.88,z+.96,1.6,.19,.62);
+      if (q.n?.p<100 || q.n?.r>1 || q.n?.g) pad(P,ivory,x+.93,.88,z,.32,.32,.6);
+      return;
+    }
+    if (q.width) {
+      block(P,ink,x,.25,z,q.width,.32,2.86,'rubber',true);
+      block(P,on ? amber : ivory,x,.48,z,q.width-.31,.42,2.48,'lacquer',true,on ? .32 : 0);
+      return;
+    }
     if (q.strip) {
-      block(P,ink,x,.21,z,3.77,.16,1.46,'rubber',true);
-      block(P,on ? amber : ivory,x,.33,z,3.51,.17,1.22,'paper',false,on ? .28 : 0);
+      block(P,ink,x,.21,z,q.rowKey ? 2.42 : 3.77,.16,1.46,'rubber',true);
+      block(P,on ? amber : ivory,x,.33,z,q.rowKey ? 2.19 : 3.51,.17,1.22,'paper',false,on ? .28 : 0);
       return;
     }
     block(P,ink,x,.25,z,2*r,.23,2*r,'rubber',true);
@@ -142,6 +179,7 @@ function lettering(p) {
       const t = .485*j, u = Math.sin(t)*r, v = -Math.cos(t)*r;
       a.line(x+u*1.05,z+v*1.05,x+u*1.24,z+v*1.24,.044*r+.015,.195);
     }
+    if (q.bare) continue;
     const h = Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
     word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.part ? 2 : 1.5)),
       h,q.side ? .5 : q.span || Math.max(.95,2.11*r));
@@ -163,7 +201,7 @@ function scale(p) {
 }
 let current;
 function make(p) {
-  const machine = p.cabinet === 'machine', w = p.wide;
+  const machine = p.cabinet === 'machine', seq = !machine && p.cabinet !== 'desk', w = p.wide;
   const lies = { ...p.pose, wide:w, controls:p.controls };
   for (const q of p.controls) {
     q.colour = paint(q.cap,ivory);
@@ -175,7 +213,7 @@ function make(p) {
   let cache;
   function draw(P,{ px = 5, still = false } = {}) {
     const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3);
-    if (P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
+    if (!seq && P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
         cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.cabinet,cache.names)) {
       for (const update of cache.updates) update(still);
       P.list.push(...cache.rows);
@@ -226,9 +264,9 @@ function make(p) {
       prints.push(face.id);
       P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts);
     }
-    if (machine) tower(P); else frame(P,w);
+    if (seq) sequencer(P); else if (machine) tower(P); else frame(P,w);
     P.in(p.pose, () => {
-      if (!machine) block(P,ink,0,-.65,1,w-4,1.4,66.4);
+      if (!machine && !seq) block(P,ink,0,-.65,1,w-4,1.4,66.4);
       for (const plate of p.plates) {
         const [x,z,width,d,c] = plate, colour = paint(c);
         moving(() => plate.strip?.dim, dim =>
@@ -246,7 +284,7 @@ function make(p) {
             face.attach(P.list?.at(-1)?.[0]);
           }
         }
-      } else {
+      } else if (!seq) {
         for (let x = 12; x < w/2-2; x+=4) for (const s of [-1,1]) {
           for (const z of [-31.44,33.75]) bolt(P,s*x,z);
           if (p.strips.some(t => t.x === x*s)) continue;
@@ -261,7 +299,10 @@ function make(p) {
         if (names.length) {
           current = { id:'names'+type, mesh:() => {
             const a = A.print();
-            for (const q of names) a.word(q.legend,q.x,q.z+.22,.48,.44,'guide',3.18);
+            for (const q of names) {
+              if (q.width) a.word(q.legend.toUpperCase(),q.x,q.z+.46,1,.71,'guide',q.width-.8);
+              else a.word(q.legend,q.x,q.z+.22,.48,.44,'guide',3.18);
+            }
             return a;
           } };
           print(current,ink);
@@ -279,7 +320,7 @@ function make(p) {
         part(P,'screw','lacquer',on > .05 ? q.c : dark,q.x,.25,q.z,q.r,on),true);
       for (const q of p.bars) if (!q.bridge) bar(q);
     });
-    if (!machine) P.in({ y:94,z:-33,roll:1.29 }, () => {
+    if (!machine && !seq) P.in({ y:94,z:-33,roll:1.29 }, () => {
       block(P,ink,0,-1,0,w-4,2.2,20);
       for (const b of p.bars) if (b.bridge) {
         bar(b);
@@ -300,7 +341,7 @@ function make(p) {
     }
     current = null;
   }
-  return { lies, draw, size:[w,machine ? 52 : 90,machine ? 155 : 106] };
+  return { lies, draw, size:seq ? [74,50,106] : [w,machine ? 52 : 90,machine ? 155 : 106] };
 }
 // At shelf size the strip colours, caps and bridge tell the whole story.
 function small(P) {

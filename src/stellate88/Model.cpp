@@ -1924,7 +1924,7 @@ static void sectionPlays(Song& s) {
             if (p < 0 || tr.freeClock) continue;
             int& n = plays[{ t, p }];
             now[size_t(t)] = n;
-            n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
+            n += int(std::ceil(double(x.bars * x.repeat) * 16 / tr.stepSize() / tr.patterns[size_t(p)].len - 1e-9));
         }
         s.secPlays.push_back(now);
     }
@@ -2020,6 +2020,23 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.pizz = asksPizz(tr);
     tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
     tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
+    for (const Json& lead : tj["roomCV"].items()) {
+        const int source = lead[0].integer(-1), dial = lead[1].integer(-1);
+        if (tr.controls < 4 && source >= 0 && source < numTracks && dial >= 0 && dial < 12)
+            tr.control[tr.controls++] = { source, dial, destIndex("RACK 1") };
+    }
+    if (const auto& q = tj["roomSeq"]; q.isObject()) {
+        auto& r = tr.seq;
+        r.patched = true;
+        r.slot = inum(q, "slot", -1);
+        r.outputs = uint32_t(inum(q, "outputs", 0));
+        r.dir = std::clamp(inum(q, "dir", 0), 0, 3);
+        r.start = std::clamp(inum(q, "start", 0), 0, 255);
+        r.end = std::clamp(inum(q, "end", 256), r.start + 1, 256);
+        r.stopped = inum(q, "stop", 0) != 0;
+        r.period = std::clamp(q["period"].num(tr.stepSize()), .5, 256.);
+        r.swing = std::clamp(q["swing"].num(0), 0., .75);
+    }
     tr.groove = num(tj, "groove", 0);
     tr.human = num(tj, "human", 0);
     tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);

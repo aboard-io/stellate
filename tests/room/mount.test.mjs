@@ -242,6 +242,8 @@ const LOAD_ORDER = [
   'ui/table/players.js',
   'ui/table/throw-hand.js',
   'ui/room/synth-hand.js',
+  'ui/room/seq.js',
+  'ui/room/cables.js',
   'ui/room/hud/springs.js',
   'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
@@ -883,6 +885,9 @@ for (const kindDef of T.THINGS) {
   stepFrames(1);
   hud.openPlate(thing.slot);
   stepFrames(2);
+
+  // A cabinet opens no plate: one goes up to it, and its own knobs are there.
+  if (['desk', 'machine'].includes(kindDef.id)) { assert.equal(hud.isModal(), false, kindDef.id); ++thingsExercised; continue; }
 
   // Verify phone throwing belt is completely hidden while plate is open!
   if (isPhonePass) {

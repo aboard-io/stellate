@@ -882,6 +882,15 @@ tablething-desk-when-wet = Nothing. Keep it dry all the same.
 tablething-desk-when-tied = It has no sockets.
 tablething-desk-when-alone = It waits for the song.
 
+# Drum grid
+tablething-drumgrid-title = Drum grid
+tablething-drumgrid-about = Tap a beat on eight rows of sixteen pads.
+tablething-drumgrid-when-knocked = The steps stay put.
+tablething-drumgrid-when-blown = Nothing.
+tablething-drumgrid-when-wet = Nothing. Keep the switches dry.
+tablething-drumgrid-when-tied = Plug its output into an instrument.
+tablething-drumgrid-when-alone = The lights count the steps.
+
 # Fan
 tablething-fan-title = Fan
 tablething-fan-about = It chops what is sung through its blades, and blows on whatever stands in front of it.
@@ -2950,6 +2959,15 @@ tablething-stepgears-when-blown = Nothing.
 tablething-stepgears-when-wet = Nothing. It is oiled.
 tablething-stepgears-when-tied = Nothing. It turns what stands in its teeth.
 tablething-stepgears-when-alone = It stands still until something turns one of its gears.
+
+# Step sequencer
+tablething-stepseq-title = Step sequencer
+tablething-stepseq-about = Turn a note up or down and switch each step on or off.
+tablething-stepseq-when-knocked = The steps stay put.
+tablething-stepseq-when-blown = Nothing.
+tablething-stepseq-when-wet = Nothing. Keep the switches dry.
+tablething-stepseq-when-tied = Plug its output into an instrument.
+tablething-stepseq-when-alone = The lights count the steps.
 
 # Sticks
 tablething-sticks-title = Sticks

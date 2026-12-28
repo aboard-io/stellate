@@ -70,7 +70,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 80;
+constexpr int KINDS = 82;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -135,6 +135,9 @@ inline const Kind KIND[KINDS] = {
     { "desk", nullptr, 0, 120.f, 90.f, 106.f, 90000.f, 0, 0,
       desk_parts, 4, nullptr, {}, {},
       desk_of, forms::desk::LIST, 1, false, false },
+    { "drumgrid", nullptr, 0, 74.f, 50.f, 106.f, 19000.f, 0, 0,
+      drumgrid_parts, 4, nullptr, {}, {},
+      drumgrid_of, forms::drumgrid::LIST, 1, false, false },
     { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1,
       fan_parts, 3, []() -> Thing* { return new Fan(); }, {}, {},
       fan_of, forms::fan::LIST, 1, false, false },
@@ -279,6 +282,9 @@ inline const Kind KIND[KINDS] = {
     { "stepgears", nullptr, 0, 33.f, 31.f, 29.f, 2600.f, 0, 0,
       stepgears_parts, 15, []() -> Thing* { return new Stepgears(); }, { 3.6f, 6.f, 6.f, -1, 0u, false, false, 9.2f }, {},
       stepgears_of, forms::stepgears::LIST, 1, false, false },
+    { "stepseq", nullptr, 0, 74.f, 50.f, 106.f, 19000.f, 0, 0,
+      stepseq_parts, 4, nullptr, {}, {},
+      stepseq_of, forms::stepseq::LIST, 1, false, false },
     { "sticks", dials::sticks::LIST, 8, 26.f, 26.f, 98.f, 6400.f, 0, 1,
       sticks_parts, 4, []() -> Thing* { return new Sticks(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f }, {},
       sticks_of, forms::sticks::LIST, 2, true, true },

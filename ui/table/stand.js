@@ -519,6 +519,7 @@ function make(room, T, units = () => []) {
     for (let i = 0; i <= 14; ++i) { const e = g - off + 2 * off * i / 14; pts.push([b[0] + Math.cos(e) * rb, b[1], b[2] + Math.sin(e) * rb]); }
     pts.push(pts[0].slice()); return pts;
   };
+  let patch = null;
   const cord = (id, pts, r) => {
     const o = pts[0], key = pts.map(p => p.map(v => v.toFixed(1)).join()).join(';'); let c = cords.get(id);
     if (!c || c.key !== key) { if (c) c.mesh.drop(); c = { key, at: [o[0], o[2]], pts, mesh: room.mesh(tube(pts.map(p => [p[0] - o[0], p[1], p[2] - o[2]]), r, 8)) }; cords.set(id, c); }
@@ -709,7 +710,7 @@ function make(room, T, units = () => []) {
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
       secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, insert: t.insert, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
+      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, insert: t.insert, seq:t.seq, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
@@ -781,10 +782,23 @@ function make(room, T, units = () => []) {
           if (carved.has(t.kind)) wreck(t, g);
           else section(...k.shoe);
         } else lookOf(t.kind).draw(P, g);
+        if (root.S88RoomCables && !row) {
+          P.meshes = own;
+          root.S88RoomCables.draw(P,t,state,patch);
+        }
         if (row) seat(start, [], P.M, lift);
       }
       if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - heard, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
+      root.S88RoomCables?.lines(state,out,patch,(i,pts,c,glow,kind)=>{
+        const lead = cord('lead'+i,pts,.48);
+        lead.cable = i;
+        list.push([lead.mesh,at(lead.at[0]-X,lift,lead.at[1]-Z),22,c,glow,null,CORDS]);
+        if (glow && i>=0) {
+          const [x,y,z] = pts[Math.floor((secs*5%1)*(pts.length-1))];
+          list.push([own.ball,mul(at(x-X,y+lift,z-Z),size(.84)),22,kind==='note'?[1,.23,.01]:c,1,null,CORDS]);
+        }
+      },laidLine);
       state.strings.forEach((q, i) => {
         if (!standing(q[0]) || !standing(q[2])) return;
         const a = thing(q[0]), b = thing(q[2]); let c;
@@ -857,6 +871,24 @@ function make(room, T, units = () => []) {
     near(x, y, reach = 20) { let best = -1, d = reach; for (const c of cords.values()) { if (c.string == null) continue; for (const p of c.pts) { const [a, b, w] = room.at(p); if (w < 0.5) continue; const l = Math.hypot(a - x, b - y); if (l < d) { d = l; best = c.string; } } } return best; },
     /** the middle of string i, for its value to stand by */
     along(i) { for (const c of cords.values()) if (c.string === i) return c.pts[c.pts.length >> 1]; return null; },
+    world:out, patch(p) { patch=p; },
+    leadAt(xy,reach,touch=false) {
+      const [x,y] = xy;
+      let panel, eye;
+      for (const c of cords.values()) if (c.cable>=0)
+        for (const p of c.pts.slice(4,-4)) {
+          const [a,b,w] = room.at(p);
+          if (w<=.5 || Math.hypot(a-x,b-y)>=reach) continue;
+          if (!eye) {
+            panel = root.S88RoomHand.panelAt(state,api,room,xy,touch);
+            if (!panel) return c.cable;
+            eye = room.ray(x,y).from;
+          }
+          if (Math.hypot(p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]) < panel.distance)
+            return c.cable;
+        }
+      return -1;
+    },
     endAt, loud,
     /** the holes of a wheel of pegs as they are now, turning or not: { n, r, sign, at: [[x, h, y]] by step, spot(step), a (the angle of its step 0) }, or null */
     holes(slot) {

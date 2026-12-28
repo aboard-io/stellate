@@ -920,8 +920,11 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
     if (v.graceAt > 0 && sampleClock + uint64_t(i0) >= v.graceAt) release(v, false);
     float peak = 0;
     VoiceBlock& b = blockScratch();
+    // A host boundary can split a step anywhere. Advance patched envelopes
+    // per sample so even the short final chunk follows the same curve.
+    const int step = cur->song.tracks[size_t(v.t)].seq.patched ? 1 : CTL;
     for (int i = i0; i < i1; i += b.n) {
-        b.n = std::min(CTL, i1 - i);
+        b.n = std::min(step, i1 - i);
         if (v.drv.on) { const int64_t u = v.drv.nextS - v.drv.pos; if (u > 0 && u < b.n) b.n = int(u); } // (a driver's tick starts a block)
         if (v.chip.on) { const int64_t u = v.chip.nextS - v.chip.pos; if (u > 0 && u < b.n) b.n = int(u); } // (and a chip's macro tick, section 63)
         if (!voiceControl(v, i, b)) break;
@@ -1241,7 +1244,17 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             for (int j = 0; j < 12; ++j) {
                 float& now = v.rackNow[j];
                 int& left = v.rackLeft[j];
-                const float goal = P.rack[j];
+                float goal = P.rack[j];
+                for (int i = 0; i < tr.controls; ++i) {
+                    const auto& lead = tr.control[i];
+                    if (lead.dial != j || lead.source >= S.nTracks) continue;
+                    const auto& source = trk[size_t(lead.source)];
+                    if (!source.hasDest(lead.lane)) continue;
+                    const float value = source.laneOf(lead.lane);
+                    if (value < 0) continue;
+                    goal = value * (100.f / 127);
+                    routedRack |= 1u << j;
+                }
                 // Routes and lanes already have their own smoothing above.
                 if (v.fresh || (routedRack & (1u << j))) left = 0;
                 else if (goal != v.rackGoal[j]) left = int(esr * .05);

@@ -5,7 +5,7 @@ thing desk v1
   weighs 90000
   only one
   solid box 0 0 64 120 90 24
-  solid box 0 -37 88 120 15 18
+  solid box 0 -37.5 88 120 16 18
   solid box -50 0 0 8 67 64
   solid box 50 0 0 8 67 64
   price 0

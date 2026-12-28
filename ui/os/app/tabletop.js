@@ -86,6 +86,7 @@ const act = (name, args, gen, more = {}) => ({
     const ops = name === 'take' ? T.stands.left(c.s, d.next) : [];
     if (d.first || !O.equal(d.next, c.s.tracks[d.t].host.state))
       ops.push(...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next));
+    if (name === 'take') T.seq?.take(c.s,d.next,ops);
     if (name === 'add' && T.kind(a.kind).shelf === 'singers')
       ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(d.next, d.next.chosen)));
     if (name === 'preset')

@@ -1639,6 +1639,7 @@ function make(o) {
   function runRingAction(tok) {
     sound?.play('detent', panForX(tok.cx), 0.9);
     closeRing();
+    if (tok.id === 'patch') return o.patch?.(tok.args.from);
     run(tok.command, tok.args || {});
   }
 

@@ -35,7 +35,9 @@ function actionsFor(thing, T, C, A, stand) {
 
   const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
   const cabinet = k.id === 'desk' || k.id === 'machine';
-  if ((isKeys || k.near || cabinet || stand?.hasNear?.(thing.slot)) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
+  if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
+    accent:'blue',command:'seq.plug',args:{from:thing.slot}});
+  if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
       id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',
       command: 'room.look', args: { slot: thing.slot, at: isKeys ? 'keys' : 'near' },

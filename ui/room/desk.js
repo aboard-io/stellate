@@ -312,7 +312,7 @@ function look(kind) {
 }
 function under(t,line,touch,unit,aim = false) {
   const entry = laid.get(t.slot);
-  if (!line || !entry || entry.song !== M.song) return null;
+  if (!line || !entry || (!t.seq && entry.song !== M.song)) return null;
   const l = entry.body.lies, c = Math.cos(l.roll), s = Math.sin(l.roll);
   const { from:f, dir:d } = line, fall = d[1]*c+d[2]*s;
   if (fall >= -.001) return null;
@@ -328,13 +328,28 @@ function under(t,line,touch,unit,aim = false) {
     const overview = !focus.get(t.slot)?.overview && px < (desk ? 8 : 3.1);
     return { x:desk && Math.abs(x) > 10 ? 4*Math.round(x/4) : x, z, overview, far };
   }
-  if (px < (desk ? touch ? 30 : 8 : touch ? 11 : 4)) return null;
+  if (px < (t.seq ? touch ? 4.4 : 2 : desk ? touch ? 30 : 8 : touch ? 11 : 4)) return null;
   let best, least = Infinity;
   for (const q of l.controls) {
+    if (entry.bank>=0 && touch) {
+      // All keys share the same picking plane, even at knob edges.
+      const half = Math.max(2,22/px);
+      const dx = Math.abs(x-q.x), dz = Math.abs(z-q.z);
+      if (dx>Math.max(half,(q.width || 0)/2) || dz>half) continue;
+      const dist = Math.hypot(dx,dz);
+      if (dist < least) {
+        least = dist;
+        best = {part:q,p:q,far,px};
+      }
+      continue;
+    }
     const [a,b] = meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
-    const dx = Math.max(0, Math.abs(a-q.x)-(q.strip ? 1.15 : 0)), dz = Math.max(0,Math.abs(b-q.z)-(q.travel || 0)/2);
-    const dist = touch ? Math.max(dx,dz) : Math.hypot(dx,dz);
-    if (dist > Math.max(q.r*1.22,(touch ? 25 : 4)/px) || dist >= least) continue;
+    const inset = q.width ? Math.max(0,q.width/2-1.45) : q.strip ? 1.15 : 0;
+    const dx = Math.max(0,Math.abs(a-q.x)-inset);
+    const dz = Math.max(0,Math.abs(b-q.z)-(q.travel || 0)/2);
+    if (q.cell && dx<2 && dz<2) return {part:q,p:q,far,px};
+    const dist = q.cell || (t.seq ? q.bare : touch) ? Math.max(dx,dz) : Math.hypot(dx,dz);
+    if (dist > Math.max(q.r*1.22,(touch ? t.seq ? 22 : 25 : 4)/px) || dist >= least) continue;
     least = dist;
     best = { part:q,p:q,far,px };
   }
