@@ -664,7 +664,7 @@ public:
         if (!std::isfinite(point.x+point.y+point.z)) return;
         const float bar=inc16>0 ? std::clamp(float(16/(sr*inc16)),.6f,5.f) : 2.f;
         const int held=thing[at]->playing();
-        for (int i=0;i<things;++i) if (thing[i]) {
+        for (int i=0;i<things;++i) if (thing[i] && !(bodies && (bodies->waiting(i) || bodies->flying(i)))) {
             const Vec p=put[i].local(point);
             const bool direct=i==at || thing[i]->playing()==at || held==i;
             const float near=direct ? 1.f : .44f*Nerves::unit(1-std::sqrt(p.x*p.x+p.y*p.y)/185);
@@ -699,6 +699,7 @@ public:
         if (at < 0 && !along && b.with != WRENCH && b.at.z < 1.5f && !unheard(int(b.when))) floor = { b.at, b.pushes() / 1.3f * 1e-5f, stuff::meets(b.with == FELT ? stuff::HAMMER_FELT : b.with == RUBBER ? stuff::RUBBER : b.with == WOOD ? stuff::BEECH : b.with == BRASS ? stuff::BRASS : stuff::SPRING_STEEL, stuff::MAPLE), b.n + uint32_t(now), int(b.when) };
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.pushes() / 78000), self); return at; }
         if (bodies && bodies->waiting(at)) return -1;
+        if (b.with != WRENCH && !unheard(int(b.when)) && b.grams >= 1000.f && b.pushes() * 1e-5f >= 2.f) heavy = true;
         if (nerves) alarm(at,b);
         self = at;
         Pose pose;
@@ -762,6 +763,7 @@ public:
     void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
     Rings* rings = nullptr;
     float jolt = 0; Vec joltAt;      // how fast the board goes where it had the hardest knock of this step, cm a second: what lies loose near it hops
+    bool heavy = false;              // a heavy structural collision occurred in this step (independent of floor volume)
     Air air[MOST_THINGS];
     ListeningPoint listener[MOST_THINGS][MOST_EARS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];

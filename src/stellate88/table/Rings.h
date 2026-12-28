@@ -41,12 +41,13 @@ class Rings {
         uint32_t turn = 0;
     } disc;
     uint32_t lost = 0;
-    // The long spans between joists give under the load. The short
+    // The long spans between joists give under the load (32..150 Hz). The short
     // contact on the oak still goes through the board modes above.
-    Rough<11, 42, 176> joists;
+    Rough<11, 32, 150> joists;
     StatBand statBody, statFloor;
     float bend = 0, relax = 0;
     float nearL = 0, nearR = 0;
+    uint32_t bearCount = 0;
     void roll(int span) {
         if (!(disc.speed > 0)) return;
         constexpr float r = 2.1f, g = Bodies::G, grams = 21;
@@ -265,7 +266,7 @@ class Rings {
 public:
     void provision(double rate) {
         sr = float(rate);
-        joists.provision(sr, .24f);
+        joists.provision(sr, .32f);
         statBody.provision(sr);
         statFloor.provision(sr);
         relax = s88m::exp(-1.f / (.096f * sr));
@@ -281,27 +282,33 @@ public:
         }
         reset();
     }
-    void reset() { joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void reset() { joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
     void listens(const Vec* m, float width, float depth) {
         mic[0] = m[0]; mic[1] = m[1];
         half = { width / 2, depth / 2, 0 };
     }
-    void seam() { lost = 0; }
+    void seam() { lost = 0; bearCount = 0; }
     // the step before is over
     void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; roll(span); }
     void bears(const Strike& s, const Moving& m) {
         if (!m.launched || s.rub || s.on || s.slot >= 0 || s.other >= 0 ||
             s.normal.z < .6f || m.grams < 2500 || s.push < 6500) return;
-        const float impulse = s.push * 1e-5f * s.normal.z;
-        const float travel = impulse / (std::max(1.f, .00004f * m.grams) + impulse);
+        const float impulse = s.push * 1e-5f * s.normal.z; // N s
+        const float vel = s.speed * 0.01f;                 // m/s
+        // Vertical kinetic energy transferred to the floor joists (Joules): E = 0.5 * J * v / (1 + e).
+        // Real floor boom scales with sqrt(E), so a 440 kg grand at 6 m/s shakes the joists
+        // while tiny settling rocks at 5-20 cm/s are proportional, varied, and never louder than the crash.
+        const float energy = 0.5f * impulse * vel / (1.f + s.back);
+        if (energy < 0.015f) return;
         hears(s.at, nearL, nearR);
-        const uint32_t grain = uint32_t(int(s.at.x * 3)) * 31u + uint32_t(int(s.at.y * 2));
-        // A slow return presses the boards for longer. More of its
-        // impulse reaches the long spans instead of the hard surface.
-        const float slow = 1 / (1 + s.speed * s.speed / 400);
-        const float low = 4 + 12 * slow + 22 * slow * slow / (1 + impulse);
-        joists.contact(low * travel / (1 + bend), .7f, .18f, 1, grain, int(s.when));
-        bend = std::min(8.f, bend + travel);
+        const uint32_t seq = ++bearCount;
+        const uint32_t grain = uint32_t(int(s.at.x * 3)) * 31u + uint32_t(int(s.at.y * 2)) * 131u + seq * 7919u;
+        const float jitter = 0.65f + 0.70f * World::some(grain + 17u);
+        const float high = 0.25f + 0.55f * World::some(grain + 53u);
+        const float amp = 0.72f * std::sqrt(energy) * (energy < 2.f ? jitter : (0.88f + 0.24f * World::some(grain + 17u)));
+        const float damp = 1.f + std::min(2.5f, bend * 0.35f);
+        joists.contact(amp / damp, high, 0.16f, std::min(1.f, 0.4f + 0.08f * std::sqrt(energy)), grain, int(s.when));
+        bend = std::min(8.f, bend + std::min(2.f, 0.12f * std::sqrt(energy)));
     }
     void loosen(const Strike& s, const Moving& m) {
         if (!m.launched || m.slot < 0 || m.grams < 20000 || s.rub ||
@@ -321,17 +328,19 @@ public:
     void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
     // a ball, or whatever is small: the air it pushes as it is sent off
     void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, s.of, false, 2 }; return; } }
-    // (iron on iron at full swing is 130 dB a hand away, and no microphone follows that: up to 0.5, some 106 dB, it is as it is, and then it gives way)
-    static float takes(float v) { const float a = std::fabs(v); return a <= 0.5f ? v : std::copysign(0.5f + 0.3f * (a - 0.5f) / (a - 0.2f), v); }
+    // Keep the 0.4/0.8 soft knee on small-body/board sounds (exact light-object curves for coins, marbles, bricks),
+    // then add uncapped heavy floor-joist boom (>= 2.5 kg, sqrt(E_z)) straight to Tabletop.cpp's end limiter.
+    static float takes(float v) { const float a = std::fabs(v); return a <= 0.4f ? v : std::copysign(0.4f + 0.4f * (a - 0.4f) / a, v); }
     void play(float* outL, float* outR, int n, int into) {
         float l[STEP] = {}, r[STEP] = {};
         sounds(l, r, n, into);
+        for (int i = 0; i < n; ++i) { l[i] = takes(l[i]); r[i] = takes(r[i]); }
         if (!joists.quiet()) joists.play(l, r, n, nearL * 0.45f, nearR * 0.45f);
         if (bend > 0) {
             for (int i = 0; i < n; ++i) bend *= relax;
             if (bend < .0001f) bend = 0;
         }
-        for (int i = 0; i < n; ++i) { outL[i] += takes(l[i]); outR[i] += takes(r[i]); }
+        for (int i = 0; i < n; ++i) { outL[i] += l[i]; outR[i] += r[i]; }
     }
     bool quiet() const { if (!joists.quiet() || !statBody.quiet() || !statFloor.quiet() || disc.speed > 0 || board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
 };

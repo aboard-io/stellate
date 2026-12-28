@@ -12,7 +12,7 @@ struct Sole { float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f, z = 1e9f; bool
 
 // each place on its lower sides, in the thing's own: every two centimetres or so
 // all: on every side
-template <class F> void underside(const Bodies& bodies, const Moving& m, const Pose& me, F&& each, bool all = false, Vec lo = {}, Vec hi = {}) {
+template <class F> void underside(const Bodies& bodies, const Moving& m, const Pose& me, F&& each, bool all = false, Vec lo = {}, Vec hi = {}, const float* maxZ = nullptr) {
     if (!m.like && !m.frame) return;
     const Turn back { -me.turn.x, -me.turn.y, -me.turn.z, me.turn.w };
     Pose pose = m.is;
@@ -27,14 +27,17 @@ template <class F> void underside(const Bodies& bodies, const Moving& m, const P
     orient();
     const auto to = [&](Vec v) { return origin + axis[0] * v.x + axis[1] * v.y + axis[2] * v.z; };
     const auto sample = [&](const Solid& s) {
-        if (all && s.shape == Solid::BOX && s.s == 0) {
+        if (s.shape == Solid::BOX && s.s == 0 && (all || maxZ)) {
             const Vec c = to(s.centre), x = axis[0] * s.half.x,
                 y = axis[1] * s.half.y, z = axis[2] * s.half.z;
-            const Vec r { std::fabs(x.x) + std::fabs(y.x) + std::fabs(z.x),
-                std::fabs(x.y) + std::fabs(y.y) + std::fabs(z.y),
-                std::fabs(x.z) + std::fabs(y.z) + std::fabs(z.z) };
-            if (c.x + r.x < lo.x || c.y + r.y < lo.y || c.z + r.z < lo.z ||
-                c.x - r.x > hi.x || c.y - r.y > hi.y || c.z - r.z > hi.z) return;
+            const float rz = std::fabs(x.z) + std::fabs(y.z) + std::fabs(z.z);
+            if (maxZ && c.z - rz >= *maxZ) return;
+            if (all) {
+                const float rx = std::fabs(x.x) + std::fabs(y.x) + std::fabs(z.x);
+                const float ry = std::fabs(x.y) + std::fabs(y.y) + std::fabs(z.y);
+                if (c.x + rx < lo.x || c.y + ry < lo.y || c.z + rz < lo.z ||
+                    c.x - rx > hi.x || c.y - ry > hi.y || c.z - rz > hi.z) return;
+            }
         }
         if (s.shape == Solid::BOX && s.s == 0) for (int a = 0; a < 3; ++a) {
             const Vec n = axis[a];
@@ -75,8 +78,11 @@ template <class F> void underside(const Bodies& bodies, const Moving& m, const P
 // what of it is no more than `deep` over its lowest place in there. in: is that place over what is asked about
 template <class F> Sole footprint(const Bodies& bodies, const Moving& m, const Pose& me, float deep, F&& in) {
     Sole f;
-    underside(bodies, m, me, [&](Vec p) { if (in(p)) f.z = std::min(f.z, p.z); });
-    underside(bodies, m, me, [&](Vec p) { if (in(p) && p.z < f.z + deep) { f.x0 = std::min(f.x0, p.x); f.x1 = std::max(f.x1, p.x); f.y0 = std::min(f.y0, p.y); f.y1 = std::max(f.y1, p.y); } });
+    underside(bodies, m, me, [&](Vec p) { if (in(p)) f.z = std::min(f.z, p.z); }, false, {}, {}, &f.z);
+    if (f.z < 1e8f) {
+        const float cap = f.z + deep;
+        underside(bodies, m, me, [&](Vec p) { if (in(p) && p.z < cap) { f.x0 = std::min(f.x0, p.x); f.x1 = std::max(f.x1, p.x); f.y0 = std::min(f.y0, p.y); f.y1 = std::max(f.y1, p.y); } }, false, {}, {}, &cap);
+    }
     return f;
 }
 // is any of it in there, in the thing's own
