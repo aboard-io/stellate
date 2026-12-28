@@ -912,6 +912,7 @@ void Bodies::tell(World& w, const Strike& s) {
         // A slow, loaded foot can move the floor without cracking
         // another board. Use even the returns below the damage gate.
         if (w.rings && !w.unheard(int(s.when))) w.rings->bears(s, m);
+        if (!s.rub && !w.unheard(int(s.when)) && s.push * 1e-5f > 18.f) w.heavy = true;
         if (s.rub || s.speed < 14) {
             if (!w.unheard(int(s.when))) w.sounds(s, m, m.launched, o.launched);
             return;
@@ -1420,6 +1421,7 @@ bool World::strikes(const Strike& s, const Moving& m) {
         b.wide = std::clamp(s.wide, m.piece ? 1.f : m.form == thrown::BALL ? 2.4f : m.form == thrown::COIN ? 0.6f : 1.6f, 30.f);
         b.body = s.body;
         b.n = uint32_t(int(s.at.x * 8)) * 977u + uint32_t(int(s.at.y * 8)) * 7919u + uint32_t(s.part) * 131u;
+        if (!unheard(int(s.when)) && s.push * 1e-5f > 22.f) heavy = true;
         self = -1;
         blow(b, s.slot);
         return true;

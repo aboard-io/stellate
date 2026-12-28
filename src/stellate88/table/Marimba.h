@@ -298,35 +298,65 @@ public:
         int bar = q.met.which, part = q.met.part; float roof;
         if (part < 0) part = w.me().direction(q.way).z < -0.7f || at.z > 70 ? beneath(at, 1e4f, missing(w.me()), bar, roof) : int(FRAME);
         const float eForce = w.me().moving ? std::min(6.f, 0.28f * std::sqrt(std::max(0.01f, q.joules()))) : force;
+        const bool heard = !w.unheard(int(q.when));
+        auto slab = [&](int k, float amp) {
+            if (w.silent || !heard || k < 0 || k >= BARS) return;
+            const double f = Tubes::hertz(k) * lows[k];
+            const double phase = 6.2831853 * f / sr;
+            const double decay = s88m::exp(-(24 + .02 * f) / sr);
+            auto& sl = slabs[k];
+            sl.c = float(decay * s88m::cos(phase));
+            sl.s = float(decay * s88m::sin(phase));
+            const uint32_t sn = uint32_t(k) * 97u + b.blows;
+            sl.re += 0.14f * amp * (w.dice(sn) > .5f ? 1 : -1);
+            clatter = std::max(clatter, int(sr * .6));
+        };
         if (w.me().moving && part != BAR) {
             const uint64_t gone = missing(w.me());
+            int best1 = -1, best2 = -1;
+            float s1 = 0, s2 = 0;
             for (int i = 0; i < BARS; ++i) if (!(gone >> i & 1)) {
                 const float share = 1 / (1 + std::fabs(at.x - lies(i).x) / 8);
                 shaken(w, i, q.joules() * share / BARS);
-                if (share > 0.35f) strike(w, i, std::clamp(0.18f * eForce * share, 0.05f, 1.f), 0.45f, 0.6f, q.when);
+                if (share > 0.35f) {
+                    if (share > s1) { s2 = s1; best2 = best1; s1 = share; best1 = i; }
+                    else if (share > s2) { s2 = share; best2 = i; }
+                    slab(i, std::clamp(0.18f * eForce * share, 0.05f, 1.f));
+                }
             }
+            if (best1 >= 0 && bars.free()) strike(w, best1, std::clamp(0.18f * eForce * s1, 0.05f, 1.f), 0.45f, 0.6f, q.when);
+            if (best2 >= 0 && eForce > 0.5f && bars.free()) strike(w, best2, std::clamp(0.18f * eForce * s2, 0.05f, 1.f), 0.45f, 0.6f, q.when);
             part = FRAME;
         }
         if (part < 0) return true; // (through a gap)
         const uint32_t n = ++b.blows;
-        const bool heard = !w.unheard(int(q.when));
         if (heard) frame.hit(part == FRAME ? eForce : 0.25f * force, at.x / 90 + 0.5f, soft, q.when, n * 7919u + w.seed);
         if (part == TUBE && heard) { done(w); piped(w, bar, force, soft, q.when, n * 13u); }
-        if (q.body >= 0) { // (as wide as a brick is, it is on several of them)
+        const bool flying = w.flying();
+        if (q.body >= 0 && (part == BAR || (at.z < 80 && q.joules() > 8))) { // (as wide as a brick is, it is on several of them)
             const Sole f = footprint(*w.bodies, w.bodies->of(q.body), w.bodies->stood(w, w.self), 2.5f, [](Vec) { return true; });
             const bool over = part == BAR; const float hard = q.joules();
-            int under = 0, pipes = 0;
-            for (int pass = 0; pass < 2; ++pass) for (int k = 0; k < BARS; ++k) {
-                if (lies(k).x < f.x0 - 1.5f || lies(k).x > f.x1 + 1.5f || (over && (bare(k) || middle(k) + long_(k) / 2 < f.y0 || middle(k) - long_(k) / 2 > f.y1))) continue;
-                if (!pass) { ++under; continue; }
-                const float each = hard / float(under);
-                if (!over) { if (at.z < 80 && hard > 8) { b.dent[k] = uint8_t(std::min(95.f, float(b.dent[k]) + 4 * each)); if (heard && k != bar && pipes++ < 2) piped(w, k, 0.6f * force, soft, q.when, n * 13u + uint32_t(k)); } continue; }
-                if (k != bar) strike(w, k, std::min(1.f, 0.2f + 0.3f * force), 0.95f - 0.8f * soft, 0.6f, q.when);
-                if ((b.loose[k] = std::min(1.f, b.loose[k] + each / 14)) >= 1) b.fall[k] = 1e-6f; // (its cords are only string)
+            int under = 0, pipes = 0, struckBars = 0;
+            for (int pass = 0; pass < 2; ++pass) {
+                const int stride = under > 4 ? (under + 3) / 4 : 1;
+                for (int k = 0; k < BARS; ++k) {
+                    if (lies(k).x < f.x0 - 1.5f || lies(k).x > f.x1 + 1.5f || (over && (bare(k) || middle(k) + long_(k) / 2 < f.y0 || middle(k) - long_(k) / 2 > f.y1))) continue;
+                    if (!pass) { ++under; continue; }
+                    const float each = hard / float(under);
+                    if (!over) { if (at.z < 80 && hard > 8) { b.dent[k] = uint8_t(std::min(95.f, float(b.dent[k]) + 4 * each)); if (heard && k != bar && pipes++ < 2) piped(w, k, 0.6f * force, soft, q.when, n * 13u + uint32_t(k)); } continue; }
+                    if (k != bar && struckBars++ % stride == 0) {
+                        const float amp = std::min(1.f, 0.2f + 0.3f * force);
+                        if (flying && !bars.free()) slab(k, amp);
+                        else strike(w, k, amp, 0.95f - 0.8f * soft, 0.6f, q.when);
+                    }
+                    if ((b.loose[k] = std::min(1.f, b.loose[k] + each / 14)) >= 1) b.fall[k] = 1e-6f; // (its cords are only string)
+                }
             }
         }
         if (part == BAR) {
-            strike(w, bar, std::min(1.f, (0.3f + 0.6f * force) * (q.body >= 0 ? 0.7f : 1.f)), 0.95f - 0.8f * soft, 0.6f, q.when);
+            const float amp = std::min(1.f, (0.3f + 0.6f * force) * (q.body >= 0 ? 0.7f : 1.f));
+            if (flying && !bars.free()) slab(bar, amp);
+            else strike(w, bar, amp, 0.95f - 0.8f * soft, 0.6f, q.when);
             if (q.with == BRASS || q.with == STEEL) shaken(w, bar, q.joules());
         }
         return true;

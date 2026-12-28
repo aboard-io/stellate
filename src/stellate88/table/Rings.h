@@ -171,11 +171,9 @@ class Rings {
         if (v->like != int(d.of) || v->lies != d.lies || v->grams != d.grams || length(v->size - d.size) > 0.01f || !v->many) { shape(*v, d.size, made(d.of), d.of, d.grams, d.lies); v->like = int(d.of); v->lies = d.lies; v->size = d.size; v->grams = d.grams; }
         hears(d.s.at, v->l, v->r);
         const uint32_t n = uint32_t(int(d.s.at.x * 8)) * 31u + uint32_t(int(d.s.at.y * 8)) * 131u + uint32_t(int(d.s.at.z * 8)) * 911u;
-        const float ns = d.s.push * 1e-5f;
-        const float effPush = ns <= 2.f ? d.s.push : 2e5f * s88m::pow(ns / 2.f, 0.45f);
         float modalScale = 0.f;
         for (int k = 0; k < v->many; ++k) { // (where it is hit decides how much of each it wakes: never the same share of two)
-            const float share = World::some(n + uint32_t(k) * 977u), a = v->gain[k] * effPush * left(v->hz[k], d.s.secs) * crumbs(d.s, v->hz[k]) * (0.25f + 0.75f * share);
+            const float share = World::some(n + uint32_t(k) * 977u), a = v->gain[k] * d.s.push * left(v->hz[k], d.s.secs) * crumbs(d.s, v->hz[k]) * (0.25f + 0.75f * share);
             v->im[k] += share > 0.5f ? a : -a;
             v->loud = std::max(v->loud, std::fabs(a));
             modalScale += a * a;
@@ -184,16 +182,11 @@ class Rings {
         float statLvl = std::sqrt(modalScale);
         if (v->many == 0) {
             const float lMax = std::max({ d.size.x, d.size.y, d.size.z, 1.f }), tMin = std::max(0.05f, std::min({ d.size.x, d.size.y, d.size.z })), wMid = std::max(0.5f, d.size.x + d.size.y + d.size.z - lMax - tMin);
-            statLvl = std::min(0.45f, LOUD * 4 / std::max(0.5f, d.grams) * AIR * (lMax * wMid) * 6.2831853f * 420.f / (12.566371f * 30) * effPush);
+            statLvl = std::min(0.45f, LOUD * 4 / std::max(0.5f, d.grams) * AIR * (lMax * wMid) * 6.2831853f * 420.f / (12.566371f * 30) * d.s.push);
         }
-        const float shapedBody = statLvl <= 1.5f ? statLvl : 1.5f * s88m::pow(statLvl / 1.5f, 0.35f);
-        statBody.strike(shapedBody, d.s.secs, d.size, d.grams, d.of, d.lies, v->l, v->r, n ^ uint32_t(d.who), d.s.of == Of::BRICK ? DULL : 1.f);
+        statBody.strike(std::min(1.5f, statLvl), d.s.secs, d.size, d.grams, d.of, d.lies, v->l, v->r, n ^ uint32_t(d.who), d.s.of == Of::BRICK ? DULL : 1.f);
     }
     void table(const Strike& s) {
-        // Below 10 N s (bricks, marbles, coins): exact linear impulse on the 60 kg oak panel.
-        // Above 10 N s: finite floor mass coupling grows smoothly as ~sqrt(energy) instead of hard-clipping in takes().
-        const float ns = s.push * 1e-5f;
-        const float effPush = ns <= 3.f ? s.push : 3e5f * s88m::pow(ns / 3.f, 0.50f);
         float modalScale = 0.f;
         // The 48 board modes share eight shapes along it and six across.
         float x[8], y[BOARD / 8];
@@ -202,7 +195,7 @@ class Rings {
         for (int i = 0; i < BOARD / 8; ++i)
             y[i] = s88m::sin(3.14159265f * float(i + 1) * (0.5f + s.at.y / 130));
         for (int k = 0; k < BOARD; ++k) {
-            const float a = LOUD * bgain[k] * effPush * left(bhz[k], s.secs) * crumbs(s, bhz[k]);
+            const float a = LOUD * bgain[k] * s.push * left(bhz[k], s.secs) * crumbs(s, bhz[k]);
             const float where = x[k % 8] * y[k / 8];
             bim[k] += a * where;
             board = std::max(board, std::fabs(a));
@@ -211,9 +204,7 @@ class Rings {
         hears(s.at, bl[0], br[0]);
         // Oak floor statistical continuum above 986 Hz + contact crunch
         const uint32_t n = uint32_t(int(s.at.x * 8)) * 31u + uint32_t(int(s.at.y * 8)) * 131u;
-        const float floorLvl = std::sqrt(modalScale) * 1.15f;
-        const float shapedFloor = floorLvl <= 1.6f ? floorLvl : 1.6f * s88m::pow(floorLvl / 1.6f, 0.45f);
-        statFloor.strike(shapedFloor, s.secs, { 220.f, 130.f, 3.f }, 60060.f, Of::OAK, true, bl[0], br[0], n, s.of == Of::BRICK ? DULL : 1.f);
+        statFloor.strike(std::min(1.6f, std::sqrt(modalScale) * 1.15f), s.secs, { 220.f, 130.f, 3.f }, 60060.f, Of::OAK, true, bl[0], br[0], n, s.of == Of::BRICK ? DULL : 1.f);
     }
     void sounds(float* l, float* r, int n, int into) {
         for (int from = 0; from < n;) {
@@ -230,9 +221,7 @@ class Rings {
                     const float late = 3 * s88m::pow(d.size.x * 0.2387f, 1 / 3.f) / SOUND, secs = std::max(1.3f * std::sqrt(d.s.secs * d.s.secs + late * late), 2.5f / sr);
                     c.all = secs * sr;
                     const float jerk = d.s.push / std::max(0.1f, d.grams) * 6.2831853f / (secs * secs);
-                    const float pRaw = LOUD * AIR * d.size.x / (12.566371f * 30 * SOUND) * jerk * (d.s.of == Of::BRICK ? CLICKS_LESS : 1.f);
-                    // Local yielding limits acoustic dipole radiation on violent impacts without hard clipping small rigid clicks.
-                    const float p = pRaw <= 0.45f ? pRaw : 0.45f * s88m::pow(pRaw / 0.45f, 0.35f);
+                    const float p = LOUD * AIR * d.size.x / (12.566371f * 30 * SOUND) * jerk * (d.s.of == Of::BRICK ? CLICKS_LESS : 1.f);
                     c.at = 0; c.l = p * a; c.r = p * b_;
                 }
             }
@@ -339,10 +328,13 @@ public:
     void onTable(const Strike& s) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, {}, 0, s.stuff, false, 1 }; return; } }
     // a ball, or whatever is small: the air it pushes as it is sent off
     void pushes(const Strike& s, float grams, float cube) { for (Due& d : due) if (d.at < 0) { d = { int(s.when), s, -1, { cube, 0, 0 }, grams, s.of, false, 2 }; return; } }
-    // No per-stage ceiling here: energy scales freely to Tabletop.cpp's single soft limiter at the end.
+    // Keep the 0.4/0.8 soft knee on small-body/board sounds (exact light-object curves for coins, marbles, bricks),
+    // then add uncapped heavy floor-joist boom (>= 2.5 kg, sqrt(E_z)) straight to Tabletop.cpp's end limiter.
+    static float takes(float v) { const float a = std::fabs(v); return a <= 0.4f ? v : std::copysign(0.4f + 0.4f * (a - 0.4f) / a, v); }
     void play(float* outL, float* outR, int n, int into) {
         float l[STEP] = {}, r[STEP] = {};
         sounds(l, r, n, into);
+        for (int i = 0; i < n; ++i) { l[i] = takes(l[i]); r[i] = takes(r[i]); }
         if (!joists.quiet()) joists.play(l, r, n, nearL * 0.45f, nearR * 0.45f);
         if (bend > 0) {
             for (int i = 0; i < n; ++i) bend *= relax;

@@ -217,6 +217,35 @@ public:
             for (int x = 0; x < n; ++x) { const float v = sum[x] * g[x]; if (std::isfinite(v)) { s.L[at + x] += v; s.R[at + x] += v; } }
         }
     }
+    // Measure active player near-mic strips so the crash limiter uses one linked gain across pair and strips.
+    void nearMeasure(const World& w, int at, int n, float* sumL, float* sumR, float* maxS) const {
+        for (int k = 0; k < many; ++k) {
+            const Stand& s = stand[k];
+            if (!s.L || !w.air[s.slot].open) continue;
+            for (int x = 0; x < n; ++x) {
+                const float l = std::isfinite(s.L[at + x]) ? s.L[at + x] : 0.f;
+                const float r = std::isfinite(s.R[at + x]) ? s.R[at + x] : 0.f;
+                sumL[x] += l; sumR[x] += r;
+                maxS[x] = std::max({ maxS[x], std::fabs(l), std::fabs(r) });
+            }
+        }
+    }
+    // Apply the shared crash-limiter gain and finite/ceiling guard to every active player strip.
+    void nearLimit(const World& w, int at, int n, const float* gain) const {
+        const auto guard = [](float v) {
+            if (!std::isfinite(v)) return 0.f;
+            const float a = std::fabs(v);
+            return a <= 2.4f ? v : std::copysign(2.4f + 1.0f * (a - 2.4f) / (a - 1.4f), v);
+        };
+        for (int k = 0; k < many; ++k) {
+            const Stand& s = stand[k];
+            if (!s.L || !w.air[s.slot].open) continue;
+            for (int x = 0; x < n; ++x) {
+                s.L[at + x] = guard(s.L[at + x] * gain[x]);
+                s.R[at + x] = guard(s.R[at + x] * gain[x]);
+            }
+        }
+    }
     // the walls, into the pair; and how much of the pair is wanted.
     // impL, impR: the blows as they are, which the same room answers
     void walls(const World& w, const RoomIs& room, float* l, float* r, int n, const float* impL = nullptr, const float* impR = nullptr) {

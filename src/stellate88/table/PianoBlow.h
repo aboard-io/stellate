@@ -1,10 +1,8 @@
-// WHAT A BLOW ON A PIANO SOUNDS LIKE BESIDE ITS STRINGS: its case, which is a dozen glued layers and has no note of its own; what is
-// loose on it, which rattles on; and how much room a blow is given next to the music.
+// WHAT A BLOW SOUNDS LIKE BESIDE ITS STRINGS: its case, which is a dozen glued layers and has no note of its own; and what is
+// loose on it, which rattles on.
 //
 //   the wood     its body over 150 Hz (Rough.h), woken once for every touch that the bodies' engine tells of
 //   what hangs   the lid, the desk, the prop, the screws: after a hard blow they hop until they lie, and longer the more of it is broken
-//   the room     for a moment after a blow what comes out is held at a height: a blow that is ten times as hard is louder, and not ten
-//                times. Nothing is held when nothing was hit, so what is played is what it was
 #pragma once
 #include "Rough.h"
 
@@ -16,15 +14,12 @@ class PianoBlow {
     Rough<9, 36, 180> panel_;
     Rough<8, 59, 158> bed_;
     float load = 0, woodLoad = 0;
-    float rate = 48000;
-    float top = 0, falls = 0;                         // how high it has just been
-    int near = 0;                                     // samples: the room
+    float rate = 48000, falls = 0;
 public:
     static constexpr float SAYS = 0.19f;              // how loud one newton second of it is
-    static constexpr float ROOM = 1.3f, OVER = 0.22f; // kept for reference; final limiting happens once in Tabletop.cpp
 
     void provision(double sr) { rate = float(sr); falls = float(s88m::exp(-1 / (0.09 * sr))); wood_.provision(sr, 0.075f); panel_.provision(sr, 0.55f); bed_.provision(sr, .28f); reset(); }
-    void reset() { wood_.reset(); panel_.reset(); bed_.reset(); load = woodLoad = top = 0; near = 0; }
+    void reset() { wood_.reset(); panel_.reset(); bed_.reset(); load = woodLoad = 0; }
     // so many newton seconds, with something so hard. shaky: how much on it is loose, 0..1. n: the blow's own number
     void panel(float ns, uint32_t n, int at = 0) {
         if (ns < .2f) return;
@@ -67,10 +62,8 @@ public:
         const float how = SAYS * s88m::pow(std::max(0.1f, ns), 0.45f);
         wood_.contact(how * 0.9f, 0.42f, 0.50f, 1, n);
         wood_.rattle(std::min(how, SAYS * 6.f) * 0.22f, 1.2f, 2, n * 31u + 7u, int(rate * 0.03f));
-        room(0.8f);
     }
-    void room(float secs) { near = std::max(near, int(rate * secs)); }
-    void play(float* l, float* r, int n, float /*loud*/) {
+    void play(float* l, float* r, int n) {
         wood_.play(l, r, n, 1, 0.94f);
         if (!bed_.quiet()) bed_.play(l, r, n, 1, .97f);
         if (!panel_.quiet()) panel_.play(l, r, n, 1, .96f);
@@ -79,9 +72,8 @@ public:
             if (load < 1e-6f) load = 0;
             if (woodLoad < 1e-6f) woodLoad = 0;
         }
-        if (near > 0) near = std::max(0, near - n);
     }
-    bool quiet() const { return wood_.quiet() && bed_.quiet() && panel_.quiet() && near <= 0; }
+    bool quiet() const { return wood_.quiet() && bed_.quiet() && panel_.quiet(); }
 };
 
 } // namespace tabletop

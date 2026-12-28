@@ -152,7 +152,8 @@ private:
     void build(String& q, int key);
     void rotate(String& q);
     template <int S> float turnAll(String& q);
-    void wake(String& q);
+    void wake(String& q, int limit = 0);
+    bool prepared(int i) const;
     void listenTo(int key);
     bool admitted(int i) const;
     void turns(String& q);                     // how each partial turns, with the felt as it sits
@@ -206,7 +207,7 @@ private:
     float shock = 0, shockFall = 0;            // sharp cast-iron frame shockwave on heavy structural crashes (> 12 N s)
     uint32_t held[4] = {};
     bool keeping = false;
-    int awake = 0, tick = 0, sub = 0;
+    int awake = 0, tick = 0, sub = 0, wakeAt = 0, wakeWait = 0;
     double ring = 0;                           // seconds the board still rings
     // the board, the case, and the air over them: one for all the keys
     float cA1[CASE], cA2[CASE], cG[CASE], cIn[CASE], cX1[CASE], cX2[CASE], cY1[CASE], cY2[CASE], cZ1[CASE], cZ2[CASE];

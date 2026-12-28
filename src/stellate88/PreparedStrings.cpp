@@ -80,7 +80,11 @@ void Strings::provision(double rate) {
     mem.assign(size + air + size_t(PARTS * 2 + HAMMERS + KEYS) * MOST_PARTIALS, 0.f);
     float* m = mem.data();
     const auto take = [&](int n) { float* was = m; m += n; return was; };
-    for (int i = 0; i < KEYS; ++i) {
+    if (wakeWait > 0) --wakeWait;
+    int wakeBudget = compact() ? (wakeWait > 0 ? 0 : 1) : KEYS;
+    const int scan0 = compact() ? wakeAt : 0;
+    for (int step_ = 0; step_ < KEYS; ++step_) {
+        const int i = (scan0 + step_) % KEYS;
         String& q = k[i];
         const piano::Key& d = q.o.key;
         const int P = q.P, S = q.S;
@@ -162,7 +166,11 @@ void Strings::provision(double rate) {
 }
 
 void Strings::weigh() {
-    for (int i = 0; i < KEYS; ++i) {
+    if (wakeWait > 0) --wakeWait;
+    int wakeBudget = compact() ? (wakeWait > 0 ? 0 : 1) : KEYS;
+    const int scan0 = compact() ? wakeAt : 0;
+    for (int step_ = 0; step_ < KEYS; ++step_) {
+        const int i = (scan0 + step_) % KEYS;
         String& q = k[i];
         strike(LOW + i, 80.f / 127);
         for (int t = 0; t < int(0.03 * sr) && std::any_of(ham, ham + HAMMERS, [](const Hammer& a) { return a.key >= 0; }); ++t) { rotate(q); for (Hammer& a : ham) if (a.key >= 0) meet(a); }
@@ -206,7 +214,7 @@ void Strings::props(int key) {
 void Strings::reset(const uint32_t* keep) {
     if (mem.empty()) return;
     ruin.reset();
-    awake = tick = sub = next = nextPull = 0;
+    awake = tick = sub = next = nextPull = wakeAt = wakeWait = 0;
     outside = masking = 0;
     std::fill_n(near, KEYS, 0);
     for (String& q : k) {
@@ -301,21 +309,30 @@ bool Strings::admitted(int i) const {
     return i * 7 % 37 < listen;
 }
 
-void Strings::wake(String& q) {
+bool Strings::prepared(int i) const {
+    if (!k[i].ports) return false;
+    for (const Part& p : part) if (p.n && p.what != WIRE && p.what != LOAD)
+        for (int j = 0; j < p.n; ++j) if (ports[p.first + j].key == i) return true;
+    return false;
+}
+
+void Strings::wake(String& q, int limit) {
     q.retry = 0;
+    const int want = limit > 0 ? std::min(limit, q.P) : q.P;
     if (q.shared) {
         const Response& v = reply[&q - k];
+        const int copy = std::min(q.act, want);
         for (int j = 0; j < q.S; ++j) {
-            std::copy_n(v.r, q.act, q.zr[j]);
-            std::copy_n(v.i, q.act, q.zi[j]);
+            std::copy_n(v.r, copy, q.zr[j]);
+            std::copy_n(v.i, copy, q.zi[j]);
         }
         q.shared = false;
     }
     q.fade = 0;
     q.answer = 1;
-    if (q.on && q.act == q.P) return;
+    if (q.on && q.act >= want) return;
     if (!q.on) { q.on = true; ++awake; }
-    q.act = q.P;
+    q.act = want;
     turns(q); // a sleeping string followed its damper without rebuilding its partials
 }
 
@@ -427,8 +444,8 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
         const int i = int(&a - ham);
         // A loaded board absorbs the short waves. Keep any note
         // already sounding and the modes of deliberate preparations.
-        const bool buried = compact() && !q.ports && !q.held && (!q.on || q.act <= 16);
-        wake(q); q.act = buried ? std::min(16, q.P) : q.P;
+        const bool buried = compact() && !q.held && !prepared(key - LOW) && (!q.on || q.act <= 8);
+        wake(q, buried ? 8 : 0);
         a = Hammer {};
         a.own = true; a.key = key - LOW;
         float* phi = hamPhi + i * MOST_PARTIALS; float chi, rest;
@@ -809,7 +826,11 @@ void Strings::control() {
     }
     const int beds = std::max(1, int(BEDS_S * sr / 16 / LAIN));
     const float risen = std::clamp((pedal - PLAY) / (1 - PLAY), 0.f, 1.f);
-    for (int i = 0; i < KEYS; ++i) {
+    if (wakeWait > 0) --wakeWait;
+    int wakeBudget = compact() ? (wakeWait > 0 ? 0 : 1) : KEYS;
+    const int scan0 = compact() ? wakeAt : 0;
+    for (int step_ = 0; step_ < KEYS; ++step_) {
+        const int i = (scan0 + step_) % KEYS;
         String& q = k[i];
         const int note = LOW + i;
         if (q.retry > 0 && (tick & 15) == 0)
@@ -864,9 +885,10 @@ void Strings::control() {
                 if (q.damp >= 0.5f || heard <= threshold) continue;
                 if (!near[i] && !broad && !q.held && !q.ports) continue;
                 if (!admitted(i) || (q.retry > heard && !q.held)) continue;
+                if (compact() && !q.held && wakeBudget <= 0) continue;
                 if (q.ports || ruin.busy(i) || ruin.gone(i, 0) ||
                     ruin.gone(i, 1) || ruin.gone(i, 2)) {
-                    wake(q); q.act = compact() ? std::min(8, q.P) : q.hears;
+                    wake(q, compact() ? 4 : q.hears);
                 } else {
                     q.shared = q.on = true;
                     q.fade = 0; ++awake;
@@ -888,6 +910,7 @@ void Strings::control() {
                     }
                     turns(q);
                 }
+                if (compact() && !q.held) { --wakeBudget; wakeWait = 8; wakeAt = (i + 1) % KEYS; }
             }
             q.answer = std::clamp(heard / threshold - 1, 0.f, 1.f);
         }
@@ -924,8 +947,8 @@ void Strings::control() {
             for (int j = 0; j < p.n; ++j) played[ports[p.first + j].key] = true;
         for (int i = 0; i < KEYS; ++i) {
             String& q = k[i];
-            if (!q.on || played[i] || q.held || (q.act <= 8 && admitted(i))) continue;
-            const int keep = std::min(8, q.P);
+            const int keep = std::min(q.shared ? 8 : 4, q.P);
+            if (!q.on || played[i] || q.held || (q.act <= keep && admitted(i))) continue;
             for (int g = 0; g < GROUPS; ++g) {
                 if (q.act > keep) {
                     std::fill(q.zr[g] + keep, q.zr[g] + q.act, 0.f);
@@ -996,7 +1019,7 @@ void Strings::control() {
         // a finger or a loose wire changes its contact compliance.
         if (fine && !busy && !q.shared && !q.ports) {
             const float floor = .0004f * std::max(sum, masking / float(q.o.gain));
-            while (q.act > 8) {
+            while (q.act > 4) {
                 const int n = q.act - 4;
                 Four packet = {};
                 for (int g = 0; g < GROUPS; ++g) {
@@ -1064,10 +1087,10 @@ void Strings::thump(float push, bool iron) {
         // Above 12 N s: continuous bridge acceleration scaling with energy, plus a fast cast-iron
         // frame shockwave (0.10 ms -> ~1.6 kHz) that ramps smoothly in above 15 N s for heavy crashes.
         const float ratio = raw / 12.f;
-        pushed += base * (iron ? 16.f : 20.f) * s88m::pow(ratio, 1.32f);
+        pushed += base * (iron ? 16.f : 20.f) * s88m::pow(ratio, 1.48f);
         if (raw > 15.f) {
             shockFall = float(s88m::exp(-1.0 / (0.00010 * sr)));
-            shock += base * 260.f * ((raw - 15.f) / 12.f);
+            shock += base * 340.f * ((raw - 15.f) / 12.f);
         }
     }
     heard = std::max(heard, 0.1f);

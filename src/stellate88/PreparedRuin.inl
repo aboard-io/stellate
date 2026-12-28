@@ -190,7 +190,7 @@ float Ruin::buzz(Strings& s, float x) {
     clap = over;
     return over > 0 ? over * 0.75f * crack : 0;
 }
-void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = tiny(low[c] + lowK * (o[c] - low[c])); o[c] -= 0.42f * crack * low[c]; } }
+void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = tiny(low[c] + lowK * (o[c] - low[c])); o[c] -= 0.72f * crack * low[c]; } }
 
 } // namespace prepared
 } // namespace s88

@@ -140,6 +140,7 @@ struct Played {
         }
         tails.tick(each);
     }
+    bool free() const { for (const Slot& s : slots) if (!s.model) return true; return false; }
     bool still() const { for (const Slot& s : slots) if (s.model) return false; return tails.still(); }
 };
 
