@@ -867,7 +867,9 @@ void Strings::control() {
                 } else {
                     q.shared = q.on = true;
                     q.fade = 0; ++awake;
-                    q.act = listen == 37 && near[i] ? 8 : 4;
+                    // With the piano itself silent, a sound from outside is
+                    // all there is to hear, and its strings answer higher up.
+                    q.act = listen == 37 && (near[i] || !masking) ? 8 : 4;
                     Response& v = reply[i];
                     // Average the unisons, then take out their shared
                     // bridge loss S*eps. Cache it as the felt moves.
