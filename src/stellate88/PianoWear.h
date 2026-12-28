@@ -22,7 +22,10 @@ struct Wear {
     struct Key { int16_t cents[3]; uint8_t fray, gone, bare, lies; }; // lies: 0, or 128 (on the key above) and how far along, 1..127
     Key key[KEYS];
     uint8_t leg[LEGS];                               // 0 whole, 255 gone: as the bodies have it (PianoLife)
-    uint8_t popped;                                  // the string that has just gone: its key from 1, until it has been felt in the case
+    struct Pop { uint8_t key, one, at; };            // a string that has just gone: its key from 1, which of them, and where it parted, 0..255
+    static constexpr int POPS = 6;
+    Pop pop[POPS]; uint8_t popped;                   // (until they have been felt in the case)
+    float met;                                       // where along them the blow is that is being told of, 0..1. Under 0: it goes at its pin
     uint8_t broken;                                  // how much has gone since the round began
     float crack, lean;                               // lean: how far it hangs over, 1 as on two legs
 
@@ -33,6 +36,7 @@ struct Wear {
     // as the song has it. Rather more is said by one number than is broken by one blow
     void start(const Put& p) {
         std::memset(static_cast<void*>(this), 0, sizeof *this);
+        met = -1;
         for (int i = 0; i < p.wears; ++i) {
             const Put::Worn& q = p.worn[i];
             const float how = std::clamp(q.how, -2000.f, 2000.f);
@@ -99,24 +103,33 @@ struct Wear {
     }
 
     // so many joules come to the strings of a key. scale: how fast it all goes, 0 never. heard: nullptr when nobody listens
-    void strung(int k, float joules, float sharp, float scale, uint32_t n, prepared::Strings* heard) {
-        if (k < 0 || k >= KEYS || !(joules > 0) || !(scale > 0)) return;
+    // At most one of them goes at once: what is left over, joules, is for the next one, and a moment later (PianoLife.h)
+    float strung(int k, float joules, float sharp, float scale, uint32_t n, prepared::Strings* heard) {
+        if (k < 0 || k >= KEYS || !(joules > 0) || !(scale > 0)) return 0;
         Key& a = key[k];
         const auto some = [&](uint32_t i) { return World::some(n * 2654435761u + uint32_t(k) * 8191u + i * 977u); };
         const int many = strings(LOW + k);
         for (int s = 0; s < many; ++s) if (!(a.gone >> s & 1))
             a.cents[s] = int16_t(std::max(-900, a.cents[s] - whole(60 * joules * scale * (0.4f + 1.2f * some(uint32_t(s))), some(uint32_t(s) + 10))));
         float fray = float(a.fray) + 255 * joules * (0.15f + 2.2f * sharp) * scale;
-        for (int i = 0; i < 3 && fray >= 255 && left(k); ++i) { snap(k, int(some(uint32_t(i) + 20) * 2.999f), some(uint32_t(i) + 30), n + uint32_t(i), heard); fray *= 0.45f; }
+        float over = 0;
+        if (fray >= 255 && left(k)) { snap(k, int(some(20) * 2.999f), some(30), n, heard); fray *= 0.45f; if (left(k)) over = std::max(0.f, fray - 60) / (255 * (0.15f + 2.2f * sharp) * scale), fray = std::min(fray, 60.f); }
         a.fray = uint8_t(std::clamp(whole(std::min(fray, 254.f) - float(a.fray), some(40)) + int(a.fray), 0, 254));
+        return over;
     }
+    // would so much take one of them at once
+    bool breaks(int k, float joules, float sharp, float scale) const { return k >= 0 && k < KEYS && left(k) && float(key[k].fray) + 255 * joules * (0.15f + 2.2f * sharp) * scale >= 255; }
     // the s-th of a key's strings goes, or the next that is whole
     void snap(int k, int s, float chance, uint32_t n, prepared::Strings* heard) {
         const int many = strings(LOW + k);
         Key& a = key[k];
         for (int i = 0; i < many; ++i, ++s) if (s %= many; !(a.gone >> s & 1)) {
             if (heard) heard->ruin.snap(*heard, LOW + k, s, 0.65f + 0.35f * chance, n);
-            a.gone |= uint8_t(1 << s); popped = uint8_t(k + 1);
+            a.gone |= uint8_t(1 << s);
+            if (popped < POPS) pop[popped++] = { uint8_t(k + 1), uint8_t(s), uint8_t(255 * std::clamp(met < 0 || World::some(n + 3u) < 0.35f ? 0.02f : met + 0.06f * (chance - 0.5f), 0.f, 1.f)) };
+            // (some seven hundred newtons less on the frame: those near by are drawn a little sharper, and the rest hardly)
+            for (int i_ = 0; i_ < KEYS; ++i_) if (const int far = std::abs(i_ - k); far < 14 || World::some(n * 7u + uint32_t(i_)) < 0.12f)
+                for (int j = 0; j < strings(LOW + i_); ++j) if (!(key[i_].gone >> j & 1)) key[i_].cents[j] = int16_t(std::min(400, key[i_].cents[j] + whole(far < 14 ? 3.2f * (1 - float(far) / 14) : 1.f, World::some(n * 13u + uint32_t(i_ * 3 + j)))));
             const bool up = k == 0 || (k < KEYS - 1 && chance > 0.5f);
             a.lies = uint8_t((up ? 128 : 0) | (1 + int(std::fmod(chance * 13.7f, 1.f) * 125)));
             if (heard) heard->ruin.worn(*heard, LOW + k, told(k)); // (at once: its whistle is only heard of a string that is known to be gone)

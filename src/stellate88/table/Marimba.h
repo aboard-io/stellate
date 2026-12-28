@@ -13,6 +13,7 @@
 #pragma once
 #include "Played.h"
 #include "Rung.h"
+#include "Under.h"
 #include "Tubes.h"
 
 namespace s88 {
@@ -32,6 +33,7 @@ class Marimba : public Thing {
         float ago[HANDS] = { 9, 9, 9, 9 };      // s since each struck
         struct { int8_t bar; float how; } waits[6] = {}; int waiting = 0;
         uint32_t blows = 0; float how = 0;
+        uint8_t dent[BARS] = {};                // how far its tube is dented shut, per cent
         float loose[BARS] = {}, fall[BARS] = {}; // how far its cords have given, 1 all the way; s since it went, 0 while it hangs
     } b;
     static_assert(sizeof(Body) <= 1024);
@@ -140,6 +142,7 @@ class Marimba : public Thing {
         }
         air.set(w.dial(D::TUBES) * 0.01f, water);
     }
+    float mouth(const World& w, int bar) const { return w.dial(D::TUBES) * 0.01f * (1 - 0.01f * float(b.dent[bar])); }
     bool bare(int bar) const { return (off >> bar & 1) || b.fall[bar] > 0; }
     // when: samples into the step, -1 at once
     void strike(World& w, int bar, float how, float hard, float place, float when = -1) {
@@ -148,7 +151,7 @@ class Marimba : public Thing {
         done(w);
         if (bare(bar)) { frame.hit(0.7f * how, float(bar) / BARS, 0.35f, when, n * 7919u + w.seed); return; }
         Played::Blow q;
-        q.hard = hard; q.place = place; q.ring = w.dial(D::RING); q.set = 50; q.loose = 1.2f; q.gain = s88m::exp2((hard - 0.45f) * 2.4f); q.mouth = w.dial(D::TUBES) * 0.01f; q.deeds = &deeds[size_t(bar)]; q.when = when;
+        q.hard = hard; q.place = place; q.ring = w.dial(D::RING); q.set = 50; q.loose = 1.2f; q.gain = s88m::exp2((hard - 0.45f) * 2.4f); q.mouth = mouth(w, bar); q.deeds = &deeds[size_t(bar)]; q.when = when;
         bars.strike(kind::STRUCK_MARIMBA, bar, float(LOW + bar), how, q, n * 7919u + w.seed);
     }
     // what hits a tube: its air sings, and its brass rings
@@ -237,7 +240,7 @@ public:
         for (auto& q : slabs) q = {};
         std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); } // (somebody has put the bars back)
+    void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); std::fill_n(b.dent, BARS, uint8_t(0)); } // (somebody has put the bars back)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -259,7 +262,7 @@ public:
         }
         for (int bar = 0; bar < BARS; ++bar) if (b.fall[bar] > 0 && b.fall[bar] < DOWN) falling(w, bar);
         if (w.silent) return;
-        if (++turn >= 8) { turn = 0; done(w); bars.open(w.dial(D::TUBES) * 0.01f); } // (the slide is one for all the tubes)
+        if (++turn >= 8) { turn = 0; done(w); for (int k = 0; k < BARS; ++k) bars.open(k, mouth(w, k)); } // (the slide is one for all the tubes)
         bars.block(); frame.step(); air.step(); for (Rung& q : brass) q.step();
     }
     // part 0 a bar, 1 the frame
@@ -279,7 +282,7 @@ public:
             for (int i = 0; i < BARS; ++i) if (!(gone >> i & 1)) {
                 const float share = 1 / (1 + std::fabs(at.x - lies(i).x) / 8);
                 shaken(w, i, q.joules() * share / BARS);
-                if (share > 0.55f) strike(w, i, 0.14f * force * share, 0.28f, 0.6f, q.when);
+                if (share > 0.72f) strike(w, i, 0.14f * force * share, 0.28f, 0.6f, q.when);
             }
             part = FRAME;
         }
@@ -288,8 +291,21 @@ public:
         const bool heard = !w.unheard(int(q.when));
         if (heard) frame.hit(part == FRAME ? (w.me().moving ? 0.42f : 1.f) * force : 0.25f * force, at.x / 90 + 0.5f, soft, q.when, n * 7919u + w.seed);
         if (part == TUBE && heard) { done(w); piped(w, bar, force, soft, q.when, n * 13u); }
+        if (q.body >= 0) { // (as wide as a brick is, it is on several of them)
+            const Sole f = footprint(*w.bodies, w.bodies->of(q.body), w.bodies->stood(w, w.self), 2.5f, [](Vec) { return true; });
+            const bool over = part == BAR; const float hard = q.joules();
+            int under = 0, pipes = 0;
+            for (int pass = 0; pass < 2; ++pass) for (int k = 0; k < BARS; ++k) {
+                if (lies(k).x < f.x0 - 1.5f || lies(k).x > f.x1 + 1.5f || (over && (bare(k) || middle(k) + long_(k) / 2 < f.y0 || middle(k) - long_(k) / 2 > f.y1))) continue;
+                if (!pass) { ++under; continue; }
+                const float each = hard / float(under);
+                if (!over) { if (at.z < 80 && hard > 8) { b.dent[k] = uint8_t(std::min(95.f, float(b.dent[k]) + 4 * each)); if (heard && k != bar && pipes++ < 2) piped(w, k, 0.6f * force, soft, q.when, n * 13u + uint32_t(k)); } continue; }
+                if (k != bar) strike(w, k, std::min(1.f, 0.2f + 0.3f * force), 0.95f - 0.8f * soft, 0.6f, q.when);
+                if ((b.loose[k] = std::min(1.f, b.loose[k] + each / 14)) >= 1) b.fall[k] = 1e-6f; // (its cords are only string)
+            }
+        }
         if (part == BAR) {
-            strike(w, bar, std::min(1.f, 0.3f + 0.6f * force), 0.95f - 0.8f * soft, 0.6f, q.when);
+            strike(w, bar, std::min(1.f, (0.3f + 0.6f * force) * (q.body >= 0 ? 0.7f : 1.f)), 0.95f - 0.8f * soft, 0.6f, q.when);
             if (q.with == BRASS || q.with == STEEL) shaken(w, bar, q.joules());
         }
         return true;

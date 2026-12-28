@@ -342,6 +342,12 @@ public:
         if (r > 1.15f) { ++b.blows; if (heard) shell.hit(0.3f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed); return; }
         if (top && r > 0.97f && heard) shell.hit(0.8f * force, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
         if (top && q.sharp > 0.5f && r < 0.97f && q.joules() > 0.5f) cuts(at, q.lies - w.me().turn, std::min(q.wide * 1.3f, 5 + 4 * q.joules()));
+        // (what is blunt and heavy stretches the skin, and the rods round there lose their hold; heavier still it goes through, and on the shell it bends the hoop)
+        if (q.body >= 0 && q.sharp <= 0.5f) {
+            const float hard = q.joules(), most = top ? std::min(3.f, 0.10f * hard) : hard > 25 ? 5.f : 0.f;
+            for (int i = 0; most > 0 && i < LUGS; ++i) { const Vec o = rod(i); const float near = std::max(0.f, 1 - std::hypot(o.x - at.x, o.y - at.y) / (top ? 45.f : 22.f)); b.lug[i] = std::max(-12.f, b.lug[i] - most * near * (0.6f + 0.8f * World::some(q.n + uint32_t(i)))); }
+            if (top && hard > 50 && r < 0.97f) cuts(at, q.lies - w.me().turn, std::min(26.f, 6 + 0.12f * hard));
+        }
         // (a stick in a machine's hand is as light as in anybody's: how fast it is, is how loud, and past the hoop it is a shaft on the rim)
         if (top && r <= 1 && q.with == WOOD && q.grams < 80) blow(w, std::clamp(q.speed / 620, 0.03f, 1.f), 0.38f + 0.24f * World::some(q.n * 7u + 1), r, 1 + std::max(0.f, q.speed / 620 - 1), q.when, 0.4f + 0.2f * World::some(q.n * 11u), 1.4f + 1.4f * std::min(1.f, q.speed / 620), heard);
         else if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);

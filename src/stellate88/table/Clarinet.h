@@ -209,12 +209,13 @@ public:
     // ---- struck
     // what a hard blow leaves: a jar without its side, a crack in the wood that leaks, and at last a joint that breaks
     void harm(const Blow& q, float z) {
-        const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
+        float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1) return;
         if (q.met.solid >= 1 && q.met.solid <= 20) { // (thing.spl's jar)
             const float to = std::clamp(z - 5 - 4 * hard, 5.f, 58.f);
             b.leak = b.leak > 0 ? std::min(b.leak, to) : to;
-            return;
+            if (hard < 8) return;
+            hard *= 0.6f; // (through the glass, and on to the pipe in it)
         }
         b.sore += hard;
         if (z < 63) {

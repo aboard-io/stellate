@@ -59,7 +59,8 @@ struct Arena {
 };
 thread_local Arena* here = nullptr; // whose turn it is on this thread: the engine has one allocator for all its worlds
 struct Turned { Arena* was; explicit Turned(Arena& a) : was(here) { here = &a; } ~Turned() { here = was; } };
-std::mutex making;                  // (and one list of them. Worlds are made and thrown away off the audio thread only)
+// A static Bodies in a native host must also die before the lock.
+std::mutex& making() { static std::mutex lock; return lock; }
 
 b3Vec3 b(Vec v) { return { v.x, v.y, v.z }; }
 b3Quat b(Turn q) { return { { q.x, q.y, q.z }, q.w }; }
@@ -138,10 +139,10 @@ struct Bodies::Engine {
     }
 };
 
-Bodies::Bodies() : now(new Now) {}
+Bodies::Bodies() : now(new Now) { (void)making(); }
 void Bodies::make() {
     if (exists()) return;
-    std::lock_guard<std::mutex> one(making);
+    std::lock_guard<std::mutex> one(making());
     if (exists()) return;                                       // (two asked at once)
     static const bool once = (b3SetAllocator([](int32_t n, int32_t) -> void* { return here ? here->get(size_t(n)) : nullptr; }, [](void* p) { if (here) here->put(p); }), true);
     (void)once;
@@ -166,7 +167,7 @@ bool Bodies::adopt() { return !engine && (engine = owned.load(std::memory_order_
 Bodies::~Bodies() {
     Engine* e = owned.load();
     if (!e) return;
-    std::lock_guard<std::mutex> one(making);
+    std::lock_guard<std::mutex> one(making());
     { Turned turn(e->arena); b3DestroyWorld(e->id); }
     delete e;
 }
@@ -438,12 +439,17 @@ void Bodies::sleeps(int n) {
     now->moving = false;
     for (const Moving& m : now->body) if (m.on && m.held == Held::FREE && m.awake) now->moving = true;
 }
-bool Bodies::again(int n, int slot, double time, float secs) {
+bool Bodies::again(int n, int what, double time, float secs, int remember) {
     if (!there(n)) return false;
     Head& h = now->body[n].head;
-    const bool same = h.on_ == slot && time >= h.last && time - h.last < double(std::max(0.003f, secs));
-    if (!same) { h.on_ = slot; h.last = time; }
-    return same;
+    int old = 0;
+    for (int i = 0; i < remember; ++i) { // (the last three that it hit: with one end on one of them and one on another it comes down on both, and is told of to each)
+        if (h.on_[i] == what && time >= h.last[i] && time - h.last[i] < double(std::max(0.003f, secs))) return true;
+        if (h.on_[i] == what) { old = i; break; }
+        if (h.last[i] < h.last[old]) old = i;
+    }
+    h.on_[old] = what; h.last[old] = time;
+    return false;
 }
 void Bodies::hits(int n, const Head& h) {
     if (!there(n)) return;
@@ -834,6 +840,9 @@ void Bodies::tell(World& w, const Strike& s) {
         // A single solved contact. Give each instrument the opposite normal,
         // the other surface and the same remaining fracture energy.
         if (m.slot >= 0 && m.slot == s.slot) return;
+        // A slow, loaded foot can move the floor without cracking
+        // another board. Use even the returns below the damage gate.
+        if (w.rings && !w.unheard(int(s.when))) w.rings->bears(s, m);
         if (s.rub || s.speed < 14) {
             if (!w.unheard(int(s.when))) w.sounds(s, m, m.launched, o.launched);
             return;
@@ -847,7 +856,7 @@ void Bodies::tell(World& w, const Strike& s) {
         const double time = (double(w.now) * STEP + s.when) / sr;
         // Reproduce the old contact sequence when playing to an existing film.
         if (w.put[slot_].original) {
-            if (again(m.launched ? s.body : s.other, m.launched ? s.slot : m.slot, time, 0.012f)) return;
+            if (again(m.launched ? s.body : s.other, m.launched ? s.slot : m.slot, time, 0.012f, 1)) return;
         } else {
             auto& recent = now->recent[slot_];
             auto* oldest = recent;
@@ -866,8 +875,12 @@ void Bodies::tell(World& w, const Strike& s) {
                    s.push, s.secs, budget, of(loose).frail);
         const auto strike = [&](int slot, int body, int part, Vec way, Of stuff, bool met = false) {
             if (slot < 0 || slot >= w.things || !w.thing[slot]) return false;
-            const auto h = thrown::surface(stuff);
+            const int otherBody = slot == m.slot ? s.other : s.body;
+            const Moving& otherPart = of(otherBody);
+            const auto h = otherPart.launched ? thrown::hits(thrown::SLOT + otherPart.slot, 0, stuff) :
+                otherPart.flung ? thrown::hits(otherPart.form, slot == m.slot ? s.on : s.part, stuff) : thrown::surface(stuff);
             Blow b;
+            b.body = otherBody;
             b.at = s.at; b.way = way; b.grams = s.grams; b.speed = s.speed;
             b.when = s.when; b.secs = s.secs; b.push = s.push;
             b.sharp = h.sharp; b.with = h.with; b.wide = std::clamp(s.wide, 2.f, 30.f);
@@ -999,6 +1012,7 @@ static void without(b3BodyId body, uint64_t parts, bool moves, float grams) {
     m.mass = grams; b3Body_SetMassData(body, m);
 }
 void Bodies::sheds(int slot, uint64_t solids, float grams) {
+    if (flying(slot)) now->body[now->hung[slot]].intact &= ~solids;
     now->off[slot] |= solids; now->hurt = now->used = true;
     if (now->stand[slot + 1]) without(b3LoadBodyId(now->stand[slot + 1]), solids, now->hung[slot] >= 0, grams);
 }
@@ -1106,7 +1120,12 @@ void Bodies::hang(const World& w, int slot, Pose at, const Vec* speed, Vec spin,
     b3Body_SetSleepThreshold(body, speed ? 3.f : 1.5f);
     Moving m;
     m.is = at; m.grams = grams; m.whole = m.faces = true;
-    if (speed) { m.launched = true; m.v = *speed; m.spin = spin; }
+    if (speed) {
+        const Kind& k = *w.put[slot].kind;
+        m.frame = k.solids;
+        m.intact = (k.parts == 64 ? ~uint64_t(0) : (uint64_t(1) << k.parts) - 1) & ~now->off[slot] & ~k.moves;
+        if (w.put[slot].horn()) m.intact &= uint64_t(0x7ff) << 7;
+        m.launched = true; m.v = *speed; m.spin = spin; }
     const int n = add(w, m, now->stand[slot + 1], late);
     now->body[n].slot = slot; now->hung[slot] = n;
 }
@@ -1123,7 +1142,7 @@ int Bodies::drops(World& w, int form, Pose at, bool still, Vec v_, Vec spin) {
     if (!now->many) for (int i = 0; i < 24; ++i) if (i < w.things || now->stands[i].kind) stands(w, i, false);
     const int slot = w.self;
     const Form* f = formOf(slot, form);
-    if (!f || !fine(at.at) || !fine(at.turn) || !fine(v_) || !fine(spin) || !room(1, f->parts, f->parts > 1)) return -1; // (then it stays where it is)
+    if (!f || !fine(at.at) || !fine(at.turn) || !fine(v_) || !fine(spin) || !room(!f->holds && !f->solids ? 1 + FEW : 1, f->parts, f->parts > 1)) return -1; // (then it stays where it is)
     if (f->solids) { now->off[slot] |= f->solids; sheds(slot, f->solids, stays(w, slot)); }
     const int n = fork(w, slot, form, bonds::whole(*f), 0, { w.me().place(at.at), after(about({ 0, 0, 1 }, w.me().turn), at.turn) }, w.me().place(v_) - w.me().place({}), w.me().place(spin) - w.me().place({}), 1);
     if (still) sleeps(n);
@@ -1314,7 +1333,9 @@ bool World::strikes(const Strike& s, const Moving& m) {
         return true;
     }
     if ((m.flung || m.piece) && s.speed >= 14 && s.slot >= 0 && s.slot < things && thing[s.slot] && (s.other < 0 || bodies->of(s.other).faces)) { // thrown there: a blow as well, by whichever part of it was in front
-        if (bodies->again(s.body, s.slot, (double(now) * STEP + double(s.when)) / sr, 0.03f)) return true;
+        const bool film = put[s.slot].original;
+        if (bodies->again(s.body, film ? s.slot : s.slot + 64 * (s.on + 1),
+                          (double(now) * STEP + double(s.when)) / sr, 0.03f, film ? 1 : 3)) return true;
         const thrown::Hits h = m.piece ? thrown::Hits { 0.25f, WOOD } : thrown::hits(m.form, s.part);
         const Vec out = tabletop::along(m.is.turn, { 1, 0, 0 });
         Blow b;
@@ -1322,6 +1343,7 @@ bool World::strikes(const Strike& s, const Moving& m) {
         if (const float fast = length(s.v); fast > 1 && dot(s.v, s.normal) < 0) b.way = s.v * (1 / fast);
         b.sharp = h.sharp; b.with = h.with; b.lies = s88m::atan2(out.y, out.x);
         b.wide = std::clamp(s.wide, m.piece ? 1.f : m.form == thrown::BALL ? 2.4f : m.form == thrown::COIN ? 0.6f : 1.6f, 30.f);
+        b.body = s.body;
         b.n = uint32_t(int(s.at.x * 8)) * 977u + uint32_t(int(s.at.y * 8)) * 7919u + uint32_t(s.part) * 131u;
         self = -1;
         blow(b, s.slot);

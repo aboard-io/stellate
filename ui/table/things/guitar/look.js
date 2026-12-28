@@ -35,7 +35,12 @@ const railAt = i => [side(i) * (4.9 + 0.95 * row(i)), 7.1 + 0.75 * row(i)], RUNS
 const BOX = () => S88Tabletop.kind('guitar').bodies[0].slice(1).map(([, ...q]) => q), RAW = [0.60, 0.40, 0.20];
 function fittings(P, t, parts, slack) {
   if (parts & 2) {
-    P.part('bridge', 'rosewood'); P.part('saddle', 'bone'); P.part('tiesWound', 'silver'); P.part('tiesPlain', t.made('STRINGS'));
+    const bridge = () => {
+      P.part('bridge', 'rosewood'); P.part('saddle', 'bone');
+      P.part('tiesWound', 'silver'); P.part('tiesPlain', t.made('STRINGS'));
+    };
+    if (t.told[3] >> 10 & 1) P.in({ x: 0.8, y: -3.4, z: 0.5, turn: 0.02 }, bridge);
+    else bridge();
   }
   if (parts >> 7 & 1) P.part('label', 'card', [0.42, 0.36, 0.24], { x: 0, y: HOLE - 1.6, z: 0.45 - FRONT });
   if (parts >> 13 & 1) {

@@ -58,7 +58,10 @@ function fittings(P, t, parts, slack) {
     }
   }
   if (parts & 2) {
-    P.part('bridge', 'maple');
+    if (t.told[10] >> 4 & 1)
+      P.in({ x: 1.5, y: BRIDGE - 1, z: FRONT + 1.4, turn: 0.2, roll: -1.45 },
+        () => P.part('bridge', 'maple', null, { y: -BRIDGE, z: -FRONT - 1 }));
+    else P.part('bridge', 'maple');
     const how = t.at('MUTE') > 50 ? { y: BRIDGE + 0.1, z: FRONT + HIGH + 0.65 } : { y: BRIDGE - 5.5, z: FRONT + 9.1 };
     P.part('mute', 'rubber', 'black', how); P.part('tab', 'rubber', 'blue', how);
   }
@@ -151,7 +154,7 @@ S88TableLook('cello', {
     P.part('foot', 'walnut'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
     P.in({ y: shake * 0.35 }, () => {
       const hum = [Math.min(0.5, sings(s) * 0.5)];
-      const slack = !has(1) || !has(18) || !has(19);
+      const fell = broke >> 4 & 1, slack = !has(1) || !has(18) || !has(19);
       fittings(P, t, ~lost, slack);
       if (!lost) { P.part('top', 'shellac', VARNISH, { how: hum }); P.part('purfling', 'ebony'); P.part('back', 'shellac', DARK); P.part('ribs', 'shellac', DARK, { how: [60, 11, 1] }); P.part('cuts', 'spruce', [0.16, 0.07, 0.03]); P.part('inside', 'spruce', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); }
       else opened(P, ~lost);
@@ -160,7 +163,7 @@ S88TableLook('cello', {
       if (!slack) for (let i = 0; i < 4; ++i) {
         const g = pegAt(i);
         if (gone(i)) { const n = atNut(i), b = atBridge(i); P.part('curl', 'springSteel', null, { x: b[0], y: b[1], z: b[2] - 1, turn: i }); P.part('curl', 'springSteel', null, { x: n[0], y: n[1], z: n[2], tip: PI - 0.2 * (i - 1.5), turn: i }); beam(P, 'string', 'springSteel', null, b, [across(i) * 1.1, 31, FRONT + 5.6], undefined, THICK[i]); continue; } // (it snapped)
-        const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
+        const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = fell ? [across(i) * 2.2, BRIDGE, FRONT + 5.2 - Math.abs(across(i)) * 0.3] : atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
         const swung = f => [b[0] + (end[0] - b[0]) * f + wave * Math.sin(PI * f) * Math.sin(t.secs * 83 + i), b[1] + (end[1] - b[1]) * f, b[2] + (end[2] - b[2]) * f];
         if (wave > 0.004) for (let j = 0; j < 4; ++j) line(j ? swung(j / 4) : b, j < 3 ? swung((j + 1) / 4) : end); else line(b, end);
         if (held) line(end, nut); line(b, [across(i) * 1.1, 31, FRONT + 5.6]);

@@ -87,6 +87,7 @@ struct Blow {
     int with = FELT;
     float twist = 0;                  // WRENCH: so many quarter turns, tighter or looser
     int from = -1;                    // whose
+    int body = -1;                    // and which body (Under.h says what that covers). -1: a hand, or a machine
     uint32_t n = 0;                   // the stroke's own number, for chance
     float when = 0;                   // samples into the step
     float secs = 0.001f;              // how long it lasts
@@ -109,7 +110,7 @@ class World;
 struct Strike;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 392;
+constexpr int MOST_MORE = 576;
 
 class Thing {
 public:

@@ -45,7 +45,7 @@ inline bool fine(Vec v) { return std::isfinite(v.x + v.y + v.z); }
 inline bool fine(Turn q) { return std::isfinite(q.x + q.y + q.z + q.w); }
 
 // what a machine hits with: the instrument is told of the blow in these words (Thing::struck), and the engine says how hard, how fast, where and when
-struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last = -1; int on_ = -1; }; // (Blow has what each of them means)
+struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last[3] = { -1, -1, -1 }; int on_[3] = { -1, -1, -1 }; }; // (Blow has what each of them means)
 
 // what a body is doing now
 struct Moving {
@@ -62,6 +62,8 @@ struct Moving {
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
     uint32_t parts = ~0u;                                     // which of its form's parts are there
     bool piece = false;                                       // it broke off, and goes about
+    const Solid* frame = nullptr;
+    uint64_t intact = 0;
     bool launched = false, joined = false;
     bool whole = false;                                       // it is the thing itself, that has lost what it stood on
     float frail = 1;                                          // so much sooner than its stuff says does it break
@@ -70,6 +72,7 @@ struct Moving {
 
 // one body of a thing that is broken, for the song: everything in the thing's own place. free: it lies about, and `at` says where
 constexpr int MOST_PIECES = 40;    // that lie or fly about on one table, those the song puts there among them: past that nothing more comes off
+constexpr int FEW = 20;            // of those are kept for what is large: keys and hammers may not take a leg's place
 constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
 constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
 struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
@@ -119,6 +122,7 @@ public:
     void sends(const Strike& s, Vec v);                       // from that blow on, whatever the blow itself had made of it
     void push(int body, Vec impulse, Vec at, Vec turns = {}); // turns: and a twist, of its own
     struct Foot { int on = -1; Vec at; float load = 0, slope = 0; };
+    Pose mount(int body) const { return now->lead[body].was; }
     const Foot& foot(int slot) const { return now->foot[slot]; }
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
     bool heavy() const { return now->heavy; }
@@ -158,7 +162,7 @@ public:
     void springs(int body, float hertz, float damping, float to, float least = -9); // of its hinge: so stiff, towards that angle. No hertz: it swings freely. least: a stop that it does not turn back over
     void rope(int body, Vec from, float length);              // it hangs on one from there, no farther than that
     void sleeps(int body);                                    // it lies or hangs still already
-    bool again(int body, int slot, double time, float secs);  // it hit that slot so short a time ago that this is the same blow, still going on: another edge of it
+    bool again(int body, int what, double time, float secs, int remember = 3);  // it hit that so short a time ago that this is the same blow, still going on: another edge of it. what: any number for it, a slot or a part of one
     void loose(int body);                                     // neither of those
     void flies(const World& w, int body, Pose at, Vec v, Vec spin); // at the engine's own next step it is there, and goes so
     double ahead(const World& w) const;                       // seconds from the beginning of this step of the table's to that one of the engine's

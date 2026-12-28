@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { T, table, start, same, peak, rms } from './harness.mjs';
+import { worn } from './machines.mjs';
 import { display } from './drawn.mjs';
 
 const pile = JSON.parse(readFileSync(new URL('../../ui/table/bands/pile.json', import.meta.url)));
@@ -87,6 +88,27 @@ test('the weight on the strings changes the next chord', async () => {
   assert(rms({ L: diff, R: diff }, 48000) > .0001);
 });
 
+test('a falling cello plays a chord or breaks the wires under it', async () => {
+  for (const strings of [false, true]) {
+    const piano = ['piano', 0, 0, { WEAR: strings ? 100 : 0, LID: 100 }];
+    const s = table([piano, ['cello', 250, 50], ['out', -300, 0]],
+      [[0, 0, 2, 0, 100], [1, 0, 2, 0, 0]], {
+        bars: 8, chosen: 0, knocks: 0,
+        flings: [[0, 101, strings ? -60 : -130, 0, 122, 0, 0, strings ? -500 : 0]],
+      });
+    const e = await start(s, { note: null });
+    let chord = 0, sound = 0;
+    for (let i = 0; i < 24; ++i) {
+      sound = Math.max(sound, rms(e.render(.025)));
+      const more = T.more(e.status().tabletop, 0);
+      chord = Math.max(chord, more.slice(0, 88).filter(v => v & 64).length);
+    }
+    assert(sound > .001);
+    if (strings) assert(worn(e).some(q => q[0].startsWith('string')));
+    else assert(chord > 3 && chord < 44);
+  }
+});
+
 test('the pile rings, holds, slips and settles in a minute', async () => {
   const state = T.state(pile);
   const e = await start(state, { bpm: 60, bars: 16 });
@@ -106,6 +128,7 @@ test('the pile rings, holds, slips and settles in a minute', async () => {
   const crash = listen(2), tail = listen(3);
   assert(crash > tail && tail > .0001);
   assert.equal(cellos(), 1);
+  assert(worn(e).some(q => q[0] === 'string'), 'the first cello parts a string');
   listen(41);
   const before = moving(e);
   assert.equal(before.length, 6);

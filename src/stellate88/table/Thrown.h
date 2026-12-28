@@ -28,7 +28,8 @@ inline Hits surface(Of of) {
     return { std::clamp(s.hard / (s.hard + 120), 0.08f, 0.8f),
              s.stiff < 1 ? tabletop::RUBBER : s.stiff < 40 ? WOOD : s.stiff < 150 ? tabletop::BRASS : STEEL };
 }
-inline Hits hits(int what, int part) {
+inline Hits hits(int what, int part, Of material = Of::BEECH) {
+    if (what >= SLOT) return surface(material);
     switch (what) {
     case BRICK: return { 0.45f, tabletop::BRASS };
     case BALL: return { 0.05f, tabletop::RUBBER };
