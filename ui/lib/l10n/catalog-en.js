@@ -7755,7 +7755,8 @@ notes-place = { $name }, bar { $bar }, beat { $beat }{ $step ->
     }
 notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
-notes-how-loud-each-one-is = How loud each one is
+notes-a-value-for-each-note = { $name } of each note
+notes-lane-about = Choose what this lane shows
 notes-how-often-it-plays = How often it plays
 notes-on-lines = On the lines
 notes-in-key = In key
@@ -12233,6 +12234,7 @@ optics-why-no-scene = There is no such scene
 tabletop-worn-joint = Broken joint
 tabletop-worn-crushed = Crushed
 tabletop-left-dent = Dent { $depth } at { $at }
+desk-bank = Bank { $n }
 `,
 `synthbook-legend-battery = Battery
 synthbook-legend-chain-ring = Chain ring

@@ -487,6 +487,7 @@
 "notes.abc": "Track > Pattern > Notes > Copy abc",
 "notes.svg": "Track > Pattern > Notes > Save svg",
 "roll.fold": "Track > Pattern > Tools > Fold",
+"roll.under": "Track > Pattern > Tools > Lane under the notes",
 "roll.chord": "Track > Pattern > Tools > Draw chords",
 "track.snap": "Track > Snap",
 "notes.transpose": "Track > Pattern > Notes > Transpose",

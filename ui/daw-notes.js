@@ -167,9 +167,16 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // the words that are sung stand under the notes, on a line of their own (ui/daw-words.js)
   const sings = drum || sung ? null : wordsUnder()?.({ t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
     row: n => { const y = rows.indexOf(n) * RH, room = roll.clientHeight - TOP - FOOT; if (y >= 0 && (y < roll.scrollTop || y + RH > roll.scrollTop + room)) roll.scrollTop = y + RH / 2 - room / 2; } }), FOOT = LOUD + (sings ? sings.H : 0);
+  // the lane under the notes shows one value of each: its heading says which, and what the chosen note has, and changes it. So a
+  // note that is chosen needs no box of its own, and nothing moves or is covered when one is
+  const what = sung ? 'v' : R().under in Kit.LANES ? R().under : 'v', LANE = { v: msg('notes-loudness'), p: msg('notes-chance'), r: msg('notes-repeats') };
+  const says = n => { const v = Kit.valueOf(n, what); return what === 'p' ? window.S88Units.percent(v) : what === 'r' ? '\u00d7' + v : String(v); };
+  const small1 = h('small'), under = h('button', { type: 'button', class: 'nec nelh', 'data-k': 'notes:under', 'aria-haspopup': 'menu', title: msg('notes-lane-about'),
+    onclick: e => pop(e.currentTarget, 'under', Object.entries(LANE).map(([value, label]) => ({ label, on: value === what, go: () => { run('roll.under', { value }); paint(); } }))) }, h('b', null, LANE[what]), h('span', { class: 'nelv' }, small1, h('i', { class: 'chev' })));
+  const readout = () => { const l = sel().map(i => pat().notes[i]).filter(Boolean), v = [...new Set(l.map(says))]; small1.textContent = v.length > 1 ? says(l.reduce((a, b) => (Kit.valueOf(a, what) < Kit.valueOf(b, what) ? a : b))) + '\u2013' + says(l.reduce((a, b) => (Kit.valueOf(a, what) > Kit.valueOf(b, what) ? a : b))) : v[0] || (drum ? names[U.pad] : ''); };
   // (each is as large as its notes, with a canvas in it no larger than what is seen of it, so any zoom costs the same)
-  const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': sung ? msg('sung-grid-help', { name: sung.name }) : msg('notes-grid-help', { grid: (drum ? msg('notes-drum-grid') : msg('notes-notes')) }) }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? msg('notes-a-value-for-each-cell-drag', { name: low.name }) : msg('notes-how-loud-each-one-is') }), heads = h('div', { class: 'neh' });
-  const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : LOUD ? '' : ' still'), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px', '--low': LOUD + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, sings && [sings.head, sings.el], h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? msg('notes-loudness') : msg('notes-loud')), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
+  const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': sung ? msg('sung-grid-help', { name: sung.name }) : msg('notes-grid-help', { grid: (drum ? msg('notes-drum-grid') : msg('notes-notes')) }) }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? msg('notes-a-value-for-each-cell-drag', { name: low.name }) : msg('notes-a-value-for-each-note', { name: LANE[what] }) }), heads = h('div', { class: 'neh' });
+  const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : LOUD ? '' : ' still'), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px', '--low': LOUD + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, sings && [sings.head, sings.el], low ? h('span', { class: 'nec nelh low' }, h('b', null, low.name), low.note && h('small', null, low.note)) : under, loud, h('i', { class: 'nep' })));
   const from0 = sung ? sung.s0 / spb : pass.different && !cyc ? pass.first - 1 : 0;
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
@@ -276,21 +283,21 @@ function notes(body, k0 = U.k, t0 = U.t) {
     step?.mark(u); chorded();
     if (sung) return;
     if (sings) sings.draw(on2(sings.el, sings.H), W);
-    if (!LOUD) return pinned(); const v = on2(loud, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
-    const under1 = Kit.mine(put, [...on], drum ? U.pad : undefined); put.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum || beside(x(at(n)), 20)) return; const mine = under1(i), H = n.v / 127 * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
+    if (!LOUD) return pinned(); readout(); const v = on2(loud, LOUD); v.fillStyle = '#f7f8f8'; v.fillRect(0, 0, W, LOUD); v.fillStyle = '#d0d5d5'; v.fillRect(0, 0, W, 1); if (low) return low.draw(v, W, LOUD); for (let i = 0; i <= grid; i += beat) { v.fillStyle = i % spb ? '#e6eaea' : '#cdd3d3'; v.fillRect(x(i), 0, 1, LOUD); }
+    const under1 = Kit.mine(put, [...on], drum ? U.pad : undefined); put.forEach((n, i) => { if (rowOf(n.n) < 0 && !drum || beside(x(at(n)), 20)) return; const mine = under1(i), H = Kit.highOf(n, what) * (LOUD - 8), w = clamp(sw() - 5, 4, 14); v.globalAlpha = mine ? 1 : 0.18; v.fillStyle = col; v.beginPath(); v.roundRect(x(at(n)) + 2, LOUD - H, w, H, [3, 3, 0, 0]); v.fill(); v.globalAlpha = 1; });
     pinned();
   };
   /** how large a step and a row are: as the zoom says, or, where it has not been set, as fits */
-  /** the grid, and what stands beside it: a chosen note's settings, or More. They cut the grid short, and do not change its
-   * scale as they come, so that no note moves under the pointer. "Fit" goes by the room that they leave */
-  const field = h('div', { class: 'nemid' }, roll);
-  const measure = (px, py) => { const room = roll.clientHeight - TOP - FOOT, free = roll.clientWidth - KW, wide0 = free + field.clientWidth - roll.offsetWidth, touch = matchMedia('(pointer: coarse)').matches;
-    const { x: fitX, y } = Kit.fit({ drum, touch, room, free: wide0, grid, bar: spb, rows: rows.length }), fitY = sung ? sung.rowH(room, rows) : y;
+  /** the grid, and what one opens beside it: Transforms, Rules, SUB. Nothing comes there by itself. The notes go by the room that is
+   * left: all of them are fitted into it, or, at a zoom of one's own, those that are chosen stay in sight (fit, below) */
+  const more = sung ? null : w88 && w88.panel(ctx), field = h('div', { class: 'nemid' }, roll);
+  const measure = (px, py) => { const room = roll.clientHeight - TOP - FOOT, free = roll.clientWidth - KW, touch = matchMedia('(pointer: coarse)').matches;
+    const { x: fitX, y } = Kit.fit({ drum, touch, room, free, grid, bar: spb, rows: rows.length, beside: field.clientWidth - roll.offsetWidth }), fitY = sung ? sung.rowH(room, rows) : y;
     A.rollFit = { x: fitX, y: fitY, least: free / grid };
     W = Math.max(free, grid * (px || fitX)); RH = py || fitY; roll.style.setProperty('--rh', RH + 'px'); roll.classList.toggle('big', RH >= 19); roll.classList.toggle('two', RH >= 34); cv.style.width = ruler.style.width = loud.style.width = W + 'px'; if (sings) sings.el.style.width = W + 'px'; cv.style.height = rows.length * RH + 'px'; };
   const zoomed = () => { const z = R().zoom[sung ? 'sung' : drum ? 'drum' : 'notes'] || {}; return [z.x, z.y]; }, keyNow = sung ? sung.key : [k, t, pi].join('.');
   // (what is in the middle stays there, at another size or in another place)
-  const half = () => [(roll.clientWidth - KW) / 2, (roll.clientHeight - TOP - FOOT) / 2], note = () => { const [a, b] = half(); seen[keyNow] = { row: (roll.scrollTop + b) / RH, step: (roll.scrollLeft + a) / sw(), hi, fold, xs: Math.round(roll.scrollLeft / sw()), top: roll.scrollTop, left: roll.scrollLeft, y: roll.offsetTop, rh: RH, sw: sw(), ht: roll.clientHeight }; if (U.k === k && U.t === t) R().xs = seen[keyNow].xs; };
+  const half = () => [(roll.clientWidth - KW) / 2, (roll.clientHeight - TOP - FOOT) / 2], note = () => { const [a, b] = half(); seen[keyNow] = { row: (roll.scrollTop + b) / RH, step: (roll.scrollLeft + a) / sw(), hi, fold, xs: Math.round(roll.scrollLeft / sw()), top: roll.scrollTop, left: roll.scrollLeft, y: roll.offsetTop, rh: RH, sw: sw(), ht: roll.clientHeight, wd: roll.clientWidth }; if (U.k === k && U.t === t) R().xs = seen[keyNow].xs; };
   /** Rows of another height: the note nearest to PY is what one zooms at, not the bare middle, which is often empty. Nearer, it
    * comes towards the middle of the window as far as the rows grow; further, it stays where it is. The chosen notes come first,
    * and those in the bars that are seen. [how far down it is, from the top of the rows, and where it goes] */
@@ -310,9 +317,15 @@ function notes(body, k0 = U.k, t0 = U.t) {
     const was = seen[keyNow];
     if (laid && was && (was.top !== roll.scrollTop || was.left !== roll.scrollLeft)) note();
   });
+  /** the room has become less: the chosen notes that were in it, come back into it */
+  const inSight = () => {
+    const l = sel().map(i => pat().notes[i]).filter(Boolean); if (!l.length) return;
+    const from = Math.min(...l.map(q => x(at(q)))), to = Math.max(...l.map(q => x(at(q) + wide(q)))), free = roll.clientWidth - KW;
+    if (to > roll.scrollLeft + free) roll.scrollLeft = Math.min(from - 12, to + 12 - free);
+  };
   const fit = () => {
     if (!roll.isConnected) return; const mine = U.k === k && U.t === t, xs = R().xs; measure(...zoomed()); const was = seen[keyNow], [a0, b0] = half();
-    if (was && was.fold === fold) { const [hold, goes] = was.rh === RH ? [b0, b0] : byNote(b0, was.top, was.rh, RH, was.left, was.sw); roll.scrollTop = ((was.top + hold) / was.rh + (drum || fold ? 0 : hi - was.hi)) * RH - goes; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH + roll.offsetTop - was.y; /* (what comes over the grid on a phone moves no note either) */ roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const heard = pat().notes.filter(q => q.p !== 0).map(q => q.n), ns = heard.length ? heard : t2 >= 0 ? [] : [...used], m = ns.length || t2 >= 0 ? window.S88DawNoteSpace.middle({ notes: ns, hand: duet && (duet.left === t ? 'left' : 'right') }) : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - FOOT) / 2; }
+    if (was && was.fold === fold) { const [hold, goes] = was.rh === RH ? [b0, b0] : byNote(b0, was.top, was.rh, RH, was.left, was.sw); roll.scrollTop = ((was.top + hold) / was.rh + (drum || fold ? 0 : hi - was.hi)) * RH - goes; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH + roll.offsetTop - was.y; /* (what comes over the grid on a phone moves no note either) */ roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; if (was.wd > roll.clientWidth + 9) inSight(); } else if (!drum) { const heard = pat().notes.filter(q => q.p !== 0).map(q => q.n), ns = heard.length ? heard : t2 >= 0 ? [] : [...used], m = ns.length || t2 >= 0 ? window.S88DawNoteSpace.middle({ notes: ns, hand: duet && (duet.left === t ? 'left' : 'right') }) : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - FOOT) / 2; }
     body.querySelector('[data-k=zoomfit]')?.setAttribute('aria-disabled', String(isWhole()));
     if (sung) sung.reveal(roll, view, KW, TOP); if (!was) homes[keyNow] = stood(); laid = true; if (wish) grant(); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); else pinned(); };
   };
@@ -431,8 +444,8 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // the loudness lane: drag across it to draw; it changes what is selected, else the row in front or every note there
   const onLoud = ev => { if (ev.button) return; ev.preventDefault(); pressed(ev, loudly); };
   const loudly = ev => { if (low) { front(); return low.down(ev, e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1; return { s: (e.clientX - r.left) * z / sw(), y: (e.clientY - r.top) * z, H: LOUD }; }); } const id = 'lo' + (++count) + performance.now(), pick = sel().slice(); let last = null;
-    const set = e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1, a = { s: (e.clientX - r.left) * z / sw(), v: Kit.loudAt((e.clientY - r.top) * z, LOUD) };
-      const to = Kit.stroke(pat().notes, a, last || a, pick, drum ? U.pad : undefined); if (to.length) run('notes.set', { to }, id); last = a; };
+    const set = e => { const r = loud.getBoundingClientRect(), z = loud.offsetWidth / r.width || 1, a = { s: (e.clientX - r.left) * z / sw(), v: Kit.laneAt((e.clientY - r.top) * z, LOUD, what) };
+      const to = Kit.stroke(pat().notes, a, last || a, pick, drum ? U.pad : undefined, what); if (to.length) run('notes.set', { to }, id); last = a; };
     set(ev); drag(ev, set); };
   loud.addEventListener('pointerdown', onLoud);
 
@@ -554,14 +567,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     sung ? sung.buttons() : seg(msg('notes-notes'), 'negroup nemenus', [!small && writeKey(), MENUS.slice(0, -1).map(menuKey), w88 && w88.toggles(ctx), menuKey(MENUS.at(-1)), !small && uses > 1 && different()]),
     !small && offer);
   if (sung) { body.append(bar, sung.knobs(draw), field); soon(); live = { sung, e: window.S88Frames.alone(roll.querySelector('.nep')), sw, KW }; return; }
-  const picked = sel().filter(i => p.notes[i]), one = p.notes[picked[0]];
-  const all = (label, f, o) => [h('label', null, label), slider(Object.assign({ id: 'n.' + f, label, value: one[f], max: 100, color: col, set: (v, id) => { run('sel.field', { k: f, value: Math.round(v) }, id); draw(); }, done: () => { paint(); const q = pat().notes[picked[0]]; if (q) hear(q.n, q.v); } }, o))], b = (label, id, args) => h('button', { type: 'button', class: 'pl-b', disabled: !can(id, args), 'data-k': id + (args && (args.every || args.by) ? '.' + (args.every || args.by) : ''), onclick: () => { run(id, args); paint(); } }, label);
-  const side = () => h('div', { class: 'side' }, h('b', null, picked.length > 1 ? msg(drum ? 'count-hits' : 'count-notes', { count: picked.length })
-    : drum ? names[one.n] : tuned ? noteTxt(one.n, tr) : microOf(one.n) ? microOf(one.n).label : noteTxt(one.n)),
-  h('div', null, all(msg('notes-loudness'), 'v', { min: 1, max: 127 })), h('div', null, all(msg('notes-chance'), 'p', { about: msg('notes-how-often-it-plays') })),
-  h('div', null, all(msg('notes-repeats'), 'r', { min: 1, max: 8 })), !pin && h('div', { class: 'two' }, b(msg('notes-duplicate'), 'sel.duplicate'), b(msg('notes-remove'), 'sel.remove')));
-  const beside = w88 && w88.panel(ctx) || one && !step?.open() && side();
-  if (beside) field.append(beside);
+  if (more) field.append(more);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));
   if (step) roll.append(step.count());
   body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(ctx), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon();

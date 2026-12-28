@@ -48,7 +48,7 @@ public:
         wood_.contact(hitAmp, 0.9f + 1.5f * hard - 0.7f * weight, hard, weight, n);
         if (buried && ns < 15.f) return;
         // (a kilogram at two metres a second, and the lid, the desk and the prop hop in their hinges)
-        if (const float over = std::min(1.f, (ns - 1) / 8); over > 0) wood_.rattle(std::min(base, SAYS * 6.f) * (0.13f + 0.12f * shaky) * (0.4f + 0.6f * over), 0.3f + 0.5f * over + 0.6f * shaky, buried ? 2 : 2 + int(2.2f * over + 1.9f * shaky), n * 31u + 7u, int(rate * 0.02f));
+        if (const float over = std::min(1.f, (ns - 1) / 8); over > 0) wood_.rattle(std::min(hitAmp, SAYS * 6.f) / woodLoad * (0.03f + 0.06f * shaky) * (0.4f + 0.6f * over), 0.15f + 0.15f * over + 0.4f * shaky, buried ? 1 : 1 + int(over + 1.9f * shaky), n * 31u + 7u, int(rate * 0.02f));
     }
     // keys that go down all at once: each front on its felt, over a bed of pine, and what threw them on their tops. ns: newton seconds, n: how many keys
     void bed(float ns, int n, uint32_t who) {

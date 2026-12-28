@@ -7953,6 +7953,9 @@
     "roll.snap": [
       "value"
     ],
+    "roll.under": [
+      "value"
+    ],
     "roll.zoom": [
       "axis",
       "by",

@@ -193,7 +193,7 @@ public:
     }
     void step(World& w) override {
         const uint32_t held = b.box.parts;
-        if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.06f * more, 0.7f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.02f + 0.03f * more, 0.4f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         if (b.box.parts != held) gives(w);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
         const auto& r=w.reflex();
@@ -246,7 +246,7 @@ public:
     void crashes(World& w, const Blow& q, Vec at) {
         const float how = std::clamp(std::sqrt(q.joules()) * 0.25f, 0.05f, 1.f);
         if (how < 0.12f) return;
-        if (std::fabs(at.x) < 8 && at.z > 17 && at.z < 29 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.07f, 0.7f, 3, q.n * 37u + w.seed); }
+        if (std::fabs(at.x) < 8 && at.z > 17 && at.z < 29 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.035f, 0.4f, 2, q.n * 37u + w.seed); }
         done(w);
         for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) sound(w, s, b.s[s].note >= 0 ? b.s[s].note : OPEN[s] + capo, std::min(1.f, how * (0.85f + 0.3f * World::some(q.n + uint32_t(s)))), -1, std::clamp(0.5f + s88m::log2(std::max(2.f, at.z - 23) / 13.28f) / 2.4f, 0.f, 1.f));
     }

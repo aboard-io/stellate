@@ -1,5 +1,5 @@
-// The notes at a desk (ui/daw-notes.js): "Fit" shows all of them in the room there is, also with a note's settings open at the
-// right, and a zoom stays with the notes that are seen, wherever in the window they are.
+// The notes at a desk (ui/daw-notes.js): "Fit" shows all of them in the room there is, also in what a panel at the
+// right leaves, and a zoom stays with the notes that are seen, wherever in the window they are.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 const browser = await chromium.launch(), errors = [], shots = process.env.SHOTS;
@@ -18,16 +18,18 @@ try {
   const fit = p.locator('.draw [data-k=zoomfit]'), shot = async n => { if (shots) await p.screenshot({ path: shots + '/' + n + '.png' }); };
   const press = async () => { assert.equal(await fit.getAttribute('aria-disabled'), 'false', 'Fit can be pressed'); await fit.click(); await p.waitForTimeout(400); };
 
-  // a note is chosen: its settings stand at the right, and the scale of the notes stays as it was until Fit is pressed
+  // a note is chosen: nothing opens. Transforms is opened by hand: the notes keep their own zoom until Fit is pressed
   const first = await see();
   await p.evaluate(() => window.S88C.exec('roll.zoom', { axis: 'x', to: 40 })); await p.evaluate(() => window.S88Surface.page.g.paint()); await p.waitForTimeout(300);
   await p.evaluate(() => { const g = window.S88Surface.page.g; window.S88C.exec('sel.all'); g.paint(); }); await p.waitForTimeout(400);
+  const chosen = await see(); assert(!chosen.side && chosen.room === first.room, 'nothing opens by itself: ' + JSON.stringify(chosen));
+  const panel = () => p.locator('.draw [data-k="notes:transforms"]').click(); await panel(); await p.waitForTimeout(400);
   const open = await see(); assert(open.side && open.room < first.room - 100, 'something stands at the right: ' + JSON.stringify([first, open]));
   await press(); const all = await see(); await shot('fit-side');
   assert(all.side && Math.abs(all.wide - all.room) < 2 && all.left === 0, 'Fit goes by the room that is left: ' + JSON.stringify(all));
   assert.equal(await fit.getAttribute('aria-disabled'), 'true', 'and it is all there');
-  // the settings go: the notes have the whole width again
-  await p.evaluate(() => { window.S88C.exec('sel.none'); window.S88Surface.page.g.paint(); }); await p.waitForTimeout(400);
+  // it is shut: the notes have the whole width again
+  await panel(); await p.waitForTimeout(400);
   const wide = await see(); assert(!wide.side && Math.abs(wide.wide - wide.room) < 2, 'without them the notes are as wide as the window: ' + JSON.stringify(wide));
 
   // the notes low in the window, and nothing in its middle: nearer keeps them in it, by the button and by a pinch over nothing

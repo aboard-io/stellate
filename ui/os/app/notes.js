@@ -550,6 +550,9 @@ A.noteDefs([
     run:(c,a)=>{ if (!foldChoices[a.value]) return;
       U.roll.fold=a.value;
     } },
+  { id: 'roll.under', args: { value: 'str' }, label: 'LANE UNDER THE NOTES', short: 'LANE', icon: 'noteVelocity', tip: 'What the lane under the notes shows, and a drag in it sets: v, velocity; p, chance; r, repeats',
+    words: ['velocity lane', 'chance lane', 'probability', 'repeats'], whyNot: 'Give v, p or r', get: () => U.roll.under, when: (c, a) => ['v', 'p', 'r'].includes(a.value), gen: (c, r) => ({ value: 'vpr'[rnd(r, 3)] }),
+    run: (c, a) => { U.roll.under = a.value; } },
   { id: 'roll.chord', args: { value: 'int' }, label: 'DRAW CHORDS', short: 'DRAW', icon:(c,a)=>drawChoices[a.value ?? drawMode(c)]?.icon || 'chord',
     tip:(c,a)=>rollOptions(c)[a.value ?? drawMode(c)]?.tip || 'Draw single notes or chords', opts:rollOptions,
     get:drawMode, gen:(c,r)=>({value:c.mono?0:rnd(r,drawChoices.length)}),

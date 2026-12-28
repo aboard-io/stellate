@@ -316,7 +316,7 @@ public:
             }
         }
         const uint32_t held = b.box.parts;
-        if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.07f + 0.15f * more, 0.8f, 3, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.07f * more, 0.4f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         if (b.box.parts != held) gives(w);
         bow = std::clamp(int(w.dial(D::BOW) + 0.5f), 0, 2);
         done(w);
@@ -346,13 +346,13 @@ public:
         b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
-        if (b.note >= 0 && !(b.lost > 0) && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
+        if (b.note >= 0 && !b.ruin.gone[b.string] && !(b.lost > 0) && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
             Voice& v = voice[size_t(b.string)];
             v.note = OPEN[b.string] + int(b.stop); v.vel = b.vel; v.held = true; v.struck = false; v.who = uint32_t(v.note) * 131u + b.played * 7919u + w.seed; joined = 0.5f;
             if (!v.on) starts(w, b.string); else tell_(w, b.string, STEP);
         }
         // ---- the arm
-        const bool draws = b.note>=0 && !(r.shaken() && b.lost>0);
+        const bool draws = b.note>=0 && !b.ruin.gone[b.string] && !(r.shaken() && b.lost>0); // (there is a string to draw it over)
         b.down += ((draws ? 1.f : 0.f) - b.down) * std::min(1.f, (draws ? 40 : 14) * w.dt);
         bowWas = b.bow;
         Hold h; const bool finger_ = w.held(STOPS, h); aside = finger_ ? h.to : 0;
@@ -401,7 +401,7 @@ public:
     void crashes(World& w, const Blow& q, Vec at) {
         const float how = std::clamp(std::sqrt(q.joules()) * 0.25f, 0.05f, 1.f);
         if (how < 0.12f) return;
-        if (std::fabs(at.x) < 7 && at.z > 34 && at.z < 49 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.16f, 0.9f, 4, q.n * 37u + w.seed); }
+        if (std::fabs(at.x) < 7 && at.z > 34 && at.z < 49 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.07f, 0.5f, 3, q.n * 37u + w.seed); }
         const bool piece = w.bodies->of(q.body).piece;
         for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) {
             const float cm = std::clamp(at.z - 41 + 2 * float(s), 3.f, 55.f);
