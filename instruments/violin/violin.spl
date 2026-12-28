@@ -1,14 +1,16 @@
-fit string violin length=0.328
-plate belly
+fit string violin
+plate belly outline=.02,.53,.71,.79,.82,.75,.68,.75,.56,.54,.58,.8,.74,.86,.97,1,.96,.84,.60,.02
+soundhole eyes after belly x=.018 length=.076 width=.005 offset=.035
 rib sides after belly
 plate back after sides of=maple wall=0.004 rise=0.014
-anchor neck after belly of=maple x=-0.205 y=0.063 width=0.25 height=0.024 depth=0.03
-anchor board after neck x=-0.18 y=0.079 width=0.25 height=0.009 depth=0.036
-anchor peg after neck x=-0.31 y=0.081 width=0.045 height=0.012 depth=0.031
-anchor bridge after belly of=maple x=0.018 y=0.089 width=0.005 height=0.06 depth=0.045
+anchor neck after belly of=maple x=-0.205 y=0.056 width=0.21 height=0.024 depth=0.03
+anchor board after neck x=-0.18 y=0.072 width=0.26 height=0.009 depth=0.036
+anchor peg after neck x=-0.31 y=0.075 width=0.005 height=0.006 depth=0.031
+scroll head after peg
+anchor bridge after belly of=maple x=0.018 y=0.0745 width=0.005 height=0.033 depth=0.045
 anchor tail after belly x=0.131 y=0.062 width=0.09 height=0.014 depth=0.042
-string low from peg over bridge to tail note=55 diameter=0.00086 gauge=0.00086
-string middle from peg over bridge to tail note=62 diameter=0.00077 gauge=0.00077
-string high from peg over bridge to tail note=69 diameter=0.00065 gauge=0.00065
-string top from peg over bridge to tail note=76 diameter=0.00027 gauge=0.00027 stock=springSteel of=springSteel
+string low from peg over bridge to tail note=55 diameter=0.00086
+string middle from peg over bridge to tail note=62 diameter=0.00077
+string high from peg over bridge to tail note=69 diameter=0.00065
+string top from peg over bridge to tail note=76 diameter=0.00027 of=springSteel
 bow player

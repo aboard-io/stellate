@@ -63,6 +63,7 @@ B3_API float b3GetStallThreshold( void );
 #ifndef S88_MOST_CONTACTS
 #define S88_MOST_CONTACTS 1024
 #endif
+#define S88_DYNAMIC_CONTACTS ( S88_MOST_CONTACTS - S88_MOST_CONTACTS / 8 )
 
 /// S88: and the memory a step with as many needs for its own length (physics_world.c)
 #ifndef S88_SCRATCH

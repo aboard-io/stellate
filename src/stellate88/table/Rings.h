@@ -29,6 +29,8 @@ class Rings {
     float sr = 48000, board = 0;
     uint32_t used = 0;
     int nextClick = 0, lasted = STEP;
+    double cluster = -1;
+    float strongest = 0;
 
     // A loose brass washer from a heavy frame. Like the small screws
     // in Rough, it carries too little momentum to move the frame back.
@@ -300,7 +302,7 @@ public:
         }
         reset();
     }
-    void reset() { joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void reset() { cluster = -1; joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
     void listens(const Vec* m, float width, float depth) {
         mic[0] = m[0]; mic[1] = m[1];
         half = { width / 2, depth / 2, 0 };
@@ -308,6 +310,26 @@ public:
     void seam() { lost = 0; bearCount = 0; }
     // the step before is over
     void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; roll(span); }
+    // A chip hitting a board already ringing under it contributes
+    // only the increase in excitation within one 50 ms auditory window.
+    // Above 50 mJ (100 g falling 5 cm) keep separate landings.
+    bool debris(Strike& s, double time) {
+        const float energy = .5e-7f * s.push * s.speed / (1 + s.back);
+        if (energy >= .05f) return true;
+        if (time < cluster || time - cluster >= .05) { cluster = time; strongest = 0; }
+        if (energy <= strongest) return false;
+        s.push *= std::sqrt((energy - strongest) / energy);
+        strongest = energy;
+        return true;
+    }
+    // A flying panel may already be ringing when it comes to bear
+    // against another. Change its decay without restarting its modes.
+    void rests(int id) {
+        for (Voice& v : voice) if (v.who == id && !v.lies) {
+            v.lies = true;
+            shape(v, v.size, made(Of(v.like)), Of(v.like), v.grams, true);
+        }
+    }
     void bears(const Strike& s, const Moving& m) {
         if (!m.launched || s.rub || s.on || s.slot >= 0 || s.other >= 0 ||
             s.normal.z < .6f || m.grams < 2500 || s.push < 6500) return;

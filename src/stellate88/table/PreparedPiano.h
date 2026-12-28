@@ -339,6 +339,13 @@ public:
     float frail(const World&) const override {
         return 0; // the frame shares the blow across its feet in fails()
     }
+    // With a broken support the frame and floor take the load. A
+    // flexing bridge cannot transmit the whole stopping impulse to
+    // the wires. Approach the elastic range of Strings::thump (12 Ns)
+    // smoothly, before the cast-iron shock term kicks in.
+    float bridge(float ns) const {
+        return b.life.burst || b.life.wear.legs() ? ns / (1 + ns / 12) : ns;
+    }
     // it has come down
     bool met(World& w, const Strike& q) override {
         const Moving& m = w.bodies->of(q.body);
@@ -355,7 +362,7 @@ public:
                     if (j >= 0.60f && foot[2] <= 0.55f) {
                         if (owed <= 0.f) owedWait = int(0.050f * rate);
                         owed += 0.40f * push;
-                    } else s.thump(0.40f * push);
+                    } else s.thump(bridge(0.40f * push));
                 }
             }
         }
@@ -442,7 +449,7 @@ public:
             s.keys(down, foot[2], foot[1] > 0.5f);
             if (owed > 0) {
                 owedWait = std::max(0, owedWait - w.span);
-                if (foot[2] > .55f || owedWait <= 0) { s.thump(owed); owed = 0; owedWait = 0; }
+                if (foot[2] > .55f || owedWait <= 0) { s.thump(bridge(owed)); owed = 0; owedWait = 0; }
             }
         } else stood = false;
         if (lid(w) == 0) { // (shut, it is a table: what falls stays on it, and its strings are out of reach)
@@ -669,7 +676,7 @@ public:
                 if (j >= 0.60f && foot[2] <= 0.55f) {
                     if (owed <= 0.f) owedWait = int(0.050f * rate);
                     owed += 0.40f * push;
-                } else s.thump(0.40f * push);
+                } else s.thump(bridge(0.40f * push));
                 didThump = true;
             }
         } else if (q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f) {
@@ -681,8 +688,8 @@ public:
                 if (j >= 0.60f && foot[2] <= 0.55f) {
                     if (owed <= 0.f) owedWait = int(0.050f * rate);
                     owed += drive;
-                } else s.thump(drive);
-            } else s.thump(drive);
+                } else s.thump(bridge(drive));
+            } else s.thump(bridge(drive));
             didThump = true;
             if (at_.part == STRING && !surge && !s.compact()) {
                 s.ruin.jolt(s, std::min(0.10f, push * 0.018f));

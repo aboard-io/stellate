@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('cornett', (() => {
 'use strict';
-const { path, draw, motions, handles, wear, outlets } = {
+const { path, draw, motions, handles, wear, outlets, frames } = {
  "path": [
   [-32,31,0,0],
   [-27.43058,30.99259,0,0.0787836],
@@ -266,291 +266,339 @@ const { path, draw, motions, handles, wear, outlets } = {
   },
   {
    "of": "ebony",
-   "at": [-10.0528,29.38839,0],
-   "rod": [0.385,1.1262],
+   "at": [0,29.38839,0.8762],
+   "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-10.0528,29.38839,0.7762],
-   "rod": [0.1,1.7],
-   "axis": "y",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-10.5528,30.78839,0.9762],
-   "rod": [0.25,1],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-10.0528,29.38839,1.8762],
-   "rod": [0.12,1.6],
-   "axis": "y",
-   "motion": {
-    "told": 13,
-    "threshold": 1,
-    "pivot": [-10.0528,30.78839,1.1762],
-    "roll": 0.45
-   },
    "piece": 3,
-   "angle": -0.45
+   "turn": 0,
+   "offset": -10.0528
   },
   {
    "of": "rubber",
-   "at": [-10.0528,29.38839,1.7762],
-   "rod": [0.462,0.3],
+   "at": [0,29.38839,1.6762],
+   "rod": [0.4774,0.3],
    "axis": "z",
    "motion": {
     "told": 13,
     "threshold": 1,
-    "pivot": [-10.0528,30.78839,1.1762],
-    "roll": 0.45
+    "pivot": [0,30.78839,1.2762],
+    "roll": 0.39
    },
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": -10.0528
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-0.5,30.78839,1.2762],
+   "rod": [0.25,1],
+   "axis": "x",
+   "piece": 3,
+   "turn": 0,
+   "offset": -10.0528
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,30.08839,1.6762],
+   "size": [0.3,1.6,0.2],
+   "motion": {
+    "told": 13,
+    "threshold": 1,
+    "pivot": [0,30.78839,1.2762],
+    "roll": 0.39
+   },
+   "piece": 3,
+   "turn": 0,
+   "offset": -10.0528
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,30.78839,0.8762],
+   "rod": [0.16,0.9],
+   "axis": "z",
+   "piece": 3,
+   "turn": 0,
+   "offset": -10.0528
   },
   {
    "of": "ebony",
-   "at": [-6.91856,28.7954,0],
-   "rod": [0.385,1.14085],
+   "at": [0,28.7954,0.89085],
+   "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": -6.91856
   },
   {
-   "of": "brass",
-   "at": [-6.91856,28.7954,0.79085],
-   "rod": [0.1,1.7],
-   "axis": "y",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-7.41856,30.1954,0.99085],
-   "rod": [0.25,1],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-6.91856,28.7954,1.89085],
-   "rod": [0.12,1.6],
-   "axis": "y",
+   "of": "rubber",
+   "at": [0,28.7954,1.69085],
+   "rod": [0.4774,0.3],
+   "axis": "z",
    "motion": {
     "told": 13,
     "threshold": 2,
-    "pivot": [-6.91856,30.1954,1.19085],
-    "roll": 0.45
+    "pivot": [0,30.1954,1.29085],
+    "roll": 0.39
    },
    "piece": 3,
-   "angle": -0.45
+   "turn": 0,
+   "offset": -6.91856
   },
   {
-   "of": "rubber",
-   "at": [-6.91856,28.7954,1.79085],
-   "rod": [0.462,0.3],
-   "axis": "z",
+   "of": "nickelSilver",
+   "at": [-0.5,30.1954,1.29085],
+   "rod": [0.25,1],
+   "axis": "x",
+   "piece": 3,
+   "turn": 0,
+   "offset": -6.91856
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,29.4954,1.69085],
+   "size": [0.3,1.6,0.2],
    "motion": {
     "told": 13,
     "threshold": 2,
-    "pivot": [-6.91856,30.1954,1.19085],
-    "roll": 0.45
+    "pivot": [0,30.1954,1.29085],
+    "roll": 0.39
    },
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": -6.91856
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,30.1954,0.89085],
+   "rod": [0.16,0.9],
+   "axis": "z",
+   "piece": 3,
+   "turn": 0,
+   "offset": -6.91856
   },
   {
    "of": "ebony",
-   "at": [-3.80297,28.11112,0],
-   "rod": [0.385,1.1555],
+   "at": [0,28.11112,0.9055],
+   "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-3.80297,28.11112,0.8055],
-   "rod": [0.1,1.7],
-   "axis": "y",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-4.30297,29.51112,1.0055],
-   "rod": [0.25,1],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [-3.80297,28.11112,1.9055],
-   "rod": [0.12,1.6],
-   "axis": "y",
-   "motion": {
-    "told": 13,
-    "threshold": 3,
-    "pivot": [-3.80297,29.51112,1.2055],
-    "roll": 0.45
-   },
    "piece": 3,
-   "angle": -0.45
+   "turn": 0,
+   "offset": -3.80297
   },
   {
    "of": "rubber",
-   "at": [-3.80297,28.11112,1.8055],
-   "rod": [0.462,0.3],
+   "at": [0,28.11112,1.7055],
+   "rod": [0.4774,0.3],
    "axis": "z",
    "motion": {
     "told": 13,
     "threshold": 3,
-    "pivot": [-3.80297,29.51112,1.2055],
-    "roll": 0.45
+    "pivot": [0,29.51112,1.3055],
+    "roll": 0.39
    },
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": -3.80297
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-0.5,29.51112,1.3055],
+   "rod": [0.25,1],
+   "axis": "x",
+   "piece": 3,
+   "turn": 0,
+   "offset": -3.80297
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,28.81112,1.7055],
+   "size": [0.3,1.6,0.2],
+   "motion": {
+    "told": 13,
+    "threshold": 3,
+    "pivot": [0,29.51112,1.3055],
+    "roll": 0.39
+   },
+   "piece": 3,
+   "turn": 0,
+   "offset": -3.80297
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,29.51112,0.9055],
+   "rod": [0.16,0.9],
+   "axis": "z",
+   "piece": 3,
+   "turn": 0,
+   "offset": -3.80297
   },
   {
    "of": "ebony",
-   "at": [2.91655,26.30228,0],
-   "rod": [0.385,1.18746],
+   "at": [0,26.30228,0.93746],
+   "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": 2.91655
   },
   {
-   "of": "brass",
-   "at": [2.91655,26.30228,0.83746],
-   "rod": [0.1,1.7],
-   "axis": "y",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [2.41655,27.70228,1.03746],
-   "rod": [0.25,1],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [2.91655,26.30228,1.93746],
-   "rod": [0.12,1.6],
-   "axis": "y",
+   "of": "rubber",
+   "at": [0,26.30228,1.73746],
+   "rod": [0.4774,0.3],
+   "axis": "z",
    "motion": {
     "told": 13,
     "threshold": 4,
-    "pivot": [2.91655,27.70228,1.23746],
-    "roll": 0.45
+    "pivot": [0,27.70228,1.33746],
+    "roll": 0.39
    },
    "piece": 3,
-   "angle": -0.45
+   "turn": 0,
+   "offset": 2.91655
   },
   {
-   "of": "rubber",
-   "at": [2.91655,26.30228,1.83746],
-   "rod": [0.462,0.3],
-   "axis": "z",
+   "of": "nickelSilver",
+   "at": [-0.5,27.70228,1.33746],
+   "rod": [0.25,1],
+   "axis": "x",
+   "piece": 3,
+   "turn": 0,
+   "offset": 2.91655
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,27.00228,1.73746],
+   "size": [0.3,1.6,0.2],
    "motion": {
     "told": 13,
     "threshold": 4,
-    "pivot": [2.91655,27.70228,1.23746],
-    "roll": 0.45
+    "pivot": [0,27.70228,1.33746],
+    "roll": 0.39
    },
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": 2.91655
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,27.70228,0.93746],
+   "rod": [0.16,0.9],
+   "axis": "z",
+   "piece": 3,
+   "turn": 0,
+   "offset": 2.91655
   },
   {
    "of": "ebony",
-   "at": [5.95482,25.33065,0],
-   "rod": [0.385,1.20211],
+   "at": [0,25.33065,0.95211],
+   "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [5.95482,25.33065,0.85211],
-   "rod": [0.1,1.7],
-   "axis": "y",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [5.45482,26.73065,1.05211],
-   "rod": [0.25,1],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [5.95482,25.33065,1.95211],
-   "rod": [0.12,1.6],
-   "axis": "y",
-   "motion": {
-    "told": 13,
-    "threshold": 5,
-    "pivot": [5.95482,26.73065,1.25211],
-    "roll": 0.45
-   },
    "piece": 3,
-   "angle": -0.45
+   "turn": 0,
+   "offset": 5.95482
   },
   {
    "of": "rubber",
-   "at": [5.95482,25.33065,1.85211],
-   "rod": [0.462,0.3],
+   "at": [0,25.33065,1.75211],
+   "rod": [0.4774,0.3],
    "axis": "z",
    "motion": {
     "told": 13,
     "threshold": 5,
-    "pivot": [5.95482,26.73065,1.25211],
-    "roll": 0.45
+    "pivot": [0,26.73065,1.35211],
+    "roll": 0.39
    },
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": 5.95482
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-0.5,26.73065,1.35211],
+   "rod": [0.25,1],
+   "axis": "x",
+   "piece": 3,
+   "turn": 0,
+   "offset": 5.95482
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,26.03065,1.75211],
+   "size": [0.3,1.6,0.2],
+   "motion": {
+    "told": 13,
+    "threshold": 5,
+    "pivot": [0,26.73065,1.35211],
+    "roll": 0.39
+   },
+   "piece": 3,
+   "turn": 0,
+   "offset": 5.95482
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,26.73065,0.95211],
+   "rod": [0.16,0.9],
+   "axis": "z",
+   "piece": 3,
+   "turn": 0,
+   "offset": 5.95482
   },
   {
    "of": "ebony",
-   "at": [8.96312,24.26989,0],
-   "rod": [0.385,1.21676],
+   "at": [0,24.26989,0.96676],
+   "rod": [0.385,0.3],
    "axis": "z",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [8.96312,24.26989,0.86676],
-   "rod": [0.1,1.7],
-   "axis": "y",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [8.46312,25.66989,1.06676],
-   "rod": [0.25,1],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [8.96312,24.26989,1.96676],
-   "rod": [0.12,1.6],
-   "axis": "y",
-   "motion": {
-    "told": 13,
-    "threshold": 6,
-    "pivot": [8.96312,25.66989,1.26676],
-    "roll": 0.45
-   },
    "piece": 3,
-   "angle": -0.45
+   "turn": 0,
+   "offset": 8.96312
   },
   {
    "of": "rubber",
-   "at": [8.96312,24.26989,1.86676],
-   "rod": [0.462,0.3],
+   "at": [0,24.26989,1.76676],
+   "rod": [0.4774,0.3],
    "axis": "z",
    "motion": {
     "told": 13,
     "threshold": 6,
-    "pivot": [8.96312,25.66989,1.26676],
-    "roll": 0.45
+    "pivot": [0,25.66989,1.36676],
+    "roll": 0.39
    },
-   "piece": 3
+   "piece": 3,
+   "turn": 0,
+   "offset": 8.96312
+  },
+  {
+   "of": "nickelSilver",
+   "at": [-0.5,25.66989,1.36676],
+   "rod": [0.25,1],
+   "axis": "x",
+   "piece": 3,
+   "turn": 0,
+   "offset": 8.96312
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,24.96989,1.76676],
+   "size": [0.3,1.6,0.2],
+   "motion": {
+    "told": 13,
+    "threshold": 6,
+    "pivot": [0,25.66989,1.36676],
+    "roll": 0.39
+   },
+   "piece": 3,
+   "turn": 0,
+   "offset": 8.96312
+  },
+  {
+   "of": "nickelSilver",
+   "at": [0,25.66989,0.96676],
+   "rod": [0.16,0.9],
+   "axis": "z",
+   "piece": 3,
+   "turn": 0,
+   "offset": 8.96312
   }
  ],
  "motions": {
@@ -631,8 +679,15 @@ function pose(t, at, m) {
   const u = value(t, m);
   if (m.pivot) {
     const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
-    const a = u * m.roll, c = Math.cos(a), s = Math.sin(a);
-    return [x, c*y - s*z, s*y + c*z].map((v, i) => v + m.pivot[i]);
+    // Same order and handedness as K.turn * K.tip * K.roll.
+    const rotate = (a, b, angle = 0) => {
+      const c = Math.cos(u * angle), s = Math.sin(u * angle);
+      return [c*a - s*b, s*a + c*b];
+    };
+    const [up, near] = rotate(y, z, m.roll);
+    const [across, height] = rotate(x, up, m.tip);
+    const [left, depth] = rotate(across, near, m.turn);
+    return [left, height, depth].map((v, i) => v + m.pivot[i]);
   }
   return at.map((v, i) => v + (m.move?.[i] || 0) * u);
 }
@@ -666,22 +721,26 @@ function divide(rows, spacing) {
 
 function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.arch) {
-    // A strip between each pair of stations. The arch falls to the
-    // rib on either side and flattens at the two ends.
-    const mesh = { v: [], i: [] }, n = fine ? 16 : 6;
-    q.arch.forEach(([x, w], i) => {
-      const rise = q.rise * Math.sin(Math.PI * i / (q.arch.length - 1));
-      for (let j = 0; j <= n; j++) {
-        const u = 2*j/n - 1, a = mesh.v.length/8;
-        const slope = 2 * rise * u / w, scale = Math.sign(q.rise) / Math.hypot(1, slope);
-        mesh.v.push(x, rise * (1 - u*u), w*u, 0, scale, scale*slope, x, w*u);
-        if (i && j) {
-          const b = a - n - 1;
-          const face = [a, b, b-1, a, b-1, a-1];
-          mesh.i.push(...(q.rise > 0 ? face.reverse() : face));
+    // Split each half of a plate at the edges of the sound hole.
+    const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
+    for (const side of [-1, 1]) for (const inner of [false, true]) {
+      if (inner && !q.arch.some(row => row[3])) continue;
+      q.arch.forEach(([x, w, height, lo = 0, hi = 0], i) => {
+        const rise = q.side * height;
+        const start = inner ? 0 : hi, end = inner ? lo : w;
+        for (let j = 0; j <= n; j++) {
+          const z = side * (start + (end-start)*j/n), u = z/w;
+          const slope = 2 * rise * u / w, scale = q.side / Math.hypot(1, slope);
+          const a = mesh.v.length/8;
+          mesh.v.push(x, rise * (1 - u*u), z, 0, scale, scale*slope, x, z);
+          if (i && j) {
+            const b = a - n - 1;
+            const face = [a, b, b-1, a, b-1, a-1];
+            mesh.i.push(...(side === q.side ? face.reverse() : face));
+          }
         }
-      }
-    });
+      });
+    }
     return mesh;
   }
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
@@ -736,6 +795,11 @@ function shape(K, q, fine, damaged = false, tiny = false) {
 }
 
 function render(P, t, bits) {
+  if (frames && t.told.length) {
+    const row = frames[t.told[0]] || [], channels = [];
+    for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
+    t = { ...t, more: i => channels[i] || 0 };
+  }
   const fine = t.px > 7, tiny = t.px < 2.5;
   const damage = dents(t);
   draw.forEach((q, i) => {
@@ -749,7 +813,7 @@ function render(P, t, bits) {
     if (q.axis === 'y' && q.angle) pos.roll = q.angle;
     if (m) {
       const u = value(t, m);
-      if (m.roll) pos.roll = (pos.roll || 0) + u * m.roll;
+
       if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
@@ -758,8 +822,18 @@ function render(P, t, bits) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
-    if (q.turn) P.in({ turn: q.turn }, () => P.part(name, q.of, q.colour, pos));
-    else P.part(name, q.of, q.colour, pos);
+    const part = () => {
+      if (!m?.roll && !m?.turn && !m?.tip) return P.part(name, q.of, q.colour, pos);
+      const u = value(t, m);
+      P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
+        () => P.part(name, q.of, q.colour, { ...pos, x: 0, y: 0, z: 0 }));
+    };
+    const place = () => {
+      if (q.turn || q.offset) P.in({ x: q.offset || 0, turn: q.turn || 0 }, part);
+      else part();
+    };
+    if (q.mount) P.in(q.mount, place);
+    else place();
   });
   if (bits == null) {
     for (const h of handles) if (h.shape) {

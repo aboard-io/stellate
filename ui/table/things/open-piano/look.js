@@ -1,0 +1,3524 @@
+// Generated from parts/look.js and the instrument's part list.
+S88TableLook('open-piano', (() => {
+'use strict';
+const { path, draw, motions, handles, wear, outlets, frames } = {
+ "draw": [
+  {
+   "of": "maple",
+   "at": [0,2,0],
+   "size": [96,4,50],
+   "piece": -1
+  },
+  {
+   "of": "maple",
+   "at": [-46,340.8,0],
+   "size": [4,681.6,4],
+   "piece": 0
+  },
+  {
+   "of": "maple",
+   "at": [46,340.8,0],
+   "size": [4,681.6,4],
+   "piece": 1
+  },
+  {
+   "of": "maple",
+   "at": [0,70,0],
+   "size": [96,4,50],
+   "piece": 2
+  },
+  {
+   "of": "maple",
+   "at": [0,683.6,0],
+   "size": [96,4,4],
+   "piece": 3
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-42,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 0,
+    "pivot": [-42,73,6],
+    "roll": 0.06
+   },
+   "piece": 4
+  },
+  {
+   "of": "beech",
+   "at": [-42,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "pivot": [-42,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-42,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 0,
+    "pivot": [-42,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "springSteel",
+   "at": [-42,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "move": [0,0,-0.06]
+   },
+   "piece": 4
+  },
+  {
+   "of": "ebony",
+   "at": [-40.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 1,
+    "pivot": [-40.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 4
+  },
+  {
+   "of": "beech",
+   "at": [-40.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 1,
+    "pivot": [-40.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-40.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 1,
+    "pivot": [-40.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "springSteel",
+   "at": [-40.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 1,
+    "move": [0,0,-0.06]
+   },
+   "piece": 4
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-39.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 2,
+    "pivot": [-39.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 4
+  },
+  {
+   "of": "beech",
+   "at": [-39.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 2,
+    "pivot": [-39.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-39.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 2,
+    "pivot": [-39.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "springSteel",
+   "at": [-39.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 2,
+    "move": [0,0,-0.06]
+   },
+   "piece": 4
+  },
+  {
+   "of": "ebony",
+   "at": [-38.4,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 3,
+    "pivot": [-38.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 4
+  },
+  {
+   "of": "beech",
+   "at": [-37.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 3,
+    "pivot": [-37.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-37.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 3,
+    "pivot": [-37.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "springSteel",
+   "at": [-37.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 3,
+    "move": [0,0,-0.06]
+   },
+   "piece": 4
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-37.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 4,
+    "pivot": [-37.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 4
+  },
+  {
+   "of": "beech",
+   "at": [-36.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 4,
+    "pivot": [-36.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-36.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 4,
+    "pivot": [-36.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 4
+  },
+  {
+   "of": "springSteel",
+   "at": [-36.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 4,
+    "move": [0,0,-0.06]
+   },
+   "piece": 4
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-34.8,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 5,
+    "pivot": [-34.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 5
+  },
+  {
+   "of": "beech",
+   "at": [-35,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 5,
+    "pivot": [-35,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-35,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 5,
+    "pivot": [-35,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "springSteel",
+   "at": [-35,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 5,
+    "move": [0,0,-0.06]
+   },
+   "piece": 5
+  },
+  {
+   "of": "ebony",
+   "at": [-33.6,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 6,
+    "pivot": [-33.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 5
+  },
+  {
+   "of": "beech",
+   "at": [-33.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 6,
+    "pivot": [-33.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-33.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 6,
+    "pivot": [-33.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "springSteel",
+   "at": [-33.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 6,
+    "move": [0,0,-0.06]
+   },
+   "piece": 5
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-32.4,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 7,
+    "pivot": [-32.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 5
+  },
+  {
+   "of": "beech",
+   "at": [-32.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 7,
+    "pivot": [-32.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-32.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 7,
+    "pivot": [-32.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "springSteel",
+   "at": [-32.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 7,
+    "move": [0,0,-0.06]
+   },
+   "piece": 5
+  },
+  {
+   "of": "ebony",
+   "at": [-31.2,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 8,
+    "pivot": [-31.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 5
+  },
+  {
+   "of": "beech",
+   "at": [-30.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 8,
+    "pivot": [-30.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-30.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 8,
+    "pivot": [-30.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "springSteel",
+   "at": [-30.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 8,
+    "move": [0,0,-0.06]
+   },
+   "piece": 5
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-30,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 9,
+    "pivot": [-30,73,6],
+    "roll": 0.06
+   },
+   "piece": 5
+  },
+  {
+   "of": "beech",
+   "at": [-29.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 9,
+    "pivot": [-29.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-29.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 9,
+    "pivot": [-29.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 5
+  },
+  {
+   "of": "springSteel",
+   "at": [-29.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 9,
+    "move": [0,0,-0.06]
+   },
+   "piece": 5
+  },
+  {
+   "of": "ebony",
+   "at": [-28.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 10,
+    "pivot": [-28.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-28,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 10,
+    "pivot": [-28,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-28,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 10,
+    "pivot": [-28,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-28,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 10,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-27.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 11,
+    "pivot": [-27.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-26.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 11,
+    "pivot": [-26.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-26.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 11,
+    "pivot": [-26.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-26.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 11,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-25.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 12,
+    "pivot": [-25.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-25.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 12,
+    "pivot": [-25.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-25.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 12,
+    "pivot": [-25.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-25.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 12,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ebony",
+   "at": [-24,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 13,
+    "pivot": [-24,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-23.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 13,
+    "pivot": [-23.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-23.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 13,
+    "pivot": [-23.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-23.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 13,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-22.8,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 14,
+    "pivot": [-22.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-22.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 14,
+    "pivot": [-22.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-22.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 14,
+    "pivot": [-22.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-22.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 14,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ebony",
+   "at": [-21.6,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 15,
+    "pivot": [-21.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-21,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 15,
+    "pivot": [-21,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-21,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 15,
+    "pivot": [-21,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-21,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 15,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-20.4,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 16,
+    "pivot": [-20.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-19.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 16,
+    "pivot": [-19.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-19.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 16,
+    "pivot": [-19.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-19.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 16,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-18,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 17,
+    "pivot": [-18,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-18.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 17,
+    "pivot": [-18.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-18.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 17,
+    "pivot": [-18.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-18.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 17,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ebony",
+   "at": [-16.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 18,
+    "pivot": [-16.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-16.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 18,
+    "pivot": [-16.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-16.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 18,
+    "pivot": [-16.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-16.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 18,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-15.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 19,
+    "pivot": [-15.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-15.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 19,
+    "pivot": [-15.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-15.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 19,
+    "pivot": [-15.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-15.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 19,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ebony",
+   "at": [-14.4,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 20,
+    "pivot": [-14.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-14,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 20,
+    "pivot": [-14,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-14,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 20,
+    "pivot": [-14,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-14,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 20,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-13.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 21,
+    "pivot": [-13.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-12.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 21,
+    "pivot": [-12.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-12.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 21,
+    "pivot": [-12.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-12.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 21,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ebony",
+   "at": [-12,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 22,
+    "pivot": [-12,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-11.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 22,
+    "pivot": [-11.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-11.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 22,
+    "pivot": [-11.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-11.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 22,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-10.8,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 23,
+    "pivot": [-10.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-9.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 23,
+    "pivot": [-9.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-9.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 23,
+    "pivot": [-9.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-9.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 23,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-8.4,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 24,
+    "pivot": [-8.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-8.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 24,
+    "pivot": [-8.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-8.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 24,
+    "pivot": [-8.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-8.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 24,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ebony",
+   "at": [-7.2,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 25,
+    "pivot": [-7.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-7,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 25,
+    "pivot": [-7,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-7,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 25,
+    "pivot": [-7,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-7,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 25,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 26,
+    "pivot": [-6,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-5.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 26,
+    "pivot": [-5.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-5.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 26,
+    "pivot": [-5.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-5.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 26,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ebony",
+   "at": [-4.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 27,
+    "pivot": [-4.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-4.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 27,
+    "pivot": [-4.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-4.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 27,
+    "pivot": [-4.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-4.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 27,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-3.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 28,
+    "pivot": [-3.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-2.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 28,
+    "pivot": [-2.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-2.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 28,
+    "pivot": [-2.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-2.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 28,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-1.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 29,
+    "pivot": [-1.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-1.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 29,
+    "pivot": [-1.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-1.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 29,
+    "pivot": [-1.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-1.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 29,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ebony",
+   "at": [0,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 30,
+    "pivot": [0,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [0,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 30,
+    "pivot": [0,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [0,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 30,
+    "pivot": [0,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [0,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 30,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [1.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 31,
+    "pivot": [1.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [1.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 31,
+    "pivot": [1.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [1.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 31,
+    "pivot": [1.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [1.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 31,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ebony",
+   "at": [2.4,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 32,
+    "pivot": [2.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [2.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 32,
+    "pivot": [2.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [2.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 32,
+    "pivot": [2.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [2.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 32,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [3.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 33,
+    "pivot": [3.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [4.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 33,
+    "pivot": [4.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [4.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 33,
+    "pivot": [4.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [4.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 33,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ebony",
+   "at": [4.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 34,
+    "pivot": [4.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [5.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 34,
+    "pivot": [5.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [5.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 34,
+    "pivot": [5.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [5.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 34,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 35,
+    "pivot": [6,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [7,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 35,
+    "pivot": [7,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [7,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 35,
+    "pivot": [7,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [7,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 35,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [8.4,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 36,
+    "pivot": [8.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [8.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 36,
+    "pivot": [8.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [8.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 36,
+    "pivot": [8.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [8.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 36,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ebony",
+   "at": [9.6,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 37,
+    "pivot": [9.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [9.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 37,
+    "pivot": [9.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [9.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 37,
+    "pivot": [9.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [9.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 37,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [10.8,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 38,
+    "pivot": [10.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [11.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 38,
+    "pivot": [11.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [11.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 38,
+    "pivot": [11.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [11.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 38,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ebony",
+   "at": [12,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 39,
+    "pivot": [12,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [12.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 39,
+    "pivot": [12.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [12.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 39,
+    "pivot": [12.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [12.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 39,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [13.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 40,
+    "pivot": [13.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [14,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 40,
+    "pivot": [14,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "hammerFelt",
+   "at": [14,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 40,
+    "pivot": [14,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "springSteel",
+   "at": [14,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 40,
+    "move": [0,0,-0.06]
+   },
+   "piece": 12
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [15.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 41,
+    "pivot": [15.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [15.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 41,
+    "pivot": [15.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "hammerFelt",
+   "at": [15.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 41,
+    "pivot": [15.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "springSteel",
+   "at": [15.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 41,
+    "move": [0,0,-0.06]
+   },
+   "piece": 12
+  },
+  {
+   "of": "ebony",
+   "at": [16.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 42,
+    "pivot": [16.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [16.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 42,
+    "pivot": [16.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "hammerFelt",
+   "at": [16.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 42,
+    "pivot": [16.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "springSteel",
+   "at": [16.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 42,
+    "move": [0,0,-0.06]
+   },
+   "piece": 12
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [18,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 43,
+    "pivot": [18,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [18.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 43,
+    "pivot": [18.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "hammerFelt",
+   "at": [18.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 43,
+    "pivot": [18.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "springSteel",
+   "at": [18.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 43,
+    "move": [0,0,-0.06]
+   },
+   "piece": 12
+  },
+  {
+   "of": "ebony",
+   "at": [19.2,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 44,
+    "pivot": [19.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [19.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 44,
+    "pivot": [19.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "hammerFelt",
+   "at": [19.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 44,
+    "pivot": [19.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 12
+  },
+  {
+   "of": "springSteel",
+   "at": [19.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 44,
+    "move": [0,0,-0.06]
+   },
+   "piece": 12
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [20.4,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 45,
+    "pivot": [20.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [21,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 45,
+    "pivot": [21,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [21,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 45,
+    "pivot": [21,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [21,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 45,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ebony",
+   "at": [21.6,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 46,
+    "pivot": [21.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [22.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 46,
+    "pivot": [22.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [22.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 46,
+    "pivot": [22.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [22.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 46,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [22.8,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 47,
+    "pivot": [22.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [23.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 47,
+    "pivot": [23.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [23.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 47,
+    "pivot": [23.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [23.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 47,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [25.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 48,
+    "pivot": [25.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [25.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 48,
+    "pivot": [25.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [25.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 48,
+    "pivot": [25.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [25.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 48,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ebony",
+   "at": [26.4,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 49,
+    "pivot": [26.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [26.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 49,
+    "pivot": [26.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [26.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 49,
+    "pivot": [26.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [26.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 49,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [27.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 50,
+    "pivot": [27.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [28,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 50,
+    "pivot": [28,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [28,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 50,
+    "pivot": [28,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [28,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 50,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ebony",
+   "at": [28.8,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 51,
+    "pivot": [28.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [29.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 51,
+    "pivot": [29.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [29.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 51,
+    "pivot": [29.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [29.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 51,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [30,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 52,
+    "pivot": [30,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [30.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 52,
+    "pivot": [30.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [30.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 52,
+    "pivot": [30.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [30.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 52,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [32.4,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 53,
+    "pivot": [32.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [32.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 53,
+    "pivot": [32.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [32.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 53,
+    "pivot": [32.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [32.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 53,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ebony",
+   "at": [33.6,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 54,
+    "pivot": [33.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [33.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 54,
+    "pivot": [33.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [33.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 54,
+    "pivot": [33.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [33.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 54,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [34.8,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 55,
+    "pivot": [34.8,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [35,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 55,
+    "pivot": [35,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [35,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 55,
+    "pivot": [35,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [35,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 55,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ebony",
+   "at": [36,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 56,
+    "pivot": [36,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [36.4,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 56,
+    "pivot": [36.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [36.4,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 56,
+    "pivot": [36.4,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [36.4,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 56,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [37.2,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 57,
+    "pivot": [37.2,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [37.8,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 57,
+    "pivot": [37.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [37.8,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 57,
+    "pivot": [37.8,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [37.8,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 57,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ebony",
+   "at": [38.4,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 58,
+    "pivot": [38.4,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [39.2,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 58,
+    "pivot": [39.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [39.2,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 58,
+    "pivot": [39.2,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [39.2,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 58,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [39.6,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 59,
+    "pivot": [39.6,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [40.6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 59,
+    "pivot": [40.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [40.6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 59,
+    "pivot": [40.6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [40.6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 59,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [42,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 60,
+    "pivot": [42,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [42,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 60,
+    "pivot": [42,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "hammerFelt",
+   "at": [42,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 60,
+    "pivot": [42,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "springSteel",
+   "at": [42,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 60,
+    "move": [0,0,-0.06]
+   },
+   "piece": 16
+  }
+ ],
+ "motions": {},
+ "handles": [],
+ "wear": {
+  "wires0": {
+   "channel": 0,
+   "note": 48,
+   "loss": 1
+  },
+  "wires1": {
+   "channel": 1,
+   "note": 49,
+   "loss": 1
+  },
+  "wires2": {
+   "channel": 2,
+   "note": 50,
+   "loss": 1
+  },
+  "wires3": {
+   "channel": 3,
+   "note": 51,
+   "loss": 1
+  },
+  "wires4": {
+   "channel": 4,
+   "note": 52,
+   "loss": 1
+  },
+  "wires5": {
+   "channel": 5,
+   "note": 53,
+   "loss": 1
+  },
+  "wires6": {
+   "channel": 6,
+   "note": 54,
+   "loss": 1
+  },
+  "wires7": {
+   "channel": 7,
+   "note": 55,
+   "loss": 1
+  },
+  "wires8": {
+   "channel": 8,
+   "note": 56,
+   "loss": 1
+  },
+  "wires9": {
+   "channel": 9,
+   "note": 57,
+   "loss": 1
+  },
+  "wires10": {
+   "channel": 10,
+   "note": 58,
+   "loss": 1
+  },
+  "wires11": {
+   "channel": 11,
+   "note": 59,
+   "loss": 1
+  },
+  "wires12": {
+   "channel": 12,
+   "note": 60,
+   "loss": 1
+  },
+  "wires13": {
+   "channel": 13,
+   "note": 61,
+   "loss": 1
+  },
+  "wires14": {
+   "channel": 14,
+   "note": 62,
+   "loss": 1
+  },
+  "wires15": {
+   "channel": 15,
+   "note": 63,
+   "loss": 1
+  },
+  "wires16": {
+   "channel": 16,
+   "note": 64,
+   "loss": 1
+  },
+  "wires17": {
+   "channel": 17,
+   "note": 65,
+   "loss": 1
+  },
+  "wires18": {
+   "channel": 18,
+   "note": 66,
+   "loss": 1
+  },
+  "wires19": {
+   "channel": 19,
+   "note": 67,
+   "loss": 1
+  },
+  "wires20": {
+   "channel": 20,
+   "note": 68,
+   "loss": 1
+  },
+  "wires21": {
+   "channel": 21,
+   "note": 69,
+   "loss": 1
+  },
+  "wires22": {
+   "channel": 22,
+   "note": 70,
+   "loss": 1
+  },
+  "wires23": {
+   "channel": 23,
+   "note": 71,
+   "loss": 1
+  },
+  "wires24": {
+   "channel": 24,
+   "note": 72,
+   "loss": 1
+  },
+  "wires25": {
+   "channel": 25,
+   "note": 73,
+   "loss": 1
+  },
+  "wires26": {
+   "channel": 26,
+   "note": 74,
+   "loss": 1
+  },
+  "wires27": {
+   "channel": 27,
+   "note": 75,
+   "loss": 1
+  },
+  "wires28": {
+   "channel": 28,
+   "note": 76,
+   "loss": 1
+  },
+  "wires29": {
+   "channel": 29,
+   "note": 77,
+   "loss": 1
+  },
+  "wires30": {
+   "channel": 30,
+   "note": 78,
+   "loss": 1
+  },
+  "wires31": {
+   "channel": 31,
+   "note": 79,
+   "loss": 1
+  },
+  "wires32": {
+   "channel": 32,
+   "note": 80,
+   "loss": 1
+  },
+  "wires33": {
+   "channel": 33,
+   "note": 81,
+   "loss": 1
+  },
+  "wires34": {
+   "channel": 34,
+   "note": 82,
+   "loss": 1
+  },
+  "wires35": {
+   "channel": 35,
+   "note": 83,
+   "loss": 1
+  },
+  "wires36": {
+   "channel": 36,
+   "note": 84,
+   "loss": 1
+  },
+  "wires37": {
+   "channel": 37,
+   "note": 85,
+   "loss": 1
+  },
+  "wires38": {
+   "channel": 38,
+   "note": 86,
+   "loss": 1
+  },
+  "wires39": {
+   "channel": 39,
+   "note": 87,
+   "loss": 1
+  },
+  "wires40": {
+   "channel": 40,
+   "note": 88,
+   "loss": 1
+  },
+  "wires41": {
+   "channel": 41,
+   "note": 89,
+   "loss": 1
+  },
+  "wires42": {
+   "channel": 42,
+   "note": 90,
+   "loss": 1
+  },
+  "wires43": {
+   "channel": 43,
+   "note": 91,
+   "loss": 1
+  },
+  "wires44": {
+   "channel": 44,
+   "note": 92,
+   "loss": 1
+  },
+  "wires45": {
+   "channel": 45,
+   "note": 93,
+   "loss": 1
+  },
+  "wires46": {
+   "channel": 46,
+   "note": 94,
+   "loss": 1
+  },
+  "wires47": {
+   "channel": 47,
+   "note": 95,
+   "loss": 1
+  },
+  "wires48": {
+   "channel": 48,
+   "note": 96,
+   "loss": 1
+  },
+  "wires49": {
+   "channel": 49,
+   "note": 97,
+   "loss": 1
+  },
+  "wires50": {
+   "channel": 50,
+   "note": 98,
+   "loss": 1
+  },
+  "wires51": {
+   "channel": 51,
+   "note": 99,
+   "loss": 1
+  },
+  "wires52": {
+   "channel": 52,
+   "note": 100,
+   "loss": 1
+  },
+  "wires53": {
+   "channel": 53,
+   "note": 101,
+   "loss": 1
+  },
+  "wires54": {
+   "channel": 54,
+   "note": 102,
+   "loss": 1
+  },
+  "wires55": {
+   "channel": 55,
+   "note": 103,
+   "loss": 1
+  },
+  "wires56": {
+   "channel": 56,
+   "note": 104,
+   "loss": 1
+  },
+  "wires57": {
+   "channel": 57,
+   "note": 105,
+   "loss": 1
+  },
+  "wires58": {
+   "channel": 58,
+   "note": 106,
+   "loss": 1
+  },
+  "wires59": {
+   "channel": 59,
+   "note": 107,
+   "loss": 1
+  },
+  "wires60": {
+   "channel": 60,
+   "note": 108,
+   "loss": 1
+  }
+ },
+ "outlets": [
+  [-42,72,0],
+  [-40.6,72,0],
+  [-39.2,72,0],
+  [-37.8,72,0],
+  [-36.4,72,0],
+  [-35,72,0],
+  [-33.6,72,0],
+  [-32.2,72,0],
+  [-30.8,72,0],
+  [-29.4,72,0],
+  [-28,72,0],
+  [-26.6,72,0],
+  [-25.2,72,0],
+  [-23.8,72,0],
+  [-22.4,72,0],
+  [-21,72,0],
+  [-19.6,72,0],
+  [-18.2,72,0],
+  [-16.8,72,0],
+  [-15.4,72,0],
+  [-14,72,0],
+  [-12.6,72,0],
+  [-11.2,72,0],
+  [-9.8,72,0],
+  [-8.4,72,0],
+  [-7,72,0],
+  [-5.6,72,0],
+  [-4.2,72,0],
+  [-2.8,72,0],
+  [-1.4,72,0],
+  [0,72,0],
+  [1.4,72,0],
+  [2.8,72,0],
+  [4.2,72,0],
+  [5.6,72,0],
+  [7,72,0],
+  [8.4,72,0],
+  [9.8,72,0],
+  [11.2,72,0],
+  [12.6,72,0],
+  [14,72,0],
+  [15.4,72,0],
+  [16.8,72,0],
+  [18.2,72,0],
+  [19.6,72,0],
+  [21,72,0],
+  [22.4,72,0],
+  [23.8,72,0],
+  [25.2,72,0],
+  [26.6,72,0],
+  [28,72,0],
+  [29.4,72,0],
+  [30.8,72,0],
+  [32.2,72,0],
+  [33.6,72,0],
+  [35,72,0],
+  [36.4,72,0],
+  [37.8,72,0],
+  [39.2,72,0],
+  [40.6,72,0],
+  [42,72,0]
+ ],
+ "frames": [
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [0,1],
+  [1,1],
+  [2,1],
+  [3,1],
+  [4,1],
+  [5,1],
+  [6,1],
+  [7,1],
+  [8,1],
+  [9,1],
+  [10,1],
+  [11,1],
+  [12,1],
+  [13,1],
+  [14,1],
+  [15,1],
+  [16,1],
+  [17,1],
+  [18,1],
+  [19,1],
+  [20,1],
+  [21,1],
+  [22,1],
+  [23,1],
+  [24,1],
+  [25,1],
+  [26,1],
+  [27,1],
+  [28,1],
+  [29,1],
+  [30,1],
+  [31,1],
+  [32,1],
+  [33,1],
+  [34,1],
+  [35,1],
+  [36,1],
+  [37,1],
+  [38,1],
+  [39,1],
+  [40,1],
+  [41,1],
+  [42,1],
+  [43,1],
+  [44,1],
+  [45,1],
+  [46,1],
+  [47,1],
+  [48,1],
+  [49,1],
+  [50,1],
+  [51,1],
+  [52,1],
+  [53,1],
+  [54,1],
+  [55,1],
+  [56,1],
+  [57,1],
+  [58,1],
+  [59,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1],
+  [60,1]
+ ]
+};
+const half = Math.PI / 2;
+const pinch = Object.values(wear || {}).find(q => q.count);
+const bell = path?.at(-1).slice(0, 3);
+const motion = key => typeof key === 'object' ? key : motions[key];
+
+function value(t, m) {
+  if (m.centre) {
+    if (t.told.length) return t.eased(m.told) || 0;
+    const v = t.v(m.dial);
+    return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
+  }
+  const live = m.channel != null ? t.more(m.channel) :
+    m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.threshold != null) return +(live >= m.threshold);
+  return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
+    (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
+}
+
+function pose(t, at, m) {
+  if (!m) return at;
+  if (m.vector != null) return at.map((x, i) => x + t.more(m.vector + i));
+  const u = value(t, m);
+  if (m.pivot) {
+    const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
+    // Same order and handedness as K.turn * K.tip * K.roll.
+    const rotate = (a, b, angle = 0) => {
+      const c = Math.cos(u * angle), s = Math.sin(u * angle);
+      return [c*a - s*b, s*a + c*b];
+    };
+    const [up, near] = rotate(y, z, m.roll);
+    const [across, height] = rotate(x, up, m.tip);
+    const [left, depth] = rotate(across, near, m.turn);
+    return [left, height, depth].map((v, i) => v + m.pivot[i]);
+  }
+  return at.map((v, i) => v + (m.move?.[i] || 0) * u);
+}
+
+function along(f) {
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    if (b[3] >= f) return a.slice(0, 3).map((v, k) =>
+      v + (b[k] - v) * (f - a[3]) / (b[3] - a[3]));
+  }
+  return bell;
+}
+function dents(t) {
+  if (!pinch) return [];
+  const list = t.lies.map(([, depth, at]) => [at / 100, depth]);
+  for (let i = pinch.slot; i < pinch.slot + 2 * pinch.count; i += 2)
+    if (t.told[i + 1]) list.push([t.told[i], t.told[i + 1]]);
+  return list;
+}
+
+// Only damaged meshes need intermediate rings on their straight runs.
+function divide(rows, spacing) {
+  const out = [rows[0]];
+  for (let i = 1; i < rows.length; ++i) {
+    const a = rows[i-1], b = rows[i];
+    const n = Math.max(1, Math.ceil(Math.hypot(...b.map((v,k) => v-a[k])) / spacing));
+    for (let j = 1; j <= n; ++j) out.push(b.map((v,k) => a[k]+(v-a[k])*j/n));
+  }
+  return out;
+}
+
+function shape(K, q, fine, damaged = false, tiny = false) {
+  if (q.arch) {
+    // Split each half of a plate at the edges of the sound hole.
+    const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
+    for (const side of [-1, 1]) for (const inner of [false, true]) {
+      if (inner && !q.arch.some(row => row[3])) continue;
+      q.arch.forEach(([x, w, height, lo = 0, hi = 0], i) => {
+        const rise = q.side * height;
+        const start = inner ? 0 : hi, end = inner ? lo : w;
+        for (let j = 0; j <= n; j++) {
+          const z = side * (start + (end-start)*j/n), u = z/w;
+          const slope = 2 * rise * u / w, scale = q.side / Math.hypot(1, slope);
+          const a = mesh.v.length/8;
+          mesh.v.push(x, rise * (1 - u*u), z, 0, scale, scale*slope, x, z);
+          if (i && j) {
+            const b = a - n - 1;
+            const face = [a, b, b-1, a, b-1, a-1];
+            mesh.i.push(...(side === q.side ? face.reverse() : face));
+          }
+        }
+      });
+    }
+    return mesh;
+  }
+  if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
+  if (q.line) {
+    const points = fine ? q.line : q.line.filter((_, i) =>
+      !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
+    // Sweep the outboard loop in its own plane. The fixed normal in
+    // K.tube would otherwise be parallel to both of its straight legs.
+    const side = points.every(p => p[0] === points[0][0]);
+    const line = side ? points.map(([x,y,z]) => [z,y,-x]) : points;
+    const sides = fine ? 16 : 6;
+    const run = damaged ? divide(line, .7) : line;
+    const mesh = K.tube(run, q.radius, sides);
+    if (q.depth) {
+      for (let i = 1; i < mesh.v.length; i += 8) mesh.v[i] =
+        run[0][1] + (mesh.v[i] - run[0][1]) * q.depth / (2*q.radius);
+    }
+    if (q.inlet) {
+      let d = 0;
+      const lengths = run.map((p, i) => {
+        if (i) d += Math.hypot(...p.map((v, k) => v - run[i-1][k]));
+        return d;
+      });
+      for (let i = 0; i < run.length; i++) {
+        const scale = 1 + (q.inlet / q.radius - 1) * (1 - lengths[i] / d);
+        for (let j = 0; j <= sides; j++) for (let k = 0; k < 3; k++) {
+          const index = ((sides + 1) * i + j) * 8 + k;
+          mesh.v[index] = run[i][k] + (mesh.v[index] - run[i][k]) * scale;
+        }
+      }
+    }
+    mesh.i.length -= 6 * sides;
+    return side ? K.join([mesh, K.turn(half)]) : mesh;
+  }
+  if (q.rings) {
+    const n = q.rings.length;
+    const rings = q.rings.filter((_, i) => {
+      if (fine || i === 0 || i === n - 1) return true;
+      if (n < 20) return !tiny || i % 3 === 2;
+      return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
+    });
+    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : 12);
+  }
+  const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
+  if (!fine) {
+    const wall = [[r, 0], [r, h]];
+    if (q.colour || r > 1) wall.push([.001, h]);
+    return K.lathe(wall, tiny ? 5 : 6);
+  }
+  return K.lathe([[.001, 0], [r-e, 0], [r, e],
+    [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
+}
+
+function render(P, t, bits) {
+  if (frames && t.told.length) {
+    const row = frames[t.told[0]] || [], channels = [];
+    for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
+    t = { ...t, more: i => channels[i] || 0 };
+  }
+  const fine = t.px > 7, tiny = t.px < 2.5;
+  const damage = dents(t);
+  draw.forEach((q, i) => {
+    // Below 150 pixels, omit the narrow collars, stops and washers.
+    if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
+    const m = motion(q.motion);
+    const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
+    if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
+    if (q.axis === 'z') pos.roll = half;
+    if (q.axis === 'y' && q.angle) pos.roll = q.angle;
+    if (m) {
+      const u = value(t, m);
+
+      if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
+      if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
+    }
+    let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
+    if (damage.length && (q.line || q.rings) && !m?.scale) {
+      for (const [at, depth] of damage)
+        name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
+    }
+    const part = () => {
+      if (!m?.roll && !m?.turn && !m?.tip) return P.part(name, q.of, q.colour, pos);
+      const u = value(t, m);
+      P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
+        () => P.part(name, q.of, q.colour, { ...pos, x: 0, y: 0, z: 0 }));
+    };
+    const place = () => {
+      if (q.turn || q.offset) P.in({ x: q.offset || 0, turn: q.turn || 0 }, part);
+      else part();
+    };
+    if (q.mount) P.in(q.mount, place);
+    else place();
+  });
+  if (bits == null) {
+    for (const h of handles) if (h.shape) {
+      const [x, y, z] = pose(t, h.at, motion(h.motion));
+      P.part(h.shape, 'rubber', 'blue', { x, y, z });
+    }
+    if (!path) return;
+    for (const [, depth, at] of t.lies) {
+      const [x, y, z] = along(at / 100);
+      P.part('mark', 'rubber', 'blue', { x, y, z, size: 1 + depth / 200 });
+    }
+  }
+}
+
+return {
+  ends: { out: outlets },
+  members: true, // use the actual detached members, including the thin bell
+  shapes(K) {
+    const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };
+    draw.forEach((q, i) => { list['far' + i] = shape(K, q, false); });
+    return list;
+  },
+  more(K, name) {
+    const [id, ...marks] = name.split('/');
+    const q = draw[+id.replace(/^\D+/, '')];
+    const mesh = shape(K, q, id.startsWith('near'), marks.length > 0, id.startsWith('tiny'));
+    if (!marks.length) return mesh;
+    // Subdivide straight runs through a dent, then pinch the opposing walls.
+    mesh.transient = true;
+    const v = mesh.v;
+    for (let j = 0; j < marks.length; j += 2) {
+      const [x, y, z] = along(marks[j] / 200);
+      for (let i = 0; i < v.length; i += 8) {
+        const upright = q.axis === 'y';
+        const dx = q.line ? v[i] - x : v[upright ? i : i+1] + q.at[0] - x;
+        const dy = q.line ? v[i+1] - y : (upright ? v[i+1] : -v[i]) + q.at[1] - y;
+        const dz = v[i+2] + q.at[2] - z;
+        const distance = q.rings?.length > 20 && Math.abs(z-q.at[2]) < 1 ?
+          (upright ? dy*dy : dx*dx) : dx*dx + dy*dy + dz*dz;
+        const amount = Math.max(0, 1 - distance / 8);
+        v[i + (q.line ? 1 : 0)] += (q.line ? -dy : upright ? -dx : dy) * marks[j+1] * .05 * amount;
+      }
+    }
+    return mesh;
+  },
+  draw: (P, t) => render(P, t),
+  piece: (P, b, t) => render(P, t, b.parts),
+  grips(t) {
+    const grips = handles.map(h => ({
+      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
+    }));
+    if (!path) return grips;
+    t.lies.forEach((q, i) => grips.push({
+      lies: i, at: along(q[2] / 100), way: v => along(v / 100)
+    }));
+    for (const at of [.1, .31, .5, .87, .99])
+      grips.push({ part: 0, along: at, at: along(at), r: 26 });
+    return grips;
+  }
+};
+})());

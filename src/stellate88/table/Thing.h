@@ -224,6 +224,7 @@ struct Kind {
     int forms = 0;
     bool goes = false, wears = false;                // it puts bodies there (Bodies::make); it can be ruined (Thing::worn)
     uint64_t moves = 0;                              // which of its solids are not fixed: the thing leads bodies there itself (Bodies::faces)
+    int graphKB = 0;                                // extra provisioned operator voices
     Of madeOf(int part) const { return of ? of[part < parts ? part : parts] : Of::BEECH; }
 };
 

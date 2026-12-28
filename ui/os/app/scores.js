@@ -170,6 +170,9 @@ C.defs('files', [
       if (!note) note = creditFrom(seen.get(id));
       if (mine !== turn) return false;
       song.note = note.slice(0, 2000);
+      // (the notes tell a minor key that the signature alone cannot)
+      const key = /^(\d{1,2}) (major|minor)$/.exec(r.headers.get('x-stellate-score-key') || '');
+      if (key) { song.key = Number(key[1]); song.scale = key[2].toUpperCase(); }
       const bad = Schema.validate(song);
       if (bad.length) throw new Error(bad[0]);
       if (!A.setSong(song, null, { label: msg('scores-open-label'), quiet: true })) throw new Error(A.songNo);

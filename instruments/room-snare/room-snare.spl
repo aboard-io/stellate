@@ -1,0 +1,7 @@
+fit drum room-snare
+frame base width=.28 depth=.28 height=.02
+shell rim after base radius=0.178 height=0.165
+hoop hoops after rim lugs=8
+skin head after rim
+stick beater
+room
