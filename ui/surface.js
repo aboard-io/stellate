@@ -23,7 +23,7 @@ let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is
 /** the rooms of the song in the order they are wanted in: to play it, to write it, its sounds, and to finish it; and a picture of each */
 const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harmony: 'chord', score: 'mCOURSE', theory: 'vidGlobe', tuning: 'studioWest',
   recording: 'singer', model: 'studioCabinet', face: 'synth:OSC', neuron: 'cube16', reference: 'pMix', video: 'vidWaves', export: 'studioTape', io: 'mixRoute', script: 'studyCode' };
-const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
+const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons && !r.gone?.()).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
   const rooms = roomList(), shelf = id => B.shelves.find(s => s.id === id)?.families || [], all = (id, name) => {

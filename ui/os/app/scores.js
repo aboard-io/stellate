@@ -8,6 +8,9 @@
 const C = window.S88C, A = window.S88App, M = window.S88, Host = window.S88Host;
 const Spl = window.S88Spl, SongSpl = window.S88SongSpl, Schema = window.S88Schema;
 const msg = (/** @type {string} */ id, /** @type {Record<string, string | number>} */ a = {}) => /** @type {any} */ (window).S88L10n.t(id, a);
+/** a request that gives up after a while: a server that has gone does not hold the page */
+const ask = (/** @type {string} */ u, ms = 12000) => { const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms); return fetch(urlFor(u), { headers: { Accept: '*/*' }, cache: 'no-store', signal: stop.signal }).finally(() => clearTimeout(t)); };
+let turn = 0; // (of two scores asked for, the later one is opened)
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 
 /** null: not probed yet; true/false: server has /scores */
@@ -29,13 +32,13 @@ function check() {
   if (checking) return checking;
   checking = (async () => {
     try {
-      const r = await fetch(urlFor('/scores'), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const r = await ask('/scores', 5000);
       if (!r.ok || !/json/i.test(r.headers.get('content-type') || '')) { has = false; Host.nextFrame?.(); return false; }
       const j = await r.json();
       if (j && j.scores === 'stellate-scores') { info = j; has = true; Host.nextFrame?.(); return true; }
       has = false; Host.nextFrame?.(); return false;
     } catch {
-      has = false; Host.nextFrame?.(); return false;
+      Host.nextFrame?.(); return false; // (it did not answer: it is asked again)
     } finally {
       checking = null;
     }
@@ -76,8 +79,28 @@ async function readSongSpl(src) {
   return SongSpl.build(data);
 }
 
+/** Ask the server, and say nothing (the room of scores asks at every letter). @param {any} a @returns {Promise<any>} */
+async function search(a) {
+  const sp = new URLSearchParams();
+  for (const k of ['q', 'composer', 'key', 'parts', 'with', 'tune', 'sort']) {
+    if (a[k] != null && String(a[k]).trim()) sp.set(k, String(a[k]).trim());
+  }
+  if (a.from != null && Number(a.from) > 0) sp.set('from', String(Math.floor(Number(a.from))));
+  if (a.conflict) sp.set('conflict', '1');
+  const r = await ask('/scores/find?' + sp);
+  if (!r.ok) throw new Error(String(r.status));
+  const out = await r.json();
+  out.items = Array.isArray(out.items) ? out.items : [];
+  for (const it of out.items) if (it && it.id) {
+    if (seen.size > 500) seen.clear();
+    seen.set(it.id, it);
+  }
+  return out;
+}
+
 A.scores = {
   available,
+  search,
   check,
   summary: () => info,
   reset() { has = null; info = null; checking = null; seen.clear(); Host.nextFrame?.(); },
@@ -99,20 +122,8 @@ C.defs('files', [
     whyNot: () => msg('scores-none'),
     gen: () => ({ q: 'bach' }),
     run: async (c, a) => {
-      const sp = new URLSearchParams();
-      for (const k of ['q', 'composer', 'key', 'parts', 'with', 'tune', 'sort']) {
-        if (a[k] != null && String(a[k]).trim()) sp.set(k, String(a[k]).trim());
-      }
-      if (a.from != null && Number(a.from) > 0) sp.set('from', String(Math.floor(Number(a.from))));
-      if (a.conflict) sp.set('conflict', '1');
-      const r = await fetch(urlFor('/scores/find' + (sp.toString() ? '?' + sp.toString() : '')), { headers: { Accept: 'application/json' }, cache: 'no-store' });
-      if (!r.ok) { Host.say(msg('scores-failed')); return false; }
-      const out = await r.json();
-      const items = Array.isArray(out.items) ? out.items : [];
-      for (const it of items) if (it && it.id) {
-        if (seen.size > 500) seen.clear();
-        seen.set(it.id, it);
-      }
+      let out; try { out = await search(a); } catch { Host.say(msg('scores-failed')); return false; }
+      const items = out.items;
       if (items.length) {
         const names = items.slice(0, 5).map((/** @type {any} */ x) => x.title).join(', ') + (items.length > 5 || out.more ? '…' : '');
         Host.say(msg('scores-found', { count: items.length, names }));
@@ -135,7 +146,8 @@ C.defs('files', [
     run: async (c, a) => {
       const id = String(a.id || '').trim();
       if (!ID_RE.test(id)) { Host.say(msg('scores-need-id')); return false; }
-      const r = await fetch(urlFor('/scores/' + encodeURIComponent(id) + '.spl'), { cache: 'no-store' });
+      const mine = ++turn;
+      const r = await ask('/scores/' + encodeURIComponent(id) + '.spl');
       if (!r.ok) { Host.say(r.status === 404 ? msg('scores-not-found') : msg('scores-failed')); return false; }
       const spl = await r.text();
       const song = await readSongSpl(spl);
@@ -143,6 +155,7 @@ C.defs('files', [
       let note = '';
       if (rawNote) { try { note = decodeURIComponent(rawNote); } catch { note = ''; } }
       if (!note) note = creditFrom(seen.get(id));
+      if (mine !== turn) return false;
       song.note = note.slice(0, 2000);
       const bad = Schema.validate(song);
       if (bad.length) throw new Error(bad[0]);

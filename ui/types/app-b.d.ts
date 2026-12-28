@@ -100,6 +100,7 @@ interface S88AppApi {
   scores: {
     available(): boolean;
     check(): Promise<boolean>;
+    search(a: any): Promise<any>;
     summary(): any;
     reset(): void;
   };

@@ -96,6 +96,7 @@ late: [
 ["room-reference.js","bx59c5q3tr"],
 ["room-remix.js","1b33q09tzs7"],
 ["room-score.js","2kytfavc34"],
+["room-scores.js","1nc7v29qgoc"],
 ["room-script.js","1gcqeo3mm0g"],
 ["room-theory.js","102853uydwr"],
 ["room-tuning.js","1yk5vhuel9w"],

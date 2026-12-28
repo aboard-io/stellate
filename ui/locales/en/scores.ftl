@@ -31,3 +31,24 @@ scores-empty = No scores found
 scores-opened = Opened { $name }
 # Shown when a score search fails over the network.
 scores-failed = Could not reach the score library
+# The name of the room where the server's scores are searched.
+rooms-scores = Find a score
+# In the empty search field of the Scores room.
+scores-words = Title, composer or instrument
+# Beside the small keyboard: playing notes searches for the tune.
+scores-tune = Or play the first notes of a tune
+# Button: take away the last note of the tune.
+scores-last = Undo
+# Button: take away all notes of the tune.
+scores-clear = Clear
+# Button: show the next results.
+scores-more = More
+# Button: ask the server again after a failure.
+scores-again = Try again
+# Spoken label of the button that stops showing only one composer's pieces.
+scores-everybody = Only { $name }. Show everybody
+# Under the name of the Scores room, in the Songs shelf.
+scores-count = { $count ->
+    [one] 1 score to search
+   *[other] { $count } scores to search
+}

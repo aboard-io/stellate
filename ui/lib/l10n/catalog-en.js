@@ -3902,6 +3902,18 @@ scores-found = { $count ->
 scores-empty = No scores found
 scores-opened = Opened { $name }
 scores-failed = Could not reach the score library
+rooms-scores = Find a score
+scores-words = Title, composer or instrument
+scores-tune = Or play the first notes of a tune
+scores-last = Undo
+scores-clear = Clear
+scores-more = More
+scores-again = Try again
+scores-everybody = Only { $name }. Show everybody
+scores-count = { $count ->
+    [one] 1 score to search
+   *[other] { $count } scores to search
+}
 `,
 `sextant-title = Sextant
 sextant-the = the Sextant
