@@ -18,7 +18,7 @@ interface GlitchRow {
   stall: number; avg: number; peak: number; heap: number | null;
 }
 declare var S88Glitches: {
-  list: GlitchRow[]; text(): string; reset(): void; command(id: string): void;
+  list: GlitchRow[]; text(): string; reset(): void; stood(state: string): void; command(id: string): void;
   status(at: number, data: any, bar?: number): void;
 };
 declare var S88SoundCarry: any;

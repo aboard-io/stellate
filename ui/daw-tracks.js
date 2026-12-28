@@ -464,6 +464,17 @@ function loopBar(wide, ppb) {
   } }, bar);
   return strip;
 }
+/** whether the song is stopped at just this bar. Then a short part on a phone is all menu; else a press on it goes there, and a long one has the menu */
+const stands = from => !g.playing() && Math.abs(g.where() - from) < 1e-3;
+/** A part pressed: the song goes there, also while it plays (from the next bar, and until then the part shows that it is coming).
+ * True when the song stands there already and the press was for the menu */
+function goPart(k, from, again, key) {
+  const on = g.playing();
+  if (again && stands(from) || key && !on) return true; // (from the keyboard the chosen one has its menu wherever the song stands)
+  U.k = k; U.mark = null; U.next = on ? k : null;
+  g.goBar(from); paint();
+  return false;
+}
 /** the parts as flags along the bars. Those of one name in a row have it once. Pressed twice, a part is the loop. The chosen one has
  * its menu at its end; with a finger, or at the keyboard, pressing what is chosen opens it, as it does a clip */
 function parts(ppb, began, small) {
@@ -475,11 +486,11 @@ function parts(ppb, began, small) {
     const wide = long * ppb - (last > k ? 0 : 1), on = U.k === k, menuOf = () => { if (U.k !== k) { U.k = k; paint(); } const el = document.querySelector(`.parts [data-k="sec${k}.menu"]`) || document.querySelector(`.parts [data-k="sec${k}"]`); if (el) { el.focus({ preventScroll: true }); g.secMenu(el, k); } };
     // (on a phone it is under the name, and else beside it: then the name may have to be shorter)
     // (it gives way where the name would be one letter: the right button and a second press still open the menu)
-    const whole = (end(last) - from) * ppb, fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === g.fitted(name(k), whole)) ? fits : '', more1 = on && (small ? wide >= 24 : more ? wide >= MORE : !!beside);
-    const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
+    const whole = (end(last) - from) * ppb, fits = on && !small && g.fitted(name(k), wide - MORE), beside = fits && (fits.length > 1 || fits === g.fitted(name(k), whole)) ? fits : '', more1 = on && (small ? wide >= (stands(from) ? 24 : 88) : more ? wide >= MORE : !!beside);
+    const flag = h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : '') + (U.next === k ? ' next' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }), 'aria-haspopup': on ? 'menu' : null,
       'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: wide + 'px' },
       onpointerdown: e => hand.pressPart(e, k, began),
-      onclick: e => { if (hand.wasDragged()) return; if (U.k === k && (!e.detail || touch())) return menuOf(); U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
+      onclick: e => { if (hand.wasDragged()) return; if (goPart(k, from, U.k === k && touch(), U.k === k && !e.detail)) menuOf(); }, ondblclick: () => { if (!touch()) C.exec('transport.loopBars', { from, to: from + long }); } }, more ? '' : h('span', null, more1 && !small ? beside : g.fitted(name(k), whole)));
     W.S88Hold.rests(flag, menuOf);
     return [flag, more1 && h('button', { type: 'button', class: 'hb secmore', 'data-k': 'sec' + k + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('daw-menu-for', { name: name(k) }), title: msg('daw-menu-for', { name: name(k) }),
       style: small ? { left: end(k) * ppb - Math.min(wide, wide < 88 ? 88 : 44) + 'px', width: Math.min(wide, wide < 88 ? 88 : 44) + 'px' } : { left: from * ppb + wide - MORE + 'px', width: MORE + 'px' }, onpointerdown: e => hand.pressPart(e, k, began, flag), onclick: () => { if (!hand.wasDragged()) menuOf(); } }, icon('more', 16)),
@@ -631,7 +642,7 @@ function arrange(box) {
     h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
     !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit')))));
-  const { from, to } = range(), bars = kept(rows, 'ruler', [rest, wide, ppb, small, heading, U.k, loop.on, from, to, document.fonts?.status], () => {
+  const { from, to } = range(), bars = kept(rows, 'ruler', [rest, wide, ppb, small, heading, U.k, U.next, stands(began[U.k]), loop.on, from, to, document.fonts?.status], () => {
     const el = ruler(wide, ppb, began, box);
     // (a hand moves its things about as it goes: what it leaves is not what the song says, so it is made again after that)
     el.addEventListener('pointerdown', () => rows.delete('ruler'), true);

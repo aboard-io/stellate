@@ -225,6 +225,7 @@
 .arr.small .secheld { height: var(--tap); line-height: 26px } .pl .arr.small .addsec { min-height: 48px; width: var(--tap) } .arr.small .accent { bottom: 50px }
 /* (the part that is chosen: a line under it, over whatever name its plate has) */
 .pl .sec[aria-pressed=true] { background-color: #dde6e8 }
+/* (it is gone to at the next bar) */ .pl .sec.next { animation: secnext .5s steps(2, jump-none) infinite alternate } @keyframes secnext { to { background-color: #a9c9e8 } } @media (prefers-reduced-motion: reduce) { .pl .sec.next { animation: none; background-color: #a9c9e8 } }
 .sec[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pl-ink) }
 .pl .addsec { position: absolute; top: 38px; width: 30px; min-width: 30px; min-height: 24px; padding: 0 !important }
 .secheld { position: sticky; z-index: 3; float: left; margin-top: 42px; height: 24px; padding: 0 6px; border-radius: 0 3px 3px 0; background: #fbfbfa; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset; font-size: 12px; font-weight: 600; line-height: 23px; white-space: nowrap; pointer-events: none }

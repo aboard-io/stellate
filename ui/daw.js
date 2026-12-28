@@ -800,6 +800,7 @@ function seen(on = playing(), b = on ? barNow() : stopped()) {
 }
 /** how much a compressor takes away: the page's own list, always as the page is */
 const lamps = document.getElementsByClassName('gr');
+const LOOKS = 10000; // (ms: whoever looks at another place in the song is left there so long)
 /** what follows the song (ui/kit/frames.js): whether it goes on */
 function frame() {
   const on = playing(), b = on ? barNow() : stopped();
@@ -807,7 +808,8 @@ function frame() {
   if (on !== wasOn) { wasOn = on; if (!on) { X.rest(); stopTake(); } if (!P.dragging) paint(); }
   const secs = seen(on, b);
   if (on) A.U.arrange.stopBar = secs;
-  if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
+  if (U.next != null && (!on || E.sectionAt(S(), secs)?.k === U.next)) { U.next = null; if (!P.dragging) paint(); } // (the part that was asked for has come)
+  if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > LOOKS && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (!U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of lamps) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
   if ((U.view === 'remix') !== front) A.live.front = front = !front;
   Live.tick();
