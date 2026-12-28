@@ -69,8 +69,6 @@ const bulbs = (h, n) => { const { w } = h, d = 2 * w / n; h.straight(); for (let
 
 const FX = {
   // the level moved
-  CHOPPER: h => { h.straight(); const n = Math.max(2, Math.round(h.w / 13)); h.run(-h.w, h.w, (v, u) => (Math.floor(u * n * 2) & 1 ? 0 : v)); for (let i = 0; i < n; ++i) { const x = -h.w + (i + 0.5) * 2 * h.w / n, y = -R - 14 + (i & 1) * 13; E.path(h.g, `M${x - 4} ${y - 8}H${x + 4}V${y + 9}L${x - 4} ${y + 4}Z`, WHITE, 1.2); E.path(h.g, `M${x} ${y - 8}H${x + 4}V${y + 9}L${x} ${y + 6.5}Z`, INK, 0); } },
-  'TRANCE GATE': h => { h.straight(); h.run(-h.w, h.w, (v, u) => (u > 0.5 && Math.floor(u * 12) & 1 ? 0 : v)); wheelOf(h, 0, -R - 12, 19, 8, 0); },
   MODLAB: h => split(h, [-17, 0, 17], () => 0.5), DOUBLER: h => split(h, [-11, 11]),
   // the tone
   FILTERLAB: h => { h.straight(); const n = 3; h.run(-h.w, h.w, (v, u, x) => { const s = Math.min(n, Math.floor(u * (n + 1))); let q = 0; for (let i = -s * 3; i <= s * 3; ++i) q += h.val(x + i * 1.6); return q / (s * 6 + 1); }); for (let i = 1; i <= n; ++i) { const x = -h.w + 2 * h.w * i / (n + 1); E.box(h.g, x - 3, -R - 5, 6, 2 * R + 10); h.g.beginPath(); for (let y = -R; y <= R; y += 3) { h.g.moveTo(x - 3, y); h.g.lineTo(x + 3, y); } for (const q of [-1, 1]) { h.g.moveTo(x + q, -R); h.g.lineTo(x + q, R); } h.g.lineWidth = 0.8; h.g.stroke(); } },
@@ -82,7 +80,6 @@ const FX = {
   HARMONIZER: h => { const b = Math.max(8, h.w - 12); h.straight(-h.w, -b + 3); h.straight(b - 3, h.w); const a = h.tube([[-b, 0], [-b, 14], [b, 14], [b, 0]], 7.5, 9), c = h.tube([[-b, 0], [-b, -16], [b, -16], [b, 0]], 4.6, 9); h.straight(-h.w, -b + 6); h.straight(b - 6, h.w); h.run(-h.w, -b); h.run(b, h.w); h.along(a, 0.65); E.sound(h.g, c, x => h.val(x * 1.5 * 1.5), h.A * 0.42); },
   // spaces
   VERBLAB: h => { const w = h.w - 5; chamber(h, domed(w, 46, R + 8), -w, -46, 2 * w, 46 + R + 8, () => { rays(h.g, [[-w, 0], [-w * 0.45, -40], [w * 0.1, R + 6], [w * 0.55, -36], [w, 0]]); rays(h.g, [[-w, 0], [w * 0.05, -44], [w, 0]]); }); h.run(); },
-  GRANULAR: h => { const w = h.w - 5; h.straight(); E.path(h.g, `M${-w} ${-R - 32}H${w}L5 ${-R}H-5Z`, WHITE, 1.6); h.g.save(); h.g.clip(new Path2D(`M${-w + 2} ${-R - 24}H${w - 2}L5 ${-R}H-5Z`)); grains(h, -w, -R - 26, 2 * w, 26, 90); h.g.restore(); h.g.save(); h.g.beginPath(); h.g.rect(0, -R + 1, h.w, 2 * R - 2); h.g.clip(); grains(h, 0, -R, h.w, 2 * R, 46); h.g.restore(); h.run(-h.w, 0); },
   // echoes
   DELAYLAB: h => { const b = Math.min(h.w - 2, 24), P = h.tube([[-b, 0], [b, 0], [b, -30], [-b, -30], [-b, -2]], 5, 12); E.sound(h.g, P, h.val, h.A * 0.4); h.straight(); h.run(-h.w, h.w, (v, u, x) => v * 0.75 + 0.35 * h.val(x - 38)); },
   // held in

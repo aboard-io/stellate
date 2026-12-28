@@ -130,7 +130,7 @@ int main() {
     const std::string A = sineTrack("A", 45, ",\"phase\":1"), B = sineTrack("B", 45);
     // Active bypass holds the delay and delivers exactly the delayed dry signal.
     {
-        const auto track = sineTrack("A", 45, R"(,"phase":1,"inserts":[{"type":"PITCH FIX","on":1,"mix":100,"p":[0,0,0,20,85,30,50,0]}])");
+        const auto track = sineTrack("A", 45, R"(,"phase":1,"inserts":[{"type":"PITCHLAB","on":1,"mix":100}])");
         int delay = 0;
         const auto result = play(song({track, B}), 160, {}, true, [](Engine& e) { e.command({ Command::Play }); },
             [&](Engine& e, int block) {

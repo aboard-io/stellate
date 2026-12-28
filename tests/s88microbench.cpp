@@ -82,22 +82,6 @@ int main(int argc, char** argv) {
         sink = oL[N / 2];
         std::printf("%-6s LIVE %6.1f ns a sample   chunks of 64 %6.1f ns   (%zu instructions: %d hoisted, %d run a sample; %d cycles)\n", p.name.c_str(), live, chunk, p.code.size(), m.hoistedCount(), m.runCount(), p.cost);
     }
-    // ---- the factory's own (49.4): the CHAOS VOCODER and the BAND SHUFFLE on a KEY, the song playing, blocks of 128
-    for (const char* name : { "chaos-vocoder", "band-shuffle" }) {
-        const mc::Prog p = mc::fromJson(Json::parse(slurp(ui + "/micro/" + name + ".json")));
-        if (!p.ok) { std::printf("%s: %s\n", name, p.error.c_str()); return 1; }
-        const size_t N = size_t(2 * SR);
-        std::vector<float> in(N), key(N), oL(N), oR(N);
-        for (size_t i = 0; i < N; ++i) { in[i] = float(0.3 * std::sin(double(i) * 0.0288)); key[i] = float(0.3 * (std::fmod(double(i) * 110 / SR, 1.0) * 2 - 1)); }
-        const float pp[4] = { 50, 50, 50, 50 };
-        const double inc = 120 / 15 / SR;
-        mc::Machine m;
-        m.load(p, SR);
-        m.setTrack(57, true);
-        const double u = best(reps, N, [&] { for (size_t i = 0; i < N; i += 128) { m.setSide(&key[i]); m.run4(&in[i], &in[i], &oL[i], &oR[i], 128, pp, 120, double(i) * inc, inc); } });
-        sink = oL[N / 2];
-        std::printf("%-14s %6.1f ns a sample   (%zu instructions: %d hoisted, %d run a chunk; %d cycles)\n", p.name.c_str(), u, p.code.size(), m.hoistedCount(), m.runCount(), p.cost);
-    }
     // each instruction's price: 12 of it in a program, chunks of 64, its ns a sample against its cycles (the ratio the
     // same for all, if the prices are honest). Its inputs: B2 a ramp, B4 a Hz (800), B5 a resonance (0.5)
     {

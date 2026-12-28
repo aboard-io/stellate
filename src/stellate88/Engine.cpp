@@ -1199,11 +1199,11 @@ float Engine::renderPadVoice(Voice& v, int t, int i0, int i1) {
 
 bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
     const Song& S = cur->song;
-    const bool voc = s.type == INS_VOCODER || s.type == INS_USER; // (section 37: its modulator, the whole track; a USER program's second input, 49.4)
+    const bool voc = s.type == INS_USER; // (section 37: its modulator, the whole track; a USER program's second input, 49.4)
     if (!(insertKeyed(s.type) || voc) || s.key < 0 || s.key >= S.nTracks) return false;
     tr = s.key;
     // (a program hears one drum, as a compressor does. Its page offers the drums once an engine with this is built: A.programHearsPads)
-    pad = s.type != INS_VOCODER && s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
+    pad = s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
     return true;
 }
 
@@ -1372,6 +1372,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             const int end=std::min(i1,begin+graph::lag);
             const uint64_t now=sampleClock+uint64_t(begin);
             unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpmSong, playing };
+            song.grid=gridOf(&tr);
             song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
             song.near=&near; song.at=begin; song.track=t; song.struck=&trk[size_t(t)].struck;
             song.keyPc=((cur->song.key%12)+12)%12; song.scale=pack::scaleMask(cur->song.steps); song.chordAt=fourthChord; song.chordOf=this;

@@ -1332,7 +1332,7 @@ function refineStudioFromIdea(rawIdea) {
     [/\bflang/, 'MODLAB', 50, studioPart('MODLAB', 'flanger')],
     [/\bwah\b/, 'FILTERLAB', 55, studioPart('FILTERLAB', 'wah')],
     [/\bvhs\b/, 'FUZZLAB', 54, studioPart('FUZZLAB', 'vhs')],
-    [/\btrance\b|\bgate\b/, 'TRANCE GATE', 62, [50, 50, 50, 50]],
+    [/\btrance\b|\bgate\b/, 'BEATLAB', 62, studioPart('BEATLAB', 'trance gate')],
     [/\bring\b/, 'MODLAB', 45, studioPart('MODLAB', 'ring mod')],
   ];
   for (const [re, type, mix, params] of fxMap) {

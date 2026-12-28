@@ -395,7 +395,6 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
             Json p = Json::array();
             for (float f : v.p) p.push(double(f));
             o.set("p", p);
-            if (!o["steps"].isNumber()) o.set("steps", v.steps);
             if (!o["mix"].isNumber()) o.set("mix", double(v.mix));
             if (!o["on"].isNumber()) o.set("on", v.on);
             if (!o["mode"].isNumber()) o.set("mode", v.mode);

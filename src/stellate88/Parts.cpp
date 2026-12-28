@@ -2,6 +2,7 @@
 // pads 9 to 16, a rack's AUX OUTs, and the delay compensation's lines. eachPart is the one list of them: which slot, what
 // the song has there (0: nothing), and how it is made.
 #include "EngineImpl.h"
+#include "BeatRows.h"
 #include <algorithm>
 #include <cstring>
 #include <type_traits>
@@ -10,7 +11,7 @@ namespace s88 {
 
 namespace {
 template <class T, class... A> std::unique_ptr<T> made(A&&... a) { return std::make_unique<T>(std::forward<A>(a)...); }
-bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_VOCODER || s.type == INS_USER) && s.key >= 0; } // (a USER program's KEY, its second input, 49.4)
+bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_USER) && s.key >= 0; } // (a USER program's KEY, its second input, 49.4)
 
 // every kit a DRUMS track may play: its own and its programs'
 template <class F> void eachKit(Track& tr, F f) { f(tr.kit); for (auto& pr : tr.sounds) f(pr.kit); }
@@ -31,7 +32,16 @@ uint64_t setTo(const InsertSlot& s) {
     uint64_t h = 1469598103934665603ull;
     const auto in = [&](uint64_t v) { h = (h ^ v) * 1099511628211ull; };
     for (float v : s.p) { uint32_t b; std::memcpy(&b, &v, sizeof b); in(b); }
-    for (int v : { s.type, s.steps, s.mode, s.key, s.keyPad, s.prog }) in(uint64_t(int64_t(v)));
+    if (s.beatRows) {
+        for (auto k : s.beatRows->source) in(k);
+        for (const auto& lane : s.beatRows->at) for (const auto& step : lane) {
+            uint32_t bits;
+            std::memcpy(&bits, &step.much, sizeof bits);
+            in(bits);
+            in(step.likely | step.tied << 8 | step.glides << 9 | step.present << 10);
+        }
+    }
+    for (int v : { s.type, s.mode, s.key, s.keyPad, s.prog }) in(uint64_t(int64_t(v)));
     in(s.netKey);
     in(std::hash<std::string>()(s.ir));
     return h;

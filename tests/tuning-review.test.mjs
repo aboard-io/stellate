@@ -49,7 +49,7 @@ check('13 of 3/1 class 8 is C4, the resonator sees C E G', () => {
   // The insert listens to the song chord on a track that always uses twelve keys.
   const on = (line, root) => {
     const s = song(line, twelve, [{ root, beats: 4 }]); delete s.tracks;
-    const track = { tuning: tuning(twelve), inserts: [M.insert({ type: 'RESONATOR', p: [2, 0, 70, 40], mix: 100 })] };
+    const track = { tuning: tuning(twelve), inserts: [M.insert({ type: 'PITCHLAB', p: Object.assign(M.labPart('PITCHLAB',4),{14:70}), mix: 100 })] };
     return hear(KINDS.wave, 60, s, { track, skip: 0, secs: 0.1 });
   };
   const a = on(null, 'C'), b = on(bp, 'C'), c = on(null, 'Ab'), distance = x => peak(a.map((v, i) => v - x[i]));

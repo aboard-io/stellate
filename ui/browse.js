@@ -39,7 +39,7 @@ root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
 const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'NEURON voices': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'MODLAB', Rhythm: 'TRANCE GATE', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
+  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {
@@ -172,7 +172,7 @@ async function heardAs(e) {
   if (e.shelf === 'songs') return (await songOf(e)).song; if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
-  // (an effect, on plain chords or on drums, whichever its family is heard best on)
+  if (i.lab === 'PITCHLAB') return Au.sung(M.insert({ type: i.lab }));
   const drums = Lib.phrase(i) && Lib.phrase(i).drums, base = Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth'), put = await SK.itemOps(0, base);
   if (i.kind === 'inserts') { const q = await insertOf(i); return Au.sample(s => put(s).concat(q ? [O.set(['tracks', 0, 'inserts'], [M.insert(q)])] : []), Lib.phrase(i), { drums }); }
   const f = (Lib.named(await presets('fx'), i.name) || {}).fx; return Au.sample(s => put(s).concat(f ? A.sentTo(s, 0, { preset: { ret: 70, ...f } }, 80) : []), Lib.phrase(i), { drums });

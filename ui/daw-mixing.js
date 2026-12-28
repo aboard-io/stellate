@@ -27,7 +27,7 @@ document.head.append(h('style', null, `
 `));
 
 /** what an effect hears another sound for */
-const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), // (an effect that names its input is asked in its own word)
+const HEARS = window.S88L10n.table(() => ({ LIMITLAB: msg('mixing-opened-by'), PITCHLAB: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), // (an effect that names its input is asked in its own word)
   hears = x => window.S88D.effectSheet(x, S())?.input?.label || HEARS[x.type] || msg('mixing-ducked-by');
 
 /** where a track or a group goes, as menus (the mixer's strips and the picture below ask for the same) */

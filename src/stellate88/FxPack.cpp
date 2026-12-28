@@ -101,7 +101,7 @@ int harmonyShift(int note, int semis, int keyPc, uint16_t scale, uint16_t chord)
 // ============================================================================ HARMONIZER
 // Two taps on one line, a window (W) apart in delay and half a cycle apart in phase, each sliding through the window at
 // the rate the shift asks (1 - ratio a sample), each faded in and out (sin^2: the two always sum to one) so the jump
-// back is never heard. A 34 ms window from 3 ms: about 20 ms late on average, as the H910 was. The track goes in as one.
+// back is never heard. A 34 ms window from 3 ms: about 20 ms late on average, including both heads. The track goes in as one.
 namespace { constexpr double H_WIN = 0.034, H_MIN = 0.003; }
 
 void Harmonizer::prepare(double rate) {
@@ -172,15 +172,16 @@ int Harmonizer::snap(int note, int keyPc, uint16_t scale) {
     return 0;
 }
 
-// AUTO-TALENT: the station's key (KEY, SCALE: MAJOR, natural MINOR, the major PENTATONIC), the track's newest note
-// snapped into it, the shift gliding there in RETUNE
-void Harmonizer::autoTalent(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c) {
-    static const uint16_t SCALES[3] = { 0xAB5, 0x5AD, 0x295 };
+// Tune with a played note instead of a measured period.
+void Harmonizer::snapNote(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c) {
+
     const int note = c.note >= 0 ? c.note : lastNote;
     lastNote = note;
-    const double want = note >= 0 ? snap(note, pick(p[0], 12), SCALES[pick(p[1], 3)]) * double(u01(p[3])) : 0.0;
+    const int to = note < 0 ? note : note + snap(note, c.keyPc, c.scale);
+    const double want = note < 0 ? 0.0 :
+        (tunedNote(c,to) - tunedNote(c,note)) * u01(p[3]) + p[0];
     if (!primed) { semis[0] = want; primed = true; }
-    const double W = H_WIN * sr, D0 = H_MIN * sr, gk = 1 - s88m::exp(-1 / ((1 + 199 * u01(p[2])) * 0.001 * sr));
+    const double W = H_WIN * sr, D0 = H_MIN * sr, gk = 1 - s88m::exp(-1 / ((1 + 1.99 * p[2]) * 0.001 * sr));
     for (int i = 0; i < n; ++i) {
         line.push((inL[i] + inR[i]) * 0.5f);
         outL[i] = outR[i] = slide(0, want, gk, W, D0);
@@ -188,15 +189,15 @@ void Harmonizer::autoTalent(const float* p, const float* inL, const float* inR, 
 }
 
 // ============================================================================ VOCODER
-// Sixteen bands, 120 Hz .. 7.2 kHz a third of an octave and a little more apart (the EMS's and the VP-330's kind), each
+// Twenty-four bands, 120 Hz .. 10.8 kHz, seven above 3 kHz, each
 // two band-passes in cascade on the modulator (its envelope: rectified, a 1.5 ms attack, RELEASE 8 .. 250 ms) and the
 // same on the carrier (the track, as one), the carrier's bands times the modulator's envelopes. FORMANT moves the
-// carrier's bank an octave either way (50: none). SIBILANCE lets the modulator's own highs (over 5 kHz) through, so
+// carrier's bank an octave either way (50: none). SIBILANCE lets the modulator's own highs (above 3.4 kHz) through, so
 // the esses are heard; UNVOICED adds noise to the carrier when the modulator is mostly highs (an S, an F, a hat), as
 // the period's had a voiced / unvoiced switch.
 namespace {
 constexpr float VOC_G = 42.f;  // (the bank's gain: a modulator and a carrier at -18 dBFS come out near it)
-constexpr double VOC_Q = 2.6;  // each of the two in cascade
+constexpr double VOC_Q = 3.6;  // each of the two in cascade
 struct VocBank { Bqf a[Vocoder::BANDS][2], s[Vocoder::BANDS][2]; };
 }
 
@@ -204,8 +205,8 @@ void Vocoder::prepare(double rate) {
     sr = rate;
     for (int k = 0; k < BANDS; ++k)
         for (int j = 0; j < 2; ++j) bqBand(ana[k][j], bandHz(k), VOC_Q, sr);
-    sib.highpass(5000, 0.7, sr);
-    hiDet.highpass(3500, 0.7, sr);
+    sib.highpass(3400, 0.7, sr);
+    hiDet.highpass(2700, 0.7, sr);
     loDet.lowpass(1000, 0.7, sr);
     tuned = -1;
     tune(0);
@@ -235,25 +236,45 @@ void Vocoder::reset() {
 void Vocoder::process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c) {
     const float rel = coefMs(8 * s88m::pow(31.0, double(u01(p[0]))), sr), atk = coefMs(1.5, sr);
     const float sibA = u01(p[1]), unvA = u01(p[2]);
+    // At the top of Air, ease back the carrier fundamentals. Leave
+    // the consonant onsets alone, even on a crowded chord.
+    const float clear = speech == 6 ? clampf((sibA - .6f) * 2.5f, 0, 1) : 0;
     tune(clampf((p[3] - 50) / 50, -1, 1));
-    const float k10 = coefMs(10, sr), k5 = coefMs(5, sr);
+    const float attack = coefMs(1, sr), fall = coefMs(9, sr);
     for (int i = 0; i < n; ++i) {
         const float car = (inL[i] + inR[i]) * 0.5f;
         const float mod = c.side ? c.side[i] : car;
         // voiced or not: the modulator's highs against its lows
-        eHi += (std::fabs(float(hiDet.run(mod, 0))) - eHi) * k10;
-        eLo += (std::fabs(float(loDet.run(mod, 0))) - eLo) * k10;
-        const float ut = clampf(eHi / (eLo + 1e-5f) - 0.7f, 0, 1);
-        unv += (ut - unv) * k5;
-        const float carIn = car + unv * unvA * lcg(rs) * (eHi * 4 + 0.02f);
+        const float hi = std::fabs(float(hiDet.run(mod, 0)));
+        const float lo = std::fabs(float(loDet.run(mod, 0)));
+        eHi += (hi - eHi) * (hi > eHi ? attack : fall);
+        eLo += (lo - eLo) * (lo > eLo ? attack : fall);
+        const float ut = clampf((eHi / (eLo + 1e-5f) - .22f) * 1.6f, 0, 1);
+        unv += (ut - unv) * (ut > unv ? attack : fall);
+        // Plosives need the onset of the noise itself. Multiplying the
+        // carrier noise by its level again loses quiet consonants.
+        const float air = speech == 9 ? 1 : unv * unvA;
+        const float carIn = car * (1 - air) + .17f * air * lcg(rs);
         float y = 0;
         for (int k = 0; k < BANDS; ++k) {
             const float a = float(ana[k][1].run(ana[k][0].run(mod, 0), 0));
             const float e = std::fabs(a);
             env[k] += (e - env[k]) * (e > env[k] ? atk : rel);
-            y += float(syn[k][1].run(syn[k][0].run(carIn, 0), 0)) * env[k];
         }
-        y = y * VOC_G + float(sib.run(mod, 0)) * sibA;
+        for (int k = 0; k < BANDS; ++k) {
+            float e = env[k];
+            // Trade adjacent groups of formants. Keep bass energy out
+            // of the sibilants and leave the consonant bands in place.
+            if (speech == 7 && k < 16)
+                e += colour * (env[k ^ 4] - e);
+            if (speech == 8 && k >= 3 && k < 17)
+                e += colour * (.5f * (env[k-3] + env[k+3]) - e);
+            if (k < 7) e *= .72f;
+            if (k < 6) e *= 1 - clear * (k < 5 ? .48f : .24f);
+            if (k >= 12 && k <= 17) e *= 1.35f;
+            y += float(syn[k][1].run(syn[k][0].run(carIn, 0), 0)) * e;
+        }
+        y = y * VOC_G + float(sib.run(mod, 0)) * sibA * (.75f + .5f * unv);
         outL[i] = y;
         outR[i] = y;
     }
@@ -356,7 +377,12 @@ void Resonator::reset() {
 void Resonator::process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c) {
     const int mode = pick(p[0], 3), note = pick(p[1], 12);
     int notes[COMBS], m = 0;
-    if (mode == 0) { const int r = 36 + c.keyPc; notes[m++] = r; notes[m++] = r + 7; notes[m++] = r + 12; }
+    if (mode == 0) {
+        int r = 36 + c.keyPc;
+        notes[m++] = r;
+        notes[m++] = r + 7 + Harmonizer::snap(r + 7, c.keyPc, c.scale);
+        notes[m++] = r + 12;
+    }
     else if (mode == 1) { notes[m++] = 36 + note; notes[m++] = 48 + note; }
     else {
         int root = c.chordRoot;
@@ -372,7 +398,7 @@ void Resonator::process(const float* p, const float* inL, const float* inR, floa
     }
     for (int k = 0; k < COMBS; ++k) {
         const bool want = k < m;
-        if (want) { hz[k] = keyHz(c, notes[k]); const double L = sr / hz[k]; if (on[k] <= 0) len[k] = L; }
+        if (want) { hz[k] = std::max(30.,keyHz(c,notes[k])*s88m::exp2(transpose/12)); const double L = sr / hz[k]; if (on[k] <= 0) len[k] = L; }
         on[k] = want ? 1.f : 0.f;
     }
     nOn = m;

@@ -134,8 +134,7 @@ pattern("GOOD NIGHT", 32, comp([G, D], [[0, 16, 74]], 0))
 # ---- the tenor: the tune, his words on his notes (the karaoke's lines are these). Pitch correction, set for once to
 # the song's key and not the station's
 singer(3, "POND TENOR", 19, 38, 0, [8, 0, 20])
-preset.load for="insert" name="Hard pitch correction" track=3
-insert.param setting=0 slot=0 track=3 value=2
+preset.load for="insert" name="Keys in tune" track=3
 pattern.name value="VERSE 1"
 pattern.length value=64
 sing(line(verse1, 100), "the lights are go- ing down the pret- zel man has gone")

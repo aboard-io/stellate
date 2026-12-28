@@ -5,12 +5,10 @@
 //                 then the ball misses the table, or hits the net)                                      the ring
 //   MAIL ECHO     an echo lost in the mail: six repeats in time, come back in the wrong order          the ring
 //   WIDER         wider than the room: the mid moved into the side, so it vanishes on a mono cable feed; MONO proves it
-//   SPONSOR DUCK  the music ducks every few bars for an announcement that never comes
 //   LAUGH TRACK   a studio audience, on the downbeats or on the drops
 //   VHS           a video cassette's sound: tracking wobble, head-switch ticks, a dropout now and then  the ring
 //   SHOEBOX       a cathedral in a shoebox: a small ROOM whose tail swells louder than the note (the room is the send's;
 //                 the swell is here)
-// AUTO-TALENT (pitch correction to the station's key) is the HARMONIZER's shifter (FxPack.cpp, Harmonizer::autoTalent).
 // The ring is the insert's own (the CHOPPER's): without it (a pad's strip) the ring's three pass the track dry. Memory is
 // allocated in prepare(); process() does not allocate. Nothing here draws a random number but from the seed.
 #pragma once
@@ -33,13 +31,11 @@ public:
     // SHOEBOX: the room's output (yl, yr) swelled after each note of the track (xl, xr)
     void swell(const float* p, const float* xl, const float* xr, float* yl, float* yr, int n);
     // (for the tests)
-    float duckGain() const { return dkG; }
     int laughing() const;
     float swellGain() const { return swG; }
     struct Tap { double d = 0; float g = 0, side = 0; };
 
 private:
-    void sponsor(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void laugh(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void spawn(int count, uint32_t seed);
     double sr = 48000;
@@ -57,8 +53,6 @@ private:
     Biquad wHp;
     float wHz = -1, wKa = -1, wKb = 0; // (what it did last: -1, nothing yet)
     double wD = 0;
-    // SPONSOR DUCK
-    float dkG = 1;
     // LAUGH TRACK: the audience, the bar it last thought about, the track's level (the drops)
     struct Laugher { bool on = false; double at = 0, f0 = 200, rate = 5, ph = 0; int syl = 6; float amp = 0, pan = 0.5f; uint32_t rs = 1; Svf f1, f2; };
     Laugher crowd[LAUGHERS];

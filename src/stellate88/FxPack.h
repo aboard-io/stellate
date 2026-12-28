@@ -1,23 +1,5 @@
-// DSP-88: the effects pack (docs/STELLATE88.md section 37). Fifteen programs, each one class that an insert runs on
-// its track and, where it makes sense, a send slot runs on its bus: the same code either way (Insert.cpp, Fx.cpp).
-//   HARMONIZER  a delay-line pitch shifter (two taps crossfaded), a fixed interval, a harmony in the song's key and
-//               scale on the chord track, or a detuned pair for thickness            insert and send
-//   VOCODER     sixteen bands; the carrier is the track, the modulator its KEY (another track) insert
-//   SPRING      a tank of springs: dispersive allpasses in a feedback loop (the drip), kicked (the boing)  both
-//   ROTARY      a rotary speaker: horn and drum rotors with their inertia, a preamp, two microphones        both
-//   WAH         a wah pedal or an envelope filter (up or down)                                             insert
-//   TREMOLO     amplitude, harmonic (two bands in antiphase) or pitch vibrato              insert
-//   EXCITER     harmonics made from the highs and added back                                               insert
-//   FORMANT     three formants through the singing voice's vowels                                          insert
-//   DE-ESSER    a split-band compressor on the esses                                                       insert
-//   RING MOD    the track times a carrier: a fixed frequency, the track's note or the song's key           insert
-//   SPACE       a chorus that widens: two BBD lines in antiphase, added as a side signal (mono-compatible) both
-//   TAPE        a tape machine: saturation, head bump, wow and flutter, hiss, TAPE STOP                    insert
-//   RESONATOR   tuned combs: the song's key, a note or the chord playing                                  both
-//   LO-FI       a telephone, a radio or a megaphone                                                        insert
-//   VINYL       a record on a turntable: 33, 45 or 78; wear (crackle, pops, hiss, rumble), warp, a power-off stop insert
-// Parameters are the slot's own numbers (0..100, or an index into a list: the tables in ui/model.js). Memory is
-// allocated in prepare(); process() does not allocate. Nothing here draws a random number but from the seed.
+// Shared circuits for Pitchlab, Verblab and the desk.
+// Allocate delay lines in prepare, before the insert reaches the audio thread.
 #pragma once
 #include "Shaper.h"
 #include "table/Room.h"
@@ -96,6 +78,7 @@ struct FxCtx {
     bool running = false;
     bool live = false;                      // somebody listens to it as it is made: what takes long is spread over the blocks (Engine::live)
     double late = 0;                        // how many samples behind that place the sound going in is (upstream's latency)
+    bool percussion = false, ownScale = false;
     int keyPc = 0;                          // the song's key, a pitch class
     uint16_t scale = 0xAB5;                 // the scale: bit i, i semitones above the key (MAJOR when unknown)
     int chordRoot = -1;                     // the chord track now: its root (a pitch class), -1 none
@@ -112,7 +95,7 @@ struct FxCtx {
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;
     const SongGrid* grid = nullptr;         // where the song is (Tempo.h), and
-    const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
+    const rhythm::Rows* beatRows = nullptr;   // a BEATLAB's own steps, or nullptr: as it starts
     const StruckNotes* struck = nullptr;    // the track's notes at their samples, and
     int struckFrom = 0;                     // where among those samples this call begins
     tabletop::Lyrics lyrics;
@@ -124,7 +107,7 @@ struct FxCtx {
 };
 
 namespace pack {
-// the harmony a HARMONIZER makes in HARMONY: from a note, a chromatic size (semitones, -12..12) read as a diatonic
+// Pitchlab’s played harmony: from a note, a chromatic size (semitones, -12..12) read as a diatonic
 // interval (a third is three or four semitones) in the key and scale; on a chord track, a target off the chord moved a
 // semitone onto it. Returns the shift in semitones.
 int harmonyShift(int note, int semis, int keyPc, uint16_t scale, uint16_t chord);
@@ -164,12 +147,10 @@ class Harmonizer {
 public:
     void prepare(double sr);
     void reset();
-    // sendMode: the output is the shifted voices alone (a send's return); else the same (the insert mixes it)
     void process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
     float shiftNow() const { return float(semis[0]); } // (the first voice's shift, semitones, for the tests)
-    // AUTO-TALENT (section 37.1): the track's note snapped to the station's KEY and SCALE (not the song's), RETUNE fast
-    // (1 ms, the robot) to slow (200 ms), AMOUNT of the way; the shifted track on both sides
-    void autoTalent(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
+    // A played note, snapped to the same scale as the sung part.
+    void snapNote(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
     static int snap(int note, int keyPc, uint16_t scale); // the semitones to the nearest note of the scale (a tie: down)
 
 private:
@@ -184,12 +165,14 @@ private:
 
 class Vocoder {
 public:
-    static constexpr int BANDS = 16;
+    static constexpr int BANDS = 24;
     void prepare(double sr);
     void reset();
     void process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
+    int speech=0;
+    float colour=0;
     float bandEnv(int k) const { return env[k]; } // (the modulator's envelope in band k, for the tests)
-    static double bandHz(int k) { return 120.0 * s88m::pow(7200.0 / 120.0, double(k) / (BANDS - 1)); }
+    static double bandHz(int k) { return 120.0 * s88m::pow(10800.0 / 120.0, double(k) / (BANDS - 1)); }
 
 private:
     void tune(float formant);
@@ -225,6 +208,7 @@ public:
     void prepare(double sr);
     void reset();
     void process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
+    double transpose=0;
     double combHz(int k) const { return hz[k]; }
 
 private:

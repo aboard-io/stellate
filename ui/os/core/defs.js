@@ -134,7 +134,7 @@ D.FX_PARAMS = {...M.FX_PARAMS};
 for (const t of D.FX_TYPES) if (!D.FX_PARAMS[t]) D.FX_PARAMS[t] = ['P1', 'P2', 'P3', 'P4'];
 D.ECHO_SYNC = pref('ECHO_SYNC', ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'], v => v.length >= 9);
 D.SYNCED_FX = [];
-// inserts: the engine's table is objects {name, params: [{id, label, min, max, def, list}], help, steps, modes}
+// inserts: the engine's table is objects {name, params: [{id, label, min, max, def, list}], help, modes}
 D.INSERT_DEFS = M.INSERT_TYPES;
 D.INSERTS = D.INSERT_DEFS.map(t => t.name);
 D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0];
@@ -167,11 +167,7 @@ D.RATE_SYNC = M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', 
 D.names = list => (list || []).map(x => { if (x == null) return ''; if (typeof x !== 'object') return String(x); const o = /** @type {{ name?: unknown, label?: unknown, id?: unknown }} */ (x); return String(o.name || o.label || o.id || ''); });
 // help sentences in sentence case (the engine's tables write them in capitals): labels are CAPS, help is a sentence
 D.sentence = s => { s = String(s || '').trim(); if (!s || /[a-z]/.test(s)) return s; const t = s.toLowerCase().replace(/\b(i|ii|iii|iv|v|vi|vii)\b/g, m => m.toUpperCase()).replace(/\b(lfo|midi|fm|pd|dac|bpm|ms|eq|adsr|kx\S*)\b/g, m => m.toUpperCase()); return t.charAt(0).toUpperCase() + t.slice(1); };
-D.INSERT_TIP_0 = { OFF: 'No insert', 'TRANCE GATE': '16-step gate in time with the song', CHOPPER: 'Repeats, reverses or skips slices at random',
-  FILTER: 'Resonant filter swept by an LFO', DRIVE: 'Overdrive', CRUSHER: 'Bit and rate crusher', AUTOPAN: 'Autopan in time with the song',
-  COMPRESSOR: 'Compressor, with a mix for parallel compression', TRANSIENT: 'More or less attack and sustain',
-  FUZZ: 'A wall of fuzz: two clipping stages and a tone stack', DOUBLER: 'Double-tracking: a second take, a little late and out of tune, on the other side',
-  'NOISE GATE': 'Gate or expander, which a key from another part can open' };
+D.INSERT_TIP_0 = { OFF: 'No insert' };
 D.INSERT_TIP = {}; for (const t of D.INSERT_DEFS) D.INSERT_TIP[t.name] = D.INSERT_TIP_0[t.name] || D.sentence(t.help) || t.name;
 // ======================================================================= pictures of sound (docs/HIG.md 9: show it)
 // Each is a function a surface can plot: no drawing here. They are pictures to read at a glance, not measurements.
@@ -435,7 +431,7 @@ D.normalize = s => {
   const v1 = !s.v;
   for (const t of s.tracks || []) {
     if (!Array.isArray(t.mangles)) t.mangles = [];
-    if (!t.insert) t.insert = { type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 };
+    if (!t.insert) t.insert = { type: 'OFF', p: [50, 50, 50, 50], mix: 100 };
     if (t.mode === 2) { t.mode = 1; if (t.patch) t.patch.glideMode = 1; }
     const pats = [t.patch].concat(t.kit || []).filter(Boolean);
     for (const p of pats) {

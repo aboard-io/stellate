@@ -1,0 +1,42 @@
+# @lab 9 beat 60 180
+use "frame" as F
+export def layout()
+  let front = [["GRID","Grid",50,"exp",0.0625,1,"beats"],
+               ["LENGTH","Length",33.333333,"exp",0.0625,4,"beats"],
+               ["CHANCE","Chance",100,"linear",0,100,"%"],
+               ["FADE","Fade",10,"linear",0,40,"ms"],
+               ["WHEN","Play",0,["Two bars","Each step","Last beat","Lane","By hand"]],
+               ["SLICES","Slices",48.387097,"linear",1,32,""],
+               ["NOW","Repeat now",0,["Off","On"]],
+               ["SEED","Seed",7,"linear",0,100,""],
+               ["FREEZE","Freeze",0,["Off","On"]]]
+  let parts = []
+  let kinds = ["Off","Slice","Repeat","Gate","Reverse","Grain","Pitch","Crush",
+               "Filter","Level","Pan","Echo throw","Room throw"]
+  for i in 1..9
+    let start = 0
+    if i == 1
+      start = 17
+    end
+    push(parts, [[f"KIND{i}","Part",start,kinds],
+                 [f"AMOUNT{i}","Amount",100,"linear",0,100,"%"],
+                 [f"SIZE{i}","Size",50,"linear",0,100,"%"],
+                 [f"SHAPE{i}","Shape",50,"linear",0,100,"%"],
+                 [f"OFFSET{i}","Offset",50,"linear",0,100,"%"],
+                 [f"SPREAD{i}","Spread",0,"linear",0,100,"%"],
+                 [f"RETURN{i}","Return",0,"linear",0,100,"%"]])
+  end
+  let bank = [["Last sixteenth",{}],
+              ["Break a bus",{WHEN:25,CHANCE:33,KIND2:58,AMOUNT2:22,KIND3:92,AMOUNT3:30},68],
+              ["Backwards snare",{WHEN:50,KIND1:33,KIND2:83,AMOUNT2:68},70],
+              ["Scattered hats",{GRID:25,WHEN:25,CHANCE:36,KIND2:50,AMOUNT2:60,KIND3:100,AMOUNT3:23},45],
+              ["Half time",{WHEN:25,GRID:100,LENGTH:66.666667,KIND1:50,AMOUNT1:25},75],
+              ["Gate and throw",{WHEN:25,KIND1:92,AMOUNT1:34,KIND2:25,SHAPE2:85},80],
+              ["Falling steps",{WHEN:50,KIND2:50,AMOUNT2:39,KIND3:92,AMOUNT3:42},72],
+              ["Soft pulse",{WHEN:25,KIND1:25,AMOUNT1:63,SHAPE1:75,SIZE1:30},85],
+              ["Frayed edges",{WHEN:25,KIND1:58,AMOUNT1:32,KIND2:67,AMOUNT2:72},55],
+              ["Air in pieces",{WHEN:25,KIND1:42,AMOUNT1:14,SIZE1:37,SHAPE1:55,OFFSET1:75},30]]
+  let lab = F.assemble("beat",front,parts,["Series"],bank)
+  lab.geometry = {parts:[0,90,90,35,90,280,100,32,36,20,18,70,135]}
+  return lab
+end

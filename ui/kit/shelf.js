@@ -23,9 +23,6 @@ const TREE = [
     ['racks.snapper', 'Snapper', 'studioAcid'], ['racks.basement', 'Basement', 'studioCabinet'], ['racks.cricket', 'Cricket', 'mixRoute'], ['racks.tandem', 'Tandem', 'grid16'], ['racks.taproot', 'Taproot', 'studioPulse'], ['racks.triphammer', 'Triphammer', 'studioPulse'], ['racks.bellwether', 'Bellwether', 'studioWest200'], ['racks.roundelay', 'Roundelay', 'studioWest200'], ['racks.brigade', 'Brigade', 'studioWest200'], ['racks.spindrift', 'Spindrift', 'studioWest200']] },
   { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [
     ['effects.labs', 'Labs', 'fx:FUZZLAB'],
-    ['effects.rhythm', 'Rhythm', 'fx:CHOPPER'],
-    ['effects.pitch', 'Pitch', 'fx:VOCODER'],
-    ['effects.dynamics', 'Dynamics', 'fx:NOISE GATE'],
     ['effects.aging', 'Aging', 'fx:FUZZLAB']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
     ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
@@ -156,7 +153,7 @@ function place(it) {
 }
 
 // ================================================================== its icon, its name, its picture
-const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 'song:trance-gate': 'fx:TRANCE GATE', 'song:choir': 'singer', 'song:hymn': 'singer', 'song:euclid': 'mg:EUCLID', 'song:necklaces': 'mg:EUCLID', 'song:fifty-hertz': 'pVid',
+const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 'song:trance-gate': 'fx:BEATLAB', 'song:choir': 'singer', 'song:hymn': 'singer', 'song:euclid': 'mg:EUCLID', 'song:necklaces': 'mg:EUCLID', 'song:fifty-hertz': 'pVid',
   'song:channel-88': 'pVid', 'song:karaoke-mall': 'singer', 'song:fugue': 'studioFux', 'song:fugue-stellate': 'studioFux', 'song:quarterly-results': 'eqBands', 'song:general-midi': 'ex:midi', 'song:init': 'newdoc',
   'lab:frogs': 'rx:BOUNCE', 'lab:tide': 'fx:VERBLAB', 'lab:purl': 'grid16', 'lab:proof': 'studioFux',
   'lab:stoats': 'stoat', 'lab:handwriting': 'pencil',
@@ -171,7 +168,7 @@ const DOC_ICON = { 'Start here': 'play', Pieces: 'pSong', Writing: 'pencil', Sou
 const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:FUZZLAB', sample_cd: 'pSample', picture: 'pVid', course: 'mCOURSE',
   learn_studio: 'mCOURSE', ear: 'speaker', cof: 'pTable', tutorial: 'hand', doc: 'studyCode', lab: 'studioOsc', studio: 'studioOsc' };
 const SECTION_ICON = { struck: 'T_STRUCK', plucked: 'T_PLUCK', bowed: 'T_PHYS', blown: 'T_BRASS', reeds: 'T_WIND', skins: 'drumSnare', voices: 'singer', analogue: 'T_OSC', digital: 'cube16', grains: 'studioGrains', filters: 'fx:FILTERLAB',
-  distortion: 'fx:FUZZLAB', echo: 'fx:DELAYLAB', rooms: 'fx:VERBLAB', modulation: 'fx:MODLAB', pitch: 'fx:MODLAB', dynamics: 'fx:LIMITLAB' }; // (the sections of the Synth Book)
+  distortion: 'fx:FUZZLAB', echo: 'fx:DELAYLAB', rooms: 'fx:VERBLAB', modulation: 'fx:MODLAB', pitch: 'fx:PITCHLAB', dynamics: 'fx:LIMITLAB' }; // (the sections of the Synth Book)
 /** the drawn icon of a thing: its own, its group's, or its kind's */
 function icon(it) {
   if (it.icon && it.icon !== 'link') return it.icon;

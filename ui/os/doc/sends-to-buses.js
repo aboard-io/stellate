@@ -8,7 +8,7 @@
 'use strict';
 const LETTERS = 'ABCDEFGHIJKLMNOP', COLOURS = ['TEAL', 'SKY', 'PURPLE', 'PINK', 'RED', 'ORANGE', 'YELLOW', 'GREEN'];
 /** each effect as a bus is named by it @type {Record<string, string>} */
-const NAMES = { VERBLAB:'Verblab', DELAYLAB:'Delaylab', MODLAB:'Modlab', FUZZLAB:'Fuzzlab', LIMITLAB:'Limitlab', FILTERLAB:'Filterlab', FREQLAB:'Freqlab', HARMONIZER:'Harmonizer', RESONATOR:'Resonator' };
+const NAMES = { VERBLAB:'Verblab', DELAYLAB:'Delaylab', MODLAB:'Modlab', FUZZLAB:'Fuzzlab', LIMITLAB:'Limitlab', FILTERLAB:'Filterlab', FREQLAB:'Freqlab', PITCHLAB:'Pitchlab' };
 const WET = 1.4; // (a send came back at 1.4 of its return)
 const isObj = (/** @type {any} */ x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = (/** @type {any} */ x, /** @type {number} */ d) => typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'boolean' ? +x : d; // (as Json.h)

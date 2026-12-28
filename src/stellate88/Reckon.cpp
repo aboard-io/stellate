@@ -1,6 +1,5 @@
 // What things take, before they are made (Reckon.h). The sizes were measured at 48 kHz, with a tenth more on them; what is a
 // length of sound goes with the rate.
-#include "Camshaft.h"
 #include "Reckon.h"
 #include "AdvanceNotice.h"
 #include "Graph.h"
@@ -31,6 +30,7 @@ Need libNeed(int type, double sr) {
     if(isLab(type)) {
         Need n(96*KB,96*KB);
         if(type==INS_MODLAB) n+=kb(256,48,sr);
+        if(type==INS_BEATLAB) n+=kb(4800,2100,sr);
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
         if(type==INS_DELAYLAB) n+=kb(2520,1260,sr);
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
@@ -42,16 +42,12 @@ Need libNeed(int type, double sr) {
         return n;
     }
     switch (type) {
-    case INS_GRANULAR: return kb(1830, 1700, sr);
-    case INS_SAWMILL: { double n = 1 << 18; while (n < sr * 5.46) n *= 2; return { size_t(n * 8) + 72 * KB, size_t(n * 8) }; } // (its ring is a power of two)
-    case INS_CAMSHAFT: return {}; // (by its lanes: insertNeed)
     default: return kb(24, 8, sr);
     }
 }
 // one of the pack's programs (Insert.h, PackSet), and the set that it stands in
 Need packNeed(int type, double sr) {
     switch (type) {
-    case INS_RESONATOR: return kb(74, 16, sr);
     default: return kb(32, 16, sr);
     }
 }
@@ -132,11 +128,10 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
         }
     }
     if(lab::needsReturn(s)) n+=kb(380,380,sr);
-    if (t == INS_CAMSHAFT) { const size_t b = camshaft::bytes(s.cams.get(), sr); n += Need(b, std::min(b, size_t(sr * 1.6) * sizeof(float))); }
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
-    case INS_PITCHFIX: n += kb(340, 210, sr); break;
+    case INS_PITCHLAB: n += kb(3200, 400, sr); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)

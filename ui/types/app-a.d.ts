@@ -47,7 +47,7 @@ interface InitParts {
   patch(): Patch;
   kit(): Patch[];
   op(): Operator;
-  insert(): { type: string; p: number[]; steps: number; mix: number; on?: number; mode?: number };
+  insert(): { type: string; p: number[]; rows?: string[]; mix: number; on?: number; mode?: number };
 }
 
 // ======================================================================= arrange.js

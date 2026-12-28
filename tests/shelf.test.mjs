@@ -10,11 +10,14 @@ import S88L10n from '../ui/lib/l10n/index.js';
 const drawn = new Set(readdirSync(join(import.meta.dirname, '../tools/icons/svg')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4).replace(/\./g, ':').replace(/\+/g, ' ')));
 const which = bad => bad.map(x => x.uid).join(', ');
 
-test('Effects opens with all seven labs and has no solitary effect', () => {
+test('Effects opens with all nine labs and has no solitary effect', () => {
   const groups = S.TREE.find(t => t.id === 'effects').kids;
   assert.equal(groups[0].id, 'effects.labs');
   const items = g => all.filter(x => x.at.node === g.id);
-  assert.equal(items(groups[0]).length, 7);
+  const labs = items(groups[0]);
+  assert.equal(labs.length, 9);
+  for (const name of ['pitchlab', 'beatlab'])
+    assert.equal(S.icon(labs.find(x => x.uid === 'micro:' + name)), 'fx:' + name.toUpperCase());
   for (const g of groups) assert.ok(items(g).length > 1, g.name);
 });
 test('the whole library is there', () => { assert.ok(all.length > 850, String(all.length)); assert.equal(new Set(all.map(x => x.uid)).size, all.length); });

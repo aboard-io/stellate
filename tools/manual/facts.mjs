@@ -102,7 +102,7 @@ async function collect() {
   table('destinations', 'Modulation destinations', 'modulation', groupsOf(M.DESTS), {});
   table('lanes', 'Automation lanes', 'modulation', M.LANES.map(l => ({ name: l.id || l, tip: '' })), { flat: true });
   table('articulations', 'Articulations', 'modulation', M.ARTICULATIONS.map(a => ({ name: a.id, tip: '', group: cap(a.family || '') })), { flat: true, grouped: true });
-  table('inserts', 'Insert effects', 'mixing', M.INSERT_TYPES.filter(t => t.name !== 'OFF').map(t => ({ name: t.name, tip: t.help || D.INSERT_TIP[t.name] || '', modes: t.modes || null, side: !!t.key, steps: !!t.steps, cost: M.INS_COST && M.INS_COST[t.name], params: (t.params || []).map(P) })));
+  table('inserts', 'Insert effects', 'mixing', M.INSERT_TYPES.filter(t => t.name !== 'OFF').map(t => ({ name: t.name, tip: t.help || D.INSERT_TIP[t.name] || '', modes: t.modes || null, side: !!t.key, steps: !!t.steps, cost: M.INS_COST && M.INS_COST[t.name], params: (M.LABS[t.name]?t.params.slice(0,4):t.params || []).map(P) })));
   table('mangles', 'Mangles', 'writing', M.MANGLES.map(m => ({ name: m.name, tip: m.help || '', kind: m.kind, modes: m.modes, text: m.text, params: (m.params || []).map(P) })));
   table('scales', 'Scales', 'writing', Object.entries(M.SCALES).map(([n, s]) => ({ name: n, tip: '', steps: s })), { flat: true });
   table('chords', 'Chord qualities', 'writing', M.CHORD_QUALITIES.map(n => ({ name: n, tip: '', sign: M.CHORD_QUALITY_NAMES[n], tones: chordTones(M, n) })), { flat: true });

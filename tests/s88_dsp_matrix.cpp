@@ -193,7 +193,7 @@ static void testInsertFxMatrix(Suite& t) {
         const double diff = maxAbsDiff(ra, rb);
         t.check(allFinite(ra) && diff < 1e-4, fmtCase("INS", nm, 48000.0, 256, "reset-parity"));
 
-        // mix = 0 dry contract: what went in comes out, as late as the insert says it is (PITCH FIX looks ahead). The
+        // mix = 0 dry contract: what went in comes out, as late as the insert says it is (Pitchlab looks ahead). The
         // LIMITER is left out: it still holds the peaks of the dry sound. So is ADVANCE NOTICE, which is made for a song's
         // tempo and is not made here (its own test plays it)
         if (type != INS_NOTICE) {
