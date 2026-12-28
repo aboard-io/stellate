@@ -2,7 +2,7 @@
 // STELLATE 88 — C++ <-> UI DSP Registry Parity Audit
 // Learned from Airwindows Consolidated (AirwinRegistry single source of truth):
 // verifies that ui/model.js stays strictly aligned with src/stellate88/ C++ tables
-// (FX_NAMES, INSERT_NAMES, FilterLib.h, W_COUNT, DR_COUNT, VT_COUNT, PD_COUNT, PL_COUNT, HM_COUNT).
+// (INSERT_NAMES, FilterLib.h, W_COUNT, DR_COUNT, VT_COUNT, PD_COUNT, PL_COUNT, HM_COUNT).
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -10,6 +10,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const modelH = fs.readFileSync(path.join(ROOT, 'src/stellate88/Model.h'), 'utf8');
 const modelCpp = fs.readFileSync(path.join(ROOT, 'src/stellate88/Model.cpp'), 'utf8');
+const labsInc = fs.readFileSync(path.join(ROOT, 'src/stellate88/LabRegistry.inc'), 'utf8');
 const filterLibH = fs.readFileSync(path.join(ROOT, 'src/stellate88/FilterLib.h'), 'utf8');
 const modelJs = fs.readFileSync(path.join(ROOT, 'ui/model.js'), 'utf8');
 
@@ -112,10 +113,18 @@ function checkCount(label, cppCount, uiCount, note = '') {
   checks.push({ label, cpp: cppCount, ui: uiCount, ok, detail: note });
 }
 
-checkList('Send FX (FX_NAMES vs M.FX_TYPES)', parseCppStringArray(modelCpp, 'FX_NAMES'), M.FX_TYPES || []);
+// A send plays the same labs as an insert: each of its names is one the engine has.
+// (INSERT_NAMES takes the labs' from LabRegistry.inc)
+const labs = [...labsInc.matchAll(/^LAB\((\w+)/gm)].map(m => m[1]);
+const withLabs = modelCpp.replace(
+  /#define LAB\([^\n]*#id,\n#include "LabRegistry\.inc"\n#undef LAB/,
+  labs.map(id => `"${id}",`).join(' '));
+const inserts = parseCppStringArray(withLabs, 'INSERT_NAMES');
+for (const name of M.FX_TYPES || [])
+  if (!inserts.includes(name)) errors.push(`Send FX: the engine has no "${name}"`);
 checkList(
   'Insert FX (INSERT_NAMES vs M.INSERT_TYPES)',
-  parseCppStringArray(modelCpp, 'INSERT_NAMES'),
+  inserts,
   (M.INSERT_TYPES || []).map(x => (typeof x === 'string' ? x : x.name))
 );
 checkList('Filters (FilterLib.h vs M.FILTERS)', parseFilterLibNames(filterLibH), M.FILTERS || []);
@@ -132,6 +141,7 @@ for (const c of checks) {
 }
 
 if (errors.length) {
+  console.error(errors.join('\n'));
   console.error(`\nAUDIT RESULT: FAIL (${errors.length} mismatch${errors.length === 1 ? '' : 'es'})`);
   process.exit(1);
 }

@@ -73,6 +73,7 @@ const replSpecs = [];
 for (const m of specBlock.matchAll(/\{\s*cmd:\s*'([^']+)'/g)) replSpecs.push(m[1]);
 
 const runStart = replSrc.indexOf('async function runSingle');
+const lineSrc = fs.readFileSync(path.join(ROOT, 'ui/repl-line.js'), 'utf8');
 const runBody = replSrc.slice(runStart, replSrc.indexOf('async function run(', runStart));
 const cmdsStart = replSrc.indexOf('const CMDS = {');
 const cmdsEnd = replSrc.indexOf('const splHost = {', cmdsStart);
@@ -105,7 +106,9 @@ for (const cmd of replSpecs) {
     continue;
   }
   const re = new RegExp(`\\[[^\\]\\n]*'${cmd}'[^\\]\\n]*\\]\\.includes\\(cmd\\)|cmd === '${cmd}'|'${cmd}'\\s*\\|\\||\\|\\|\\s*cmd === '${cmd}'|case '${cmd}'`);
-  if (re.test(runBody)) {
+  // (`lines` lists the one-line songs: ui/repl-line.js takes it first)
+  const list = cmd === 'lines' && /\/\^lines\?/.test(lineSrc);
+  if (list || re.test(runBody)) {
     replBreakdown.native++;
   } else {
     replBreakdown.missing.push(cmd);
