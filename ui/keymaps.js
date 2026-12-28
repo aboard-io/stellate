@@ -236,7 +236,8 @@ if (typeof document !== 'undefined') {
   addEventListener('pointerup', e => {
     if (!down || down.by.pointerId !== e.pointerId) return;
     const at = /** @type {any} */ (document.elementFromPoint(e.clientX, e.clientY))?.closest(BUTTON), was = instead(at);
-    if (was && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 6) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: root, detail: 1, clientX: e.clientX, clientY: e.clientY }));
+    // (on the same button as it went down on, however far the hand slid over it)
+    if (was) at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: root, detail: 1, clientX: e.clientX, clientY: e.clientY }));
   }, true);
   addEventListener('keydown', e => { if (e.key === ' ' && !e.repeat) goes(e, e.target.closest?.(BUTTON)); }, true);
   addEventListener('keyup', e => {
@@ -253,7 +254,10 @@ const reached = el => !!el?.matches?.(':focus-visible') && !byHand;
 /** whether a key belongs to the field that it was pressed in. A fader has the keys that turn it, and the others are the page's */
 function inField(e) {
   const f = e.target.closest?.('input, select, textarea, [contenteditable]');
-  return !!f && (f.type !== 'range' || /^(Arrow|Page|Home$|End$)/.test(e.key));
+  if (!f) return false;
+  // (a menu that was used last has nothing to cut, copy or undo: those are the page's)
+  if (f.matches('select, input[type=checkbox], input[type=radio]') && (e.metaKey || e.ctrlKey) && !/^Arrow/.test(e.key)) return false;
+  return f.type !== 'range' || /^(Arrow|Page|Home$|End$)/.test(e.key);
 }
 
 function match(e) {

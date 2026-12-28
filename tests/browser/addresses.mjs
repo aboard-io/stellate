@@ -249,7 +249,7 @@ await test('a link that is followed is never undone', async () => {
   await p.evaluate(() => addEventListener('popstate', () => window.often.forEach(f => f())));
   for (const to of ['t2.notes', 't3.notes', 't1.notes']) {
     // (a hand has gone somewhere, so the address is the page's to write)
-    await p.getByRole('tab', { name: 'Mixer' }).click();
+    await p.getByRole('tab', { name: 'Mix', exact: true }).click();
     await p.waitForFunction(() => /mix/.test(location.hash));
     await still(p);
     await p.evaluate(to => { location.hash = '#' + to; }, to);

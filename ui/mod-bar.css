@@ -90,3 +90,13 @@
 .pl .rg-shape u.fly { inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; background: none; box-shadow: none }
 .rg-shape u.fly::before { content: ""; position: absolute; left: 0; bottom: 0; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: #0b7fc4; box-shadow: 0 0 0 1px #fff }
 .mv-ring { position: absolute; inset: calc(50% - 12px); border-radius: 50%; box-shadow: 0 0 0 2px #0b7fc4; pointer-events: none; text-decoration: none }
+/* The mixer shows every track by name and has tools of its own: its head says neither whose it is, nor (where it is narrow) each LFO */
+@container dock (max-width: 1350px) { .dockhead:has(> .dktools) > .dkof { display: none } }
+@container dock (max-width: 1130px) {
+  .dockhead:has(> .dktools) .mvchip:not(.one) { display: none }
+  .dockhead:has(> .dktools) .mvchip.one { display: flex }
+}
+@media (max-width: 430px) { .pl .dktabs button { padding: 0 1px; font-size: 13px } }
+/* (the waves of an LFO share the width that its picture has) */
+@media (min-width: 821px) and (min-height: 560px) { .lf-stock { gap: 3px } .pl .lf-stock > .pl-b { min-width: 0; padding: 0 } .pl .lf-stock > .pl-b svg { width: 18px; min-width: 18px } }
+.dockhead > .mvbar[hidden] { display: none }

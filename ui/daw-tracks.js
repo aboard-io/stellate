@@ -115,11 +115,14 @@ function midiFrom(t, name) {
     e => menu(e.currentTarget, [{ head: msg('midi-from') }, ...who.map(k => ({ label: nice(S().tracks[k].name), go: () => choose(k) }))], { label: msg('midi-from') }), { 'aria-haspopup': 'menu' });
 }
 /** every head is made here, with the same things in the same places */
-function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved, midi, from }) {
+let put = -1e9; // (when a track was let go of: the click that comes of it is no press)
+function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved, midi, from, takes }) {
   const own = e => !e.target.closest('.hb, .rg');
   const el = h('div', { ...at, class: 'head' + cls + (midi ? ' midi' : '') + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
     // (at the keyboard, what is chosen already is opened, as a clip is)
-    onclick: e => { if (own(e)) if (on && !e.detail && e.target.closest('.name')) open(); else choose(); }, ondblclick: e => { if (own(e)) open(); },
+    onpointerdown: takes && (e => { if (own(e)) takes(e, el); }),
+    onkeydown: takes && (e => { const by = e.altKey && { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by && own(e)) { e.preventDefault(); e.stopPropagation(); takes(e, el, by); } }),
+    onclick: e => { if (own(e) && performance.now() - put > 300) if (on && !e.detail && e.target.closest('.name')) open(); else choose(); }, ondblclick: e => { if (own(e)) open(); },
   },
   h('span', { class: 'tile', title }, icon(sign, 18)),
   h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', { class: moved ? 'moved' : null }, name), badge),
@@ -289,8 +292,46 @@ function head(t, small) {
     // (what moves a sound does nothing here, unless a line was there before)
     moves: (!midi || !!moving(t)) && key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), midi ? msg('midi-lane-idle', { to: nice(S().tracks[midiInto(t)].name) }) : moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     kit: isKit(t) && kitKey(t, name),
+    takes: (e, el, by) => by ? moveTrack(t, t + by, true) : pull(e, t, el),
     keys: [mute(t, name, tr), solo(t, name, tr), !small && armed(t, name, tr)],
     vol: volume('lv' + t, name, [...T, 'level'], tr.level, color(t)), pan: place('pn' + t, name, [...T, 'pan'], tr.pan) });
+}
+// ======================================================================= the order of the tracks
+/** a track goes to another place in the list, and what is open or chosen goes with the tracks that it belongs to */
+function moveTrack(from, to, keys) {
+  if (to < 0 || to >= S().tracks.length || to === from) return;
+  const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
+  const was = { t: U.t, mark: U.mark }, sets = [kits, everyDrum, shown].map(set => [set, [...set]]);
+  if (act('track.move', { from, to }) === false) return;
+  A.U.track = U.t = goes(was.t);
+  if (was.mark) U.mark = { ...was.mark, t: goes(was.mark.t) };
+  for (const [set, all] of sets) { set.clear(); for (const k of all) set.add(typeof k === 'number' ? goes(k) : String(k).replace(/^\d+/, n => String(goes(+n)))); }
+  paint();
+  if (keys) document.querySelector(`.surface .head[data-t="${to}"] .name`)?.focus();
+}
+/** a track taken by its head: a line shows where it will stand. A finger scrolls the song, and takes only the track that is chosen already */
+function pull(e, t, el) {
+  const box = el.closest('.surface'), all = [...box.querySelectorAll('.left > .head[data-t]')];
+  if (e.button || all.length < 2 || e.pointerType === 'touch' && U.t !== t) return;
+  const y0 = e.clientY, line = h('div', { class: 'guide lies', 'aria-hidden': 'true' }), off = () => { line.remove(); el.classList.remove('going'); el.style.transform = ''; };
+  let to = -1;
+  W.S88Hold.start(e, { waits: true,
+    move(ev) {
+      if (to < 0 && Math.abs(ev.clientY - y0) < 5) return;
+      P.dragging = true;
+      const r = all.map(q => q.getBoundingClientRect()), foot = r.at(-1).bottom, tops = [...r.map(q => q.top), foot], scale = r[0].height / all[0].offsetHeight || 1;
+      const gap = r.filter((_, i) => ev.clientY > (tops[i] + tops[i + 1]) / 2).length, arr = box.querySelector('.arr');
+      to = gap > t ? gap - 1 : gap;
+      line.style.top = (tops[gap] - arr.getBoundingClientRect().top) / scale - 1.5 + 'px';
+      if (!line.parentNode) arr.append(line);
+      el.classList.add('going');
+      el.style.transform = `translateY(${(ev.clientY - y0) / scale}px)`;
+      const v = box.getBoundingClientRect();
+      if (ev.clientY > v.bottom - 24) box.scrollTop += 10; else if (ev.clientY < v.top + 90) box.scrollTop -= 10;
+    },
+    end() { off(); if (to < 0) return; put = performance.now(); if (to !== t) moveTrack(t, to); else paint(); },
+    cancel() { off(); if (to >= 0) put = performance.now(); paint(); },
+  });
 }
 // ======================================================================= what is chosen, and what opens
 /** a track chosen. What is open under the song follows it, and nothing opens by itself */
@@ -336,6 +377,8 @@ function chooseCell(k, t) {
 }
 /** the place under the song, at one of its tabs */
 function openAt(tab, t) {
+  // (its effects, its tone and its channel are in FX)
+  if (tab === 'sound' && /^(fx|eq|channel)/.test(U.seek || '')) tab = 'effects';
   U.bus = null;
   if (t != null) { if (U.t !== t) U.sel = []; A.U.track = U.t = t; }
   U.tab = tab;
@@ -803,7 +846,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
+return { moveTrack, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
 Object.assign(W.S88DawTracks, { arm, records, isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
 })();

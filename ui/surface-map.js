@@ -96,7 +96,8 @@ const layouts = {
       const at = Plan.track({ w: box.w, h: box.h }, Plan.along(shape(), box.w), l.some(t => t.kind === 'lines'));
       const gap = box.w * .0015;
       return l.map(t => {
-        const q = at[t.kind === 'strip' ? 'mix' : t.kind];
+        // (what moves it stands with its sound here: ui/surface-places.js)
+        const q = at[t.kind === 'strip' ? 'mix' : t.kind] || { ...at.sound, w: 0, h: 0 };
         return t.kind === 'notes' || t.kind === 'lines' ? quad(q) : inset(q, gap, 0);
       });
     },

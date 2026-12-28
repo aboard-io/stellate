@@ -246,11 +246,11 @@ function offer({ src, t, pad }, one, at) {
     msg('mod-of-another', { name: one.name, track: theirs }));
   own.focus({ preventScroll: true });
 }
-/** the settings of a source: its card, in Devices */
+/** the settings of a source: it alone, in Mods. On the map it stands with the sound */
 function settingsOf(t, pad, src) {
   if (pad >= 0) g.U.pad = pad;
   g.U.seek = W.S88Moving.show(t, pad, src);
-  g.TR.openAt('sound', t);
+  g.TR.openAt(g.onMap?.() ? 'sound' : 'mods', t);
 }
 
 // ======================================================================= the hand

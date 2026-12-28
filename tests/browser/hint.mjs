@@ -44,7 +44,7 @@ await away();
 await p.locator('[data-k="dock.devices"]').hover();
 await none();
 await k('dock.mixer').hover();
-await says(/^Mixer\s+X$/);
+await says(/^Mix\s+X$/);
 await p.keyboard.press('Escape');
 await none();
 

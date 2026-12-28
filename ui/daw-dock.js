@@ -1,13 +1,13 @@
-// THE HEAD OF THE DOCK UNDER THE SONG: Clip, Devices and Mixer, always the same three in the same place, then whose they are, and at the
+// THE HEAD OF THE DOCK UNDER THE SONG: Clip, the instrument by its name, Mods, FX and Mix, always in the same place, then what moves the sound, and at the
 // right the whole window and Close. On a phone the same head is under the bar, with the song and the browser as tabs too
-// (ui/surface-places.js has the shells). Between them are the LFOs of the chosen sound (ui/mod-bar.js), the same ones in every tab.
+// (ui/surface-places.js has the shells). The LFOs of the chosen sound (ui/mod-bar.js) are the same ones in every tab: a press on one shows it alone, in Mods.
 // Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
 
-/** which of the three tabs an editor of the page is in */
-const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', effects: 'devices', mix: 'mixer' };
+/** which of the tabs an editor of the page is in */
+const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
 
 /** page: { open(tab), close(), whole(), isWhole(), isPhone(), browser(), song() } */
 W.S88DawDock = (g, page) => {
@@ -16,7 +16,8 @@ const bars = new Set();
 /** the tab that is open: clip, devices or mixer, on a phone tracks or browser too, or '' while the dock is closed */
 function now() {
   if (page.isPhone() && page.browser()) return 'browser';
-  return U.shut ? page.isPhone() ? 'tracks' : '' : OF[U.tab] || '';
+  // (a bus and the master have effects and no instrument)
+  return U.shut ? page.isPhone() ? 'tracks' : '' : U.bus && U.tab === 'sound' ? 'fx' : U.tab === 'mods' && !g.DV.moves(U.t) ? 'devices' : OF[U.tab] || '';
 }
 /** whose the open things are: the clip, the track, or nothing where they are the whole song's */
 function whose(tab) {
@@ -60,26 +61,29 @@ function hands() {
 function go(tab) {
   if (tab === 'tracks') return page.song();
   if (tab === 'browser') return page.browser(true);
-  page.open(tab === 'clip' ? 'notes' : tab === 'devices' ? 'sound' : 'mix');
+  if (tab === 'fx' && U.bus) return g.TR.openBus(U.bus);
+  page.open(EDITOR[tab]);
 }
 function draw(el) {
-  const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole();
+  const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole(), device = phone ? msg('dock-devices') : g.DV.nameOf(U.t);
   const two = !phone && tab === 'clip' && hands();
-  const key = [W.S88L10n.lang(), two && two.now, tab, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
+  const key = [W.S88L10n.lang(), two && two.now, tab, device, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
   if (el.dataset.is === key) return;
   const had = el.contains(document.activeElement) && document.activeElement.dataset.k;
   el.dataset.is = key;
   // (what moves a sound is always there, and stays as it is while what is round it is made again: ui/mod-bar.js)
   let movers = el.querySelector('.mvbar');
   if (!movers) el.append(movers = g.movers.bar());
+  // (a bus and the master have none)
+  movers.hidden = !!U.bus && tab === 'fx';
   for (const e of [...el.children]) if (e !== movers) e.remove();
-  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', msg('dock-devices')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
+  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', device], ['mods', msg('dock-mods')], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
   const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...e.currentTarget.children];
     if (!d) return;
     e.preventDefault();
-    all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus();
-  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, onclick: () => go(id) }, name)));
+    for (let i = all.indexOf(document.activeElement) + d, n = 0; n < all.length; i += d, ++n) { const to = all[(i + all.length) % all.length]; if (!to.disabled) return to.focus(); }
+  } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, title: id === 'devices' ? name : null, disabled: id === 'mods' && !g.DV.moves(U.t), onclick: () => go(id) }, id === 'devices' ? h('span', null, name) : name)));
   const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
   movers.before(tabs, phone ? '' : it ? title(it, false, two) : h('span', { class: 'dkof' }));
   movers.after(...(phone ? [] : [
@@ -92,7 +96,7 @@ function draw(el) {
 }
 /** on a phone, whose they are is a line over the clip and over the devices */
 function said() {
-  const tab = now(), it = page.isPhone() && (tab === 'clip' || tab === 'devices') && whose(tab);
+  const tab = now(), it = page.isPhone() && ['clip', 'devices', 'mods', 'fx'].includes(tab) && whose(tab);
   return it ? title(it, true, tab === 'clip' && hands()) : null;
 }
 return {

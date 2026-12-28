@@ -271,7 +271,7 @@ const standMenu = (el, t) => {
 };
 const trackMenu = (el, t) => {
   const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), own = TR.midiInto(t) < 0, drums = tr.mode === 3;
-  const move = by => () => { U.t = t + by; act('track.move', { from: t, to: t + by }); };
+  const move = by => () => TR.moveTrack(t, t + by);
   menu(el, [
     ...LENT.enter && own ? trackRooms(t) : [],
     window.S88Bench.item({t}),

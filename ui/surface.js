@@ -89,6 +89,15 @@ function keyboardStays(f) {
   if (same) same.focus({ preventScroll: true });
 }
 
+/** the clip that was pressed, while the editor that it opened comes: that one asks for the keyboard when it has arrived, and the clip keeps it */
+let atClip = '';
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { atClip = ''; }, true);
+addEventListener('focusin', e => {
+  if (!atClip || !e.target.matches?.('.za-in') || partOf(e.target) !== 'dock') return;
+  const k = atClip;
+  queueMicrotask(() => document.querySelector(`.surface [data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }));
+}, true);
+
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
 /** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
@@ -114,13 +123,15 @@ function partOf(el) {
 /** (a menu and the bar are not where one works: the hand comes back from them to where it was) */
 function handAt(e) {
   const at = partOf(e.target);
-  if (at && at !== 'bar') return at;
+  if (at && at !== 'bar' && !(hand === 'dock' && at === 'song' && !g.U.shut && e.target.closest?.(BESIDE))) return at;
   const gone = { dock: g.U.shut, browser: finder.shut, window: !ABOVE.includes(editing()), room: !room, map: !mapped() }[hand];
   return gone ? mapped() ? 'map' : 'song' : hand;
 }
+/** Mute, a level or a tool over the tracks is pressed on the way: the notes that are chosen stay in hand, and the next Cut is theirs */
+const BESIDE = '.hb, .rg, .rowtop', beside = (e, at) => at === 'song' && (e.type === 'pointerdown' || hand === 'dock') && !!e.target.closest?.(BESIDE);
 // (a press or a key of a person's. The page moves the keyboard about by itself too)
 let byKey = false; // (the last thing a person did was a key, and not a press)
-for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu' && !beside(e, at)) hand = at; }, true);
 // A part that opens takes the keyboard itself, before anything in it is chosen. Tab goes on from there to the first thing in it, and
 // back from there to what is before it: the plane would begin again at the top of the page
 const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]';
@@ -150,12 +161,14 @@ function follow() {
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
   // (the same editor, for another track: whoever goes along the tracks with the keyboard stays among them)
-  if (!want) close(at); else if (at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
+  if (want && U.fromClip) atClip = document.activeElement?.dataset?.k || '';
+  if (!want) close(at); else if (U.fromClip || at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
   // (an editor that is opened, and not only shown for another track, is what one works in next)
-  if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
+  if (want && before !== U.tab && !mapped() && !U.fromClip) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
   busy = false;
-  if (want && U.tab === 'notes' && byKey) toNotes();
+  if (want && U.tab === 'notes' && byKey && !U.fromClip) toNotes();
+  U.fromClip = false;
 }
 /** notes opened from the keyboard are written at once: it goes to their grid, and not to the top of the editor, a hundred stops before */
 function toNotes(tries = 20) {
@@ -294,11 +307,11 @@ function work(region, thing) {
     // (a phone has one mixer, on the Map as in the song)
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
     const { t } = Places.meaning(thing.id);
-    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box);
+    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
-    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
-    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box);
+    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)
     const was = g.MX.says();
     g.MX.draw(box);
@@ -1092,6 +1105,8 @@ document.addEventListener('keydown', e => {
   if (!ready || e.defaultPrevented || e.target.closest('.pl-pop')) return;
   const stop = f => { e.preventDefault(); f?.(); };
   if (e.key === 'Escape' && $('.pl-pop')) return stop(closeMenu);
+  // (the notes that are chosen are let go of first, and only then the dock closes)
+  if (e.key === 'Escape' && !g.U.shut && g.U.tab === 'notes' && g.U.sel?.length && handAt(e) === 'dock' && (!KM().inField(e) || e.target.matches('select'))) return stop(() => { g.U.sel = []; g.paint(); });
   if (room?.on?.keys?.(e)) return stop();
   if (KM().inField(e)) return;
   if (e.ctrlKey && e.shiftKey && !e.metaKey && !e.altKey) {
@@ -1268,7 +1283,7 @@ function newPlugin() {
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1299,7 +1314,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
