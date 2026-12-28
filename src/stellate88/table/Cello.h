@@ -59,6 +59,38 @@ class Cello : public Thing {
         float lost = 0, bend = 0, scrape = 0; // s until the bow is back that a blow threw off; how far the strings are pushed down, semitones; how hard it bites as it comes back
         bool fell = false, leant = false; // the bridge is knocked over; something leans on the strings
     } b;
+    // Short paths back from the bridge. Different delays put the same
+    // reflection in phase with one partial and out of phase with another.
+    // Vary their weights independently while the hair is on the string.
+    struct Reflections {
+        static constexpr int COUNT = 7, MASK = 1023;
+        float history[MASK + 1] = {}, mix[COUNT] = {}, step[COUNT] = {};
+        int at = 0, lag[COUNT] = {}, left = 0;
+        bool held = false;
+        void start(double rate) {
+            constexpr float ms[COUNT] = {.69f, 1.41f, 2.25f, 3.14f, 4.63f, 6.37f, 8.55f};
+            for (int j = 0; j < COUNT; ++j)
+                lag[j] = std::min(MASK, int(rate * .001 * ms[j] + .5));
+        }
+        void set(const World& w, uint32_t seed, float amount) {
+            left = 4 * STEP;
+            for (int j = 0; j < COUNT; ++j) {
+                const float to = amount * wander(w, 17.f + j * 3.2f, seed + j);
+                step[j] = (to - mix[j]) / (4 * STEP);
+            }
+        }
+        float tick(float x) {
+            history[at] = x;
+            float y = x;
+            for (int j = 0; j < COUNT; ++j) {
+                mix[j] += step[j];
+                y += mix[j] * history[(at - lag[j]) & MASK];
+            }
+            at = (at + 1) & MASK;
+            --left;
+            return y;
+        }
+    } reflections[STRINGS];
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
         float buf[kind::memLen];
@@ -66,6 +98,29 @@ class Cello : public Thing {
         int note = 60; float vel = 0.7f, heard = 0, down = 0, last = 0, left = 0; uint32_t who = 1; bool anew = false; // (last, left, anew: a string that is taken hold of goes there from where it was, in 2 ms)
     };
     std::vector<Voice> voice, pizz, spare; // (each string under the bow, and under a hand)
+    // The fundamental can dominate the whole box as the hand rolls.
+    // Limit the excursion of the radiated power over a vibrato cycle,
+    // preserving the balance of the partials and the slower stroke.
+    struct Response {
+        float power = 0, mean = 0, roll = 0, age = 0;
+        float trim = 1, target = 1, slope = 0;
+        void hear(float sample, float dt) {
+            power += (sample - power) * (108 * dt);
+            mean += (sample - mean) * (6 * dt);
+        }
+        void step(float dt) {
+            // A seek can land at full vibrato with an empty sounding box.
+            // Let it fill before comparing the two power estimates.
+            age = roll ? std::min(.03f, age + dt) : 0.f;
+            if (age < .03f || roll < .12f) mean = power;
+            const float change = .86f * (mean - power) / (mean + power + 1e-8f);
+            const float to = 1 + roll * std::clamp(change, -.27f, .29f);
+            trim = target;
+            target += std::min(1.f, 400 * dt) * (to - target);
+            slope = (target - trim) / STEP;
+            if (!roll && std::fabs(trim - 1) < 1e-5f) *this = {};
+        }
+    } response;
     wood::Voicing box;
     wood::State rings;
     Deeds deeds[STRINGS];
@@ -121,21 +176,68 @@ class Cello : public Thing {
     bool firm(const World& w) const {
         return bow==HAIR && w.dial(D::FORCE)>100.f/3*2;
     }
+    bool strung() const {
+        return !b.ruin.gone[0] && !b.ruin.gone[1] && !b.ruin.gone[2] && !b.ruin.gone[3];
+    }
+    bool hair() const { return bow == HAIR && !b.fell && !b.leant && strung(); }
+    float draw(const World& w, float speed, float grown) const {
+        return speed * (1 + .10f * wander(w, 1.1f, 13) + .05f * wander(w, 4.7f, 17)) * (.94f + .16f * grown);
+    }
+    // At firm pressure the turn already uses the available grip. Adding
+    // another burst of speed and weight can start several slips per cycle.
+    static float headroom(const World& w) {
+        return std::clamp((76.f - w.dial(D::FORCE)) / 12.f, 0.f, 1.f);
+    }
+    // A long stroke has more leverage at the frog. With the hand farther
+    // away the bow runs a little faster, lighter and farther from the bridge.
+    float leverage(const World& w) const {
+        return headroom(w) * (b.bow / HAIRS) * std::clamp((b.held - .36f) * 2.f, 0.f, 1.f);
+    }
     kind::Ctl ctl(const World& w, int s, int n) {
         const Voice& v = voice[size_t(s)];
         kind::Ctl c;
         c.op = &op; c.sr = sr; c.n = n; c.note = v.note; c.wave = op.wave;
         const bool now = s == b.string, stopped = v.note > OPEN[s];
-        const float wide = w.dial(D::VIBRATO) * 0.01f * 0.45f * std::clamp((b.shakes - 0.14f) * 2.6f, 0.f, 1.f) * (1 + 0.25f * wander(w, 1.7f, 3)) * (stopped ? 1.f : 0.f);
+        const bool natural = hair();
+        Hold machine;
+        const bool freeHand = natural && now && v.held && !w.held(BOW, machine);
+        float wide = 0, roll = 0;
+        if (now && stopped) {
+            const float vibrato = w.dial(D::VIBRATO) * .01f;
+            if (natural) {
+                const float wait = .245f + .065f * World::some(v.who * 13u);
+                const float depth = .43f + .085f * World::some(v.who * 29u);
+                const float onset = std::clamp((b.held - wait) * 4.f, 0.f, 1.f);
+                wide = vibrato * depth * onset * (1 + .28f * wander(w, 1.7f, 3));
+                if (freeHand) roll = onset * std::min(1.f, vibrato * 2.25f);
+            } else {
+                wide = vibrato * .45f * std::clamp((b.shakes - .14f) * 2.6f, 0.f, 1.f) * (1 + .25f * wander(w, 1.7f, 3));
+            }
+        }
         const float beside = !now ? 0.f : 0.012f * wander(w, 2.3f, 5) + (stopped ? 0.07f * (World::some(v.who * 3u) - 0.5f) * s88m::exp2(-b.held * 12) : 0.f);
         const double at = double(v.note) - double(slack(w, s)) + double(b.bend) + (now ? double((stopped ? aside : 0.f) + wide * s88m::sin(6.2831853f * b.roll) + beside) : 0.0);
         c.hz = c.key = 440 * s88m::exp2((at - 69) / 12);
         c.pos = std::clamp(w.dial(D::FORCE) * 0.01f + 0.45f * (leans - 1), 0.f, 1.f); c.posY = w.dial(D::PLACE) * 0.01f; c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f;
+        const float weight = freeHand ? leverage(w) : 0.f;
+        float regrip = 0;
+        if (now) response.roll = w.dial(D::FORCE) > 0 && w.dial(D::SPEED) > 0 ? roll : 0.f;
+        // A reversal inside a note. Let Bowed stop the old corner and
+        // start one in the opposite direction, as on a detached stroke.
+        if (freeHand && b.drawn < b.held && b.drawn < .080f) {
+            const uint32_t stroke = w.seed + b.strokes * 7919u;
+            const float time = .048f + .032f * World::some(stroke);
+            const float bite = .82f + .34f * World::some(stroke ^ 0x975bu);
+            regrip = headroom(w) * bite * std::clamp(2.f * (1 - b.drawn / time), 0.f, 1.f);
+        }
         if (now && v.held) {
             const float grown = swells(b.held);
             c.pos = std::max(0.f, c.pos + 0.05f * wander(w, 1.3f, 7) + 0.05f * grown + (joined > 0 ? 0.f : 0.10f * s88m::exp2(-b.drawn * 22))); // (it digs in as it turns, and lets off)
             c.posY = std::clamp(c.posY + 0.05f * wander(w, 0.8f, 11) - 0.035f * grown, 0.f, 1.f);
-            c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f * std::max(0.12f, b.pace);
+            if (freeHand) {
+                c.pos = std::max(0.f, c.pos + .052f * weight + .035f * regrip);
+                c.posY = std::clamp(c.posY - .028f * weight, 0.f, 1.f);
+            }
+            c.posZ = .504f + w.dial(D::SPEED) * .0038f * std::max(.12f, b.pace * (1 + .28f * regrip));
         }
         if (now && v.held && firm(w)) {
             // Bowed scales the Schelleng limit with speed and bridge distance.
@@ -163,6 +265,26 @@ class Cello : public Thing {
             c.loose=0;
             if (!v.held && !now) c.lifts=0;
         }
+        Reflections& paths = reflections[s];
+        if (natural) {
+            // Keep the scratch of the catch. The upper strings carry more
+            // bridge sound and a firmer stroke brings it out on all four.
+            const float dark = s < 2 ? 10.4f : s == 2 ? 7.4f : 10.2f - .26f * std::max(0, v.note - 62);
+            const float bite = now && v.held ? std::max(0.f, 1 - b.held / .095f) : 0.f;
+            const float pressure = std::clamp(.18f * (w.dial(D::FORCE) - 76), -5.f, 2.5f);
+            c.tilt = (-dark + 1.6f * (v.vel - .78f) + pressure + 2.5f * weight) * (1 - .75f * std::max(bite, regrip));
+            // As the finger rolls, let the upper partials speak through
+            // the bridge and leave more of their variation to the wood.
+            // Zero is reserved for a bow without hair in Bowed.
+            c.tilt = std::min(-.01f, c.tilt * (1 - .65f * roll));
+            c.handling += .25f * regrip;
+            // The heavier wound strings need a faster start on a detached bow.
+            if (s < 2 && firm(w) && joined == 0) c.posZ += (c.posZ - .504f) * .14f * bite;
+            if (v.held) paths.set(w, v.who, (s < 2 ? .092f : .104f) * (1 - bite) * (1 - .25f * roll));
+        }
+        // Finish the ramp on a change of bow or a broken string too.
+        if (paths.held && !(natural && v.held)) paths.set(w, v.who, 0);
+        paths.held = natural && v.held;
         c.played = b.played; c.struck = v.struck; c.deeds = &deeds[s];
         return c;
     }
@@ -187,12 +309,15 @@ class Cello : public Thing {
         // Keep the bridge moving continuously and let the box ring on.
         v.down=1;
         v.anew=v.on && !legato && firm(w);
-        if (!v.on || v.anew) starts(w, s); else tell_(w, s, STEP);
+        if (!v.on || v.anew) starts(w, s);
+        else tell_(w, s, STEP);
         since = 0;
         if (Voice& p = pizz[size_t(s)]; p.on && p.held) { p.held = false; if (p.on) kind::GUITAR_CELLO.block({ p.buf, p.st }, plucks(w, s, STEP)); } // (the hair lies on it)
     }
     void starts(World& w, int s) {
         Voice& v = voice[size_t(s)];
+        reflections[s] = {};
+        reflections[s].start(sr);
         std::memset(v.st, 0, sizeof v.st); std::memset(v.buf, 0, sizeof v.buf); v.on = true; v.heard = 1;
         op.wave = 11; kind::CELLO.start({ v.buf, v.st }, ctl(w, s, 0));
     }
@@ -257,16 +382,31 @@ public:
         for (Deeds& d : deeds) { d.shake = shake; d.clock = &clock; }
         belly.provision(rate, BELLY, 3); wood.provision(rate, SHAPE, 10); near.provision(rate); splits.provision(rate, 0.35f);
     }
-    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } belly.rest(); jar = 0; for (Catch& c : caught) c = {}; wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; clock = since = 0; }
+    void reset() override {
+        for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) {
+            v->on = v->held = v->anew = v->struck = false;
+            v->down = v->heard = v->last = v->left = 0;
+        }
+        belly.rest(); jar = 0; for (Catch& c : caught) c = {};
+        wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false);
+        response = {};
+        rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f);
+        leans = 1; joined = aside = tone = snag = bowWas = dipA = dipB = 0;
+        tooth = 0; grain = 1; clock = since = 0;
+    }
     void begin(World&) override { b = {}; }
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
     void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
+    // Time the solo track's lifts as precisely as a stand's, keeping
+    // its own audio routing. A snapped string keeps the old release path.
+    bool timedLifts() const override { return strung(); }
+    bool standMics() const override { return false; }
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
-        const bool legato = b.note >= 0 && b.note != note;
+        const bool legato = b.note >= 0 && b.note != note && (w.down[b.note >> 5] >> (b.note & 31) & 1);
         b.note = note;
         if (w.reflex().shaken() && b.lost>0) { b.vel=how; return; }
         if (Hold h; w.held(BOW, h)) { // (a machine draws it: a new stroke is where that turns)
@@ -348,9 +488,13 @@ public:
         }
         else if (draws) {
             const float left = HAIRS - b.bow * b.way, up = std::min(1.f, (firm(w) ? .78f : .55f) + b.drawn * 12), off = std::clamp(0.25f + 0.75f * left / SLOWS, 0.25f, 1.f);
-            b.pace = std::min(up, off) * (1 + 0.10f * wander(w, 1.1f, 13) + 0.05f * wander(w, 4.7f, 17)) * (0.94f + 0.16f * swells(b.held));
+            b.pace = draw(w, std::min(up, off), swells(b.held));
+            if (hair()) b.pace *= 1 - .055f * leverage(w);
             b.bow += b.way * b.pace * w.dial(D::SPEED) * 0.45f * (0.6f + 0.6f * b.vel) * w.dt;
-            b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt; b.roll += (5.3f + 0.5f * wander(w, 0.9f, 19)) * w.dt; b.roll -= std::floor(b.roll);
+            b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt;
+            const float rate = hair() ? 5.15f + .94f * (World::some(b.played * 7919u + w.seed) - .5f) + .62f * wander(w, 1.25f, 19)
+                                      : 5.3f + .5f * wander(w, .9f, 19);
+            b.roll += rate * w.dt; b.roll -= std::floor(b.roll);
             if (b.bow * b.way > HAIRS) { b.way = -b.way; b.drawn = 0; b.pace = 0.55f; ++b.strokes; joined = 0; since = 4; }
         }
         else { b.bow -= b.bow * std::min(1.f, 1.2f * w.dt); World::settle(b.bow); World::settle(b.down); } // (it is carried back over the strings)
@@ -463,6 +607,7 @@ public:
             for (int s = 0; s < STRINGS; ++s) {
                 Voice& v = voice[size_t(s)]; if (!v.on) continue;
                 float y = kind::CELLO.tick({ v.buf, v.st }, s == b.string ? sung + snag * b.down : 0.f);
+                if (reflections[s].left) y = reflections[s].tick(y);
                 // The edge of a finger damps the abandoned stop on a crossing.
                 if (v.held) v.down=1;
                 else if (firm(w)) {
@@ -485,16 +630,26 @@ public:
         unsigned busy = b.note >= 0 ? 1u << b.string : 0u;
         for (int s = 0; s < STRINGS; ++s) if (slack(w, s) > 0.2f || slack(w, s) < -0.2f || deeds[s].spots > 0 || b.ruin.gone[s]) busy |= 1u << s;
         rings.run(box, dry, l, r, n, (1 - 0.8f * std::min(1.f, sand / 26)) * (1 - 0.8f * cuts), 0.5f, busy, sr);
-        for (int i = 0; i < n; ++i) for (const auto& [x, o] : { std::pair { l[i] + cracks[0][i], &out.l[0][i] }, std::pair { r[i] + cracks[1][i], &out.r[0][i] } }) {
-            const float z = x * gain, a = std::fabs(z);
-            *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
+        if (response.roll > 0) {
+            const float dt = 1 / float(sr);
+            for (int i = 0; i < n; ++i) response.hear(l[i] * l[i] + r[i] * r[i], dt);
+        }
+        for (int i = 0; i < n; ++i) {
+            const float trim = response.trim + response.slope * (w.into + i + 1);
+            for (const auto& [x, o] : { std::pair { l[i] * trim + cracks[0][i], &out.l[0][i] }, std::pair { r[i] * trim + cracks[1][i], &out.r[0][i] } }) {
+                const float z = x * gain, a = std::fabs(z);
+                *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
+            }
         }
         auto air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
         if (w.bodies->flying(w.self))
             for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
         float reply[STEP] = {}; near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
-        if (w.ends(n)) { wood.settle(); belly.settle(); }
+        if (w.ends(n)) {
+            if (response.roll || response.trim != 1 || response.slope != 0) response.step(w.dt);
+            wood.settle(); belly.settle();
+        }
     }
     bool quiet() const override {
         if (b.brushes) return false;

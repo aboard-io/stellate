@@ -1243,9 +1243,9 @@ struct Unit::State {
         }
         // Borrow the stand's timed lifts without changing the microphone path.
         const bool own=s.chosen>=0 && c.struck && w.thing[s.chosen];
-        microphones=many || (own && w.thing[s.chosen]->timedLifts());
-        const bool timed=microphones || (own && s.nerves);
-        if (!many && !timed) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
+        microphones=many || (own && w.thing[s.chosen]->standMics());
+        const bool timed=microphones || (own && (s.nerves || w.thing[s.chosen]->timedLifts()));
+        if (!many && !timed) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); keys(s, c); idle = 0; } return; }
         if (!w.band) idle = 0;
         if (s.chosen >= 0 && !(taken >> s.chosen & 1) && c.struck && many < MOST_THINGS) {
             Stand own;

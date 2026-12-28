@@ -211,6 +211,8 @@ struct String {
     Walls walls;
     int shook;
     float soft_, hollow, holed, holeK, away;
+    wind::Biquad ribbon;
+    float scatter, trim, tilt, edge, core;
     wind::Biquad airWas, airIs;       // the air in the body, as it was made and as it is now
 };
 static_assert(sizeof(String) <= size_t(stateBytes));
@@ -337,6 +339,23 @@ void set(Mem m, const Ctl& c) {
     // every note. A hard stroke keeps some of that. (Only where the score player plays.)
     s.round = bowedOf(c.wave) < 4 ? .95f * clip(c.scored, 0, 1) * (1.2f - .7f * c.vel) : 0.f;
     s.deeds = c.deeds;
+    // The Table cello keeps the bridge peak on the catch, then
+    // softens it by the amount the player asks (negative dB). A bell
+    // leaves the finer scrape above the peak in the sound.
+    if (s.deeds && c.wave == 11 && c.tilt < 0 && c.tilt != s.tilt) {
+        s.tilt = c.tilt;
+        const double a = s88m::exp2(c.tilt / 12.0412);
+        const double angle = 6.28318530718 * (s.course < 2 ? 2360 : 2700) / c.sr;
+        const double k = -2 * s88m::cos(angle), l = s88m::sin(angle) * (s.course < 2 ? .49 : s.course == 2 ? .19 : .22);
+        s.ribbon.set(1 + l * a, k, 1 - l * a, 1 + l / a, k, 1 - l / a);
+        s.scatter = s.course < 2 ? .16f : s.course == 2 ? .118f : .09f;
+        s.scatter *= .80f + .39f * c.vel;
+        s.trim = s.course < 2 ? 1.06f : 1.02f;
+        s.edge = s.course < 2 ? 0.f : .65f;
+    } else if (!s.deeds || c.wave != 11 || c.tilt >= 0) s.tilt = s.scatter = 0;
+    // On the Table only sliding hairs scatter sound. Don't also
+    // introduce broadband noise in the speed of the sticking bow.
+    if (s.scatter > 0) s.soft = 0;
     if (s.deeds) {
         const Deeds& d = *s.deeds;
         s.soft_ = float(s88m::exp2(-double(d.slack) / 12)); // (what a string gives way with goes as its pitch does)
@@ -512,8 +531,17 @@ float tick(Mem m, float pm) {
     if (m.bridge) { s.br = smoothTap(bridge, s.w - 1, s.bridge); s.lp = (1 - s.pole) * s.br + s.pole * s.lp; m.bridge->arrive = s.gain * s.lp; }
     if (s.tuner.on) s.tuner.hear(br);
     const float drive = br + .32f * s.bridgeLoad;
-    const float dc = drive - s.dcX + 0.9975f * s.dcY;
-    s.dcX = drive;
+    float sent = drive;
+    if (s.scatter > 0) {
+        // Keep the low end of the grain. Shift some of the broadband
+        // part to the 900 Hz path (about -2 dB above 3 kHz) before gating
+        // it with the work done in each slip. The bridge rings on.
+        const float dust = s.sliding ? s.scatter * work * (.76f * hair + .60f * s.slowly) : 0.f;
+        s.core += s.noiseRate * (drive - s.core);
+        sent = s.trim * s.ribbon.run(drive + s.edge * (drive - s.core) + dust);
+    }
+    const float dc = sent - s.dcX + 0.9975f * s.dcY;
+    s.dcX = sent;
     s.dcY = snap0(dc);
     float y = s.body.run(s.mute.run(dc));
     if (s.deeds) {
