@@ -1047,7 +1047,9 @@ void Strings::thump(float push, bool iron) {
     for (int j = 0; j < CASE; ++j) cIn[j] += push * (iron ? 0.6f : 4.f) * float(mid.release[j]);
     // (over a millisecond, or a quarter of that from iron: which partials of the strings it wakes)
     pushFall = float(s88m::exp(-1 / ((iron ? 0.00025 : 0.001) * sr)));
-    pushed += push * (iron ? 4 : 5);
+    // (what the bridge gives the strings. With the dampers up they roar
+    // some fifteen decibels under the blow, and die away for seconds)
+    pushed += push * (iron ? 16 : 20);
     heard = std::max(heard, 0.1f);
     ring = std::max(ring, 1.5);
 }
