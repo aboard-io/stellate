@@ -1,0 +1,8 @@
+fit keyboard upright-piano low=21
+frame case of=walnut width=1.53 depth=.61 height=1.21 wall=.032
+plate board after case width=1.42 length=1.06 wall=.01
+frame harp after board of=castIron width=1.38 height=1.04 depth=.046 wall=.048
+keyboardmanual manual after case
+bank key keys after manual count=88
+bank hammer hammers after keys count=88 length=.128 radius=.012
+bank string wires after hammers count=88 of=springSteel length=.945 endLength=.063 diameter=.0013 endDiameter=.0008

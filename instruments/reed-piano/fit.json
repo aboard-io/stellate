@@ -1,0 +1,514 @@
+[
+  {
+    "of": "springSteel",
+    "length": 0.089,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08785714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08671428571428572,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08557142857142856,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08442857142857142,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08328571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08214285714285714,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08099999999999999,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07985714285714285,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07871428571428571,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07757142857142857,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07642857142857143,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07528571428571429,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07414285714285714,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.073,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07185714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07071428571428572,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06957142857142856,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06842857142857142,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06728571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06614285714285714,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.065,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06385714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06271428571428571,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06157142857142857,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06042857142857143,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.05928571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.058142857142857135,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.056999999999999995,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.05585714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.054714285714285715,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.05357142857142857,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.05242857142857143,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.05128571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.05014285714285714,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.048999999999999995,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.04785714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.046714285714285715,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.04557142857142857,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.04442857142857143,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.04328571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.04214285714285714,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.041,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.03985714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.038714285714285715,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.03757142857142857,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.03642857142857143,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.03528571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.03414285714285715,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.033,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.03185714285714286,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.030714285714285715,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.029571428571428568,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.028428571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.02728571428571428,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.026142857142857148,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.024999999999999994,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.023857142857142855,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.02271428571428573,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.021571428571428575,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.020428571428571435,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.019285714285714295,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.01814285714285714,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  },
+  {
+    "of": "springSteel",
+    "length": 0.017,
+    "height": 0.00065,
+    "head": "hammerFelt",
+    "offset": 0.002,
+    "gap": 0.001
+  }
+]

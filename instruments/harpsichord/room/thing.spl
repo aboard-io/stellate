@@ -1,0 +1,18 @@
+# @title Harpsichord
+# @about A jack rises behind each key and plucks a brass string.
+thing harpsichord v1
+  instrument harpsichord
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+
+  group "Player" LOUD
+  out "Body"
+  when knocked "The bent side comes away from the spine and soundboard."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The player waits for a key."

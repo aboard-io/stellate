@@ -1,0 +1,6 @@
+fit keyboard harmonium low=48
+frame case of=walnut width=.55 depth=.31 height=.28 wall=.011
+keyboardbellows wind after case width=.495 depth=.19 length=.053 folds=6 travel=.024
+keyboardmanual manual after case spacing=.0207 y=.211 z=.022
+bank key keys after manual count=39 width=.02 length=.122
+bank reed tongues after keys count=39 of=brass length=.037 endLength=.012 width=.004 wall=.0004
