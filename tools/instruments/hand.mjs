@@ -21,9 +21,10 @@ export function compile(parts, fit, g, shop) {
   const [base] = g.all('frame'), [arm] = g.all('actuator'), [stick] = g.all('stick');
   if (parts[arm.after] !== base || parts[stick.after] !== arm) throw Error('Join stand, actuator and stick');
   const { plank } = shop;
+  const height = shop.target ? shop.target + arm.travel + stick.radius - base.height : arm.height;
   plank(base.of, [0, base.height/2, 0], [base.width, base.height, base.depth]);
-  plank(arm.of, [0, base.height + arm.height/2, 0], [arm.width, arm.height, arm.width]);
-  const pivot = [0, base.height + arm.height, 0];
+  plank(arm.of, [0, base.height + height/2, 0], [arm.width, height, arm.width]);
+  const pivot = [0, base.height + height, 0];
   const part = Object.keys(parts).find(id => parts[id] === stick);
   const stroke = strike(shop, stick, pivot, arm);
   return { ...fitted('HAND', fit.model, {}, [], [{ note: 0, channel: 0, ratio: 1, part }],

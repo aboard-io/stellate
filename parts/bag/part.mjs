@@ -7,8 +7,8 @@ export function bag(shop, p, drones, [x, y, z]) {
     [r, l * .38], [r * .9, l * .72], [.018, l]], 'bag');
   shop.lathe(p.of, [x - l, y, z],
     [[r + p.wall, l * .38], [r * .97 + p.wall, l * .48]], 'bag', 'blue');
-  shop.box(p.of, [x - l / 2, y, z], [l, 2 * r, 2 * r]);
   shop.weigh(p.of, 2 * Math.PI * r * l * p.wall);
+  shop.box(p.of, [x - l / 2, y, z], [l, 2 * r, 2 * r]);
   // The stocks share a support. Keep it one breakable member even
   // for a bank of drones (a Room body has at most 24 members).
   const ends = [];

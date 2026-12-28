@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('overdriven-guitar', (() => {
 'use strict';
-const { path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
    "of": "maple",
@@ -404,6 +404,76 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
     "move": [0,0,6]
    },
    "piece": 12
+  },
+  {
+   "of": "springSteel",
+   "at": [19.04702,0,-1.77],
+   "rings": [
+    [0.01,0],
+    [14,0],
+    [14,0.6],
+    [13.3,0.9],
+    [3,1.45],
+    [1.55,2.4],
+    [0.01,2.4]
+   ],
+   "axis": "y",
+   "holder": true,
+   "piece": 0
+  },
+  {
+   "of": "springSteel",
+   "at": [19.04702,0,-1.77],
+   "rod": [1,28.0366272],
+   "axis": "y",
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "springSteel",
+   "at": [19.04702,28.03663,-1.77],
+   "rod": [0.8,30.3730128],
+   "axis": "y",
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "rubber",
+   "at": [19.04702,27.03663,-1.77],
+   "rod": [1.24,2],
+   "axis": "y",
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "springSteel",
+   "at": [19.04702,58.88964,-1.77],
+   "size": [2.6,0.96,7.000000000000001],
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "rubber",
+   "at": [19.04702,59.86964,-1.77],
+   "size": [2.6,1,5.800000000000001],
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "rubber",
+   "at": [19.04702,60.36964,-4.67],
+   "rod": [0.61,2.4],
+   "axis": "y",
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "rubber",
+   "at": [19.04702,60.36964,1.13],
+   "rod": [0.61,2.4],
+   "axis": "y",
+   "holder": true,
+   "piece": 2
   }
  ],
  "motions": {},
@@ -441,7 +511,7 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [24,4.5,0]
+  [22.37361,76,0.38]
  ],
  "frames": [
   [0,1,6,1],
@@ -572,7 +642,19 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   [5,1,6,1],
   [5,1,6,1],
   [5,1,6,1]
- ]
+ ],
+ "stand": {
+  "type": "lap",
+  "pose": {
+   "x": -1.1019319613341274,
+   "y": 80.98988057962623,
+   "z": -4.12,
+   "tip": -0.20943951023931956,
+   "roll": 1.5707963267948966
+  },
+  "centre": [0,76,0],
+  "span": [96.39518,40.86466,8.24]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -662,6 +744,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     }
     return mesh;
   }
+  if (q.holder && q.size && !fine) return K.box(...q.size);
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
     const points = fine ? q.line : q.line.filter((_, i) =>
@@ -701,7 +784,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
       if (n < 20) return !tiny || i % 3 === 2;
       return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
     });
-    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : 12);
+    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
   }
   const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
   if (!fine) {
@@ -713,7 +796,19 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
 }
 
-function render(P, t, bits) {
+// The same outer transform carries the action and each detached member.
+// The holder has its own bit mask in form 1.
+function render(P, t, bits, holder = false) {
+  if (stand && bits == null) {
+    pieces(P, t, undefined, true);
+    P.in(stand.pose, () => pieces(P, t, t.detached?.(0) ? 0 : undefined, false));
+    return;
+  }
+  if (stand && !holder) P.in(stand.pose, () => pieces(P, t, bits, false));
+  else pieces(P, t, bits, holder);
+}
+function pieces(P, t, bits, holder) {
+  if (holder && bits == null && t.detached?.(1)) return;
   if (frames && t.told.length) {
     const row = frames[t.told[0]] || [], channels = [];
     for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
@@ -722,9 +817,11 @@ function render(P, t, bits) {
   const fine = t.px > 7, tiny = t.px < 2.5;
   const damage = dents(t);
   draw.forEach((q, i) => {
+    if (!!q.holder !== holder) return;
     // Below 150 pixels, omit the narrow collars, stops and washers.
-    if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
-    if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
+    if (holder && !fine && q.rod?.[1] === 2) return;
+    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
     const m = motion(q.motion);
     const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
@@ -737,7 +834,7 @@ function render(P, t, bits) {
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
-    if (damage.length && (q.line || q.rings) && !m?.scale) {
+    if (!holder && damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
@@ -754,7 +851,7 @@ function render(P, t, bits) {
     if (q.mount) P.in(q.mount, place);
     else place();
   });
-  if (bits == null) {
+  if (!holder && bits == null) {
     for (const h of handles) if (h.shape) {
       const [x, y, z] = pose(t, h.at, motion(h.motion));
       P.part(h.shape, 'rubber', 'blue', { x, y, z });
@@ -799,17 +896,23 @@ return {
     return mesh;
   },
   draw: (P, t) => render(P, t),
-  piece: (P, b, t) => render(P, t, b.parts),
+  piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),
   grips(t) {
+    const world = ([x,y,z]) => {
+      if (!stand) return [x,y,z];
+      const p = stand.pose, h = y*Math.cos(p.roll)-z*Math.sin(p.roll);
+      return [p.x+x*Math.cos(p.tip)-h*Math.sin(p.tip), p.y+x*Math.sin(p.tip)+h*Math.cos(p.tip),
+        p.z+y*Math.sin(p.roll)+z*Math.cos(p.roll)];
+    };
     const grips = handles.map(h => ({
-      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
+      dial: h.dial, by: h.by, at: world(pose(t, h.at, motion(h.motion)))
     }));
     if (!path) return grips;
     t.lies.forEach((q, i) => grips.push({
-      lies: i, at: along(q[2] / 100), way: v => along(v / 100)
+      lies: i, at: world(along(q[2] / 100)), way: v => world(along(v / 100))
     }));
     for (const at of [.1, .31, .5, .87, .99])
-      grips.push({ part: 0, along: at, at: along(at), r: 26 });
+      grips.push({ part: 0, along: at, at: world(along(at)), r: 26 });
     return grips;
   }
 };

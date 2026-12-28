@@ -15,7 +15,7 @@ struct Strength {
         for (int i = 0; i < k.parts; ++i) {
             if (bare && (i < 7 || i >= 18)) continue;
             const Stuff m = made(k.madeOf(i));
-            const float g = k.solids[i].volume() * m.dense;
+            const float g = k.solids[i].mass(k.madeOf(i));
             // Estimate 0.043% elastic strain in the assembled frame.
             // Thin metal skins buckle well before a solid bar would yield.
             mass += g;

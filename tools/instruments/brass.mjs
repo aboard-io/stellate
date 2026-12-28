@@ -176,7 +176,7 @@ export function header(name, spec, thing) {
     '    static constexpr double normal[] = ' + array(spec.normal) + ';',
     '    static constexpr double drone[] = ' + array(spec.drones) + ';',
     '    static constexpr double path[][4] = {',
-    ...spec.path.map(p => '        ' + array(p) + ','),
+    ...(spec.worldPath || spec.path).map(p => '        ' + array(p) + ','),
     '    };', '};', '}', ''
   ].join('\n');
 }

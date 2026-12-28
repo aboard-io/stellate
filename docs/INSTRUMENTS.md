@@ -25,6 +25,28 @@ headstock for a scroll. [Wood hoop snare](../instruments/wood-hoop-snare/wood-ho
 changes the head and both rims. Run `S88_ENGINE_DIR=build/next node tests/instruments/remixes.test.mjs`
 for the acoustic comparisons after building there.
 
+## How an instrument stands in the Room
+
+`assembleRoom` fits a [holder](../parts/holder/part.mjs) after the family
+has built its playing mechanism. The tool uses the member weights to size
+the foot and the instrument's geometry to place the pad. The bow, fingers,
+grips and sounding points share the instrument's pose. A hard impact can
+release the pad and leave the column and foot together on the floor.
+
+Omit the directive for automatic placement. After `fit` or `use`, write
+`holder none` to keep the original construction, or `holder auto` to reset
+an inherited choice. For example, a variation can say
+
+    use violin
+    holder lap
+    room
+
+Choose `shoulder` or `lap` for a soundboard, `flute`, `reed` or `across` for
+a woodwind, `brass` for a coiled horn, `legs` for a shell and `cymbal` for
+a disc. A `cradle` uses a padded post without an extra tilt. Kicks, keyboards
+and bar instruments keep their own supports. See the [projected outlines
+and measurements](HOLDERS.md).
+
 ## Add an instrument
 
 Start at the repository root in your own worktree. Use an unused lowercase

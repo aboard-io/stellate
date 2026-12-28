@@ -1,13 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, readParts } from '../../tools/instrument.mjs';
-import { drawn } from '../table/drawn.mjs';
+import vm from 'node:vm';
+import { assemble, readParts, lookSource } from '../../tools/instrument.mjs';
+import { drawn, Stand, T } from '../table/drawn.mjs';
 
 function measure(name, axis, length, tolerance = .05) {
-  const values = drawn(name).flatMap(q => q.points.map(p => p[axis]));
+  // Measure the original part in bench axes, before the Room tilts it.
+  const spec = assemble(readParts(name)), id = name+'-bench';
+  T.THINGS.push({ ...T.kind(name),id });
+  vm.runInNewContext(lookSource(id,spec), { S88TableLook: (_,look) => { Stand.LOOKS[id] = look; } });
+  const values = drawn(id).flatMap(q => q.points.map(p => p[axis]));
+  T.THINGS.pop();
+  delete Stand.LOOKS[id];
   const actual = Math.max(...values) - Math.min(...values);
   assert(Math.abs(actual-length) < tolerance, name + ' spans ' + actual + ' cm');
-  return assemble(readParts(name));
+  return spec;
 }
 
 test('the bassoon folds at the boot and the bell ends above the crook', () => {
