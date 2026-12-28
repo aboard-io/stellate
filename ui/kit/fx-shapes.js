@@ -20,10 +20,12 @@ const f1 = v => (Math.round(v * 10) / 10).toString();
 
 // ================================================================== a setting's own units
 /** a setting's value as it really is, from where its knob stands (0 to 100) */
-const real = (q, v) => (q.scale === 'exp' ? q.low * Math.pow(q.high / q.low, v / 100) : q.scale === 'switch' ? +(v >= 50)
+const real = (q, v) => (q.scale === 'signedHz' ? Math.sign(v-50)*(2**(Math.abs(v-50)*.22)-1)
+  : q.scale === 'exp' ? q.low * Math.pow(q.high / q.low, v / 100) : q.scale === 'switch' ? +(v >= 50)
   : q.scale === 'choice' ? q.low + Math.round(v / 100 * (q.high - q.low)) : q.low + v / 100 * (q.high - q.low));
 /** where its knob stands, for a value */
-const knobAt = (q, r) => clamp(q.scale === 'exp' ? 100 * Math.log(Math.max(1e-9, r) / q.low) / Math.log(q.high / q.low)
+const knobAt = (q, r) => clamp(q.scale === 'signedHz' ? 50+Math.sign(r)*Math.log2(1+Math.abs(r))/.22
+  : q.scale === 'exp' ? 100 * Math.log(Math.max(1e-9, r) / q.low) / Math.log(q.high / q.low)
   : 100 * (r - q.low) / (q.high - q.low), 0, 100);
 /** the word a choice stands on */
 const markAt = (q, v) => {
@@ -188,7 +190,7 @@ function view(face) {
       if (!force && key === frozen) return;
       frozen = key;
     } else frozen = '';
-    const measuring = !still.matches && face.measuring(), route = face.trigger().join('.');
+    const measuring = !!face.place && !still.matches && face.measuring(), route = face.trigger().join('.');
     if (!measuring || trigger !== route || (tap?.refused && performance.now() - tap.refused > 1000)) release();
     trigger = route;
     if (!tap && measuring) {

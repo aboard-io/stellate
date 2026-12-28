@@ -61,6 +61,10 @@ function fly(T, s, loop, o) {
   for (const b of T.bodies(s, loop)) {
     const slot = b.id[0] === 'g' ? +b.id.slice(1) : -2, t = slot >= 0 && T.at(s, slot), state = t && t.kind === 'piano' ? root.S88TableThrow.hangs?.(t) : null, lean = hung(state && state.lean);
     const now = root.S88?.status?.tabletop, arms = t && t.kind === 'robot' && root.S88TableStand?.LOOKS.robot;
+    if (t?.kind === 'piano') {
+      const p = T.onCastors(t, now);
+      b.x = p.x; b.y = p.y; b.turn = p.turn;
+    }
     const pose = arms && now?.things?.[slot];
     const solids = pose && arms.catches ? b.solids.slice(0,4).concat(arms.catches(pose.slice(3),T.more(now,slot)||[],T.meant(T.dial(T.kind(t.kind),'REACH'),T.value(t,'REACH')))) : b.solids;
     for (const q of solids) if (!state?.gone(q)) stands(world, q, b, slot, of, lean);
@@ -93,14 +97,14 @@ function fly(T, s, loop, o) {
   }
   // where it lies, as whoever it lies on would say it: it goes along when that is moved
   mark(); const p = body.translation(), q = body.rotation(); { lies = -1; for (const c of own) world.contactPairsWith(c, (/** @type {any} */ c2) => { const s2 = of.get(c2.handle); if (s2 >= 0) world.contactPair(c, c2, (/** @type {any} */ f) => { if (f.numSolverContacts()) lies = s2; }); }); } world.free();
-  const t = lies >= 0 ? T.at(s, lies) : null, a = t ? t.turn * Math.PI / 180 : 0, dx = p.x - (t ? t.x : 0), dz = p.z - (t ? t.y : 0), lq = times(about(-a), q);
+  const t = lies >= 0 ? T.onCastors(T.at(s, lies), root.S88?.status?.tabletop) : null, a = t ? t.turn * Math.PI / 180 : 0, dx = p.x - (t ? t.x : 0), dz = p.z - (t ? t.y : 0), lq = times(about(-a), q);
   return { what: o.what, blows, path, secs: n * STEP, rest: [t ? lies : -1, r2(dx * Math.cos(a) + dz * Math.sin(a)), r2(dz * Math.cos(a) - dx * Math.sin(a)), r2(p.y), r4(lq.x), r4(lq.y), r4(lq.z), r4(lq.w)] };
 }
 /** one that lies there, as it is in the room: { x, y (its height), z, q } */
 // The forearm pushes a brick towards the player, then gravity takes it.
 // Both picking and drawing use its position in this performance.
 const placed = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any[]} */ q) => {
-  const t = q[1] >= 0 ? T.at(s, q[1]) : null;
+  const t = q[1] >= 0 ? T.onCastors(T.at(s, q[1]), root.S88?.status?.tabletop) : null;
   if (q[1] >= 0 && !t) return null;
   const a = t ? t.turn * Math.PI / 180 : 0, c = Math.cos(a), n = Math.sin(a);
   let x = q[2], y = q[4];
@@ -121,7 +125,7 @@ const placed = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any[]} */
 };
 /** where to throw it from, and how, to hit a thing or a place: from the side one looks from, over what is in the way */
 const aim = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any} */ o) => {
-  const t = o.slot != null ? T.at(s, o.slot) : null, grand = t && !o.to && t.kind === 'piano', keys = grand && (o.what === 'brick' || o.what === 'coin'); let [x, y] = o.to || [t ? t.x : 0, t ? t.y : 0];
+  const t = o.slot != null ? T.onCastors(T.at(s, o.slot), root.S88?.status?.tabletop) : null, grand = t && !o.to && t.kind === 'piano', keys = grand && (o.what === 'brick' || o.what === 'coin'); let [x, y] = o.to || [t ? t.x : 0, t ? t.y : 0];
   if (grand) { const a = t.turn * Math.PI / 180, p = keys ? -127 : -48, q = keys ? 6 : -4; x += p * Math.cos(a) - q * Math.sin(a); y += p * Math.sin(a) + q * Math.cos(a); } // (what is flat onto its keys, the rest at its strings)
   const z = grand ? (keys ? 78 : 92) : roofOf(T, s, x, y), secs = keys ? 0.3 : grand ? 0.2 : 0.36, from = [x, y, z + (keys ? 40 : grand ? 42 : 62)];
   // (under its lid, from the side that opens)

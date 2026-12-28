@@ -120,8 +120,11 @@ public:
     virtual void begin(World&) {}                    // as it stands before the first step
     virtual void seam(World& w) { begin(w); }        // a round ends and the next begins while the song plays. What goes round by itself goes on over it
     virtual void step(World&) {}
+    virtual Vec incline() const { return {}; } // height and two slopes
+    virtual Vec travel() const { return {}; }  // local dx, dy and turn on castors
 
     // ---- the five questions (thing.spl says them in words)
+    virtual void startled(World&, int, const Blow&) {} // the instrument under its hands was hit
     virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it
     virtual Vec blows(World&, Vec) const { return {}; } // the wind it makes at a place, cm a second. A pure look
     virtual void wetted(World&, float) {}            // grams of water

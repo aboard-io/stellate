@@ -220,7 +220,7 @@ private:
     void user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink);
     void lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     std::unique_ptr<fxl::Fx> libs[fxl::COUNT];
-    std::atomic<fxl::Fx*> fuzzMade{nullptr}, delayMade{nullptr}, verbMade{nullptr};
+    std::atomic<fxl::Fx*> fuzzMade{nullptr}, delayMade{nullptr}, modMade{nullptr}, verbMade{nullptr};
     std::atomic<fxl::Fx*> camshaftMade { nullptr }; // (the same one as in libs or libNew: it stays as long as this does)
     std::atomic<fxl::Fx*> libNew[fxl::COUNT] {};
     std::atomic<bool> libAsked[fxl::COUNT] {};
@@ -277,7 +277,7 @@ private:
     lab::Dry labDry;
     float labGain=0, labCut=0;
     int labClock[4]{};
-    double labBridge[2]{};
+    double labBridge[2]{}, bypassBridge[2]{};
     int labLead=-1, labJoin=0, labFill=0;
     float labLast[2]{};
     bool bypassFresh=true;

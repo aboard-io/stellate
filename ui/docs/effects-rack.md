@@ -44,12 +44,12 @@ Table: What the pictures show
 | --- | --- |
 | Echoes | Each repeat as a line on the beats. For an echo that moves from side to side, the left is above the middle and the right is below. |
 | Reverbs | How the sound dies away in time. The thin line is the high part of the sound. |
-| Filters, **Wah**, **Flanger**, **Phaser** | How much of each frequency goes through. The coloured area is the ground that a moving filter covers. |
+| Filters and **Wah** | How much of each frequency goes through. The coloured area is the ground that a moving filter covers. |
 | **Drive**, **Fuzz**, **Tape** and other distortions | The level that goes out for each level that goes in, and the wave of a tone. |
 | **Compressor**, **Limiter**, **Noise gate** | The loudness that goes out for each loudness that goes in, and one bar of drum hits. |
-| **Tremolo**, **Autopan**, **Trance gate**, **Rotary** | The level as it goes up and down. |
-| **Doubler**, **Ensemble**, **Wider** | How wide the sound is, from the low part at the bottom to the high part at the top. |
-| **Harmonizer**, **Ring mod** | The notes that come out for one note. |
+| **Trance gate** | The level as it goes up and down. |
+| [Modlab](modlab.md) | Moving copies, the dips in a response or the turning horn and drum. |
+| **Harmonizer** | The notes that come out for one note. |
 
 To set an effect in its picture:
 
@@ -88,7 +88,7 @@ Table: The menu of effects
 | --- | --- |
 | **Space** | [Verblab](verblab.md) includes **Hall 16**, **Plate** and **Spring**. |
 | **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
-| **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
+| **Modulation** | [Modlab](modlab.md) moves copies, notches, level and stereo position. |
 | **Rhythm** | Effects that cut a sound up in time, such as **Trance gate**, **Chopper**, **Sawmill** and **Camshaft**. |
 | **Filter** | EQs and filters, such as **Surgical EQ**, **Filter** and **Wah**. |
 | **Pitch** | Effects that move the pitch, such as **Pitch fix** and **Harmonizer**. |
@@ -200,13 +200,35 @@ def play_on_track(t, what, bar_, bars_)
     end
   end
 end
+# The short names choose original paths in Modlab.
+def example_insert(t, kind)
+  let paths = {
+    "ENSEMBLE":[9,30,50,80,60], "FLANGER":[18,30,50,40,50],
+    "PHASER":[27,30,50,40,50], "ROTARY":[36,1,20,60,50],
+    "SPACE":[45,1,100,60,50], "TREMOLO":[55,0,45,50,0],
+    "RING MOD":[64,0,40,0,0], "WIDER":[73,70,40,0,30],
+    "FREQ SHIFT":[82,60,0,0,0], "AUTOPAN":[91,4,70,0,0],
+    "DOUBLER":[100,40,50,80,60]
+  }
+  let path = paths[kind] ?? []
+  if len(path) == 0
+    insert.add track=t type=kind
+    return 0
+  end
+  insert.add track=t type="MODLAB"
+  for value_ in path as k
+    insert.param track=t slot=0 setting=k + 4 value=value_
+  end
+  insert.mix track=t slot=0 value=path[0] <= 27 ? 50 : 100
+  return 5
+end
 def in_a_row(what, kinds)
   song.bpm value=108
   let bars_ = len(kinds) + 1
   play_on_track(0, what, 0, bars_)
   for kind in kinds as i
     play_on_track(i + 1, what, i + 1, bars_)
-    insert.add track=i + 1 type=kind
+    example_insert(i + 1, kind)
   end
   section.bars section=0 bars=bars_
   say "Plain, then " + join(kinds, ", ")
@@ -248,13 +270,14 @@ end
 def alone(what, kind, a, b, c, d, mix)
   song.bpm value=108
   play_on_track(1, what, 0, 1)
-  insert.add track=1 type=kind
+  let first_ = example_insert(1, kind)
   let many = choices_of(kind)
   for v in [a, b, c, d] as k
-    insert.param track=1 slot=0 setting=k value=many[k] > 0 ? round(v / 100 * (many[k] - 1)) : v
+    insert.param track=1 slot=0 setting=first_ + k value=many[k] > 0 ? round(v / 100 * (many[k] - 1)) : v
   end
   insert.mix track=1 slot=0 value=mix
-  say f"{kind}: " + join(song.tracks[1].inserts[0].p, ", ") + f", mix {mix}"
+  let p = song.tracks[1].inserts[0].p
+  say f"{kind} " + join([p[first_],p[first_+1],p[first_+2],p[first_+3]], ", ") + f", mix {mix}"
 end
 ```
 
@@ -338,15 +361,19 @@ alone("line", ["DRIVE", "FUZZ", "DIODE CLIP", "CRUSHER", "EXCITER", "LO-FI"][pic
 
 These effects change the loudness, the side or the tone again and again. The bench plays them on a held chord.
 
+The bench uses the old names for the original paths in [Modlab](modlab.md).
+Choose **Modlab** on the shelf and open **Path** to find them.
+Their settings appear on the front.
+
 Table: Effects for movement
 
 | Effect | Function | Settings |
 | --- | --- | --- |
-| [TREMOLO](ref/ref-inserts.md#tremolo) | Moves the loudness or the pitch up and down. | MODE, RATE, DEPTH, SYNC |
-| [AUTOPAN](ref/ref-inserts.md#autopan) | Moves the sound from side to side. | RATE, DEPTH, SHAPE, PHASE |
+| [Modlab](modlab.md) · TREMOLO | Moves the loudness or the pitch up and down. | MODE, RATE, DEPTH, SYNC |
+| [Modlab](modlab.md) · AUTOPAN | Moves the sound from side to side. | RATE, DEPTH, SHAPE, PHASE |
 | [WAH](ref/ref-inserts.md#wah) | Moves a narrow filter by hand, by itself or with the loudness. | MODE, POSITION, RANGE, Q |
 | [FILTER](ref/ref-inserts.md#filter) | Moves a filter in time with the song. | CUTOFF, RESONANCE, SWEEP, RATE |
-| [ROTARY](ref/ref-inserts.md#rotary) | Gives the sound of a turning speaker. | SPEED, DRIVE, SPREAD, BALANCE |
+| [Modlab](modlab.md) · ROTARY | Gives the sound of a turning speaker. | SPEED, DRIVE, SPREAD, BALANCE |
 | [FORMANT](ref/ref-inserts.md#formant) | Gives the sound the shape of a vowel. | VOWEL, RESONANCE, SIZE, MOVE |
 
 This cell plays them in the order of the table, after one plain bar. Listen for the speed of each movement.
@@ -380,13 +407,13 @@ Table: Effects for chorus and width
 
 | Effect | Function | Settings |
 | --- | --- | --- |
-| [DOUBLER](ref/ref-inserts.md#doubler) | Adds a second performance on the other side. | TIME, DEPTH, SPREAD, TONE |
-| [ENSEMBLE](ref/ref-inserts.md#ensemble) | Adds many copies. | RATE, DEPTH, WIDTH, TONE |
-| [SPACE](ref/ref-inserts.md#space) | Adds a wide chorus with four settings. | MODE, WIDTH, TONE |
+| [Modlab](modlab.md) · DOUBLER | Adds a second performance on the other side. | TIME, DEPTH, SPREAD, TONE |
+| [Modlab](modlab.md) · ENSEMBLE | Adds many copies. | RATE, DEPTH, WIDTH, TONE |
+| [Modlab](modlab.md) · SPACE | Adds a wide chorus with four settings. | MODE, WIDTH, TONE |
 | [BBD](ref/ref-inserts.md#bbd) | Delays the sound with the dark tone of an analogue delay chip. | TIME, DEPTH, RATE, REGEN |
-| [FLANGER](ref/ref-inserts.md#flanger) | Slides a copy past the sound. | RATE, DEPTH, FEEDBACK, MANUAL |
-| [PHASER](ref/ref-inserts.md#phaser) | Moves several notches through the sound. | RATE, DEPTH, FEEDBACK, STAGES |
-| [WIDER](ref/ref-inserts.md#wider) | Widens the image. In mono, the added part disappears. | WIDTH, TIME, MONO, TONE |
+| [Modlab](modlab.md) · FLANGER | Slides a copy past the sound. | RATE, DEPTH, FEEDBACK, MANUAL |
+| [Modlab](modlab.md) · PHASER | Moves several notches through the sound. | RATE, DEPTH, FEEDBACK, STAGES |
+| [Modlab](modlab.md) · WIDER | Widens the image. In mono, the added part disappears. | WIDTH, TIME, MONO, TONE |
 
 This cell plays them in the order of the table, after one plain bar. Listen to the width of the chord.
 
@@ -537,8 +564,8 @@ Table: Effects for pitch and harmony
 | Effect | Function | Settings |
 | --- | --- | --- |
 | [HARMONIZER](ref/ref-inserts.md#harmonizer) | Adds a second note at an interval. | INTERVAL, MODE, DETUNE, SPREAD |
-| [RING MOD](ref/ref-inserts.md#ring-mod) | Multiplies the sound by a tone. | MODE, FREQ, DRIFT, SHAPE |
-| [FREQ SHIFT](ref/ref-inserts.md#freq-shift) | Moves every part of the sound by the same number of hertz. | SHIFT, FEEDBACK, SPREAD, CARRIER |
+| [Modlab](modlab.md) · RING MOD | Multiplies the sound by a tone. | MODE, FREQ, DRIFT, SHAPE |
+| [Modlab](modlab.md) · FREQ SHIFT | Moves every part of the sound by the same number of hertz. | SHIFT, FEEDBACK, SPREAD, CARRIER |
 | [RESONATOR](ref/ref-inserts.md#resonator) | Adds tuned strings that ring with the sound. | MODE, NOTE, FEEDBACK, DAMPING |
 | [AUTO-TALENT](ref/ref-inserts.md#auto-talent) | Follows the newest note played on the track. | KEY, SCALE, RETUNE, AMOUNT |
 | [PITCH FIX](pitch-fix.md) | Listens to one voice and tunes it. | KEY, SCALE, FOLLOW, SPEED, STRENGTH, EASE, FORMANT, SINGING NOW |

@@ -54,6 +54,41 @@ static void bypass() {
     printf("6 bypass tail %.9g, reported delay %d\n",peak,delay);
     errors+=peak>1e-6;
 }
+// LR4 is inverted at its corner. Use a quadrature pair so even a
+// single missing sample in the middle of a transition is visible.
+static void motionBridge() {
+    constexpr double rate=48000;
+    auto ip=std::make_unique<InsertProc>();
+    InsertSlot s;
+    s.type=INS_MODLAB; s.on=true; s.mix=100;
+    for(int k=0;k<insertKnobs(s.type);++k) s.p[k]=insertUnset(s.type,k);
+    s.p[9]=83; s.p[10]=50; s.p[11]=50; s.p[16]=0;
+    s.p[15]=100*std::log(10.)/std::log(5000./30);
+    ip->prepare(rate,true,true,true);
+    ip->provisionPack(s.type); ip->provisionConv(s); ip->atOnce();
+    Clock c;
+    c.sr=rate; c.running=true; c.bpm=120;
+    float l[64],r[64],scratch[128];
+    for(int edit=0;edit<6;++edit) {
+        if(edit==1) s.on=false;
+        if(edit==2) s.on=true;
+        if(edit==3) s.mix=0;
+        if(edit==4) s.mix=100;
+        if(edit==5) { s.p[19]=42; s.p[28]=0; }
+        double floor=1;
+        for(int j=0;j<180;++j) {
+            for(int i=0;i<64;++i) {
+                double phase=2*M_PI*300*(64*j+i)/rate;
+                l[i]=.1*std::cos(phase);
+                r[i]=.1*std::sin(phase);
+            }
+            if(ip->inPath(s,true)) ip->routed(scratch,0,s,l,r,64,c,123);
+            for(int i=0;i<64;++i) floor=std::min(floor,10.*std::hypot(l[i],r[i]));
+        }
+        printf("Modlab 300 Hz fade %d minimum %.4g\n",edit,floor);
+        if(edit && floor<.6) ++errors;
+    }
+}
 static void routes() {
     int flags=0;
     for(int type:{INS_FUZZLAB,INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB}) for(int k=0;k<4;k++) for(int q:{int(DI_MIX),int(DI_KEYHP),0,157}) {
@@ -109,6 +144,13 @@ static void transitions(int type,int block,int sr,float mix) {
     for(int count:{1,2,3,4,0,1}) {
         if(type==INS_LIMITLAB) s.p[150]=count%2*100;
         else if(type==INS_DELAYLAB) {s.p[5]=count*17;s.p[4]=count%2*100;s.p[0]=count*15;}
+        else if(type==INS_MODLAB) {
+            s.p[9]=count==4?8:count?42:0;
+            s.p[16]=0;
+            s.p[19]=count>1?50:0;
+            s.p[111]=count%2?0:100.f/40319;
+            if(count==3) ++s.labRecall;
+        }
         else if(type==INS_VERBLAB) {s.p[4]=count%3*9;s.p[0]=count*15;}
         else if(type==INS_FREQLAB) s.p[9]=count%2?8:23;
         else for(int j=0;j<4;j++) s.p[9+j*7]=j<count?4:0;
@@ -175,10 +217,12 @@ int main(){
         transitions(type,63,48000,100);
         transitions(type,1,96000,0);
     }
-    for(int type:{INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB}) for(int sr:{48000,96000})
+    for(int type:{INS_FREQLAB,INS_DELAYLAB,INS_VERBLAB,INS_MODLAB}) for(int sr:{48000,96000})
         for(int block:{1,16,63,128,256}) for(float mix:{0.f,37.f})
             transitions(type,block,sr,mix);
+    for(int block:{1,16,63,128,256}) transitions(INS_MODLAB,block,44100,37);
     bypass();
+    motionBridge();
     auto x=render(63,false,8000), y=render(1,false,8000,M_PI/2);
     double low=1,high=0;
     for(int i=5000;i<7800;i++){

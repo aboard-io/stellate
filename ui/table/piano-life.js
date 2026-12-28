@@ -53,7 +53,15 @@ const more = (K, name, given) => {
 
 // ---------------------------------------------------------------- on what legs
 const stands = (t, q) => {
-  const now = FEET.map((_, i) => t.told[2] >> i & 1), y = FEET.map((_, i) => { const was = q['leg' + i] ?? now[i]; q['leg' + i] = now[i] ? Math.min(1, was + t.dt * (0.4 + 7 * was)) : 0; return -DROPS[i] * (i < 2 && now[0] && now[1] ? 0.5 : 1) * q['leg' + i]; });
+  // The last two bytes hold three five-bit falls when a leg is gone.
+  const falls = t.more?.(378) | t.more?.(379) << 8;
+  const now = FEET.map((_, i) => t.told[2] >> i & 1);
+  const y = FEET.map((_, i) => {
+    const was = q['leg' + i] ?? now[i];
+    const fall = now[i] ? Math.min(1, was + t.dt * (0.4 + 7 * was)) : 0;
+    q['leg' + i] = falls & 32768 ? (falls >> (5*i) & 31) / 31 : fall;
+    return -DROPS[i] * (i < 2 && now[0] && now[1] ? 0.5 : 1) * q['leg' + i];
+  });
   const c = (y[1] - y[0]) / (FEET[1][1] - FEET[0][1]), b = (y[2] - y[0] - c * (FEET[2][1] - FEET[0][1])) / (FEET[2][0] - FEET[0][0]); return [y[0] - b * FEET[0][0] - c * FEET[0][1], b, c]; // (a plane through the three)
 };
 const level = (slot, up) => { const l = lean[slot]; return !l ? up : h => { const a = up(h); return a && up(h + l[0] + l[1] * a[0] + l[2] * a[1]); }; };
@@ -122,6 +130,6 @@ const roofs = (look, lid) => {
   return out;
 };
 /** the piano on the legs it has: { lean, gone(one of its solids) }, for what is thrown at it. off: a bit for each leg that went */
-const hangs = off => { const t = { told: [0, 0, off], dt: 0 }, l = stands(t, Object.fromEntries(FEET.map((_, i) => ['leg' + i, off >> i & 1]))); return { lean: off ? l : null, gone: q => q[3] < 9 && FEET.some((f, i) => off >> i & 1 && Math.hypot(q[1] - f[0], q[2] - f[1]) < 1) }; };
+const hangs = (off, more) => { const t = { told: [0, 0, off], dt: 0, more }, l = stands(t, Object.fromEntries(FEET.map((_, i) => ['leg' + i, off >> i & 1]))); return { lean: off ? l : null, gone: q => q[3] < 9 && FEET.some((f, i) => off >> i & 1 && Math.hypot(q[1] - f[0], q[2] - f[1]) < 1) }; };
 root.S88PianoLife = { hangs, gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, roofs, WORN, WORSE, desk: DESK, over };
 })();

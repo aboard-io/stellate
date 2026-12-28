@@ -507,6 +507,15 @@
    "icon": "fx:FLANGER"
   },
   {
+   "id": "modlab",
+   "name": "MODLAB",
+   "path": "spl/effects/modulation/modlab.spl",
+   "about": "Move copies, notches and spinning voices on one path.",
+   "folder": "modulation",
+   "makes": "MODLAB",
+   "icon": "fx:ENSEMBLE"
+  },
+  {
    "id": "patch-orbit",
    "name": "ORBIT PATCH",
    "path": "spl/effects/modulation/patch-orbit.spl",
@@ -1185,7 +1194,7 @@
    "id": "tremolo",
    "name": "TREMOLO",
    "path": "spl/lessons/tremolo.spl",
-   "about": "Build a pulsing organ sound with a short DSP program."
+   "about": "Build a pulsing organ sound with Modlab."
   },
   {
    "id": "voices",

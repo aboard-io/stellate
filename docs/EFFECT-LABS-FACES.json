@@ -403,12 +403,10 @@
       { "name": "Mix", "value": 25, "unit": "%", "lo": 0, "hi": 100, "at": 0.25 }
     ],
     "picture": {
-      "kind": "cycle",
-      "what is drawn": "One turn of opposed chorus reads. Show 0 to 360 degrees across and 5 to 15 ms upwards. Each copy drifts 1.5 ms either side of 10 ms.",
+      "kind": "motion",
+      "what is drawn": "Each pair of points travels up to 1.5 ms either side of 10 ms on a 5 to 15 ms line. Phase shows the left response. Rotor shows both bearings and ears.",
       "handles": [
-        { "name": "Left drift", "x": 0.25, "y": 0.35 },
-        { "name": "Right drift", "x": 0.75, "y": 0.35 },
-        { "name": "Phase", "x": 0.5, "y": 0.5 }
+        { "name": "Delay and travel", "x": 0.5, "y": 0.5 }
       ]
     },
     "parts": [
