@@ -209,7 +209,7 @@ C.defs('tabletop', [
   act('place', { things: 'list?', mics: 'list?' }, () => null, { noGen: true }),
   act('turn', { slot: 'int|str', value: 'num' }, (c, r) => ({ ...chosen(c), value: Math.floor(r() * 360) })),
   act('set', { slot: 'int|str', key: 'str', value: 'num' }, (c, r) => { const slot = chosen(c).slot, s = now(), t = s && T.at(s, slot); return t ? { slot, key: T.kind(t.kind).main, value: Math.floor(r() * 100) } : null; }),
-  act('preset', { slot: 'int|str', name: 'str' }, c => { const slot = chosen(c).slot, s = now(), t = s && T.at(s, slot); return t ? { slot, name: T.kind(t.kind).presets[0][0] } : null; }),
+  act('preset', { slot: 'int|str', name: 'str' }, c => { const slot = chosen(c).slot, s = now(), t = s && T.at(s, slot); const first = t && T.kind(t.kind).presets?.[0]; return first ? { slot, name: first[0] } : null; }),
   act('tie', { from: 'int|str', to: 'int|str', fromEnd: 'int?', toEnd: 'int?', level: 'num?', belt: 'bool?', instead: 'int|str?' }, c => ({ from: slotOf(c, t => t.kind === 'in'), to: chosen(c).slot }), { examples: [{ say: 'the snare onto the tape', args: { from: 'Snare', to: 'Tape machine' } }, { say: 'another drum on it instead', args: { from: 'Big drum', to: 'Tape machine', instead: 'Snare' } }] }),
   act('untie', { string: 'int' }, () => ({ string: 0 })),
   act('string', { string: 'int', value: 'num' }, (_c, r) => ({ string: 0, value: Math.floor(r() * 100) })),
