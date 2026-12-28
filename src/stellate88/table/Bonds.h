@@ -140,58 +140,112 @@ struct Bears { Vec push, turn; };
 inline void bears(const Form& f, const Bond* k, int many, uint32_t parts, uint64_t gone, const float* grams, const Load& l, Bears* to) {
     // (moments are counted in tens of cm, so that they weigh as much as forces)
     static constexpr float LONG = 10;
-    struct Six { Vec f, m; };
-    Vec arm[MOST][2]; float light[MOST_PARTS], turns[MOST_PARTS]; int list[MOST], n = 0;
-    for (int i = 0; i < f.parts && i < MOST_PARTS; ++i) { const Bounds p = bounds(f.part[i].solid); light[i] = 1 / std::max(1.f, grams[i]); turns[i] = light[i] / std::max(1.f, p.r2 * 1.5f); }
-    for (int i = 0; i < many; ++i) {
-        to[i] = {};
-        if (!goes(k[i], i, parts, gone)) continue;
-        list[n++] = i;
-        arm[i][0] = k[i].at - f.part[k[i].a].solid.centre;
-        if (k[i].b >= 0) arm[i][1] = k[i].at - f.part[k[i].b].solid.centre;
+    // Use one SIMD register per vector. Keep each dot product and
+    // the sum over bonds in the same order as the scalar solve.
+    typedef float Four __attribute__((vector_size(16)));
+    struct Six { Four f, m; };
+    const auto vec = [](Vec v) { return Four { v.x, v.y, v.z, 0 }; };
+    const auto xyz = [](Four v) { return Vec { v[0], v[1], v[2] }; };
+    const auto cycle = [](Four v) { return Four { v[1], v[2], v[0], 0 }; };
+    const auto product = [&](Four a, Four b) {
+        return cycle(a * cycle(b) - cycle(a) * b);
+    };
+    const auto inner = [](Six a, Six b) {
+        const Four f = a.f * b.f, m = a.m * b.m;
+        return double(f[0] + f[1] + f[2]) + double(m[0] + m[1] + m[2]);
+    };
+
+    struct Link {
+        Four from, to;
+        int a, b, bond;
+        bool hinge;
+    } link[MOST];
+    float light[MOST_PARTS], turns[MOST_PARTS];
+    const int count = std::min(f.parts, MOST_PARTS);
+    for (int i = 0; i < count; ++i) {
+        if (!(parts >> i & 1)) continue;
+        const Bounds p = bounds(f.part[i].solid);
+        light[i] = 1 / std::max(1.f, grams[i]);
+        turns[i] = light[i] / std::max(1.f, p.r2 * 1.5f);
     }
-    Six go[MOST_PARTS];
-    const auto apart = [&](Six* y) {                          // how the two sides of every bond would part
+    int n = 0;
+    for (int i = 0; i < many; ++i) {
+        if (!goes(k[i], i, parts, gone)) { to[i] = {}; continue; }
+        Link& e = link[n++];
+        e.a = k[i].a;
+        e.b = k[i].b;
+        e.bond = i;
+        e.hinge = e.b < 0 && !(k[i].moment > 0);
+        e.from = vec(k[i].at - f.part[e.a].solid.centre);
+        if (e.b >= 0) e.to = vec(k[i].at - f.part[e.b].solid.centre);
+    }
+    Six go[MOST_PARTS] = {};
+    const auto apart = [&](Six* y) {
         for (int q = 0; q < n; ++q) {
-            const int i = list[q], a = k[i].a, b = k[i].b;
-            y[q].f = go[a].f + cross(go[a].m, arm[i][0]); y[q].m = go[a].m;
-            if (b >= 0) { y[q].f = y[q].f - go[b].f - cross(go[b].m, arm[i][1]); y[q].m = y[q].m - go[b].m; }
-            y[q].m = b < 0 && !(k[i].moment > 0) ? Vec {} : y[q].m * LONG;
+            const Link& e = link[q];
+            const Six a = go[e.a];
+            Four force = a.f + product(a.m, e.from), turn = a.m;
+            if (e.b >= 0) {
+                const Six b = go[e.b];
+                force = force - b.f - product(b.m, e.to);
+                turn -= b.m;
+            }
+            y[q] = { force, e.hinge ? Four {} : turn * LONG };
         }
     };
     const auto moves = [&](const Six* x) {
-        for (Six& g : go) g = {};
+        std::fill_n(go, count, Six {});
         for (int q = 0; q < n; ++q) {
-            const int i = list[q], a = k[i].a, b = k[i].b;
-            const Vec m = x[q].m * LONG;
-            go[a].f = go[a].f + x[q].f; go[a].m = go[a].m + cross(arm[i][0], x[q].f) + m;
-            if (b >= 0) { go[b].f = go[b].f - x[q].f; go[b].m = go[b].m - cross(arm[i][1], x[q].f) - m; }
+            const Link& e = link[q];
+            const Four m = x[q].m * LONG;
+            Six& a = go[e.a];
+            a.f += x[q].f;
+            a.m = a.m + product(e.from, x[q].f) + m;
+            if (e.b >= 0) {
+                Six& b = go[e.b];
+                b.f -= x[q].f;
+                b.m = b.m - product(e.to, x[q].f) - m;
+            }
         }
-        for (int i = 0; i < f.parts && i < MOST_PARTS; ++i) { go[i].f = go[i].f * light[i]; go[i].m = go[i].m * turns[i]; }
+        for (int i = 0; i < count; ++i) if (parts >> i & 1) {
+            go[i].f *= light[i];
+            go[i].m *= turns[i];
+        }
     };
-    Six x[MOST], r[MOST], p[MOST], y[MOST];
-    for (Six& g : go) g = {};
-    go[l.part].f = l.force * light[l.part]; go[l.part].m = cross(l.at - f.part[l.part].solid.centre, l.force) * turns[l.part];
+    Six x[MOST] = {}, r[MOST], p[MOST], y[MOST];
+    go[l.part].f = vec(l.force) * light[l.part];
+    go[l.part].m = vec(cross(l.at - f.part[l.part].solid.centre, l.force)) * turns[l.part];
     apart(r);
     double was = 0;
-    for (int q = 0; q < n; ++q) { r[q].f = r[q].f * -1; r[q].m = r[q].m * -1; p[q] = r[q]; was += double(dot(r[q].f, r[q].f)) + double(dot(r[q].m, r[q].m)); }
+    for (int q = 0; q < n; ++q) {
+        r[q] = p[q] = { -r[q].f, -r[q].m };
+        was += inner(r[q], r[q]);
+    }
     const double enough = was * 1e-6;
     for (int step = 0; step < 48 && was > enough && was > 1e-12; ++step) {
-        moves(p); apart(y);
+        moves(p);
+        apart(y);
         double down = 0;
-        for (int q = 0; q < n; ++q) down += double(dot(p[q].f, y[q].f)) + double(dot(p[q].m, y[q].m));
+        for (int q = 0; q < n; ++q) down += inner(p[q], y[q]);
         if (!(down > 0)) break;
         const float a = float(was / down);
         double now = 0;
         for (int q = 0; q < n; ++q) {
-            x[q].f = x[q].f + p[q].f * a; x[q].m = x[q].m + p[q].m * a; r[q].f = r[q].f - y[q].f * a; r[q].m = r[q].m - y[q].m * a;
-            now += double(dot(r[q].f, r[q].f)) + double(dot(r[q].m, r[q].m));
+            x[q].f += p[q].f * a;
+            x[q].m += p[q].m * a;
+            r[q].f -= y[q].f * a;
+            r[q].m -= y[q].m * a;
+            now += inner(r[q], r[q]);
         }
         const float b = float(now / was);
-        for (int q = 0; q < n; ++q) { p[q].f = r[q].f + p[q].f * b; p[q].m = r[q].m + p[q].m * b; }
+        for (int q = 0; q < n; ++q) {
+            p[q].f = r[q].f + p[q].f * b;
+            p[q].m = r[q].m + p[q].m * b;
+        }
         was = now;
     }
-    for (int q = 0; q < n; ++q) to[list[q]] = { x[q].f, x[q].m * LONG };
+    for (int q = 0; q < n; ++q)
+        to[link[q].bond] = { xyz(x[q].f), xyz(x[q].m * LONG) };
 }
 // how near that bond is to giving: 1, and it gives
 inline float near(const Bond& k, const Bears& q) {

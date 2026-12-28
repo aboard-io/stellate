@@ -195,10 +195,15 @@ class Rings {
         const float ns = s.push * 1e-5f;
         const float effPush = ns <= 3.f ? s.push : 3e5f * s88m::pow(ns / 3.f, 0.50f);
         float modalScale = 0.f;
+        // The 48 board modes share eight shapes along it and six across.
+        float x[8], y[BOARD / 8];
+        for (int i = 0; i < 8; ++i)
+            x[i] = s88m::sin(3.14159265f * float(i + 1) * (0.5f + s.at.x / 220));
+        for (int i = 0; i < BOARD / 8; ++i)
+            y[i] = s88m::sin(3.14159265f * float(i + 1) * (0.5f + s.at.y / 130));
         for (int k = 0; k < BOARD; ++k) {
             const float a = LOUD * bgain[k] * effPush * left(bhz[k], s.secs) * crumbs(s, bhz[k]);
-            const int m = 1 + k % 8, n = 1 + k / 8; // (which of its swellings the place is on)
-            const float where = s88m::sin(3.14159265f * float(m) * (0.5f + s.at.x / 220)) * s88m::sin(3.14159265f * float(n) * (0.5f + s.at.y / 130));
+            const float where = x[k % 8] * y[k / 8];
             bim[k] += a * where;
             board = std::max(board, std::fabs(a));
             modalScale += a * a * where * where;

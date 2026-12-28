@@ -39,7 +39,13 @@ class Cello : public Thing {
     // where its pegs are, cm: look.js has them there
     static constexpr float PEGS[STRINGS][3] = { { -7.8f, 3, 112.8f }, { -7.8f, 3, 116.6f }, { 7.8f, 3, 118.4f }, { 7.8f, 3, 114.7f } };
     static constexpr Frame FRAME { 41, 110, 8, 2.6f, PEGS };
+    // A detached board brushes the strings about a millisecond apart.
+    // Keep each pluck in the saved body, in case a jump lands between them.
+    struct Brush { int wait, string; float cm, how; uint32_t played; };
+    static constexpr int BRUSHES = 32;
     struct Body {
+        Brush brush[BRUSHES] = {};
+        int brushes = 0;
         float bow = 0, way = 1;     // where the string crosses the bow, cm from its middle, and which way it is drawn
         float down = 0;             // how firmly it lies there
         float stop = 0, shakes = 0; // the finger, semitones over the nut; and how far into its vibrato
@@ -77,7 +83,15 @@ class Cello : public Thing {
     // A broad moving edge sweeps the strings. A second corner of
     // the same frame cannot pluck them again before they rebound.
     struct Catch { int wait = 0; float cm = 0, how = 0; } caught[STRINGS];
-    void across(World& w, int i, float cm, float how) {
+    void across(World& w, int i, float cm, float how, bool piece = false) {
+        if (piece && !w.bodies->movingSlots()) {
+            const uint32_t played = ++b.played;
+            if (i && b.brushes < BRUSHES) {
+                const int wait = w.span + int(i * .001 * sr);
+                b.brush[b.brushes++] = { wait, i, cm, how, played };
+            } else pull(w, i, cm, how, played);
+            return;
+        }
         if (w.silent) return;
         if (!w.bodies->movingSlots()) { pull(w, i, cm, how); return; }
         Catch& c = caught[i];
@@ -212,12 +226,17 @@ class Cello : public Thing {
         return c;
     }
     void pull(World& w, int s, float cm, float how) {
+        if (!w.silent) pull(w, s, cm, how, ++b.played);
+    }
+    void pull(World& w, int s, float cm, float how, uint32_t played) {
         if (w.silent) return;
         Voice &v = pizz[size_t(s)], &was = spare[0];
         const bool rang = v.on;
         if (rang) std::memcpy(was.buf, v.buf, sizeof v.buf);
         std::memset(v.st, 0, sizeof v.st); std::memset(v.buf, 0, sizeof v.buf);
-        v.note = b.note >= 0 && b.string == s ? OPEN[s] + int(b.stop) : OPEN[s]; v.vel = how; v.held = v.on = true; v.who = uint32_t(++b.played) * 7919u + uint32_t(s) + w.seed;
+        v.note = b.note >= 0 && b.string == s ? OPEN[s] + int(b.stop) : OPEN[s];
+        v.vel = how; v.held = v.on = true;
+        v.who = played * 7919u + uint32_t(s) + w.seed;
         const double usual = std::max(0.01, guitar::profOf(31).pluckM) * 100; // (cm from the bridge at PLACE's middle: Guitar.cpp)
         v.heard = std::clamp(0.5f + float(s88m::log2(double(cm) / usual)) / 2.4f, 0.f, 1.f); // (kept there for ctl: where it was plucked)
         kind::GUITAR_CELLO.start({ v.buf, v.st }, plucks(w, s, 0));
@@ -243,7 +262,7 @@ public:
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
-    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
+    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -257,6 +276,23 @@ public:
         take(w, note, std::clamp(how, 0.05f, 1.f), legato);
     }
     void step(World& w) override {
+        int kept = 0;
+        for (int i = 0; i < b.brushes; ++i) {
+            Brush& q = b.brush[i];
+            q.wait -= w.span;
+            if (q.wait > 0) b.brush[kept++] = q;
+            else if (!b.ruin.gone[q.string]) {
+                // Something else has begun to move meanwhile: the
+                // two ways of brushing keep out of each other's way.
+                Catch& c = caught[q.string];
+                if (!w.silent && w.bodies->movingSlots()) {
+                    if (c.wait < 0) continue;
+                    c.wait = -int(.026 * sr);
+                }
+                pull(w, q.string, q.cm, q.how, q.played);
+            }
+        }
+        b.brushes = kept;
         for (int i = 0; i < STRINGS; ++i) {
             Catch& c = caught[i];
             if (c.wait < 0) c.wait = std::min(0, c.wait + w.span);
@@ -350,7 +386,12 @@ public:
         const float how = std::clamp(std::sqrt(q.joules()) * 0.25f, 0.05f, 1.f);
         if (how < 0.12f) return;
         if (std::fabs(at.x) < 7 && at.z > 34 && at.z < 49 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.16f, 0.9f, 4, q.n * 37u + w.seed); }
-        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) across(w, s, std::clamp(at.z - 41 + 2 * float(s), 3.f, 55.f), std::min(1.f, how * (0.8f + 0.3f * World::some(q.n + uint32_t(s)))));
+        const bool piece = w.bodies->of(q.body).piece;
+        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) {
+            const float cm = std::clamp(at.z - 41 + 2 * float(s), 3.f, 55.f);
+            const float strength = how * (0.8f + 0.3f * World::some(q.n + uint32_t(s)));
+            across(w, s, cm, std::min(1.f, strength), piece);
+        }
         b.bend = std::max(b.bend, 3.5f * how); b.lost = std::max(b.lost, 0.08f + how * (0.15f + 0.45f * World::some(q.n * 13u + 5u))); b.scrape = 0;
         if (Voice& v = voice[size_t(b.string)]; v.on && v.held && !w.silent) { v.held = false; tell_(w, b.string, STEP); }
     }
@@ -455,7 +496,12 @@ public:
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) { wood.settle(); belly.settle(); }
     }
-    bool quiet() const override { for (int s = 0; s < STRINGS; ++s) if (voice[size_t(s)].on || pizz[size_t(s)].on) return false; return wood.quiet() && belly.quiet() && near.quiet() && splits.quiet() && !rings.ringing(); }
+    bool quiet() const override {
+        if (b.brushes) return false;
+        for (int s = 0; s < STRINGS; ++s)
+            if (voice[size_t(s)].on || pizz[size_t(s)].on) return false;
+        return wood.quiet() && belly.quiet() && near.quiet() && splits.quiet() && !rings.ringing();
+    }
     int tell(float* to) const override {
         to[0] = float(b.string); to[1] = b.stop; to[2] = b.bow; to[3] = b.down;
         for (int s = 0; s < STRINGS; ++s) { const Voice &v = voice[size_t(s)], &p = pizz[size_t(s)]; to[4 + s] = std::min(1.f, (v.on ? v.heard * 3 : 0) + (p.on ? p.down : 0) + near.swings(s)); }
