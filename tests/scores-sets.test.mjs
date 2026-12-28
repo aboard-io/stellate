@@ -3,8 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 import { readKern } from '../tools/kern.mjs';
+import { readScore } from '../tools/import_midi.mjs';
 import { notesOf, scoresOf } from '../tools/lily_notes.mjs';
 
 const need = createRequire(import.meta.url), json = f => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
@@ -42,7 +45,7 @@ const SETS = {
     Nocturnes: ['B flat minor, Op. 9 No. 1', 'E flat major, Op. 9 No. 2', 'B major, Op. 9 No. 3', 'F major, Op. 15 No. 1', 'F sharp major, Op. 15 No. 2', 'G minor, Op. 15 No. 3', 'C sharp minor, Op. 27 No. 1', 'D flat major, Op. 27 No. 2', 'B major, Op. 32 No. 1', 'A flat major, Op. 32 No. 2', 'G minor, Op. 37 No. 1', 'G major, Op. 37 No. 2',
       'C minor, Op. 48 No. 1', 'F sharp minor, Op. 48 No. 2', 'F minor, Op. 55 No. 1', 'E flat major, Op. 55 No. 2', 'B major, Op. 62 No. 1', 'E major, Op. 62 No. 2', 'E minor, Op. 72 No. 1', 'C sharp minor, B. 49'].map(x => 'Nocturne in ' + x),
     Preludes: [...'C major,A minor,G major,E minor,D major,B minor,A major,F sharp minor,E major,C sharp minor,B major,G sharp minor,F sharp major,E flat minor,D flat major,B flat minor,A flat major,F minor,E flat major,C minor,B flat major,G minor,F major,D minor'.split(',').map((k, i) => `Prelude in ${k}, Op. 28 No. ${i + 1}`), 'Prelude in C sharp minor, Op. 45'] },
-  'Mendelssohn, Felix': { 'Songs Without Words': ['Song Without Words in E major, Op. 19 No. 1', 'Hunting Song, Op. 19 No. 3', 'Song Without Words in F sharp minor, Op. 19 No. 5', 'Venetian Gondola Song, Op. 19 No. 6', 'Song Without Words in E flat major, Op. 30 No. 1', 'Venetian Gondola Song, Op. 30 No. 6', 'Folk Song, Op. 53 No. 5', 'Song Without Words in F major, Op. 85 No. 1', 'Song Without Words in C major, Op. 102 No. 3'] },
+  'Mendelssohn, Felix': { 'Songs Without Words': ['Song Without Words in E major, Op. 19 No. 1', 'Hunting Song, Op. 19 No. 3', 'Song Without Words in F sharp minor, Op. 19 No. 5', 'Venetian Gondola Song, Op. 19 No. 6', 'Song Without Words in E flat major, Op. 30 No. 1', 'Song Without Words in B flat minor, Op. 30 No. 2', 'Song Without Words in E major, Op. 30 No. 3', 'Song Without Words in B minor, Op. 30 No. 4', 'Song Without Words in D major, Op. 30 No. 5', 'Venetian Gondola Song, Op. 30 No. 6', 'Folk Song, Op. 53 No. 5', 'Song Without Words in F major, Op. 85 No. 1', 'Song Without Words in C major, Op. 102 No. 3'] },
 };
 const books = (base, list) => list.map(([n, name]) => base.replace('#', n) + name), keys = (list, of) => list.map(([n, key]) => of(n, key));
 const BEGIN = {
@@ -133,4 +136,16 @@ test('Humdrum is read: voices, ties, tuplets, grace notes, upbeats and bars of t
   assert.deepEqual(of(s.parts[1]), [[1, 2, 43], [1, 2, 55], [3, 1, 48], [4, 1, 50]].toSorted((a, b) => a[0] - b[0] || a[2] - b[2]));
   assert.equal(s.parts[0].notes.filter(x => x.grace).length, 1); assert.deepEqual([s.key, s.pickup, s.tempos[0].bpm, s.off.length], ['G major', 1, 60, 0]); assert.deepEqual(s.marks.map(m => m[1]), ['p', '<', '!', 'f']);
   const long = rows('**kern', '*M2/4', '2c', '=1', '2d', '4e', '=2', '2f', '=='); assert.deepEqual([long.off.length, long.fresh, long.end], [0, [5], 7]);
+});
+test('a MusicXML page put right: endings, ties, notes left out, a bar with a double bar line inside', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mend-')), file = path.join(dir, 'a.xml');
+  const note = (n, d) => `<note><pitch><step>${n}</step><octave>4</octave></pitch><duration>${d}</duration></note>`, bar = (k, x) => `<measure number="${k}">${x}</measure>`, line = x => `<barline location="right">${x}</barline>`;
+  fs.writeFileSync(file, '<score-partwise><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">' + bar(1, '<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>' + note('C', 4))
+    + bar(2, note('C', 4) + line('<repeat direction="backward"/>')) + bar(3, note('E', 2) + line('<bar-style>light-light</bar-style>')) + bar(4, note('F', 2)) + bar(5, note('G', 4)) + '</part></score-partwise>');
+  const read = e => readScore(file, { id: 'a', year: '1835', bpm: 60, ...e }).parts[0].notes.map(x => [x.t, x.d, x.n]);
+  try {
+    assert.deepEqual(read({}), [[0, 4, 60], [4, 4, 60], [8, 4, 60], [12, 4, 60], [16, 2, 64], [18, 2, 65], [20, 4, 67]]);
+    assert.deepEqual(read({ endings: [[2, 2, 1], [3, 3, 2]], mend: [[4, 60, '~'], [12, 64, 62], [14, 65, null], [17, null, 72, 1, 0]] }), [[0, 8, 60], [8, 4, 60], [12, 2, 62], [16, 4, 67], [17, 1, 72]]);
+    assert.throws(() => read({ mend: [[4, 61, 62]] }), /no 61 at 4/); assert.throws(() => read({ mend: [[16, 64, '~']] }), /nothing to tie/);
+  } finally { fs.rmSync(dir, { recursive: true }); }
 });

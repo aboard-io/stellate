@@ -28,7 +28,9 @@
 //   norepeat  MusicXML and LilyPond: true leaves the repeats out
 //   score     LilyPond only: which \score of the file, from 0. Without it, the first that is meant to be played
 //   tempos    [[t, bpm]]: the tempo changes a **kern or MusicXML source gives in words only, at quarter notes of the source
-//   mend      [[t, was, is]]: misprints of the source put right, a note at a quarter note of it (`is` null: the note goes); say so in `note`
+//   endings   [[first, last, pass]]: the endings over bars of a MusicXML source that has only the repeat
+//   mend      [[t, was, is]]: misprints of the source put right, a note at a quarter note of it (`is` null: the note goes; `is` '~': tied to the same note before, or to a fourth value's); say so in `note`
+//             [t, null, is, d, k]: a note the source leaves out, `d` long, in its part `k` (from 0)
 //   with      LilyPond only: the files beside it that it includes and that have notes
 //   beginner  the folder for beginners it is in, not its composer's: Folk songs, Nursery rhymes, Christmas carols or Easy pieces
 //   words     LilyPond only: { voice, text, beams, timed, once }: which voice sings, the names of its words in the file ("A+B" one
@@ -162,15 +164,32 @@ export function readLily(text, e) {
   if (!sc.meters.length) sc.meters.push({ t: 0, num: 4, den: 4 }); // (as LilyPond has it where the file says none)
   return { ...sc, end: Math.max(...sc.parts.flatMap(p => p.notes.map(x => x.t + x.d))), pickup: undefined, order: undefined };
 }
+/** a MusicXML file's text with the endings it leaves out, [[first bar, last bar, pass]] */
+const withEndings = (xml, list) => (list || []).reduce((s, [a, b, pass]) => {
+  const at = n => { const i = s.indexOf('<measure number="' + n + '"'); if (i < 0) throw new Error('endings: no bar ' + n); return i; }, mark = (side, type) => '<barline location="' + side + '"><ending type="' + type + '" number="' + pass + '"/></barline>';
+  const stop = s.indexOf('</measure>', at(b)); s = s.slice(0, stop) + mark('right', 'stop') + s.slice(stop);
+  const start = s.indexOf('>', at(a)) + 1; return s.slice(0, start) + mark('left', 'start') + s.slice(start);
+}, xml);
 export function readScore(file, e = {}) {
   if (e.tempos && !e.plain) { const sc = readScore(file, { ...e, tempos: null }); return { ...sc, tempos: e.tempos.map(([t, bpm]) => ({ t, bpm })) }; }
-  if (e.mend) { const sc = readScore(file, { ...e, mend: null }), of = (x, [t, was]) => x.n === was && Math.abs(x.t - t) < 0.02;
-    for (const m of e.mend) if (!sc.parts.some(p => p.notes.some(x => of(x, m)))) throw new Error('mend: no ' + m[1] + ' at ' + m[0]);
-    return { ...sc, parts: sc.parts.map(p => ({ ...p, notes: p.notes.flatMap(x => { const m = e.mend.find(m => of(x, m)); return !m ? [x] : m[2] == null ? [] : [{ ...x, n: m[2] }]; }) })) }; }
+  if (e.mend) {
+    const sc = readScore(file, { ...e, mend: null }), E = 0.02, of = (x, [t, was]) => x.n === was && Math.abs(x.t - t) < E, more = e.mend.filter(m => m[1] == null), put = e.mend.filter(m => m[1] != null);
+    for (const m of put) if (!sc.parts.some(p => p.notes.some(x => of(x, m)))) throw new Error('mend: no ' + m[1] + ' at ' + m[0]);
+    return { ...sc, parts: sc.parts.map((p, k) => {
+      const notes = [];
+      for (const x of p.notes) {
+        const m = put.find(m => of(x, m)), last = m && m[2] === '~' && notes.filter(q => q.n === (m[3] ?? x.n) && q.t < x.t - E && q.t + q.d > x.t - 0.1).pop();
+        if (m && m[2] === '~') { if (!last) throw new Error('mend: nothing to tie ' + m[1] + ' at ' + m[0] + ' to'); last.d = Math.max(last.d, x.t + x.d - last.t); }
+        else if (!m) notes.push({ ...x }); else if (m[2] != null) notes.push({ ...x, n: m[2] });
+      }
+      for (const [t, , n, d, to] of more) if (to === k) { const near = notes.reduce((a, q) => Math.abs(q.t - t) < Math.abs(a.t - t) ? q : a); notes.push({ ...near, t, n, d }); }
+      return { ...p, notes: notes.sort((a, b) => a.t - b.t) };
+    }) };
+  }
   if (isLily(e)) return readLily(lilyText(file, e), e);
   if (isKern(e)) return readKern(fs.readFileSync(file, 'utf8'), { plain: e.plain, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800 });
   let buf = fs.readFileSync(file); if (buf[0] === 0x50 && buf[1] === 0x4B) buf = unzipFile(buf, e.member);
-  return buf.toString('latin1', 0, 4) === 'MThd' ? readMidi(buf) : readPrint(buf.toString('utf8'), e);
+  return buf.toString('latin1', 0, 4) === 'MThd' ? readMidi(buf) : readPrint(withEndings(buf.toString('utf8'), e.endings), e);
 }
 
 // ===================================================================== a score's bars, and the order they are played in
@@ -375,7 +394,8 @@ const shareAlike = e => deedOf(e) ? ['# ' + deedOf(e) + ' Its notes are written 
 /** ui/CREDITS.txt has a section for the scores, whose list of those that ask for a credit is written here */
 function writeCredits(all) {
   const f = path.join(ROOT, 'ui/CREDITS.txt'), was = fs.readFileSync(f, 'utf8'), from = 'The editions that ask for a credit:\n', a = was.indexOf(from); if (a < 0) throw new Error('ui/CREDITS.txt has no list of the scores');
-  fs.writeFileSync(f, was.slice(0, a) + from + all.filter(e => e.events && deedOf(e)).map(e => '- ' + e.title + ' (' + e.composer + '). ' + e.encoder + '. ' + e.licence + '.\n  ' + e.source + '\n').join(''));
+  const other = was.slice(a).split('\n').filter(l => /^- .*\), in "/.test(l)).map(l => l + '\n').join(''); // (what a start's song takes from an edition, written there by hand)
+  fs.writeFileSync(f, was.slice(0, a) + from + other + all.filter(e => e.events && deedOf(e)).map(e => '- ' + e.title + ' (' + e.composer + '). ' + e.encoder + '. ' + e.licence + '.\n  ' + e.source + '\n').join(''));
 }
 /** the list a page reads. (Those transcribed by hand from a printed edition, not imported, keep their places at the end) */
 function writeIndex(all) {
