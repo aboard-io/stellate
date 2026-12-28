@@ -31,7 +31,7 @@ export const kindOf = id => KINDS.find(k => k.id === id);
 const BROKEN = { automaton: 'jaw', robot: 'finger', singer: 'leak', baritone: 'leak', choristers: 'leak', giant: 'leak', kettle: 'leak' };
 export const breaks = id => BROKEN[id] || 'string';
 /** a track can play it: its engine has a use for keys. Not the fan and the tremolo wheel, whose own switch gives them to the keys, nor The Drop, whose strings only sing along */
-export const plays = k => k.engine.key && !['fan', 'quills', 'the-drop'].includes(k.id);
+export const plays = k => (k.engine.key || k.id === 'speaker') && !['fan', 'quills', 'the-drop'].includes(k.id);
 const plain = k => k.class === 'end', nothing = s => /^Nothing\b/.test(String(s || '').trim());
 
 // ---------------------------------------------------------------- the relations

@@ -396,7 +396,7 @@ function roomBody(box, thing) {
   B.stop();
   closeMenu();
   // (a studio has a sound of its own)
-  if (!own && g.playing()) g.play();
+  if (!own && id !== 'room' && g.playing()) g.play(); // (the Room plays the song itself)
   const el = own
     ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' })
     : h('iframe', { title: thing.name, allow: 'autoplay; microphone; midi', src: 'room.html#' + id });
@@ -601,6 +601,8 @@ function useRoom() {
 function bar() {
   if (!app || !top) return;
   top.draw();
+  // (the Room begins under the bar)
+  if (room?.id === 'room') document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
   seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
@@ -948,6 +950,8 @@ function back() {
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
+  // (the Room is the same song, over the view one came from)
+  if (name === 'room') { if (room?.id !== 'room') { if (mapped()) await shell('classic'); enter({ ...(B.get('room') || {}), id: 'room' }); } return true; }
   sought = null;
   offMap();
   leave();
@@ -1112,7 +1116,7 @@ document.addEventListener('keydown', e => {
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);
   else if (own) return;
-  else if (act === 'view.toggleMap') stop(() => exec('go.shell', { name: /map/.test(app.shell.name) ? 'classic' : 'map' }));
+  else if (act === 'view.toggleMap') stop(() => exec('go.shell', { name: { classic: 'room', room: 'map', map: 'classic' }[room?.id === 'room' ? 'room' : mapped() ? 'map' : 'classic'] }));
   else if (act === 'drawer.toggle') stop(() => { g.U.shut = !g.U.shut; g.paint(); });
   else if (act === 'drawer.notes') stop(() => { g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
 });
@@ -1390,7 +1394,7 @@ async function start() {
     return finder.like(what, at && (() => toWorld('#' + ofLibrary('in', at))));
   };
   W.S88SurfaceFeedback(g);
-  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => room?.id === 'room' ? 'room' : mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
   g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
   W.S88ModLive.start(g);
@@ -1462,7 +1466,7 @@ function make() {
 }
 /** what the library says of itself, in the language of the page */
 const words = () => ({
-  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')])),
+  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-arrange')])),
   // (what is behind a room, when its cross is read out: "Back to the song")
   get all() { return mapped() ? 'everything' : msg('export-file-song'); },
 });

@@ -2740,6 +2740,23 @@ tablething-snare-dial-loud-name = Loudness
 tablething-snare-dial-loud-unit = x
 tablething-snare-dial-loud-hint = How loud the drum is on the table.
 
+# Loudspeaker
+tablething-speaker-title = Loudspeaker
+tablething-speaker-about = Any track, heard from one place in the room, with its own sound.
+tablething-speaker-when-knocked = Its spring rings.
+tablething-speaker-when-blown = Nothing.
+tablething-speaker-when-wet = Nothing. Keep it dry all the same.
+tablething-speaker-when-tied = Its sound goes down the string as well as into the air.
+tablething-speaker-when-alone = It waits for its track to play.
+tablething-speaker-outs-0 = Its cone
+tablething-speaker-group-0 = Loudspeaker
+tablething-speaker-preset-0 = As it is
+tablething-speaker-preset-1 = Loud in the room
+tablething-speaker-preset-2 = Far down
+tablething-speaker-dial-level-name = Loud
+tablething-speaker-dial-level-unit = %
+tablething-speaker-dial-level-hint = In the middle it is as loud as the track.
+
 # Spring drum
 tablething-springdrum-title = Spring drum
 tablething-springdrum-about = A long spring pulls at the skin of a drum. Everything that shakes the table is thunder in it.

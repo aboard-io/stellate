@@ -161,7 +161,8 @@ function defaultSynthHorn(box, side = 1) {
 /** Combined tabletop solids for a synth case + its loudspeaker (`horn`). */
 function synthSolids(box, horn) {
   const h = horn || defaultSynthHorn(box, 1);
-  return [['box', 0, 0, 0, box[0], box[1], box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], h[2] || 0]];
+  const T = root.S88Tabletop; // (down to the floor: a new one does not stand astride what is there)
+  return [['box', 0, 0, 0, box[0], box[1], T.lift(box) + box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], T.TRAY + SYNTH_HORN[2], h[2] || 0]];
 }
 
 /** Turn angle in degrees `[0..359]` so a synth's local `+Z` front faces the camera eye `[ex, eh, ez]`. */
@@ -202,7 +203,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
   const rad = (turnDeg || 0) * Math.PI / 180;
   const ct = Math.cos(rad), st = Math.sin(rad);
   const rot = (lx, lz) => [x + lx * ct - lz * st, y + lx * st + lz * ct];
-  const liftY = forPlacement ? 4.7 : 0;
+  const liftY = (forPlacement ? 4.7 : 0) + (hornOpt ? root.S88Tabletop.lift(box) : 0), hornY = (forPlacement ? 4.7 : 0) + root.S88Tabletop.TRAY;
   const hMid = bh * 0.52 + liftY, hTop = Math.max(hMid + 1, bh * 0.92 + liftY);
 
   // 21-point body ray grid (5x3 mid + 3x2 top) so thin vertical occluders like a piano leg cannot slip between corners
@@ -237,7 +238,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
     const Solid = root.S88TableSolid;
     const [hox, hoy, hot = 0] = hornOpt;
     if (Solid?.flats) {
-      hornFlats = Solid.flats({ id: 'horn', x, y, turn: turnDeg || 0, solids: [['box', hox, hoy, liftY, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], hot]] });
+      hornFlats = Solid.flats({ id: 'horn', x, y, turn: turnDeg || 0, solids: [['box', hox, hoy, hornY, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], hot]] });
     }
     const hRad = (hot || 0) * Math.PI / 180;
     const hc = Math.cos(hRad), hs = Math.sin(hRad);
@@ -247,7 +248,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
         const lx = hox + sx * hc - sz * hs;
         const lz = hoy + sx * hs + sz * hc;
         const [wx, wz] = rot(lx, lz);
-        hornPts.push([wx, liftY + 0.5, wz], [wx, liftY + SYNTH_HORN[2], wz]);
+        hornPts.push([wx, hornY - root.S88Tabletop.TRAY + 0.5, wz], [wx, hornY + SYNTH_HORN[2], wz]);
       }
     }
   }
@@ -584,7 +585,7 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     const safeHFrac = (safe.bottom - safe.top) / vh;
     const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
     const spanMin = isSynth ? totalW : Math.min(box[0], box[1]);
-    const totalH = isSynth ? Math.max(box[2], SYNTH_HORN[2]) : box[2];
+    const totalH = isSynth ? root.S88Tabletop.TRAY + SYNTH_HORN[2] : box[2];
     const rHoriz = Math.hypot(totalW, box[1]) * 0.5;
     // Distance where the whole thing (including synth loudspeaker!) fits comfortably inside safe height AND safe width
     const dNeedV = (totalH * 0.70) / Math.max(0.08, tfV * safeHFrac) + rHoriz * 0.55;
@@ -881,7 +882,7 @@ function make(o) {
   topBar.className = 'rh-top';
   topBar.setAttribute('role', 'toolbar');
   topBar.setAttribute('aria-label', 'Room controls');
-  topBar.append(bMenu, bPlay, bBar, bUndo, gap, bOut);
+  topBar.append(bMenu, ...(host?.barred ? [gap] : [bPlay, bBar, bUndo, gap, bOut]));
   stage.append(topBar);
 
   // ---- Accessible backing tree
@@ -1186,7 +1187,7 @@ function make(o) {
     const tfV = Math.tan((phone ? 0.86 : 0.72) * 0.5), tfH = tfV * (vw / vh);
     const safeWFrac = (safe.right - safe.left) / vw, safeHFrac = (safe.bottom - safe.top) / vh;
     const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
-    const totalH = isSynth ? Math.max(box[2], SYNTH_HORN[2]) : box[2];
+    const totalH = isSynth ? root.S88Tabletop.TRAY + SYNTH_HORN[2] : box[2];
     const rH = Math.hypot(totalW, box[1]) * 0.5;
     const dNeed = clamp(Math.max(
       (totalH * 0.68) / Math.max(0.08, tfV * safeHFrac) + rH * 0.60,
@@ -1403,7 +1404,7 @@ function make(o) {
       else if (step === 'ring-close') closeRing();
       else if (step === 'look-back') onBack?.();
       else if (step === 'deselect') o.deselect?.();
-      else say?.('In the room — press Out to leave');
+      else say?.(host?.barred ? 'The other views are at the top' : 'In the room — press Out to leave');
       return step !== 'none';
     }
     return false;
@@ -2288,7 +2289,7 @@ function make(o) {
 
     focusTree.sync({
       playing,
-      canUndo: !bUndo.disabled,
+      canUndo: !bUndo.disabled, barred: !!host?.barred,
       tray: ui.tray.open ? currentTrayLayout() : null,
       plates: ui.tray.open ? [] : currentPlates(),
       ring: (ui.tray.open || ui.plates.length) ? [] : currentRingTokens(),
@@ -2335,14 +2336,15 @@ function make(o) {
           ? labels.shelfThumbCropped(p.imgPath, faceAspect, () => { ui.dirtyThumb = true; wake(); })
           : labels.shelfThumb(p.imgPath, () => { ui.dirtyThumb = true; wake(); }))
         : null;
+      const Table = root.S88Tabletop, caseMat = isSynth ? K.mul(ghostMat, K.at(0, Table.lift(box), 0)) : ghostMat;
       if (p.synthFace && frontPic?.tex) {
         const [bw, bd, bh] = box;
         // Dark case body + walnut end cheeks + the synth's OWN margin-cropped front panel fitted to case proportions
-        world.push([M.box, K.mul(ghostMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
+        world.push([M.box, K.mul(caseMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
         for (const s of [-1, 1]) {
-          world.push([M.box, K.mul(ghostMat, K.mul(K.at(s * (bw * 0.5 - cheek * 0.5), bh * 0.5, 0), K.size(cheek, bh, bd + 0.8))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place', one: 2, id: -1 }]);
+          world.push([M.box, K.mul(caseMat, K.mul(K.at(s * (bw * 0.5 - cheek * 0.5), bh * 0.5, 0), K.size(cheek, bh, bd + 0.8))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place', one: 2, id: -1 }]);
         }
-        const slopeMat = K.mul(ghostMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
+        const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
         stand.miniature(p.kind, ghostMat, 1, world);
@@ -2350,11 +2352,16 @@ function make(o) {
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth) {
         const h = p.horn || defaultSynthHorn(box, 1);
+        // The stands of both: every solid but the case and the loudspeaker
+        for (const [is, x, y, low, a, b, c] of Table.cased({ box, horn: h }).slice(1, -1)) {
+          const [wide, deep, high] = is === 'box' ? [a, b, c] : [a * 1.8, a * 1.8, b];
+          world.push([M.box, K.mul(ghostMat, K.mul(K.at(x, low + high / 2, y), K.size(wide, high, deep))), MAT.dark ?? 3, [0.02, 0.02, 0.023], 0, null, { kind: 'hud.place.stand', one: 2, id: -1 }]);
+        }
         const [hw, hd, hh] = SYNTH_HORN;
         const tr = (p.turn || 0) * Math.PI / 180, tc = Math.cos(tr), ts = Math.sin(tr);
         const hwx = p.x + h[0] * tc - h[1] * ts, hwz = p.y + h[0] * ts + h[1] * tc;
         world.push([M.disc, K.mul(K.at(hwx - X, 0.05, hwz - Z), K.size(hw * 0.62, 1, hd * 0.62)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place.horn', one: 4, id: -1 }]);
-        const hMat = K.mul(ghostMat, K.mul(K.at(h[0], 0, h[1]), K.turn((h[2] || 0) * Math.PI / 180)));
+        const hMat = K.mul(ghostMat, K.mul(K.at(h[0], Table.TRAY, h[1]), K.turn((h[2] || 0) * Math.PI / 180)));
         const fz = hd * 0.5 + 0.12;
         const frontRoll = K.roll(Math.PI * 0.5);
         world.push([M.box, K.mul(hMat, K.mul(K.at(0, hh * 0.5, 0), K.size(hw, hh, hd))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place.horn', one: 5, id: -1 }]);

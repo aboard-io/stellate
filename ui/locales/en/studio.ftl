@@ -76,6 +76,8 @@ app-load-broken = STELLATE 88 couldn’t load. If trying again doesn’t help, i
 app-manual = Manual
 app-manual-about = Every chapter
 app-map = Map
+app-room = Room
+app-arrange = Arrange
 app-more = More
 app-name = Name
 app-nearer = Nearer
@@ -4226,6 +4228,12 @@ drone-lab-noise-colour = Noise colour
 # The note the drone stands on.
 drone-lab-note = Note
 drone-lab-nothing-comes-in = nothing comes in
+# Goes back from one effect's sounds to the list of effects in the Drone Lab.
+drone-lab-all-effects = All effects
+# An effect in the Drone Lab whose knobs were moved away from any of its presets.
+drone-lab-own-sound = Your own
+# The list of presets of one effect in the Drone Lab.
+drone-lab-sounds = Presets
 drone-lab-octave = Octave
 drone-lab-open-as-a-new-song = Open as a new song
 drone-lab-panned = Panned
@@ -5706,6 +5714,9 @@ genre-reading-sure = How sure
 genre-reading-own = Not from Wikipedia
 # ---- A band in a room: tracks that each play one thing on the Table
 stand-room = Room
+stand-all = Play it all in the room
+stand-all-tip = Every track gets a place, with its family. Each is heard on its own channel, and by the room's microphones.
+stand-why-all = Every track that can stands in the room already
 stand-put = Put it in the room
 stand-put-tip = This track plays an instrument that stands in the room, among the others, with its notes and effects as they are. Its own sound is kept.
 stand-add = Add a player

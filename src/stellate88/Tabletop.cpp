@@ -1,6 +1,7 @@
 // THE TABLE (Tabletop.h): what is between the things. Read here: the song's text; time and its jumps; the strings and the
 // air; and what falls. What a thing does by itself is in its own file (table/).
 #include "Tabletop.h"
+#include "Reckon.h"
 #include "Taps.h"
 #include "FxPack.h"
 #include "Insert.h"
@@ -110,7 +111,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             p.w = std::clamp(float(q[0].num(60)), 5.f, 600.f); p.d = std::clamp(float(q[1].num(40)), 5.f, 300.f); p.h = std::clamp(float(q[2].num(20)), 2.f, 300.f);
             for (int e = 0; e < 3; ++e) p.horn[e] = std::clamp(float(a[e].num(0)), -2000.f, 2000.f);
             const float way = p.horn[2] * 0.01745329f;
-            p.bell = { true, { p.horn[0] - s88m::sin(way) * Put::HORN[1] * 0.5f, p.horn[1] + s88m::cos(way) * Put::HORN[1] * 0.5f, 25 }, { -s88m::sin(way), s88m::cos(way), 0 }, 12, 60 };
+            p.bell = { true, { p.horn[0] - s88m::sin(way) * Put::HORN[1] * 0.5f, p.horn[1] + s88m::cos(way) * Put::HORN[1] * 0.5f, Put::TRAY + 25 }, { -s88m::sin(way), s88m::cos(way), 0 }, 12, 60 };
         }
         for (int d = 0; d < p.kind->many; ++d) {
             s.raw[i][d] = std::clamp(float(t["set"][p.kind->dials[d].id].num(p.kind->dials[d].rest)), 0.f, 100.f);
@@ -1375,6 +1376,21 @@ struct Unit::Reader {
 };
 static_assert(std::atomic<unsigned>::is_always_lock_free);
 
+// What a room takes (Reckon.h): itself, with a line of air for every place there is, and the things in it, each made once
+Need roomNeed(const Spec& s, double sr) {
+    size_t n = 1024;
+    while (double(n) < sr * .27 + STEP * 2) n *= 2;
+    const size_t places = KEPT * sizeof(Unit::State::Place), sounds = size_t(1480 * heap::KB * std::max(1., sr / 48000)); // (sounds: the rings, the scatter and the boards)
+    Need all(sizeof(Unit::State) + n * sizeof(float) * MOST_THINGS + places + sounds, std::max({ sizeof(Unit::State), n * sizeof(float), places }));
+    // (what each kind takes besides, in KB: most have a string or two, or none)
+    static constexpr struct { const char* id; int kb; } LARGE[] = { { "piano", 960 }, { "automaton", 420 }, { "harp", 320 }, { "geneva", 260 } };
+    for (int i = 0; i < s.things; ++i) if (const Kind* k = s.put[i].kind) {
+        size_t own = 40;
+        for (const auto& l : LARGE) if (!std::strcmp(l.id, k->id)) own = size_t(l.kb);
+        all += Need(size_t(own * heap::KB * std::max(1., sr / 48000)), 0);
+    }
+    return all;
+}
 Unit::Unit() = default;
 Unit::~Unit() { delete state.exchange(nullptr); }
 void Unit::provision(const Spec& s, double sr) {

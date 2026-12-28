@@ -3,6 +3,8 @@
 #include "../src/stellate88/Instrument.h"
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Micro.h"
+#include "../src/stellate88/Tabletop.h"
+#include "../src/stellate88/table/Kinds.h"
 #include <cstdio>
 #include <cstdlib>
 #include <new>
@@ -69,6 +71,20 @@ double loud(Studio& s) {
 int main() {
     static Song S;
     S.bpm = 60;
+    // the Room: each kind of thing alone, and as many players as a large song has (table/Kinds.h)
+    for (double sr : { 48000.0, 96000.0 }) {
+        const auto weighed = [&](const std::string& name, const char* kind, int many) {
+            std::string t = R"({"things":[)";
+            for (int i = 0; i < many; ++i) t += std::string(i ? "," : "") + R"({"slot":)" + std::to_string(i) + R"(,"kind":")" + kind + R"(","x":)" + std::to_string(i * 90) + R"(,"y":0,"turn":0,"set":{}})";
+            const auto spec = tabletop::read(t + "]}");
+            Need n = tabletop::roomNeed(*spec, sr);
+            if (tabletop::goes(*spec)) n += tabletop::bodiesNeed();
+            weigh("the Room with " + name, n, 1.6, [&] { auto u = std::make_unique<tabletop::Unit>(); u->provision(*spec, sr); return u; });
+        };
+        for (const auto& k : tabletop::KIND) weighed(k.id, k.id, 1);
+        weighed("nothing", "none", 0);
+        weighed("32 loudspeakers", "speaker", 32);
+    }
     for (double sr : { 48000.0, 96000.0 }) {
         for (int t = 1; t < INS_COUNT; ++t) for (int mode = 0; mode < 1; ++mode) {
             if (t == INS_USER) continue;

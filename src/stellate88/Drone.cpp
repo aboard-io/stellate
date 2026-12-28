@@ -5,9 +5,11 @@
 #include "Mangles.h"
 #include "Model.h"
 #include "Maths.h"
+#include "Reckon.h"
 #include "Spatial.h"
 #include <algorithm>
 #include <atomic>
+#include <bitset>
 #include <cmath>
 #include <cstring>
 
@@ -139,6 +141,7 @@ std::shared_ptr<Spec> readOne(const Json& given) {
         if (in.type == INS_USER || in.type == INS_PITCHLAB || in.type >= INS_COUNT || in.type < 0) in.type = INS_OFF;
         in.mode = std::clamp(x["mode"].integer(0), 0, insertModes(in.type)); in.on = x["on"].num(1) != 0; in.used = in.type != INS_OFF; in.steps = x["steps"].integer(0); in.gear = std::clamp(x["gear"].integer(1), 1, VOICES) - 1;
         for (int q = 0; q < KNOBS; ++q) put(AT_I + id * I_COUNT + q, x["p"][size_t(q)], insertUnset(in.type, q));
+        for (int q = KNOBS; q < insertKnobs(in.type); ++q) in.rest[size_t(q)] = clampf(float(x["p"][size_t(q)].num(insertUnset(in.type, q))), 0, 127);
         put(AT_I + id * I_COUNT + KNOBS, x["mix"], 100);
     }
     for (const Json& x : j["ties"].items()) { const int at = place(x["from"].str("") + ">" + x["to"].str("")); if (at >= 0) put(at, x["amt"], 0); }
@@ -223,7 +226,7 @@ struct Form {
         many = std::clamp(int(s.tuning.size()), 1, MOST_RATIOS); for (int k = 0; k < many; ++k) tuning[k] = s.tuning[size_t(k)];
         ratioMoved = false; for (const Route& r : s.routes) ratioMoved = ratioMoved || (r.to < AT_F && r.to % V_COUNT == V_RATIO);
     }
-    bool sameInsert(const Form& o, int k) const { const Insert &a = insert[size_t(k)], &b = o.insert[size_t(k)]; if (!a.used && !b.used) return true; return a.used == b.used && a.type == b.type && a.mode == b.mode && a.on == b.on && std::equal(step[k], step[k] + KNOBS, o.step[k]); }
+    bool sameInsert(const Form& o, int k) const { const Insert &a = insert[size_t(k)], &b = o.insert[size_t(k)]; if (!a.used && !b.used) return true; return a.used == b.used && a.type == b.type && a.mode == b.mode && a.on == b.on && a.rest == b.rest && std::equal(step[k], step[k] + KNOBS, o.step[k]); }
     bool sameLines(const Form& o) const { if (order != o.order) return false; for (int k = 0; k < INSERTS; ++k) if (!sameInsert(o, k)) return false; return true; }
     bool same(const Form& o) const {
         for (int k = 0; k < VOICES; ++k) if (orbit[size_t(k)] != o.orbit[size_t(k)] || (orbit[size_t(k)] && render != o.render)) return false; // (which way it goes, and how many holes, change where they are)
@@ -333,6 +336,7 @@ struct Side {
     struct Tie { int from, to; float a, b; }; Tie tie[NODES * NODES]; int ties = 0;
     // inserts
     std::atomic<InsertProc*> ins[INSERTS] {};
+    std::bitset<INS_COUNT> given[INSERTS]; // (the message thread's: each effect its memory was made for)
     InsertSlot slot[INSERTS];
     float live[INSERTS] = {};  // 0..1: in the design now, glided, so one taken away fades
     float buf[SOURCES][2][BLOCK] = {}, hist[PARTS][2][2 * LAG] = {}, sum[2][BLOCK] = {}, mix[2][BLOCK] = {};
@@ -674,7 +678,7 @@ struct Side {
             for (int q = 0; q < KNOBS; ++q) slot[k].p[q] = val[size_t(AT_I + k * I_COUNT + q)] * 100;
             if(isLab(in.type)) {
                 for(int q=KNOBS;q<insertKnobs(in.type);q++)
-                    slot[k].p[q]=insertUnset(in.type,q);
+                    slot[k].p[q]=in.rest[size_t(q)];
             }
             slot[k].mix = val[size_t(AT_I + k * I_COUNT + KNOBS)] * 100;
             for (int ch = 0; ch < 2; ++ch) for (int j = 0; j < n; ++j) sum[ch][j] = clampf(sum[ch][j], -4, 4);
@@ -1033,23 +1037,85 @@ struct Unit::State {
 Unit::Unit() = default;
 Unit::~Unit() { delete state.exchange(nullptr); }
 
+// one of the lab's own effects, as an insert of a track would be
+// (other: the other end of a move. A lab with a feedback path for one of them keeps it for both)
+static InsertSlot slotOf(const Spec& s, int k, const Spec* other = nullptr) {
+    const Insert& in = s.insert[size_t(k)];
+    InsertSlot q; q.type = in.type; q.mode = in.mode; q.on = in.on;
+    for (int i = 0; i < insertKnobs(in.type); ++i) q.p[i] = i < KNOBS ? s.value[size_t(AT_I + k * I_COUNT + i)] * 100 : in.rest[size_t(i)];
+    q.mix = s.value[size_t(AT_I + k * I_COUNT + KNOBS)] * 100;
+    q.labBoth = true;
+    if (other && other->insert[size_t(k)].type == in.type) q.labReturn = lab::needsReturn(slotOf(*other, k));
+    return q;
+}
+
 void Unit::provision(const Spec& s, double sr) {
     State* t = state.load(std::memory_order_acquire);
     if (t == nullptr) { t = new State(); t->prepare(sr); state.store(t, std::memory_order_release); }
     if ((s.from || s.weight > 0) && t->made[1].load() == nullptr) { auto* d = new Side(); d->prepare(sr); t->made[1].store(d, std::memory_order_release); }
-    if (s.from) provision(*s.from, sr);
+    const Song none {};
+    const Spec* ends[2] = { s.from.get(), &s };
     for (auto& p : t->made) if (Side* d = p.load(std::memory_order_acquire)) for (int k = 0; k < INSERTS; ++k) {
-        const Insert& in = s.insert[size_t(k)]; if (!in.used) continue;
         InsertProc* fx = d->ins[k].load(std::memory_order_acquire); const bool made = fx == nullptr;
+        if (made && !s.insert[size_t(k)].used && !(s.from && s.from->insert[size_t(k)].used)) continue;
         if (made) { fx = new InsertProc(); fx->prepare(sr, true, true, true); }
-        fx->provisionRing(in.type); fx->provisionPack(in.type);
-        if(isLab(in.type)) {
-            InsertSlot q; q.type=in.type;
-            for(int i=0;i<insertKnobs(in.type);i++) q.p[i]=insertUnset(in.type,i);
-            fx->provisionSteps(q);
+        // (the end of a move that is there already goes first: it is asked for again, and not put out by the other)
+        const bool first = s.from && s.insert[size_t(k)].used && fx->madeFor(slotOf(s, k, s.from.get()), none);
+        for (int q = 0; q < 2; ++q) {
+            const Spec* e = ends[first ? 1 - q : q];
+            if (!e || !e->insert[size_t(k)].used) continue;
+            const int type = e->insert[size_t(k)].type;
+            fx->provisionRing(type); fx->provisionPack(type);
+            if (isLab(type)) fx->provisionSteps(slotOf(*e, k, e == &s ? s.from.get() : &s));
+            d->given[k].set(size_t(type));
         }
         if (made) d->ins[k].store(fx, std::memory_order_release);
     }
+}
+
+Need Unit::insertsNeed(const Spec& s, const Unit* unit, double sr) {
+    const State* t = unit ? unit->state.load(std::memory_order_acquire) : nullptr;
+    const Side* sides[2] = { t ? t->made[0].load() : nullptr, t ? t->made[1].load() : nullptr };
+    const int many = s.from || s.weight > 0 || sides[1] ? 2 : 1;
+    const Song none {};
+    Need n;
+    for (int side = 0; side < many; ++side) for (int k = 0; k < INSERTS; ++k) {
+        std::bitset<INS_COUNT> had;
+        if (sides[side]) had = sides[side]->given[k];
+        const InsertProc* fx = sides[side] ? sides[side]->ins[k].load() : nullptr;
+        for (const Spec* p = &s; p; p = p->from.get()) {
+            const Insert& in = p->insert[size_t(k)];
+            if (!in.used) continue;
+            const InsertSlot q = slotOf(*p, k, p == &s ? s.from.get() : &s);
+            Need one = insertNeed(q, none, sr);
+            if (had[size_t(in.type)]) { // (there already: only what its new settings take besides)
+                if (!isLab(in.type) || (fx && fx->madeFor(q, none))) continue;
+                InsertSlot plain; plain.type = in.type;
+                for (int i = 0; i < insertKnobs(in.type); ++i) plain.p[i] = insertUnset(in.type, i);
+                one.bytes -= std::min(one.bytes, insertNeed(plain, none, sr).bytes);
+            }
+            had.set(size_t(in.type));
+            n += one;
+        }
+    }
+    if (t && many == 2 && !sides[1]) n += Need(size_t(4700 * 1024 * std::max(1., sr / 48000)), size_t(620 * 1024 * std::max(1., sr / 48000)));
+    return n;
+}
+
+bool Unit::holds(const Spec& s) const { return holds(s, s.from.get()) && (!s.from || holds(*s.from, &s)); }
+bool Unit::holds(const Spec& s, const Spec* other) const {
+    const Song none {};
+    const State* t = state.load(std::memory_order_acquire);
+    if (!t) return false;
+    const Side* sides[2] = { t->made[0].load(), t->made[1].load() };
+    if ((other || s.weight > 0) && !sides[1]) return false;
+    for (const Side* side : sides) if (side) for (int k = 0; k < INSERTS; ++k) {
+        const Insert& in = s.insert[size_t(k)];
+        if (!in.used) continue;
+        if (!side->given[k][size_t(in.type)]) return false;
+        if (isLab(in.type) && !side->ins[k].load()->madeFor(slotOf(s, k, other), none)) return false;
+    }
+    return true;
 }
 
 void Unit::process(const Spec& s, const float* knobs, float* L, float* R, int n, const Clock& clk, const FxCtx& ctx) {

@@ -502,6 +502,7 @@ struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int labRecall=0, labClock[4]{};
                     bool labReturn=false;
+                    bool labBoth=false; // (a drone's: both rooms of a move are kept, LabSpace.h)
                     float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
                     // Timing fields carried by older songs.

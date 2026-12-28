@@ -16,7 +16,7 @@ export async function kinds(m, part = 0, of = 1) {
     if (belts.says(k) && !plays(k) && !k.gear?.drives) steps.push(['room.add', { kind: 'mainspring', x: 90, y: 60 }], belts.ask(m, 1, k, { slot: 3 }));
     if (k.id === 'robot') steps[1][1].turn = 270, steps.push(['room.add', { kind: 'piano', x: 0, y: -184, turn: 270 }]); // it sits at a piano, and is heard by it
     const wrong = []; for (const [id, a] of steps) { const r = await m.did(id, a); if (!r.ok) wrong.push({ rule: 'done', says: `${id}: ${r.why}` }); }
-    const r = await sounds(m, { secs: 1, still: plays(k) ? 2 : 0, heard: plays(k) }); out.push({ of: k.id, steps, wrong: [...wrong, ...r.wrong], peak: r.peak, first: r.first, core: r.core });
+    const r = await sounds(m, { secs: 1, still: plays(k) ? 2 : 0, heard: plays(k) && k.id !== 'speaker' }); out.push({ of: k.id, steps, wrong: [...wrong, ...r.wrong], peak: r.peak, first: r.first, core: r.core });
   } return out;
 }
 export async function starts(m, part = 0, of = 1, all = false) {

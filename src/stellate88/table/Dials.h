@@ -742,6 +742,12 @@ struct snare {
         { "LOUD", EXP, 0.2f, 3.2f, 50.f },
     };
 };
+struct speaker {
+    enum { LEVEL };
+    static constexpr Dial LIST[] = {
+        { "LEVEL", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct springdrum {
     enum { PULL, GRIP, LENGTH, NOTE, WIRE, FEELS, LEVEL };
     static constexpr Dial LIST[] = {
