@@ -2899,6 +2899,7 @@ tablething-start-drum-petals = Drum petals
 tablething-start-wire-ghosts = Wire ghosts
 tablething-start-apart = The band that falls apart
 tablething-start-bricks = Air, with bricks
+tablething-start-cello-bricks = Bach for a cello and bricks
 tablething-start-everybody = Everybody
 tablething-start-nobody = The band that nobody plays
 tablething-start-trio-room = Trio in a room
