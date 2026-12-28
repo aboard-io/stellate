@@ -158,58 +158,6 @@
   .ff-main > .ff-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px } .ff-main .ff-side { grid-column: 1 / -1 }
 }
 
-/* ---- CAMSHAFT (ui/kit/fx-camshaft.js): lanes of steps under one another. The chosen one is large, and blue: it is drawn on */
-.ff:has(.cs-lane) .ff-main { flex: 1 1 100%; grid-auto-rows: max-content; grid-template-rows: max-content } .ff:has(.cs-lane) .ff-main > .ff-pic { flex: none; height: auto; min-height: 0 }
-.fs-camshaft:not(.fs-small) { height: auto; display: flex; flex-direction: column; gap: 3px } .fs-camshaft:not(.fs-small) > .fs-art { display: none }
-.cs-lane { display: flex; align-items: stretch; min-width: 0; border-radius: 6px }
-.cs-head { flex: 0 0 var(--head); display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; position: relative }
-.cs-run { position: relative; flex: none; background: var(--pl-up); border-radius: 3px; cursor: pointer }
-.open > .cs-run { background: #fff; box-shadow: inset 0 0 0 1px var(--pl-line) }
-.cs-art, .cs-now { position: absolute; left: 0; top: 0; pointer-events: none } .cs-art svg { display: block }
-.cs-now { opacity: 0; will-change: transform; border-radius: 3px; background: rgba(28,30,33,.16); box-shadow: inset 0 -3px 0 var(--pl-ink) }
-.fs .cs-bar { fill: var(--f) } .fs .cs-beat { stroke: #d3d9d9; stroke-width: 1 } .fs .cs-mid { stroke: #c6cccc; stroke-width: 1 } .fs .cs-rest { stroke: #b9c0c2; stroke-width: 2 } .fs .cs-may { stroke: var(--f); stroke-width: 2; stroke-dasharray: 1 4 }
-.open .cs-bar { fill: var(--blue, #1d5bff) } .open .cs-may { stroke: var(--blue, #1d5bff) }
-.fs .cs-bar.again { fill: #cdd3d5 } .cs-lane[data-off] .cs-bar { fill: #b9c0c2 }
-.pl .cs-lamp { flex: none; display: grid; place-items: center; width: 36px; height: var(--low); min-height: 0; padding: 0; background: none } .cs-lamp i { width: 12px; height: 12px; border-radius: 50%; background: #c3c8c8; box-shadow: var(--pl-sunk) }
-.cs-lamp[aria-pressed=true] i { background: #2fbf71; box-shadow: 0 0 0 3px rgba(47,191,113,.2) }
-.pl .cs-name { flex: 1 1 0; min-width: 0; height: var(--low); min-height: 0; padding: 0 6px; border-radius: 6px; background: none; font-size: 15px; font-weight: 600; text-align: start } .pl .cs-name:hover { background: rgba(28,30,33,.07) }
-.pl .cs-name[aria-pressed=true] { font-weight: 800 } .cs-lane[data-off] .cs-name { color: var(--pl-soft) }
-.cs-tail { position: absolute; left: 42px; right: 12px; top: calc(var(--low) - 3px); height: 3px; border-radius: 3px; background: var(--f); transform-origin: left; transform: scaleX(0) }
-.cs-tools { flex-wrap: wrap; margin: 6px 12px 0 0 } .pl .cs-tools button { flex: 1 1 45%; padding: 0 3px }
-.cs-step { position: absolute; display: grid; place-items: end center; box-sizing: border-box; padding-bottom: 6px; touch-action: none; user-select: none; -webkit-touch-callout: none; cursor: ns-resize; font-size: 12px; font-weight: 700; line-height: 12px; color: var(--pl-ink); font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff } .cs-step.in { color: #fff; text-shadow: none }
-.pl .cs-step:focus-visible { outline-offset: -2px; border-radius: 3px }
-.cs-end { position: absolute; top: 0; bottom: 0; width: 24px; display: grid; place-items: center start; touch-action: none; cursor: ew-resize }
-.cs-end i { width: 12px; height: 30px; margin-inline-start: 3px; box-sizing: border-box; border: 2px solid #fff; border-radius: 6px; background: var(--blue, #1d5bff); box-shadow: 0 2px 7px rgba(24,30,34,.35) }
-.cs-part { min-height: 78px; align-content: start } .pl .cs-take { min-height: var(--unit) } .cs-part .ff-c.pick:has(.ff-seg) { grid-column: 1 / -1 } .cs-always { margin-top: 12px }
-.cs-lane [hidden] { display: none !important }
-@media (pointer: coarse) { .pl .cs-lamp { width: 44px } .cs-end { width: 44px } .cs-tail { left: 48px } .pl .cs-tools button { min-height: 44px } }
-@media (max-width: 720px) { .ff:has(.cs-lane) .ff-main { padding-inline: 12px } .cs-part { margin-top: 12px } }
-.cs-lane.slim .cs-name { font-size: 14px; padding: 0 3px }
-.cs-lane.slim.open { flex-direction: column } .cs-lane.slim.open > .cs-head { flex: none; flex-wrap: nowrap; padding-bottom: 6px } .cs-lane.slim.open > .cs-head > .cs-name { flex: 0 0 62px }
-.cs-lane.slim .cs-tools { flex: 1; flex-wrap: nowrap; margin: 0 } .pl .cs-lane.slim .cs-tools button { flex: 1 1 0; font-size: 13px }
-
-/* ---- SAWMILL (ui/kit/fx-sawmill.js): the bar it holds above, what it makes of it below. The blue is what a hand moves */
-.fs-sawmill { touch-action: none }
-.sw-wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--f) }
-.fs .sw-box { fill: var(--pl-up); stroke: var(--pl-line); stroke-width: 1 } .fs .sw-box.beat { stroke: #a2a9ad } .fs .sw-box.none { fill: none; stroke-dasharray: 3 3 } .fs .sw-box.chosen { stroke: var(--pl-ink); stroke-width: 2 }
-.fs .sw-cut, .fs .sw-way { fill: var(--f); fill-opacity: .16; stroke: none } .fs .sw-run { fill: var(--f); fill-opacity: .1; stroke: var(--f); stroke-opacity: .45; stroke-width: 1 }
-.sw-head, .sw-saw { position: absolute; left: 0; top: 0; width: 2px; height: 10px; margin-left: -1px; transform-origin: 0 0; background: var(--pl-ink); pointer-events: none; will-change: transform }
-.sw-saw { width: 4px; margin-left: -2px; opacity: .85 } .sw-head { opacity: .5 }
-.sw-grip { position: absolute; z-index: 1; width: var(--tap); height: var(--tap); margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2); touch-action: none; cursor: ew-resize; user-select: none; -webkit-touch-callout: none }
-.sw-grip i { position: absolute; left: 50%; top: 50%; width: 12px; height: 36px; margin: -18px 0 0 -6px; border: 2px solid #fff; border-radius: 6px; background: var(--blue, #1d5bff); box-shadow: 0 2px 7px rgba(24,30,34,.35) }
-.pl .sw-slice, .sw-step { position: absolute; min-width: 0; min-height: 0; padding: 0; background: none; border-radius: 6px; touch-action: none; cursor: grab; user-select: none; -webkit-touch-callout: none }
-.sw-slice b, .sw-step b { position: absolute; left: 3px; top: 3px; min-width: 21px; height: 18px; padding: 0 3px; border-radius: 6px; background: var(--blue, #1d5bff); color: #fff; font: 700 12px/18px inherit; font-size: 12px; line-height: 18px; font-weight: 700; text-align: center; pointer-events: none }
-.sw-step[data-own] b { background: #fff; color: var(--blue, #1d5bff); box-shadow: inset 0 0 0 1px var(--blue, #1d5bff) }
-.sw-slice[data-held], .sw-step[data-held] { z-index: 3; cursor: grabbing } .sw-step[data-over] { outline: 3px solid var(--blue, #1d5bff); outline-offset: -3px }
-.pl :is(.sw-slice, .sw-step, .sw-grip):focus-visible { outline-offset: -3px }
-.sw-grip[hidden], .sw-slice[hidden], .sw-step[hidden], .sw-saw[hidden], .sw-head[hidden] { display: none !important }
-.sw-first { flex: none; display: grid; gap: 6px; margin-top: 6px }
-.pl .sw-now { width: 100%; min-height: 48px; border-radius: 6px; background: var(--pl-ink); color: #fff; font-size: 18px; font-weight: 700; touch-action: none; user-select: none; -webkit-touch-callout: none } .pl .sw-now[aria-pressed=true] { background: var(--f); box-shadow: inset 0 3px 8px rgba(0,0,0,.35) }
-/* (the device's place under a song: how it plays and the button in one row, so that Piece, Slices and Mix are in sight) */
-@container face (max-height: 520px) and (min-width: 720px) { .sw-first { grid-template-columns: 1.35fr 1fr; align-items: center } .sw-first ~ .fn-always { margin-top: 4px } .pl .sw-now { min-height: 36px; font-size: 16px } .sw-first ~ .fn-part { min-height: 0 }
-  .sw-first ~ .fn-always .pick .ff-seg button { padding-inline: 5px } }
-@media (max-width: 720px) { .ff:has(.sw-now) .ff-pic { height: 300px } .ff:has(.fs-sawmill[data-cut="32"]) .ff-pic { height: 396px } }
-
 /* The shared effect laboratory. The picture stays beside the open page. */
 .pl .mvchip.lab-group { display: none }
 .pl:has(.ff.inside .lab) .mvchip.lab-group { display: flex; color: var(--moves) }
@@ -277,3 +225,15 @@
 .ff .lab-tabs .pl-b, .ff .lab-pane > .pl-b, .ff .lab select { min-height: 45px; min-width: 45px }
 .ff .lab-pane select { max-width: 100% }
 .ff .lab .lab-order .pl-b:first-child { overflow: hidden; text-overflow: ellipsis }
+
+.lab-scale { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.lab-scale button { min-height: 44px; }
+.lab-scale button[aria-pressed=true] { color: var(--track); }
+
+.lab-cells, .lab-cells + input { grid-column: 1/-1; min-width: 0 }
+.lab-cells { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 2px }
+.ff .lab-cells button { padding: 0; min-width: 0; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px var(--line) }
+.ff .lab-cells button:nth-child(4n+1) { background: color-mix(in srgb, var(--pl-ink) 12%, #fff) } /* (the beats) */
+.ff .lab-cells button, .lab-cells + input, .ff .lab-front > button { min-height: 45px }
+.ff .lab-cells button[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+.lab-sequence { grid-column: 1/-1; min-width: 0; min-height: 45px }

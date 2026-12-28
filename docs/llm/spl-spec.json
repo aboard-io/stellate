@@ -1077,6 +1077,14 @@
         "tonalquality"
       ]
     },
+    "labs/beatlab": {
+      "uses": [
+        "frame"
+      ],
+      "exports": [
+        "layout"
+      ]
+    },
     "labs/delaylab": {
       "uses": [
         "frame"
@@ -1179,6 +1187,14 @@
         "blend",
         "path",
         "space"
+      ]
+    },
+    "labs/pitchlab": {
+      "uses": [
+        "frame"
+      ],
+      "exports": [
+        "layout"
       ]
     },
     "labs/verblab": {
@@ -5522,14 +5538,6 @@
       "slot",
       "value"
     ],
-    "insert.gate": [
-      "step",
-      "slot",
-      "track",
-      "pad",
-      "bus",
-      "loss"
-    ],
     "insert.key": [
       "slot",
       "track",
@@ -5555,6 +5563,7 @@
       "mix",
       "on",
       "labClock",
+      "rows",
       "ir",
       "recall"
     ],
@@ -11119,7 +11128,7 @@
       "value"
     ]
   },
-  "iconsCount": 367,
+  "iconsCount": 357,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -11139,28 +11148,18 @@
   ],
   "effectIcons": [
     "fx:ADVANCE NOTICE",
-    "fx:AUTO-TALENT",
-    "fx:CAMSHAFT",
-    "fx:CHOPPER",
+    "fx:BEATLAB",
     "fx:DELAYLAB",
     "fx:FILTERLAB",
     "fx:FREQLAB",
     "fx:FUZZLAB",
-    "fx:GRANULAR",
-    "fx:HARMONIZER",
     "fx:LAUGH TRACK",
     "fx:LIMITLAB",
     "fx:MODLAB",
-    "fx:NOISE GATE",
     "fx:OFF",
-    "fx:PITCH FIX",
-    "fx:RESONATOR",
-    "fx:SAWMILL",
-    "fx:SPONSOR DUCK",
-    "fx:TRANCE GATE",
+    "fx:PITCHLAB",
     "fx:USER",
     "fx:VERBLAB",
-    "fx:VOCODER",
     "fx:WEATHER",
     "fx:WIDTH"
   ]

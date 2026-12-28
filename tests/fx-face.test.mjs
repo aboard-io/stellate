@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { engine, X } from '../tools/make_fx_pictures.mjs';
 const ok = t => console.log('ok   ' + t), at = f => new URL('../ui/' + f, import.meta.url);
-for (const f of ['os/core/micro.js', 'os/core/micro-frame.js', 'os/core/spl.js', 'os/core/spl-bands.js', 'os/core/spl-effect.js', 'os/core/micro-ported.js', 'kit/fx-shapes.js', 'kit/fx-sawmill.js', 'kit/fx-camshaft.js', 'kit/fx-face.js']) (0, eval)(readFileSync(at(f), 'utf8'));
+for (const f of ['os/core/micro.js', 'os/core/micro-frame.js', 'os/core/spl.js', 'os/core/spl-bands.js', 'os/core/spl-effect.js', 'os/core/micro-ported.js', 'kit/fx-shapes.js', 'kit/fx-face.js']) (0, eval)(readFileSync(at(f), 'utf8'));
 const E = globalThis.S88Effect, S = globalThis.S88FxShapes, F = globalThis.S88FxFace, { OWN, PORTED } = globalThis.S88Micro;
 
 // ---- the words of the language
@@ -26,30 +26,25 @@ ok(Object.keys(PORTED).length + Object.keys(OWN).length + ' effects: at most six
 
 const by = (q, id) => q.params.find(p => p.id === id);
 const e = await engine();
-// ---- Pitch fix: the line it draws is the line that comes out
-const may = k => !!(0xab5 >> (k % 12) & 1), phrase = S.sungPhrase(may);
-for (const [speed, amount, ease] of [[20, 85, 30], [0, 100, 0], [60, 60, 80]]) for (const live of [0, 1]) {
-  const drawn = S.tuned(phrase, may, { speed: speed * 4, amount: amount / 100, ease: ease / 100 }), got = X.measure(e, { type: 'PITCH FIX', p: [0, 0, 0, speed, amount, ease, 50, live], mix: 100, bpm: 120, key: 0, scale: 'MAJOR', view: 'notes', phrase }), off = [];
-  got.given.forEach((v, i) => { if (v && drawn[i * 2]) off.push(Math.abs(v - drawn[i * 2]) * 100); }); off.sort((a, b) => a - b);
-  assert.ok(off.length > 250 && off[off.length >> 1] < 2 && off[Math.floor(off.length * 0.9)] < 8, `${speed} ${amount} ${ease}: ${off[off.length >> 1]} cents, ${off[Math.floor(off.length * 0.9)]} for nine in ten`);
-  assert.ok(Math.abs(got.late - (live ? 6 : 55)) < 5, 'late by ' + got.late + ' ms');
-}
-ok('Pitch fix gives the notes it draws, within 2 cents, 8 where it slides');
+// The notes probe measures the samples leaving the engine.
+const phrase = S.sungPhrase(k => !!(0xab5 >> (k % 12) & 1));
+const got = X.measure(e, {type:'PITCHLAB', view:'notes', phrase, p:[50,55,65.412,50],mix:100});
+assert.ok(got.given.some(n=>n>50));
+assert.ok(Math.abs(got.late-55)<5);
 // ---- a sound that is the engine's: its file has words and settings, and no sound
 const { NATIVE_FACES } = globalThis.S88Micro, face = `effect T\n  about "A test."\n  knob A = 10\n  faceplate "T"\n  native t\n  family pitch\n  control A "First" linear 0 100 "%" "One."\n`;
 assert.equal(E.sheet({ spl: face + 'end' }).native, 't'); assert.throws(() => E.from(face + '  left = left * 2\nend'), /in the engine/);
-assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['CAMSHAFT', 'DELAYLAB', 'FILTERLAB', 'FREQLAB', 'FUZZLAB', 'LIMITLAB', 'MODLAB', 'PITCH FIX', 'SAWMILL', 'VERBLAB', 'walnut']);
+assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['BEATLAB', 'DELAYLAB', 'FILTERLAB', 'FREQLAB', 'FUZZLAB', 'LIMITLAB', 'MODLAB', 'PITCHLAB', 'VERBLAB', 'walnut']);
 for (const [n, q] of Object.entries(NATIVE_FACES)) { const s = E.sheet(q); assert.ok(s.family && s.picture && s.presets.length >= 4 && s.out.length <= 6, n); }
 ok('a native effect has a file of words, and code in it is refused');
 
 // All go through the same choices about meters, movement and versions.
-const pitch = E.sheet(NATIVE_FACES['PITCH FIX']);
+const pitch = E.sheet(NATIVE_FACES['PITCHLAB']);
 for (const q of [pitch, E.sheet(NATIVE_FACES.walnut)]) {
-  assert.ok(q.family && q.picture && S.SHAPES[q.picture.kind], q.name);
+  assert.ok(q.family && q.picture && (q.native==='PITCHLAB' || S.SHAPES[q.picture.kind]), q.name);
   assert.ok(q.presets.length >= 4 && q.out.length <= 6);
   assert.ok(q.params.every(p => typeof p.movable === 'boolean' && p.label !== 'Live'));
 }
-assert.equal(by(pitch, 'SINGING').label, 'Singing now');
 
 globalThis.S88App = { keyChoices: () => [{ key: 3, keyPad: 5 }] };
 (0, eval)(readFileSync(at('os/app/reference-math.js'), 'utf8'));

@@ -62,11 +62,11 @@ for(let i=0;i<375;i++){
 assert.ok(peak>.01);
 heap('playing');
 const s=JSON.parse(river);
-const labs=['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB'];
+const labs=['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB'];
 s.tracks[2].inserts=labs.map(type=>({type,on:1,mix:65}));
 assert.equal(call('setSong',JSON.stringify(s)),true);
 for(let i=0;i<32;++i) m._s88_process(128);
-heap('River with seven labs');
+heap('River with nine labs');
 assert.deepEqual(JSON.parse(call('getSong')).tracks[2].inserts.map(x=>x.type),labs);
 assert.deepEqual(JSON.parse(m.UTF8ToString(m._s88_status(0))).left||[],[]);
 heap('after song readback');

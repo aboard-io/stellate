@@ -69,7 +69,7 @@ A.keyChoices = (s, a) => {
 // original order so a saved action always addresses the same pad.
 /** what an effect calls its second input: its own word, where its file has one */
 const inputWord=(/** @type {Song} */ s,/** @type {Insert | null | undefined} */ it)=>(it ? window.S88D.effectSheet(it,s)?.input?.label : '') || '';
-A.keyLabel=(s,it)=>inputWord(s,it).toUpperCase() || (it?.type==='USER'?'INPUT B':it?.type==='VOCODER'?'VOICE':'SIDECHAIN');
+A.keyLabel=(s,it)=>inputWord(s,it).toUpperCase() || (it?.type==='USER'?'INPUT B':it?.type==='PITCHLAB'?'VOICE':'SIDECHAIN');
 // A saved route survives effect changes. Trace it only while in use.
 const idleB=(/** @type {Song} */ s, /** @type {Insert} */ it)=>
   it.type==='USER' && !window.S88Micro.readsSide(s.micro?.[it.prog ?? -1]);

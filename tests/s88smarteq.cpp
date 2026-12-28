@@ -219,10 +219,15 @@ int main() {
         auto st = fresh(); st->setSong(doc);
         const Json r = run(*st, withProfile(profiles["DUB"]));
         bool added = false;
-        for (const auto& op : r["ops"].items()) if (kindOf(op) == "inserts" && op["path"][size_t(1)].integer() == bt) for (const auto& x : op["value"].items()) added |= x["type"].str("") == "COMPRESSOR";
+        for (const auto& op : r["ops"].items()) {
+            if (kindOf(op) != "inserts" || op["path"][size_t(1)].integer() != bt) continue;
+            for (const auto& x : op["value"].items())
+                added |= x["type"].str("") == "LIMITLAB" &&
+                         std::lround(x["p"][size_t(9)].num(0) * .07) == 2;
+        }
         std::string why;
         for (const auto& x : r["report"]["tracks"][size_t(bt)]["inserts"].items()) why += x["why"].str("") + "; ";
-        check(added, "an uneven bass gets a COMPRESSOR (" + why + ")");
+        check(added, "an uneven bass gets Limitlab Compress (" + why + ")");
         Json noAdd = profiles["DUB"];
         Json dyn = noAdd["dyn"]; dyn.set("add", Json::object()); noAdd.set("dyn", dyn);
         auto st2 = fresh(); st2->setSong(doc);

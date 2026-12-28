@@ -125,24 +125,12 @@
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
   const NATIVES = /** @type {[string, number][]} */ (/*NATIVE*/[
-    ["TRANCE GATE", 20],
-    ["CHOPPER", 56],
-    ["NOISE GATE", 44],
-    ["HARMONIZER", 100],
-    ["VOCODER", 300],
-    ["RESONATOR", 100],
-    ["SPONSOR DUCK", 32],
     ["LAUGH TRACK", 160],
-    ["AUTO-TALENT", 100],
-    ["GRANULAR", 280],
     ["EXT HW", 0],
     ["WEATHER", 224],
-    ["PITCH FIX", 420],
     ["ADVANCE NOTICE", 300],
-    ["SAWMILL", 24],
-    ["CAMSHAFT", 355],
-    ["VERBLAB", 392],
-    ["FUZZLAB", 575]
+    ["FUZZLAB", 575],
+    ["VERBLAB", 392]
   ]/*NEND*/);
   const NNAT = 4;
   /** a native block's price in cycles a sample, or -1 for a name that is none (as the engine's mc::nativeCost) */

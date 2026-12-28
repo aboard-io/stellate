@@ -36,7 +36,6 @@ void Doomed::reset() {
     wHp.reset();
     wHz = -1;
     wKa = -1;
-    dkG = 1;
     for (auto& l : crowd) { l.on = false; l.f1.reset(); l.f2.reset(); }
     lastBar = -1;
     lEnv = 0;
@@ -61,28 +60,10 @@ int Doomed::laughing() const {
 
 void Doomed::process(int type, const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet) {
     switch (type) {
-    case INS_SPONSOR: sponsor(p, L, R, n, c, wt, wet); break;
     case INS_LAUGH: laugh(p, L, R, n, c, wt, wet); break;
     default: return;
     }
 }
-
-void Doomed::sponsor(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet) {
-    static const double EVERY[4] = { 16, 32, 64, 128 }, LEN[3] = { 4, 8, 16 };
-    const double every = EVERY[pick(p[0], 4)], len = std::min(every, LEN[pick(p[2], 3)]);
-    const float down = s88m::pow(10.f, -30 * u01(p[1]) / 20), fk = coefMs(5 + 195 * u01(p[3]), sr);
-    for (int i = 0; i < n; ++i) {
-        const double pos = c.pos16 + c.inc16 * i;
-        const bool duck = c.running && pos >= 0 && std::fmod(pos, every) >= every - len;
-        dkG += ((duck ? down : 1.f) - dkG) * fk;
-        wet += (wt - wet) * wk;
-        L[i] += (L[i] * dkG - L[i]) * wet;
-        R[i] += (R[i] * dkG - R[i]) * wet;
-    }
-}
-
-// ============================================================================ LAUGH TRACK
-// CROWD laughers (1..16), each a run of "ha"s: a pulse train at its own pitch (170..400 Hz, each "ha" falling) and a
 // breath at each one's start, through two formants of an open A, four to nine of them at 4.5 to 6.5 a second, fading.
 // ON: EVERY BAR or every 4 BARS on the downbeat, each by CHANCE (while the song plays), or the DROPS: the track loud
 // (-20 dB) after three quarters of a second under -40 dB. LEVEL their loudness. Added to the track.

@@ -1115,7 +1115,7 @@ function llmSpec() {
     '',
     '## All-in-One Instrument & Effect Cartridges (Optional room fields)',
     '- voice: voice_patch(track, preset_or_empty, cutoff_0_1, res_0_1, drive_0_1, space_0_1) | voice_spl(track, title, dsp_spl_code)',
-    '- effect: effect_insert(track, "TAPE"|"VINYL"|"ECHO"|"PING-PONG"|"DRIVE"|"FILTER"|"CRUSHER"|"CHORUS"|"FLANGER"|"VHS"|"TRANCE GATE"|"RING MOD"|"WAH", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
+    '- effect: effect_insert(track, "FUZZLAB"|"FILTERLAB"|"LIMITLAB"|"FREQLAB"|"DELAYLAB"|"VERBLAB"|"MODLAB"|"PITCHLAB"|"BEATLAB", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
     '- Multiple tracks: voices: [...], effects: [...]',
     '',
     '## Golden Example (Copy This Structure)',

@@ -4,8 +4,8 @@ set -eu
 export EM_CACHE=$PWD/build/mine/em-cache TMPDIR=$PWD/build/mine/cache
 case "${1:-}" in
   kernels) node tools/labs-kernels.mjs; source=tools/labs-kernels.cpp ;;
-  review|insert|parts) source=tests/labs-$1.cpp ;;
-  *) echo "usage: bash tools/labs-check.sh review|insert|parts|kernels"; exit 2 ;;
+  review|insert|parts|beat) source=tests/labs-$1.cpp ;;
+  *) echo "usage: bash tools/labs-check.sh review|insert|parts|beat|kernels"; exit 2 ;;
 esac
 objects=()
 # Incremental builds can leave objects from sources removed on another branch.

@@ -651,7 +651,7 @@
   /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
   /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
   // the kinds a face draws from the sound as it plays, or from the settings: nothing is probed for these
-  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes', 'sawmill', 'camshaft'];
+  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes'];
   const kindsSaid = PICTURES.concat(DRAWN).slice(0, -1).join(', ') + ' or ' + DRAWN[DRAWN.length - 1];
   // the jobs of the built-in effects (docs/PLUGIN-STANDARD.md, 5): a picture takes its family's color
   const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure', 'synth'];

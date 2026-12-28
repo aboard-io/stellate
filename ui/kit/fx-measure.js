@@ -14,7 +14,6 @@
 //   pitch     440 Hz in: the tones that come out, in semitones      hits    a bar of hits in: before and after
 //   field     a centred noise in: width and side, an octave a step
 //   harmonics one low note in: every harmonic of it that comes out   notes   a voice that sings a phrase: the notes it comes out on
-// AUTO-TALENT is not here: it follows the track's notes, not its sound (fx-pictures.js draws its map of notes).
 (function (root) {
 'use strict';
 const SR = 44100, BLOCK = 128, LATE = 59; // (LATE: samples the engine takes from a clip's start to its output)
@@ -27,12 +26,12 @@ const KIND = {};
 for (const [kind, names] of Object.entries({
   taps: 'DELAYLAB|WEATHER',
   decay: 'VERBLAB',
-  response: 'FREQLAB|FILTERLAB|RESONATOR|VOCODER',
+  response: 'FREQLAB|FILTERLAB',
   transfer: 'FUZZLAB',
-  level: 'LIMITLAB|NOISE GATE',
-  cycle: 'TRANCE GATE|SPONSOR DUCK',
-  drift: '', pitch: 'PITCH FIX|HARMONIZER',
-  field: 'MODLAB', hits: 'CHOPPER|GRANULAR|LAUGH TRACK|ADVANCE NOTICE|USER',
+  level: 'LIMITLAB',
+  cycle: 'BEATLAB',
+  drift: '', pitch: 'PITCHLAB',
+  field: 'MODLAB', hits: 'LAUGH TRACK|ADVANCE NOTICE|USER',
 })) for (const n of names.split('|')) KIND[n] = kind;
 
 /** the picture a unit has. unit: {type, p, mode, sync, div, send, picture (an SPL effect's own line)} */
@@ -53,8 +52,6 @@ function round(u) {
     case 'FILTER': return p[2] > 0 ? r(3) : 0;
     case 'AUTOPAN': return r(0);
     case 'TREMOLO': return p[3] >= 1 ? RATE_BEATS[clamp(Math.round(p[3]) - 1, 0, 7)] : 0;
-    case 'TRANCE GATE': return 4 * [1, 2, 0.5][clamp(Math.round(p[0]), 0, 2)];
-    case 'SPONSOR DUCK': return 4 * [1, 2, 4, 8][clamp(Math.round(p[0]), 0, 3)];
     default: return 0;
   }
 }
@@ -106,8 +103,8 @@ function bench(e) {
     const id = e.call('audioPut', 0, { name: 'TEST', rate: SR }, base64(new Uint8Array(x.buffer))); takes.set(name, { id, n }); return id;
   };
   const song = (u, bpm, job, id, n) => {
-    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, rows: u.rows, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
-    return { v: 5, buses: [], bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
+    const ins = u ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, sync: u.sync, div: u.div, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, rows: u.rows, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
+    return { v: 5, buses: [], bpm, key: job.key || 0, scale: job.scale || 'MAJOR', ref:job.ref, tuning:job.tuning, master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
       scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], 
       ...(job.beat && { scenes: [{ id: 'A', name: 'A', pats: [0, 0] }] }),
       tracks: [{ mode: 4, level: 100, pan: 0, inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] },
@@ -171,7 +168,7 @@ const MEASURE = {
   },
   /** a voice that sings u.phrase (a note number every 5 ms, 0 for none): the notes that come out, every 10 ms, set back by
    *  how late the effect is */
-  notes(play, u) {
+  notes(play, u, job, settings, take, engine) {
     const F = 0.005, sung = u.phrase, secs = sung.length * F + 0.1, N = Math.ceil(secs * SR), x = new Float32Array(N); let ph = 0, loud = 0;
     const note = t => { const q = t / F, i = Math.floor(q), a = sung[i] || 0, b = sung[i + 1] || a; return a ? a + (q - i) * (b - a) : 0; };
     for (let i = 0; i < N; ++i) {
@@ -182,16 +179,16 @@ const MEASURE = {
     }
     const y = play('sung' + sung.filter((_, i) => i % 20 === 0).map(v => v.toFixed(2)).join(), i => x[i] || 0, secs);
     const first = q => { let i = 0; while (i < N && Math.abs(q[i]) < 0.03) ++i; return i; }, late = Math.max(0, first(y.L) - first(x));
-    const step = 0.01, W = 900, given = [];
-    for (let t = 0; t < sung.length * F; t += step) {
-      const n = note(t), at = Math.round(t * SR) + late - (W >> 1); if (!n || !note(t - 0.012) || !note(t + 0.012) || at < 0 || at + 2 * W > y.L.length) { given.push(0); continue; }
-      const mid = SR / (440 * Math.pow(2, (n - 69) / 12)), a = Math.floor(mid / 1.13), b = Math.ceil(mid * 1.13), c = [];
-      for (let q = a - 1; q <= b + 1; ++q) { let xy = 0, xx = 0, yy = 0; const o = at - (q >> 1); for (let i = 0; i < W; ++i) { const v = y.L[o + i] || 0, w = y.L[o + i + q] || 0; xy += v * w; xx += v * v; yy += w * w; } c.push(xy / Math.sqrt(xx * yy + 1e-12)); }
-      let m = 1; for (let i = 1; i < c.length - 1; ++i) if (c[i] > c[m]) m = i;
-      const per = a - 1 + m + (c[m - 1] - c[m + 1]) / (2 * (c[m - 1] - 2 * c[m] + c[m + 1]) || 1);
-      given.push(c[m] > 0.5 ? 69 + 12 * Math.log2(SR / per / 440) : 0);
+    // Use the sung-take detector even for the stopped picture. A fixed
+    // search around the input note loses a shifted voice or an octave.
+    const media=take(Symbol(),i=>(y.L[i]+y.R[i])*.5,N);
+    const curve=engine.call('sungFind',{media}).curve;
+    const step=.01, given=[];
+    for(let i=0;i<sung.length;i+=2) {
+      const frame=Math.round((i*F*SR+late)/curve.hop);
+      given.push(curve.semis[frame] || 0);
     }
-    return { step, given: round3(given), late: Math.round(late / SR * 1000) };
+    return {step,given:round3(given),late:Math.round(late/SR*1000)};
   },
   taps(play, u, job) { // (after the click a hiss nobody hears: a slot with silence in and out for half a second is put to sleep, its echoes with it)
     const spb = 60 / job.bpm, first = ECHO_BEATS[clamp(Math.round(u.sync === 0 ? 5 : u.p[0]), 0, 8)] || 1;
@@ -285,7 +282,6 @@ const MEASURE = {
   },
   level(play, u, job) {
     const v = Object.assign({}, u, { p: u.p.slice() }); // (the settled curve: how fast it gets there shows on the hits)
-    if (/NOISE GATE/.test(u.type)) v.p[2] = 0;
     if (u.type === 'MULTIBAND') v.p[2] = 100;
     const hz = u.type === 'DE-ESSER' ? 9000 : 1000, y = play('steps' + hz, i => Math.pow(10, LEVELS[Math.min(LEVELS.length - 1, Math.floor(i / STEP))] / 20) * Math.sin(TAU * hz * i / SR), LEVELS.length * STEP / SR, v);
     const out = LEVELS.map((_, j) => Math.round(clamp(db(Math.SQRT2 * rms(y.L, (j + 0.6) * STEP | 0, (j + 0.98) * STEP | 0)), -96, 24) * 10) / 10);
@@ -334,13 +330,13 @@ function remembers(play) {
   const n = Math.round(SR * 0.03), f = a => i => (i < n ? a : 0.01) * Math.sin(TAU * i / 16), at = a => { const y = play('after' + a, f(a), 0.06); return rms(y.L, n + 90, n + 500); };
   const alone = at(0.01); return alone > 1e-6 && at(1) < alone * 0.7;
 }
-/** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
+/** job: { type, p, mode, mix, send, sync, div, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
-  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale };
+  const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 1, 1000), key: job.key, scale: job.scale, ref:job.ref, tuning:job.tuning };
   // A synced send stores the division separately. A format 5 insert reads P1.
   const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
-  return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));
+  return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take, e));
 }
 root.S88FxMeasure = { measure, kindOf, round, KINDS, ECHO_BEATS, RATE_BEATS };
 if (typeof module !== 'undefined') module.exports = root.S88FxMeasure;

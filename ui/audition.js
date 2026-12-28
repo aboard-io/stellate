@@ -146,6 +146,24 @@ function sample(ops, phrase, { drums = false, bpm = 110 } = {}) {
   const p = tr.patterns[0]; p.len = 32; p.notes = notes.map(([t, n, d, v]) => ({ s: t, n, l: d, v, p: 100, c: 0, r: 1, o: 0 }));
   return s;
 }
+// A single line for hearing a pitch change. Leave a breath between
+// notes so the release of one vowel never covers the next attack.
+function sung(insert) {
+  const M = root.S88;
+  const s = sample(() => [], { notes: [
+    [0, 57, 6, 91], [7, 60, 5, 86], [13, 64, 7, 92], [21, 62, 4, 85], [26, 60, 5, 84]
+  ] }, { bpm: 120 });
+  const t = s.tracks[0];
+  t.mode = 1;
+  const words = ['Warm', 'sun', 'on', 'my', 'face'];
+  t.patterns[0].notes.forEach((note, i) => { note.w = words[i]; });
+  t.patch = M.patch({ filter: 0, cut: 127, speech: { rate: 100, size: 100, vib: 6, glide: 0 },
+    ops: [{ type: 'VOICE', ...M.singerRest(), phrasing: 20, cons: 65, singRing: 36,
+      scoop: 0, overshoot: 0, scatter: 0, legato: 0, breath: 14, singFine: -22,
+      env: { a: 8, d: 0, s: 100, r: 45 } }] });
+  if (insert) t.inserts = [insert];
+  return s;
+}
 function plain(song) {
   song.mix = { ...song.mix, monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 };
   song.machine = { ...song.machine, dac: 'CLEAN' };
@@ -171,6 +189,6 @@ function shared(name, of) {
   p.ready = () => { alone(); return ready(); };
   return p;
 }
-root.S88Audition = { player, sample, sampled, furnish, takes, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return shared('page'); },
+root.S88Audition = { player, sample, sung, sampled, furnish, takes, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return shared('page'); },
   /** and the library's */ get library() { return shared('library', { memory: 64 }); } };
 })(window);
