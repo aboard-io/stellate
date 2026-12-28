@@ -12,8 +12,10 @@ struct Fingering {
         int key, finger = -1;
         float centre = 0, level = 1, lag = 0, gate = 0;
         int velocity = 100, next = -1, from = 0;
-        float rail = 0, bank = 0, tuck = 0, travel = 0, seconds = 0;
+        float rail = 0, bank = 0, tuck = 0;
     };
+    // Hard stops in cm/s and cm/s², including the shortest leaps.
+    static constexpr float top=480, drive=18000;
     static constexpr int page = 1024;
     Note notes[page];
     int count = 0;
@@ -37,7 +39,7 @@ struct Fingering {
     static float width(int h,int a,int b) {
         static constexpr float reach[5][5] = {
             {0,.57f,.76f,.91f,1}, {0,0,.33f,.55f,.72f},
-            {0,0,0,.28f,.49f}, {0,0,0,0,.26f}, {}
+            {0,0,0,.28f,.49f}, {0,0,0,0,.28f}, {}
         };
         return h ? reach[a][b] : reach[4-b][4-a];
     }
@@ -182,7 +184,15 @@ struct Fingering {
             if (e-a<6 || (a && notes[a-1].at==notes[a].at)) { ++a; continue; }
             int h=notes[a].key+notes[e-1].key>=120;
             if (lost & (1024<<h)) h=1-h;
-            if (!(lost & ((1024<<h)|(31<<(5*h))))) {
+            bool held=false;
+            for (int i=0;i<a;++i) {
+                auto& q=notes[i];
+                if (q.finger>=0 && q.finger/5==h && q.end>notes[a].at+.001f) {
+                    held=true;
+                    q.gate=0;
+                }
+            }
+            if (!held && !(lost & ((1024<<h)|(31<<(5*h))))) {
                 const int order[]={0,1,2,0,1,2,3};
                 for (int i=a;i<e;++i) {
                     auto& q=notes[i];
@@ -190,7 +200,7 @@ struct Fingering {
                     const int digit=n==e-a-1 && n%7==0?4:order[n%7];
                     q.finger=h?5+digit:4-digit;
                     q.centre=place(q.key)-(q.finger%5-2)*radius*.24f;
-                    q.from=i>a?notes[i-1].key:0;
+                    if (i>a) q.from=notes[i-1].key;
                     if (!digit && n) {
                         q.tuck=1;
                         q.centre=place(q.key)+(h?-1:1);
@@ -206,11 +216,27 @@ struct Fingering {
         struct Stop { int i,end; float target,low,high,left,right; } path[page];
         int size=0;
         for (int i=0;i<count;) {
-            int end=i;
+            int end=i+1;
+            while (end<count && notes[end].at==notes[i].at) ++end;
+            // When even the nearest edges of successive chords are
+            // too far apart, keep the bass and melody. Leave the arm
+            // to arrive late if the outer voice itself is out of reach.
+            if (size && end-i>2) {
+                const auto& prev=path[size-1];
+                const float time=(notes[i].at-notes[prev.i].at)/pace;
+                const float ramp=std::min(top/drive,time*.5f);
+                const float travel=drive*ramp*(time-ramp);
+                for (int j=i+1;j<end-1;++j) {
+                    auto& q=notes[j];
+                    if (q.finger<0 || q.finger/5!=h) continue;
+                    const float x=place(q.key);
+                    if (x<prev.low-travel-radius || x>prev.high+travel+radius) q.finger=-1;
+                }
+            }
             float lo=100,hi=-100,bank=0;
             int fingers=0;
-            while (end<count && notes[end].at==notes[i].at) {
-                const auto& n=notes[end++];
+            for (int j=i;j<end;++j) {
+                const auto& n=notes[j];
                 if (n.finger<0 || n.finger/5!=h) continue;
                 lo=std::min(lo,place(n.key)); hi=std::max(hi,place(n.key));
                 bank+=n.finger%5-2; ++fingers;
@@ -220,7 +246,7 @@ struct Fingering {
                 while (notes[j].finger<0 || notes[j].finger/5!=h) ++j;
                 auto& n=notes[j];
                 const float mid=(lo+hi)*.5f, slack=std::max(0.f,radius-(hi-lo)*.5f);
-                const float room=slack*.88f;
+                const float room=std::max(0.f,slack-(std::fabs(mid)>55?.35f:.08f));
                 n.rail=mid-.95f*bank/fingers;
                 n.bank=fingers==1 ? 5*bank : (h?1.f:-1.f)*std::min(8.f,hi-lo);
                 if (hi-lo>14 && size && notes[path[size-1].i].bank*n.bank>0) n.bank=-n.bank;
@@ -244,11 +270,6 @@ struct Fingering {
         for (int j=0;j<size;++j) {
             const auto& p=path[j];
             auto& n=notes[p.i];
-            if (j) {
-                const auto& last=notes[path[j-1].i];
-                n.seconds=std::max(.012f,(n.at-last.at)/pace-.011f);
-                n.travel=std::fabs(n.rail-last.rail);
-            }
             for (int i=p.i+1;i<p.end;++i) if (notes[i].finger>=0 && notes[i].finger/5==h) {
                 notes[i].rail=n.rail; notes[i].bank=n.bank;
             }

@@ -110,9 +110,10 @@ class Robot : public Thing {
         }
         hash=hash*131u+unsigned(b.plannedSpan*100);
         hash=hash*131u+unsigned(b.plannedNerve*100);
+        const float pace=std::max(.1f,float(w.inc16*w.sr));
+        hash=hash*131u+unsigned(pace*3);
         if (hash==stamp && b.lost==planned) return;
         stamp=hash; planned=b.lost;
-        const float pace=std::max(.1f,float(w.inc16*w.sr));
         auto copy=[&](const Pattern& page,int most) {
             score.count=0;
             for (const auto& n:page.notes) {
@@ -323,6 +324,14 @@ class Robot : public Thing {
                 a.slide=std::clamp(a.slide+a.speed*dt,-48.f,48.f);
             }
         }
+        // Both carriages run on the same rail. Only the hands cross.
+        auto& left=b.arm[0];
+        auto& right=b.arm[1];
+        if (arm(0) && arm(1) && right.slide-left.slide<13) {
+            const float mid=std::clamp(.5f*(left.slide+right.slide),-41.5f,41.5f);
+            left.slide=mid-6.5f; right.slide=mid+6.5f;
+            if (left.speed>right.speed) left.speed=right.speed=.5f*(left.speed+right.speed);
+        }
     }
     void glance(World& w,float pos,float pace) {
         // Look into the next phrase. Only a fright can interrupt a glance.
@@ -405,23 +414,32 @@ class Robot : public Thing {
         const float top=(185+230*b.nerve)*(1-.65f*b.dry);
         float speed=top*(1-(.21f+.32f*w.nerves)*unit((std::fabs(d)-25)/36));
         float demand=(6*d/time-4*a.v)/time;
-        if (next && next->seconds && !b.dry && !a.load && !b.wine &&
-            (arm(1-h) || next->travel<80)) {
-            // A lone arm still struggles across the full keyboard.
-            // For a leap solve distance = speed * (seconds - speed / acceleration).
-            // Use the slower solution. Only raise the force if there is
-            // too little time even with no coasting between the ramps.
-            const float t=next->seconds, distance=next->travel;
-            accel=std::max(accel,4*distance/(t*t));
-            const float coast=std::sqrt(std::max(0.f,t*t-4*distance/accel));
-            speed=std::max(95.f,2*distance/(t+coast));
-            if (speed>95) demand=std::copysign(accel,d);
+        const float distance=std::fabs(d);
+        if (next && !b.dry && !a.load && !b.wine && (arm(1-h) || distance<80)) {
+            // A cubic from rest peaks at 1.5 times the mean. Where
+            // that would clip, coast between two ramps instead. Allow
+            // for the velocity we already have, including a reversal.
+            const float t=std::max(.001f,until-.003f);
+            const float v=d<0?-a.v:a.v;
+            speed=95;
+            if (1.5f*distance>speed*t || std::fabs(v)>speed) {
+                // Keep the stronger brakes through the landing.
+                if (distance>150*t || std::fabs(v)>150) accel=F::drive;
+                // d = u*t - ((u-v)^2 + u^2)/(2*accel), smaller root.
+                const float sum=accel*t+v, product=accel*distance+.5f*v*v;
+                const float det=sum*sum-4*product;
+                const float peak=det>0 && sum>0 ? 2*product/(sum+std::sqrt(det)) : F::top;
+                speed=std::clamp(peak,95.f,F::top);
+                demand=std::copysign(accel,d);
+            }
         }
-        const float braking=std::sqrt(2*accel*std::fabs(d));
-        const float cap=std::min(speed,braking);
-        a.v=std::clamp(a.v+w.dt*std::clamp(demand,-accel,accel),-cap,cap);
+        const float brake=std::sqrt(2*accel*distance);
+        const float cap=std::min(speed,brake);
+        const float goal=std::clamp(a.v+w.dt*demand,-cap,cap);
+        a.v+=std::clamp(goal-a.v,-accel*w.dt,accel*w.dt);
+        a.v=std::clamp(a.v,-F::top,F::top);
         if (!arm(h)) a.v=0;
-        if (std::fabs(d)<.003f && std::fabs(a.v)<.15f) { a.x+=d; a.v=0; }
+        if (std::fabs(d)<.0001f && std::fabs(a.v)<.15f) { a.x+=d; a.v=0; }
         else a.x=std::clamp(a.x+a.v*w.dt,-61.f,61.f);
         b.travel+=std::fabs(a.v);
     }
@@ -461,9 +479,9 @@ class Robot : public Thing {
         float soon=1e9f;
         if (!brush) for (int j=h*5;j<h*5+5;++j) {
             const auto& f=b.fingers[j];
-            if (!f.want || f.wait>=soon) continue;
-            soon=f.wait; palm=f.centre;
-            if (std::fabs(f.pad(f.want,b.radius)-a.x)>b.radius+.01f) {
+            if (!f.want) continue;
+            if (f.wait<soon) { soon=f.wait; palm=f.centre; }
+            if (f.wait<=0 && std::fabs(f.pad(f.want,b.radius)-a.x)>b.radius-.02f) {
                 next=nullptr; a.aim=f.centre; until=.07f;
             }
         }
@@ -517,12 +535,13 @@ class Robot : public Thing {
             // Open in flight. A prepared pad arrives with the hand
             // instead of having to chase the key along the keyboard.
             const float base=std::fabs(offset)>.6f?(f.want?f.centre:a.aim):
-                next && !f.want ? a.x+flight*d : a.x;
+                next && !f.want ? a.x+std::max(flight,unit(1-until/.08f))*d : a.x;
             const float delta=target ? (f.want?f.pad(target,b.radius):F::place(target))-base
                 : turn+(j%5-2)*b.radius*(.23f+.14f*flight);
             const float step=(345-145*b.dry)*w.dt;
             if (!f.down) f.side+=std::clamp(delta-f.side,-step,step);
-            if (!f.down) f.side=std::clamp(f.side,turn-b.radius,turn+b.radius);
+            const float neutral=target?0:turn;
+            if (!f.down) f.side=std::clamp(f.side,neutral-b.radius,neutral+b.radius);
             if (!f.want) {
                 if (!f.down) f.cam=std::max(0.f,f.cam-w.dt*12);
                 if (!f.cam) f.next=0;
@@ -760,11 +779,15 @@ public:
         // Set the opening chord before the first event. Later chords,
         // including every live key, must travel from the previous position.
         if (w.running && b.near && !w.now) {
+            bool placed[2] {};
             for (int i=0;i<score.count && score.notes[i].at<=pos+.16f*pace;++i) {
                 const auto& note=score.notes[i];
                 if (note.finger<0 || note.at<pos-.0001f || note.from) continue;
-                auto& a=b.arm[note.finger/5];
+                const int h=note.finger/5;
+                auto& a=b.arm[h];
                 b.fingers[note.finger].side=F::place(note.key)-note.rail;
+                if (placed[h]) continue;
+                placed[h]=true;
                 a.aim=note.rail;
                 a.x=std::clamp(a.aim+dial(w,note.finger<5?D::LEFT:D::RIGHT),-60.f,60.f);
             }

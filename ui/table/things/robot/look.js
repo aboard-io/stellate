@@ -21,9 +21,11 @@ function pose(t) {
     if(lost & (1024<<h)) continue;
     const s=h?1:-1, centre=h?right:left, lift=h?r:l, start=81+h*42;
     const sweep=t.more(35)&&t.more(36)===h ? Math.sin(Math.PI*t.more(37)/255) : 0;
-    const cross=!h && !(lost&2048) ? 5*Math.max(0,Math.min(1,(14+left-right)/8)) : 0;
+    const close=lost&3072?0:Math.max(0,Math.min(1,(22+left-right)/14));
+    const cross=h?0:(12+5*(r-l))*close;
+    const back=h?10*close*r:0;
     const front=live?point(start+6):[54,73,centre];
-    const wrist=local(front,-15-15*sweep-.36*cross,8.5+5*lift+cross+18*shock-5*sweep,0);
+    const wrist=local(front,-15-15*sweep-back,8.5+5*lift+cross+18*shock-5*sweep,0);
     const read=i=>((t.more(177+3*h+i)||128)-128)*Math.PI/720;
     const turn=angle+read(0), tip=read(1), roll=read(2);
     const C=Math.cos(turn), D=Math.sin(turn), F=Math.cos(tip), G=Math.sin(tip);
@@ -37,34 +39,65 @@ function pose(t) {
     grips.push({dial,spring:true,at:hand(5,2,0),by:[-120*d,0,120*c]});
     const shoulder=live?point(start):[3,105,centre*.69+s*11];
     const straight=Math.max(0,Math.min(1,(Math.hypot(...wrist.map((x,i)=>x-shoulder[i]))-39)/34));
-    const elbow=wrist.map((x,i)=>(x+shoulder[i])*.5+[-5,-20+lift*2+8*shock,12*s][i]*(1-straight));
+    const elbow=wrist.map((x,i)=>(x+shoulder[i])*.5+[-5,-20+lift*2+8*shock+cross*1.1,12*s][i]*(1-straight));
     const fingers=[];
+    const across=p=>(p[2]-front[2])*c-(p[0]-front[0])*d;
+    const shiftBy=(p,x)=>{p[0]-=d*x; p[2]+=c*x;};
     for(let i=0;i<5;i++) {
       const j=h*5+i;
       if(lost&(1<<j)) continue;
       const cam=t.more(j+10)/255, k=t.more(j), under=i===(h?0:4);
       const z=(i-2)*2.12;
-      const root=under?hand(4,-1.65,z):hand(8-.4*Math.abs(i-2),0,z);
+      const root=under?hand(6,-2.05,z):hand(8.15,0,z);
       const key=live?point(start+12+6*i):local(front,0,0,z*1.35);
-      const rest=hand(under?12:15-Math.abs(z)*.35,under?-6:-5,z);
-      if(live) {
-        const reach=(key[0]-rest[0])*-d+(key[2]-rest[2])*c;
-        rest[0]-=d*reach; rest[2]+=c*reach;
-      }
+      const rest=hand(under?12:15-Math.abs(z)*.35,under?-5:-4,z*1.25);
       rest[1]=Math.max(front[1]+1.6,rest[1]);
-      const tip=rest.map((x,i)=>k?key[i]:x+(key[i]-x)*cam*cam);
-      const swept=hand(4,6,z);
+      const tip=rest.map((x,i)=>k?key[i]:x+(key[i]-x)*cam);
+      const swept=hand(10,6,z);
       if(sweep) tip.forEach((x,i)=>tip[i]+=sweep*(swept[i]-x));
-      // The thumb travels below the knuckles while the hand rolls over it.
-      const knuckle=root.map((x,i)=>x+.56*(tip[i]-x));
-      const bend=local(knuckle,under?-1.4:.85,0,0);
-      bend[1]=under?Math.max(root[1]-.9,tip[1]+3):Math.max(root[1]+.7,tip[1]+4.5);
-      const guide=hand(6,1.9,z*.86);
+      // The thumb hinges below the palm. The other four knuckles
+      // form an arch, with separate guides above their pivots.
+      const bend=hand(under?8.5:12,under?-3:1.25,z);
       if(t.taken==='finger'+j) bend[1]+=2;
-      fingers.push({j,z,guide,root,bend,tip,cam,k:k||t.more(58+j)});
+      const guide=under?hand(6,-3.2,z):hand(8,2.1,z);
+      fingers.push({down:k,j,z,guide,root,bend,tip,cam,under,k:k||t.more(58+j)});
       grips.push({at:bend,remove:j});
     }
-    hands.push({turn,tip,roll,wrist,elbow,shoulder,fingers,dial,s});
+    // Fan the free fingers into the gaps between planted pads.
+    // Only the thumb can change sides and it passes below the arch.
+    const long=fingers.filter(f=>!f.under);
+    let last=-Infinity;
+    for(const f of long) {
+      if(!f.down) {
+        let high=Infinity;
+        for(const g of long) if(g.j>f.j && g.down)
+          high=Math.min(high,across(g.tip)-1.55*(g.j-f.j));
+        const x=across(f.tip);
+        shiftBy(f.tip,Math.min(high,Math.max(x,last+1.55))-x);
+      }
+      last=across(f.tip);
+    }
+    // Give a passing thumb a lane on the near side of the keys.
+    // Keep a planted tip fixed, even while its neighbour lifts.
+    const thumb=fingers.find(f=>f.under);
+    const depth=p=>c*p[0]+d*p[2];
+    const advance=(p,x)=>{p[0]+=c*x; p[2]+=d*x;};
+    if(thumb) for(const f of long) {
+      const gap=2.8-Math.abs(across(f.tip)-across(thumb.tip));
+      if(gap<=0) continue;
+      const move=Math.max(0,depth(thumb.tip)-depth(f.tip)+2.7)*Math.min(1,gap);
+      if(!thumb.down) advance(thumb.tip,-move);
+      else if(!f.down) advance(f.tip,move);
+    }
+    // A raised pad must not fold back across its neighbour's hinge.
+    for(const f of long) if(!f.down) {
+      const span=Math.abs(across(f.tip)-across(f.bend));
+      f.tip[1]=Math.min(f.tip[1],Math.max(front[1]+1.6,f.bend[1]-Math.min(10.5,1.2*span)));
+    }
+    for(const f of fingers) {
+      shiftBy(f.bend,.36*(across(f.tip)-across(f.bend)));
+    }
+    hands.push({hand,turn,tip,roll,wrist,elbow,shoulder,fingers,dial,s});
   }
   return {hands,grips,leanX,breath,lean,shock,gaze,middle,local,stretch,shift,twist,angle,bench,rock};
 }
@@ -97,10 +130,10 @@ S88TableLook('robot',{
       crown:lathe([[.01,-7],[9,-7],[10,-6],[10,-4],[8.6,-3],[9,2],[8,6],[5,8],[.01,9]],20),
       band:lathe([[9,-2],[9.25,-1],[9.25,1],[9,2]],20),
       disc,shaft, joint:box(11,11,10,2), shoe:box(21,5,7,2),
-      ball:lathe(Array.from({length:17},(_,i)=>[3*Math.sin(i*Math.PI/16),3*Math.cos(i*Math.PI/16)]).reverse(),24),
-      rim:lathe([[2.6,-.5],[3.14,-.45],[3.3,-.25],[3.3,.25],[3.14,.45],[2.6,.5],[2.6,-.5]],24),
-      palm:box(6.6,3.3,9.8,1.35), axle:join([lathe([[.72,-5],[.72,5]],12),K.roll(half)]),
-      cuff:box(2.4,.7,4,.32), pad:box(2.55,1.6,1.47,.52),
+      ball:lathe(Array.from({length:17},(_,i)=>[2.4*Math.sin(i*Math.PI/16),2.4*Math.cos(i*Math.PI/16)]).reverse(),24),
+      rim:lathe([[2.6,-.32],[2.94,-.32],[3,-.22],[3,.22],[2.94,.32],[2.6,.32],[2.6,-.32]],24),
+      palm:box(3.9,3.1,9.8,.84), axle:join([lathe([[.72,-5],[.72,5]],12),K.roll(half)]),
+      cuff:box(2.4,.7,4,.32), pad:box(2.05,1.6,1.47,.52),
       rod:lathe([[.8,0],[1,.12],[.94,.85],[.75,1]],8)
     };
   },
@@ -150,39 +183,63 @@ S88TableLook('robot',{
       link([bench+3,55+rise,10*s],knee,5,'walnut'); link(knee,heel,3.6);
       hub(knee,5); put('shoe','leather',local(heel,6,0,0),1,hide,{tip:-.1*foot,turn:angle});
     }
-    for(const {wrist:a,shoulder:b,elbow:e,fingers,dial,s,turn,tip:pitch,roll} of hands) {
+    for(const {hand,wrist:a,shoulder:b,elbow:e,fingers,dial,s,turn,tip:pitch,roll} of hands) {
       put('joint','walnut',b); hub(b,5);
       link(b,e,4.6); hub(e,5,'walnut'); hub([e[0],e[1],e[2]+s*2.5],3,brass);
-      const socket=a.map((x,i)=>x+.08*(e[i]-x));
-      const barrel=a.map((x,i)=>x+.53*(e[i]-x));
-      const C=Math.cos(roll), S=Math.sin(roll);
-      const sleeve=(v,w)=>local(barrel,0,C*v-S*w,S*v+C*w);
-      const eyelet=w=>local(a,-3,C*3.52-S*w,S*3.52+C*w);
+      const socket=local(a,-5,0,0);
+      const barrel=socket.map((x,i)=>x+.45*(e[i]-x));
+      const sleeve=(v,w)=>local(barrel,0,v,w);
       link(e,socket,3.55,'leather');
-      link(sleeve(2.6,-2.75),sleeve(2.6,2.75),1.04,brass);
-      link(eyelet(-3),eyelet(3),.42,aged,'rod');
-      for(const side of [-1,1]) link(socket,eyelet(side*2.9),.44,brass);
+      link(socket,a,1.25);
+      // Two cheeks bolt the winding drum to the forearm.
+      for(const side of [-1,1]) link(barrel,sleeve(3.6,2.6*side),.58,aged);
+      link(sleeve(3.6,-2.7),sleeve(3.6,2.7),.8,brass);
       put('ball','springSteel',a);
-      put('rim',aged,a,1,null,{turn:angle,tip:half});
-      P.in({x:a[0],y:a[1],z:a[2],turn,tip:pitch,roll},()=>{
-        put('rim',brass,[],1,null,{roll:half});
-        put('palm','leather',[5,0,0],1,hide);
-        put('axle',brass,[7,0,0]);
-        put('cuff','enamel',[5,1.72,0],1,t.taken===dial?[.2,.62,1]:'blue');
-        for(const side of [-1,1]) hub([0,0,3.05*side],.86,brass);
+      // The outer race turns about the vertical pin. The inner
+      // pitches about the common lateral pins. The spindle rolls.
+      P.in({x:a[0],y:a[1],z:a[2],turn},()=>{
+        put('rim',aged,[],1.24,null,{tip:half});
+        for(const side of [-1,1]) {
+          hub([0,0,side*3.22],.55,brass);
+          put('disc',brass,[0,side*3.64,0],[.45,.68,.45]);
+        }
+        P.in({tip:pitch},()=>{
+          put('rim',brass,[],1,null,{tip:half});
+          P.in({roll},()=>{
+            put('disc',aged,[3,0,0],[1.24,2.1,1.24],null,{tip:half});
+            put('palm','leather',[5.85,0,0],1,hide);
+            put('axle',brass,[7.55,0,0]);
+            put('cuff','enamel',[5.4,1.62,0],1,t.taken===dial?[.2,.62,1]:'blue');
+          });
+        });
       });
-      for(const {j,z,guide,root,bend,tip,cam,k} of fingers) {
-        const spool=sleeve(3.35,z*.53);
-        const eye=eyelet(z*.64);
-        link(spool,eye,.14,'springSteel','rod');
-        link(eye,guide,.14,'springSteel','rod');
-        link(guide,bend,.12,'springSteel','rod');
-        hub(eye,.41,brass); hub(guide,.38,aged);
-        hub(root,1.14,aged);
-        link(root,bend,.74,brass,'rod');
-        put('disc','enamel',bend,[.98,1.1,.98],t.taken==='finger'+j?[.2,.62,1]:'blue',{roll:half,tip:cam});
+      // The comb carries the guides clear of the two races.
+      for(const x of [-1,4]) link(hand(x,4.18,-4.3),hand(x,4.18,4.3),.18,aged);
+      for(const side of [-1,1]) {
+        const post=hand(4,4.18,side*3.9);
+        link(hand(4.8,1,side*3.9),post,.24);
+        link(post,hand(-1,4.18,side*3.9),.17,aged);
+      }
+      for(const {j,z,guide,root,bend,tip,cam,under,k} of fingers) {
+        // The thumb has its own return below the wrist.
+        const spool=sleeve(under?-3.5:4,z*.53);
+        if(under) {
+          link(barrel,spool,.55,aged); hub(spool,.68);
+          link(hand(5,-1,z),hand(4,-4.25,z),.24);
+          link(hand(4,-4.25,z),hand(-1,-4.25,z*.8),.17,aged);
+        }
+        const eye=hand(-1,under?-4.5:4.5,z*.8);
+        const bridge=hand(4,under?-4.5:4.5,z);
+        link(spool,eye,.114,'springSteel','rod');
+        link(eye,bridge,.114,'springSteel','rod');
+        link(bridge,guide,.114,'springSteel','rod');
+        link(guide,bend,.1,'springSteel','rod');
+        hub(eye,.32,brass); hub(bridge,.3,aged); hub(guide,.35,aged);
+        link(root,guide,.21,aged); hub(root,.87,aged);
+        link(root,bend,.53,brass,'rod');
+        put('disc','enamel',bend,[.75,.86,.75],t.taken==='finger'+j?[.2,.62,1]:'blue',{roll:half,tip:cam});
         const top=[tip[0],tip[1]+1.45,tip[2]];
-        link(bend,top,.65,'springSteel','rod');
+        link(bend,top,.46,'springSteel','rod');
         put('pad','redFelt',[tip[0],tip[1]+.8,tip[2]],[1,1,.56],null,{turn:angle});
         if(k) put('disc','lamp',[root[0],root[1]+1.08,root[2]],[.64,.42,.64],'sound',{glow:t.more(38+j)/255});
       }
