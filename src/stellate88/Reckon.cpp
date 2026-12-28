@@ -137,7 +137,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
-    case INS_PITCHLAB: n += kb(3200, 400, sr); break;
+    case INS_PITCHLAB: n += kb(2000, 400, sr); break; // (the same whatever it is set to)
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
         if (s.drone) { n += kb(9400, 1240, sr); n += drone::Unit::insertsNeed(*s.drone, nullptr, sr); } // (both its sides, its echo and its hall; and its own effects)

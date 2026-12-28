@@ -8693,6 +8693,20 @@
       "notes",
       "track"
     ],
+    "scores.find": [
+      "q",
+      "composer",
+      "key",
+      "parts",
+      "with",
+      "tune",
+      "sort",
+      "from",
+      "conflict"
+    ],
+    "scores.open": [
+      "id"
+    ],
     "sdk.builder": [
       "fromRoom",
       "fromPlay",
