@@ -1,15 +1,16 @@
 // 3D choice keys: recessed studio push-keys that depress on damped springs.
-// Automatically wraps into rows so every key is at least 44 px on phone and desk.
+// Key captions are painted on a front overlay plane in front of the key tops
+// so every key label is razor-sharp with >= 7:1 contrast.
 // Defines window.S88HudChoice.
 (function (root) {
 'use strict';
 
-const KEY_UP = [0.76, 0.72, 0.63];      // warm studio enamel cream
-const KEY_DOWN = [0.18, 0.20, 0.23];    // dark pressed bakelite
-const KEY_HOVER = [0.84, 0.80, 0.72];
-const BLUE_MARK = [0.11, 0.30, 0.68];
-const ORANGE_ON = [1.0, 0.50, 0.14];
-const WELL_DARK = [0.025, 0.027, 0.030];
+const KEY_UP = [0.92, 0.89, 0.82];      // warm lit studio ivory enamel
+const KEY_DOWN = [0.16, 0.18, 0.22];    // pressed dark bakelite
+const KEY_HOVER = [0.97, 0.94, 0.88];
+const BLUE_MARK = [0.10, 0.34, 0.78];
+const ORANGE_ON = [1.0, 0.52, 0.14];
+const WELL_DARK = [0.04, 0.045, 0.052];
 
 const MIN_KEY_W = 44;
 const MIN_KEY_H = 44;
@@ -25,7 +26,6 @@ function keyRects(rect, marks) {
   const maxPerRow = Math.max(1, Math.floor((rect.w + GAP) / (MIN_KEY_W + GAP)));
   const cols = Math.min(n, maxPerRow);
   const rows = Math.ceil(n / cols);
-  const keyW = (rect.w - (cols - 1) * GAP) / cols;
   const keyH = Math.max(MIN_KEY_H, (innerH - (rows - 1) * GAP) / rows);
   const out = [];
   for (let i = 0; i < n; ++i) {
@@ -80,7 +80,10 @@ function activeIndex(marks, value) {
   return best;
 }
 
-/** Emit 3D recessed well and push-keys. */
+/** Z height of the front face of an unpressed key, so caption overlay sits cleanly in front. */
+const KEY_FRONT_Z = 0.46;
+
+/** Emit 3D recessed well and sculpted enamel push-keys. */
 function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   const keys = keyRects(rect, marks);
   const cur = activeIndex(marks, opts.value);
@@ -88,13 +91,13 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   const wx = (rect.x + rect.w * 0.5 - plateW * 0.5) * scale;
   const wy = (plateH * 0.5 - (rect.y + headH + (rect.h - headH) * 0.5)) * scale;
   emit('box', 'dark', WELL_DARK, {
-    x: wx, y: wy, z: 0.04, size: [rect.w * scale, (rect.h - headH) * scale, 0.10],
+    x: wx, y: wy, z: 0.05, size: [rect.w * scale, (rect.h - headH) * scale, 0.10],
   }, 0);
 
   for (const k of keys) {
     const on = k.index === cur;
     const press = opts.pressAt ? opts.pressAt(k.index) : (on ? 1 : 0);
-    const depth = 0.34 - press * 0.16;
+    const depth = 0.34 - press * 0.14;
     const kx = (k.x + k.w * 0.5 - plateW * 0.5) * scale;
     const ky = (plateH * 0.5 - (k.y + k.h * 0.5)) * scale;
     const kw = Math.max(0.2, (k.w - 3) * scale);
@@ -106,43 +109,44 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
     }, 0);
     if (on) {
       emit('box', 'lamp', ORANGE_ON, {
-        x: kx, y: ky - kh * 0.36, z: 0.09 + depth, size: [kw * 0.52, 0.09, 0.05],
-      }, 0.85);
+        x: kx, y: ky - kh * 0.36, z: 0.09 + depth, size: [kw * 0.56, 3 * scale, 0.06],
+      }, 0.95);
     } else if (hover || opts.focusIndex === k.index) {
       emit('box', 'enamel', BLUE_MARK, {
-        x: kx, y: ky - kh * 0.36, z: 0.09 + depth, size: [kw * 0.52, 0.08, 0.04],
-      }, 0.18);
+        x: kx, y: ky - kh * 0.36, z: 0.09 + depth, size: [kw * 0.56, 2.6 * scale, 0.05],
+      }, 0.22);
     }
   }
 }
 
-/** Paint group title and key captions onto the plate face canvas. */
-function paintLabel(ctx, rect, marks, sx, sy, pal, opts) {
+/** Paint the control heading on the base plate face in 1:1 logical pixels. */
+function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
-  const cur = activeIndex(marks, opts.value);
   const headH = rect.labelH ?? 18;
-  const x = rect.x * sx;
-  const y = rect.y * sy;
-  const pad = Math.max(4, 6 * sx);
-
+  const darkSurface = Boolean(opts.dark);
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = `600 ${Math.max(10, Math.round(headH * sy * 0.72))}px ${L.FONT_FAMILY}`;
-  ctx.fillStyle = opts.focused ? pal.blue : pal.muted;
-  L.fitText(ctx, opts.name || '', x + pad, y + headH * sy * 0.5, rect.w * sx - pad * 2);
+  ctx.font = `600 12px ${L.FONT_FAMILY}`;
+  ctx.fillStyle = opts.focused ? (darkSurface ? pal.blue : pal.plateBlue) : (darkSurface ? pal.muted : pal.plateMuted);
+  L.fitText(ctx, opts.name || '', rect.x + 8, rect.y + headH * 0.5, rect.w - 16);
+}
 
+/** Paint crisp key captions onto the front transparent overlay quad (drawn IN FRONT of the 3D keys). */
+function paintKeyCaps(ctx, rect, marks, pal, opts) {
+  const L = root.S88HudLabel;
+  const cur = activeIndex(marks, opts.value);
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
   for (const k of keyRects(rect, marks)) {
     const on = k.index === cur;
-    const kx = k.x * sx;
-    const ky = k.y * sy;
-    const kw = k.w * sx;
-    const kh = k.h * sy;
-    ctx.textAlign = 'center';
-    ctx.font = `700 ${Math.max(10, Math.round(Math.min(kh * 0.32, 13 * sy)))}px ${L.FONT_FAMILY}`;
-    ctx.fillStyle = on ? pal.ink : pal.darkInk;
-    L.fitText(ctx, String(k.label || ''), kx + kw * 0.5, ky + kh * 0.48, kw - 6 * sx);
+    ctx.font = `700 12px ${L.FONT_FAMILY}`;
+    ctx.fillStyle = on ? pal.keyOnInk : pal.darkInk;
+    L.fitText(ctx, String(k.label || ''), k.x + k.w * 0.5, k.y + k.h * 0.46, k.w - 8);
   }
 }
 
-root.S88HudChoice = { keyRects, heightFor, hit, valueFor, activeIndex, emit3d, paintLabel, MIN_KEY_W, MIN_KEY_H };
+root.S88HudChoice = {
+  keyRects, heightFor, hit, valueFor, activeIndex, emit3d, paintLabel, paintKeyCaps,
+  MIN_KEY_W, MIN_KEY_H, KEY_FRONT_Z,
+};
 })(typeof window !== 'undefined' ? window : globalThis);

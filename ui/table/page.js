@@ -198,6 +198,7 @@ function mount(el, host) {
     room, stand, stage: box, host, run, table, T, C, A, say, startsHere,
     onBack: back,
     onLook: flyLook,
+    onModal: modal => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0,
     selected: () => Boolean(sel),
     deselect: () => choose('', true),
@@ -473,14 +474,13 @@ function mount(el, host) {
     const s = table();
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); hud?.closeRing(); }
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
-    tray?.paint(s, false);
+    tray?.paint(s, Boolean(hud?.isModal?.()));
     if (room) {
       room.pads(16, 56, 16, 16);
       room.table(bare(s));
       stand.table(s || PREVIEW);
       room.select(sel[0] === 's' ? '' : parts.at(sel));
     }
-    if (!s && hud && !A.roomUi?.menu?.open) run('room.menu', { open: true, section: 'rooms' });
     was = M.song; stamp = key();
   }
 
@@ -582,6 +582,7 @@ function mount(el, host) {
       const pm = /^plate=(\d+)$/.exec(sub);
       const wantPlate = pm ? Number(pm[1]) : null;
       if (v) {
+        if (A.roomUi?.menu?.open) run('room.menu', { open: false });
         const piece = A.shelves?.get('room/' + v);
         if (piece?.src.path) {
           if (piece.opened !== M.song.id) return begin_(v);
@@ -597,6 +598,9 @@ function mount(el, host) {
             }
           }
         }
+      } else if (!table() && hud && !A.roomUi?.menu?.open) {
+        // Only an empty room with nothing named in the address opens the flight case.
+        run('room.menu', { open: true, section: 'rooms' });
       }
       if (wantPlate != null && table() && T.at(table(), wantPlate)) hud?.openPlate(wantPlate);
     },

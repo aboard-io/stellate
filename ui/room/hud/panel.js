@@ -1,6 +1,7 @@
-// 3D Adjust plate: real studio material (anodised aluminium, walnut cheeks,
-// brass corner screws, felt backing), standing beside a thing and tied by a
-// thin brass line. Pure layout engine runs in Node without a browser.
+// 3D Adjust plate: brushed satin anodised aluminium face with dark engraved
+// lettering (>= 12:1 contrast), oiled walnut side cheeks, bevelled trim rails,
+// gleaming brass corner screws, drop shadow, and thin brass tether to its thing.
+// Pure layout engine runs in Node without a browser.
 // Defines window.S88HudPanel.
 (function (root) {
 'use strict';
@@ -16,11 +17,13 @@ const SLIDE_H = 48;
 const SWITCH_H = 46;
 const GROUP_LABEL_H = 18;
 
-const ALUM_FACE = [0.22, 0.23, 0.25];
-const WALNUT_CHEEK = [0.20, 0.10, 0.052];
-const BRASS_SCREW = [0.80, 0.565, 0.235];
-const FELT_BACK = [0.07, 0.11, 0.09];
-const TETHER_COL = [0.76, 0.56, 0.28];
+const ALUM_CHASSIS = [0.74, 0.72, 0.67];
+const ALUM_TRIM = [0.84, 0.82, 0.78];
+const WALNUT_CHEEK = [0.26, 0.135, 0.065];
+const BRASS_SCREW = [0.88, 0.65, 0.28];
+const FELT_BACK = [0.08, 0.16, 0.11];
+const SHADOW_DARK = [0.015, 0.016, 0.020];
+const TETHER_COL = [0.86, 0.65, 0.30];
 
 /** Build a complete plate specification from a thing's `thing.spl` definition. */
 function specFor(kindDef, thingState, T) {
@@ -42,7 +45,6 @@ function specFor(kindDef, thingState, T) {
     }
     if (items.length) groups.push({ title: title || k.title, items });
   }
-  // Never drop a dial that was left out of groups.
   const extra = [];
   for (const d of k.dials) {
     if (seen.has(d.id)) continue;
@@ -94,9 +96,8 @@ function itemHeight(item, colW) {
 
 /**
  * Pure layout for a plate on desk or phone.
- * Phone: lower edge up to at most 50% of viewport height; paged by group/chunk
- * so every interactive control is >= 44 px and never overlaps.
- * Desk: compact floating plate beside the thing (1 or 2 columns, paged if tall).
+ * Phone: lower edge up to at most 48% of viewport height with safe bottom margin;
+ * Desk: compact floating studio plate beside its thing (never covering it).
  */
 function layout(spec, viewport, pageIndex = 0) {
   const vw = Math.max(320, viewport?.w || 1440);
@@ -105,18 +106,21 @@ function layout(spec, viewport, pageIndex = 0) {
   const landscapePhone = phone && vw >= 640 && vh < 540;
   const pad = landscapePhone ? 6 : PAD;
   const gap = landscapePhone ? 6 : GAP;
-  const maxH = phone ? Math.floor(vh * 0.50) : Math.min(540, Math.floor(vh * 0.72));
+  // Reserve safe bottom breathing room on phone so the last row is never clipped by the edge.
+  const maxH = phone
+    ? Math.min(Math.floor(vh * 0.50), Math.floor((vh - 20) * 0.48))
+    : Math.min(540, Math.floor(vh * 0.72));
   const plateW = landscapePhone
     ? Math.min(vw - 16, spec.totalControls > 1 ? 680 : 380)
     : phone
       ? Math.min(vw - 16, 440)
-      : Math.min(vw - 48, spec.totalControls > 6 ? 480 : 300);
+      : Math.min(vw - 48, spec.totalControls > 6 ? 460 : 300);
 
   // Header buttons: Close (always), Mend (if wears), Preset (if presets exist).
   const headButtons = [];
   let rx = plateW - pad;
   const addHeadBtn = (id, label, command) => {
-    const bw = Math.max(MIN_TARGET, id === 'close' ? MIN_TARGET : Math.min(92, Math.max(MIN_TARGET, label.length * 9 + 18)));
+    const bw = Math.max(MIN_TARGET, id === 'close' ? MIN_TARGET : Math.min(88, Math.max(MIN_TARGET, label.length * 9 + 18)));
     rx -= bw;
     headButtons.push({ id, label, command, x: rx, y: 0, w: bw, h: HEAD_H });
     rx -= 4;
@@ -126,8 +130,6 @@ function layout(spec, viewport, pageIndex = 0) {
   if (spec.presets.length) addHeadBtn('preset', 'Preset', 'room.preset');
   const dragRect = { x: pad, y: 0, w: Math.max(MIN_TARGET, rx - pad), h: HEAD_H };
 
-  // Flatten groups into labelled entries and split cleanly across pages so no
-  // control ever overflows `maxH` or shrinks below 44 px.
   const cols = landscapePhone ? (spec.totalControls > 1 ? 2 : 1) : (!phone && spec.totalControls > 6 ? 2 : 1);
   const colW = Math.floor((plateW - pad * 2 - (cols - 1) * gap) / cols);
 
@@ -137,10 +139,9 @@ function layout(spec, viewport, pageIndex = 0) {
     for (const item of g.items) flat.push({ kind: 'item', item });
   }
 
-  // First try single page without tabs; if it exceeds maxH, reserve tab bar height.
-  const packPages = (bodyMaxH) => {
+  const packPages = (bodyMaxH, suppressFirstHeading) => {
     const pages = [];
-    let cur = { items: [], headings: [], h: 0 };
+    let cur = { items: [], headings: [], firstGroup: '', h: 0 };
     let col = 0;
     let colY = new Array(cols).fill(0);
     let lastGroup = '';
@@ -149,7 +150,7 @@ function layout(spec, viewport, pageIndex = 0) {
     const pushPage = () => {
       cur.h = Math.max(...colY, 0);
       if (cur.items.length || !pages.length) pages.push(cur);
-      cur = { items: [], headings: [], h: 0 };
+      cur = { items: [], headings: [], firstGroup: '', h: 0 };
       col = 0;
       colY = new Array(cols).fill(0);
     };
@@ -162,9 +163,12 @@ function layout(spec, viewport, pageIndex = 0) {
       }
       const it = entry.item;
       const h = itemHeight(it, colW);
-      const headH = pendingGroup ? GROUP_LABEL_H + 2 : 0;
-      const need = headH + h;
       if (pendingGroup) col = shortestCol(colY);
+
+      const isTopOfFreshPage = cur.items.length === 0 && colY[col] === 0;
+      const skipHeading = suppressFirstHeading && isTopOfFreshPage && pendingGroup;
+      const headH = (pendingGroup && !skipHeading) ? GROUP_LABEL_H + 2 : 0;
+      const need = headH + h;
 
       if (colY[col] > 0 && colY[col] + need > bodyMaxH) {
         const other = colY.findIndex(y => y + need <= bodyMaxH);
@@ -174,7 +178,10 @@ function layout(spec, viewport, pageIndex = 0) {
           if (!pendingGroup && lastGroup) pendingGroup = lastGroup;
         }
       }
-      if (pendingGroup && colY[col] + GROUP_LABEL_H + 2 + h <= bodyMaxH) {
+      const nowFreshTop = cur.items.length === 0 && colY[col] === 0;
+      if (pendingGroup && !cur.firstGroup) cur.firstGroup = pendingGroup;
+      const skipNow = suppressFirstHeading && nowFreshTop && Boolean(pendingGroup);
+      if (pendingGroup && !skipNow && colY[col] + GROUP_LABEL_H + 2 + h <= bodyMaxH) {
         cur.headings.push({
           title: pendingGroup,
           x: pad + col * (colW + gap),
@@ -200,16 +207,17 @@ function layout(spec, viewport, pageIndex = 0) {
   };
 
   const singleLimit = Math.max(MIN_TARGET, maxH - HEAD_H - pad * 2);
-  let pages = packPages(singleLimit);
-  let paged = pages.length > 1;
+  let pages = packPages(singleLimit, false);
+  const paged = pages.length > 1;
   if (paged) {
     const pagedLimit = Math.max(MIN_TARGET, maxH - HEAD_H - TAB_H - pad * 2 - gap);
-    pages = packPages(pagedLimit);
+    // Suppress the redundant top heading when the tab already names that group.
+    pages = packPages(pagedLimit, true);
   }
 
-  // Offset every page's items & headings beneath header (and tabs if paged).
   const bodyTop = HEAD_H + pad + (paged ? TAB_H + gap : 0);
   const placedPages = pages.map(p => ({
+    firstGroup: p.firstGroup,
     headings: p.headings.map(hd => ({ ...hd, y: hd.y + bodyTop })),
     items: p.items.map(it => ({ ...it, y: it.y + bodyTop })),
     height: Math.min(maxH, Math.max(HEAD_H + pad * 2 + MIN_TARGET, bodyTop + p.h + pad)),
@@ -224,11 +232,11 @@ function layout(spec, viewport, pageIndex = 0) {
     if (fitsAll) {
       const tw = Math.floor((availW - (n - 1) * gap) / n);
       for (let i = 0; i < n; ++i) {
-        const firstHead = placedPages[i].headings[0]?.title || ('Page ' + (i + 1));
+        const label = placedPages[i].firstGroup || placedPages[i].headings[0]?.title || ('Page ' + (i + 1));
         tabs.push({
           index: i,
           active: i === page,
-          label: n <= 4 ? firstHead : String(i + 1),
+          label: n <= 4 ? label : String(i + 1),
           x: pad + i * (tw + gap),
           y: HEAD_H + pad,
           w: tw,
@@ -236,10 +244,9 @@ function layout(spec, viewport, pageIndex = 0) {
         });
       }
     } else {
-      // Compact 3-button stepper bar so tabs never shrink below 44 px or overflow plateW.
       const btnW = Math.max(MIN_TARGET, Math.min(72, Math.floor((availW - gap * 2) * 0.24)));
       const midW = Math.max(MIN_TARGET, availW - btnW * 2 - gap * 2);
-      const curTitle = placedPages[page].headings[0]?.title || 'Controls';
+      const curTitle = placedPages[page].firstGroup || 'Controls';
       tabs.push(
         { index: Math.max(0, page - 1), active: false, label: '‹ Prev', x: pad, y: HEAD_H + pad, w: btnW, h: TAB_H },
         { index: page, active: true, label: `${curTitle} (${page + 1}/${n})`, x: pad + btnW + gap, y: HEAD_H + pad, w: midW, h: TAB_H },
@@ -264,6 +271,7 @@ function layout(spec, viewport, pageIndex = 0) {
     tabs,
     headings: active.headings,
     items: active.items,
+    hasChoices: active.items.some(it => it.type === 'choice'),
   };
 }
 
@@ -302,67 +310,91 @@ function hit(lay, u, v) {
   return { kind: 'plate' };
 }
 
-/** Paint the crisp 2D face texture for a plate (title, group headings, control labels & values). */
+/** Paint the brushed satin aluminium face in 1:1 logical pixels (dark engraved ink >= 12:1 contrast). */
 function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   const L = root.S88HudLabel;
-  const sx = w / lay.w;
-  const sy = h / lay.h;
 
-  // Satin anodised aluminium dark surface tint
-  ctx.fillStyle = pal.plateBg;
+  // Warm brushed anodised aluminium plate face with subtle top-to-bottom light gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#e5e0d7');
+  grad.addColorStop(0.5, pal.plateBg);
+  grad.addColorStop(1, '#cdc7bc');
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle horizontal brushed-metal hairline
-  ctx.strokeStyle = pal.rule;
-  ctx.lineWidth = Math.max(1, sy);
+  // Fine horizontal brushed-aluminium grain lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  for (let y = 3; y < h; y += 6) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  // Subtle recessed inner bevel border
+  ctx.strokeStyle = 'rgba(20,22,26,0.16)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(2, 2, w - 4, h - 4);
+
+  // Header divider rule
+  ctx.strokeStyle = pal.plateRule;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(PAD * sx, HEAD_H * sy);
-  ctx.lineTo((lay.w - PAD) * sx, HEAD_H * sy);
+  ctx.moveTo(10, HEAD_H);
+  ctx.lineTo(w - 10, HEAD_H);
   ctx.stroke();
 
-  // Title
+  // Title (dark engraved ink)
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillStyle = pal.ink;
-  ctx.font = `700 ${Math.round(16 * sy)}px ${L.FONT_FAMILY}`;
-  L.fitText(ctx, spec.title, (PAD + 4) * sx, HEAD_H * 0.52 * sy, (lay.dragRect.w - 8) * sx);
+  ctx.fillStyle = pal.plateInk;
+  ctx.font = `700 16px ${L.FONT_FAMILY}`;
+  L.fitText(ctx, spec.title, lay.dragRect.x + 6, HEAD_H * 0.52, lay.dragRect.w - 12);
 
   // Header buttons
   for (const b of lay.headButtons) {
-    const bx = b.x * sx, by = (b.y + 6) * sy, bw = b.w * sx, bh = (b.h - 12) * sy;
-    ctx.fillStyle = b.id === 'close' ? 'rgba(255,255,255,0.08)' : 'rgba(90,148,235,0.18)';
+    const bx = b.x, by = b.y + 6, bw = b.w, bh = b.h - 12;
+    ctx.fillStyle = b.id === 'close' ? 'rgba(20,22,26,0.12)' : 'rgba(23,75,166,0.14)';
     ctx.fillRect(bx, by, bw, bh);
-    ctx.fillStyle = uiState.focusId === 'head:' + b.id ? pal.blue : pal.ink;
-    ctx.font = `700 ${Math.round(12 * sy)}px ${L.FONT_FAMILY}`;
+    ctx.strokeStyle = 'rgba(20,22,26,0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+    ctx.fillStyle = uiState.focusId === 'head:' + b.id ? pal.plateBlue : pal.plateInk;
+    ctx.font = `700 ${b.id === 'close' ? 16 : 12}px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
-    L.fitText(ctx, b.id === 'close' ? '×' : b.label, bx + bw * 0.5, by + bh * 0.52, bw - 6 * sx);
+    L.fitText(ctx, b.id === 'close' ? '×' : b.label, bx + bw * 0.5, by + bh * 0.52, bw - 6);
   }
 
   // Page tabs
   for (const t of lay.tabs) {
     const on = t.active ?? (t.index === lay.page);
-    const tx = t.x * sx, ty = (t.y + 4) * sy, tw = t.w * sx, th = (t.h - 8) * sy;
-    ctx.fillStyle = on ? 'rgba(242,139,48,0.22)' : 'rgba(255,255,255,0.06)';
+    const tx = t.x, ty = t.y + 4, tw = t.w, th = t.h - 8;
+    ctx.fillStyle = on ? '#22252b' : 'rgba(20,22,26,0.08)';
     ctx.fillRect(tx, ty, tw, th);
     if (on) {
       ctx.fillStyle = pal.orange;
-      ctx.fillRect(tx, ty + th - 3 * sy, tw, 3 * sy);
+      ctx.fillRect(tx, ty + th - 3, tw, 3);
+    } else {
+      ctx.strokeStyle = 'rgba(20,22,26,0.18)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(tx + 0.5, ty + 0.5, tw - 1, th - 1);
     }
-    ctx.fillStyle = on ? pal.ink : pal.muted;
-    ctx.font = `600 ${Math.round(12 * sy)}px ${L.FONT_FAMILY}`;
+    ctx.fillStyle = on ? pal.keyOnInk : pal.plateInk;
+    ctx.font = `700 12px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
-    L.fitText(ctx, t.label, tx + tw * 0.5, ty + th * 0.5, tw - 8 * sx);
+    L.fitText(ctx, t.label, tx + tw * 0.5, ty + th * 0.5, tw - 8);
   }
 
-  // Group headings
+  // Group headings (never repeated if the tab already carries it)
   for (const hd of lay.headings) {
     ctx.textAlign = 'left';
-    ctx.fillStyle = pal.muted;
-    ctx.font = `700 ${Math.round(11 * sy)}px ${L.FONT_FAMILY}`;
-    L.fitText(ctx, String(hd.title || '').toUpperCase(), (hd.x + 4) * sx, (hd.y + hd.h * 0.55) * sy, hd.w * sx - 8 * sx);
+    ctx.fillStyle = pal.plateMuted;
+    ctx.font = `700 11px ${L.FONT_FAMILY}`;
+    L.fitText(ctx, String(hd.title || '').toUpperCase(), hd.x + 8, hd.y + hd.h * 0.55, hd.w - 16);
   }
 
-  // Control labels & live values
+  // Control labels & live values on the aluminium plate face
   const Slide = root.S88HudSlide;
   const Switch = root.S88HudSwitch;
   const Choice = root.S88HudChoice;
@@ -370,43 +402,66 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
     const active = uiState.dragId === it.id;
     const focused = uiState.focusId === it.id;
     if (it.type === 'slide' && Slide) {
-      Slide.paintLabel(ctx, it, sx, sy, pal, { name: it.name, shown: it.shown, active, focused });
+      Slide.paintLabel(ctx, it, pal, { name: it.name, shown: it.shown, active, focused });
     } else if (it.type === 'switch' && Switch) {
-      Switch.paintLabel(ctx, it, sx, sy, pal, { name: it.name, on: it.value > 0, focused });
+      Switch.paintLabel(ctx, it, pal, { name: it.name, on: it.value > 0, focused });
     } else if (it.type === 'choice' && Choice) {
-      Choice.paintLabel(ctx, it, it.marks, sx, sy, pal, { name: it.name, value: it.value, focused });
+      Choice.paintLabel(ctx, it, pal, { name: it.name, focused });
     }
   }
 }
 
-/** Emit the 3D studio hardware plate (aluminium body, walnut cheeks, brass screws, felt back, controls). */
-function emit3d(emit, lay, scale, faceTex, uiState = {}) {
+/** Paint choice key captions onto the transparent front overlay drawn IN FRONT of 3D key tops. */
+function paintKeyOverlay(ctx, _w, _h, pal, lay) {
+  const Choice = root.S88HudChoice;
+  if (!Choice) return;
+  for (const it of lay.items) {
+    if (it.type === 'choice') Choice.paintKeyCaps(ctx, it, it.marks, pal, { value: it.value });
+  }
+}
+
+/** Emit the lit 3D studio hardware plate (brushed aluminium, walnut cheeks, brass screws, shadow, controls). */
+function emit3d(emit, lay, scale, faceTex, keyTex, uiState = {}) {
   const pw = lay.w * scale;
   const ph = lay.h * scale;
-  const thick = 0.72;
-  const cheek = 0.52;
+  const thick = 0.85;
+  const cheek = 10 * scale;
+  const trim = 4 * scale;
 
-  // Main anodised aluminium chassis & dark felt backing
-  emit('box', 'aluminium', ALUM_FACE, { x: 0, y: 0, z: -thick * 0.5, size: [pw, ph, thick] }, 0);
-  emit('box', 'damperFelt', FELT_BACK, { x: 0, y: 0, z: -thick - 0.08, size: [pw - 0.4, ph - 0.4, 0.16] }, 0);
+  // Soft dark drop shadow behind the plate
+  emit('box', 'dark', SHADOW_DARK, {
+    x: 0.35, y: -0.45, z: -thick - 0.55, size: [pw + cheek * 2.2, ph + trim * 2.2, 0.14],
+  }, 0);
 
-  // Walnut side cheeks
+  // Main brushed anodised aluminium chassis & dark green felt backing
+  emit('box', 'aluminium', ALUM_CHASSIS, { x: 0, y: 0, z: -thick * 0.5 - 0.04, size: [pw, ph, thick] }, 0);
+  emit('box', 'damperFelt', FELT_BACK, { x: 0, y: 0, z: -thick - 0.12, size: [pw - 0.4, ph - 0.4, 0.12] }, 0);
+
+  // Bevelled top & bottom brushed aluminium trim rails
   for (const s of [-1, 1]) {
-    emit('box', 'walnut', WALNUT_CHEEK, {
-      x: s * (pw * 0.5 + cheek * 0.48), y: 0, z: -thick * 0.42, size: [cheek, ph + 0.32, thick + 0.28],
+    emit('box', 'aluminium', ALUM_TRIM, {
+      x: 0, y: s * (ph * 0.5 + trim * 0.45), z: -thick * 0.36, size: [pw + cheek * 0.4, trim, thick + 0.18],
     }, 0);
   }
 
-  // Four corner brass screws
-  const sx = pw * 0.5 - 0.55;
-  const sy = ph * 0.5 - 0.55;
-  for (const a of [-1, 1]) for (const b of [-1, 1]) {
-    emit('nut', 'brass', BRASS_SCREW, { x: a * sx, y: b * sy, z: 0.08, size: [0.22, 0.22, 0.14] }, 0);
+  // Oiled walnut side cheeks (clearly visible when the plate turns slightly toward the viewer)
+  for (const s of [-1, 1]) {
+    emit('box', 'walnut', WALNUT_CHEEK, {
+      x: s * (pw * 0.5 + cheek * 0.48), y: 0, z: -thick * 0.34, size: [cheek, ph + trim * 2.2, thick + 0.36],
+    }, 0);
   }
 
-  // Printed crisp typography face (PRINT = 100)
+  // Four gleaming brass corner screws
+  const screwR = 5.5 * scale;
+  const sx = pw * 0.5 - 10 * scale;
+  const sy = ph * 0.5 - 10 * scale;
+  for (const a of [-1, 1]) for (const b of [-1, 1]) {
+    emit('nut', 'brass', BRASS_SCREW, { x: a * sx, y: b * sy, z: 0.10, size: [screwR, screwR, 0.16] }, 0);
+  }
+
+  // Lit printed brushed-aluminium face (PRINT = 100 with glow = 0 -> shaded by the warm studio lamp!)
   if (faceTex) {
-    emit('quad', 'print', [1, 1, 1], { x: 0, y: 0, z: 0.02, size: [pw, ph, 1] }, 0.35, faceTex);
+    emit('quad', 'print', [1, 1, 1], { x: 0, y: 0, z: 0.02, size: [pw, ph, 1] }, 0, faceTex);
   }
 
   // 3D hardware controls mounted on the plate
@@ -432,10 +487,16 @@ function emit3d(emit, lay, scale, faceTex, uiState = {}) {
       });
     }
   }
+
+  // Crisp key-cap captions rendered IN FRONT of 3D choice keys so keys are never blank!
+  if (keyTex && lay.hasChoices) {
+    const kz = (Choice?.KEY_FRONT_Z || 0.46) + 0.03;
+    emit('quad', 'printAlpha', [1, 1, 1], { x: 0, y: 0, z: kz, size: [pw, ph, 1] }, 1.0, keyTex);
+  }
 }
 
 root.S88HudPanel = {
   MIN_TARGET, HEAD_H, TAB_H, TETHER_COL,
-  specFor, layout, hit, paintFace, emit3d,
+  specFor, layout, hit, paintFace, paintKeyOverlay, emit3d,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

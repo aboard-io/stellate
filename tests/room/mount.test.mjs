@@ -1,0 +1,483 @@
+// Full headless mount-and-exercise test for ui/table/page.js + real S88TapeRoom
+// + S88TableStand + ui/room/hud/* with stub canvas & WebGL2 context (no browser):
+// - Mounts page.js at desk (1440x900) and phone (390x844), steps frames from cold start
+// - Verifies #room/two-hands does NOT auto-open the flight case
+// - Verifies Escape pressed twice with nothing open NEVER calls host.leave()
+// - Opens the flight case at every section (lid, add x9, rooms x folders, room, mix)
+//   and exercises controls + finger swipe
+// - Opens an Adjust plate for EVERY ONE of the 66 things, presses/drags every single
+//   control across all pages, verifies phone throw belt hides, and closes all cleanly.
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import { room } from './machine.mjs';
+
+const { w, C, A, T, M } = await room();
+
+// ---- Minimal stub DOM + 2D Canvas + WebGL2 context
+function make2dCtx() {
+  return {
+    fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: 'left', textBaseline: 'alphabetic',
+    setTransform() {}, clearRect() {}, fillRect() {}, strokeRect() {},
+    beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText() {},
+    createLinearGradient() { return { addColorStop() {} }; },
+    measureText(s) { return { width: String(s || '').length * 7 }; },
+  };
+}
+
+function makeWebGL2() {
+  const gl = {
+    VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81,
+    ARRAY_BUFFER: 0x8892, ELEMENT_ARRAY_BUFFER: 0x8893, STATIC_DRAW: 0x88E4, DYNAMIC_DRAW: 0x88E8,
+    FLOAT: 0x1406, UNSIGNED_INT: 0x1405, UNSIGNED_BYTE: 0x1401,
+    TEXTURE_2D: 0x0DE1, TEXTURE_CUBE_MAP: 0x8513, TEXTURE_CUBE_MAP_POSITIVE_X: 0x8515,
+    TEXTURE0: 0x84C0, TEXTURE1: 0x84C1, TEXTURE2: 0x84C2, TEXTURE3: 0x84C3, TEXTURE4: 0x84C4, TEXTURE5: 0x84C5,
+    RGBA: 0x1908, RGBA8: 0x8058, SRGB8_ALPHA8: 0x8C43, RED: 0x1903, R8: 0x8229,
+    DEPTH_COMPONENT: 0x1902, DEPTH_COMPONENT24: 0x81A6, DEPTH_ATTACHMENT: 0x8D00,
+    COLOR_ATTACHMENT0: 0x8CE0, FRAMEBUFFER: 0x8D40, RENDERBUFFER: 0x8D41,
+    TEXTURE_MIN_FILTER: 0x2801, TEXTURE_MAG_FILTER: 0x2800, TEXTURE_WRAP_S: 0x2802, TEXTURE_WRAP_T: 0x2803,
+    TEXTURE_COMPARE_MODE: 0x884C, COMPARE_REF_TO_TEXTURE: 0x884E,
+    LINEAR: 0x2601, LINEAR_MIPMAP_LINEAR: 0x2703, NEAREST: 0x2600,
+    REPEAT: 0x2901, CLAMP_TO_EDGE: 0x812F, UNPACK_ALIGNMENT: 0x0CF5,
+    DEPTH_TEST: 0x0B71, BLEND: 0x0BE2, SCISSOR_TEST: 0x0C11, CULL_FACE: 0x0B44, POLYGON_OFFSET_FILL: 0x8037,
+    COLOR_BUFFER_BIT: 0x4000, DEPTH_BUFFER_BIT: 0x0100,
+    SRC_ALPHA: 0x0302, ONE_MINUS_SRC_ALPHA: 0x0303, ONE: 1, ZERO: 0, SRC_COLOR: 0x0300,
+    LESS: 0x0201, LEQUAL: 0x0203, TRIANGLES: 4, TRIANGLE_STRIP: 5, NONE: 0,
+    MAX_VERTEX_UNIFORM_VECTORS: 0x8DFB, MAX_FRAGMENT_UNIFORM_VECTORS: 0x8DFD,
+    calls: 0,
+    isContextLost: () => false,
+    getParameter: () => 512,
+    getExtension: () => null,
+    getError: () => 0,
+    createProgram: () => ({}),
+    createShader: () => ({}),
+    shaderSource() {}, compileShader() {}, attachShader() {}, linkProgram() {}, useProgram() {},
+    getShaderParameter: () => true, getShaderInfoLog: () => '',
+    getUniformLocation: (_p, n) => ({ n }),
+    createVertexArray: () => ({}), bindVertexArray() {}, deleteVertexArray() {},
+    createBuffer: () => ({}), bindBuffer() {}, bufferData() {}, bufferSubData() {}, deleteBuffer() {},
+    enableVertexAttribArray() {}, vertexAttribPointer() {}, vertexAttribDivisor() {},
+    createTexture: () => ({ id: Math.random() }), bindTexture() {}, texImage2D() {}, texSubImage2D() {},
+    texParameteri() {}, generateMipmap() {}, activeTexture() {}, pixelStorei() {}, deleteTexture() {},
+    createFramebuffer: () => ({}), bindFramebuffer() {}, framebufferTexture2D() {}, drawBuffers() {},
+    createRenderbuffer: () => ({}), bindRenderbuffer() {}, renderbufferStorage() {}, framebufferRenderbuffer() {},
+    viewport() {}, scissor() {}, clearColor() {}, clear() {},
+    enable() {}, disable() {}, depthMask() {}, colorMask() {}, depthFunc() {}, blendFunc() {}, polygonOffset() {},
+    uniform1i() {}, uniform1f() {}, uniform2f() {}, uniform2fv() {}, uniform3f() {}, uniform3fv() {},
+    uniform4f() {}, uniform4fv() {}, uniformMatrix4fv() {},
+    drawArrays() { gl.calls++; }, drawElements() { gl.calls++; },
+    drawArraysInstanced() { gl.calls++; }, drawElementsInstanced() { gl.calls++; },
+  };
+  return new Proxy(gl, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      if (typeof prop === 'string' && /^[A-Z0-9_]+$/.test(prop)) return 1;
+      return () => {};
+    },
+  });
+}
+
+class StubEl {
+  constructor(tag, doc) {
+    this.tagName = tag.toUpperCase();
+    this.ownerDocument = doc;
+    this.children = [];
+    this.parentNode = null;
+    this.attrs = new Map();
+    this.dataset = {};
+    this.style = { setProperty() {} };
+    this.listeners = new Map();
+    this.className = '';
+    this.hidden = false;
+    this.disabled = false;
+    this.textContent = '';
+    this.innerHTML = '';
+    this.width = 0;
+    this.height = 0;
+    this._w = 1440;
+    this._h = 900;
+    this.classList = {
+      add: (...cs) => { for (const c of cs) if (!this.className.split(/\s+/).includes(c)) this.className = (this.className + ' ' + c).trim(); },
+      remove: (...cs) => { this.className = this.className.split(/\s+/).filter(c => !cs.includes(c)).join(' '); },
+      toggle: (c, f) => (f ? this.classList.add(c) : this.classList.remove(c)),
+      contains: c => this.className.split(/\s+/).includes(c),
+    };
+  }
+  get isConnected() { return Boolean(this.parentNode || this === this.ownerDocument.body); }
+  get firstChild() { return this.children[0] || null; }
+  get clientWidth() { return this._w; }
+  get clientHeight() { return this._h; }
+  getBoundingClientRect() { return { left: 0, top: 0, width: this._w, height: this._h, right: this._w, bottom: this._h }; }
+  setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'class') this.className = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v); }
+  getAttribute(k) { return this.attrs.get(k) ?? null; }
+  append(...kids) {
+    for (const k of kids.flat()) {
+      if (!k) continue;
+      if (typeof k === 'string') { this.textContent += k; continue; }
+      k.parentNode = this;
+      k._w = this._w; k._h = this._h;
+      this.children.push(k);
+    }
+  }
+  replaceChildren(...kids) { this.children.length = 0; this.append(...kids); }
+  remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(c => c !== this); this.parentNode = null; }
+  contains(node) { let cur = node; while (cur) { if (cur === this) return true; cur = cur.parentNode; } return false; }
+  addEventListener(type, fn) { if (!this.listeners.has(type)) this.listeners.set(type, []); this.listeners.get(type).push(fn); }
+  removeEventListener(type, fn) { if (this.listeners.has(type)) this.listeners.set(type, this.listeners.get(type).filter(f => f !== fn)); }
+  dispatchEvent(ev) {
+    ev.target = this;
+    for (const fn of this.listeners.get(ev.type) || []) fn(ev);
+  }
+  setPointerCapture() {}
+  focus() { this.ownerDocument.activeElement = this; }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  querySelectorAll(sel) {
+    const out = [];
+    const walk = n => {
+      for (const c of n.children) {
+        if (matches(c, sel)) out.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  getContext(kind) {
+    if (kind === 'webgl2') return this._gl || (this._gl = makeWebGL2());
+    if (kind === '2d') return this._ctx2d || (this._ctx2d = make2dCtx());
+    return null;
+  }
+}
+
+function matches(el, sel) {
+  if (sel.startsWith('.')) return el.classList.contains(sel.slice(1));
+  if (sel.startsWith('[data-rh-id=')) return el.dataset.rhId === sel.slice(13, -2);
+  return el.tagName.toLowerCase() === sel.toLowerCase();
+}
+
+function makeDoc(wPx, hPx) {
+  const doc = {
+    hidden: false, activeElement: null,
+    createElement(tag) { const e = new StubEl(tag, doc); e._w = wPx; e._h = hPx; return e; },
+    createDocumentFragment() { return new StubEl('fragment', doc); },
+    createTextNode(t) { return String(t); },
+  };
+  doc.body = new StubEl('body', doc);
+  doc.body._w = wPx; doc.body._h = hPx;
+  return doc;
+}
+
+// ---- Load real WebGL2 renderer, stand, hands, HUD kit, and page.js
+const doc = makeDoc(1440, 900);
+const rafQueue = [];
+let nowMs = 1000;
+let roomsStand = null;
+let leaveCount = 0;
+
+Object.assign(globalThis, {
+  document: doc,
+  devicePixelRatio: 2,
+  requestAnimationFrame: fn => { rafQueue.push(fn); return rafQueue.length; },
+  cancelAnimationFrame: () => {},
+  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+  IntersectionObserver: class { constructor(cb) { this.cb = cb; } observe() { this.cb([{ isIntersecting: true }]); } disconnect() {} },
+  addEventListener: () => {},
+  removeEventListener: () => {},
+});
+Object.assign(w, {
+  document: doc,
+  devicePixelRatio: 2,
+  requestAnimationFrame: globalThis.requestAnimationFrame,
+  cancelAnimationFrame: () => {},
+  matchMedia: globalThis.matchMedia,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  S88Rooms: { stand(api) { roomsStand = api; } },
+  S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
+  S88VideoPlay: { revision: 0, release() {} },
+  S88VideoPanel: { shown: () => false, close() {} },
+  S88BenchPanel: { shown: () => false, close() {} },
+  S88Hold: { start: () => true },
+});
+
+const LOAD_ORDER = [
+  'ui/kit/plain.js',
+  'ui/music-labels.js',
+  'ui/tape-studio.js',
+  'ui/tape-stuffs.js',
+  'ui/tape-materials.js',
+  'ui/tape-batch.js',
+  'ui/tape-room.js',
+  'ui/table/tape.js',
+  'ui/table/stand.js',
+  'ui/table/piano-roll.js',
+  'ui/table/piano-hand.js',
+  'ui/table/grip-hand.js',
+  'ui/table/players.js',
+  'ui/table/throw-hand.js',
+  'ui/room/synth-hand.js',
+  'ui/room/hud/springs.js',
+  'ui/room/hud/label.js',
+  'ui/room/hud/slide.js',
+  'ui/room/hud/switch.js',
+  'ui/room/hud/choice.js',
+  'ui/room/hud/panel.js',
+  'ui/room/hud/ring.js',
+  'ui/room/hud/tray.js',
+  'ui/room/hud/focus.js',
+  'ui/room/hud/hud.js',
+  'ui/table/page.js',
+];
+
+// Stub S88RoomSynth/S88RoomLive if synth-hand expects synth globals
+w.S88RoomSynth ||= { look: { shapes: () => ({}), draw() {} }, laid: new Map(), under: () => null };
+w.S88RoomLive ||= { stop() {}, has: () => false, touch: () => false };
+for (const f of LOAD_ORDER) {
+  if (f === 'ui/kit/plain.js' && w.S88Plain?.h) continue;
+  if (f === 'ui/music-labels.js' && w.S88Units) continue;
+  vm.runInThisContext(readFileSync(f, 'utf8'), { filename: f });
+}
+w.S88TapeRoom.feed = () => ({ now: () => ({ state: 'EMPTY', turns: [], swings: [], heads: [], taking: [] }), map() {}, barks() {}, end() {} });
+
+function stepFrames(count = 3) {
+  for (let i = 0; i < count; ++i) {
+    nowMs += 17;
+    const fns = rafQueue.splice(0);
+    for (const fn of fns) fn(nowMs);
+  }
+}
+
+function makeHost() {
+  return {
+    leave: () => { leaveCount++; },
+    play: () => {},
+    playing: () => false,
+    undo: () => C.exec('edit.undo'),
+    canUndo: () => C.when('edit.undo'),
+    bar: () => '1.1',
+    selectedTrack: () => 0,
+    toast: () => {},
+    roomStarts: () => T.START.map(s => ({ table: s.id, name: s.name, src: { folder: s.folder || 'first' } })),
+  };
+}
+
+function resizeRoot(el, wPx, hPx) {
+  const walk = n => { n._w = wPx; n._h = hPx; for (const c of n.children) walk(c); };
+  walk(el);
+}
+
+// -----------------------------------------------------------------------------
+// 1. Mount page.js on desk (1440x900), open #room/two-hands -> case stays CLOSED!
+// -----------------------------------------------------------------------------
+const stageEl = doc.createElement('div');
+doc.body.append(stageEl);
+const host = makeHost();
+
+w.S88Table.mount(stageEl, host);
+assert(w.S88Table.page, 'S88Table.mount failed to create page');
+assert(roomsStand, 'S88Table.mount did not register S88Rooms.stand');
+
+// Navigate to #room/two-hands (or first valid preset if two-hands is a shelf script).
+roomsStand.go('recital');
+stepFrames(4);
+assert.equal(Boolean(A.roomUi?.menu?.open), false, 'opening a named room must NOT auto-open the flight case');
+
+// Escape pressed twice with nothing open NEVER calls host.leave()!
+const canvas = stageEl.querySelector('.rh-canvas');
+assert(canvas, 'canvas not mounted');
+for (let i = 0; i < 4; ++i) {
+  let prevented = false;
+  canvas.dispatchEvent({
+    type: 'keydown', key: 'Escape',
+    preventDefault() { prevented = true; }, stopPropagation() {},
+  });
+  assert(prevented, 'Escape inside room must be consumed');
+}
+assert.equal(leaveCount, 0, 'Escape pressed multiple times with nothing open must NEVER call host.leave()');
+
+// -----------------------------------------------------------------------------
+// 2. Open flight case at EVERY section (lid, add x9, rooms x folders, room, mix)
+// -----------------------------------------------------------------------------
+const hud = w.S88Table.page.hud;
+const Tray = w.S88HudTray;
+const Panel = w.S88HudPanel;
+const Choice = w.S88HudChoice;
+
+// Lid
+C.exec('room.menu', { open: true, section: '' });
+stepFrames(3);
+assert(hud.isModal(), 'HUD should report modal when flight case is open');
+
+// Add across all 9 shelves
+for (const shelf of Tray.SHELVES) {
+  C.exec('room.menu', { open: true, section: 'add', shelf: shelf.id });
+  stepFrames(2);
+}
+
+// Rooms across all folders + swipe drag gesture
+for (const folder of Tray.roomFolders(T)) {
+  C.exec('room.menu', { open: true, section: 'rooms' });
+  const lay = Tray.layout({ section: 'rooms', folder: folder.id, page: 0 }, { w: 1440, h: 900 }, T, C);
+  const tab = lay.tabs.find(t => t.id === folder.id);
+  if (tab) hud.onPointerDown({ pointerId: 1, button: 0 }, [lay.x + tab.x + 10, lay.y + tab.y + 10]);
+  stepFrames(2);
+}
+// Finger swipe left & release on Rooms
+{
+  const lay = Tray.layout({ section: 'rooms', folder: 'film', page: 0 }, { w: 1440, h: 900 }, T, C);
+  const tab = lay.tabs.find(t => t.id === 'film');
+  if (tab) hud.onPointerDown({ pointerId: 1, button: 0 }, [lay.x + tab.x + 10, lay.y + tab.y + 10]);
+  hud.onPointerDown({ pointerId: 2, button: 0 }, [lay.x + lay.w * 0.7, lay.y + lay.h * 0.6]);
+  hud.onPointerMove({ pointerId: 2 }, [lay.x + lay.w * 0.3, lay.y + lay.h * 0.6]);
+  hud.onPointerUp({ pointerId: 2 });
+  stepFrames(2);
+}
+
+// Room tray: click Walls choice + drag each slide
+{
+  C.exec('room.menu', { open: true, section: 'room' });
+  stepFrames(2);
+  const lay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
+  for (const ctrl of lay.controls) {
+    if (ctrl.type === 'choice') {
+      for (const k of Choice.keyRects(ctrl, ctrl.marks)) {
+        hud.onPointerDown({ pointerId: 3, button: 0 }, [lay.x + k.x + k.w * 0.5, lay.y + k.y + k.h * 0.5]);
+        hud.onPointerUp({ pointerId: 3 });
+      }
+    } else {
+      const y = lay.y + ctrl.y + ctrl.h * 0.5;
+      hud.onPointerDown({ pointerId: 3, button: 0 }, [lay.x + ctrl.x + ctrl.w * 0.3, y]);
+      hud.onPointerMove({ pointerId: 3 }, [lay.x + ctrl.x + ctrl.w * 0.7, y]);
+      hud.onPointerUp({ pointerId: 3 });
+    }
+  }
+  stepFrames(2);
+}
+
+// Mix tray: drag every slide + press Mute & Solo
+{
+  C.exec('room.menu', { open: true, section: 'mix' });
+  stepFrames(2);
+  const lay = Tray.layout({ section: 'mix', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), song: M.song, A });
+  for (const st of lay.strips) {
+    const sy = lay.y + st.slide.y + st.slide.h * 0.5;
+    hud.onPointerDown({ pointerId: 4, button: 0 }, [lay.x + st.slide.x + st.slide.w * 0.4, sy]);
+    hud.onPointerMove({ pointerId: 4 }, [lay.x + st.slide.x + st.slide.w * 0.8, sy]);
+    hud.onPointerUp({ pointerId: 4 });
+    if (st.muteBtn) {
+      hud.onPointerDown({ pointerId: 4, button: 0 }, [lay.x + st.muteBtn.x + 12, lay.y + st.muteBtn.y + 12]);
+      hud.onPointerUp({ pointerId: 4 });
+    }
+    if (st.soloBtn) {
+      hud.onPointerDown({ pointerId: 4, button: 0 }, [lay.x + st.soloBtn.x + 12, lay.y + st.soloBtn.y + 12]);
+      hud.onPointerUp({ pointerId: 4 });
+    }
+  }
+  stepFrames(2);
+}
+
+// Close case cleanly
+C.exec('room.menu', { open: false });
+stepFrames(2);
+assert.equal(hud.isModal(), false, 'case should close cleanly');
+
+// -----------------------------------------------------------------------------
+// 3. Open a 3D Adjust plate for EVERY ONE of the 66 things & press EVERY control
+// -----------------------------------------------------------------------------
+let thingsExercised = 0;
+let controlsPressed = 0;
+
+for (const kindDef of T.THINGS) {
+  // Put a fresh room with this thing in it
+  C.exec('room.use', { preset: 'first' });
+  const before = A.tabletop();
+  let thing = before.things.find(t => t.kind === kindDef.id);
+  if (!thing) {
+    const addOk = C.when('room.add', { kind: kindDef.id, x: 40, y: 40 });
+    if (addOk) C.exec('room.add', { kind: kindDef.id, x: 40, y: 40 });
+    thing = A.tabletop().things.find(t => t.kind === kindDef.id);
+  }
+  if (!thing) continue;
+
+  // Alternate desk (1440x900) and phone (390x844) to test BOTH layouts live!
+  const isPhonePass = (thingsExercised % 4 === 3);
+  const vpW = isPhonePass ? 390 : 1440;
+  const vpH = isPhonePass ? 844 : 900;
+  resizeRoot(stageEl, vpW, vpH);
+
+  // Open ring, then Adjust plate
+  hud.openRing(thing.slot);
+  stepFrames(1);
+  hud.openPlate(thing.slot);
+  stepFrames(2);
+
+  // Verify phone throwing belt is completely hidden while plate is open!
+  if (isPhonePass) {
+    const rootBox = stageEl.querySelector('.rh-root');
+    const throwTray = stageEl.querySelector('.tb-tray');
+    assert.equal(rootBox.dataset.modal, '1', `${kindDef.id}: data-modal must be 1 while plate is open`);
+    if (throwTray) assert.equal(throwTray.hidden, true, `${kindDef.id}: throw belt must be hidden while phone plate is open`);
+  }
+
+  // Exercise every control on every page of this thing's plate via real HUD pointer calls!
+  const curTable = A.tabletop();
+  const curThing = T.at(curTable, thing.slot);
+  const spec = Panel.specFor(kindDef, { ...curThing, _table: curTable }, T);
+  const lay0 = Panel.layout(spec, { w: vpW, h: vpH }, 0);
+
+  // Locate the mounted plate's screen frame via the accessible proxy rects or known phone/desk placement
+  const findPlateOrigin = () => {
+    const closeProxy = stageEl.querySelectorAll('.rh-proxy').find(e => e.dataset.rhId === `plate:${thing.slot}:head:close`);
+    if (!closeProxy) return null;
+    const style = closeProxy.getAttribute('style') || '';
+    const lm = /left:(-?\d+)px/.exec(style), tm = /top:(-?\d+)px/.exec(style);
+    const cb = lay0.headButtons.find(b => b.id === 'close');
+    if (!lm || !tm || !cb) return null;
+    return { x: Number(lm[1]) - cb.x, y: Number(tm[1]) - cb.y };
+  };
+
+  for (let p = 0; p < lay0.pageCount; ++p) {
+    const origin = findPlateOrigin();
+    if (!origin) break;
+    const lay = Panel.layout(spec, { w: vpW, h: vpH }, p);
+    if (p > 0 && lay.tabs.length) {
+      const targetTab = lay.tabs.find(t => t.index === p) || lay.tabs.at(-1);
+      hud.onPointerDown({ pointerId: 9, button: 0 }, [origin.x + targetTab.x + 12, origin.y + targetTab.y + 12]);
+      hud.onPointerUp({ pointerId: 9 });
+      stepFrames(1);
+    }
+    const pageOrigin = findPlateOrigin() || origin;
+    for (const it of lay.items) {
+      if (it.type === 'switch') {
+        hud.onPointerDown({ pointerId: 10, button: 0 }, [pageOrigin.x + it.x + it.w * 0.5, pageOrigin.y + it.y + it.h * 0.5]);
+        hud.onPointerUp({ pointerId: 10 });
+        controlsPressed++;
+      } else if (it.type === 'choice') {
+        for (const k of Choice.keyRects(it, it.marks)) {
+          hud.onPointerDown({ pointerId: 10, button: 0 }, [pageOrigin.x + k.x + k.w * 0.5, pageOrigin.y + k.y + k.h * 0.5]);
+          hud.onPointerUp({ pointerId: 10 });
+          controlsPressed++;
+        }
+      } else {
+        const py = pageOrigin.y + it.y + it.h * 0.5;
+        hud.onPointerDown({ pointerId: 10, button: 0 }, [pageOrigin.x + it.x + it.w * 0.3, py]);
+        hud.onPointerMove({ pointerId: 10 }, [pageOrigin.x + it.x + it.w * 0.72, py]);
+        hud.onPointerUp({ pointerId: 10 });
+        controlsPressed++;
+      }
+    }
+  }
+
+  // Close plate and step frame
+  hud.closePlate(thing.slot);
+  stepFrames(1);
+  assert.equal(hud.openPlates().length, 0, `${kindDef.id}: plate did not close`);
+  thingsExercised++;
+}
+
+assert.equal(thingsExercised, T.THINGS.length, `expected all ${T.THINGS.length} things exercised, got ${thingsExercised}`);
+assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${controlsPressed}`);
+
+// Tear down cleanly
+w.S88Table.stop();
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, 0 exceptions)`);

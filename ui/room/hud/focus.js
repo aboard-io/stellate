@@ -28,10 +28,28 @@ function order(snapshot) {
     if (t.backBtn) list.push({ id: 'tray:back', role: 'button', label: 'Back', rect: absRect(t, t.backBtn) });
     list.push({ id: 'tray:close', role: 'button', label: 'Close menu', rect: absRect(t, t.closeBtn) });
     for (const tab of t.tabs || []) {
-      list.push({ id: 'tray:shelf:' + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
+      const tabPrefix = t.kind === 'rooms' ? 'tray:folder:' : 'tray:shelf:';
+      list.push({ id: tabPrefix + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
     }
     for (const c of t.cells || []) {
       list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name, rect: absRect(t, c) });
+    }
+    for (const it of t.controls || []) {
+      if (it.type === 'choice') {
+        const Choice = root.S88HudChoice;
+        const keys = Choice ? Choice.keyRects(it, it.marks) : [];
+        const cur = Choice ? Choice.activeIndex(it.marks, it.value) : 0;
+        for (const k of keys) {
+          list.push({ id: `tray:room:${it.id}:${k.index}`, role: 'radio', label: `${it.name}: ${k.label}`, checked: k.index === cur, rect: absRect(t, k) });
+        }
+      } else {
+        list.push({ id: `tray:room:${it.id}`, role: 'slider', label: it.name, value: it.value, valueText: it.shown, min: 0, max: 100, rect: absRect(t, it) });
+      }
+    }
+    for (const st of t.strips || []) {
+      list.push({ id: `tray:mix:slide:${st.id}`, role: 'slider', label: `${st.label} level`, value: st.level, valueText: st.shown, min: 0, max: 100, rect: absRect(t, st.slide) });
+      if (st.muteBtn) list.push({ id: `tray:mix:mute:${st.track}`, role: 'button', label: `${st.label} mute`, pressed: st.mute, rect: absRect(t, st.muteBtn) });
+      if (st.soloBtn) list.push({ id: `tray:mix:solo:${st.track}`, role: 'button', label: `${st.label} solo`, pressed: st.solo, rect: absRect(t, st.soloBtn) });
     }
     if (t.pager) {
       if (!t.pager.prev.disabled) list.push({ id: 'tray:prev', role: 'button', label: 'Previous page', rect: absRect(t, t.pager.prev) });

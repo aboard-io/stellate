@@ -118,7 +118,7 @@ void main() {
     float away = length(at.xz) / glow; vec3 c = light(at, n, v, base, rough, 0., sh) * smoothstep(reach * 1.12, reach * .3, length(at.xz / vec2(1.25, 1.))) * fade + vec3(.0010, .0011, .0017) * (.25 + 1.5 * cloud * cloud) * smoothstep(7., .6, away);
     float f = .90 - .34 * pow(1. - max(dot(n, v), 0.), 2.); o = vec4(tone(c), mix(1., f, smoothstep(reach, reach * .5, length(at.xz)) * crisp)); return; }
   if (mat == ${PRINT}) { vec4 p = texture(bark, q); if (glow > 0.) { o = vec4(tone(p.rgb * col * glow + light(at, n, v, vec3(.006), .12, 0., sh) * .045), 1.); return; } o = made(mat, at, n, normalize(gg - n * dot(gg, n) + vec3(1e-4)), v, own.xyz, q, p.rgb * col, 0., how, sort.y, sh, open_(at, n, sort.z)); return; }
-  if (mat == ${PRINT_ALPHA}) { vec4 p = texture(bark, q); if (p.a < .02) discard; o = vec4(tone(p.rgb * col * (.72 + glow)), p.a); return; }
+  if (mat == ${PRINT_ALPHA}) { vec4 p = texture(bark, q); if (p.a < .02) discard; float lit = glow > 0. ? glow : (.92 + .18 * max(dot(n, normalize(sun - at)), 0.)); o = vec4(tone(p.rgb * col * lit), p.a); return; }
   if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); float close = open_(at, n, sort.z); o = mat >= ${Made.FIRST} ? stuff(at, n, g, v, own, q, col, glow, how, sort.y, sh, close) : made(mat, at, n, g, v, own.xyz, q, col, glow, how, sort.y, sh, close); return; } // (ui/tape-materials.js)
   if (mat == 2 || mat == 4 || mat == 5) { // bark: pine, birch, oak
     if (q.y > 1.5) { float r = q.x + (ns(at.xz * .8) - .5) * .05, ring = .5 + .5 * sin(r * 78. + ns(at.xz * 2.) * 2.); base = mix(vec3(.50, .33, .18), vec3(.72, .54, .33), ring * .7 + .3 * ns(at.xz * 9.)) * mix(1., .4, smoothstep(.86, .98, q.x)); rough = .85; }
@@ -199,7 +199,7 @@ void main() { float u = fract(pos - q.x + 2.), lev; vec4 m; tapeAt(u, m, lev); l
 const RING_F = `in vec3 at, nn; in vec2 q; in vec4 ls; uniform vec3 col; uniform float glow; out vec4 o; void main() { o = vec4(col * glow, 1.); }`;
 // subtle room darkening behind an open 3D plate or flight case (zero cost when closed)
 const DIM_V = `out vec2 e; void main() { e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 0., 1.); }`;
-const DIM_F = `in vec2 e; uniform float dim; out vec4 o; void main() { float r = clamp(dot(e, e), 0., 2.); o = vec4(0.03, 0.032, 0.038, clamp(dim * (0.34 + 0.14 * r), 0., 0.68)); }`;
+const DIM_F = `in vec2 e; uniform float dim; out vec4 o; void main() { float r = clamp(dot(e, e), 0., 2.); o = vec4(0.025, 0.024, 0.028, clamp(dim * (0.28 + 0.16 * r), 0., 0.56)); }`;
 
 function make(canvas) {
   // (its edges are smoothed by drawing it larger than it is shown, not by the canvas: with this many small triangles that took ten
@@ -426,6 +426,37 @@ function make(canvas) {
       gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); go(); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
     });
   };
+  const drawHudBatch = (b, vp, clear = false) => {
+    const pr = P.solid; common(pr, vp, false); gl.uniform1i(pr.u('bark'), 0); gl.uniform1i(pr.u('nearN'), 0);
+    // Dedicated warm studio key lamp from front-top-left of the camera, plus overhead case fill.
+    const E = S.eye, R = S.right || [1, 0, 0], U = S.up || [0, 1, 0], D = S.dir || [0, 0, 1];
+    const hudSun = [
+      E[0] - R[0] * 52 + U[0] * 62 + D[0] * 44,
+      Math.min(220, E[1] - R[1] * 52 + U[1] * 62 + D[1] * 44),
+      E[2] - R[2] * 52 + U[2] * 62 + D[2] * 44,
+    ];
+    const hudFill = [
+      E[0] - D[0] * 34 + U[0] * 26 + R[0] * 14,
+      Math.min(220, E[1] - D[1] * 34 + U[1] * 26 + R[1] * 14),
+      E[2] - D[2] * 34 + U[2] * 26 + R[2] * 14,
+    ];
+    gl.uniform3fv(pr.u('sun'), hudSun);
+    gl.uniform3f(pr.u('sunCol'), 2.45, 2.22, 1.88);
+    gl.uniform1f(pr.u('crisp'), 0);
+    gl.uniform4f(pr.u('loop'), E[0], E[2], 2400, 2400);
+    gl.uniform4f(pr.u('hall'), E[0] - 2400, E[2] - 2400, E[0] + 2400, E[2] + 2400);
+    gl.uniform1f(pr.u('roof'), Math.max(272, E[1] + 240));
+    gl.uniform3f(pr.u('glows'), 0.56, 0.58, 0.34);
+    gl.uniform3fv(pr.u('lampAt[0]'), new Float32Array([hudFill[0], hudFill[1], hudFill[2], 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    gl.uniform3fv(pr.u('lampCol[0]'), new Float32Array([1.65, 1.38, 1.02, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    b.each(clear, pr, (go, tex) => {
+      gl.bindTexture(gl.TEXTURE_2D, tex || none);
+      if (!clear) { go(); return; }
+      gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      go();
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    });
+  };
   const drawSolids = (vp, flip, clear = false) => drawBatch(batch, vp, flip, clear);
   const bent = pr => { gl.uniform4fv(pr.u('bow[0]'), S.bows); gl.uniform4fv(pr.u('poke[0]'), S.pokes); gl.uniform3fv(pr.u('src[0]'), S.srcs); gl.uniform3fv(pr.u('sway[0]'), S.sways); };
   const drawTape = (vp, flip, halo) => {
@@ -509,8 +540,8 @@ function make(canvas) {
       if (S.hudFrame.front?.length) {
         gl.clear(gl.DEPTH_BUFFER_BIT);
         hudBatch.set(S.hudFrame.front, isClear);
-        drawBatch(hudBatch, S.vp, false, false);
-        drawBatch(hudBatch, S.vp, false, true);
+        drawHudBatch(hudBatch, S.vp, false);
+        drawHudBatch(hudBatch, S.vp, true);
       }
     }
     gl.bindVertexArray(null);

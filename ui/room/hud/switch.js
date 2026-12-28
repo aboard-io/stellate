@@ -1,66 +1,82 @@
-// 3D tipping toggle switch: brass collar, dark bakelite lever with blue
-// touch tip, warm orange indicator lamp when active.
+// 3D tipping toggle switch: brass hex nut collar, sculpted dark bakelite
+// toggle lever with cobalt blue touch tip, and glowing orange jewel lamp.
+// Sized in logical plate pixels * scale so it reads clearly on desk & phone.
 // Defines window.S88HudSwitch.
 (function (root) {
 'use strict';
 
-const BLUE_TIP = [0.11, 0.30, 0.68];
-const ORANGE_LAMP = [1.0, 0.50, 0.14];
-const BAKELITE = [0.032, 0.030, 0.032];
-const BRASS = [0.80, 0.565, 0.235];
-const LAMP_OFF = [0.12, 0.11, 0.10];
+const BLUE_TIP = [0.10, 0.34, 0.78];
+const ORANGE_LAMP = [1.0, 0.52, 0.14];
+const BAKELITE = [0.06, 0.065, 0.075];
+const CHROME = [0.76, 0.78, 0.80];
+const BRASS = [0.86, 0.64, 0.28];
+const LAMP_OFF = [0.18, 0.17, 0.16];
 
 function hit(rect, u, v) {
   return u >= rect.x && u <= rect.x + rect.w && v >= rect.y && v <= rect.y + rect.h;
 }
 
 /**
- * Emit 3D parts for a tipping switch.
- * `opts.pos` is a spring value in 0..1 (0 = off, 1 = on).
+ * Emit 3D parts for a tipping studio toggle switch.
+ * `opts.pos` is a spring value in 0..1 (0 = off/left, 1 = on/right).
  */
 function emit3d(emit, rect, plateW, plateH, scale, opts) {
   const pos = opts.pos ?? (opts.on ? 1 : 0);
-  const cx = (rect.x + rect.w - 22 - plateW * 0.5) * scale;
+  const cx = (rect.x + rect.w - 34 - plateW * 0.5) * scale;
   const cy = (plateH * 0.5 - (rect.y + rect.h * 0.5)) * scale;
-  const wellW = 1.25;
-  const wellH = 0.68;
+  const wellW = 48 * scale;
+  const wellH = 26 * scale;
 
-  // Recessed dark bezel & brass mounting collar
-  emit('box', 'dark', BAKELITE, { x: cx, y: cy, z: 0.06, size: [wellW, wellH, 0.14] }, 0);
-  emit('nut', 'brass', BRASS, { x: cx, y: cy, z: 0.14, size: [0.34, 0.34, 0.22] }, 0);
+  // Recessed dark bezel plate with brushed chrome trim
+  emit('box', 'aluminium', CHROME, { x: cx, y: cy, z: 0.04, size: [wellW + 4 * scale, wellH + 4 * scale, 2 * scale] }, 0);
+  emit('box', 'dark', BAKELITE, { x: cx, y: cy, z: 0.08, size: [wellW, wellH, 4 * scale] }, 0);
 
-  // Tipping bakelite toggle lever (tips left when off, right when on)
-  const angle = (pos - 0.5) * 0.78;
-  const leverX = cx + Math.sin(angle) * 0.28;
-  emit('box', 'dark', BAKELITE, {
-    x: leverX, y: cy, z: 0.34, tip: -angle, size: [0.30, 0.30, 0.58],
+  // Gleaming brass hex nut collar
+  emit('nut', 'brass', BRASS, { x: cx, y: cy, z: 0.14, size: [10 * scale, 10 * scale, 6 * scale] }, 0);
+
+  // Sculpted tipping toggle bat (tips left when off, right when on)
+  const angle = (pos - 0.5) * 0.88;
+  const armLen = 18 * scale;
+  const leverX = cx + Math.sin(angle) * armLen * 0.45;
+  emit('box', 'aluminium', CHROME, {
+    x: leverX, y: cy, z: 0.18 + armLen * 0.45, tip: -angle, size: [8 * scale, 8 * scale, armLen],
   }, 0);
   emit('box', 'enamel', BLUE_TIP, {
-    x: leverX + Math.sin(angle) * 0.16, y: cy, z: 0.60, tip: -angle, size: [0.24, 0.24, 0.12],
-  }, opts.hover ? 0.25 : 0.05);
+    x: cx + Math.sin(angle) * armLen * 0.88, y: cy, z: 0.18 + armLen * 0.96, tip: -angle, size: [12 * scale, 12 * scale, 7 * scale],
+  }, opts.hover ? 0.30 : 0.10);
 
-  // Indicator lamp beside the toggle (orange when on)
-  const lampX = cx - wellW * 0.72;
+  // Warm orange jewel lamp beside the toggle bezel
+  const lampX = cx - wellW * 0.78;
+  emit('nut', 'brass', BRASS, { x: lampX, y: cy, z: 0.08, size: [6.5 * scale, 6.5 * scale, 3 * scale] }, 0);
   emit('led', pos > 0.5 ? 'lamp' : 'dark', pos > 0.5 ? ORANGE_LAMP : LAMP_OFF, {
-    x: lampX, y: cy, z: 0.12, size: [0.16, 0.16, 0.14],
-  }, pos > 0.5 ? 0.95 : 0);
+    x: lampX, y: cy, z: 0.14, size: [5 * scale, 5 * scale, 5 * scale],
+  }, pos > 0.5 ? 1.1 : 0);
 }
 
-/** Paint the crisp 2D name & state text onto the plate canvas. */
-function paintLabel(ctx, rect, sx, sy, pal, opts) {
+/** Paint the engraved switch name and ON/OFF readout in 1:1 logical pixels. */
+function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
-  const x = rect.x * sx;
-  const y = rect.y * sy;
-  const w = rect.w * sx;
-  const h = rect.h * sy;
-  const pad = Math.max(4, 6 * sx);
-  const namePx = Math.max(10, Math.round(h * 0.30));
+  const x = rect.x;
+  const y = rect.y;
+  const w = rect.w;
+  const h = rect.h;
+  const pad = 8;
+  const darkSurface = Boolean(opts.dark);
+  const ink = darkSurface ? pal.ink : pal.plateInk;
+  const muted = darkSurface ? pal.muted : pal.plateMuted;
+  const blue = darkSurface ? pal.blue : pal.plateBlue;
+  const orange = darkSurface ? pal.orange : pal.plateOrange;
 
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = `600 ${namePx}px ${L.FONT_FAMILY}`;
-  ctx.fillStyle = opts.focused ? pal.blue : pal.ink;
-  L.fitText(ctx, opts.name || '', x + pad, y + h * 0.5, Math.max(16, w - 58 * sx));
+  ctx.font = `600 13px ${L.FONT_FAMILY}`;
+  ctx.fillStyle = opts.focused ? blue : ink;
+  L.fitText(ctx, opts.name || '', x + pad, y + h * 0.5, Math.max(24, w - 116));
+
+  ctx.textAlign = 'right';
+  ctx.font = `700 11px ${L.FONT_FAMILY}`;
+  ctx.fillStyle = opts.on ? orange : muted;
+  ctx.fillText(opts.on ? 'ON' : 'OFF', x + w - 82, y + h * 0.5);
 }
 
 root.S88HudSwitch = { hit, emit3d, paintLabel };

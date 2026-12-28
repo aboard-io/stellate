@@ -43,6 +43,7 @@ let part = 'plate';
 let highContrast = false;
 let platePage = 0;
 let trayShelf = 'pianos';
+let trayFolder = 'first';
 let trayPage = 0;
 let spin = 0;
 let drag = null;
@@ -126,7 +127,10 @@ room.hud({
       const pic = labels.draw('demo:plate', sig, lay.w, lay.h, (ctx, w, h, pal) => {
         Panel.paintFace(ctx, w, h, pal, spec, lay, {});
       }, highContrast);
-      Panel.emit3d(emitTo(frameAt(sx, sy), 'demo.plate'), lay, scale, pic?.tex || null, {
+      const keyPic = lay.hasChoices ? labels.draw('demo:plate-keys', sig, lay.w, lay.h, (ctx, w, h, pal) => {
+        Panel.paintKeyOverlay(ctx, w, h, pal, lay);
+      }, highContrast) : null;
+      Panel.emit3d(emitTo(frameAt(sx, sy), 'demo.plate'), lay, scale, pic?.tex || null, keyPic?.tex || null, {
         spring: (k, d) => springs.value(k, d),
       });
     } else if (part === 'ring') {
@@ -138,12 +142,15 @@ room.hud({
       }), labels, { highContrast });
     } else {
       const sec = part === 'case' ? '' : part;
-      const lay = Tray.layout({ open: true, section: sec, shelf: trayShelf, page: trayPage }, view, T, null, T.START);
-      const sig = [lay.kind, lay.shelf || '', trayPage, highContrast].join('|');
+      const lay = Tray.layout({ open: true, section: sec, shelf: trayShelf, folder: trayFolder, page: trayPage }, view, T, null, T.START);
+      const sig = [lay.kind, lay.shelf || '', lay.folder || '', trayPage, highContrast].join('|');
       const pic = labels.draw('demo:tray', sig, lay.w, lay.h, (ctx, w, h, pal) => {
         Tray.paintFace(ctx, w, h, pal, lay, {});
       }, highContrast);
-      Tray.emit3d(emitTo(frameAt(lay.x + lay.w * 0.5, lay.y + lay.h * 0.5), 'demo.tray'), lay, scale, 1, 1, spin, pic?.tex || null, null, {});
+      const keyPic = lay.hasChoices ? labels.draw('demo:tray-keys', sig, lay.w, lay.h, (ctx, w, h, pal) => {
+        Tray.paintKeyOverlay(ctx, w, h, pal, lay);
+      }, highContrast) : null;
+      Tray.emit3d(emitTo(frameAt(lay.x + lay.w * 0.5, lay.y + lay.h * 0.5), 'demo.tray'), lay, scale, 1, 1, spin, pic?.tex || null, keyPic?.tex || null, null, id => labels.roomThumb(id), {});
     }
     return { world: [], front };
   },
@@ -173,9 +180,10 @@ cvs.addEventListener('pointerdown', ev => {
     }
   } else if (part !== 'ring') {
     const sec = part === 'case' ? '' : part;
-    const lay = Tray.layout({ open: true, section: sec, shelf: trayShelf, page: trayPage }, view, T, null, T.START);
+    const lay = Tray.layout({ open: true, section: sec, shelf: trayShelf, folder: trayFolder, page: trayPage }, view, T, null, T.START);
     const h = Tray.hit(lay, x - lay.x, y - lay.y);
     if (h?.kind === 'shelf') { trayShelf = h.shelf; trayPage = 0; }
+    else if (h?.kind === 'folder') { trayFolder = h.folder; trayPage = 0; }
     else if (h?.kind === 'page') trayPage = Math.max(0, trayPage + h.delta);
     else if (h?.kind === 'cell' && h.cell.kind === 'section' && h.cell.ready) selectPart(h.cell.id);
     else if (h?.kind === 'back') selectPart('case');

@@ -1,6 +1,7 @@
-// 3D Room HUD coordinator: connects the heads-up top line, action ring,
-// Adjust plates, flight-case menu (Add & Rooms), floor placement preview,
-// parallax, idle auto-fade, and accessible focus tree to ui/tape-room.js.
+// 3D Room HUD coordinator: heads-up top line, action ring, lit brushed-aluminium
+// Adjust plates (with walnut cheeks & brass tether), flight-case menu (Add, Rooms,
+// Room, Mix), floor placement shadow, finger-swipeable shelves, parallax, idle
+// auto-fade, and accessible focus tree connected to ui/tape-room.js.
 // Defines window.S88RoomHud.
 (function (root) {
 'use strict';
@@ -17,9 +18,46 @@ const ICONS = {
   out: 'M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',
 };
 
+/**
+ * Pure desk plate placement beside its thing so it never covers its own thing
+ * whenever room exists on either side (preferring the left wall side).
+ * Returns `{ x, y, side, panPx }` (`panPx > 0` requests a gentle camera shift).
+ */
+function placePlate(thingBox, plateW, plateH, vp, existingCount = 0) {
+  const margin = 18;
+  const gap = 24;
+  const offset = existingCount * 24;
+  const leftSpace = thingBox.minX - gap - margin;
+  const rightSpace = (vp.w - margin) - (thingBox.maxX + gap);
+
+  let side = 'left';
+  let x = margin;
+  let panPx = 0;
+
+  if (leftSpace >= plateW && (leftSpace >= rightSpace * 0.85 || rightSpace < plateW)) {
+    side = 'left';
+    x = Math.max(margin, Math.min(thingBox.minX - gap - plateW, margin + offset));
+  } else if (rightSpace >= plateW) {
+    side = 'right';
+    x = Math.min(vp.w - margin - plateW, Math.max(thingBox.maxX + gap, vp.w - margin - plateW - offset));
+  } else if (rightSpace > leftSpace) {
+    side = 'right';
+    x = vp.w - margin - plateW;
+    panPx = -Math.max(0, (thingBox.maxX + gap) - x);
+  } else {
+    side = 'left';
+    x = margin;
+    panPx = Math.max(0, (x + plateW + gap) - thingBox.minX);
+  }
+
+  const midY = (thingBox.minY + thingBox.maxY) * 0.5;
+  const y = clamp(Math.round(midY - plateH * 0.48 + offset), 62, Math.max(62, vp.h - plateH - 18));
+  return { x: Math.round(x), y, side, panPx: Math.round(panPx) };
+}
+
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
-  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook } = o;
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, onBack, onLook, onModal } = o;
   const Springs = root.S88HudSprings;
   const Label = root.S88HudLabel;
   const Slide = root.S88HudSlide;
@@ -37,18 +75,21 @@ function make(o) {
   // ---- UI state
   const ui = {
     ringSlot: -1,
-    plates: [],           // [{ slot, x, y, page, vx, vy, dragging }]
-    tray: { open: false, section: '', shelf: 'pianos', page: 0 },
+    plates: [],           // [{ slot, x, y, side, page, vx, vy }]
+    tray: { open: false, section: '', shelf: 'pianos', folder: 'first', page: 0 },
     placing: null,        // { kind, x, y, turn, playable }
     hoverId: '',
     hoverChoice: -1,
     focusId: '',
-    drag: null,           // active HUD pointer drag
-    parallax: [0, 0],     // -1..1 pointer/tilt offset
+    drag: null,           // active HUD pointer drag (plate, slide, traySwipe, roomSlide, mixSlide)
+    swipePx: 0,
+    parallax: [0, 0],
     lastInput: performance.now(),
     idle: false,
+    wasModal: false,
     spin: 0,
     dragSeq: 0,
+    dirtyThumb: false,
   };
 
   // ---- Shared WebGL2 primitive meshes for HUD hardware
@@ -65,7 +106,7 @@ function make(o) {
     const nut = shapes.lathe([[0.001, 0], [1, 0], [1, 0.7], [0.7, 1], [0.001, 1]], 6);
     const led = shapes.lathe([[0.001, 0], [1, 0], [0.95, 0.6], [0.55, 1], [0.001, 1]], 16);
     const disc = shapes.lathe([[0.001, 0.02], [1, 0.02], [1, 0.06], [0.001, 0.06]], 32);
-    const wire = shapes.tube([[0, 0, 0], [0, 1, 0]], 0.14, 6);
+    const wire = shapes.tube([[0, 0, 0], [0, 1, 0]], 0.16, 6);
     hudMeshes = {
       box: room.mesh(shapes.box(1, 1, 1, 0.06)),
       quad: room.mesh(quad),
@@ -145,6 +186,41 @@ function make(o) {
   // ---- Viewport helpers
   const viewport = () => ({ w: Math.max(320, stage.clientWidth || 1440), h: Math.max(320, stage.clientHeight || 900) });
   const isPhone = () => { const vp = viewport(); return vp.w < 700 || vp.h < 540; };
+  const isModal = () => Boolean(ui.tray.open || ui.plates.length > 0);
+
+  /** Projected screen bounding box of a thing on the floor so desk plates never cover it. */
+  function thingScreenBox(slot, vp) {
+    const s = table();
+    const thing = s && T.at(s, slot);
+    const k = thing && T.kind(thing.kind);
+    const r = k ? Math.max(k.size[0], k.size[1]) * 0.56 : 24;
+    const h = k ? Math.max(18, k.size[2]) : 28;
+    const m = room?.middle?.('g' + slot);
+    const cx = m ? m[0] : (thing?.x || 0);
+    const cz = m ? m[2] : (thing?.y || 0);
+    if (!room?.at || !room?.state?.vp) {
+      return { minX: vp.w * 0.42, maxX: vp.w * 0.58, minY: vp.h * 0.35, maxY: vp.h * 0.65 };
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const dx of [-r, 0, r]) for (const dz of [-r, 0, r]) for (const dy of [0, h]) {
+      const p = room.at([cx + dx, dy, cz + dz]);
+      if (p && p[2] > 0.5) {
+        minX = Math.min(minX, p[0]);
+        maxX = Math.max(maxX, p[0]);
+        minY = Math.min(minY, p[1]);
+        maxY = Math.max(maxY, p[1]);
+      }
+    }
+    if (!Number.isFinite(minX)) {
+      return { minX: vp.w * 0.42, maxX: vp.w * 0.58, minY: vp.h * 0.35, maxY: vp.h * 0.65 };
+    }
+    return {
+      minX: clamp(minX, 0, vp.w),
+      maxX: clamp(maxX, 0, vp.w),
+      minY: clamp(minY, 0, vp.h),
+      maxY: clamp(maxY, 0, vp.h),
+    };
+  }
 
   // ---- Sync with commands: room.menu, room.adjust, room.look
   if (A?.roomUi) {
@@ -154,10 +230,13 @@ function make(o) {
         ui.tray.open = Boolean(data.open);
         ui.tray.section = data.section || '';
         if (data.shelf) ui.tray.shelf = data.shelf;
+        if (data.folder) ui.tray.folder = data.folder;
         ui.tray.page = 0;
+        ui.swipePx = 0;
         springs.aim('tray:open', ui.tray.open ? 1 : 0, 'lid');
         springs.snap(springs.get('tray:slide', 0, 'lid'), 0);
         springs.aim('tray:slide', 1, 'lid');
+        springs.snap(springs.get('tray:swipe', 0, 'lid'), 0);
         if (ui.tray.open) closeRing();
       } else if (kind === 'adjust') {
         syncPlates(data.plates || []);
@@ -190,20 +269,25 @@ function make(o) {
     if (!thing) return null;
     const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T);
     const lay = Panel.layout(spec, vp, 0);
-    let x, y;
     if (lay.phone) {
-      x = Math.round((vp.w - lay.w) * 0.5);
-      y = Math.round(vp.h - lay.h - 10);
-    } else {
-      const m = room?.middle?.('g' + slot);
-      const proj = m ? room.at([m[0], m[1], m[2]]) : [vp.w * 0.5, vp.h * 0.5, 100];
-      const offset = ui.plates.length * 28;
-      x = proj[0] < vp.w * 0.5 ? proj[0] + 64 + offset : proj[0] - lay.w - 64 - offset;
-      y = proj[1] - lay.h * 0.45 + offset;
-      x = clamp(Math.round(x), 16, Math.max(16, vp.w - lay.w - 16));
-      y = clamp(Math.round(y), 62, Math.max(62, vp.h - lay.h - 16));
+      return {
+        slot,
+        x: Math.round((vp.w - lay.w) * 0.5),
+        y: Math.round(vp.h - lay.h - 14),
+        side: 'bottom',
+        page: 0,
+        vx: 0,
+        vy: 0,
+      };
     }
-    return { slot, x, y, page: 0, vx: 0, vy: 0 };
+    const box = thingScreenBox(slot, vp);
+    const placed = placePlate(box, lay.w, lay.h, vp, ui.plates.length);
+    // If the thing is too wide/centred for either side, gently pan the camera so the thing clears the plate.
+    if (placed.panPx && room?.pan && room?.state?.vp) {
+      const shift = clamp(placed.panPx, -vp.w * 0.25, vp.w * 0.25);
+      room.pan([vp.w * 0.5, vp.h * 0.5], [vp.w * 0.5 + shift, vp.h * 0.5]);
+    }
+    return { slot, x: placed.x, y: placed.y, side: placed.side, page: 0, vx: 0, vy: 0 };
   }
 
   // ---- Ring control
@@ -236,10 +320,7 @@ function make(o) {
   }
 
   function closePlate(slot) {
-    if (slot == null) {
-      run('room.adjust', { open: false });
-      return;
-    }
+    if (slot == null) { run('room.adjust', { open: false }); return; }
     run('room.adjust', { slot, open: false });
   }
 
@@ -269,25 +350,46 @@ function make(o) {
     say?.('');
   }
 
-  // ---- Pointer-free logical action dispatcher (ready for gamepad binding)
+  // ---- Room & Mix tray command runners
+  function applyRoomControl(item, val, choiceIndex, merge) {
+    const s = table();
+    if (!s) return;
+    if (item.id === 'walls' && choiceIndex >= 0) {
+      const wall = Tray.WALL_IDS[choiceIndex];
+      if (wall) run('room.size', { walls: wall });
+      return;
+    }
+    if (item.id === 'width') {
+      run('room.size', { w: Math.round(300 + (val / 100) * 2100) }, merge);
+    } else if (item.id === 'depth') {
+      run('room.size', { d: Math.round(300 + (val / 100) * 2100) }, merge);
+    } else if (item.id === 'mix') {
+      run('room.size', { mix: Math.round(val) }, merge);
+    } else if (item.id === 'light') {
+      run('room.light', { value: Math.round(val) }, merge);
+    } else if (item.id === 'mic') {
+      const z = Math.round(20 + (val / 100) * 200);
+      run('room.mic', { k: 0, z }, merge);
+      run('room.mic', { k: 1, z }, merge);
+    }
+  }
+
+  function applyMixLevel(strip, val, merge) {
+    const v = Math.round(clamp(val, 0, 100));
+    if (strip.track < 0) run('room.level', { value: v }, merge);
+    else run('track.level', { t: strip.track, value: v }, merge);
+  }
+
+  // ---- Pointer-free logical action dispatcher (gamepad-ready)
   function dispatch(action) {
     wake();
     if (action === 'menu') {
       run('room.menu', { open: !ui.tray.open, section: '' });
       return true;
     }
-    if (action === 'play') {
-      host?.play?.();
-      return true;
-    }
-    if (action === 'undo') {
-      host?.undo?.();
-      return true;
-    }
-    if (action === 'out') {
-      host?.leave?.();
-      return true;
-    }
+    if (action === 'play') { host?.play?.(); return true; }
+    if (action === 'undo') { host?.undo?.(); return true; }
+    if (action === 'out') { host?.leave?.(); return true; }
     if (action === 'back') {
       const step = Focus.escapeStep({
         placing: Boolean(ui.placing),
@@ -305,6 +407,7 @@ function make(o) {
       else if (step === 'ring-close') closeRing();
       else if (step === 'look-back') onBack?.();
       else if (step === 'deselect') o.deselect?.();
+      else say?.('In the room — press Out to leave');
       return step !== 'none';
     }
     return false;
@@ -315,19 +418,25 @@ function make(o) {
     wake();
     if (id === 'tray:back') { run('room.menu', { open: true, section: '' }); return; }
     if (id === 'tray:close') { run('room.menu', { open: false }); return; }
-    if (id === 'tray:prev') { ui.tray.page = Math.max(0, ui.tray.page - 1); return; }
-    if (id === 'tray:next') { ui.tray.page += 1; return; }
-    if (id.startsWith('tray:shelf:')) {
-      ui.tray.shelf = id.slice(11);
-      ui.tray.page = 0;
-      return;
-    }
+    if (id === 'tray:prev') { stepTrayPage(-1); return; }
+    if (id === 'tray:next') { stepTrayPage(1); return; }
+    if (id.startsWith('tray:shelf:')) { ui.tray.shelf = id.slice(11); ui.tray.page = 0; return; }
+    if (id.startsWith('tray:folder:')) { ui.tray.folder = id.slice(12); ui.tray.page = 0; return; }
     if (id.startsWith('tray:cell:')) {
       const lay = currentTrayLayout();
       const cell = lay?.cells.find(c => c.id === id.slice(10));
       if (cell) runTrayCell(cell);
       return;
     }
+    if (id.startsWith('tray:room:')) {
+      const parts = id.slice(10).split(':');
+      const lay = currentTrayLayout();
+      const ctrl = lay?.controls.find(c => c.id === parts[0]);
+      if (ctrl) applyRoomControl(ctrl, ctrl.def ?? 50, parts[1] != null ? Number(parts[1]) : -1);
+      return;
+    }
+    if (id.startsWith('tray:mix:mute:')) { run('track.mute', { t: Number(id.slice(14)) }); return; }
+    if (id.startsWith('tray:mix:solo:')) { run('track.solo', { t: Number(id.slice(14)) }); return; }
     if (id.startsWith('ring:')) {
       const tok = currentRingTokens().find(t => t.id === id.slice(5));
       if (tok) runRingAction(tok);
@@ -353,13 +462,26 @@ function make(o) {
         const mark = d.marks[Number(parts[1])];
         if (mark) run('room.set', { slot, key: dialId, value: mark[0] });
       } else {
-        // Double/Enter on slide resets to default
         run('room.set', { slot, key: dialId, value: d.rest });
       }
     }
   }
 
   function nudgeProxy(id, delta) {
+    if (id.startsWith('tray:room:')) {
+      const ctrlId = id.slice(10);
+      const lay = currentTrayLayout();
+      const ctrl = lay?.controls.find(c => c.id === ctrlId);
+      if (ctrl) applyRoomControl(ctrl, clamp(ctrl.value + delta, 0, 100), -1, 'key:room:' + ctrlId);
+      return;
+    }
+    if (id.startsWith('tray:mix:slide:')) {
+      const sid = id.slice(15);
+      const lay = currentTrayLayout();
+      const st = lay?.strips.find(s => s.id === sid);
+      if (st) applyMixLevel(st, clamp(st.level + delta, 0, 100), 'key:mix:' + sid);
+      return;
+    }
     const pm = /^plate:(\d+):ctrl:([^:]+)$/.exec(id);
     if (!pm) return;
     const slot = Number(pm[1]), dialId = pm[2];
@@ -369,7 +491,22 @@ function make(o) {
     run('room.set', { slot, key: dialId, value: next }, 'key:' + slot + ':' + dialId);
   }
 
-  // ---- Command execution helpers for tray, ring, and plate headers
+  function stepTrayPage(delta, fromPx = 0) {
+    const lay = currentTrayLayout();
+    const maxPage = Math.max(0, (lay?.pager?.pageCount || 1) - 1);
+    const next = clamp(ui.tray.page + delta, 0, maxPage);
+    if (next !== ui.tray.page) {
+      ui.tray.page = next;
+      const start = fromPx || (delta > 0 ? 90 : -90);
+      springs.snap(springs.get('tray:swipe', 0, 'lid'), start);
+      springs.aim('tray:swipe', 0, 'lid');
+    } else {
+      springs.snap(springs.get('tray:swipe', 0, 'lid'), fromPx);
+      springs.aim('tray:swipe', 0, 'lid');
+    }
+    ui.swipePx = 0;
+  }
+
   function runTrayCell(cell) {
     if (cell.kind === 'section') {
       if (cell.ready) {
@@ -409,7 +546,11 @@ function make(o) {
   // ---- Live layout helpers
   function currentTrayLayout() {
     if (!ui.tray.open && springs.value('tray:open', 0) < 0.02) return null;
-    return Tray.layout(ui.tray, viewport(), T, C, startsHere?.());
+    return Tray.layout(ui.tray, viewport(), T, C, startsHere?.(), {
+      tableState: table(),
+      song: root.S88?.song,
+      A,
+    });
   }
 
   function currentRingTokens() {
@@ -434,17 +575,18 @@ function make(o) {
       const lay = Panel.layout(spec, vp, p.page);
       if (lay.phone) {
         p.x = Math.round((vp.w - lay.w) * 0.5);
-        p.y = Math.round(vp.h - lay.h - 10);
+        p.y = Math.round(vp.h - lay.h - 14);
+        p.side = 'bottom';
       } else {
-        p.x = clamp(p.x, 8, Math.max(8, vp.w - lay.w - 8));
-        p.y = clamp(p.y, 56, Math.max(56, vp.h - lay.h - 8));
+        p.x = clamp(p.x, 12, Math.max(12, vp.w - lay.w - 12));
+        p.y = clamp(p.y, 58, Math.max(58, vp.h - lay.h - 14));
       }
       out.push({ state: p, slot: p.slot, spec, layout: lay, frame: { x: p.x, y: p.y, w: lay.w, h: lay.h } });
     }
     return out;
   }
 
-  // ---- Pointer hit-testing & drag handling (returns true if HUD consumed event)
+  // ---- Pointer hit-testing & drag handling
   function onPointerDown(ev, xy) {
     wake();
     if (ui.placing) {
@@ -454,16 +596,47 @@ function make(o) {
       return true;
     }
 
-    // 1. Flight case menu
+    // 1. Flight case menu (including finger-swipe on Add/Rooms shelves + Room/Mix controls)
     const trayLay = ui.tray.open ? currentTrayLayout() : null;
     if (trayLay) {
-      const hit = Tray.hit(trayLay, xy[0] - trayLay.x, xy[1] - trayLay.y);
+      const u = xy[0] - trayLay.x, v = xy[1] - trayLay.y;
+      const hit = Tray.hit(trayLay, u, v);
       if (!hit) { run('room.menu', { open: false }); return true; }
-      if (hit.kind === 'close') run('room.menu', { open: false });
-      else if (hit.kind === 'back') run('room.menu', { open: true, section: '' });
-      else if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; }
-      else if (hit.kind === 'page') { ui.tray.page = Math.max(0, ui.tray.page + hit.delta); }
-      else if (hit.kind === 'cell') runTrayCell(hit.cell);
+      if (hit.kind === 'close') { run('room.menu', { open: false }); return true; }
+      if (hit.kind === 'back') { run('room.menu', { open: true, section: '' }); return true; }
+      if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; return true; }
+      if (hit.kind === 'folder') { ui.tray.folder = hit.folder; ui.tray.page = 0; return true; }
+      if (hit.kind === 'page') { stepTrayPage(hit.delta); return true; }
+      if (hit.kind === 'roomCtrl') {
+        const it = hit.item;
+        if (it.type === 'choice' && hit.choiceIndex >= 0) {
+          applyRoomControl(it, it.marks[hit.choiceIndex][0], hit.choiceIndex);
+        } else if (it.type === 'slide') {
+          const merge = 'hudr' + (++ui.dragSeq);
+          const val = Slide.valueFrom(it, u, 0, 100);
+          applyRoomControl(it, val, -1, merge);
+          ui.drag = { kind: 'roomSlide', item: it, trayX: trayLay.x, pointerId: ev.pointerId, merge };
+        }
+        return true;
+      }
+      if (hit.kind === 'mixMute') { run('track.mute', { t: hit.strip.track }); return true; }
+      if (hit.kind === 'mixSolo') { run('track.solo', { t: hit.strip.track }); return true; }
+      if (hit.kind === 'mixSlide') {
+        const merge = 'hudm' + (++ui.dragSeq);
+        const val = Slide.valueFrom(hit.strip.slide, u, 0, 100);
+        applyMixLevel(hit.strip, val, merge);
+        ui.drag = { kind: 'mixSlide', strip: hit.strip, trayX: trayLay.x, pointerId: ev.pointerId, merge };
+        return true;
+      }
+      if (trayLay.swipeable && (hit.kind === 'cell' || hit.kind === 'case')) {
+        ui.drag = {
+          kind: 'traySwipe', pointerId: ev.pointerId,
+          startX: xy[0], startY: xy[1], lastX: xy[0], lastT: performance.now(),
+          vx: 0, moved: false, trayW: trayLay.w, cell: hit.cell || null,
+        };
+        return true;
+      }
+      if (hit.kind === 'cell') runTrayCell(hit.cell);
       return true;
     }
 
@@ -474,7 +647,6 @@ function make(o) {
       const u = xy[0] - p.frame.x, v = xy[1] - p.frame.y;
       const h = Panel.hit(p.layout, u, v);
       if (!h) continue;
-      // Bring to front
       ui.plates = [...ui.plates.filter(q => q.slot !== p.slot), p.state];
       if (h.kind === 'head') { runPlateHead(p.state, h.id); return true; }
       if (h.kind === 'tab') { p.state.page = h.index; return true; }
@@ -515,7 +687,6 @@ function make(o) {
     if (ring.length) {
       const tok = Ring.hit(ring, xy[0], xy[1]);
       if (tok) { runRingAction(tok); return true; }
-      // Click outside ring closes it (and lets the room handle the press).
       closeRing();
     }
     return false;
@@ -535,6 +706,26 @@ function make(o) {
         run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
         return true;
       }
+      if (ui.drag.kind === 'roomSlide') {
+        const u = xy[0] - ui.drag.trayX;
+        applyRoomControl(ui.drag.item, Slide.valueFrom(ui.drag.item, u, 0, 100), -1, ui.drag.merge);
+        return true;
+      }
+      if (ui.drag.kind === 'mixSlide') {
+        const u = xy[0] - ui.drag.trayX;
+        applyMixLevel(ui.drag.strip, Slide.valueFrom(ui.drag.strip.slide, u, 0, 100), ui.drag.merge);
+        return true;
+      }
+      if (ui.drag.kind === 'traySwipe') {
+        const dx = xy[0] - ui.drag.startX;
+        const now = performance.now();
+        const dt = Math.max(0.008, (now - ui.drag.lastT) / 1000);
+        ui.drag.vx = (xy[0] - ui.drag.lastX) / dt;
+        ui.drag.lastX = xy[0]; ui.drag.lastT = now;
+        if (Math.abs(dx) > 10) ui.drag.moved = true;
+        if (ui.drag.moved) ui.swipePx = clamp(dx, -ui.drag.trayW * 0.48, ui.drag.trayW * 0.48);
+        return true;
+      }
       if (ui.drag.kind === 'plate') {
         const plate = ui.plates.find(p => p.slot === ui.drag.slot);
         if (!plate) return true;
@@ -545,6 +736,7 @@ function make(o) {
         ui.drag.lastX = xy[0]; ui.drag.lastY = xy[1]; ui.drag.lastT = now;
         plate.x = ui.drag.ox + (xy[0] - ui.drag.startX);
         plate.y = ui.drag.oy + (xy[1] - ui.drag.startY);
+        plate.side = plate.x + 150 < viewport().w * 0.5 ? 'left' : 'right';
         return true;
       }
     }
@@ -555,6 +747,8 @@ function make(o) {
     if (trayLay) {
       const h = Tray.hit(trayLay, xy[0] - trayLay.x, xy[1] - trayLay.y);
       if (h?.kind === 'cell') ui.hoverId = h.cell.id;
+      else if (h?.kind === 'roomCtrl') { ui.hoverId = h.item.id; ui.hoverChoice = h.choiceIndex ?? -1; }
+      else if (h?.kind === 'mixSlide') ui.hoverId = h.strip.id;
       return true;
     }
     for (const p of currentPlates()) {
@@ -571,6 +765,18 @@ function make(o) {
     if (!ui.drag || ui.drag.pointerId !== ev.pointerId) return false;
     const d = ui.drag;
     ui.drag = null;
+    if (d.kind === 'traySwipe') {
+      if (!d.moved) {
+        ui.swipePx = 0;
+        if (d.cell) runTrayCell(d.cell);
+        return true;
+      }
+      const dx = d.lastX - d.startX;
+      if (dx < -58 || d.vx < -340) stepTrayPage(1, clamp(dx + d.trayW * 0.35, 30, 140));
+      else if (dx > 58 || d.vx > 340) stepTrayPage(-1, clamp(dx - d.trayW * 0.35, -140, -30));
+      else stepTrayPage(0, dx);
+      return true;
+    }
     if (d.kind === 'plate') {
       const speed = Math.hypot(d.vx, d.vy);
       const flickDown = isPhone() && d.vy > 480;
@@ -590,7 +796,8 @@ function make(o) {
       if (ev.key === 'Escape') { cancelPlacement(); return true; }
     }
     if (ev.key === 'Escape') {
-      return dispatch('back');
+      dispatch('back');
+      return true; // Always consume Escape inside the Room so it never leaves by surprise.
     }
     if (ev.key === 'm' || ev.key === 'M') {
       return dispatch('menu');
@@ -598,25 +805,29 @@ function make(o) {
     return false;
   }
 
-  // ---- Screen-to-camera-space projection for foreground 3D plates & case
+  // ---- Exact screen-to-camera-space projection for foreground 3D plates & case
   function cameraBasis() {
     const S = room.state;
     const fov = S.w / S.h < 0.95 ? 0.86 : 0.72;
-    const halfH = Math.tan(fov * 0.5) * HUD_DEPTH;
-    const scale = (halfH * 2) / Math.max(1, S.h);
     const right = S.right || [1, 0, 0];
     const up = S.up || [0, 1, 0];
-    const dir = S.dir || [0, 0, 1]; // points from look to eye
+    const dir = S.dir || [0, 0, 1];
     const eye = S.eye || [0, 50, 100];
     const forward = [-dir[0], -dir[1], -dir[2]];
-    const px = (calm?.matches ? 0 : ui.parallax[0]) * 0.045;
-    const py = (calm?.matches ? 0 : ui.parallax[1]) * 0.032;
-    return { S, scale, right, up, dir, forward, eye, px, py };
+    const px = (calm?.matches ? 0 : ui.parallax[0]) * 0.04;
+    const py = (calm?.matches ? 0 : ui.parallax[1]) * 0.028;
+    return { S, fov, right, up, dir, forward, eye, px, py };
+  }
+
+  function scaleAt(B, zOff = 0) {
+    const dist = HUD_DEPTH - zOff;
+    return (Math.tan(B.fov * 0.5) * dist * 2) / Math.max(1, B.S.h);
   }
 
   function screenToCam(B, sx, sy, zOff = 0) {
-    const dx = (sx - B.S.w * 0.5) * B.scale;
-    const dy = (B.S.h * 0.5 - sy) * B.scale;
+    const sc = scaleAt(B, zOff);
+    const dx = (sx - B.S.w * 0.5) * sc;
+    const dy = (B.S.h * 0.5 - sy) * sc;
     const dist = HUD_DEPTH - zOff;
     return [
       B.eye[0] + B.forward[0] * dist + B.right[0] * dx + B.up[0] * dy,
@@ -640,7 +851,7 @@ function make(o) {
 
   function makeEmitter(out, rootMat, ownKind, ownId) {
     const M = ensureMeshes();
-    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, brass: 50, damperFelt: 59, dark: 3, enamel: 21, lamp: 6, wood: 20 };
+    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, dark: 3, enamel: 21, lamp: 6, wood: 20 };
     return (meshName, matName, col, t = {}, glow = 0, tex = null) => {
       const m = M?.[meshName];
       if (!m) return;
@@ -660,10 +871,9 @@ function make(o) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
     if (ui.tray.open && ui.tray.section === 'add' && !reduced) {
-      ui.spin = (ui.spin + dt * 0.75) % (Math.PI * 2);
+      ui.spin = (ui.spin + dt * 0.72) % (Math.PI * 2);
     }
 
-    // Update heads-up top line (Play/Stop, Bar, Undo)
     const playing = Boolean(host?.playing?.());
     bPlay.dataset.on = playing ? '1' : '0';
     bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
@@ -672,17 +882,19 @@ function make(o) {
     bUndo.disabled = host?.canUndo ? !host.canUndo() : false;
     bMenu.dataset.on = ui.tray.open ? '1' : '0';
 
-    const modal = ui.tray.open || ui.plates.length > 0;
+    const modal = isModal();
     stage.dataset.modal = modal ? '1' : '0';
+    if (modal !== ui.wasModal) {
+      ui.wasModal = modal;
+      onModal?.(modal);
+    }
 
-    // Auto-fade heads-up & throw belt after IDLE_MS of inactivity
     const wantIdle = !modal && ui.ringSlot < 0 && !ui.placing && !ui.drag && (ms - ui.lastInput > IDLE_MS);
     if (wantIdle !== ui.idle) {
       ui.idle = wantIdle;
       stage.dataset.idle = wantIdle ? '1' : '0';
     }
 
-    // Sync accessible backing tree
     focusTree.sync({
       playing,
       canUndo: !bUndo.disabled,
@@ -692,7 +904,9 @@ function make(o) {
     });
     labels.sweep();
 
-    return moving || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
+    const thumbDirty = ui.dirtyThumb;
+    ui.dirtyThumb = false;
+    return moving || thumbDirty || (ui.tray.open && ui.tray.section === 'add' && !reduced) || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -703,72 +917,74 @@ function make(o) {
     const B = cameraBasis();
     const hc = Boolean(highC?.matches);
 
-    // 1. Floor placement preview ghost + grounded shadow disc (in world space!)
+    // 1. Floor placement preview ghost + grounded shadow disc
     if (ui.placing) {
       const p = ui.placing;
       const X = B.S.view.x, Z = B.S.view.y;
       const k = T.kind(p.kind);
       const r = k ? Math.max(k.size[0], k.size[1]) * 0.52 : 14;
       const M = ensureMeshes();
-      // Ground shadow disc
       world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.02, 0.02, 0.025], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
-      // Real 3D thing at true size on the floor
       if (stand?.miniature) {
         const ghostMat = K.mul(K.at(p.x - X, 0.3, p.y - Z), K.turn(p.turn * Math.PI / 180));
         stand.miniature(p.kind, ghostMat, 1, world);
       }
     }
 
-    // 2. Thin brass tether lines from open plates to their things (in world space)
+    // 2. Visible thin brass tether lines from open desk plates' inner edge to their thing
     const plates = currentPlates();
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
-      if (prog < 0.05) continue;
+      if (prog < 0.05 || p.layout.phone) continue;
       const m = room.middle('g' + p.slot);
-      if (m && !p.layout.phone) {
-        const a = [m[0] - B.S.view.x, m[1], m[2] - B.S.view.y];
-        const b = screenToCam(B, p.frame.x + p.frame.w * 0.5, p.frame.y + p.frame.h * 0.5, -0.5);
-        const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
-        const len = Math.hypot(dx, dy, dz);
-        if (len > 1) {
-          const ux = dx / len, uy = dy / len, uz = dz / len;
-          // Basis with Y along tether
-          const tx = Math.abs(uy) < 0.9 ? -uz : 1, tz = Math.abs(uy) < 0.9 ? ux : 0;
-          const tl = Math.hypot(tx, tz) || 1;
-          const rx = tx / tl, rz = tz / tl;
-          const fx = uy * rz, fy = uz * rx - ux * rz, fz = -uy * rx;
-          const tm = new Float32Array([
-            rx, 0, rz, 0,
-            dx, dy, dz, 0,
-            fx, fy, fz, 0,
-            a[0], a[1], a[2], 1,
-          ]);
-          world.push([hudMeshes.wire, tm, 50, Panel.TETHER_COL, 0.12, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
-        }
+      if (!m) continue;
+      const a = [m[0] - B.S.view.x, m[1], m[2] - B.S.view.y];
+      const edgeX = p.state.side === 'left' ? (p.frame.x + p.frame.w) : p.frame.x;
+      const edgeY = p.frame.y + p.frame.h * 0.42;
+      const b = screenToCam(B, edgeX, edgeY, 0.2);
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      const len = Math.hypot(dx, dy, dz);
+      if (len > 1) {
+        const ux = dx / len, uy = dy / len, uz = dz / len;
+        const tx = Math.abs(uy) < 0.9 ? -uz : 1, tz = Math.abs(uy) < 0.9 ? ux : 0;
+        const tl = Math.hypot(tx, tz) || 1;
+        const rx = tx / tl, rz = tz / tl;
+        const fx = uy * rz, fy = uz * rx - ux * rz, fz = -uy * rx;
+        const tm = new Float32Array([
+          rx, 0, rz, 0,
+          dx, dy, dz, 0,
+          fx, fy, fz, 0,
+          a[0], a[1], a[2], 1,
+        ]);
+        world.push([hudMeshes.wire, tm, 50, Panel.TETHER_COL, 0.22, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
       }
     }
 
-    // 3. Radial action ring tokens around pressed thing (foreground)
+    // 3. Radial action ring tokens around pressed thing
     const ringTokens = currentRingTokens();
     if (ringTokens.length) {
+      const scRing = scaleAt(B, 0);
       const rootM = frameMatrix(B, B.S.w * 0.5, B.S.h * 0.5, 0, B.px * 0.4, B.py * 0.4);
       const emit = makeEmitter(front, rootM, 'hud.ring', 0);
       Ring.emit3d(emit, ringTokens, (sx, sy) => ({
-        x: (sx - B.S.w * 0.5) * B.scale,
-        y: (B.S.h * 0.5 - sy) * B.scale,
+        x: (sx - B.S.w * 0.5) * scRing,
+        y: (B.S.h * 0.5 - sy) * scRing,
         z: 0,
-        scale: B.scale,
+        scale: scRing,
       }), labels, { hoverId: ui.hoverId, focusId: ui.focusId.replace(/^ring:/, ''), highContrast: hc });
     }
 
-    // 4. Adjust plates (foreground, lit by the room's lamps)
+    // 4. Adjust plates (lit brushed aluminium, walnut cheeks, tilted slightly toward the viewer on desk)
+    const scPlate = scaleAt(B, 0.5);
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
       if (prog < 0.02) continue;
       const dropY = (1 - prog) * (p.layout.phone ? 120 : 26);
       const cx = p.frame.x + p.frame.w * 0.5;
       const cy = p.frame.y + p.frame.h * 0.5 + dropY;
-      const tiltX = B.px + (1 - prog) * 0.14;
+      // Turn desk plate ~8 deg inward toward the viewer/thing so walnut cheeks & bevels show!
+      const sideTurn = p.layout.phone ? 0 : (p.state.side === 'left' ? 0.14 : -0.14);
+      const tiltX = sideTurn + B.px + (1 - prog) * 0.14;
       const tiltY = B.py;
       const plateM = frameMatrix(B, cx, cy, 0.5, tiltX, tiltY);
       const sig = [
@@ -781,8 +997,11 @@ function make(o) {
           focusId: ui.focusId.replace(/^plate:\d+:ctrl:/, ''),
         });
       }, hc);
+      const keyPic = p.layout.hasChoices ? labels.draw('plate-keys:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
+        Panel.paintKeyOverlay(ctx, w, h, pal, p.layout);
+      }, hc) : null;
       const emit = makeEmitter(front, plateM, 'hud.plate', p.slot);
-      Panel.emit3d(emit, p.layout, B.scale, pic?.tex || null, {
+      Panel.emit3d(emit, p.layout, scPlate, pic?.tex || null, keyPic?.tex || null, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
         dragId: ui.drag?.slot === p.slot ? ui.drag.item?.id : '',
@@ -791,33 +1010,47 @@ function make(o) {
       });
     }
 
-    // 5. Flight-case menu (foreground, heavy damped lid + spinning Add miniatures + Rooms dioramas)
+    // 5. Flight-case menu (lit walnut + aluminium + brass + green felt + Add/Rooms/Room/Mix)
     const trayOpen = springs.value('tray:open', 0);
     const trayLay = trayOpen > 0.02 ? currentTrayLayout() : null;
     if (trayLay) {
+      const scTray = scaleAt(B, 1.5);
       const traySlide = springs.value('tray:slide', 1);
-      const dropY = (1 - trayOpen) * 160;
+      const swipeOffset = ui.swipePx + springs.value('tray:swipe', 0);
+      const dropY = (1 - trayOpen) * 150;
       const cx = trayLay.x + trayLay.w * 0.5;
       const cy = trayLay.y + trayLay.h * 0.5 + dropY;
-      const caseM = frameMatrix(B, cx, cy, 1.5, B.px * 0.7, B.py * 0.7 + (1 - trayOpen) * 0.25);
+      const caseM = frameMatrix(B, cx, cy, 1.5, B.px * 0.65, B.py * 0.65 + (1 - trayOpen) * 0.24);
       const sig = [
-        trayLay.kind, trayLay.shelf || '', trayLay.pager?.page || 0, ui.focusId,
+        trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.pager?.page || 0, ui.focusId,
         trayLay.cells.map(c => c.id).join(','),
+        trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
+        trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
       ].join('|');
       const pic = labels.draw('tray:face', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
-        Tray.paintFace(ctx, w, h, pal, trayLay, { focusId: ui.focusId.replace(/^tray:cell:/, '') });
+        Tray.paintFace(ctx, w, h, pal, trayLay, {
+          focusId: ui.focusId.replace(/^tray:cell:/, ''),
+          dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
+        });
       }, hc);
+      const keyPic = trayLay.hasChoices ? labels.draw('tray:keys', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
+        Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
+      }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
       const emitMini = stand?.miniature ? (kind, mx, my, mz, targetSize, angle) => {
         const k = T.kind(kind);
-        const dim = k ? Math.max(k.size[0], k.size[1], k.size[2], 12) : 24;
+        const dim = k ? Math.max(k.size[0], k.size[1], k.size[2], 14) : 24;
         const sc = targetSize / dim;
-        const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(0.28)), K.turn(angle));
+        const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(0.24)), K.turn(angle));
         stand.miniature(kind, K.mul(caseM, localM), sc, front);
       } : null;
-      Tray.emit3d(emit, trayLay, B.scale, trayOpen, traySlide, ui.spin, pic?.tex || null, emitMini, {
+      const thumbFor = id => labels.roomThumb(id, () => { ui.dirtyThumb = true; });
+      Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
+        hoverChoice: ui.hoverChoice,
+        dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
         focusId: ui.focusId.replace(/^tray:cell:/, ''),
+        swipePx: swipeOffset,
       });
     }
 
@@ -829,15 +1062,13 @@ function make(o) {
     const t = springs.value('tray:open', 0);
     let p = 0;
     for (const q of ui.plates) p = Math.max(p, springs.value('plate:open:' + q.slot, 0));
-    return Math.max(t * 0.9, p * 0.55);
+    return Math.max(t * 0.85, p * 0.42);
   }
 
-  /** Vertical lift in cm for a pressed thing whose ring is open. */
   function liftOf(slot) {
     return springs.value('lift:' + slot, 0) * 5.5;
   }
 
-  /** Register with room renderer. */
   if (room?.hud) {
     room.hud({
       active: () => Boolean(ui.placing || ui.ringSlot >= 0 || ui.plates.length || ui.tray.open || springs.active()),
@@ -873,11 +1104,12 @@ function make(o) {
     onPointerUp,
     onKeyDown,
     liftOf,
+    isModal,
     openPlates: () => ui.plates.map(p => p.slot),
-    busy: () => Boolean(ui.drag || ui.placing || springs.active() || (ui.tray.open && ui.tray.section === 'add')),
+    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && ui.tray.section === 'add')),
     off,
   };
 }
 
-root.S88RoomHud = { make };
+root.S88RoomHud = { make, placePlate };
 })(typeof window !== 'undefined' ? window : globalThis);
