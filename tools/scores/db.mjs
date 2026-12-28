@@ -11,6 +11,9 @@ const CLEAN_COLUMNS = /** @type {[string, string][]} */ ([
   ['subtitle_raw', "TEXT NOT NULL DEFAULT ''"],
   ['hidden', 'INTEGER NOT NULL DEFAULT 0'],
   ['hide_reason', "TEXT NOT NULL DEFAULT ''"],
+  ['alias', "TEXT NOT NULL DEFAULT ''"],
+  ['level', "TEXT NOT NULL DEFAULT ''"],
+  ['quality', 'REAL NOT NULL DEFAULT 0'],
   ['work', "TEXT NOT NULL DEFAULT ''"],
   ['work_versions', 'INTEGER NOT NULL DEFAULT 1'],
   ['work_best', 'INTEGER NOT NULL DEFAULT 1'],
@@ -132,6 +135,13 @@ export function openDb(file, o = {}) {
  * @param {DatabaseSync} db */
 export function ensureIndexes(db) {
   db.exec(`
+    CREATE INDEX IF NOT EXISTS idx_scores_shelf_rating ON scores(shelf, rating DESC, views DESC, rowid)
+      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
+    CREATE INDEX IF NOT EXISTS idx_scores_parts_rating ON scores(parts, rating DESC, views DESC, rowid)
+      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
+    CREATE INDEX IF NOT EXISTS idx_scores_quality ON scores(work, quality DESC, rating DESC, views DESC, notes DESC, rowid);
+    CREATE INDEX IF NOT EXISTS idx_scores_people ON scores(shelf, composer, work, living)
+      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
     CREATE INDEX IF NOT EXISTS idx_scores_browse ON scores(status, licence_conflict, duplicate_of, hidden, work_best, rating DESC, views DESC, rowid);
     CREATE INDEX IF NOT EXISTS idx_scores_browse_pub ON scores(status, licence_conflict, duplicate_of, hidden, living, work_best_pub, rating DESC, views DESC, rowid);
     CREATE INDEX IF NOT EXISTS idx_scores_shelf ON scores(status, licence_conflict, duplicate_of, hidden, shelf, work_best, rating DESC, views DESC, rowid);
@@ -159,6 +169,7 @@ export function ensureIndexes(db) {
  * FTS5 indexes and duplicate folding are finalised together in resolveDuplicates(db).
  * @param {DatabaseSync} db */
 export function makeWriter(db) {
+  db.exec('DROP TABLE IF EXISTS score_hits; DROP TABLE IF EXISTS score_people');
   const findRow = db.prepare('SELECT rowid FROM scores WHERE id = ?');
   const delFts = db.prepare('DELETE FROM scores_fts WHERE rowid = ?');
   const delTune = db.prepare('DELETE FROM scores_tune_fts WHERE rowid = ?');
@@ -215,6 +226,7 @@ export function makeWriter(db) {
 /** Musical-identity deduplication + clean-first canonical election + FTS5 rebuild.
  * @param {DatabaseSync} db */
 export function resolveDuplicates(db) {
+  db.exec('DROP TABLE IF EXISTS score_hits; DROP TABLE IF EXISTS score_people');
   const rows = /** @type {any[]} */ (db.prepare(`
     SELECT rowid, id, title, subtitle, composer, composer_raw, arranger, genres, tags, instruments,
       metre, bars, raw_notes, matched_notes, notes_kept, loss_reason, rating, views,
@@ -381,7 +393,7 @@ export function buildSummary(db, o = {}) {
   `).get()).c;
 
   const shelfRows = /** @type {any[]} */ (db.prepare(`
-    SELECT shelf AS name, COUNT(*) AS count, SUM(CASE WHEN ${workCol} = 1 THEN 1 ELSE 0 END) AS works
+    SELECT shelf AS name, COUNT(*) AS count, COUNT(DISTINCT CASE WHEN work='' THEN id ELSE work END) AS works
     FROM scores
     WHERE status = 'ok' AND licence_conflict = 0 AND duplicate_of IS NULL AND hidden = 0${pubCond}
     GROUP BY shelf

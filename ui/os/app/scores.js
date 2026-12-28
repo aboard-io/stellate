@@ -54,6 +54,8 @@ function creditFrom(it) {
   const parts = [];
   const head = [it.title, it.composer].filter(Boolean).join(' — ');
   if (head) parts.push(head);
+  if (it.composerRaw && it.composerRaw !== it.composer && it.composerRaw !== it.arranger)
+    parts.push('Credited as ' + it.composerRaw);
   if (it.arranger) parts.push('Arranged by ' + it.arranger);
   if (it.encoder) parts.push('Score by ' + it.encoder);
   const lic = [it.licence, it.licenceUrl].filter(Boolean).join(' ');

@@ -15,6 +15,7 @@ window.S88Rooms.made.scores = async (el, g) => {
   await window.S88Rooms.need('room-scores.css');
   await A.scores.check();
   const ask = { q: '', shelf: '', composer: '', tune: [] };
+  let cursor = '';
   let turn = 0, timer = 0, items = [], more = false, failed = false, busy = '', on = '', shut = false;
   let everybody = null, apart = {}, shown = 12; // (who is on the shelf; the works whose versions are laid out; how many of the people)
   const asked = () => !!(ask.q.trim() || ask.shelf || ask.composer || ask.tune.length >= ENOUGH);
@@ -23,13 +24,24 @@ window.S88Rooms.made.scores = async (el, g) => {
   async function find(from = 0) {
     clearTimeout(timer);
     const mine = ++turn;
-    if (!from) { items = []; more = false; apart = {}; if (everybody?.shelf !== ask.shelf) { everybody = null; shown = 12; if (ask.shelf) persons(0); } }
+    if (!from) {
+      cursor = ''; items = []; more = false; apart = {};
+      if (everybody?.shelf !== ask.shelf) {
+        everybody = null; shown = 12;
+        if (ask.shelf) persons(0);
+      }
+    }
     failed = false;
     if (!asked()) return draw();
     try {
-      const r = await A.scores.search({ q: ask.q, shelf: ask.shelf, composer: ask.composer, from, ...(ask.composer && !ask.q.trim() && ask.tune.length < ENOUGH ? { sort: 'catalogue' } : {}),
-        ...(ask.tune.length >= ENOUGH ? { tune: ask.tune.map(noteOf).join(' ') } : {}) });
+      const withTune = ask.tune.length >= ENOUGH;
+      const r = await A.scores.search({
+        q: ask.q, shelf: ask.shelf, composer: ask.composer, cursor, from: cursor ? 0 : from,
+        sort: ask.composer && !ask.q.trim() && !withTune ? 'catalogue' : '',
+        tune: withTune ? ask.tune.map(noteOf).join(' ') : '',
+      });
       if (mine !== turn || shut) return;
+      cursor = r.next || '';
       items = from ? items.concat(r.items) : r.items;
       more = !!r.more && r.items.length > 0;
     } catch { if (mine !== turn || shut) return; failed = true; }
@@ -84,17 +96,34 @@ window.S88Rooms.made.scores = async (el, g) => {
 
   // ---- what there is: the shelves; on one, who is on it and its pieces; of a composer, everything in the order of its numbers
   const list = h('div', { class: 'sc-list' });
-  const under = it => [it.subtitle && !it.title.includes(it.subtitle) ? it.subtitle : '', ask.composer ? '' : it.composer, it.catalogue && !(it.title + it.subtitle).includes(it.catalogue) ? it.catalogue : '', it.instruments].filter(Boolean).join(' · ');
+  const under = (it, inside) => [
+    it.alias, inside || ask.composer ? '' : it.composer,
+    !inside && it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
+    it.arranger, it.instruments, it.level, it.key,
+  ].filter(Boolean).join(' · ');
   const piece = (it, inside) => h('div', { class: 'sc-row' + (inside ? ' in' : '') },
     h('button', { type: 'button', class: 'sc-piece' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id, 'aria-busy': String(busy === it.id), onclick: () => open(it) },
       h('span', { class: 'sc-go', 'aria-hidden': 'true' }, icon('play', 18)),
-      h('span', { class: 'sc-name' }, h('b', null, it.title), h('span', null, under(it))),
+      h('span', { class: 'sc-name' }, h('b', null, it.title), h('span', null, under(it, inside))),
       h('span', { class: 'sc-long' }, length(it.seconds))),
     !inside && it.versions > 1 && h('button', { type: 'button', class: 'sc-more-of', 'data-k': 'v' + it.id, 'aria-expanded': String(!!apart[it.work]), 'aria-label': msg('scores-versions', { count: it.versions, name: it.title }),
       onclick: () => versions(it) }, icon('copy', 16), window.S88Units.number(it.versions)));
   async function versions(it) {
     if (apart[it.work]) { delete apart[it.work]; return draw(); }
-    try { const r = await A.scores.search({ work: it.work, group: false }); if (shut) return; apart[it.work] = r.items.filter(x => x.id !== it.id); draw(); }
+    const mine = turn;
+    const filters = { work: it.work, q: ask.q, composer: ask.composer, shelf: ask.shelf,
+      tune: ask.tune.length >= ENOUGH ? ask.tune.map(noteOf).join(' ') : '' };
+    try {
+      const versions = [];
+      for (;;) {
+        const r = await A.scores.search({ ...filters, from: versions.length });
+        if (shut || mine !== turn) return;
+        versions.push(...r.items);
+        if (!r.more || !r.items.length) break;
+      }
+      apart[it.work] = versions.filter(x => x.id !== it.id);
+      draw();
+    }
     catch { g.say(msg('scores-failed')); }
   }
   const tile = (key, name, count, press) => h('button', { type: 'button', 'data-k': key, onclick: press }, h('b', null, name), h('span', null, window.S88Units.number(count)));
