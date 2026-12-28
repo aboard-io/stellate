@@ -1,0 +1,4 @@
+fit struck crotales low=84
+frame stand of=iron width=1.12 height=0.86 depth=0.42 wall=0.022
+bank cymbal discs after stand count=25 of=bronze radius=0.066 endRadius=0.038 wall=0.0056 endWall=0.0042 rise=0.014
+bank mallet heads count=2 of=brass stick=birch x=-0.22 endX=0.22 z=0.14 length=0.30 radius=0.010
