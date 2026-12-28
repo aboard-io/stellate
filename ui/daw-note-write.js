@@ -36,7 +36,7 @@ const near = () => ({ bars: `${V.at}-${V.at + many() - 1}` });
 /** ask for a command, and keep the answer to be read */
 async function ask(id, args) {
   x.front();
-  const r = await C.run(id, args);
+  const r = await C.run(id, x.heardAt != null && C.get(id)?.args?.heardAt ? { ...args, heardAt: x.heardAt } : args);
   V.came = r;
   if (r.ok) { V.typed = {}; V.pick = null; V.asked = ''; }
   again();
@@ -45,7 +45,7 @@ async function ask(id, args) {
 /** the lines of the bars in view, as the graph reads them */
 function lines() {
   const q = { ...near(), ...(x.drum ? { t: x.t } : {}) }, last = Q.bars(S());
-  const got = x.drum || V.at > last ? { parts: [] } : A.score.about(S(), { bars: `${V.at}-${Math.min(last, V.at + many() - 1)}` });
+  const got = x.drum || V.at > last ? { parts: [] } : A.score.about(S(), { heardAt: x.heardAt, bars: `${V.at}-${Math.min(last, V.at + many() - 1)}` });
   return Object.fromEntries((got.parts || []).map(p => [p.hand, p.notes.length ? A.score.line(p.notes, got) : '']));
 }
 function hand(name, now) {
@@ -80,7 +80,7 @@ function next() {
 }
 
 // ======================================================================= any command, by what it is called or what it does
-const takes = id => C.argsOf(id, {}, { now: false }), kinds = a => a.type.split('|').filter(k => TAKES.test(k));
+const takes = id => C.argsOf(id, {}, { now: false }).filter(a => a.name !== 'heardAt'), kinds = a => a.type.split('|').filter(k => TAKES.test(k));
 /** can a person fill this in here: a command that wants a picture or a list of notes cannot */
 const plain = id => takes(id).every(a => a.optional || kinds(a).length);
 function choose(id, args) {
@@ -129,7 +129,7 @@ function strip(ctx) {
   if (!V.open) return null;
   x.front();
   // (the bars in view begin with the part that is open, and stay where they are put while it is)
-  const m = Q.metre(S()), first = Math.floor(g.secStart(x.k) * 16 / m.bar) + 1, place = x.k + ',' + x.t;
+  const m = Q.metre(S()), first = Math.floor(x.pitch.from / m.bar) + 1, place = [x.k, x.t, first].join();
   if (V.place !== place) Object.assign(V, { place, at: first, typed: {}, came: V.place.split(',')[0] === String(x.k) ? V.came : null });
   if (V.wish) { V.at = V.wish; V.wish = 0; }
   const now = lines(), go = d => { V.at = Math.max(1, V.at + d * many()); V.typed = {}; V.came = null; again(); };

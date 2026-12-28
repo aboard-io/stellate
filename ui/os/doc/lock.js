@@ -30,7 +30,7 @@ const seen = new WeakMap(); // (a list of parts never changes: another song has 
 function chords(s) {
   const key = [s.scenes, s.progs, s.key, s.scale, s.tuning], read = c => (s.tuning ? M().chordKeyed(c, s.key || 0, s.scale, s) : M().chordPcs(c, s.key || 0, s.scale)), was = seen.get(s.sections);
   if (was && was.key.every((x, i) => x === key[i])) return was.list;
-  const list = [], put = (from, to, chord, home, id) => { const q = list.at(-1); if (q && q.id === id && q.to === from) q.to = to; else if (to > from) list.push({ from, to, chord, home, id }); };
+  const list = [], put = (from, to, chord, home, id, symbol = null) => { const q = list.at(-1); if (q && q.id === id && q.to === from) q.to = to; else if (to > from) list.push({ from, to, chord, home, id, symbol }); };
   let start = 0;
   const parts = s.sections.length ? s.sections : [{ scene: s.scenes[0]?.id, bars: 1 }];
   parts.forEach((sec, k) => {
@@ -38,7 +38,7 @@ function chords(s) {
     const prog = progOf(s, s.scenes.find(x => x.id === sec.scene)), l = (prog?.chords || []).map(c => ({ c, beats: c.beats || 4, pcs: read(c) })).filter(q => q.pcs);
     if (!l.length) { const q = tonic(s); put(start, end, q, q, JSON.stringify(q)); start += long; return; }
     const home = prog.home && read(prog.home) || l[0].pcs;
-    for (let at = start, i = 0; at < end; i = (i + 1) % l.length) { const to = Math.min(end, at + l[i].beats * 4); put(at, to, l[i].pcs, home, JSON.stringify([l[i].pcs, home])); at = to; }
+    for (let at = start, i = 0; at < end; i = (i + 1) % l.length) { const to = Math.min(end, at + l[i].beats * 4); put(at, to, l[i].pcs, home, JSON.stringify([l[i].pcs, home]), l[i].c); at = to; }
     start += long;
   });
   seen.set(s.sections, { key, list });
@@ -61,10 +61,10 @@ function degree({ key, l, per }, ch) {
   return i < 0 ? null : i > Math.floor(l.length / 2) ? i - l.length : i;
 }
 /** the key a note of a track sounds as at a step: a track that follows the chords moves with them */
-function follow(s, tr, step, n) {
+function follow(s, tr, step, n, span = undefined) {
   const how = tr.mode === 3 ? 'OFF' : tr.follow || 'DEGREE';
   if (how === 'OFF') return n;
-  const q = chordAt(s, step), own = tr.tuning ? root.S88Octave.of(s, tr) : null, brought = c => (own ? root.S88Octave.bring(c, octave(s), own) : c), ch = brought(q.chord), home = brought(q.home), at = laid(s, tr), { per } = at;
+  const q = span || chordAt(s, step), own = tr.tuning ? root.S88Octave.of(s, tr) : null, brought = c => (own ? root.S88Octave.bring(c, octave(s), own) : c), ch = brought(q.chord), home = brought(q.home), at = laid(s, tr), { per } = at;
   if (how === 'CHORD TONES') {
     for (let d = 0; d <= per >> 1; ++d) for (const sign of [-1, 1]) if (ch.tones.some(x => mod(x, per) === mod(n + sign * d - ch.root, per))) return n + sign * d;
     return n;
@@ -86,12 +86,12 @@ function moved(s, tr, n, from, to) {
 /** where a key of a track stands on the lines, in cents, in the song's tuning or its own (its note, whatever pitch the song's A is at); null: it plays nothing */
 const tuned = (s, tr, n) => { const p = Tune.placeOf(s, tr, n); return p == null ? null : p * 100; };
 /** the key to write on a track for a pitch at a step, and how far the pitch is from it in cents: { n, off } */
-function write(s, tr, step, cents) {
+function write(s, tr, step, cents, span = undefined) {
   const guess = Math.round(cents / 100), t = tr?.tuning || s.tuning;
   let best = null;
   const reach = t?.scale?.length ? 128 : 14;
   for (let n = Math.max(0, guess - reach); n <= Math.min(127, guess + reach); ++n) {
-    const p = tuned(s, tr, follow(s, tr, step, n));
+    const p = tuned(s, tr, follow(s, tr, step, n, span));
     if (p == null) continue;
     const off = cents - p, far = Math.abs(off) + Math.abs(n - guess) * .001;
     if (!best || far < best.far) best = { n, off, far };

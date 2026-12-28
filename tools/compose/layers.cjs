@@ -14,7 +14,7 @@ const CHANGES = [['another chord in bar 4', { bars: '4', chords: 'Em' }], ['anot
   const byHand = want => {
     if (d.U.t !== 1) d.hand2('left');
     const has = () => copy(left()), over = has().filter(n => !want.some(x => key(x) === key(n))), at = q => { for (const x of [].concat(q)) hand.reach('notes', x); };
-    if (over.length > want.length * 0.7) { d.key('cmd+a', 'sel.all'); d.key('delete', 'sel.delete'); over.length = 0; }
+    if (over.length > want.length * 0.7) { d.key('cmd+a', 'sel.all'); d.key('delete', 'sel.remove'); over.length = 0; }
     const free = () => want.filter(x => !has().some(n => key(n) === key(x)));
     for (const n of over.slice()) {
       const to = free().find(x => x.s === n.s && x.l === n.l && !has().some(q => q.s === x.s && q.n === x.n)); if (!to) continue;

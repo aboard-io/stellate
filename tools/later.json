@@ -65,6 +65,7 @@
   "S88.band.setGenres": "of the file itself",
   "S88.band.genreBook": "of the file itself",
   "S88C.defs": "the index has them",
+  "S88App.noteDefs": "registers note tools through S88C.defs",
   "S88C.def": "the index has them",
   "S88C.hints": "what comes next after a command of its own, so it has run",
   "S88C.need": "the index has them",

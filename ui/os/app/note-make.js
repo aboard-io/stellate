@@ -35,6 +35,7 @@ const random = (/** @type {number} */ seed) => { let x = (seed * 2654435761) >>>
 /** the chord a pattern's step is written over: a sound that follows the chords is written over the first (docs: chords), any
  * other over the one that plays just then @param {CommandCtx} c @param {number} s */
 const songChord = (c, s) => {
+  if (c.view) return c.view.symbol(Math.round(s));
   const list = A.notesParts.rollProgression()?.chords || [];
   if (!list.length || (c.tr.follow || 'DEGREE') !== 'OFF') return list[0] || null;
   const m = c.s.meter || { num: 4, den: 4 }, beat = bar(c) / Math.max(1, m.num * 4 / m.den), all = list.reduce((t, x) => t + (x.beats || 4), 0);
@@ -53,7 +54,9 @@ const pitchesAt = (c, s, n) => {
   return own.length > 1 ? own : pcs.length ? up() : [n];
 };
 /** for the menu: the chord that an arpeggio here would play, and its name */
-A.noteChordAt = (s, n, c = C.ctx()) => { const ch = songChord(c, s); return { notes: pitchesAt(c, s, n), name: ch ? H.name(ch, c.s) : '' }; };
+A.noteChordAt = (s, n, c = C.ctx(), heardAt) => {
+  if (heardAt != null && window.S88Heard.follows(c.tr)) c = { ...c, view: window.S88Heard.view(c.s, c.tr, heardAt) };
+  const ch = songChord(c, s); return { notes: pitchesAt(c, s, n), name: ch ? H.name(ch, c.s) : '' }; };
 /** the notes in the order they are played, over so many octaves @param {number[]} notes as they were given @param {string} way @param {number} octaves @param {number} seed @param {number} per keys to the octave */
 const order = (notes, way, octaves, seed, per) => {
   const given = [...new Set(notes)], base = way === 'PLAYED' ? given : given.slice().sort((a, b) => a - b);
@@ -84,7 +87,7 @@ const swap = (c, gone, ops, add) => {
   const kept = sel(c).filter(i => !gone.includes(i)).map(i => i - gone.filter(g => g < i).length);
   return A.selectAfterEdit(c, all.concat(more), kept.concat(add.map((_, k) => left + k)));
 };
-C.defs('notes', [
+A.noteDefs([
   { id: 'sel.repeat', needs, args: { every: 'num', to: 'str?', shape: 'str?' }, writes: ['tracks.*.patterns'], label: 'REPEAT NOTES', icon: 'noteRepeat', requires: ['notes.sel'],
     when: (c, a) => some(c) && every(a.every) && (!a.to || REACH.includes(a.to)) && (!a.shape || SHAPES.includes(a.shape)), whyNot: c => some(c) ? 'every is in steps, to is NOTE, BAR or PART, shape is LEVEL, RISING or FALLING' : first,
     tip: 'Play each chosen note again and again, every so many steps, to its own end, the end of its bar or of the part', gen: (c, r) => ({ every: rnd(r, EVERY), to: rnd(r, REACH), shape: rnd(r, SHAPES) }),

@@ -41,44 +41,44 @@ function begin(g, el) {
 }
 const HANDS = ['right', 'left'], coarse = () => matchMedia('(pointer: coarse)').matches;
 window.S88DawNoteBase = g => {
-const S = () => M.song, ask = async (id, args) => { const r = await C.run(id, args); if (!r.ok) g.say?.(r.why); g.paint(); return r; };
+const S = () => M.song, ask = async (id, args, heardAt) => { const r = await C.run(id, heardAt != null && C.get(id)?.args?.heardAt ? { ...args, heardAt } : args); if (!r.ok) g.say?.(r.why); g.paint(); return r; };
 
-/** what a press on the chord of a bar gives @param {any} el @param {number} b the bar, from 0 @param {any} base */
-function choose(el, b, base) {
+/** what a press on the chord of a bar gives @param {any} el @param {number} b the bar, from 0 @param {any} base @param {number} [heardAt] */
+function choose(el, b, base, heardAt) {
   const now = base.bars[b], bars = String(b + 1), lo = Math.max(1, Math.min(b + 1, base.bars.length - 1)), hi = Math.min(base.bars.length, lo + 1), all = `1-${base.bars.length}`;
-  const other = h('form', { class: 'neany', onsubmit: e => { e.preventDefault(); const v = e.target.elements[0].value.trim(); if (v) { P.closeMenu(); ask('score.chord', { bars, chords: v }); } } },
+  const other = h('form', { class: 'neany', onsubmit: e => { e.preventDefault(); const v = e.target.elements[0].value.trim(); if (v) { P.closeMenu(); ask('score.chord', { bars, chords: v }, heardAt); } } },
     h('input', { 'data-k': 'base:any', 'aria-label': msg('notes-base-any'), placeholder: msg('notes-base-any-example'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => e.stopPropagation() }), h('button', { class: 'pl-b' }, msg('notes-base-any-do')));
-  P.menu(el, [{ head: msg('notes-base-chord', { bar: b + 1 }) }, other, ...base.near(b).map(c => ({ label: c.name, on: c.name === now.name, go: () => ask('score.chord', { bars, chords: c.name }) })),
+  P.menu(el, [{ head: msg('notes-base-chord', { bar: b + 1 }) }, other, ...base.near(b).map(c => ({ label: c.name, on: c.name === now.name, go: () => ask('score.chord', { bars, chords: c.name }, heardAt) })),
     '-', { label: msg('notes-base-loop', { from: lo, to: hi }), go: () => ask('score.hear', { bars: lo + '-' + hi, over: true }) },
-    { head: msg('notes-base-played') }, ...base.styles.map(st => ({ label: msg('notes-base-style-' + st), on: st === now.style, go: () => ask('score.chord', { bars, style: st }) })),
-    '-', { label: msg('notes-base-everywhere', { style: msg('notes-base-style-' + (now.style || base.styles[0])) }), go: () => ask('score.chord', { bars: all, style: now.style || base.styles[0] }) }], { label: msg('notes-base-chord', { bar: b + 1 }) });
+    { head: msg('notes-base-played') }, ...base.styles.map(st => ({ label: msg('notes-base-style-' + st), on: st === now.style, go: () => ask('score.chord', { bars, style: st }, heardAt) })),
+    '-', { label: msg('notes-base-everywhere', { style: msg('notes-base-style-' + (now.style || base.styles[0])) }), go: () => ask('score.chord', { bars: all, style: now.style || base.styles[0] }, heardAt) }], { label: msg('notes-base-chord', { bar: b + 1 }) });
 }
 return {
   /** how much room the row takes: none where nothing was laid */
   high: () => (A.score.base(S()) ? coarse() ? 42 : 24 : 0),
-  /** @param {{ from: number, grid: number, spb: number, x: (s: number) => number }} o from: the first bar of the part */
+  /** @param {{ from: number, heardAt?: number, grid: number, spb: number, x: (s: number) => number }} o from: the first bar of the part */
   row(o) {
-    const base = A.score.base(S());
+    const base = A.score.base(S(), o.heardAt);
     if (!base) return null;
     const out = [];
-    for (let i = 0; i * o.spb < o.grid; ++i) {
-      const b = o.from + i, q = base.bars[b];
+    for (let b = Math.floor(o.from); (b - o.from) * o.spb < o.grid; ++b) {
+      const q = base.bars[b];
       if (!q?.name) continue;
-      const wide = o.x((i + 1) * o.spb) - o.x(i * o.spb);
+      const start = Math.max(0, (b - o.from) * o.spb), wide = o.x(Math.min(o.grid, (b + 1 - o.from) * o.spb)) - o.x(start);
       out.push(h('button', { type: 'button', 'data-k': 'base:' + (b + 1), 'aria-haspopup': 'menu', 'aria-label': msg('notes-base-chord-is', { bar: b + 1, chord: q.name }), title: msg('notes-base-chord-is', { bar: b + 1, chord: q.name }),
-        style: { left: o.x(i * o.spb) + 2 + 'px', width: Math.max(18, wide - 4) + 'px' }, onpointerdown: e => e.stopPropagation(), onclick: e => choose(e.currentTarget, b, base) }, h('span', null, q.name)));
+        style: { left: o.x(start) + 2 + 'px', width: Math.max(18, wide - 4) + 'px' }, onpointerdown: e => e.stopPropagation(), onclick: e => choose(e.currentTarget, b, base, o.heardAt) }, h('span', null, q.name)));
     }
     return h('div', { class: 'nech' }, out);
   },
   /** one thing that would help, or null @param {(hand: string, bar?: number) => void} [write] where notes are typed @param {() => void} front
-   *  @param {boolean} hands two hands of a piece are here: what is for a score helps them */
-  offer(front, write, hands) {
+   *  @param {boolean} hands two hands of a piece are here: what is for a score helps them @param {number} [heardAt] */
+  offer(front, write, hands, heardAt) {
     front();
     const q = C.help.next({ most: 4 }).find(x => (hands ? /^(score|pointer|library)\./ : /^library\./).test(x.command) && (!x.ask?.length || write && HANDS.includes(x.ask[0])));
     if (!q) return null;
     const label = C.labelOf(q.command, q.args), name = /[a-z]/.test(label) ? label.replace(/IN BARS?/, w => w.toLowerCase()) : label.charAt(0) + label.slice(1).toLowerCase();
     return h('div', { class: 'neof', role: 'group', 'aria-label': msg('notes-write-next') },
-      h('button', { type: 'button', class: 'pl-b do', 'data-k': 'offer', title: q.why, onclick: () => (q.ask?.length ? write(q.ask[0], q.args?.bar) : ask(q.command, q.args || {})) }, icon('plus', 16), h('b', null, name), h('span', null, q.why)),
+      h('button', { type: 'button', class: 'pl-b do', 'data-k': 'offer', title: q.why, onclick: () => (q.ask?.length ? write(q.ask[0], q.args?.bar) : ask(q.command, q.args || {}, heardAt)) }, icon('plus', 16), h('b', null, name), h('span', null, q.why)),
       h('button', { type: 'button', class: 'pl-b off', 'data-k': 'offer:off', 'aria-label': msg('notes-base-not-now'), title: msg('notes-base-not-now'), onclick: () => { C.help.hush(q); g.paint(); } }, icon('close', 14)));
   },
 };

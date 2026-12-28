@@ -15,7 +15,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 window.S88DawNotePlace = (g, pitchesAt) => {
   /** @type {WeakMap<Element, any>} each open grid's context */ const grids = new WeakMap();
   /** where it was left in each pattern: { s, n } */ const places = {};
-  const id = x => [x.t, x.pi].join('.');
+  const id = x => [x.t, x.pi, x.heardAt].join('.');
   const nameOf = (x, n) => x.drum ? x.names[n] : window.S88MusicLabels ? window.S88MusicLabels.noteName(n, false, x.tr) : M.noteName(n);
   const at = n => n.s + (n.o || 0) / 100, long = (x, n) => x.drum ? 1 : n.l;
   const step = () => Math.max(1, Math.round(+A.U.roll.snap || 1)), beat = x => Math.max(1, g.perBar(x.tr) / 4);
@@ -103,9 +103,11 @@ window.S88DawNotePlace = (g, pitchesAt) => {
     // (as long as the last one, and no longer than the room there is)
     const l = x.drum ? 1 : clamp(g.U.len || Math.max(2, step()), 1, Math.min(len, ...after) - p.s);
     const pitches = !x.drum && x.tr.mode === 0 ? pitchesAt(p.n) : [p.n];
-    if (!x.can('note.add', { notes: pitches.map(n => ({ s: p.s, n, l })) })) { say(x); return true; }
-    x.run('note.add', { notes: pitches.map(n => ({ s: p.s, n, l })) });
-    for (const n of pitches) x.hear(n);
+    const notes = pitches.map(n => ({ s: p.s, l, ...(x.pitch.on ? x.lock(p.s, n) : { n }) }));
+    if (!x.can('note.add', { notes })) { say(x); return true; }
+    x.run('note.add', { notes });
+    for (const q of notes) x.hear(x.pitch.nearest(q.s, q.n));
+    p.n = x.pitch.nearest(p.s, notes[0].n);
     say(x, 'written');
     return true;
   }
