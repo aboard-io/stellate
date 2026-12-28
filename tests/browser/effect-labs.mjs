@@ -34,12 +34,12 @@ async function shoot(type, width, height) {
     await p.locator('.lab .rg').first().waitFor();
     await shot('preset');
     const lab=p.locator('.ff-lab');
-    if(width===1440) {
-      await lab.evaluate(el=>{el.style.width='1188px';el.style.height='330px';});
+    if(width===1440 || width===1350) {
+      await lab.evaluate((el,w)=>{el.style.width=w+'px';el.style.height='330px';},width-252);
       await lab.locator('.ff-pic svg').first().waitFor();
       const outside=await lab.evaluate(root=>{
         const frame=root.getBoundingClientRect();
-        return [...root.querySelectorAll('.lab-input .rg,.lab-tabs,.lab-taps,.lab-output .rg,[data-lab-setting="0"]')]
+        return [...root.querySelectorAll('.lab-input .rg,.lab-tabs,.lab-taps,.lab-output .rg,[data-lab-setting="0"],.lab-path-loop button,.lab-path-loop .rg,.loop-deck')]
           .filter(e=>{
             const r=e.getBoundingClientRect();
             return !r.height || r.left<frame.left || r.top<frame.top || r.right>frame.right || r.bottom>frame.bottom;
@@ -58,6 +58,12 @@ async function shoot(type, width, height) {
           const b=e.getBoundingClientRect();
           if(phone && b.width && (b.width<43.9 || b.height<43.9)) bad.push(name+' '+b.width+'×'+b.height);
         }
+        if(root.querySelector('.lab-path-loop')) {
+          for(const e of root.querySelectorAll('button,[role=slider]'))
+            if(!e.hasAttribute('data-lab-help')) bad.push('missing help '+e.ariaLabel);
+          if(!phone) for(const e of root.querySelectorAll('.ff-body,.lab-column'))
+            if(e.scrollHeight>e.clientHeight+1) bad.push(e.className+' scrolls');
+        }
         if(root.querySelectorAll('.lab-keys').length>1) bad.push('duplicate keys');
         for(const row of root.querySelectorAll('.lab-row[role=group]')) {
           const widths=[...row.children].map(e=>e.getBoundingClientRect().width);
@@ -75,19 +81,36 @@ async function shoot(type, width, height) {
     const locations=()=>lab.locator('.lab-flow [data-lab-setting]').evaluateAll(list=>list.map(e=>e.getBoundingClientRect().toJSON()));
     const start=await locations();
     assert.equal(await lab.locator('.lab-motion,.lab-shelf').count(),0);
-    assert.equal((await chips.first().boundingBox()).height,width===390?44:30);
-    assert.equal(await chips.count(),7);
-    for (const i of [4,6,0]) {
-      await chips.nth(i).click();
-      assert.equal(await chips.nth(i).getAttribute('aria-pressed'),'true');
-      assert.equal(await picture.isVisible(),false);
-      assert.equal(await lab.locator('.lab-motion').count(),1);
-      assert.deepEqual(await lab.locator('.lab-motion').boundingBox(),slot);
-      assert.deepEqual(await locations(),start);
-      await audit();
+    if(type==='LOOPLAB') {
+      // The insert has four recorders and no local source bank.
+      assert.equal(await chips.count(),0);
+      assert.equal(await picture.locator('.loop-deck').count(),4);
+      assert.equal(await picture.locator('.fs-grip').count(),4);
+      assert.equal(await lab.locator('.loop-steps button').count(),64);
+      const machines=lab.locator('.lab-reference .lab-row button');
+      assert.equal(await machines.count(),6);
+      const art=await machines.evaluateAll(es=>es.map(e=>e.querySelector('svg path').getAttribute('d')));
+      assert.equal(new Set(art).size,6);
+      for(const machine of await machines.all()) {
+        await machine.click();
+        assert.equal(await machine.getAttribute('aria-pressed'),'true');
+      }
+      await lab.locator('.ff-body').evaluate(e=>e.scrollTop=0);
+    } else {
+      assert.equal((await chips.first().boundingBox()).height,width===390?44:30);
+      assert.equal(await chips.count(),7);
+      for (const i of [4,6,0]) {
+        await chips.nth(i).click();
+        assert.equal(await chips.nth(i).getAttribute('aria-pressed'),'true');
+        assert.equal(await picture.isVisible(),false);
+        assert.equal(await lab.locator('.lab-motion').count(),1);
+        assert.deepEqual(await lab.locator('.lab-motion').boundingBox(),slot);
+        assert.deepEqual(await locations(),start);
+        await audit();
+      }
+      await chips.first().click();
+      assert.ok(await picture.isVisible());
     }
-    await chips.first().click();
-    assert.ok(await picture.isVisible());
     const browse=lab.locator('.lab-presets [aria-expanded]');
     await browse.click();
     assert.deepEqual(await lab.locator('.lab-shelf').boundingBox(),slot);
@@ -161,7 +184,16 @@ async function shoot(type, width, height) {
       await lab.locator('[data-k$=".part.0"]').click();
     }
     await audit();
-    for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-input .rg').first()]) {
+    if(type==='LOOPLAB') {
+      for(const grip of await picture.locator('.fs-grip').all()) {
+        const n=Number(await grip.getAttribute('aria-valuenow'));
+        await grip.press('ArrowRight');
+        assert.equal(Number(await grip.getAttribute('aria-valuenow')),n+1);
+        assert(await grip.evaluate(e=>e===document.activeElement));
+      }
+      await audit();
+      await shot('levels');
+    } else for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-input .rg').first()]) {
       await lab.locator('.ff-body').evaluate(e=>e.scrollTop=0);
       await target.scrollIntoViewIfNeeded();
       const from=await chips.nth(2).boundingBox(), to=await target.boundingBox();
@@ -216,6 +248,6 @@ async function rack(width,type) {
 try {
   const only=process.argv.slice(2); // (names of labs: these alone, and no racks)
   if(!only.length) for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB','BEATLAB']) await rack(width,type);
-  for (const type of only.length?only:['DELAYLAB','FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,1000],[390,844]]) await shoot(type,w,h);
+  for (const type of only.length?only:['DELAYLAB','FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB','LOOPLAB']) for (const [w,h] of type==='LOOPLAB'?[[1440,900],[1350,900],[390,844]]:[[1440,1000],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

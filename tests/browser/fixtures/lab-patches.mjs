@@ -1,6 +1,10 @@
 // A second setting for each picture, using the maximum if fewer than four
 // stages exist. Numbers address the same SPL fields as the board.
 export const loaded={
+  LOOPLAB:Object.fromEntries([0,1,2,3].flatMap(i=>[
+    [12*i+1,4*(i+1)],[12*i+2,[2,4,3,5][i]],[12*i+3,36+9*i],[12*i+4,54],
+    [12*i+5,42+6*i],[12*i+9,25+10*i],[12*i+10,6+2*i]
+  ])),
   DELAYLAB:{1:58,5:67,9:100,10:34,11:14,12:88,14:50,15:80,16:32,17:72,19:100,20:12,21:53,22:53,24:100,25:78,26:75,27:36},
   VERBLAB:{0:54,1:64,5:73,6:28,19:44,20:98,23:56,24:89,25:65,27:58},
   FILTERLAB:{4:50,9:5,11:40,12:69,16:4,18:61,19:58},

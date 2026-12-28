@@ -31,9 +31,11 @@ function sheetOf(x, s) {
       const key = fields[k % 12], label = root.S88L10n ? msg('looplab-'+key) : q.label;
       return plain(q,k,{ label: key === 'level' ? 'ABCD'[Math.floor(k/12)]+' · '+label : label,
         unit: key === 'length' || key === 'period' ? 'steps' : q.list ? '' : '%',
-        movable: !q.list, tip: key === 'return' ? msg('looplab-return-tip') : key === 'breathe' ? msg('looplab-pulse-tip') : '' });
+        movable: !q.list, ear:'loop-'+key });
     });
-    return { name:x.type, family:'echo', looplab:true, declared:true, main:5, params, out:[], groups:[], rows:[], presets:[], listen:null };
+    return { name:root.S88L10n ? msg('looplab-title') : x.type, family:'echo', declared:true,
+      lab:{kind:'loop',count:4,stride:12}, picture:{kind:'loop'}, live:[],
+      main:5, params, out:['mix'], groups:[], rows:[], presets:[], listen:null };
   }
   if (own) {
     const params = own.params.map((q, k) => { const d = defs[k]; return d && (d.list || (d.min ?? 0) !== 0 || (d.max ?? 100) !== 100)
@@ -139,7 +141,7 @@ function control(ctx, k, big) {
   if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.focus(); n.click(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
   else if (pick) { ctl = h('select', { class: 'pl-pick', 'data-k': id, 'aria-label': name, onchange: e => choose(pick[e.target.selectedIndex][0]) }, pick.map(([, t]) => h('option', null, t))); sees = v => { ctl.selectedIndex = pick.indexOf(pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))); }; }
-  else { ctl = K().control({ id, k: q.id, label: name, value: reach?.see ? reach.see(read()) : read(), min: reach?.min ?? q.min, max: reach?.max ?? q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), ...(sheet.looplab && { shape: 'slider' }), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => valueOf(q, v, nice), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(reach?.see ? reach.see(v) : v); ctl.removeAttribute('title');
+  else { ctl = K().control({ id, k: q.id, label: name, value: reach?.see ? reach.see(read()) : read(), min: reach?.min ?? q.min, max: reach?.max ?? q.max, def: q.def, mid: q.low < 0 && q.high > 0 && q.low === -q.high, hue: jobOf(q), icon: q.unit === ':1' ? 'squeeze' : undefined, up: false, parse: text => { const v = typed(q, text); if (v != null) { ctx.put(k, v, once()); host.paint(); } return NaN; }, /* (as it was written, between two steps too) */ format: v => valueOf(q, v, nice), set: (v, m) => ctx.put(k, v, m), done: host.paint }); sees = v => ctl.sees(reach?.see ? reach.see(v) : v); ctl.removeAttribute('title');
   }
   if (pick && q.list && k !== 'mix') { const plain = sees; sees = v => { [...(short ? ctl.children : ctl.options)].forEach((e, i) => { const t = lengthOf(ctx.x(), String(q.list[i]), nice, host.song?.()); if (e.textContent !== t) e.textContent = t; }); plain(v); }; }
   const label = h('button', { type: 'button', class: 'ff-name', 'data-k': id + '.menu', 'aria-haspopup': 'menu', 'aria-label': msg('fxface-about-setting', { name }), onclick: e => menu(e.currentTarget) }, h('span', null, name), icon('down', 11));
@@ -227,11 +229,8 @@ function context(host) {
       c.audio.changed();
     },
     put(k, v, merge) {
-      const precision = sheet.lab && k !== 'mix'
-        ? 10000 : host.fine ? 10 : 1;
-      const value = sheet.looplab && k !== 'mix' && k%12 === 1
-        ? clamp(Math.round(v),1,Math.min(64,Math.floor(384000*host.song().bpm/(15*(M().sampleRate() || 48000)))))
-        : Math.round(v * precision) / precision;
+      const precision = sheet.lab?.matrix != null && k !== 'mix' ? 10000 : host.fine ? 10 : 1;
+      const value = Math.round(v * precision) / precision;
       ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
       ctx.refresh();
     },
@@ -262,13 +261,6 @@ function meterPlace(host) {
 /** the main picture, made by whichever file draws its kind */
 function picture(ctx, small, say) {
   const { host, sheet } = ctx, x = ctx.x;
-  if (small && sheet.looplab) {
-    const picture = P().h('div',{class:'ll-drawings compact'});
-    root.S88Rooms.need('room-looplab.css','room-looplab.js').then(() => {
-      if (picture.isConnected) root.S88Looplab.picture(ctx,picture);
-    });
-    return picture;
-  }
   if (!sheet.picture || !sheet.lab && !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
   const modulated = k => {
     if (host.single || host.at.t == null) return false;
@@ -469,7 +461,7 @@ function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;
   const add = e => { if (e && e.show) shown.push(e); return e; };
   const preset = !sheet.lab && h('button', { type: 'button', class: 'pl-b pl-q ff-preset', 'data-k': host.id + '.preset', 'aria-haspopup': 'menu', onclick: e => presets(e.currentTarget) }, h('span'), icon('down', 13));
-  const compare = sheet.lab && !host.whole && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
+  const compare = sheet.lab?.matrix != null && !host.whole && h('button', { type: 'button', class: 'pl-b pl-q lab-compare',
     onclick: () => beginCompare(ctx.x()) }, msg('fxface-compare'));
   const ab = h('div', { class: 'ff-seg ff-ab', role: 'group', 'aria-label': msg('fxface-compare') }, ['a', 'b'].map(v => h('button', { type: 'button', 'data-k': host.id + '.' + v, onclick: () => flip(v) }, v.toUpperCase())));
   let listening = false, sequence = 0;
@@ -496,10 +488,10 @@ function face(host, o = {}) {
       });
   }
   const listen = !host.whole && h('button', { type: 'button', class: 'pl-b pl-q ff-listen', 'data-k': host.id + '.listen', title: msg('fxface-difference'), onclick: () => hear(!listening) }, msg('fxface-listen'));
-  const wider = !sheet.lab && !sheet.looplab && h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
+  const wider = !sheet.lab && h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
   const side = h('b', { class: 'ff-side', hidden: true }), warning = h('p', { class: 'ff-warn', hidden: true }), word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word, side), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
   const lamp = !host.whole && add(onLamp(ctx));
-  const own = sheet.lab ? root.S88Labs : null, parts = !!own || !!sheet.looplab;
+  const own = sheet.lab ? root.S88Labs : null, parts = !!own;
   const groups = parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
     .concat(host.whole ? [] : { label: '', knobs: ['mix'] });
   const row = !parts && h('div', { class: 'ff-set' });
@@ -508,8 +500,7 @@ function face(host, o = {}) {
       g.label && h('h3', null, g.label),
       h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
   let display;
-  if (sheet.looplab) display = h('div', { class: 'lab ll-lab' });
-  else if (parts) {
+  if (parts) {
     display = own.board({ status, ctx, sheet, control: k => control(ctx, k, 'S'), shown });
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!parts && sheet.input) row.append(add(hears(ctx)));
@@ -536,7 +527,7 @@ function face(host, o = {}) {
     solo = b;
     listenTo(host.at, b < 0 ? 0 : b + 2);
   };
-  pic = sheet.looplab ? h('div',{class:'ll-drawings'}) : picture(ctx, false, (w, t, other, alerts = []) => {
+  pic = picture(ctx, false, (w, t, other, alerts = []) => {
     const row = w === 'live' && X().insertRow(meterPlace(host));
     for (const e of shown) e.position?.(row);
     side.hidden = !other;
@@ -606,7 +597,6 @@ function face(host, o = {}) {
     show();
   }
   function presets(at) {
-    if (sheet.looplab) return board?.presets(at);
     const START = { p: sheet.params.map(q => q.def), rows: sheet.rows.map(r => r.text), values: Object.fromEntries(sheet.params.filter(q => q.k !== sheet.listen).map(q => [q.k, q.def])) };
     const x = ctx.x(), c = ctx.drafts;
     menu(at, [heading(x, host.song(), sheet.name), host.at.pad==null && host.at.slot!=null && root.S88Bench?.item(host.at), ...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { applyPreset(p); } })),
@@ -665,20 +655,7 @@ function face(host, o = {}) {
     root.addEventListener('pagehide', leave);
   }
   ctx.watch = watch;
-  let board, ended = false;
-  if (sheet.looplab) {
-    say.hidden = true;
-    root.S88Rooms.need('room-looplab.css','room-looplab.js').then(() => {
-      if (ended || !el.isConnected) return;
-      board = root.S88Looplab.board(ctx, display, pic, k => control(ctx, k, 'S'), status);
-      shown.push(board);
-      watch();
-      show();
-    });
-  }
   el.end = () => {
-    ended = true;
-    board?.close();
     ctx.letGo?.(); life?.disconnect(); life = null;
     doc.removeEventListener('visibilitychange', visibility);
     root.removeEventListener('pagehide', leave);
