@@ -21,16 +21,16 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | FILTER | Filterlab / Sweep in time | 0.39 | -0.33 | -0.39 | -6.3 |
 | DRIVE | Fuzzlab / Soft edge | -8.75 | -11.64 | -10.02 | 1.5 |
 | CRUSHER | Fuzzlab / Old converter | -6.55 | -6.53 | -6.79 | -4.3 |
-| AUTOPAN | Modlab / Slow crossing | -1.39 | -1.08 | -1.27 | -4.5 |
+| AUTOPAN | Modlab / Slow crossing | -0.32 | -0.00 | -0.20 | -4.2 |
 | FUZZ | Fuzzlab / Coupled pair | -5.32 | -4.50 | -5.00 | 0.7 |
-| DOUBLER | Modlab / Double track | -1.43 | -1.53 | -1.94 | -1.4 |
+| DOUBLER | Modlab / Double track | -1.29 | -2.50 | -2.20 | -2.7 |
 | SPRING | Verblab / Dub spring | 1.54 | 1.65 | 1.63 | -9.6 |
-| ROTARY | Modlab / Slow rotor | -0.96 | -1.40 | -2.16 | -2.0 |
+| ROTARY | Modlab / Slow rotor | 0.99 | 0.50 | -0.42 | -2.4 |
 | WAH | Filterlab / Pedal down | 4.95 | 4.40 | 4.45 | 0.5 |
-| TREMOLO | Modlab / Opposite pulses | -0.09 | -0.67 | -1.13 | -6.0 |
+| TREMOLO | Modlab / Opposite pulses | 2.35 | 1.74 | 1.27 | -3.7 |
 | EXCITER | Fuzzlab / Bright air | -1.18 | -0.63 | -0.67 | -16.6 |
 | FORMANT | Filterlab / Vowel centre | 11.69 | 10.87 | 6.88 | 12.5 |
-| RING MOD | Modlab / Walking bells | 0.23 | 0.60 | 0.43 | 3.4 |
+| RING MOD | Modlab / Walking bells | 2.14 | 3.49 | 2.72 | 4.7 |
 | SPACE | Modlab / Side chorus | -0.20 | -0.34 | -0.53 | -7.1 |
 | TAPE | Fuzzlab / Keys on old tape | 0.19 | -0.14 | 0.61 | 5.0 |
 | RESONATOR | Filterlab / Ringing teeth | 0.65 | -1.04 | -0.26 | -2.9 |
@@ -45,12 +45,12 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | ECHO | Delaylab / One answer | 0.91 | 0.83 | -0.22 | -5.5 |
 | PING-PONG | Delaylab / Across the room | 1.41 | 1.25 | 0.64 | -7.4 |
 | TAPE ECHO | Delaylab / Tape sway | 1.30 | 1.18 | 0.48 | -5.7 |
-| ENSEMBLE | Modlab / Dark copies | -2.70 | -1.88 | -2.24 | -2.4 |
-| FLANGER | Modlab / Bright fringe | 0.21 | 1.72 | 0.58 | 4.7 |
-| PHASER | Modlab / Rising notches | -1.12 | -0.38 | -1.64 | -0.7 |
+| ENSEMBLE | Modlab / Dark copies | 1.45 | 2.59 | 2.22 | -0.8 |
+| FLANGER | Modlab / Bright fringe | -0.85 | 0.64 | -2.83 | 4.1 |
+| PHASER | Modlab / Rising notches | -0.60 | -0.07 | -1.37 | -2.8 |
 | PING-PONG II | Delaylab / Falling taps | -2.23 | -2.02 | -2.87 | -6.1 |
 | MAIL ECHO | Delaylab / Shuffle left | -2.70 | -2.11 | -2.43 | -7.2 |
-| WIDER | Modlab / High sides | 0.56 | 1.20 | 0.45 | 4.4 |
+| WIDER | Modlab / High sides | 0.44 | 1.20 | 0.33 | 4.4 |
 | VHS | Fuzzlab / Worn groove | 0.83 | 0.79 | 0.53 | 3.9 |
 | SHOEBOX | Verblab / Slow bloom | -3.94 | -8.79 | -13.47 | 0.4 |
 | CONVOLVER | Verblab / Stone chamber | 0.17 | 0.37 | -0.72 | -4.9 |
@@ -59,7 +59,7 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | HALL 16 | Verblab / Long wood | 1.08 | 0.74 | 0.90 | -8.4 |
 | TANK | Verblab / Soft sheet | 0.35 | 0.04 | -0.26 | -6.3 |
 | CLOUD | Delaylab / Distant roll | 1.30 | 0.93 | 0.53 | -5.3 |
-| FREQ SHIFT | Modlab / Shifting highs | -3.42 | -3.12 | -2.78 | 1.9 |
+| FREQ SHIFT | Modlab / Shifting highs | -1.34 | -1.21 | -0.80 | 2.6 |
 | DIODE CLIP | Fuzzlab / Reactive pair | -13.75 | -17.56 | -16.45 | -1.2 |
 | AMP | Fuzzlab / Open combo | 1.70 | -1.31 | 3.83 | 2.1 |
 | SURGICAL EQ | Freqlab / Clear mud | -1.01 | -1.82 | -2.20 | -11.3 |
@@ -131,29 +131,29 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | SPL / wah.spl | Filterlab / Pedal down | 4.65 | 4.38 | 4.50 | -1.6 |
 | SPL / zdf-filter.spl | Filterlab / Single filter | 0.99 | 0.04 | 0.14 | -6.4 |
 | SPL / zdf-ladder.spl | Filterlab / Four poles | 1.14 | 0.91 | 0.74 | -0.3 |
-| SPL / doubler.spl | Modlab / Double track | -1.38 | -1.52 | -1.94 | -1.4 |
+| SPL / doubler.spl | Modlab / Double track | -1.25 | -2.49 | -2.20 | -2.5 |
 | SPL / echo.spl | Delaylab / Shared quarter | 0.76 | 1.21 | 0.99 | -7.8 |
 | SPL / float-delay.spl | Delaylab / Open fifth | 1.89 | 2.21 | 1.38 | -1.3 |
 | SPL / machine-echo.spl | Delaylab / One answer | -0.74 | -0.65 | -2.66 | 3.0 |
 | SPL / patch-tape-delay.spl | Delaylab / Tape sway | -13.03 | -13.19 | -15.52 | 0.3 |
 | SPL / ping-pong.spl | Delaylab / Across the room | 0.08 | -0.48 | -1.74 | 3.2 |
 | SPL / tape.spl | Fuzzlab / Keys on old tape | 0.20 | -0.13 | 0.62 | 5.0 |
-| SPL / amp-tremolo.spl | Modlab / Opposite pulses | -0.41 | -0.81 | -0.66 | -6.7 |
-| SPL / autopan.spl | Modlab / Slow crossing | -1.39 | -1.08 | -1.27 | -4.5 |
-| SPL / ensemble.spl | Modlab / Dark copies | -5.11 | -5.11 | -5.39 | 1.0 |
-| SPL / flanger.spl | Modlab / Bright fringe | -0.46 | 1.09 | -0.29 | 4.8 |
-| SPL / patch-orbit.spl | Modlab / Wide arc | 2.03 | 2.68 | 2.89 | -2.4 |
-| SPL / patch-ring-mod.spl | Modlab / Walking bells | 1.45 | 1.36 | 1.70 | 2.2 |
-| SPL / patch-tremolo.spl | Modlab / Opposite pulses | -2.75 | -3.48 | -3.55 | -6.0 |
-| SPL / pitch-ring.spl | Modlab / Walking bells | -0.12 | 0.04 | -0.14 | 2.1 |
-| SPL / ring-mod.spl | Modlab / Walking bells | 0.21 | 0.59 | 0.44 | 3.4 |
-| SPL / tremolo.spl | Modlab / Opposite pulses | 0.10 | -0.86 | -0.16 | -5.7 |
+| SPL / amp-tremolo.spl | Modlab / Opposite pulses | 2.03 | 1.59 | 1.74 | -4.4 |
+| SPL / autopan.spl | Modlab / Slow crossing | -0.32 | -0.00 | -0.19 | -4.1 |
+| SPL / ensemble.spl | Modlab / Dark copies | -0.96 | -0.64 | -0.93 | 2.5 |
+| SPL / flanger.spl | Modlab / Bright fringe | -1.52 | 0.00 | -3.70 | 4.2 |
+| SPL / patch-orbit.spl | Modlab / Wide arc | 2.39 | 2.70 | 2.57 | -4.2 |
+| SPL / patch-ring-mod.spl | Modlab / Walking bells | 3.35 | 4.25 | 3.99 | 6.9 |
+| SPL / patch-tremolo.spl | Modlab / Opposite pulses | -0.32 | -1.08 | -1.16 | -6.5 |
+| SPL / pitch-ring.spl | Modlab / Walking bells | 1.79 | 2.93 | 2.16 | 5.6 |
+| SPL / ring-mod.spl | Modlab / Walking bells | 2.11 | 3.48 | 2.74 | 4.6 |
+| SPL / tremolo.spl | Modlab / Opposite pulses | 2.54 | 1.54 | 2.23 | -3.8 |
 | SPL / vhs.spl | Fuzzlab / Worn groove | 0.86 | 0.80 | 0.54 | 3.8 |
 | SPL / smoother.spl | Freqlab / Round the bells | 0.55 | 0.55 | 0.97 | -9.2 |
 | SPL / diffuser.spl | Verblab / Close booth | 0.21 | 0.90 | 0.36 | -1.8 |
 | SPL / mid-side.spl | Freqlab / Clear side bass | -0.51 | -1.05 | -0.14 | -3.2 |
 | SPL / patch-fdn-4.spl | Verblab / Small room | -4.50 | -4.55 | -5.37 | 1.6 |
-| SPL / wider.spl | Modlab / High sides | 0.55 | 1.20 | 0.44 | 4.4 |
+| SPL / wider.spl | Modlab / High sides | 0.43 | 1.20 | 0.32 | 4.4 |
 | SPL / patch-spectral-blur.spl | Verblab / Held air | 0.17 | -1.14 | -1.96 | 2.9 |
 | SPL / patch-spectral-freeze.spl | Verblab / Held air | -2.01 | -2.04 | -1.98 | 2.6 |
 | SPL / vinyl.spl | Fuzzlab / Worn groove | 0.45 | 0.79 | 0.70 | 4.1 |

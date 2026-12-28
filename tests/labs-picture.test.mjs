@@ -31,7 +31,9 @@ for (const type of Object.keys(M.LABS)) {
       x.p[9]=33;
       x.p[14]=Math.round((n-1)*100/3);
       const d=shape.look(310,180);
-      assert.equal(d.html.match(/<circle/g).length,n*2);
+      assert.equal(d.html.match(/<circle/g).length,n);
+      assert.match(d.html,/class="fs-out" d="M[^"]{800}/);
+      assert.ok(!d.html.includes('Q'));
       const old=d.at.x11[0];
       x.p[11]+=10;
       assert.ok(shape.look(310,180).at.x11[0]>old);
@@ -101,6 +103,9 @@ for (const type of Object.keys(M.LABS)) {
   assert.ok(Math.max(...live)-Math.min(...live)>3,JSON.stringify(live));
   console.log(type,'engine-driven x positions',live.map(Math.round));
 }
+
+// A rack has settings and a test probe, with no live insert address.
+assert.equal(F.meterPlace({rack:true,at:{}}),null);
 
 // The bridge must watch the same strip that supplies slider positions.
 for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for(const g of [-1,0]) {

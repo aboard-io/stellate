@@ -40,18 +40,44 @@ function groups(kind, pick) {
 
 // Local axes follow the part. Band, channel and blend have fixed addresses.
 const motionAxes=[[],[2,3,5,4,8],[2,3,4],[2,3,4,8],[2,3,5,4],
-  [2],[2],[2,3],[2,3],[2],[2],[2],[2,3,8]];
+  [2],[2],[2,3],[2,3],[2,3,4],[2],[2],[2,3,8]];
+const motionStart=id=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
+const original=p=>W.S88.INSERT_TYPES.find(t=>t.name===W.S88.modTypes[Math.round(p[4]*.11)-1]);
+function setting(q,old,p,k) {
+  const base={...q,label:old.label,def:old.def};
+  if(old.list) return {...base,list:old.list,min:0,max:old.list.length-1,movable:false};
+  const type=original(p).name;
+  if(type==='PHASER' && k===8)
+    return {...base,marks:{0:'2',25:'4',50:'6',75:'8',100:'10'},movable:false};
+  const ranges={
+    ENSEMBLE:[[.25,3,'Hz'],[.6,4,'ms'],null,[2000,18000,'Hz']],
+    FLANGER:[[.05,3.05,'Hz'],[.5,3.5,'ms'],[0,90,'%'],[1,7,'ms']],
+    PHASER:[[.05,4.05,'Hz'],[100,1600,'Hz'],[0,70,'%']],
+    SPACE:[null,null,[3000,12000,'Hz']],
+    TREMOLO:[null,[.5,12,'Hz','exp']],
+    'RING MOD':[null,p[5]?[-24,24,'st','choice']:[30,3000,'Hz','exp'],[0,100,'cent']],
+    WIDER:[null,[1,30,'ms'],null,[40,400,'Hz']],
+    'FREQ SHIFT':[p[8]?[-2,2,'×']:[-2047,2047,'Hz','signedHz'],[0,90,'%']],
+    AUTOPAN:[null,null,null,[0,360,'°']],
+    DOUBLER:[[10,45,'ms'],[0,15,'cent'],null,[2500,17500,'Hz']]
+  };
+  const range=ranges[type]?.[k-5];
+  if(!range) return base;
+  const [low,high,unit,scale='linear']=range;
+  return {...base,low,high,unit,scale};
+}
 function field(ctx, k) {
-  const { sheet } = ctx, q = sheet.params[k];
+  const { sheet } = ctx;
+  let q=sheet.params[k];
   if(sheet.lab.kind==='modulation') {
     const p=ctx.full();
     if(k>=5 && k<=8) {
-      const type=W.S88.modTypes[Math.round(p[4]*.11)-1];
-      const old=W.S88.INSERT_TYPES.find(t=>t.name===type)?.params[k-5];
-      if(old) return {...q,label:old.label,list:old.list,max:old.max??100,min:old.min??0,def:old.def};
+      const old=original(p)?.params[k-5];
+      if(old) return setting(q,old,p,k);
     }
     if(k>=9 && k<89) {
       const j=(k-9)%10, id=Math.round(p[k-j]*.12);
+      if(j===2 || j===3) q={...q,def:motionStart(id)[j-2]};
       const slider=(label,low,high,unit,scale='linear')=>({...q,label:msg(label),low,high,unit,scale});
       if(j===2) {
         if(id===3) return {...q,high:5};
@@ -67,6 +93,7 @@ function field(ctx, k) {
         if(id===4 || id===12) return slider('sweep',0,id===4?4:3,'oct');
         if(id===7) return slider('drum',0,8,'×');
         if(id===8) return slider('leak',0,8,'%');
+        if(id===9) return slider('spread',-50,50,'Hz');
       }
       if(j===5 && id===4) return {...q,label:msg('notches')};
       if(j===8 && id===3) return {...q,label:msg('through'),scale:'switch'};
@@ -138,6 +165,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     front.append(c); shown.push(c);
   }
   const waves = h('div', { class: 'lab-waves' });
+  const main=Array.from(front.children);
   front.append(waves);
   const pane = h('div', { class: 'lab-pane' }), tabs = h('div', { class: 'lab-tabs' });
   const el = h('div', { class: 'lab' }, front, h('div', { class: 'lab-detail' }, tabs, pane));
@@ -158,8 +186,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       return;
     }
     const id=Math.round(value*.12);
-    p[k+2]=[0,20,50,20,50,0,0,26,40,51,80,0,62][id];
-    p[k+3]=id===7?16:50;
+    [p[k+2],p[k+3]]=motionStart(id);
     p[k+4]=50;
     p[k+7]=p[k+8]=0;
   };
@@ -190,6 +217,10 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       if (extra.on != null) args.on = extra.on;
       if (host.run('insert.lab', args) === false) return status(msg('full'));
     }
+    if(count>4 && !p[9+selected*stride]) {
+      const active=sequence(count).filter(i=>p[9+i*stride]);
+      if(active.length===1) selected=active[0];
+    }
     status(''); key = ''; host.paint(); ctx.refresh();
   };
   const choose = tab => { page = tab; key = ''; show(); };
@@ -199,6 +230,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   const codeOf = k => {
     if (k === 'mix') return 99;
     if (!sheet.params[k] || sheet.lab.fields[k][3]) return -1;
+    if (mod && k>=5 && k<=8 && field(ctx,k).movable===false) return -1;
     if (k < matrix) return k<64?k:k-64+.25;
     if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
     return taps?-1:matrix+k-(matrix+97);
@@ -263,7 +295,9 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     const p = ctx.full(), seq = order(taps?4:count, Math.round(p[matrix - 1] * last / 100));
     const trackWires = page === 'matrix' && !local ? sheet.params.flatMap((q, k) =>
       sheet.lab.fields[k][3] ? [] : ctx.moves.routes(k).map(([r,i]) => [k,i,r.src,r.via])) : [];
-    const now = [page, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...clocksOf(ctx.x()), ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
+    const mode=mod && Math.round(p[4]*.11);
+    const units=mode===7?p[5]:(mode===6 || mode===9)?p[8]:0;
+    const now = [page, units, selected, local, src, dst, via, trackWires, !!ctx.drafts, ...clocksOf(ctx.x()), ...p.filter((_, k) => sheet.lab.fields[k][3])].join(',');
     if (key !== now) {
       if(space) {
         const model=Math.round(p[4]*.11), original=model<10 && p[54]>=50;
@@ -281,13 +315,17 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       const tab = (label, active, go) => {
         const b = btn(label, go); b.setAttribute('aria-pressed', String(active)); return b;
       };
-      const head=(taps && p[210]>=6.25) || (mod && p[4]>=4.54);
+      const head=(taps && p[210]>=6.25) || !!mode;
       if(mod) {
         const kinds=sequence(count).map(i=>Math.round(p[9+stride*i]*.12));
         const uses=[[1,2,3,4,5,6,7,11,12],[1,2,3,4,5,6,7,11,12],
           [1,2,4,5,6,7,10,11],[1,2,3,4,5,7]];
-        for(const [j,c] of Array.from(front.children).slice(0,4).entries()) {
-          c.inert=head || !kinds.some(id=>uses[j].includes(id));
+        const primary=head?original(p).params.map((_,i)=>add(5+i)):main.slice(0,4);
+        front.replaceChildren(...primary,main[4],waves);
+        for(const [j,c] of primary.entries()) {
+          const synced=(!j && mode<=3 && mode!==1 && p[209]>0) ||
+            (mode===6 && j===1 && p[8]>0);
+          c.inert=synced || (!head && !kinds.some(id=>uses[j].includes(id)));
           if(c.style) c.style.opacity=c.inert?'.45':'';
         }
       }
@@ -298,7 +336,8 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
         const zone=i=>!p[9+stride*i]?2:p[9+stride*i]<28?0:1;
         seq.sort((a,b)=>zone(a)-zone(b));
       }
-      if(count>4 && !head) tabs.append(pick(msg('parts'),parts.map(i=>{
+      const single=p[9+selected*stride] && !parts.some(i=>i!==selected && p[9+i*stride]);
+      if(count>4 && !head && !single) tabs.append(pick(msg('parts'),parts.map(i=>{
         const k=9+stride*i;
         return [i,name(i)+' · '+W.S88FxShapes.markAt(sheet.params[k],p[k])];
       }),selected,ctx.choose));
@@ -357,10 +396,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       if (page === 'path') {
         if(!head || mod) pane.append(add(4));
         if(mod) {
-          if(head) {
-            const type=W.S88.modTypes[Math.round(p[4]*.11)-1];
-            W.S88.INSERT_TYPES.find(t=>t.name===type)?.params.forEach((_,i)=>pane.append(add(5+i)));
-          }
+          if(mode<=3) pane.append(add(209));
         } else if(space) {
           const model=Math.round(p[4]*.11);
           if(model<10) pane.append(add(54));
@@ -437,7 +473,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           const hear=hears(); controls.push(hear); pane.append(hear);
         }
         for (let k=matrix+96;k<p.length;++k) {
-          if(mod && k===209 && (!head || p[4]>30)) continue;
+          if(mod && k===209) continue;
           if(taps && k>=211 && !p[210]) continue;
           if(taps && (k===212 || k===213) && (p[210]>38 || (k===213 && !p[212]))) continue;
           if(taps && k===214 && Math.round(p[210]*.08)!==7) continue;
@@ -453,7 +489,8 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           for(const j of motionAxes[id]) pane.append(add(k+j));
           pane.append(h('strong',{class:'lab-group'},msg('band-settings')),add(k+1));
           if(p[k+1]) pane.append(add(k+6));
-          pane.append(add(k+7),add(k+9));
+          if(id!==10) pane.append(add(k+7));
+          pane.append(add(k+9));
         } else if(space && p[k]) {
           const id=Math.round(p[k]*.09);
           pane.append(add(k+(id===3?2:1)));
@@ -485,7 +522,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
               if(!kind || !(j===9 || (j===6 && p[i-j+1]) || motionAxes[kind].includes(j))) return [];
             }
             q=field(ctx,i);
-            if(q.list) return [];
+            if(q.movable===false || q.list) return [];
           }
           return [[local?codeOf(i):i,letter+q.label]];
         });
@@ -667,7 +704,10 @@ function shape(face) {
           e.setAttribute('aria-label',letter+' · '+field(ctx,k).label+other);
         }
         e.setAttribute('aria-valuenow',String(+x.toFixed(2)));
-        e.setAttribute('aria-valuetext',filter?face.value(0,x)+' · '+face.value(1,y):face.value(k,p[k])+' · '+face.value(k+1,p[k+1]));
+        const single=mod && !motionAxes[Math.round(p[k-2]*.12)].includes(3);
+        const text=filter?face.value(0,x)+' · '+face.value(1,y):
+          face.value(k,p[k])+(single?'':' · '+face.value(k+1,p[k+1]));
+        e.setAttribute('aria-valuetext',text);
         e.style.zIndex=face.selected()===part ? '1' : '';
       };
       const edit = (x,y,id) => {
@@ -682,7 +722,7 @@ function shape(face) {
           if(!kind) return;
           const scale=[0,Math.max(10,p[1]*p[k+1]*.002)/50,1.2,3,1.25][kind]??1;
           if(Math.abs(dx)>=100) dx=Math.sign(dx)*100/scale;
-          const vertical=![5,6,9,10,11].includes(kind);
+          const vertical=motionAxes[kind].includes(3);
           return edit(clamp(p[k]+dx*scale),vertical?clamp(p[k+1]+dy):p[k+1],id);
         }
         if(eq || taps) return edit(clamp(p[k]+dx*(taps?travel/multiplier(p):1)),
@@ -706,14 +746,17 @@ function shape(face) {
       });
       e.addEventListener('dblclick', () => {
         if(eq || taps) { face.put(k-2,0,'remove'+(++gesture)); face.done(); return; }
-        edit(face.sheet.params[k].def,face.sheet.params[k+1].def,'point-reset'+(++gesture));
+        const reset=mod?motionStart(Math.round(face.p()[k-2]*.12))
+          :[face.sheet.params[k].def,face.sheet.params[k+1].def];
+        edit(...reset,'point-reset'+(++gesture));
         face.done();
       });
       // One selected part owns the whole plot, including every copy
       // and notch. Keep a single focusable address for the keyboard.
       const surface=mod?el:e;
-      if(mod) el.style.touchAction='none';
+      if(mod) el.style.touchAction='pan-y';
       surface.addEventListener('pointerdown', ev => {
+        if(mod && ev.pointerType==='touch' && !e.contains(ev.target)) return;
         if (ev.button || (mod && (e.hidden || ev.target.closest('button,select')))) return;
         ev.preventDefault(); ev.stopPropagation();
         e.focus({preventScroll:true});
@@ -733,6 +776,8 @@ function shape(face) {
     { k:0, role:'x', drag:(dx,dy,v)=>clamp(v-dx*100/(w*.39)) },
     { k:2, role:'y', drag:(dx,dy,v)=>clamp(v-dy*100/h) }
   ];
+  if(mod) for(const k of [5,6,7]) handles.push({k,role:'old',
+    drag:(dx,dy,v)=>clamp(v+dx*100/w)});
   if(eq) for(let i=0;i<count;i++) for(const sign of [-1,1]) {
     handles.push({k:13+i*stride,part:i,role:sign<0?'low':'high',
       label:String.fromCharCode(65+i)+' · '+face.sheet.params[13+i*stride].label+(sign<0?' ←':' →'),
@@ -783,7 +828,7 @@ function shape(face) {
       if(id) at['x'+k]=[X(x),Y(y)];
       if(id>=1 && id<=3) {
         const flange=id===3, zero=flange && p[k+6]>=50;
-        const reach=depth*y*(flange?5:10), centre=x*(flange?5:50)+(zero?reach:0);
+        const reach=depth*y*(flange?5:10), centre=x*(flange?5:50)+(zero?5:0);
         const span=id===1?Math.max(10,2*reach):flange?15:60;
         const from=id===1?Math.max(0,centre-span/2):0;
         const time=t=>X(Math.max(0,(t-from)/span));
@@ -799,20 +844,29 @@ function shape(face) {
         }
         at['x'+k]=[time(centre),Y(y)];
       } else if(id===4) {
-        const sr=W.S88FxShapes.rate(), sx=f=>X(clamp(100*Math.log2(f/20)/10)/100);
-        html+=baseline('20','20 kHz');
-        for(let ch=0;ch<2;ch++) {
-          const sweep=Math.sin(tau*(phase+ch*offset*spread));
-          const fc=Math.min(.43*sr,Math.max(20,40*2**(8*x+4*y*depth*sweep)));
-          const g=Math.tan(Math.PI*fc/sr);
-          for(let j=0;j<n;j++) {
-            const hz=sr/Math.PI*Math.atan(g*Math.tan((2*j+1)*Math.PI/(4*n)));
-            const u=sx(hz),v=Y(ch?.22:.7);
-            html+=line('M'+(u-9)+' '+(v-20)+'Q'+u+' '+(v+20)+' '+(u+9)+' '+(v-20),'fs-out');
-            html+=dot(u,v,3);
-            if(!ch && j===Math.floor(n/2)) at['x'+k]=[u,v];
-          }
+        // Left response of the closed loop. Include each exact zero
+        // between pixels so that narrow notches never skip a frame.
+        const sr=W.S88FxShapes.rate(), pi=Math.PI;
+        const fc=40*2**(8*x+4*y*depth*Math.sin(tau*phase));
+        const g=Math.tan(pi*Math.min(.43*sr,Math.max(20,fc))/sr);
+        const fb=.019*(p[k+2]-50);
+        const samples=Math.ceil(w), points=sequence(samples+1).map(i=>i/samples);
+        html+=baseline('20 Hz · L','20 kHz');
+        for(let j=0;j<n;j++) {
+          const hz=sr/pi*Math.atan(g*Math.tan((2*j+1)*pi/(4*n)));
+          const u=Math.log2(hz/20)/10;
+          if(j===Math.floor(n/2)) at['x'+k]=[X(clamp(u*100)/100),Y(.1)];
+          if(u<0 || u>1) continue;
+          points.push(u);
+          html+=dot(X(u),Y(.1),3);
         }
+        html+=line(points.sort((a,b)=>a-b).map((u,j)=>{
+          const half=2*n*Math.atan(Math.tan(pi*20*2**(10*u)/sr)/g);
+          const v=(1-fb)*Math.abs(Math.cos(half));
+          const gain=v/Math.hypot(v,(1+fb)*Math.sin(half));
+          const db=20*Math.log10(Math.max(1e-5,gain));
+          return (j?'L':'M')+X(u).toFixed(2)+' '+Y(.94+.02*Math.max(-42,db)).toFixed(2);
+        }).join(' '),'fs-out');
       } else if(id===7) {
         const packed=live && measured ? measured[5+i] : 0;
         const cx=X(.5), cy=Y(.5);
@@ -822,9 +876,10 @@ function shape(face) {
           const u=cx+r*Math.cos(t),v=cy+r*Math.sin(t);
           html+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fs-in" fill="none"/>';
           html+=line('M'+cx+' '+cy+'L'+u+' '+v,'fs-out')+dot(u,v,j?4:6);
-          const ear=(j?-1:1)*tau*spread*offset*.5;
+          const ear=tau*(.5-offset+(j?-1:1)*spread*.25);
           const ly=cy+.45*h*Math.sin(ear);
-          html+=label(cx+.41*w*Math.cos(ear),ly+4,j?'R':'L');
+          if(spread>.1 || !j)
+            html+=label(cx+.41*w*Math.cos(ear),ly+4,spread<=.1?'L+R':j?'R':'L');
         }
         at['x'+k]=[cx,cy];
         html+=baseline(msg('horn')+' '+ +(8*x).toFixed(1)+'×',
@@ -832,8 +887,11 @@ function shape(face) {
       } else if(id) {
         const fixed=[8,9,10].includes(id);
         if(fixed) {
-          html+=line('M'+X(x)+' '+Y(0)+'V'+Y(1),'fs-out');
-          html+=baseline(...(id===8?['30','3 kHz']:id===9?['−500','+500 Hz']:['50','150%']));
+          const delta=id===9?(y-.5)*.1:0;
+          for(const v of delta?[x-delta,x+delta]:[x])
+            html+=line('M'+X(id===9?(v+.05)/1.1:v)+' '+Y(0)+'V'+Y(1),'fs-out');
+          if(id===9) at['x'+k]=[X((x+.05)/1.1),Y(y)];
+          html+=baseline(...(id===8?['30','3 kHz']:id===9?['−550','+550 Hz']:['50','150%']));
         } else {
           const curve=f=>graph(f)+(depth && (id===5 || (id===12?y:spread))?dot(X(phase),Y(clamp(100*f(phase))/100),4):'');
           if(id===5) {
@@ -845,8 +903,21 @@ function shape(face) {
           if(id===5 || id===6 || id===11) at['x'+k]=[X(x),Y(.5)];
           html+=baseline('0','360°');
         }
-      } else if(head && test?.pan) {
-        html+=line(test.pan.map((v,j)=>(j?'L':'M')+X((j+.5)/10)+' '+Y(.5+.5*v)).join(' '),'fs-out');
+      } else if(head) {
+        const axis=5+original(p).params.findIndex((q,j)=>!q.list &&
+          !(j===0 && (head===2 || head===3) && p[209]) &&
+          !(j===1 && head===6 && p[8]));
+        const pos=X(p[axis]/100);
+        text+=' · '+original(p).params[axis-5].label;
+        html+=line('M'+pos+' '+Y(0)+'V'+Y(1),'fs-out');
+        at['old'+axis]=[pos,Y(.5)];
+        if(live) for(const side of [0,1]) {
+          html+=line(trail.map((levels,j)=>{
+            const u=X(1-(trail.length-1-j)/17);
+            return (j?'L':'M')+u+' '+Y(clamp(100+levels[side]*100/60)/100);
+          }).join(' '),side?'fs-out':'fs-in');
+        }
+        if(test?.pan) html+=line(test.pan.map((v,j)=>(j?'L':'M')+X((j+.5)/10)+' '+Y(.5+.5*v)).join(' '),'fs-out');
       }
     } else if(space) {
       const model=Math.round(p[4]*.11), sync=Math.round(p[7]*.06);
@@ -1017,7 +1088,21 @@ function shape(face) {
     return { html, at, word: live ? word : test ? 'test' : 'settings', text };
   }
   function mount(el) {
-    if (small || filter || dynamics || space || mod) return;
+    if (small || filter || dynamics || space) return;
+    if(mod) {
+      el.addEventListener('click',ev=>{
+        const p=face.p().slice(), i=face.selected?.()??0, k=9+i*stride;
+        if(p[4] || p[k] || ev.detail>1 || ev.target.closest('.fs-grip')) return;
+        const box=el.getBoundingClientRect();
+        p[k]=8;
+        p[k+2]=clamp((ev.clientX-box.left)*100/box.width);
+        p[k+3]=clamp((box.bottom-ev.clientY)*100/box.height);
+        p[k+4]=50;
+        p[k+7]=p[k+8]=0;
+        face.recall(p); face.choose(i);
+      });
+      return;
+    }
     if(eq || taps) {
       el.addEventListener('click',ev=>{
         if(ev.target.closest('.fs-grip') || ev.detail>1 || (taps && face.p()[210]>=6.25)) return;

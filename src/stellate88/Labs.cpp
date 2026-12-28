@@ -532,6 +532,10 @@ template<class Layout> struct Host final : fxl::Fx {
         const double slew=1-s88m::exp(-16/(.01*sr));
         for (int k=0;k<matrix+(filter?0:2);++k)
             v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
+        if constexpr(mod) {
+            int h=choice(p[4],11);
+            for(int k=5;k<=8;k++) if(Motion::choiceField(h,k)) v[k]=p[k];
+        }
         mode=mod || space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
             if(mode==2) mode=3;
@@ -554,7 +558,7 @@ template<class Layout> struct Host final : fxl::Fx {
                 std::swap(order[i],order[i+perm%(many-i)]);
                 perm/=many-i;
             }
-            if constexpr(mod) motion.set(v,p,fresh);
+            if constexpr(mod) motion.set(v,p,fresh,time,fade.wet);
             if constexpr(space) hall.set(v,std::max(1.,time.bpm));
             if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order);
             if constexpr(freq) if(v[4]>=50) {
@@ -625,8 +629,6 @@ template<class Layout> struct Host final : fxl::Fx {
     void input() {
         matched=original;
         wet=original*in;
-        // A late copy must not replay an abrupt start after the edit fade.
-        if constexpr(mod) wet=wet*fade.wet;
         if (channel==1 || channel==3) wet.r=0;
         if (channel==2 || channel==4) wet.l=0;
         if constexpr(drive) {
@@ -759,7 +761,10 @@ template<class Layout> struct Host final : fxl::Fx {
             else if (fade.advance(pending,sr)) {
                 bool same=choice(p[4],Layout::last[4])==choice(saved[4],Layout::last[4]) &&
                           choice(p[extra],4)==channel && c.labRecall==recall;
-                clear(taps || same); eqEnd=i;
+                // Parts own their history by letter. Only a change of
+                // processor, channel encoding or preset starts a new path.
+                if(!(mod && same && !choice(p[4],11))) clear(taps || same);
+                eqEnd=i;
                 warm=delay;
                 bandEnd=i;
                 std::copy_n(p,size,saved);
@@ -802,7 +807,7 @@ template<class Layout> struct Host final : fxl::Fx {
             }
             if constexpr(mod) if(motion.head && i==eqEnd) {
                 eqEnd=std::min(i+left+1,n);
-                motion.play(l+i,r+i,eqEnd-i,c,i,in,channel,fade.wet);
+                motion.play(l+i,r+i,eqEnd-i,c,i,in,channel,fade.wet,pending);
             }
             if constexpr(space) if(i==eqEnd) {
                 context=&c;
@@ -830,7 +835,11 @@ template<class Layout> struct Host final : fxl::Fx {
             // Both sides of Mix cross the same continuously fed dry line.
             // A cleared converter or ceiling is inaudible until it fills.
             // A quick reversal can end the dip before PDC returns.
-            if(fade.wet<1 || (dynamics && (direct.left || direct.delay!=delay))) {
+            if constexpr(mod) {
+                auto shiftDry=motion.correction(through-matched,fade.wet);
+                matched=blend(through,matched,fade.wet)+shiftDry;
+                wet=blend(through,wet,fade.wet)+shiftDry;
+            } else if(fade.wet<1 || (dynamics && (direct.left || direct.delay!=delay))) {
                 // Where the reference is a pure delay, fade only the
                 // processing difference. Unity then follows PDC exactly.
                 if(dynamics && mode<2 && !safe) {

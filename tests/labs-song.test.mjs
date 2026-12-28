@@ -65,9 +65,16 @@ for (const type of Object.keys(M.LABS)) {
     ctx.choosePart(9,58);
     assert.deepEqual(get().p.slice(9,13),[58,0,26,16]);
     assert.equal(get().p[16],0);
+    const [front,detail]=board.children;
+    assert.ok(!detail.children[0].children.some(e=>e.tag==='select'));
+    detail.children[0].children.find(e=>e.children[0]==='Path').onclick();
+    assert.ok(detail.children[1].children.some(e=>e.k===209));
     D.undo();
     ctx.choosePart(4,36);
     assert.deepEqual(get().p.slice(5,9),M.insert({type:'ROTARY'}).p);
+    assert.deepEqual(front.children.slice(0,4).map(c=>c.k),[5,6,7,8]);
+    assert.equal(B.field(ctx,5).max,2);
+    assert.equal(B.field(ctx,5).movable,false);
     D.undo();
   }
   ctx.choose(1);

@@ -820,6 +820,7 @@ labs-sound-breathing-chord = Breathing chord
 labs-through = Through zero
 labs-notches = Notches
 labs-sweep = Sweep
+labs-spread = Spread
 labs-horn = Horn
 labs-drum = Drum
 labs-leak = Leak

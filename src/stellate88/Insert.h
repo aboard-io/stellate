@@ -277,7 +277,7 @@ private:
     lab::Dry labDry;
     float labGain=0, labCut=0;
     int labClock[4]{};
-    double labBridge[2]{};
+    double labBridge[2]{}, bypassBridge[2]{};
     int labLead=-1, labJoin=0, labFill=0;
     float labLast[2]{};
     bool bypassFresh=true;

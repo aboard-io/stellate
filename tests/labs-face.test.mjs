@@ -15,6 +15,31 @@ for (const type of Object.keys(M.LABS)) {
   assert.deepEqual(grouped.flatMap(([,items])=>items).sort((a,b)=>a[0]-b[0]),picks);
   assert.equal(picks[Math.round(x.p[9]*(picks.length-1)/100)][1],type==='MODLAB'?'Chorus':type==='VERBLAB'?'Early':type==='FREQLAB'?'Bell':type==='DELAYLAB'?'On':type==='LIMITLAB'?'Compress':type==='FILTERLAB'?'Low':'Tape');
   const face={sheet,p:()=>x.p};
+  if(type==='MODLAB') {
+    const q=k=>B.field({sheet,full:face.p},k);
+    const {real,knobAt}=window.S88FxShapes;
+    for(const old of M.modTypes) {
+      x.p=M.modRecipe(M.insert({type:old})).p;
+      const {at}=B.shape(face).look(310,180);
+      assert.ok(Object.keys(at).some(key=>key.startsWith('old')));
+      for(let k=5;k<9;++k) {
+        const field=q(k);
+        if(field.list || field.marks) assert.equal(field.movable,false);
+        else for(const v of [0,25,50,74,100])
+          assert.ok(Math.abs(knobAt(field,real(field,v))-v)<1e-6,old);
+      }
+      if(old==='FLANGER') assert.deepEqual([q(5).unit,q(6).unit,q(8).unit],['Hz','ms','ms']);
+      if(old==='DOUBLER') assert.equal(q(6).unit,'cent');
+      if(old==='FREQ SHIFT') assert.equal(real(q(5),100),2047);
+    }
+    x.p=M.insert({type}).p;
+    x.p[9]=75;
+    assert.equal(q(11).def,51);
+    assert.deepEqual([q(12).unit,q(12).low,q(12).high],['Hz',-50,50]);
+    x.p[9]=58;
+    assert.deepEqual([q(11).def,q(12).def],[26,16]);
+    x.p=M.insert({type}).p;
+  }
   for (const size of [[310,180],[530,240]]) {
     const shape=B.shape(face);
     for (const recipe of sheet.presets) {

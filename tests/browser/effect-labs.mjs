@@ -32,6 +32,14 @@ async function shoot(type, width, height) {
     await p.locator('.lab .rg').first().waitFor();
     await shot('preset');
     const lab=p.locator('.ff:has(.lab)');
+    if(width===390) {
+      const buttons=lab.locator('.lab-waves button:visible, .lab .ff-name:visible');
+      assert.ok(await buttons.count()>=4);
+      for(const b of await buttons.all()) {
+        const rect=await b.boundingBox();
+        assert.ok(rect.width>=44 && rect.height>=44,await b.getAttribute('aria-label'));
+      }
+    }
     if (type==='FILTERLAB') {
       assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
@@ -44,13 +52,21 @@ async function shoot(type, width, height) {
       await grip.press('ArrowDown');
       assert.equal(await grip.evaluate(el=>el===document.activeElement),true);
       if(type==='MODLAB') {
+        assert.equal(await lab.locator('.lab-tabs select').count(),0);
+        assert.equal(await grip.evaluate(e=>getComputedStyle(e.parentElement).touchAction),'pan-y');
         const part=lab.locator('.lab-pane select[data-k$=".p.9"]');
         for(const [value,name] of [['33','notches'],['58','rotor'],['8','copies']]) {
           await part.selectOption(value);
           await shot(name);
+          if(name==='notches') {
+            const response=lab.locator('.ff-pic path.fs-out').first();
+            assert.match(await response.getAttribute('d'),/^M[^Q]{700}/);
+          }
         }
         await lab.locator('.lab-tabs button').filter({hasText:'+'}).click();
-      } else await lab.locator('.lab-tabs select').selectOption('1');
+      } else if(await lab.locator('.lab-tabs select').count())
+        await lab.locator('.lab-tabs select').selectOption('1');
+      else await lab.locator('.lab-tabs button').filter({hasText:'+'}).click();
     } else if (type==='LIMITLAB') await lab.locator('.lab-tabs button').filter({hasText:'B ·'}).click();
     else await lab.locator('.lab-marks button').nth(1).click();
     await lab.locator('.lab-tabs [aria-pressed=true]').filter({hasText:'B ·'}).waitFor();
@@ -93,11 +109,16 @@ async function rack(width) {
     await q.locator('.rc-card',{has:q.locator('b',{hasText:/^MODLAB$/})}).first().click();
     await q.locator('[data-rk-lab="MODLAB"]').first().click();
     const lab=q.locator('.ff:has(.lab)');
-    const grip=lab.locator('.fs-grip[data-song$=".11"]');
-    await grip.waitFor();
-    const box=await grip.boundingBox();
+    // Rack parameters belong to the model. They have a data-k address.
+    const rate=lab.locator('.lab-front .rg[data-k^="rack."][data-k$=".MODLAB.p.0"]');
+    await rate.waitFor();
+    const box=await rate.boundingBox();
     assert.ok(box.width>=44 && box.height>=44);
-    await grip.press('ArrowRight');
+    const before=Number(await rate.getAttribute('aria-valuenow'));
+    await rate.press('ArrowRight');
+    assert.ok(Number(await rate.getAttribute('aria-valuenow'))>before);
+    await q.waitForTimeout(450);
+    assert.doesNotMatch(await lab.innerText(),/Live meter unavailable/);
     assert.ok(await lab.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await q.screenshot({path:'build/shots/modlab-'+width+'-rack.png'});
   } finally { await context.close(); }
