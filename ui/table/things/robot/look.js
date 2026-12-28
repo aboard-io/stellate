@@ -1,4 +1,4 @@
-// Centimetres from the bench. The cam pack rides above the key fronts.
+// Centimetres from the bench. The ball turns above the key fronts.
 (function () {
 'use strict';
 const brass='brassLacquered', aged='brassTarnished', hide=[.32,.054,.023], half=Math.PI/2;
@@ -21,11 +21,20 @@ function pose(t) {
     if(lost & (1024<<h)) continue;
     const s=h?1:-1, centre=h?right:left, lift=h?r:l, start=81+h*42;
     const sweep=t.more(35)&&t.more(36)===h ? Math.sin(Math.PI*t.more(37)/255) : 0;
-    const cross=h===0 ? 9*Math.max(0,Math.min(1,(17+left-right)/9)) : 0;
+    const cross=!h && !(lost&2048) ? 5*Math.max(0,Math.min(1,(14+left-right)/8)) : 0;
     const front=live?point(start+6):[54,73,centre];
-    const wrist=local(front,-18-15*sweep-.52*cross,11+6*lift+cross+18*shock-7*sweep,0);
+    const wrist=local(front,-15-15*sweep-.36*cross,8.5+5*lift+cross+18*shock-5*sweep,0);
+    const read=i=>((t.more(177+3*h+i)||128)-128)*Math.PI/720;
+    const turn=angle+read(0), tip=read(1), roll=read(2);
+    const C=Math.cos(turn), D=Math.sin(turn), F=Math.cos(tip), G=Math.sin(tip);
+    const R=Math.cos(roll), S=Math.sin(roll);
+    // Same order as the palm's three bearings in draw.
+    const hand=(u,v,w)=>{
+      const y=R*v-S*w, z=S*v+R*w, x=F*u-G*y;
+      return [wrist[0]+C*x-D*z,wrist[1]+G*u+F*y,wrist[2]+D*x+C*z];
+    };
     const dial=h?'RIGHT':'LEFT';
-    grips.push({dial,spring:true,at:local(wrist,0,4,0),by:[-120*d,0,120*c]});
+    grips.push({dial,spring:true,at:hand(5,2,0),by:[-120*d,0,120*c]});
     const shoulder=live?point(start):[3,105,centre*.69+s*11];
     const straight=Math.max(0,Math.min(1,(Math.hypot(...wrist.map((x,i)=>x-shoulder[i]))-39)/34));
     const elbow=wrist.map((x,i)=>(x+shoulder[i])*.5+[-5,-20+lift*2+8*shock,12*s][i]*(1-straight));
@@ -34,20 +43,28 @@ function pose(t) {
       const j=h*5+i;
       if(lost&(1<<j)) continue;
       const cam=t.more(j+10)/255, k=t.more(j), under=i===(h?0:4);
-      const root=local(wrist,4,0,(i-2)*3.15);
-      const key=live?point(start+12+6*i):local(front,0,0,(i-2)*4);
-      const rest=local(key,under?-4:0,0,0);
-      rest[1]=wrist[1]-4+(under?-1:0)+16*sweep;
-      const tip=k?key:key.map((x,i)=>rest[i]+(x-rest[i])*cam*cam);
-      const swept=local(wrist,3,6,(i-2)*4);
+      const z=(i-2)*2.12;
+      const root=under?hand(4,-1.65,z):hand(8-.4*Math.abs(i-2),0,z);
+      const key=live?point(start+12+6*i):local(front,0,0,z*1.35);
+      const rest=hand(under?12:15-Math.abs(z)*.35,under?-6:-5,z);
+      if(live) {
+        const reach=(key[0]-rest[0])*-d+(key[2]-rest[2])*c;
+        rest[0]-=d*reach; rest[2]+=c*reach;
+      }
+      rest[1]=Math.max(front[1]+1.6,rest[1]);
+      const tip=rest.map((x,i)=>k?key[i]:x+(key[i]-x)*cam*cam);
+      const swept=hand(4,6,z);
       if(sweep) tip.forEach((x,i)=>tip[i]+=sweep*(swept[i]-x));
-      const bend=local(tip,-4,0,0);
-      bend[1]=Math.max(wrist[1]+1,tip[1]+5)+cam*2;
+      // The thumb travels below the knuckles while the hand rolls over it.
+      const knuckle=root.map((x,i)=>x+.56*(tip[i]-x));
+      const bend=local(knuckle,under?-1.4:.85,0,0);
+      bend[1]=under?Math.max(root[1]-.9,tip[1]+3):Math.max(root[1]+.7,tip[1]+4.5);
+      const guide=hand(6,1.9,z*.86);
       if(t.taken==='finger'+j) bend[1]+=2;
-      fingers.push({j,root,bend,tip,cam,k:k||t.more(58+j)});
+      fingers.push({j,z,guide,root,bend,tip,cam,k:k||t.more(58+j)});
       grips.push({at:bend,remove:j});
     }
-    hands.push({wrist,elbow,shoulder,fingers,dial,s});
+    hands.push({turn,tip,roll,wrist,elbow,shoulder,fingers,dial,s});
   }
   return {hands,grips,leanX,breath,lean,shock,gaze,middle,local,stretch,shift,twist,angle,bench,rock};
 }
@@ -80,8 +97,10 @@ S88TableLook('robot',{
       crown:lathe([[.01,-7],[9,-7],[10,-6],[10,-4],[8.6,-3],[9,2],[8,6],[5,8],[.01,9]],20),
       band:lathe([[9,-2],[9.25,-1],[9.25,1],[9,2]],20),
       disc,shaft, joint:box(11,11,10,2), shoe:box(21,5,7,2),
-      palm:box(10,6,17,2), axle:join([lathe([[1.2,-8.4],[1.2,8.4]],12),K.roll(half)]),
-      cuff:box(5,1.8,12,.8), pad:box(3.1,1.8,1.65,.65),
+      ball:lathe(Array.from({length:17},(_,i)=>[3*Math.sin(i*Math.PI/16),3*Math.cos(i*Math.PI/16)]).reverse(),24),
+      rim:lathe([[2.6,-.5],[3.14,-.45],[3.3,-.25],[3.3,.25],[3.14,.45],[2.6,.5],[2.6,-.5]],24),
+      palm:box(6.6,3.3,9.8,1.35), axle:join([lathe([[.72,-5],[.72,5]],12),K.roll(half)]),
+      cuff:box(2.4,.7,4,.32), pad:box(2.55,1.6,1.47,.52),
       rod:lathe([[.8,0],[1,.12],[.94,.85],[.75,1]],8)
     };
   },
@@ -131,21 +150,41 @@ S88TableLook('robot',{
       link([bench+3,55+rise,10*s],knee,5,'walnut'); link(knee,heel,3.6);
       hub(knee,5); put('shoe','leather',local(heel,6,0,0),1,hide,{tip:-.1*foot,turn:angle});
     }
-    for(const {wrist:a,shoulder:b,elbow:e,fingers,dial,s} of hands) {
+    for(const {wrist:a,shoulder:b,elbow:e,fingers,dial,s,turn,tip:pitch,roll} of hands) {
       put('joint','walnut',b); hub(b,5);
       link(b,e,4.6); hub(e,5,'walnut'); hub([e[0],e[1],e[2]+s*2.5],3,brass);
-      link(e,a,4.2,'walnut'); link([e[0],e[1]+3,e[2]], [a[0],a[1]+3,a[2]],1.4);
-      put('palm','leather',a,1,hide,{turn:angle});
-      put('axle',brass,local(a,4,0,0),1,null,{turn:angle});
-      put('cuff','enamel',local(a,-1,3,0),1,t.taken===dial?[.2,.62,1]:'blue',{turn:angle});
-      for(const {j,root,bend,tip,cam,k} of fingers) {
-        hub(root,1.95,'walnut');
-        link(root,bend,1.04,brass,'rod');
-        put('disc','enamel',bend,[1.45,1.6,1.45],t.taken==='finger'+j?[.2,.62,1]:'blue',{roll:half,tip:cam});
+      const socket=a.map((x,i)=>x+.08*(e[i]-x));
+      const barrel=a.map((x,i)=>x+.53*(e[i]-x));
+      const C=Math.cos(roll), S=Math.sin(roll);
+      const sleeve=(v,w)=>local(barrel,0,C*v-S*w,S*v+C*w);
+      const eyelet=w=>local(a,-3,C*3.52-S*w,S*3.52+C*w);
+      link(e,socket,3.55,'leather');
+      link(sleeve(2.6,-2.75),sleeve(2.6,2.75),1.04,brass);
+      link(eyelet(-3),eyelet(3),.42,aged,'rod');
+      for(const side of [-1,1]) link(socket,eyelet(side*2.9),.44,brass);
+      put('ball','springSteel',a);
+      put('rim',aged,a,1,null,{turn:angle,tip:half});
+      P.in({x:a[0],y:a[1],z:a[2],turn,tip:pitch,roll},()=>{
+        put('rim',brass,[],1,null,{roll:half});
+        put('palm','leather',[5,0,0],1,hide);
+        put('axle',brass,[7,0,0]);
+        put('cuff','enamel',[5,1.72,0],1,t.taken===dial?[.2,.62,1]:'blue');
+        for(const side of [-1,1]) hub([0,0,3.05*side],.86,brass);
+      });
+      for(const {j,z,guide,root,bend,tip,cam,k} of fingers) {
+        const spool=sleeve(3.35,z*.53);
+        const eye=eyelet(z*.64);
+        link(spool,eye,.14,'springSteel','rod');
+        link(eye,guide,.14,'springSteel','rod');
+        link(guide,bend,.12,'springSteel','rod');
+        hub(eye,.41,brass); hub(guide,.38,aged);
+        hub(root,1.14,aged);
+        link(root,bend,.74,brass,'rod');
+        put('disc','enamel',bend,[.98,1.1,.98],t.taken==='finger'+j?[.2,.62,1]:'blue',{roll:half,tip:cam});
         const top=[tip[0],tip[1]+1.45,tip[2]];
-        link(bend,top,.91,'leather','rod');
-        put('pad','redFelt',[tip[0],tip[1]+.9,tip[2]],1,null,{turn:angle});
-        if(k) put('disc','lamp',[root[0],root[1]+1.85,root[2]],[1.12,.7,1.12],'sound',{glow:t.more(38+j)/255});
+        link(bend,top,.65,'springSteel','rod');
+        put('pad','redFelt',[tip[0],tip[1]+.8,tip[2]],[1,1,.56],null,{turn:angle});
+        if(k) put('disc','lamp',[root[0],root[1]+1.08,root[2]],[.64,.42,.64],'sound',{glow:t.more(38+j)/255});
       }
     }
   }
