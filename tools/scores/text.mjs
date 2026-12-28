@@ -1,13 +1,89 @@
 // SPDX-License-Identifier: MIT
-// Shared text, composer, key, tune and CSV helpers for the PDMX score batch and server.
+// Shared text, composer, key, tune, musical-identity and CSV helpers for the PDMX score batch and server.
 // All text from the collection is treated strictly as data, never executed.
 import fs from 'node:fs';
 
-/** Strip control characters and collapse whitespace; map NA/null placeholders to empty.
+// Windows-1252 code points mapped back to bytes 0x80..0x9F for detecting double-encoded UTF-8.
+const CP1252 = new Map([
+  [0x20AC, 0x80], [0x201A, 0x82], [0x0192, 0x83], [0x201E, 0x84], [0x2026, 0x85], [0x2020, 0x86],
+  [0x2021, 0x87], [0x02C6, 0x88], [0x2030, 0x89], [0x0160, 0x8A], [0x2039, 0x8B], [0x0152, 0x8C],
+  [0x017D, 0x8E], [0x2018, 0x91], [0x2019, 0x92], [0x201C, 0x93], [0x201D, 0x94], [0x2022, 0x95],
+  [0x2013, 0x96], [0x2014, 0x97], [0x02DC, 0x98], [0x2122, 0x99], [0x0161, 0x9A], [0x203A, 0x9B],
+  [0x0153, 0x9C], [0x017E, 0x9E], [0x0178, 0x9F],
+]);
+const UTF8_FATAL = new TextDecoder('utf-8', { fatal: true });
+// Valid 2-byte UTF-8 lead bytes for real scripts (Latin-1/Ext-A, Greek, Cyrillic, Hebrew, Arabic).
+// Excludes e.g. 0xC9 ('É') so genuine "É…" is never mistaken for UTF-8.
+const LEAD2 = new Set([0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xCE, 0xCF, 0xD0, 0xD1, 0xD2, 0xD3, 0xD7, 0xD8, 0xD9]);
+
+/** Map a single char code to its Latin-1 / CP1252 byte, or -1 if outside those encodings. @param {number} c */
+function toByte(c) {
+  if (c <= 0xFF) return c;
+  return CP1252.get(c) ?? -1;
+}
+
+/** Undo double-encoded UTF-8 (Latin-1/CP1252-decoded UTF-8) where certain, leaving genuine text untouched.
+ * @param {string} s */
+export function fixMojibake(s) {
+  if (!s || !/[^\x00-\x7f]/.test(s)) return s;
+  let cur = s;
+  for (let pass = 0; pass < 2; ++pass) {
+    // Process contiguous runs of Latin-1/CP1252 characters so mixed real-Unicode strings also get fixed.
+    let changed = false;
+    let out = '';
+    for (let i = 0; i < cur.length;) {
+      if (toByte(cur.charCodeAt(i)) < 0) { out += cur[i++]; continue; }
+      let j = i;
+      while (j < cur.length && toByte(cur.charCodeAt(j)) >= 0) ++j;
+      const seg = cur.slice(i, j);
+      i = j;
+      let hasHigh = false;
+      const bytes = new Uint8Array(seg.length);
+      for (let k = 0; k < seg.length; ++k) {
+        const b = toByte(seg.charCodeAt(k));
+        bytes[k] = b;
+        if (b >= 0xC2) hasHigh = true;
+      }
+      if (!hasHigh) { out += seg; continue; }
+      // Check that every multi-byte UTF-8 sequence in bytes uses a plausible lead byte.
+      let ok = true, multi = 0;
+      for (let k = 0; k < bytes.length;) {
+        const b = bytes[k];
+        if (b < 0x80) { ++k; continue; }
+        if (b >= 0xC2 && b <= 0xDF) {
+          if (!LEAD2.has(b) || k + 1 >= bytes.length || (bytes[k + 1] & 0xC0) !== 0x80) { ok = false; break; }
+          ++multi; k += 2;
+        } else if (b >= 0xE0 && b <= 0xEF) {
+          if (k + 2 >= bytes.length || (bytes[k + 1] & 0xC0) !== 0x80 || (bytes[k + 2] & 0xC0) !== 0x80) { ok = false; break; }
+          ++multi; k += 3;
+        } else if (b >= 0xF0 && b <= 0xF4) {
+          if (k + 3 >= bytes.length || (bytes[k + 1] & 0xC0) !== 0x80 || (bytes[k + 2] & 0xC0) !== 0x80 || (bytes[k + 3] & 0xC0) !== 0x80) { ok = false; break; }
+          ++multi; k += 4;
+        } else { ok = false; break; }
+      }
+      if (!ok || !multi) { out += seg; continue; }
+      try {
+        const dec = UTF8_FATAL.decode(bytes);
+        if (dec.length < seg.length && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffd]/.test(dec)) {
+          out += dec;
+          changed = true;
+          continue;
+        }
+      } catch {}
+      out += seg;
+    }
+    cur = out;
+    if (!changed) break;
+  }
+  return cur;
+}
+
+/** Strip control characters (after undoing certain double-encoded UTF-8) and collapse whitespace.
  * @param {unknown} v */
 export function cleanText(v) {
   if (v == null) return '';
-  const s = String(v).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const fixed = fixMojibake(String(v));
+  const s = fixed.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').replace(/\s+/g, ' ').trim();
   return /^(?:na|n\/a|null|none)$/i.test(s) ? '' : s;
 }
 
@@ -30,6 +106,35 @@ export function ftsFold(v) {
   return fold(v).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
+const UMLAUT = /** @type {Record<string, string>} */ ({ ä: 'ae', ö: 'oe', ü: 'ue' });
+
+/** Return search variants for a single raw word (adds German ae/oe/ue digraph when word has ä/ö/ü).
+ * @param {string} rawWord */
+export function umlautVariants(rawWord) {
+  const w = cleanText(rawWord).normalize('NFC').toLowerCase();
+  const base = ftsFold(w).replace(/\s+/g, '');
+  if (!base) return [];
+  if (!/[äöü]/.test(w)) return [base];
+  const alt = ftsFold(w.replace(/[äöü]/g, c => UMLAUT[c] || c)).replace(/\s+/g, '');
+  return alt && alt !== base ? [base, alt] : [base];
+}
+
+/** Folded text for FTS5 indexing with German umlaut digraph aliases (e.g. "Für Elise" -> "fur elise fuer").
+ * @param {unknown} v */
+export function ftsIndexText(v) {
+  const clean = cleanText(v).normalize('NFC').toLowerCase();
+  const base = ftsFold(clean);
+  if (!base || !/[äöü]/.test(clean)) return base;
+  const seen = new Set(base.split(/\s+/));
+  const extra = /** @type {string[]} */ ([]);
+  for (const raw of clean.split(/[^\p{L}\p{N}]+/u)) {
+    if (!raw || !/[äöü]/.test(raw)) continue;
+    const alt = ftsFold(raw.replace(/[äöü]/g, c => UMLAUT[c] || c)).replace(/\s+/g, '');
+    if (alt && !seen.has(alt)) { seen.add(alt); extra.push(alt); }
+  }
+  return extra.length ? base + ' ' + extra.join(' ') : base;
+}
+
 // ===================================================================== composer tidying
 const PARTICLES = new Set(['van', 'von', 'de', 'di', 'da', 'du', 'del', 'della', 'des', 'la', 'le', 'der', 'den', 'zu', 'al', 'el', 'y', 'e']);
 const PLACEHOLDER = /^(?:composer|artist|misc(?:\s+tunes)?|various(?:\s+artists)?|unknown\s+composer|n\/a|none|untitled)$/i;
@@ -46,7 +151,7 @@ const CANON_LIST = /** @type {[string, string[]][]} */ ([
   ['Leopold Mozart', ['leopold mozart', 'l mozart', 'mozart leopold']],
   ['Ludwig van Beethoven', ['ludwig van beethoven', 'l van beethoven', 'l v beethoven', 'lv beethoven', 'beethoven', 'ludvig van beethoven', 'ludwig von beethoven', 'beethoven ludwig van', 'beethoven l van', 'beethoven l v']],
   ['Frédéric Chopin', ['frederic chopin', 'frederick chopin', 'frederic francois chopin', 'fryderyk chopin', 'fryderyk franciszek chopin', 'f chopin', 'f f chopin', 'fr chopin', 'chopin', 'chopin frederic', 'chopin f']],
-  ['George Frideric Handel', ['george frideric handel', 'georg friedrich handel', 'georg fridrich handel', 'george frederick handel', 'george frederic handel', 'g f handel', 'gf handel', 'handel', 'handel george f', 'handel george frederick', 'handel george frideric', 'handel georg friedrich', 'handel g f']],
+  ['George Frideric Handel', ['george frideric handel', 'georg friedrich handel', 'georg friedrich haendel', 'georg fridrich handel', 'george frederick handel', 'george frederic handel', 'g f handel', 'g f haendel', 'gf handel', 'handel', 'haendel', 'handel george f', 'handel george frederick', 'handel george frideric', 'handel georg friedrich', 'handel g f']],
   ['Franz Schubert', ['franz schubert', 'franz peter schubert', 'f schubert', 'f p schubert', 'schubert', 'schubert franz']],
   ['Joseph Haydn', ['joseph haydn', 'franz joseph haydn', 'j haydn', 'f j haydn', 'haydn', 'haydn joseph', 'haydn franz joseph']],
   ['Michael Haydn', ['michael haydn', 'johann michael haydn', 'j michael haydn', 'm haydn']],
@@ -77,7 +182,7 @@ const CANON_LIST = /** @type {[string, string[]][]} */ ([
   ['Jean-Baptiste Lully', ['jean baptiste lully', 'j b lully', 'lully']],
   ['Johann Pachelbel', ['johann pachelbel', 'j pachelbel', 'pachelbel']],
   ['Dieterich Buxtehude', ['dieterich buxtehude', 'dietrich buxtehude', 'd buxtehude', 'buxtehude']],
-  ['Heinrich Schütz', ['heinrich schutz', 'h schutz', 'schutz']],
+  ['Heinrich Schütz', ['heinrich schutz', 'heinrich schuetz', 'h schutz', 'schutz', 'schuetz']],
   ['Girolamo Frescobaldi', ['girolamo frescobaldi', 'g frescobaldi', 'frescobaldi']],
   ['Michael Praetorius', ['michael praetorius', 'm praetorius', 'praetorius']],
   ['Tielman Susato', ['tielman susato', 'tylman susato', 'susato']],
@@ -99,7 +204,7 @@ const CANON_LIST = /** @type {[string, string[]][]} */ ([
   ['Carl Czerny', ['carl czerny', 'karl czerny', 'c czerny', 'czerny']],
   ['Friedrich Kuhlau', ['friedrich kuhlau', 'f kuhlau', 'kuhlau']],
   ['Anton Diabelli', ['anton diabelli', 'a diabelli', 'diabelli']],
-  ['Friedrich Burgmüller', ['friedrich burgmuller', 'johann friedrich franz burgmuller', 'f burgmuller', 'burgmuller']],
+  ['Friedrich Burgmüller', ['friedrich burgmuller', 'friedrich burgmueller', 'johann friedrich franz burgmuller', 'f burgmuller', 'burgmuller', 'burgmueller']],
   ['Edvard Grieg', ['edvard grieg', 'e grieg', 'grieg']],
   ['Jean Sibelius', ['jean sibelius', 'j sibelius', 'sibelius']],
   ['Camille Saint-Saëns', ['camille saint saens', 'c saint saens', 'saint saens']],
@@ -181,16 +286,22 @@ for (const [canon, aliases] of CANON_LIST) {
   for (const a of aliases) CANON.set(ftsFold(a), canon);
 }
 
-/** Split an embedded arranger clause from a composer string (e.g. "J.S. Bacharr. A. Smith").
+/** Split an embedded arranger clause from a composer or lyricist string (e.g. "J.S. Bacharr. A. Smith").
  * @param {string} s */
 function splitArranger(s) {
-  // Handle "Arranged from Mozart by Lowell Mason"
   const from = /^(?:arr\.|arranged)\s+from\s+(.+?)(?:\s+by\s+(.+))?$/i.exec(s);
   if (from) return { main: from[1].trim(), arr: (from[2] || '').trim() };
-  // Require "arr." with a dot (even if glued, e.g. "Bacharr. Smith") or full word with boundary.
-  const m = /(?:(?:^|\s|(?<=[a-zA-Z0-9)]))(?:arr\.(?:\s+by)?|harm\.\s+by)|(?:^|\s)(?:arranged(?:\s+for[^:]*?)?\s+by|transcribed\s+by|adapted(?:\s+for[^:]*?)?\s+by|transcription\s+by))\s*[:\-]?\s*(.+)$/i.exec(s);
+  const m = /(?:(?:^|\s|(?<=[a-zA-Z0-9)]))(?:arr\.(?:\s+by)?|harm\.\s+by|bearb\.(?:\s+von)?)|(?:^|\s)(?:arranged(?:\s+for[^:]*?)?\s+by|transcribed\s+by|adapted(?:\s+for[^:]*?)?\s+by|transcription\s+by|setting\s+by))\s*[:\-]?\s*(.+)$/i.exec(s);
   if (!m) return { main: s, arr: '' };
   return { main: s.slice(0, m.index).trim(), arr: m[1].trim() };
+}
+
+/** Split a trailing or glued opus/catalogue number off a person name (e.g. "F. ChopinOp.9 No.1", "W. A. MozartKV 576").
+ * @param {string} s */
+function splitOpus(s) {
+  const m = /^(.{3,}?)(?:\s+|(?<=[a-z]))((?:op\.?\s*\d+[a-z]?(?:\s*[.,]?\s*n(?:o|r)?\.?\s*\d+)?|k\.?\s*v\.?\s*\d+[a-z]?|k\.\s*\d+[a-z]?|bwv\.?\s*\d+[a-z]?|rv\.?\s*\d+|hob\.?\s*[ivx\d:]+|woo\.?\s*\d+|mwv\.?\s*[a-z]?\s*\d+).*)$/i.exec(s);
+  if (!m) return { name: s, opus: '' };
+  return { name: m[1].trim(), opus: m[2].trim() };
 }
 
 /** Clean a person's name: strip dates/opus/prefixes, fix Last, First and ALL CAPS.
@@ -198,6 +309,8 @@ function splitArranger(s) {
 function tidyPerson(raw) {
   let s = cleanText(raw);
   if (!s) return '';
+  s = s.replace(/^(?:composer|arranger)\s*[:\-]\s*/i, '');
+  s = s.replace(/^(?:arr\.(?:\s+by)?|arranged(?:\s+for[^:]*?)?\s+by|adapted(?:\s+for[^:]*?)?\s+by|bearb\.(?:\s+von)?|setting\s+by)\s*[:\-]?\s*/i, '');
   s = s.replace(/^(?:music|composed|written|originally|melody|melodie)\s+(?:by|nach)\s+/i, '');
   s = s.replace(/^(?:harmonisatie|harmonized\s+by|transcribed\s+by)\s*[:\-]?\s*/i, '');
   s = s.replace(/^(?:by|after)\s+/i, '');
@@ -206,7 +319,7 @@ function tidyPerson(raw) {
   // Strip parenthesised or trailing dates/years and opus numbers.
   s = s.replace(/\(\s*(?:c\.?|ca\.?|b\.?|d\.?|fl\.?)?\s*\d{3,4}(?:\s*[-–—\/ ]*\s*(?:\d{2,4}|present))?\s*\)/gi, ' ');
   s = s.replace(/\(\s*\d{6,8}\s*\)/g, ' ');
-  s = s.replace(/(?:\bop\.?\s*\d+[a-z]?(?:\s*n(?:o|r)?\.?\s*\d+)?|\b(?:bwv|rv|hob|woo)\b\.?\s*\d+.*)$/i, ' ');
+  s = splitOpus(s).name;
   s = s.replace(/\s*\d{4}\s*[-–—]+\s*\d{2,4}\s*$/g, ' ');
   s = s.replace(/(?<=[a-zA-Z])\d{4}\s*[-–—]\s*\d{4}/g, ' ');
   s = s.replace(/\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{4}$/i, ' ');
@@ -223,10 +336,8 @@ function tidyPerson(raw) {
   }
   // Space initials like "J.S.Bach" -> "J. S. Bach"
   s = s.replace(/\b([A-Z])\.(?=[A-Z])/g, '$1. ').replace(/\s+/g, ' ').trim();
-  // Lookup canonical composer spelling
   const key = ftsFold(s);
   if (CANON.has(key)) return CANON.get(key);
-  // Title-case ALL CAPS or trailing ALL CAPS surnames (e.g. "Frédéric CHOPIN")
   if (/^[A-ZÀ-ÖØ-Þ\s.'-]+$/.test(s) && s.length > 3) {
     s = s.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
     s = s.replace(/\b([A-Z][a-z]+)\b/g, w => PARTICLES.has(w.toLowerCase()) ? w.toLowerCase() : w);
@@ -238,22 +349,105 @@ function tidyPerson(raw) {
   return s;
 }
 
-/** Tidy composer and arranger from raw fields (CSV + XML).
- * @param {{ composer?: string, artist?: string, arranger?: string }} src */
+/** Tidy composer and arranger from raw fields (CSV + XML, including explicit arranger in lyricist credit).
+ * @param {{ composer?: string, artist?: string, arranger?: string, lyricist?: string }} src */
 export function tidyCredits(src) {
-  const rawC = cleanText(src.composer), rawA = cleanText(src.arranger), artist = cleanText(src.artist);
+  const rawC = cleanText(src.composer), rawA = cleanText(src.arranger), artist = cleanText(src.artist), lyricist = cleanText(src.lyricist);
   const split = splitArranger(rawC);
-  let composer = tidyPerson(split.main);
+  const op = splitOpus(split.main);
+  let composer = tidyPerson(op.name);
   if (!composer && artist && !/^misc\b/i.test(artist)) composer = tidyPerson(artist);
   else if (!composer && /^misc\s+traditional$/i.test(artist)) composer = 'Traditional';
-  const arrangerRaw = rawA || split.arr;
+  let arrangerRaw = rawA || split.arr;
+  if (!arrangerRaw && lyricist) {
+    const lSplit = splitArranger(lyricist);
+    if (lSplit.arr) arrangerRaw = lyricist;
+  }
   const arranger = tidyPerson(arrangerRaw);
   return {
     composerRaw: rawC || (artist && !/^misc\b/i.test(artist) ? artist : ''),
     composer,
     arrangerRaw,
     arranger,
+    opus: op.opus,
   };
+}
+
+// ===================================================================== titles & distinguishing subtitles
+const HASH_NAME = /^Qm[1-9A-HJ-NP-Za-km-z]{30,}$/;
+const BOILERPLATE = /(?:https?:\/\/|www\.|copyright|©|\ball rights reserved\b|musescore\.com|creative commons|page\s+\d+|^\d+$)/i;
+const DETAIL_HINT = /\b(?:no\.?|nr\.?|op\.?|bwv|k\.?|kv|hob|mwv|woo|d\.|mvt|mov|part|book|heft|act|scene|allegro|andante|adagio|presto|largo|moderato|vivace|scherzo|menuet|minuet|finale|prelude|fugue|nocturne|etude|valse|waltz|sonata|concerto|variation|major|minor|dur|moll|[a-g][#b♯♭])\b/i;
+
+/** Whether candidate text adds distinguishing information beyond existing title/subtitle/composer.
+ * @param {string} cand @param {string[]} existing @param {string[]} ignoreNames */
+function addsDetail(cand, existing, ignoreNames) {
+  if (!cand || cand.length > 120 || BOILERPLATE.test(cand)) return false;
+  const cf = ftsFold(cand);
+  if (!cf) return false;
+  for (const nm of ignoreNames) if (nm && cf === ftsFold(nm)) return false;
+  const exFold = existing.map(ftsFold).filter(Boolean);
+  for (const e of exFold) if (e === cf || e.includes(cf)) return false;
+  const exWords = new Set(exFold.join(' ').split(/\s+/).filter(Boolean));
+  for (const nm of ignoreNames) if (nm) for (const w of ftsFold(nm).split(/\s+/)) exWords.add(w);
+  const newWords = cf.split(/\s+/).filter(w => w && w.length > 1 && !exWords.has(w) || /^\d+$/.test(w) && !exWords.has(w));
+  return newWords.length > 0;
+}
+
+/** Pick clean title and distinguishing subtitle from CSV, XML metadata and filename.
+ * Keeps extra work/movement numbers (e.g. "Nocturne, Op. 9, No. 2" when CSV says "Nocturnes Op.9") in subtitle.
+ * @param {{ csvSongName?: string, csvTitle?: string, csvSubtitle?: string, xmlMeta?: any, scName?: string, relPath?: string, id?: string, composer?: string, composerRaw?: string, composerOpus?: string }} s */
+export function pickTitleSubtitle(s) {
+  const xm = s.xmlMeta || {};
+  const songName = cleanText(s.csvSongName);
+  const csvTitle = cleanText(s.csvTitle);
+  const csvSub = cleanText(s.csvSubtitle);
+  const xmlTitle = cleanText(xm.title);
+  const xmlWork = cleanText(xm.workTitle);
+  const xmlWorkNum = cleanText(xm.workNumber);
+  const xmlMov = cleanText(xm.movTitle);
+  const xmlMovNum = cleanText(xm.movNumber);
+  const xmlSub = cleanText(xm.subtitle);
+  const scName = cleanText(s.scName);
+  const opus = cleanText(s.composerOpus);
+  const rawBase = s.relPath ? cleanText(String(s.relPath).replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ')) : '';
+  const fileBase = rawBase && !HASH_NAME.test(rawBase) && rawBase !== s.id ? rawBase : '';
+
+  const garbled = (/** @type {string} */ t) => /[âÃ][\s\u0080-\u00bf]|\ufffd/.test(t);
+  const pickClean = (/** @type {string[]} */ list) => list.find(x => x && !garbled(x)) || list.find(Boolean) || '';
+
+  const title = pickClean([songName, xmlTitle, csvTitle, scName, fileBase]) || String(s.id || '');
+  let subtitle = pickClean([xmlSub, csvSub]);
+  if (subtitle && ftsFold(subtitle) === ftsFold(title)) subtitle = '';
+
+  // Priority-ordered sources that often distinguish pieces sharing a generic CSV song_name.
+  const extras = [
+    xmlMov,
+    xmlMovNum ? (/^\d+$/.test(xmlMovNum) ? 'No. ' + xmlMovNum : xmlMovNum) : '',
+    xmlWorkNum,
+    xmlWork,
+    xmlTitle,
+    csvTitle,
+    opus,
+    fileBase,
+  ];
+  // Also inspect XML credit-words for distinguishing opus/number/movement lines.
+  const creds = Array.isArray(xm.creditWords) ? xm.creditWords.map(cleanText).filter(Boolean) : [];
+  for (const c of creds) {
+    if (c.length <= 100 && DETAIL_HINT.test(c) && !BOILERPLATE.test(c)) extras.push(c);
+  }
+
+  const ignore = [s.composer || '', s.composerRaw || ''];
+  for (const cand of extras) {
+    if (!cand || garbled(cand)) continue;
+    if (!addsDetail(cand, [title, subtitle], ignore)) continue;
+    if (!subtitle) {
+      subtitle = cand;
+    } else if (/\d/.test(cand) && !/\d/.test(subtitle) && (subtitle.length + cand.length + 3) <= 140) {
+      subtitle += ' — ' + cand;
+    }
+    if (subtitle && /\d/.test(subtitle)) break;
+  }
+  return { title, subtitle: subtitle.slice(0, 140) };
 }
 
 // ===================================================================== genres, tags, licence
@@ -296,37 +490,55 @@ const PC = /** @type {Record<string, number>} */ ({
   'f#': 6, gb: 6, g: 7, 'g#': 8, ab: 8, a: 9, 'a#': 10, bb: 10, b: 11, cb: 11,
 });
 
+/** Normalise a scale/mode name. @param {string} scale */
+function normMode(scale) {
+  const m = cleanText(scale || 'major').toLowerCase();
+  if (!m || m === 'ionian' || /^maj/.test(m)) return 'major';
+  if (m === 'aeolian' || m === 'm' || /^min/.test(m)) return 'minor';
+  return m;
+}
+
 /** Human key label from song.key and song.scale. @param {number} key @param {string} scale */
 export function keyLabel(key, scale) {
   const name = KEY_NAMES[((key | 0) % 12 + 12) % 12];
-  const mode = cleanText(scale || 'major').toLowerCase();
-  return name + ' ' + mode;
+  return name + ' ' + normMode(scale);
 }
 
-/** Parse a user key query like "C", "Cm", "F# minor", "Bb major", "D dorian" -> folded match prefix.
+/** Structured key info for indexing (pitch class 0..11 + normalised mode + human label).
+ * @param {number} key @param {string} scale */
+export function keyInfo(key, scale) {
+  const pc = ((key | 0) % 12 + 12) % 12;
+  const mode = normMode(scale);
+  return { pc, mode, label: KEY_NAMES[pc] + ' ' + mode };
+}
+
+/** Parse a user key query like "C", "Cm", "F# minor", "Gb min", "Bb major", "D dorian" -> { pc, mode }.
  * @param {string} raw */
 export function parseKeyQuery(raw) {
-  const s = cleanText(raw).replace(/♯/g, '#').replace(/♭/g, 'b');
+  const s = cleanText(raw)
+    .replace(/[♯＃]/g, '#')
+    .replace(/[♭ｂ]/g, 'b')
+    .replace(/\bsharp\b/gi, '#')
+    .replace(/\bflat\b/gi, 'b');
   if (!s) return null;
-  const m = /^([a-g][#b]?)\s*(?:(m)(?:in(?:or)?)?|(maj(?:or)?|dorian|phrygian|lydian|mixolydian|aeolian))?$/i.exec(s);
-  if (!m) return { exact: false, text: fold(s) };
-  const pc = PC[m[1].toLowerCase()];
+  const modeOnly = /^(maj(?:or)?|min(?:or)?|ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian)$/i.exec(s);
+  if (modeOnly) return { pc: -1, mode: normMode(modeOnly[1]) };
+  const m = /^([a-g])\s*([#b])?\s*(?:(m)(?:in(?:or)?)?|(maj(?:or)?|ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian))?$/i.exec(s);
+  if (!m) return null;
+  const pc = PC[(m[1] + (m[2] || '')).toLowerCase()];
   if (pc == null) return null;
-  const tonic = KEY_NAMES[pc].toLowerCase();
-  if (!m[2] && !m[3]) return { exact: false, tonic };
-  const mode = m[2] ? 'minor' : /^maj/i.test(m[3]) ? 'major' : m[3].toLowerCase() === 'aeolian' ? 'minor' : m[3].toLowerCase();
-  return { exact: true, text: tonic + ' ' + mode };
+  const mode = m[3] ? 'minor' : m[4] ? normMode(m[4]) : '';
+  return { pc, mode };
 }
 
-// ===================================================================== melody intervals (first 12 of the top line)
+// ===================================================================== melody intervals & musical identity
 const intTok = (/** @type {number} */ d) => (d > 0 ? 'u' + d : d < 0 ? 'd' + (-d) : 's0');
 
-/** First twelve semitone intervals of the top melodic line of a score (works in any key).
+/** First 12/24 semitone intervals and middle anchor of the top melodic line of a score (key-invariant).
  * @param {{ parts?: { drums?: boolean, notes?: { t: number, n: number }[] }[] }} sc */
 export function tuneFromScore(sc) {
   const melodic = (sc.parts || []).filter(p => !p.drums && p.notes && p.notes.length >= 2);
-  if (!melodic.length) return { tune: '', tokens: '' };
-  // Highest melodic part by average pitch of its first 32 notes.
+  if (!melodic.length) return { tune: '', tokens: '', open: '', mid: '' };
   let top = melodic[0], best = -1;
   for (const p of melodic) {
     const sample = p.notes.slice(0, 32);
@@ -338,31 +550,39 @@ export function tuneFromScore(sc) {
   const pitches = /** @type {number[]} */ ([]);
   let lastT = -1;
   for (const x of sorted) {
-    if (pitches.length >= 13) break;
     if (lastT >= 0 && x.t - lastT < 0.02) continue;
     pitches.push(x.n);
     lastT = x.t;
   }
-  if (pitches.length < 2) return { tune: '', tokens: '' };
-  const ivs = /** @type {number[]} */ ([]);
-  for (let i = 1; i < pitches.length && ivs.length < 12; ++i) ivs.push(pitches[i] - pitches[i - 1]);
-  return { tune: ivs.join(' '), tokens: ivs.map(intTok).join(' ') };
+  if (pitches.length < 2) return { tune: '', tokens: '', open: '', mid: '' };
+  const openIvs = /** @type {number[]} */ ([]);
+  for (let i = 1; i < pitches.length && openIvs.length < 24; ++i) openIvs.push(pitches[i] - pitches[i - 1]);
+  const ivs12 = openIvs.slice(0, 12);
+  const midIvs = /** @type {number[]} */ ([]);
+  if (pitches.length >= 26) {
+    const start = Math.floor(pitches.length * 0.4);
+    for (let i = start + 1; i < pitches.length && midIvs.length < 12; ++i) midIvs.push(pitches[i] - pitches[i - 1]);
+  }
+  return {
+    tune: ivs12.join(' '),
+    tokens: ivs12.map(intTok).join(' '),
+    open: openIvs.join(' '),
+    mid: midIvs.join(' '),
+  };
 }
 
-/** Parse a tune query: either note names ("C D E C", "e5 d#5 e5 b4") or intervals ("+2 +2 -4").
+/** Parse a tune query: note names ("C D E C", "e5 d#5 e5 b4") or intervals ("+2 +2 -4"), capped at 12 intervals.
  * @param {string} raw */
 export function parseTuneQuery(raw) {
-  const s = cleanText(raw).replace(/♯/g, '#').replace(/♭/g, 'b');
+  const s = cleanText(raw).replace(/[♯＃]/g, '#').replace(/[♭ｂ]/g, 'b');
   if (!s) return null;
   const toks = s.split(/[\s,]+/).filter(Boolean);
-  if (!toks.length || toks.length > 24) return null;
-  // Direct interval list: numbers like "+2", "-4", "0", "5"
+  if (!toks.length || toks.length > 64) return null;
   if (toks.every(t => /^[+-]?\d{1,2}$/.test(t))) {
-    const ivs = toks.map(Number).filter(n => Math.abs(n) <= 48);
+    const ivs = toks.map(Number).filter(n => Math.abs(n) <= 48).slice(0, 12);
     if (!ivs.length) return null;
     return { intervals: ivs, tokens: ivs.map(intTok).join(' ') };
   }
-  // Note names, with optional octave: C, C#, Eb4, F#5 ...
   const notes = /** @type {{ pc: number, oct: number | null }[]} */ ([]);
   for (const t of toks) {
     const m = /^([a-g][#b]?)(-?\d)?$/i.exec(t);
@@ -374,13 +594,12 @@ export function parseTuneQuery(raw) {
   if (notes.length < 2) return null;
   const ivs = /** @type {number[]} */ ([]);
   let prev = notes[0].oct != null ? notes[0].pc + (notes[0].oct + 1) * 12 : 60 + notes[0].pc;
-  for (let i = 1; i < notes.length; ++i) {
+  for (let i = 1; i < notes.length && ivs.length < 12; ++i) {
     const cur = notes[i];
     let p;
     if (cur.oct != null) {
       p = cur.pc + (cur.oct + 1) * 12;
     } else {
-      // Nearest pitch class (-6..+5 semitones) when octaves are omitted.
       let d = ((cur.pc - (prev % 12)) + 12) % 12;
       if (d > 6) d -= 12;
       p = prev + d;
@@ -389,6 +608,92 @@ export function parseTuneQuery(raw) {
     prev = p;
   }
   return { intervals: ivs, tokens: ivs.map(intTok).join(' ') };
+}
+
+/** Parse a space-separated interval string to numbers. @param {string} s */
+export function parseIntervals(s) {
+  if (!s) return [];
+  return s.split(' ').map(Number);
+}
+
+/** Whether an interval sequence has enough melodic variety to identify a piece (rejects 0 0 0 0 ...).
+ * @param {number[]} ivs */
+export function isDistinctiveTune(ivs) {
+  if (ivs.length < 6) return false;
+  const uniq = new Set(ivs);
+  if (uniq.size < 3) return false;
+  let zeros = 0;
+  for (const x of ivs) if (x === 0) ++zeros;
+  return zeros * 4 <= ivs.length * 3;
+}
+
+/** Best shifted alignment overlap (0..1) of two interval arrays over small offsets (-maxShift..+maxShift).
+ * @param {number[]} a @param {number[]} b @param {number} [maxShift] */
+function seqOverlap(a, b, maxShift = 2) {
+  const minLen = Math.min(a.length, b.length);
+  if (!minLen) return 0;
+  let best = 0;
+  for (let sh = -maxShift; sh <= maxShift; ++sh) {
+    let matches = 0, compared = 0;
+    for (let i = 0; i < a.length; ++i) {
+      const j = i + sh;
+      if (j < 0 || j >= b.length) continue;
+      ++compared;
+      if (a[i] === b[j]) ++matches;
+    }
+    if (compared >= Math.min(minLen, Math.max(3, minLen - Math.abs(sh)))) {
+      const score = matches / compared;
+      if (score > best) best = score;
+    }
+  }
+  return best;
+}
+
+/** Whether two converted scores represent the same or nearly the same piece of music (for deduplication).
+ * @param {{ openIvs: number[], midIvs: number[], bars: number, rawNotes: number, metre: string, titleFold: string }} a
+ * @param {{ openIvs: number[], midIvs: number[], bars: number, rawNotes: number, metre: string, titleFold: string }} b
+ * @param {boolean} sameCsvGroup */
+export function isSameMusic(a, b, sameCsvGroup) {
+  const minOpen = Math.min(a.openIvs.length, b.openIvs.length);
+  const barRatio = Math.max(a.bars, b.bars) / Math.max(1, Math.min(a.bars, b.bars));
+  const noteRatio = Math.max(a.rawNotes, b.rawNotes) / Math.max(1, Math.min(a.rawNotes, b.rawNotes));
+
+  // Case 1: Empty or tiny tune (< 6 intervals): only fold within the same CSV group when prefix matches exactly.
+  if (minOpen < 6) {
+    if (!sameCsvGroup) return false;
+    if (minOpen >= 3) {
+      return seqOverlap(a.openIvs, b.openIvs, 0) === 1 && barRatio <= 4 && noteRatio <= 6;
+    }
+    return a.bars === b.bars && a.rawNotes === b.rawNotes && a.metre === b.metre && !!a.titleFold && a.titleFold === b.titleFold;
+  }
+
+  // Case 2: Both have >= 6 opening intervals.
+  const sOpen = seqOverlap(a.openIvs, b.openIvs, 2);
+  const distinctOpen = isDistinctiveTune(a.openIvs) && isDistinctiveTune(b.openIvs);
+
+  if (!distinctOpen) {
+    // Degenerate opening (e.g. "0 0 0 0 ..."): require distinctive matching middle section AND close length/notes.
+    if (sOpen < 0.85) return false;
+    if (!isDistinctiveTune(a.midIvs) || !isDistinctiveTune(b.midIvs)) return false;
+    return seqOverlap(a.midIvs, b.midIvs, 3) >= 0.75 && barRatio <= 1.5 && noteRatio <= 2.0;
+  }
+
+  if (sOpen < 0.80) return false;
+
+  // Check length & note content compatibility (allow wider ratio for arrangements in same CSV group).
+  const maxBars = sameCsvGroup ? 2.5 : 2.1;
+  const maxNotes = sameCsvGroup ? 3.5 : 2.4;
+  if (barRatio > maxBars || noteRatio > maxNotes) {
+    // Allow solo reduction vs full ensemble of the exact same piece when bars match closely and CSV agrees.
+    if (!(sameCsvGroup && barRatio <= 1.25 && noteRatio <= 5.5 && sOpen >= 0.85)) return false;
+  }
+
+  // When both pieces have a middle anchor and very similar bar counts, guard against unrelated pieces sharing an opening motif.
+  if (a.midIvs.length >= 8 && b.midIvs.length >= 8 && barRatio <= 1.15) {
+    const sMid = seqOverlap(a.midIvs, b.midIvs, 3);
+    if (sMid < 0.35 && sOpen < 0.92 && !(sameCsvGroup && sOpen >= 0.85)) return false;
+  }
+  return true;
 }
 
 // ===================================================================== RFC 4180 CSV reader

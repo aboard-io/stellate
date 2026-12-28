@@ -9,12 +9,13 @@
 // kept to the note (its `dynamics`), with marks for a reader. A staff has four voices: a fifth note held at once is let go where the next begins.
 (function (root) {
 'use strict';
-const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), MOST = 1 << 25, MAX_ENTRIES = 2048;
+const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), MOST = 1 << 26, MAX_ENTRIES = 2048;
 const LOUD = /** @type {Record<string, number>} */ ({ pppp: 28, ppp: 34, pp: 42, p: 54, mp: 66, mf: 78, f: 92, ff: 104, fff: 114, ffff: 120 }); // (for writing; reading has score-marks.js)
 
 // ======================================================================= the file
-/** one file out of a zip @param {Uint8Array} b @returns {Promise<Uint8Array>} the score of a compressed .mxl */
-async function unzip(b) {
+/** one file out of a zip @param {Uint8Array} b @param {number} [maxBytes] @returns {Promise<Uint8Array>} the score of a compressed .mxl */
+async function unzip(b, maxBytes = MOST) {
+  const cap = clamp(maxBytes || MOST, 1024, MOST);
   if (b.length < 22) throw new Error('That .mxl file is damaged');
   const v = new DataView(b.buffer, b.byteOffset, b.length); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) --e; if (e < 0) throw new Error('That .mxl file is damaged');
   const files = new Map(), total = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
@@ -26,7 +27,7 @@ async function unzip(b) {
     if (from + size > b.length) throw new Error('That .mxl file is damaged');
     files.set(name, { how, full, data: b.subarray(from, from + size) }); p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
   }
-  const get = async (/** @type {string} */ name, /** @type {number} */ limit = MOST) => {
+  const get = async (/** @type {string} */ name, /** @type {number} */ limit = cap) => {
     const f = files.get(name); if (f.full > limit || f.data.length > limit) throw new Error('That .mxl file is too big');
     if (!f.how) return f.data; if (f.how !== 8) throw new Error('That .mxl file is packed in a way that can’t be opened');
     const r = new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > limit) { r.cancel(); throw new Error('That .mxl file is too big'); } out.push(value); }
@@ -41,7 +42,7 @@ function text(b) {
   const m = /encoding\s*=\s*["']([\w.-]+)["']/.exec(String.fromCharCode(...b.subarray(0, 200))); try { return new TextDecoder(m ? m[1] : 'utf-8').decode(b); } catch (e) { return new TextDecoder().decode(b); }
 }
 X.is = (/** @type {Uint8Array} */ b) => (b[0] === 0x50 && b[1] === 0x4B) || /<(score-partwise|score-timewise|!DOCTYPE score)/.test(text(b.subarray(0, 4000)));
-X.open = async (/** @type {Uint8Array} */ b, /** @type {string} */ name = '') => X.read(text(b[0] === 0x50 && b[1] === 0x4B ? await unzip(b) : b), name);
+X.open = async (/** @type {Uint8Array} */ b, /** @type {string} */ name = '', /** @type {{ maxBytes?: number }} */ opt = {}) => X.read(text(b[0] === 0x50 && b[1] === 0x4B ? await unzip(b, opt.maxBytes) : b), name, opt);
 
 /** a small XML reader: {tag, at: {attributes}, kids, text}. No entities but the five, and no DTD @param {string} src */
 function parse(src) {
@@ -278,7 +279,13 @@ X.read = (src, file = '', opt = {}) => {
   }
   meters.sort((a, b) => a.m - b.m); keys.sort((a, b) => a.m - b.m);
   const metre = (/** @type {number} */ i) => meters.filter(q => q.m <= i).pop() || { num: 4, den: 4 }, full = (/** @type {number} */ i) => { const m = metre(i); return m.num * 4 / m.den; };
-  for (let i = 0; i < total; ++i) { const b = bars[i], broken = b.implicit || b.forward || b.backward || b.ending || begins.includes(i) || begins.includes(i + 1) || i === total - 1 || (bars[i + 1] && bars[i + 1].implicit && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6) || bars[i - 1].backward || (bars[i + 1] && bars[i + 1].forward); if (len[i] < 1e-6 || (len[i] < full(i) && !broken)) len[i] = full(i); } // (a bar whose rests were left out)
+  for (let i = 0; i < total; ++i) {
+    const b = bars[i];
+    const splitDouble = (b.double && bars[i + 1] && len[i + 1] > 1e-6 && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6)
+      || (bars[i - 1]?.double && len[i - 1] > 1e-6 && Math.abs(len[i - 1] + len[i] - full(i)) < 1e-6);
+    const broken = b.implicit || b.forward || b.backward || b.ending || splitDouble || begins.includes(i) || begins.includes(i + 1) || i === total - 1 || (bars[i + 1] && bars[i + 1].implicit && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6) || bars[i - 1]?.backward || (bars[i + 1] && bars[i + 1].forward);
+    if (len[i] < 1e-6 || (len[i] < full(i) && !broken)) len[i] = full(i);
+  } // (a bar whose rests were left out)
   // ---- the bars as they are played, and what the signs come to on the way: a mark holds on the path that is played, and going
   // back is going back to how it was when that bar was first reached
   const line = [0]; for (let i = 0; i < total; ++i) line.push(line[i] + len[i]);
@@ -315,8 +322,13 @@ X.read = (src, file = '', opt = {}) => {
   if (S) S.linkHands(played);
   const idf = kid(score, 'identification'), enc = kid(idf, 'encoding'), crs = kids(idf, 'creator'), byRole = (/** @type {string} */ r) => crs.filter((/** @type {any} */ c) => (c.at.type || '').toLowerCase() === r).map((/** @type {any} */ c) => c.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join('; ');
   const cred = (/** @type {string} */ t) => kids(score, 'credit').filter((/** @type {any} */ c) => words(c, 'credit-type').toLowerCase() === t).map((/** @type {any} */ c) => kids(c, 'credit-words').map((/** @type {any} */ w) => w.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).filter(Boolean).join(' ');
-  const title = words(kid(score, 'work'), 'work-title') || words(score, 'movement-title') || cred('title');
-  const meta = { title, subtitle: cred('subtitle'), composer: byRole('composer') || cred('composer'), arranger: byRole('arranger') || cred('arranger'), lyricist: byRole('lyricist'), encoder: words(enc, 'encoder'), rights: words(idf, 'rights') };
+  const work = kid(score, 'work'), workTitle = words(work, 'work-title'), workNumber = words(work, 'work-number'), movTitle = words(score, 'movement-title'), movNumber = words(score, 'movement-number');
+  const title = workTitle || movTitle || cred('title');
+  const creditWords = kids(score, 'credit').map((/** @type {any} */ c) => kids(c, 'credit-words').map((/** @type {any} */ w) => w.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).filter(Boolean);
+  const lyricist = byRole('lyricist') || cred('lyricist');
+  const arrHit = /(?:^|[\s;,(])(arr\.\s*[^;]+|(?:arranged|transcribed|adapted)\s+by\s+[^;]+)/i.exec(lyricist);
+  const arranger = byRole('arranger') || cred('arranger') || (arrHit ? arrHit[1].trim() : '');
+  const meta = { title, workTitle, workNumber, movTitle, movNumber, subtitle: cred('subtitle'), composer: byRole('composer') || cred('composer'), arranger, lyricist, encoder: words(enc, 'encoder'), rights: words(idf, 'rights'), creditWords };
   return { name: title || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), meta, printed, tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t, len, full, label }) => ({ t, len, full, label })), parts: played.filter(p => p.notes.length), end: t, left };
 
   /** a note's key, or a drum's; -1 for none (and .drum if it is one) @param {any} x @param {any} who @param {Record<string, number>} move @returns {any} */

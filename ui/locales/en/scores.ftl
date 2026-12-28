@@ -52,3 +52,8 @@ scores-count = { $count ->
     [one] 1 score to search
    *[other] { $count } scores to search
 }
+# The button beside a piece that is there more than once; $name is its title
+scores-versions = { $count ->
+    [one] One version of { $name }
+   *[other] { $count } versions of { $name }
+}

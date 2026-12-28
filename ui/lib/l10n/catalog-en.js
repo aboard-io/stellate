@@ -3914,6 +3914,10 @@ scores-count = { $count ->
     [one] 1 score to search
    *[other] { $count } scores to search
 }
+scores-versions = { $count ->
+    [one] One version of { $name }
+   *[other] { $count } versions of { $name }
+}
 `,
 `sextant-title = Sextant
 sextant-the = the Sextant

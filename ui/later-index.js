@@ -305,7 +305,7 @@ files: [
 {"file":"os/doc/midi-file.js","lines":196,"hash":"29ylds7yx6z","names":{"S88MidiFile":"o"}},
 {"file":"os/doc/score-marks.js","lines":308,"hash":"1ddo1g5nrob","names":{"S88ScoreMarks":"o"}},
 {"file":"os/doc/chord-move.js","lines":199,"hash":"2eyu4sg31el","names":{"S88ChordMove":"o"}},
-{"file":"os/doc/musicxml.js","lines":538,"hash":"9jd70opwmv","names":{"S88MusicXml":"o"}},
+{"file":"os/doc/musicxml.js","lines":550,"hash":"10re4opyno6","names":{"S88MusicXml":"o"}},
 {"file":"os/doc/score-window.js","lines":232,"hash":"tg1pxjrdww","names":{"S88ScoreWindow":"o"}},
 {"file":"alike.js","lines":167,"hash":"ogjc4uvm49","names":{"S88Alike":"o"}},
 {"file":"consoles.js","lines":278,"hash":"4bkq9u1ac3","names":{"S88Consoles":"o"}},

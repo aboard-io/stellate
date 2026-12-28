@@ -199,4 +199,19 @@ await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stri
   assert.deepEqual([free('RESET'), free('FREE')], [[0, 12, 16, 28], [0, 12, 24]]);
   ok('an early note lasts as long as is left of it, and a track with its own clock keeps it');
 }
+{ // Fault 7 & 9: explicit arranger in lyricist credit preserved; complementary split bars around a double barline are not padded
+  const splitXml = `<?xml version="1.0"?><score-partwise version="4.0">
+    <credit><credit-type>lyricist</credit-type><credit-words>Arr. Anders Arnholm</credit-words></credit>
+    <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+    <part id="P1">
+      <measure number="1"><attributes><divisions>12</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>${nt('C4', 18)}<barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+      <measure number="2">${nt('D4', 6)}</measure>
+      <measure number="3">${nt('E4', 24)}</measure>
+    </part></score-partwise>`;
+  const r = MX.read(splitXml, 'split.musicxml');
+  assert.equal(r.meta.arranger, 'Arr. Anders Arnholm');
+  assert.deepEqual(r.bars.map(b => b.len), [1.5, 0.5, 2]);
+  assert.deepEqual(r.parts[0].notes.map(n => n.t), [0, 1.5, 2]);
+  ok('arranger in lyricist credit kept, and split bars around a double barline keep their lengths');
+}
 rmSync(dir, { recursive: true }); console.log('all passed'); process.exit(0);

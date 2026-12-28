@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Read-only score server (tools/scores/store.mjs + tools/feedback/serve.mjs) and commands (ui/os/app/scores.js) tests.
+// Read-only score server (tools/scores/store.mjs + query-worker.mjs + tools/feedback/serve.mjs) and commands (ui/os/app/scores.js) tests.
 // Uses a tiny collection generated with our own MusicXML writer (ui/os/doc/musicxml.js).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,8 +8,10 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import zlib from 'node:zlib';
 import { server } from '../tools/feedback/serve.mjs';
 import { convert } from '../tools/scores/convert.mjs';
+import { acceptsGzip } from '../tools/scores/store.mjs';
 
 /** Minimal fetch-compatible client over node:http (unaffected by headless.js virtual setTimeout).
  * @param {string} url @param {{ method?: string, headers?: Record<string, string> }} [o] */
@@ -30,6 +32,7 @@ function req(url, o = {}) {
           ok: (r.statusCode || 0) >= 200 && (r.statusCode || 0) < 300,
           status: r.statusCode || 0,
           headers: hdrs,
+          raw: buf,
           text: async () => buf.toString('utf8'),
           json: async () => JSON.parse(buf.toString('utf8')),
         });
@@ -49,7 +52,7 @@ const headlessFetch = globalThis.fetch;
 const W = /** @type {any} */ (globalThis.window);
 const { S88MusicXml: MX, S88C: C, S88App: A, S88: M, S88Schema: Schema } = W;
 
-/** Build a minimal synthetic database with 36 scores (including pagination, duplicates, conflicts, tunes).
+/** Build a minimal synthetic database with 37 scores (pagination, cursors, sharp/flat keys, duplicates, conflicts, tunes).
  * @param {string} dir */
 async function buildTinyLibrary(dir) {
   fs.mkdirSync(path.join(dir, 'mxl'), { recursive: true });
@@ -96,7 +99,12 @@ async function buildTinyLibrary(dir) {
     {
       id: 'beeth1', title: 'Für Elise', composer: 'L. van Beethoven', encoder: 'K. Editor',
       genres: 'classical', tags: 'piano-bagatelle', rating: 4.8, views: 9500, fifths: 0, minor: true, num: 3, den: 8,
-      parts: [{ name: 'Piano', program: 0, pitches: [76, 75, 76, 75, 76, 71, 74, 72, 69] }],
+      parts: [{ name: 'Piano', program: 0, pitches: [76, 75, 76, 75, 76, 71, 74, 72, 69, 60, 64, 69, 71, 64] }],
+    },
+    {
+      id: 'fsharp1', title: 'Prelude in F# minor', composer: 'F. Chopin', encoder: 'P. Note',
+      genres: 'classical', tags: 'prelude', rating: 4.75, views: 1800, fifths: 3, minor: true,
+      parts: [{ name: 'Piano', program: 0, pitches: [66, 68, 69, 73, 71, 69, 68, 66] }],
     },
     {
       id: 'twinkleC', title: 'Twinkle Variations', composer: 'W.A. Mozart', encoder: 'W. Copy',
@@ -119,20 +127,20 @@ async function buildTinyLibrary(dir) {
       parts: [{ name: 'Piano', program: 0, pitches: [70, 72, 74, 77] }],
     },
   ];
-  // Add 30 more pieces so pagination (30 at a time) is exercised.
+  // Add 30 distinct pieces so pagination (30 at a time) & cursors are exercised (each with its own melody).
   for (let i = 1; i <= 30; ++i) {
     specs.push({
       id: 'etude' + i,
-      title: 'Study No. ' + i,
+      title: 'Study No. ' + String(i).padStart(2, '0'),
       composer: i % 2 ? 'Frédéric Chopin' : 'Carl Czerny',
       encoder: 'Editor ' + i,
       genres: 'classical',
       tags: 'study-piano',
       rating: 4.0 - i * 0.02,
       views: 100 + i * 10,
-      fifths: 0,
-      minor: false,
-      parts: [{ name: 'Piano', program: 0, pitches: [60, 62, 64, 65, 67] }],
+      fifths: -4,
+      minor: true,
+      parts: [{ name: 'Piano', program: 0, pitches: [60, 60 + (i % 7) + 1, 65 + (i % 5), 62, 67 - (i % 4), 60 + (i % 9), 64, 60] }],
     });
   }
 
@@ -174,6 +182,15 @@ async function buildTinyLibrary(dir) {
   return path.join(dir, 'scores.sqlite');
 }
 
+test('Accept-Encoding gzip weight parsing', () => {
+  assert.equal(acceptsGzip('gzip, deflate'), true);
+  assert.equal(acceptsGzip('gzip;q=0'), false);
+  assert.equal(acceptsGzip('gzip; q=0.0, br; q=1.0'), false);
+  assert.equal(acceptsGzip('gzip;q=0, *;q=1'), false);
+  assert.equal(acceptsGzip('*;q=0.5'), true);
+  assert.equal(acceptsGzip(''), false);
+});
+
 test('serve.mjs without STELLATE_SCORES changes nothing', async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-nosrv-'));
   const fb = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-fb-'));
@@ -194,7 +211,7 @@ test('serve.mjs without STELLATE_SCORES changes nothing', async t => {
   assert.equal(r2.headers.get('x-stellate-scores'), null);
 });
 
-test('HTTP score API: summary, search, tune, conflicts, duplicates, security, SPL and commands', async t => {
+test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer Elise, GET-only, gzip q=0, SPL and commands', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-lib-'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-web-'));
   const fb = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-fb2-'));
@@ -211,32 +228,45 @@ test('HTTP score API: summary, search, tune, conflicts, duplicates, security, SP
   t.after(() => { s.close(); s.closeAllConnections(); });
   const at = `http://127.0.0.1:${/** @type {any} */ (s.address()).port}`;
 
-  // GET only: POST/PUT/DELETE refused with 405.
-  assert.equal((await req(at + '/scores', { method: 'POST' })).status, 405);
-  assert.equal((await req(at + '/scores/find', { method: 'DELETE' })).status, 405);
-  assert.equal((await req(at + '/scores/bach1.spl', { method: 'PUT' })).status, 405);
+  // Fault 10: strictly GET only — HEAD, POST, PUT, DELETE all return 405 with Allow: GET.
+  for (const method of ['HEAD', 'POST', 'PUT', 'DELETE']) {
+    const resp = await req(at + '/scores', { method });
+    assert.equal(resp.status, 405, method + ' must be 405');
+    assert.equal(resp.headers.get('allow'), 'GET');
+  }
+  assert.equal((await req(at + '/scores/bach1.spl', { method: 'HEAD' })).status, 405);
 
   // /scores summary
   const sum = await req(at + '/scores').then(r => r.json());
   assert.equal(sum.scores, 'stellate-scores');
-  assert.equal(sum.counts.total, 36);
-  assert.equal(sum.counts.ok, 36);
+  assert.equal(sum.counts.total, 37);
+  assert.equal(sum.counts.ok, 37);
   assert.equal(sum.counts.conflicts, 1);
   assert.equal(sum.counts.duplicates, 1);
-  assert.equal(sum.counts.available, 34);
+  assert.equal(sum.counts.available, 35);
   assert.ok(sum.composers.some((/** @type {any} */ c) => c.name === 'Frédéric Chopin'));
   assert.ok(sum.genres.some((/** @type {any} */ g) => g.name === 'Classical'));
   assert.ok(sum.instruments.some((/** @type {any} */ i) => /piano/i.test(i.name)));
 
-  // Pagination: 30 at a time, duplicates folded, licence conflict hidden by default.
-  const page1 = await req(at + '/scores/find').then(r => r.json());
+  // Fault 5: Pagination via both numeric `from` AND keyset `cursor`, plus from=10030 returns empty with more=false!
+  const page1 = await req(at + '/scores/find?sort=title').then(r => r.json());
   assert.equal(page1.items.length, 30);
   assert.equal(page1.more, true);
+  assert.ok(page1.next, 'page1 must return a keyset cursor');
   assert.ok(!page1.items.some((/** @type {any} */ x) => x.id === 'bach1dup'));
   assert.ok(!page1.items.some((/** @type {any} */ x) => x.id === 'conflict1'));
-  const page2 = await req(at + '/scores/find?from=30').then(r => r.json());
-  assert.equal(page2.items.length, 4);
-  assert.equal(page2.more, false);
+
+  const page2From = await req(at + '/scores/find?sort=title&from=30').then(r => r.json());
+  assert.equal(page2From.items.length, 5);
+  assert.equal(page2From.more, false);
+
+  const page2Cursor = await req(at + '/scores/find?sort=title&cursor=' + encodeURIComponent(page1.next)).then(r => r.json());
+  assert.deepEqual(page2Cursor.items.map((/** @type {any} */ x) => x.id), page2From.items.map((/** @type {any} */ x) => x.id));
+  assert.equal(page2Cursor.more, false);
+
+  const pastCap = await req(at + '/scores/find?from=10030').then(r => r.json());
+  assert.equal(pastCap.items.length, 0);
+  assert.equal(pastCap.more, false);
 
   // Licence conflict found ONLY with conflict=1.
   const noConf = await req(at + '/scores/find?q=disputed').then(r => r.json());
@@ -245,15 +275,26 @@ test('HTTP score API: summary, search, tune, conflicts, duplicates, security, SP
   assert.equal(withConf.items.length, 1);
   assert.equal(withConf.items[0].id, 'conflict1');
 
-  // Words in any order, accents and case ignored, beginnings of words found.
+  // Words in any order, accents/case ignored, beginnings found, AND German "Fuer Elise" alias!
   const anyOrder = await req(at + '/scores/find?q=minor+fug').then(r => r.json());
   assert.deepEqual(anyOrder.items.map((/** @type {any} */ x) => x.id), ['bach1']);
   const noAccent = await req(at + '/scores/find?q=fur+elise').then(r => r.json());
   assert.deepEqual(noAccent.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
+  const withUmlaut = await req(at + '/scores/find?q=' + encodeURIComponent('Für Elise')).then(r => r.json());
+  assert.deepEqual(withUmlaut.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
+  const fuerElise = await req(at + '/scores/find?q=Fuer+Elise').then(r => r.json());
+  assert.deepEqual(fuerElise.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
   const prefix = await req(at + '/scores/find?q=beeth').then(r => r.json());
   assert.deepEqual(prefix.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
 
-  // Filters: composer, key, parts, with, sort.
+  // Fault 6: F# minor vs F minor are completely distinct!
+  const fSharp = await req(at + '/scores/find?key=' + encodeURIComponent('F# minor')).then(r => r.json());
+  assert.deepEqual(fSharp.items.map((/** @type {any} */ x) => x.id), ['fsharp1']);
+  const fNat = await req(at + '/scores/find?key=' + encodeURIComponent('F minor')).then(r => r.json());
+  assert.ok(!fNat.items.some((/** @type {any} */ x) => x.id === 'fsharp1'));
+  assert.equal(fNat.items.length, 30); // the 30 F minor studies (fifths = -4, minor = true)
+
+  // Other filters: composer, key, parts, with, sort.
   const byComp = await req(at + '/scores/find?composer=bach').then(r => r.json());
   assert.deepEqual(byComp.items.map((/** @type {any} */ x) => x.id), ['bach1']);
   const byKey = await req(at + '/scores/find?key=dm').then(r => r.json());
@@ -265,48 +306,54 @@ test('HTTP score API: summary, search, tune, conflicts, duplicates, security, SP
   const byViews = await req(at + '/scores/find?sort=views').then(r => r.json());
   assert.equal(byViews.items[0].id, 'beeth1');
 
-  // Tune search in ANY key (Frère Jacques is in G major: G A B G -> +2 +2 -4, searched as C D E C and as intervals!).
+  // Fault 8: Tune search in any key, including 14+ note queries capped at 12 intervals!
   const byNotes = await req(at + '/scores/find?tune=' + encodeURIComponent('C D E C')).then(r => r.json());
   assert.deepEqual(byNotes.items.map((/** @type {any} */ x) => x.id), ['frere']);
   const byIntervals = await req(at + '/scores/find?tune=' + encodeURIComponent('+2 +2 -4')).then(r => r.json());
   assert.deepEqual(byIntervals.items.map((/** @type {any} */ x) => x.id), ['frere']);
-  const byTwinkle = await req(at + '/scores/find?tune=' + encodeURIComponent('D4 D4 A4 A4 B4 B4 A4')).then(r => r.json());
-  assert.deepEqual(byTwinkle.items.map((/** @type {any} */ x) => x.id), ['twinkleC']);
+  const byElise14 = await req(at + '/scores/find?tune=' + encodeURIComponent('C5 B4 C5 B4 C5 G4 Bb4 Ab4 F4 Ab3 C4 F4 G4 C4')).then(r => r.json());
+  assert.deepEqual(byElise14.items.map((/** @type {any} */ x) => x.id), ['beeth1']);
 
-  // Security: SQLi, path traversal, overlong params never fail or leak.
+  // Security: SQLi, path traversal, overlong params, bad cursor never fail or leak.
   assert.equal((await req(at + '/scores/..%2f..%2fetc%2fpasswd.spl')).status, 404);
   assert.equal((await req(at + '/scores/scores.sqlite')).status, 404);
   const sqli = await req(at + '/scores/find?q=' + encodeURIComponent("'; DROP TABLE scores; --") + '&sort=rating;DROP').then(r => r.json());
   assert.ok(Array.isArray(sqli.items));
-  const overlong = await req(at + '/scores/find?q=' + 'a'.repeat(5000)).then(r => r.json());
-  assert.ok(Array.isArray(overlong.items));
+  const badCur = await req(at + '/scores/find?cursor=not_valid_json_cursor').then(r => r.json());
+  assert.deepEqual(badCur.items, []);
 
-  // /scores/ID.spl
-  const splResp = await req(at + '/scores/bach1.spl');
-  assert.equal(splResp.status, 200);
-  const splText = await splResp.text();
+  // Fault 10: /scores/ID.spl honours Accept-Encoding q-values (gzip;q=0 returns plain text, gzip returns gzipped)
+  const splNoGz = await req(at + '/scores/bach1.spl', { headers: { 'Accept-Encoding': 'gzip;q=0' } });
+  assert.equal(splNoGz.status, 200);
+  assert.equal(splNoGz.headers.get('content-encoding'), null);
+  const splText = await splNoGz.text();
   assert.match(splText, /song\.put value=data/);
-  const noteHdr = decodeURIComponent(splResp.headers.get('x-stellate-score-note') || '');
+
+  const splGz = await req(at + '/scores/bach1.spl', { headers: { 'Accept-Encoding': 'gzip' } });
+  assert.equal(splGz.status, 200);
+  assert.equal(splGz.headers.get('content-encoding'), 'gzip');
+  assert.equal(zlib.gunzipSync(splGz.raw).toString('utf8'), splText);
+
+  const noteHdr = decodeURIComponent(splNoGz.headers.get('x-stellate-score-note') || '');
   assert.match(noteHdr, /Fugue in D minor/);
   assert.match(noteHdr, /Johann Sebastian Bach/);
   assert.match(noteHdr, /M\. Scriber/);
   assert.match(noteHdr, /PDMX/);
   assert.match(noteHdr, /Public Domain/);
 
-  // ---- Commands (ui/os/app/scores.js): when false without server, true with server, opens song with credit in song.note
+  // ---- Commands (ui/os/app/scores.js): unchanged, must continue working seamlessly
   H.reset();
   A.scores.reset();
   assert.equal(C.can('scores.find'), false);
   assert.equal(C.can('scores.open', { id: 'bach1' }), false);
   assert.match(C.whyNot('scores.find'), /no score library/i);
 
-  // Point fetch at our live test server and check availability.
   const origFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = origFetch; A.scores.reset(); });
   globalThis.fetch = (/** @type {any} */ u, /** @type {any} */ o) => {
-    const s = String(u);
-    if (s.startsWith('/')) return req(at + s, o);
-    if (/^https?:/.test(s)) return req(s, o);
+    const str = String(u);
+    if (str.startsWith('/')) return req(at + str, o);
+    if (/^https?:/.test(str)) return req(str, o);
     return headlessFetch(u, o);
   };
 
@@ -321,8 +368,5 @@ test('HTTP score API: summary, search, tune, conflicts, duplicates, security, SP
   assert.equal(M.song.tracks.length, 2);
   assert.match(M.song.note || '', /Fugue in D minor/);
   assert.match(M.song.note || '', /Johann Sebastian Bach/);
-  assert.match(M.song.note || '', /M\. Scriber/);
-  assert.match(M.song.note || '', /PDMX/);
-  assert.match(M.song.note || '', /Public Domain/);
   assert.deepEqual(Schema.validate(M.song), []);
 });

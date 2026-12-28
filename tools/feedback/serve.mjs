@@ -31,9 +31,9 @@ function part(range, size) {
   return from <= to && from < size ? [from, to] : false;
 }
 
-/** @param {string} dir @param {{ dir?: string, scores?: string }} [o] dir: where comments are kept; scores: SQLite score database, if not STELLATE_SCORES */
+/** @param {string} dir @param {{ dir?: string, scores?: string, publicOnly?: boolean }} [o] dir: where comments are kept; scores: SQLite score database, if not STELLATE_SCORES */
 export function server(dir, o = {}) {
-  const root = fs.realpathSync(dir), feedback = keeper({ root, dir: o.dir }), scores = scoreKeeper({ db: o.scores });
+  const root = fs.realpathSync(dir), feedback = keeper({ root, dir: o.dir }), scores = scoreKeeper({ db: o.scores, publicOnly: o.publicOnly });
   const srv = http.createServer({ keepAliveTimeout: 65000 }, async (q, r) => {
     if (await scores(q, r)) return;
     if (await feedback(q, r)) return;

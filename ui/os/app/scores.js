@@ -82,10 +82,13 @@ async function readSongSpl(src) {
 /** Ask the server, and say nothing (the room of scores asks at every letter). @param {any} a @returns {Promise<any>} */
 async function search(a) {
   const sp = new URLSearchParams();
-  for (const k of ['q', 'composer', 'key', 'parts', 'with', 'tune', 'sort']) {
+  for (const k of ['q', 'composer', 'shelf', 'work', 'key', 'parts', 'with', 'tune', 'sort', 'cursor']) {
     if (a[k] != null && String(a[k]).trim()) sp.set(k, String(a[k]).trim());
   }
   if (a.from != null && Number(a.from) > 0) sp.set('from', String(Math.floor(Number(a.from))));
+  if (a.group === false) sp.set('group', '0');
+  else if (a.group === true) sp.set('group', '1');
+  if (a.all) sp.set('all', '1');
   if (a.conflict) sp.set('conflict', '1');
   const r = await ask('/scores/find?' + sp);
   if (!r.ok) throw new Error(String(r.status));
@@ -98,9 +101,18 @@ async function search(a) {
   return out;
 }
 
+/** Who is on a shelf, fifty at a time. @param {string} shelf @param {number} from */
+async function people(shelf, from) {
+  const r = await ask('/scores/composers?' + new URLSearchParams({ shelf, from: String(from) }));
+  if (!r.ok) throw new Error(String(r.status));
+  const out = await r.json();
+  return { more: !!out.more, items: Array.isArray(out.items) ? out.items : [] };
+}
+
 A.scores = {
   available,
   search,
+  people,
   check,
   summary: () => info,
   reset() { has = null; info = null; checking = null; seen.clear(); Host.nextFrame?.(); },
@@ -112,7 +124,7 @@ if (canProbe()) { void check(); }
 C.defs('files', [
   {
     id: 'scores.find',
-    args: { q: 'str?', composer: 'str?', key: 'str?', parts: 'str?', with: 'str?', tune: 'str?', sort: 'str?', from: 'int?', conflict: 'bool?' },
+    args: { q: 'str?', composer: 'str?', shelf: 'str?', work: 'str?', key: 'str?', parts: 'str?', with: 'str?', tune: 'str?', sort: 'str?', from: 'int?', cursor: 'str?', group: 'bool?', all: 'bool?', conflict: 'bool?' },
     label: () => msg('scores-find-label'),
     short: () => msg('scores-find-short'),
     icon: 'magnifier',
