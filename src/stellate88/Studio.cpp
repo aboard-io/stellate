@@ -36,8 +36,14 @@ void Studio::prepare(double sampleRate, int maxBlock) {
     tableFromSong(Json());
 }
 
+void Studio::give(std::unique_ptr<Snapshot> s) {
+    s->generation = generation;
+    eng->setSnapshot(std::move(s));
+}
+
 void Studio::publish(bool atBar) {
     if (!doc.isObject()) return;
+    if (atBar) ++generation; // (another song, whose plug-ins are its own)
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
     s->song = std::move(*std::unique_ptr<Song>(new Song(songFromJson(doc)))); // (a big thing for a small stack)
@@ -50,7 +56,7 @@ void Studio::publish(bool atBar) {
     resolveSamples(s->song, s->bank);
     resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     noteCardsUsed(s->song);
-    eng->setSnapshot(std::move(s));
+    give(std::move(s));
     eng->collectGarbage();
 }
 
@@ -297,7 +303,7 @@ bool Studio::setValues(const Json& edits) {
         resolveSamples(snap->song, snap->bank);
         resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
-        eng->setSnapshot(std::move(snap));
+        give(std::move(snap));
         eng->collectGarbage();
         return true;
     }
@@ -344,7 +350,7 @@ bool Studio::setValues(const Json& edits) {
     for (int t = 0; t < snap->song.nTracks; ++t) clips = clips || !snap->song.tracks[size_t(t)].clips.empty();
     if (clips) resolveAudio(snap->song, med, &warpPools, &sung, takeRoom()); // (*last has the clips, not their takes)
     noteCardsUsed(snap->song);
-    eng->setSnapshot(std::move(snap));
+    give(std::move(snap));
     eng->collectGarbage();
     return true;
 }
@@ -420,7 +426,7 @@ bool Studio::editSong(const Json& edits) {
         resolveSamples(snap->song, snap->bank);
         resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
-        eng->setSnapshot(std::move(snap));
+        give(std::move(snap));
         eng->collectGarbage();
         return true;
     }

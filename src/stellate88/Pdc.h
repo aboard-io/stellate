@@ -101,6 +101,33 @@ private:
     int head = 0, count = 0;
 };
 
+// what a track's lanes said, and since when: the newest ROWS changes, read back as they were when the sound that is at the
+// strip now was made (to the block: the strip takes a value a block)
+template <int K>
+class LaneLag {
+public:
+    static constexpr int ROWS = 512;
+    void push(uint64_t at, const float* v) {
+        if (count > 0 && std::equal(v, v + K, row[head].v)) return;
+        head = (head + 1) % ROWS;
+        row[head].at = at;
+        std::copy(v, v + K, row[head].v);
+        count = std::min(ROWS, count + 1);
+    }
+    // (older than all there is: the oldest)
+    const float* at(uint64_t clock) const {
+        int k = 0;
+        while (k + 1 < count && row[(head - k + ROWS) % ROWS].at > clock) ++k;
+        return row[(head - k + ROWS) % ROWS].v;
+    }
+    void clear() { count = 0; }
+
+private:
+    struct Row { uint64_t at = 0; float v[K] = {}; };
+    Row row[ROWS];
+    int head = 0, count = 0;
+};
+
 // one made off the audio thread and taken up there, as PdcSlot
 template <class T>
 struct LagSlot {

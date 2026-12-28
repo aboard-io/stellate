@@ -81,9 +81,9 @@ function findEngineParamIdx(track, paramId) {
 }
 
 /** where a lane goes in the song S: { path } in it, or { index } in S88.PARAMS, with its range and how finely it steps; null when what it moved is gone. A knob
- * of an instrument (host:) is the instrument's own, ui/os/core/hosts.js @param {any} s @param {any} lane */
+ * of an instrument (host:) is the instrument's own, ui/os/core/hosts.js; a hosted plug-in's (plugin:) the engine plays by itself, to the sample @param {any} s @param {any} lane */
 function goes(s, lane) {
-  const g = lane && lane.target; if (!g || String(g.param).startsWith('host:')) return null;
+  const g = lane && lane.target; if (!g || /^(host|plugin):/.test(String(g.param))) return null;
   const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 3), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : ['mix', pid] };
   if (mod === 'bus') return s.groups && s.groups[k] ? { ...out, path: ['groups', k, pid === 'bus_pan' ? 'pan' : 'level'] } : null;

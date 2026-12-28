@@ -649,6 +649,8 @@ export-the-song-about = One file, as you hear it
 export-the-video-did-not-load = the video did not load
 export-the-whole-song = The whole song
 export-through-master = Through master
+export-native-through-master = Stems through the master cannot be made in the app yet. Choose stems without the master.
+export-native-played = The notes as played cannot be made in the app yet. Choose the notes as written.
 export-title = Export
 # A bar of music, a measure.
 export-to-bar = To bar
@@ -737,6 +739,22 @@ files-link-copied = { $audio ->
         [yes] The link is copied. It contains the song without its recordings.
        *[other] The link is copied. It has the whole song in it.
     }
+# A disk is a picture with the song in it, for other machines. To freeze a track is to store it as sound.
+files-freeze-first = Other machines may not have the plug-ins of { $tracks }
+files-freeze-and-save = Freeze and save
+files-save-as-it-is = Save as it is
+files-another-song = Another song was opened meanwhile.
+# A save was given up, and nothing written. $why: "DX7 V: it did not say what it is set to".
+files-lacks-change = It would lack the last change to a plug-in. { $why }
+# $plugins: "DX7 V (BASS) and Serum (LEAD)".
+files-lacks-sounds = It would lack the sound of { $plugins }, which is not on this machine, or too large.
+files-project-opened-lacks = This project came without the settings of { $plugins }.
+# room: the settings are there, but are too large for a project
+files-project-saved-lacks = { $room ->
+    [yes] The settings of { $plugins } are too large for the project, so it was saved without them.
+   *[other] The project was saved without the settings of { $plugins }. They are not on this machine.
+  }
+files-freezing = Freezing { $name }…
 files-making-the-disk = Making the disk…
 files-not-saved = Not saved
 files-opened-tracks-notes-undo-brings-the = { $name } opened ({ $count ->
@@ -1727,47 +1745,50 @@ parts-width-about = 0% is one point in the middle, 100% as it was made
 
 ## Plugins
 
-plugins-add-frozen-placeholder-clap = Add Frozen Placeholder (CLAP)
-plugins-add-hosted-plugin = Add Hosted Plugin
-plugins-add-plugin = + Add Plugin
-plugins-bypass = Bypass
-plugins-clap = CLAP
-plugins-enable = Enable
-plugins-external-clap = External CLAP
-plugins-external-plugin = External Plugin
-plugins-floating-plugin-windows-run-in-the = Floating plugin windows run in the native app
-plugins-freeze-for-web = Freeze for Web
-plugins-frozen-stem-active-for-web-playback = Frozen stem active for Web playback
-plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in an isolated sandbox
-    worker, or freeze them for Web.
-plugins-hosted-plugins = Hosted Plugins
-plugins-i-o-patchbay = Inputs and outputs
-plugins-it-could-not-be-frozen = It could not be frozen
-plugins-m = M{ $index }
-# A macro is one knob that turns several settings of a plug-in.
-plugins-macro = Macro { $index }
-plugins-macro-of = { $plugin } { $macro }
-plugins-no-scanned-plugins-yet = No scanned plugins yet
-plugins-open-window = Open Window
-plugins-plugin = Plugin
-plugins-plugin-reloaded = Plugin reloaded
-plugins-plugin-scan-complete = Plugin scan complete
-plugins-reload = Reload
-plugins-reload-failed = Reload failed
-plugins-scan-clap-au-vst3-folders = Scan CLAP / AU / VST3 folders…
-plugins-state-crashed = Crashed — Reload
-# The plug-in is not running. A recording of its sound plays instead.
-plugins-state-frozen = Frozen
-# The plug-in is running.
-plugins-state-live = Live
-plugins-state-missing = Missing
-plugins-switched-back-to-live-plugin = Switched back to Live plugin
-plugins-unfreeze = Unfreeze
-plugins-web-mode-plugins-play-frozen-stems = Web mode: plugins play frozen stems
-
-## Recording
-
-# A bar of music, a measure.
+plugins-add = Add a plug-in
+plugins-add-about = From another maker, on this Mac
+plugins-all = Every setting
+plugins-all-count = { $shown } of { $count }. Search to find the others.
+plugins-automate = Draw { $name } over the song
+plugins-by-maker = { $maker }, { $format }
+plugins-crashed = It crashed, so it is silent. The rest of the song plays on.
+plugins-cannot-play-here = It doesn't play here: other makers' plug-ins open in the Mac app. It stays in the song. To hear it everywhere, freeze its track on the Mac.
+plugins-find = Look for new plug-ins
+plugins-find-about = Looks through the plug-in folders again. None is opened.
+plugins-find-setting = Find a setting
+plugins-from-take = Here you hear the frozen take of this track. The plug-in is still in the song, and opens in the Mac app.
+plugins-frozen-here = The track is frozen: you hear its take. Unfreeze it to change the plug-in.
+plugins-instrument-on = { $track } now plays { $name }
+plugins-is-knob = { $name } has a knob
+plugins-knob-already = { $name } has a knob already
+plugins-knobs-full = It has eight knobs, the most there is room for. Take one away first.
+plugins-learn = Add a knob
+plugins-learn-about = Then touch a control in its window
+plugins-learn-now = Touch a control in its window…
+plugins-an-effect = An effect
+plugins-an-instrument = An instrument
+plugins-ask-again = Ask me again
+plugins-asked = It's waiting for your answer: may this song open it?
+plugins-failed = It didn't open: { $reason }
+plugins-lately = Used lately
+plugins-refused = You chose not to open it in this song, so it is silent. It stays in the song.
+plugins-did-not-open = It didn't open, so it is silent. It stays in the song.
+plugins-loading = Opening…
+plugins-missing = It isn't on this Mac, so it is silent. It stays in the song.
+plugins-no-knob = Take the knob of { $name } away
+plugins-no-settings = It has no settings to show. Use its window.
+plugins-not-here = { $more ->
+    [0] { $plugin } isn't here
+   *[other] { $plugin } and { $more } more aren't here
+  }
+plugins-not-here-song = Not playing: { $plugins }. This version can't open other makers' plug-ins. They stay in the song.
+plugins-off-here = This version doesn't open other makers' plug-ins. It stays in the song.
+plugins-open-again = Open it again
+plugins-switch = { $name } on or off
+plugins-title = Plug-ins
+plugins-to-knob = Give { $name } a knob
+plugins-window = Window
+plugins-window-about = Its maker's own window
 recording-1-bar = 1 bar
 # A bar of music, a measure.
 recording-2-bars = 2 bars
@@ -5081,6 +5102,13 @@ print-part = Bounce this part in place
 # A track of the song.
 print-wait = Rendering track…
 print-done = Audio added beside the muted track.
+# $done: "40%".
+print-progress = Rendering track, { $done }
+print-stop = Stop rendering
+print-stopped = Stopped. Nothing was changed.
+print-plugin-away = { $plugin } is not on this machine, so the track cannot be rendered with its sound.
+# $why: "DX7 V isn't here", or what the plug-in's host said.
+print-take-stays = The track stays frozen. { $why }
 print-failed = Could not keep the take. Check the recording space and try again without editing.
 
 ## Stoats

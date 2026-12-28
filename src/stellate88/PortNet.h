@@ -596,10 +596,9 @@ inline double besselZeroSearch(int mm, int k) {
 
 // the zeros for m 0..7, k 1..6, found once
 inline double besselZero(int mm, int k) {
-    static double tab[8][7];
-    static bool done = false;
-    if (!done) { for (int i = 0; i < 8; ++i) for (int j = 1; j <= 6; ++j) tab[i][j] = besselZeroSearch(i, j); done = true; }
-    return mm < 8 && k >= 1 && k <= 6 ? tab[mm][k] : besselZeroSearch(mm, k);
+    struct Table { double z[8][7] = {}; Table() { for (int i = 0; i < 8; ++i) for (int j = 1; j <= 6; ++j) z[i][j] = besselZeroSearch(i, j); } };
+    static const Table tab; // (made by the first to ask; two engines on two threads may ask at once)
+    return mm < 8 && k >= 1 && k <= 6 ? tab.z[mm][k] : besselZeroSearch(mm, k);
 }
 
 // A drum: a circular membrane's modes (m, n): f = f01 j_mn / j_01, shapes J_m(j_mn r / a) cos(m theta), struck at

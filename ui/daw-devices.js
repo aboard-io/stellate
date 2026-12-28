@@ -83,7 +83,9 @@ function cards() {
   const s = S(), id = U.bus;
   if (!id) {
     const t = U.t, tr = s.tracks[t];
-    return [...instrument(t), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), ['tracks', t], tr, color(t), { says: R.goesTo(t), go: el => R.goes(el, t) })];
+    // (other makers' plug-ins: one stands where the instrument would, with the way to another sound; the others are after our effects)
+    const X = W.S88Plugins, theirs = X?.instrument(tr) ? [g.soundCards()[0], ...X.sounds(g)] : instrument(t);
+    return [...theirs, ...effects({ t }, tr.inserts), ...(X?.effects(g) || []), Z.eq(t), channel('t' + t, nice(tr.name), ['tracks', t], tr, color(t), { says: R.goesTo(t), go: el => R.goes(el, t) })];
   }
   const parts = g.mixCards(), n = Number(id.replace(/\D/g, ''));
   if (id === 'master') {

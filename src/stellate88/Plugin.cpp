@@ -7,15 +7,20 @@
 #include "BinaryData.h"
 #include "Studio.h"
 #include "Pdc.h"
-#include "../host/PluginHostManager.h"
+#include "../host/CarriedStates.h"
+#include "../host/HostIo.h"
+#include "../host/Hosting.h"
+#include "../host/SandboxClient.h"
 #include "libMTSClient.h" // MTS-ESP (third_party/mts-esp, 0BSD): the DAW's tuning, 2b.4
 #include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_gui_extra/juce_gui_extra.h>
+#include <map>
 #include <mutex>
 #include <set>
 
 void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
+juce::String (*s88AppDevice)() = nullptr; // likewise: the audio device it plays on
 #if JUCE_IOS
 #include "IosWebView.h"
 #endif
@@ -94,12 +99,16 @@ juce::String mimeFor(const juce::String& path) {
 
 // Songs, presets and exports: ~/Music/STELLATE 88 on a desktop; on iOS the app's Documents, which the Files app shows
 // as On My iPhone > STELLATE 88 (the AUv3 has a Documents of its own, which only it sees)
-juce::File userFolder(const juce::String& sub) {
+juce::File userPlace(const juce::String& sub) { // (which may not be there yet)
 #if JUCE_IOS
     auto f = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(sub);
 #else
     auto f = juce::File::getSpecialLocation(juce::File::userMusicDirectory).getChildFile("STELLATE 88").getChildFile(sub);
 #endif
+    return f;
+}
+juce::File userFolder(const juce::String& sub) {
+    const auto f = userPlace(sub);
     f.createDirectory();
     return f;
 }
@@ -150,6 +159,7 @@ public:
             for (auto& b : l.outputBuses) b = juce::AudioChannelSet::stereo();
             for (auto& b : l.inputBuses) b = juce::AudioChannelSet::stereo(); // (the input, for the AUDIO track's recorder)
             setBusesLayout(l);
+            hostPlugins();
         }
         loadLibrary();
         studio.setSong(resourceString("songs/river.json"));
@@ -162,6 +172,7 @@ public:
     }
     ~Processor() override {
         stopTimer();
+        hosting.reset(); // (what it still has to do, it does with the studio)
         sungPool.removeAllJobs(true, -1);
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setParallelTracks(false);
@@ -169,6 +180,44 @@ public:
         studio.engine().setAudioWorkgroup(nullptr);
 #endif
         if (mts != nullptr) MTS_DeregisterClient(mts);
+    }
+
+    // Other makers' plug-ins (docs/PLUGIN-HOSTING.md): the app alone has them, each in a process of the helper inside its bundle, and
+    // only when it is built to (-DS88_HOSTING=ON). Else none of this is there (src/host/Hosting.h), and no process can begin
+    void hostPlugins() {
+#if S88_HOSTING && S88_HAS_POSIX_IPC
+        const auto place = [](const char* name) { return userPlace(name).getFullPathName().toStdString(); };
+        s88::host::allowHosting(true);
+        studio.engine().setHosting(true);
+        hosting = std::make_unique<s88::host::Hosting>(s88::host::Hosting::Files { s88::host::PluginHostManager::defaultRegistryPath(), place("plugins-agreed.json"), place("Plug-in States") });
+        auto& hostManager = hosting->manager;
+        const auto app = juce::File::getSpecialLocation(juce::File::currentApplicationFile);
+        hostManager.setHelperPath(app.getChildFile("Contents/Helpers/s88-plugin-host.app/Contents/MacOS/s88-plugin-host").getFullPathName().toStdString());
+        hostManager.place = [this](int t, int s, std::shared_ptr<s88::ExternalHostSlot> slot, uint32_t generation) { studio.engine().setExternalSlot(t, s, std::move(slot), generation); };
+        // The question is the app's own window: the page cannot answer it, nor a script in it
+        hosting->consent.ask = [](const s88::host::PluginConsent::Question& q, std::function<void(bool)> answer) {
+            const auto words = s88::host::wordsOf(q);
+            const auto utf8 = [](const std::string& s) { return juce::String::fromUTF8(s.c_str()); };
+            juce::MessageManager::callAsync([title = utf8(words.title), about = utf8(words.about), list = utf8(words.list), no = utf8(words.no), answer = std::move(answer)] {
+                auto* const w = new juce::AlertWindow(title, about, juce::MessageBoxIconType::QuestionIcon);
+                auto* const every = new juce::TextEditor; // (each that would run is in it, however many: it scrolls)
+                every->setMultiLine(true);
+                every->setReadOnly(true);
+                every->setCaretVisible(false);
+                every->setText(list, false);
+                every->setSize(560, juce::jlimit(60, 300, 24 + 18 * juce::StringArray::fromLines(list).size()));
+                w->addCustomComponent(every);
+                w->addButton("Open", 1);
+                w->addButton(no, 0, juce::KeyPress(juce::KeyPress::escapeKey), juce::KeyPress(juce::KeyPress::returnKey));
+                w->enterModalState(true, juce::ModalCallbackFunction::create([answer, list_ = std::unique_ptr<juce::Component>(every)](int button) { answer(button == 1); }), true);
+            });
+        };
+        hosting->plugins.tell = [this](int t, int s, uint32_t id, float v) { // (from the timer: the studio's lock is held)
+            s88::Command c { s88::Command::PluginParam };
+            c.a = t; c.b = s; c.u = id; c.x = v;
+            return studio.command(c); // (false: there is no room for it just now)
+        };
+#endif
     }
 
     // The one place the sample library and the wavetable ROM are loaded: samples.json + samples.wav, tables.json +
@@ -212,6 +261,7 @@ public:
     void prepareToPlay(double sampleRate, int block) override {
         const std::lock_guard<std::mutex> lock(studioLock);
         studio.prepare(sampleRate, std::max(64, block));
+        if (hosting) hosting->plugins.play(sampleRate, std::max(64, block)); // (they are silent until they have been told, which nobody waits for)
         if (leadLines.empty()) for (int i = 0; i <= s88::numTracks; ++i) leadLines.push_back(std::make_unique<s88::PdcLine>(2)); // (60.3: a negative port offset's lead)
         for (auto& l : leadLines) l->reset();
         setLatencySamples(studio.engine().latencySamples() + midiLead()); // ---- MXA-88: the true-peak limiter's lookahead, the PDC's delay (section 69), a negative MIDI offset's lead (60.3)
@@ -226,6 +276,7 @@ public:
             activeWorkgroup = workgroup;
         }
         studio.engine().notifyAudioWorkgroupChanged();
+        deviceChanged = true;
     }
 
     static bool syncWorkerWorkgroup(void* ctx, int workerIndex, bool leaving) {
@@ -340,11 +391,13 @@ public:
 
     // ------------------------------------------------------------------ state
     void getStateInformation(juce::MemoryBlock& dest) override {
-        const std::lock_guard<std::mutex> lock(studioLock);
+        std::unique_lock<std::mutex> lock(studioLock);
         studio.syncTable(true);
         studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
         juce::ValueTree state("stellate88");
         state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
+        // (the song as the page has it, where the engine is sent another: a frozen track's instrument is only in this one)
+        if (!written.empty()) state.setProperty("written", juce::String::fromUTF8(written.data(), int(written.size())), nullptr);
         state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)
         state.setProperty("follow", studio.engine().follow.load(), nullptr);
         state.setProperty("mpe", int(studio.engine().mpeNow.load()), nullptr); // (the zones and their bend ranges: Mpe.h)
@@ -384,7 +437,9 @@ public:
         state.appendChild(samples, nullptr);
         // ---- the takes and cubes the song plays (section 44), with their ids
         juce::ValueTree media("media");
+        const s88::Json asWritten = written.empty() ? s88::Json() : s88::Json::parse(written);
         std::set<int> used = s88::mediaOfSong(studio.song());
+        for (int id : s88::mediaOfSong(asWritten)) used.insert(id);
         for (int id : studio.tableTakes()) used.insert(id);
         for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
@@ -406,6 +461,24 @@ public:
             media.appendChild(v, nullptr);
         }
         state.appendChild(media, nullptr);
+        auto named = s88::host::statesNamed(studio.song());
+        for (const auto& ref : s88::host::statesNamed(asWritten)) if (std::find(named.begin(), named.end(), ref) == named.end()) named.push_back(ref);
+        // (the song and what came with it at one moment: another project may be opened from here on)
+        const auto held = carried.now();
+        const int project = projects;
+        const auto nameOf = [&, song = named.empty() ? s88::Json() : studio.song()](const std::string& ref) {
+            const std::string is = s88::host::pluginNamed(asWritten, ref);
+            return is.empty() ? s88::host::pluginNamed(song, ref) : is;
+        };
+        lock.unlock();
+        // ---- what the song's hosted plug-ins are set to: nothing outside this block is needed to have the song again
+        std::vector<s88::host::CarriedStates::Lack> lacks;
+        if (!named.empty()) state.appendChild(s88::host::CarriedStates::out(held, named, hosting ? &hosting->states : nullptr, &lacks), nullptr);
+        for (auto& l : lacks) l.plugin = nameOf(l.ref);
+        if (!lacks.empty()) state.appendChild(s88::host::CarriedStates::mark(lacks), nullptr);
+        lock.lock();
+        if (project == projects) lacking.say(lacks, "saved");
+        lock.unlock();
         juce::MemoryOutputStream stream(dest, false);
         state.writeToStream(stream);
     }
@@ -413,7 +486,21 @@ public:
     void setStateInformation(const void* data, int size) override {
         const auto state = juce::ValueTree::readFromData(data, size_t(size));
         if (!state.hasType("stellate88")) return;
+        auto came = s88::host::CarriedStates::read(state);
+        std::vector<std::string> refs; // (what neither the song nor what the page wrote of it names is not looked at)
+        std::vector<s88::Json> songs;
+        for (const char* const song : { "written", "song" }) {
+            songs.push_back(s88::Json::parse(state.getProperty(song).toString().toStdString()));
+            for (auto& ref : s88::host::statesNamed(songs.back()))
+                if (std::find(refs.begin(), refs.end(), ref) == refs.end()) refs.push_back(std::move(ref));
+        }
+        int took = 0;
+        if (hosting) came = s88::host::CarriedStates::into(hosting->states, came, refs, s88::host::kMaxCarried, &took);
+        auto lacks = s88::host::CarriedStates::lacksOf(state, came, refs, hosting ? &hosting->states : nullptr);
+        for (auto& l : lacks) for (const auto& song : songs) if (l.plugin.empty()) l.plugin = s88::host::pluginNamed(song, l.ref);
+        // (the song and what came with it change at one moment, for whoever saves meanwhile)
         const std::lock_guard<std::mutex> lock(studioLock);
+        carried.are(std::move(came));
         auto& bank = studio.bankForRestore();
         bank.samples.erase(std::remove_if(bank.samples.begin(), bank.samples.end(), [](const s88::Sample& s) { return s.user; }), bank.samples.end());
         for (auto& s : bank.samples) s.slices.clear();
@@ -490,7 +577,12 @@ public:
         e.selected = int(state.getProperty("selected", 0));
         studio.setTransport(state.getProperty("mode", 0), 0, state.getProperty("metro", 0), state.getProperty("quant", 100));
         studio.setSong(state.getProperty("song").toString().toStdString());
+        written = state.getProperty("written").toString().toStdString();
+        ++projects;
+        lacking = {};
+        lacking.say(lacks, "opened");
         studio.samplesChanged();
+        if (took > 0) hosting->plugins.lookAgain();
     }
 
     // ------------------------------------------------------------------ the rest
@@ -508,7 +600,40 @@ public:
     void changeProgramName(int, const juce::String&) override {}
 
     s88::Studio studio;
-    s88::host::PluginHostManager hostManager;
+    std::string written; // the song as the page has it, where that is not what the engine is sent (ui/bridge.js tellWritten); "": it is
+    int projects = 0;    // how many times a song came with a project, so that a page knows when its own is another
+    s88::host::HostIo io;             // the audio devices, for the patchbay
+    s88::host::CarriedStates carried; // what other makers' plug-ins were set to in the project that was opened
+    // What the project had to be saved without, or came without: the page asks for it, and says it once (n: another each time)
+    struct Lacking {
+        int n = 0;
+        s88::Json is; // {n, when: "saved" | "opened", plugins: [name], room: 1 if it was too large}; null: nothing
+        void say(const std::vector<s88::host::CarriedStates::Lack>& lacks, const char* when) {
+            std::vector<std::string> as;
+            for (const auto& l : lacks) as.push_back(l.ref);
+            std::sort(as.begin(), as.end());
+            if (as == refs) return; // (a music program may save every minute)
+            refs = std::move(as);
+            static std::atomic<int> count { 0 };
+            n = ++count;
+            is = s88::Json();
+            if (lacks.empty()) return;
+            is = s88::Json::object();
+            s88::Json names = s88::Json::array();
+            bool room = true;
+            for (const auto& l : lacks) {
+                room = room && l.room;
+                const auto known = names.items();
+                if (std::none_of(known.begin(), known.end(), [&](const s88::Json& x) { return x.str("") == l.plugin; })) names.push(l.plugin);
+            }
+            is.set("n", n);
+            is.set("when", std::string(when));
+            is.set("plugins", names);
+            is.set("room", room ? 1 : 0);
+        }
+        std::vector<std::string> refs;
+    } lacking; // (with studioLock)
+    std::unique_ptr<s88::host::Hosting> hosting; // null wherever nothing is hosted
     MTSClient* mts = MTS_RegisterClient(); // (MTS-ESP: answers equal temperament unless the user has it installed)
     std::mutex studioLock; // between the message thread and hosts that save or load state on other threads; never on the audio thread
     juce::Point<int> editorSize { screenW, screenH };
@@ -551,6 +676,11 @@ private:
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
         studio.idle();
         makeSung();
+        if (hosting && hosting->plugins.asked()) studio.withSong([this](const s88::Song& song) { hosting->plugins.want(song, { studio.songGeneration(), studio.engine().playingGeneration() }); });
+#if S88_HAS_JUCE && defined(__APPLE__)
+        if (hosting && hosting->plugins.asked() && s88AppDevice != nullptr && deviceChanged.exchange(false))
+            hosting->pool.addJob([h = hosting.get(), name = s88AppDevice().toStdString()] { h->manager.joinDevice(name); });
+#endif
         // (section 69) the output's latency moves with the inserts (PDC): the host told when it does
         const int lat = studio.engine().latencySamples() + midiLead();
         if (lat != getLatencySamples()) setLatencySamples(lat);
@@ -574,6 +704,7 @@ private:
 #if S88_HAS_JUCE && defined(__APPLE__)
     std::mutex workgroupLock;
     juce::AudioWorkgroup activeWorkgroup;
+    std::atomic<bool> deviceChanged { false }; // (for the hosted plug-ins' processes: they are told by the timer)
     std::array<juce::WorkgroupToken, s88::kMaxDagWorkers + 1> workgroupTokens {};
 #endif
 };
@@ -744,6 +875,99 @@ private:
         });
     }
 
+    static s88::Json argsOf(const Args& a) {
+        s88::Json args = s88::Json::array();
+        for (int k = 1; k < a.size(); ++k) args.push(a[k].isString() ? s88::Json(a[k].toString().toStdString()) : toJson(a[k]));
+        return args;
+    }
+
+    // What the page asks of the hosted plug-ins: never under the studio's lock, and on a thread of its own, since a plug-in
+    // may take its time to answer. Only the app has any, and what is loaded is what the song has: nothing else is, however
+    // the page asks
+    void askHost(const std::string& cmd, const Args& a, Done done) {
+        if (!proc.hosting) { // (inside a music program none is opened, but a song's own file takes along what the project has of them)
+            done(S88_HOSTING && cmd == "host.statesOut" ? toVar(proc.carried.asked(argsOf(a)[0]["refs"])) : juce::var());
+            return;
+        }
+        if (!s88::host::PluginHostManager::answers(cmd)) { done(juce::var()); return; }
+        juce::Component::SafePointer<Editor> page(this);
+        proc.hosting->pool.addJob([h = proc.hosting.get(), page, cmd, args = argsOf(a), done = std::move(done)] {
+            bool handled = false;
+            s88::Json r = h->plugins.callBridge(cmd, args, handled);
+            if (!handled) r = h->manager.callBridge(cmd, args, handled);
+            if (cmd == "host.scanPlugins" || cmd == "host.choosePlugin") h->plugins.lookAgain();
+            const juce::var v = handled ? toVar(r) : juce::var();
+            juce::MessageManager::callAsync([page, done, v] { if (page) done(v); });
+        });
+    }
+
+    // A track as a take, or the mix and its stems as files in the Exports folder (src/host/OfflineRender.h), on a thread of its
+    // own. The studio's lock is held only to lend what it has and to keep the take
+    void render(const Args& a, Done done) {
+        using namespace s88::host;
+        Hosting* const h = proc.hosting.get();
+        if (h == nullptr) { done(juce::var()); return; }
+        const s88::Json args = argsOf(a);
+        const int id = args[0]["id"].integer(0);
+        const auto maker = std::make_shared<OfflineRender>(h->manager, h->states);
+        auto loan = std::make_shared<RenderLoan>();
+        {
+            const std::lock_guard<std::mutex> lock(proc.studioLock);
+            *loan = { proc.studio.bank(), proc.studio.media(), proc.studio.sung.cache, proc.studio.takeRoom() };
+        }
+        {
+            const std::lock_guard<std::mutex> lock(h->renderLock);
+            h->renders[id] = maker;
+        }
+        const std::string env = s88::exportDirFromEnv(), under = env.empty() ? userFolder("Exports").getFullPathName().toStdString() : env;
+        juce::Component::SafePointer<Editor> page(this);
+        h->renderPool.addJob([h, page, id, maker, loan, under, args, done = std::move(done)] {
+            RenderJob job = renderJobFrom(args[0]);
+            std::string no, where = job.files.empty() ? std::string() : placeFiles(job, under, args[0]["name"].str(""), no);
+            double told = 0;
+            RenderMade made;
+            if (!no.empty()) made.error = no;
+            else made = maker->run(job, *loan, [&](double x) {
+                if (x - told < 0.01) return;
+                told = x;
+                juce::MessageManager::callAsync([page, id, x] {
+                    s88::Json e = s88::Json::object();
+                    e.set("id", id);
+                    e.set("progress", x);
+                    if (page) page->web.emitEventIfBrowserIsVisible("s88render", juce::var(juce::String(e.dump())));
+                });
+            });
+            {
+                const std::lock_guard<std::mutex> lock(h->renderLock);
+                h->renders.erase(id);
+            }
+            if (!job.ownFolder && made.files.size() == 1) where = made.files[0].path; // (its name may have been taken meanwhile)
+            s88::Json r = s88::Json::object();
+            if (made.stopped) r.set("stopped", 1);
+            if (!made.error.empty()) r.set("error", made.error);
+            r.set("name", juce::File(juce::String(where)).getFileName().toStdString());
+            r.set("where", where);
+            r.set("size", double(made.bytes));
+            r.set("took", made.took);
+            s88::Json files = s88::Json::array();
+            long over = 0;
+            for (const auto& f : made.files) { files.push(f.name); over += f.over; }
+            r.set("files", files);
+            r.set("over", double(over));
+            juce::MessageManager::callAsync([page, done, r, take = made.take, title = args[0]["title"].str(""), bpm = job.song["bpm"].num(0)]() mutable {
+                if (!page) return;
+                if (take) {
+                    const std::lock_guard<std::mutex> lock(page->proc.studioLock);
+                    const bool room = take->bytes() <= page->proc.studio.takeRoom();
+                    const int media = room ? page->proc.studio.addTake(take, title, bpm) : -1;
+                    if (media > 0) r.set("media", media);
+                    else r.set("error", "There is no room for another take");
+                }
+                done(toVar(r));
+            });
+        });
+    }
+
     void call(const Args& a, Done done) {
         pageReady = true; // (the page is up and talking: the status can go to it)
         const juce::String cmd = a.size() > 0 ? a[0].toString() : juce::String();
@@ -848,6 +1072,17 @@ private:
         if (cmd == "clipboardGet") { done(juce::var(juce::SystemClipboard::getTextFromClipboard())); return; }
         if (cmd == "keyFocus") { if (a.size() > 1 && bool(a[1])) takeKeys(); done(juce::var(true)); return; }
         if (cmd == "sungFind" && a.size()>1) { findNotes(toJson(a[1]),std::move(done)); return; }
+        if (cmd == "host.render") { render(a, std::move(done)); return; }
+        if (cmd == "host.renderStop") { if (const int id = argsOf(a)[0]["id"].integer(0); id > 0 && proc.hosting) proc.hosting->stopRenders(id); done(juce::var(true)); return; }
+        if (cmd == "host.stemLayout") {
+            s88::Json lay = s88::Json::object();
+            lay.set("tracks", s88::numTracks);
+            lay.set("groups", s88::numGroups);
+            lay.set("sends", s88::numFx);
+            done(toVar(lay));
+            return;
+        }
+        if (cmd.startsWith("host.")) { askHost(cmd.toStdString(), a, std::move(done)); return; }
         done(callNow(a));
     }
 
@@ -869,6 +1104,15 @@ private:
         auto& st = proc.studio;
         const juce::String cmd = a.size() > 0 ? a[0].toString() : juce::String();
         auto S = [&](int k) { return a.size() > k ? a[k].toString() : juce::String(); };
+        if (cmd == "songWritten") {
+            if (a.size() > 1 && a[1].isString()) { proc.written = S(1).toStdString(); return true; }
+            auto* const o = new juce::DynamicObject();
+            const juce::var r(o);
+            o->setProperty("n", proc.projects);
+            if (a.size() > 1 && int(a[1].getProperty("since", -1)) != proc.projects) o->setProperty("song", juce::Base64::toBase64(proc.written.data(), proc.written.size()));
+            return r;
+        }
+        if (cmd == "projectLacks") return toVar(proc.lacking.is);
         if (cmd == "importSample") return importAudio(S(1), S(2));
         if (cmd == "audioImport") return importTake(S(1), S(2));
         if (cmd == "listSongs") return fileList(userFolder("Songs"), "*.png", true);
@@ -885,15 +1129,14 @@ private:
         }
         if (cmd == "deletePreset") return userFolder("Presets").getChildFile(safeName(S(1))).getChildFile(safeName(S(2)) + ".json").deleteFile();
         // the engine's: the same code as the browser's
-        s88::Json args = s88::Json::array();
-        for (int k = 1; k < a.size(); ++k) args.push(a[k].isString() ? s88::Json(a[k].toString().toStdString()) : toJson(a[k]));
+        const s88::Json args = argsOf(a);
         bool handled = false;
         const std::string cmdName = cmd.toStdString();
-        if (cmdName.rfind("host.", 0) == 0 || cmdName.rfind("io.", 0) == 0) {
-            const s88::Json hr = proc.hostManager.callBridge(cmdName, args, handled);
+        if (cmdName.rfind("io.", 0) == 0) {
+            const s88::Json hr = proc.io.callBridge(cmdName, args, handled);
             if (handled) {
                 if (cmdName == "io.configure" && hr["ok"].num(0)) {
-                    const auto& io = proc.hostManager.ioConfig();
+                    const auto& io = proc.io.config();
                     st.engine().setLowLatencyMode(io.lowLatencyActive, io.lowLatencyLimitMs);
                 }
                 return hr.isString() ? juce::var(juce::String(hr.str())) : toVar(hr);
@@ -907,6 +1150,8 @@ private:
             if (auto* o = v.getDynamicObject()) {
                 o->setProperty("plugin", true);
                 o->setProperty("wrapper", juce::String(juce::AudioProcessor::getWrapperTypeDescription(proc.wrapperType)));
+                // (the Mac app alone opens other makers' plug-ins: M.host.here, ui/bridge.js)
+                o->setProperty("hosts", proc.hosting != nullptr);
             }
             return v;
         }
@@ -942,6 +1187,7 @@ private:
     }
 #endif
 
+    int lacksTold = 0; // (Processor::Lacking)
     void timerCallback() override {
 #if JUCE_IOS
         if (!webViewTuned)
@@ -952,13 +1198,22 @@ private:
         if (!pageReady) return;
         std::string s;
         bool hasTaps = false;
+        int lacks = 0;
         {
             const std::lock_guard<std::mutex> lock(proc.studioLock);
             s = proc.studio.statusJson(true);
+            lacks = proc.lacking.is.isNull() ? 0 : proc.lacking.n;
             if (proc.studio.engine().taps().activeCount() > 0) {
                 proc.studio.engine().taps().packAll(tapPackBuf);
                 hasTaps = !tapPackBuf.empty();
             }
+        }
+        // (what is said once is said only where it is heard: a page that comes later asks for host.slots)
+        if (web.isShowing() && proc.hosting && proc.hosting->plugins.asked()) if (const s88::Json news = proc.hosting->plugins.news(); !news.isNull())
+            web.emitEventIfBrowserIsVisible("s88host", juce::var(juce::String(news.dump())));
+        if (web.isShowing() && lacks != lacksTold) {
+            lacksTold = lacks;
+            if (lacks != 0) web.emitEventIfBrowserIsVisible("s88project", juce::var(lacks));
         }
         web.emitEventIfBrowserIsVisible("s88status", juce::var(juce::String(s)));
         if (hasTaps) {

@@ -287,3 +287,14 @@ body.pl { background: var(--pl-ground) }
 }
 .g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }
 .pl .nekey.rest { box-shadow: inset 4px 0 0 #3566bf }
+
+/* another maker's plug-in (ui/daw-plugins.js) */
+.plug-says { margin: 0; font-size: 13px; color: var(--pl-soft); }
+.plug-all { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.plug-all > * { flex: none; }
+.plug-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px 20px; flex: 1; min-height: 0; overflow: auto; align-content: start; padding: 2px; }
+.phone .plug-rows { overflow: visible; }
+.plug-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; font-size: 13px; }
+.plug-row b { font-weight: 600; overflow-wrap: anywhere; }
+.plug-row output { color: var(--pl-soft); font-variant-numeric: tabular-nums; text-align: end; }
+.plug-row > span { display: flex; gap: 4px; }

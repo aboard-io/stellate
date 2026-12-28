@@ -41,17 +41,26 @@ function tempoItems() {
 const frozen = tr => tr.freeze ? msg(tr.freeze.stale ? 'print-stale' : 'print-frozen') : '';
 async function printTrack(g,t,id,range = {}) {
   g.say(msg('print-wait'));
+  let told = 0;
+  const far = p => {
+    if (p - told < .1) return; // (often enough to see that it goes on)
+    told = p;
+    g.say(msg('print-progress',{ done:window.S88L10n.percent(p * 100) }));
+  };
+  A.hearPrint(t,far);
   try {
-    if (await C.exec(id,{ t,...range }) === false) return g.say(msg('print-failed'));
+    if (await C.exec(id,{ t,...range }) === false) return g.say(A.printWhy(t) || msg('print-failed'));
     g.paint();
     g.say(id === 'track.freeze' ? msg('print-frozen') : msg('print-done'));
   } catch { g.say(msg('print-failed')); }
+  finally { A.hearPrint(t,null); }
 }
 function trackItems(g,t) {
   const tr = M.song.tracks[t], sec = M.song.sections[g.U.k];
   const from = g.secStart(g.U.k) + 1;
   const run = (id, range) => printTrack(g,t,id,range);
   return [
+    A.isPrinting(t) && { label:msg('print-stop'), go:() => g.act('track.freezeStop',{ t }) },
     tr.freeze && { head:frozen(tr) },
     tr.freeze && { label:msg('print-thaw'), go:() => g.act('track.unfreeze',{ t }) },
     (!tr.freeze || tr.freeze.stale) && { label:msg('print-freeze'), note:msg('print-inside'),
@@ -63,5 +72,6 @@ function trackItems(g,t) {
   ];
 }
 window.S88Performance = { keep, tempoItems, trackItems, frozen,
+  freeze: (g,t) => printTrack(g,t,'track.freeze'),
   bounce: (g,t) => printTrack(g,t,'track.bounceInPlace') };
 })();

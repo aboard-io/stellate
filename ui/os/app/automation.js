@@ -137,6 +137,7 @@ function laneName(target) {
     const knob = window.S88Hosts.knob(M.song, target.track ?? 0, target.param.slice(5));
     if (knob) return knob.name;
   }
+  if (String(target?.param).startsWith('plugin:')) return AA.sdk.paramGet(target).label.slice(0, 24);
   const p = String((target && target.param) || 'cutoff').toUpperCase();
   if (target && target.label) return String(target.label).toUpperCase().slice(0, 24);
   if (['BPM', 'SWING', 'MASTER', 'VID.HUE', 'VID.BRIGHT'].includes(p)) return p;

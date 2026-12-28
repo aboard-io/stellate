@@ -9,7 +9,8 @@
 #include "BowedModels.h"
 #include "ConsoleColor.h"
 #include "AudioGraph.h"
-#include "ExternalNode.h"
+#include "ExternalRt.h"
+#include "KeyOwners.h"
 #include "Audio.h"
 #include "Looper.h"
 #include "TapeTable.h"
@@ -56,6 +57,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    uint32_t generation = 0; // one more for each such song: the plug-ins it names are its own (setExternalSlot)
 };
 
 // Single-producer single-consumer FIFO of trivially copyable items.
@@ -120,6 +122,7 @@ struct Command {
         TapGlass,     // track and insert slot
         InsertListen, // a: track or group, b: slot or pad, c: place, d: on
         MothLamp,     // track, slot, Hz (zero releases)
+        PluginParam,  // a hosted plug-in's parameter: a the track, b its slot, u the parameter's id, x its value 0..1
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
     uint32_t u = 0;
@@ -191,7 +194,7 @@ struct RecordEvent { bool on = true; int t = 0, pat = 0, s = 0, n = 0, v = 100, 
 struct MidiEvent { int offset = 0; uint8_t status = 0, d1 = 0, d2 = 0; };
 
 struct Status {
-    int nTracks = 8;
+    int nTracks = numTracks < 8 ? numTracks : 8;
     float meters[numTracks + 1] = {}; // tracks, then the master at [numTracks] (the louder side)
     float masterLR[2] = {};          // the master's left and right, each its own peak (the same decay)
     bool hostTuned = false;          // MTS-ESP: the DAW's tuning is playing (2b.4)
@@ -301,6 +304,7 @@ struct Status {
     bool lowLatencyOn = false;
     double lowLatencyLimitMs = 0.0;
     uint8_t lowLatencyBypassed[numTracks][maxInserts] = {};
+    uint8_t pluginBypassed[numTracks] = {}; // (the same of a track's hosted effects: a bit a slot)
 };
 
 // For tests: the notes the engine starts, in order (pos16 is the transport's, -1 for a live note while stopped)
@@ -354,11 +358,17 @@ public:
     size_t feedUmp(const uint32_t* words, size_t wordCount);
     bool parallelTracks() const { return parallelOn.load(std::memory_order_relaxed); }
     int parallelWorkerCount() const { return graph.workerCount(); }
-    // ---- Hosted external plugin slots (CLAP/AU/VST3 + Auto-Freeze stem fallback)
-    void setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot);
-    void setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> slot);
-    std::shared_ptr<ExternalHostSlot> externalInsertSlot(int t, int k) const;
-    std::shared_ptr<ExternalHostSlot> externalInstrumentSlot(int t) const;
+    // ---- Hosted plug-ins (docs/PLUGIN-HOSTING.md; ExternalSlots.cpp). The song says which plug-in a slot has, its bypass
+    // and its key; what is given here is the plug-in itself, or its frozen take, heard only where the song has the same
+    // pluginId there. The message thread's: the audio thread has it from its next block, and what it had before is
+    // let go in collectGarbage(). generation: whose it is (Snapshot::generation). Those of a song that waits for its bar are
+    // given before it plays, and those of the song before it are heard until then.
+    // None of it is there until setHosting(true), which is said before the first song comes: without it no slot is taken, nothing
+    // is allocated, no delay is made, and a track with a hosted instrument is played by its own. The song keeps what it says of them
+    void setHosting(bool yes);
+    void setExternalSlot(int t, int s, std::shared_ptr<ExternalHostSlot> slot, uint32_t generation = 0);
+    std::shared_ptr<ExternalHostSlot> externalSlot(int t, int s) const; // of the song that plays
+    uint32_t playingGeneration() const { return extGeneration.load(std::memory_order_acquire); }
 
     // resample handshake: when finished, the message thread takes the buffer
     bool resampleDone(size_t& len, int& track);
@@ -658,14 +668,7 @@ private:
     int nMout = 0, outBase = 0, procDepth = 0, outLate = 0;  // (outBase: where a piece of a long block starts in the whole; outLate: the PDC's delay, the events out that much later, section 69)
     uint8_t outHeld[numTracks][128] = {};        // a note sent and not let go: its port (0: none), and its channel
     uint8_t outHeldCh[numTracks][128] = {};
-    // whose it is: the hands on it (a bit each, by channel), and the numbered strokes, the newest last. It is let go when nobody
-    // has it. Kept here and not read off the voices: with LOCAL OFF there are none, one may be stolen, and one may ring on
-    // under the pedal with its key up. (More at once than there is room for: the oldest is forgotten)
-    uint32_t outHand[numTracks][128] = {};
-    static constexpr int maxOutStrokes = 6;
-    struct OutStroke { uint32_t own = HAND; int8_t by = -1; double from = -1; }; // (by, from: a written one's track and place)
-    OutStroke outStroke[numTracks][128][maxOutStrokes];
-    uint8_t outStrokes[numTracks][128] = {};
+    KeyOwners outKeys[numTracks][128];           // and whose it is
     int16_t outCcSent[numTracks][11] = {};       // each control's value sent + 1 (0: none yet): the lanes, [8] the mod wheel, [9] the bend >> 1, [10] the pressure
     // a zone's THRU (section 59/60.5): each key as played, out on the zone's port and its track's channel; what each key
     // down sent, so its key up and its pressure go where it went
@@ -685,8 +688,12 @@ private:
     bool outNoteOn(int t, int note, int vel);    // false: LOCAL OFF, the track's own voice stays silent
     void outNoteOff(int t, int note, int rvel, uint32_t own = ANYONE);
     void outLetGo(int t); // every key a track has down on other gear, where it went down
-    OutStroke* outFind(int t, int key, uint32_t own); // that stroke, if it still has the key down there
-    void outForget(int t, int key, OutStroke* s);
+    // a track's keys on what is not our own voices: other gear, and a hosted instrument
+    static constexpr uint32_t handBit(uint32_t own) { return !byHand(own) ? 0 : 1u << (own == HAND ? 31 : channelOf(own)); } // (a hand's place among those on a key: its channel's, or, struck directly, the last)
+    void keyDown(KeyOwners& k, int t);           // the stroke that is starting now has it
+    void awayNoteOff(int t, int note, int rvel, uint32_t own);
+    void awayLetGo(int t);
+    bool awayHas(int t, int note, uint32_t own); // that stroke still has the key down there
     void outNotesOff();                          // every note sent, let go
     void outControls(int t);                     // the bend, the mod wheel and the lanes, where they moved
     void outClock(double p0, double p1, double sps, int n);
@@ -797,6 +804,7 @@ private:
     void loopAct(int k, int a); // (an act, the transport started for it, a free loop's tempo taken)
     void runLooper(int n, double p0, double sps);
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
+    double heardAt() const; // where in the song it is that is heard now (Live.cpp)
     double s16() const { return sr * 60.0 / bpm / 4; }
     // ---- the tempo curve (Tempo.h): this block's clock where the song bends its tempo. warpX: the sample of the song it
     // starts on (whole, but for a swell whose tempo is being changed). Everything timed in it reads the map, so nothing
@@ -957,10 +965,42 @@ private:
     AudioGraph graph;
     std::atomic<bool> parallelOn { false };
     std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
-    std::array<std::array<std::shared_ptr<ExternalHostSlot>, maxInserts>, numTracks> extInsertSlots {};
-    std::array<std::shared_ptr<ExternalHostSlot>, numTracks> extInstSlots {};
-    std::atomic<bool> extAny { false }; // (a slot was ever set: until then the audio thread does not look, as reading one takes a lock)
-    int64_t extPlayFrame = 0;
+    // ---- Hosted plug-ins (ExternalSlots.cpp)
+    std::atomic<bool> hosting { false };
+    mutable std::mutex extMu;                       // (whoever opens plug-ins, and never the audio thread)
+    ExternalTable extKept;
+    std::atomic<ExternalTable*> extPending { nullptr }; // on its way to the audio thread
+    ExternalTable* extNow = nullptr;                // the audio thread's
+    const ExternalTable::Slots* extSlots = nullptr; // in it, the ones of the song that plays
+    std::atomic<uint32_t> extGeneration { 0 };      // that song's number
+    Fifo<ExternalTable*, 64> extRetired;            // on its way back, to be let go
+    LagSlot<ExternalRt> extRt;                      // made when a song first has a plug-in: without one, none of this runs
+    PdcSlot pdcPlug[numTracks][maxPluginSlots];     // PDC: each keyed plug-in's KEY
+    std::vector<float> extOut;                      // 2 * maxBlock: a plug-in's answer
+    uint32_t extPlays = 0;                          // the tracks a hosted instrument plays, this block
+    ExternalHostSlot* extSlot(int t, const PluginSlotSpec& p) const;
+    void extSwap();
+    void extBegin();                               // before the commands: the table, and which tracks a plug-in plays
+    bool extHas(int t) const { return (extPlays >> t) & 1u; }
+    void extNoteOn(int t, int note, int vel);
+    void extNoteOff(int t, int note, int rvel, uint32_t own = ANYONE);
+    void extNotesOff(int t);
+    void extHush();
+    void extEmit(int t, uint8_t a, uint8_t b, uint8_t c);
+    void extControls(int t);
+    void extPolyPressure(int t, int note, int v);
+    void extParam(int t, int s, uint32_t id, float value);
+    void extPlace(int n, double p0, double p1, double sps); // where the song is, and where the block is cut
+    void extLanes(int n, double sps); // the song's automation, once extPlace has said where that is
+    float extRest(const PluginSlotSpec& p, const ExternalHostSlot* slot, uint32_t id) const; // where a parameter goes when its lane ends
+    void extInstruments(int n);
+    void takeKeys(int t, int n); // what others listen to of a track: its voices as they are now
+    void extEffects(int t, float* L, float* R, int n, int late);
+    int extKeyTrack(int t) const; // the track that its hosted instrument listens to (-1: none)
+    int extDepth(int t) const;    // how many hosted ones answer before it can (-1: they listen to each other in a ring)
+    void extLates();              // how late each instrument is, with what it waits for
+    void extWaitMidi(ExternalRt::Track& at, int n);
+    int srcLate(int t) const; // how late a track is before its pads and inserts
     void workerBlocks();
     bool monitorMono = false;
     float* stemBuf = nullptr; // (STEMS: the caller's)
@@ -972,6 +1012,14 @@ private:
     // [numTracks + g]); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
     PdcSlot pdcTrack[numTracks], pdcGroup[numGroups], pdcGroupSend[numGroups][numFx], pdcKey[numTracks + numGroups][maxInserts];
     PdcSlot pdcPad[numTracks][maxPads + 1], pdcLoop;
+    // a track before its inserts, where one of them listens to a track that is later than it is; the split pads' sends, which go
+    // to the effects past the track's strip; what the outputs, the stems, LOSS and the Table get of a track in a GROUP
+    PdcSlot pdcFront[numTracks], pdcPadSend[numTracks][3], pdcOut[numTracks];
+    std::vector<float> pdcPadBuf; // 3 * 2 * maxBlock: those sends of one track
+    // the strip's lanes and those of anything (Sequencer.cpp), so that they move the sound they were written over
+    static constexpr int STRIP_LANES = 9, STRIP_DESTS = 13;
+    using LaneLog = LaneLag<STRIP_LANES + STRIP_DESTS>;
+    LagSlot<LaneLog> laneLog[numTracks];
     std::vector<float> pdcSendBuf; // numGroups * numFx * 2 * maxBlock: a GROUP's tracks' sends, on their way to the sends
     std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it
@@ -985,7 +1033,7 @@ private:
     // this block's plan: each track's latency through its pads and inserts (trackLat), the delay before its strip
     // (trackComp), the GROUPs' (their input's, their inserts'), the delay of a GROUP's tracks' sends, the output's
     // on: the lines are made and run (each written, even at no delay); comp: PDC is on (off: each line glides to none)
-    struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, auxComp[numTracks][auxOuts] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
+    struct PdcPlan { bool on = false, comp = false; int padLat[numTracks] = {}, front[numTracks] = {}, trackLat[numTracks] = {}, trackComp[numTracks] = {}, auxComp[numTracks][auxOuts] = {}, groupIn[numGroups] = {}, groupLat[numGroups] = {}, groupComp[numGroups] = {}, groupSend[numGroups] = {}, total = 0; };
     PdcPlan pdc;
     // the meters as heard (Pdc.h MeterLag): each track's, its split pads', its inserts' reduction, each GROUP's reduction
     static constexpr int lagK = numTracks * (2 + maxPads) + numGroups;

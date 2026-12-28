@@ -258,8 +258,9 @@ function work(tab, box, only = '') {
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
-/** a tab's modules with those plugged into it: each at the end, or before the first whose id starts with its `before` */
-const withPlugs = (l, tab) => { const out = l.filter(Boolean), more = plugged(tab); for (const m of more) { const i = m.first ? Math.min(1, out.length) : m.before ? out.findIndex(x => String(x.id || '').startsWith(m.before) && !more.includes(x)) : -1; if (i < 0) out.push(m); else out.splice(i, 0, m); } return out; };
+/** a tab's modules with those plugged into it: each at the end, or before the first whose id starts with its `before`. A track that is another
+ * maker's instrument has only that: the others are for the sound of ours it would have without it */
+const withPlugs = (l, tab) => { const its = tab === 'sound' && window.S88Plugins?.instrument(cur()), out = l.filter(Boolean), more = plugged(tab).filter(m => !its || /^plugin/.test(m.id)); for (const m of more) { const i = m.first ? Math.min(1, out.length) : m.before ? out.findIndex(x => String(x.id || '').startsWith(m.before) && !more.includes(x)) : -1; if (i < 0) out.push(m); else out.splice(i, 0, m); } return out; };
 const card = (title, ...kids) => h('div', { class: 'card' }, title && h('h3', null, title), kids);
 const K = (label, path, o = {}) => { const now = deep(S(), path); return knob(Object.assign({ id: path.join('.'), k: path[path.length - 1], label, value: now ?? o.def ?? 0, max: 100, color: color(U.t), set: (v, id) => { set(path, label.toUpperCase())(v, id); if (o.hear) o.hear(); }, done: paint }, o)); };
 /** the send that goes to the first effect of a kind: its name says which */
@@ -274,11 +275,14 @@ function picture(cv, tr) { // a sound's first moments, drawn from its envelope a
 }
 /** the 3D wave cube of a layer that reads one (kit/controls.js). at: the layer's path; keys: the settings it moves; still: only to look at */
 const waveCube = (at, t, o = {}) => { const op = deep(S(), at), set = M.TABLE_ROM.find(q => q.name === op.table) || M.TABLE_ROM[0], k = at[at.length - 1], keys = ['pos', 'posY', 'posZ']; return window.S88Controls.cube(Object.assign({ id: at.concat('cube').join('.'), label: msg('daw-place-in', { name: nice(op.table) }), color: color(t), set, point: keys.map(q => op[q] ?? 0), wave: ([x, y, z], p) => M.cubeAt(op.table, x, y, p, z), live: () => at[2] === 'patch' && M.cubePos[t] ? M.cubePos[t][k] : null, set3: (v, id) => { edit(keys.map((q, i) => O.set(at.concat(q), v[i])), 'PLACE IN THE CUBE', id); if (!playing()) hearSoon(t); }, done: paint }, o)); };
-const soundCard = (tr, what) => { const cv = h('canvas'); const b = h('button', { type: 'button', class: 'sound', 'data-k': 'sound', style: { '--c': color(U.t) }, onclick: () => U.toSounds() }, tr.mode !== 3 && cv, h('span', { class: 'kind' }, icon(SI.of(tr).id, 22), SI.of(tr).name), h('strong', null, what), h('small', null, msg('daw-change-the-sound'), icon('down', 14))); if (tr.mode !== 3) picture(cv, tr); return b; };
+const soundCard = (tr, what, kind) => { // kind: what it is, in words, when the track's own patch is not what it plays
+  const cv = h('canvas'); const b = h('button', { type: 'button', class: 'sound', 'data-k': 'sound', style: { '--c': color(U.t) }, onclick: () => U.toSounds() }, tr.mode !== 3 && !kind && cv, h('span', { class: 'kind' }, icon(kind ? 'keys' : SI.of(tr).id, 22), kind || SI.of(tr).name), h('strong', null, what), h('small', null, msg('daw-change-the-sound'), icon('down', 14))); if (tr.mode !== 3) picture(cv, tr); return b; };
 /** the sound that is chosen, as modules, in the order it is made: what it is, its layers, how it plays, filter, shape, colour, then how loud and where to */
 function sound() {
   const t = U.t, tr = cur(), T = ['tracks', t], c = color(t), hear = () => { if (!playing()) hearSoon(t); };
   if (tr.mode === 4) return window.S88DawClips && (tr.clips || []).length ? [] /* (a card for each: ui/daw-clips.js) */ : [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
+  const plugin = window.S88Plugins?.instrument(tr); // (another maker's, which is a module of its own: ui/daw-plugins.js)
+  if (plugin) return [{ el: soundCard(tr, plugin.name, msg('plugins-title')), w: [2, 2, 2] }, levelMod(t, msg('daw-level'), () => [])];
   if (tr.mode === 3) return drums(tr, t);
   const rack = window.S88Hosts?.face(S(), t);
   if (rack?.slots.length) {
@@ -372,7 +376,8 @@ function effectMenu(el, at, add = (name, group) => { if (addEffect(at, name, gro
   const known = new Set(GOOD.flatMap(g => g[1])), item = (name, group) => ({ label: nice(name), go: () => add(name, group) });
   menu(el, [...GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(offered).map(x => item(x, g))]), '-',
     at.t != null && { label: msg('fxface-make-room') + '…', note: msg('fxface-make-room-tip'), go: () => roomFor(at.t, el) },
-    { label: msg('daw-all-the-others'), go: () => menu(el, M.offeredInserts().filter(y => !known.has(y.name)).map(y => item(y.name))) }].filter(Boolean), { label: msg('daw-effects') });
+    { label: msg('daw-all-the-others'), go: () => menu(el, M.offeredInserts().filter(y => !known.has(y.name)).map(y => item(y.name))) },
+    ...(at.t != null && window.S88Plugins?.addItems(el, at.t) || [])].filter(Boolean), { label: msg('daw-effects') });
 }
 /** one effect of a track, a drum or a group as a card. more: its menu, in place of a button that takes it out */
 function fxCard(at, x, more) {
@@ -388,7 +393,7 @@ function fxCard(at, x, more) {
 function effects() {
   const t = U.t, ins = cur().inserts || [], out = [Z.eq(t), ...ins.map((x, slot) => x && x.type !== 'OFF' && fxCard({ t, slot }, x)).filter(Boolean)];
   const n = ins.filter(x => x && x.type !== 'OFF').length, add = (name, g) => { const slot = window.S88App.insertFree(cur().inserts); if (addEffect(t, name, g) && onFace(cur().inserts[slot]) && Face.wants()) { paint(); Face.open(fxHost({ t, slot }, color(t))); } };
-  if (n < M.MAX_INSERTS) out.push({ w: [2, 2, 2], el: h('div', { class: 'g-two' }, h('button', { type: 'button', class: 'g-add', 'data-k': 'addfx', onclick: e => effectMenu(e.currentTarget, { t }, add) }, icon('plus', 22), msg('districts-add-effect')), h('button', { type: 'button', class: 'g-add', 'data-k': 'makeroom', title: msg('fxface-make-room-tip'), onclick: e => roomFor(t, e.currentTarget) }, h('span', { 'aria-hidden': 'true', html: window.S88Icons ? window.S88Icons.svg('fx:PUMP', 22) : '' }), msg('fxface-make-room'))) });
+  if (n < M.MAX_INSERTS) out.push({ id: 'addfx', w: [2, 2, 2], el: h('div', { class: 'g-two' }, h('button', { type: 'button', class: 'g-add', 'data-k': 'addfx', onclick: e => effectMenu(e.currentTarget, { t }, add) }, icon('plus', 22), msg('districts-add-effect')), h('button', { type: 'button', class: 'g-add', 'data-k': 'makeroom', title: msg('fxface-make-room-tip'), onclick: e => roomFor(t, e.currentTarget) }, h('span', { 'aria-hidden': 'true', html: window.S88Icons ? window.S88Icons.svg('fx:PUMP', 22) : '' }), msg('fxface-make-room'))) });
   return out;
 }
 

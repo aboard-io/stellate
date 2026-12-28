@@ -411,7 +411,7 @@ C.defs('mix', [
   // a studio as a track's instrument (os/core/hosts.js), and any instrument's own knobs, by the names a lane has them under
   { id: 'track.studio', args: { t: 'int', id: 'str', preset: 'str?', state: 'obj?', name: 'str?' }, label: 'STUDIO AS THE INSTRUMENT', noIcon: 'a word', when: (c, a) => !!T(c, a) && !noStudio(a), tip: 'Give the track a studio as its instrument',
     whyNot: (c, a) => noStudio(a),
-    gen: (c, r) => ({ t: tg(c, r), id: ['drone', 's85'][rnd(r, 2)] }), run: (c, a) => { const p = a.preset && HS().get(a.id).presets().find((/** @type {any} */ q) => q.name === a.preset); return HS().mountOps(c.s, a.t, a.id, p ? { state: p.state, name: p.name } : a.state ? { state: a.state } : {}).concat(a.name ? [O.set(['tracks', a.t, 'name'], a.name.slice(0, 24))] : []); } },
+    gen: (c, r) => ({ t: tg(c, r), id: ['drone', 's85'][rnd(r, 2)] }), run: (c, a) => { const p = a.preset && HS().get(a.id).presets().find((/** @type {any} */ q) => q.name === a.preset); return HS().mountOps(c.s, a.t, a.id, p ? { state: p.state, name: p.name } : a.state ? { state: a.state } : {}).concat(c.E.dropInstrument(c.s, a.t), a.name ? [O.set(['tracks', a.t, 'name'], a.name.slice(0, 24))] : []); } },
   { id: 'track.knob', args: { t: 'int', key: 'str', value: 'num' }, label: 'KNOB OF THE INSTRUMENT', noIcon: 'a bar', when: (c, a) => !!T(c, a) && !noKnob(c.s, a), tip: 'Set a knob of the instrument on the track',
     whyNot: (c, a) => noKnob(c.s, a),
     gen: (c, r) => ({ t: tg(c, r), key: 'level', value: rnd(r, 101) }), run: (c, a) => HS().setOps(c.s, a.t, a.key, +a.value).ops },

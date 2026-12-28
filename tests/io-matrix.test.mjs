@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import words from '../ui/lib/l10n/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui');
@@ -14,6 +15,7 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const pkg = JSON.parse(read('ui/os/packages.json'));
 const ctx = {
   console,
+  S88L10n: words,
   setTimeout,
   clearTimeout,
   Math,
@@ -129,30 +131,12 @@ assert.equal(M.song.io.midiPorts.length, 1);
 assert.equal(M.song.io.midiPorts[0].mpe, 1);
 assert.equal(M.song.io.midiPorts[0].offsetMs, -3);
 
-// Hosted plugin lifecycle: load -> macro -> crash -> reload -> freeze for Web -> bypass -> remove
-exec('plugin.load', {
-  t: 0,
-  slot: 0,
-  plugin: {
-    pluginId: 'com.example.tape',
-    name: 'Studio Tape',
-    vendor: 'Example Audio',
-    format: 'CLAP',
-    latencySamples: 128,
-    state: 'Live',
-  },
-});
+// Hosted plug-ins: loaded, turned and taken away (more of them in tests/commands/plugins.js)
+M.hosting = true;
+exec('plugin.load', { t: 0, slot: 0, plugin: { pluginId: 'com.example.tape', name: 'Studio Tape', vendor: 'Example Audio', format: 'CLAP', latencySamples: 128 } });
 assert.equal(M.song.tracks[0].extPlugins.length, 1);
 exec('plugin.macro', { t: 0, slot: 0, index: 3, value: 0.84 });
 assert.equal(M.song.tracks[0].extPlugins[0].macros[3], 0.84);
-exec('plugin.state', { t: 0, slot: 0, state: 'Crashed' });
-assert.equal(M.song.tracks[0].extPlugins[0].state, 'Crashed');
-exec('plugin.state', { t: 0, slot: 0, state: 'Live' });
-assert.equal(M.song.tracks[0].extPlugins[0].state, 'Live');
-exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 99 });
-assert.equal(M.song.tracks[0].extPlugins[0].preferFreeze, 1);
-assert.equal(M.song.tracks[0].extPlugins[0].frozenMediaId, 99);
-assert.equal(M.song.tracks[0].extPlugins[0].state, 'Frozen');
 exec('plugin.bypass', { t: 0, slot: 0 });
 assert.equal(M.song.tracks[0].extPlugins[0].bypass, 1);
 

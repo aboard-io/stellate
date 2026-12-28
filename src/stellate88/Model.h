@@ -473,9 +473,7 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
                     std::shared_ptr<const fourth::Spec> fourth;     // (or the Fourth Hand: FourthHand.h)
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
-                    int extHwSend = -1, extHwRet = -1, extHwLat = 0;
-                    // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
-                    std::shared_ptr<PluginSlotSpec> ext; };
+                    int extHwSend = -1, extHwRet = -1, extHwLat = 0; };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
@@ -777,6 +775,21 @@ struct Clip {
 };
 
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
+// A line over the song that moves a hosted plug-in's parameter, or one of its macros: the engine itself plays it, to the
+// sample (ExternalSlots.cpp). Straight from point to point, as the page draws and plays every lane
+struct PluginLane {
+    int slot = 0, macro = -1;                    // macro: that one, and not the parameter
+    uint32_t id = 0;
+    std::vector<std::pair<float, float>> points; // a bar of the song, a value 0..1; in order
+    float at(double bar) const {
+        const auto b = std::upper_bound(points.begin(), points.end(), bar, [](double x, const auto& p) { return x < double(p.first); });
+        if (b == points.begin()) return points.front().second;
+        const auto a = b - 1;
+        if (b == points.end()) return a->second;
+        return a->second + (b->second - a->second) * float((bar - double(a->first)) / std::max(1e-6, double(b->first - a->first)));
+    }
+};
+
 struct Track {
     std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
     int netLate = 0, netHeavy = 0; // (graph::look: how late all it plays is, and the heavy effects its inserts' racks have)
@@ -886,8 +899,11 @@ struct Track {
     int inputBus = 0, outputBus = 0;
     int monitor = 1; // MonitorMode: 0=OFF, 1=AUTO, 2=IN
     float cueSend[kMaxCueBuses] = { 0.f, 0.f };
-    // Optional hosted external instrument descriptor (CLAP/AU/VST3 + Auto-Freeze fallback)
-    std::shared_ptr<PluginSlotSpec> extInst;
+    // Other makers' plug-ins (docs/PLUGIN-HOSTING.md), by slot: at most one instrument, which plays the track's notes in
+    // place of its own voices, and effects, which come after the track's inserts
+    std::vector<PluginSlotSpec> plugins;
+    std::vector<PluginLane> pluginLanes; // the song's automation of them (song.automation: "plugin:<slot>:...")
+    const PluginSlotSpec* pluginInstrument() const { for (const auto& p : plugins) if (p.isInstrument) return &p; return nullptr; }
 };
 // a POLY track played PARAPHONIC (section 65): its keys through one filter, one amp envelope, one VCA
 inline bool paraOn(const Track& tr) { return tr.mode == MODE_POLY && tr.para != PARA_OFF; }
@@ -1070,6 +1086,7 @@ struct Song {
     bool lossActive = false;
     float lossDry = 1; // song monitor after sends, before the four loop returns
     std::string name;
+    std::string uid; // its own (song.id), for whoever answers late and has to know that it is still this one (src/host/SongPlugins.cpp)
     std::vector<mc::Prog> micro; // the song's microcode programs (section 49): its USER inserts' (song.micro)
     std::vector<NoteProg> notes; // the same designs' note programs (49, MANGLER DESIGN): its USER mangles' (song.micro[i].nm), index for index
     std::vector<mc::Prog> waves; // and their voice programs (52, LIVE: song.micro[i].wave; not ok where a design has none), index for index
@@ -1082,7 +1099,7 @@ struct Song {
     std::string scale = "MAJOR";
     std::array<float, 128> tune {}; bool retuned = false; // the song's tuning (song.tuning, 2b.4), each key a fractional note; for the sends' effects
     std::array<Track, numTracks> tracks; // slots; the song has nTracks of them
-    int nTracks = 8;
+    int nTracks = numTracks < 8 ? numTracks : 8;
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
     std::array<FxSlot, numFx> fx;
     std::array<GroupBus, numGroups> groups; // ---- the MXA-88 desk: the first nGroups are the song's
@@ -1194,14 +1211,16 @@ enum TrackParam { TP_LEVEL, TP_PAN, TP_CUTOFF, TP_RES, TP_DRIVE, TP_ENV, TP_DECA
 enum EqParam { EP_LOW, EP_MID, EP_MIDF, EP_HIGH, EP_COUNT }; // 0..127
 enum GroupParam { GP_LEVEL, GP_PAN, GP_SENDA, GP_SENDB, GP_SENDC, GP_COUNT };
 constexpr int trackStride = int(TP_COUNT) + int(EP_COUNT);
-constexpr int P_MASTER = legacyTracks * trackStride, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + legacyFx, P_STUTTER_LEN = P_STUTTER + 1;
+constexpr int firstTracks = numTracks < legacyTracks ? numTracks : legacyTracks; // (our plug-ins' engine has one: cmake/engine-one.cmake)
+constexpr int P_MASTER = firstTracks * trackStride, P_RETURN = P_MASTER + 1, P_STUTTER = P_RETURN + legacyFx, P_STUTTER_LEN = P_STUTTER + 1;
 constexpr int P_REMIX_MODE = P_STUTTER_LEN + 1, P_REMIX_LEN = P_REMIX_MODE + 1, P_REMIX_MIX = P_REMIX_LEN + 1;
 constexpr int P_GROUP = P_REMIX_MIX + 1, P_MEQ = P_GROUP + numGroups * GP_COUNT, numLegacyParams = P_MEQ + EP_COUNT;
 // Extra params appended after legacy indices 0..272 so pre-existing parameter automation & pre-merge WASM stay aligned.
 constexpr int P_EXTRA_TRACKS = numLegacyParams;
-constexpr int P_EXTRA_RETURN = P_EXTRA_TRACKS + (numTracks - legacyTracks) * trackStride;
+constexpr int P_EXTRA_RETURN = P_EXTRA_TRACKS + (numTracks - firstTracks) * trackStride;
 constexpr int P_GROUP_VCA = P_EXTRA_RETURN + (numFx - legacyFx);
 constexpr int numParams = P_GROUP_VCA + numGroups;
+static_assert(numTracks < legacyTracks || (P_MASTER == 240 && P_EXTRA_TRACKS == 273), "saved projects know them by these numbers");
 constexpr int trackParam(int t, int k) {
     return t < legacyTracks ? t * trackStride + k : P_EXTRA_TRACKS + (t - legacyTracks) * trackStride + k;
 }

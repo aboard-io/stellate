@@ -205,7 +205,7 @@ A.addTrack = (o, how) => {
   const ops = E.addTrack(s, o).map(x => (how?.apart && x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x));
   if (Doc.dispatch(ops, { label: how?.label || 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); Host.say('Added ' + A.tr().name); }
 };
-A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say(A.maxTracks() + ' tracks is the most'); };
+A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say(M.song.tracks.length >= A.maxTracks() ? A.maxTracks() + ' tracks is the most' : 'There is no room for a copy of its sounds, or of its automation: 64 lines is the most'); };
 A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };
 A.moveTrack = (from, to) => { if (Doc.dispatch(E.moveTrack(M.song, from, to), { label: 'MOVE TRACK' })) A.selectTrack(to); };
 // ======================================================================= presets, by where you are (one rule)
@@ -219,12 +219,13 @@ A.presetOps = (cx, rec) => {
   if (want === 'kit') {
     const kit = rec.kit ? rec.kit.map((p, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(p)))) : A.INIT.kit();
     while (kit.length < M.MIN_PADS) kit.push(Object.assign(D.initPatch(), { name: 'PAD ' + (kit.length + 1), note: 36 + kit.length }));
+    ops.push(...E.dropInstrument(s, t));
     if (tr.mode !== 3) ops.push(O.set(P.concat('mode'), 3));
     ops.push(O.set(P.concat('kit'), kit.slice(0, M.MAX_PADS)));
   } else if (want === 'pad') { // (a kit's pad keeps its own note, the pitch it plays at, as a whole kit loaded does: its sound as made)
     const pad = cx.pad != null ? cx.pad : A.U.pad, own = rec.name.includes(' · ') && rec.patch && typeof rec.patch.note === 'number' ? rec.patch.note : 36 + pad;
     ops.push(O.set(P.concat('kit', pad), Object.assign(L.patchFrom(/** @type {PresetRec} */ (rec)), { note: own }))); }
-  else if (want === 'patch') ops.push(O.set(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
+  else if (want === 'patch') ops.push(...E.dropInstrument(s, t), O.set(P.concat('patch'), L.patchFrom(/** @type {PresetRec} */ (rec))));
   else if (want === 'insert') ops.push(...A.insertOps(t, list => { const l = list.slice(); l[cx.slot || 0] = /** @type {Insert} */ (Object.assign({ on: 1 }, A.clone(rec.insert))); return l; }));
   else if (want === 'fx') { const k = cx.slot || 0; ops.push(...A.fxSlotOps(s, k, Object.assign({ type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0, div: 0, feed: ((s.fx || [])[k] || {}).feed || 0 }, A.clone(rec.slot)))); }
   else if (want === 'mangles') { // onto the pattern, or an operator's MANGLE tab (cx.op: as many as it holds)

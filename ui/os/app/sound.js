@@ -153,13 +153,13 @@ C.defs('sound', [
     run: c => { const p = D.initPatch(); if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.set(PP(c), p)]; } },
   // a whole sound, whatever it is: a patch, a kit, clips, a studio, a rack built from its script. What the track had of the others goes,
   // and it is made the kind of track the sound wants. A patch on a DRUMS track goes on the pad in front, which keeps its note
-  { id: 'sound.put', args: { sound: 'obj', name: 'str?', lyric: 'str?', kept: 'obj?', card: 'bool?' }, writes: ['tracks', 'micro', 'tables', 'machine'], label: (c, a) => a.name ? 'LOAD ' + String(a.name).toUpperCase() : 'PUT A SOUND ON THE TRACK', noIcon: 'a script',
+  { id: 'sound.put', args: { sound: 'obj', name: 'str?', lyric: 'str?', kept: 'obj?', card: 'bool?' }, writes: ['tracks', 'micro', 'tables', 'machine', 'automation'], label: (c, a) => a.name ? 'LOAD ' + String(a.name).toUpperCase() : 'PUT A SOUND ON THE TRACK', noIcon: 'a script',
     when: (c, a) => !!c.tr && !putIssue(c, a), whyNot: (c, a) => c.tr ? putIssue(c, a) : 'No track', tip: 'Put a whole sound on the track: a patch, a drum kit, clips, a studio or a rack',
     gen: (c, r) => ({ sound: { patch: Object.assign(D.initPatch(), { cut: rnd(r, 128) }) }, name: 'SOUND ' + rnd(r, 99) }),
     run: (c, a) => {
       const w = a.sound, T = ['tracks', c.t], set = (/** @type {string} */ k, /** @type {any} */ v) => O.equal(/** @type {any} */ (c.tr)[k], v) ? [] : [O.set(T.concat(k), v)];
       if (onPad(c, w)) { const was = patchIn(c); return [O.set(PP(c), Object.assign(O.clone(w.patch), { note: was.note, choke: was.choke, strip: was.strip }, a.name ? { name: String(a.name).slice(0, 24) } : {}))].map(o => { for (const k of ['note', 'choke', 'strip']) if (/** @type {any} */ (o).value[k] === undefined) delete /** @type {any} */ (o).value[k]; return o; }); }
-      return window.S88Hosts.soundOps(c.s, c.t, w).concat(a.name ? set('name', String(a.name).slice(0, 24)) : [], a.kept ? set('kindWas', a.kept) : [],
+      return window.S88Hosts.soundOps(c.s, c.t, w).concat(E.dropInstrument(c.s, c.t), a.name ? set('name', String(a.name).slice(0, 24)) : [], a.kept ? set('kindWas', a.kept) : [],
         a.lyric && !String(c.tr.lyric || '').trim() ? set('lyric', String(a.lyric)) : [], a.card && !(c.s.machine && c.s.machine.gm) ? [O.set(['machine'], { ...(c.s.machine || {}), gm: 1 })] : []); } },
   { id: 'sound.add', args: {}, label: 'ADD A TRACK SOUND', icon: 'plus', when: c => !!c.tr && ((c.tr.sounds || []).length < (M.MAX_SOUNDS || 15)), tip: 'Add a copy of this sound to the track, then change it: a section can switch back',
     gen: () => ({}), run: c => E.addSound(c.s, c.t) },

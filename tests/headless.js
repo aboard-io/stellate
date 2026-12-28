@@ -79,6 +79,7 @@ function boot(opts = {}) {
       case 'listPresets': return (saved.presets[args[0]] || []);
       // (as the hosts keep them, ui/web-backend.js and os/core/lib.js: one of a name in a kind, and a deleted one gone)
       case 'savePreset': saved.presets[args[0]] = (saved.presets[args[0]] || []).filter(p => p.name !== args[1]).concat([{ name: args[1], json: args[2] }]); return true;
+      case 'loadPreset': return (saved.presets[args[0]] || []).find(p => p.name === args[1])?.json || null;
       case 'deletePreset': saved.presets[args[0]] = (saved.presets[args[0]] || []).filter(p => p.name !== args[1]); return true;
       case 'smartMix': if (args[0] && args[0].song) return { ops: [], report: { tracks: [], master: {} } }; return { ops: [{ op: 'set', path: ['tracks', 0, 'level'], value: 42 }, { op: 'set', path: ['tracks', 1, 'level'], value: 57 }].filter(o => H.M.song.tracks[o.path[1]]).concat([H.M.song.mix ? { op: 'set', path: ['mix', 'gain'], value: 3.5 } : { op: 'set', path: ['mix'], value: { gain: 3.5 } }]),
         report: { tracks: [], master: { before: -12, after: -14, gainBefore: 0, gainAfter: 3.5, peak: -2, limited: false, target: -14 } } };

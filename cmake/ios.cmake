@@ -73,7 +73,7 @@ endforeach()
 juce_add_binary_data(STELLATE88Data SOURCES ${STELLATE88_FLAT})
 # (the desktop's list, CMakeLists.txt: keep the two alike)
 target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/stellate88/IosWebView.mm
-  src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp)
+  src/host/HostIo.cpp src/host/PluginHostManager.cpp src/host/SongPlugins.cpp src/host/OfflineRender.cpp src/host/StateStore.cpp src/host/PluginScanner.cpp src/host/PluginList.cpp src/host/PluginConsent.cpp src/host/SandboxClient.cpp src/host/SandboxBells.cpp src/host/SandboxProtocol.cpp third_party/mts-esp/libMTSClient.cpp)
 set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w")
 target_link_libraries(STELLATE88 PRIVATE "-framework WebKit" "-framework UIKit")
 target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0

@@ -402,7 +402,7 @@ void Engine::recordExpr(int src, int t, int note, int dim, float v, bool first) 
     TrackRt& rt = trk[size_t(t)];
     TrackRt::Rec* r = rt.recOf(keyStroke(src, note));
     if (r == nullptr || cur == nullptr) return;
-    const double at = first ? 0 : (pos16 - r->heard) / DIV_STEPS[cur->song.tracks[size_t(t)].div]; // (a curve runs by the clock from the note's start, exprStep, whatever the swing)
+    const double at = first ? 0 : (heardAt() - r->heard) / DIV_STEPS[cur->song.tracks[size_t(t)].div]; // (a curve runs by the clock from the note's start, exprStep, whatever the swing)
     float& last = r->x[dim];
     if (at < 0 || at > double(NoteExpr::maxT) || (!first && std::fabs(v - last) < (dim == XD_BEND ? 0.01f : 1.f))) return;
     if (records.room() < 1024) return; // (a gesture never takes the place of a note-off)

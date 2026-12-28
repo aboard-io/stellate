@@ -1,17 +1,18 @@
-// Standalone out-of-process plugin sandbox worker executable (s88-plugin-worker).
-// Communicates with the host over an AF_UNIX socket for control and POSIX shared memory
-// for zero-copy planar audio exchange. If a hosted plugin crashes, only this process dies.
+// s88-plugin-worker: the process of a CLAP plug-in, or of one of our own probes (builtin://...), with no JUCE in it
+// (docs/PLUGIN-HOSTING.md 1; what it says and hears is SandboxServer.cpp's). VST3 and Audio Units have PluginHelper.mm.
 #include "ClapHost.h"
-#include "SandboxProtocol.h"
-#include "../stellate88/Json.h"
+#include "SandboxServer.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <thread>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace s88;
@@ -21,12 +22,14 @@ namespace {
 
 // Built-in deterministic synthetic plugins used for --self-test and crash-isolation verification
 // (works even with -DS88_PLUGINS=OFF and zero third-party bundles installed).
+enum class Fault { None, Crash, Hang };
+
 class BuiltinGainPlugin final : public ExternalPluginInstance {
 public:
-    explicit BuiltinGainPlugin(const std::string& id, bool crashMode, int fixedLatency)
-        : isCrash(crashMode), fixedLat(fixedLatency) {
+    BuiltinGainPlugin(const std::string& id, Fault how, int fixedLatency)
+        : fault(how), isCrash(how != Fault::None), fixedLat(fixedLatency) {
         info.pluginId = id;
-        info.name = crashMode ? "Sandbox Crash Probe" : (fixedLatency > 0 ? "Sandbox Latency Probe" : "Sandbox Gain");
+        info.name = isCrash ? "Sandbox Crash Probe" : (fixedLatency > 0 ? "Sandbox Latency Probe" : "Sandbox Gain");
         info.vendor = "STELLATE";
         info.format = PluginFormat::CLAP;
         info.state = PluginState::Live;
@@ -37,27 +40,30 @@ public:
     }
 
     const PluginSlotSpec& spec() const override { return info; }
-    void prepare(double sr, int) override { sampleRate = sr; reset(); }
+    void prepare(double sr, int) override {
+        if (brittle) std::abort();
+        sampleRate = sr;
+        reset();
+    }
     void reset() override {
         std::fill(delayBuf[0].begin(), delayBuf[0].end(), 0.f);
         std::fill(delayBuf[1].begin(), delayBuf[1].end(), 0.f);
         writePos = 0;
     }
 
-    void process(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
-                 const ExternalMidiMsg*, int) override {
+    bool finish(const ExternalBlock& b) override {
+        const int n = b.frames;
+        for (int i = 0; i < b.numParams; ++i) setParam(b.params[i].id, b.params[i].value);
         if (isCrash && crashTrigger >= 0.5f) {
-            std::fflush(stdout);
-            std::fflush(stderr);
-            std::raise(SIGABRT);
-            std::_Exit(134);
+            while (fault == Fault::Hang) std::this_thread::sleep_for(std::chrono::seconds(1));
+            std::abort();
         }
-        const int d = std::clamp(fixedLat > 0 ? fixedLat : dynamicLat, 0, 65535);
-        for (int c = 0; c < numOut; ++c) {
-            const float* src = (c < numIn && inCh[c]) ? inCh[c] : (numIn > 0 && inCh[0] ? inCh[0] : nullptr);
-            float* dst = outCh[c];
-            if (!dst) continue;
-            if (d == 0 || c >= 2) {
+        if (drag > 0) std::this_thread::sleep_for(std::chrono::milliseconds(int(drag * 100)));
+        const int d = std::clamp(fixedLat > 0 ? fixedLat : int(dynamicLat), 0, 65535);
+        for (int c = 0; c < 2; ++c) {
+            const float* src = b.in[c];
+            float* dst = b.out[c];
+            if (d == 0) {
                 for (int i = 0; i < n; ++i) dst[i] = (src ? src[i] : 0.f) * gain;
             } else {
                 auto& ring = delayBuf[size_t(c)];
@@ -69,10 +75,12 @@ public:
                 }
             }
         }
+        if (wrong) b.out[0][0] = NAN;
         if (fixedLat > 0 || dynamicLat > 0) writePos = (writePos + size_t(n)) & 65535u;
+        return true;
     }
 
-    int latencySamples() const override { return fixedLat > 0 ? fixedLat : dynamicLat; }
+    int latencySamples() const override { return fixedLat > 0 ? fixedLat : int(dynamicLat); }
 
     bool setParam(uint32_t id, float v) override {
         v = std::clamp(v, 0.f, 1.f);
@@ -86,9 +94,27 @@ public:
             info.reportedLatencySamples = latencySamples();
             return true;
         }
+        if (id == 3) { gain = v * 2.f; byWindow = true; return true; } // (as if somebody had turned it in its own window)
+        if (id == 8) { gain = v * 2.f; return true; } // (the same, by one that does not say so)
+        if (id == 9) { brittle = v > 0; return true; } // (it goes as it is prepared)
+        if (id == 4) { dumb = v > 0; return true; }  // (it does not say what it is set to)
+        if (id == 5) { drag = v; return true; }      // (each block takes it so many tenths of a second)
+        if (id == 7) { // (a moment after it said yes it stops, and hears nothing any more: a test of ours tells no process to)
+            std::thread([] { std::this_thread::sleep_for(std::chrono::milliseconds(50)); ::raise(SIGSTOP); }).detach();
+            return true;
+        }
+        if (id == 6) { wrong = v > 0; return true; } // (what comes out is no number)
         if (id == 2 && isCrash) { crashTrigger = v; return true; }
         return false;
     }
+
+    bool touched() override { return std::exchange(byWindow, false); }
+    bool openWindow(const std::string&, bool unseen, std::string& why) override { // (there is nothing to see in it)
+        if (!unseen) { why = "It has no window of its own"; return false; }
+        if (onWindow) onWindow({ PluginWindowNews::Opened, 0, 0.f, {} });
+        return true;
+    }
+    void closeWindow() override { if (onWindow) onWindow({ PluginWindowNews::Closed, 0, 0.f, {} }); }
 
     float getParam(uint32_t id) const override {
         if (id == 0) return std::clamp(gain * 0.5f, 0.f, 1.f);
@@ -98,231 +124,57 @@ public:
     }
 
     bool getState(std::vector<uint8_t>& out) const override {
+        if (dumb) return false;
+        const float now[2] = { gain, crashTrigger };
+        const int late = dynamicLat;
         out.resize(12);
-        std::memcpy(out.data(), &gain, 4);
-        std::memcpy(out.data() + 4, &dynamicLat, 4);
-        std::memcpy(out.data() + 8, &crashTrigger, 4);
+        std::memcpy(out.data(), &now[0], 4);
+        std::memcpy(out.data() + 4, &late, 4);
+        std::memcpy(out.data() + 8, &now[1], 4);
         return true;
     }
 
     bool setState(const std::vector<uint8_t>& data) override {
         if (data.size() < 8) return false;
-        std::memcpy(&gain, data.data(), 4);
-        std::memcpy(&dynamicLat, data.data() + 4, 4);
-        if (data.size() >= 12) std::memcpy(&crashTrigger, data.data() + 8, 4);
+        float to = 0;
+        int late = 0;
+        std::memcpy(&to, data.data(), 4);
+        std::memcpy(&late, data.data() + 4, 4);
+        gain = to;
+        dynamicLat = late;
+        if (data.size() >= 12) { std::memcpy(&to, data.data() + 8, 4); crashTrigger = to; }
         info.reportedLatencySamples = latencySamples();
         return true;
     }
 
 private:
     PluginSlotSpec info;
+    Fault fault = Fault::None;
     bool isCrash = false;
     int fixedLat = 0;
-    int dynamicLat = 0;
-    float gain = 1.f;
-    float crashTrigger = 0.f;
+    std::atomic<int> dynamicLat { 0 };
+    std::atomic<float> gain { 1.f }; // (set from the main thread as well)
+    bool byWindow = false, dumb = false, brittle = false;
+    std::atomic<float> drag { 0.f };
+    std::atomic<bool> wrong { false };
+    std::atomic<float> crashTrigger { 0.f };
     double sampleRate = 48000.0;
     std::vector<float> delayBuf[2];
     size_t writePos = 0;
 };
 
-int runWorkerServer(const std::string& sockPath) {
-#if !S88_HAS_POSIX_IPC
-    (void)sockPath;
-    std::fprintf(stderr, "s88-plugin-worker: POSIX IPC not available\n");
-    return 1;
-#else
-    const int fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if (fd < 0) return 2;
-    disableSigPipe(fd);
-    sockaddr_un addr {};
-    addr.sun_family = AF_UNIX;
-    if (sockPath.size() >= sizeof(addr.sun_path)) { ::close(fd); return 3; }
-    std::strncpy(addr.sun_path, sockPath.c_str(), sizeof(addr.sun_path) - 1);
-    if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
-        ::close(fd);
-        return 4;
-    }
-
-    ShmAudioBlock* shm = nullptr;
-    int shmFd = -1;
-    std::string shmName;
-    std::shared_ptr<ExternalPluginInstance> plugin;
-
-    SandboxHeader hdr {};
-    std::vector<uint8_t> payload;
-    bool running = true;
-
-    while (running && recvMsg(fd, hdr, payload)) {
-        const auto type = static_cast<SandboxMsgType>(hdr.type);
-        const std::string body(payload.begin(), payload.end());
-        switch (type) {
-        case SandboxMsgType::Hello: {
-            bool ok = false;
-            const Json req = Json::parse(body, &ok);
-            if (ok && req["shm"].isString()) {
-                shmName = req["shm"].str("");
-                shm = openShm(shmName, shmFd);
-            }
-            Json ack = Json::object();
-            ack.set("ok", shm != nullptr);
-            ack.set("pid", int(::getpid()));
-            ack.set("version", int(kSandboxVersion));
-            sendMsg(fd, SandboxMsgType::HelloAck, hdr.seq, ack.dump());
-            break;
-        }
-        case SandboxMsgType::Ping:
-            sendMsg(fd, SandboxMsgType::Pong, hdr.seq, "pong");
-            break;
-        case SandboxMsgType::Scan: {
-            bool ok = false;
-            const Json req = Json::parse(body, &ok);
-            std::string err;
-            Json list = Json::array();
-            if (ok && req["path"].isString()) {
-                const auto found = clap::scanClapBundle(req["path"].str(""), &err);
-                for (const auto& s : found) {
-                    Json o = Json::object();
-                    o.set("pluginId", s.pluginId);
-                    o.set("name", s.name);
-                    o.set("vendor", s.vendor);
-                    o.set("bundlePath", s.bundlePath);
-                    o.set("format", std::string(pluginFormatName(s.format)));
-                    o.set("isInstrument", s.isInstrument);
-                    list.push(o);
-                }
-            }
-            Json ack = Json::object();
-            ack.set("plugins", list);
-            if (!err.empty()) ack.set("error", err);
-            sendMsg(fd, SandboxMsgType::ScanResult, hdr.seq, ack.dump());
-            break;
-        }
-        case SandboxMsgType::Load: {
-            bool ok = false;
-            const Json req = Json::parse(body, &ok);
-            std::string err;
-            const std::string id = ok ? req["pluginId"].str("") : "";
-            const std::string path = ok ? req["bundlePath"].str("") : "";
-            if (id == "builtin://gain") {
-                plugin = std::make_shared<BuiltinGainPlugin>(id, false, 0);
-            } else if (id == "builtin://latency") {
-                plugin = std::make_shared<BuiltinGainPlugin>(id, false, 512);
-            } else if (id == "builtin://crash") {
-                plugin = std::make_shared<BuiltinGainPlugin>(id, true, 0);
-            } else if (!path.empty()) {
-                plugin = clap::loadClapPlugin(path, id, &err);
-            } else {
-                err = "Unknown plugin: " + id;
-            }
-            Json ack = Json::object();
-            ack.set("ok", plugin != nullptr);
-            if (plugin) {
-                ack.set("name", plugin->spec().name);
-                ack.set("vendor", plugin->spec().vendor);
-                ack.set("format", std::string(pluginFormatName(plugin->spec().format)));
-                ack.set("latency", plugin->latencySamples());
-                ack.set("isInstrument", plugin->spec().isInstrument);
-            } else {
-                ack.set("error", err.empty() ? "Load failed" : err);
-            }
-            sendMsg(fd, SandboxMsgType::LoadAck, hdr.seq, ack.dump());
-            break;
-        }
-        case SandboxMsgType::Prepare: {
-            bool ok = false;
-            const Json req = Json::parse(body, &ok);
-            const double sr = ok ? req["sampleRate"].num(48000.0) : 48000.0;
-            const int bs = ok ? req["maxBlock"].integer(512) : 512;
-            if (plugin) plugin->prepare(sr, bs);
-            Json ack = Json::object();
-            ack.set("ok", plugin != nullptr);
-            ack.set("latency", plugin ? plugin->latencySamples() : 0);
-            sendMsg(fd, SandboxMsgType::PrepareAck, hdr.seq, ack.dump());
-            break;
-        }
-        case SandboxMsgType::Process: {
-            if (shm && plugin) {
-                const int n = int(std::min<uint32_t>(shm->numFrames, kShmMaxFrames));
-                const int nIn = int(std::min<uint32_t>(shm->numIn, kShmMaxChannels));
-                const int nOut = int(std::min<uint32_t>(shm->numOut, kShmMaxChannels));
-                float* inPtrs[kShmMaxChannels] = {};
-                float* outPtrs[kShmMaxChannels] = {};
-                for (int c = 0; c < kShmMaxChannels; ++c) {
-                    inPtrs[c] = shm->in[c];
-                    outPtrs[c] = shm->out[c];
-                }
-                const int mc = int(std::min<uint32_t>(shm->midiCount, kShmMaxMidi));
-                plugin->process(inPtrs, nIn, outPtrs, nOut, n, shm->midi, mc);
-                shm->latencySamples = uint32_t(std::max(0, plugin->latencySamples()));
-                shm->state.store(2, std::memory_order_release);
-            }
-            const uint32_t lat = plugin ? uint32_t(std::max(0, plugin->latencySamples())) : 0u;
-            sendMsg(fd, SandboxMsgType::ProcessAck, hdr.seq, &lat, sizeof(lat));
-            break;
-        }
-        case SandboxMsgType::Reset:
-            if (plugin) plugin->reset();
-            sendMsg(fd, SandboxMsgType::ResetAck, hdr.seq);
-            break;
-        case SandboxMsgType::SetParam: {
-            if (plugin && payload.size() >= 8) {
-                uint32_t id = 0;
-                float val = 0.f;
-                std::memcpy(&id, payload.data(), 4);
-                std::memcpy(&val, payload.data() + 4, 4);
-                plugin->setParam(id, val);
-            }
-            sendMsg(fd, SandboxMsgType::ParamAck, hdr.seq);
-            break;
-        }
-        case SandboxMsgType::GetParam: {
-            float val = 0.f;
-            if (plugin && payload.size() >= 4) {
-                uint32_t id = 0;
-                std::memcpy(&id, payload.data(), 4);
-                val = plugin->getParam(id);
-            }
-            sendMsg(fd, SandboxMsgType::ParamAck, hdr.seq, &val, sizeof(val));
-            break;
-        }
-        case SandboxMsgType::GetState: {
-            std::vector<uint8_t> st;
-            if (plugin) plugin->getState(st);
-            sendMsg(fd, SandboxMsgType::StateAck, hdr.seq, st.data(), uint32_t(st.size()));
-            break;
-        }
-        case SandboxMsgType::SetState: {
-            const bool ok = plugin && plugin->setState(payload);
-            const uint8_t b = ok ? 1 : 0;
-            sendMsg(fd, SandboxMsgType::SetStateAck, hdr.seq, &b, 1);
-            break;
-        }
-        case SandboxMsgType::Shutdown:
-            running = false;
-            break;
-        default:
-            sendMsg(fd, SandboxMsgType::Error, hdr.seq, "Unsupported message");
-            break;
-        }
-    }
-
-    plugin.reset();
-    closeShm(shm, shmFd, shmName, false);
-    ::close(fd);
-    return 0;
-#endif
-}
-
 int runSelfTest() {
-    BuiltinGainPlugin gain("builtin://gain", false, 0);
+    BuiltinGainPlugin gain("builtin://gain", Fault::None, 0);
     gain.prepare(48000.0, 256);
     gain.setParam(0, 0.25f); // 0.5x gain
     float inL[4] = { 1.f, -0.5f, 0.25f, 0.f };
-    float outL[4] = {};
-    float* inP[1] = { inL };
-    float* outP[1] = { outL };
-    gain.process(inP, 1, outP, 1, 4, nullptr, 0);
+    float outL[4] = {}, outR[4] = {};
+    ExternalBlock b;
+    b.in[0] = b.in[1] = inL;
+    b.out[0] = outL;
+    b.out[1] = outR;
+    b.frames = 4;
+    gain.process(b);
     const bool gainOk = std::fabs(outL[0] - 0.5f) < 1e-6f && std::fabs(outL[1] + 0.25f) < 1e-6f;
     std::vector<uint8_t> blob;
     const bool stateOk = gain.getState(blob) && blob.size() >= 8;
@@ -334,33 +186,38 @@ int runSelfTest() {
     return (gainOk && stateOk) ? 0 : 1;
 }
 
+void loadOne(const PluginSlotSpec& want, const Maker::Loaded& done) {
+    std::string error;
+    std::shared_ptr<ExternalPluginInstance> p;
+    if (want.pluginId == "builtin://gain") p = std::make_shared<BuiltinGainPlugin>(want.pluginId, Fault::None, 0);
+    else if (want.pluginId == "builtin://latency") p = std::make_shared<BuiltinGainPlugin>(want.pluginId, Fault::None, 512);
+    else if (want.pluginId == "builtin://crash") p = std::make_shared<BuiltinGainPlugin>(want.pluginId, Fault::Crash, 0);
+    else if (want.pluginId == "builtin://slow") { // (to open)
+        std::this_thread::sleep_for(std::chrono::milliseconds(800));
+        p = std::make_shared<BuiltinGainPlugin>(want.pluginId, Fault::None, 0);
+    } else if (want.pluginId == "builtin://stillborn") std::abort();
+    else if (want.pluginId == "builtin://hang") p = std::make_shared<BuiltinGainPlugin>(want.pluginId, Fault::Hang, 0);
+    else if (!want.bundlePath.empty()) p = clap::loadClapPlugin(want.bundlePath, want.pluginId, &error);
+    else error = "There is no such plug-in: " + want.pluginId;
+    done(std::move(p), error);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
-    for (int i = 1; i < argc; ++i) {
-        const std::string arg = argv[i];
-        if (arg == "--self-test") return runSelfTest();
-        if (arg == "--scan" && i + 1 < argc) {
-            std::string err;
-            const auto list = clap::scanClapBundle(argv[i + 1], &err);
-            Json out = Json::array();
-            for (const auto& s : list) {
-                Json o = Json::object();
-                o.set("pluginId", s.pluginId);
-                o.set("name", s.name);
-                o.set("vendor", s.vendor);
-                o.set("bundlePath", s.bundlePath);
-                o.set("format", std::string(pluginFormatName(s.format)));
-                o.set("isInstrument", s.isInstrument);
-                out.push(o);
-            }
-            std::printf("%s\n", out.dump().c_str());
-            return 0;
-        }
-        if (arg == "--socket" && i + 1 < argc) {
-            return runWorkerServer(argv[i + 1]);
-        }
+    const std::string what = argc > 1 ? argv[1] : "";
+    if (what == "--self-test") return runSelfTest();
+#if S88_HAS_POSIX_IPC
+    dieQuietly();
+    dieWithTheApp();
+    if (what == "--scan" && argc > 2) {
+        std::string error;
+        const auto found = clap::scanClapBundle(argv[2], &error);
+        tellScan(found, error);
+        std::_Exit(0);
     }
-    std::fprintf(stderr, "Usage: s88-plugin-worker [--self-test | --scan <bundle.clap> | --socket <unix-path>]\n");
+    if (what == "--serve") serve({ loadOne, [](const std::function<void()>& f) { f(); } });
+#endif
+    std::fprintf(stderr, "s88-plugin-worker is started by STELLATE 88 (--self-test checks it)\n");
     return 1;
 }

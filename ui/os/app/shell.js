@@ -317,7 +317,7 @@ A.exportSong = () => {
   const cap = L.downloadsCapability();
   return (async () => {
     try {
-      const png = await L.songPNG(), name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png';
+      const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', png = await L.songPNG();
       const r = await L.exportFile(name, png, 'image/png', cap);
       if (r.ok) Host.say('Exported ' + (r.where || name));
       else Host.say(r.cancelled ? 'Export cancelled' : "Couldn't export: " + (r.error || 'the file was not written'));

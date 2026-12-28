@@ -211,9 +211,9 @@ interface S88LibApi {
   remapMedia<S extends RawSong>(song: S, map: Record<number, number>): S;
   /** the user's own samples, with their indexes */
   userSamples(): [Sample, number][];
-  saveSongCopy(): Promise<string>;
+  saveSongCopy(how?: { incomplete?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
-  songPNG(name?: string): Promise<Uint8Array>;
+  songPNG(name?: string, how?: { incomplete?: boolean }): Promise<Uint8Array>;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
   filmsIn?(song: any): Promise<any>;
   filmsOut?(song: any): Promise<any>;
@@ -457,7 +457,8 @@ interface PictureSong {
 }
 interface S88PNGApi {
   deflate(b: Uint8Array): Promise<Uint8Array>;
-  inflate(b: Uint8Array): Promise<Uint8Array>;
+  /** most: how many bytes may come out of it; it fails with more */
+  inflate(b: Uint8Array, most?: number): Promise<Uint8Array>;
   toB64(u: Uint8Array): string;
   fromB64(b: string): Uint8Array;
   URL: string;
@@ -480,6 +481,13 @@ interface S88PNGApi {
   wav(pcm: Int16Array, rate: number): Uint8Array;
 }
 declare var S88PNG: S88PNGApi;
+
+// ======================================================================= plugin-states.js: window.S88PluginStates
+declare var S88PluginStates: {
+  ONE: number; ALL: number; isRef(r: any): boolean; named(song: any): Map<string, string>;
+  into(file: any): Promise<string[]>;
+  outOf(song: any): Promise<{ lost: string[]; held: string[] }>;
+};
 
 // ======================================================================= fm.js: window.S88Fm, FM6 and FM4's bank files
 /** an algorithm: the operators modulating each (1-based), the carriers, feedback [from, to] */

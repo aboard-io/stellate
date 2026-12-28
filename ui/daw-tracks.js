@@ -121,7 +121,9 @@ const solo = (t, name, tr) => key('s', `tr${t}.solo`, msg('daw-solo-short'), msg
 const armed = (t, name, tr) => records(tr) ? key('r', `tr${t}.arm`, h('u'), msg('track-arm', { name }), tr.arm, () => arm(t)) : h('i', { class: 'hb gap' });
 function head(t, small) {
   const tr = S().tracks[t], name = nice(tr.name), T = ['tracks', t], sound = SI.of(tr);
-  const badge = tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : null;
+  const words = tr.freeze ? W.S88Performance.frozen(tr) : W.S88Plugins?.mark(tr, t) // (a plug-in of another maker that does not play here)
+    || (tr.free && W.S88DawFreeForm ? W.S88DawFreeForm.timeBaseBadge(tr.timeBase) : null);
+  const badge = words ? h('em', { class: 'ff-badge' }, words) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small,
     said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => choose(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
     moves: key('lanes', `tr${t}.lanes`, icon('curve', 16), msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),

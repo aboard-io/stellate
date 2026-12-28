@@ -154,25 +154,32 @@ async function carry(job, signal = undefined) {
 }
 
 // Render in the export worker and carry back float samples in take-sized parts.
-async function printTake(source,t,from,to) {
+async function printTake(source,t,from,to,{ signal, progress } = {}) {
   const rate = M.sampleRate();
   const job = plan(source,{ range:'bars', from, to, format:'32f', tail:30,
     rate:[44100,48000,96000].includes(rate) ? rate : 48000 });
   if (job.error) throw new Error(job.error);
   job.printTrack = t;
   if (source.tracks[t].host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
+  const native = root.S88NativeRender;
+  if (native?.can()) return await native.print(job,job.outputs || { parts:[t] },root.S88App.printNeeds(source,t),{ signal, progress });
   await carry(job);
   const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
+  const stop = () => w.postMessage({ stop:true });
+  if (signal?.aborted) return false;
+  signal?.addEventListener('abort',stop);
   try {
     const data = await new Promise((ok,no) => {
       w.onmessage = e => {
         if (e.data.error) no(new Error(e.data.error));
+        if (e.data.stopped) ok(null);
+        if (typeof e.data.progress === 'number') progress?.(e.data.progress);
         if (e.data.done) ok(e.data.done);
       };
       w.onerror = e => no(new Error(e.message));
       w.postMessage({ roms, job });
     });
-    if (M.song.tracks[t] == null) return false;
+    if (!data || M.song.tracks[t] == null) return false;
     const size = 65536 * 8;
     if (root.S88Takes) {
       await root.S88Takes.ready();
@@ -210,27 +217,44 @@ function save(blob, name) {
 const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi && !o.musicxml && !projects(o).length : o.mix });
 /** the projects for other programs that are asked for @param {any} o */
 const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.abl && exportMove].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml);
+/** what one render makes: the app renders the sound by itself, and the page writes the notes beside it */
+const partsOf = (o, how) => {
+  if (!sounds(o)) return [];
+  const notes = o.midi || o.musicxml, two = (o.mix || o.stems) && notes && !how?.keep && root.S88NativeRender?.can();
+  return two ? [{ ...o, midi: '', musicxml: '' }, { ...o, mix: false, stems: false }] : [o];
+};
 /** all that was asked for: the sound and the notes, then the projects. The last file made is given back, and all of them in `made` */
-async function make(o, how) { const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
+async function make(o, how) { const made = []; for (const part of partsOf(o, how)) { const r = await run(part, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
 /** why it could not be made, before any work */
-const check = o => { const x = fill(o), r = rangeOf(M.song, x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
+const check = o => { const x = fill(o), r = rangeOf(M.song, x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : root.S88NativeRender?.can() && (x.midi === 'played' || x.musicxml === 'played') ? { error: msg('export-native-played') } : {}; };
 let io = {};
 /** the command song.export, with what the page wants told as it goes: { line, name?, error? } @param {any} o @param {any} [how] { progress } */
 const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
 let busy = null; // { worker, stop }
+/** whether other makers' plug-ins are at work in it, here */
+const hosts = s => !!root.S88NativeRender?.can() && s.tracks.some(t => !t.freeze && t.extPlugins?.length);
 const stop = () => { if (busy) busy.stop(); };
 /** Renders and hands the file over. Resolves to what was made, or null when stopped; throws with the reason
  * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
 async function run(o, io = {}) {
   if (busy) throw new Error('An export is already running.');
+  // (a knob turned in a plug-in's window just now is not in the song yet)
+  if (hosts(M.song)) {
+    const why = await M.host.settle();
+    if (why) throw new Error(why);
+    if (busy) throw new Error('An export is already running.');
+  }
   const job = plan(M.song, o);
   if (job.error) throw new Error(job.error);
   const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
-  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
+  const native = sound && !io.keep && root.S88NativeRender?.can() ? root.S88NativeRender : null;
+  if (sound && !native && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
   let given = false, worker = null, end = () => {};
-  busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
+  const signal = new AbortController();
+  busy = { stop: () => { given = true; signal.abort(); if (worker) worker.postMessage({ stop: true }); else end(); } };
   try {
     let done;
+    if (native) return await native.files(job, { signal: signal.signal, progress: io.progress });
     if (!sound) {
       for (const f of ['gm-table', 'note-score', 'midi-file', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
@@ -251,7 +275,7 @@ async function run(o, io = {}) {
   } finally { if (worker) worker.terminate(); busy = null; }
 }
 const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
+const says = r => r ? (r.where || r.name) + ', ' + size(r.size ?? r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
 
 // ======================================================================= the words
 const USAGE = 'export [mix] [stems] [midi | midi written] [musicxml | musicxml written] [split] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
@@ -284,7 +308,7 @@ const isOpen = () => !!dlg;
 function close() { if (dlg) { const d = dlg; dlg = null; stop(); d.close(); d.remove(); if (root.S88SplHome) root.S88SplHome.render(); } }
 function open() {
   if (dlg) return;
-  const s = M.song, all = songBars(s), l = loopNow(), web = !!(root.S88Web && root.S88Web.exportRoms);
+  const s = M.song, all = songBars(s), l = loopNow(), native = !!root.S88NativeRender?.can(), web = native || !!(root.S88Web && root.S88Web.exportRoms);
   let was = {}; try { was = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* none kept */ }
   const o = Object.assign({}, DEFAULTS, was, { range: 'song', from: 1, to: all });
   if (!web) Object.assign(o, { mix: false, stems: false, midi: 'written' });
@@ -314,6 +338,7 @@ function open() {
     const x = read(), sound = x.mix || x.stems;
     d.querySelectorAll('[data-bars]').forEach(n => { n.hidden = x.range !== 'bars'; });
     q('[data-midi]').textContent = x.midi === 'played' ? msg('export-page-arpeggios-chords-swing-and-chance-are') : x.midi === 'written' ? msg('export-page-the-notes-of-the-patterns-on') : x.stems ? msg('export-page-each-stem-is-after-its-fader') : '';
+    if (native) E.midi.options[1].disabled = true;
     if (!web) { E.mix.disabled = E.stems.disabled = true; E.midi.options[1].disabled = true; q('[data-midi]').textContent = msg('export-page-in-a-plugin-the-host-records'); }
     q('[data-sound]').disabled = !sound; E.tail.disabled = !sound;
     if (!busy) { const r = rangeOf(s, x); out.textContent = r.error || (sound || x.midi ? '' : 'Choose at least one of mix, stems and MIDI.'); go.disabled = !!out.textContent; }

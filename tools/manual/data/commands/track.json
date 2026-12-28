@@ -42,6 +42,14 @@
     "track.freeze"
    ]
   },
+  "track.freezeStop": {
+   "about": "Gives up a freeze or a bounce that is under way. The track stays as it was.",
+   "why": "It needs a render under way.",
+   "see": [
+    "track.freeze",
+    "track.bounceInPlace"
+   ]
+  },
   "track.bounceInPlace": {
    "about": "Put the sound on a new audio track beside the original. Mute the original track. Without a range, take the whole song.",
    "args": {
@@ -1257,7 +1265,7 @@
    ]
   },
   "plugin.macro": {
-   "about": "Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.",
+   "about": "Sets one of the eight macro knobs of a plug-in. It turns the setting `plugin.macroMap` gives it, and the song keeps it.",
    "args": {
     "t": "The track, counted from 0.",
     "slot": "The place of the plug-in on its track, from 0 to 3.",
@@ -1270,25 +1278,12 @@
     "plugin.load"
    ]
   },
-  "plugin.freeze": {
-   "about": "Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.",
+  "plugin.bypass": {
+   "about": "Turns a plug-in off, or on again. An effect lets the sound through as it is; an instrument is silent.",
    "args": {
     "t": "The track, counted from 0.",
     "slot": "The place of the plug-in on its track, from 0 to 3.",
-    "frozen": "`true` for the recording, `false` for the plug-in.",
-    "frozenMediaId": "The recording, by its number."
-   },
-   "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.freeze t=1 slot=0 frozen=true",
-   "see": [
-    "plugin.load"
-   ]
-  },
-  "plugin.bypass": {
-   "about": "Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.",
-   "args": {
-    "t": "The track, counted from 0.",
-    "slot": "The place of the plug-in on its track, from 0 to 3."
+    "value": "`true` for off, `false` for on. None given: the other way."
    },
    "needs": "a plug-in, from `plugin.load`",
    "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.bypass t=1 slot=0",
@@ -1297,20 +1292,23 @@
    ]
   },
   "plugin.state": {
-   "about": "Notes how a plug-in is, such as live, missing or crashed.",
+   "about": "Sets a plug-in to a state of its own, everything in it at once. The song keeps only the name of the state. A plug-in's own window gives one each time something is changed there.",
    "args": {
     "t": "The track, counted from 0.",
     "slot": "The place of the plug-in on its track, from 0 to 3.",
-    "state": "`\"Empty\"`, `\"Live\"`, `\"Frozen\"`, `\"Crashed\"`, `\"Loading\"` or `\"Missing\"`."
+    "stateRef": "The name of the state: `sha256:` and 64 digits. Empty: as the plug-in opens.",
+    "macros": "Where its macro knobs go with it, by their numbers, as in `{2: 0.75}`. A knob follows the setting it turns. None given: they stay.",
+    "keep": "Settings turned by hand since the state was made, by their numbers. They stay as they are. None given: all of them go, since the state has them in it."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.state t=1 slot=0 state=\"Missing\"",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.state t=1 slot=0 stateRef=\"\"",
    "see": [
+    "plugin.param",
     "plugin.load"
    ]
   },
   "plugin.remove": {
-   "about": "Takes a plug-in off a track.",
+   "about": "Takes a plug-in off a track, and the lines of automation that move it.",
    "args": {
     "t": "The track, counted from 0.",
     "slot": "The place of the plug-in on its track, from 0 to 3."
@@ -1320,6 +1318,66 @@
    "see": [
     "plugin.load"
    ]
+  },
+  "plugin.param": {
+   "about": "Turns one of a plug-in's own settings. It is kept beside the plug-in's state, and heard at once.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3.",
+    "id": "The setting, by the plug-in's own number for it.",
+    "value": "Where to put it, from 0 to 1.",
+    "name": "What it is called, for whoever reads the song."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.param t=1 slot=0 id=7 value=0.25",
+   "see": [
+    "plugin.macro",
+    "plugin.state"
+   ]
+  },
+  "plugin.macroMap": {
+   "about": "Says which of a plug-in's settings a macro knob turns, and how far.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3.",
+    "index": "The macro knob, from 0 to 7.",
+    "id": "The setting, by the plug-in's own number for it. None given: the knob turns nothing.",
+    "name": "What to call the knob.",
+    "lo": "Where the setting is with the knob at 0.",
+    "hi": "Where it is with the knob at 1. It may be less than `lo`.",
+    "value": "Where the knob goes, from 0 to 1. None given: it stays, and the setting goes to it."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.macroMap t=1 slot=0 index=0 id=7 name=\"DEPTH\" hi=0.5",
+   "see": [
+    "plugin.macro"
+   ]
+  },
+  "plugin.key": {
+   "about": "Gives a plug-in another track to listen to, its side chain: a compressor ducks under it, a vocoder is played by it.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3.",
+    "key": "The track it listens to, from 0. -1 for none.",
+    "pad": "One pad of a drum track, from 0. -1 for all of them."
+   },
+   "needs": "a plug-in, from `plugin.load`",
+   "example": "plugin.load t=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.key t=1 slot=0 key=0",
+   "see": [
+    "insert.key"
+   ]
+  },
+  "plugin.reload": {
+   "about": "Opens a plug-in again after it crashed, as it was last set.",
+   "args": {
+    "t": "The track, counted from 0.",
+    "slot": "The place of the plug-in on its track, from 0 to 3."
+   },
+   "needs": "the Mac app, and a plug-in, from `plugin.load`",
+   "see": [
+    "plugin.load"
+   ],
+   "why": "It works only in the Mac app, with a plug-in open."
   }
  }
 }

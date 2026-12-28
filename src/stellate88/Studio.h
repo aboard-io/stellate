@@ -41,6 +41,8 @@ public:
     bool editSong(const Json& edits); // (any change: [[path, value]] put there, [[path]] taken out)
     const Json& song() const { return doc; }
     std::string songJson(bool withRuntime) const; // withRuntime: the patterns and mutes playing now
+    uint32_t songGeneration() const { return generation; } // that song's: until the engine is there too, it waits for its bar (Engine::playingGeneration)
+    template <class F> void withSong(F&& f) const { if (last) f(static_cast<const Song&>(*last)); } // the song as it was last read
     int songVersion() const { return songVer; }   // bumped when the song changes here (recording, chop to kit)
     int samplesVersion() const { return samplesVer; }
 
@@ -161,6 +163,8 @@ public:
     void publish(bool atBar = false);
 
 private:
+    void give(std::unique_ptr<Snapshot> s); // to the engine
+    uint32_t generation = 0;
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
     std::map<std::array<int, 5>, std::array<std::vector<std::pair<float, float>>, XD_COUNT>> gestures; // the notes being recorded: track, pattern, step, note, finger -> their own expression (Mpe.h)

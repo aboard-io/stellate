@@ -21,7 +21,7 @@ function bands(x) { const n = Math.min(1024, x.length), out = new Uint8Array(24)
 let job = null; // (what is being made: kept past the room, so leaving it does not lose a long one)
 
 window.S88Rooms.made.export = async (el, g) => {
-  await window.S88Rooms.need('room-export.css'); const X = window.S88ExportPage, web = !!(window.S88Web && window.S88Web.exportRoms), S = () => M.song;
+  await window.S88Rooms.need('room-export.css'); const X = window.S88ExportPage, native = !!window.S88NativeRender?.can(), web = native || !!(window.S88Web && window.S88Web.exportRoms), S = () => M.song;
 
   let kept = {}; try { kept = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* (none) */ }
   const o = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', as: 'midi', split: false, video: false, videoFormat: 'auto', als: false, dawproject: false, move: false, format: '24', rate: 48000, tail: 10, ...kept, from: 1, to: g.bars() }; if (!web) Object.assign(o, { mix: false, stems: false, video: false, midi: 'written' });

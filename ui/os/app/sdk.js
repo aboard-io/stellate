@@ -175,10 +175,23 @@ function resolveText(raw) {
     });
 }
 
+/** A hosted plug-in's setting or macro, "plugin:<slot>:<id>" or "plugin:<slot>:macro:<k>", as the song has it @param {any} target */
+function pluginGet(target) {
+  const at = /^plugin:(\d):(?:macro:(\d)|(\d+))$/.exec(String(target.param));
+  if (!at) return null;
+  const list = /** @type {any} */ (M.song.tracks[target.track | 0])?.extPlugins || [], p = list.find((/** @type {any} */ x) => x.slot === +at[1]);
+  const own = p && at[3] != null ? (p.params || []).find((/** @type {any} */ q) => q.id === +at[3]) : null;
+  const value = clamp((at[2] != null ? p?.macros?.[+at[2]] : own?.value) ?? 0.5, 0, 1);
+  const name = target.label || (at[2] != null ? p?.macroNames?.[+at[2]] : own?.name) || p?.name || 'PLUGIN';
+  return { value, display: Math.round(value * 100) + '%', label: String(name).toUpperCase() };
+}
+
 /** Read a normalized 0..1 parameter value for SDK knobs, XY pads, and arrangement automation
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  const plugin = pluginGet(target);
+  if (plugin) return plugin;
   const printed = AA.sheets?.knob(target);
   if (printed) return printed;
   if (target.module && target.knob && A.roomKnob) {
@@ -239,6 +252,7 @@ function paramGet(target) {
  * @param {any} target @param {number} norm */
 function paramApply(target, norm) {
   if (!target || typeof target !== 'object' || !M.song) return;
+  if (/^plugin:/.test(String(target.param))) return; // (the engine plays those itself)
   if (AA.sheets?.knob(target)) return; // (read when a sheet is printed: ui/os/app/sheets.js)
   const u = clamp(Number(norm) || 0, 0, 1);
   const p = String(target.param || 'level').toLowerCase();

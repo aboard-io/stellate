@@ -12,6 +12,7 @@ function howMade(e, patchOf) {
 }
 
 const folderName = {
+  'Plug-ins': () => msg('plugins-title'),
   'Pianos and keys': () => msg('folder-pianos-and-keys'),
   'Plucked strings': () => msg('folder-plucked-strings'),
   'Bowed strings': () => msg('folder-bowed-strings'),
@@ -142,6 +143,7 @@ const title = name => (Object.hasOwn(folderName, name) ? folderName[name]() : na
 const shelves = {
   sounds: () => [msg('shelves-sounds'), msg('shelves-sounds-about')],
   effects: () => [msg('shelves-effects'), msg('shelves-effects-about')],
+  plugins: () => [msg('plugins-title'), msg('plugins-add-about')],
   parts: () => [msg('shelves-parts'), msg('shelves-parts-about')],
   songs: () => [msg('shelves-songs'), msg('shelves-songs-about')],
   genres: () => [msg('shelves-genres'), msg('shelves-genres-about')],

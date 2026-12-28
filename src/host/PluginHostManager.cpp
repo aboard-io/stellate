@@ -1,509 +1,26 @@
 #include "PluginHostManager.h"
-#include "ClapHost.h"
+#include "SandboxClient.h"
+#include "HostFiles.h"
+#include "PluginConsent.h"
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
-#include <fstream>
-#include <sstream>
 
-#if S88_HAS_POSIX_IPC
-#include <csignal>
-#include <sys/select.h>
-#include <sys/wait.h>
-#endif
-
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-#include <juce_audio_devices/juce_audio_devices.h>
-#include <juce_audio_processors/juce_audio_processors.h>
-#include <juce_gui_extra/juce_gui_extra.h>
+#if defined(__APPLE__) && S88_HAS_POSIX_IPC
+#include <mach/mach.h>
 #endif
 
 namespace fs = std::filesystem;
 
 namespace s88::host {
 
-namespace {
-std::atomic<uint64_t> gNextSandboxId { 1 };
-
-std::string slurpFile(const std::string& path) {
-    std::ifstream in(path);
-    if (!in) return {};
-    std::stringstream ss;
-    ss << in.rdbuf();
-    return ss.str();
-}
-
-bool writeFile(const std::string& path, const std::string& content) {
-    try {
-        const fs::path p(path);
-        if (p.has_parent_path()) fs::create_directories(p.parent_path());
-        std::ofstream out(path, std::ios::trunc);
-        if (!out) return false;
-        out << content;
-        return out.good();
-    } catch (...) {
-        return false;
-    }
-}
-
-Json specToJson(const PluginSlotSpec& s) {
-    Json o = Json::object();
-    o.set("pluginId", s.pluginId);
-    o.set("name", s.name);
-    o.set("vendor", s.vendor);
-    o.set("bundlePath", s.bundlePath);
-    o.set("format", std::string(pluginFormatName(s.format)));
-    o.set("isInstrument", s.isInstrument);
-    o.set("bypass", s.bypass);
-    o.set("latencySamples", s.reportedLatencySamples);
-    o.set("frozenMediaId", s.frozenMediaId);
-    o.set("frozenName", s.frozenName);
-    o.set("preferFreeze", s.preferFreeze);
-    o.set("state", std::string(pluginStateName(s.state)));
-    if (!s.lastError.empty()) o.set("lastError", s.lastError);
-    return o;
-}
-
-PluginSlotSpec specFromJson(const Json& j) {
-    PluginSlotSpec s;
-    if (!j.isObject()) return s;
-    s.pluginId = j["pluginId"].str("");
-    s.name = j["name"].str(s.pluginId);
-    s.vendor = j["vendor"].str("");
-    s.bundlePath = j["bundlePath"].str("");
-    s.format = pluginFormatFrom(j["format"].str("CLAP"));
-    s.isInstrument = j["isInstrument"].num(0) != 0;
-    s.bypass = j["bypass"].num(0) != 0;
-    s.reportedLatencySamples = j["latencySamples"].integer(0);
-    s.frozenMediaId = j["frozenMediaId"].integer(0);
-    s.frozenName = j["frozenName"].str("");
-    s.preferFreeze = j["preferFreeze"].num(0) != 0;
-    return s;
-}
-
-} // namespace
-
-// =============================================================================
-// SandboxClientInstance (POSIX out-of-process worker)
-// =============================================================================
-#if S88_HAS_POSIX_IPC
-
-SandboxClientInstance::SandboxClientInstance(std::string workerExe, PluginSlotSpec spec)
-    : workerPath(std::move(workerExe)), info(std::move(spec)) {
-    state.store(PluginState::Loading, std::memory_order_release);
-}
-
-SandboxClientInstance::~SandboxClientInstance() {
-    teardown();
-}
-
-void SandboxClientInstance::teardown() {
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (clientFd >= 0) {
-        sendMsg(clientFd, SandboxMsgType::Shutdown, seqCounter.fetch_add(1));
-        ::close(clientFd);
-        clientFd = -1;
-    }
-    if (listenFd >= 0) {
-        ::close(listenFd);
-        listenFd = -1;
-    }
-    if (pid > 0) {
-        int status = 0;
-        for (int tries = 0; tries < 20; ++tries) {
-            const pid_t r = ::waitpid(pid, &status, WNOHANG);
-            if (r == pid || r < 0) { pid = -1; break; }
-            ::usleep(5000);
-        }
-        if (pid > 0) {
-            ::kill(pid, SIGKILL);
-            ::waitpid(pid, &status, 0);
-            pid = -1;
-        }
-    }
-    if (!sockPath.empty()) {
-        ::unlink(sockPath.c_str());
-        sockPath.clear();
-    }
-    closeShm(shm, shmFd, shmName, true);
-    shm = nullptr;
-    shmFd = -1;
-    shmName.clear();
-}
-
-void SandboxClientInstance::markCrashed(const std::string& reason) {
-    state.store(PluginState::Crashed, std::memory_order_release);
-    latency.store(0, std::memory_order_release);
-    info.state = PluginState::Crashed;
-    info.lastError = reason;
-    if (clientFd >= 0) { ::close(clientFd); clientFd = -1; }
-    if (pid > 0) {
-        int st = 0;
-        const pid_t r = ::waitpid(pid, &st, WNOHANG);
-        if (r == pid) pid = -1;
-    }
-}
-
-bool SandboxClientInstance::sendAndWait(SandboxMsgType type, const void* payload, uint32_t bytes,
-                                        SandboxHeader& ackHdr, std::vector<uint8_t>& ackPayload) {
-    if (clientFd < 0) return false;
-    const uint64_t seq = seqCounter.fetch_add(1);
-    if (!sendMsg(clientFd, type, seq, payload, bytes)) return false;
-    if (!recvMsg(clientFd, ackHdr, ackPayload)) return false;
-    return ackHdr.seq == seq;
-}
-
-bool SandboxClientInstance::sendAndWait(SandboxMsgType type, const std::string& payload,
-                                        SandboxHeader& ackHdr, std::vector<uint8_t>& ackPayload) {
-    return sendAndWait(type, payload.data(), uint32_t(payload.size()), ackHdr, ackPayload);
-}
-
-bool SandboxClientInstance::startAndLoad(std::string* errorOut) {
-    teardown();
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (workerPath.empty() || !fs::exists(workerPath)) {
-        info.lastError = "Worker executable not found: " + workerPath;
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    const uint64_t uid = gNextSandboxId.fetch_add(1);
-    shmName = makeShortShmName(uid);
-    shm = createShm(shmName, shmFd);
-    if (!shm) {
-        info.lastError = "Failed to allocate POSIX shared memory";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    sockPath = "/tmp/s88p_" + std::to_string(uint32_t(::getpid())) + "_" + std::to_string(uid) + ".sock";
-    ::unlink(sockPath.c_str());
-
-    listenFd = ::socket(AF_UNIX, SOCK_STREAM, 0);
-    if (listenFd < 0) {
-        info.lastError = "Failed to create AF_UNIX socket";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    sockaddr_un addr {};
-    addr.sun_family = AF_UNIX;
-    std::strncpy(addr.sun_path, sockPath.c_str(), sizeof(addr.sun_path) - 1);
-    if (::bind(listenFd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0 || ::listen(listenFd, 1) != 0) {
-        info.lastError = "Failed to bind/listen AF_UNIX socket";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-
-    const pid_t child = ::fork();
-    if (child < 0) {
-        info.lastError = "fork() failed for plugin worker";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    if (child == 0) {
-        ::close(listenFd);
-        const char* argv[] = { workerPath.c_str(), "--socket", sockPath.c_str(), nullptr };
-        ::execv(workerPath.c_str(), const_cast<char* const*>(argv));
-        ::_exit(127);
-    }
-    pid = int(child);
-
-    // Wait up to 3 seconds for worker to connect.
-    fd_set rfds;
-    FD_ZERO(&rfds);
-    FD_SET(listenFd, &rfds);
-    timeval tv { 3, 0 };
-    if (::select(listenFd + 1, &rfds, nullptr, nullptr, &tv) <= 0) {
-        info.lastError = "Plugin worker timed out connecting";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    clientFd = ::accept(listenFd, nullptr, nullptr);
-    ::close(listenFd);
-    listenFd = -1;
-    if (clientFd < 0) {
-        info.lastError = "Failed to accept plugin worker connection";
-        state.store(PluginState::Crashed, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    disableSigPipe(clientFd);
-
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    Json hello = Json::object();
-    hello.set("shm", shmName);
-    if (!sendAndWait(SandboxMsgType::Hello, hello.dump(), ack, resp) || ack.type != uint32_t(SandboxMsgType::HelloAck)) {
-        markCrashed("Hello handshake failed");
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-
-    Json loadReq = Json::object();
-    loadReq.set("pluginId", info.pluginId);
-    loadReq.set("bundlePath", info.bundlePath);
-    if (!sendAndWait(SandboxMsgType::Load, loadReq.dump(), ack, resp) || ack.type != uint32_t(SandboxMsgType::LoadAck)) {
-        markCrashed("Load IPC failed");
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    bool ok = false;
-    const Json loadAck = Json::parse(std::string(resp.begin(), resp.end()), &ok);
-    if (!ok || !loadAck["ok"].num(0)) {
-        info.lastError = ok ? loadAck["error"].str("Plugin load refused") : "Bad LoadAck";
-        state.store(PluginState::Missing, std::memory_order_release);
-        if (errorOut) *errorOut = info.lastError;
-        return false;
-    }
-    if (loadAck["name"].isString()) info.name = loadAck["name"].str(info.name);
-    if (loadAck["vendor"].isString()) info.vendor = loadAck["vendor"].str(info.vendor);
-    latency.store(std::max(0, loadAck["latency"].integer(0)), std::memory_order_release);
-    info.reportedLatencySamples = latency.load(std::memory_order_relaxed);
-    info.state = PluginState::Live;
-    info.lastError.clear();
-    state.store(PluginState::Live, std::memory_order_release);
-    return true;
-}
-
-void SandboxClientInstance::prepare(double sampleRate, int maxBlock) {
-    preparedSr = sampleRate;
-    preparedBlock = std::clamp(maxBlock, 16, int(kShmMaxFrames));
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (state.load(std::memory_order_acquire) != PluginState::Live) return;
-    Json req = Json::object();
-    req.set("sampleRate", preparedSr);
-    req.set("maxBlock", preparedBlock);
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::Prepare, req.dump(), ack, resp)) {
-        markCrashed("Worker died during prepare");
-        return;
-    }
-    bool ok = false;
-    const Json j = Json::parse(std::string(resp.begin(), resp.end()), &ok);
-    if (ok && j["latency"].isNumber()) {
-        const int lat = std::max(0, j["latency"].integer(0));
-        latency.store(lat, std::memory_order_release);
-        info.reportedLatencySamples = lat;
-    }
-}
-
-void SandboxClientInstance::reset() {
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (state.load(std::memory_order_acquire) != PluginState::Live) return;
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::Reset, "", ack, resp)) {
-        markCrashed("Worker died during reset");
-    }
-}
-
-void SandboxClientInstance::process(float* const* inCh, int numIn,
-                                    float* const* outCh, int numOut,
-                                    int numSamples,
-                                    const ExternalMidiMsg* midi, int numMidi) {
-    auto silence = [&]() {
-        for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::fill_n(outCh[c], numSamples, 0.f);
-    };
-    if (numSamples <= 0) return;
-    if (state.load(std::memory_order_acquire) != PluginState::Live) {
-        silence();
-        return;
-    }
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (!shm || clientFd < 0 || state.load(std::memory_order_acquire) != PluginState::Live) {
-        silence();
-        return;
-    }
-    const int n = std::min(numSamples, int(kShmMaxFrames));
-    const int nIn = std::clamp(numIn, 0, int(kShmMaxChannels));
-    const int nOut = std::clamp(numOut, 0, int(kShmMaxChannels));
-    shm->numIn = uint32_t(nIn);
-    shm->numOut = uint32_t(nOut);
-    shm->numFrames = uint32_t(n);
-    shm->setSampleRate(preparedSr);
-    const int mc = std::clamp(numMidi, 0, int(kShmMaxMidi));
-    shm->midiCount = uint32_t(mc);
-    if (mc > 0 && midi) std::memcpy(shm->midi, midi, size_t(mc) * sizeof(ExternalMidiMsg));
-    for (int c = 0; c < nIn; ++c) {
-        if (inCh && inCh[c]) std::memcpy(shm->in[c], inCh[c], size_t(n) * sizeof(float));
-        else std::fill_n(shm->in[c], n, 0.f);
-    }
-    shm->state.store(1, std::memory_order_release);
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::Process, "", ack, resp) || ack.type != uint32_t(SandboxMsgType::ProcessAck)) {
-        markCrashed("Worker crashed during process");
-        silence();
-        return;
-    }
-    if (resp.size() >= 4) {
-        uint32_t lat = 0;
-        std::memcpy(&lat, resp.data(), 4);
-        latency.store(int(lat), std::memory_order_release);
-        info.reportedLatencySamples = int(lat);
-    }
-    for (int c = 0; c < nOut; ++c) {
-        if (outCh && outCh[c]) std::memcpy(outCh[c], shm->out[c], size_t(n) * sizeof(float));
-    }
-    for (int c = nOut; c < numOut; ++c) {
-        if (outCh && outCh[c]) std::fill_n(outCh[c], numSamples, 0.f);
-    }
-}
-
-bool SandboxClientInstance::setParam(uint32_t id, float normalized01) {
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (state.load(std::memory_order_acquire) != PluginState::Live) return false;
-    uint8_t buf[8];
-    const float v = std::clamp(normalized01, 0.f, 1.f);
-    std::memcpy(buf, &id, 4);
-    std::memcpy(buf + 4, &v, 4);
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::SetParam, buf, sizeof(buf), ack, resp)) {
-        markCrashed("Worker died during setParam");
-        return false;
-    }
-    return true;
-}
-
-float SandboxClientInstance::getParam(uint32_t id) const {
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (state.load(std::memory_order_acquire) != PluginState::Live) return 0.f;
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!const_cast<SandboxClientInstance*>(this)->sendAndWait(SandboxMsgType::GetParam, &id, 4, ack, resp) || resp.size() < 4) {
-        return 0.f;
-    }
-    float v = 0.f;
-    std::memcpy(&v, resp.data(), 4);
-    return v;
-}
-
-bool SandboxClientInstance::getState(std::vector<uint8_t>& out) const {
-    std::lock_guard<std::mutex> lock(ipcMu);
-    if (state.load(std::memory_order_acquire) != PluginState::Live) {
-        out = cachedState;
-        return !cachedState.empty();
-    }
-    SandboxHeader ack {};
-    if (!const_cast<SandboxClientInstance*>(this)->sendAndWait(SandboxMsgType::GetState, "", ack, out)) {
-        out = cachedState;
-        return false;
-    }
-    const_cast<SandboxClientInstance*>(this)->cachedState = out;
-    return true;
-}
-
-bool SandboxClientInstance::setState(const std::vector<uint8_t>& data) {
-    std::lock_guard<std::mutex> lock(ipcMu);
-    cachedState = data;
-    if (state.load(std::memory_order_acquire) != PluginState::Live) return false;
-    SandboxHeader ack {};
-    std::vector<uint8_t> resp;
-    if (!sendAndWait(SandboxMsgType::SetState, data.data(), uint32_t(data.size()), ack, resp)) {
-        markCrashed("Worker died during setState");
-        return false;
-    }
-    return !resp.empty() && resp[0] != 0;
-}
-
-bool SandboxClientInstance::reload() {
-    std::string err;
-    if (!startAndLoad(&err)) return false;
-    prepare(preparedSr, preparedBlock);
-    if (!cachedState.empty()) setState(cachedState);
-    return state.load(std::memory_order_acquire) == PluginState::Live;
-}
-
-#endif // S88_HAS_POSIX_IPC
-
-// =============================================================================
-// JUCE AU / VST3 / Device Manager integration (enabled when S88_HAS_JUCE=1)
-// =============================================================================
-struct PluginHostManager::JuceHostImpl {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    juce::AudioPluginFormatManager formatManager;
-    juce::AudioDeviceManager deviceManager;
-    std::map<std::string, std::unique_ptr<juce::DocumentWindow>> editors;
-
-    JuceHostImpl() {
-        juce::addDefaultFormatsToManager(formatManager);
-    }
-
-    struct JucePluginWrapper final : public ExternalPluginInstance {
-        std::unique_ptr<juce::AudioPluginInstance> inst;
-        PluginSlotSpec info;
-        juce::AudioBuffer<float> buf;
-        juce::MidiBuffer midiBuf;
-
-        JucePluginWrapper(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s)
-            : inst(std::move(p)), info(std::move(s)) {
-            info.state = PluginState::Live;
-        }
-        const PluginSlotSpec& spec() const override { return info; }
-        void prepare(double sr, int maxBlock) override {
-            if (!inst) return;
-            inst->prepareToPlay(sr, maxBlock);
-            buf.setSize(std::max(2, inst->getTotalNumOutputChannels()), maxBlock);
-            info.reportedLatencySamples = inst->getLatencySamples();
-        }
-        void reset() override { if (inst) inst->reset(); }
-        void process(float* const* inCh, int numIn, float* const* outCh, int numOut,
-                     int n, const ExternalMidiMsg* midi, int numMidi) override {
-            if (!inst || n <= 0) return;
-            buf.setSize(std::max(2, std::max(numIn, numOut)), n, false, false, true);
-            buf.clear();
-            for (int c = 0; c < numIn; ++c) if (inCh && inCh[c]) buf.copyFrom(c, 0, inCh[c], n);
-            midiBuf.clear();
-            for (int i = 0; i < numMidi; ++i) {
-                const uint8_t d[3] = { midi[i].status, midi[i].d1, midi[i].d2 };
-                midiBuf.addEvent(d, 3, std::max(0, midi[i].offset));
-            }
-            inst->processBlock(buf, midiBuf);
-            for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::memcpy(outCh[c], buf.getReadPointer(c), size_t(n) * sizeof(float));
-        }
-        int latencySamples() const override { return inst ? inst->getLatencySamples() : 0; }
-        bool setParam(uint32_t id, float v) override {
-            if (!inst) return false;
-            auto& ps = inst->getParameters();
-            if (int(id) < 0 || int(id) >= ps.size()) return false;
-            ps[int(id)]->setValueNotifyingHost(std::clamp(v, 0.f, 1.f));
-            return true;
-        }
-        float getParam(uint32_t id) const override {
-            if (!inst) return 0.f;
-            auto& ps = inst->getParameters();
-            if (int(id) < 0 || int(id) >= ps.size()) return 0.f;
-            return ps[int(id)]->getValue();
-        }
-        bool getState(std::vector<uint8_t>& out) const override {
-            if (!inst) return false;
-            juce::MemoryBlock mb;
-            inst->getStateInformation(mb);
-            out.assign(static_cast<const uint8_t*>(mb.getData()), static_cast<const uint8_t*>(mb.getData()) + mb.getSize());
-            return true;
-        }
-        bool setState(const std::vector<uint8_t>& data) override {
-            if (!inst || data.empty()) return false;
-            inst->setStateInformation(data.data(), int(data.size()));
-            return true;
-        }
-        bool hasEditor() const override { return inst && inst->hasEditor(); }
-    };
-#endif
-};
-
 // =============================================================================
 // PluginHostManager
 // =============================================================================
-PluginHostManager::PluginHostManager()
-    : regPath(defaultRegistryPath()), juceImpl(std::make_unique<JuceHostImpl>()) {
+PluginHostManager::PluginHostManager(std::string registry)
+    : regPath(std::move(registry)) {
     loadRegistry();
 }
 
@@ -514,9 +31,18 @@ void PluginHostManager::setWorkerPath(const std::string& path) {
     workerExe = path;
 }
 
-void PluginHostManager::setRegistryPath(const std::string& path) {
+void PluginHostManager::setHelperPath(const std::string& path) {
     std::lock_guard<std::mutex> lock(mu);
-    regPath = path;
+    helperExe = path;
+}
+
+ScanTools PluginHostManager::tools() const {
+    std::lock_guard<std::mutex> lock(mu);
+    ScanTools t;
+    t.stop = &closing;
+    t.worker = workerExe;
+    t.helper = helperExe;
+    return t;
 }
 
 std::string PluginHostManager::defaultRegistryPath() {
@@ -527,32 +53,32 @@ std::string PluginHostManager::defaultRegistryPath() {
     return "plugins.json";
 }
 
-std::vector<std::string> PluginHostManager::defaultClapDirectories() {
+std::vector<std::string> PluginHostManager::defaultDirectories() { // (Audio Units are asked for by id: the system knows them)
     std::vector<std::string> dirs;
+    const char* const h = std::getenv("HOME");
+    const std::string home = h != nullptr ? h : "";
 #if defined(__APPLE__)
-    dirs.push_back("/Library/Audio/Plug-Ins/CLAP");
-    if (const char* home = std::getenv("HOME"); home && home[0]) {
-        dirs.push_back(std::string(home) + "/Library/Audio/Plug-Ins/CLAP");
+    for (const char* kind : { "CLAP", "VST3" }) {
+        dirs.push_back(std::string("/Library/Audio/Plug-Ins/") + kind);
+        if (!home.empty()) dirs.push_back(home + "/Library/Audio/Plug-Ins/" + kind);
     }
 #elif defined(__linux__)
-    dirs.push_back("/usr/lib/clap");
-    dirs.push_back("/usr/local/lib/clap");
-    if (const char* home = std::getenv("HOME"); home && home[0]) {
-        dirs.push_back(std::string(home) + "/.clap");
-    }
+    dirs = { "/usr/lib/clap", "/usr/local/lib/clap" };
+    if (!home.empty()) dirs.push_back(home + "/.clap");
 #endif
     return dirs;
 }
 
 bool PluginHostManager::loadRegistry() {
     std::lock_guard<std::mutex> lock(mu);
+    registry.clear();
+    scanned.clear();
     if (regPath.empty()) return false;
     const std::string txt = slurpFile(regPath);
     if (txt.empty()) return false;
     bool ok = false;
     const Json root = Json::parse(txt, &ok);
     if (!ok || !root.isObject()) return false;
-    registry.clear();
     for (const auto& ej : root["plugins"].items()) {
         if (!ej.isObject()) continue;
         PluginRegistryEntry e;
@@ -561,6 +87,12 @@ bool PluginHostManager::loadRegistry() {
         e.reason = ej["reason"].str("");
         registry.push_back(std::move(e));
     }
+    for (const auto& j : root["scanned"].items()) {
+        ScanRecord r { j["what"].str(""), j["stamp"].str(""), j["result"].str(""), j["reason"].str(""), {} };
+        for (const auto& p : j["plugins"].items()) r.plugins.push_back(specFromJson(p));
+        scanned.push_back(std::move(r));
+    }
+    for (const auto& u : root["used"].items()) used[u["key"].str("")] = int64_t(u["at"].num(0));
     return true;
 }
 
@@ -576,6 +108,26 @@ bool PluginHostManager::saveRegistry() const {
         arr.push(o);
     }
     root.set("plugins", arr);
+    Json seen = Json::array();
+    for (const auto& r : scanned) {
+        Json o = Json::object(), list = Json::array();
+        o.set("what", r.what);
+        o.set("stamp", r.stamp);
+        o.set("result", r.result);
+        if (!r.reason.empty()) o.set("reason", r.reason);
+        for (const auto& p : r.plugins) list.push(specToJson(p));
+        o.set("plugins", list);
+        seen.push(o);
+    }
+    root.set("scanned", seen);
+    Json late = Json::array();
+    for (const auto& [key, at] : used) {
+        Json u = Json::object();
+        u.set("key", key);
+        u.set("at", double(at));
+        late.push(u);
+    }
+    root.set("used", late);
     return writeFile(regPath, root.dump());
 }
 
@@ -612,63 +164,305 @@ bool PluginHostManager::isBlacklisted(const std::string& pluginId) const {
     return false;
 }
 
-std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::vector<std::string>& dirs) {
-    std::vector<PluginRegistryEntry> found;
-    auto scanList = dirs.empty() ? defaultClapDirectories() : dirs;
-    for (const auto& dir : scanList) {
-        std::error_code ec;
-        if (!fs::exists(dir, ec) || !fs::is_directory(dir, ec)) continue;
-        for (const auto& entry : fs::directory_iterator(dir, ec)) {
-            const std::string p = entry.path().string();
-            if (entry.path().extension() == ".clap") {
-                std::string err;
-                const auto descs = clap::scanClapBundle(p, &err);
-                for (const auto& d : descs) {
-                    PluginRegistryEntry re;
-                    re.spec = d;
-                    found.push_back(std::move(re));
-                }
-            }
-        }
+// What was found once and is on this Mac no more (mu is held): a song that has it is to play its take, not to wait for it.
+// allUnits: jobs has every Audio Unit there is
+void PluginHostManager::forget(const std::vector<ScanJob>& jobs, bool allUnits) {
+    const auto isPath = [](const std::string& what) { return !what.empty() && what[0] == '/'; };
+    const auto there = [](const std::string& path) { std::error_code e; return std::filesystem::exists(path, e); };
+    allUnits = allUnits && std::any_of(jobs.begin(), jobs.end(), [&](const ScanJob& j) { return !isPath(j.what); }); // (none at all: they could not be asked for)
+    const auto gone = [&](const ScanRecord& r) {
+        if (isPath(r.what)) return !there(r.what);
+        return allUnits && std::none_of(jobs.begin(), jobs.end(), [&](const ScanJob& j) { return j.what == r.what; });
+    };
+    std::vector<PluginSlotSpec> lost;
+    for (const auto& r : scanned) if (gone(r)) lost.insert(lost.end(), r.plugins.begin(), r.plugins.end());
+    scanned.erase(std::remove_if(scanned.begin(), scanned.end(), gone), scanned.end());
+    for (const auto& p : lost) {
+        const auto at = std::find_if(registry.begin(), registry.end(), [&](const PluginRegistryEntry& e) { return e.spec.pluginId == p.pluginId && e.spec.format == p.format; });
+        if (at == registry.end()) continue;
+        const PluginSlotSpec* other = nullptr; // (the same one in another folder)
+        for (const auto& r : scanned) for (const auto& q : r.plugins) if (q.pluginId == p.pluginId && q.format == p.format) other = &q;
+        if (other != nullptr) at->spec = *other;
+        else if (!at->blacklisted) registry.erase(at);
     }
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    if (juceImpl) {
-        for (int i = 0; i < juceImpl->formatManager.getNumFormats(); ++i) {
-            auto* fmt = juceImpl->formatManager.getFormat(i);
-            const auto paths = fmt->getDefaultLocationsToSearch();
-            for (const auto& file : fmt->searchPathsForPlugins(paths, true, false)) {
-                juce::OwnedArray<juce::PluginDescription> descs;
-                fmt->findAllTypesForFile(descs, file);
-                for (auto* d : descs) {
-                    PluginRegistryEntry re;
-                    re.spec.pluginId = d->createIdentifierString().toStdString();
-                    re.spec.name = d->name.toStdString();
-                    re.spec.vendor = d->manufacturerName.toStdString();
-                    re.spec.bundlePath = d->fileOrIdentifier.toStdString();
-                    re.spec.isInstrument = d->isInstrument;
-                    re.spec.format = d->pluginFormatName == "AudioUnit" ? PluginFormat::AU : PluginFormat::VST3;
-                    found.push_back(std::move(re));
-                }
-            }
-        }
+}
+
+// what came of opening one (mu is held)
+void PluginHostManager::learn(const ScanRecord& r) {
+    const auto old = std::find_if(scanned.begin(), scanned.end(), [&](const ScanRecord& x) { return x.what == r.what; });
+    // (a plug-in that this bundle had, and has no more, is gone from the list)
+    if (old != scanned.end()) {
+        for (const auto& p : old->plugins) registry.erase(std::remove_if(registry.begin(), registry.end(), [&](const PluginRegistryEntry& e) {
+            return !e.blacklisted && e.spec.pluginId == p.pluginId && e.spec.format == p.format; }), registry.end());
+        *old = r;
+    } else scanned.push_back(r);
+    for (const auto& p : r.plugins) {
+        const auto at = std::find_if(registry.begin(), registry.end(), [&](const PluginRegistryEntry& e) { return e.spec.pluginId == p.pluginId && e.spec.format == p.format; });
+        if (at != registry.end()) at->spec = p;
+        else { PluginRegistryEntry e; e.spec = p; registry.push_back(std::move(e)); }
     }
+}
+
+// =============================================================================
+// What there is, by its files; and one of them opened because somebody chose it
+// =============================================================================
+void PluginHostManager::glance(bool again) {
+    std::lock_guard<std::mutex> one(looking);
+    auto dirs = folders;
+    if (dirs.empty()) {
+        dirs = defaultDirectories();
+#if defined(__APPLE__)
+        for (const auto& d : defaultDirectories()) if (fs::path(d).filename() == "VST3") dirs.push_back((fs::path(d).parent_path() / "Components").string());
 #endif
+    }
+    // (a bundle that was put in one of them, taken out or replaced since is seen by the folder's own date)
+    std::string as;
+    for (const auto& d : dirs) as += stampOf(d) + "\n";
     {
         std::lock_guard<std::mutex> lock(mu);
-        for (auto& nf : found) {
-            bool merged = false;
-            for (auto& existing : registry) {
-                if (existing.spec.pluginId == nf.spec.pluginId && existing.spec.format == nf.spec.format) {
-                    existing.spec = nf.spec;
-                    merged = true;
-                    break;
-                }
-            }
-            if (!merged) registry.push_back(nf);
+        if (glanced && !again && as == seenAs) return;
+    }
+    std::vector<PluginSlotSpec> apple;
+#if S88_HAS_POSIX_IPC
+    // (Apple's own have no files where the others are. The helper asks the system for their names, and opens none)
+    if (const ScanTools with = tools(); folders.empty() && !with.helper.empty()) apple = scanOne({ with.helper, "", "", { "--units", "appl" } }, with.limitMs, with.stop).plugins;
+#endif
+    auto all = glanceAt(dirs, apple);
+    std::lock_guard<std::mutex> lock(mu);
+    seen = std::move(all);
+    seenAs = std::move(as);
+    glanced = true;
+}
+
+namespace {
+const ScanRecord* recordOf(const std::vector<ScanRecord>& all, const std::string& what) {
+    const auto r = std::find_if(all.begin(), all.end(), [&](const ScanRecord& x) { return x.what == what; });
+    return r == all.end() ? nullptr : &*r;
+}
+} // namespace
+
+// [{key, name, vendor, version?, formats: [], isInstrument? (where it is known), opened? with pluginId, format, bundlePath...,
+// reason? (none of its places opened), used? (seconds)}]. key: what choose() is told
+Json PluginHostManager::listed() const {
+    std::lock_guard<std::mutex> lock(mu);
+    Json out = Json::array();
+    for (const auto& g : seen) {
+        Json formats = Json::array();
+        PluginFormat last = PluginFormat::None;
+        const ScanRecord* well = nullptr;
+        std::string bad;
+        size_t tried = 0;
+        for (const auto& p : g.places) {
+            if (p.format != last) formats.push(pluginFormatName(p.format));
+            last = p.format;
+            const ScanRecord* const r = recordOf(scanned, p.what);
+            if (r == nullptr) continue;
+            ++tried;
+            if (well == nullptr && r->result == "ok") well = r;
+            if (bad.empty() && r->result != "ok") bad = r->reason.empty() ? "It does not open" : r->reason;
         }
+        const auto row = [&](Json o) {
+            o.set("key", g.places[0].what);
+            o.set("formats", formats);
+            if (!o.has("version") && !g.version.empty()) o.set("version", g.version);
+            if (const auto u = used.find(g.places[0].what); u != used.end()) o.set("used", double(u->second));
+            out.push(o);
+        };
+        if (well != nullptr) {
+            for (const auto& p : well->plugins) {
+                Json o = specToJson(p);
+                if (!g.maker.empty()) o.set("vendor", g.maker); // (one spelling for all of one maker's)
+                o.set("opened", 1);
+                row(o);
+            }
+            continue;
+        }
+        Json o = Json::object();
+        o.set("name", g.name);
+        o.set("vendor", g.maker);
+        if (g.kind != PluginGlance::Unknown) o.set("isInstrument", g.kind == PluginGlance::Instrument ? 1 : 0);
+        if (tried == g.places.size()) o.set("reason", bad);
+        row(o);
+    }
+    return out;
+}
+
+// Whether an Audio Unit is in one of the folders, or is macOS's own. It is opened by its id, and the system says which one that
+// is: one that is in no folder now has nothing to be known by, whatever it was when it was agreed to
+bool PluginHostManager::unitThere(const std::string& id) {
+    for (const bool again : { false, true }) {
+        glance(again);
+        bool there = false, gone = false;
+        std::lock_guard<std::mutex> lock(mu);
+        for (const auto& g : seen) for (const auto& at : g.places) {
+            if (at.format != PluginFormat::AU || at.what != id) continue;
+            std::error_code ec;
+            there = true;
+            gone = gone || (!at.file.empty() && !fs::exists(at.file, ec));
+        }
+        if (!gone) return there; // (one that was in a folder inside of these, and went, is looked for once more)
+    }
+    return false;
+}
+
+// What is at that place, as its files have it now
+PluginProgram PluginHostManager::programAt(PluginFormat format, const std::string& what) const {
+    PluginProgram p { format, what, {}, {}, {}, {} };
+    std::vector<std::string> files;
+    bool in = false;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        for (const auto& g : seen) for (const auto& at : g.places) {
+            if (at.format != format || at.what != what) continue;
+            if (!in) { p.name = g.name; p.maker = g.maker; }
+            in = true;
+            if (!at.file.empty()) files.push_back(at.file); // (an Audio Unit may be in two places, and the system takes the one it likes)
+        }
+        if (const auto* r = recordOf(scanned, what); r != nullptr && !in && !r->plugins.empty()) { // (it was opened once, and said so itself)
+            p.name = r->plugins[0].name;
+            p.maker = r->plugins[0].vendor;
+        }
+    }
+    if (what[0] == '/') files = { what };
+    if (p.name.empty()) p.name = fs::path(what).stem().string();
+    if (!files.empty()) p.stamp.clear();
+    std::sort(files.begin(), files.end());
+    for (const auto& f : files) { p.stamp += stampOf(f); p.place += (p.place.empty() ? "" : ", ") + f; }
+    if (files.empty()) p.place = what.size() > 5 && what.compare(what.size() - 5, 5, ",appl") == 0 ? "macOS" : what;
+    if (p.stamp.empty()) p.stamp = p.place;
+    return p;
+}
+
+std::vector<PluginProgram> PluginHostManager::programsOf(const PluginSlotSpec& want) {
+    if (!hostingAllowed()) return {};
+    PluginSlotSpec is;
+    const bool here = known(want.pluginId, want.format, is);
+    if (here && is.pluginId.rfind("builtin://", 0) == 0) return { { is.format, is.pluginId, "ours", is.pluginId, "STELLATE 88", {} } };
+    glance(false);
+    if (here) {
+        const std::string what = is.bundlePath.empty() ? is.pluginId : is.bundlePath;
+        if (what[0] != '/' && !unitThere(what)) return {}; // (until it is seen again, as what it is then)
+        return { programAt(is.format, what) };
+    }
+    std::vector<std::string> all, his;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        const std::string name = plainName(want.name);
+        for (const auto& g : seen) for (const auto& p : g.places) {
+            if (p.format != want.format) continue;
+            const bool it = p.format == PluginFormat::AU ? p.what == want.pluginId : !name.empty() && (plainName(g.name) == name || plainName(fs::path(p.what).stem().string()) == name);
+            if (!it || std::find(all.begin(), all.end(), p.what) != all.end()) continue;
+            all.push_back(p.what);
+            if (sameMaker(g.maker, want.vendor)) his.push_back(p.what);
+        }
+    }
+    std::vector<PluginProgram> out;
+    for (const auto& what : his.empty() ? all : his) {
+        auto p = programAt(want.format, what);
+        std::lock_guard<std::mutex> lock(mu);
+        if (const auto* r = recordOf(scanned, what); r != nullptr && r->stamp == p.stamp) continue; // (it was opened, and is not this one, or does not open)
+        out.push_back(std::move(p));
+    }
+    return out;
+}
+
+Json PluginHostManager::choose(const std::string& key) {
+    Json out = Json::object();
+    const auto no = [&](const std::string& why) { out.set("error", why); return out; };
+    if (!hostingAllowed()) return no("Other makers' plug-ins are switched off here");
+    glance(false);
+    PluginGlance g;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        const auto x = std::find_if(seen.begin(), seen.end(), [&](const PluginGlance& s) { return s.places[0].what == key; });
+        if (x == seen.end()) return no("It is not on this Mac"); // (only what we found ourselves is ever opened, whatever the page names)
+        g = *x;
+    }
+    // Its places in turn until one opens. Each is a program of its own, and is asked about as what it is; and only what was
+    // agreed to, opened, and is still the same is trusted from then on
+    std::string why;
+    ScanRecord got;
+    const auto jobAt = [&](const PluginProgram& p) { ScanJob j = jobFor(p.what, p.format == PluginFormat::AU, tools()); j.stamp = p.stamp; return j; };
+    const auto wellAt = [&](const PluginProgram& p) { // (as it was last time, if it is the same one still)
+        std::lock_guard<std::mutex> lock(mu);
+        const auto* r = recordOf(scanned, p.what);
+        return r != nullptr && r->result == "ok" && r->stamp == p.stamp ? *r : ScanRecord();
+    };
+    std::vector<PluginProgram> in;
+    for (const auto& p : g.places) if (p.format != PluginFormat::AU || unitThere(p.what)) in.push_back(programAt(p.format, p.what));
+    std::stable_partition(in.begin(), in.end(), [&](const PluginProgram& p) { return wellAt(p).result == "ok"; });
+    for (const auto& p : in) {
+        const ScanJob j = jobAt(p);
+        if (j.exe.empty()) continue;
+        if (consent != nullptr && !consent->trusts(p) && !consent->mayChoose(p)) { out.set("no", 1); return out; }
+        if (programAt(p.format, p.what).stamp != p.stamp) return no("It was changed while you were asked");
+        got = wellAt(p);
+        if (got.result != "ok") {
+            got = scanOne(j, chooseLimitMs, &closing);
+            if (closing) return no("The app is closing");
+            std::lock_guard<std::mutex> lock(mu);
+            learn(got);
+        }
+        if (got.result == "ok") { if (consent != nullptr) consent->trust(p); break; }
+        if (why.empty()) why = got.reason.empty() ? "It does not open" : got.reason;
+    }
+    if (got.result == "ok") {
+        std::lock_guard<std::mutex> lock(mu);
+        used[key] = int64_t(std::time(nullptr));
+    }
+    saveRegistry();
+    if (got.result != "ok") return no(why.empty() ? "There is nothing here to open it with" : why);
+    Json all = Json::array();
+    for (const auto& p : got.plugins) all.push(specToJson(p));
+    out.set("plugins", all);
+    return out;
+}
+
+PluginHostManager::Found PluginHostManager::find(const PluginSlotSpec& want, PluginSlotSpec& found) {
+    const auto programs = programsOf(want);
+    if (programs.empty()) return Found::NotHere;
+    if (consent != nullptr && !consent->may({ want.pluginId, want.stateRef, want.format, programs })) return Found::MayNot;
+    if (known(want.pluginId, want.format, found)) return Found::Yes;
+    for (const auto& p : programs) {
+        ScanJob j = jobFor(p.what, p.format == PluginFormat::AU, tools());
+        j.stamp = p.stamp;
+        if (j.exe.empty()) continue;
+        const ScanRecord got = scanOne(j, chooseLimitMs, &closing);
+        if (closing) return Found::NotHere;
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            learn(got);
+        }
+        saveRegistry();
+        if (known(want.pluginId, want.format, found)) return Found::Yes;
+    }
+    return Found::NotHere;
+}
+
+std::vector<PluginRegistryEntry> PluginHostManager::scan(const ScanAsk& ask) {
+    if (!hostingAllowed()) return listPlugins();
+    const ScanTools with = tools();
+    auto jobs = bundlesIn(ask.dirs, with);
+    if (ask.units) for (auto& j : audioUnits(ask.maker, with)) jobs.push_back(std::move(j));
+    auto may = jobs;
+    if (consent != nullptr) may.erase(std::remove_if(may.begin(), may.end(), [&](const ScanJob& j) { // (nobody is asked here: only what may run does)
+        const std::string kind = fs::path(j.what).extension().string();
+        return !consent->trusts(programAt(j.what[0] != '/' || kind == ".component" ? PluginFormat::AU : kind == ".vst3" ? PluginFormat::VST3 : PluginFormat::CLAP, j.what));
+    }), may.end());
+    const auto found = scanAll(may, ask.again ? std::vector<ScanRecord>() : scanRecords(), with);
+    if (closing) return listPlugins(); // (cut short: what was not reached is not bad)
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        for (const auto& r : found) learn(r);
+        forget(jobs, ask.units && ask.maker.empty());
     }
     saveRegistry();
     return listPlugins();
+}
+
+std::vector<ScanRecord> PluginHostManager::scanRecords() const {
+    std::lock_guard<std::mutex> lock(mu);
+    return scanned;
 }
 
 std::vector<PluginRegistryEntry> PluginHostManager::listPlugins() const {
@@ -680,68 +474,148 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::loadSlot(const std::string&
                                                               const PluginSlotSpec& spec,
                                                               double sampleRate, int maxBlock,
                                                               std::string* errorOut) {
+    auto s = make(spec, { sampleRate, maxBlock, false, {} }, errorOut);
+    if (!closing) put(slotId, s);
+    return s;
+}
+
+std::shared_ptr<ExternalHostSlot> PluginHostManager::make(const PluginSlotSpec& spec, const Making& how, std::string* errorOut, bool* refused) {
     auto s = std::make_shared<ExternalHostSlot>();
     s->spec = spec;
+    s->spec.stateBlob = {}; // (the plug-in has it from here on: one copy of a large thing is enough)
+    if (refused != nullptr) *refused = false;
     if (isBlacklisted(spec.pluginId)) {
         s->spec.state = PluginState::Crashed;
         s->spec.lastError = "Plugin is blacklisted";
-        s->crashed.store(true, std::memory_order_release);
         if (errorOut) *errorOut = s->spec.lastError;
         return s;
     }
 
 #if S88_HAS_POSIX_IPC
-    if (spec.format == PluginFormat::CLAP || spec.pluginId.rfind("builtin://", 0) == 0) {
-        std::string wpath;
-        {
-            std::lock_guard<std::mutex> lock(mu);
-            wpath = workerExe;
-        }
-        auto client = std::make_shared<SandboxClientInstance>(wpath, spec);
-        if (!client->startAndLoad(errorOut)) {
-            s->spec.state = client->health();
-            s->spec.lastError = client->spec().lastError;
-            s->crashed.store(client->health() == PluginState::Crashed, std::memory_order_release);
-        } else {
-            client->prepare(sampleRate, maxBlock);
-            if (!spec.stateBlob.empty()) client->setState(spec.stateBlob);
-            s->spec = client->spec();
-            s->spec.state = PluginState::Live;
-            s->reportedLatency.store(client->latencySamples(), std::memory_order_release);
-            s->live = client;
-        }
-    }
-#endif
-
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    if (!s->live && juceImpl && (spec.format == PluginFormat::AU || spec.format == PluginFormat::VST3)) {
-        juce::PluginDescription pd;
-        pd.pluginFormatName = spec.format == PluginFormat::AU ? "AudioUnit" : "VST3";
-        pd.fileOrIdentifier = spec.bundlePath;
-        pd.name = spec.name;
-        pd.manufacturerName = spec.vendor;
-        pd.isInstrument = spec.isInstrument;
-        juce::String err;
-        auto inst = juceImpl->formatManager.createPluginInstance(pd, sampleRate, maxBlock, err);
-        if (inst) {
-            auto wrap = std::make_shared<JuceHostImpl::JucePluginWrapper>(std::move(inst), spec);
-            wrap->prepare(sampleRate, maxBlock);
-            s->live = wrap;
-            s->spec.state = PluginState::Live;
-            s->reportedLatency.store(wrap->latencySamples(), std::memory_order_release);
-        } else {
-            s->spec.state = PluginState::Missing;
-            s->spec.lastError = err.toStdString();
-            if (errorOut) *errorOut = s->spec.lastError;
-        }
-    }
-#endif
-
+    const ScanTools with = tools();
+    const bool ours = spec.format == PluginFormat::CLAP || spec.pluginId.rfind("builtin://", 0) == 0;
+    auto client = std::make_shared<SandboxClientInstance>(ours ? with.worker : with.helper, spec);
+    client->onState = onState;
+    if (onWindow) client->onWindow = [tell = onWindow, who = client->serial](const PluginWindowNews& n) { tell(who, n); };
     {
         std::lock_guard<std::mutex> lock(mu);
-        slots[slotId] = s;
+        if (closing) return s;
+        opening.erase(std::remove_if(opening.begin(), opening.end(), [](const auto& w) { return w.expired(); }), opening.end());
+        opening.push_back(client);
     }
+    if (how.born) how.born(client);
+    if (client->startAndLoad(errorOut)) {
+        // (before it is prepared: what it says of its latency is then right)
+        if (!spec.stateBlob.empty() && !client->setState(spec.stateBlob) && refused != nullptr) *refused = true;
+        for (const auto& [id, v] : spec.params) client->setParam(id, v);
+        client->prepare(how.rate, how.maxBlock, how.offline);
+        s->spec = client->spec();
+        if (client->health() != PluginState::Live) { // (it opened, and went as it was set or prepared)
+            s->spec.state = client->health();
+            s->spec.lastError = client->trouble();
+            if (errorOut) *errorOut = s->spec.lastError;
+            return s;
+        }
+        s->live = client;
+        const std::string on = [&] { std::lock_guard<std::mutex> lock(mu); return inDevice ? device : std::string(); }();
+        if (!on.empty() && !how.offline) if (const uint32_t port = deviceWorkgroupPort(on); port != 0) {
+            client->setWorkgroup(port);
+#if defined(__APPLE__)
+            mach_port_deallocate(mach_task_self(), port);
+#endif
+        }
+    } else {
+        s->spec.state = client->health();
+        s->spec.lastError = client->trouble();
+    }
+#else
+    (void) how;
+    s->spec.state = PluginState::Missing;
+    s->spec.lastError = "Plug-ins cannot be hosted here";
+    if (errorOut) *errorOut = s->spec.lastError;
+#endif
     return s;
+}
+
+void PluginHostManager::put(const std::string& slotId, const std::shared_ptr<ExternalHostSlot>& s) {
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        if (s) slots[slotId] = s;
+        else slots.erase(slotId);
+    }
+    int t = -1, p = -1;
+    unsigned generation = 0;
+    if (place && std::sscanf(slotId.c_str(), "t%d.p%d@%u", &t, &p, &generation) >= 2) place(t, p, s, generation);
+}
+
+std::pair<double, int> PluginHostManager::playing(double otherwise, int otherBlock) const {
+    std::lock_guard<std::mutex> lock(mu);
+    return { rate > 0 ? rate : otherwise, block > 0 ? block : otherBlock };
+}
+
+void PluginHostManager::prepareAll(double sampleRate, int maxBlock) {
+    std::vector<std::shared_ptr<ExternalHostSlot>> all;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        rate = sampleRate;
+        block = maxBlock;
+        for (const auto& [id, s] : slots) if (s->live) all.push_back(s);
+    }
+    for (const auto& s : all) s->live->prepare(sampleRate, maxBlock);
+}
+
+bool PluginHostManager::known(const std::string& pluginId, PluginFormat format, PluginSlotSpec& found) const {
+    std::lock_guard<std::mutex> lock(mu);
+    if (!workerExe.empty() && pluginId.rfind("builtin://", 0) == 0) { // (the probes in our own worker)
+        found.pluginId = pluginId;
+        found.format = PluginFormat::CLAP;
+        return true;
+    }
+    for (const auto& e : registry) {
+        if (e.spec.pluginId != pluginId || e.spec.format != format) continue;
+        found = e.spec;
+        return true;
+    }
+    return false;
+}
+
+void PluginHostManager::moveSlots(const std::vector<std::pair<std::string, std::shared_ptr<ExternalHostSlot>>>& to) {
+    for (const auto& [id, s] : to) put(id, nullptr); // (first: a plug-in is never in two places)
+    for (const auto& [id, s] : to) if (s) put(id, s);
+}
+
+void PluginHostManager::giveUp() {
+    closing = true;
+#if S88_HAS_POSIX_IPC
+    std::vector<std::shared_ptr<ExternalPluginInstance>> all;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        for (const auto& w : opening) if (auto x = w.lock()) all.push_back(std::move(x));
+        for (const auto& [id, s] : slots) if (s->live) all.push_back(s->live);
+    }
+    for (const auto& x : all) if (auto* c = dynamic_cast<SandboxClientInstance*>(x.get())) c->giveUp();
+#endif
+}
+
+void PluginHostManager::unloadSlot(const std::string& slotId) { put(slotId, nullptr); }
+
+void PluginHostManager::joinDevice(const std::string& deviceName) {
+#if defined(__APPLE__) && S88_HAS_POSIX_IPC
+    std::vector<std::shared_ptr<ExternalHostSlot>> all;
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        device = deviceName;
+        inDevice = true;
+        for (const auto& [id, s] : slots) if (s->live) all.push_back(s);
+    }
+    if (all.empty()) return;
+    const uint32_t port = deviceWorkgroupPort(deviceName);
+    if (port == 0) return;
+    for (const auto& s : all) if (auto* c = dynamic_cast<SandboxClientInstance*>(s->live.get())) c->setWorkgroup(port);
+    mach_port_deallocate(mach_task_self(), port);
+#else
+    (void) deviceName;
+#endif
 }
 
 std::shared_ptr<ExternalHostSlot> PluginHostManager::slot(const std::string& slotId) const {
@@ -750,177 +624,83 @@ std::shared_ptr<ExternalHostSlot> PluginHostManager::slot(const std::string& slo
     return it == slots.end() ? nullptr : it->second;
 }
 
-bool PluginHostManager::reloadSlot(const std::string& slotId, std::string* errorOut) {
+bool PluginHostManager::reloadSlot(const std::string& slotId, double sampleRate, int maxBlock, std::string* errorOut) {
     auto s = slot(slotId);
     if (!s) {
         if (errorOut) *errorOut = "Unknown plugin slot: " + slotId;
         return false;
     }
-    const bool ok = s->reload();
-    if (!ok && errorOut) *errorOut = s->spec.lastError.empty() ? "Reload failed" : s->spec.lastError;
-    return ok;
+    // another in its place, with the state the last one gave: the engine may still be playing the old one, which goes when
+    // nothing has it any more
+    PluginSlotSpec spec = s->spec;
+    if (std::vector<uint8_t> state; s->live && s->live->getState(state)) spec.stateBlob = std::move(state);
+    spec.state = PluginState::Empty;
+    spec.lastError.clear();
+    const auto next = loadSlot(slotId, spec, sampleRate, maxBlock, errorOut);
+    return next->live != nullptr;
 }
 
-bool PluginHostManager::openEditor(const std::string& slotId, std::string* errorOut) {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    auto s = slot(slotId);
-    if (!s || !s->live) {
-        if (errorOut) *errorOut = "Slot has no live plugin";
-        return false;
-    }
-    auto* wrap = dynamic_cast<JuceHostImpl::JucePluginWrapper*>(s->live.get());
-    if (!wrap || !wrap->inst || !wrap->inst->hasEditor()) {
-        if (errorOut) *errorOut = "Plugin has no native editor";
-        return false;
-    }
-    if (auto* ed = wrap->inst->createEditorIfNeeded()) {
-        auto win = std::make_unique<juce::DocumentWindow>(
-            s->spec.name, juce::Colours::lightgrey, juce::DocumentWindow::closeButton);
-        win->setUsingNativeTitleBar(true);
-        win->setContentOwned(ed, true);
-        win->centreWithSize(ed->getWidth(), ed->getHeight());
-        win->setVisible(true);
-        juceImpl->editors[slotId] = std::move(win);
-        return true;
-    }
-#endif
-    (void)slotId;
-    if (errorOut) *errorOut = "Native plugin editor unavailable in this build";
-    return false;
-}
-
-void PluginHostManager::closeEditor(const std::string& slotId) {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    if (juceImpl) juceImpl->editors.erase(slotId);
-#else
-    (void)slotId;
-#endif
+bool PluginHostManager::answers(const std::string& cmd) {
+    if (cmd == "host.loadPlugin" || cmd == "host.unloadPlugin") return false; // (what is loaded is what the song has, however the page asks)
+    return hostingAllowed();
 }
 
 Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, bool& handled) {
     handled = true;
     if (cmd == "host.scanPlugins") {
-        std::vector<std::string> dirs;
-        if (args[0].isObject() && args[0]["dirs"].isArray()) {
-            for (const auto& d : args[0]["dirs"].items()) if (d.isString()) dirs.push_back(d.str(""));
+        glance(true);
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            forget({}, false);
         }
-        const auto list = scanDirectories(dirs);
-        Json out = Json::array();
-        for (const auto& e : list) {
-            Json o = specToJson(e.spec);
-            o.set("blacklisted", e.blacklisted);
-            out.push(o);
-        }
-        return out;
+        saveRegistry();
+        return listed();
     }
     if (cmd == "host.listPlugins") {
-        const auto list = listPlugins();
-        Json out = Json::array();
-        for (const auto& e : list) {
-            Json o = specToJson(e.spec);
-            o.set("blacklisted", e.blacklisted);
-            if (!e.reason.empty()) o.set("reason", e.reason);
-            out.push(o);
-        }
-        return out;
+        glance(false);
+        return listed();
     }
+    if (cmd == "host.choosePlugin") return choose(args[0]["key"].str("")); // it is opened, if whoever sits here agrees: {plugins}, {no}, or {error}
     if (cmd == "host.loadPlugin") {
         const Json& req = args[0];
         const std::string slotId = req["slotId"].str("default");
         const PluginSlotSpec spec = specFromJson(req);
-        const double sr = req["sampleRate"].num(io.sampleRate);
-        const int bs = req["maxBlock"].integer(io.bufferSize);
+        const auto [sr, bs] = playing(req["sampleRate"].num(48000), req["maxBlock"].integer(512));
         std::string err;
         auto s = loadSlot(slotId, spec, sr, bs, &err);
         Json out = specToJson(s->spec);
+        if (const std::string why = s->live ? s->live->trouble() : ""; !why.empty()) out.set("lastError", why);
         out.set("ok", s->live != nullptr && s->currentState() == PluginState::Live);
         out.set("slotId", slotId);
         if (!err.empty()) out.set("error", err);
         return out;
     }
-    if (cmd == "host.openEditor") {
-        const std::string slotId = args[0].isObject() ? args[0]["slotId"].str("") : args[0].str("");
-        std::string err;
-        const bool ok = openEditor(slotId, &err);
+    if (cmd == "host.params") { // what an open one has to turn, and where each is now (it is asked: not for a thread that must not wait)
+        const auto s = slot(args[0]["slotId"].str(""));
+        Json out = Json::array();
+        if (s && s->live) for (const auto& p : s->live->parameters()) {
+            Json o = Json::object();
+            o.set("id", double(p.id));
+            o.set("name", p.name);
+            o.set("value", s->live->getParam(p.id));
+            out.push(o);
+        }
+        return out;
+    }
+    if (cmd == "host.unloadPlugin") {
+        unloadSlot(args[0].isObject() ? args[0]["slotId"].str("") : args[0].str(""));
         Json out = Json::object();
-        out.set("ok", ok);
-        if (!err.empty()) out.set("error", err);
+        out.set("ok", true);
         return out;
     }
     if (cmd == "host.reloadPlugin") {
         const std::string slotId = args[0].isObject() ? args[0]["slotId"].str("") : args[0].str("");
         std::string err;
-        const bool ok = reloadSlot(slotId, &err);
+        const auto [sr, bs] = playing(48000, 512);
+        const bool ok = reloadSlot(slotId, sr, bs, &err);
         Json out = Json::object();
         out.set("ok", ok);
         if (!err.empty()) out.set("error", err);
-        return out;
-    }
-    if (cmd == "host.freezeTrack") {
-        const int track = args[0].isObject() ? args[0]["track"].integer(0) : args[0].integer(0);
-        Json out = Json::object();
-        out.set("ok", false); // (nothing renders the stem yet)
-        out.set("track", track);
-        out.set("error", "Freezing a plug-in is not built yet");
-        return out;
-    }
-    if (cmd == "io.devices") {
-        Json out = Json::object();
-        Json inputs = Json::array(), outputs = Json::array(), rates = Json::array(), buffers = Json::array();
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-        if (juceImpl) {
-            for (auto* type : juceImpl->deviceManager.getAvailableDeviceTypes()) {
-                type->scanForDevices();
-                for (const auto& nm : type->getDeviceNames(true)) {
-                    Json d = Json::object(); d.set("id", nm.toStdString()); d.set("name", nm.toStdString()); inputs.push(d);
-                }
-                for (const auto& nm : type->getDeviceNames(false)) {
-                    Json d = Json::object(); d.set("id", nm.toStdString()); d.set("name", nm.toStdString()); outputs.push(d);
-                }
-            }
-        }
-#endif
-        for (int r : { 44100, 48000, 88200, 96000 }) rates.push(r);
-        for (int b : { 64, 128, 256, 512, 1024 }) buffers.push(b);
-        out.set("inputs", inputs);
-        out.set("outputs", outputs);
-        out.set("sampleRates", rates);
-        out.set("bufferSizes", buffers);
-        out.set("config", ioMatrixToJson(io));
-        return out;
-    }
-    if (cmd == "io.configure") {
-        if (args[0].isObject()) {
-            const IoMatrixConfig next = ioMatrixFromJson(args[0]);
-            std::string why;
-            if (!next.validate(&why)) {
-                Json out = Json::object();
-                out.set("ok", false);
-                out.set("error", why);
-                return out;
-            }
-            io = next;
-        }
-        Json out = Json::object();
-        out.set("ok", true);
-        out.set("config", ioMatrixToJson(io));
-        return out;
-    }
-    if (cmd == "io.pingHardware") {
-        const Json& req = args[0];
-        const int sendBus = req.isObject() ? req["sendBus"].integer(0) : 0;
-        const int returnBus = req.isObject() ? req["returnBus"].integer(0) : 0;
-        // Native loopback ping uses actual audio device when running; offline fallback reports round-trip buffer latency.
-        const int estSamples = std::max(0, req.isObject() && req["measuredSamples"].isNumber()
-            ? req["measuredSamples"].integer(io.bufferSize * 2)
-            : io.bufferSize * 2);
-        Json out = Json::object();
-        out.set("ok", true);
-        out.set("sendBus", sendBus);
-        out.set("returnBus", returnBus);
-        out.set("latencySamples", estSamples);
-        out.set("simulated", !(req.isObject() && req["measuredSamples"].isNumber())); // (two buffers, not a measurement)
-        out.set("latencyMs", io.sampleRate > 0 ? (double(estSamples) * 1000.0 / io.sampleRate) : 0.0);
         return out;
     }
     handled = false;

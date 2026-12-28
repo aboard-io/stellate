@@ -42,11 +42,14 @@ Table: Commands on this page
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`plugin.bypass`](#plugin-bypass) | Turns a plug-in off, or on again. |
-| [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
+| [`plugin.key`](#plugin-key) | Gives a plug-in another track to listen to, its side chain: a compressor ducks under it, a vocoder is played by it. |
 | [`plugin.load`](#plugin-load) | Puts the name of a CLAP, AU or VST3 plug-in on a track. |
 | [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
-| [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
-| [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
+| [`plugin.macroMap`](#plugin-macromap) | Says which of a plug-in's settings a macro knob turns, and how far. |
+| [`plugin.param`](#plugin-param) | Turns one of a plug-in's own settings. |
+| [`plugin.reload`](#plugin-reload) | Opens a plug-in again after it crashed, as it was last set. |
+| [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track, and the lines of automation that move it. |
+| [`plugin.state`](#plugin-state) | Sets a plug-in to a state of its own, everything in it at once. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addFree`](#track-addfree) | Adds a free track. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
@@ -64,6 +67,7 @@ Table: Commands on this page
 | [`track.eqOn`](#track-eqon) | Turns the EQ of a track on or off. |
 | [`track.follow`](#track-follow) | Chooses how the notes of a track follow the chord track of the song. |
 | [`track.freeze`](#track-freeze) | Render a track with its inserts and EQ. |
+| [`track.freezeStop`](#track-freezestop) | Gives up a freeze or a bounce that is under way. |
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
@@ -813,10 +817,10 @@ See also: [`midi.port`](cmd-track.md#midi-port), [`track.midiCh`](cmd-track.md#t
 ## plugin.bypass
 
 ```text
-plugin.bypass t=WHOLE slot=WHOLE
+plugin.bypass t=WHOLE slot=WHOLE [value=TRUE|WHOLE]
 ```
 
-Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.
+Turns a plug-in off, or on again. An effect lets the sound through as it is; an instrument is silent.
 
 Table: Arguments of plugin.bypass
 
@@ -824,6 +828,7 @@ Table: Arguments of plugin.bypass
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `value` | true or false or whole number | No |  |  | `true` for off, `false` for on. None given: the other way. |
 
 Needs: a plug-in, from `plugin.load`.
 
@@ -838,36 +843,35 @@ song.tracks[1].extPlugins[0].bypass: was 0, now 1
 
 See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 
-## plugin.freeze
+## plugin.key
 
 ```text
-plugin.freeze t=WHOLE slot=WHOLE frozen=TRUE|WHOLE [frozenMediaId=WHOLE]
+plugin.key t=WHOLE slot=WHOLE key=WHOLE [pad=WHOLE]
 ```
 
-Marks a plug-in to play from a frozen recording. Nothing makes the recording yet.
+Gives a plug-in another track to listen to, its side chain: a compressor ducks under it, a vocoder is played by it.
 
-Table: Arguments of plugin.freeze
+Table: Arguments of plugin.key
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
-| `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
-| `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
+| `key` | whole number | Yes |  |  | The track it listens to, from 0. -1 for none. |
+| `pad` | whole number | No |  |  | One pad of a drum track, from 0. -1 for all of them. |
 
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
 plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.freeze t=1 slot=0 frozen=true
+plugin.key t=1 slot=0 key=0
 ```
 
 ```result
-song.tracks[1].extPlugins[0].preferFreeze: was 0, now 1
-song.tracks[1].extPlugins[0].state: was "Live", now "Frozen"
+song.tracks[1].extPlugins[0].key: was -1, now 0
 ```
 
-See also: [`plugin.load`](cmd-track.md#plugin-load).
+See also: [`insert.key`](cmd-insert.md#insert-key).
 
 ## plugin.load
 
@@ -902,7 +906,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 plugin.macro t=WHOLE slot=WHOLE index=WHOLE value=NUMBER
 ```
 
-Sets one of the eight macro knobs of a plug-in. The song keeps this. It does not change the sound yet.
+Sets one of the eight macro knobs of a plug-in. It turns the setting `plugin.macroMap` gives it, and the song keeps it.
 
 Table: Arguments of plugin.macro
 
@@ -926,13 +930,100 @@ song.tracks[1].extPlugins[0].macros[0]: was 0.5, now 0.8
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
 
+## plugin.macroMap
+
+```text
+plugin.macroMap t=WHOLE slot=WHOLE index=WHOLE [id=WHOLE] [name=TEXT] [lo=NUMBER] [hi=NUMBER] [value=NUMBER]
+```
+
+Says which of a plug-in's settings a macro knob turns, and how far.
+
+Table: Arguments of plugin.macroMap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `index` | whole number | Yes |  |  | The macro knob, from 0 to 7. |
+| `id` | whole number | No |  |  | The setting, by the plug-in's own number for it. None given: the knob turns nothing. |
+| `name` | string | No |  |  | What to call the knob. |
+| `lo` | number | No |  |  | Where the setting is with the knob at 0. |
+| `hi` | number | No |  |  | Where it is with the knob at 1. It may be less than `lo`. |
+| `value` | number | No |  |  | Where the knob goes, from 0 to 1. None given: it stays, and the setting goes to it. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.macroMap t=1 slot=0 index=0 id=7 name="DEPTH" hi=0.5
+```
+
+```result
+song.tracks[1].extPlugins[0].macroNames[0]: was "Macro 1", now "DEPTH"
+song.tracks[1].extPlugins[0].macroMap length: was 0, now 8
+```
+
+See also: [`plugin.macro`](cmd-track.md#plugin-macro).
+
+## plugin.param
+
+```text
+plugin.param t=WHOLE slot=WHOLE id=WHOLE value=NUMBER [name=TEXT]
+```
+
+Turns one of a plug-in's own settings. It is kept beside the plug-in's state, and heard at once.
+
+Table: Arguments of plugin.param
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+| `id` | whole number | Yes |  |  | The setting, by the plug-in's own number for it. |
+| `value` | number | Yes |  |  | Where to put it, from 0 to 1. |
+| `name` | string | No |  |  | What it is called, for whoever reads the song. |
+
+Needs: a plug-in, from `plugin.load`.
+
+```spl alone
+plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
+plugin.param t=1 slot=0 id=7 value=0.25
+```
+
+```result
+song.tracks[1].extPlugins[0].params length: was 0, now 1
+```
+
+See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.state`](cmd-track.md#plugin-state).
+
+## plugin.reload
+
+```text
+plugin.reload t=WHOLE slot=WHOLE
+```
+
+Opens a plug-in again after it crashed, as it was last set.
+
+Table: Arguments of plugin.reload
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
+
+Needs: the Mac app, and a plug-in, from `plugin.load`.
+
+This command has no example here. It works only in the Mac app, with a plug-in open.
+
+See also: [`plugin.load`](cmd-track.md#plugin-load).
+
 ## plugin.remove
 
 ```text
 plugin.remove t=WHOLE slot=WHOLE
 ```
 
-Takes a plug-in off a track.
+Takes a plug-in off a track, and the lines of automation that move it.
 
 Table: Arguments of plugin.remove
 
@@ -957,10 +1048,10 @@ See also: [`plugin.load`](cmd-track.md#plugin-load).
 ## plugin.state
 
 ```text
-plugin.state t=WHOLE slot=WHOLE state=TEXT
+plugin.state t=WHOLE slot=WHOLE stateRef=TEXT [macros=MAP] [keep=LIST]
 ```
 
-Notes how a plug-in is, such as live, missing or crashed.
+Sets a plug-in to a state of its own, everything in it at once. The song keeps only the name of the state. A plug-in's own window gives one each time something is changed there.
 
 Table: Arguments of plugin.state
 
@@ -968,20 +1059,20 @@ Table: Arguments of plugin.state
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The place of the plug-in on its track, from 0 to 3. |
-| `state` | string | Yes |  |  | `"Empty"`, `"Live"`, `"Frozen"`, `"Crashed"`, `"Loading"` or `"Missing"`. |
+| `stateRef` | string | Yes |  |  | The name of the state: `sha256:` and 64 digits. Empty: as the plug-in opens. |
+| `macros` | map | No |  |  | Where its macro knobs go with it, by their numbers, as in `{2: 0.75}`. A knob follows the setting it turns. None given: they stay. |
+| `keep` | list | No |  |  | Settings turned by hand since the state was made, by their numbers. They stay as they are. None given: all of them go, since the state has them in it. |
 
 Needs: a plug-in, from `plugin.load`.
 
 ```spl alone
 plugin.load t=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.state t=1 slot=0 state="Missing"
+plugin.state t=1 slot=0 stateRef=""
 ```
 
-```result
-song.tracks[1].extPlugins[0].state: was "Live", now "Missing"
-```
+The song does not change.
 
-See also: [`plugin.load`](cmd-track.md#plugin-load).
+See also: [`plugin.param`](cmd-track.md#plugin-param), [`plugin.load`](cmd-track.md#plugin-load).
 
 ## track.add
 
@@ -1431,6 +1522,24 @@ Table: Arguments of track.freeze
 This command has no example here. Rendering needs the open song and its recordings.
 
 See also: [`track.unfreeze`](cmd-track.md#track-unfreeze), [`track.bounceInPlace`](cmd-track.md#track-bounceinplace).
+
+## track.freezeStop
+
+```text
+track.freezeStop [t=WHOLE]
+```
+
+Gives up a freeze or a bounce that is under way. The track stays as it was.
+
+Table: Arguments of track.freezeStop
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+
+This command has no example here. It needs a render under way.
+
+See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.bounceInPlace`](cmd-track.md#track-bounceinplace).
 
 ## track.groove
 

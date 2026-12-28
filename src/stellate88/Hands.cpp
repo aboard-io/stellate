@@ -140,7 +140,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
             if (now - at > uint64_t(0.03 * sr)) { if (lay < 0) lift(t, note, 64); else liftLayer(t, lay, note, 64); }
             else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; } return -1; }
             else { // the two at once, this one harder: it is the note, and the other never sounded
-                if (lay < 0) outNoteOff(t, note, 64, ANYONE);
+                if (lay < 0) awayNoteOff(t, note, 64, ANYONE);
                 for (int i = 0; i < numVoices; ++i) { Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i); if (v.on && v.held && v.note == note && v.layer == lay) release(v, true); }
             }
         }
@@ -172,7 +172,7 @@ void Engine::handOff(int s, int lay, int note, int rvel, uint32_t own) {
         }
         return;
     }
-    if (held == 0 && had && lay < 0) outNoteOff(t, note, rvel, ANYONE);
+    if (held == 0 && had && lay < 0) awayNoteOff(t, note, rvel, ANYONE);
     TrackRt& in = trk[size_t(t)];
     if (s != t) in.nextPos = trk[size_t(s)].nextPos;
     up(held == 0);
@@ -234,7 +234,7 @@ void Engine::link(const Song& S) {
     for (int t = 0; t < numTracks; ++t) {
         if (next[t] == playsOn[t]) continue;
         if (shared(t)) letGo(t);
-        if (playsOn[t] == t) outLetGo(t); // (its ends will come to another instrument)
+        if (playsOn[t] == t) awayLetGo(t); // (its ends will come to another instrument)
         if (playsOn[t] == t) for (int i = 0; i < 2 * numVoices; ++i) { Voice& v = voiceAt(t, i); if (v.on && v.held) release(v, false); }
     }
     uint32_t was[numTracks];

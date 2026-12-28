@@ -11,7 +11,7 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 const BLOCK = 128, PPQ = 960, STEP = PPQ / 4, need = (/** @type {string} */ k) => root[k];
 const text = (/** @type {string} */ s) => new TextEncoder().encode(s);
 /** a file's name with nothing a disk refuses in it @param {unknown} s @param {string} [or] */
-const safe = (s, or = 'Untitled') => String(s == null ? '' : s).replace(/[\u0000-\u001f\/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').replace(/^[ .]+|[ .]+$/g, '').slice(0, 60) || or;
+const safe = (s, or = 'Untitled') => String(s == null ? '' : s).replace(/[\u0000-\u001f\/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').split(/(?:)/u).slice(0, 60).join('').replace(/^[ .]+|[ .]+$/g, '') || or;
 
 // ======================================================================= WAV
 /** a format's name -> its bits; floating point or not */
@@ -216,6 +216,17 @@ function load(eng, job) {
   for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
 }
 
+/** the song's stems: which each is (Engine::setStems), its file, and whether it is a part of the mix by itself
+ * @param {any} song @param {{tracks:number, groups:number, sends:number}} lay */
+function stemLabels(song, lay) {
+  const labels = /** @type {{k:number, name:string, sum:boolean}[]} */ ([]);
+  const tr = song.tracks || [], gr = song.groups || [], fx = song.fx || [], two = (/** @type {number} */ n) => String(n).padStart(2, '0'), cased = (/** @type {any} */ s, /** @type {string} */ or) => safe(s, or);
+  for (let t = 0; t < Math.min(tr.length, lay.tracks); ++t) { const g = tr[t].out | 0, sub = g > 0 && g <= gr.length; labels.push({ k: t, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + two(t + 1) + ' ' + cased(tr[t].name, 'Track') + '.wav' }); }
+  for (let g = 0; g < Math.min(gr.length, lay.groups); ++g) { const o = gr[g].out | 0, sub = o > g + 1 && o <= gr.length; labels.push({ k: lay.tracks + g, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + 'Group ' + (g + 1) + ' ' + cased(gr[g].name, '') .replace(/^Untitled$/, '') + '.wav' }); }
+  for (let k = 0; k < lay.sends; ++k) labels.push({ k: lay.tracks + lay.groups + k, sum: true, name: 'Stems/Send ' + 'ABCDEFGH'[k] + ' ' + cased(fx[k] && fx[k].type, 'FX') + '.wav' });
+  return labels.map(l => ({ ...l, name: l.name.replace(/ +\.wav$/, '.wav') }));
+}
+
 /** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.
  * Resolves to null when stopped, else { files: [{name, parts, size, crc, peak, over, frames}], midi, stems, seconds, info }
  * @param {any} eng @param {ExportJob} job @param {{samples?:(l:Float32Array,r:Float32Array)=>void, progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
@@ -244,14 +255,8 @@ async function render(eng, job, io = {}) {
   const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.format, dither, 1, bextFor(name)) : null;
   // the stems: a track or a GROUP that goes to the mix by itself, each send, and what is left of the mix (the loops, a
   // coloured desk's bend, the click): these add up to it. What goes through a GROUP is there too, apart: it is in the GROUP's
-  const labels = /** @type {{k:number, name:string, sum:boolean}[]} */ ([]);
-  if (lay) {
-    const tr = song.tracks || [], gr = song.groups || [], fx = song.fx || [], two = (/** @type {number} */ n) => String(n).padStart(2, '0'), cased = (/** @type {any} */ s, /** @type {string} */ or) => safe(s, or);
-    for (let t = 0; t < Math.min(tr.length, lay.tracks); ++t) { const g = tr[t].out | 0, sub = g > 0 && g <= gr.length; labels.push({ k: t, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + two(t + 1) + ' ' + cased(tr[t].name, 'Track') + '.wav' }); }
-    for (let g = 0; g < Math.min(gr.length, lay.groups); ++g) { const o = gr[g].out | 0, sub = o > g + 1 && o <= gr.length; labels.push({ k: lay.tracks + g, sum: !sub, name: (sub ? 'Stems/In groups/' : 'Stems/') + 'Group ' + (g + 1) + ' ' + cased(gr[g].name, '') .replace(/^Untitled$/, '') + '.wav' }); }
-    for (let k = 0; k < lay.sends; ++k) labels.push({ k: lay.tracks + lay.groups + k, sum: true, name: 'Stems/Send ' + 'ABCDEFGH'[k] + ' ' + cased(fx[k] && fx[k].type, 'FX') + '.wav' });
-    for (const l of labels) { l.name = l.name.replace(/ +\.wav$/, '.wav'); w.set(l, new Writer(l.name, rate, job.format, dither, 10 + l.k, bextFor(name + ' - ' + l.name.replace(/^.*\//, '').replace(/\.wav$/, '')))); }
-  }
+  const labels = lay ? stemLabels(song, lay) : [];
+  for (const l of labels) w.set(l, new Writer(l.name, rate, job.format, dither, 10 + l.k, bextFor(name + ' - ' + l.name.replace(/^.*\//, '').replace(/\.wav$/, ''))));
   const pre = lay ? new Writer('Stems/Mix before the master.wav', rate, job.format, dither, 5, bextFor(name + ' - Pre-master')) : null, rest = lay ? new Writer('Stems/Rest of the mix.wav', rate, job.format, dither, 6, bextFor(name + ' - Rest of mix')) : null;
   let restPeak = 0;
   const SIZE = 4096, big = () => [new Float32Array(SIZE), new Float32Array(SIZE)];
@@ -392,5 +397,5 @@ function packed(r, job) {
   return { name: one ? names[0] : r.name + '.zip', blob, files: names, seconds: r.seconds, took: r.took, peak: f ? f.peak : 0, over: f ? f.over : 0, left: r.left || [] };
 }
 
-root.S88Export = { carryIn, packed, FORMATS, BLOCK, PPQ, safe, bextChunk, wavHeader, encoder, crc32, zip, noteFiles, temposOf, stepAt, openEngine, load, render, folder };
+root.S88Export = { carryIn, packed, FORMATS, BLOCK, PPQ, safe, bextChunk, wavHeader, encoder, crc32, zip, noteFiles, temposOf, stepAt, openEngine, load, render, folder, stemLabels };
 })(typeof globalThis !== 'undefined' ? globalThis : /** @type {any} */ (self));

@@ -60,6 +60,7 @@ function kindOf(e) {
     case 'songs': return e.src?.kind === 'repertoire' ? 'score' : 'song';
     case 'sounds': return 'instrument';
     case 'effects': return 'effect';
+    case 'plugins': return e.plugin?.isInstrument ? 'instrument' : 'effect';
     case 'parts':
       if (e.item.kind === 'effects') return 'effect';
       return e.item.kind === 'mangles' ? 'mangle' : 'preset';
@@ -81,6 +82,21 @@ function item(base, e) {
     id: base + '/' + key, name: e.name, kind: kindOf(e), entry: e,
     note: brief(e.about || e.says || '')
   };
+}
+
+/** Other makers' plug-ins: what was used lately, then a folder for each maker. Those with only one here stand together, or a
+ * long list would be folders of one thing */
+function plugins(families, msg) {
+  const base = 'lib/plugins', all = families.flatMap(f => f.items).filter(named);
+  const bought = all.filter(e => e.plugin).sort(byName);
+  const lately = bought.filter(e => e.plugin.used).sort((a, b) => b.plugin.used - a.plugin.used).slice(0, 12);
+  const by = [...group(bought, e => e.plugin.vendor || '')].sort((a, b) => natural.compare(a[0], b[0]));
+  const alone = ([maker, l]) => !maker || (l.length === 1 && by.length > 8);
+  const out = by.filter(x => !alone(x)).map(([maker, l]) => ({ ...family(base, 'by/' + maker.toLowerCase(), maker, l), icon: 'fx:USER' }));
+  const others = by.filter(alone).flatMap(x => x[1]).sort(byName);
+  if (lately.length) out.unshift(folder(base + '/@lately', msg('plugins-lately'), () => lately.map(e => item(base + '/@lately', e)), lately.length, lately[0].icon));
+  if (others.length) out.push(family(base, 'others', msg('shelves-others'), others));
+  return out.concat(all.filter(e => !e.plugin).map(e => item(base, e))); // (the way to look again)
 }
 
 function sounds(groups, options, msg) {
@@ -219,6 +235,8 @@ function shelves(options, msg) {
     made.total = sound.reduce((n, f) => n + f.items.filter(named).length, 0);
   }
   shelf('effects', groups('effects'));
+  const bought = groups('plugins');
+  if (bought.length) shelf('plugins', [], () => plugins(bought, msg)).total = bought.reduce((n, f) => n + f.items.filter(e => e.plugin).length, 0);
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
   if (disks.some(named) || mine || scores.length) {
@@ -247,7 +265,7 @@ function shelves(options, msg) {
 
 const colors = {
   song: '#8a5a12', songs: '#8a5a12', sounds: '#3566bf', effects: '#7a3fa0',
-  parts: '#7a3fa0', genres: '#b8452f', pictures: '#1d7a5f', studios: '#1d7a5f',
+  plugins: '#7a3fa0', parts: '#7a3fa0', genres: '#b8452f', pictures: '#1d7a5f', studios: '#1d7a5f',
   racks: '#1d7a5f', learn: '#1d7a5f'
 };
 const color = id => colors[id.split('/')[1] || id] || '#4d5358';
@@ -410,7 +428,7 @@ function create(options) {
     if (!p.kids) {
       p.kids = p.children().filter(named);
       for (const n of p.kids) {
-        if (n.kind !== 'command' && (n.entry || n.file || n.id.startsWith('lib/genres/')))
+        if (n.kind !== 'command' && !n.entry?.plugin && (n.entry || n.file || n.id.startsWith('lib/genres/')))
           n.name = nice(n.name);
         if (n.disk && n.note) n.note = description(n.note);
         nodes.set(n.id, n);

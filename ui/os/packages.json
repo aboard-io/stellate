@@ -225,6 +225,7 @@
     "S88Menu",
     "S88App",
     "S88PNG",
+    "S88PluginStates",
     "S88Inst",
     "S88L",
     "S88Micro",
@@ -330,6 +331,7 @@
     "png.js",
     "fm.js",
     "instrument.js",
+    "plugin-states.js",
     "lib.js",
     "phonemes-i18n.js"
    ]

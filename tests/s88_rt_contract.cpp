@@ -56,6 +56,93 @@ static std::string loadTestSongJson() {
         "\"sections\":[{\"scene\":\"s0\",\"bars\":4}]}";
 }
 
+// A hosted plug-in's side of the audio thread: a slot swapped while it plays, notes, parameters, a key, a bypass and a
+// failure, and nothing locked or allocated. Studio::idle() lets the old tables go, off that thread
+class Quiet final : public ExternalPluginInstance {
+public:
+    explicit Quiet(std::atomic<int>& n, std::atomic<std::thread::id>& a) : alive(n), audio(a) { ++alive; }
+    ~Quiet() override {
+        if (std::this_thread::get_id() == audio.load()) ++endedThere;
+        --alive;
+    }
+    static inline std::atomic<int> played { 0 }, silent { 0 }; // by all of them
+    static inline std::atomic<int> endedThere { 0 }; // on the audio thread, where nothing may end
+    const PluginSlotSpec& spec() const override { return info; }
+    void prepare(double, int) override {}
+    void reset() override {}
+    bool finish(const ExternalBlock& b) override {
+        for (int c = 0; c < 2; ++c) for (int i = 0; i < b.frames; ++i) b.out[c][i] = b.in[c] != nullptr ? b.in[c][i] * 0.5f : float(b.numMidi) * 0.01f;
+        const bool none = ++played % 7 == 0; // (now and then one does not answer. Counted over all: each plays only a block or two)
+        if (none) ++silent;
+        return !none;
+    }
+    int latencySamples() const override { return 64; }
+    bool setParam(uint32_t, float) override { return true; }
+    float getParam(uint32_t) const override { return 0; }
+    bool getState(std::vector<uint8_t>&) const override { return false; }
+    bool setState(const std::vector<uint8_t>&) override { return false; }
+    PluginSlotSpec info;
+    std::atomic<int>& alive;
+    std::atomic<std::thread::id>& audio;
+};
+
+static void testHostedSlots(Suite& t) {
+    std::atomic<int> alive { 0 };
+    std::atomic<std::thread::id> audio { std::this_thread::get_id() };
+    {
+        Studio st;
+        st.engine().setHosting(true);
+        st.prepare(48000.0, 512);
+        Json song = Json::parse(loadTestSongJson());
+        const auto plugs = [](const char* text) { return Json::parse(text); };
+        song.find("tracks")->at(0).set("extPlugins", plugs("[{\"slot\":0,\"pluginId\":\"fx\",\"key\":1,\"macros\":[0.2],\"macroMap\":[{\"paramId\":3}]}]"));
+        song.find("tracks")->at(1).set("extPlugins", plugs("[{\"slot\":2,\"pluginId\":\"synth\",\"isInstrument\":true},{\"slot\":3,\"pluginId\":\"fx\"}]"));
+        t.check(st.setSong(song), "loaded a song with hosted plug-ins");
+        st.command({ Command::Play });
+        std::vector<float> L(512, 0.f), R(512, 0.f);
+        for (int i = 0; i < 4; ++i) st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
+        std::atomic<bool> stop { false };
+        std::atomic<int> swaps { 0 };
+        std::thread message([&] {
+            for (int k = 0; !stop.load(); ++k) {
+                for (int s = 0; s < 3; ++s) {
+                    auto slot = std::make_shared<ExternalHostSlot>();
+                    slot->spec.pluginId = s == 1 ? "synth" : "fx";
+                    slot->spec.isInstrument = s == 1;
+                    if (k % 5 != 4) slot->live = std::make_shared<Quiet>(alive, audio);
+                    st.engine().setExternalSlot(s == 0 ? 0 : 1, s == 0 ? 0 : s + 1, slot);
+                }
+                Command c;
+                c.type = Command::PluginParam;
+                c.a = k & 1; c.b = 0; c.u = uint32_t(k); c.x = 0.5f;
+                st.command(c);
+                st.engine().collectGarbage();
+                ++swaps;
+                std::this_thread::sleep_for(std::chrono::microseconds(300));
+            }
+        });
+        size_t allocs = 0, frees = 0;
+        {
+            ScopedNoAlloc guard; // (this thread's)
+            const int sizes[] = { 64, 1, 128, 17, 512, 256 };
+            for (int b = 0; b < 4000 || swaps.load() < 200; ++b) st.engine().process(L.data(), R.data(), nullptr, sizes[b % 6], nullptr, 0);
+            allocs = guard.allocCount();
+            frees = guard.freeCount();
+        }
+        stop = true;
+        message.join();
+        audio = std::thread::id(); // (from here on this thread is the message thread)
+        t.check(frees == 0 && Quiet::endedThere.load() == 0, "and nothing is let go on it: " + std::to_string(frees) + " frees, " + std::to_string(Quiet::endedThere.load()) + " plug-ins");
+        t.check(Quiet::played > 4000 && Quiet::silent > 20 && swaps.load() >= 200, "they did play: " + std::to_string(Quiet::played.load()) + " blocks, and had nothing to say to " + std::to_string(Quiet::silent.load()));
+        t.check(allocs == 0, "hosted slots swapped " + std::to_string(swaps.load()) + " times while they play: " + std::to_string(allocs) + " allocations on the audio thread");
+        st.engine().process(L.data(), R.data(), nullptr, 64, nullptr, 0);
+        st.engine().collectGarbage();
+        t.check(alive.load() <= 3, "the plug-ins that were replaced are let go (" + std::to_string(alive.load()) + " left)");
+        t.check(st.engine().status().healed == 0, "nothing had to be healed");
+    }
+    t.check(alive.load() == 0, "and the last with the engine");
+}
+
 static void testZeroAudioThreadAllocations(Suite& t) {
     Studio st;
     st.prepare(48000.0, 512);
@@ -322,6 +409,7 @@ static void testBlockSizeInvariance(Suite& t) {
 int main(int argc, char** argv) {
     Suite suite("s88rtcontract");
     suite.add("zero-audio-thread-allocations", testZeroAudioThreadAllocations);
+    suite.add("hosted-slots", testHostedSlots);
     suite.add("threaded-lock-free-stress", testThreadedLockFreeStress);
     suite.add("block-size-invariance", testBlockSizeInvariance);
     return suite.run(argc, argv);

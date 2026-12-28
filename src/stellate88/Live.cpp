@@ -270,6 +270,10 @@ void Engine::clearLive() {
 }
 
 // ---------------------------------------------------------------------- the screen's keys and MIDI
+// where in the song it is that is heard now: whoever plays along plays to what comes out, which is as late as the PDC has made it
+// (0 where nothing in the song is late)
+double Engine::heardAt() const { return pos16 - double(pdcTotal.load(std::memory_order_relaxed)) / s16(); }
+
 int Engine::liveNoteOn(int t, int n, int vel, int src) {
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     liveIn(t, n, vel, sampleClock + uint64_t(blockPos), src);
@@ -277,7 +281,7 @@ int Engine::liveNoteOn(int t, int n, int vel, int src) {
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
     const Pattern& p = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
-    const double raw = writtenAt(t, pos16) / DIV_STEPS[tr.div], q = quant / 100.0; // (as it would be written, to be heard here)
+    const double raw = writtenAt(t, heardAt()) / DIV_STEPS[tr.div], q = quant / 100.0; // (as it would be written, to be heard here)
     const double near = std::round(raw), at = raw + (near - raw) * q;
     const int s = rtmod(long(std::round(at)), p.loopSteps(tr.padOf(n)));
     int off = int(std::lround((at - std::round(at)) * 100));
@@ -290,7 +294,7 @@ int Engine::liveNoteOn(int t, int n, int vel, int src) {
     if (r == nullptr) r = rt.recOf(0);
     if (r == nullptr) return 0; // (more keys down than hands have)
     records.push(e);
-    r->own = keyStroke(src, n); r->at = raw; r->heard = pos16; r->s = s; r->pat = rt.cur; r->n = nn;
+    r->own = keyStroke(src, n); r->at = raw; r->heard = heardAt(); r->s = s; r->pat = rt.cur; r->n = nn;
     return 0;
 }
 
@@ -307,7 +311,7 @@ void Engine::recordOff(int t, int n, int rvel, int src) {
     r->own = 0;
     const Track& tr = cur->song.tracks[size_t(t)];
     const int pat = std::clamp(r->pat, 0, int(tr.patterns.size()) - 1);
-    const double now = writtenAt(t, pos16) / DIV_STEPS[tr.div];
+    const double now = writtenAt(t, heardAt()) / DIV_STEPS[tr.div];
     RecordEvent e;
     e.on = false; e.t = t; e.pat = pat; e.s = r->s; e.n = r->n; e.src = src;
     e.l = std::clamp(int(std::lround(now - r->at)), 1, tr.patterns[size_t(pat)].len);
@@ -415,7 +419,7 @@ void Engine::handleMidi(const MidiEvent& e) {
     // a key's own pressure: where the key went
     if (type == 0xA0) {
         const KeyRoute& r = keyRoutes[ch][e.d1 & 127];
-        for (int i = 0; i < r.n; ++i) { const int in = playsOn[r.t[i]]; trk[size_t(in)].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(in, r.note[i], e.d2 & 127); }
+        for (int i = 0; i < r.n; ++i) { const int in = playsOn[r.t[i]]; trk[size_t(in)].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(in, r.note[i], e.d2 & 127); if (extHas(in)) extPolyPressure(in, r.note[i], e.d2 & 127); }
         thruMsg(ch, e.status, e.d1, e.d2);
         return;
     }

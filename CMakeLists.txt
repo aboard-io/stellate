@@ -46,6 +46,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/FourthHand.cpp) # the Fourth Hand 
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
+list(APPEND S88_ENGINE_SOURCES src/stellate88/ExternalSlots.cpp) # other makers' plug-ins on a track (docs/PLUGIN-HOSTING.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp src/stellate88/PostOffice.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
@@ -455,6 +456,8 @@ target_link_libraries(s88measure PRIVATE s88_engine)
 target_compile_definitions(s88measure PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 target_compile_options(s88measure PRIVATE -O2)
 
+# other makers' plug-ins (docs/PLUGIN-HOSTING.md): the app's side of a worker process
+set(S88_HOST_CLIENT src/host/HostIo.cpp src/host/PluginHostManager.cpp src/host/SongPlugins.cpp src/host/OfflineRender.cpp src/host/StateStore.cpp src/host/PluginScanner.cpp src/host/PluginList.cpp src/host/PluginConsent.cpp src/host/SandboxClient.cpp src/host/SandboxBells.cpp src/host/SandboxProtocol.cpp)
 if(S88_PLUGINS)
 # The plugin: the engine, MIDI from the host, host sync, nine stereo outputs, and the
 # screen (everything in ui/, served from BinaryData to a WebBrowserComponent).
@@ -486,8 +489,10 @@ foreach(f ${STELLATE88_UI})
   list(APPEND STELLATE88_FLAT ${CMAKE_BINARY_DIR}/ui_flat/${flat})
 endforeach()
 juce_add_binary_data(STELLATE88Data SOURCES ${STELLATE88_FLAT})
-target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
+target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp ${S88_HOST_CLIENT} third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
+option(S88_HOSTING "The Mac app may open other makers' plug-ins (docs/PLUGIN-HOSTING.md); OFF: it never starts a process for one" OFF)
 target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 S88_HAS_JUCE=1)
+target_compile_definitions(STELLATE88 PRIVATE S88_HOSTING=$<BOOL:${S88_HOSTING}>)
 target_link_libraries(STELLATE88 PRIVATE s88_engine STELLATE88Data juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
@@ -970,15 +975,24 @@ target_link_libraries(s88_west_distributor PRIVATE s88_yyjson s88_musl_math)
 add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
 
 # Out-of-process plugin sandbox worker (built even with -DS88_PLUGINS=OFF) & native host test
-add_executable(s88-plugin-worker src/host/SandboxWorker.cpp src/host/ClapHost.cpp src/stellate88/Json.cpp)
+# (S88_HOST_CLIENT: the app's side; S88_HOST_SERVER: a plug-in's own process's, docs/PLUGIN-HOSTING.md)
+set(S88_HOST_SERVER src/host/SandboxServer.cpp src/host/SandboxBells.cpp src/host/SandboxProtocol.cpp src/stellate88/Json.cpp)
+add_library(s88_host_system INTERFACE) # what both sides ask of the system
+if(APPLE)
+  target_link_libraries(s88_host_system INTERFACE "-framework CoreAudio" "-framework CoreFoundation")
+elseif(UNIX)
+  target_link_libraries(s88_host_system INTERFACE rt)
+endif()
+add_executable(s88-plugin-worker src/host/SandboxWorker.cpp src/host/ClapHost.cpp ${S88_HOST_SERVER})
+target_link_libraries(s88-plugin-worker PRIVATE s88_host_system)
 target_link_libraries(s88-plugin-worker PRIVATE s88_yyjson)
 target_compile_features(s88-plugin-worker PRIVATE cxx_std_17)
 target_link_libraries(s88-plugin-worker PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
 target_include_directories(s88-plugin-worker PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
-add_library(s88_host STATIC src/host/ClapHost.cpp src/host/PluginHostManager.cpp)
+add_library(s88_host STATIC ${S88_HOST_CLIENT})
 target_compile_features(s88_host PUBLIC cxx_std_17)
-target_link_libraries(s88_host PUBLIC s88_engine ${CMAKE_DL_LIBS} Threads::Threads)
+target_link_libraries(s88_host PUBLIC s88_engine s88_host_system Threads::Threads)
 target_include_directories(s88_host PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
 add_executable(s88host tests/s88host.cpp)
@@ -986,6 +1000,16 @@ target_link_libraries(s88host PRIVATE s88_host s88_engine Threads::Threads)
 target_compile_definitions(s88host PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>")
 add_dependencies(s88host s88-plugin-worker)
 add_test(NAME s88host COMMAND s88host WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# The host's parameters, with the app's tracks and with the one of our plug-ins
+include(cmake/engine-one.cmake)
+foreach(W s88params:s88_engine s88params_one:s88_engine_one)
+  string(REPLACE ":" ";" W "${W}")
+  list(GET W 0 NAME)
+  list(GET W 1 ENGINE)
+  add_executable(${NAME} tests/s88params.cpp)
+  target_link_libraries(${NAME} PRIVATE ${ENGINE})
+  add_test(NAME ${NAME} COMMAND ${NAME})
+endforeach()
 # Vendored third-party libraries verification suite
 add_executable(s88_third_party tests/s88_third_party.cpp)
 target_link_libraries(s88_third_party PRIVATE s88_engine s88_clap_headers)
@@ -996,6 +1020,11 @@ add_test(NAME s88_third_party COMMAND s88_third_party WORKING_DIRECTORY ${CMAKE_
 add_executable(s88_hw_silicon tests/s88_hw_silicon.cpp)
 target_link_libraries(s88_hw_silicon PRIVATE s88_engine Threads::Threads)
 add_test(NAME s88_hw_silicon COMMAND s88_hw_silicon WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# Other makers' VST3 and Audio Units in processes of their own: the helper, its tests and its measurement
+if(S88_PLUGINS AND APPLE)
+  include(cmake/plugin-host.cmake)
+endif()
 
 # Self-contained individual Mac VST3/AU instrument plugins (plugins/)
 option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plugins" OFF)

@@ -167,6 +167,18 @@ L.mediaOf = song => { const ids = new Set(); for (const t of (song && song.track
   }
   const tape = song && song.tapeTable && song.tapeTable.tape; if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
   return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
+/** Before a song from a file takes the place of the one that is open: a frozen track is its take, and sounds of nothing without
+ * it. One that was in the file (MEDIA) and could not be put here (it is not in MAP) stops the opening; one the file never had
+ * is no take, for its number here is another's
+ * @param {any} song @param {any[]} media @param {Record<number, number>} map */
+L.frozenIn = (song, media, map) => {
+  for (const t of song.tracks || []) {
+    if (!t.freeze || map[t.freeze.media]) continue;
+    if (media.some(m => m?.id === t.freeze.media)) throw new Error('There is no room here for the frozen take of ' + (t.name || 'a track') + ', so the song was not opened. Free some audio memory and open it again.');
+    delete t.freeze;
+  }
+  return song;
+};
 L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media];
   for (const t of song.tracks || []) if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media];
   for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
@@ -185,7 +197,7 @@ L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c 
   return song; };
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
 // Save a separate, self-contained disk without renaming the open song or adding an undo step.
-L.saveSongCopy = async () => {
+L.saveSongCopy = async (how = {}) => {
   const song = M.song;
   const base = (song.name || '').replace(/[\/\\:*?"<>|]/g, '').trim() || 'UNTITLED';
   for (let i = 1; i <= 999; ++i) {
@@ -193,7 +205,7 @@ L.saveSongCopy = async () => {
     const name = Array.from(base).slice(0, 20 - suffix.length).join('').trimEnd() + suffix;
     if (await L.api('loadSong', name) !== null) continue;
     if (M.song !== song) throw new Error('Song changed');
-    const png = await L.songPNG(name);
+    const png = await L.songPNG(name, how);
     if (await L.api('createSong', name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
     window.S88App.filesDirty = true;
     return name;
@@ -211,7 +223,8 @@ L.songWithMedia = async json => {
   if (M.tableSnapshot) await M.tableSnapshot(song);
   const ids = L.mediaOf(song);
   const media = ids.length && M.audioOut ? await M.audioOut(ids) : [];
-  const stored = new Set(media.filter(m=>m.pcm).map(m=>m.id));
+  const stored = new Set(media.filter(m=>Array.isArray(m.pcm) ? m.pcm.length && m.pcm.every(Boolean) : m.pcm).map(m=>m.id));
+  for (const t of song.tracks || []) if (t.freeze && !stored.has(t.freeze.media)) throw new Error('The frozen take of ' + (t.name || 'a track') + ' is not here. Freeze it again, or unfreeze it, and save then.');
   for (const loop of song.loops || []) {
     const required = loop.passCount ? [loop.media,loop.firstMedia,loop.latestMedia] : [loop.media];
     if (required.some(id=>!stored.has(id))) {
@@ -222,11 +235,28 @@ L.songWithMedia = async json => {
   }
   return {song,media};
 };
-L.songPNG = async (name) => {
+// (a moment later: whoever asked has something to say first, that it is saved or open)
+const tellAfter = (/** @type {string} */ text, ms = 1500) => { setTimeout(() => window.S88Host && window.S88Host.say(text), ms); };
+// (a music program saves its project without asking us whether all is there)
+M.onProjectLacks = ({ when, plugins, room }) => tellAfter(window.S88L10n.t(when === 'saved' ? 'files-project-saved-lacks' : 'files-project-opened-lacks', { plugins: window.S88L10n.list(plugins), room: room ? 'yes' : 'no' }), when === 'opened' ? 6000 : 1500); // (one that is opened: after what does not play here, ui/daw-plugins.js)
+// The song in a file, whole, or none: where something of it is not to be had it throws an IncompleteSong before anything is
+// written, so the file there was stays. incomplete: whoever asked has been told, and wants it as it is
+L.songPNG = async (name, { incomplete = false } = {}) => {
+  const D = window.S88Doc, loads = D.loads, msg = window.S88L10n.t;
+  const still = () => { if (D.loads !== loads) throw new Error(msg('files-another-song')); }; // (what was asked for is not here any more)
+  const short = (/** @type {string} */ why) => { if (!incomplete) throw Object.assign(new Error(why), { name: 'IncompleteSong' }); };
+  // (a knob turned in a plug-in's window just now is not in the song yet)
+  const late = M.hosting && M.host && M.song.tracks.some((/** @type {any} */ t) => t.extPlugins?.length) ? await M.host.settle() : '';
+  still();
+  if (late) short(msg('files-lacks-change', { why: late }));
   const song = M.song, us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data, v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
   const {song:file,media} = await L.songWithMedia(M.songJSON ? M.songJSON() : JSON.stringify(song));
+  still(); // (its loops and takes were asked of what plays)
   if (media.length) file.media = media;
+  // what its plug-ins are set to goes along, so that it is the same song on another Mac
+  const lacks = await window.S88PluginStates.into(file);
+  if (lacks.length) short(msg('files-lacks-sounds', { plugins: window.S88L10n.list(lacks) }));
   if (name && name !== song.name) file.name = name;
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
   /** @param {Sample} s */
@@ -252,7 +282,12 @@ L.songFromPNG = async bytes => {
     delete o.userSamples; json = JSON.stringify(o);
   } else if (/"userSamples"/.test(json)) { const o = JSON.parse(json); delete o.userSamples; json = JSON.stringify(o); }
   const o = JSON.parse(json);
-  if (Array.isArray(o.media)) { const map = M.audioIn ? await M.audioIn(o.media) : {}; L.remapMedia(o, map); delete o.media; }
+  const media = Array.isArray(o.media) ? o.media : [], map = media.length && M.audioIn ? await M.audioIn(media) : {};
+  L.remapMedia(L.frozenIn(o, media, map), map);
+  delete o.media;
+  const { lost, held } = await window.S88PluginStates.outOf(o);
+  if (lost.length) tellAfter('The file does not have the sound of ' + lost.join(', '), 6000);
+  else if (held.length) tellAfter('The sound of ' + held.join(', ') + ' could not be kept here. It stays in the song', 6000); // (and after what does not play here: ui/daw-plugins.js)
   return L.filmsOut ? await L.filmsOut(o) : o;
 };
 

@@ -263,7 +263,7 @@ C.defs('modular', [
       return [O.set(['tracks', a.t, 'host'], { ...O.clone(h || rack), cc })];
     } },
   // DATA: what an instrument's script says (S88Hosts.read), a rack's or a studio's
-  { id: 'instrument.put', args: { t: 'int', data: 'obj' }, writes: ['tracks', 'micro', 'tables'], label: (c, a) => ('INSTRUMENT ' + String((a.data || {}).name || '')).trim(), noIcon: 'a script', tip: 'Put a saved instrument on a track', when: (c, a) => !!c.s.tracks[a.t] && !!a.data && !HS().presetOps(c.s, a.t, a.data).error, whyNot: (c, a) => !c.s.tracks[a.t] ? 'No track' : a.data ? HS().presetOps(c.s, a.t, a.data).error : 'There is no instrument there',
-    gen: c => { const t = hostTrack(c, x => x.kind === 'studio'), h = t >= 0 && host(c, { t }); return h ? { t, data: O.clone(h) } : null; }, run: (c, a) => HS().presetOps(c.s, a.t, a.data).ops },
+  { id: 'instrument.put', args: { t: 'int', data: 'obj' }, writes: ['tracks', 'micro', 'tables', 'automation'], label: (c, a) => ('INSTRUMENT ' + String((a.data || {}).name || '')).trim(), noIcon: 'a script', tip: 'Put a saved instrument on a track', when: (c, a) => !!c.s.tracks[a.t] && !!a.data && !HS().presetOps(c.s, a.t, a.data).error, whyNot: (c, a) => !c.s.tracks[a.t] ? 'No track' : a.data ? HS().presetOps(c.s, a.t, a.data).error : 'There is no instrument there',
+    gen: c => { const t = hostTrack(c, x => x.kind === 'studio'), h = t >= 0 && host(c, { t }); return h ? { t, data: O.clone(h) } : null; }, run: (c, a) => HS().presetOps(c.s, a.t, a.data).ops.concat(c.E.dropInstrument(c.s, a.t)) },
 ]);
 })();

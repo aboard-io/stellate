@@ -17,7 +17,7 @@ const getJson = f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => nu
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
-  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
+  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['plugins', 'Plug-ins', 'fx:USER', 'From other makers, on this Mac'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
   ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Modules patched with cords'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
   ['learn', 'Learn', 'mCOURSE', 'Lessons to do'], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', 'Everything the app can do, by name'],
 ];
@@ -62,6 +62,18 @@ async function again() { byId = new Map(); hay = new Map(); coming = make(); awa
 root.addEventListener?.('s88instruments', () => {
   if (coming) again();
 });
+root.addEventListener?.('s88plugins', () => {
+  if (coming) again();
+});
+/** other makers' plug-ins on this Mac, on a shelf of their own, by maker: of most only the file is known, and that seldom says whether it is an
+ * instrument or an effect. They are listed without being opened; the first use of one opens it */
+function plugins(add) {
+  if (!M.host?.here()) return;
+  for (const x of M.host.list) add('plugins', x.vendor || 'Others', { id: 'plugin:' + x.key + (x.opened && byId.has('plugin:' + x.key) ? '#' + x.pluginId : ''), name: x.name,
+    says: (x.formats || []).join(', '), about: x.reason ? msg('plugins-failed', { reason: x.reason }) : x.isInstrument == null ? '' : msg(x.isInstrument ? 'plugins-an-instrument' : 'plugins-an-effect'),
+    icon: x.isInstrument ? 'synth:OSC' : x.isInstrument == null ? 'studioOsc' : 'fx:USER', plugin: x, use: true, verb: msg('browse-use') });
+  add('plugins', 'Others', { id: 'plugins:find', name: msg('plugins-find'), about: msg('plugins-find-about'), icon: 'studyCode', src: { id: 'plugin.scan' }, scan: true, use: true, verb: msg('browse-do-it') });
+}
 let shelves = [], byId = new Map(), hay = new Map(), coming = null;
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
@@ -217,6 +229,19 @@ async function use(e, t, at = {}) {
   try {
     if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name })); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); if (!g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name)) return false; g.say(e.shelf === 'genres' ? msg('browse-new-song-is-open', { name: e.name }) : msg('files-is-open-undo-brings-the-last', { name: e.name })); return true; }
     if (e.shelf === 'commands') { if (!C.can(e.src.id, {})) { g.say(C.whyNot(e.src.id, {}) || msg('browse-not-here')); return false; } C.exec(e.src.id, {}); return true; }
+    if (e.scan) { C.exec('plugin.scan', {}); return true; }
+    if (e.plugin) {
+      const was = g.nice(tr.name);
+      const song = M.song.id, { plugins: got, why } = await M.host.choose(e.plugin.key);
+      if (!got) { if (why) throw new Error(msg('plugins-failed', { reason: why })); return false; } // (or somebody said no)
+      if (M.song.id !== song || M.song.tracks[t] == null) return false; // (it took a while: this is another song)
+      const p = got.find(x => x.pluginId === e.plugin.pluginId) || got[0]; e = { ...e, name: p.name, plugin: p };
+      if (e.plugin.isInstrument && tr.mode === 4) throw new Error(msg('browse-not-the-drums'));
+      if (!C.can('plugin.load', { t, plugin: e.plugin })) throw new Error(C.whyNot('plugin.load', { t, plugin: e.plugin }) || msg('browse-not-here'));
+      if (C.exec('plugin.load', { t, plugin: e.plugin }) === false) return false;
+      g.say(e.plugin.isInstrument ? msg('browse-is-now', { track: was, name: e.name }) : msg('browse-is-on', { name: e.name, track: was }));
+      return true;
+    }
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
     if (e.saved) { const d = await root.S88Hosts.read(e.saved.src); if (d.error) throw new Error(d.error); if (C.exec('instrument.put', { t, data: d.data }) === false) return false; g.say(msg('browse-is-now', { track: g.nice(tr.name), name: e.name })); g.hearSoon(t); return true; }
@@ -236,6 +261,7 @@ async function make() {
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!byId.has(e.id)) { byId.set(e.id, e); all.push(e); } return e; };
   await mine(add);
+  plugins(add);
   // the sounds' library. Racks stand on their own shelf, where all of them are; recipes are the parts of a NEURON voice
   const racks = new Map();
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
@@ -250,7 +276,7 @@ async function make() {
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const program = k === 'effects' && root.S88Micro.OWN?.[x.id.toUpperCase()]; add('scripts', S[k], { program, hear: !!program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: msg('browse-do-it') }); }
-  shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
+  shelves = SHELVES.filter(s => s[0] !== 'plugins' || M.host?.here()).map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   for (const e of all) hay.set(e, [e.name.toLowerCase(), (e.says + ' ' + e.family + ' ' + ((e.item || {}).tags || []).join(' ')).toLowerCase(), (e.about + ' ' + (e.src && e.src.raw ? [e.src.raw.place, e.src.raw.tradition, e.src.raw.composer].join(' ') : '')).toLowerCase()]);
 }
 /** every word must be found: in the name counts most, then its family and tags, then what is said of it */

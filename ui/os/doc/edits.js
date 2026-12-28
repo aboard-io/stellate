@@ -49,6 +49,15 @@ const remapScenes = (s, map, fill = -1) => {
   return ops;
 };
 // A zero or missing entry follows the kit when its length changes.
+/** another maker's instrument taken off track T, with what moves it, so that a sound put there is what is heard (docs/PLUGIN-HOSTING.md).
+ * Where nothing is hosted ours is heard already, and the other is left in the song for whoever can open it */
+E.dropInstrument = (s, t) => {
+  if (!M().hosting) return [];
+  const list = /** @type {any[]} */ (/** @type {any} */ (s.tracks[t])?.extPlugins || []), gone = list.find(p => p.isInstrument);
+  if (!gone) return [];
+  const lanes = s.automation || [], rest = lanes.filter(l => l.target.track !== t || !String(l.target.param).startsWith('plugin:' + gone.slot + ':'));
+  return [O.set(['tracks', t, 'extPlugins'], list.filter(p => p !== gone)), ...(rest.length < lanes.length ? [O.set(['automation'], rest)] : [])];
+};
 E.padLength = (p,pad) => p.padSteps?.[pad] || p.len;
 E.setPadLength = (s,t,p,pad,value) => {
   const old=s.tracks[t].patterns[p].padSteps;
@@ -88,6 +97,12 @@ const remapKeys = (s, map) => {
   if (next.length !== lanes.length || next.some((l, i) => l !== lanes[i])) {
     ops.push(O.set(['automation'], next));
   }
+  // so do a plug-in's KEYs (docs/PLUGIN-HOSTING.md)
+  s.tracks.forEach((tr, t) => {
+    const list = /** @type {any[]} */ (/** @type {any} */ (tr).extPlugins || []);
+    if (map(t) < 0 || !list.some(p => p.key >= 0 && map(p.key) !== p.key)) return;
+    ops.push(O.set(['tracks', t, 'extPlugins'], list.map(p => p.key >= 0 ? { ...p, key: map(p.key), keyPad: map(p.key) < 0 ? -1 : p.keyPad } : p)));
+  });
   // Picture cords follow the track, including through a move or duplication.
   /** @param {any} shot @param {(string|number)[]} path */
   const route = (shot, path) => {
@@ -164,9 +179,26 @@ function copyDesigns(s, copy) {
   }
   return ops;
 }
+// The lines of automation once track i has a copy after it, with the copy's: null where there is no room for them all
+/** @param {any} s @param {number} i @param {(t: number) => number} map @returns {Op[] | null} */
+function copyLines(s, i, map) {
+  const lanes = s.automation || [], own = (/** @type {any} */ l) => !['master', 'bus', 'send'].includes(l.target.module) && l.target.track != null;
+  const mine = lanes.filter((/** @type {any} */ l) => own(l) && l.target.track === i);
+  if (!mine.length) return [];
+  if (lanes.length + mine.length > 64) return null;
+  const ids = new Set(lanes.map((/** @type {any} */ l) => l.id));
+  let n = 1;
+  const fresh = () => { while (ids.has('a' + n)) ++n; ids.add('a' + n); return 'a' + n; };
+  return [O.set(['automation'], lanes.map((/** @type {any} */ l) => own(l) ? { ...l, target: { ...l.target, track: map(l.target.track) } } : l)
+    .concat(mine.map((/** @type {any} */ l) => ({ ...clone(l), id: fresh(), target: { ...l.target, track: i + 1 } }))))];
+}
 E.duplicateTrack = (s, i) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16) || !s.tracks[i]) return [];
-  const c = clone(s.tracks[i]); if (/** @type {number} */ (c.playsInto) > i) c.playsInto = /** @type {number} */ (c.playsInto) + 1;
+  /** @param {number} t */
+  const map = t => t > i ? t + 1 : t;
+  // what it listens to moves along too; and it has lines of automation of its own (all of them, or it would be another sound)
+  const alone = /** @type {any} */ ({ tracks: [clone(s.tracks[i])], scenes: [], sections: [] });
+  const c = O.applyAll(alone, remapKeys(alone, map)).tracks[0]; if (/** @type {number} */ (c.playsInto) > i) c.playsInto = /** @type {number} */ (c.playsInto) + 1;
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
@@ -176,8 +208,8 @@ E.duplicateTrack = (s, i) => {
     const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); return O.set(['sections', k, 'pc'], v);
   }).filter(x => x !== null);
   const zones = Array.isArray(s.zones) && s.zones.some(x => x.t > i) ? [O.set(['zones'], s.zones.map(x => x.t > i ? Object.assign({}, x, { t: x.t + 1 }) : x))] : []; // (the KEY ZONES follow their tracks)
-  /** @param {number} t */
-  const map = t => t > i ? t + 1 : t;
+  const lines = copyLines(s, i, map);
+  if (!lines) return [];
   const scenes = s.scenes.map((sc, k) => {
     const v = sc.pats.slice();
     v.splice(i + 1, 0, sc.pats[i] ?? -1);
@@ -190,7 +222,7 @@ E.duplicateTrack = (s, i) => {
     return [O.set(['scenes', k, 'padMute'], v.slice(0, s.tracks.length + 1))];
   });
   return remapKeys(s, map).concat(designs, remapInto(s, map), zones,
-    [O.insert(['tracks'], i + 1, c)], scenes, pcs, mutes);
+    [O.insert(['tracks'], i + 1, c)], scenes, pcs, mutes, lines);
 };
 E.moveTrack = (s, from, to) => {
   const n = s.tracks.length; if (from === to || from < 0 || to < 0 || from >= n || to >= n) return [];

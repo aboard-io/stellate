@@ -14,13 +14,23 @@ const P = window.S88PNG = /** @type {S88PNGApi} */ ({});
 const te = new TextEncoder(), td = new TextDecoder();
 
 // ======================================================================= deflate, crc
+// most: the bytes that may come out. A few packed bytes can be made to unpack to more than the machine has
 /** @param {Uint8Array} bytes @param {CompressionStream | DecompressionStream} stream */
-async function pipe(bytes, stream) {
+async function pipe(bytes, stream, most = Infinity) {
   const s = new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()]).stream().pipeThrough(stream);
-  return new Uint8Array(await new Response(s).arrayBuffer());
+  if (most === Infinity) return new Uint8Array(await new Response(s).arrayBuffer());
+  const parts = [], from = s.getReader();
+  for (let n = 0; ;) {
+    const { done, value } = await from.read();
+    if (done) return cat(parts);
+    n += value.length;
+    if (n > most) { from.cancel().catch(() => {}); throw new Error('That song is too large to open'); }
+    parts.push(value);
+  }
 }
 P.deflate = b => pipe(b, new CompressionStream('deflate'));
-P.inflate = b => pipe(b, new DecompressionStream('deflate'));
+P.inflate = (b, most) => pipe(b, new DecompressionStream('deflate'), most);
+const SONG_MAX = 1 << 29, SAMPLES_MAX = 1 << 30; // (the first is as long as a browser's text may be, so none was saved longer)
 const CRC = new Uint32Array(256);
 for (let n = 0; n < 256; ++n) { let c = n; for (let k = 0; k < 8; ++k) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c >>> 0; }
 /** @param {Uint8Array} b */
@@ -216,14 +226,15 @@ P.importSong = async png => {
   const d = c.data; if (d[0] !== 83 || d[1] !== 56 || d[2] !== 56) return null;
   const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
   let o = 4; const n = dv.getUint32(o); o += 4;
-  const json = td.decode(await P.inflate(d.subarray(o, o + n))); o += n;
+  const json = td.decode(await P.inflate(d.subarray(o, o + n), SONG_MAX)); o += n;
   const samples = [];
+  let room = SAMPLES_MAX;
   if (o + 2 <= d.length) {
     const ns = dv.getUint16(o); o += 2;
     for (let i = 0; i < ns; ++i) {
       const nl = dv.getUint16(o); o += 2; const name = td.decode(d.subarray(o, o + nl)); o += nl;
       const rate = dv.getUint32(o); o += 4; const root = d[o]; o += 1; const pl = dv.getUint32(o); o += 4;
-      const raw = await P.inflate(d.subarray(o, o + pl)); o += pl;
+      const raw = await P.inflate(d.subarray(o, o + pl), room); o += pl; room -= raw.length;
       samples.push({ name, rate, root, pcm: new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength >> 1) });
     }
   }

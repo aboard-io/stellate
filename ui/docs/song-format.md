@@ -93,6 +93,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `seed` | whole number, 0 to 1,000,000,000 | 1 | The number that chance draws from. The same seed gives the same result |
 | `tables` | list, 0 to 64 objects | empty | Wavetables drawn in the song: see [Wavetable](#wavetable) |
 | `band` | any, or `null` | none | What the composer made the song from |
+| `pluginStates` | list, 0 to 128 objects | empty | In a file that is saved, what the plug-ins of other makers were set to: each with its name, a SHA-256, and its data |
 | `cubes` | list, 0 to 16 objects | empty | Wave cubes recorded in the song: see [Recorded cube](#recorded-cube) |
 | `paths` | list, 0 to 32 objects | empty | The library of modulation paths: see [Library path](#library-path) |
 | `micro` | list, 0 to 64 objects | empty | Designs made in the song: effects, mangles, oscillators and pictures. Each has a `name` and its program |

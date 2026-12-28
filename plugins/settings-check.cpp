@@ -34,7 +34,7 @@ void cost() {
     for (int i = 0; i < 7; ++i) { const double from = now(); auto p = made(true); ms.push_back(now() - from); }
     const double first = ms[0]; std::sort(ms.begin(), ms.end());
     auto p = made(true); pump(300);
-    Sound b(2, BLOCK); juce::MidiBuffer none;
+    Sound b(std::max(2, p->getTotalNumInputChannels()), BLOCK); juce::MidiBuffer none;
     const auto used = [] { rusage u {}; getrusage(RUSAGE_SELF, &u); return double(u.ru_utime.tv_sec + u.ru_stime.tv_sec) * 1000 + double(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1000; };
     double from = used(); for (int i = 0; i < 940; ++i) { b.clear(); p->processBlock(b, none); } const double play = (used() - from) / (940. * BLOCK / RATE * 1000) * 100;
     from = used(); pump(4000); const double idle = (used() - from) / 4000 * 100;
@@ -45,7 +45,7 @@ bool bad = false;
 void wrong(const juce::String& s) { std::cout << "  WRONG: " << s << std::endl; bad = true; }
 /** a note held, a drum struck now and then, or a tone put in; BEFORE is called as each block begins */
 template <typename F> Sound play(ShellProcessor& p, int blocks, F&& before) {
-    Sound out(2, blocks * BLOCK), b(2, BLOCK);
+    Sound out(2, blocks * BLOCK), b(std::max(2, p.getTotalNumInputChannels()), BLOCK); // (its side chain too, silent: a host gives the channels of every bus)
     for (int i = 0; i < blocks; ++i) {
         juce::MidiBuffer m; b.clear();
         if (p.is.effect()) for (int c = 0; c < 2; ++c) for (int n = 0; n < BLOCK; ++n) b.setSample(c, n, .25f * float(std::sin((i * BLOCK + n) * 110 / RATE * juce::MathConstants<double>::twoPi)));

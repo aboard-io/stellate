@@ -110,11 +110,6 @@ void cornersOf(const WaveSet& s, const float* p, Corners& out, int wrap) {
     if (out.n == 0) { out.frame[0] = 0; out.w[0] = 1; out.n = 1; }
 }
 
-struct WaveSet::Pending {
-    std::once_flag once;
-    std::vector<int16_t> pcm; // frames * pts, as stored
-};
-
 namespace {
 constexpr double SPI = 3.14159265358979323846;
 constexpr double SUNG_PHASE_SPREAD = 0.9; // (how far apart the sung cube's upper harmonics' phases are: 0 a pulse, 1 random)
@@ -225,12 +220,13 @@ void setLength(WaveSet& w, int pts) {
 } // namespace
 
 void WaveSet::ensure() const {
-    if (!pending || mips) return;
+    if (!pending) return;
     std::call_once(pending->once, [this] {
         std::vector<std::vector<float>> fr(static_cast<size_t>(frames), std::vector<float>(static_cast<size_t>(pts)));
         for (int f = 0; f < frames; ++f)
             for (int i = 0; i < pts; ++i) fr[size_t(f)][size_t(i)] = float(pending->pcm[size_t(f) * size_t(pts) + size_t(i)]) / 32768.f;
         buildMips(*this, fr);
+        pending->built.store(true, std::memory_order_release);
     });
 }
 

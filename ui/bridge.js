@@ -504,6 +504,55 @@ function cleanTape(back, length) {
   const clean = tapeClock()-cleanSince;
   return clean >= 30 || (back <= clean && length <= back);
 }
+// ------------------------------------------------------------------ the song as it is written, for whoever saves the engine's
+// A music program's project has the song that the engine has: a frozen track is a take there, with nothing of its instrument, its
+// inserts or its plug-ins, and an instrument of several parts is so many tracks. So where the two differ the app is given the
+// song as it is written too, to keep beside it (Plugin.cpp, songWritten). Which tracks are frozen goes before anything else
+// does, and whatever is under a take goes at once: nothing the engine has shows it. The rest goes a second later, for what the
+// engine has is newer in all but that (asWritten)
+/** @type {ReturnType<typeof setTimeout> | null} */
+let writeTimer = null;
+let writtenShape = '', written = /** @type {any} */ (null), under = /** @type {any[]} */ ([]);
+const hides = (/** @type {any} */ s) => s.mixWas || s.midiKnobs || s.tracks.some((/** @type {any} */ t) => t.kindWas || t.mixWas || (t.patterns || []).some((/** @type {any} */ p) => p.shaped));
+const write = () => {
+  if (writeTimer) clearTimeout(writeTimer);
+  writeTimer = null;
+  if (written === M.song) return;
+  written = M.song;
+  void call('songWritten', writtenShape ? JSON.stringify(M.song) : '');
+};
+const tellWritten = (/** @type {any} */ played) => {
+  const s = M.song, plain = !s || !s.tracks || (played === s && !hides(s));
+  const shape = plain ? '' : JSON.stringify([s.id || '', s.tracks.map((/** @type {any} */ t) => [t.freeze?.media ?? -1, t.host?.id || '', t.mode])]);
+  // what is not played as it is written: those tracks, and the automation if any of it is left out
+  const now = plain ? [] : [...s.tracks.filter((/** @type {any} */ t, /** @type {number} */ i) => played.tracks[i] !== t || t.kindWas || t.mixWas), played.automation !== s.automation && s.automation, s.mixWas, s.midiKnobs];
+  const moved = now.length !== under.length || now.some((x, i) => x !== under[i]);
+  under = now;
+  if (shape !== writtenShape || (shape && moved)) { writtenShape = shape; write(); } else if (shape && written !== s && !writeTimer) writeTimer = setTimeout(write, 1000);
+};
+/** the song as it was written, with what the engine's copy of it has that is newer: GOT is that copy, PLAYED what it was sent
+ * for WAS. Where the engine has what it was sent, it is as it was written
+ * @type {(got: any, played: any, was: any) => any} */
+const asWritten = (got, played, was) => {
+  if (alike(got, played)) return was;
+  const list = Array.isArray(got), deep = [got, played, was].every(x => x && typeof x === 'object' && Array.isArray(x) === list);
+  if (!deep) return got;
+  if (!list) {
+    const out = /** @type {any} */ ({});
+    for (const k of new Set([...Object.keys(was), ...Object.keys(got)])) {
+      const v = k in got ? k in was || k in played ? asWritten(got[k], played[k], was[k]) : got[k] : k in played ? undefined : was[k];
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  if (got.length !== played.length) return got;
+  // (what the playing added stands after what was written; what it left out goes back)
+  if (was.length <= played.length) return was.map((/** @type {any} */ x, /** @type {number} */ i) => asWritten(got[i], played[i], x));
+  return got.concat(was.filter((/** @type {any} */ x) => !played.some((/** @type {any} */ y) => alike(x, y))));
+};
+/** @type {any} */ (M).asWritten = asWritten; // (for the tests)
+// which song the app was last given with a project, as far as this page has seen
+let projectSeen = -1;
 const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
@@ -519,7 +568,9 @@ const sendSong = () => {
     sent = null;
     restoreRevision = sentRevision + 1;
   }
-  const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
+  const song = playedSong(source);
+  if (juce && source === M.song) tellWritten(song);
+  const edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const places = atBar ? null : songEdits(sent, song);
@@ -553,9 +604,18 @@ M.songJSON = () => JSON.stringify(M.song);
 async function fetchSong(why) {
   if (privatePlayback() || M.monitorSong?.()) return;
   const revision = sentRevision;
+  const project = juce ? await call('songWritten', { since: projectSeen }) : null;
   const json = await call('getSong');
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision) return;
   if (!json || json === 'null') return; // (it has none yet)
+  if (project && project.n !== undefined && project.n !== projectSeen) { // a project was opened, or this page was: nothing here is of that song
+    projectSeen = project.n;
+    const got = JSON.parse(json), was = project.song ? JSON.parse(new TextDecoder().decode(fromBase64(project.song))) : null;
+    if (M.onEngineSong && M.song) {
+      M.onEngineSong(was ? asWritten(got, JSON.parse(JSON.stringify(playedSong(was), withGrooves)), was) : got, why);
+      return;
+    }
+  }
   if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
     const current = /** @type {any} */ (M.song);
     if (M.tappedBpm && !current.tempo?.length) {
@@ -1072,14 +1132,149 @@ const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /
   try { const r = await call(cmd, arg); return r == null ? fallback : r; }
   catch (e) { return fallback; }
 };
-M.hosting = false; // (a loaded plug-in is not joined to the engine yet, nor are the buses, cues and hardware inserts of the patchbay: until they are, the page has no way in to them)
+// A project of a music program is saved whether we like it or not. What it had to be saved without, or came without, the page hears
+// once: { when: 'saved' | 'opened', plugins: [name], room: 1 where it was too large }
+/** @type {null | ((lacks: { when: string, plugins: string[], room: number }) => void)} */
+M.onProjectLacks = null;
+let lacksTold = 0;
+const askLacks = async () => {
+  const x = juce && await safeHostCall('projectLacks', null, null);
+  if (x && x.n > lacksTold && M.onProjectLacks) { lacksTold = x.n; M.onProjectLacks(x); }
+};
+if (juce) onEvent('s88project', askLacks);
+
+// Off until it has been tried by hand and signed: with this on, the Mac app opens, plays, shows, automates and saves the plug-ins
+// a song names (docs/PLUGIN-HOSTING.md 7). Not for everybody yet, and nor are the buses, cues and hardware
+// inserts of the patchbay joined to the engine: until they are, the page has no way in to them
+M.hosting = false;
+/** @type {Record<string, any>} how each plug-in is on this machine, by its place, "t0.p1": {state, error?, name, latencySamples} */
+const pluginHealth = {};
+// What this machine has, as far as it has said: a plug-in or a state that it has not spoken of is not here. An edit may cost a frozen
+// track its take, and that is thrown away only where the track can play without
+let known = /** @type {Set<string>} */ (new Set());
+const states = /** @type {Set<string>} */ (new Set()), sought = /** @type {Set<string>} */ (new Set());
+const kindOf = (/** @type {any} */ p) => p.format + ' ' + p.pluginId;
+let renders = 0;
+const rendering = /** @type {Map<number, (p: number) => void>} */ (new Map()); // who wants to hear how far each is
+const hearHost = (/** @type {any} */ news) => {
+  for (const x of news?.slots || []) if (x.state === 'Empty') delete pluginHealth[x.slotId]; else pluginHealth[x.slotId] = x;
+  if (news?.slots?.length || news?.windows?.length) M.host.onNews?.(news);
+  if (!news?.states?.length || !M.host.onStates) return;
+  for (const x of news.states) states.add(x.stateRef);
+  const took = M.host.onStates(news.states);
+  M.flush(); // (the song first: an older state in it after the answer is somebody's undo)
+  void safeHostCall('host.tookStates', { states: took }, null);
+};
+// (a browser cannot open a plug-in, but it can keep what came with the song, for whoever opens it on a Mac again)
+const STATES = 'plugin-states', stateKey = (/** @type {string} */ ref) => ref.slice('sha256:'.length);
 M.host = {
-  scanPlugins: (/** @type {string[]} */ dirs = []) => safeHostCall('host.scanPlugins', { dirs }, []),
-  listPlugins: () => safeHostCall('host.listPlugins', null, []),
-  loadPlugin: (/** @type {any} */ spec) => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: 'Native plugin host unavailable in browser' }),
-  openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
+  health: pluginHealth,
+  /** the page's: what it does with states that came out of a plug-in's own window; it says which are in the song now
+   * @type {null | ((states: any[]) => { t: number, slot: number, serial: number, stateRef: string, ok: boolean }[])} */
+  onStates: null,
+  /** the page's: how some of them are has changed (slots), or something was done in a window of theirs (windows:
+   * [{slotId, what: 'moved', id, value, text} | {slotId, what: 'key', text: 'space' | 'undo' | 'redo'}])
+   * @type {null | ((news: any) => void)} */
+  onNews: null,
+  /** the plug-ins on this Mac, as of the last time they were asked for, by their files: { key, name, vendor, formats, version?, isInstrument?,
+   * used?, reason? }, and what a plug-in itself says once one was opened: { opened, pluginId, format, ... } */
+  list: /** @type {any[]} */ ([]),
+  /** whether plug-ins open here at all: in the Mac app, not in a browser, nor on a phone, nor inside another music program */
+  here: () => !!(M.plugin && M.hosting) && M.pluginSettings?.hosts !== false,
+  /** the app opens what the song names from now on, and says how each is */
+  start: async () => {
+    if (!M.host.here()) return;
+    onEvent('s88host', (/** @type {string} */ e) => hearHost(JSON.parse(e)));
+    onEvent('s88render', (/** @type {string} */ e) => { const { id, progress } = JSON.parse(e); rendering.get(id)?.(progress); });
+    void M.host.listPlugins();
+    await safeHostCall('host.follow', { on: 1 }, null);
+    hearHost(await safeHostCall('host.slots', null, null));
+  },
+  /** Before the song is rendered or saved: what a hand did in a plug-in's window a moment ago is asked for now, and is in
+   * M.song when this is done. Why it could not be had, or '' */
+  settle: async () => {
+    if (!M.host.here()) return '';
+    const now = await safeHostCall('host.collectStates', null, null);
+    hearHost(now);
+    return now ? String(now.why || '') : 'The plug-ins do not answer';
+  },
+  /** the files are looked at again. None is opened */
+  scanPlugins: async () => { await safeHostCall('host.scanPlugins', null, []); await M.host.listPlugins(); return M.host.list; },
+  /** One of the list is opened for the first time, if whoever sits here agrees: the app asks. What it is, or null, and why
+   * ('' where somebody said no) */
+  choose: async (/** @type {string} */ key) => {
+    const r = await safeHostCall('host.choosePlugin', { key }, { error: 'It does not answer' });
+    await M.host.listPlugins();
+    return { plugins: Array.isArray(r?.plugins) ? r.plugins : null, why: r?.no ? '' : String(r?.error || '') };
+  },
+  listPlugins: async () => {
+    const l = await safeHostCall('host.listPlugins', null, []);
+    if (!Array.isArray(l)) return l;
+    M.host.list = l;
+    known = new Set(l.filter(x => x.opened).map(kindOf)); // (of the others only the files are known: an edit is not to count on them)
+    globalThis.dispatchEvent?.(new Event('s88plugins')); // (the library lists them: ui/browse.js)
+    return l;
+  },
+  /** what an open one has to turn: [{id, name, value, text, unit, def, steps, automatable}] */
+  params: (/** @type {string} */ slotId) => safeHostCall('host.params', { slotId }, []),
+  /** one of them, now: {value, text} */
+  param: (/** @type {string} */ slotId, /** @type {number} */ id) => safeHostCall('host.param', { slotId, id }, null),
+  /** its maker's own window, and in front if it is open: {ok, error?} */
+  openEditor: (/** @type {string} */ slotId, title = '') => safeHostCall('host.openEditor', { slotId, title }, { ok: false, error: 'It does not answer' }),
+  closeEditor: (/** @type {string} */ slotId) => safeHostCall('host.closeEditor', { slotId }, null),
   reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
-  freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
+  /** whether a plug-in the song names can be opened here, as far as is known */
+  has: (/** @type {any} */ p) => M.host.here() && known.has(kindOf(p)) && (!p.stateRef || states.has(p.stateRef)),
+  /** Opens these as the song has them, and keeps them open for it: {ok} once they play, or {why}. Whoever sits here may have to
+   * be asked first, and is waited for */
+  canPlay: (/** @type {any[]} */ plugins) => safeHostCall('host.canPlay', { plugins }, { why: 'The plug-ins do not answer' }),
+  /** which of the states that SONG names are here is asked of the app, for `has` (again: all of them, not only those that are new) */
+  seek: async (/** @type {any} */ song, again = false) => {
+    if (!M.host.here()) return;
+    if (again) sought.clear();
+    const refs = [...new Set((song.tracks || []).flatMap((/** @type {any} */ t) => (t.extPlugins || []).map((/** @type {any} */ p) => p.stateRef)))].filter(r => r && !sought.has(r));
+    if (!refs.length) return;
+    refs.forEach(r => sought.add(r));
+    const here = await safeHostCall('host.statesHere', { refs }, []);
+    if (Array.isArray(here)) here.forEach(r => states.add(r));
+  },
+  /** a song rendered by an engine of its own (ui/native-render.js makes the job): { media } for a take, or
+   * { name, where, size, files }; { stopped } or { error }
+   * @param {any} job @param {{ progress?: (p: number) => void, signal?: AbortSignal }} [how] */
+  render: async (job, { progress, signal } = {}) => {
+    if (signal?.aborted) return { stopped: 1 };
+    const id = ++renders, stop = () => { void safeHostCall('host.renderStop', { id }, null); };
+    if (progress) rendering.set(id, progress);
+    signal?.addEventListener('abort', stop);
+    try { return await safeHostCall('host.render', { ...job, id }, { error: 'The app did not render it' }); }
+    finally { rendering.delete(id); signal?.removeEventListener('abort', stop); }
+  },
+  /** how the engine's stems lie: so many tracks, then groups, then sends */
+  stemLayout: () => safeHostCall('host.stemLayout', null, { tracks: 0, groups: 0, sends: 0 }),
+  /** the states a song names, to go into its file: [{ref, data}] */
+  statesOut: async (/** @type {string[]} */ refs) => {
+    if (M.plugin) return safeHostCall('host.statesOut', { refs }, []);
+    const out = [];
+    for (const ref of refs) {
+      const x = /** @type {any} */ (await call('loadPreset', STATES, stateKey(ref)).catch(() => null));
+      if (typeof x?.data === 'string') out.push({ ref, data: x.data });
+    }
+    return out;
+  },
+  /** keeps one that came with a song: 'kept', 'damaged' (it is not what its name says) or 'no' */
+  stateIn: async (/** @type {{ ref: string, data: string }} */ x) => {
+    if (M.plugin) {
+      const r = await safeHostCall('host.statesIn', { states: [x] }, null);
+      if (r?.kept?.includes(x.ref)) states.add(x.ref);
+      return r?.kept?.includes(x.ref) ? 'kept' : r?.damaged?.includes(x.ref) ? 'damaged' : 'no';
+    }
+    try {
+      if (!globalThis.crypto?.subtle) return 'no'; // (a page that did not come over https cannot tell)
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', Uint8Array.from(atob(x.data), c => c.charCodeAt(0))));
+      if (stateKey(x.ref) !== Array.from(hash, b => b.toString(16).padStart(2, '0')).join('')) return 'damaged';
+      return await call('savePreset', STATES, stateKey(x.ref), { data: x.data }) ? 'kept' : 'no';
+    } catch (e) { return /** @type {any} */ (e)?.name === 'InvalidCharacterError' ? 'damaged' : 'no'; }
+  },
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
@@ -1384,4 +1579,6 @@ M.ready = (async () => {
   M.libraryLoaded = true;
   return M;
 })();
+if (M.hosting) M.ready.then(M.host.start);
+M.ready.then(askLacks); // (the project may have been opened before the page was there)
 })();

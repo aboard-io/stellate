@@ -19652,7 +19652,7 @@
   "group": "Commands",
   "number": "7.137",
   "path": "ref/cmd-track",
-  "cells": 95,
+  "cells": 97,
   "heads": [
    {
     "id": "group-add",
@@ -19767,8 +19767,8 @@
     "text": "plugin.bypass"
    },
    {
-    "id": "plugin-freeze",
-    "text": "plugin.freeze"
+    "id": "plugin-key",
+    "text": "plugin.key"
    },
    {
     "id": "plugin-load",
@@ -19777,6 +19777,18 @@
    {
     "id": "plugin-macro",
     "text": "plugin.macro"
+   },
+   {
+    "id": "plugin-macromap",
+    "text": "plugin.macroMap"
+   },
+   {
+    "id": "plugin-param",
+    "text": "plugin.param"
+   },
+   {
+    "id": "plugin-reload",
+    "text": "plugin.reload"
    },
    {
     "id": "plugin-remove",
@@ -19853,6 +19865,10 @@
    {
     "id": "track-freeze",
     "text": "track.freeze"
+   },
+   {
+    "id": "track-freezestop",
+    "text": "track.freezeStop"
    },
    {
     "id": "track-groove",

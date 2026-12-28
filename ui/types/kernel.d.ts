@@ -65,6 +65,7 @@ interface LossRoute {
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
 interface Track {
+  /** its take. stale: 1, out of date; 2, its own sound was edited, so the take goes once the track can play without it */
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
@@ -176,6 +177,7 @@ interface S88DocApi {
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
+  loads: number;
   listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
@@ -227,7 +229,7 @@ interface S88EditsApi {
   removeTrack(s: Song, i: number): Op[];
   duplicateTrack(s: Song, i: number): Op[];
   /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */
-  playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; whyNotInto(s: Song, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
+  playsInto(s: Song, t: number): number; handsOf(s: Song, t: number): number[]; dropInstrument(s: Song, t: number): Op[]; whyNotInto(s: Song, t: number, to: number, set?: boolean): string; playInto(s: Song, t: number, to: number): Op[];
   moveTrack(s: Song, from: number, to: number): Op[];
   // track sounds
   setPc(s: Song, k: number, t: number, v: number): Op[];

@@ -14,6 +14,8 @@ const LIMIT = 200;
 /** @type {HistoryEntry[]} */ const history = [];
 /** @type {HistoryEntry[]} */ const future = [];
 Doc.history = history; Doc.future = future;
+/** how many songs have been put here: whoever waits for something can see that another song came meanwhile */
+Doc.loads = 0;
 Doc.errors = []; // ops refused, for the tests and the status line
 Doc.listeners = [];
 // What must hold of a part of the song whoever changed it (nothing on the Tape Table stands in anything else): each rule is
@@ -24,6 +26,7 @@ Doc.log = null; // set by the tests: every dispatch {label, ops, source}
 // The forward operations keep their identity through grouping, undo and redo.
 /** @param {string} why @param {Op[]} ops @param {Op[]} recorded */
 const changed = (why, ops = [], recorded = ops) => {
+  if (why === 'load' || ops.some(x => !x.path.length)) ++Doc.loads;
   if (M.commit) M.commit();
   for (const f of Doc.listeners) f(why, ops, recorded);
 };

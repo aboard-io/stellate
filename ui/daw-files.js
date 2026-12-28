@@ -16,7 +16,7 @@ const keymaps = {
   classic: () => msg('song-menu-keymap-classic'),
 };
 const language = window.S88L10n;
-const M = window.S88, L = window.S88L, O = window.S88Ops;
+const M = window.S88, L = window.S88L, O = window.S88Ops, A = window.S88App, C = window.S88C;
 const KM = () => window.S88Keymaps;
 
 const need = (...f) => window.S88Rooms.need(...f);
@@ -37,7 +37,7 @@ async function open(g, file) {
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
-    if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error(msg('files-that-file-has-no-song-in')); return put(g, window.S88Schema.migrate(s)); }
+    if (/\.(json|s88)$/i.test(file.name)) { await need('takes.js').catch(() => {}); let s = JSON.parse(await file.text()); if (window.S88Takes) s = await window.S88Takes.open(s) || s; if (!s || !Array.isArray(s.tracks) || !s.tracks.length) throw new Error(msg('files-that-file-has-no-song-in')); if (s.pluginStates) await window.S88PluginStates.outOf(s); return put(g, window.S88Schema.migrate(s)); }
     if (/\.(spl|txt)$/i.test(file.name)) { await need('kernel.js', 'song-runner.js'); const r = await window.S88Songs.run(await file.text()); if (!r.ok) throw new Error(r.error); return put(g, r.song); }
     throw new Error(msg('files-stellate-can-t-open', { name: file.name }));
   } catch (e) { g.say(String(e.message || e)); }
@@ -110,8 +110,25 @@ function show(g, e) {
 }
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
-const save = async g => { const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
-const keepIt = async g => { try { const n = await L.saveSongCopy(); g.say(msg('files-is-kept-under-songs-yours', { name: g.nice(n) })); } catch (e) { g.say(msg('files-it-couldn-t-be-kept', { error: e.message })); } };
+/** what could not go into the file is told, and nothing was written; whoever wants it without says so */
+const lacking = (el, e, again) => { if (e.name !== 'IncompleteSong' || !el?.isConnected) return false; window.S88Plain.menu(el, [{ head: e.message }, { label: msg('files-save-as-it-is'), go: again }], { label: msg('song-menu-save-disk') }); return true; };
+const save = async (g, el, how) => { const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(undefined, how), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); lacking(el, e, () => save(g, el, { incomplete: true })); } };
+/** A disk goes to other machines, and most have not got the song's plug-ins: a frozen track sounds the same on all of them */
+const saveOrAsk = (g, el) => {
+  const list = A.unfrozen ? A.unfrozen(S()) : [];
+  if (!list.length) return save(g, el);
+  const freezeAll = async () => {
+    for (const t of list) {
+      g.say(msg('files-freezing', { name: g.nice(S().tracks[t].name) }));
+      if (await C.exec('track.freeze', { t }) === false) return g.say(A.printWhy(t) || msg('print-failed'));
+    }
+    g.paint();
+    await save(g, el);
+  };
+  window.S88Plain.menu(el, [{ head: msg('files-freeze-first', { tracks: window.S88L10n.list(list.map(t => g.nice(S().tracks[t].name))) }) },
+    { label: msg('files-freeze-and-save'), go: freezeAll }, { label: msg('files-save-as-it-is'), go: () => save(g, el) }], { label: msg('song-menu-save-disk') });
+};
+const keepIt = async (g, el, how) => { try { const n = await L.saveSongCopy(how); g.say(msg('files-is-kept-under-songs-yours', { name: g.nice(n) })); } catch (e) { g.say(msg('files-it-couldn-t-be-kept', { error: e.message })); lacking(el, e, () => keepIt(g, el, { incomplete: true })); } };
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
 const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(M.song); if (r.url.length > 60000) return g.say(msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
 async function link(g, hash) {
@@ -165,11 +182,11 @@ const items = (g, el) => {
     { label: msg('song-menu-open'), note: msg('song-menu-open-note'), go: () => g.find('songs') },
     { label: msg('song-menu-open-file'), go: () => choose(g) },
     '-',
-    { label: msg('song-menu-keep-copy'), note: msg('song-menu-keep-copy-note'), go: () => keepIt(g) },
+    { label: msg('song-menu-keep-copy'), note: msg('song-menu-keep-copy-note'), go: () => keepIt(g, el) },
     { label: msg('song-menu-earlier'), note: msg('song-menu-earlier-note'), go: async () => { const l = await window.S88KeptSong.getSnapshots(); if (!l.length) return g.say(msg('song-menu-earlier-none')); P.menu(el, [{ head: msg('song-menu-earlier') }, ...l.map(x => ({ label: g.nice(x.name), note: language.date(x.ts, { weekday: 'short', hour: 'numeric', minute: '2-digit' }), go: () => g.openSong(x.song) }))]); } },
     { omitOnMap: true, label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG')) },
     { omitOnMap: true, label: msg('song-menu-export'), note: msg('song-menu-export-note'), go: () => g.enter('room:export') },
-    { label: msg('song-menu-save-disk'), note: msg('song-menu-save-disk-note'), go: () => save(g) },
+    { label: msg('song-menu-save-disk'), note: msg('song-menu-save-disk-note'), go: () => saveOrAsk(g, el) },
     { label: msg('song-menu-copy-link'), note: msg('song-menu-copy-link-note'), go: () => share(g) },
     '-',
     ...[['chords', msg('tabs-chords')], ['moves', msg('tabs-perform')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ omitOnMap: true, label, go: () => { A.nav.open('song'); A.nav.open(tab); } })),

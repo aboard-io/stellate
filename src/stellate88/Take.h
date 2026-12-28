@@ -51,6 +51,13 @@ struct Take {
         p = parts[size_t(f >> partBits)].get() + at * 2;
         return std::min({ most, partFrames - at, n - f });
     }
+    void cut(long to) { // (its end left out; a part that another take has too is not touched)
+        if (to >= n) return;
+        n = std::max(0L, to);
+        const size_t k = size_t((n + partFrames - 1) >> partBits);
+        if (parts.size() > k) parts.resize(k);
+        if (packed.size() > k) packed.resize(k);
+    }
     void trim() { // (its last part no larger than what is in it)
         const long left = n & (partFrames - 1);
         if (left == 0 || parts.empty()) return;
@@ -86,6 +93,7 @@ public:
         while (a < b) { const long m = from.run(a, b - a, p); if (m < 1 || !add(p, m)) return false; a += m; }
         return true;
     }
+    void cut(long to) { open.reset(); open16.reset(); t->cut(to); } // (nothing may be added after it)
     long frames() const { return t->n; }
     int rate() const { return t->rate; }
     int frameBytes() const { return small ? 4 : 8; }

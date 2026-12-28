@@ -128,9 +128,10 @@ async function file(song) {
 /** a song from a file: its takes put in, under new ids */
 async function open(song) {
   if (song && song.footage && root.S88Footage) song = await root.S88Footage.unpack(song);
-  if (!song || !Array.isArray(song.media)) return song;
+  if (!song || !Array.isArray(song.media)) return song && root.S88L ? root.S88L.frozenIn(song, [], {}) : song;
   await first;
   const map = await M.audioIn(song.media), { media, ...s } = song; void media;
+  if (root.S88L) root.S88L.frozenIn(s, song.media, map);
   for (const t of sounding(s)) { if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media]; for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0 && map[l.media]) l.media = map[l.media]; }
   for (const c of s.cubes || []) if (map[c.media]) c.media = map[c.media];
   for (const l of s.loops || []) for (const k of ['media', 'firstMedia', 'latestMedia']) if (map[l[k]]) l[k] = map[l[k]];

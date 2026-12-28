@@ -2270,9 +2270,12 @@ This index lists every function, library function, command and block word of SPL
 - [playing](lib-changes.md#playing), The changes library
 - [pluck](lib-parts.md#pluck), The parts library
 - [plugin.bypass](cmd-track.md#plugin-bypass), Track, group and zone commands
-- [plugin.freeze](cmd-track.md#plugin-freeze), Track, group and zone commands
+- [plugin.key](cmd-track.md#plugin-key), Track, group and zone commands
 - [plugin.load](cmd-track.md#plugin-load), Track, group and zone commands
 - [plugin.macro](cmd-track.md#plugin-macro), Track, group and zone commands
+- [plugin.macroMap](cmd-track.md#plugin-macromap), Track, group and zone commands
+- [plugin.param](cmd-track.md#plugin-param), Track, group and zone commands
+- [plugin.reload](cmd-track.md#plugin-reload), Track, group and zone commands
 - [plugin.remove](cmd-track.md#plugin-remove), Track, group and zone commands
 - [plugin.state](cmd-track.md#plugin-state), Track, group and zone commands
 - [plusbeats](lib-music.md#plusbeats), The music library
@@ -3154,6 +3157,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.eqOn](cmd-track.md#track-eqon), Track, group and zone commands
 - [track.follow](cmd-track.md#track-follow), Track, group and zone commands
 - [track.freeze](cmd-track.md#track-freeze), Track, group and zone commands
+- [track.freezeStop](cmd-track.md#track-freezestop), Track, group and zone commands
 - [track.groove](cmd-track.md#track-groove), Track, group and zone commands
 - [track.human](cmd-track.md#track-human), Track, group and zone commands
 - [track.knob](cmd-track.md#track-knob), Track, group and zone commands

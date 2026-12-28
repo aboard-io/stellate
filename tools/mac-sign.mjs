@@ -11,6 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const NAMES = ['APPLE_SIGN_IDENTITY', 'APPLE_INSTALLER_IDENTITY', 'NOTARY_PROFILE', 'APPLE_API_KEY_PATH', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER_ID'];
+// what is inside a bundle is signed with no entitlements, but for these, by their exact place in the app, which have their own: the process that opens other
+// makers' plug-ins (docs/PLUGIN-HOSTING.md). The app around it has none of them, and never opens one itself
+export const INNER = /** @type {Record<string, string>} */ ({ 'Contents/Helpers/s88-plugin-host.app': path.resolve(import.meta.dirname, '../src/host/s88-plugin-host.entitlements') });
 /** @typedef {(cmd: string, args: string[]) => string} Run */
 
 /** a command's output. A command that fails says so without its arguments, some of which are not to be seen
@@ -52,7 +55,7 @@ export function signer({ env = process.env, run: call = run, rehearse = false, s
      * @param {string} at @param {string} [entitlements] a file */
     bundle(at, entitlements) {
       const runtime = hard ? ['--options', 'runtime'] : [];
-      for (const inner of within(at)) sign(inner, runtime);
+      for (const inner of within(at)) { const own = INNER[path.relative(at, inner)]; sign(inner, [...runtime, ...(own ? ['--entitlements', own] : [])]); }
       sign(at, [...runtime, ...(entitlements ? ['--entitlements', entitlements] : [])]); go('codesign', ['--verify', '--strict', '--deep', at]);
     },
     /** FILE (a zip, a package or a disk image) sent to Apple and waited for; then what Apple said is fastened to each of STAPLE

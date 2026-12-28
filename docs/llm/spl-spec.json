@@ -7127,11 +7127,11 @@
       "slot",
       "value"
     ],
-    "plugin.freeze": [
+    "plugin.key": [
       "t",
       "slot",
-      "frozen",
-      "frozenMediaId",
+      "key",
+      "pad",
       "value"
     ],
     "plugin.load": [
@@ -7146,15 +7146,42 @@
       "index",
       "value"
     ],
+    "plugin.macroMap": [
+      "t",
+      "slot",
+      "index",
+      "id",
+      "name",
+      "lo",
+      "hi",
+      "value"
+    ],
+    "plugin.param": [
+      "t",
+      "slot",
+      "id",
+      "value",
+      "name"
+    ],
+    "plugin.reload": [
+      "t",
+      "slot",
+      "value"
+    ],
     "plugin.remove": [
       "t",
       "slot",
       "value"
     ],
+    "plugin.scan": [
+      "value"
+    ],
     "plugin.state": [
       "t",
       "slot",
-      "state",
+      "stateRef",
+      "macros",
+      "keep",
       "value"
     ],
     "post.bell": [
@@ -8980,6 +9007,10 @@
       "value"
     ],
     "track.freeze": [
+      "t",
+      "value"
+    ],
+    "track.freezeStop": [
       "t",
       "value"
     ],

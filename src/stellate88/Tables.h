@@ -4,10 +4,12 @@
 // TABLE operator reads it at a point inside the lattice by trilinear interpolation of the eight frames around it.
 #pragma once
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -35,10 +37,14 @@ struct WaveSet {
     mutable std::shared_ptr<const std::vector<float>> mips;
     mutable std::shared_ptr<const std::vector<uint32_t>> loff;
     mutable std::shared_ptr<const std::vector<float>> raw; // frames * 256, as drawn or stored (for the screen and tests)
-    struct Pending;                    // a card's set: its frames as stored, worked out when a song first uses it
+    struct Pending {                   // a card's set: its frames as stored, worked out when a song first uses it
+        std::once_flag once;
+        std::atomic<bool> built { false }; // (two engines may share a set, one that plays and one that renders)
+        std::vector<int16_t> pcm;      // frames * pts, as stored
+    };
     std::shared_ptr<Pending> pending;
     void ensure() const;               // (from resolveTables, off the audio thread; once)
-    bool ready() const { return mips != nullptr; }
+    bool ready() const { return (!pending || pending->built.load(std::memory_order_acquire)) && mips != nullptr; }
 
     // (a long frame's small levels at least 256 points: a few strong harmonics, read linearly, fold back 60 dB down)
     int size(int l) const { return std::max(pts > points ? 256 : 64, (8 * h0) >> l); }

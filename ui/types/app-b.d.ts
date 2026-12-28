@@ -705,5 +705,13 @@ interface S88AppApi {
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;
   printSource(s:Song, t:number): Song;
-  printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
+  printTake?(s:Song, t:number, from:number, to:number, how?:{ signal?:AbortSignal, progress?:(p:number) => void }): Promise<number | false>;
+  /** the tracks whose sound goes into this one's */
+  printNeeds(s:Song, t:number): number[];
+  /** the tracks with other makers' plug-ins that other machines may not play */
+  unfrozen(s:Song): number[];
+  /** why a track's last render (or the last of any) came to nothing; read once */
+  printWhy(t?:number): string;
+  isPrinting(t:number): boolean;
+  hearPrint(t:number, fn:null | ((p:number) => void)): void;
 }

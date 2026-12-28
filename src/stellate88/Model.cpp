@@ -372,6 +372,67 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
 }
+// a track's hosted plug-ins (extPlugins): the slot's own entry wins, the first of two with one number; one instrument at most.
+// What the plug-in keeps for itself (its state) is not read here: that is the host's to give it (src/host/)
+void pluginsFrom(const Json& list, std::vector<PluginSlotSpec>& out) {
+    out.clear();
+    if (!list.isArray()) return;
+    bool instrument = false, taken[maxPluginSlots] = {};
+    for (const auto& j : list.items()) {
+        if (!j.isObject()) continue;
+        PluginSlotSpec p;
+        p.slot = inum(j, "slot", 0);
+        if (p.slot < 0 || p.slot >= maxPluginSlots || taken[p.slot]) continue;
+        p.pluginId = j["pluginId"].str("");
+        p.name = j["name"].str("");
+        p.vendor = j["vendor"].str("");
+        p.bundlePath = j["bundlePath"].str("");
+        p.format = pluginFormatFrom(j["format"].str(""));
+        p.isInstrument = inum(j, "isInstrument", 0) != 0;
+        p.bypass = inum(j, "bypass", 0) != 0;
+        p.key = std::clamp(inum(j, "key", -1), -1, numTracks - 1);
+        p.keyPad = std::clamp(inum(j, "keyPad", -1), -1, maxPads - 1);
+        p.reportedLatencySamples = std::clamp(inum(j, "latencySamples", 0), 0, PDC_CAP - 1);
+        p.stateRef = j["stateRef"].str("");
+        for (const auto& q : j["params"].items())
+            if (q.isObject() && q["id"].isNumber() && p.params.size() < 256) p.params.push_back({ uint32_t(q["id"].num(0)), clampf(num(q, "value", 0), 0, 1) });
+        for (size_t k = 0; k < size_t(kMaxPluginMacros); ++k) {
+            p.macros[k] = clampf(float(j["macros"][k].num(0.5)), 0, 1);
+            p.macroNames[k] = j["macroNames"][k].str("");
+            const Json& m = j["macroMap"][k];
+            if (!m.isObject() || !m["paramId"].isNumber()) continue;
+            p.macroMap[k] = { true, uint32_t(m["paramId"].num(0)), clampf(num(m, "lo", 0), 0, 1), clampf(num(m, "hi", 1), 0, 1) };
+        }
+        if (p.empty() || (p.isInstrument && instrument)) continue;
+        instrument = instrument || p.isInstrument;
+        taken[p.slot] = true;
+        out.push_back(std::move(p));
+    }
+    std::sort(out.begin(), out.end(), [](const PluginSlotSpec& a, const PluginSlotSpec& b) { return a.slot < b.slot; });
+}
+
+// the song's lanes that go to track t's plug-ins: "plugin:<slot>:<parameter's id>", "plugin:<slot>:macro:<0..7>"
+void pluginLanesFrom(const Json& list, int t, std::vector<PluginLane>& out) {
+    out.clear();
+    if (!list.isArray()) return;
+    for (const auto& j : list.items()) {
+        const Json& to = j["target"];
+        if (inum(to, "track", 0) != t || inum(j, "on", 1) == 0 || out.size() >= size_t(maxPluginLanes)) continue;
+        const std::string what = to["param"].str("");
+        PluginLane l;
+        unsigned id = 0;
+        if (std::sscanf(what.c_str(), "plugin:%d:macro:%d", &l.slot, &l.macro) != 2) {
+            l.macro = -1;
+            if (std::sscanf(what.c_str(), "plugin:%d:%u", &l.slot, &id) != 2) continue;
+        }
+        if (l.slot < 0 || l.slot >= maxPluginSlots || l.macro >= kMaxPluginMacros) continue;
+        l.id = id;
+        for (const auto& p : j["points"].items()) l.points.push_back({ num(p, "bar", 0), clampf(num(p, "val", 0), 0, 1) });
+        if (l.points.empty()) continue;
+        std::stable_sort(l.points.begin(), l.points.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        out.push_back(std::move(l));
+    }
+}
 // a strip EQ (14.1): missing, flat
 void eqFrom(const Json& e, EqSettings& q) {
     if (!e.isObject()) return;
@@ -1933,6 +1994,8 @@ static void readTrack(Song& s, const Json& j, int t) {
     };
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
+    pluginsFrom(tj["extPlugins"], tr.plugins);
+    pluginLanesFrom(j["automation"], t, tr.pluginLanes);
     tr.decay = num(tj, "decay", 50);
     eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
     tr.baseEq = tr.eq;
@@ -2077,6 +2140,7 @@ Song songFromJson(const Json& j0) {
     if (!current) migrated = foldTracks(migrateSong(j0));
     const Json& j = current ? j0 : migrated;
     s.name = j["name"].str("SONG");
+    s.uid = j["id"].str("");
     if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
     s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
     s.swing = std::clamp(j["swing"].num(50), 50.0, 75.0);

@@ -211,7 +211,7 @@ function build(M) {
   S.tuning = obj({ name: str(24, 'EQUAL'), scale: arr(num(0, 100000, 1200), 0, 256), map: arr(int(-1, 255, -1), 0, 256), size: int(0, 256, 0), octave: int(0, 256, 0),
     first: int(0, 127, 0), last: int(0, 127, 127), root: int(0, 127, 60), keyed: bit(0), ref: int(-1, 127, -1), hz: num(0, 20000, 0) });
   S.track = obj({
-    freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
+    freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: int(0, 2, 0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 3, maxFx), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
     div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), shuffle: num(0, 100, 0), dynamics: num(0, 200, 100), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
@@ -262,8 +262,10 @@ function build(M) {
       slot: int(0, 3, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
       format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
       latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
-      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
-      state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
+      key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), // (its side chain, as an insert's KEY)
+      stateRef: str(71, ''), // what it is set to, by what the bytes come to: "sha256:..." (src/host/StateStore.h)
+      params: arr(obj({ id: int(0, 0xFFFFFFFF, 0), value: num(0, 1, 0), name: str(64, '') }, { req: ['id', 'value'] }), 0, 128), // set by hand since
+      macroMap: arr(nul(obj({ paramId: int(0, 0xFFFFFFFF, 0), name: str(64, ''), lo: num(0, 1, 0), hi: num(0, 1, 1) }, { req: ['paramId'] })), 0, 8),
     }, { open: true }), 0, 4),
   }, { req: ['name', 'mode', 'patterns'] });
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
@@ -371,6 +373,8 @@ function build(M) {
     fxOrder: arr(int(0, maxFx - 1, 0), 3, maxFx), fxPin: bit(0), // the DSP-88's chain (3.1): the slots in order (a permutation), set by hand
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),
     seed: int(0, 1e9, 1), tables: arr(table, 0, 64), band: nul(any(null)),
+    // what its hosted plug-ins are set to, for as long as it cannot be kept beside the song (ui/os/core/plugin-states.js)
+    pluginStates: arr(obj({ ref: str(71, ''), data: str(1 << 28, '') }, { req: ['ref', 'data'] }), 0, 128),
     // the cubes resampled on the machine (section 46): a name the TABLE operators play, the media id of its frames
     cubes: arr(obj({ name: str(24, 'CUBE'), media: int(1, 0x7FFFFFFF, 1), dims: arr(int(1, 8, 1), 3, 3) }, { req: ['media'] }), 0, 16),
     paths: arr(S.libPath, 0, 32), // the PATHS library (docs/CUBE.md, "Paths are first-class"): laid on cubes by copy

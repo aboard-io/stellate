@@ -481,6 +481,10 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       const all = /** @type {PresetRec[]} */ (await tx('presets', 'readonly', s => s.getAll()));
       return all.filter(x => x.kind === safe(kind)).sort((a, b) => a.name < b.name ? -1 : 1).map(x => ({ name: x.name, modified: x.modified, json: x.json }));
     },
+    async loadPreset(/** @type {string} */ kind, /** @type {string} */ name) { // (one, without reading the others)
+      const r = /** @type {PresetRec | undefined} */ (await tx('presets', 'readonly', s => s.get(safe(kind) + '/' + safe(name))));
+      return r ? r.json : null;
+    },
     savePreset: (/** @type {string} */ kind, /** @type {string} */ name, /** @type {string | object} */ json) => tx('presets', 'readwrite', s => s.put({ key: safe(kind) + '/' + safe(name), kind: safe(kind), name: safe(name), modified: Date.now(),
       json: typeof json === 'string' ? JSON.parse(json) : json })).then(() => true),
     deletePreset: (/** @type {string} */ kind, /** @type {string} */ name) => tx('presets', 'readwrite', s => s.delete(safe(kind) + '/' + safe(name))).then(() => true),

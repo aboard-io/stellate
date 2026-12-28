@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { signer } from '../tools/mac-sign.mjs';
+import { INNER, signer } from '../tools/mac-sign.mjs';
 
 const APP = 'Developer ID Application: Example (ABCDE12345)', PKG = 'Developer ID Installer: Example (ABCDE12345)', one = 'A'.repeat(40), two = 'B'.repeat(40), three = 'C'.repeat(40);
 const has = (/** @type {string[][]} */ ...l) => l.map(([h, n], i) => `  ${i + 1}) ${h} "${n}"`).join('\n') + `\n     ${l.length} valid identities found`;
@@ -33,6 +33,16 @@ test('each step, in order, with the runtime, the time and the credentials', () =
     // refused, or failing: it stops, fastens nothing, and shows no credential
     for (const answer of [() => `status: Invalid ${key} KEYID99`, () => { throw new Error(`xcrun: no such key ${key} KEYID99 issuer-77`); }]) { const q = made(env, has([one, APP], [two, PKG]), (c, a) => (a[0] === 'notarytool' ? answer() : undefined)); q.ran.length = 0; assert.throws(() => q.s.notarize('/x/a.zip'), e => !/KEYID99|issuer-77|AuthKey/.test(e.message + e.stack)); assert.equal(q.ran.length, 1); }
     assert(!/KEYID99|issuer-77|AuthKey|Example/.test(said.join('\n')));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+test('the process of a plug-in has entitlements of its own, and the app around it has not', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-sign-')), app = path.join(dir, 'STELLATE 88.app'), helper = 'Contents/Helpers/s88-plugin-host.app', own = INNER['Contents/Helpers/s88-plugin-host.app'];
+  try {
+    // (something of that name in another place is not it)
+    for (const f of ['Contents/MacOS/STELLATE 88', helper + '/Contents/MacOS/s88-plugin-host', 'Contents/Resources/s88-plugin-host.app/Contents/MacOS/s88-plugin-host']) { const at = path.join(app, f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, Buffer.from('cffaedfe', 'hex')); }
+    const { s, ran } = made({ APPLE_SIGN_IDENTITY: APP }); ran.length = 0; s.bundle(app);
+    const signs = ran.filter(r => r.includes('--sign')); assert.deepEqual(signs.filter(r => r.includes('--entitlements')).map(r => [r[r.indexOf('--entitlements') + 1], r[r.length - 1]]), [[own, path.join(app, helper)]]);
+    assert.equal(signs[signs.length - 1].at(-1), app); assert(signs.every(r => r.includes('runtime'))); assert.match(fs.readFileSync(own, 'utf8'), /cs\.disable-library-validation<\/key>\s*<true\/>/);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 test('a rehearsal signs ad hoc and sends nothing, whatever is set', () => {
