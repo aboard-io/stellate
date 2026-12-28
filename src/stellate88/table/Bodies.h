@@ -66,6 +66,7 @@ struct Moving {
 
 // one body of a thing that is broken, for the song: everything in the thing's own place. free: it lies about, and `at` says where
 constexpr int MOST_PIECES = 40;    // that lie or fly about on one table, those the song puts there among them: past that nothing more comes off
+constexpr int FEW = 20;            // of those are kept for what is large: keys and hammers may not take a leg's place
 constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
 constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
 struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)

@@ -69,7 +69,6 @@ public:
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { bars.prepare(rate, MANY * 2 + 2); reset(); }
     void reset() override { bars.rest(); for (Due& q : due) q = {}; loud = 0; lasted = STEP; sounding = false; }
-    void seam(World&) override { std::fill_n(b.loose, MANY, 0.f); b.stuck = false; } // (somebody has put the bars back)
     void begin(World& w) override { b = Body(); b.sweep = w.dial(D::SWEEP); b.spin = b.spins = std::fabs(w.dial(D::MOTOR)); }
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }

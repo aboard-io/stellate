@@ -251,12 +251,45 @@ the neck or the bridge is carried to where that is glued to the box. A brick at 
 What it does not do:
 
 - **The cuts are made beforehand.** A board breaks at one of its cuts or not at all, and never into splinters.
-- **A cello whose front is gone still has its bridge and its strings** where they were, and goes on sounding, much thinner. In truth the bridge would fall in and the strings go slack.
+- **A cello whose front is gone keeps its bridge** unless the bridge itself was hit. In truth it would fall in.
 - **A blow, not a load.** What rests on a board does not break it by its weight, however heavy.
 - **Weights on hinges are guesses.** 1500 N for a hinge and 5000 N with 600 N m for a leg's plate are estimates from screws in wood. Nobody has torn one off to see.
 - **How strong a cello and a guitar are is a guess**, and so are the holds of their necks. The two numbers above were set so that a brick breaks them and a coin does not.
 - The grand, the cello, the guitar and the pane break this way. The mirror, the lens, the prism and the glass wheel do not. Any thing can, with lines in its `thing.spl`.
 - A pane is easy to break: a brick at 0.6 m/s does it. A shard that is loose is 1.06 cm thick, whatever the pane's dial says.
+
+## What a blow does to what plays
+
+Every blow is heard twice: as the blow, and in how the thing plays from then on. `tests/table/smash.test.mjs` holds every instrument to it. A steady phrase plays, a brick is thrown at each named part at
+3 and 12 m/s, and the test asks for a burst in the instrument's own sound and, after the hard one, for a phrase that is no longer the same a second later. All twelve pass.
+
+| | What a brick does | What stays |
+| --- | --- | --- |
+| Piano, keys | presses all that it covers, by its weight and speed; key bottoms and tops knock | they stay down, dampers up, until it is taken away. A hard one takes keys off |
+| Piano, strings | all that it covers sound, dampers down or not | it buzzes on them and mutes them. Some snap |
+| Cello, guitar | all strings crash; the bow is thrown off, bites as it comes back, and the pitch jumps | what leans on them mutes them. A snapped string is gone and the rest go a little sharp. A bridge that is knocked off leaves slack strings and hardly any box |
+| Clavinet | its keys sound, its case jolts | tips come off their keys; pins slip, so it is out of tune |
+| Snare, bass drum | the skin, or the shell | rods let go, skins tear, a bent hoop holds the skin no more |
+| Marimba, vibraphone | every bar it covers | cords give and bars come off; dented tubes answer less; the vibraphone's shaft jams |
+| Trombone, saxophone, clarinet | the bell clangs, and the lips lose the note for a moment | dents bend some notes more than others; a crack; and a joint that comes open |
+
+[`table/Under.h`](../src/stellate88/table/Under.h) says what a body covers and what lies there. A marimba's dented tube is heard and not yet drawn.
+
+**A string that snaps** gives back what it held, T²L / 2EA: 3 to 4 J in the bass, 1 J in the middle, 0.14 J at the top. So a bass string is a cannon and a top one a tick. The board springs up, the others of
+its key are shaken and those near by go up to three cents sharp. Loose things on the strings are thrown up, a coin far and a brick not at all. Both ends run back to their pins at the speed
+that energy gives them, 5 to 30 m/s. [`table/Whip.h`](../src/stellate88/table/Whip.h) moves them as two chains of seven points, with weight, stiffness and the air, and every string and bar of the
+plate that they come down on is struck by them. They lie where they fell. The last four are drawn so; older ones as a curl at the pin.
+
+What one string bore is on those beside it some hundredths of a second later, so under an axe they go one after another: about ten bass strings, or some thirty in the treble, within a third of a second.
+
+**A brick lands softer than it did**, 4 to 6 dB on the floor and about as much on a shut lid above 150 Hz. Below that it is unchanged. Its corner crumbles (`crumbs` in `Rings.h`): what it wakes above 220 Hz is a third,
+and its click a quarter. `LOUD` was not touched, and balls, coins, mallets and axes are as they were. A lid that splits under it is as loud as before.
+
+What it does not do:
+
+- The short lengths of string beyond the piano's bridge do not ring.
+- The cello, guitar and harp have no whipping ends. Their strings snap, crack and curl as before.
+- The two ends of a string push nothing. What flies up near them is thrown by the energy, not touched by the wire.
 
 ## Six blows to hear
 

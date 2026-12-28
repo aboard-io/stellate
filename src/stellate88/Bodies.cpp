@@ -896,7 +896,7 @@ int Bodies::drops(World& w, int form, Pose at, bool still, Vec v_, Vec spin) {
     if (!now->many) for (int i = 0; i < 24; ++i) if (i < w.things || now->stands[i].kind) stands(w, i, false);
     const int slot = w.self;
     const Form* f = formOf(slot, form);
-    if (!f || !fine(at.at) || !fine(at.turn) || !fine(v_) || !fine(spin) || !room(1, f->parts, f->parts > 1)) return -1; // (then it stays where it is)
+    if (!f || !fine(at.at) || !fine(at.turn) || !fine(v_) || !fine(spin) || !room(f->parts == 1 && !f->solids ? 1 + FEW : 1, f->parts, f->parts > 1)) return -1; // (then it stays where it is)
     if (f->solids) { now->off[slot] |= f->solids; sheds(slot, f->solids, stays(w, slot)); }
     const int n = fork(w, slot, form, bonds::whole(*f), 0, { w.me().place(at.at), after(about({ 0, 0, 1 }, w.me().turn), at.turn) }, w.me().place(v_) - w.me().place({}), w.me().place(spin) - w.me().place({}), 1);
     if (still) sleeps(n);

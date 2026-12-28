@@ -137,7 +137,7 @@ public:
     }
     void reset() override { rings = answers = false; shell.rest(); coins.reset(); wet.rest(); for (Due& d : due) d.at = -1; was[0] = -1; shakes = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { b.torn = b.sore = 0; b.cuts = 0; } // (somebody has put a new skin on)
+    void seam(World&) override { b.torn = b.sore = b.lugs = 0; b.cuts = 0; } // (somebody has put a new skin on)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);

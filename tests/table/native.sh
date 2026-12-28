@@ -21,9 +21,10 @@ sed -n '/^double tanPi(/,/^}/p' "$src"/Unit.cpp > "$dir"/tan.inc
 sed -n '/^Breath breathOf(/,/^}/p' "$src"/Kinds.cpp > "$dir"/breath.inc
 flags="$san -std=c++20 -O2 -ffp-contract=off -Ithird_party/box3d/include -D_GLIBCXX_ASSERTIONS -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE"
 mkdir -p "$dir"/own
+cc $san -c -O2 -w third_party/pocketfft/pocketfft.c -o "$dir"/pocketfft.o
 rm -f "$dir"/own/*.o
 for f in "$main" "$src"/Tabletop.cpp "$src"/Bodies.cpp "$src"/Json.cpp "$src"/Piano.cpp "$src"/PreparedStrings.cpp "$src"/FreeReed.cpp \
-    "$src"/Brass.cpp "$src"/Reed.cpp "$src"/Bowed.cpp "$src"/Wood.cpp "$src"/Guitar.cpp "$src"/Struck.cpp "$src"/StruckKeys.cpp; do echo "$f"; done |
+    "$src"/Brass.cpp "$src"/Reed.cpp "$src"/Bowed.cpp "$src"/Wood.cpp "$src"/Guitar.cpp "$src"/Struck.cpp "$src"/StruckKeys.cpp "$src"/Taps.cpp "$src"/Heap.cpp; do echo "$f"; done |
     xargs -P 4 -I{} sh -c 'c++ $1 -c "$2" -o "$3/$(basename "$2" .cpp).o" || exit 255' sh "$flags" {} "$dir"/own
 c++ $san "$dir"/own/*.o "$dir"/[a-z_]*.o -lpthread -ldl -o "$dir"/check
 [ -n "${MAIN:-}" ] || "$dir"/check high
