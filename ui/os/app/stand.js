@@ -97,7 +97,8 @@ const DOES = {
   synth(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {
     const box = caseOf(s, t), here = read(s), was = slotAt(s, t); if (!box) return { why: msg('stand-why-no-rack') };
     if (was >= 0 && here && T.at(here, was)?.kind === SYNTH) return { why: msg('stand-why-there') };
-    const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t) }); if (q.why) return q;
+    const horn = Array.isArray(a.horn) && a.horn.length >= 2 ? a.horn : undefined;
+    const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t), ...(horn ? { horn } : {}) }); if (q.why) return q;
     return { ops: [...kept(s, q.next), O.set(['tracks', t, 'stands'], q.slot)] };
   },
   /** another instrument, and a track to play it */

@@ -146,7 +146,53 @@ function rayHitsFlat(E, P, f) {
  *   against all existing standing bodies (`flatsList`)
  * - checks safe area (clear of top bar, throw belt, bottom hint) and screen size (`shortSide`).
  */
-function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlacement = false, turnDeg = 0) {
+const SYNTH_HORN = [34, 26, 48];
+
+/** Default local `[x, y, turn]` offset of a synth's loudspeaker (`side = +1` right, `-1` left). */
+function defaultSynthHorn(box, side = 1) {
+  const s = side < 0 ? -1 : 1;
+  return [
+    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + 6)) * 10) / 10,
+    Math.round((-(box[1] || 38) * 0.5 + SYNTH_HORN[1] * 0.5) * 10) / 10,
+    0,
+  ];
+}
+
+/** Combined tabletop solids for a synth case + its loudspeaker (`horn`). */
+function synthSolids(box, horn) {
+  const h = horn || defaultSynthHorn(box, 1);
+  return [['box', 0, 0, 0, box[0], box[1], box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], h[2] || 0]];
+}
+
+/** Turn angle in degrees `[0..359]` so a synth's local `+Z` front faces the camera eye `[ex, eh, ez]`. */
+function facingTurnToEye(x, y, eye) {
+  if (!eye) return 0;
+  const a = Math.atan2(-(eye[0] - x), eye[2] - y);
+  return Math.round(((a * 180 / Math.PI) % 360 + 360) % 360) % 360;
+}
+
+/** Angular error in degrees `[0..180]` between a thing's `+Z` front at `turnDeg` and the vector to `eye`. */
+function facingErrorDeg(x, y, turnDeg, eye) {
+  if (!eye) return 0;
+  const dx = eye[0] - x, dz = eye[2] - y;
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-4) return 0;
+  const rad = (turnDeg || 0) * Math.PI / 180;
+  const fx = -Math.sin(rad), fz = Math.cos(rad);
+  const c = clamp((fx * dx + fz * dz) / len, -1, 1);
+  return Math.acos(c) * 180 / Math.PI;
+}
+
+/**
+ * Evaluate visibility of a thing of size `box = [bw, bd, bh]` standing at `(x, y)`
+ * under camera view `v`:
+ * - casts 21 rays across the body (5x3 grid at mid height + 3x2 at top) against `flatsList`
+ * - counts thin foreground occluders (e.g. piano leg across the middle of the case -> `midBlocked`)
+ * - when `hornOpt` is provided (synth loudspeaker), checks that the horn never blocks the case
+ *   (`hornClear`) AND projects BOTH case and horn inside the safe area (`inSafe`)
+ * - checks screen size (`shortSide >= 60 px` on phone, `>= 40 px` on desk).
+ */
+function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlacement = false, turnDeg = 0, hornOpt = null) {
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
   const phone = vw < 700 || vh < 540;
   const safe = safeAreaFor(vp, forPlacement);
@@ -156,94 +202,239 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
   const rad = (turnDeg || 0) * Math.PI / 180;
   const ct = Math.cos(rad), st = Math.sin(rad);
   const rot = (lx, lz) => [x + lx * ct - lz * st, y + lx * st + lz * ct];
-  const hMid = bh * 0.52, hTop = Math.max(hMid + 1, bh * 0.92);
-  const corners2d = [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]].map(([lx, lz]) => rot(lx, lz));
-  const samplePts = [
-    [x, hMid, y],
-    ...corners2d.map(([px, pz]) => [px, hTop, pz]),
-    ...corners2d.map(([px, pz]) => [px, hMid, pz]),
-  ];
-  const floorPts = corners2d.map(([px, pz]) => [px, 0.5, pz]);
+  const liftY = forPlacement ? 4.7 : 0;
+  const hMid = bh * 0.52 + liftY, hTop = Math.max(hMid + 1, bh * 0.92 + liftY);
+
+  // 21-point body ray grid (5x3 mid + 3x2 top) so thin vertical occluders like a piano leg cannot slip between corners
+  const samplePts = [];
+  const centerIdx = [];
+  for (const fx of [-1, -0.46, 0, 0.46, 1]) {
+    for (const fz of [-1, 0, 1]) {
+      const [px, pz] = rot(fx * hx, fz * hz);
+      if (fx === 0) centerIdx.push(samplePts.length);
+      samplePts.push([px, hMid, pz]);
+    }
+  }
+  for (const fx of [-1, 0, 1]) {
+    for (const fz of [-1, 1]) {
+      const [px, pz] = rot(fx * hx, fz * hz);
+      if (fx === 0) centerIdx.push(samplePts.length);
+      samplePts.push([px, hTop, pz]);
+    }
+  }
+  const caseCorners2d = [[-bw * 0.48, -bd * 0.48], [bw * 0.48, -bd * 0.48], [-bw * 0.48, bd * 0.48], [bw * 0.48, bd * 0.48]].map(([lx, lz]) => rot(lx, lz));
 
   if (!room?.projectAt || !room?.eyeAt || (!viewOpt && !room?.state?.vp)) {
-    return { openFrac: 1, inSafe: true, shortSide: Math.max(minShort, 80), ok: true, box: null };
+    return { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: Math.max(minShort, 80), facingDeg: 0, ok: true, box: null, caseBox: null };
   }
   const eye = room.eyeAt(viewOpt);
+  const facingDeg = facingErrorDeg(x, y, turnDeg, eye);
+
+  // Build synth loudspeaker flat & 3D corners when carrying/placing a synth
+  let hornFlats = null;
+  const hornPts = [];
+  if (hornOpt) {
+    const Solid = root.S88TableSolid;
+    const [hox, hoy, hot = 0] = hornOpt;
+    if (Solid?.flats) {
+      hornFlats = Solid.flats({ id: 'horn', x, y, turn: turnDeg || 0, solids: [['box', hox, hoy, liftY, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], hot]] });
+    }
+    const hRad = (hot || 0) * Math.PI / 180;
+    const hc = Math.cos(hRad), hs = Math.sin(hRad);
+    const hwx = SYNTH_HORN[0] * 0.5, hwz = SYNTH_HORN[1] * 0.5;
+    for (const sx of [-hwx, hwx]) {
+      for (const sz of [-hwz, hwz]) {
+        const lx = hox + sx * hc - sz * hs;
+        const lz = hoy + sx * hs + sz * hc;
+        const [wx, wz] = rot(lx, lz);
+        hornPts.push([wx, liftY + 0.5, wz], [wx, liftY + SYNTH_HORN[2], wz]);
+      }
+    }
+  }
+
   let openCount = 0;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let hornBlocks = 0;
+  let centerHits = 0;
+  const centerSet = new Set(centerIdx);
+  let cMinX = Infinity, cMaxX = -Infinity, cMinY = Infinity, cMaxY = -Infinity;
   let allInFront = true;
 
-  for (const pt of samplePts) {
+  for (let idx = 0; idx < samplePts.length; ++idx) {
+    const pt = samplePts[idx];
+    const sc = room.projectAt(pt, viewOpt);
+    if (!sc || sc[2] <= 5) { allInFront = false; continue; }
+    if (sc[0] < cMinX) cMinX = sc[0];
+    if (sc[0] > cMaxX) cMaxX = sc[0];
+    if (sc[1] < cMinY) cMinY = sc[1];
+    if (sc[1] > cMaxY) cMaxY = sc[1];
+    let blockedByHorn = false;
+    if (hornFlats) {
+      for (let i = 0; i < hornFlats.length; ++i) {
+        if (rayHitsFlat(eye, pt, hornFlats[i])) { blockedByHorn = true; break; }
+      }
+    }
+    if (blockedByHorn) { hornBlocks++; continue; }
+    let blocked = false;
+    for (let i = 0; i < flatsList.length; ++i) {
+      if (rayHitsFlat(eye, pt, flatsList[i])) { blocked = true; break; }
+    }
+    if (!blocked) openCount++;
+    else if (centerSet.has(idx)) centerHits++;
+  }
+  for (const [px, pz] of caseCorners2d) {
+    for (const py of [liftY + 0.5, liftY + bh]) {
+      const sc = room.projectAt([px, py, pz], viewOpt);
+      if (!sc || sc[2] <= 5) { allInFront = false; continue; }
+      if (sc[0] < cMinX) cMinX = sc[0];
+      if (sc[0] > cMaxX) cMaxX = sc[0];
+      if (sc[1] < cMinY) cMinY = sc[1];
+      if (sc[1] > cMaxY) cMaxY = sc[1];
+    }
+  }
+
+  // Whole-thing bounds include BOTH case AND loudspeaker (so horn never runs past screen edges!)
+  let minX = cMinX, maxX = cMaxX, minY = cMinY, maxY = cMaxY;
+  let hMinX = Infinity, hMaxX = -Infinity, hMinY = Infinity, hMaxY = -Infinity;
+  let hornNearestDist = Infinity;
+  for (const pt of hornPts) {
+    const d = Math.hypot(pt[0] - eye[0], pt[1] - eye[1], pt[2] - eye[2]);
+    if (d < hornNearestDist) hornNearestDist = d;
     const sc = room.projectAt(pt, viewOpt);
     if (!sc || sc[2] <= 5) { allInFront = false; continue; }
     if (sc[0] < minX) minX = sc[0];
     if (sc[0] > maxX) maxX = sc[0];
     if (sc[1] < minY) minY = sc[1];
     if (sc[1] > maxY) maxY = sc[1];
-    let blocked = false;
+    if (sc[0] < hMinX) hMinX = sc[0];
+    if (sc[0] > hMaxX) hMaxX = sc[0];
+    if (sc[1] < hMinY) hMinY = sc[1];
+    if (sc[1] > hMaxY) hMaxY = sc[1];
+  }
+
+  // Thin foreground occluder check: a piano leg, rod, or post standing in front of the middle of the case is NOT "open"!
+  const caseW = Number.isFinite(cMinX) ? Math.max(0, cMaxX - cMinX) : 0;
+  const caseH = Number.isFinite(cMinY) ? Math.max(0, cMaxY - cMinY) : 0;
+  const caseCenterDist = Math.hypot(x - eye[0], hMid - eye[1], y - eye[2]);
+  let midBlocked = centerHits >= 2;
+  if (!midBlocked && caseW > 6 && caseH > 6 && flatsList.length) {
+    const bandL = cMinX + caseW * 0.28, bandR = cMaxX - caseW * 0.28;
+    const bandT = cMinY + caseH * 0.14, bandB = cMaxY - caseH * 0.14;
     for (let i = 0; i < flatsList.length; ++i) {
-      if (rayHitsFlat(eye, pt, flatsList[i])) { blocked = true; break; }
+      const f = flatsList[i];
+      // Only flats strictly closer to the eye than the case's centre can stand in front of it
+      const fDist = Math.hypot(f.x - eye[0], (f.lo + f.hi) * 0.5 - eye[1], f.y - eye[2]) - f.far;
+      if (fDist >= caseCenterDist - 4) continue;
+      let fMinX = Infinity, fMaxX = -Infinity, fMinY = Infinity, fMaxY = -Infinity;
+      const pts = f.p && f.p.length ? f.p : [[f.x, f.y]];
+      const padR = f.r || 0;
+      for (const [fx, fz] of pts) {
+        const offs = padR > 0.2 ? [[-padR, 0], [padR, 0], [0, -padR], [0, padR]] : [[0, 0]];
+        for (const [ox, oz] of offs) {
+          for (const fy of [f.lo, f.hi]) {
+            const sc = room.projectAt([fx + ox, fy, fz + oz], viewOpt);
+            if (!sc || sc[2] <= 5) continue;
+            if (sc[0] < fMinX) fMinX = sc[0];
+            if (sc[0] > fMaxX) fMaxX = sc[0];
+            if (sc[1] < fMinY) fMinY = sc[1];
+            if (sc[1] > fMaxY) fMaxY = sc[1];
+          }
+        }
+      }
+      if (!Number.isFinite(fMinX)) continue;
+      const ox = Math.min(bandR, fMaxX) - Math.max(bandL, fMinX);
+      const oy = Math.min(bandB, fMaxY) - Math.max(bandT, fMinY);
+      if (ox > 1 && oy > Math.max(4, caseH * 0.30)) {
+        midBlocked = true;
+        break;
+      }
     }
-    if (!blocked) openCount++;
   }
-  for (const pt of floorPts) {
-    const sc = room.projectAt(pt, viewOpt);
-    if (sc && sc[2] > 5) {
-      if (sc[0] < minX) minX = sc[0];
-      if (sc[0] > maxX) maxX = sc[0];
-      if (sc[1] < minY) minY = sc[1];
-      if (sc[1] > maxY) maxY = sc[1];
-    }
+
+  // Also ensure the synth's loudspeaker does NOT stand closer & overlap the case's screen box!
+  let hornClear = hornBlocks === 0;
+  if (hornClear && hornOpt && Number.isFinite(hMinX) && caseW > 4 && caseH > 4) {
+    const ox = Math.max(0, Math.min(cMaxX, hMaxX) - Math.max(cMinX, hMinX));
+    const oy = Math.max(0, Math.min(cMaxY, hMaxY) - Math.max(cMinY, hMinY));
+    const overlapFrac = (ox * oy) / Math.max(1, caseW * caseH);
+    if (hornNearestDist < caseCenterDist - 2 && overlapFrac > 0.08) hornClear = false;
   }
+
   const openFrac = openCount / samplePts.length;
   const projW = Number.isFinite(minX) ? Math.max(0, maxX - minX) : 0;
   const projH = Number.isFinite(minY) ? Math.max(0, maxY - minY) : 0;
-  const shortSide = Math.min(projW, projH);
+  const shortSide = Math.min(caseW, caseH);
   const inSafe = allInFront && Number.isFinite(minX)
     && minX >= safe.left && maxX <= safe.right && minY >= safe.top && maxY <= safe.bottom;
-  const ok = openFrac >= 0.70 && inSafe && shortSide >= minShort;
-  return { openFrac, inSafe, shortSide, minShort, ok, box: { minX, maxX, minY, maxY, w: projW, h: projH } };
+  const ok = openFrac >= 0.70 && !midBlocked && hornClear && inSafe && shortSide >= minShort;
+  return {
+    openFrac, midBlocked, hornClear, inSafe, shortSide, minShort, facingDeg, ok,
+    box: { minX, maxX, minY, maxY, w: projW, h: projH },
+    caseBox: { minX: cMinX, maxX: cMaxX, minY: cMinY, maxY: cMaxY, w: caseW, h: caseH },
+  };
 }
 
 /**
  * Find a free, SEEN floor spot `[x, y]` for placing a thing:
  * - never inside another thing (S88TableSolid.clear) and inside room walls
- * - >= 70% of 9 body sample rays open (not hidden behind another body like a robot)
- * - inside the safe area (clear of top bar, throw belt, and hint)
+ * - for synths, carries & clears BOTH the case AND its loudspeaker (`t.horn`), faces the camera
+ *   within 35 deg, and flips the horn to the other side if needed so the speaker never stands before the case
+ * - >= 70% of 21 body sample rays open AND no thin foreground occluder (e.g. piano leg) across the middle
+ * - whole thing (case + horn) inside the safe area (clear of top bar, throw belt, and hint)
  * - short side >= 60 px on phone (>= 40 px on desk).
  * When `opts.allowCamera` is true and no spot passes in the current view, steps the camera
- * gently back/around (clamped inside the room) and returns `{ x, y, turn, view, vis }`.
+ * gently back/around (clamped inside the room) and returns `{ x, y, turn, horn, view, vis }`.
  */
 function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts = {}) {
   const Solid = root.S88TableSolid;
+  const isSynth = Boolean(synthFace) || kindId === 'synth';
   const k = T?.kind?.(kindId);
   const box = (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
-  const solids = synthFace ? [['box', 0, 0, 0, box[0], box[1], box[2]]] : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]);
-  const turns = Math.abs(box[0] - box[1]) > 20 ? [0, 90] : [0];
-  const extOf = turn => (turn % 180 === 90 ? [box[1] * 0.52, box[0] * 0.52] : [box[0] * 0.52, box[1] * 0.52]);
+  const hornOptions = isSynth
+    ? (opts.horn ? [opts.horn] : [defaultSynthHorn(box, 1), defaultSynthHorn(box, -1)])
+    : [null];
+  const solidsFor = horn => (isSynth ? synthSolids(box, horn) : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]));
+  const turnsNonSynth = Math.abs(box[0] - box[1]) > 20 ? [0, 90] : [0];
   const halfX0 = box[0] * 0.52, halfY0 = box[1] * 0.52;
   const roomW = tableState?.room?.w, roomD = tableState?.room?.d;
   const studioHall = room?.state?.studio?.room?.();
-  const limitOf = turn => {
-    const [hx, hy] = extOf(turn);
+
+  // Compute exact world-space [minX, maxX, minY, maxY] extent of a body (case + optional horn) at `turnDeg`
+  const extentsAt = (turnDeg, horn) => {
+    const rad = (turnDeg || 0) * Math.PI / 180;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const addBox = (bx, by, w, d, bt = 0) => {
+      const br = (bt || 0) * Math.PI / 180, bc = Math.cos(br), bs = Math.sin(br);
+      for (const sx of [-w * 0.52, w * 0.52]) {
+        for (const sy of [-d * 0.52, d * 0.52]) {
+          const lx = bx + sx * bc - sy * bs, ly = by + sx * bs + sy * bc;
+          const wx = lx * c - ly * s, wy = lx * s + ly * c;
+          if (wx < x0) x0 = wx; if (wx > x1) x1 = wx;
+          if (wy < y0) y0 = wy; if (wy > y1) y1 = wy;
+        }
+      }
+    };
+    addBox(0, 0, box[0], box[1], 0);
+    if (horn) addBox(horn[0], horn[1], SYNTH_HORN[0], SYNTH_HORN[1], horn[2] || 0);
+    return [x0, x1, y0, y1];
+  };
+
+  const limitOf = (turnDeg, horn) => {
+    const [ex0, ex1, ey0, ey1] = extentsAt(turnDeg, horn);
     if (roomW && roomD) {
-      return [
-        Math.max(10, roomW * 0.5 - hx - 4),
-        Math.max(10, roomD * 0.5 - hy - 4),
-        -(roomW * 0.5 - hx - 4),
-        -(roomD * 0.5 - hy - 4),
-      ];
+      const minX = -roomW * 0.5 - ex0 + 4, maxX = roomW * 0.5 - ex1 - 4;
+      const minY = -roomD * 0.5 - ey0 + 4, maxY = roomD * 0.5 - ey1 - 4;
+      return [Math.max(minX, maxX), Math.max(minY, maxY), Math.min(minX, maxX), Math.min(minY, maxY)];
     }
-    // Unwalled studio floor: allow extra 120 cm bays beyond current hall so a grand piano has breathing room
-    const pad = Math.max(box[0], box[1]) >= 180 ? 360 : 0;
+    const pad = Math.max(box[0], box[1]) >= 180 ? 420 : (isSynth ? 120 : 0);
     if (studioHall) {
-      const x0 = studioHall[0] - pad + hx + 8, x1 = studioHall[2] + pad - hx - 8;
-      const y0 = studioHall[1] - pad + hy + 8, y1 = studioHall[3] + pad - hy - 8;
-      if (x1 > x0 + 10 && y1 > y0 + 10) return [x1, y1, x0, y0];
+      const minX = studioHall[0] - pad - ex0 + 8, maxX = studioHall[2] + pad - ex1 - 8;
+      const minY = studioHall[1] - pad - ey0 + 8, maxY = studioHall[3] + pad - ey1 - 8;
+      if (maxX > minX + 10 && maxY > minY + 10) return [maxX, maxY, minX, minY];
     }
     return [340, 340, -340, -340];
   };
-  const [maxX0, maxY0, minX0, minY0] = limitOf(0);
+  const [maxX0, maxY0, minX0, minY0] = limitOf(0, hornOptions[0]);
   const others = (tableState && T?.bodies) ? T.bodies(tableState) : [];
   const flatsList = Solid?.flats ? others.flatMap(b => Solid.flats(b)) : [];
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
@@ -251,14 +442,14 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
   const safeCx = (safe.left + safe.right) * 0.5, safeCy = (safe.top + safe.bottom) * 0.5;
   const hasCam = Boolean(room?.projectAt && room?.eyeAt && room?.state?.vp);
 
-  const inWalls = (x, y, turn = 0) => {
-    const [x1, y1, x0, y0] = limitOf(turn);
+  const inWalls = (x, y, turn = 0, horn = hornOptions[0]) => {
+    const [x1, y1, x0, y0] = limitOf(turn, horn);
     return x >= x0 && x <= x1 && y >= y0 && y <= y1;
   };
-  const isClear = (x, y, turn = 0, wallCheck = true) => {
-    if (wallCheck && !inWalls(x, y, turn)) return false;
+  const isClear = (x, y, turn = 0, horn = hornOptions[0], wallCheck = true) => {
+    if (wallCheck && !inWalls(x, y, turn, horn)) return false;
     if (!Solid?.clear || !others.length) return true;
-    return Solid.clear({ id: 'place', x, y, turn, solids }, others, 0.5);
+    return Solid.clear({ id: 'place', x, y, turn, solids: solidsFor(horn) }, others, 0.5);
   };
 
   let sx = clamp(wantXY?.[0] ?? 0, minX0, maxX0);
@@ -266,49 +457,64 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
 
   // Fast path without a camera (unit tests without WebGL view)
   if (!hasCam) {
-    if (isClear(sx, sy, 0)) return { x: Math.round(sx), y: Math.round(sy), turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+    const h0 = hornOptions[0];
+    const t0 = opts.fixedTurn ?? 0;
+    if (isClear(sx, sy, t0, h0)) return { x: Math.round(sx), y: Math.round(sy), turn: t0, horn: h0, view: null, vis: { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: 80, facingDeg: 0, ok: true } };
     let nearSpot = null;
     if (Solid?.near && others.length) {
-      const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
+      const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: t0, solids: solidsFor(h0) }, others);
       nearSpot = [Math.round(nx), Math.round(ny)];
-      if (inWalls(nx, ny, 0) && isClear(nx, ny, 0)) return { x: nearSpot[0], y: nearSpot[1], turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+      if (inWalls(nx, ny, t0, h0) && isClear(nx, ny, t0, h0)) return { x: nearSpot[0], y: nearSpot[1], turn: t0, horn: h0, view: null, vis: { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: 80, facingDeg: 0, ok: true } };
     }
     const step = Math.max(12, Math.min(28, Math.max(halfX0, halfY0) * 0.35));
     for (let r = step; r <= Math.max(maxX0 - minX0, maxY0 - minY0) + 80; r += step) {
       for (let i = 0; i < 24; ++i) {
         const a = (i / 24) * Math.PI * 2;
         const cx = sx + Math.cos(a) * r, cy = sy + Math.sin(a) * r;
-        if (isClear(cx, cy, 0)) return { x: Math.round(cx), y: Math.round(cy), turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+        for (const horn of hornOptions) {
+          if (isClear(cx, cy, t0, horn)) return { x: Math.round(cx), y: Math.round(cy), turn: t0, horn, view: null, vis: { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: 80, facingDeg: 0, ok: true } };
+        }
       }
     }
     const fb = nearSpot || [Math.round(sx), Math.round(sy)];
-    return { x: fb[0], y: fb[1], turn: 0, view: null, vis: { openFrac: 1, inSafe: true, shortSide: 80, ok: true } };
+    return { x: fb[0], y: fb[1], turn: t0, horn: h0, view: null, vis: { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: 80, facingDeg: 0, ok: true } };
   }
 
   // Search clear candidates under a specific camera view `v`
   const searchInView = (v, strictWant = false) => {
+    const eye = room.eyeAt(v);
     const cands = [];
     const seenKey = new Set();
-    const pushCand = (x, y, turn = 0) => {
+    const pushCand = (x, y) => {
       const rx = Math.round(x), ry = Math.round(y);
-      const key = (rx >> 2) + ',' + (ry >> 2) + ',' + turn;
-      if (seenKey.has(key)) return;
-      seenKey.add(key);
-      if (isClear(rx, ry, turn)) cands.push([rx, ry, turn]);
+      const tryTurns = isSynth
+        ? (opts.fixedTurn != null ? [opts.fixedTurn] : [facingTurnToEye(rx, ry, eye)])
+        : (strictWant ? [opts.fixedTurn ?? 0] : turnsNonSynth);
+      for (const tn of tryTurns) {
+        for (let hi = 0; hi < hornOptions.length; ++hi) {
+          const horn = hornOptions[hi];
+          const key = (rx >> 2) + ',' + (ry >> 2) + ',' + tn + ',' + hi;
+          if (seenKey.has(key)) continue;
+          seenKey.add(key);
+          if (isClear(rx, ry, tn, horn)) cands.push([rx, ry, tn, horn, hi]);
+        }
+      }
     };
 
-    const tryTurns = strictWant ? [0] : turns;
     if (strictWant) {
-      pushCand(sx, sy, 0);
+      pushCand(sx, sy);
       if (Solid?.near && others.length) {
-        const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
-        if (inWalls(nx, ny, 0)) pushCand(nx, ny, 0);
+        const tn0 = isSynth ? (opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(sx, sy, eye)) : (opts.fixedTurn ?? 0);
+        for (const horn of hornOptions) {
+          const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: tn0, solids: solidsFor(horn) }, others);
+          if (inWalls(nx, ny, tn0, horn)) pushCand(nx, ny);
+        }
       }
       const step = Math.max(10, Math.min(24, Math.max(halfX0, halfY0) * 0.35));
       for (let r = step; r <= 120; r += step) {
         for (let i = 0; i < 16; ++i) {
           const a = (i / 16) * Math.PI * 2;
-          pushCand(sx + Math.cos(a) * r, sy + Math.sin(a) * r, 0);
+          pushCand(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
         }
       }
     } else {
@@ -319,53 +525,54 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
           for (let gx = 0; gx < 7; ++gx) {
             const sxPx = safe.left + ((gx + 0.5) / 7) * (safe.right - safe.left);
             const fl = room.floor(sxPx, syPx, 0, v);
-            if (fl) for (const tn of tryTurns) pushCand(fl[0], fl[1], tn);
+            if (fl) pushCand(fl[0], fl[1]);
           }
         }
       }
-      // Also spiral around desired spot & sample room floor grid (reaches opposite ends of the room)
-      for (const tn of tryTurns) {
-        pushCand(sx, sy, tn);
-        const [x1, y1, x0, y0] = limitOf(tn);
-        const spanX = x1 - x0, spanY = y1 - y0;
-        for (let gy = 0; gy <= 4; ++gy) {
-          for (let gx = 0; gx <= 4; ++gx) {
-            pushCand(x0 + (gx / 4) * spanX, y0 + (gy / 4) * spanY, tn);
-          }
+      // Also spiral around desired spot & sample room floor grid
+      pushCand(sx, sy);
+      const spanX = maxX0 - minX0, spanY = maxY0 - minY0;
+      for (let gy = 0; gy <= 4; ++gy) {
+        for (let gx = 0; gx <= 4; ++gx) {
+          pushCand(minX0 + (gx / 4) * spanX, minY0 + (gy / 4) * spanY);
         }
       }
       const step = Math.max(18, Math.min(48, Math.max(halfX0, halfY0) * 0.55));
-      const maxR = Math.min(Math.max(maxX0 - minX0, maxY0 - minY0), 420);
+      const maxR = Math.min(Math.max(spanX, spanY), 420);
       for (let r = step; r <= maxR; r += step) {
         for (let i = 0; i < 12; ++i) {
           const a = (i / 12) * Math.PI * 2;
-          for (const tn of tryTurns) pushCand(sx + Math.cos(a) * r, sy + Math.sin(a) * r, tn);
+          pushCand(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
         }
       }
     }
 
     let bestOk = null;
     let bestAny = null;
-    for (const [cx, cy, tn] of cands) {
-      const vis = spotVisibility(cx, cy, box, room, flatsList, vp, v, true, tn);
+    for (const [cx, cy, tn, horn, hi] of cands) {
+      const vis = spotVisibility(cx, cy, box, room, flatsList, vp, v, true, tn, horn);
+      const faceOk = !isSynth || opts.fixedTurn != null || vis.facingDeg <= 35;
       const bcx = vis.box ? (vis.box.minX + vis.box.maxX) * 0.5 : safeCx;
       const bcy = vis.box ? (vis.box.minY + vis.box.maxY) * 0.5 : safeCy;
       const distPref = strictWant
         ? Math.hypot(cx - sx, cy - sy)
-        : Math.hypot(bcx - safeCx, bcy - safeCy) * 0.35 + Math.hypot(cx - sx, cy - sy) * 0.15 + (tn ? 12 : 0);
+        : Math.hypot(bcx - safeCx, bcy - safeCy) * 0.35 + Math.hypot(cx - sx, cy - sy) * 0.15 + hi * 14 + (!isSynth && tn ? 12 : 0);
       const score = vis.openFrac * 1000 - distPref;
-      if (vis.ok) {
-        if (!bestOk || score > bestOk.score) bestOk = { x: cx, y: cy, turn: tn, vis, score };
+      if (vis.ok && faceOk) {
+        if (!bestOk || score > bestOk.score) bestOk = { x: cx, y: cy, turn: tn, horn, vis, score };
       }
-      const anyScore = (vis.openFrac >= 0.70 ? 500 : vis.openFrac * 400) + (vis.inSafe ? 250 : 0) + Math.min(100, vis.shortSide) - distPref * 0.3;
-      if (!bestAny || anyScore > bestAny.score) bestAny = { x: cx, y: cy, turn: tn, vis, score: anyScore };
+      const anyScore = (vis.openFrac >= 0.70 && !vis.midBlocked ? 500 : vis.openFrac * 350)
+        + (vis.hornClear ? 200 : 0) + (vis.inSafe ? 250 : 0) + Math.min(100, vis.shortSide) - distPref * 0.3;
+      if (!bestAny || anyScore > bestAny.score) bestAny = { x: cx, y: cy, turn: tn, horn, vis, score: anyScore };
     }
     return { bestOk, bestAny };
   };
 
   const baseV = room.state.goal || room.state.view;
   const first = searchInView(baseV, Boolean(opts.strictWant));
-  if (first.bestOk) return { x: first.bestOk.x, y: first.bestOk.y, turn: first.bestOk.turn, view: null, vis: first.bestOk.vis };
+  if (first.bestOk) {
+    return { x: first.bestOk.x, y: first.bestOk.y, turn: first.bestOk.turn, horn: first.bestOk.horn, view: null, vis: first.bestOk.vis };
+  }
 
   if (opts.allowCamera && room.clampView) {
     const phone = vw < 700 || vh < 540;
@@ -375,118 +582,169 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     const tfH = tfV * (vw / vh);
     const safeWFrac = (safe.right - safe.left) / vw;
     const safeHFrac = (safe.bottom - safe.top) / vh;
-    const spanMax = Math.max(box[0], box[1]);
-    const spanMin = Math.min(box[0], box[1]);
-    const rHoriz = Math.hypot(box[0], box[1]) * 0.5;
-    // Distance where the thing fits comfortably inside safe height AND safe width (accounting for front corners)
-    const dNeedV = (box[2] * 0.68) / Math.max(0.08, tfV * safeHFrac) + rHoriz * 0.65;
-    const dNeedHMin = (spanMin * 0.68) / Math.max(0.08, tfH * safeWFrac) + spanMax * 0.52;
-    const dNeedHMax = (spanMax * 0.64) / Math.max(0.08, tfH * safeWFrac) + rHoriz * 0.52;
+    const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
+    const spanMin = isSynth ? totalW : Math.min(box[0], box[1]);
+    const totalH = isSynth ? Math.max(box[2], SYNTH_HORN[2]) : box[2];
+    const rHoriz = Math.hypot(totalW, box[1]) * 0.5;
+    // Distance where the whole thing (including synth loudspeaker!) fits comfortably inside safe height AND safe width
+    const dNeedV = (totalH * 0.70) / Math.max(0.08, tfV * safeHFrac) + rHoriz * 0.55;
+    const dNeedHMin = (spanMin * 0.66) / Math.max(0.08, tfH * safeWFrac) + (isSynth ? box[1] * 0.55 : totalW * 0.52);
+    const dNeedHMax = (totalW * 0.64) / Math.max(0.08, tfH * safeWFrac) + rHoriz * 0.52;
     const dIdeal = clamp(Math.max(dNeedV, dNeedHMin), 95, 1100);
 
     // 1. Gently step the camera back (keeping room walls respected) until a seen free spot appears
     let bestCamFallback = null;
-    const considerFallback = (x, y, tn, v, vis) => {
+    const considerFallback = (x, y, tn, horn, v, vis) => {
       const overflow = vis.box
         ? Math.max(0, safe.left - vis.box.minX) + Math.max(0, vis.box.maxX - safe.right)
           + Math.max(0, safe.top - vis.box.minY) + Math.max(0, vis.box.maxY - safe.bottom)
         : 9999;
-      const sc = (vis.openFrac >= 0.70 ? 2000 : vis.openFrac * 1200)
+      const facePenalty = isSynth && opts.fixedTurn == null && vis.facingDeg > 35 ? (vis.facingDeg - 35) * 15 : 0;
+      const sc = (vis.openFrac >= 0.70 && !vis.midBlocked ? 2000 : vis.openFrac * 1200)
+        + (vis.hornClear ? 600 : 0)
         + (vis.shortSide >= minPx ? 400 : vis.shortSide * 4)
-        - overflow * 2;
+        - overflow * 2 - facePenalty;
       if (!bestCamFallback || sc > bestCamFallback.score) {
-        bestCamFallback = { x, y, turn: tn, view: v, vis, score: sc };
+        bestCamFallback = { x, y, turn: tn, horn, view: v, vis, score: sc };
       }
     };
     const pullScales = [1.22, 1.55, 2.0, 2.65, 3.6, 5.0];
-    const extraBase = [sx - halfX0 - 20, sy - halfY0 - 20, sx + halfX0 + 20, sy + halfY0 + 20];
+    const extraBase = [sx - totalW * 0.6 - 20, sy - halfY0 - 20, sx + totalW * 0.6 + 20, sy + halfY0 + 20];
     for (const mult of pullScales) {
       const vTry = room.clampView({ ...baseV, d: Math.max(baseV.d * mult, dIdeal * (mult * 0.7)), pitch: Math.max(baseV.pitch, 0.44) }, extraBase);
       const res = searchInView(vTry, false);
-      if (res.bestOk) return { x: res.bestOk.x, y: res.bestOk.y, turn: res.bestOk.turn, view: vTry, vis: res.bestOk.vis };
-      if (res.bestAny) considerFallback(res.bestAny.x, res.bestAny.y, res.bestAny.turn || 0, vTry, res.bestAny.vis);
+      if (res.bestOk) return { x: res.bestOk.x, y: res.bestOk.y, turn: res.bestOk.turn, horn: res.bestOk.horn, view: vTry, vis: res.bestOk.vis };
+      if (res.bestAny) considerFallback(res.bestAny.x, res.bestAny.y, res.bestAny.turn || 0, res.bestAny.horn || null, vTry, res.bestAny.vis);
     }
 
-    // 2. Collect clear floor spots across the entire room for EVERY orientation (interleaved so turn=90 is never starved!)
-    const perTurn = turns.map(tn => {
-      const list = [];
-      const seenSeed = new Set();
-      const add = (cx, cy) => {
-        const rx = Math.round(cx), ry = Math.round(cy);
-        const k = (rx >> 3) + ',' + (ry >> 3);
-        if (seenSeed.has(k) || !isClear(rx, ry, tn)) return;
-        seenSeed.add(k);
-        list.push([rx, ry, tn]);
-      };
-      if (first.bestAny && (first.bestAny.turn || 0) === tn) add(first.bestAny.x, first.bestAny.y);
-      const [x1, y1, x0, y0] = limitOf(tn);
-      const spanX = x1 - x0, spanY = y1 - y0;
-      // Room edges & corners first (maximises sightline depth in compact rooms!), then interior
-      for (const gy of [0.02, 0.98, 0.5, 0.22, 0.78]) {
-        for (const gx of [0.02, 0.98, 0.5, 0.22, 0.78]) {
-          add(x0 + gx * spanX, y0 + gy * spanY);
-        }
-      }
-      const step = Math.max(20, Math.min(48, Math.max(halfX0, halfY0) * 0.5));
-      for (let r = 0; r <= Math.min(Math.max(spanX, spanY) * 0.7, 360); r += step) {
-        const n = r === 0 ? 1 : 8;
-        for (let i = 0; i < n; ++i) {
-          const a = (i / n) * Math.PI * 2;
-          add(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
-        }
-      }
-      return list;
-    });
-    const seedList = [];
-    const maxLen = Math.max(...perTurn.map(l => l.length));
-    for (let i = 0; i < maxLen && seedList.length < 48; ++i) {
-      for (const l of perTurn) if (i < l.length) seedList.push(l[i]);
-    }
-
+    // 2. Collect clear floor spots across the entire room
     const tallYaw = vh > vw ? Math.PI * 0.5 : 0;
     const dList = [dIdeal, dIdeal * 1.35, Math.min(1300, Math.max(dNeedHMax, dIdeal * 1.7)), dIdeal * 0.8, Math.min(1500, dIdeal * 2.3)];
     const pitchList = [clamp(Math.max(baseV.pitch, 0.44), 0.26, 0.82), 0.26, 0.65, 0.95];
-    for (const pitch of pitchList) {
-      for (const [cx, cy, tn] of seedList) {
-        const [hx, hy] = extOf(tn);
-        const extra = [cx - hx - 20, cy - hy - 20, cx + hx + 20, cy + hy + 20];
-        // Align camera along the thing's long axis first (narrow side faces the narrow portrait phone screen!)
-        const longAlongX = (tn % 180 === 0) ? (box[0] >= box[1]) : (box[1] > box[0]);
-        const axisYaws = longAlongX
-          ? [Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, -tallYaw, Math.PI - tallYaw]
-          : [-tallYaw, Math.PI - tallYaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw];
-        const roomAngle = Math.atan2(-cx, -cy) - tallYaw;
-        const yaws = [...axisYaws, roomAngle, baseV.yaw + 0.55, baseV.yaw - 0.55];
-        for (const yaw of yaws) {
-          for (const dTry of dList) {
-            const vTry = room.clampView({ x: cx, y: cy, h: 0, d: dTry, yaw, pitch }, extra);
-            const vis = spotVisibility(cx, cy, box, room, flatsList, vp, vTry, true, tn);
-            if (vis.ok && vis.shortSide >= minPx) {
-              return { x: cx, y: cy, turn: tn, view: vTry, vis };
+
+    if (isSynth) {
+      // For synths: test spots across the floor, orienting the synth to FACE each candidate camera
+      // and centring the camera on the combined (case + horn) midpoint so neither runs past screen edges!
+      const rawSpots = [];
+      const seenSpot = new Set();
+      const addSpot = (cx, cy) => {
+        const rx = Math.round(cx), ry = Math.round(cy);
+        const k = (rx >> 3) + ',' + (ry >> 3);
+        if (seenSpot.has(k)) return;
+        seenSpot.add(k);
+        rawSpots.push([rx, ry]);
+      };
+      if (first.bestAny) addSpot(first.bestAny.x, first.bestAny.y);
+      const spanX = maxX0 - minX0, spanY = maxY0 - minY0;
+      for (const gy of [0.5, 0.22, 0.78, 0.04, 0.96]) {
+        for (const gx of [0.5, 0.22, 0.78, 0.04, 0.96]) {
+          addSpot(minX0 + gx * spanX, minY0 + gy * spanY);
+        }
+      }
+      const baseYaws = [baseV.yaw, -tallYaw, Math.PI - tallYaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, baseV.yaw + 0.55, baseV.yaw - 0.55];
+      for (const pitch of pitchList) {
+        for (const [cx, cy] of rawSpots) {
+          const roomAngle = Math.atan2(-cx, -cy) - tallYaw;
+          const yaws = [baseV.yaw, roomAngle, ...baseYaws];
+          for (const yaw of yaws) {
+            for (const dTry of dList) {
+              // Estimate camera eye first, orient synth directly toward it, then centre view on combined case+horn midpoint!
+              const probeV = room.clampView({ x: cx, y: cy, h: 0, d: dTry, yaw, pitch }, [cx - totalW, cy - totalW, cx + totalW, cy + totalW]);
+              const tn = opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(cx, cy, room.eyeAt(probeV));
+              for (const horn of hornOptions) {
+                if (!isClear(cx, cy, tn, horn)) continue;
+                const [ex0, ex1, ey0, ey1] = extentsAt(tn, horn);
+                const midX = cx + (ex0 + ex1) * 0.5, midY = cy + (ey0 + ey1) * 0.5;
+                const extra = [cx + ex0 - 20, cy + ey0 - 20, cx + ex1 + 20, cy + ey1 + 20];
+                const vTry = room.clampView({ x: midX, y: midY, h: 0, d: dTry, yaw, pitch }, extra);
+                const finalTurn = opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(cx, cy, room.eyeAt(vTry));
+                const useTurn = isClear(cx, cy, finalTurn, horn) ? finalTurn : tn;
+                const vis = spotVisibility(cx, cy, box, room, flatsList, vp, vTry, true, useTurn, horn);
+                if (vis.ok && vis.shortSide >= minPx && (opts.fixedTurn != null || vis.facingDeg <= 35)) {
+                  return { x: cx, y: cy, turn: useTurn, horn, view: vTry, vis };
+                }
+                considerFallback(cx, cy, useTurn, horn, vTry, vis);
+              }
             }
-            considerFallback(cx, cy, tn, vTry, vis);
+          }
+        }
+      }
+    } else {
+      const perTurn = turnsNonSynth.map(tn => {
+        const list = [];
+        const seenSeed = new Set();
+        const add = (cx, cy) => {
+          const rx = Math.round(cx), ry = Math.round(cy);
+          const k = (rx >> 3) + ',' + (ry >> 3);
+          if (seenSeed.has(k) || !isClear(rx, ry, tn, null)) return;
+          seenSeed.add(k);
+          list.push([rx, ry, tn]);
+        };
+        if (first.bestAny && (first.bestAny.turn || 0) === tn) add(first.bestAny.x, first.bestAny.y);
+        const [x1, y1, x0, y0] = limitOf(tn, null);
+        const spanX = x1 - x0, spanY = y1 - y0;
+        for (const gy of [0.02, 0.98, 0.5, 0.22, 0.78]) {
+          for (const gx of [0.02, 0.98, 0.5, 0.22, 0.78]) {
+            add(x0 + gx * spanX, y0 + gy * spanY);
+          }
+        }
+        const step = Math.max(20, Math.min(48, Math.max(halfX0, halfY0) * 0.5));
+        for (let r = 0; r <= Math.min(Math.max(spanX, spanY) * 0.7, 360); r += step) {
+          const n = r === 0 ? 1 : 8;
+          for (let i = 0; i < n; ++i) {
+            const a = (i / n) * Math.PI * 2;
+            add(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+          }
+        }
+        return list;
+      });
+      const seedList = [];
+      const maxLen = Math.max(...perTurn.map(l => l.length));
+      for (let i = 0; i < maxLen && seedList.length < 48; ++i) {
+        for (const l of perTurn) if (i < l.length) seedList.push(l[i]);
+      }
+      for (const pitch of pitchList) {
+        for (const [cx, cy, tn] of seedList) {
+          const [ex0, ex1, ey0, ey1] = extentsAt(tn, null);
+          const extra = [cx + ex0 - 20, cy + ey0 - 20, cx + ex1 + 20, cy + ey1 + 20];
+          const longAlongX = (tn % 180 === 0) ? (box[0] >= box[1]) : (box[1] > box[0]);
+          const axisYaws = longAlongX
+            ? [Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, -tallYaw, Math.PI - tallYaw]
+            : [-tallYaw, Math.PI - tallYaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw];
+          const roomAngle = Math.atan2(-cx, -cy) - tallYaw;
+          const yaws = [...axisYaws, roomAngle, baseV.yaw + 0.55, baseV.yaw - 0.55];
+          for (const yaw of yaws) {
+            for (const dTry of dList) {
+              const vTry = room.clampView({ x: cx, y: cy, h: 0, d: dTry, yaw, pitch }, extra);
+              const vis = spotVisibility(cx, cy, box, room, flatsList, vp, vTry, true, tn, null);
+              if (vis.ok && vis.shortSide >= minPx) {
+                return { x: cx, y: cy, turn: tn, horn: null, view: vTry, vis };
+              }
+              considerFallback(cx, cy, tn, null, vTry, vis);
+            }
           }
         }
       }
     }
     if (bestCamFallback) {
-      return { x: bestCamFallback.x, y: bestCamFallback.y, turn: bestCamFallback.turn, view: bestCamFallback.view, vis: bestCamFallback.vis };
+      return { x: bestCamFallback.x, y: bestCamFallback.y, turn: bestCamFallback.turn, horn: bestCamFallback.horn, view: bestCamFallback.view, vis: bestCamFallback.vis };
     }
   }
 
   // Fallback: best clear spot found
-  if (first.bestAny) return { x: first.bestAny.x, y: first.bestAny.y, turn: first.bestAny.turn || 0, view: null, vis: first.bestAny.vis };
+  if (first.bestAny) return { x: first.bestAny.x, y: first.bestAny.y, turn: first.bestAny.turn || 0, horn: first.bestAny.horn || hornOptions[0], view: null, vis: first.bestAny.vis };
+  const h0 = hornOptions[0];
   let nearSpot = [Math.round(sx), Math.round(sy)];
   if (Solid?.near && others.length) {
-    const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids }, others);
+    const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids: solidsFor(h0) }, others);
     nearSpot = [Math.round(nx), Math.round(ny)];
   }
-  return { x: nearSpot[0], y: nearSpot[1], turn: 0, view: null, vis: spotVisibility(nearSpot[0], nearSpot[1], box, room, flatsList, vp, baseV, true, 0) };
+  return { x: nearSpot[0], y: nearSpot[1], turn: 0, horn: h0, view: null, vis: spotVisibility(nearSpot[0], nearSpot[1], box, room, flatsList, vp, baseV, true, 0, h0) };
 }
 
 /** Convenience wrapper returning `[x, y]` for free-spot callers. */
-function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp) {
-  const res = findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, { allowCamera: false, strictWant: true });
+function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts = {}) {
+  const res = findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, { allowCamera: false, strictWant: true, ...opts });
   return [res.x, res.y];
 }
 
@@ -579,6 +837,9 @@ function make(o) {
     const led = shapes.lathe([[0.001, 0], [1, 0], [0.95, 0.6], [0.55, 1], [0.001, 1]], 16);
     const disc = shapes.lathe([[0.001, 0.02], [1, 0.02], [1, 0.06], [0.001, 0.06]], 32);
     const wire = shapes.tube([[0, 0, 0], [0, 1, 0]], 0.065, 8);
+    const hornRim = shapes.lathe([[12.4, 0], [12.4, 0.5], [11.9, 0.9], [11, 0.9], [10.8, 0.2]], 36);
+    const hornCone = shapes.lathe([[10.8, 0.2], [10.2, 0.75], [9.4, 0.3], [3.2, -3.4], [0.001, -1.6]], 36);
+    const hornHigh = shapes.lathe([[4.4, 0], [4.4, 0.4], [4, 0.6], [2.4, 0.1], [1.5, 0.3], [0.7, 0.8], [0.001, 0.9]], 28);
     hudMeshes = {
       box: room.mesh(shapes.box(1, 1, 1, 0.06)),
       quad: room.mesh(quad),
@@ -586,6 +847,9 @@ function make(o) {
       led: room.mesh(led),
       disc: room.mesh(disc),
       wire: room.mesh(wire),
+      hornRim: room.mesh(hornRim),
+      hornCone: room.mesh(hornCone),
+      hornHigh: room.mesh(hornHigh),
     };
     return hudMeshes;
   }
@@ -891,46 +1155,65 @@ function make(o) {
     sound?.play('catchReturn', 0, 0.65);
   }
 
-  /** Ensure a standing thing `slot` meets the visibility measure (>= 70% open, in safe area, >= 60 px on phone) for its ring. */
-  function ensureThingSeen(slot) {
+  /** Ensure a standing thing `slot` meets the visibility measure (>= 70% open, no thin foreground leg over middle, horn clear & facing <= 35 deg for synths, in safe area, >= 60 px on phone) for its ring. */
+  function ensureThingSeen(slot, userTurned = false) {
     const s = table(), thing = s && T.at(s, slot);
     if (!thing || !room?.projectAt || !room?.eyeAt || !room?.state?.vp) return;
     stand?.table?.(s);
     const vp = viewport();
     const k = T.kind(thing.kind);
+    const isSynth = thing.kind === 'synth';
     const box = (thing.face && T.stands?.faceSize ? T.stands.faceSize(thing.face) : null) || thing.box || k?.size || [24, 24, 24];
+    const horn = isSynth ? (thing.horn || defaultSynthHorn(box, 1)) : null;
     const Solid = root.S88TableSolid;
     const others = T.bodies ? T.bodies(s).filter(b => b.id !== 'g' + slot) : [];
     const flatsList = Solid?.flats ? others.flatMap(b => Solid.flats(b)) : [];
     const curV = room.state.goal || room.state.view;
     const turn = thing.turn || 0;
-    const vis0 = spotVisibility(thing.x, thing.y, box, room, flatsList, vp, curV, false, turn);
-    if (vis0.ok) return;
-    // Try framing first, then verify against the exact visibility measure; step camera gently if still blocked
+    const vis0 = spotVisibility(thing.x, thing.y, box, room, flatsList, vp, curV, false, turn, horn);
+    const faceOk = !isSynth || userTurned || vis0.facingDeg <= 35;
+    if (vis0.ok && faceOk) return;
+
     const safe = safeAreaFor(vp, false);
-    if (room.frameSlot) {
+    if (!isSynth && room.frameSlot) {
       room.frameSlot(slot, safe, { fill: 0.62, minFill: 0.25 });
       const vFramed = room.state.goal || room.state.view;
-      if (spotVisibility(thing.x, thing.y, box, room, flatsList, vp, vFramed, false, turn).ok) return;
+      if (spotVisibility(thing.x, thing.y, box, room, flatsList, vp, vFramed, false, turn, null).ok) return;
     }
     if (!room.clampView || !room.setView) return;
     const vw = Math.max(320, vp.w || 1440), vh = Math.max(320, vp.h || 900);
     const phone = vw < 700 || vh < 540;
     const tfV = Math.tan((phone ? 0.86 : 0.72) * 0.5), tfH = tfV * (vw / vh);
     const safeWFrac = (safe.right - safe.left) / vw, safeHFrac = (safe.bottom - safe.top) / vh;
-    const rH = Math.hypot(box[0], box[1]) * 0.5;
+    const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
+    const totalH = isSynth ? Math.max(box[2], SYNTH_HORN[2]) : box[2];
+    const rH = Math.hypot(totalW, box[1]) * 0.5;
     const dNeed = clamp(Math.max(
-      (box[2] * 0.68) / Math.max(0.08, tfV * safeHFrac) + rH * 0.65,
-      (Math.min(box[0], box[1]) * 0.68) / Math.max(0.08, tfH * safeWFrac) + Math.max(box[0], box[1]) * 0.52
+      (totalH * 0.68) / Math.max(0.08, tfV * safeHFrac) + rH * 0.60,
+      ((isSynth ? totalW : Math.min(box[0], box[1])) * 0.68) / Math.max(0.08, tfH * safeWFrac) + (isSynth ? box[1] * 0.55 : Math.max(box[0], box[1]) * 0.52)
     ), 95, 1100);
     const tallYaw = vh > vw ? Math.PI * 0.5 : 0;
-    const extra = [thing.x - box[0] * 0.6 - 16, thing.y - box[1] * 0.6 - 16, thing.x + box[0] * 0.6 + 16, thing.y + box[1] * 0.6 + 16];
-    const yaws = [curV.yaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, -tallYaw, Math.PI - tallYaw, curV.yaw + 0.6, curV.yaw - 0.6];
+    // Aim at combined midpoint (case + horn) for synths so the horn stays clear of the right screen edge
+    let aimX = thing.x, aimY = thing.y;
+    if (horn) {
+      const tr = turn * Math.PI / 180, tc = Math.cos(tr), ts = Math.sin(tr);
+      const midLx = (horn[0] + (horn[0] >= 0 ? SYNTH_HORN[0] * 0.5 - box[0] * 0.5 : -SYNTH_HORN[0] * 0.5 + box[0] * 0.5)) * 0.5;
+      aimX = thing.x + midLx * tc;
+      aimY = thing.y + midLx * ts;
+    }
+    const extra = [aimX - totalW * 0.6 - 16, aimY - box[1] * 0.6 - 16, aimX + totalW * 0.6 + 16, aimY + box[1] * 0.6 + 16];
+    // For synths, try camera yaws that look directly at the synth's front (`turn`) first!
+    const frontRad = turn * Math.PI / 180;
+    const frontYaw = Math.atan2(-Math.sin(frontRad), Math.cos(frontRad)) - tallYaw;
+    const yaws = isSynth && !userTurned
+      ? [frontYaw, frontYaw + 0.35, frontYaw - 0.35, frontYaw + 0.52, frontYaw - 0.52, curV.yaw]
+      : [curV.yaw, Math.PI * 0.5 - tallYaw, -Math.PI * 0.5 - tallYaw, -tallYaw, Math.PI - tallYaw, curV.yaw + 0.6, curV.yaw - 0.6];
     for (const pitch of [clamp(Math.max(curV.pitch, 0.44), 0.28, 0.82), 0.30, 0.68]) {
       for (const yaw of yaws) {
         for (const dTry of [dNeed, dNeed * 1.35, dNeed * 1.75, dNeed * 0.8]) {
-          const vTry = room.clampView({ x: thing.x, y: thing.y, h: 0, d: dTry, yaw, pitch }, extra);
-          if (spotVisibility(thing.x, thing.y, box, room, flatsList, vp, vTry, false, turn).ok) {
+          const vTry = room.clampView({ x: aimX, y: aimY, h: 0, d: dTry, yaw, pitch }, extra);
+          const vis = spotVisibility(thing.x, thing.y, box, room, flatsList, vp, vTry, false, turn, horn);
+          if (vis.ok && (!isSynth || userTurned || vis.facingDeg <= 35)) {
             room.setView(vTry, true);
             return;
           }
@@ -969,6 +1252,8 @@ function make(o) {
       imgPath: item.imgPath || '',
       title: item.title,
       x: picked.x, y: picked.y, turn: picked.turn || 0,
+      horn: picked.horn || null,
+      userTurned: false,
       playable: item.playable,
     };
     if (picked.view && room?.setView) {
@@ -986,7 +1271,10 @@ function make(o) {
     ui.placing = null;
     say?.('');
     const x = Math.round(p.x), y = Math.round(p.y), turn = Math.round(p.turn);
-    const args = p.synthFace ? { kind: 'synth', face: p.synthFace, x, y, turn } : { kind: p.kind, x, y, turn };
+    const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
+    const args = p.synthFace
+      ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
+      : { kind: p.kind, x, y, turn, ...hornArg };
     const res = run('room.add', args);
     if (res === false) return;
     const finish = ok => {
@@ -994,7 +1282,7 @@ function make(o) {
       sound?.play('drawer', 0, 0.85);
       const added = table()?.things?.at(-1);
       if (added) {
-        ensureThingSeen(added.slot);
+        ensureThingSeen(added.slot, Boolean(p.userTurned));
         openRing(added.slot);
       }
     };
@@ -1484,8 +1772,12 @@ function make(o) {
       const touch = isPhone() || ev?.pointerType === 'touch';
       const f = room?.floor?.(xy[0], xy[1]);
       if (f && !touch) {
-        const [fx, fy] = findFreeSpot(ui.placing.kind, ui.placing.synthFace, f, room, table(), T, viewport());
-        ui.placing.x = fx; ui.placing.y = fy;
+        const res = findSeenSpot(ui.placing.kind, ui.placing.synthFace, f, room, table(), T, viewport(), {
+          allowCamera: false, strictWant: true, fixedTurn: ui.placing.userTurned ? ui.placing.turn : undefined,
+        });
+        ui.placing.x = res.x; ui.placing.y = res.y;
+        if (!ui.placing.userTurned && (ui.placing.synthFace || ui.placing.kind === 'synth')) ui.placing.turn = res.turn;
+        if (res.horn) ui.placing.horn = res.horn;
       }
       ui.drag = {
         kind: 'place', pointerId: ev.pointerId,
@@ -1710,16 +2002,24 @@ function make(o) {
         if (Math.hypot(xy[0] - ui.drag.startX, xy[1] - ui.drag.startY) > 10) ui.drag.moved = true;
         const f = room?.floor?.(xy[0], xy[1]);
         if (f) {
-          const [fx, fy] = findFreeSpot(ui.placing.kind, ui.placing.synthFace, [f[0] + ui.drag.dx, f[1] + ui.drag.dy], room, table(), T, viewport());
-          ui.placing.x = fx; ui.placing.y = fy;
+          const res = findSeenSpot(ui.placing.kind, ui.placing.synthFace, [f[0] + ui.drag.dx, f[1] + ui.drag.dy], room, table(), T, viewport(), {
+            allowCamera: false, strictWant: true, fixedTurn: ui.placing.userTurned ? ui.placing.turn : undefined,
+          });
+          ui.placing.x = res.x; ui.placing.y = res.y;
+          if (!ui.placing.userTurned && (ui.placing.synthFace || ui.placing.kind === 'synth')) ui.placing.turn = res.turn;
+          if (res.horn) ui.placing.horn = res.horn;
         }
         return true;
       }
       if (ev?.pointerType !== 'touch') {
         const f = room?.floor?.(xy[0], xy[1]);
         if (f) {
-          const [fx, fy] = findFreeSpot(ui.placing.kind, ui.placing.synthFace, f, room, table(), T, viewport());
-          ui.placing.x = fx; ui.placing.y = fy;
+          const res = findSeenSpot(ui.placing.kind, ui.placing.synthFace, f, room, table(), T, viewport(), {
+            allowCamera: false, strictWant: true, fixedTurn: ui.placing.userTurned ? ui.placing.turn : undefined,
+          });
+          ui.placing.x = res.x; ui.placing.y = res.y;
+          if (!ui.placing.userTurned && (ui.placing.synthFace || ui.placing.kind === 'synth')) ui.placing.turn = res.turn;
+          if (res.horn) ui.placing.horn = res.horn;
         }
       }
       return true;
@@ -1880,8 +2180,8 @@ function make(o) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return false;
     wake();
     if (ui.placing) {
-      if (ev.key === '[' || ev.key === 'ArrowLeft') { ui.placing.turn = (ui.placing.turn - 15 + 360) % 360; return true; }
-      if (ev.key === ']' || ev.key === 'ArrowRight') { ui.placing.turn = (ui.placing.turn + 15) % 360; return true; }
+      if (ev.key === '[' || ev.key === 'ArrowLeft') { ui.placing.turn = (ui.placing.turn - 15 + 360) % 360; ui.placing.userTurned = true; return true; }
+      if (ev.key === ']' || ev.key === 'ArrowRight') { ui.placing.turn = (ui.placing.turn + 15) % 360; ui.placing.userTurned = true; return true; }
       if (ev.key === 'Enter' || ev.key === ' ') { confirmPlacement(); return true; }
       if (ev.key === 'Escape') { cancelPlacement(); return true; }
     }
@@ -2014,11 +2314,12 @@ function make(o) {
     const B = cameraBasis();
     const hc = Boolean(highC?.matches);
 
-    // 1. Immediate carried placement preview (lifted with shadow + synth's own front + touch 3D buttons)
+    // 1. Immediate carried placement preview (lifted with shadow + synth case & loudspeaker together + cropped front + touch 3D buttons)
     if (ui.placing) {
       const p = ui.placing;
       const X = B.S.view.x, Z = B.S.view.y;
       const k = T.kind(p.kind);
+      const isSynth = Boolean(p.synthFace) || p.kind === 'synth';
       const box = (p.synthFace && T.stands?.faceSize ? T.stands.faceSize(p.synthFace) : null) || k?.size || [24, 24, 24];
       const r = Math.max(box[0], box[1]) * 0.52;
       const M = ensureMeshes();
@@ -2026,12 +2327,17 @@ function make(o) {
       // Soft grounded floor shadow directly beneath the lifted carried thing
       world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
       const ghostMat = K.mul(K.at(p.x - X, liftY, p.y - Z), K.turn(p.turn * Math.PI / 180));
-      const frontPic = p.imgPath ? labels.shelfThumb(p.imgPath, () => { ui.dirtyThumb = true; wake(); }) : null;
+      const MAT = root.S88TableStand?.MATERIAL || { walnut: 38, dark: 3, aluminium: 11, paper: 1 };
+      const cheek = 2.0;
+      const faceAspect = (box[0] - cheek * 2.1) / Math.max(8, box[1] * 0.94);
+      const frontPic = p.imgPath
+        ? (labels.shelfThumbCropped
+          ? labels.shelfThumbCropped(p.imgPath, faceAspect, () => { ui.dirtyThumb = true; wake(); })
+          : labels.shelfThumb(p.imgPath, () => { ui.dirtyThumb = true; wake(); }))
+        : null;
       if (p.synthFace && frontPic?.tex) {
         const [bw, bd, bh] = box;
-        const cheek = 2.0;
-        const MAT = root.S88TableStand?.MATERIAL || { walnut: 38, dark: 3 };
-        // Dark case body + walnut end cheeks + the synth's OWN rendered front panel
+        // Dark case body + walnut end cheeks + the synth's OWN margin-cropped front panel fitted to case proportions
         world.push([M.box, K.mul(ghostMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
         for (const s of [-1, 1]) {
           world.push([M.box, K.mul(ghostMat, K.mul(K.at(s * (bw * 0.5 - cheek * 0.5), bh * 0.5, 0), K.size(cheek, bh, bd + 0.8))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place', one: 2, id: -1 }]);
@@ -2040,6 +2346,22 @@ function make(o) {
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
         stand.miniature(p.kind, ghostMat, 1, world);
+      }
+      // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
+      if (isSynth) {
+        const h = p.horn || defaultSynthHorn(box, 1);
+        const [hw, hd, hh] = SYNTH_HORN;
+        const tr = (p.turn || 0) * Math.PI / 180, tc = Math.cos(tr), ts = Math.sin(tr);
+        const hwx = p.x + h[0] * tc - h[1] * ts, hwz = p.y + h[0] * ts + h[1] * tc;
+        world.push([M.disc, K.mul(K.at(hwx - X, 0.05, hwz - Z), K.size(hw * 0.62, 1, hd * 0.62)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place.horn', one: 4, id: -1 }]);
+        const hMat = K.mul(ghostMat, K.mul(K.at(h[0], 0, h[1]), K.turn((h[2] || 0) * Math.PI / 180)));
+        const fz = hd * 0.5 + 0.12;
+        const frontRoll = K.roll(Math.PI * 0.5);
+        world.push([M.box, K.mul(hMat, K.mul(K.at(0, hh * 0.5, 0), K.size(hw, hh, hd))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place.horn', one: 5, id: -1 }]);
+        world.push([M.box, K.mul(hMat, K.mul(K.at(0, hh * 0.5, hd * 0.5 - 0.4), K.size(hw - 2.8, hh - 2.8, 1))), MAT.dark ?? 3, [0.03, 0.03, 0.033], 0, null, { kind: 'hud.place.horn', one: 6, id: -1 }]);
+        world.push([M.hornRim, K.mul(hMat, K.mul(K.at(0, 17, fz), frontRoll)), MAT.aluminium ?? 11, [0.62, 0.63, 0.65], 0, null, { kind: 'hud.place.horn', one: 7, id: -1 }]);
+        world.push([M.hornCone, K.mul(hMat, K.mul(K.at(0, 17, fz), frontRoll)), MAT.paper ?? 1, [0.035, 0.034, 0.034], 0, null, { kind: 'hud.place.horn', one: 8, id: -1 }]);
+        world.push([M.hornHigh, K.mul(hMat, K.mul(K.at(0, 36.5, fz), frontRoll)), MAT.dark ?? 3, [0.05, 0.05, 0.055], 0, null, { kind: 'hud.place.horn', one: 9, id: -1 }]);
       }
       // On phone/touch, draw two small 3D buttons in the case's own materials (satin brass & dark enamel, >= 4.5:1)
       const pBtns = currentPlaceButtons();
@@ -2235,8 +2557,8 @@ function make(o) {
         const p = ui.placing;
         const k = T.kind(p.kind);
         const box = (p.synthFace && T.stands?.faceSize ? T.stands.faceSize(p.synthFace) : null) || k?.size || [24, 24, 24];
-        const hx = box[0] * 0.55 + 20, hy = box[1] * 0.55 + 20;
-        return [p.x - hx, p.y - hy, p.x + hx, p.y + hy];
+        const reach = Math.max(box[0], box[1]) * 0.55 + (p.horn ? Math.hypot(p.horn[0], p.horn[1]) + SYNTH_HORN[0] * 0.5 : 0) + 20;
+        return [p.x - reach, p.y - reach, p.x + reach, p.y + reach];
       },
     });
   }
@@ -2300,6 +2622,7 @@ function make(o) {
 root.S88RoomHud = {
   make, placePlate, checkOverlap3d,
   safeAreaFor, spotVisibility, findSeenSpot, findFreeSpot,
+  SYNTH_HORN, defaultSynthHorn, facingTurnToEye, facingErrorDeg,
   placePrompt, placeButtonsLayout, PLACE_BTN_STYLE,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

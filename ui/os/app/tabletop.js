@@ -152,7 +152,7 @@ A.tabletopAstray = () => astray(M.song);
 const THING = { tip: 'A thing by its name on the table: Tape machine, or its number' }, PRESET = { tip: 'A whole table by its id: drums' };
 C.about({
   ...Object.fromEntries(['make', 'take', 'move', 'turn', 'set', 'preset', 'choose', 'read', 'shift', 'pin', 'unpin', 'slide'].map(k => [`room.${k}.slot`, THING])), 'room.use.preset': PRESET, 'room.bring.preset': PRESET,
-  'room.add.kind': { tip: 'What it is: fan' }, 'room.add.face': { tip: 'Which drawn synth, by its id: walnut' }, 'room.add.x': { tip: 'Centimetres across, from the middle' }, 'room.add.y': { tip: 'Centimetres toward you, from the middle' }, 'room.move.x': { tip: 'Centimetres across, from the middle' }, 'room.move.y': { tip: 'Centimetres toward you, from the middle' },
+  'room.add.kind': { tip: 'What it is: fan' }, 'room.add.face': { tip: 'Which drawn synth, by its id: walnut' }, 'room.add.horn': { tip: 'Loudspeaker [x, y, turn] beside a synth case, in cm' }, 'room.add.x': { tip: 'Centimetres across, from the middle' }, 'room.add.y': { tip: 'Centimetres toward you, from the middle' }, 'room.move.x': { tip: 'Centimetres across, from the middle' }, 'room.move.y': { tip: 'Centimetres toward you, from the middle' },
   'room.make.part': { tip: 'The part: BELL, BAR, STRINGS, HAMMERS, STICKS' }, 'room.make.of': { tip: 'The material: maple' }, 'room.make.one': { tip: 'Which of them, from 0. None: all' },
   'room.set.key': { tip: 'The dial by its id: SPEED. READ says them' }, 'room.set.value': { tip: 'How far it is turned', min: 0, max: 100 },
   'room.tie.from': { tip: 'What is led: a thing by its name' }, 'room.tie.to': { tip: 'What it is led into: a thing by its name' }, 'room.tie.belt': { tip: 'True: a belt, that one turns the other by' }, 'room.tie.level': { tip: 'How much of it', min: 0, max: 100 }, 'room.tie.instead': { tip: 'What it takes the place of: the thing that is led there now, or the number of its string' },
@@ -204,7 +204,7 @@ C.defs('tabletop', [
     label: () => msg('tabletop-off-it'), tip: () => msg('tabletop-off-it-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0, whyNot: NONE, gen: () => ({}),
     run: (/** @type {any} */ c, /** @type {any} */ a) => [...T.stands.left(c.s, null), O.set(['tracks', trackOf(c.s, a.t), 'host'], null)] },
   (() => {
-    const base = act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?', face: 'str?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
+    const base = act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?', face: 'str?', horn: 'list?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
       writes: ['tracks', 'scenes', 'tapeTable', 'micro', 'tables'],
       opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })),
     });

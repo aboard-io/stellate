@@ -1059,6 +1059,46 @@ for (const k of T.THINGS) {
       assert(ratio >= 4.5, `${role} contrast ${ratio.toFixed(2)} < 4.5:1 under ${env.id} (${st.ink} on ${lit})`);
     }
   }
+
+  // Round 12 #4: Dark letterbox margin cropping & aspect fitting for synth front textures
+  {
+    const W = 120, H = 80;
+    const rgba = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; ++y) {
+      for (let x = 0; x < W; ++x) {
+        const o = (y * W + x) * 4;
+        const inside = y >= 12 && y < 68 && x >= 6 && x < 114;
+        rgba[o] = inside ? 210 : 32;
+        rgba[o + 1] = inside ? 206 : 33;
+        rgba[o + 2] = inside ? 198 : 36;
+        rgba[o + 3] = 255;
+      }
+    }
+    const cropped = Label.cropBoundsFromRgba(rgba, W, H);
+    assert.equal(cropped.x, 6, 'cropBoundsFromRgba must trim left dark margin');
+    assert.equal(cropped.y, 12, 'cropBoundsFromRgba must trim top dark margin');
+    assert.equal(cropped.w, 108, 'cropBoundsFromRgba must keep exact panel width');
+    assert.equal(cropped.h, 56, 'cropBoundsFromRgba must keep exact panel height');
+    const targetAspect = 63.5 / 39.3;
+    const fitted = Label.fitRectToAspect(cropped, targetAspect);
+    assert(Math.abs((fitted.w / fitted.h) - targetAspect) < 0.02, 'fitRectToAspect must match case aspect without stretching');
+  }
+
+  // Round 12 #1: room.add { kind: 'synth', face, horn } places loudspeaker on the chosen side in ONE undo
+  {
+    C.exec('room.use', { preset: 'first' });
+    const count0 = A.tabletop().things.length;
+    const tracks0 = w.S88.song.tracks.length;
+    const leftHorn = Hud.defaultSynthHorn(T.stands.faceSize('mayfly'), -1);
+    assert(leftHorn[0] < 0, 'left-side horn must have negative local X');
+    await C.exec('room.add', { kind: 'synth', face: 'mayfly', x: 120, y: -40, turn: 15, horn: leftHorn });
+    const added = A.tabletop().things.at(-1);
+    assert(added && added.kind === 'synth', 'room.add with face + horn must add synth');
+    assert(added.horn && added.horn[0] < 0, `expected left-side horn on standing synth, got ${added.horn}`);
+    await C.exec('edit.undo', {});
+    assert.equal(A.tabletop().things.length, count0, 'one undo must remove synth + horn');
+    assert.equal(w.S88.song.tracks.length, tracks0, 'one undo must also remove the synth track');
+  }
 }
 
 // -----------------------------------------------------------------------------
