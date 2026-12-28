@@ -1,6 +1,7 @@
-import { fitted, groups, material, point } from '../../tools/instruments/core.mjs';
-import { pitch } from '../../tools/instruments/strung.mjs';
-import { degreeAt, keyCap } from '../../tools/instruments/keys.mjs';
+import { fitted, groups } from '../../tools/instruments/core.mjs';
+import { wire } from '../../parts/string/part.mjs';
+import { degreeAt, keyCap, keyFrame } from '../../parts/key/part.mjs';
+import { hammer, hardness } from '../../parts/hammer/part.mjs';
 
 export const optional = ['length'];
 
@@ -12,7 +13,7 @@ export function reference(g) {
 export function compile(parts, fit, g, shop) {
   const [frame] = g.all('frame'), strings = g.all('string');
   const { width, height, depth, wall, of } = frame;
-  const { plank, block, shaft } = shop;
+  const { plank } = shop;
   const top = height + Math.max(...strings.map(p => p.length));
   const spread = width - 3*wall;
   plank(of, [0,wall/2,0], [width,wall,depth]);
@@ -31,25 +32,16 @@ export function compile(parts, fit, g, shop) {
       const x = spread*(i/(strings.length-1)-.5);
       const k = degreeAt(i), u = spread*(k/degreeAt(strings.length-1)-.5);
       const pivot = [u,height+.01,.06];
-      keyCap(shop, key, pivot, i, !Number.isInteger(k));
-      const root = [x,height+.04,.036];
-      const motion = { channel: i, pivot: point(root),
-        roll: -Math.asin((root[2]-h.radius)/h.length) };
-      shaft(h.stick, root, .002, h.length, 'y', motion);
-      block(h.of, [x,root[1]+h.length,root[2]], [.011,.02,2*h.radius], motion);
-      shaft(p.of, [x,height,0], p.diameter/2, p.length, 'y',
-        { channel: i, move: [0,0,-.06] });
-      corners.push([u-key.width/2,height,-.001],[u+key.width/2,height+p.length,.06+key.length]);
+      keyCap(shop, key, pivot, i, !Number.isInteger(k), corners);
+      hammer(shop,h,[x,height+.04,.036],i,true,corners);
+      const ratio = wire(shop, p, [[x,height,0],[x,height+p.length,0]], i, fit.data, corners);
       outlets.push([x,height,0]);
       voices.push({ note: fit.low+i, part: p.bank+p.index, channel: i,
-        ratio: pitch(p,p.length,fit.data),
-        controls: { pos: (material(h.of).hard/material(fit.data.hammer).hard)**.15 } });
+        ratio,
+        controls: { pos: hardness(h,fit.data.hammer) } });
     }
     shop.bounds(of, corners, 0);
   });
   return fitted(fit.type, fit.model, { lengths: strings.map(p => p.length) },
-    outlets, voices, (note, force) => {
-      const i = Math.max(0,Math.min(strings.length-1,note-fit.low));
-      return voices.map(v => v.channel === i ? force : 0);
-    });
+    outlets, voices, (note, force) => keyFrame(strings.length, fit.low, note, force));
 }

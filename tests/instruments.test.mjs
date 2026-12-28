@@ -25,6 +25,7 @@ const filter = process.argv[2];
 let found = false;
 for (const [name, path] of instruments) {
   const spec = assemble(readParts(name));
+  const original = spec.source || name;
   if (filter && ![name, spec.family].includes(filter)) continue;
   found = true;
   const local = new URL('../' + path.replace(/[^/]+$/, 'test.mjs'), import.meta.url);
@@ -76,7 +77,7 @@ for (const [name, path] of instruments) {
 
   if (spec.stroke) continue;
   test(name + ' matches the unhurt fit sample for sample', async () => {
-    const spec = assemble(stock ? stock(readParts(name)) : readParts(name));
+    const spec = assemble(stock ? stock(readParts(name)) : readParts(original));
     assert(spec.voices.every(v => v.ratio === 1));
     const title = spec.name.replaceAll('-', ' ');
     const patch = library.named(presets, title + ', model')?.patch ??

@@ -795,6 +795,23 @@ tablething-clavinet-dial-loud-name = Loudness
 tablething-clavinet-dial-loud-unit = x
 tablething-clavinet-dial-loud-hint = How loud the electric clavichord is on the table.
 
+# Closed hat
+tablething-closed-hat-title = Closed hat
+tablething-closed-hat-about = Play the closed hat and hear how its parts respond.
+tablething-closed-hat-when-knocked = A hard blow can break the frame.
+tablething-closed-hat-when-blown = Nothing.
+tablething-closed-hat-when-wet = Nothing.
+tablething-closed-hat-when-tied = The cord carries the sound.
+tablething-closed-hat-when-alone = The player waits for a key.
+tablething-closed-hat-outs-0 = Body
+tablething-closed-hat-group-0 = Player
+tablething-closed-hat-dial-loud-name = Loudness
+tablething-closed-hat-dial-loud-unit = x
+tablething-closed-hat-dial-loud-hint = The level in the Room.
+tablething-closed-hat-dial-hard-name = Stick hardness
+tablething-closed-hat-dial-hard-unit = x
+tablething-closed-hat-dial-hard-hint = Multiply the fitted strike for the next blow.
+
 # Plain gear
 tablething-cog-title = Plain gear
 tablething-cog-about = It hands the turning on from one wheel to the next. Two in a row turn the same way.
@@ -901,6 +918,23 @@ tablething-cornett-dial-loud-name = Loudness
 tablething-cornett-dial-loud-unit = x
 tablething-cornett-dial-loud-hint = The level in the Room.
 
+# Crash
+tablething-crash-title = Crash
+tablething-crash-about = Play the crash and hear how its parts respond.
+tablething-crash-when-knocked = A hard blow can break the frame.
+tablething-crash-when-blown = Nothing.
+tablething-crash-when-wet = Nothing.
+tablething-crash-when-tied = The cord carries the sound.
+tablething-crash-when-alone = The player waits for a key.
+tablething-crash-outs-0 = Body
+tablething-crash-group-0 = Player
+tablething-crash-dial-loud-name = Loudness
+tablething-crash-dial-loud-unit = x
+tablething-crash-dial-loud-hint = The level in the Room.
+tablething-crash-dial-hard-name = Stick hardness
+tablething-crash-dial-hard-unit = x
+tablething-crash-dial-hard-hint = Multiply the fitted strike for the next blow.
+
 # Desk
 tablething-desk-title = Desk
 tablething-desk-about = Mix the song at its faders. The meters follow each channel.
@@ -992,6 +1026,23 @@ tablething-fingers-dial-tune-mark-2 = The bow's tune
 tablething-fingers-dial-hard-name = Hard
 tablething-fingers-dial-hard-unit = %
 tablething-fingers-dial-hard-hint = How hard they press a key. On strings that others play it changes nothing.
+
+# Floor tom
+tablething-floor-tom-title = Floor tom
+tablething-floor-tom-about = Play the floor tom and hear how its parts respond.
+tablething-floor-tom-when-knocked = A hard blow can break the frame.
+tablething-floor-tom-when-blown = Nothing.
+tablething-floor-tom-when-wet = Nothing.
+tablething-floor-tom-when-tied = The cord carries the sound.
+tablething-floor-tom-when-alone = The player waits for a key.
+tablething-floor-tom-outs-0 = Body
+tablething-floor-tom-group-0 = Player
+tablething-floor-tom-dial-loud-name = Loudness
+tablething-floor-tom-dial-loud-unit = x
+tablething-floor-tom-dial-loud-hint = The level in the Room.
+tablething-floor-tom-dial-hard-name = Stick hardness
+tablething-floor-tom-dial-hard-unit = x
+tablething-floor-tom-dial-hard-hint = Multiply the fitted strike for the next blow.
 
 # Flugelhorn
 tablething-flugelhorn-title = Flugelhorn
@@ -1529,6 +1580,57 @@ tablething-in-when-tied = It sends the track's sound along the string and is sil
 tablething-in-when-alone = It plays the track's sound into the air.
 tablething-in-outs-0 = What the track plays
 
+# Jazz kick
+tablething-jazz-kick-title = Jazz kick
+tablething-jazz-kick-about = Play the jazz kick and hear how its parts respond.
+tablething-jazz-kick-when-knocked = A hard blow can break the frame.
+tablething-jazz-kick-when-blown = Nothing.
+tablething-jazz-kick-when-wet = Nothing.
+tablething-jazz-kick-when-tied = The cord carries the sound.
+tablething-jazz-kick-when-alone = The player waits for a key.
+tablething-jazz-kick-outs-0 = Body
+tablething-jazz-kick-group-0 = Player
+tablething-jazz-kick-dial-loud-name = Loudness
+tablething-jazz-kick-dial-loud-unit = x
+tablething-jazz-kick-dial-loud-hint = The level in the Room.
+tablething-jazz-kick-dial-hard-name = Stick hardness
+tablething-jazz-kick-dial-hard-unit = x
+tablething-jazz-kick-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Jazz ride
+tablething-jazz-ride-title = Jazz ride
+tablething-jazz-ride-about = Play the jazz ride and hear how its parts respond.
+tablething-jazz-ride-when-knocked = A hard blow can break the frame.
+tablething-jazz-ride-when-blown = Nothing.
+tablething-jazz-ride-when-wet = Nothing.
+tablething-jazz-ride-when-tied = The cord carries the sound.
+tablething-jazz-ride-when-alone = The player waits for a key.
+tablething-jazz-ride-outs-0 = Body
+tablething-jazz-ride-group-0 = Player
+tablething-jazz-ride-dial-loud-name = Loudness
+tablething-jazz-ride-dial-loud-unit = x
+tablething-jazz-ride-dial-loud-hint = The level in the Room.
+tablething-jazz-ride-dial-hard-name = Stick hardness
+tablething-jazz-ride-dial-hard-unit = x
+tablething-jazz-ride-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Jazz snare
+tablething-jazz-snare-title = Jazz snare
+tablething-jazz-snare-about = Play the jazz snare and hear how its parts respond.
+tablething-jazz-snare-when-knocked = A hard blow can break the frame.
+tablething-jazz-snare-when-blown = Nothing.
+tablething-jazz-snare-when-wet = Nothing.
+tablething-jazz-snare-when-tied = The cord carries the sound.
+tablething-jazz-snare-when-alone = The player waits for a key.
+tablething-jazz-snare-outs-0 = Body
+tablething-jazz-snare-group-0 = Player
+tablething-jazz-snare-dial-loud-name = Loudness
+tablething-jazz-snare-dial-loud-unit = x
+tablething-jazz-snare-dial-loud-hint = The level in the Room.
+tablething-jazz-snare-dial-hard-name = Stick hardness
+tablething-jazz-snare-dial-hard-unit = x
+tablething-jazz-snare-dial-hard-hint = Multiply the fitted strike for the next blow.
+
 # Kaleidoscope
 tablething-kaleidoscope-title = Kaleidoscope
 tablething-kaleidoscope-about = Press twice to look in. Turn the tube and let the glass tumble.
@@ -2036,6 +2138,23 @@ tablething-oboe-dial-loud-name = Loudness
 tablething-oboe-dial-loud-unit = x
 tablething-oboe-dial-loud-hint = The level in the Room.
 
+# Open hat
+tablething-open-hat-title = Open hat
+tablething-open-hat-about = Play the open hat and hear how its parts respond.
+tablething-open-hat-when-knocked = A hard blow can break the frame.
+tablething-open-hat-when-blown = Nothing.
+tablething-open-hat-when-wet = Nothing.
+tablething-open-hat-when-tied = The cord carries the sound.
+tablething-open-hat-when-alone = The player waits for a key.
+tablething-open-hat-outs-0 = Body
+tablething-open-hat-group-0 = Player
+tablething-open-hat-dial-loud-name = Loudness
+tablething-open-hat-dial-loud-unit = x
+tablething-open-hat-dial-loud-hint = The level in the Room.
+tablething-open-hat-dial-hard-name = Stick hardness
+tablething-open-hat-dial-hard-unit = x
+tablething-open-hat-dial-hard-hint = Multiply the fitted strike for the next blow.
+
 # Open piano
 tablething-open-piano-title = Open piano
 tablething-open-piano-about = Felt hammers strike exposed twenty-foot steel strings.
@@ -2059,6 +2178,34 @@ tablething-out-when-wet = Nothing.
 tablething-out-when-tied = The song hears what the string carries, as loud wherever this stands.
 tablething-out-when-alone = Nothing.
 tablething-out-ins-0 = To the song
+
+# Overdriven guitar
+tablething-overdriven-guitar-title = Overdriven guitar
+tablething-overdriven-guitar-about = Play the overdriven guitar and hear how its parts respond.
+tablething-overdriven-guitar-when-knocked = A hard blow can break the frame.
+tablething-overdriven-guitar-when-blown = Nothing.
+tablething-overdriven-guitar-when-wet = Nothing.
+tablething-overdriven-guitar-when-tied = The cord carries the sound.
+tablething-overdriven-guitar-when-alone = The player waits for a key.
+tablething-overdriven-guitar-outs-0 = Body
+tablething-overdriven-guitar-group-0 = Player
+tablething-overdriven-guitar-dial-loud-name = Loudness
+tablething-overdriven-guitar-dial-loud-unit = x
+tablething-overdriven-guitar-dial-loud-hint = The level in the Room.
+
+# Paired disc
+tablething-paired-disc-title = Paired disc
+tablething-paired-disc-about = Play the paired disc and hear how its parts respond.
+tablething-paired-disc-when-knocked = A hard blow can break the frame.
+tablething-paired-disc-when-blown = Nothing.
+tablething-paired-disc-when-wet = Nothing.
+tablething-paired-disc-when-tied = The cord carries the sound.
+tablething-paired-disc-when-alone = The player waits for a key.
+tablething-paired-disc-outs-0 = Body
+tablething-paired-disc-group-0 = Player
+tablething-paired-disc-dial-loud-name = Loudness
+tablething-paired-disc-dial-loud-unit = x
+tablething-paired-disc-dial-loud-hint = The level in the Room.
 
 # Coloured glass
 tablething-pane-title = Coloured glass
@@ -2465,6 +2612,20 @@ tablething-plate-dial-hears-name = Air
 tablething-plate-dial-hears-unit = %
 tablething-plate-dial-hears-hint = Pressure on the two halves of the plate from other instruments.
 
+# Plucked cello
+tablething-plucked-cello-title = Plucked cello
+tablething-plucked-cello-about = Play the plucked cello and hear how its parts respond.
+tablething-plucked-cello-when-knocked = A hard blow can break the frame.
+tablething-plucked-cello-when-blown = Nothing.
+tablething-plucked-cello-when-wet = Nothing.
+tablething-plucked-cello-when-tied = The cord carries the sound.
+tablething-plucked-cello-when-alone = The player waits for a key.
+tablething-plucked-cello-outs-0 = Body
+tablething-plucked-cello-group-0 = Player
+tablething-plucked-cello-dial-loud-name = Loudness
+tablething-plucked-cello-dial-loud-unit = x
+tablething-plucked-cello-dial-loud-hint = The level in the Room.
+
 # Prism
 tablething-prism-title = Prism
 tablething-prism-about = A wedge of flint glass separates the colours of the light.
@@ -2613,6 +2774,40 @@ tablething-robot-dial-right-hint = Pull the wrist off course.
 tablething-robot-dial-wear-name = Wear
 tablething-robot-dial-wear-unit = %
 tablething-robot-dial-wear-hint = How easily a catch gives way.
+
+# Room kick
+tablething-room-kick-title = Room kick
+tablething-room-kick-about = Play the room kick and hear how its parts respond.
+tablething-room-kick-when-knocked = A hard blow can break the frame.
+tablething-room-kick-when-blown = Nothing.
+tablething-room-kick-when-wet = Nothing.
+tablething-room-kick-when-tied = The cord carries the sound.
+tablething-room-kick-when-alone = The player waits for a key.
+tablething-room-kick-outs-0 = Body
+tablething-room-kick-group-0 = Player
+tablething-room-kick-dial-loud-name = Loudness
+tablething-room-kick-dial-loud-unit = x
+tablething-room-kick-dial-loud-hint = The level in the Room.
+tablething-room-kick-dial-hard-name = Stick hardness
+tablething-room-kick-dial-hard-unit = x
+tablething-room-kick-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Room snare
+tablething-room-snare-title = Room snare
+tablething-room-snare-about = Play the room snare and hear how its parts respond.
+tablething-room-snare-when-knocked = A hard blow can break the frame.
+tablething-room-snare-when-blown = Nothing.
+tablething-room-snare-when-wet = Nothing.
+tablething-room-snare-when-tied = The cord carries the sound.
+tablething-room-snare-when-alone = The player waits for a key.
+tablething-room-snare-outs-0 = Body
+tablething-room-snare-group-0 = Player
+tablething-room-snare-dial-loud-name = Loudness
+tablething-room-snare-dial-loud-unit = x
+tablething-room-snare-dial-loud-hint = The level in the Room.
+tablething-room-snare-dial-hard-name = Stick hardness
+tablething-room-snare-dial-hard-unit = x
+tablething-room-snare-dial-hard-hint = Multiply the fitted strike for the next blow.
 
 # Saxophone
 tablething-saxophone-title = Saxophone
@@ -3039,6 +3234,20 @@ tablething-steel-guitar-group-0 = Player
 tablething-steel-guitar-dial-loud-name = Loudness
 tablething-steel-guitar-dial-loud-unit = x
 tablething-steel-guitar-dial-loud-hint = The level in the Room.
+
+# Steel marimba
+tablething-steel-marimba-title = Steel marimba
+tablething-steel-marimba-about = Play the steel marimba and hear how its parts respond.
+tablething-steel-marimba-when-knocked = A hard blow can break the frame.
+tablething-steel-marimba-when-blown = Nothing.
+tablething-steel-marimba-when-wet = Nothing.
+tablething-steel-marimba-when-tied = The cord carries the sound.
+tablething-steel-marimba-when-alone = The player waits for a key.
+tablething-steel-marimba-outs-0 = Body
+tablething-steel-marimba-group-0 = Player
+tablething-steel-marimba-dial-loud-name = Loudness
+tablething-steel-marimba-dial-loud-unit = x
+tablething-steel-marimba-dial-loud-hint = The level in the Room.
 
 # Step gears
 tablething-stepgears-title = Step gears
@@ -3581,6 +3790,23 @@ tablething-violin-dial-loud-name = Loudness
 tablething-violin-dial-loud-unit = x
 tablething-violin-dial-loud-hint = The level in the Room.
 
+# Wood hoop snare
+tablething-wood-hoop-snare-title = Wood hoop snare
+tablething-wood-hoop-snare-about = Play the wood hoop snare and hear how its parts respond.
+tablething-wood-hoop-snare-when-knocked = A hard blow can break the frame.
+tablething-wood-hoop-snare-when-blown = Nothing.
+tablething-wood-hoop-snare-when-wet = Nothing.
+tablething-wood-hoop-snare-when-tied = The cord carries the sound.
+tablething-wood-hoop-snare-when-alone = The player waits for a key.
+tablething-wood-hoop-snare-outs-0 = Body
+tablething-wood-hoop-snare-group-0 = Player
+tablething-wood-hoop-snare-dial-loud-name = Loudness
+tablething-wood-hoop-snare-dial-loud-unit = x
+tablething-wood-hoop-snare-dial-loud-hint = The level in the Room.
+tablething-wood-hoop-snare-dial-hard-name = Stick hardness
+tablething-wood-hoop-snare-dial-hard-unit = x
+tablething-wood-hoop-snare-dial-hard-hint = Multiply the fitted strike for the next blow.
+
 # Whole tables
 tablething-start-airbed = Slept on once
 tablething-start-recital = Under one lamp
@@ -3608,6 +3834,7 @@ tablething-start-glass-hammers = Hammers in colour
 tablething-start-guitar-screw = A guitar, and then its pegs
 tablething-start-harp-window = A harp in the fan's wind
 tablething-start-horn = Horn
+tablething-start-jazz-snare = A snare and its stick
 tablething-start-six-mirrors = Drums in six mirrors
 tablething-start-kick-pillow = A kick drum and its pillow
 tablething-start-pin-light = Watch the pins

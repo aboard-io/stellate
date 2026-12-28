@@ -1,6 +1,12 @@
 {
   "player": "celluloid",
   "at": 0.16,
+  "bridge": {
+    "of": "ebony",
+    "width": 0.02,
+    "height": 0.014,
+    "depth": 0.08
+  },
   "plates": [
     {
       "of": "spruce",

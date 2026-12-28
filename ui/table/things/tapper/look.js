@@ -18,13 +18,22 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "maple",
    "at": [0,34,0],
-   "rod": [0.7,32],
+   "rings": [
+    [0.01,0],
+    [0.7,0],
+    [0.7,22.4],
+    [0.315,30.6],
+    [0.42,31.3],
+    [0.7,32],
+    [0.01,32.7]
+   ],
    "axis": "x",
    "motion": {
     "channel": 0,
     "pivot": [0,34,0],
     "tip": -0.25268025514207865
    },
+   "colour": null,
    "piece": 1
   }
  ],

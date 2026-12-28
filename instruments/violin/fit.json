@@ -1,5 +1,11 @@
 {
   "player": "horsehair",
+  "bridge": {
+    "of": "maple",
+    "width": 0.005,
+    "height": 0.033,
+    "depth": 0.045
+  },
   "plates": [
     {
       "of": "spruce",

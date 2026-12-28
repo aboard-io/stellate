@@ -1,3 +1,4 @@
+import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import library from '../ui/library.js';
 import { workshop, baseOf, material, fields, fittedHeader } from './instruments/core.mjs';
@@ -56,7 +57,10 @@ export function parseParts(text, seen = new Set(), owner) {
     let [type, id, ...set] = line.trim().split(/\s+/);
     if (!type || type.startsWith('#')) continue;
     if (type === 'use') {
+      if (!id || set.length || parts[fit]) throw Error(line);
       Object.assign(parts, readParts(id, seen));
+      if (local.has(owner)) parts[fit].owner = owner;
+      parts[fit].source = id;
       const own = readFit(owner);
       if (own) parts[fit].data = own;
       continue;
@@ -71,6 +75,24 @@ export function parseParts(text, seen = new Set(), owner) {
       if (!Number.isInteger(model) || !Object.values(ref).every(v => Number.isFinite(v) && v > 0)) throw Error(line);
       const data = readFit(owner) ?? readFit(name);
       parts[fit] = { ...ref, model, type: op?.type, family, name, owner, data };
+      continue;
+    }
+    if (type === 'room' && !id && parts[fit]) continue;
+    // Edits reuse the same field and material checks as a fresh part.
+    if (type === 'set' || type === 'remove') {
+      if (!id) throw Error(line);
+      const keys = Object.keys(parts).filter(k => k === id || parts[k].bank === id);
+      if (!keys.length || (type === 'remove' ? set.length : !set.length)) throw Error(line);
+      const values = fields(set), rules = compiler(parts[fit]);
+      for (const k of keys) {
+        if (type === 'remove') { delete parts[k]; continue; }
+        const p = parts[k], base = baseOf(p.type, parts[fit].family);
+        for (const [key,v] of Object.entries(values)) {
+          if (!Object.hasOwn(base,key) && !rules.optional?.includes(key)) throw Error(line);
+          p[key] = v;
+        }
+        validate(p, values, rules, base, line);
+      }
       continue;
     }
     const bank = type === 'bank';
@@ -99,18 +121,10 @@ export function parseParts(text, seen = new Set(), owner) {
       }
       for (const [key, end] of Object.entries(values)) if (bank && /^end[A-Z]/.test(key)) {
         const k = key[3].toLowerCase() + key.slice(4);
+        if (!Number.isFinite(p[k]) || !Number.isFinite(end)) throw Error(line);
         p[k] += (end - p[k]) * i / Math.max(1, count - 1);
       }
-      for (const [k, v] of Object.entries(p)) {
-        if (typeof base[k] === 'string' && typeof v !== 'string') throw Error(line);
-        if (typeof v === 'string') {
-          if (rules.enums?.[k]?.includes(v)) continue;
-          if (typeof base[k] !== 'string' || rules.enums?.[k]) throw Error(line);
-          material(v);
-        } else if (![v].flat().every(n => Number.isFinite(n) &&
-            (n > 0 || ['at', 'offset', 'angle', 'x', 'y', 'z'].includes(k)))) throw Error(line);
-      }
-      if (p.finish && p.of !== base.of && !values.finish) p.finish = p.of;
+      validate(p, values, rules, base, line);
       parts[name] = { ...p, type, ...links, ...(bank && { bank: id, index: i, count }) };
     }
   }
@@ -120,6 +134,20 @@ export function parseParts(text, seen = new Set(), owner) {
   if (!owner && parts[fit] && !parts[fit].data && compiler(parts[fit]).reference)
     parts[fit].data = reference(parts);
   return parts;
+}
+
+function validate(p, values, rules, base, line) {
+  for (const [k, v] of Object.entries(p)) {
+    if (!Object.hasOwn(base,k) && !rules.optional?.includes(k)) continue;
+    if (typeof base[k] === 'string' && typeof v !== 'string') throw Error(line);
+    if (typeof v === 'string') {
+      if (rules.enums?.[k]?.includes(v)) continue;
+      if (typeof base[k] !== 'string' || rules.enums?.[k]) throw Error(line);
+      material(v);
+    } else if (![v].flat().every(n => Number.isFinite(n) &&
+        (n > 0 || ['at', 'offset', 'angle', 'x', 'y', 'z'].includes(k)))) throw Error(line);
+  }
+  if (p.finish && values.of && !values.finish) p.finish = p.of === base.of ? base.finish : p.of;
 }
 
 const joints = ['after', 'feeds', 'from', 'over', 'to'];
@@ -171,14 +199,22 @@ export function assemble(parts, ref = parts[fit]) {
   if (!Number.isFinite(grams) || !(grams > 0) || !extent.every(v => v > 0) ||
       result.voices?.some(v => !(v.ratio > 0 && Number.isFinite(v.ratio))))
     throw Error('Check the measures of ' + ref.name);
-  return { ...result, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
+  return { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
 }
 
 export function header(name, spec, thing) {
   const custom = compiler(spec).header;
   if (custom) return custom(name, spec, thing);
-  const ops = spec.voices.map(v => performance(spec, v.note).patch.ops[0]);
-  return fittedHeader(name, spec, ops);
+  const hard = thing?.dials?.findIndex(d => d.id === 'HARD') ?? -1;
+  const ops = spec.voices.map(v => mappedPatch(spec, v, hard >= 0).ops[0]);
+  const layers = preset(spec.name).ops.filter(o => o.type !== 'OFF');
+  if (layers.length === 1) return fittedHeader(name, spec, ops, hard);
+  const names = layers.map((_,i) => name + 'Layer' + i);
+  const headers = layers.map((op,i) => fittedHeader(names[i],
+    { ...spec, type: op.type, model: op.wave, tables: i ? {} : spec.tables },
+    i ? ops.map(() => op) : ops, hard, op));
+  return headers.join('\n') + 'namespace s88::parts { struct ' + name + ' : ' + names[0] +
+    ' { using More = std::tuple<' + names.slice(1).join(', ') + '>; }; }\n';
 }
 
 export function lookSource(id, spec) {
@@ -212,32 +248,37 @@ export function performance(spec, note, force = 1, worn = {}) {
   if (damage) channels[rule.channel] *= 1 - damage;
   if (spec.stroke) return { patch: null, channels, stroke: { ...spec.stroke,
     speed: spec.stroke.speed * force * (1 - damage) } };
+  const patch = mappedPatch(spec, voice);
+  if (damage) patch.ops[0].level *= 1 - rule.loss * damage;
+  return { patch, channels };
+}
+
+function mappedPatch(spec, voice, dial = false) {
   const result = structuredClone(preset(spec.name)), op = result?.ops[0];
   if (!op || op.type !== spec.type || op.wave !== spec.model) throw Error('Wrong fit for ' + spec.name);
+  const bound = spec.family === 'drum' && bindStrike(op, voice.controls, dial);
   for (const [key, ratio] of Object.entries(voice.controls || {})) {
+    if (bound && key === 'pos') continue;
     if (!Number.isFinite(op[key]) || !(ratio > 0 && Number.isFinite(ratio))) throw Error('Bad ratio for ' + key);
     if (ratio !== 1) op[key] = Math.min(key.startsWith('pos') ? 127 : 100, op[key] * ratio);
   }
   if (voice.ratio !== 1) op.fine += 1200 * Math.log2(voice.ratio);
-  if (damage) op.level *= 1 - rule.loss * damage;
-  return { patch: result, channels };
+  return result;
 }
 
 // Author-owned Room files. Header and look are always generated separately.
-function room(id, spec) {
+export function roomFiles(id, spec) {
   if (!spec.voices || !/^[a-z][a-z0-9-]*$/.test(id)) throw Error('Expected a fitted study');
   const hand = !!spec.stroke, native = hand ? 'actuator' : 'fitted';
   const dial = hand ? 'SPEED' : 'LOUD';
   const title = id[0].toUpperCase() + id.slice(1).replaceAll('-', ' ');
   const sentence = hand ? 'Place the stick over a drum and play a key.' :
     'Play the ' + title.toLowerCase() + ' and hear how its parts respond.';
-  if (exists('ui/table/things/' + id)) throw Error('Room id in use: ' + id);
-  const dir = folder(instruments.get(id).replace(/[^/]+$/, 'room'));
-  mkdirSync(dir);
-  writeFileSync(new URL('page.json', dir), JSON.stringify({
+  const hard = spec.type === 'BUILT' && spec.family === 'drum';
+  const page = JSON.stringify({
     id: 'table/' + id, shelf: 'instruments', plain: true, sentence
-  }, null, 2) + '\n');
-  writeFileSync(new URL('thing.spl', dir), `# @title ${title}
+  }, null, 2) + '\n';
+  const thing = `# @title ${title}
 # @about ${sentence}
 thing ${id} v1
   instrument ${id}
@@ -247,14 +288,24 @@ thing ${id} v1
   knob ${dial} = 50
   control ${dial} "${hand ? 'Speed' : 'Loudness'}" exp 0.25 4 "x" "${hand ? 'How fast the stick falls.' : 'The level in the Room.'}"
   main ${dial}
-  group "Player" ${dial}
+  ${hard ? 'knob HARD = 50\n  control HARD "Stick hardness" linear 0 2 "x" "Multiply the fitted strike for the next blow."' : ''}
+  group "Player" ${dial}${hard ? ' HARD' : ''}
   ${hand ? '' : 'out "Body"'}
   when knocked "A hard blow can break the frame."
   when blown "Nothing."
   when wet "Nothing."
   when tied "${hand ? 'Nothing.' : 'The cord carries the sound.'}"
   when alone "The player waits for a key."
-`.replace(/^ +$/gm, ''));
+`.replace(/^ +$/gm, '');
+  return { 'page.json': page, 'thing.spl': thing };
+}
+
+function room(id, spec) {
+  const files = roomFiles(id, spec);
+  if (exists('ui/table/things/' + id)) throw Error('Room id in use: ' + id);
+  const dir = folder(instruments.get(id).replace(/[^/]+$/, 'room'));
+  mkdirSync(dir);
+  for (const [file, source] of Object.entries(files)) writeFileSync(new URL(file, dir), source);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

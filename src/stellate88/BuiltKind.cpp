@@ -278,6 +278,19 @@ const std::string& descOf(const std::string& own, int wave) {
 // ---------------------------------------------------------------- the pools
 Pool::~Pool() { for (Slot& s : slot) delete s.v; }
 
+std::shared_ptr<Pool> roomVoice(const std::string& key, double sr) {
+    const Checked& c = check(key);
+    if (!c.inst || !Need(size_t(700 * sr / 48000) * heap::KB, 200 * heap::KB).fits()) return {};
+    auto pool = std::make_shared<Pool>();
+    pool->inst = c.inst;
+    pool->key = key;
+    pool->sr = sr;
+    pool->slots = c.slots;
+    pool->slot[0].v = new inst::Voice(*c.inst, sr);
+    pool->n.store(1, std::memory_order_release);
+    return pool;
+}
+
 Slot* Pool::claim(const void* owner, uint64_t now) {
     const int k = n.load(std::memory_order_acquire);
     if (k <= 0) return nullptr;

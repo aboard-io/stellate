@@ -7,8 +7,8 @@ anchor neck after top of=maple x=-0.3975 y=0.088 width=0.309 height=0.036 depth=
 anchor board after neck of=rosewood x=-.325 y=.108 width=.45 height=.006 depth=.052
 anchor nut after neck of=bone x=-0.55 y=0.113 width=0.005 height=0.007 depth=0.048
 headstock head after nut length=.227
-anchor bridge after top x=0.1 y=0.113 width=0.02 height=0.014 depth=0.08
-anchor tail after top x=0.12 y=0.111 width=0.02 height=0.01 depth=0.08
+anchor bridge after top seat=1 x=0.1 y=0.113 width=0.02 height=0.014 depth=0.08
+anchor tail after top seat=1 x=0.12 y=0.111 width=0.02 height=0.01 depth=0.08
 string bass from nut over bridge to tail note=40 of=springSteel diameter=0.0012
 string fifth from nut over bridge to tail note=45 of=springSteel diameter=0.001
 string fourth from nut over bridge to tail note=50 of=springSteel diameter=0.0008

@@ -1,4 +1,4 @@
-import { shell } from './part.mjs';
+import { shell, section } from './part.mjs';
 
 // Distances run from the reed, through the crook, down the wing,
 // round the boot and up the long joint. Only the straight runs carry keys.
@@ -12,9 +12,8 @@ export function folded(shop, b, reed, base) {
   const radius = s => bore(s)/2+b.wall;
   const turn = b.bocal+wing, back = b.length-long;
   function joint(x, length, a, z) {
-    const r = radius(a), t = radius(z), w = b.wall;
-    lathe(b.finish, [x,y,0], [[r,0],[t,length],[t-w,length],[r-w,0],[r,0]], null, null, 'y');
-    weigh(b.of, shell((bore(a)+bore(z))/2,w,length));
+    const r = radius(a), t = radius(z);
+    section(shop,b,[x,y,0],[[0,bore(a)],[length,bore(z)]]);
     for (const f of [.01,.32,.86,.992]) {
       const u = r+(t-r)*f;
       lathe(b.sleeve, [x,y+f*length,0], [[u,0],[u+.001,0],[u+.001,.006],[u,.006]], null, null, 'y');

@@ -2,12 +2,21 @@
 #pragma once
 #include "PartsPlayer.h"
 #include "../Kinds.h"
+#include "../Built.h"
+#include "../Net.h"
+#include <tuple>
 #include "../Model.h"
 #include "../Wood.h"
 
 namespace s88::tabletop {
+template<class P, class = void> struct IsLayer : std::false_type {};
+template<class P> struct IsLayer<P, std::void_t<decltype(P::multiple)>> : std::true_type {};
+template<class P, class = void> struct Layers { using type = std::tuple<>; };
+template<class P> struct Layers<P, std::void_t<typename P::More>> { using type = typename P::More; };
+
+template<class P, class L = typename Layers<P>::type> class Fitted;
 template<class P>
-class Fitted : public PartsPlayer<std::size(P::voices)> {
+class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
     static constexpr int count = std::size(P::voices);
     using Base = PartsPlayer<count>;
     using Base::b;
@@ -28,6 +37,41 @@ class Fitted : public PartsPlayer<std::size(P::voices)> {
     struct Bare {};
     std::conditional_t<bowed, Box, Bare> box;
     int next = 0;
+    // Graph effects consume the voices' bus in whole control blocks.
+    // A host callback can split a Room step at any sample.
+    struct Network {
+        std::shared_ptr<graph::Use> use;
+        float l[STEP] {}, r[STEP] {};
+        int at = 0;
+        graph::Shared* shared() const { return use ? use->pool->sharedOf(0,0) : nullptr; }
+        void reset() {
+            at = 0;
+            std::fill_n(l, STEP, 0.f);
+            std::fill_n(r, STEP, 0.f);
+            if (auto* side = shared()) {
+                side->run.reset();
+                for (auto& bus : side->bus) bus = {};
+                for (auto& feed : side->feed) feed = {};
+                side->here = side->were = {};
+                side->newest = nullptr;
+            }
+        }
+        void mix(uint64_t now, float* left, float* right, int n) {
+            auto* side = shared();
+            if (!side) return;
+            for (int i = 0; i < n; ++i) {
+                left[i] = l[at]; right[i] = r[at];
+                l[at] = r[at] = 0;
+                if (++at != STEP) continue;
+                at = 0;
+                graph::Context c;
+                c.num = use->numbers(); c.n = STEP; c.now = now + i + 1 - STEP; c.held = true;
+                std::copy_n(side->moved, 3, c.knob);
+                side->render(c,l,r,STEP);
+            }
+        }
+    };
+    std::conditional_t<P::type == OP_NET, Network, Bare> network;
 
     static int index(int note) {
         int i = count-1;
@@ -37,14 +81,23 @@ class Fitted : public PartsPlayer<std::size(P::voices)> {
 public:
     void provision(double sr) override {
         if constexpr (bowed) wood::make(box.wood, kind::bowedOf(P::model), sr);
+        if constexpr (P::type == OP_NET)
+            network.use = graph::roomUse(P::net, P::model, sr, std::size(voices));
         for (auto& v : voices) {
+            if constexpr (P::type == OP_NET) v.op.netUse = network.use;
             v.op.type = P::type; v.op.wave = P::model;
+            if constexpr (P::type == OP_BUILT) {
+                v.op.inst = P::inst;
+                v.op.built = built::roomVoice(built::descOf(v.op.inst, P::model), sr);
+            }
             v.op.env = Env(float(P::env[0]), float(P::env[1]), float(P::env[2]), float(P::env[3]));
         }
         reset();
     }
     void reset() override {
         next = 0;
+        if constexpr (P::type == OP_NET)
+            network.reset();
         for (auto& v : voices) v.on = false;
         if constexpr (bowed) { box.rings.rest(); box.rings.model = kind::bowedOf(P::model); }
     }
@@ -69,7 +122,14 @@ public:
         auto& c = v.c;
         c = {}; c.op = &v.op; c.sr = w.sr; c.note = note; c.wave = P::model;
         c.hz = c.key = World::hertz(float(note)) * p.ratio;
+        if constexpr (IsLayer<P>::value)
+            c.hz = c.key = c.hz * RATIOS[P::multiple] * s88m::pow(2., P::cents/1200);
+        if constexpr (P::type == OP_NET) { c.track = 0; c.now = w.next; }
         c.pos = float(p.x/127); c.posY = float(p.y/127); c.posZ = float(p.z/127);
+        if constexpr (P::type == OP_BUILT) {
+            c.drum = true;
+            if constexpr (P::hard >= 0) c.pos = std::min(1.f, c.pos * w.dial(P::hard));
+        }
         c.damping = float(p.damp/100); c.vel = force; c.env = 1;
         c.seed = c.who = c.dice = (w.seed + b.hits * 7919u) | 1u;
         model.start(v.mem(), c);
@@ -97,9 +157,10 @@ public:
             v.age += w.dt;
             if ((model.done && model.done(v.mem())) || v.gain < .00001f) { v.on = false; continue; }
             c.clock += w.dt; c.now += STEP; c.struck = false;
+            if constexpr (P::type == OP_NET) c.now = w.next;
             model.block(v.mem(), c);
         }
-        if (!held || P::type == OP_STRUCK || (P::type == OP_PHYS && !bowed))
+        if (!held || P::type == OP_BUILT || P::type == OP_STRUCK || (P::type == OP_PHYS && !bowed))
             b.travel = std::max(0.f, b.travel - 6*w.dt);
     }
     void play(World& w, const Sound&, Sound& out, int n) override {
@@ -118,16 +179,67 @@ public:
             const auto& p = P::voices[0];
             box.rings.run(box.wood, dry, l, r, n, float(p.body/50), float(p.breath*p.breath/2500), 0, w.sr);
         }
+        if constexpr (P::type == OP_NET) network.mix(w.next,l,r,n);
         const float gain = w.dial(0);
         for (int i = 0; i < n; ++i) {
             out.l[0][i] = gain * (bowed ? l[i] : dry[i]);
             out.r[0][i] = gain * (bowed ? r[i] : dry[i]);
+            if constexpr (P::type == OP_NET) {
+                out.l[0][i] += gain*l[i];
+                out.r[0][i] += gain*r[i];
+            }
+        }
+    }
+    void mix(World& w, const Sound& in, Sound& out, int n) {
+        Sound layer {};
+        play(w, in, layer, n);
+        for (int i = 0; i < n; ++i) {
+            out.l[0][i] += P::level * layer.l[0][i];
+            out.r[0][i] += P::level * layer.r[0][i];
         }
     }
     bool quiet() const override {
         for (const auto& v : voices) if (v.on) return false;
+        if constexpr (P::type == OP_NET)
+            if (auto* side = network.shared()) return !side->sounding();
         if constexpr (bowed) return !box.rings.ringing();
         return true;
+    }
+};
+
+// Layered presets keep separate model states. The first layer owns the
+// public motion and wear, which the others read before each attack/block.
+template<class P, class... More>
+class Fitted<P, std::tuple<More...>> : public Fitted<P, std::tuple<>> {
+    using First = Fitted<P, std::tuple<>>;
+    std::tuple<Fitted<More>...> layers;
+    template<class F> void each(F f) { std::apply([&](auto&... x) { (f(x), ...); }, layers); }
+    void sync(Thing& layer) { std::memcpy(layer.body(), First::body(), First::bodySize()); }
+public:
+    void provision(double sr) override {
+        First::provision(sr);
+        each([&](auto& q) { q.provision(sr); });
+    }
+    void reset() override { First::reset(); each([](auto& q) { q.reset(); }); }
+    void key(World& w, int note, float force) override {
+        each([&](auto& q) { sync(q); q.key(w,note,force); });
+        First::key(w,note,force);
+    }
+    void keyUp(int note, int at) override {
+        First::keyUp(note,at);
+        each([&](auto& q) { q.keyUp(note,at); });
+    }
+    void step(World& w) override {
+        First::step(w);
+        each([&](auto& q) { sync(q); q.step(w); });
+    }
+    void play(World& w, const Sound& in, Sound& out, int n) override {
+        First::play(w,in,out,n);
+        for (int i = 0; i < n; ++i) { out.l[0][i] *= P::level; out.r[0][i] *= P::level; }
+        each([&](auto& q) { q.mix(w,in,out,n); });
+    }
+    bool quiet() const override {
+        return First::quiet() && std::apply([](const auto&... q) { return (q.quiet() && ...); }, layers);
     }
 };
 }

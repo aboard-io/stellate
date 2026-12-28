@@ -206,14 +206,14 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [36.7,11.3,0],
-   "size": [2,1.4,8],
+   "at": [36.7,11.05965,0],
+   "size": [2,1.8807,8],
    "piece": 3
   },
   {
    "of": "ebony",
-   "at": [38.7,11.1,0],
-   "size": [2,1,8],
+   "at": [38.7,10.84279,0],
+   "size": [2,1.51443,8],
    "piece": 4
   },
   {

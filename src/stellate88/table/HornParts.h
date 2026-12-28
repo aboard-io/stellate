@@ -21,12 +21,12 @@ struct HornParts {
     static constexpr double bore = 0.0119;
     static constexpr double start = 0.9216216216;
     static constexpr double loss = 1;
-    static constexpr double pop = 1;
-    static constexpr double width = 1;
     static constexpr double ring = 0.16;
-    static constexpr double mass = 452.4268904;
     static constexpr double wall = 1;
     static constexpr double stiffness = 1;
+    static constexpr double pop = 1;
+    static constexpr double width = 1;
+    static constexpr double mass = 452.4268904;
     static constexpr double add[] = { 0.45311, 0.22001, 0.70007, -0.92813 };
     static constexpr double normal[] = { 0.45311, 0.22001, 0.70007, -0.92813 };
     static constexpr double drone[] = { 0 };

@@ -332,8 +332,8 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "z",
    "motion": {
     "channel": 0,
-    "pivot": [0,34.61,32],
-    "roll": -0.15499674192394097
+    "pivot": [0,30.61,32],
+    "roll": -0.1568928710204612
    },
    "colour": null,
    "piece": 2

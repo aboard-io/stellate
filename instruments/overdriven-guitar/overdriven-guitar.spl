@@ -1,0 +1,10 @@
+fit guitar overdriven-guitar
+plate top of=maple length=.46 width=.32 rise=.002 wall=.045
+anchor neck after top x=-.375 y=.031 width=.32 height=.028 depth=.05 of=maple
+anchor nut after neck x=-.53 y=.049 width=.005 height=.008 depth=.05 of=bone
+headstock head after nut length=.18
+anchor bridge after top seat=1 x=.12 y=.05 width=.02 height=.012 depth=.083 of=brass
+anchor tail after top seat=1 x=.17 y=.048 width=.02 height=.008 depth=.083 of=brass
+bank string strings from nut over bridge to tail count=6 note=40 endNote=65 of=springSteel diameter=.0012 endDiameter=.0003
+pick player
+room

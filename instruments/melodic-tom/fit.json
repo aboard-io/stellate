@@ -1,4 +1,9 @@
 {
+  "hoop": {
+    "of": "nickelSilver",
+    "wall": 0.0016,
+    "height": 0.014
+  },
   "radius": 0.1524,
   "of": "calfskin",
   "wall": 0.0005,

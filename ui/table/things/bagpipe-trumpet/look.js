@@ -191,8 +191,16 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "brassLacquered",
    "at": [-37.385,37.34126,2.6],
-   "rod": [0.6325,36.8],
+   "rings": [
+    [0.6325,0],
+    [0.6325,36.8],
+    [0.5825,36.8],
+    [0.5825,0],
+    [0.6325,0]
+   ],
    "axis": "y",
+   "motion": null,
+   "colour": null,
    "piece": 4
   },
   {
@@ -219,8 +227,16 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "brassLacquered",
    "at": [-41.675,37.34126,2.6],
-   "rod": [0.6325,73.6],
+   "rings": [
+    [0.6325,0],
+    [0.6325,73.6],
+    [0.5825,73.6],
+    [0.5825,0],
+    [0.6325,0]
+   ],
    "axis": "y",
+   "motion": null,
+   "colour": null,
    "piece": 4
   },
   {
@@ -624,9 +640,14 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-16.237,33.11626,2.6],
    "rings": [
     [0.525,0],
-    [0.6325,27.637]
+    [0.6325,27.637],
+    [0.5825,27.637],
+    [0.475,0],
+    [0.525,0]
    ],
    "axis": "x",
+   "motion": null,
+   "colour": null,
    "piece": 15
   },
   {

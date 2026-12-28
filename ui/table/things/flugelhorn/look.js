@@ -521,9 +521,14 @@ const { path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-16.237,36.32497,4.9],
    "rings": [
     [0.525,0],
-    [0.575,24.237]
+    [0.575,24.237],
+    [0.525,24.237],
+    [0.475,0],
+    [0.525,0]
    ],
    "axis": "x",
+   "motion": null,
+   "colour": null,
    "piece": 12
   },
   {

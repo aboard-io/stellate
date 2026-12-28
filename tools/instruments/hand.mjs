@@ -1,4 +1,5 @@
-import { fitted, material, point } from './core.mjs';
+import { stroke as strike } from '../../parts/stick/part.mjs';
+import { fitted } from './core.mjs';
 
 export const patchless = true;
 
@@ -19,21 +20,12 @@ struct ${name} {
 export function compile(parts, fit, g, shop) {
   const [base] = g.all('frame'), [arm] = g.all('actuator'), [stick] = g.all('stick');
   if (parts[arm.after] !== base || parts[stick.after] !== arm) throw Error('Join stand, actuator and stick');
-  const { plank, shaft, bounds } = shop;
+  const { plank } = shop;
   plank(base.of, [0, base.height/2, 0], [base.width, base.height, base.depth]);
   plank(arm.of, [0, base.height + arm.height/2, 0], [arm.width, arm.height, arm.width]);
   const pivot = [0, base.height + arm.height, 0];
-  if (arm.travel >= stick.length || arm.travel + stick.radius > pivot[1])
-    throw Error('Stroke outside reach');
-  const reach = Math.sqrt(stick.length**2 - arm.travel**2);
-  const tip = [reach, pivot[1] - arm.travel - stick.radius, 0];
-  const before = shop.grams;
-  shaft(stick.of, pivot, stick.radius, stick.length, 'x',
-    { channel: 0, pivot: point(pivot), tip: -Math.asin(arm.travel/stick.length) });
-  bounds(stick.of, [pivot, [stick.length, pivot[1], 0]], stick.radius);
   const part = Object.keys(parts).find(id => parts[id] === stick);
-  const stroke = { at: point(tip), grams: shop.grams-before, speed: arm.speed,
-    with: material(stick.of).hard < 10 ? 'RUBBER' : 'WOOD' };
+  const stroke = strike(shop, stick, pivot, arm);
   return { ...fitted('HAND', fit.model, {}, [], [{ note: 0, channel: 0, ratio: 1, part }],
     (_, force) => [force]), stroke };
 }

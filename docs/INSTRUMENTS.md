@@ -2,6 +2,29 @@
 
 Paul, 28 December 2026: "We should have one simple pipeline for making an instrument and their 3d models should live with their audio models and physical materials models." And: "work backwards from the idea that we eventually want to make our own instruments not just destroy and smash them. Smashing is a way to learn. But for example it would be interesting to make a bagpipe trumpet. Or an open string 20 foot tall piano. So we want these things to be consistent and remixable as materials and objects and to connect to the sound modeling at a very deep level, not per instrument but per resonator and material."
 
+## Remix a fit
+
+A variation needs one file. For example,
+[`instruments/steel-marimba/steel-marimba.spl`](../instruments/steel-marimba/steel-marimba.spl)
+contains the whole instrument.
+
+    use marimba
+    set notes of=springSteel
+    set pipes length=.76
+    room
+
+`use` borrows the parts, joints and frozen reference. `set` edits one id
+or all members of a named bank. `remove` takes one out. Reconnect any
+dependent parts before assembly. `room` asks the generator for a standard
+player, controls and page. A local `room/thing.spl`, `room/page.json` or
+optional `room/start.json` takes precedence. Use the generator in step 5.
+
+[Plucked cello](../instruments/plucked-cello/plucked-cello.spl) keeps all six
+guitar gauges and the pick, changes the board and scale, and exchanges the
+headstock for a scroll. [Wood hoop snare](../instruments/wood-hoop-snare/wood-hoop-snare.spl)
+changes the head and both rims. Run `S88_ENGINE_DIR=build/next node tests/instruments/remixes.test.mjs`
+for the acoustic comparisons after building there.
+
 ## Add an instrument
 
 Start at the repository root in your own worktree. Use an unused lowercase
@@ -71,7 +94,11 @@ a part.
 
    For custom construction put `compiler.mjs` beside the SPL. Its exports
    take precedence for this folder only. See `instruments/open-piano/`
-   for a complete example. Use `fit <family> <preset>` and export
+   for a complete example. Keep changes to the layout in your own
+   compiler. Import `parts/<type>/part.mjs` directly. For a new kind of part
+   add a new directory with `part.spl` for defaults and `part.mjs` for its
+   shape, solid or group bounds, mass and sound map. There is no registry
+   to update. Use `fit <family> <preset>` and export
    `compile(parts, fit, graph, shop)` and `reference(graph, parts, fit)`.
    Import shared parts and helpers. Return `fitted(fit.type, fit.model, ...)` like
    the other compilers. Use x along, y up, z towards you. The shop converts
@@ -82,9 +109,11 @@ a part.
 5. Generate, build and test. Use your own family directory for both
    objects and output. A preinstalled read-only compiler cache may need
    a writable copy under that directory. Set `EM_CACHE` to the absolute
-   path of that copy if necessary.
+   path of that copy if necessary. Generate the Room files before building
+   so the engine and tests agree on the list of things.
 
-       export S88_ENGINE_DIR=build/woodwind JOBS=4
+       export S88_ENGINE_DIR=build/next JOBS=4
+       node tools/table-things.mjs
        sh wasm/build.sh
        node tools/l10n-build.mjs
        node tools/table-things.mjs --check oboe
@@ -154,8 +183,10 @@ sensitivity of a control. For example changing a plate affects the
 amount of body sound. Its individual fitted resonances stay put.
 Finishes, rings, stands and linkages affect drawing, collision or mass.
 
-`Fitted<P>` runs the preset's first operator with six preallocated
-voices. `Actuator<P>` delivers a blow. Both report MIDI note, travel
+`Fitted<P>` runs six preallocated voices per layer. Layered presets carry
+each active model, level and tuning. BUILT graphs and NET racks are
+provisioned before audio starts. The Room mixes the model outputs and
+uses its own acoustics. Track inserts and master processing stay on the track. `Actuator<P>` delivers a blow. Both report MIDI note, travel
 and joint damage in slots 0, 1 and 2. The drawing expands the first
 two through the compiler's frame table. Saved wear uses separate
 triples. `fray, index, percent` reduces that voice's gain or stroke,
@@ -190,6 +221,7 @@ keyed by speaking part id. Brass has its own slots below.
 | --- | --- |
 | String | Inverse span × gauge / diameter × √(stock density / density) sets pitch |
 | Plates | Each contributes √(wave speed × thickness / area) to BODY (`dens`) |
+| Bridge | The anchor after `over` sets the span. Axial stiffness relative to the fit, to the 1/8 power, scales BODY. `seat=1` extends the foot down to the crown |
 | Bow | Hair hardness to the 1/5 power scales bow pressure |
 | Wear | One voice per string, ascending from the lowest open note |
 
@@ -198,7 +230,7 @@ keyed by speaking part id. Brass has its own slots below.
 | Part | GUITAR |
 | --- | --- |
 | Strings | Same span, gauge and density rule as a bowed string |
-| Plates | Same plate rule, applied to BODY (`snap`) |
+| Plates | Same plate and bridge rules, applied to BODY (`snap`). Omit the rib and back for a solid body |
 | Pick | Fourth root of hardness scales PICK. Fraction of span from bridge scales PLUCK |
 | Wear | One voice per course |
 
@@ -209,15 +241,22 @@ keyed by speaking part id. Brass has its own slots below.
 | Skin | √(tension / (density × thickness)) / radius sets pitch |
 | Cymbal | Wave speed × thickness / radius² sets pitch |
 | Shell | Loss × height / wall gives relative damping. A cymbal uses its own loss |
+| Hoop | Relative material loss times relative cross section to the 1/4 power scales boundary loss. Metal fittings stay metal on a wooden hoop |
 | Stick | Hardness to the 1/5 power × damping to the −1/10 power scales STRIKE. √damping drives DAMP where supported |
 | Wear | Head or disc controls the stroke and output |
+
+The built kit graphs ship with no position binding. At unity the track
+keeps the original graph. Editing hardness binds X to `strike`, with 64 at
+the fitted value. Ring loss reduces `unison`, the kit player's ring input.
+The Room's HARD dial multiplies that fitted stroke at the next attack.
+The snare examples use a 14-inch shell with estimated hardware.
 
 ### Mallets
 
 | Part | STRUCK |
 | --- | --- |
-| Bar | Wave speed × thickness / length² sets pitch |
-| Resonator | Clear radius / length scales TUBE. Inverse material loss to the 0.12 power scales DECAY |
+| Bar | Wave speed × thickness / length² sets pitch. Lower material loss extends decay |
+| Resonator | Clear radius / length scales TUBE on STRUCK models with that input. This controls the contribution of the pipe. The model retains its fitted tube frequency ratio. Inverse material loss to the 0.12 power scales DECAY |
 | Mallet | Hardness to the 0.15 power scales MALLET |
 | Wear | Each bar and its paired tube use the bar's voice |
 
@@ -225,7 +264,7 @@ keyed by speaking part id. Brass has its own slots below.
 
 | Part | STRUCK |
 | --- | --- |
-| Bar and box | Same rules as mallets with steel and maple references. Maximum box depth 15.2 cm |
+| Bar and box | Same rules as mallets with steel and maple references. Frame `clearance` defaults to 15.2 cm |
 | Hammer | Felt hardness to the 0.15 power scales MALLET |
 | Wear | One voice for each key, hammer, bar and box |
 
@@ -239,7 +278,16 @@ keyed by speaking part id. Brass has its own slots below.
 
 ## Materials
 
-The common table is `ui/table/materials.json`. An instrument names a material and never describes it. All brass is the same brass. Another alloy is another entry. A finish (lacquer, tarnish) changes the look and hardly the sound. Wood may have a grade, light or dense, from the same table. Change an entry and everything made of it is checked again.
+The base table is `ui/table/materials.json`. The SPL names a material.
+For new stock, put `materials.json` in the instrument or new part directory.
+Supply `materials` and any new `sources` in the base format. Use a unique
+lower camel case name with letters only. Omit `number`. Include a `contact`
+array in the order used by `Matter.h` (Poisson ratio, strength, split,
+toughness, sliding friction, restitution, roughness and grain). Generation
+appends entries in folder order, validates sources and writes the C++,
+shader and material documentation together.
+
+All brass is the same brass. Another alloy is another entry. A finish (lacquer, tarnish) changes the look and hardly the sound. Wood may have a grade, light or dense, from the same table. Change an entry and everything made of it is checked again.
 
 ## Parts
 
@@ -251,8 +299,12 @@ The common table is `ui/table/materials.json`. An instrument names a material an
 | **Change** | finger, valve, tone hole, slide, damper, mute | where, how much |
 | **Carry** | bridge, post, rim, case, leg, frame | sizes, material, strength |
 
-The family compiler joins the part descriptions to their material, drawing,
-weight, collision shapes and sound. The same motion is used on a standing
+Each part supplies drawing, collision bounds and the material response.
+The family compiler places parts and connects their controls. A bridge is
+an `anchor` in SPL, a membrane is a `skin` and a resonator tube is a
+`resonator`. A key, hammer and wire or bar can contribute corners to one
+breakable member. The hammer selects its orientation at the hinge.
+The tube module handles both hollow profiles and swept paths. The same motion is used on a standing
 instrument and on a piece that has broken away.
 
 ## Joints
@@ -276,7 +328,10 @@ to a non-bowed model with the native maths archive built, run
       build/native/libs88_musl_math.a -o build/fitted-controls
     build/fitted-controls
 
-## Where a cello is now
+## The existing bowed cello
+
+The plucked variation borrows the dimensions of this Room body. The
+original bowed player still has its own construction.
 
 | What | Where |
 | --- | --- |

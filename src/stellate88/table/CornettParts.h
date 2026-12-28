@@ -20,12 +20,12 @@ struct CornettParts {
     static constexpr double bore = 0.0075;
     static constexpr double start = 0.8448275862;
     static constexpr double loss = 1;
-    static constexpr double pop = 1;
-    static constexpr double width = 1;
     static constexpr double ring = 1.246685391;
-    static constexpr double mass = 21.12451126;
     static constexpr double wall = 12;
     static constexpr double stiffness = 0.1115384615;
+    static constexpr double pop = 1;
+    static constexpr double width = 1;
+    static constexpr double mass = 21.12451126;
     static constexpr double add[] = { 0 };
     static constexpr double normal[] = { 0.18124, 0.08801, 0.28003, 0.49556 };
     static constexpr double drone[] = { 0 };

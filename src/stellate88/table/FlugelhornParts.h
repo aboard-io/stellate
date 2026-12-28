@@ -20,12 +20,12 @@ struct FlugelhornParts {
     static constexpr double bore = 0.0105;
     static constexpr double start = 0.7244080133;
     static constexpr double loss = 1;
-    static constexpr double pop = 1;
-    static constexpr double width = 1;
     static constexpr double ring = 0.6655124654;
-    static constexpr double mass = 225.7470134;
     static constexpr double wall = 1;
     static constexpr double stiffness = 1;
+    static constexpr double pop = 1;
+    static constexpr double width = 1;
+    static constexpr double mass = 225.7470134;
     static constexpr double add[] = { 0.18124, 0.08801, 0.28003 };
     static constexpr double normal[] = { 0.18124, 0.08801, 0.28003, 0.49556 };
     static constexpr double drone[] = { 0 };
