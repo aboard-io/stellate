@@ -338,7 +338,7 @@ let jobB = 0;
   tapCanvas(lidLay.x + roomsCell.x + roomsCell.w * 0.5, lidLay.y + roomsCell.y + roomsCell.h * 0.5); jobB++;
   // 3. Pick another room in Proof book
   const bookLay = Tray.layout({ section: 'rooms', folder: 'first', page: 0 }, { w: 1440, h: 900 }, T, C);
-  const other = bookLay.cells.find(c => c.id !== 'piano-prepared');
+  const other = bookLay.cells.find(c => c.command === 'room.use' && c.id !== 'piano-prepared');
   assert(other, 'Job (b): proof book should list another room');
   tapCanvas(bookLay.x + other.x + other.w * 0.5, bookLay.y + other.y + other.h * 0.5); jobB++;
   assert.notEqual(JSON.stringify(A.tabletop().things.map(t => [t.kind, t.turn])), beforeRoomSnapshot, 'Job (b): room should have switched');
@@ -456,7 +456,7 @@ let jobE = 0;
   const roomsCell = lidLay.cells.find(c => c.id === 'rooms');
   tapCanvas(lidLay.x + roomsCell.x + roomsCell.w * 0.5, lidLay.y + roomsCell.y + roomsCell.h * 0.5); jobE++;
   const bookLay = Tray.layout({ section: 'rooms', folder: 'first', page: 0 }, { w: 1440, h: 900 }, T, C);
-  const nextRoom = bookLay.cells.find(c => c.id !== 'piano-prepared');
+  const nextRoom = bookLay.cells.find(c => c.command === 'room.use' && c.id !== 'piano-prepared');
   tapCanvas(bookLay.x + nextRoom.x + nextRoom.w * 0.5, bookLay.y + nextRoom.y + nextRoom.h * 0.5); jobE++;
   assert.equal(isPlaying, false, 'Job (e): switching rooms while playing must stop sound cleanly');
   assert.equal(w.S88Table.page.hud.isModal(), false, 'Job (e): switching rooms must leave no HUD open');

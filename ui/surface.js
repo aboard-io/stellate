@@ -951,7 +951,14 @@ function back() {
 }
 async function shell(name) {
   // (the Room is the same song, over the view one came from)
-  if (name === 'room') { if (room?.id !== 'room') { if (mapped()) await shell('classic'); enter({ ...(B.get('room') || {}), id: 'room' }); } return true; }
+  if (name === 'room') { if (room?.id !== 'room') {
+    if (mapped()) { // (Back goes to the Map again)
+      const at = location.hash;
+      await shell('classic');
+      try { history.replaceState(history.state, '', at); } catch { /* (a page that may not) */ }
+    }
+    enter({ ...(B.get('room') || {}), id: 'room' });
+  } return true; }
   sought = null;
   offMap();
   leave();
@@ -1099,6 +1106,8 @@ document.addEventListener('keydown', e => {
   }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
+  const views = { classic: 'room', room: 'map', map: 'classic' };
+  if (act === 'view.toggleMap' && (!room || room.id === 'room')) return stop(() => exec('go.shell', { name: views[room ? 'room' : mapped() ? 'map' : 'classic'] }));
   if (room) { if (act === 'view.back' && room.id !== 'room') stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
@@ -1116,7 +1125,6 @@ document.addEventListener('keydown', e => {
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);
   else if (own) return;
-  else if (act === 'view.toggleMap') stop(() => exec('go.shell', { name: { classic: 'room', room: 'map', map: 'classic' }[room?.id === 'room' ? 'room' : mapped() ? 'map' : 'classic'] }));
   else if (act === 'drawer.toggle') stop(() => { g.U.shut = !g.U.shut; g.paint(); });
   else if (act === 'drawer.notes') stop(() => { g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
 });

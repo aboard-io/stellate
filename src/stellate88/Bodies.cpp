@@ -262,14 +262,20 @@ void Bodies::keep(unsigned char* to) const { if (engine) engine->keep(to, *now);
 void Bodies::back(const unsigned char* from) { if (engine) engine->back(from, *now); }
 
 // ------------------------------------------------------------------------------------------------ what stands there
+static void owns(const Put& p, const Kind* k, float (&to)[6]) {
+    if (!k || !p.sized) return;
+    const float own[] = { p.w, p.d, p.h, p.horn[0], p.horn[1], p.horn[2] };
+    std::copy_n(own, 6, to);
+}
 // the solids of what stands in a slot, where it stands by now. True if anything had to be done
 bool Bodies::stands(const World& w, int slot, bool always) {
     Stands& s = now->stands[slot];
     const Put& p = w.put[slot];
     const Kind* k = slot < w.things ? p.kind : nullptr;
     if (flying(slot)) return false;
-    const Stands to = k ? Stands { k, p.x, p.y, p.turn, k->gear.step > 0 ? p.arm() : 0, k->gear.step > 0 ? p.rim() : 0 } : Stands {};
-    const bool other = to.kind != s.kind || std::fabs(to.arm - s.arm) > 0.01f || std::fabs(to.rim - s.rim) > 0.01f;
+    Stands to = k ? Stands { k, p.x, p.y, p.turn, k->gear.step > 0 ? p.arm() : 0, k->gear.step > 0 ? p.rim() : 0 } : Stands {};
+    owns(p, k, to.own);
+    const bool other = !std::equal(to.own, to.own + 6, s.own) || to.kind != s.kind || std::fabs(to.arm - s.arm) > 0.01f || std::fabs(to.rim - s.rim) > 0.01f;
     if (!always && !other && std::fabs(to.x - s.x) + std::fabs(to.y - s.y) + 50 * std::fabs(to.turn - s.turn) < 1e-3f) return false;
     const Stands was = s;
     s = to;
@@ -284,7 +290,7 @@ bool Bodies::stands(const World& w, int slot, bool always) {
     if (id && !other) { b3Body_SetTransform(b3LoadBodyId(id), { p.x, p.y, 0 }, b(about({ 0, 0, 1 }, p.turn))); return true; }
     if (id) { b3DestroyBody(b3LoadBodyId(id)); id = 0; }
     if (!k) return true;
-    if (!fits(k->parts + 1)) return true;                     // (there is no room for it: what goes about goes through it)
+    if (!fits(p.solids() + 1)) return true;                    // (there is no room for it: what goes about goes through it)
     b3BodyDef d = b3DefaultBodyDef();
     d.position = { p.x, p.y, 0 }; d.rotation = b(about({ 0, 0, 1 }, p.turn)); d.userData = whose(MOST_BODIES + 2 + slot);
     const b3BodyId body = b3CreateBody(engine->id, &d);
@@ -300,7 +306,8 @@ void Bodies::bare(const World& w) {
     bool same = engine->has;
     for (int i = 0; i < MOST_THINGS && same; ++i) {
         const Put& p = w.put[i]; const Kind* k = i < w.things ? p.kind : nullptr; const Stands& s = plainly[i];
-        same = s.kind == k && (!k || (s.x == p.x && s.y == p.y && s.turn == p.turn && (k->gear.step <= 0 || (s.arm == p.arm() && s.rim == p.rim()))));
+        float own[6] = {}; owns(p, k, own);
+        same = s.kind == k && std::equal(own, own + 6, s.own) && (!k || (s.x == p.x && s.y == p.y && s.turn == p.turn && (k->gear.step <= 0 || (s.arm == p.arm() && s.rim == p.rim()))));
     }
     const double next = w.now > 0 ? starts(double(w.now) * STEP / sr) : 0; // (nobody has to go through the time in which nothing was there)
     if (same) { back(engine->plain.data()); now->next = next; return; }
@@ -1522,7 +1529,7 @@ void Bodies::hang(const World& w, int slot, Pose at, const Vec* speed, Vec spin,
         int extra = 0;
         for (const auto& o : now->body)
             if (o.slot == slot && o.faces && o.like && o.held != Held::FREE) extra += o.like->parts;
-        if (!fits(extra) || w.put[slot].kind->parts + extra > 128) return;
+        if (!fits(extra) || w.put[slot].solids() + extra > 128) return;
         now->heavy |= w.put[slot].kind->grams >= 300000;
         now->airborne |= Some(1) << slot;
         now->hidden &= ~(Some(1) << slot);

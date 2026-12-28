@@ -162,7 +162,7 @@ function defaultSynthHorn(box, side = 1) {
 function synthSolids(box, horn) {
   const h = horn || defaultSynthHorn(box, 1);
   const T = root.S88Tabletop; // (down to the floor: a new one does not stand astride what is there)
-  return [['box', 0, 0, 0, box[0], box[1], T.lift(box) + box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], T.TRAY + SYNTH_HORN[2], h[2] || 0]];
+  return [['box', 0, 0, 0, box[0], Math.max(box[1], T.frame(box).foot), T.lift(box) + box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], T.TRAY + SYNTH_HORN[2], h[2] || 0]];
 }
 
 /** Turn angle in degrees `[0..359]` so a synth's local `+Z` front faces the camera eye `[ex, eh, ez]`. */
@@ -415,7 +415,7 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
         }
       }
     };
-    addBox(0, 0, box[0], box[1], 0);
+    addBox(0, 0, box[0], isSynth ? Math.max(box[1], root.S88Tabletop.frame(box).foot) : box[1], 0);
     if (horn) addBox(horn[0], horn[1], SYNTH_HORN[0], SYNTH_HORN[1], horn[2] || 0);
     return [x0, x1, y0, y1];
   };
@@ -585,7 +585,7 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     const safeHFrac = (safe.bottom - safe.top) / vh;
     const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
     const spanMin = isSynth ? totalW : Math.min(box[0], box[1]);
-    const totalH = isSynth ? root.S88Tabletop.TRAY + SYNTH_HORN[2] : box[2];
+    const totalH = isSynth ? Math.max(root.S88Tabletop.lift(box) + box[2], root.S88Tabletop.TRAY + SYNTH_HORN[2]) : box[2];
     const rHoriz = Math.hypot(totalW, box[1]) * 0.5;
     // Distance where the whole thing (including synth loudspeaker!) fits comfortably inside safe height AND safe width
     const dNeedV = (totalH * 0.70) / Math.max(0.08, tfV * safeHFrac) + rHoriz * 0.55;
@@ -882,7 +882,7 @@ function make(o) {
   topBar.className = 'rh-top';
   topBar.setAttribute('role', 'toolbar');
   topBar.setAttribute('aria-label', 'Room controls');
-  topBar.append(bMenu, ...(host?.barred ? [gap] : [bPlay, bBar, bUndo, gap, bOut]));
+  topBar.append(bMenu, ...(host?.barred ? [gap, bUndo] : [bPlay, bBar, bUndo, gap, bOut]));
   stage.append(topBar);
 
   // ---- Accessible backing tree
@@ -1187,7 +1187,7 @@ function make(o) {
     const tfV = Math.tan((phone ? 0.86 : 0.72) * 0.5), tfH = tfV * (vw / vh);
     const safeWFrac = (safe.right - safe.left) / vw, safeHFrac = (safe.bottom - safe.top) / vh;
     const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
-    const totalH = isSynth ? root.S88Tabletop.TRAY + SYNTH_HORN[2] : box[2];
+    const totalH = isSynth ? Math.max(root.S88Tabletop.lift(box) + box[2], root.S88Tabletop.TRAY + SYNTH_HORN[2]) : box[2];
     const rH = Math.hypot(totalW, box[1]) * 0.5;
     const dNeed = clamp(Math.max(
       (totalH * 0.68) / Math.max(0.08, tfV * safeHFrac) + rH * 0.60,
@@ -1577,7 +1577,7 @@ function make(o) {
       }
     } else if (cell.kind === 'room') {
       sound?.play('paper', 0, 0.9);
-      if (host?.playing?.() || root.S88?.status?.playing) {
+      if (cell.command === 'room.use' && (host?.playing?.() || root.S88?.status?.playing)) {
         if (root.S88?.stop) root.S88.stop();
         else host?.play?.();
       }
@@ -1589,7 +1589,7 @@ function make(o) {
       if (A?.roomUi) A.roomUi.plates = [];
       room?.clearFraming?.();
       run('room.menu', { open: false });
-      run('room.use', { preset: cell.id });
+      run(cell.command, cell.args);
     }
   }
 
@@ -2271,6 +2271,7 @@ function make(o) {
     const bar = where?.() || '1.1';
     if (bBar.textContent !== bar) bBar.textContent = bar;
     bBar.dataset.playing = playing ? '1' : '0';
+    bUndo.style.display = host?.barred && root.innerWidth >= 821 ? 'none' : ''; // (a phone's bar has no place for it)
     bUndo.disabled = host?.canUndo ? !host.canUndo() : false;
     bMenu.dataset.on = ui.tray.open ? '1' : '0';
 
@@ -2526,7 +2527,7 @@ function make(o) {
       const onThumb = () => { ui.dirtyThumb = true; wake(); };
       const thumbFor = id => (String(id || '').startsWith('kit/')
         ? labels.shelfThumb(id, onThumb)
-        : labels.roomThumb(id, onThumb));
+        : id === '@song' ? null : labels.roomThumb(id, onThumb));
       Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,

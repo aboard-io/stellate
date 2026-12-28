@@ -350,6 +350,7 @@ struct Page {
     }
 };
 
+static Need thingNeed(const Kind& k, double sr);
 struct Unit::State {
     const double sr;
     World w;
@@ -502,6 +503,13 @@ struct Unit::State {
         if (goes(s)) bodies.make();
     }
 
+
+    Need lacks(const Spec& s) const {
+        Need all;
+        for (int i = 0; i < s.things; ++i)
+            if (const Kind* k = s.put[i].kind; k && k->make && !made[i][k - KIND].load(std::memory_order_acquire)) all += thingNeed(*k, sr);
+        return all;
+    }
 
     // ---- what is broken and how worn it all is by now, for the page (Unit::broken, Unit::worn): said a hundred times a second, and at once where the song has changed
     Page shards; std::atomic<Page*> wear[MOST_THINGS] {};
@@ -1376,19 +1384,28 @@ struct Unit::Reader {
 };
 static_assert(std::atomic<unsigned>::is_always_lock_free);
 
+// What one thing takes besides its place, in KB: most have a string or two, or none
+static Need thingNeed(const Kind& k, double sr) {
+    static constexpr struct { const char* id; int kb; } LARGE[] = { { "piano", 1240 }, { "automaton", 420 }, { "harp", 320 }, { "geneva", 260 } };
+    size_t own = 40;
+    for (const auto& l : LARGE) if (!std::strcmp(l.id, k.id)) own = size_t(l.kb);
+    return Need(size_t(own * heap::KB * std::max(1., sr / 48000)), 0);
+}
 // What a room takes (Reckon.h): itself, with a line of air for every place there is, and the things in it, each made once
 Need roomNeed(const Spec& s, double sr) {
     size_t n = 1024;
     while (double(n) < sr * .27 + STEP * 2) n *= 2;
     const size_t places = KEPT * sizeof(Unit::State::Place), sounds = size_t(1480 * heap::KB * std::max(1., sr / 48000)); // (sounds: the rings, the scatter and the boards)
     Need all(sizeof(Unit::State) + n * sizeof(float) * MOST_THINGS + places + sounds, std::max({ sizeof(Unit::State), n * sizeof(float), places }));
-    // (what each kind takes besides, in KB: most have a string or two, or none)
-    static constexpr struct { const char* id; int kb; } LARGE[] = { { "piano", 960 }, { "automaton", 420 }, { "harp", 320 }, { "geneva", 260 } };
-    for (int i = 0; i < s.things; ++i) if (const Kind* k = s.put[i].kind) {
-        size_t own = 40;
-        for (const auto& l : LARGE) if (!std::strcmp(l.id, k->id)) own = size_t(l.kb);
-        all += Need(size_t(own * heap::KB * std::max(1., sr / 48000)), 0);
-    }
+    for (int i = 0; i < s.things; ++i) if (const Kind* k = s.put[i].kind) all += thingNeed(*k, sr);
+    return all;
+}
+// (what a room that is there already still lacks for this: the things that are new to it, and the bodies' engine)
+Need Unit::lacks(const Spec& s, double sr) const {
+    Reader reader(*this);
+    const State* t = state.load();
+    Need all = t && t->sr == sr ? t->lacks(s) : roomNeed(s, sr);
+    if (goes(s) && !(t && t->sr == sr && t->bodies.exists())) all += bodiesNeed();
     return all;
 }
 Unit::Unit() = default;

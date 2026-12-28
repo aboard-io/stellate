@@ -99,7 +99,7 @@ const familyOf = (/** @type {any} */ s, /** @type {number} */ t) => {
 /** where every track that has no place yet will stand: [{ t, kind, family, x, y, w, d }]. All in one shallow arc where six metres hold them;
  *  or else in rows as long as one another, each behind the gaps of the one before it @param {any} s */
 const seats = s => {
-  const order = FAMILIES.map(q => q[0]), free = s.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t).filter((/** @type {number} */ t) => !cannot(s, t) && slotAt(s, t) < 0);
+  const order = FAMILIES.map(q => q[0]), free = s.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t).filter((/** @type {number} */ t) => !cannot(s, t) && slotAt(s, t) < 0 && (s.tracks[t].level ?? 80) > 0); // (one whose fader is shut is heard from its own place when it is opened)
   const all = free.map((/** @type {number} */ t) => {
     const kind = bodyOf(s, t), k = T.kind(kind), [a, b] = kind === SYNTH ? caseOf(s, t) || k.size : k.size, side = k.faces === 90 || k.faces === 270;
     return { t, kind, family: familyOf(s, t), w: (side ? b : a) + (kind === SYNTH ? 46 : 0), d: side ? a : b, x: 0, y: 0 };
@@ -158,7 +158,7 @@ const DOES = {
       ops.push(...q.ops); now = O.applyAll(now, q.ops);
     }
     // the room hears them before their faders, so each loudspeaker is as loud there as its fader is up
-    const by = new Map(plan.filter((/** @type {any} */ p) => [SYNTH, SPEAKER].includes(p.kind)).map((/** @type {any} */ p) => [slotAt(now, p.t), Math.round(Math.min(100, (now.tracks[p.t].level ?? 80) / 2))])), last = read(now);
+    const by = new Map(plan.filter((/** @type {any} */ p) => [SYNTH, SPEAKER].includes(p.kind)).map((/** @type {any} */ p) => [slotAt(now, p.t), Math.round(Math.max(5, Math.min(100, (now.tracks[p.t].level ?? 80) / 2)))])), last = read(now);
     ops.push(...kept(now, T.state({ ...last, things: last.things.map((/** @type {any} */ t) => by.has(t.slot) ? { ...t, set: { ...t.set, LEVEL: by.get(t.slot) } } : t) }, T.loop(now))));
     return { ops };
   },

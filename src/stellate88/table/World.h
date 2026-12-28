@@ -63,7 +63,8 @@ struct Put {
     float deep() const { return sized ? d : kind->d; }
     // how high the stand under a case is: its middle at 95 cm, a keyboard at the hands and a tall cabinet lower (tabletop.js, lift)
     float lift() const { return std::clamp(95 - h / 2, 40.f, 76.f); }
-    float high() const { return sized ? lift() + h : kind->h; }
+    float high() const { return sized ? std::max(lift() + h, TRAY + HORN[2]) : kind->h; }
+    int solids() const { return sized ? 8 : kind->parts; } // (how many `each` says, without a wheel)
     float yaw = 0; // radians about the neck, independent of the feet
     const Bell& mouth() const { return sized ? bell : kind->bell; }
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
@@ -110,7 +111,7 @@ struct Put {
     template <class F> void each(F&& f) const {
         if (sized) {
             // the case on its two frames, and the loudspeaker on its foot and its pole
-            const float up = lift(), leg = w / 2 - std::min(12.f, w * .15f), foot = std::max(44.f, d * .9f);
+            const float up = lift(), leg = std::max(2.f, w / 2 - std::min(12.f, w * .15f)), foot = std::max(44.f, d * .9f);
             f(Solid(Solid::BOX, 0, 0, up, w, d, h), 0.f);
             for (float side : { -leg, leg }) {
                 f(Solid(Solid::BOX, side, 0, 0, 4, foot, 4), 0.f);

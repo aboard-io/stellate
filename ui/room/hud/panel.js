@@ -120,7 +120,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
 
   // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
   const playerItems = [];
-  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth');
+  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth' || k.id === 'speaker');
   if (canPlayer) {
     const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
     const who = standing.length && ctx.song?.tracks?.[standing[0]]

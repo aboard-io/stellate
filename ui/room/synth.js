@@ -107,7 +107,7 @@ function stand(P, box) {
   const T = root.S88Tabletop, up = T.lift(box), { leg, foot } = T.frame(box), part = (x, y, z, size, of = 'blackLacquer') => P.part('tube', of, null, { x, y, z, size });
   for (const x of [-leg, leg]) {
     part(x, 2.6, 0, [4, 2.8, foot]); part(x, up / 2, 0, [3.4, up - 5, 5]); part(x, up - 2.2, 0, [4, 3, Math.min(foot, box[1] * 0.94)]);
-    for (const s of [-1, 1]) { part(x, 0.6, s * (foot / 2 - 2.4), [4.6, 1.2, 4.4], 'rubber'); part(x, up - 0.35, s * (Math.min(foot, box[1] * 0.94) / 2 - 4), [4.2, 0.7, 6], 'rubber'); }
+    for (const s of [-1, 1]) { part(x, 0.6, s * (foot / 2 - 2.4), [4.6, 1.2, 4.4], 'rubber'); part(x, up - 0.35, s * Math.max(0, Math.min(foot, box[1] * 0.94) / 2 - 4), [4.2, 0.7, 6], 'rubber'); }
   }
   part(0, up * 0.42, 0, [2 * leg, 3.4, 3.4]);
 }

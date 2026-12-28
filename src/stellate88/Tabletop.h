@@ -6,6 +6,7 @@
 // bars, where everything stands as it was put, so a take is the same live, exported, and after a jump: a jump goes back to
 // the last place kept (sixteen a round) and lets the time between go by unheard. With the song stopped it just goes on.
 #pragma once
+#include "Reckon.h"
 #include "table/World.h"
 #include "table/Room.h"
 #include <atomic>
@@ -87,6 +88,7 @@ public:
     void report(Report& r) const;
     void reset();
     float knob(int slot) const; // how far a rod has turned the knob of the rack that stands there, -1..1. On the audio thread
+    Need lacks(const Spec& s, double sr) const; // what `provision` would still take
     bool moves() const;              // is there something on it already in which bodies go about (Bodies::make)
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     // what of a thing on it is broken by now, twelves: which form of it, its parts, its broken bonds (two halves), whether it lies about, and how (x, y, z; x, y, z, w)

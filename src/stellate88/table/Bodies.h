@@ -222,7 +222,7 @@ private:
     struct Waits { double time = 0; Strike s; };
     static constexpr int MOST_WAITS = 192;
     static constexpr double AWAY = 0.0005;                    // the engine's sub-steps of a thousandth fall half a step too far: so much of G is given back
-    struct Stands { const void* kind = nullptr; float x = 0, y = 0, turn = 0, arm = 0, rim = 0; };
+    struct Stands { const void* kind = nullptr; float x = 0, y = 0, turn = 0, arm = 0, rim = 0, own[6] = {}; }; // (own: a case of its own size, and where its loudspeaker is)
     // all that moves, over what the engine itself has: plain, and copied with it
     struct Now {
         Moving body[MOST_BODIES];

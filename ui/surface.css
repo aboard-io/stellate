@@ -272,7 +272,7 @@ body.room-inside #daw .za-f[data-place=room] > .za-in { position: absolute !impo
 }
 @media (max-width: 370px) { #daw .bar.small .lcd .pos { font-size: 12px; padding: 0 !important } }
 /* the narrowest phones: the bar that plays is on the ruler */
-@media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
+@media (max-width: 345px) { #daw .bar.small [data-k=view] { font-size: 12px; padding-inline: 0 !important } #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
 #daw .scripting { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }

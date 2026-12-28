@@ -787,6 +787,8 @@ function layout(state, viewport, T, C, starts, extras = {}) {
   // ---- Rooms: Photographer's proof book with staggered tabs & cut-out room photos
   if (section === 'rooms') {
     const folders = roomFolders(T, starts);
+    // (the song that is open, first of all, if any of it has no place in the room yet)
+    if (C?.when?.('stand.all', {})) folders[0]?.items.unshift({ id: '@song', name: root.S88L10n.t('stand-all'), wall: 'WOOD', things: [], command: 'stand.all', args: {} });
     const activeFolder = state.folder && folders.some(f => f.id === state.folder)
       ? state.folder : (folders[0]?.id || 'first');
     const { tabs, bottomY } = buildIndexTabs(folders, activeFolder, w, headH, pad, phone, landscapePhone);

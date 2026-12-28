@@ -4,7 +4,7 @@
 const plates = new Map(), WIDE = 640, HIGH = 112;
 /** the plate, painted once for each name */
 function plate(slot) {
-  const song = window.S88?.song, t = song ? window.S88Tabletop.stands.at(song, slot)[0] : null;
+  const song = window.S88?.song, t = song && slot >= 0 ? window.S88Tabletop.stands.at(song, slot)[0] : null;
   const tr = t == null ? null : song.tracks[t], name = tr ? window.S88Tabletop.stands.named(tr.name) : '';
   let q = plates.get(slot);
   if (!q) plates.set(slot, q = { canvas: Object.assign(document.createElement('canvas'), { width: WIDE, height: HIGH }), stamp: null });

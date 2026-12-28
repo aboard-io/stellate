@@ -107,6 +107,7 @@ async function open(id, el, up) {
       root.S88C?.exec(e.shiftKey ? 'edit.redo' : 'edit.undo');
       g.paint();
     }
+    else if (id === 'room' && up.S88Keymaps?.match(e) === 'view.toggleMap') { e.preventDefault(); page.go('map'); }
     else if (e.key === 'Escape' && !over && id !== 'room') { e.preventDefault(); page.leave(); }
     else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) {
       e.preventDefault();

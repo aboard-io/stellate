@@ -226,7 +226,8 @@ test('the prop leaves the lid, the folded leaf carries its dent and unbroken rim
 });
 
 test('after a long seek the first sound from the moving rack starts at its current position', async () => {
-  const film = T.state(T.START.find(s => s.id === 'cello-everything'));
+  const all = T.START.find(s => s.id === 'cello-everything');
+  const film = T.state({ ...all, flings: all.flings.filter(f => f[1] >= 100) }); // (the instruments only)
   const listen = async block => (await start(film, { bpm: 33, bars: 32, from: 16, block })).render(7.4);
   const reference = await listen(128);
   assert(rms(reference, 7 * SR) > 0);
@@ -246,7 +247,6 @@ test('the burst and its loose wires run inside the starting heap', async () => {
 });
 
 // Run alone with S88_BACH_FILM pointing at the film with the full volley.
-// The shipped preset has only the twelve instrument throws.
 if (process.env.S88_BACH_FILM) test('the warmed Bach film repeats within a block', async () => {
   const { readFileSync } = await import('node:fs');
   const { room } = await import('../room/machine.mjs');
