@@ -72,7 +72,7 @@ function make(o) {
       if (win && winSlot >= 0 && xy[1] < win) { const g = { is: 'pan', slot: winSlot, from: xy, at: xy, last: xy, looks: true, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); return true; }
       if (!hit) return false; const { t, q } = hit, what = q.is === 'lies' || q.is === 'tray' ? 'string' : q.is, plays = q.is === 'key' || q.is === 'string' || q.is === 'pedal', far = plays && !near(t.slot, what);
       if (q.is === 'wood' && !near(t.slot, 'key') && !near(t.slot, 'string')) return false; // (from far off, the case is what it is moved by)
-      const g = { ...q, slot: t.slot, from: xy, at: xy, last: xy, far, q, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (q.is === 'wood') { g.is = 'pan'; return true; }
+      const g = { ...q, slot: t.slot, from: xy, at: xy, last: xy, far, mine: !o.mine || o.mine(t.slot), q, t0: performance.now(), id: 'pn' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (q.is === 'wood') { g.is = 'pan'; return true; }
       if (plays && q.is !== 'pedal') ears(t.slot); // (a foot on the pedal leaves the keys to whoever has them)
       if (g.is === 'roll' && [...hands.values()].some(x => x !== g && x.is === 'roll' && x.slot === g.slot)) g.is = 'rests'; // (one finger has the paper, and not two)
       else if (g.is === 'roll') { g.at0 = q.at; paper.begin(g, xy); } else if (g.is === 'key' && silent && !q.vel) { g.is = 'rests'; const was = open.has(g.key); o.press(g.key, !was, null, SLOWLY); if (was) open.delete(g.key); else open.set(g.key, t.slot); o.says(xy, msg(was ? 'tabletop-key-up' : 'tabletop-key-open', { note: M.noteName(g.key) })); }
@@ -130,7 +130,8 @@ function make(o) {
       if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (Math.abs(b[0] - a[0]) > 1e-3 ? (g.from[0] - a[0]) / (b[0] - a[0]) : 0) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); const n = k.STRINGS.reduce((a, b) => (Math.abs(k.keyAt(b.k) - z) < Math.abs(k.keyAt(a.k) - z) ? b : a)).k, to = k.place(n, 0.35); stand.close(g.slot, 'strings', [to[0], to[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
       if (g.is === 'pedal' && ev.type === 'pointerup') up(foot);
       if (g.is === 'lid' && tapped) lidTo(g, g.start === 2 ? 0 : g.start === 3 ? 2 : g.start + 1);
-      if (g.far && tapped && !g.went) go(g.slot, g.q, g.from);
+      // (from far off, the first press plays it and chooses it; once it is chosen, the next goes close)
+      if (g.far && tapped && !g.went) { if (g.mine) go(g.slot, g.q, g.from); else o.chosen(g.slot); }
       if (g.is === 'lies' && g.off && ev.type === 'pointerup') run('room.lift', { slot: g.slot, one: g.one }, g.id);
       if ((g.is === 'tray' || g.is === 'lies') && tapped) { if (g.is === 'lies') picked = g.one; o.says(g.at, g.is === 'lies' ? words(T.at(o.table(), g.slot).lies[g.one][0], T.at(o.table(), g.slot).lies[g.one][1]) : msg('tabletop-lays-' + g.what + '-tip')); o.linger(); o.choose('g' + g.slot); }
       else if (g.is === 'lid') o.linger(); else if (!hands.size) o.hush();
