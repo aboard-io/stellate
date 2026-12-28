@@ -253,7 +253,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     };
     text.onchange=()=>write(text.value);
     line.forEach((s,i)=>{
-      const b=btn(s.much?String(s.much):'·',()=>{
+      const b=btn(s.much?String(s.much):'',()=>{
         s.much=s.much?0:row===3?7:row===4?i%2?-60:60:100;
         write(W.S88.writeRow(line));
       });
