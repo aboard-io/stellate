@@ -67,6 +67,7 @@ struct Reading {
     double inhale = 0, waits = 0, inhaleLoud = 0; // the breath before it: how long, how long before it, dB
     int step = 0, round = 0;                // the step of its pattern it stands at, and how many the pattern has
     bool on() const { return strength > 0; }
+    bool begins() const { return on() && shape != nullptr; } // the first note of its syllable, as its pattern was read
 };
 // A song's notes in order of time, one voice
 struct Heard {
