@@ -509,6 +509,20 @@ tablething-camera-dial-light-name = Exposure
 tablething-camera-dial-light-unit = stops
 tablething-camera-dial-light-hint = How light the film is.
 
+# Celesta
+tablething-celesta-title = Celesta
+tablething-celesta-about = Each key lifts a felt hammer to a steel bar beside a maple resonator.
+tablething-celesta-when-knocked = A hard blow can break the frame.
+tablething-celesta-when-blown = Nothing.
+tablething-celesta-when-wet = Nothing.
+tablething-celesta-when-tied = The cord carries the sound.
+tablething-celesta-when-alone = The player waits for a key.
+tablething-celesta-outs-0 = Body
+tablething-celesta-group-0 = Player
+tablething-celesta-dial-loud-name = Loudness
+tablething-celesta-dial-loud-unit = x
+tablething-celesta-dial-loud-hint = The level in the Room.
+
 # Cello
 tablething-cello-title = Cello
 tablething-cello-about = A cello that is bowed for you. Let its pegs down, fill it with sand, saw it open, or bow it with the saw.
@@ -999,6 +1013,20 @@ tablething-flugelhorn-dial-length-hint = Pull the main tuning slide to lengthen 
 tablething-flugelhorn-dial-loud-name = Loudness
 tablething-flugelhorn-dial-loud-unit = x
 tablething-flugelhorn-dial-loud-hint = The level in the Room.
+
+# Flute
+tablething-flute-title = Flute
+tablething-flute-about = Air crosses a silver lip plate and the keys open along a straight bore.
+tablething-flute-when-knocked = A hard blow can break the frame.
+tablething-flute-when-blown = Nothing.
+tablething-flute-when-wet = Nothing.
+tablething-flute-when-tied = The cord carries the sound.
+tablething-flute-when-alone = The player waits for a key.
+tablething-flute-outs-0 = Body
+tablething-flute-group-0 = Player
+tablething-flute-dial-loud-name = Loudness
+tablething-flute-dial-loud-unit = x
+tablething-flute-dial-loud-hint = The level in the Room.
 
 # Flywheel
 tablething-flywheel-title = Flywheel
@@ -1883,6 +1911,20 @@ tablething-marimba-dial-loud-name = Loudness
 tablething-marimba-dial-loud-unit = x
 tablething-marimba-dial-loud-hint = How loud the marimba is on the table.
 
+# Melodic tom
+tablething-melodic-tom-title = Melodic tom
+tablething-melodic-tom-about = A maple stick strikes a calfskin head on a laminated maple shell.
+tablething-melodic-tom-when-knocked = A hard blow can break the frame.
+tablething-melodic-tom-when-blown = Nothing.
+tablething-melodic-tom-when-wet = Nothing.
+tablething-melodic-tom-when-tied = The cord carries the sound.
+tablething-melodic-tom-when-alone = The player waits for a key.
+tablething-melodic-tom-outs-0 = Body
+tablething-melodic-tom-group-0 = Player
+tablething-melodic-tom-dial-loud-name = Loudness
+tablething-melodic-tom-dial-loud-unit = x
+tablething-melodic-tom-dial-loud-hint = The level in the Room.
+
 # Mirror
 tablething-mirror-title = Mirror
 tablething-mirror-about = Tilt the silvered glass to see the other side of an instrument.
@@ -1965,6 +2007,20 @@ tablething-needleplate-dial-deep-hint = How much duller the sound is as the need
 tablething-needleplate-dial-level-name = Loud
 tablething-needleplate-dial-level-unit = %
 tablething-needleplate-dial-level-hint = How loud what comes out is.
+
+# Oboe
+tablething-oboe-title = Oboe
+tablething-oboe-about = A pair of cane blades feeds a tapered bore with two octave keys.
+tablething-oboe-when-knocked = A hard blow can break the frame.
+tablething-oboe-when-blown = Nothing.
+tablething-oboe-when-wet = Nothing.
+tablething-oboe-when-tied = The cord carries the sound.
+tablething-oboe-when-alone = The player waits for a key.
+tablething-oboe-outs-0 = Body
+tablething-oboe-group-0 = Player
+tablething-oboe-dial-loud-name = Loudness
+tablething-oboe-dial-loud-unit = x
+tablething-oboe-dial-loud-hint = The level in the Room.
 
 # Way out
 tablething-out-title = Way out
@@ -2942,6 +2998,20 @@ tablething-springdrum-dial-level-name = Loud
 tablething-springdrum-dial-level-unit = %
 tablething-springdrum-dial-level-hint = How loud it is on the table.
 
+# Steel guitar
+tablething-steel-guitar-title = Steel guitar
+tablething-steel-guitar-about = A pick draws across six steel strings stretched over a spruce top.
+tablething-steel-guitar-when-knocked = A hard blow can break the frame.
+tablething-steel-guitar-when-blown = Nothing.
+tablething-steel-guitar-when-wet = Nothing.
+tablething-steel-guitar-when-tied = The cord carries the sound.
+tablething-steel-guitar-when-alone = The player waits for a key.
+tablething-steel-guitar-outs-0 = Body
+tablething-steel-guitar-group-0 = Player
+tablething-steel-guitar-dial-loud-name = Loudness
+tablething-steel-guitar-dial-loud-unit = x
+tablething-steel-guitar-dial-loud-hint = The level in the Room.
+
 # Step gears
 tablething-stepgears-title = Step gears
 tablething-stepgears-about = Six small gears that turn at six speeds. Stand a wheel at another one and it goes slower or faster.
@@ -3027,6 +3097,19 @@ tablething-tape-when-tied = What a string leads in is recorded in place of the s
 tablething-tape-when-alone = It goes round, and wears a little each time.
 tablething-tape-ins-0 = Onto the tape
 tablething-tape-outs-0 = What the heads hear
+
+# Tapper
+tablething-tapper-title = Tapper
+tablething-tapper-about = Place the stick over a drum and play a key.
+tablething-tapper-when-knocked = A hard blow can break the frame.
+tablething-tapper-when-blown = Nothing.
+tablething-tapper-when-wet = Nothing.
+tablething-tapper-when-tied = Nothing.
+tablething-tapper-when-alone = The player waits for a key.
+tablething-tapper-group-0 = Player
+tablething-tapper-dial-speed-name = Speed
+tablething-tapper-dial-speed-unit = x
+tablething-tapper-dial-speed-hint = How fast the stick falls.
 
 # The Drop
 tablething-the-drop-title = The Drop
@@ -3455,6 +3538,20 @@ tablething-videosynth-dial-tear-hint = Tearing.
 tablething-videosynth-dial-bleed-name = Colour bleed
 tablething-videosynth-dial-bleed-unit = %
 tablething-videosynth-dial-bleed-hint = Colour bleed.
+
+# Violin
+tablething-violin-title = Violin
+tablething-violin-about = A bow sets four strings in motion over a spruce top and maple back.
+tablething-violin-when-knocked = A hard blow can break the frame.
+tablething-violin-when-blown = Nothing.
+tablething-violin-when-wet = Nothing.
+tablething-violin-when-tied = The cord carries the sound.
+tablething-violin-when-alone = The player waits for a key.
+tablething-violin-outs-0 = Body
+tablething-violin-group-0 = Player
+tablething-violin-dial-loud-name = Loudness
+tablething-violin-dial-loud-unit = x
+tablething-violin-dial-loud-hint = The level in the Room.
 
 # Whole tables
 tablething-start-airbed = Slept on once

@@ -1,8 +1,6 @@
 import { bank } from './struck.mjs';
 import { point } from './core.mjs';
 
-export const models = { celesta: 10 };
-
 function action({ b, x, keyX, y, z, i, sharp }, parts, shop) {
   const h = parts[b.after], k = parts[h.after];
   if (h.type !== 'hammer' || k.type !== 'key' || parts[k.after]?.type !== 'frame')
@@ -15,12 +13,13 @@ function action({ b, x, keyX, y, z, i, sharp }, parts, shop) {
     { channel, pivot: point(pivot), roll: .06 });
   shop.block(h.stick, [(x+keyX)/2, pivot[1], -.086], [Math.abs(x-keyX)+.006, .006, .006],
     { channel, move: [0, 1, 0] });
-  shop.shaft(h.stick, [x, pivot[1], -.086], .002, .105, 'y', { channel, move: [0, 1, 0] });
-  const root = [x, y - .045, z - h.length];
-  const strike = { channel, pivot: point(root), roll: -.31 };
-  shop.shaft(h.stick, root, .0025, h.length, 'z', strike);
+  shop.shaft(h.stick, [x, pivot[1], -.086], .002, .102, 'y', { channel, move: [0, 2.35, 0] });
+  // Front hinge. The far corner just touches the descending bar at full travel.
+  const root = [x, y - .045, z + h.length];
+  const strike = { channel, pivot: point(root), roll: .3043 };
+  shop.shaft(h.stick, [x, root[1], z], .0025, h.length, 'z', strike);
   shop.block(h.of, [x, root[1], z], [.011, 2*h.radius, .016], strike);
-  return [[keyX - k.width/2, pivot[1] - k.height, root[2]],
+  return [[keyX - k.width/2, pivot[1] - k.height, z - .01],
     [keyX + k.width/2, y, .07 + length]];
 }
 

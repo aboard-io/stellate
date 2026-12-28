@@ -1,0 +1,15 @@
+fit guitar steel-guitar length=0.65 plate=0.49 width=0.36
+plate top length=0.49 width=0.36 rise=0.004
+rib sides after top height=0.09 wall=0.002
+plate back after sides length=0.49 width=0.36 of=maple wall=0.004
+anchor neck after top of=maple x=-0.38 y=0.088 width=0.45 height=0.038 depth=0.05
+anchor nut after neck of=bone x=-0.55 y=0.11 width=0.005 height=0.007 depth=0.048
+anchor bridge after top x=0.1 y=0.113 width=0.02 height=0.014 depth=0.08
+anchor tail after top x=0.12 y=0.111 width=0.02 height=0.01 depth=0.08
+string bass from nut over bridge to tail note=40 of=springSteel stock=springSteel gauge=0.0012 diameter=0.0012
+string fifth from nut over bridge to tail note=45 of=springSteel stock=springSteel gauge=0.001 diameter=0.001
+string fourth from nut over bridge to tail note=50 of=springSteel stock=springSteel gauge=0.0008 diameter=0.0008
+string third from nut over bridge to tail note=55 of=springSteel stock=springSteel gauge=0.0006 diameter=0.0006
+string second from nut over bridge to tail note=59 of=springSteel stock=springSteel gauge=0.0004 diameter=0.0004
+string treble from nut over bridge to tail note=64 of=springSteel stock=springSteel gauge=0.0003 diameter=0.0003
+pick player

@@ -142,13 +142,13 @@ export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path
 export const load = name => {
   const source = id => read(path.join(FOLDER, id, 'thing.spl'));
   let text = source(name), spec;
-  text = text.replace(/^  instrument ([a-z-]+)$/m, (_, id) => {
+  text = text.replace(/^  instrument ([a-z0-9-]+)$/m, (_, id) => {
     spec = assemble(readParts(id));
     return spec.spl;
   });
   const parent = /^  like ([a-z-]+)$/m.exec(text);
   if (parent) {
-    const declaration = source(parent[1])?.split(/^  instrument [a-z-]+$/m)[1];
+    const declaration = source(parent[1])?.split(/^  instrument [a-z0-9-]+$/m)[1];
     if (!declaration) throw Error('Expected an instrument in ' + parent[1]);
     // Keep dial indices stable when overriding a control.
     const inherited = declaration.replace(/^  control (\w+) .*$/gm, (row, key) => {
@@ -163,7 +163,7 @@ export const load = name => {
   if (spec) {
     q.mouth = spec.mouth;
     q.instrument = spec;
-    q.thing.wear = spec.wear;
+    q.thing.wear = spec.voices ? { joint: { slot: 2 }, fray: { indexed: spec.voices.length, depth: 50 } } : spec.wear;
   }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
   try { const shelf = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').shelf; if (shelf) q.thing.shelf = shelf; } catch { /* (the same) */ }
@@ -244,7 +244,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|Keybed\.h|Fingering\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|SingingBody\.h|Bodies\.h|Matter\.h|Under\.h|Swing\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(PartsPlayer\.h|World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|Keybed\.h|Fingering\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|SingingBody\.h|Bodies\.h|Matter\.h|Under\.h|Swing\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }

@@ -251,6 +251,12 @@ const wearing = (/** @type {any} */ list, /** @type {any} */ wear = null) => {
       const [what, at, depth] = q, rule = wear[what];
       if (!Object.hasOwn(wear, what) || !Object.hasOwn(HOW, what)) continue;
       const [lo, hi] = HOW[what];
+      if (rule.indexed) {
+        const index = clamp(at|0, 0, rule.indexed - 1);
+        if (!seen.has(index)) out.push([what, index, r1(clamp(num(depth, 1), lo, hi))]);
+        seen.add(index);
+        continue;
+      }
       if (out.filter(row => row[0] === what).length < (rule.count || 1))
         out.push([what, rule.count ? clamp(at|0, 0, 100) : 0,
           rule.count ? r1(clamp(num(depth, 1), lo, hi)) : depth === hi ? hi : lo]);
@@ -315,7 +321,7 @@ const asWorn = t => {
     const told = Array(15).fill(0), next = new Map();
     for (const [what, at, how] of t.worn || []) {
       const rule = wear[what];
-      if (!rule) continue;
+      if (!rule || rule.indexed) continue;
       let i = next.get(what) ?? rule.slot;
       if (rule.count) told[i++] = at / 100;
       told[i++] = how;
@@ -731,7 +737,8 @@ const ACTS = {
     const k = kind(t.kind); if (!k.wears) return why('no-wear');
     if (k.wear ? !k.wear[a.what]?.depth : ['dent', 'joint'].includes(a.what)) return why('no-thing');
     if (!HOW[a.what] || (a.what === 'finger' || a.what === 'arm') !== (t.kind === 'robot') || BREAKS.includes(a.what) !== (t.kind === 'automaton') || SINGER_BREAKS.includes(a.what) !== (kind(t.kind).shelf === 'singers')) return why('no-thing');
-    const which = t.kind === 'robot' ? clamp(a.which|0, 0, a.what === 'arm' ? 1 : 9) : t.kind === 'automaton' ? 60 : a.what === 'crack' || SINGER_BREAKS.includes(a.what) ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
+    const indexed = k.wear?.[a.what]?.indexed;
+    const which = indexed ? clamp(a.which|0, 0, indexed - 1) : t.kind === 'robot' ? clamp(a.which|0, 0, a.what === 'arm' ? 1 : 9) : t.kind === 'automaton' ? 60 : a.what === 'crack' || SINGER_BREAKS.includes(a.what) ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
     return put(s, t.slot, { worn: a.how ? [...left, [a.what, which, a.how]] : left });
   },
   /** all of it, as the engine says it is now */

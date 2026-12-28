@@ -1,7 +1,7 @@
-import { fitted, groups, speed } from './core.mjs';
+import { fitted, groups, speed, material } from './core.mjs';
 import { shell } from '../../parts/tube/part.mjs';
 
-export const models = { marimba: 6 };
+
 const degree = [0, .5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];
 
 // A frame carries two rows. The same stations locate the keyboard,
@@ -26,8 +26,8 @@ export function bank(parts, fit, g, shop, keyboard) {
   if (keyboard) {
     plank(stand.of, [0, height + .008, .15], [width, .03, .19]);
     plank(stand.of, [0, height + .12, -.23], [width, .028, wall]);
-    plank(stand.of, [0, height + .145, -.07], [width, .022, .016]);
-    plank(stand.of, [0, height + .163, -.14], [width, .026, .01]);
+    plank(stand.of, [0, height + .12, -.01], [width, .022, .016]);
+    plank(stand.of, [0, height + .163, -.16], [width, .026, .01]);
   } else {
     for (const z of [-1, 1]) {
       const lift = z < 0 ? .034 : 0;
@@ -46,12 +46,15 @@ export function bank(parts, fit, g, shop, keyboard) {
     const y = height + (keyboard ? .18 : .041 + (sharp ? .034 : 0));
     const z = keyboard ? -.12 : (sharp ? -1 : 1) * b.length/2;
     const hz = 440 * 2 ** ((fit.low + i - 69)/12);
-    const length = Math.min(pipe.length, 343 / (4*hz));
+    const nominal = keyboard ? .15 : .62;
+    const length = Math.min(nominal, 343 / (4*hz)) * (pipe.length/nominal);
+    if (pipe.radius <= pipe.wall || (keyboard && length > .152)) throw Error('Check resonator clearance');
     return { b, pipe, length, x, keyX, y, z, sharp, i };
   });
 
   // Keep a bank within the breakable member limit, including its action.
-  const voices = [], outlets = [];
+  const voices = [], outlets = [], mallets = g.all('mallet');
+  if (!keyboard && !mallets.length) throw Error('Supply a mallet');
   groups(notes, 5, group => {
     const corners = [];
     for (const row of group) {
@@ -59,7 +62,7 @@ export function bank(parts, fit, g, shop, keyboard) {
       const motion = { channel: i, move: [0, -.14, 0] };
       block(b.of, [x, y, z], [b.width, b.height, b.length], motion);
       const r = pipe.radius, bottom = y - .028 - length;
-      lathe(pipe.of, [x, bottom, z], [[.0001, 0], [r, 0], [r, length],
+      lathe(pipe.of, [x, bottom, keyboard ? z - .02 : z], [[.0001, 0], [r, 0], [r, length],
         [r-pipe.wall, length], [r-pipe.wall, pipe.wall], [.0001, pipe.wall]], null, null, 'y');
       weigh(pipe.of, shell(2*(r-pipe.wall), pipe.wall, length) + Math.PI*r*r*pipe.wall);
       outlets.push([x, y, z]);
@@ -68,13 +71,19 @@ export function bank(parts, fit, g, shop, keyboard) {
       const nominal = keyboard ? .18 - .126*fraction : .36 - .15*fraction;
       const ratio = speed(b.of, keyboard ? 'springSteel' : 'rosewood') *
         (nominal/b.length)**2 * b.height / (keyboard ? .004 : .018);
-      voices.push({ note: fit.low + i, part: pipe.after, channel: i, ratio: +ratio.toFixed(12) });
+      const head = keyboard ? parts[b.after] : mallets[i % mallets.length];
+      const opening = (r-pipe.wall) / (keyboard ? .004 : .0194);
+      const controls = {
+        pos: (material(head.of).hard / material(keyboard ? 'hammerFelt' : 'yarn').hard) ** .15,
+        posZ: opening * (keyboard ? .15 : .62)/pipe.length,
+        damp: (material(keyboard ? 'maple' : 'aluminium').loss / material(pipe.of).loss) ** .12
+      };
+      voices.push({ note: fit.low + i, part: pipe.after, channel: i, ratio: +ratio.toFixed(12), controls });
       if (keyboard) corners.push(...keyboard(row, parts, shop));
       else if (parts[b.after] !== stand) throw Error('Bar without stand');
     }
     shop.bounds(group[0].b.of, corners, 0);
   });
-  const mallets = g.all('mallet');
   for (const [j, p] of mallets.entries()) {
     const at = [p.x, height + .122, p.z], motion = { vector: notes.length + 3*j };
     shaft(p.stick, at, .005, p.length, 'z', motion);
