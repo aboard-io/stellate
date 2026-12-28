@@ -141,7 +141,7 @@ public:
         horn.bore.provision(sr, 100); horn.takes = 2;
         horn.deeds = &deeds; horn.provision(sr);
         deeds.far = horn.far; deeds.shake = shake; deeds.clock = &clock;
-        shell.provision(sr, SHAPE, 8);
+        shell.provision(sr, SHAPE, 8, true);
     }
     void reset() override {
         // The first pressure wave starts in the resting bore, even

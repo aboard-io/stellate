@@ -1050,7 +1050,12 @@ struct Unit::State {
             if (room.on) band.walls(w, room, mixL, mixR, n, impL, impR);
             band.done();
         }
-        const float pair = room.on ? band.pair() : 1.f;
+        if (!room.on && !band.roomQuiet()) band.rings(mixL, mixR, n);
+        const float direct = room.on ? 0.f : 1.f; // (in a room the blows are in the pair already)
+        if (room.on && !impactRoom.quiet()) {
+            const float none[STEP] = {};
+            impactRoom.addSpace(none, none, mixL, mixR, n, 1.f);
+        }
         if (!room.on && hadImpact) {
             // The blows alone: the tune must not move to another room when something lands.
             impactRoom.addSpace(impL, impR, mixL, mixR, n, 1.f);
@@ -1061,7 +1066,7 @@ struct Unit::State {
             return a <= 2.4f ? v : std::copysign(2.4f + 1.0f * (a - 2.4f) / (a - 1.4f), v);
         };
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
-            const float a = (wireL[x] + mixL[x] + impL[x] * pair) * s.level, b = (wireR[x] + mixR[x] + impR[x] * pair) * s.level;
+            const float a = (wireL[x] + mixL[x] + impL[x] * direct) * s.level, b = (wireR[x] + mixR[x] + impR[x] * direct) * s.level;
             L[x] = guard(a);
             R[x] = guard(b);
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
@@ -1117,7 +1122,7 @@ struct Unit::State {
     }
 
     bool quiet() const {
-        if (w.awake || sum >= 1e-6f || w.nKnocks || w.thump > 0 || tossing() || !boards.quiet() || !rings.quiet() || !bodies.still() || !impactRoom.quiet() || (room.on && !band.roomQuiet())) return false;
+        if (w.awake || sum >= 1e-6f || w.nKnocks || w.thump > 0 || tossing() || !boards.quiet() || !rings.quiet() || !bodies.still() || !impactRoom.quiet() || !band.roomQuiet()) return false;
         if (w.band) { for (const World::Player& p : w.player) if (p.held()) return false; }
         else for (uint32_t k : w.keys) if (k) return false; // (a key held after its string has died is still to be seen coming up)
         for (Thing* t : w.thing) if (t && !t->quiet()) return false;

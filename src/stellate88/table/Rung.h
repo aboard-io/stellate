@@ -23,11 +23,13 @@ struct Rung {
     struct Due { int at = -1; float force = 0, place = 0, soft = 0; uint32_t n = 0; } due[8];
     const Shape* shape = nullptr;
     int many = 0;
+    bool metal = false;
     double sr = 48000;
     float jolt = 0, thrown = 0, deaden = -1, down = 0;
     bool rings = false;
 
-    void provision(double rate, const Shape* list, int n) {
+    void provision(double rate, const Shape* list, int n, bool brass = false) {
+        metal = brass;
         sr = rate; shape = list; many = std::min(n, MODES);
         bank.prepare(many, sr); stat.provision(sr); tuned(0, 1);
         for (int i = 0; i < many; ++i) { bank.b[0][i] = 1; bank.op[0][i] = list[i].loud; bank.op[1][i] = 0; }
@@ -59,7 +61,7 @@ struct Rung {
             for (int i = 0; i < many; ++i) kick[i] = 1.6f * d.force * s88m::cos(3.14159265f * d.place * shape[i].turns) * (0.75f + 0.5f * World::some(d.n * 31u + uint32_t(i)));
             const float topHz = many > 0 ? shape[many - 1].hz : 1800.f;
             const float baseSec = many > 0 ? shape[0].secs / (1.f + std::max(0.f, deaden)) : 0.12f;
-            stat.impact(0.38f * d.force, std::clamp(topHz * 0.55f, 400.f, 2200.f), 1.f - d.soft, baseSec, false, d.n);
+            stat.impact(0.38f * d.force, std::clamp(topHz * 0.55f, 400.f, 2200.f), 1.f - d.soft, baseSec, metal, d.n);
             thrown -= d.force * 40; rings = true; d.at = -1;
         }
         // (it is thrown, and its holder brings it back, a dozen times a second)

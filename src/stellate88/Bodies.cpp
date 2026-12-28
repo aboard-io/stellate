@@ -1388,8 +1388,8 @@ void World::sounds(const Strike& s, const Moving& m, bool mine, bool its) const 
     if (!rings || s.push < 1) return;
     if (m.launched) rings->loosen(s, m);
     if (s.other >= 0) rings->loosen(s, bodies->of(s.other));
-    // A body meeting the floor/table or moving slowly is contact-damped by its support
-    const bool lies = s.speed < 85 || s.slot < 0;
+    // What meets the floor, or hardly moves, is damped by what bears it. Two that meet in the air ring free
+    const bool lies = s.speed < 85 || (s.other < 0 && s.slot < 0);
     const auto size = [](const Solid& q_) -> Vec {
         if (q_.shape == Solid::BOX || q_.shape == Solid::SHARD) return q_.half * 2;
         const float r = q_.radius * 1.7320508f; // (a round bar bends like a square one of that side)

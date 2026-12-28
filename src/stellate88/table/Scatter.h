@@ -22,11 +22,32 @@ class Scatter {
     std::vector<float> er[2];
     unsigned erNow = 0, erValid = 0, erMask = 0;
     unsigned erTap[2][TAPS] = {};
-    float erGain[TAPS] = {}, erLow[2] = {}, erPole = 1;
+    unsigned erNext[2][TAPS] = {};
+    float erGain[TAPS] = {}, erGoal[TAPS] = {}, erLow[2] = {}, erPole = 1;
+    float erOpen = 1;     // closed while the places of the echoes change
+    bool erMoves = false;
+    unsigned erStill = 0; // how long nothing has struck
 
     unsigned now = 0, valid = 0, mask = 0;
     float rate = 48000, tailScale = 0.3f, energy = 0;
     RoomIs last {};
+
+    void places() {
+        for (int t = 0; t < TAPS; ++t) {
+            erTap[0][t] = erNext[0][t]; erTap[1][t] = erNext[1][t];
+            erGain[t] = erGoal[t];
+        }
+        erMoves = false;
+    }
+    // A room that changes its size while it sounds: the early
+    // echoes close, change places and open again, 2 ms each way.
+    float opens() {
+        if (erMoves) {
+            erOpen -= 1.f / 96;
+            if (erOpen <= 0) { erOpen = 0; places(); }
+        } else if (erOpen < 1) erOpen = std::min(1.f, erOpen + 1.f / 96);
+        return erOpen;
+    }
 
     void configure(const RoomIs& r) {
         // Mean free path 4V/S in cm; Eyring RT60 calibrated from wall finish
@@ -56,11 +77,13 @@ class Scatter {
         static constexpr float ER_L[TAPS] = { 0.62f, 1.07f, 1.53f, 2.09f, 2.68f, 3.31f };
         static constexpr float ER_R[TAPS] = { 0.79f, 1.24f, 1.78f, 2.34f, 2.97f, 3.64f };
         for (int t = 0; t < TAPS; ++t) {
-            erTap[0][t] = unsigned(std::clamp(mean * ER_L[t] * rate / 34300.f, 2.f, float(erMask - 2)));
-            erTap[1][t] = unsigned(std::clamp(mean * ER_R[t] * rate / 34300.f, 2.f, float(erMask - 2)));
+            erNext[0][t] = unsigned(std::clamp(mean * ER_L[t] * rate / 34300.f, 2.f, float(erMask - 2)));
+            erNext[1][t] = unsigned(std::clamp(mean * ER_R[t] * rate / 34300.f, 2.f, float(erMask - 2)));
             const float distScale = 1.f / (1.f + 0.32f * float(t));
-            erGain[t] = (0.20f + 0.16f * back) * distScale * (t & 1 ? -1.f : 1.f);
+            erGoal[t] = (0.20f + 0.16f * back) * distScale * (t & 1 ? -1.f : 1.f);
         }
+        if (last.on) erMoves = true;
+        else places();
         erPole = 1.f - s88m::exp(-6.2831853f * std::min(dullHz * 1.25f, 12000.f) / rate);
         // Critical-distance scaling: livelier wall finish -> stronger diffuse tail
         tailScale = 0.38f + 0.32f * back;
@@ -122,7 +145,7 @@ public:
         for (auto& a : p) a.line.assign(n, 0.f);
         mask = n - 1;
         unsigned en = 1;
-        while (en < rate * 0.12f + 4) en *= 2;
+        while (en < rate * 0.183f + 4) en *= 2;
         er[0].assign(en, 0.f);
         er[1].assign(en, 0.f);
         erMask = en - 1;
@@ -133,9 +156,8 @@ public:
         last.on = false;
         energy = 0.f;
         erLow[0] = erLow[1] = 0.f;
-        for (auto& a : p) { a.low = 0.f; std::fill(a.line.begin(), a.line.end(), 0.f); }
-        std::fill(er[0].begin(), er[0].end(), 0.f);
-        std::fill(er[1].begin(), er[1].end(), 0.f);
+        erOpen = 1; erMoves = false; erStill = 0;
+        for (auto& a : p) a.low = 0.f; // (the lines keep their old sound: `valid` says how far back they may be read)
     }
     void set(const RoomIs& r, float /*open*/) {
         if (last.on && last.w == r.w && last.d == r.d && last.h == r.h && last.walls == r.walls) return;
@@ -153,13 +175,17 @@ public:
                 if (erValid >= erTap[0][t]) eL += er[0][(erNow - erTap[0][t]) & erMask] * erGain[t];
                 if (erValid >= erTap[1][t]) eR += er[1][(erNow - erTap[1][t]) & erMask] * erGain[t];
             }
+            const float open = opens();
+            eL *= open; eR *= open;
             erNow = (erNow + 1) & erMask;
             erValid = std::min(erMask, erValid + 1);
+            erStill = impL != 0.f || impR != 0.f ? 0 : erStill + 1;
+            if (erStill > erMask) erValid = 0;
             erLow[0] += erPole * (eL - erLow[0]);
             erLow[1] += erPole * (eR - erLow[1]);
             if (std::fabs(erLow[0]) < 1e-20f) erLow[0] = 0.f;
             if (std::fabs(erLow[1]) < 1e-20f) erLow[1] = 0.f;
-        }
+        } else if (erMoves) places();
         float tL, tR;
         stepFdn(l * 1.35f + erLow[0] + 0.35f * impL, r * 1.35f + erLow[1] + 0.35f * impR, tL, tR);
         l += erLow[0] + tL * 1.15f;

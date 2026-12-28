@@ -26,15 +26,14 @@ public:
     static constexpr int SIDES = 6;
 
     void provision(double sr_) { sr = sr_; scatter.prepare(sr); fall = float(s88m::exp(-1 / (0.05 * sr))); }
-    void clearWalls() {
-        scatter.reset();
+    void clearWalls() { // (what the room still holds rings out: `rings`)
         paths = 0; enclosure.on = false;
         floorLow[0] = floorLow[1] = low[0] = low[1] = 0;
         for (auto& a : wall) for (auto& b : a) for (Ear& e : b) e.fresh = true;
     }
     void rest() {
         for (auto& a : ear) for (Ear& e : a) e.fresh = true;
-        clearWalls();
+        clearWalls(); scatter.reset();
         std::fill_n(top, MOST_THINGS, 0.f); fresh = true;
     }
 
@@ -201,6 +200,7 @@ public:
         if (fresh) nearNow = want;
         float g[STEP];
         for (int x = 0; x < n; ++x) g[x] = nearNow += (want - nearNow) * 0.002f;
+        World::settle(nearNow);
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
             if (voiced[k]) { std::fill_n(s.L + at, n, 0.f); std::fill_n(s.R + at, n, 0.f); } // (it has been through its loudspeaker by now)
@@ -218,7 +218,7 @@ public:
         }
     }
     // the walls, into the pair; and how much of the pair is wanted.
-    // impL/impR: optional direct impact sound (Rings + floor + wood) fed into the same room reflections & tail.
+    // impL, impR: the blows as they are, which the same room answers
     void walls(const World& w, const RoomIs& room, float* l, float* r, int n, const float* impL = nullptr, const float* impR = nullptr) {
         const float want = room.pair();
         if (fresh) pairNow = want;
@@ -235,16 +235,23 @@ public:
             for (int m=0; m<2; ++m) floorLow[m] += (floor[m][x]-floorLow[m])*floorOpen;
             float left = low[0], right = low[1];
             scatter.add(left, right, impL ? impL[x] : 0.f, impR ? impR[x] : 0.f);
-            l[x] = (l[x] + left + floorLow[0]) * pairNow;
-            r[x] = (r[x] + right + floorLow[1]) * pairNow;
+            l[x] = (l[x] + left + floorLow[0] + (impL ? impL[x] : 0.f)) * pairNow;
+            r[x] = (r[x] + right + floorLow[1] + (impR ? impR[x] : 0.f)) * pairNow;
         }
         if (w.ends(n)) {
-            World::settle(floorLow[0]); World::settle(floorLow[1]);
+            World::settle(pairNow); World::settle(floorLow[0]); World::settle(floorLow[1]);
             World::settle(low[0]); World::settle(low[1]);
         }
     }
+    // a room that was taken away rings out
+    void rings(float* l, float* r, int n) {
+        for (int x = 0; x < n; ++x) {
+            float left = 0, right = 0;
+            scatter.add(left, right);
+            l[x] += left * pairNow; r[x] += right * pairNow;
+        }
+    }
     bool roomQuiet() const { return scatter.quiet(); }
-    float pair() const { return pairNow; }
     void done() { fresh = false; }
 
 private:
