@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('INSTRUMENT', (() => {
 'use strict';
-const { path, draw, motions, handles, wear, outlets } = DESCRIPTION;
+const { stand, path, draw, motions, handles, wear, outlets, frames } = DESCRIPTION;
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
 const bell = path?.at(-1).slice(0, 3);
@@ -26,8 +26,15 @@ function pose(t, at, m) {
   const u = value(t, m);
   if (m.pivot) {
     const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
-    const a = u * m.roll, c = Math.cos(a), s = Math.sin(a);
-    return [x, c*y - s*z, s*y + c*z].map((v, i) => v + m.pivot[i]);
+    // Same order and handedness as K.turn * K.tip * K.roll.
+    const rotate = (a, b, angle = 0) => {
+      const c = Math.cos(u * angle), s = Math.sin(u * angle);
+      return [c*a - s*b, s*a + c*b];
+    };
+    const [up, near] = rotate(y, z, m.roll);
+    const [across, height] = rotate(x, up, m.tip);
+    const [left, depth] = rotate(across, near, m.turn);
+    return [left, height, depth].map((v, i) => v + m.pivot[i]);
   }
   return at.map((v, i) => v + (m.move?.[i] || 0) * u);
 }
@@ -61,24 +68,29 @@ function divide(rows, spacing) {
 
 function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.arch) {
-    // A strip between each pair of stations. The arch falls to the
-    // rib on either side and flattens at the two ends.
-    const mesh = { v: [], i: [] }, n = fine ? 16 : 6;
-    q.arch.forEach(([x, w], i) => {
-      const rise = q.rise * Math.sin(Math.PI * i / (q.arch.length - 1));
-      for (let j = 0; j <= n; j++) {
-        const u = 2*j/n - 1, a = mesh.v.length/8;
-        const slope = 2 * rise * u / w, scale = Math.sign(q.rise) / Math.hypot(1, slope);
-        mesh.v.push(x, rise * (1 - u*u), w*u, 0, scale, scale*slope, x, w*u);
-        if (i && j) {
-          const b = a - n - 1;
-          const face = [a, b, b-1, a, b-1, a-1];
-          mesh.i.push(...(q.rise > 0 ? face.reverse() : face));
+    // Split each half of a plate at the edges of the sound hole.
+    const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
+    for (const side of [-1, 1]) for (const inner of [false, true]) {
+      if (inner && !q.arch.some(row => row[3])) continue;
+      q.arch.forEach(([x, w, height, lo = 0, hi = 0], i) => {
+        const rise = q.side * height;
+        const start = inner ? 0 : hi, end = inner ? lo : w;
+        for (let j = 0; j <= n; j++) {
+          const z = side * (start + (end-start)*j/n), u = z/w;
+          const slope = 2 * rise * u / w, scale = q.side / Math.hypot(1, slope);
+          const a = mesh.v.length/8;
+          mesh.v.push(x, rise * (1 - u*u), z, 0, scale, scale*slope, x, z);
+          if (i && j) {
+            const b = a - n - 1;
+            const face = [a, b, b-1, a, b-1, a-1];
+            mesh.i.push(...(side === q.side ? face.reverse() : face));
+          }
         }
-      }
-    });
+      });
+    }
     return mesh;
   }
+  if (q.holder && q.size && !fine) return K.box(...q.size);
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
     const points = fine ? q.line : q.line.filter((_, i) =>
@@ -118,7 +130,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
       if (n < 20) return !tiny || i % 3 === 2;
       return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
     });
-    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : 12);
+    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
   }
   const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
   if (!fine) {
@@ -130,13 +142,32 @@ function shape(K, q, fine, damaged = false, tiny = false) {
     [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
 }
 
-function render(P, t, bits) {
+// The same outer transform carries the action and each detached member.
+// The holder has its own bit mask in form 1.
+function render(P, t, bits, holder = false) {
+  if (stand && bits == null) {
+    pieces(P, t, undefined, true);
+    P.in(stand.pose, () => pieces(P, t, t.detached?.(0) ? 0 : undefined, false));
+    return;
+  }
+  if (stand && !holder) P.in(stand.pose, () => pieces(P, t, bits, false));
+  else pieces(P, t, bits, holder);
+}
+function pieces(P, t, bits, holder) {
+  if (holder && bits == null && t.detached?.(1)) return;
+  if (frames && t.told.length) {
+    const row = frames[t.told[0]] || [], channels = [];
+    for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
+    t = { ...t, more: i => channels[i] || 0 };
+  }
   const fine = t.px > 7, tiny = t.px < 2.5;
   const damage = dents(t);
   draw.forEach((q, i) => {
+    if (!!q.holder !== holder) return;
     // Below 150 pixels, omit the narrow collars, stops and washers.
-    if (tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
-    if (bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
+    if (holder && !fine && q.rod?.[1] === 2) return;
+    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
     const m = motion(q.motion);
     const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
@@ -144,19 +175,29 @@ function render(P, t, bits) {
     if (q.axis === 'y' && q.angle) pos.roll = q.angle;
     if (m) {
       const u = value(t, m);
-      if (m.roll) pos.roll = (pos.roll || 0) + u * m.roll;
+
       if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
-    if (damage.length && (q.line || q.rings) && !m?.scale) {
+    if (!holder && damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
-    if (q.turn) P.in({ turn: q.turn }, () => P.part(name, q.of, q.colour, pos));
-    else P.part(name, q.of, q.colour, pos);
+    const part = () => {
+      if (!m?.roll && !m?.turn && !m?.tip) return P.part(name, q.of, q.colour, pos);
+      const u = value(t, m);
+      P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
+        () => P.part(name, q.of, q.colour, { ...pos, x: 0, y: 0, z: 0 }));
+    };
+    const place = () => {
+      if (q.turn || q.offset) P.in({ x: q.offset || 0, turn: q.turn || 0 }, part);
+      else part();
+    };
+    if (q.mount) P.in(q.mount, place);
+    else place();
   });
-  if (bits == null) {
+  if (!holder && bits == null) {
     for (const h of handles) if (h.shape) {
       const [x, y, z] = pose(t, h.at, motion(h.motion));
       P.part(h.shape, 'rubber', 'blue', { x, y, z });
@@ -201,17 +242,23 @@ return {
     return mesh;
   },
   draw: (P, t) => render(P, t),
-  piece: (P, b, t) => render(P, t, b.parts),
+  piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),
   grips(t) {
+    const world = ([x,y,z]) => {
+      if (!stand) return [x,y,z];
+      const p = stand.pose, h = y*Math.cos(p.roll)-z*Math.sin(p.roll);
+      return [p.x+x*Math.cos(p.tip)-h*Math.sin(p.tip), p.y+x*Math.sin(p.tip)+h*Math.cos(p.tip),
+        p.z+y*Math.sin(p.roll)+z*Math.cos(p.roll)];
+    };
     const grips = handles.map(h => ({
-      dial: h.dial, by: h.by, at: pose(t, h.at, motion(h.motion))
+      dial: h.dial, by: h.by, at: world(pose(t, h.at, motion(h.motion)))
     }));
     if (!path) return grips;
     t.lies.forEach((q, i) => grips.push({
-      lies: i, at: along(q[2] / 100), way: v => along(v / 100)
+      lies: i, at: world(along(q[2] / 100)), way: v => world(along(v / 100))
     }));
     for (const at of [.1, .31, .5, .87, .99])
-      grips.push({ part: 0, along: at, at: along(at), r: 26 });
+      grips.push({ part: 0, along: at, at: world(along(at)), r: 26 });
     return grips;
   }
 };

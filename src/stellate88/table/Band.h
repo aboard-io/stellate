@@ -154,7 +154,7 @@ public:
             if (!w.player[i].on || !w.put[i].kind) continue;
             const Put& p = w.put[i];
             const Vec spot = p.place(p.mouth().on ? p.mouth().at : Vec { 0, 0, p.high() * .6f });
-            const bool away = w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
+            const bool away = !hasHolder(*p.kind) && w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
             const Vec me = away ? spot : w.source(i);
             const float own = away ? std::max(NEAR, length(spot - w.source(i))) : NEAR;
             gain[i][i] = Air::level(own);

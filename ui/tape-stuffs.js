@@ -3,8 +3,8 @@
 (function (root) {
 'use strict';
 const OF = {
- spruce: { number: 34, is: 'wood', colour: [0.6, 0.405, 0.195], density: 460, along: 15, across: 1.17, loss: 0.007, slope: 0.3, hard: 17, wet: 0.7, swell: 12, stiffens: 1.5, ruin: 'dents cracks' },
- maple: { number: 35, is: 'wood', colour: [0.58, 0.385, 0.205], density: 705, along: 12.6, across: 1.66, loss: 0.012, slope: 0.2, hard: 64, wet: 0.7, swell: 14.7, stiffens: 1.5, ruin: 'dents cracks' },
+ spruce: { number: 34, is: 'wood', colour: [0.36, 0.129, 0.028], density: 460, along: 15, across: 1.17, loss: 0.007, slope: 0.3, hard: 17, wet: 0.7, swell: 12, stiffens: 1.5, ruin: 'dents cracks' },
+ maple: { number: 35, is: 'wood', colour: [0.265, 0.065, 0.018], density: 705, along: 12.6, across: 1.66, loss: 0.012, slope: 0.2, hard: 64, wet: 0.7, swell: 14.7, stiffens: 1.5, ruin: 'dents cracks' },
  beech: { number: 36, is: 'wood', colour: [0.5, 0.3, 0.165], density: 710, along: 14.3, across: 2.2, loss: 0.013, slope: 0.2, hard: 64, wet: 0.65, swell: 17.9, stiffens: 1.5, ruin: 'dents cracks' },
  birch: { number: 37, is: 'wood', colour: [0.6, 0.43, 0.25], density: 690, along: 13.9, across: 1.08, loss: 0.012, slope: 0.2, hard: 56, wet: 0.7, swell: 16.8, stiffens: 1.5, ruin: 'dents cracks' },
  walnut: { number: 38, is: 'wood', colour: [0.2, 0.1, 0.052], density: 610, along: 11.6, across: 1.23, loss: 0.012, slope: 0.2, hard: 45, wet: 0.7, swell: 12.8, stiffens: 1.5, ruin: 'dents cracks' },
@@ -51,8 +51,8 @@ const OF = {
 const all = f => Object.fromEntries(Object.entries(OF).map(([name, m]) => [name, f(m)]));
 /** four vec4 each, for materials 34 and on (tools/materials.mjs says which is which) */
 const DRAWN = [
- [[0, 0.42, 0, 0], [0.6, 0.4938, 0.4359, 0.14], [0.45, 0.22, 0, 0], [0.62, 5, 0, 0]], // spruce
- [[0, 0.4, 0, 0], [0.7241, 0.6104, 0.5122, 0.42], [0.55, 0.18, 0, 0], [0.2, 2.45, 0, 0]], // maple
+ [[0, 0.32, 0, 0], [0.4667, 0.3256, 0.3214, 0.34], [0.68, 0.16, 0, 0], [0.62, 5, 0, 0]], // spruce
+ [[0, 0.31, 0, 0], [0.3887, 0.2923, 0.2778, 0.58], [0.73, 0.15, 0, 0], [0.2, 2.45, 0, 0]], // maple
  [[0, 0.52, 0, 0], [0.46, 0.35, 0.2727, 0.5], [0.25, 0.32, 0, 0], [0.14, 1.9, 0, 0]], // beech
  [[0, 0.46, 0, 0], [0.7333, 0.6279, 0.52, 0.38], [0.4, 0.26, 0, 0], [0.24, 3.135, 0, 0]], // birch
  [[0, 0.46, 0, 0], [0.375, 0.33, 0.3462, 0.36], [0.5, 0.24, 0, 0], [0.55, 2, 0.45, 0]], // walnut

@@ -1,71 +1,38 @@
-import { cm, fitted, groups } from './core.mjs';
-import { shell } from '../../parts/tube/part.mjs';
+import { woodwind, windFit } from '../../parts/tube/part.mjs';
+import { vents, portsOn } from '../../parts/hole/part.mjs';
+import { mouth, drive } from '../../parts/reed/part.mjs';
+import { fitted } from './core.mjs';
 
-export const models = { clarinet: 8 };
 export const enums = { role: ['tone', 'register'] };
-export const optional = ['length'];
+export const optional = ['length', 'outlet', 'rings', 'flare', 'bell', 'seat', 'crown', 'fold', 'bocal', 'lift'];
 
-// Single attacks, following the Room clarinet's GRIP and HIGH.
-// Six holes, thumb and register, then the levers in playing order.
-function fingers(note) {
-  const low = [127|4096,127|8192,127|16384,127,127|32768,63,31,47,15,15|2048,
-    7,7|1024,3,1,2,0,512,256,256|128];
-  const high = [61,29|32768,45|32768,13|32768,13|2048|32768,5|32768,21|32768];
-  let d = note - 50;
-  while (d < 0) d += 12;
-  while (d > 39) d -= 12;
-  return d >= 33 ? high[d-33] | 128 : d >= 19 ? low[d-19] | 129 : low[d];
+export function reference(g) {
+  const [{ of, bore, outlet = bore, wall, length: span }] = g.all('tube');
+  const [player] = [...g.all('reed'), ...g.all('jet')];
+  const ports = [...g.all('hole'), ...g.all('pad')];
+  return { of, bore, outlet, wall, span, player: player.of, length: player.length, width: player.width,
+    thickness: player.wall, vent: vents(ports), low: 60, masks: ports.map((_, i) => 2**i), grips: [] };
 }
 
 export function compile(parts, fit, g, shop) {
-  const [stand] = g.all('frame'), [b] = g.all('tube'), [reed] = g.all('reed');
-  if (parts[b.after] !== stand || parts[reed.after] !== b) throw Error('Join stand, bore and reed');
-  const { plank, lathe, block, box, weigh, shaft } = shop;
-  const h = stand.height, top = h + b.length, r = b.bore / 2 + b.wall;
+  const [stand] = g.all('frame'), [b] = g.all('tube'), [player] = [...g.all('reed'), ...g.all('jet')];
+  if (parts[b.after] !== stand || parts[player.after] !== b) throw Error('Join stand, bore and player');
+  const { plank } = shop;
+  const h = stand.height;
   plank(stand.of, [0, h/2, 0], [stand.width, h, stand.depth]);
-  lathe(b.finish, [0, h, 0], [[.036, 0], [.023, .028], [r, .104],
-    [r, b.length - .073], [.009, b.length], [.003, b.length],
-    [b.bore/2, b.length - .073], [b.bore/2, .104], [.029, 0], [.036, 0]], null, null, 'y');
-  weigh(b.of, shell(b.bore, b.wall, b.length) + shell(.03, b.wall, .05));
-  for (const at of [.005, .104, .309, .521, .587])
-    shaft('nickelSilver', [0, h + at, 0], at < .01 ? .035 : r + .001, .003, 'y');
-  box(b.of, [0, h + b.length/2, 0], [.072, b.length, .072]);
-  block(reed.of, [0, top - reed.length/2, -.012], [reed.width, reed.length, reed.wall],
-    { channel: 0, pivot: [0, cm(top - reed.length), -1.2], roll: .036 });
-  box(reed.of, [0, top - reed.length/2, -.012], [reed.width, reed.length, reed.wall]);
-
-  const ports = [...g.all('hole'), ...g.all('pad')];
-  groups(ports, 6, group => {
-    const ends = [];
-    for (const p of group) {
-      if (parts[p.after] !== b || p.at >= b.length) throw Error('Port outside bore');
-      const a = (p.angle || 0) * Math.PI / 180, y = top - p.at;
-      const pos = d => [Math.sin(a)*d, y, Math.cos(a)*d];
-      const pad = pos(r + .007), hinge = pos(r + .002);
-      hinge[1] += .014;
-      const channel = ports.indexOf(p) + 1;
-      const motion = { channel, pivot: [0, cm(hinge[1]), cm(r + .002)], roll: .39 };
-      // Turn each assembly outwards about the bore, including its pivot.
-      const begin = shop.draw.length;
-      shaft('ebony', [0, y, r - .002], p.diameter/2, .003, 'z');
-      shaft(p.type === 'hole' ? 'rubber' : p.of, [0, y, r + .006], p.diameter*.62, .003, 'z', motion);
-      const lever = p.lever ?? 'nickelSilver';
-      shaft(lever, [-.005, y + .014, r + .002], .0025, .01, 'x');
-      block(lever, [0, y + .007, r + .006], [.003, .016, .002], motion);
-      shaft(lever, [0, y + .014, r - .002], .0016, .009, 'z');
-      for (const q of shop.draw.slice(begin)) q.turn = -a;
-      ends.push(hinge, pad);
+  let place = p => p;
+  if (stand.lift) {
+    for (const side of [-1,1]) {
+      const x = side*stand.width*.42;
+      plank(stand.of, [x,h+stand.lift/2,0], [.012,stand.lift,.018]);
     }
-    shop.bounds('nickelSilver', ends, .01);
-  });
-  const tables = { holes: ports.map(p => p.at), diameters: ports.map(p => p.diameter),
-    registerKey: ports.map(p => +(p.role === 'register')) };
-  return fitted('WIND', fit.model, tables, [[0, h, 0]],
-    [{ note: 0, part: reed.after, ratio: fit.length / b.length, channel: 0 }],
-    (note, force) => {
-      const down = fingers(note);
-      const keys = [2,4,8,16,32,64,128,1,256,512,1024,2048,2,8,1,
-        4096,8192,16384,32768,16,32,64,16|32];
-      return [force, ...ports.map((p, i) => force && +(!!(down & keys[i])))];
-    });
+    place = shop.across(b.length/2, h+stand.lift+b.bore/2+b.wall);
+  }
+  const path = woodwind(shop,b,player,stand.lift ? 0 : h);
+  if (!b.fold) mouth(shop,player,path.top,path.radius);
+  const ports = portsOn(shop,parts,b,path,[...g.all('hole'), ...g.all('pad')],fit.data);
+  const { ratio, ...air } = windFit(b,fit.data,ports.vent);
+  const controls = { ...air, ...drive(player,fit.data) };
+  return fitted(fit.type,fit.model,ports.tables,[place(path.end)],
+    [{ note:0, part:player.after, ratio, channel:0, controls }],ports.frame);
 }

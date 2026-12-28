@@ -1,13 +1,10 @@
-import { shell } from '../../parts/tube/part.mjs';
+import { shell, brassPath, brassFit } from '../../parts/tube/part.mjs';
 import { bell } from '../../parts/bell/part.mjs';
 import { cup } from '../../parts/mouthpiece/part.mjs';
 import { lips } from '../../parts/lips/part.mjs';
-import { covers } from '../../parts/hole/part.mjs';
+import { covers, ventLoss } from '../../parts/hole/part.mjs';
 import { block, controls } from '../../parts/valve/part.mjs';
 import { bag } from '../../parts/bag/part.mjs';
-import { folded } from '../../parts/tube/fold.mjs';
-import { routed } from '../../parts/tube/route.mjs';
-
 import { cm, point, material, baseOf } from './core.mjs';
 
 export const models = { trumpet: 0, flugelhorn: 1, trombone: 2, horn: 3, tuba: 4, cornett: 5 };
@@ -86,9 +83,8 @@ export function compile(parts, ref, graph, shop) {
   }
   shop.player = player;
   shop.valves = (mid, y, tube, bank) => block(shop, back, mid, y, tube, bank);
-  const layout = route.length === 2 && !route.some(p => p.length) && flare ? folded : routed;
   const list = g.list.map(p => p.type === 'valve' ? flow[g.valves.indexOf(p)] : p);
-  const { line, open, length, angle = 0, axis = 'x' } = layout(shop, { ...g, list, valves: flow, t, back });
+  const { line, open, length, angle = 0, axis = 'x' } = brassPath(shop, { ...g, list, valves: flow, t, back });
   const at = line.at(-1), way = axis === 'y' ? [0, 1, 0] : [Math.cos(angle), Math.sin(angle), 0];
   const end = at.map((v, i) => v + way[i] * length);
   let mass = 0;
@@ -113,18 +109,16 @@ export function compile(parts, ref, graph, shop) {
   const path = line.map((v, i) => [...point(v), +(stations[i] / (distance || 1) * start).toFixed(7)]);
   if (length) path.push([...point(end), 1]);
   covers(shop, holes, path, t, start);
-  const metal = material(flare?.of || back.of), brass = material('brass');
-  const speed = Math.sqrt(metal.along / metal.density * brass.density / brass.along);
+  const metal = material(flare?.of || back.of);
   const volume = feed ? Math.PI * feed.radius ** 2 * feed.length : 0;
   const cupFit = { ...baseOf('mouthpiece'), ...ref };
   const ratios = { open, rim, volume, bore: t.bore, start,
-    loss: (ref.bore || baseOf('tube').bore) / t.bore,
+    ...brassFit(t,back,ref,metal,rim,open),
     pop: mouth ? mouth.throat / cupFit.throat * (cupFit.cup / mouth.cup) *
       Math.sqrt(cupFit.depth / mouth.depth) : 1,
     width: lip ? lip.width / (ref.width || baseOf('lips').width) : 1,
-    ring: metal.is === 'metal' ? speed * back.wall / baseOf('tube').wall * (.062 / rim) ** 2 :
-      speed * (.58 / open) ** 2, mass: mass || shop.grams,
-    wall: t.wall / baseOf('tube').wall, stiffness: material(t.of).along / brass.along };
+    mass: mass || shop.grams };
+  ratios.loss *= ventLoss(holes,ref.vent);
   const motions = {
     upper: { dial: 'LIPS', rest: 100, factor: -.0022, told: 3, gain: .25, move: [0, 1, 0] },
     lower: { dial: 'LIPS', rest: 100, factor: -.0022, told: 3, gain: .25, move: [0, -1, 0] },
@@ -182,7 +176,7 @@ export function header(name, spec, thing) {
     '    static constexpr double normal[] = ' + array(spec.normal) + ';',
     '    static constexpr double drone[] = ' + array(spec.drones) + ';',
     '    static constexpr double path[][4] = {',
-    ...spec.path.map(p => '        ' + array(p) + ','),
+    ...(spec.worldPath || spec.path).map(p => '        ' + array(p) + ','),
     '    };', '};', '}', ''
   ].join('\n');
 }

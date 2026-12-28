@@ -40,6 +40,7 @@ constexpr double MAXB = 2040, MAXA = 500, MAXS = 500;
 
 // Double-reed cone profiles refined against isolated orchestral wind solo WAVs.
 // See tools/model_lab/acoustic_calibration.md.
+// Part reference lengths in metres (not waveguide delays): oboe .62, clarinet .66.
 constexpr Size cane[] = {
     {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},
     {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480},

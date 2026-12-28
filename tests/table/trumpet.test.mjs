@@ -251,7 +251,9 @@ test('the opening rooms are within three decibels of trumpet', async () => {
 });
 
 test('the rotary arms pivot with the thumb and cornett covers stay on the wood', () => {
-  const up = drawn('horn'), down = drawn('horn', { told: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] });
+  // Compare the mechanism without the spring-steel stand.
+  const detached = form => form === 1;
+  const up = drawn('horn', { detached }), down = drawn('horn', { detached, told: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] });
   const top = q => Math.max(...q.points.map(p => p[1]));
   const arms = up.flatMap((q, i) => q.material === 'springSteel' ? [i] : []);
   assert.equal(arms.length, 4);
@@ -265,4 +267,22 @@ test('the rotary arms pivot with the thumb and cornett covers stay on the wood',
   const covers = draw.filter(q => q.motion?.threshold);
   assert.equal(covers.length, 12);
   assert(covers.every(q => q.piece === body.piece));
+});
+
+test('low and high notes drain stored pressure even with the inlet closed', async () => {
+  const bag = instrument('bagpipe-trumpet');
+  async function drain(note) {
+    const e = await start(bag({ BREATH:65 }), { note });
+    e.render(1.4);
+    const full = tell(e)[4];
+    change(e,bag({ BREATH:0 }));
+    e.render(.25);
+    return [full,tell(e)[4]/full];
+  }
+  const idle = await drain(null);
+  for (const note of [24,51,52,53,60,74,110]) {
+    const [full, fraction] = await drain(note);
+    assert(full > 0 && full < idle[0]-.01);
+    assert(fraction > 0 && fraction < idle[1]-.04);
+  }
 });

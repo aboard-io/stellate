@@ -34,9 +34,9 @@
   "GLASS": { "back": 0.81, "dull": 11500, "colour": [0.12,0.26,0.32], "texture": 6 }
  },
  "materials": {
-  "spruce": { "is": "wood", "colour": [0.60, 0.405, 0.195], "dark": [0.36, 0.20, 0.085], "rough": 0.42, "coat": 0.45, "coatRough": 0.22, "grain": 0.14, "mark": 0.62, "rays": 0.55,
+  "spruce": { "is": "wood", "colour": [0.36, 0.129, 0.028], "dark": [0.168, 0.042, 0.009], "rough": 0.32, "coat": 0.68, "coatRough": 0.16, "grain": 0.34, "mark": 0.62, "rays": 0.55,
    "density": 460, "along": 15, "across": 1.17, "loss": 0.007, "slope": 0.3, "hard": 17, "wet": 0.7, "swell": 12, "ruin": "dents cracks", "from": { "modalys": "density along", "wood-handbook": "across", "haines": "loss slope", "wood-database": "hard", "wood-handbook-rows": "wet swell" } },
-  "maple": { "is": "wood", "colour": [0.58, 0.385, 0.205], "dark": [0.42, 0.235, 0.105], "rough": 0.40, "coat": 0.55, "coatRough": 0.18, "grain": 0.42, "mark": 0.20, "rays": 0.25, "flecks": 0.5,
+  "maple": { "is": "wood", "colour": [0.265, 0.065, 0.018], "dark": [0.103, 0.019, 0.005], "rough": 0.31, "coat": 0.73, "coatRough": 0.15, "grain": 0.58, "mark": 0.20, "rays": 0.25, "flecks": 0.5,
    "density": 705, "along": 12.6, "across": 1.66, "loss": 0.012, "slope": 0.2, "hard": 64, "wet": 0.7, "swell": 14.7, "ruin": "dents cracks", "from": { "wood-handbook-rows": "density along hard wet swell", "wood-handbook": "across", "haines": "loss slope" } },
   "beech": { "is": "wood", "colour": [0.50, 0.30, 0.165], "dark": [0.23, 0.105, 0.045], "rough": 0.52, "coat": 0.25, "coatRough": 0.32, "grain": 0.50, "mark": 0.14, "rays": 0.1, "flecks": 1,
    "density": 710, "along": 14.3, "across": 2.2, "loss": 0.013, "slope": 0.2, "hard": 64, "wet": 0.65, "swell": 17.9, "ruin": "dents cracks", "from": { "wood-database": "density along hard swell", "ashby": "across wet", "haines": "loss slope" } },

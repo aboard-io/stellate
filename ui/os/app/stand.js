@@ -8,7 +8,7 @@ const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t, ID = 'stand', icon = 'fx:MODLAB';
 
 /** what can be played by a track's notes, in the order it is offered */
-const PLAYED = ['piano', 'clavinet', 'trumpet', 'flugelhorn', 'cornett', 'trombone', 'horn', 'tuba', 'bagpipe-trumpet', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot'], SYNTH = 'synth', SPEAKER = 'speaker';
+const PLAYED = [...new Set(['piano', 'clavinet', 'trumpet', 'flugelhorn', 'cornett', 'trombone', 'horn', 'tuba', 'bagpipe-trumpet', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot', ...T.THINGS.filter((/** @type {any} */ k) => k.keys).map((/** @type {any} */ k) => k.id)])], SYNTH = 'synth', SPEAKER = 'speaker';
 /** a track is put at the thing its name, its sound or its kit is most like */
 const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|BRASS/, 'trombone'], [/BAGPIPE/, 'bagpipe-trumpet'], [/TRUMP/, 'trumpet'], [/FLUGEL/, 'flugelhorn'], [/CORNET/, 'cornett'], [/TUBA/, 'tuba'], [/HORN/, 'horn'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);
@@ -82,7 +82,8 @@ const cannot = (s, t) => {
 
 // ---- the whole arrangement, seated (docs/ROOM.md, "The arrangement in the room"). Like sits with like, in an arc, or in rows from the back to the front
 /** the models that have a body in the room which sounds as they do, by the operator's kind and its wave */
-const BODY = /** @type {Record<string, string>} */ ({ 'PIANO:0': 'piano', 'STRUCK:3': 'clavinet', 'STRUCK:6': 'marimba', 'BRASS:0': 'trumpet', 'BRASS:1': 'flugelhorn', 'BRASS:2': 'trombone', 'BRASS:3': 'horn', 'BRASS:4': 'tuba', 'BRASS:5': 'cornett', 'WIND:1': 'saxophone', 'WIND:8': 'clarinet', 'GUITAR:0': 'guitar', 'PHYS:11': 'cello' }); // (the harp of the Room is a wind harp, its chimes hang in the wind, and its vibraphone has six bars)
+const BODY = /** @type {Record<string, string>} */ ({ ...Object.fromEntries(T.THINGS.filter((/** @type {any} */ k) => k.sounds).map((/** @type {any} */ k) => [k.sounds, k.id])),
+  'PIANO:0': 'piano', 'STRUCK:3': 'clavinet', 'STRUCK:6': 'marimba', 'BRASS:0': 'trumpet', 'BRASS:1': 'flugelhorn', 'BRASS:2': 'trombone', 'BRASS:3': 'horn', 'BRASS:4': 'tuba', 'BRASS:5': 'cornett', 'WIND:1': 'saxophone', 'WIND:8': 'clarinet', 'GUITAR:0': 'guitar', 'PHYS:11': 'cello' }); // (the harp of the Room is a wind harp, its chimes hang in the wind, and its vibraphone has six bars)
 const FAMILIES = /** @type {[string, RegExp][]} */ ([ // from the back to the front, and what a track in it is called. The machines are low, and in front their knobs are at hand
   ['drums', /DRUM|KIT|BEAT|PERC|SNARE|KICK|HAT|CYMB|CLAP|TOM\b|CONGA|BONGO|TABLA|SHAK|TAMB|TIMP/], ['mallets', /VIB|MARIM|XYLO|GLOCK|CELEST|BELL|CHIME|KALIM|GONG|MUSIC BOX/],
   ['brass', /BRASS|TRUMP|TROMB|HORN|TUBA|CORNET|FLUGEL/], ['winds', /FLUTE|OBOE|CLARI|SAX|BASSO|REED|WIND|PIPE|RECORDER|WHISTL/], ['keys', /PIANO|KEYS|ORGAN|CLAV|HARPSI|RHODES|TINE|ACCORD/],
@@ -110,6 +111,33 @@ const seats = s => {
   for (const [i, row] of [...rows.entries()].reverse()) {
     if (!row.length) continue; const wide = row.reduce((a, q) => a + q.w + GAP, -GAP), deep = Math.max(...row.map(q => q.d)), off = (many - 1 - i) % 2 ? (row[0].w + GAP) / 2 : 0; let x = off - wide / 2, back = 0;
     for (const q of row) { q.x = Math.round(x + q.w / 2); const bow = 70 * (1 - (2 * (q.x - off) / Math.max(wide, 400)) ** 2); back = Math.max(back, bow); q.y = Math.round(y - deep / 2 - bow); x += q.w + GAP; }
+    // The broad foot and the raised instrument occupy different parts of
+    // the view. Stagger the row where the instruments clear the one ahead.
+    const front = rows[i+1];
+    if (front?.length && [...row,...front].some(q => T.kind(q.kind).holder)) {
+      const profile = (/** @type {any} */ q) => {
+        const k = T.kind(q.kind), h = k.size[2], scale = 850/(850-.92*(q.y+145));
+        const middle = k.holder ? k.near.at[1] : h/2;
+        return { x:q.x*scale, y:(middle-.42*(q.y+145)-80)*scale, scale,
+          w:q.w*scale, h:(k.holder ? k.near.high : h)*scale };
+      };
+      const ahead = front.map(profile), behind = row.map(profile);
+      const overlap = (/** @type {number} */ dx) => {
+        let area = 0;
+        for (const a of ahead) for (const b of behind) {
+          const w = (a.w+b.w)/2-Math.abs(a.x-b.x-dx*b.scale);
+          const h = (a.h+b.h)/2-Math.abs(a.y-b.y);
+          if (w>0 && h>0) area += Math.min(w,a.w,b.w)*Math.min(h,a.h,b.h);
+        }
+        return area;
+      };
+      let shift = 0, best = overlap(0);
+      for (let d=5; d<=80 && best>0; d+=5) for (const dx of [-d,d]) {
+        const score = overlap(dx) + dx*dx*.4;
+        if (score < best) { shift = dx; best = score; }
+      }
+      for (const q of row) q.x += shift;
+    }
     y -= deep + back + DEEPER + 62;
   }
   return rows.flat();
