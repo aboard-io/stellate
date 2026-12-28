@@ -12,6 +12,7 @@
 #include "Matter.h"
 #include "Solid.h"
 #include <atomic>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -35,10 +36,13 @@ struct Part { Solid solid; Of of; };
 struct Bolt { Vec at; float force, moment; };                 // what a form hangs from: screws, a plate, a hinge (no moment). What it stands, dyn and dyn cm
 // one body, as thing.spl's `body` says. Its own middle is 0 0 0. What `breaks` has a grain (0 x, 1 y, 2 z; -1: it does not break) and holds (Bonds.h).
 // solids: it is a piece of the thing itself, those of its solids, until it comes off. stands: and the thing stands on it
-struct Form { const char* name; const Part* part; int parts; int grain = -1; const Bolt* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false; };
+struct Form { const char* name; const Part* part; int parts; int grain = -1; const Bolt* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false;
+    bool members() const { return std::strncmp(name, "wreck", 5) == 0; }
+    bool bundled() const { return solids && !holds && !members() && parts > 1; }
+};
 enum class Held : uint8_t { STILL, LED, FREE };                // it stays where it is put; it goes where it is led, whatever is in its way; it goes as it is pushed
 
-constexpr int MOST_BODIES = 96;    // on one table, over the solids of the things that stand there
+constexpr int MOST_BODIES = 128;    // on one table, over the solids of the things that stand there
 constexpr int MOST_JOINTS = 96;
 constexpr int MOST_SHAPES = 2048;  // that all of it is made of, and what stands there: what does not fit is not put there (docs/PHYSICS.md, "What it may use")
 inline bool fine(Vec v) { return std::isfinite(v.x + v.y + v.z); }
@@ -58,21 +62,23 @@ struct Moving {
     float grams = 0, r = 0, drag = 0, rolled = 0, lost = 0;   // r: a ball's, else 0. drag: how much the wind has of it
     const Form* like = nullptr;
     float big = 1;                                            // so much larger than its form says
+    bool supported = false;
+    unsigned scheduled = 0; // order in the song, 0 for live throws and saved objects
     bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
     uint32_t parts = ~0u;                                     // which of its form's parts are there
     bool piece = false;                                       // it broke off, and goes about
     const Solid* frame = nullptr;
     uint64_t intact = 0;
-    bool launched = false, joined = false;
+    bool launched = false, joined = false, collapsed = false;
     bool whole = false;                                       // it is the thing itself, that has lost what it stood on
     float frail = 1;                                          // so much sooner than its stuff says does it break
     Head head;
 };
 
 // one body of a thing that is broken, for the song: everything in the thing's own place. free: it lies about, and `at` says where
-constexpr int MOST_PIECES = 40;    // that lie or fly about on one table, those the song puts there among them: past that nothing more comes off
-constexpr int FEW = 20;            // of those are kept for what is large: keys and hammers may not take a leg's place
+constexpr int MOST_PIECES = 96;    // that lie or fly about on one table, those the song puts there among them: past that nothing more comes off
+constexpr int FEW = 12;            // of those are kept for what is large: keys and hammers may not take a leg's place
 constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
 constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
 struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
@@ -124,6 +130,7 @@ public:
     struct Foot { int on = -1; Vec at; float load = 0, slope = 0; };
     Pose mount(int body) const { return now->lead[body].was; }
     const Foot& foot(int slot) const { return now->foot[slot]; }
+    void damage(const World& w, int slot, float* row) const;
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
     bool heavy() const { return now->heavy; }
     Some movingSlots() const { return now->airborne; }
@@ -131,6 +138,7 @@ public:
     void launch(World& w, int slot, Pose from, Vec speed, Vec spin, float late);
     bool waiting(int slot) const { return slot >= 0 && (now->hidden >> slot & 1); }
     bool flying(int slot) const { return slot >= 0 && of(now->hung[slot]).launched; }
+    void scheduled(int body, int order, bool clearing = false);
     void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
     int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
@@ -140,17 +148,23 @@ public:
     // pieces (Form::solids). how: 1 as its stuff says, 2 twice as easily, 0 never. What it says: how many pieces came off. Where there is no room for them all, none does.
     // While a blow is being told of, all that is asked for here comes out of what that one blow had in it
     int cracks(World& w, int body, Vec at, Vec way, float push, float secs, float energy, float how = 1);
-    int cracks(World& w, int slot, int form, Vec at, Vec way, float push, float secs, float energy, float how = 1);
+    int cracks(World& w, int slot, int form, Vec at, Vec way, float push, float secs, float energy, float how = 1, bool release = false);
     bool off(int slot, int form) const { const Form* f = formOf(slot, form); return f && f->solids && (now->off[slot] & f->solids); }
     int  drops(World& w, int form, Pose at, bool still = true, Vec v = {}, Vec spin = {}); // whoever's turn it is: that piece of it is off, and lies there (in its own place), or goes so. Its number
     Pose stood(const World& w, int slot) const;               // where the thing is and how it hangs: as it was put, or as it has come down
     bool hangs(int slot) const { return now->hung[slot] >= 0; }
     void hang(World& w, Pose at);                             // whoever's turn it is: it has lost what it stood on, and is there by now (in its own place)
+    // A rack whose common fastenings failed. Replace its coarse solids
+    // with the actual parts, in groups still held by the same strap.
+    bool spill(World& w, int first, int rows, int group, float massFraction);
     void tires(World& w, int form, float share);              // whoever's turn it is: what holds that piece has so much of it behind it, 0..1
     float tired(int slot, int form) const;
     uint32_t parts(int slot, int form) const;                 // which of that one's parts are still where they belong
     uint64_t gave(int slot, int form) const;                  // and which of its bonds have given, in the order in which bonds::all has them
-    int broken(const World& w, Shard* to, int most) const;   // all that is broken, for the song
+    int broken(const World& w, const Put* placed, Shard* to, int most) const;   // all that is broken, for the song
+    uint32_t frameState(int slot) const { return now->restore[slot].state >> 2; }
+    void restore(World& w);
+    void restoreMass(int slot, float grams) { now->restore[slot].grams = grams; }
     void breaks(World& w, const Shard* all, int many, int slot); // and that again: those of that slot. Before the thing builds. All of it, or, where there is no room, none
     // ---- machines (Swing.h has an arm and a rope made of these)
     void grips(int body, float friction);                     // whatever its stuff would hold with
@@ -158,7 +172,8 @@ public:
     void balanced(int body, float gravity);                   // how much of the earth it feels: an arm with a weight at its other end, nothing
     void upright(int body);                                   // it does not turn: a rope with a swivel, a rail
     void hits(int body, const Head& h);                       // it is what a machine hits with. It does not meet the machine's other ones
-    void hinge(int body, Vec at, Vec axis);                   // to the table, as it is now: from here on that is no angle
+    void swing(int body, float angle); // release a prop when its case falls
+    void hinge(int body, Vec at, Vec axis, int parent = -1);                   // to the table, as it is now: from here on that is no angle
     void springs(int body, float hertz, float damping, float to, float least = -9); // of its hinge: so stiff, towards that angle. No hertz: it swings freely. least: a stop that it does not turn back over
     void rope(int body, Vec from, float length);              // it hangs on one from there, no farther than that
     void sleeps(int body);                                    // it lies or hangs still already
@@ -219,9 +234,17 @@ private:
         long led = 0;                                         // the step of the table's in which that was
         double next = 0;                                      // when the next step of the engine's begins, seconds since the round did
         bool moving = false, used = false, hurt = false;      // used: something was put there since it was bare. hurt: and something is broken, or was
+        // A free frame is mounted after builds(), so its remaining boards
+        // enter the same collision body as they did at launch.
+        struct Restore { Pose at; uint32_t state = 0; float grams = 0; } restore[MOST_THINGS];
         uint64_t off[MOST_THINGS] = {};                                // the solids that each thing has lost
         Some hidden = 0, airborne = 0;
         bool heavy = false, walls = false;
+        struct Stress {
+            int level = 0;
+            float peak = 0;
+            struct Load { int other = -1; double time = -1; float joules = 0, push = 0; } load[4];
+        } stress[MOST_THINGS];
         Foot foot[MOST_THINGS];
         float creep[MOST_THINGS] = {};
         struct Contact { int other = -1; float push = 0; double time = -1; };
@@ -244,6 +267,8 @@ private:
     void tick(World& w);
     void meets(const World& w, const Moving* was);
     void waits(double time, const Strike& s);
+    void disassemble(World& w, int level);
+    void shock(World& w, const Strike& s, const Moving& m, const Moving& o);
     void tell(World& w, const Strike& s);
     const Form* formOf(int slot, int form) const;
     Now::Wound* wound(int slot, int form, int body, bool make);
@@ -251,7 +276,7 @@ private:
     int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail); // (room() has said yes)
     void sheds(int slot, uint64_t solids, float grams);       // what stands or hangs there has lost those of its solids
     int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float& energy, float how);
-    void hang(const World& w, int slot, Pose at, const Vec* speed = nullptr, Vec spin = {}, float late = 0);
+    void hang(const World& w, int slot, Pose at, const Vec* speed = nullptr, Vec spin = {}, float late = 0, bool collapse = false);
     float stays(const World& w, int slot);
 };
 

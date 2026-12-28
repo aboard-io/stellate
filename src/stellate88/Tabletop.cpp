@@ -98,7 +98,9 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (i < 0 || i >= MOST_THINGS || k < 0 || s.put[i].kind) continue;
         Put& p = s.put[i];
         p.kind = &KIND[k];
-        p.original = j["flingVersion"].integer(0) == 1;
+        // Scores beyond the original 48 throws require modern fatigue
+        // and projectile retirement even if copied from a version-one film.
+        p.original = j["flingVersion"].integer(0) == 1 && j["flings"].size() <= 48;
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
         p.turn = std::clamp(num(t, "turn", 0), -1e5f, 1e5f) * 0.01745329f;
@@ -499,11 +501,11 @@ struct Unit::State {
     // ---- what is broken and how worn it all is by now, for the page (Unit::broken, Unit::worn): said a hundred times a second, and at once where the song has changed
     Page shards; std::atomic<Page*> wear[MOST_THINGS] {};
     int unsaid = 0; bool hurt = false;
-    void says(int n, bool now) {
+    void says(const Spec& s, int n, bool now) {
         if ((unsaid += n) < int(sr * 0.01) && !now) return;
         unsaid = 0;
         Shard all[MOST_SHARDS];
-        const int many = bodies.broken(w, all, MOST_SHARDS);
+        const int many = bodies.broken(w, s.put, all, MOST_SHARDS);
         if (many || hurt) shards.write(all, size_t(many) * sizeof(Shard) / 4);
         hurt = many > 0;
         float list[MOST_WORN * 3];
@@ -514,12 +516,14 @@ struct Unit::State {
     // before it and comes here again (`again`). The places kept before that are still good, if nothing else of the song is another
     Spec::Fling flings_[MOST_FLINGS]; int many = 0, flung = 0; // (flung: how many of them have gone in this round)
     uint64_t rest = 0; float bars = 0; bool again = false;
+    static constexpr int SHORT_SCORE = 48; // original maximum number of throws
     void throws(const Spec& s, uint32_t was_, bool first) {
         const int n = int(s.flings.size());
         int same = 0; while (same < std::min(n, many) && s.flings[size_t(same)] == flings_[same]) ++same;
         double early = 1e18; // (the first that is another)
         if (same < n) early = s.flings[size_t(same)].at;
         if (same < many) early = std::min(early, flings_[same].at);
+        if ((n > SHORT_SCORE) != (many > SHORT_SCORE)) early = -1;
         if (!first && same < std::max(n, many)) {
             const auto instrument = [](const Spec::Fling& f) { return f.what >= thrown::SLOT; };
             if (std::any_of(flings_ + same, flings_ + many, instrument) ||
@@ -628,8 +632,8 @@ struct Unit::State {
         if (Thing* t = w.thing[i]) {
             if (!held) t->held(w, false);
             if (goesOn) t->seam(w); else t->begin(w);
-            if (!bodies.built(i)) t->builds(w);
-        }
+            if (!bodies.built(i)) { t->builds(w); bodies.restore(w); }
+        } else bodies.restore(w);
     }
 
     // ---- time
@@ -896,9 +900,20 @@ struct Unit::State {
             const long late = long(std::floor(f.at / w.inc16 + 1e-4)) - now;
             if (late >= w.span) return;
             w.self = -1;
-            if (f.what >= thrown::SLOT)
+            if (f.what >= thrown::SLOT) {
+                if (s.flings.size() > SHORT_SCORE) bodies.scheduled(-1, flung + 1, true);
                 bodies.launch(w, f.what - thrown::SLOT, f.from, f.v, f.spin, float(std::max(0L, late)));
-            else thrown::put(w, bodies, f.what, f.from, f.v, f.spin, float(std::max(0L, late)));
+            } else {
+                // Preserve the contact history of existing scores. For
+                // longer volleys make room before the next allocation.
+                const bool longScore = s.flings.size() > SHORT_SCORE;
+                const auto put = [&] { return thrown::put(w, bodies, f.what, f.from, f.v, f.spin, float(std::max(0L, late))); };
+                int n = put();
+                if (longScore) {
+                    if (n < 0) { bodies.scheduled(-1, flung + 1); n = put(); }
+                    bodies.scheduled(n, flung + 1);
+                }
+            }
         }
     }
     Turn lastPose[MOST_THINGS] {};
@@ -945,8 +960,15 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) if (const int r = s.put[i].root; r != i) w.rim[i] = r < 0 ? World::Rim {} : World::Rim { w.rim[r].from * double(s.put[i].ratio), w.rim[r].to * double(s.put[i].ratio) };
         tellKnocks();
         if (!w.silent) rings.step(w.span);
-        if (!w.silent && bodies.movingSlots())
-            for (int i = 0; i < s.things; ++i) w.air[i].quietAtStep = w.air[i].still;
+        if (!w.silent && bodies.movingSlots()) for (int i = 0; i < s.things; ++i) {
+            Air& a = w.air[i];
+            // Sleeping receivers may still remember the source's old
+            // position. Once silence has cleared even the longest path,
+            // the first wave of a new impact starts where it happened.
+            if (a.quietAtStep > sr * .27 + 512 && a.still <= STEP)
+                for (int j = 0; j < s.things; ++j) for (auto& ear : w.ears[j]) ear[i].on = false;
+            a.quietAtStep = a.still;
+        }
         bodies.step(w);
         if (w.heavy) {
             if (!w.silent) crashing = int(CRASH_S * sr);
@@ -1037,7 +1059,9 @@ struct Unit::State {
             if (a.open || (s.put[i].kind && s.put[i].kind->out && (w.hears & ~w.led[i] & ~tabletop::some(i)))) hear(i, *s.put[i].kind, n, mixL, mixR);
             else a.valid = 0; // (nobody listens: it costs nothing)
         }
-        w.hearing = w.hears;
+        // The feedback paths of moving sources belong to a physics step.
+        // Do not admit listeners partway through it on a short host call.
+        if (!bodies.movingSlots() || w.ends(n)) w.hearing = w.hears;
         if (w.floor.ns > 0) {
             const World::Floor& q = w.floor;
             const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(q.ns, 0.45f);
@@ -1205,7 +1229,7 @@ struct Unit::State {
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
         ran = clk.running;
         expect = clk.pos16 + clk.inc16 * n;
-        if (coming) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); says(n, other); return; }
+        if (coming) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); says(s, n, other); return; }
 
         for (int i = 0; i < n;) {
             w.reelAt = i;
@@ -1274,7 +1298,7 @@ struct Unit::State {
             i += m;
         }
         if (w.band) band.settle(w);
-        says(n, other);
+        says(s, n, other);
     }
     // who plays what in this block: the tracks that stand at a thing, and the Table's own at the chosen one, if nobody does there
     bool microphones=false;
@@ -1452,6 +1476,7 @@ void Unit::report(Report& r) const {
     r.things = t->w.things;
     r.thump = std::fabs(t->wood); r.out = t->sum; r.pos16 = t->w.pos16;
     for (int i = 0; i < t->w.things; ++i) {
+        t->bodies.damage(t->w, i, r.damage[i]);
         r.loud[i] = t->loud[i];
         r.wind[i][0] = t->blown[i].x; r.wind[i][1] = t->blown[i].y;
         if (t->w.thing[i]) t->w.thing[i]->tell(r.told[i]);
@@ -1475,10 +1500,10 @@ void Unit::report(Report& r) const {
         r.body[i][0] = -1;
         if (!t->bodies.there(i)) continue;
         const Moving& m = t->bodies.of(i);
-        if ((m.whole && !m.launched) || m.held != Held::FREE || std::any_of(t->w.loose, t->w.loose + MOST_LOOSE, [&](const Loose& q) { return q.on && q.body == i; })) continue;
+        if ((m.whole && !m.launched) || (m.faces && !m.whole && m.like && m.like->holds && !m.piece) || m.held != Held::FREE || std::any_of(t->w.loose, t->w.loose + MOST_LOOSE, [&](const Loose& q) { return q.on && q.body == i; })) continue;
         const Vec v = m.awake ? m.v : Vec {};
         const auto* song = std::find(t->laid, t->laid + t->lying, i); // (-1: it is in the air. -2 and on: it is that one of the song's)
-        const float row[15] = { float(i), m.flung && song != t->laid + t->lying ? float(-2 - (song - t->laid)) : float(m.slot), m.launched ? -2.f : float(m.form), m.is.at.x, m.is.at.y, m.is.at.z, m.is.turn.x, m.is.turn.y, m.is.turn.z, m.is.turn.w, v.x, v.y, v.z, m.launched ? float(t->bodies.foot(m.slot).on + 1) : m.r,
+        const float row[15] = { float(i), m.flung && song != t->laid + t->lying ? float(-2 - (song - t->laid)) : float(m.slot), m.collapsed ? -3.f : m.launched ? -2.f : float(m.form), m.is.at.x, m.is.at.y, m.is.at.z, m.is.turn.x, m.is.turn.y, m.is.turn.z, m.is.turn.w, v.x, v.y, v.z, m.launched ? float(t->bodies.foot(m.slot).on + 1) : m.r,
             m.launched ? t->bodies.joules(i) : m.piece ? float(m.parts & 0xffffffu) : -1.f };
         std::copy_n(row, 15, r.body[i]);
     }

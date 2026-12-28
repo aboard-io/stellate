@@ -28,7 +28,7 @@ constexpr int MOST_LAID = 12;     // things that lie on one thing
 constexpr int MOST_HOLES = 4096;  // in one roll
 constexpr int MOST_WORN = 800;    // things to say of how worn one is (a piano with every key of it ruined: PianoWear.h; ui/os/core/tabletop.js has it too)
 constexpr int MOST_THROWN = 12;   // things thrown that lie about
-constexpr size_t MOST_FLINGS = 48; // that the song itself throws in a round
+constexpr size_t MOST_FLINGS = 512; // that the song itself throws in a round
 constexpr size_t MOST_WALK = 64;  // places a microphone is carried to in a round
 constexpr size_t MOST_POINTS = 1 << 15; // of all the dials that were moved by hand, together
 constexpr int MOST_PINS = 48;     // pegs in one wheel (tools/table-things.mjs has it too)
@@ -80,6 +80,7 @@ struct Met {
     float along = 0;                  // and how far along it, 0..1
 };
 struct Pin { Vec at; int key = -1, string = 0; }; // what a string is tuned by: its top, on the table; which note's, and which of that note's strings
+enum Damage { MARKED = 1, HURT, BROKEN, CRUSHED };
 struct Blow {
     Vec at;                           // where it lands, on the table. As low as it reaches: what stands lower is missed
     Vec way { 0, 0, -1 };             // which way it goes, of length 1
@@ -112,7 +113,7 @@ class World;
 struct Strike;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 576;
+constexpr int MOST_MORE = 688;
 
 class Thing {
 public:
@@ -130,6 +131,7 @@ public:
     virtual void begin(World&) {}                    // as it stands before the first step
     virtual void seam(World& w) { begin(w); }        // a round ends and the next begins while the song plays. What goes round by itself goes on over it
     virtual bool carries() const { return false; }   // and so do its bodies. If not, they are gone, and builds() puts them there again
+    virtual uint32_t frameState() const { return 0; } // what is still mounted on a fallen frame
     virtual void builds(World&) {}                   // puts the bodies there that it always has (Bodies.h). After begin(), and at a seam if they are gone
     virtual void step(World&) {}
     virtual Vec incline() const { return {}; } // height and two slopes
@@ -138,6 +140,8 @@ public:
     // ---- the five questions (thing.spl says them in words)
     virtual int playing() const { return -1; } // instrument held by this player
     virtual void startled(World&, int, const Blow&) {} // the instrument under its hands was hit
+    virtual void fails(World&, const Blow&, int) {}
+    virtual void pressed(World&, const Blow&) {}
     virtual void borne(World& w, float how) { knocked(w, how); } // through something lying on it
     virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it
     virtual Vec blows(World&, Vec) const { return {}; } // the wind it makes at a place, cm a second. A pure look

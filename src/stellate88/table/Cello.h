@@ -54,6 +54,7 @@ class Cello : public Thing {
         float drawn = 0, held = 0, pace = 0, roll = 0; // seconds since the bow turned and since the finger landed; how fast it goes, against what SPEED says; the hand's roll, in turns
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
+        bool collided = false;
         Broken<STRINGS> ruin;
         Box box;
         float lost = 0, bend = 0, scrape = 0; // s until the bow is back that a blow threw off; how far the strings are pushed down, semitones; how hard it bites as it comes back
@@ -262,7 +263,7 @@ public:
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
-    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
+    void seam(World&) override { b.ruin = {}; b.collided = b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -419,6 +420,7 @@ public:
                 splits.contact(0.13f * kick, 2.1f, 0.35f, 0.4f, q.n, int(q.when));
             }
         }
+        if (q.body >= 0) b.collided = true;
         hit(w, q.grams, q.speed, (at.z - 12) / 75, Rung::softOf(q.with), q.when);
         if (strings) crashes(w, q, at);
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
@@ -484,7 +486,9 @@ public:
         // the wood: what it adds goes when the box is full of sand. A string that is held, or let down, does not ring along
         unsigned busy = b.note >= 0 ? 1u << b.string : 0u;
         for (int s = 0; s < STRINGS; ++s) if (slack(w, s) > 0.2f || slack(w, s) < -0.2f || deeds[s].spots > 0 || b.ruin.gone[s]) busy |= 1u << s;
-        rings.run(box, dry, l, r, n, (1 - 0.8f * std::min(1.f, sand / 26)) * (1 - 0.8f * cuts), 0.5f, busy, sr);
+        const float body = (1 - 0.8f * std::min(1.f, sand / 26)) * (1 - 0.8f * cuts);
+        if (b.collided) for (int i = 0; i < n; ++i) rings.run(box, dry + i, l + i, r + i, 1, body, 0.5f, busy, sr);
+        else rings.run(box, dry, l, r, n, body, 0.5f, busy, sr);
         for (int i = 0; i < n; ++i) for (const auto& [x, o] : { std::pair { l[i] + cracks[0][i], &out.l[0][i] }, std::pair { r[i] + cracks[1][i], &out.r[0][i] } }) {
             const float z = x * gain, a = std::fabs(z);
             *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
@@ -492,7 +496,11 @@ public:
         auto air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
         if (w.bodies->flying(w.self))
             for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
-        float reply[STEP] = {}; near.run(air.data(), reply, n);
+        float reply[STEP] = {};
+        // After an impact the quiet tests must see the same boundaries
+        // even when the host cuts a Table step in the middle of a ring.
+        if (b.collided) for (int i = 0; i < n; ++i) near.run(&air[i], reply + i, 1);
+        else near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) { wood.settle(); belly.settle(); }
     }

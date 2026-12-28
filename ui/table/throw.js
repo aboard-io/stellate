@@ -16,6 +16,7 @@ const box = (/** @type {number} */ x, /** @type {number} */ w, /** @type {number
 const WHAT = /** @type {Record<string, any>} */ ({
   brick: { solids: [box(0, 21.5, 6.5, 10.2)] }, ball: { ball: 3.3 }, coin: { disc: [1.25, 0.2] },
   mallet: { solids: [box(-6, 26, 1.5, 1.5), box(8.5, 6.4, 5.8, 10.5)] }, axe: { solids: [box(-7, 46, 2.2, 3), box(18, 7.6, 2.6, 11.6, 0.3), box(18, 12.4, 0.5, 2.4, 7.3)] },
+  shot: { ball: 3.3 },
 });
 const KINDS = Object.keys(WHAT);
 const about = (/** @type {number} */ a) => ({ x: 0, y: Math.sin(-a / 2), z: 0, w: Math.cos(a / 2) });
@@ -35,7 +36,7 @@ const roofOf = (/** @type {any} */ T, /** @type {any} */ s, /** @type {number} *
 
 /** throws it, and waits until it lies @param {any} call @param {any} T @param {any} s @param {any} o */
 async function throws(call, T, s, o) {
-  const [vx, vy, vz] = o.way, u = Math.hypot(vx, vy) || 1, l = Math.hypot(vx, vy, vz), n = o.spin ?? (o.what === 'ball' || o.what === 'axe' ? 0 : l / 120), was = o.one != null ? placed(T, s, s.thrown[o.one])?.q : null, q = turned(was || poseOf(o.what));
+  const [vx, vy, vz] = o.way, u = Math.hypot(vx, vy) || 1, l = Math.hypot(vx, vy, vz), n = o.spin ?? (o.what === 'ball' || o.what === 'shot' || o.what === 'axe' ? 0 : l / 120), was = o.one != null ? placed(T, s, s.thrown[o.one])?.q : null, q = turned(was || poseOf(o.what));
   const it = await call('tabletopThrow', KINDS.indexOf(o.what), o.from, o.way, [-vy / u * n, vx / u * n, 0], [q.x, q.y, q.z, q.w], o.one ?? -1); if (!it) return null;
   for (let k = 0; k < 200; ++k) {
     const at = await call('tabletopLies', it); if (!at) { await new Promise(r => setTimeout(r, 60)); continue; } if (!at.length) return null;

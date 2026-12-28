@@ -39,6 +39,8 @@ const whole = new Map(), once = (name, given) => { if (!whole.has(name)) { const
 const shapes = {
   link: K => K.tube([[0, 0, 0], [0, 1, 0]], 0.5, 6),
   tuft: K => K.join(...Array.from({ length: 7 }, (_, i) => [K.box(0.05, 0.75, 0.05, 0.01), K.mul(K.at((i - 3) * 0.12, 0.2, 0), K.mul(K.tip((i - 3) * 0.32), K.roll(Math.sin(i * 4) * 0.7)))])),
+  dent: K => K.lathe([[.001, -.06], [.46, -.02], [.5, .03], [.4, .05], [.001, .015]], 13),
+  chip: K => K.sheet((u, v) => [u, .22 * u * u, (v - .5) * (1 - u) * .24], 4, 1, .035),
   crack: K => K.sheet((u, v) => [u, 0, (u * 7.3 % 1 < 0.5 ? u * 7.3 % 1 : 1 - u * 7.3 % 1) * 0.12 - 0.03 + (v - 0.5) * 0.09 * Math.sin(Math.PI * Math.min(1, u * 1.02))], 60, 1, 0.02),
   // the paper goes from the upper spool over a brass bar with a hole for every key, down to the lower one
   desk: K => K.join([K.box(9.2, 0.6, WIDE + 1.4, 0.2), K.at(0, -1, 0)], ...[-1, 1].flatMap(q => [[K.box(19.6, 1.3, 0.9, 0.3), K.at(0, -1.7, q * (SIDE + 1.5))], [K.box(2.6, 5, 1.2, 0.2), K.at(-6.4, -4, q * (SIDE + 1.5))], [K.box(2.2, 2.4, 0.9, 0.2), K.at(-6.4, -1.5, q * (SIDE + 1.5))], [K.box(2.2, 2.4, 0.9, 0.2), K.at(6.4, -1.5, q * (SIDE + 1.5))]])),
@@ -53,6 +55,8 @@ const shapes = {
 const more = (K, name, given) => {
   if (shapes[name]) return shapes[name](K); if (name.startsWith('loose_')) return curl(K, +name.slice(6)); const [what, a, b] = name.split('-'); if (a === undefined) return given(name);
   const m = once(what, given); if (!m || m === 'wait') return m;
+  if (a === 'open' || a === 'rim') return part(m, (x, y, z) =>
+    isLeg(x, y, z) < 0 && (x >= -117 && x <= 75 && z < -67 && y > 61.5) === (a === 'rim'));
   if (a === 'body') return part(m, (...p) => isLeg(...p) < 0); if (a.startsWith('leg')) return part(m, (...p) => isLeg(...p) === +a[3]);
   // eight keys' strings, those of each that there still are: three bits a key for which went
   const look = root.S88TableStand.LOOKS.piano, one = what.endsWith('One'), copper = what.startsWith('copper'), mine = look.STRINGS.filter(s => !copper || look.wound(s.k)), all = mine.flatMap(s => Array.from({ length: one ? 1 : look.strings(s.k) }, (_, j) => [s.k - LOW, j, look.strings(s.k)]));
@@ -67,16 +71,39 @@ const level = (slot, up) => { const l = lean[slot]; return !l ? up : h => { cons
 /** which of a key's strings went, a bit each; and how many */
 const lost = (a, b) => (a & 3) | (b & 8) >> 1, many = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
 const whole_ = { off: false, hammer: true, damper: true, gone: 0, went: 0, bare: 0 };
+// Contact positions are in the case or hinge frame. Match a mark to
+// its board even after the board has parted from the others.
+function marks(P, t, form, parts) {
+  const start = ENDS + WHIPS * SAID + 1, count = Math.min(24, t.more(start) || 0);
+  if (!count) return;
+  const boards = form >= 0 && root.S88Tabletop.kind('piano').bodies[form];
+  for (let i = 0; i < count; ++i) {
+    const at = start + 1 + 4 * i, code = t.more(at + 3);
+    if (!!(code & 128) !== !!boards) continue;
+    const x = (t.more(at) - 128) / .9, z = t.more(at + 1) - (boards ? 0 : 90);
+    if (boards) {
+      const board = boards.findIndex((b, j) => j && Math.abs(b[1] - x) <= b[4] / 2 + .55 && Math.abs(b[2] - z) <= b[5] / 2 + .5);
+      if (board < 1 || !(parts >> (board - 1) & 1)) continue;
+    }
+    const y = boards ? 2.08 : t.more(at + 2) * .5 + .25;
+    const d = code & 127, r = .54 + d * .086, turn = i * 2.4;
+    P.part('dent', 'flat', [.13,.068,.034], { x, y, z, turn, size: [r, 1, r * .72] });
+    if (d < 36) continue;
+    P.part('crack', 'flat', [.024,.012,.007], { x, y: y + .06, z, turn, size: [r * (1 + 4 * t.told[1]), 1, r] });
+    for (let j = 0; j < 3; ++j) P.part('chip', 'maple', null, { x, y, z, turn: turn + j * 2.1, size: r * (.5 + j * .23) });
+  }
+}
 function stand(look, P, t) {
   const q = t.keep, l = stands(t), gone = t.told[2] | 0, worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
   lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = went(i) > 0;
   // The castor can come off alone. A leg that has since split again may
   // occupy several loose bodies, each with its own subset of the three bits.
-  const missing = FEET.map((_, i) => t.detached?.(2 + i) || (gone >> i & 1 ? 7 : 0));
+  const rim = t.detached?.(8), missing = FEET.map((_, i) => t.detached?.(2 + i) || (gone >> i & 1 ? 7 : 0));
   /** what is drawn whole while it is whole */
   const own = Object.create(P); own.part = (name, material, colour, o) => {
-    if ((name === 'case' || name === 'brass') && missing.some(Boolean)) {
-      P.part(name + '-body', material, colour, o);
+    if ((name === 'case' || name === 'brass') && (missing.some(Boolean) || rim)) {
+      P.part(name + (rim && name === 'case' ? '-open' : '-body'), material, colour, o);
+      if (name === 'case' && rim && rim !== 7) P.cut('rim', ~rim);
       missing.forEach((mask, i) => {
         if (!mask) P.part(name + '-leg' + i, material, colour, o);
         else if (mask !== 7 && name === 'case') P.cut('leg' + i, ~mask);
@@ -92,6 +119,7 @@ function stand(look, P, t) {
     key: k => { const w = worn(k - LOW), b = worse(k - LOW) & 15, out = t.more(KEY_GONE + (k - LOW >> 3)) >> (k - LOW & 7) & 1; return w || b || out ? { off: !!out, hammer: !(w & 8) && !out, damper: !(w & 4), gone: many(lost(w, b)), went: lost(w, b), bare: (b & 7) / 7 } : whole_; },
     /** all that is there only when something is broken, and the paper */
     rest(px) {
+      marks(P, t, -1);
       const crack = t.told[1] || 0;
       if (crack > 0.01) [[-34, -44, 92, 0.10], [6, -30, 78, -0.2], [-20, 4, 60, 0.30], [-52, -20, 88, 0.55]].forEach(([x, z, long, a], i) => { const u = Math.min(1, crack * 2.2 - i * 0.35); if (u > 0) P.part('crack', 'flat', [0.02, 0.012, 0.008], { x, y: 85.1, z, turn: a, size: [long * u, 1, 16 * (0.4 + crack)] }); });
       const loose = ends(t, look), flies = new Set(loose.map(q => q.i));
@@ -131,5 +159,5 @@ const under = up => { // (where the line of sight goes through the slope of the 
   return Math.abs(u) < 9.6 && Math.abs(z) < SIDE + 4 ? { is: 'roll', at: u, key: clamp(Math.round(z / APART + LOW + (KEYS - 1) / 2), LOW, LOW + KEYS - 1), across: z } : null;
 };
 
-root.S88PianoLife = { gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, more, level, paper: under, WORN, WORSE, desk: DESK, over };
+root.S88PianoLife = { gone: (more, i) => many(lost(more[WORN + i] || 0, more[WORSE + i] || 0)), stand, marks, more, level, paper: under, WORN, WORSE, desk: DESK, over };
 })();

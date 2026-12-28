@@ -36,6 +36,11 @@ public:
     struct Held { float joules, fast, grams, cm; };
     static Held held(const Strings& s, int key);
     void jolt(Strings& s, float how);                   // the whole of it falls: every damper leaps, and all the strings say so
+    // The freely ringing first mode of every remaining wire, including
+    // courses too quiet to be admitted to the full bridge calculation.
+    void burst(Strings& s, float how);
+    void resonate(float* l, float* r, int n);
+    bool ringing() const { return remaining > 0; }
     void tap(Strings& s, float how);                    // something small and hard against the case
 
     // ---- asked by the strings. i: a key, from 0
@@ -69,6 +74,8 @@ private:
     float spent = 0;                                    // how many strings have gone by just now: the tenth of a handful is heard as part of it
     float bang = 0, bangs = 0, clap = 0, low[2] = {}, lowK = 0;
     int leap = 0, ticks = 0;
+    struct Mode { float x, y, c, s; } modes[MANY][3] {};
+    int remaining = 0;
     bool hurt = false;                                  // something about it is no longer whole
 };
 

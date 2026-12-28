@@ -109,7 +109,8 @@ S88TableLook('guitar', {
       cloth: K.box(8, 1, 0.8, 0.3), dark: K.join([K.lathe([[1, 0], [1, 0.06], [0.001, 0.07]], 48), flat]), oring: K.join([ring(0.94, 1.1, 0.24), flat]), brick: K.box(6, 2.2, 2.6, 0.18), band: K.box(1.4, 2.3, 2.7, 0.1),
     };
   },
-  surfaces() {
+  surfaces(form) {
+    if (form !== 'box') return []; // the stand and neck use their own solid sections
     const front = { ids: [0,1,2,3,4,5], axes: [1,0], grain: 1 };
     return [
       { ...front, name: 'top', material: 'spruce', colour: TOP, skin: 0.35, side: 1, stride: [4,10], wood: 'spruce' },

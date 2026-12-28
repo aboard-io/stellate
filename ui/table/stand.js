@@ -83,7 +83,7 @@ function bisect(poly, distance, mark, left, right) {
     owns the overhang. Across the grain make long teeth, along it only a small wander.
     Slice only triangles by the join into narrow strips so even very long triangles (lid)
     follow exactly the same broken line as short ones (purfling). */
-function partition(boxes, ids, { axes, grain, rib }, put) {
+function partition(boxes, ids, { axes, grain, rib, pitch }, put) {
   let bit = 16;
   const tree = (indices, depth) => {
     if (indices.length === 1) return poly => put(indices[0], poly);
@@ -99,7 +99,7 @@ function partition(boxes, ids, { axes, grain, rib }, put) {
     const at = (a[axis] + a[axis + 3] / 2 + b[axis] - b[axis + 3] / 2) / 2;
     const mark = bit; bit *= 2;
     const left = tree(first, depth + 1), right = tree(rows.flat(), depth);
-    const across = axis === grain, step = (across ? 1.55 : 4.8) * (grain === 0 ? 1.8 : 1);
+    const across = axis === grain, step = pitch || (across ? 1.55 : 4.8) * (grain === 0 ? 1.8 : 1);
     const reach = rib && depth ? 0 : across ? 1.42 : 0.63;
     const teeth = new Map();
     const tooth = i => {
@@ -150,7 +150,11 @@ const spruce = [0.78, 0.56, 0.31], maple = [0.71, 0.47, 0.26];
     bare inside. Close its outline and holes as well as the torn edges. Solid lacquered
     panels already have both faces and a rounded rim: close each cut to the mid-plane. */
 function fracture(form, sources, mesh) {
-  const boxes = boards(form, -1), pieces = boxes.map(() => []);
+  const boxes = boards(form, -1);
+  // The unbroken end stays on the parent. Its cell is the last bit.
+  const fixed = sources.find(s => s.fixed);
+  if (fixed) boxes.push(fixed.fixed);
+  const pieces = boxes.map(() => []);
   for (const s of sources) {
     const m = mesh(s.name);
     if (!m) continue;
@@ -173,6 +177,7 @@ function fracture(form, sources, mesh) {
         const w = skin / (Math.hypot(p[3], p[4], p[5]) || 1);
         return [p[0] - w*p[3], p[1] - w*p[4], p[2] - w*p[5]];
       }
+      if (typeof s.cap === 'number') return [p[0], s.cap, p[2]];
       return s.cap === 'leg' ? [boxes[i][0], boxes[1][1] + boxes[1][4]/2, boxes[i][2]] : [p[0], 1, p[2]];
     };
     const cut = partition(boxes, ids, s, (i, poly) => {
@@ -362,6 +367,10 @@ function make(room, T, units = () => []) {
   };
   const plain_ = () => ({
     ball: room.mesh(round),
+    // Bevel the edges and leave the broken tenon exposed at the end.
+    block: room.mesh(join([box(1, .96, 1, .035), at(0, -.02, 0)],
+      [box(.72, .04, .55, .012), at(0, .48, 0)])),
+    tube: room.mesh(lathe([[.001, -.5], [1, -.5], [1, .5], [.001, .5]], 24)),
     foot: room.mesh(lathe([[5.2, 0], [5.2, 0.5], [4.7, 0.9], [0.7, 1.2], [0.5, 1.6], [0.001, 1.6]], 40)),
     pole: room.mesh(lathe([[0.32, 0], [0.32, 1]], 14)),
     body: room.mesh(lathe([[0.001, -9.5], [0.7, -9.5], [0.95, -9.2], [1.15, -4], [1.15, 0], [0.001, 0]], 28)),
@@ -396,10 +405,14 @@ function make(room, T, units = () => []) {
   const kindOf = t => T.kind(t.kind);
   /** how it is seen near: page.json's `near`, or by its look, if not all of its kind are as large */
   const nearOf = t => (lookOf(t.kind).near ? lookOf(t.kind).near(t) : kindOf(t).near);
-  const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] === -2);
+  const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] <= -2);
   // A single clock for the frame, its player and boards already loose.
   const location = row => {
     const [, , , x, y, z, , , , , vx, vy, vz, r] = row;
+    // A wreck's position is its form origin, not the centre whose
+    // velocity we have. Even a supported board used to fall 1.77 cm
+    // between reports and jump back at every refresh.
+    if (row[14] >= 0) return [x, z, y];
     const dt = clamp(secs - heard, 0, .06);
     const h = z + vz * dt - (vx || vy || vz ? 490.5 * dt * dt : 0);
     return [x + vx * dt, row[2] === -2 ? h : Math.max(Math.min(z, r), h), y + vy * dt];
@@ -445,6 +458,19 @@ function make(room, T, units = () => []) {
 
   // A later fracture only regroups the cells. Keep their meshes until the last use
   // of this form, including when it is visible only as debris outside the original view.
+  // Frame members without a separate carved surface. These are the
+  // same sections and material assignments used to make the free bodies.
+  const section = ([type, x, z, low, a, b, c, angle = 0, lean = 0], material) => {
+    const sphere = type === 'sphere', cylinder = type === 'cylinder', bar = type === 'capsule';
+    const pitch = lean * TAU / 360;
+    const h = sphere || bar ? 2 * a : cylinder ? b : Math.abs(a * Math.sin(pitch)) + Math.abs(c * Math.cos(pitch));
+    let M = mul(P.M, at(x, low + h / 2, z));
+    M = mul(M, turn((bar ? c || 0 : angle) * TAU / 360));
+    if (pitch || bar) M = mul(M, tip(bar ? TAU / 4 : pitch));
+    const scale = sphere ? size(a) : cylinder || bar ? size(a, b, a) : size(a, c, b);
+    P.list.push([sphere ? own.ball : cylinder || bar ? own.tube : own.block, mul(M, scale),
+      MATERIAL[material] ?? MATERIAL.beech, REAL.COLOUR[material] || COLOUR.white, 0, null, P.own]);
+  };
   const cuts = new Map();
   function cut(form, mask, finish) {
     const kind = P.own.kind, key = kind + '/' + form;
@@ -547,7 +573,7 @@ function make(room, T, units = () => []) {
     const e = ease(t.slot, dt), k = kindOf(t); if (e.kind !== t.kind) { e.kind = t.kind; e.keep = {}; } /* (what a thing remembers is not for the next one in its place) */ const n = told(t.slot) || [], tells = T.more(now, t.slot);
     const preview = t.kind === 'automaton' ? !n.length || !tells?.[0] : !n.length && t.worn?.length;
     const as = preview ? T.asWorn(t) : null, again = e.drawn === secs; e.drawn = secs;
-    return { flight: !!flight, bare: flight && state.flingVersion !== 1, v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
+    return { flight: !!flight, bare: flight?.[2] === -2 && (state.flingVersion !== 1 || state.flings?.length > 48), v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
       detached(form) {
@@ -556,7 +582,7 @@ function make(room, T, units = () => []) {
         return mask;
       },
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
-        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] !== -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] > -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
         if (flight) {
           const [x, y, z] = local(location(row));
           const [a, b, c] = local([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qz - qw * qy), 2 * (qx * qy + qw * qz)], true);
@@ -636,7 +662,11 @@ function make(room, T, units = () => []) {
             [x, h, y][i] + P.M[i] * u + P.M[4 + i] * v + P.M[8 + i] * w);
         } else P.M = asmSc < 0.999 ? mul(frame(t, X, Z, lift + up + asmDrop), size(asmSc, asmSc, asmSc)) : frame(t, X, Z, lift + up + asmDrop);
         if (row && (row[10] || row[11] || row[12])) waits = true;
-        gave[t.slot] = g; lookOf(t.kind).draw(P, g);
+        gave[t.slot] = g;
+        const stock = kindOf(t);
+        if (stock.shoe && stock.bodies.some(([name], i) => name.startsWith('wreck') && g.detached(i)))
+          section(...(g.bare && stock.bodies[0][0] === 'wreckbrass' ? [stock.solids[13], 'brass'] : stock.shoe));
+        else lookOf(t.kind).draw(P, g);
       }
       if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - heard, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
@@ -664,12 +694,22 @@ function make(room, T, units = () => []) {
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
-      if (now && now.bodies) for (const row of now.bodies) if (row[1] >= 0 && row[2] !== -2) {
+      if (now && now.bodies) for (const row of now.bodies) if (row[1] >= 0 && row[2] > -2) {
         const [, slot, form, , , , qx, qy, qz, qw, , , , r, parts = -1] = row;
-        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */
+        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); const member = t && parts >= 0 && kindOf(t).bodies?.[form]?.[0];
+        const frame = member && member.startsWith('wreck');
+        if ((!l && !frame) || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */
         const [px, pz, py] = location(row);
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
         const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };
+        if (frame) {
+          const stock = kindOf(t), first = Number(member.slice(5));
+          stock.bodies[form].slice(1).forEach((q, i) => {
+            if (parts >> i & 1) section(q, member === 'wreckbrass' ? 'brass' : stock.finishes?.[first + i] || 'maplePly');
+          });
+          if (look.surfaces) seat(start, b.boards, P.M, lift);
+          continue;
+        }
         l(P, b, gave[slot] || given(t, step));
         if (parts >= 0 && look.surfaces) seat(start, b.boards, P.M, lift);
       }

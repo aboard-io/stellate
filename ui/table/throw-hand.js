@@ -34,17 +34,17 @@ const look = {
   }),
   draw(/** @type {any} */ P, /** @type {any} */ t) {
     const { T, state, frame } = t, one = (/** @type {string} */ what, /** @type {any} */ p) => { P.M = frame(matrix(p, p.q)); const B = 'blue';
-      if (what === 'brick') { P.part('brick', 'card', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'damperFelt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'coin') { P.part('coin', 'bronze', 'copper'); P.part('rim', 'enamel', B); }
+      if (what === 'brick') { P.part('brick', 'card', CLAY); P.part('band', 'rubber', B); } else if (what === 'ball') { P.part('ball', 'damperFelt', [0.50, 0.56, 0.10]); P.part('seam', 'rubber', B); } else if (what === 'shot') { P.part('ball', 'rubber', [.28, .065, .025]); P.part('seam', 'rubber', 'white'); } else if (what === 'coin') { P.part('coin', 'bronze', 'copper'); P.part('rim', 'enamel', B); }
       else if (what === 'mallet') { P.part('handle', 'beech'); P.part('wrap', 'rubber', B); P.part('maul', 'beech'); P.part('hoop', 'brass'); } else { P.part('haft', 'beech'); P.part('grip', 'rubber', B); P.part('blade', 'springSteel'); } };
-    const now = rows(), late = Math.max(0, Math.min(0.06, t.late || 0)), list = state.thrown || [];
-    if (now.length) for (const [, slot, which, x, y, z, qx, qy, qz, qw, vx, vy, vz] of now) { if (!(held && held.one === -2 - slot)) one(KINDS[which], { x: x + vx * late, y: Math.max(Math.min(z, 1), z + vz * late - (vx || vy || vz ? 490.5 * late * late : 0)), z: y + vy * late, q: Throw.turned({ x: qx, y: qy, z: qz, w: qw }) }); }
+    const now = rows(), list = state.thrown || [];
+    if (now.length) for (const [, slot, which, x, y, z, qx, qy, qz, qw] of now) { if (!(held && held.one === -2 - slot)) one(KINDS[which], { x, y: z, z: y, q: Throw.turned({ x: qx, y: qy, z: qz, w: qw }) }); }
     else list.forEach((/** @type {any} */ q, /** @type {number} */ i) => { const p = held && held.one === i ? null : T.lying(state, q); if (p) one(q[0], p); });
     if (held && held.at) one(held.what, held.at);
   },
 };
 
 // ======================================================================= the hand
-const ICON = { brick: 'M3 8h18v9H3zM8 11v3M12 11v3M16 11v3', ball: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M6 6.500c4 3 4 8 0 11M18 6.500c-4 3-4 8 0 11', coin: 'M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 9v6', mallet: 'M11 3h9v7h-9zM13 10L4 21', axe: 'M5 21L16 5M11 4c4-3 8-1 10 4l-7 4z' };
+const ICON = { shot: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M6 10h12M6 14h12', brick: 'M3 8h18v9H3zM8 11v3M12 11v3M16 11v3', ball: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M6 6.500c4 3 4 8 0 11M18 6.500c-4 3-4 8 0 11', coin: 'M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 9v6', mallet: 'M11 3h9v7h-9zM13 10L4 21', axe: 'M5 21L16 5M11 4c4-3 8-1 10 4l-7 4z' };
 /** @param {any} o { run, room, stand, table, solids, says, hush, chosen, paint, host } */
 function make(o) {
   const T = root.S88Tabletop, C = root.S88C, P = root.S88Plain, { h } = P, msg = root.S88L10n.t, { room } = o; let g = /** @type {any} */ (null), let_go = -1;
