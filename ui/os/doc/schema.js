@@ -234,6 +234,8 @@ function build(M) {
   S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0) }, { req: ['k', 'm'] }), 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0) });
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),
+    stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50) },
+      { req: ['id', 'bar', 'beats', 'amount'] }), 0, 256),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 0, maxB), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),

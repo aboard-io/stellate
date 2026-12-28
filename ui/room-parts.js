@@ -47,7 +47,7 @@ const GROUPS = {
   sheets: ['sheets-panel.js'],
   stoats: ['stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js'],
   lock: ['tuning-ui.js', 'lock-pick.js'],
-  handwriting: ['handwriting-art.js', 'sticky-data.js', 'handwriting-sticky.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
+  handwriting: ['handwriting-art.js', 'handwriting-sticky.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
   'third-copy': ['third-copy-art.js', 'third-copy.js'],
   'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
   unruly: ['unruly-art.js', 'unruly.js'], // (frogs, tide, purl and proof)

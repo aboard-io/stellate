@@ -67,7 +67,7 @@ function show(t, pad, src) {
 const chosen = (t, pad) => PICK[t + (pad >= 0 ? '.' + pad : '')]?.lfo ?? -1;
 /** which one card Mods shows of a sound: the mover that was asked for last, or else its LFO */
 const cardOf = (t, pad) => PICK[t + (pad >= 0 ? '.' + pad : '')]?.card || 'lfos' + t;
-window.S88Moving = { source, show, chosen, cardOf };
+window.S88Moving = { source, show, chosen, cardOf, tile: window.S88LfoShape.tile };
 const gesture = () => 'moving' + (++count) + performance.now();
 /** a canvas drawn at its size: draw(c, w, h) */
 function canvas(label, w, H, draw, o = {}) { const cv = h('canvas', { class: 'mv-cv', tabindex: 0, role: 'application', 'aria-label': label, 'data-k': o.k }), r = Math.max(2, window.devicePixelRatio || 1); w = Math.max(40, Math.floor(w)); H = Math.max(40, Math.floor(H)); cv.width = w * r; cv.height = H * r; cv.style.height = H + 'px'; cv.style.flex = 'none';

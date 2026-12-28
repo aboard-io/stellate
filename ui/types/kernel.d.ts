@@ -73,6 +73,7 @@ interface LossRoute {
 interface Track {
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
+  stickies?: { id: string; bar: number; beats: number; amount: number }[];
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;

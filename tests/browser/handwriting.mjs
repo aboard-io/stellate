@@ -14,6 +14,73 @@ const LETTER = Array.from({ length: 34 }, (_, i) => {
   return [.2 + .5 * i / 33 + .07 * Math.cos(a), .45 - .14 * Math.sin(a)];
 });
 
+async function rail(width) {
+  const phone = width === 390;
+  const p = await room(browser, 'lab:handwriting', {
+    errors, viewport: { width, height: 820 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2,
+  });
+  try {
+    await p.waitForFunction(() => S88C.can('chalk.new', { kind: 'melody' }));
+    const part = key => p.locator('[data-k="sticky-' + key + '"]');
+    const tap = key => phone ? part(key).tap() : part(key).click();
+    const notes = () => p.evaluate(() => S88.song.tracks[+document.querySelector('.hs').dataset.track]?.stickies || []);
+    const height = async () => (await p.locator('.hs-note-rail').boundingBox()).height;
+    const drag = async edge => {
+      const b = await part('0').boundingBox();
+      const x = b.x + b.width * (edge ? .97 : .35), y = b.y + b.height / 2;
+      await p.mouse.move(x, y); await p.mouse.down();
+      await p.mouse.move(x + b.width / 4, y, { steps: 6 }); await p.mouse.up();
+    };
+    assert(await height() <= 30);
+    assert((await part('add').boundingBox()).height >= 44);
+    const history = () => p.evaluate(() => S88Doc.history.length);
+    const start = await history();
+    await p.locator('.hs [data-k=new-drums]').click();
+    await tap('add');
+    assert.equal(await part('riser').count(), 0);
+    assert.match(await p.locator('.hs-note-pop').innerText(), /pitched instrument/);
+    await p.keyboard.press('Escape');
+    await p.locator('.hs [data-k=new-melody]').click();
+    await tap('add');
+    assert.equal(await p.locator('.hs-note-pop .mood').count(), 12);
+    assert(await p.locator('.hs-note-pop button').evaluateAll(bs => bs.every(b => b.offsetHeight >= 44 && b.title)));
+    await tap('pump');
+    assert.equal(await history(), start + 1, 'the new chalk and its note undo together');
+    const [pump] = await notes();
+    assert.equal(pump.id, 'pump');
+    assert(await height() >= 44);
+    const paper = await part('0').boundingBox(), picture = await part('0').locator('svg').boundingBox();
+    assert(paper.height >= 44 && paper.width >= 44);
+    assert(picture.width > 0 && picture.x + picture.width <= paper.x + paper.width && picture.height > 0);
+    const curve = () => part('0').locator('path').getAttribute('d');
+    const shape = await curve();
+    await drag(false); assert.equal((await notes())[0].bar, pump.bar + .25);
+    await drag(true); assert.equal((await notes())[0].beats, 5);
+    assert.equal(await history(), start + 3);
+    await p.evaluate(() => S88Doc.undo());
+    assert.equal((await notes())[0].beats, 4);
+    await tap('0'); await part('amount').press('ArrowLeft');
+    assert.equal((await notes())[0].amount, pump.amount - 1);
+    assert.notEqual(await curve(), shape);
+    await tap('0'); await tap('filter-sweep');
+    assert.equal((await notes())[0].id, 'filter-sweep');
+    await tap('0'); await tap('copy');
+    await p.keyboard.press('Control+v');
+    assert.equal((await notes()).length, 2);
+    await p.keyboard.press('Control+z');
+    assert.equal((await notes()).length, 1);
+    await tap('0'); await tap('duplicate');
+    assert.equal((await notes()).length, 2);
+    await p.locator('.hs-sheet').focus();
+    await p.keyboard.press('Control+x'); assert.equal((await notes()).length, 1);
+    await p.keyboard.press('Control+v'); assert.equal((await notes()).length, 2);
+    await p.keyboard.press('Backspace'); assert.equal((await notes()).length, 1);
+    await tap('0'); await tap('remove');
+    assert.deepEqual(await notes(), []);
+    assert(await height() <= 30);
+  } finally { await p.close(); }
+}
+
 async function at(width) {
   const phone = width === 390;
   const p = await room(browser, 'lab:handwriting', {
@@ -151,6 +218,7 @@ async function at(width) {
   return `${width}: it plays again, at ${heard.toFixed(2)}`;
 }
 try {
+  for (const w of [390, 1280]) await rail(w);
   for (const w of [390, 1280]) console.log('ok   ' + await at(w));
   assert.deepEqual(errors, []);
 } finally {

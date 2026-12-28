@@ -31,7 +31,7 @@ root.S88StickyData = {
       "bg": "#c0e5ea",
       "edge": "#4f919b",
       "ink": "#0d2b30",
-      "command": "insert.param",
+      "command": "sticky.put",
       "about": "Insert effect sticky notes for filter sweeps, delay throws, and textures."
     },
     {
@@ -41,7 +41,7 @@ root.S88StickyData = {
       "bg": "#ded2f4",
       "edge": "#7e63b3",
       "ink": "#22143d",
-      "command": "mod.add",
+      "command": "sticky.put",
       "about": "Modulation sticky notes for swells, pumps, LFO wobbles, and risers."
     }
   ],
@@ -655,8 +655,22 @@ root.S88StickyData = {
       "id": "filter-sweep",
       "name": "Filter sweep",
       "cat": "Tone",
-      "dst": "CUTOFF",
-      "curve": "RISE",
+      "dst": "cutoff",
+      "lab": "FILTERLAB",
+      "part": 0,
+      "knob": 0,
+      "line": [
+        [
+          0,
+          18,
+          "smooth"
+        ],
+        [
+          1,
+          98
+        ]
+      ],
+      "depth": 90,
       "beats": 8,
       "bg": "#c0e5ea",
       "edge": "#4f919b",
@@ -667,20 +681,60 @@ root.S88StickyData = {
       "id": "delay-throw",
       "name": "Delay throw",
       "cat": "Space",
-      "dst": "SEND 1",
-      "curve": "PEAK",
+      "dst": "echo",
+      "lab": "DELAYLAB",
+      "part": 0,
+      "line": [
+        [
+          0,
+          0,
+          "step"
+        ],
+        [
+          0.46,
+          0,
+          "smooth"
+        ],
+        [
+          0.68,
+          100
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "depth": 55,
       "beats": 4,
       "bg": "#cad9f6",
       "edge": "#6d88bd",
       "ink": "#182640",
-      "about": "Catch the final hit and let echoes float past the barline."
+      "about": "Bring up the echo near the end, then fade it out."
     },
     {
       "id": "reverb-bloom",
       "name": "Reverb bloom",
       "cat": "Space",
-      "dst": "SEND 2",
-      "curve": "SWELL",
+      "dst": "room",
+      "lab": "VERBLAB",
+      "part": 2,
+      "line": [
+        [
+          0,
+          0,
+          "smooth"
+        ],
+        [
+          0.68,
+          100,
+          "smooth"
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "depth": 65,
       "beats": 8,
       "bg": "#c7ece2",
       "edge": "#5a9f90",
@@ -691,8 +745,19 @@ root.S88StickyData = {
       "id": "warm-drive",
       "name": "Warm drive",
       "cat": "Grit",
-      "dst": "DRIVE",
-      "curve": "HOLD",
+      "dst": "drive",
+      "line": [
+        [
+          0,
+          100
+        ],
+        [
+          1,
+          100
+        ]
+      ],
+      "depth": 50,
+      "toward": 100,
       "beats": 4,
       "bg": "#f8c5ad",
       "edge": "#c96f4b",
@@ -703,8 +768,31 @@ root.S88StickyData = {
       "id": "tape-crunch",
       "name": "Tape crunch",
       "cat": "Grit",
-      "dst": "BITS",
-      "curve": "STEP",
+      "dst": "crunch",
+      "lab": "FUZZLAB",
+      "part": 13,
+      "settings": [
+        [
+          0,
+          55
+        ]
+      ],
+      "line": [
+        [
+          0,
+          75,
+          "step"
+        ],
+        [
+          0.5,
+          100
+        ],
+        [
+          1,
+          100
+        ]
+      ],
+      "depth": 75,
       "beats": 4,
       "bg": "#fbd79a",
       "edge": "#c78930",
@@ -715,8 +803,26 @@ root.S88StickyData = {
       "id": "chorus-wash",
       "name": "Chorus wash",
       "cat": "Width",
-      "dst": "WIDTH",
-      "curve": "SWELL",
+      "dst": "chorus",
+      "lab": "MODLAB",
+      "part": 0,
+      "line": [
+        [
+          0,
+          0,
+          "smooth"
+        ],
+        [
+          0.5,
+          100,
+          "smooth"
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "depth": 70,
       "beats": 8,
       "bg": "#e9cef2",
       "edge": "#9b6ab0",
@@ -729,8 +835,10 @@ root.S88StickyData = {
       "id": "swell",
       "name": "Swell",
       "cat": "Dynamics",
-      "shape": "RAMP",
-      "dst": "LEVEL",
+      "dst": "level",
+      "shape": "SAW UP",
+      "toward": 0,
+      "invert": 1,
       "beats": 8,
       "depth": 70,
       "bg": "#d7e9c4",
@@ -742,8 +850,28 @@ root.S88StickyData = {
       "id": "pump",
       "name": "Pump",
       "cat": "Rhythm",
-      "shape": "DUCK",
-      "dst": "LEVEL",
+      "dst": "level",
+      "shape": "DRAWN",
+      "pts": [
+        [
+          0,
+          -100,
+          0
+        ],
+        [
+          850,
+          100,
+          55
+        ],
+        [
+          1000,
+          100,
+          0
+        ]
+      ],
+      "period": 1,
+      "toward": 0,
+      "invert": 1,
       "beats": 4,
       "depth": 80,
       "bg": "#f9d68e",
@@ -755,8 +883,14 @@ root.S88StickyData = {
       "id": "wobble",
       "name": "Wobble",
       "cat": "LFO",
+      "dst": "cutoff",
+      "lab": "FILTERLAB",
+      "part": 0,
+      "knob": 0,
       "shape": "SINE",
-      "dst": "CUTOFF",
+      "period": 1,
+      "low": 20,
+      "high": 86,
       "beats": 4,
       "depth": 65,
       "bg": "#ded2f4",
@@ -768,8 +902,9 @@ root.S88StickyData = {
       "id": "pan-drift",
       "name": "Pan drift",
       "cat": "Space",
+      "dst": "pan",
       "shape": "SINE",
-      "dst": "PAN",
+      "period": 8,
       "beats": 8,
       "depth": 55,
       "bg": "#c0e5ea",
@@ -781,8 +916,20 @@ root.S88StickyData = {
       "id": "riser",
       "name": "Riser",
       "cat": "Energy",
-      "shape": "EXP",
-      "dst": "PITCH",
+      "dst": "pitch",
+      "lab": "PITCHLAB",
+      "part": 2,
+      "settings": [
+        [
+          13,
+          50
+        ]
+      ],
+      "knob": 10,
+      "shape": "EXPO RISE",
+      "low": 50,
+      "high": 100,
+      "pitched": 1,
       "beats": 8,
       "depth": 85,
       "bg": "#f7bda8",
@@ -794,8 +941,11 @@ root.S88StickyData = {
       "id": "tremolo",
       "name": "Tremolo",
       "cat": "LFO",
-      "shape": "TRI",
-      "dst": "LEVEL",
+      "dst": "level",
+      "shape": "TRIANGLE",
+      "period": 0.5,
+      "toward": 0,
+      "invert": 1,
       "beats": 2,
       "depth": 45,
       "bg": "#e8bed0",

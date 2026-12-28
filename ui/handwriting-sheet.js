@@ -28,7 +28,7 @@ function mount(el, host) {
   let paperOverlay = null, paperCtrl = null, paperPreviewFn = null;
   let chordRects = [], txRects = [], stickyBtnRect = null, stickyHover = -1, chordDrag = null;
   const playable = t => { const tr = M.song.tracks[t]; return !!tr && tr.mode !== 4; };
-  const drawn = () => K.drawn(M.song).filter(playable);
+  const drawn = () => M.song.tracks.flatMap((tr, t) => (tr.chalk || tr.stickies?.length) && playable(t) ? [t] : []);
 
   let madeOf = null;
   function song() {
@@ -132,6 +132,13 @@ function mount(el, host) {
   const hint = h('div', { class: 'hw-hint hs-hint' }, h('span', null, msg('sheet-hint')), h('small', null, msg('sheet-hint-more')));
   const paperLayer = h('div', { class: 'hs-paper-wrap', hidden: true });
   const sheet = h('div', { class: 'hs-sheet', role: 'application', tabindex: 0, 'aria-label': msg('sheet-title'), 'aria-description': msg('sheet-help') }, canvases, hint, line, speech);
+  let notePick = null, railKey = '';
+  const rail = h('div', { class: 'hs-note-rail', role: 'group', 'aria-label': msg('sticky-put') });
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'contextmenu']) rail.addEventListener(type, e => {
+    e.stopPropagation();
+    if (type === 'contextmenu') e.preventDefault();
+  });
+  sheet.append(rail);
   let until = 0;
   const say = text => { write(speech, text); write(line, text); until = performance.now() + 4200; };
   const button = (key, label, onclick, more = {}) => h('button', { class: 'pl-b', 'data-k': key, type: 'button', onclick, ...more }, label);
@@ -152,6 +159,7 @@ function mount(el, host) {
   function take(next, quiet) {
     closePaper();
     hush();
+    notePick = null;
     hand = next;
     sel = [];
     if (next.t != null) { recent = [next.t, ...recent.filter(t => t !== next.t)]; M.select?.(next.t); }
@@ -387,6 +395,13 @@ function mount(el, host) {
 
   // Clipboard actions (Cut / Copy / Paste / Duplicate / Select All)
   function doCopy(cut = false) {
+    const n = selectedNote();
+    if (n) {
+      if (cut && !noteAction('remove', { i: notes().indexOf(n) })) return;
+      A.chalk.clip = { sticky: { ...n }, nextAt: (cut ? n.bar : A.sticky.end(n)) * 16 };
+      say(msg(cut ? 'sticky-cut' : 'sticky-copied', { name: noteName(n) }));
+      return show();
+    }
     const list = sel.length ? sel.map(i => ink().strokes[i]).filter(Boolean) : (cut ? [] : ink().strokes);
     if (!list.length) return say(msg('chalk-none'));
     const b = K.box(list), spanBars = Math.max(1, Math.ceil((b.x1 - b.x0) / K.FINE / 16 - .1)) * 16;
@@ -400,6 +415,12 @@ function mount(el, host) {
   }
   function doPaste(atStep = null) {
     const clip = A.chalk.clip;
+    if (clip?.sticky) {
+      const bar = Math.round((atStep ?? clip.nextAt) / 4) / 4;
+      if (noteAction('put', { ...clip.sticky, bar })) clip.nextAt = bar * 16 + clip.sticky.beats * 4;
+      return;
+    }
+    notePick = null;
     if (!clip?.strokes?.length) return say(msg('sheet-clip-empty'));
     const dest = atStep != null ? clamp(Math.round(atStep), 0, Math.max(0, long() - 1)) : clamp(clip.nextAt ?? Math.floor(Math.max(0, view.x) / 16) * 16, 0, Math.max(0, long() - 1));
     const n = ink().strokes.length;
@@ -415,6 +436,8 @@ function mount(el, host) {
   }
   function doDuplicate() {
     if (paperOverlay) { paperCtrl?.duplicate?.(); return; }
+    const n = selectedNote();
+    if (n) return noteAction('put', { ...n, bar: A.sticky.end(n) });
     const l = sel.length ? sel.map(i => ink().strokes[i]) : ink().strokes;
     if (!l.length) return say(msg('chalk-none'));
     const b = K.box(l), wide = Math.max(1, Math.ceil((b.x1 - b.x0) / K.FINE / 16 - .1)) * 16;
@@ -422,6 +445,7 @@ function mount(el, host) {
     reveal();
   }
   function doSelectAll() {
+    notePick = null;
     const n = ink().strokes.length;
     if (!n) return say(msg('chalk-none'));
     tool = 5;
@@ -471,8 +495,8 @@ function mount(el, host) {
   const mids = new Map();
   const bars = () => Math.max(1, E.songBars(M.song)), long = () => bars() * 16;
   const MAP = 18, RULER_H = 22, TX_H = 22, CHORD_H = 44;
-  const stickyH = () => (stickyOn && Sticky ? TX_H + CHORD_H : 0);
-  const TOP = () => MAP + (stickyOn && Sticky ? RULER_H + TX_H + CHORD_H : (coarse.matches ? 44 : 36));
+  const noteHeight = () => notes().length ? 48 : 24;
+  const TOP = () => MAP + (stickyOn && Sticky ? RULER_H + TX_H + CHORD_H + noteHeight() : (coarse.matches ? 44 : 36));
   const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 36), paperHigh = () => height - TOP();
   const across = () => (width - LEFT()) / view.px;
   const minPx = () => Math.max(.25, (width - LEFT()) / Math.max(32, long() * 1.25));
@@ -938,7 +962,7 @@ function mount(el, host) {
     for (const c of canvases.slice(1)) if (c.width !== Math.round(width * dpr) || c.height !== Math.round(height * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
     const key = [paperKind, width, height, dpr].join();
     if (key !== lookOf) { art.sheet(groundEl, width, height, dpr, paperKind); lookOf = key; }
-    rule(); back(); front(); stale = true;
+    drawRail(); rule(); back(); front(); stale = true;
     const lf = clamp(Math.round(Math.max(0, view.x) / 16), 0, bars() - 1) + 1;
     const lt = clamp(Math.round(Math.min(long(), Math.max(0, view.x) + across()) / 16), lf, bars());
     write(loop.lastChild, msg(width < 700 ? 'sheet-loop-short' : 'sheet-loop', { from: lf, to: lt }));
@@ -955,8 +979,9 @@ function mount(el, host) {
     selectActs.hidden = tool !== 5;
     rubActs.hidden = tool !== 4;
     for (const b of selectActs.querySelectorAll('.pl-b')) {
-      if (b.dataset.k === 'paste') b.disabled = !A.chalk.clip?.strokes?.length;
-      else if (b.dataset.k === 'clip-copy' || b.dataset.k === 'copy') b.disabled = !c.strokes.length;
+      if (b.dataset.k === 'paste') b.disabled = !A.chalk.clip?.sticky && !A.chalk.clip?.strokes?.length;
+      else if (b.dataset.k === 'clip-copy' || b.dataset.k === 'copy') b.disabled = !selectedNote() && !c.strokes.length;
+      else if (b.dataset.k === 'cut' && selectedNote()) b.disabled = false;
       else b.disabled = !chosenOnes.length;
     }
     rubModeChoice.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'slice' : 'whole') === rubMode)));
@@ -1241,6 +1266,7 @@ function mount(el, host) {
 
   sheet.addEventListener('pointerdown', e => {
     if (paperOverlay) return;
+    if (notePick) { notePick = null; show(); drawRail(); }
     const isPenErase = e.pointerType === 'pen' && (e.button === 5 || (e.buttons & 32));
     const isMiddle = e.button === 1;
     if ((e.button && !isMiddle && !isPenErase) || nav && pointers.size > 1) return;
@@ -1405,6 +1431,141 @@ function mount(el, host) {
   };
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) sheet.addEventListener(type, up);
   sheet.addEventListener('pointerleave', () => { cursor = null; if (stickyHover >= 0) { stickyHover = -1; draw(); } stale = true; });
+
+  // A single rail. Stacked notes share a picker, so even the one behind can be
+  // reached without changing zoom. The hand previews a drag and commits on lift.
+  const notes = () => track()?.stickies || [];
+  const selectedNote = () => notes().includes(notePick) ? notePick : null;
+  const noteName = n => msg('sticky-' + n.id);
+  const noteAt = x => clamp(Math.floor(atX(x) / 16), 0, bars() - 1);
+  function noteAction(action, args) {
+    if (hand.fresh) {
+      const why = A.sticky.reason(song(), T(), action, args);
+      if (why) { say(why); return false; }
+    }
+    if (!run('sticky.' + action, args)) return false;
+    notePick = action === 'remove' ? null : notes()[args.i ?? notes().length - 1];
+    if (notePick && (X(notePick.bar * 16) >= width - 16 || X(A.sticky.end(notePick) * 16) <= LEFT())) view.x = notePick.bar * 16;
+    sel = [];
+    changed();
+    return true;
+  }
+  function drawRail() {
+    rail.hidden = !stickyOn || !Sticky;
+    if (rail.hidden) return;
+    rail.style.top = (TOP() - noteHeight()) + 'px';
+    rail.style.height = noteHeight() + 'px';
+    const key = [T(), view.x, view.px, LEFT(), width, notes().indexOf(notePick), JSON.stringify(notes())].join('/');
+    if (key === railKey) return;
+    railKey = key;
+    const add = button('sticky-add', '+', () => noteMenu(add, noteAt(LEFT() + 1)), {
+      class: 'hs-note-add', 'aria-label': msg('sticky-put'), title: msg('sticky-put-tip'),
+    });
+    const row = h('div', { class: 'hs-notes', style: { left: LEFT() + 'px' }, title: msg('sticky-put-tip') });
+    row.onclick = e => { if (e.target === row) noteMenu(add, noteAt(spot(e)[0])); };
+    notes().forEach((n, i) => {
+      const r = A.sticky.recipe(n.id), x = X(n.bar * 16), w = n.beats * 4 * view.px;
+      if (!r || x + w <= LEFT() || x >= width) return;
+      const behind = notes().find((other, j) => j !== i && other.bar < A.sticky.end(n) && n.bar < A.sticky.end(other));
+      const b = h('button', { type: 'button', class: 'hs-note', 'data-k': 'sticky-' + i,
+        'aria-pressed': String(n === notePick), title: noteName(n) + ' · ' + msg('sticky-help'),
+        'aria-label': noteName(n) + ', ' + msg('sticky-bar', { bar: n.bar + 1 }),
+        style: { left: x - LEFT() + 'px', width: w + 'px', '--paper': r.bg, '--ink': r.ink, '--edge': r.edge } },
+        h('span', { class: 'hs-slip' }, h('b', null, noteName(n)), Sticky.trace(n)), h('i'));
+      if (behind) {
+        b.classList.add('stack');
+        b.style.setProperty('--behind', A.sticky.recipe(behind.id)?.bg || r.edge);
+      }
+      b.onpointerdown = e => {
+        if (e.button) return;
+        e.preventDefault();
+        sheet.focus({ preventScroll: true });
+        b.setPointerCapture(e.pointerId);
+        const start = e.clientX, box = b.getBoundingClientRect();
+        const edge = start > box.right - Math.min(box.width * .4, coarse.matches ? 44 : 14);
+        let delta = 0, moved = false;
+        b.onpointermove = ev => {
+          const dx = ev.clientX - start;
+          if (!moved && Math.abs(dx) < 5) return;
+          moved = true;
+          delta = clamp(Math.round(dx / view.px / 4), edge ? 1 - n.beats : -n.bar * 4,
+            Math.min((bars() - A.sticky.end(n)) * 4, edge ? 128 - n.beats : Infinity));
+          if (edge) b.style.width = (n.beats + delta) * 4 * view.px + 'px';
+          else b.style.transform = 'translateX(' + delta * 4 * view.px + 'px)';
+        };
+        b.onlostpointercapture = b.onpointercancel = b.onpointerup = ev => {
+          b.onlostpointercapture = b.onpointercancel = b.onpointerup = b.onpointermove = null;
+          b.style.width = w + 'px'; b.style.transform = '';
+          if (ev.type !== 'pointerup') return;
+          if (!moved) noteMenu(b, n.bar, i);
+          else if (delta) edge ? noteAction('size', { i, beats: n.beats + delta }) : noteAction('move', { i, bar: n.bar + delta / 4 });
+        };
+      };
+      b.onclick = e => { if (!e.detail) noteMenu(b, n.bar, i); };
+      row.append(b);
+    });
+    rail.replaceChildren(row, add);
+  }
+  function noteMenu(anchor, bar, i = -1) {
+    const n = notes()[i], pop = h('div', { class: 'hs-sticky-pop hs-note-pop' });
+    const label = n ? noteName(n) : msg('sticky-put');
+    notePick = n || null; sel = [];
+    const rect = anchor.getBoundingClientRect(), pinned = { getBoundingClientRect: () => rect };
+    const action = (key, text, tip, go) => button('sticky-' + key, text, () => { P.closeMenu(); go(); }, { title: tip });
+    const tip = k => msg('sticky-' + k + '-tip');
+    const other = notes().flatMap((q, j) => j !== i && (n ? Math.abs(X(q.bar * 16) - X(bar * 16)) < 44 ||
+      q.bar < A.sticky.end(n) && bar < A.sticky.end(q) : q.bar <= bar && bar < A.sticky.end(q))
+      ? [action('open-' + j, noteName(q), msg('sticky-help'), () => noteMenu(pinned, q.bar, j))] : []);
+    const row = (...kids) => h('div', { class: 'hs-sticky-row' }, kids);
+    pop.append(h('strong', null, label, ' · ', msg('sticky-bar', { bar: bar + 1 })));
+    if (other.length) pop.append(row(other));
+    if (n) {
+      const out = h('output', null, n.amount + '%');
+      pop.append(h('label', { title: tip('amount') }, msg('sticky-amount'),
+        h('input', { type: 'range', min: 0, max: 100, value: n.amount, 'data-k': 'sticky-amount',
+          oninput: e => write(out, e.target.value + '%'),
+          onchange: e => { noteAction('amount', { i, amount: +e.target.value }); P.closeMenu(); } }), out));
+      pop.append(row(action('cut', msg('sheet-cut'), tip('cut'), () => doCopy(true)),
+        action('copy', msg('sheet-clip-copy'), tip('copy'), () => doCopy()),
+        action('duplicate', msg('sticky-duplicate'), tip('duplicate'), doDuplicate),
+        action('remove', msg('sticky-remove'), tip('remove'), () => noteAction('remove', { i }))));
+      pop.append(h('div', { class: 'hs-sticky-sec' }, h('h5', { title: tip('size') }, msg('sticky-length')), row(
+        ...[1, 2, 4, 8, 16].filter(beats => bar + beats / 4 <= bars()).map(beats =>
+          action('beats-' + beats, beats, msg('sticky-beats', { beats }), () => noteAction('size', { i, beats }))))));
+      pop.append(action('add-here', msg('sticky-add-here'), tip('put'), () => noteMenu(pinned, bar)));
+    }
+    if (A.chalk.clip?.sticky) pop.append(action('paste', msg('sheet-paste-here'), tip('paste'), () => doPaste(bar * 16)));
+    const reasons = new Map();
+    for (const [title, group] of [[msg('sticky-effects'), Sticky.FX_STICKIES], [msg('sticky-movement'), Sticky.MOD_STICKIES]]) {
+      const choices = row();
+      for (const r of group) {
+        const id = r.id, what = n ? 'change' : 'put';
+        const args = n ? { i, id } : { bar, id, beats: Math.min(r.beats, (bars() - bar) * 4) };
+        const why = A.sticky.reason(song(), T(), what, args);
+        if (why) {
+          if (!reasons.has(why)) reasons.set(why, []);
+          reasons.get(why).push(noteName(r));
+          continue;
+        }
+        const b = action(id, noteName(r), tip(id), () => noteAction(what, args));
+        b.classList.add('mood');
+        b.setAttribute('aria-pressed', String(n?.id === id));
+        b.style.setProperty('--m-bg', r.bg); b.style.setProperty('--m-ink', r.ink); b.style.setProperty('--m-edge', r.edge);
+        if (r.shape) b.prepend(root.S88Moving.tile(A.sticky.wave(r)));
+        choices.append(b);
+      }
+      if (choices.childElementCount) pop.append(h('div', { class: 'hs-sticky-sec' }, h('h5', null, title), choices));
+    }
+    for (const [why, names] of reasons) pop.append(h('small', null, reasons.size === 1 && !pop.querySelector('.mood') ? why : names.join(', ') + ' — ' + why));
+    pop.append(h('p', { class: 'hs-sticky-why' }, n ? msg('sticky-help') : tip('put')));
+    const menu = P.menu(pinned, [pop], { label, closed: () => { sheet.focus({ preventScroll: true }); changed(); } });
+    menu.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && ['c', 'x', 'v', 'd'].includes(e.key.toLowerCase())) {
+        e.stopPropagation(); e.preventDefault(); P.closeMenu();
+        ({ c: () => doCopy(), x: () => doCopy(true), d: doDuplicate, v: () => doPaste(n ? null : bar * 16) })[e.key.toLowerCase()]();
+      }
+    });
+  }
 
   // ---------------------------------------------------------------- Sticky notes: Chords & Transitions popovers
   function activeProgIdx() {
@@ -1606,12 +1767,13 @@ function mount(el, host) {
       ], { label: padName(pad) });
       return;
     }
+    notePick = null; drawRail();
     const clickStep = Math.max(0, Math.round(atX(x) / Math.max(1, L.of(track()).grid)) * Math.max(1, L.of(track()).grid));
     const [va, vb] = viewRange(), hasInk = ink().strokes.length > 0;
     P.menu(anchor, [
       { label: msg('sheet-cut'), off: !sel.length, keys: '⌘X', go: () => doCopy(true) },
       { label: msg('sheet-clip-copy'), off: !hasInk, keys: '⌘C', go: () => doCopy(false) },
-      { label: msg('sheet-paste-here'), off: !A.chalk.clip?.strokes?.length, keys: '⌘V', go: () => doPaste(clickStep) },
+      { label: msg('sheet-paste-here'), off: !A.chalk.clip?.sticky && !A.chalk.clip?.strokes?.length, keys: '⌘V', go: () => doPaste(clickStep) },
       { label: msg('sheet-copy'), off: !hasInk, keys: '⌘D', go: doDuplicate },
       '-',
       { label: msg('sheet-select-all'), off: !hasInk, keys: '⌘A', go: doSelectAll },
@@ -1644,12 +1806,15 @@ function mount(el, host) {
     }
   });
   sheet.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || rail.contains(e.target)) return;
     const k = L.of(track()), drum = drums(), way1 = WAY[e.key];
     if (spotNow.x == null || drum !== spotNow.drum) Object.assign(spotNow, { x: Math.max(0, Math.ceil(view.x / 4) * 4), y: drum ? 50 : Math.round(view.mid / 100) * 100, drum });
     const lines = drum ? null : L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, spotNow.x);
     if (e.key === ' ' && !e.repeat) { spaceHeld = true; spaceDragged = false; }
-    if (way1) {
+    if (selectedNote() && ['Delete', 'Backspace', 'Escape'].includes(e.key)) {
+      if (e.key === 'Escape') { notePick = null; changed(); }
+      else noteAction('remove', { i: notes().indexOf(notePick) });
+    } else if (way1) {
       if (sel.length) {
         const l = sel.map(i => ink().strokes[i]), b = K.box(l);
         run('chalk.change', { list: sel, by: way1[0] * (b.x0 + way1[0] * k.grid * K.FINE < 0 ? 0 : k.grid), up: way1[1] * 100 }, 'nudge' + sel.join());
@@ -1828,7 +1993,8 @@ function mount(el, host) {
     changed();
   }
   function start() {
-    const l = drawn().filter(t => K.of(M.song.tracks[t]).strokes.length), go = A.chalk.go, at = go?.t ?? host?.selectedTrack?.() ?? C.ctx().t;
+    notePick = null;
+    const l = drawn().filter(t => K.of(M.song.tracks[t]).strokes.length || M.song.tracks[t].stickies?.length), go = A.chalk.go, at = go?.t ?? host?.selectedTrack?.() ?? C.ctx().t;
     hand = l.length ? { t: l.includes(at) ? at : l[0] } : C.can('chalk.new', { kind: 'melody' }) ? { fresh: 'melody' } : { t: playable(at) ? at : Math.max(0, M.song.tracks.findIndex((_, t) => playable(t))) };
     recent = l;
   }
@@ -1850,7 +2016,7 @@ function mount(el, host) {
   addEventListener('blur', drop);
   listenIn(); settle(); show();
   // If a song has only Pieces of Paper and no chalk drawings yet, open right on that paper on the canvas!
-  if (papers().length && !drawn().some(t => K.of(M.song.tracks[t]).strokes.length)) {
+  if (papers().length && !drawn().some(t => K.of(M.song.tracks[t]).strokes.length || M.song.tracks[t].stickies?.length)) {
     requestAnimationFrame(() => { if (page === own) openPaper({ track: papers()[0] }); });
   }
   A.chalk.ready().then(() => { if (page !== own) return; madeOf = heardOf = null; if (!drawn().length && hand.t != null && C.can('chalk.new', { kind: 'melody' })) take({ fresh: 'melody' }); else { listenIn(); changed(); } });

@@ -199,7 +199,14 @@ function txSpans(s) {
   return out;
 }
 
-root.S88HandSticky = {
+// Use the LFO card's small picture, with the same samples the song plays.
+function trace(note) {
+  const S = root.S88App.sticky, r = S.recipe(note.id);
+  const values = S.picture(note).map(y => .5 + (y - .5) * .88 * note.amount / 100);
+  return root.S88Moving.tile(S.wave(r), values);
+}
+
+root.S88HandSticky = { trace,
   KINDS, MOODS, MOOD_LIST, MOOD_LABEL, TX_GROUPS, FX_STICKIES, MOD_STICKIES,
   QUAL_GROUPS, PROGRESSIONS, stickiesOf, txFeel, romanOf, classify, applyMood, chordSpans, txSpans,
 };

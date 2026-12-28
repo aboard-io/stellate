@@ -377,7 +377,9 @@ const playedSong = (/** @type {any} */ whole) => {
   const H = /** @type {any} */ (M).hosts;
   const tempo = window.S88Automation?.tempoLine(whole);
   if (tempo) whole = { ...whole, tempo };
-  const autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false))) || [];
+  const plan = window.S88Automation?.stickyPlan?.(whole);
+  const autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
+  if (plan) whole = { ...whole, tracks: plan.tracks };
   if (current) M.lanesPlayed = autos;
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
