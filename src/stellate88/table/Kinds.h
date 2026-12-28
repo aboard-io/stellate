@@ -2,10 +2,13 @@
 #pragma once
 #include "Forms.h"
 #include "World.h"
+#include "BagpipeTrumpetParts.h"
+#include "TrumpetParts.h"
 #include "Airbed.h"
 #include "Anvil.h"
 #include "Automaton.h"
 #include "Axe.h"
+#include "Trumpet.h"
 #include "Ball.h"
 #include "Baritone.h"
 #include "Boot.h"
@@ -62,7 +65,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 71;
+constexpr int KINDS = 73;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -79,6 +82,9 @@ inline const Kind KIND[KINDS] = {
     { "baffle", dials::baffle::LIST, 1, 42.f, 110.f, 160.f, 22000.f, 0, 0,
       baffle_parts, 3, nullptr, {}, {},
       baffle_of, forms::baffle::LIST, 1, false, false },
+    { "bagpipe-trumpet", dials::bagpipe_trumpet::LIST, 7, 97.f, 20.f, 111.f, 3173.f, 0, 1,
+      bagpipe_trumpet_parts, 25, []() -> Thing* { return new Trumpet<parts::BagpipeTrumpetParts>(); }, {}, { true, { 30.42567f, -2.6f, 33.11626f }, { 1.f, 0.f, 0.f }, 6.2f, 45.f },
+      bagpipe_trumpet_of, forms::bagpipe_trumpet::LIST, 1, false, true },
     { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1,
       ball_parts, 5, []() -> Thing* { return new Ball(); }, {}, {},
       ball_of, forms::ball::LIST, 3, true, false },
@@ -268,6 +274,9 @@ inline const Kind KIND[KINDS] = {
     { "trombone", dials::trombone::LIST, 11, 86.f, 38.f, 178.f, 220000.f, 2, 1,
       trombone_parts, 28, []() -> Thing* { return new Trombone(); }, {}, { true, { 7.f, 0.f, 115.f }, { 0.f, 0.f, -1.f }, 10.8f, 45.f },
       trombone_of, forms::trombone::LIST, 2, false, false },
+    { "trumpet", dials::trumpet::LIST, 7, 61.f, 20.f, 41.f, 2887.f, 0, 1,
+      trumpet_parts, 22, []() -> Thing* { return new Trumpet<parts::TrumpetParts>(); }, {}, { true, { 30.42567f, -2.6f, 33.11626f }, { 1.f, 0.f, 0.f }, 6.2f, 45.f },
+      trumpet_of, forms::trumpet::LIST, 1, false, true },
     { "tuner", dials::tuner::LIST, 8, 19.f, 30.f, 130.f, 3100.f, 0, 1,
       tuner_parts, 4, []() -> Thing* { return new Tuner(); }, { 3.6f, 6.f, 16.f, -1, 0u, false, false, 9.2f }, {},
       tuner_of, forms::tuner::LIST, 1, false, false },

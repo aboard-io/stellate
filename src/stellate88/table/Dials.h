@@ -74,6 +74,18 @@ struct baffle {
         { "LOSS", LINEAR, 0.f, 100.f, 80.f },
     };
 };
+struct bagpipe_trumpet {
+    enum { BREATH, LIPS, FIRST, SECOND, THIRD, LENGTH, LOUD };
+    static constexpr Dial LIST[] = {
+        { "BREATH", LINEAR, 0.f, 100.f, 65.f },
+        { "LIPS", LINEAR, 0.f, 100.f, 50.f },
+        { "FIRST", LINEAR, -1.f, 1.f, 50.f },
+        { "SECOND", LINEAR, -1.f, 1.f, 50.f },
+        { "THIRD", LINEAR, -1.f, 1.f, 50.f },
+        { "LENGTH", LINEAR, 100.f, 106.f, 0.f },
+        { "LOUD", EXP, 0.4f, 3.6f, 50.f },
+    };
+};
 struct ball {
     enum { BAT, PUSH, EASY, SKIN, TUNE, RING, HARD };
     static constexpr Dial LIST[] = {
@@ -815,6 +827,18 @@ struct trombone {
         { "WHEEL", CHOICE, 0.f, 3.f, 0.f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
+struct trumpet {
+    enum { BREATH, LIPS, FIRST, SECOND, THIRD, LENGTH, LOUD };
+    static constexpr Dial LIST[] = {
+        { "BREATH", LINEAR, 0.f, 100.f, 65.f },
+        { "LIPS", LINEAR, 0.f, 100.f, 50.f },
+        { "FIRST", LINEAR, -1.f, 1.f, 50.f },
+        { "SECOND", LINEAR, -1.f, 1.f, 50.f },
+        { "THIRD", LINEAR, -1.f, 1.f, 50.f },
+        { "LENGTH", LINEAR, 100.f, 106.f, 0.f },
+        { "LOUD", EXP, 0.4f, 3.6f, 50.f },
     };
 };
 struct tuner {

@@ -14,6 +14,7 @@
 // length (Pyle 2010's brassiness potential). The player: breath, lip (tension, a slot up or down), tongue, flutter;
 // mutes at the bell. The operator's memory holds the lines; the operator's envelope is the breath.
 #include "Bore.h"
+#include "../../parts/valve/sound.h"
 #include "Deeds.h"
 #include "Touch.h"
 #include "Family.h"
@@ -372,7 +373,18 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.hz0 = std::fabs(s88m::log2(c.hz / even)) < 1.1 ? even : c.hz;
         S.note0 = c.note;
     }
-    const HornDef& H = *S.h;
+    // A part changes a fitted number by a ratio. Keep the reference
+    // fingering and its tuning tables indexed by the original key.
+    HornDef H = *S.h;
+    const auto* map = c.deeds ? c.deeds->horn : nullptr;
+    double rim = BELL_R[model];
+    if (map) {
+        H.len *= map->length;
+        H.kLoss *= map->loss;
+        H.fPop *= map->pop;
+        H.width *= map->width;
+        rim *= map->rim;
+    }
     // ---- past the ends of its range the next size of the family carries on (Family.h): the note at the end, on a horn
     // `size` times as long, so everything below is worked out at a rate that much higher and the lines hold it
     // (the tuba's second resonance is weak, and an echo of it takes a twentieth of a second: under B1, where the third runs out of valves,
@@ -440,7 +452,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // ---- the fingering: on a new note or a slur
     // A bend is the tubing, on every horn: the trombone's slide, and on a valved horn a tuning slide as long as it takes.
     // Lips alone move a valved horn's note half a semitone and then drop off the slot, so a wheel never got there
-    const double target = hz;
+    const double target = map ? hz / map->length : hz;
     if (first || slur || fOpen != S.fOpen) {
         int n, v;
         finger(H, S.keyHz, fOpen, n, v);
@@ -714,7 +726,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
       // power rises as ka (a piston's directivity, 20 log ka: Kinsler et al.; Fletcher and Rossing 8) above ka = 1, a the
       // bell's radius. Up to ka = 4 (12 dB, the cap set here); the horn's bell faces away (none), the tuba's up (6 dB).
       // A mute radiates through its own small openings, so a muted bell does not beam (the mute's filters, open bell's)
-      double fa = C_AIR / (2 * PI * BELL_R[model]), G = fBeam < 1 ? 1 : fBeam;
+      double fa = C_AIR / (2 * PI * rim), G = fBeam < 1 ? 1 : fBeam;
       // A tuba blown hard is 20 dB brighter over a kilohertz than one blown at ease (docs/WIND.md 21). These lips give a quarter of
       // that, so the rest is given here: the shelf goes on up with the square of the blow, and little under mezzo forte
       if (fEdge != 0) { const double blow = double(vel) / .63 * clip(c.pos, 0, 1) / .9; G = clip(float(fBeam * s88m::pow(10.0, fEdge / 20 * std::max(std::min(blow * blow, 2.4) - 1, -.3))), .1f, 64.f); }
@@ -1011,3 +1023,17 @@ const Model BRASS_TUBA = { "TUBA", startU, block, tick, false, done };
 const Model BRASS_CORNETT = { "CORNETT", startC, block, tick, false, done };
 } // namespace kind
 } // namespace s88
+
+namespace s88::parts {
+double trumpetLength() { return kind::HORNS[0].len; }
+double trumpetRim() { return kind::BELL_R[0]; }
+
+int trumpetValves(int note) {
+    const auto& h = kind::HORNS[0];
+    const double f = 440 * s88m::pow(2., (note - 69) / 12.);
+    int slot, v;
+    kind::finger(h, f * wind::familySize(note, h.lo, h.hi), h.fOpen, slot, v);
+    constexpr int masks[] = { 0, 2, 1, 3, 6, 5, 7 };
+    return masks[v];
+}
+}

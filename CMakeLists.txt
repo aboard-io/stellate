@@ -376,6 +376,10 @@ foreach(k RANGE 7) # (its destinations in eight parts, side by side: it took 290
   add_test(NAME s88dests_${k} COMMAND s88dests part ${k} 8 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()
 
+add_executable(s88trumpet tests/trumpet.cpp)
+target_link_libraries(s88trumpet PRIVATE s88_engine)
+add_test(NAME s88trumpet COMMAND s88trumpet)
+
 # A TABLE operator moved by a slider, a lane, an LFO or the automorph: no steps (the period-difference measure)
 add_executable(s88tablesmooth tests/s88tablesmooth.cpp)
 target_link_libraries(s88tablesmooth PRIVATE s88_engine)

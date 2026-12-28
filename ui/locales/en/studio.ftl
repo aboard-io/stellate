@@ -5771,6 +5771,7 @@ tabletop-title = Room
 room-here = This song’s room
 room-kind-instruments = Instruments
 room-kind-singers = Singers
+tabletop-worn-dent = Dent
 tabletop-worn-leak = Leaking
 tabletop-worn-split = Split chest
 tabletop-worn-hang = Loose jaw

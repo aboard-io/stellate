@@ -55,6 +55,7 @@ const ROOM_FOLDERS = [
 const KIND_SHELF = {
   piano: 'pianos', clavinet: 'pianos',
   cello: 'strings', guitar: 'strings', harp: 'strings',
+  trumpet: 'winds', 'bagpipe-trumpet': 'winds',
   trombone: 'winds', clarinet: 'winds', saxophone: 'winds', pipes: 'winds', airbed: 'winds', tongues: 'winds',
   snare: 'drums', kick: 'drums', marimba: 'drums', vibraphone: 'drums', gong: 'drums',
   chimes: 'drums', plate: 'drums', springdrum: 'drums', ball: 'drums', 'the-drop': 'drums',
