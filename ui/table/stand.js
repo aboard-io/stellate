@@ -42,7 +42,8 @@
 const grids = new WeakMap(); // v -> K.sheet patches, also after a join and upload
 const TAU = Math.PI * 2, R = root.S88TapeRoom, { lathe, box, tube, shape, push } = R.shapes, mul = R.mul;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const Solid = root.S88TableSolid, LOOKS = {}, look = (name, l) => { LOOKS[name] = l; };
+const Solid = root.S88TableSolid, LOOKS = {}, lookHooks = new Set();
+const look = (name, l) => { LOOKS[name] = l; for (const fn of lookHooks) fn(name); };
 
 // ---------------------------------------------------------------- what a look is made with
 /** which way a body of the engine's lies (a quaternion on the table: x, y, and z up), as the room has it (x, height, y) */
@@ -315,16 +316,30 @@ const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.14
 const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6, 8.4], [0.001, 8.4]].reverse(), 40) }), draw: P => P.part('body', 'wood', 'walnut') };
 /** T: S88Tabletop. room: S88TapeRoom.make's */
 function make(room, T, units = () => []) {
-  const made = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
+  const made = {}, madeLook = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
   let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null, liftFn = null, assembleAt = -1;
+  const loadListeners = new Set();
+  const miniBoundsCache = new Map();
+  const notifyLoad = () => { waits = true; miniBoundsCache.clear(); for (const fn of loadListeners) fn(); };
+  const onLookRegistered = name => {
+    delete made[name];
+    delete madeLook[name];
+    notifyLoad();
+  };
+  lookHooks.add(onLookRegistered);
   const ASSEMBLE_DUR = 0.5;
   const FLOWN = { kind: 'thrown', one: 0, id: -1 }, Throw = root.S88TableThrow;
   const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
   const coming = new Set();
   const lookOf = kind => LOOKS[kind] || PLAIN;
-  const meshes = kind => made[kind] || (made[kind] = Object.fromEntries(Object.entries(lookOf(kind).shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
+  const meshes = kind => {
+    const l = lookOf(kind);
+    if (made[kind] && madeLook[kind] === l) return made[kind];
+    madeLook[kind] = l;
+    return (made[kind] = Object.fromEntries(Object.entries(l.shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
+  };
   /** a look's own file of shapes, fetched when the thing is first drawn, and given to it whole (look.take). null: it did not come */
-  const bring = (kind, l) => { waits = true; if (l.asked) return; l.asked = true; root.fetch('table/things/' + kind + '/' + l.model).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then(b => l.take(b)); };
+  const bring = (kind, l) => { waits = true; if (l.asked) return; l.asked = true; root.fetch('table/things/' + kind + '/' + l.model).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then(b => { l.take(b); notifyLoad(); }); };
   /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) */
   const films = new Map(), asked = new Map(), transient = new Map();
   const lazy = (kind, name) => {
@@ -480,11 +495,13 @@ function make(room, T, units = () => []) {
   }
 
   // ---- one thing
-  const P = { cut, list: null, room: null, spots: null, M: null, meshes: null, woke() { waits = true; }, // (what was on its way is there: one more picture)
+  let miniSkip = null;
+  const P = { cut, list: null, room: null, spots: null, M: null, meshes: null, woke() { waits = true; notifyLoad(); }, // (what was on its way is there: one more picture)
     optic(kind, w, h, depth, ...settings) {
       const o = { kind, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics.push(o); return o;
     },
     part(name, material, colour, o = {}) {
+      if (miniSkip?.has(name)) return;
       let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size && asked.get(P.own.kind + ' ' + name); if (q) q.at = seen; let M = P.M; const s = o.size;
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
       if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
@@ -726,30 +743,109 @@ function make(room, T, units = () => []) {
     /** rise all things out of the dark in 0.5 s when a new room is chosen (at once with reduced motion) */
     assemble(reduced = false) { assembleAt = (reduced || still) ? -1 : secs; },
     assembling: () => assembleAt >= 0 && !still && (secs - assembleAt) < ASSEMBLE_DUR,
+    /** subscribe to async look.js / case.bin arrivals so resting HUDs redraw */
+    onLoad(fn) {
+      loadListeners.add(fn);
+      return () => {
+        loadListeners.delete(fn);
+        if (!loadListeners.size) lookHooks.delete(onLookRegistered);
+      };
+    },
     /** draw any thing's real 3D look at an arbitrary matrix and scale (Add shelves & floor placement ghost) */
-    miniature(kind, rootMatrix, sc, outList) {
+    miniature(kind, rootMatrix, sc, outList, opts = {}) {
       const k = T.kind(kind); if (!k) return;
       if (!LOOKS[kind] && root.S88RoomParts?.load) {
         waits = true;
         if (!coming.has(kind)) {
           coming.add(kind);
-          root.S88RoomParts.load('table/things/' + kind + '/look.js').catch(() => { LOOKS[kind] = PLAIN; });
+          root.S88RoomParts.load('table/things/' + kind + '/look.js')
+            .catch(() => { LOOKS[kind] = PLAIN; })
+            .finally(() => notifyLoad());
         }
-        return;
       }
       const was = { list: P.list, spots: P.spots, M: P.M, meshes: P.meshes, own: P.own };
+      const startLen = outList.length;
+      const cropY0 = opts?.crop?.y0 ?? null;
+      const cropY1 = opts?.crop?.y1 ?? null;
+      miniSkip = opts?.crop?.skip ? new Set(opts.crop.skip) : null;
       const quiet = {
         v: id => { const d = T.dial(k, id); return d ? T.meant(d, d.rest) : 0; },
         at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
-        loud: 0, wind: [0, 0], told: [], eased: () => 0, goes: () => 0, stroke: () => 1,
+        loud: 0, wind: [0, 0], told: [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
         secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
         pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1,
+        box: k.id === 'synth' ? [60, 38, 14] : null,
+        horn: k.id === 'synth' ? [52, -4, 0] : null,
         lies: [], made: (part) => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],
       };
-      P.list = outList; P.spots = []; P.meshes = meshes(kind); P.own = { kind: 'mini.' + kind, one: 0, id: -1 };
-      P.M = sc === 1 ? rootMatrix : mul(rootMatrix, size(sc, sc, sc));
-      try { lookOf(kind).draw(P, quiet); } catch { /* preview fallback */ }
+      // Use real `kind` in P.own so `lazy(P.own.kind, name)` resolves `LOOKS[kind].more` (e.g. slide, foot, axe, piano)!
+      const localList = [];
+      P.list = localList; P.spots = []; P.meshes = meshes(kind); P.own = { kind, one: -1, id: -1 };
+      P.M = at(0, 0, 0);
+      try { lookOf(kind).draw(P, quiet); } catch { /* preview fallback below */ }
+      miniSkip = null;
+
+      // Optional vertical crop (e.g. working end of Bow, Fingers, Foot, Picks): drop parts outside [cropY0, cropY1]
+      const rootScaled = sc === 1 ? rootMatrix : mul(rootMatrix, size(sc, sc, sc));
+      for (const row of localList) {
+        if (cropY0 != null || cropY1 != null) {
+          const [meshObj, m] = row;
+          const v = meshObj?.v;
+          if (v && v.length >= 8) {
+            let maxY = -Infinity, minY = Infinity;
+            for (let j = 0; j < v.length; j += 8) {
+              const y = m[1] * v[j] + m[5] * v[j + 1] + m[9] * v[j + 2] + m[13];
+              if (y > maxY) maxY = y;
+              if (y < minY) minY = y;
+            }
+            const spanY = maxY - minY;
+            if (cropY0 != null && (maxY < cropY0 || (minY < cropY0 - 6 && spanY > 14))) continue;
+            if (cropY1 != null && (minY > cropY1 || (maxY > cropY1 + 6 && spanY > 14))) continue;
+          }
+        }
+        outList.push([row[0], mul(rootScaled, row[1]), row[2], row[3], row[4], row[5], row[6], row[7]]);
+      }
+
+      // If an external model (e.g. piano case.bin) is still loading asynchronously, draw a clean solid silhouette meanwhile
+      if (outList.length === startLen) {
+        const [sx, sy, sz] = k.size || [24, 24, 24];
+        const mFallback = mul(rootScaled, mul(at(0, sz * 0.5, 0), size(sx, sz, sy)));
+        const col = k.id === 'piano' ? [0.02, 0.02, 0.025] : [0.22, 0.12, 0.06];
+        outList.push([own.cloth, mFallback, MATERIAL.walnut ?? 20, col, 0, null, P.own]);
+      }
       Object.assign(P, was);
+    },
+    /** exact cached local-space extreme vertices (26-direction hull) of a miniature (with optional crop) */
+    miniatureBounds(kind, crop = null) {
+      const l = lookOf(kind);
+      const key = kind + '|' + (crop ? JSON.stringify(crop) : '');
+      const cached = miniBoundsCache.get(key);
+      if (cached && cached.look === l) return cached.pts;
+      const tmp = [];
+      api.miniature(kind, at(0, 0, 0), 1, tmp, crop ? { crop } : undefined);
+      const dirs = [];
+      for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) {
+        if (dx || dy || dz) dirs.push([dx, dy, dz, -Infinity, null]);
+      }
+      let any = false;
+      for (const [meshObj, m] of tmp) {
+        const v = meshObj?.v;
+        if (!v || v.length < 8) continue;
+        for (let j = 0; j < v.length; j += 8) {
+          const x = m[0] * v[j] + m[4] * v[j + 1] + m[8] * v[j + 2] + m[12];
+          const y = m[1] * v[j] + m[5] * v[j + 1] + m[9] * v[j + 2] + m[13];
+          const z = m[2] * v[j] + m[6] * v[j + 1] + m[10] * v[j + 2] + m[14];
+          any = true;
+          for (let d = 0; d < dirs.length; ++d) {
+            const q = dirs[d];
+            const dot = q[0] * x + q[1] * y + q[2] * z;
+            if (dot > q[3]) { q[3] = dot; q[4] = [x, y, z]; }
+          }
+        }
+      }
+      const pts = any ? dirs.map(q => q[4]).filter(Boolean) : null;
+      miniBoundsCache.set(key, { look: l, pts });
+      return pts;
     },
     /** something of it is still on its way */ get waits() { return waits; },
     /** what a hand can take hold of on a thing, by its own look: each with where it is on the picture, and where a dial's far end is */

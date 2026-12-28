@@ -9,7 +9,7 @@
 //   control across all pages, verifies phone throw belt hides, and closes all cleanly.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { room } from './machine.mjs';
 
 const { w, C, A, T, M } = await room();
@@ -49,6 +49,7 @@ function makeWebGL2() {
     LESS: 0x0201, LEQUAL: 0x0203, TRIANGLES: 4, TRIANGLE_STRIP: 5, NONE: 0,
     MAX_VERTEX_UNIFORM_VECTORS: 0x8DFB, MAX_FRAGMENT_UNIFORM_VECTORS: 0x8DFD,
     calls: 0,
+    _clears: 0,
     _drawnTexIds: drawnTexIds,
     _resetTexLog() { drawnTexIds.length = 0; },
     isContextLost: () => false,
@@ -70,7 +71,7 @@ function makeWebGL2() {
     texParameteri() {}, generateMipmap() {}, pixelStorei() {}, deleteTexture() {},
     createFramebuffer: () => ({}), bindFramebuffer() {}, framebufferTexture2D() {}, drawBuffers() {},
     createRenderbuffer: () => ({}), bindRenderbuffer() {}, renderbufferStorage() {}, framebufferRenderbuffer() {},
-    viewport() {}, scissor() {}, clearColor() {}, clear() {},
+    viewport() {}, scissor() {}, clearColor() {}, clear() { gl._clears++; },
     enable() {}, disable() {}, depthMask() {}, colorMask() {}, depthFunc() {}, blendFunc() {}, polygonOffset() {},
     uniform1i() {}, uniform1f() {}, uniform2f() {}, uniform2fv() {}, uniform3f() {}, uniform3fv() {},
     uniform4f() {}, uniform4fv() {}, uniformMatrix4fv() {},
@@ -956,6 +957,170 @@ for (const kindDef of T.THINGS) {
 assert.equal(thingsExercised, T.THINGS.length, `expected all ${T.THINGS.length} things exercised, got ${thingsExercised}`);
 assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${controlsPressed}`);
 
+// -----------------------------------------------------------------------------
+// 4. Round 9: Render-loop rest-then-draw proof (tabs, pages, choices, plate tabs, keys, external exec)
+// -----------------------------------------------------------------------------
+{
+  resizeRoot(stageEl, 1440, 900);
+  C.exec('room.use', { preset: 'piano-prepared' });
+  stepFrames(35); // finish assembly & camera settle
+
+  // Step frames until the room truly rests (no room.draw() / gl.clear() across 3 consecutive frames)
+  function restLoop() {
+    let stillFrames = 0;
+    for (let i = 0; i < 240 && stillFrames < 3; ++i) {
+      const before = gl._clears;
+      nowMs += 40;
+      const fns = rafQueue.splice(0);
+      for (const fn of fns) fn(nowMs);
+      if (gl._clears === before) stillFrames++;
+      else stillFrames = 0;
+    }
+    assert(stillFrames >= 3, 'loop failed to come to rest (room.draw kept running)');
+  }
+
+  function stepOneDrawCheck(label, action) {
+    restLoop();
+    const before = gl._clears;
+    action();
+    nowMs += 17;
+    const fns = rafQueue.splice(0);
+    for (const fn of fns) fn(nowMs);
+    assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
+  }
+
+  // (a) External command from outside (`S88C.exec('room.menu', ...)`) wakes a resting room and draws
+  stepOneDrawCheck('external room.menu open add', () => {
+    C.exec('room.menu', { open: true, section: 'add', shelf: 'pianos' });
+  });
+  stepFrames(30); // let open spring settle
+
+  // (b) Pressing a drawer tab after rest draws
+  stepOneDrawCheck('drawer tab press (robots)', () => {
+    const lay = Tray.layout({ section: 'add', shelf: 'pianos', page: 0 }, { w: 1440, h: 900 }, T, C);
+    const tab = lay.tabs.find(t => t.id === 'robots');
+    hud.onPointerDown({ pointerId: 40, button: 0 }, [lay.x + tab.x + 12, lay.y + tab.y + 12]);
+    hud.onPointerUp({ pointerId: 40 });
+  });
+
+  // (c) Pressing Next page after rest draws
+  stepOneDrawCheck('drawer Next page press', () => {
+    const lay = Tray.layout({ section: 'add', shelf: 'robots', page: 0 }, { w: 1440, h: 900 }, T, C);
+    assert(lay.pager && !lay.pager.next.disabled, 'robots shelf should have a second page on desk');
+    hud.onPointerDown({ pointerId: 41, button: 0 }, [lay.x + lay.pager.next.x + 12, lay.y + lay.pager.next.y + 12]);
+    hud.onPointerUp({ pointerId: 41 });
+  });
+
+  // (d) Pressing a choice key in Walls & air after rest draws
+  C.exec('room.menu', { open: true, section: 'room' });
+  stepFrames(30);
+  stepOneDrawCheck('Walls & air choice press', () => {
+    const lay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
+    const walls = lay.controls.find(c => c.id === 'walls');
+    const key2 = Choice.keyRects(walls, walls.marks)[2];
+    hud.onPointerDown({ pointerId: 42, button: 0 }, [lay.x + key2.x + 10, lay.y + key2.y + 10]);
+    hud.onPointerUp({ pointerId: 42 });
+  });
+
+  // (e) Keyboard press after rest draws (Escape returns to case / closes)
+  stepOneDrawCheck('keyboard Escape after rest', () => {
+    fireWinKey('Escape');
+  });
+  C.exec('room.menu', { open: false });
+  stepFrames(30);
+
+  // (f) Plate group tab press after rest draws AND holds plate header Y completely still (on phone!)
+  resizeRoot(stageEl, 390, 844);
+  const piano = A.tabletop().things.find(t => t.kind === 'piano');
+  C.exec('room.adjust', { slot: piano.slot, open: true });
+  stepFrames(35);
+  const rectBefore = hud.plateRects()[0];
+  assert(rectBefore, 'phone piano plate should be open');
+  stepOneDrawCheck('phone plate group tab press', () => {
+    const curTable = A.tabletop();
+    const spec = Panel.specFor(T.kind('piano'), { ...T.at(curTable, piano.slot), _table: curTable }, T, { table: curTable, song: M.song, A });
+    const lay0 = Panel.layout(spec, { w: 390, h: 844 }, 0);
+    assert(lay0.tabs.length >= 2, 'piano plate on phone must have multiple group tabs');
+    const tab1 = lay0.tabs[1];
+    hud.onPointerDown({ pointerId: 43, button: 0 }, [rectBefore.x + tab1.x + 12, rectBefore.y + tab1.y + 12]);
+    hud.onPointerUp({ pointerId: 43 });
+  });
+  const rectAfter = hud.plateRects()[0];
+  assert.equal(rectAfter.y, rectBefore.y, `phone plate top y jumped on tab switch (${rectBefore.y} -> ${rectAfter.y})`);
+  C.exec('room.adjust', { slot: piano.slot, open: false });
+  stepFrames(30);
+  resizeRoot(stageEl, 1440, 900);
+}
+
+// -----------------------------------------------------------------------------
+// 5. Round 9: ALL 71 things & clockwork sets draw visible opaque parts >= 60% of window
+// -----------------------------------------------------------------------------
+{
+  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth.js']) {
+    if (existsSync(p)) vm.runInThisContext(readFileSync(p, 'utf8'), { filename: p });
+  }
+  for (const d of readdirSync('ui/table/things')) {
+    const f = `ui/table/things/${d}/look.js`;
+    if (existsSync(f)) vm.runInThisContext(readFileSync(f, 'utf8'), { filename: f });
+  }
+  const caseBuf = readFileSync('ui/table/things/piano/case.bin');
+  w.S88TableStand.LOOKS.piano.take(caseBuf.buffer.slice(caseBuf.byteOffset, caseBuf.byteOffset + caseBuf.byteLength));
+
+  const stand = w.S88Table.page.stand;
+  const K = w.S88TableStand.K;
+  const MAT = w.S88TableStand.MATERIAL;
+
+  // Test every one of the 71 things + every clockwork set on BOTH desk & phone
+  const clockworkItems = T.START.filter(p => p.folder === 'clockwork').map(p => {
+    const rep = (p.things || []).find(t => t.kind !== 'mainspring') || p.things?.[0];
+    const rk = rep && T.kind(rep.kind);
+    return { id: 'bring:' + p.id, repKind: rk?.id || 'pegwheel', size: rk?.size || [36, 24, 24], faces: rk?.faces };
+  });
+  const allTargets = [
+    ...T.THINGS.map(k => ({ id: k.id, repKind: k.id, size: k.size, faces: k.faces })),
+    ...clockworkItems,
+  ];
+  for (const [label, vp, cell, lay] of [
+    ['desk', { w: 1440, h: 900 }, { x: 20, y: 120, w: 256, h: 182 }, { w: 840, h: 520 }],
+    ['phone', { w: 390, h: 844 }, { x: 10, y: 150, w: 170, h: 182 }, { w: 376, h: 560 }],
+  ]) {
+    const fov = vp.w / vp.h < 0.95 ? 0.86 : 0.72;
+    const hudDepth = 46.5;
+    const scale = (Math.tan(fov * 0.5) * hudDepth * 2) / vp.h;
+    for (const item of allTargets) {
+      const fit = Tray.fitMini(item, cell, lay, scale, hudDepth, stand.miniatureBounds);
+      const out = [];
+      const localM = K.mul(K.mul(K.at(fit.mx, fit.my, fit.mz), K.roll(fit.tilt)), K.turn(fit.yaw));
+      stand.miniature(item.repKind, localM, fit.sc, out, fit.crop ? { crop: fit.crop } : undefined);
+      const opaque = out.filter(r => r[2] !== MAT.glass && r[2] !== MAT.clear);
+      assert(opaque.length > 0, `${item.id} @ ${label}: drew 0 opaque parts in Sample drawer window`);
+      let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+      for (const [mesh, m] of out) {
+        const v = mesh?.v || [];
+        for (let j = 0; j < v.length; j += 8) {
+          const x = m[0] * v[j] + m[4] * v[j + 1] + m[8] * v[j + 2] + m[12];
+          const y = m[1] * v[j] + m[5] * v[j + 1] + m[9] * v[j + 2] + m[13];
+          const z = m[2] * v[j] + m[6] * v[j + 1] + m[10] * v[j + 2] + m[14];
+          const persp = hudDepth / Math.max(10, hudDepth - z);
+          const u = lay.w * 0.5 + (x / scale) * persp;
+          const pv = lay.h * 0.5 - (y / scale) * persp;
+          if (u < minU) minU = u; if (u > maxU) maxU = u;
+          if (pv < minV) minV = pv; if (pv > maxV) maxV = pv;
+        }
+      }
+      const fillW = (maxU - minU) / fit.recess.rw;
+      const fillH = (maxV - minV) / fit.recess.rh;
+      assert(Math.max(fillW, fillH) >= 0.60, `${item.id} @ ${label}: visible parts too small (${fillW.toFixed(2)}W x ${fillH.toFixed(2)}H < 0.60)`);
+      assert(minU >= cell.x - 1 && maxU <= cell.x + cell.w + 1 && minV >= cell.y - 1 && maxV <= fit.nameplateTop + 1,
+        `${item.id} @ ${label}: actual mesh overflowed recess/nameplate`);
+    }
+  }
+  // Bow, Fingers, Foot, Picks must be cropped to their working end (steel tower skipped)
+  for (const id of ['bow', 'fingers', 'foot', 'picks']) {
+    assert(Tray.MINI_FOCUS[id]?.crop?.skip?.includes('tower'), `${id} must crop out its tall steel tower`);
+  }
+}
+
 // Tear down cleanly
 w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, 0 exceptions)`);
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop & 71/71 miniatures verified, 0 exceptions)`);

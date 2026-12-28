@@ -108,6 +108,8 @@ function make(o) {
     swipePx: 0,
     parallax: [0, 0],
     lastInput: performance.now(),
+    touchSeq: 0,
+    drawnSeq: -1,
     idle: false,
     wasModal: false,
     spin: 0,
@@ -187,11 +189,13 @@ function make(o) {
 
   function wake() {
     ui.lastInput = performance.now();
+    ++ui.touchSeq;
     if (ui.idle) {
       ui.idle = false;
       stage.dataset.idle = '0';
     }
   }
+  const offLoad = stand?.onLoad?.(() => { ui.dirtyThumb = true; wake(); });
 
   const onMoveParallax = ev => {
     const r = stage.getBoundingClientRect();
@@ -346,8 +350,9 @@ function make(o) {
     if (!thing) return null;
     const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
     const lay = Panel.layout(spec, vp, 0);
+    const anchorH = lay.stableH || lay.h;
     if (lay.phone) {
-      const plateY = Math.round(vp.h - lay.h - 14);
+      const plateY = Math.round(vp.h - anchorH - 14);
       // Frame the chosen thing in the free area above the plate (>= 60% width or height) and inside the room.
       if (room?.frameSlot) {
         room.frameSlot(slot, { left: 10, top: 56, right: vp.w - 10, bottom: plateY - 10 }, { fill: 0.84, minFill: 0.62 });
@@ -400,7 +405,7 @@ function make(o) {
       if (framed) finalBox = framed;
     }
     const midY = (finalBox.minY + finalBox.maxY) * 0.5;
-    const y = clamp(Math.round(midY - lay.h * 0.48 + offset), 62, Math.max(62, vp.h - lay.h - 18));
+    const y = clamp(Math.round(midY - anchorH * 0.48 + offset), 62, Math.max(62, vp.h - anchorH - 18));
     return { slot, x: Math.round(x), y, side, page: 0, vx: 0, vy: 0 };
   }
 
@@ -455,7 +460,14 @@ function make(o) {
       return;
     }
     const v = room?.state?.view || { x: 0, y: 0 };
-    ui.placing = { kind: item.id, title: item.title, x: v.x, y: v.y, turn: 0, playable: item.playable };
+    ui.placing = {
+      kind: item.repKind || item.id,
+      synthFace: item.synthFace || '',
+      instrumentId: item.instrumentId || '',
+      title: item.title,
+      x: v.x, y: v.y, turn: 0,
+      playable: item.playable,
+    };
     say?.('Move to place ' + item.title + ' — click to set down, [ / ] to turn, Esc to cancel');
   }
 
@@ -463,7 +475,31 @@ function make(o) {
     if (!ui.placing) return;
     const p = ui.placing;
     ui.placing = null;
-    const ok = run('room.add', { kind: p.kind, x: Math.round(p.x), y: Math.round(p.y), turn: Math.round(p.turn) });
+    const x = Math.round(p.x), y = Math.round(p.y), turn = Math.round(p.turn);
+    if (p.synthFace) {
+      if (C?.get?.('room.add')?.args?.face) {
+        const ok = run('room.add', { kind: 'synth', face: p.synthFace, x, y, turn });
+        if (ok !== false) {
+          sound?.play('drawer', 0, 0.85);
+          const added = table()?.things?.at(-1);
+          if (added) openRing(added.slot);
+        }
+        return;
+      }
+      if (p.instrumentId && C?.when?.('instrument.add', { id: p.instrumentId })) {
+        Promise.resolve(run('instrument.add', { id: p.instrumentId })).then(ok => {
+          if (ok === false) return;
+          const t = (root.S88?.song?.tracks?.length || 1) - 1;
+          if (t >= 0 && run('stand.put', { t, kind: 'synth', x, y, turn }) !== false) {
+            sound?.play('drawer', 0, 0.85);
+            const added = table()?.things?.at(-1);
+            if (added) openRing(added.slot);
+          }
+        });
+        return;
+      }
+    }
+    const ok = run('room.add', { kind: p.kind, x, y, turn });
     if (ok !== false) {
       sound?.play('drawer', 0, 0.85);
       const added = table()?.things?.at(-1);
@@ -915,13 +951,14 @@ function make(o) {
       if (!thing) continue;
       const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
       const lay = Panel.layout(spec, vp, p.page);
+      const anchorH = lay.stableH || lay.h;
       if (lay.phone) {
         p.x = Math.round((vp.w - lay.w) * 0.5);
-        p.y = Math.round(vp.h - lay.h - 14);
+        p.y = Math.round(vp.h - anchorH - 14);
         p.side = 'bottom';
       } else {
         p.x = clamp(p.x, 12, Math.max(12, vp.w - lay.w - 12));
-        p.y = clamp(p.y, 58, Math.max(58, vp.h - lay.h - 14));
+        p.y = clamp(p.y, 58, Math.max(58, vp.h - anchorH - 14));
       }
       out.push({ state: p, slot: p.slot, spec, layout: lay, frame: { x: p.x, y: p.y, w: lay.w, h: lay.h } });
     }
@@ -1408,9 +1445,10 @@ function make(o) {
 
     const thumbDirty = ui.dirtyThumb;
     ui.dirtyThumb = false;
-    // The room rests after two still seconds. A press or a key may change only what a face says,
-    // with nothing moving: it is reason enough to draw again.
-    const touched = ui.lastInput !== ui.drawnInput;
+    // The room rests after two still seconds. A press, key, or command may change only what a face says,
+    // with nothing moving: monotonic `touchSeq` guarantees a draw even inside the same millisecond.
+    const touched = ui.touchSeq !== ui.drawnSeq || ui.lastInput !== ui.drawnInput;
+    ui.drawnSeq = ui.touchSeq;
     ui.drawnInput = ui.lastInput;
     return moving || touched || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
   }
@@ -1566,11 +1604,14 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
-        stand.miniature(kind, K.mul(caseM, localM), sc, front);
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, crop ? { crop } : undefined);
       } : null;
-      const thumbFor = id => labels.roomThumb(id, () => { ui.dirtyThumb = true; });
+      const onThumb = () => { ui.dirtyThumb = true; wake(); };
+      const thumbFor = id => (String(id || '').startsWith('kit/')
+        ? labels.shelfThumb(id, onThumb)
+        : labels.roomThumb(id, onThumb));
       Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
@@ -1578,6 +1619,7 @@ function make(o) {
         focusId: ui.focusId.replace(/^tray:cell:/, ''),
         swipePx: swipeOffset,
         reelSpin: springs.value('reel:spin', 0),
+        miniBounds: stand?.miniatureBounds || null,
       });
       ui.activeBoxes.push({ tag: 'tray:' + trayLay.kind, x: trayLay.x, y: trayLay.y, w: trayLay.w, h: trayLay.h, z0: 0.2, z1: 2.6 });
     }
@@ -1610,6 +1652,7 @@ function make(o) {
   }
 
   function off() {
+    offLoad?.();
     stage.removeEventListener('pointermove', onMoveParallax);
     stage.removeEventListener('pointerdown', wake);
     root.removeEventListener('deviceorientation', onTilt);

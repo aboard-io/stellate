@@ -10,7 +10,9 @@ S88TableLook('camera', {
     glass: K.join([K.lathe([[1.75, 0], [1.2, 0.35], [0.001, 0.5]], 32), K.mul(K.at(8.55, 0, 0), K.tip(-Math.PI / 2))]), spool: K.join([K.lathe([[0.001, -0.7], [3, -0.7], [3.1, -0.5], [2.4, -0.4], [2.4, 0.4], [3.1, 0.5], [3, 0.7], [0.001, 0.7]], 48), K.roll(Math.PI / 2)]), finder: K.box(3.4, 1.2, 1.2, 0.3), pivot: K.lathe([[0.9, -2.6], [1.3, -2.4], [1.3, 2.4], [0.9, 2.6]], 28),
   }),
   draw(P, t) {
-    const q = S88RoomCamera.stands(t); if (!q) return; // (its own foot and arm are never in its film)
+    const h0 = t.v('HIGH') || 60;
+    const q = typeof S88RoomCamera !== 'undefined' ? S88RoomCamera.stands(t) : { eye: [0, h0, 0], to: [60, h0 * 0.7, 0], high: h0, boom: 0 };
+    if (!q) return; // (its own foot and arm are never in its film)
     const { eye, to, high, boom } = q, turns = t.rim.sign * t.rim.at / t.rim.steps, secs = t.secs;
     P.part('foot', 'walnut'); P.part('great', 'brass', null, { turn: t.rim.teeth + turns * TAU }); P.part('wheel', 'brass', null, { turn: turns * TAU }); const top = high - 5; P.part('pole', 'springSteel', null, { y: 4, size: [1.1, Math.max(1, top - 4), 1.1] }); P.part('collar', 'enamel', 'blue', { y: Math.max(14, top * 0.55) });
     if (boom > 4) { const a = Math.atan2(eye[2], eye[0]); P.in({ y: top, turn: a }, () => { P.part('bar', 'springSteel', null, { x: boom / 2 - 5, size: [boom + 12, 1.3, 1.1] }); P.part('knob', 'iron', null, { x: -12.5, tip: Math.PI / 2, size: [2.4, 2.4, 2.4] }); }); }

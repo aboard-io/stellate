@@ -349,26 +349,31 @@ function cache(room) {
     }, opts.highContrast);
   }
 
-  /** Lazily load and cache a preset shelf picture (`kit/shelf/preset-<id>.webp`) as a GL texture. */
-  function roomThumb(id, onLoad) {
-    if (!id || typeof Image === 'undefined' || !room?.picture) return null;
-    const hit = thumbs.get(id);
+  /** Lazily load and cache any shelf picture (`kit/shelf/...webp`) as a GL texture. */
+  function shelfThumb(srcPath, onLoad) {
+    if (!srcPath || typeof Image === 'undefined' || !room?.picture) return null;
+    const hit = thumbs.get(srcPath);
     if (hit) return hit.pic?.tex ? hit.pic : null;
     const entry = { pic: null, img: null };
-    thumbs.set(id, entry);
+    thumbs.set(srcPath, entry);
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
-      if (!thumbs.has(id)) return;
+      if (!thumbs.has(srcPath)) return;
       try {
         entry.pic = room.picture(img);
         onLoad?.();
       } catch { /* ignore broken image */ }
     };
     img.onerror = () => { entry.failed = true; };
-    img.src = 'kit/shelf/preset-' + id + '.webp';
+    img.src = srcPath;
     entry.img = img;
     return null;
+  }
+
+  /** Lazily load and cache a preset shelf picture (`kit/shelf/preset-<id>.webp`) as a GL texture. */
+  function roomThumb(id, onLoad) {
+    return id ? shelfThumb('kit/shelf/preset-' + id + '.webp', onLoad) : null;
   }
 
   function sweep() {
@@ -385,7 +390,7 @@ function cache(room) {
     thumbs.clear();
   }
 
-  return { draw, badge, roomThumb, sweep, clear, drop, size: () => entries.size };
+  return { draw, badge, shelfThumb, roomThumb, sweep, clear, drop, size: () => entries.size };
 }
 
 /** Render text clipped cleanly with an ellipsis — never squashed horizontally. */
