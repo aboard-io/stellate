@@ -6145,6 +6145,7 @@ tabletop-why-pegs-full = The wheel holds no more pegs
 tabletop-why-no-beat = There is no drum pattern of that name
 tabletop-why-no-drums = That track has no drum notes
 tabletop-why-no-hits = There are no strokes to write
+desk-why-no-lab = Put a lab on a track, a bus or the master first
 tabletop-why-no-engine = The engine has not started yet
 tabletop-why-tracks = The song has all its tracks. Remove one first.
 tabletop-why-changed = The song changed meanwhile. Try again.

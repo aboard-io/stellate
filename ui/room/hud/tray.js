@@ -342,6 +342,19 @@ function addShelves(T, C) {
   for (const k of things) {
     // When the app's drawn synths (S88Wholes.ALL) are present, offer them individually by name on the Synths shelf.
     if (k.id === 'synth' && wholes.length) continue;
+    if (k.id === 'machine' && T.stands && root.S88?.song) {
+      const table = root.S88App.tabletop() || { things: [] };
+      const labs = T.stands.unplaced(root.S88.song, table);
+      for (const lab of labs) {
+        const args = { kind:k.id, insert:lab.insert };
+        by.get(shelfOf(k)).push({
+          id:'machine:' + lab.insert, repKind:k.id, args, size:k.size,
+          title:niceName(lab.x.type) + ' · ' + lab.name + ' ' + (lab.args.slot + 1),
+          about:k.about, playable:false, command:'room.add', available:C.when('room.add',args),
+        });
+      }
+      if (labs.length) continue;
+    }
     const can = !C?.when || C.when('room.add', { kind: k.id });
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,

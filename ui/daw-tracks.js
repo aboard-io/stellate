@@ -23,7 +23,15 @@ const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big, rulerHi
 /** the master has no colour of its own */
 const INK = '#555a60';
 
+function peak(at) {
+  if (at === 'master') return M.masterMeter || 0;
+  if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
+  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
+  return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
+}
+
 W.S88DawTracks = g => {
+W.S88DawTracks.played = g.X.played;
 const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
 
 // ======================================================================= the loop
@@ -747,12 +755,6 @@ const STAYS = 1500;
 /** and how much of it falls in a ms after that */
 const FALLS = 0.0009;
 let ran = false;
-function peak(at) {
-  if (at === 'master') return M.masterMeter || 0;
-  if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
-  if (at.startsWith('pad')) { const [t, pad] = at.slice(3).split('.'); return M.status?.pads?.[t]?.[pad] || 0; }
-  return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
-}
 /** the page's own list, always as the page is: to look for them each frame was a fifth of the script of a mixer that plays */
 const meters = document.getElementsByClassName('lvl');
 /** the meters, and what the song moves by itself. Whether a meter has some way to fall */
@@ -803,5 +805,5 @@ Object.assign(g, { record, recording });
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
 return { afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
-Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, headWide, INK });
+Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
 })();

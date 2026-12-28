@@ -1,0 +1,12 @@
+# @title Machine
+# @about Turn the knobs of an effect lab in the song.
+thing machine v1
+  stands 66 52 155
+  weighs 90000
+  solid box 0 0 0 66 52 155
+  price 0
+  when knocked "The settings stay put."
+  when blown "Nothing."
+  when wet "Nothing. Keep it dry all the same."
+  when tied "It has no sockets."
+  when alone "It waits for the song."

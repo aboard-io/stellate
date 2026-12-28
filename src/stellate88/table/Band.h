@@ -137,7 +137,17 @@ public:
             // Even a quiet impulse must traverse the longest image path.
             if (room.on && a.open && a.valid && a.still<a.valid && a.still<=uint32_t(.27*sr)+STEP) returning |= some(j);
         }
-        if (paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
+        // What a player plays is its own sound: its track has the near microphone there,
+        // unless that instrument has a track of its own.
+        bool same = true;
+        Some miked = 0;
+        for (int k = 0; k < many; ++k) if (stand[k].L) miked |= some(stand[k].slot);
+        for (int i=0;i<w.things;++i) {
+            const int j = w.player[i].on && w.thing[i] ? w.thing[i]->playing() : -1;
+            const int now = j>=0 && j<w.things && j!=i && !(miked >> j & 1) ? j + 1 : 0;
+            if (now != plays[i]) { plays[i] = now; same = false; }
+        }
+        if (same && paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
         paths=w.paths; heard=audible; reflected=returning; seated=stands;
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
@@ -154,6 +164,9 @@ public:
                 const float cm = length(from - me);
                 gain[i][j] = Air::level(cm)*w.pass(from,me);
                 far[i][j] = w.air[j].delay(cm,sr);
+                if (j + 1 == plays[i] && !(w.bodies && (w.bodies->waiting(j) || w.bodies->flying(j)))) {
+                    gain[i][j] = Air::level(NEAR); far[i][j] = w.air[j].delay(NEAR,sr);
+                }
                 ear[i][j].radiation.aim(w.put[j], w.ray(j, me-from), cm, sr);
             }
         }
@@ -211,7 +224,7 @@ public:
             if (aloud[s.slot]) take(w, w.air[s.slot], own, sum, n); else own.fresh = true;
             for (int j = 0; j < w.things; ++j) if (reach[s.slot] >> j & 1) {
                 Ear& e = ear[s.slot][j];
-                e.to = far[s.slot][j]; e.want = gain[s.slot][j] * BESIDE;
+                e.to = far[s.slot][j]; e.want = gain[s.slot][j] * (j + 1 == plays[s.slot] ? (w.thing[j] ? w.thing[j]->preamp() : 1.f) : BESIDE);
                 take(w, w.air[j], e, sum, n);
             } else ear[s.slot][j].fresh = true;
             for (int x = 0; x < n; ++x) { const float v = sum[x] * g[x]; if (std::isfinite(v)) { s.L[at + x] += v; s.R[at + x] += v; } }
@@ -329,6 +342,7 @@ private:
     bool fresh = true;
     int many = 0, on[MOST_THINGS] = {}, up[MOST_THINGS] = {};
     Stand stand[MOST_THINGS];
+    int plays[MOST_THINGS] = {}; // whose instrument its near microphone is at, and one more: 0 for nobody's
     float top[MOST_THINGS] = {}, gain[MOST_THINGS][MOST_THINGS] = {}, far[MOST_THINGS][MOST_THINGS] = {};
     Some reach[MOST_THINGS] = {};
     bool voiced[MOST_THINGS] = {}, echoes[MOST_THINGS] = {}, aloud[MOST_THINGS] = {};

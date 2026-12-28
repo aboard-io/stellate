@@ -105,6 +105,9 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
         p.turn = std::clamp(num(t, "turn", 0), -1e5f, 1e5f) * 0.01745329f;
+        // The desk grows in banks. Its two feet stay the same width.
+        if (!std::strcmp(p.kind->id, "desk"))
+            p.w = std::clamp(num(t, "deskWidth", p.kind->w), p.kind->w, 216.f);
         if (const Json& q = t["box"]; q.size() == 3) { // a synth: its case, and where its loudspeaker stands [x, y, degrees]
             const Json& a = t["horn"];
             p.sized = true;

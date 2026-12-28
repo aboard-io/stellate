@@ -560,3 +560,19 @@ test('repeated pitches queue behind a lunge, and stop cancels the queue',async()
   assert(!pose(stopped).m.slice(10,30).some(Boolean));
   assert(!pose(stopped).p.slice(103,114).some(Boolean));
 });
+
+test('its track hears the piano it plays, whether or not the piano has a track too', async () => {
+  const m = await room();
+  m.fresh(); await m.did('room.use', { preset: 'cello-everything' });
+  const whole = m.w.S88Hosts.expand(structuredClone(m.M.song), false);
+  const heard = async change => {
+    const s = structuredClone(whole), at = slot => s.tracks.find(t => t.stands === slot);
+    for (const p of at(1).patterns) p.notes = []; // (the cello waits)
+    change(at);
+    const e = await engine();
+    e.call('setSong', JSON.stringify(s)); e.call('transport', { mode: 'SONG' }); e.call('play');
+    return 20 * Math.log10(rms(e.render(6)));
+  };
+  const both = await heard(() => {}), alone = await heard(at => { delete at(0).stands; });
+  assert(alone > -34 && Math.abs(both - alone) < 6, `${alone.toFixed(1)} dB by its own track, ${both.toFixed(1)} with the piano's`);
+});

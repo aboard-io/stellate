@@ -263,7 +263,7 @@ void Bodies::back(const unsigned char* from) { if (engine) engine->back(from, *n
 
 // ------------------------------------------------------------------------------------------------ what stands there
 static void owns(const Put& p, const Kind* k, float (&to)[6]) {
-    if (!k || !p.sized) return;
+    if (!k) return;
     const float own[] = { p.w, p.d, p.h, p.horn[0], p.horn[1], p.horn[2] };
     std::copy_n(own, 6, to);
 }

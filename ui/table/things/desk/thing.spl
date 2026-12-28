@@ -1,0 +1,16 @@
+# @title Desk
+# @about Mix the song at its faders. The meters follow each channel.
+thing desk v1
+  stands 120 90 106
+  weighs 90000
+  only one
+  solid box 0 0 64 120 90 24
+  solid box 0 -37 88 120 15 18
+  solid box -50 0 0 8 67 64
+  solid box 50 0 0 8 67 64
+  price 0
+  when knocked "The settings stay put."
+  when blown "Nothing."
+  when wet "Nothing. Keep it dry all the same."
+  when tied "It has no sockets."
+  when alone "It waits for the song."

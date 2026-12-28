@@ -26,6 +26,8 @@ export const KINDS = names().map(id => {
     key: has(/void key\(/) && !player, struck: has(/bool struck\(/), heard: has(/w\.heard\(/), knocked: has(/void knocked\(/) || player, wetted: has(/void wetted\(/), wind: has(/w\.wind\(/), blows: has(/blows\(\s*(const )?World/), hits: has(/w\.blow\(/) && !player, prints: has(/w\.hit\(/), hand: has(/void hand\(/),
     grips: LIMBS.filter(l => new RegExp(`\\b${l}\\b`).test(grip)), takes: player ? LIMBS.filter(l => new RegExp(`(?:offers|hold|reach|Part|part)[^;\\n]*\\b${l}\\b`).test(src)) : [] } };
 });
+/** what the song needs before a thing can stand: a machine is the face of a lab in it */
+export const before = id => (id === 'machine' ? [['insert.add', { g: -1, type: 'VERBLAB' }]] : []);
 export const kindOf = id => KINDS.find(k => k.id === id);
 /** what of a kind can be broken, as room.wear asks for it; a string where nothing else is said */
 const BROKEN = { automaton: 'jaw', robot: 'finger', singer: 'leak', baritone: 'leak', choristers: 'leak', giant: 'leak', kettle: 'leak' };
@@ -67,7 +69,7 @@ export const RELATIONS = [
   { id: 'has a dial', of: 'a dial turned', says: k => k.dials.length > 0, ask: (m, slot, k) => ['room.set', { slot, key: k.main || 'SPEED', value: 37 }], there: (m, slot, k) => at(m, slot).set[k.main] === 37 },
   { id: 'keeps a move', of: 'a dial’s moves, kept', says: k => k.dials.length > 0, ask: (m, slot, k) => ['room.gesture', { slot, key: k.main || 'SPEED', list: [0, 10, 4, 80] }], there: (m, slot) => !!m.table().gestures?.some(g => g[0] === slot) },
   { id: 'has a preset', of: 'all its dials at once', says: k => k.presets.length > 0, ask: (m, slot, k) => ['room.preset', { slot, name: m.T.kind(k.id).presets[0]?.[0] || 'Summer' }] },
-  { id: 'is chosen', of: 'the track’s notes go to it', says: k => !plain(k) && k.id !== 'rack' && k.id !== 'baffle', ask: (m, slot) => ['room.choose', { slot }], there: (m, slot) => m.table().chosen === slot },
+  { id: 'is chosen', of: 'the track’s notes go to it', says: k => !plain(k) && k.id !== 'rack' && !['baffle', 'desk', 'machine'].includes(k.id), ask: (m, slot) => ['room.choose', { slot }], there: (m, slot) => m.table().chosen === slot },
 ];
 /** named in the plan, and nothing there bears them yet */
 export const TO_COME = { records: 'a string into the tape machine is all there is today (takes in)', shows: 'the television', 'points at': 'the camera', 'looks through': 'the kaleidoscope and the glass' };
@@ -99,6 +101,7 @@ export async function map(m) {
   const t0 = Date.now(), rows = [], differ = [];
   for (const k of KINDS) {
     m.fresh(); await m.did('room.add', { kind: k.id === 'fan' ? 'harp' : 'fan', x: 60, y: 60 }); const other = m.table().things.find(t => t.kind !== 'in' && t.kind !== 'out');
+    for (const x of before(k.id)) await m.did(...x);
     if (!plain(k)) await m.did('room.add', { kind: k.id });
     const slot = m.table().things.find(t => t.kind === k.id)?.slot, cells = {}; if (slot == null) { differ.push({ relation: 'is there', kind: k.id, says: true, asks: false, why: 'it cannot be stood in the room' }); continue; }
     for (const rel of RELATIONS) {

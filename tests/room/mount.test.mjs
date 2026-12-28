@@ -1057,7 +1057,8 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 // 5. Round 9: ALL 71 things & clockwork sets draw visible opaque parts >= 60% of window
 // -----------------------------------------------------------------------------
 {
-  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth.js']) {
+  w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 };
+  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth-look-panel.js', 'ui/room/synth-look-parts.js', 'ui/room/synth-look.js', 'ui/room/synth.js', 'ui/room/synth-look-console.js', 'ui/room/desk.js', 'ui/room/machine.js']) {
     if (existsSync(p)) vm.runInThisContext(readFileSync(p, 'utf8'), { filename: p });
   }
   for (const d of readdirSync('ui/table/things')) {
