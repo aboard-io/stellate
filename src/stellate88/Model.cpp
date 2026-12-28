@@ -91,9 +91,9 @@ const double DIV_STEPS[5] = { 2, 1, 0.5, 4.0 / 3, 2.0 / 3 };
 const double ECHO_BEATS[6] = { 0.25, 0.5, 0.75, 1, 1.5, 2 };
 const char* const INSERT_NAMES[INS_COUNT] = {
     "OFF", "TRANCE GATE", "CHOPPER", "NOISE GATE",
-    "HARMONIZER", "VOCODER", "RESONATOR", "SPONSOR DUCK",
-    "LAUGH TRACK", "AUTO-TALENT", "USER", "GRANULAR",
-    "EXT HW", "WEATHER", "PITCH FIX", "ADVANCE NOTICE",
+    "SPONSOR DUCK",
+    "LAUGH TRACK", "USER", "GRANULAR",
+    "EXT HW", "WEATHER", "ADVANCE NOTICE",
     "SAWMILL", "CAMSHAFT",
 #define LAB(id,name,n,price,matrix,block) #id,
 #include "LabRegistry.inc"
@@ -130,17 +130,12 @@ const int INS_COST[INS_COUNT] = {
     20, // TRANCE GATE
     56, // CHOPPER
     44, // NOISE GATE
-    100, // HARMONIZER
-    300, // VOCODER
-    100, // RESONATOR
     32, // SPONSOR DUCK
     160, // LAUGH TRACK
-    100, // AUTO-TALENT
     0, // USER
     280, // GRANULAR
     0, // EXT HW
     224, // WEATHER
-    420, // PITCH FIX
     300, // ADVANCE NOTICE
     24, // SAWMILL
     355, // CAMSHAFT

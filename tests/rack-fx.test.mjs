@@ -88,7 +88,7 @@ const LEV = q => rms(q.l) + rms(q.r);
 const held = async (song, notes) => { song.tracks[1].mode = 0; song.tracks[1].level = 20; const e = await playing(song); for (const n of notes) e.call('noteOn', 1, n, 100); e.stereo(0.6); return LEV(e.stereo(1)); };
 
 test('a chord goes through an effect once, and each note as loud as it is alone', async () => {
-  const song = await mount(await effect('RESONATOR', 'turned(e, "mix", 0)\n')), one = [];
+  const song = await mount(await effect('PITCHLAB', 'turned(e, "mix", 0)\n')), one = [];
   for (const n of [45, 52, 59]) one.push(await held(song, [n]));
   const three = await held(song, [45, 52, 59]), sum = Math.hypot(...one);
   assert(Math.abs(three / sum - 1) < 0.2, three + ' for ' + sum);
@@ -102,7 +102,7 @@ test('a setting is turned by its knob and by a voltage', async () => {
   assert(volt < 0.7 * open, volt + ' of ' + open + ' with a volt added');
 });
 test('an effect fed back into itself is late by its blocks, and neither runs away nor stops being a number', async () => {
-  const x = await run('let e = effect(r, "FX", "RESONATOR")\nlet f = effect(r, "TWO", "NOISE GATE")\n'
+  const x = await run('let e = effect(r, "FX", "GRANULAR")\nlet f = effect(r, "TWO", "NOISE GATE")\n'
     + 'cords([[v.out1, e.in_l], [e.out_l, f.in_l], [f.out_l, e.in_r], [f.out_r, y.in2], [f.out_l, y.in1]])\n');
   const e = await playing(await mount(x)); e.call('noteOn', 1, 45, 110); const a = e.stereo(4);
   assert(sane(a)); assert(peak(a.l) < 8, peak(a.l)); assert(LEV(a) > 0.02, LEV(a));
@@ -122,22 +122,22 @@ test('a rack holds four heavy effects, by the engine\'s count as by its own, and
 test('put in, turned and taken out by the commands, each one step of undo', async () => {
   await mount(await run('cords([[v.out1, y.in1]])')); const at = { at: { track: 1 } };
   const now = () => clone(M.song.micro[R.rackAt(M.song, 1).design].graph.nodes.map(n => [n.id, n.p])), was = now();
-  const done = await window.S88C.exec('rack.module', { effect: 'RESONATOR' }, at); assert(done !== false, JSON.stringify(done));
-  const put = now(); assert(put.length > was.length); assert(M.song.micro[R.rackAt(M.song, 1).design].graph.nodes.some(n => n.unit === 'fx:RESONATOR'));
+  const done = await window.S88C.exec('rack.module', { effect: 'GRANULAR' }, at); assert(done !== false, JSON.stringify(done));
+  const put = now(); assert(put.length > was.length); assert(M.song.micro[R.rackAt(M.song, 1).design].graph.nodes.some(n => n.unit === 'fx:GRANULAR'));
   Doc.undo(); assert.deepEqual(now(), was); Doc.redo(); assert.deepEqual(now(), put);
-  const knob = R.rackOf(clone(M.song.micro[R.rackAt(M.song, 1).design].graph)).modules.find(m => m.name === 'RESONATOR').knobs[0];
+  const knob = R.rackOf(clone(M.song.micro[R.rackAt(M.song, 1).design].graph)).modules.find(m => m.name === 'GRANULAR').knobs[0];
   assert(await window.S88C.exec('rack.param', { node: knob.node, name: 'v', value: 80 }, at) !== false); assert.notDeepEqual(now(), put); Doc.undo(); assert.deepEqual(now(), put);
-  assert(await window.S88C.exec('rack.remove', { name: 'RESONATOR' }, at) !== false); assert.deepEqual(now(), was); Doc.undo(); assert.deepEqual(now(), put);
+  assert(await window.S88C.exec('rack.remove', { name: 'GRANULAR' }, at) !== false); assert.deepEqual(now(), was); Doc.undo(); assert.deepEqual(now(), put);
   assert.equal(await window.S88C.exec('rack.module', { effect: 'NOTHING' }, at), false);
 });
 test('every effect comes back from its script as it was', async () => {
-  for (const name of ['RESONATOR', 'TRANCE GATE', 'PLUCKED STRING', 'CHOPPER', 'NOISE GATE']) {
+  for (const name of ['PITCHLAB', 'TRANCE GATE', 'CHOPPER', 'NOISE GATE']) {
     const x = await effect(name), src = window.S88App.rackScript({ ...x.entry, name: 'T' }), b = await R.run(src, { lib });
     assert(b.ok, name + ' ' + b.line + ': ' + b.error); assert.deepEqual(Net.netOf(b.built[0].entry), Net.netOf(x.entry), name);
   }
 });
 test('one of the song\'s own is a module too, with its program in it', async () => {
-  const own = { ...clone(MC.OWN['THREE COMBS']), name: 'MY OWN', tool: 'MUSIC EFFECT' }; assert(!FX.of('MY OWN'));
+  const own = { ...clone(window.S88Effect.from('effect TEST\n  knob GAIN = 75\n  left = left * GAIN\n  right = right * GAIN\nend').prog), name: 'MY OWN', tool: 'MUSIC EFFECT' }; assert(!FX.of('MY OWN'));
   assert.equal(FX.all({ micro: [own] }).at(-1).name, 'MY OWN'); const g = clone((await run('')).graph);
   assert.equal(Net.add(g, { unit: 'fx:MY OWN', mod: 'OWN', id: 'own', x: 0, y: 0, config: { program: own } }), '');
   await init(3); assert.ok(Doc.load({ ...M.song, micro: [own] })); const d = FX.defs(M.song).at(-1), put = await R.addModule(clone((await run('')).graph), d, 0, lib);
@@ -171,7 +171,7 @@ const beside = (song, entry) => {
   ops[1] = { ...clone(ops[0]), table: 'B SIDE' }; return s;
 };
 test('a setting is kept by its id, whatever its place or its label', async () => {
-  for (const name of ['RESONATOR', 'WEATHER', 'PITCH FIX', 'PLUCKED STRING', 'NOISE GATE']) {
+  for (const name of ['GRANULAR', 'WEATHER', 'NOISE GATE']) {
     const x = await effect(name), d = FX.of(name), nodes = x.graph.nodes.filter(n => n.type === 'MODEL IN' && n.id.includes('.i_'));
     assert.deepEqual(nodes.map(n => n.port).filter(p => p !== 'mix' || d.mix == null), d.settings.map(q => q.id), name);
     assert(!nodes.some(n => /^p\d+$/.test(n.port)), name);
@@ -180,12 +180,12 @@ test('a setting is kept by its id, whatever its place or its label', async () =>
 });
 test('a switch and a choice stand in one of their places, and every other setting has a unit', async () => {
   const of = (name, id) => FX.of(name).settings.find(q => q.id === id);
-  assert.deepEqual(of('PLUCKED STRING', 'follow').list, ['OFF', 'ON']);
+  assert.equal(of('TRANCE GATE','rate').list.length, M.INSERT_TYPES.find(t=>t.name==='TRANCE GATE').params[0].list.length);
   for (const d of list) for (const q of d.settings) if (!q.list) assert.match(q.tell(30), /\S(%|x|:1)$| \S+$/, d.name + ' ' + q.name + ': ' + q.tell(30));
 });
 test('a module with no name has the effect\'s', async () => {
   const g = clone((await run('')).graph), names = () => new Set(g.nodes.map(n => n.mod));
-  for (const [k, mod] of ['', '   ', null, undefined].entries()) { const h = clone(g); assert.equal(Net.add(h, { unit: 'fx:RESONATOR', mod, id: 'a' + k, x: 0, y: 0 }), ''); assert(h.nodes.some(n => n.mod === 'RESONATOR') && !h.nodes.some(n => /^(NULL|UNDEFINED)$/.test(n.mod))); }
+  for (const [k, mod] of ['', '   ', null, undefined].entries()) { const h = clone(g); assert.equal(Net.add(h, { unit: 'fx:GRANULAR', mod, id: 'a' + k, x: 0, y: 0 }), ''); assert(h.nodes.some(n => n.mod === 'GRANULAR') && !h.nodes.some(n => /^(NULL|UNDEFINED)$/.test(n.mod))); }
   assert.equal(Net.add(g, { unit: 'bow', mod: ' ', id: 'b', x: 0, y: 0 }), ''); assert(names().has('BOW'));
 });
 test('five heavy effects written node by node are refused as the rest', async () => {

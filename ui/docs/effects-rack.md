@@ -23,7 +23,7 @@ Type **phaser** to start with Phase in Modlab. Try **plate**,
 | The walls around the sound | [Verblab](verblab.md) | Room or Plate |
 | A wider chord | [Modlab](modlab.md) | Side chorus |
 
-For pitched copies, try Harmonizer. For a rhythm that cuts the sound
+For pitched copies, try [Pitchlab](pitchlab.md). For a rhythm that cuts the sound
 into slices, try Chopper. See [Insert effects](ref/ref-inserts.md)
 for the controls of each effect.
 

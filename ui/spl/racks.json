@@ -4990,6 +4990,7 @@
   "modlab": "labs/modlab.spl",
   "movement": "labs/movement.spl",
   "path": "labs/path.spl",
+  "pitchlab": "labs/pitchlab.spl",
   "verblab": "labs/verblab.spl",
   "lesson": "lesson.spl",
   "line": "line.spl",

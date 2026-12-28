@@ -148,16 +148,16 @@ int main() {
         check(l3 - e3 > 8, "keyed by the whole kit: ducked on the beat");
         check(kick.st.mix.dynGr[1] >= 0, "the strip's dynamics are in the status");
         // one key, two listeners (ENGINE-REVIEW change 8): the drums key the bass's COMPRESSOR (the kick pad) and a pad's
-        // VOCODER (the whole kit) at once; each hears what it hears alone
+        // PITCHLAB (the whole kit) at once; each hears what it hears alone
         {
-            const std::string voc = "{\"type\":\"VOCODER\",\"p\":[50,50,50,50],\"mix\":100,\"key\":0}";
+            const std::string voc = "{\"type\":\"PITCHLAB\",\"p\":[50,55,65,50,0,80,36,55,50,67,50,50,50,100],\"mix\":100,\"key\":0}";
             const Out both = render(song({ drumTrack(), sineTrack("BASS", 33, ",\"inserts\":[" + comp + ",\"key\":0,\"keyPad\":0}]"), sineTrack("PAD", 69, ",\"inserts\":[" + voc + "]") }), 2);
             const Out compOnly = render(song({ drumTrack(), sineTrack("BASS", 33, ",\"inserts\":[" + comp + ",\"key\":0,\"keyPad\":0}]"), sineTrack("PAD", 69) }), 2);
             const Out vocOnly = render(song({ drumTrack(), sineTrack("BASS", 33), sineTrack("PAD", 69, ",\"inserts\":[" + voc + "]") }), 2);
             const Out plain = render(song({ drumTrack(), sineTrack("BASS", 33), sineTrack("PAD", 69) }), 2);
             check(diffDb(both.t[1], compOnly.t[1]) < -120, "one key, two listeners: the bass's keyed COMPRESSOR as alone (" + std::to_string(diffDb(both.t[1], compOnly.t[1])) + " dB)");
-            check(diffDb(both.t[2], vocOnly.t[2]) < -120, "and the pad's VOCODER on the kit as alone (" + std::to_string(diffDb(both.t[2], vocOnly.t[2])) + " dB)");
-            check(diffDb(vocOnly.t[2], plain.t[2]) > -40, "the VOCODER does hear the kit (it changes the pad)");
+            check(diffDb(both.t[2], vocOnly.t[2]) < -120, "and the pad's PITCHLAB on the kit as alone (" + std::to_string(diffDb(both.t[2], vocOnly.t[2])) + " dB)");
+            check(diffDb(vocOnly.t[2], plain.t[2]) > -40, "the PITCHLAB does hear the kit (it changes the pad)");
         }
         // (49.4) the same KEY a USER insert's second input: a program that plays its KEY alone (BSIDE) is the kit, mono,
         // on the pad; with no KEY, silence; the pad's own note (KNOTE 2) is read as the track's newest

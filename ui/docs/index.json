@@ -1884,37 +1884,25 @@
   ]
  },
  {
-  "name": "pitch-fix",
-  "title": "Pitch fix",
-  "about": "Pitch fix listens to one voice and moves each note to the nearest note of a scale. It can do this so gently that nobody notices, or so hard that the voice sounds like a robot.",
+  "name": "pitchlab",
+  "title": "Pitchlab",
+  "about": "Try Gentle tune on a single singer. It moves the centre of a note just over halfway to the nearest note in the song's scale. The grey line shows what the singer sang. The bright line shows where Pitchlab aims. Gaps are breaths or sounds without a clear note. When stopped, Test measures a short example.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.27",
   "cells": 0,
   "heads": [
    {
-    "id": "purpose",
-    "text": "Purpose"
+    "id": "tune-one-note",
+    "text": "Tune one note"
    },
    {
-    "id": "tuning-a-voice",
-    "text": "Tuning a voice"
+    "id": "add-another-voice",
+    "text": "Add another voice"
    },
    {
-    "id": "singing-through-it",
-    "text": "Singing through it"
-   },
-   {
-    "id": "reading-the-picture",
-    "text": "Reading the picture"
-   },
-   {
-    "id": "settings",
-    "text": "Settings"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
+    "id": "carry-words-on-a-chord",
+    "text": "Carry words on a chord"
    }
   ]
  },
@@ -23783,7 +23771,7 @@
   "group": "Reference Tables",
   "number": "9.14",
   "path": "ref/ref-inserts",
-  "cells": 24,
+  "cells": 20,
   "heads": [
    {
     "id": "trance-gate",
@@ -23798,28 +23786,12 @@
     "text": "NOISE GATE"
    },
    {
-    "id": "harmonizer",
-    "text": "HARMONIZER"
-   },
-   {
-    "id": "vocoder",
-    "text": "VOCODER"
-   },
-   {
-    "id": "resonator",
-    "text": "RESONATOR"
-   },
-   {
     "id": "sponsor-duck",
     "text": "SPONSOR DUCK"
    },
    {
     "id": "laugh-track",
     "text": "LAUGH TRACK"
-   },
-   {
-    "id": "auto-talent",
-    "text": "AUTO-TALENT"
    },
    {
     "id": "user",
@@ -23836,10 +23808,6 @@
    {
     "id": "weather",
     "text": "WEATHER"
-   },
-   {
-    "id": "pitch-fix",
-    "text": "PITCH FIX"
    },
    {
     "id": "advance-notice",
@@ -23880,6 +23848,10 @@
    {
     "id": "modlab",
     "text": "MODLAB"
+   },
+   {
+    "id": "pitchlab",
+    "text": "PITCHLAB"
    },
    {
     "id": "related-topics",

@@ -277,3 +277,7 @@
 .ff .lab-tabs .pl-b, .ff .lab-pane > .pl-b, .ff .lab select { min-height: 45px; min-width: 45px }
 .ff .lab-pane select { max-width: 100% }
 .ff .lab .lab-order .pl-b:first-child { overflow: hidden; text-overflow: ellipsis }
+
+.lab-scale { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
+.lab-scale button { min-height: 44px; }
+.lab-scale button[aria-pressed=true] { color: var(--track); }

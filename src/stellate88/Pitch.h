@@ -153,50 +153,16 @@ public:
     }
 };
 
-// Voice range: 0 for a finished recording, else how low the voice goes.
-// A live voice is late by one period of the lowest note it may sing.
-struct Range {
-    int lowest;
-    double late;
-};
-inline Range voiceRange(float knob) {
-    constexpr int lowest[] = {50, 160, 100, 70};
-    int k = std::clamp(int(knob + .5f), 0, 3);
-    return {lowest[k], k ? 1. / lowest[k] : .055};
-}
-
-class Fix {
-    Ear ear;
-    Shifter sh;
-    Point history[32]{};
-    struct Sample {
-        Pair x;
-        int note;
-    };
-    std::vector<Sample> line;
-    int64_t now = 0;
-    double mark = 0;
-    float pull = 0, held = 0, slow = 0, throat = 1, ratio = 1;
-    float open = -1, hush = 1;
-    int target = -1, lost = 0, late = 0, quiet = 0;
-    bool locked = false, idle = false;
-    Point point;
-
-    Point steady(int64_t frame) const;
-    void aim(const InsertSlot&, const FxCtx&, int follow);
-
-public:
-    // Two periods of grain travel, half a period to the nearest
-    // mark and one hop of margin at 50 Hz. Live, one period.
-    static int delay(double rate, float range = 0) {
-        Range r = voiceRange(range);
-        return int(rate * r.late + .5) + (range >= .5f ? 5 : 0);
+// Two periods of travel, half a period to the nearest mark and a hop at 50 Hz.
+inline bool listens(const float* p) {
+    for (int k=9;k<81;k+=9) {
+        int kind=int(p[k]*.09+.5);
+        if (kind==4 || (kind>=1 && kind<=3 && p[k+4]<25)) return true;
     }
-    explicit Fix(int rate);
-    void reset();
-    // The sink, while someone watches, is told the note heard and the note
-    // given, at the moment the sound of it comes out.
-    void process(const InsertSlot&, const FxCtx&, float*, float*, int, TapGrSink* = nullptr);
-};
+    return false;
+}
+inline int delay(double rate) { return int(rate * .055 + .5); }
+Point steady(const Point* history, int64_t frame);
+float correction(const FxCtx&, float note, int& target);
 } // namespace intone
 } // namespace s88

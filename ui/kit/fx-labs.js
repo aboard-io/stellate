@@ -19,7 +19,7 @@ function order(n, code) {
 
 // Group by the job of the sound, keeping the original choice numbers in songs.
 function groups(kind, pick) {
-  if (kind==='modulation' || kind==='space' || kind==='eq' || kind==='delay') return [['',[pick[0]]],[msg('parts'),pick.slice(1)]];
+  if (kind==='pitch' || kind==='modulation' || kind==='space' || kind==='eq' || kind==='delay') return [['',[pick[0]]],[msg('parts'),pick.slice(1)]];
   const jobs = kind === 'dynamics' ? { level:[1,2,3,4,5,6,7] } : kind === 'filter' ? {
     cuts: [1,2,3,4,5,22,23,24,25,38,39,40],
     peaks: [6,7,26,27,48,56],
@@ -90,6 +90,17 @@ const motionStart=id=>[[0,20,50,20,50,0,0,26,40,51,80,0,62][id],id===7?16:50];
 function field(ctx, k) {
   const { sheet } = ctx;
   let q=sheet.params[k];
+  if(sheet.lab.kind==='pitch' && k>=9 && k<81) {
+    const j=(k-9)%9,id=Math.round(ctx.full()[k-j]*.09);
+    if(j===4 && id===1) return {...q,marks:{0:q.marks[0],50:q.marks[50]}};
+    if(j===4 && id>=6) return {...q,label:msg('pitch-carrier'),marks:{
+      0:msg('pitch-chord'),50:msg('pitch-key'),100:msg('pitch-pair')}};
+    if(j===4 && id===5) return {...q,label:msg('pitch-strings'),marks:{
+      0:msg('pitch-chords'),50:msg('pitch-key-note'),100:msg('pitch-low')}};
+    if(j===1 && id===5) return {...q,label:msg('pitch-key-note'),marks:
+      Object.fromEntries(W.S88.NOTE_NAMES.map((name,i)=>[Math.round(i*100/11),name]))};
+    if(j===2 && (id===7 || id===8)) return {...q,label:msg('pitch-colour'),low:0,high:100,unit:'%'};
+  }
   if(sheet.lab.kind==='modulation') {
     const p=ctx.full();
     if(k>=9 && k<89) {
@@ -155,7 +166,7 @@ function position(sheet,row,k) {
 function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
   const { host } = ctx, { sources, matrix } = sheet.lab;
   const {count,stride,orders:last}=sheet.lab, space=sheet.lab.kind==='space', taps=count===16, eq=sheet.lab.kind==='eq';
-  const mod=sheet.lab.kind==='modulation';
+  const mod=sheet.lab.kind==='modulation', vocal=sheet.lab.kind==='pitch';
   const name=i=>String.fromCharCode(65+i);
   const encodeOrder=seq=>{
     const a=sequence(seq.length);
@@ -198,6 +209,11 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     p[k+4]=50;
     p[k+7]=p[k+8]=0;
   };
+  function singer(p,k,value) {
+    const id=Math.round(value*.09);
+    p.splice(k,9,value,id===2?66.667:id===3?79.167:50,id===4?68:50,50,0,35,60,50,id===2?35:100);
+  }
+  if(vocal) ctx.choosePart=(k,value)=>change(p=>singer(p,k,value));
   if(mod) ctx.choosePart=(k,value)=>change(p=>startPart(p,k,value));
   ctx.admit = p => {
     if (W.S88.labCost(ctx.x().type, p) <= 1536) return true;
@@ -240,7 +256,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
     if (!sheet.params[k] || sheet.lab.fields[k][3]) return -1;
     if (k < matrix) return k<64?k:k-64+.25;
     if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
-    return taps?-1:matrix+k-(matrix+97);
+    return taps || vocal?-1:matrix+k-(matrix+97);
   };
   const rows = sequence(32).map(i => matrix + 3*i);
   function connect(from, to, by=0) {
@@ -374,9 +390,10 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
             const after=selected;
             ctx.choose(next);
             change(v=>{
-              if(mod) startPart(v,9+stride*next,42);
+              if(vocal) singer(v,9+stride*next,22);
+              else if(mod) startPart(v,9+stride*next,42);
               else v[9+stride*next]=vacant || (eq?8:100);
-              if(mod && next!==after) {
+              if((mod || vocal) && next!==after) {
                 const ids=seq.filter(i=>i!==next);
                 ids.splice(ids.indexOf(after)+1,0,next);
                 v[matrix-1]=encodeOrder(ids);
@@ -396,7 +413,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       pane.replaceChildren();
       pane.classList.toggle('matrix', page === 'matrix');
       if (page === 'output') {
-        if(!mod) pane.append(add(4));
+        if(!mod && !vocal) pane.append(add(4));
         if(mod) {
           pane.append(add(209),add(4),add(5),add(6),add(7),add(8));
         } else if(space) {
@@ -460,6 +477,8 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
             }
             pane.append(arrows);
           }
+        } else if(vocal) {
+          pane.append(add(6),add(7),add(8));
         } else if (p[4] >= (count < 4 ? 75 : 38)) {
           pane.append(add(5));
           if ((count === 4 && p[4] >= 63) || count===3) pane.append(add(7));
@@ -470,6 +489,7 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
           const hear=hears(); controls.push(hear); pane.append(hear);
         }
         for (let k=matrix+96;k<p.length;++k) {
+          if(vocal && k>200) continue;
           if(mod && k===209) continue;
           pane.append(add(k));
         }
@@ -477,7 +497,34 @@ function board({ h, ctx, sheet, control, shown, status, wider, hears }) {
       } else if (page === 'parts') {
         const k = 9 + stride * selected;
         pane.append(add(k));
-        if(mod && p[k]) {
+        if(vocal && p[k]) {
+          const id=Math.round(p[k]*.09),style=Math.round(p[k+4]*.02);
+          if(id!==4 && id!==9) pane.append(add(k+4));
+          if(id<=2 || id===5 || id===6) {
+            pane.append(add(4));
+            if(p[4]>83) {
+              const grid=h('div',{class:'lab-scale'});
+              W.S88.NOTE_NAMES.forEach((name,j)=>{
+                const b=btn(name,()=>change(v=>{v[201+j]=100-v[201+j];}));
+                b.setAttribute('aria-pressed',String(p[201+j]>=50));
+                grid.append(b);
+              });
+              pane.append(grid);
+            }
+          }
+          if(id===1 && !style) {
+            pane.append(add(5),add(213),add(214));
+            if(p[214]>=50) pane.append(add(215),add(216),btn(msg('pitch-restore'),()=>change(v=>{
+              v[214]=0; v[215]=50; v[216]=v[1];
+            })));
+          }
+          if(id===2 || id===3 || id===5 && style===1) pane.append(add(k+1));
+          if(id===4 || id<=3 && !style || id>=6) pane.append(add(k+2));
+          if(id===2 || id===3) pane.append(add(k+3));
+          if(id===2 && !style) pane.append(add(k+7),add(6),add(7));
+          if(id>=5) pane.append(add(k+5),add(k+6));
+          pane.append(add(k+8));
+        } else if(mod && p[k]) {
           const id=Math.round(p[k]*.12);
           for(const j of motionAxes[id]) pane.append(add(k+j));
           pane.append(h('strong',{class:'lab-group'},msg('band-settings')),add(k+1));
@@ -642,7 +689,81 @@ function library(ctx, status) {
 // Live spectra and pairs of peak readings come from the insert taps.
 // Stopped faces use an engine probe, with a settings sketch while it arrives.
 let gesture=0;
+// Two bars on the sung editor's lines. Silence leaves a gap in each trace.
+// The tap supplies the lead, the same insert reading supplies its companions.
+function piano(face) {
+  const lines=[];
+  let low=48,clock=0,width=1,height=1;
+  const handles=[
+    {k:2,role:'speed',drag:(dx,dy,v)=>clamp(v+dx*130/width)},
+    {k:213,role:'note',drag:(dx,dy,v)=>clamp(Math.round(v-dy*24/height))}
+  ];
+  function hear(kind,d) {
+    if(kind!=='pitch') return;
+    const row=W.S88FxShapes.insertRow(face.place);
+    const voices=row?.at(-1)===8?row.slice(-10,-2):[];
+    const at=Number(d.at)||0;
+    if(at<clock-.1) lines.length=0;
+    clock=at;
+    const n=d.heard.length;
+    for(let i=0;i<n;i+=4) {
+      const time=clock-(n-i-1)*(face.bpm?.()||120)/15*64/(W.S88FxShapes.rate());
+      lines.push([time,d.heard[i],d.given[i],...voices]);
+    }
+    const first=lines.findIndex(a=>a[0]>=at-2*(face.bar?.()||16));
+    if(first>0) lines.splice(0,first);
+    if(lines.length>1600) lines.splice(0,lines.length-1600);
+  }
+  function look(w,h,word,track) {
+    width=w; height=h-28;
+    const p=face.p(),s=face.song?.()||W.S88.song,tr=face.track?.();
+    const mode=Math.round(p[4]*.03);
+    const editor=W.S88App.sung;
+    const chord=mode===1 && word && W.S88FxShapes.insertRow(face.place)?.at(-12);
+    const allowed=editor.pitches(s,tr,mode>=2?{to:'semitone'}:{});
+    const selected=Math.round(p[213])+12;
+    const note=n=>editor.pitchOf(s,tr,n)??n;
+    const live=word && lines.length;
+    const span=2*(face.bar?.()||16);
+    const probe=!live && !face.small && !word && track && face.unit &&
+      track.see(face.unit({view:'notes',phrase:example,ref:s.ref,tuning:tr?.tuning||s.tuning}));
+    const data=live?lines:probe?probe.given.map((v,i)=>[i*probe.step/3.6*span,example[2*i],v]):[];
+    const from=live?clock-span:0;
+    const heard=data.at(-1)?.[1];
+    const centre=heard || note(selected);
+    if(centre<low+1 || centre>low+23) low=Math.floor(centre)-12;
+    const y=v=>8+height*(1-(v-low)/24);
+    const x=t=>34+Math.max(0,(t-from)/span)*(w-46);
+    const out=[];
+    for(let k=0;k<128;k++) {
+      const value=note(k);
+      if(value<low || value>low+24) continue;
+      const on=mode===3?p[201+k%12]>=50:
+        chord?chord&(1<<(k%12)):allowed.some(n=>Math.abs(n-value)<.001);
+      const cls=k===selected?'fs-limit':on?'fs-note':'fs-grid';
+      out.push(`<path class="${cls}" d="M29 ${y(value)}H${w-8}"/>`);
+      if(!face.small && (k===selected || k%12===0 && Math.abs(k-selected)>2))
+        out.push(`<text x="2" y="${y(value)+4}">${W.S88.NOTE_NAMES[k%12]}${Math.floor(k/12)-1}</text>`);
+    }
+    for(let j=1;j<=10;j++) {
+      let d='',pen='M';
+      for(const q of data) {
+        if(!q[j] || q[0]<from) { pen='M'; continue; }
+        d+=pen+x(q[0]).toFixed(1)+' '+y(q[j]).toFixed(1);
+        pen='L';
+      }
+      if(d) out.push(`<path class="${j===1?'fs-in':'fs-out'}" opacity="${j<=2?1:.55}" d="${d}"/>`);
+    }
+    const speed=38+p[2]*.01*(w-84);
+    out.push(`<path class="fs-rule" d="M38 ${h-10}H${speed}"/>`);
+    return {html:out.join(''),text:W.S88.pitchDelay(p)?msg('pitch-latency'):msg('pitch-instant'),word:live?word:probe?'test':'settings',
+      at:{note213:[w-23,Math.max(8,Math.min(h-22,y(note(selected))))],speed2:[speed,h-10]}};
+  }
+  const example=W.S88FxShapes.sungPhrase(n=>[0,2,4,5,7,9,11].includes(n%12));
+  return {look,hear,handles,kinds:['pitch'],reset(){ lines.length=0; clock=0; }};
+}
 function shape(face) {
+  if(face.sheet.lab.kind==='pitch') return piano(face);
   const {count,stride,matrix}=face.sheet.lab, space=face.sheet.lab.kind==='space', eq=face.sheet.lab.kind==='eq', taps=count===16;
   const mod=face.sheet.lab.kind==='modulation';
   const dynamics=face.sheet.lab.kind==='dynamics';

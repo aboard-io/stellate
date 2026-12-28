@@ -16,7 +16,7 @@ const KINDS = [
   ['modulation', () => msg('folder-modulation'), 'movement', 'MODLAB'],
   ['rhythm', () => msg('folder-rhythm'), 'movement', 'CAMSHAFT|TRANCE GATE|SAWMILL'],
   ['filter', () => msg('folder-filter'), 'eq', 'FREQLAB|FILTERLAB'],
-  ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCH FIX|HARMONIZER'],
+  ['pitch', () => msg('folder-pitch'), 'pitch', 'PITCHLAB'],
   ['drive', () => msg('folder-drive'), 'drive', 'FUZZLAB'],
   ['dynamics', () => msg('folder-dynamics'), 'dynamics', 'LIMITLAB|NOISE GATE'],
 ];

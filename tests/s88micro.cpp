@@ -802,75 +802,6 @@ int main() {
                   && !prog("[\"VBANK\",0,0,8,4],[\"VMIX\",15,0,8,1]").ok && !prog("[\"VBANK\",0,0,8,4],[\"VMIX\",2,0,126,1]").ok && !prog("[\"VBANK\",0,0,8,4,1]").ok,
                   "refused: a bank of none or of 33, a vector not yet written, vectors of different lanes, one turned into itself, a lane past them, V4, a stereo mix past B15 or K127, a flag on a vector");
         }
-        // the factory's own: each verifies, fits with room, and is heard; the CHAOS VOCODER about as loud as the
-        // VOCODER (its carrier the KEY, the track the modulator: the VOCODER's the other way round), centred on the
-        // downbeat and wide between
-        {
-            const size_t n = size_t(4 * SR), skip = size_t(0.2 * SR);
-            const double bpm = 120, inc16 = bpm / 60 * 4 / SR;
-            std::vector<float> car(n), mod(n);
-            uint32_t rs = 77;
-            for (size_t i = 0; i < n; ++i) {
-                const double t = double(i) / SR;
-                car[i] = float(0.25 * (std::fmod(t * 110, 1.0) * 2 - 1) + 0.15 * (std::fmod(t * 165, 1.0) * 2 - 1));
-                rs = rs * 1664525u + 1013904223u;
-                const double f = std::array<double, 3>{ 300, 800, 2200 }[size_t(t * 4) % 3];
-                mod[i] = float(0.3 * std::sin(2 * M_PI * f * t) * (0.5 + 0.5 * std::sin(2 * M_PI * 3 * t)) + (double(rs >> 8) / double(1 << 23) - 1) * 0.05);
-            }
-            InsertProc ref;
-            ref.prepare(SR, true, false, false);
-            ref.provisionPack(INS_VOCODER);
-            InsertSlot sl;
-            sl.type = INS_VOCODER; sl.mix = 100;
-            const float vp[4] = { 30, 0, 0, 50 };
-            for (int q = 0; q < 4; ++q) sl.p[q] = vp[q];
-            std::vector<float> aL(car), aR(car);
-            for (size_t i0 = 0; i0 < n; i0 += 128) {
-                const int b = int(std::min<size_t>(128, n - i0));
-                Clock c; c.pos16 = double(i0) * inc16; c.inc16 = inc16; c.bpm = bpm; c.sr = SR; c.running = true;
-                FxCtx fc; fc.pos16 = c.pos16; fc.inc16 = inc16; fc.bpm = bpm; fc.running = true; fc.side = &mod[i0];
-                ref.process(sl, &aL[i0], &aR[i0], b, c, 0x5338u, &fc);
-            }
-            double ea = 0;
-            for (size_t i = skip; i < n; ++i) ea += double(aL[i]) * aL[i] + double(aR[i]) * aR[i];
-            for (const char* file : { "chaos-vocoder", "band-shuffle" }) {
-                const Json j = Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/" + file + ".json"));
-                const mc::Prog p = mc::fromJson(j);
-                float knob[4];
-                for (int q = 0; q < 4; ++q) knob[q] = float(j["defaults"][size_t(q)].num(50));
-                mc::Machine m;
-                m.load(p, SR);
-                std::vector<float> bL(n), bR(n), cL(n), cR(n);
-                for (size_t i0 = 0; i0 < n; i0 += 128) {
-                    const int b = int(std::min<size_t>(128, n - i0));
-                    m.setSide(&car[i0]); m.setTrack(-1, true);
-                    m.run4(&mod[i0], &mod[i0], &bL[i0], &bR[i0], b, knob, bpm, double(i0) * inc16, inc16);
-                }
-                double eb = 0, ec = 0;
-                bool finite = true;
-                for (size_t i = skip; i < n; ++i) { finite = finite && std::isfinite(bL[i]) && std::isfinite(bR[i]); eb += double(bL[i]) * bL[i] + double(bR[i]) * bR[i]; }
-                // with no KEY: the saws at the track's note (the CHAOS VOCODER), the track itself (BAND SHUFFLE)
-                m.reset();
-                for (size_t i0 = 0; i0 < n; i0 += 128) {
-                    const int b = int(std::min<size_t>(128, n - i0));
-                    m.setSide(nullptr); m.setTrack(57, true);
-                    m.run4(&mod[i0], &mod[i0], &cL[i0], &cR[i0], b, knob, bpm, double(i0) * inc16, inc16);
-                }
-                for (size_t i = skip; i < n; ++i) ec += double(cL[i]) * cL[i] + double(cR[i]) * cR[i];
-                const double db = 10 * std::log10((eb + 1e-30) / (ea + 1e-30)), dbc = 10 * std::log10((ec + 1e-30) / (ea + 1e-30));
-                char what[240];
-                std::snprintf(what, sizeof what, "%s verifies (%d cycles, %zu instructions) and is heard: on a KEY %+.1f dB from the VOCODER's level, with none %+.1f dB",
-                              p.name.c_str(), p.cost, p.code.size(), db, dbc);
-                check(p.ok && p.cost < 1000 && finite && std::fabs(db) < 4 && std::fabs(dbc) < 8, what);
-                if (std::string(file) == "chaos-vocoder") {
-                    // its width (side over mid) a quarter-beat either side of each 8-beat downbeat, against the beats between
-                    auto width = [&](size_t a, size_t b) { double mm = 0, ss = 0; for (size_t i = a; i < b; ++i) { const double M = bL[i] + bR[i], S = bL[i] - bR[i]; mm += M * M; ss += S * S; } return ss / (mm + 1e-30); };
-                    const size_t beat = size_t(SR / 2);
-                    const double at = width(0, beat / 8), mid = width(beat, 3 * beat);
-                    check(at < 0.01 && mid > 0.03, "the CHAOS VOCODER's bands meet in the middle on the downbeat (side/mid " + std::to_string(at) + "), wander between (" + std::to_string(mid) + ")");
-                }
-            }
-        }
     }
 
     // ---- (spec 74, plan 1q) the rates around a BUP .. BDOWN: x2, x4, x8, /2, /4
@@ -1033,7 +964,7 @@ int main() {
               "version 4: eight lines, 25.6 s in all, a cycle each 0.4 s past 6.4 (" + std::to_string(big.cost) + " cycles); 1024 instructions (600 refused in version 3)");
         // the factory's own written a sample at a time: the ZDF FILTER low-passes and rings, the PLUCKED STRING sings at its pitch
         auto own = [](const char* file) { return mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/" + file + ".json"))); };
-        const mc::Prog zdf = own("zdf-filter"), pl = own("plucked-string");
+        const mc::Prog zdf = own("zdf-filter");
         auto level = [](const std::vector<float>& v, double hz, size_t a) { double re = 0, im = 0; for (size_t i = a; i < v.size(); ++i) { const double w = 2 * M_PI * hz * double(i) / SR; re += v[i] * std::cos(w); im += v[i] * std::sin(w); } return 2 * std::hypot(re, im) / double(v.size() - a); };
         auto runK = [&](const mc::Prog& p, const std::vector<float>& in, std::array<float, 4> k4) {
             mc::Machine m; m.load(p, SR); std::vector<float> o(in.size()), o2(in.size());
@@ -1045,13 +976,6 @@ int main() {
         const double hp = level(runK(zdf, sine(100, 9600), { 40, 0, 100, 0 }), 100, 4800), rs = level(runK(zdf, sine(251, 9600), { 40, 95, 0, 0 }), 251, 4800);
         check(zdf.ok && zdf.region && zdf.cost < 200 && lo > 0.4 && hi < 0.005 && hp < 0.06 && rs > 1,
               "the ZDF FILTER (" + std::to_string(zdf.cost) + " cycles): at 316 Hz it passes 100 Hz (" + std::to_string(lo) + "), stops 5 kHz (" + std::to_string(hi) + "); HIGH stops 100 Hz; resonance rings");
-        std::vector<float> imp(48000); imp[0] = 1;
-        const std::vector<float> ps = runK(pl, imp, { 40, 70, 60, 0 });
-        const double f0 = 440 * std::pow(2.0, (28 + 60 * 0.4 - 69) / 12);
-        const std::vector<float> head(ps.begin(), ps.begin() + 9600);
-        bool fin = true; for (float v : ps) fin = fin && std::isfinite(v);
-        check(pl.ok && pl.region && pl.cost < 200 && fin && level(head, f0, 0) > 10 * level(head, f0 * 1.5, 0),
-              "the PLUCKED STRING (" + std::to_string(pl.cost) + " cycles): an impulse rings at its pitch (" + std::to_string(level(head, f0, 0)) + " against " + std::to_string(level(head, f0 * 1.5, 0)) + " between harmonics)");
     }
 
     // ---- (52, LIVE) a voice's machine: run a sample at a time, its rate moved, it plays as one run on the whole block

@@ -405,38 +405,11 @@ Curve listen(const Take& t, Progress progress) {
     segment(c, t);
     return c;
 }
-} // namespace s88::intone
-
-namespace s88::intone {
-Fix::Fix(int rate) : ear(rate) {
-    size_t size = 1024;
-    while (size < size_t(rate / 5)) size *= 2;
-    line.resize(size);
-    late = delay(rate);
-}
-
-void Fix::reset() {
-    // Old samples are inaccessible once the clock starts over.
-    std::fill_n(ear.ring, Ear::mask + 1, 0.f);
-    ear.range(ear.lowest);
-    std::fill_n(history, 32, Point{});
-    sh = {};
-    point = {};
-    now = 0;
-    mark = held = pull = slow = 0;
-    throat = ratio = hush = 1;
-    open = -1;
-    target = -1;
-    lost = 0;
-    quiet = 0;
-    locked = idle = false;
-}
 
 // A frame as its neighbours hear it. A finished recording can wait to see
 // whether a jump or a gap lasts. Live there is no time for that.
-Point Fix::steady(int64_t frame) const {
+Point steady(const Point* history, int64_t frame) {
     Point p = history[frame & 31];
-    if (ear.lowest != 50) return p;
     float semis[7];
     int n = 0;
     for (int64_t k = std::max<int64_t>(0, frame - 3); k <= frame + 3; ++k)
@@ -446,21 +419,23 @@ Point Fix::steady(int64_t frame) const {
     const float mid = semis[n / 2];
     if (p.period > 0 && distance(p.semis - mid) < 1) return p;
     p.semis = mid;
-    p.period = float(ear.rate) / (440 * s88m::exp2((mid - 69) / 12));
+    for (int k = -3; k <= 3; ++k) {
+        auto q = history[(frame + k) & 31];
+        if (q.period > 0 && q.semis == mid) return q;
+    }
     return p;
 }
 
 // The nearest allowed key. The one it has is kept until another is
 // plainly nearer, so a wide vibrato does not flicker between two.
-static float correction(const FxCtx& c, float note, int key, int scale, int follow, int& target) {
-    static constexpr int masks[] = {0, 4095, 0xab5, 0x5ad, 0x295, 0x4a9};
-    int allowed = scale ? masks[scale] : c.scale;
-    int root = key ? key - 1 : c.keyPc;
+float correction(const FxCtx& c, float note, int& target) {
+    int allowed = c.scale;
+    int root = c.keyPc;
     auto away = [&](int k) { return (c.tune ? c.tune[k] : float(k)) - note; };
     float best = 200;
     int found = -1;
     for (int k = 0; k < 128; ++k) {
-        if (follow >= 0 ? k != follow : !(allowed & (1 << ((k - root + 12) % 12)))) continue;
+        if (!(allowed & (1 << ((k - root + 12) % 12)))) continue;
         float cost = distance(away(k)) - (k == target ? .15f : 0.f);
         if (cost >= best) continue;
         best = cost;
@@ -472,132 +447,4 @@ static float correction(const FxCtx& c, float note, int key, int scale, int foll
     return distance(move) < .012f ? 0.f : std::clamp(move, -12.f, 24.f);
 }
 
-void Fix::aim(const InsertSlot& s, const FxCtx& c, int follow) {
-    auto knob = [&](int i) { return std::clamp(s.p[i], 0.f, 100.f); };
-    throat = s88m::exp2((knob(6) - 50) / 50);
-    if (point.period <= 0) {
-        // A gap this short is a flaw in the voice, not a breath.
-        if (++lost > 6) {
-            held = pull = 0;
-            target = -1;
-        }
-        return;
-    }
-    lost = 0;
-    if (target < 0) slow = point.semis;
-    held = std::min(1.f, held + .025f);
-    slow += .04f * (point.semis - slow);
-    // EASE aims the middle of the note, and leaves what moves around it.
-    float ease = held * knob(5) * .01f, speed = 4 * knob(3);
-    float heard = point.semis + ease * (slow - point.semis);
-    int key = std::min(12, int(knob(0) + .5f)), scale = std::min(5, int(knob(1) + .5f));
-    float want = correction(c, heard, key, scale, follow, target);
-    float k = speed > 0 ? 1 - s88m::exp(-5.f / speed) : 1;
-    pull += k * (want * knob(4) * .01f - pull);
-    ratio = s88m::exp2(pull / 12);
-}
-
-void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n, TapGrSink* sink) {
-    const bool told = sink && sink->beginPitch(n);
-    const int sr = ear.rate, wanted = delay(sr, s.p[7]);
-    const float step = 200.f / float(sr);
-    int track = int(std::clamp(s.p[2], 0.f, 100.f) + .5f) - 1;
-    const StruckNotes* notes = track >= 0 && track < c.trackCount ? c.tracks[track] : nullptr;
-    const int64_t mask = int64_t(line.size()) - 1;
-    auto at = [&](int64_t i) { return i < 0 || i > now ? Pair{0, 0} : line[size_t(i & mask)].x; };
-    auto read = [&](double t) { return t < 0 ? Pair{0, 0} : between(t, at); };
-    auto mono = [&](int64_t i) {
-        Pair x = at(i);
-        return x.l + x.r;
-    };
-    if (open < 0) open = s.on ? 1.f : 0.f;
-    if (now == 0 && wanted != late) {
-        ear.range(voiceRange(s.p[7]).lowest);
-        late = wanted;
-    }
-    const int sleepAfter = late + 2 * ear.half + ear.hop;
-    for (int i = 0; i < n; ++i, ++now) {
-        int follow = notes ? notes->newest(c.struckFrom + i).note : -1;
-        const float il = std::isfinite(l[i]) ? std::clamp(l[i], -1e6f, 1e6f) : 0.f;
-        const float ir = std::isfinite(r[i]) ? std::clamp(r[i], -1e6f, 1e6f) : 0.f;
-        const Pair in{il, ir};
-        const float earIn = std::clamp(.5f * (il + ir), -16.f, 16.f);
-        line[size_t(now & mask)] = {in, follow};
-        open += std::clamp((s.on ? 1.f : 0.f) - open, -step, step);
-        hush += std::clamp((wanted == late ? 1.f : 0.f) - hush, -step, step);
-        if (hush <= 0) {
-            // Another delay: silent for a moment, then on from there.
-            ear.range(voiceRange(s.p[7]).lowest);
-            late = wanted;
-            idle = true;
-            quiet = 0;
-            std::fill_n(history, 32, Point{});
-            sh = {};
-            point = {};
-        }
-        if (open <= 0) {
-            ear.hold(earIn);
-            idle = true;
-            quiet = 0;
-            sh = {};
-            point = {};
-            if (now % ear.hop == 0) history[(now / ear.hop) & 31] = {};
-            l[i] = il;
-            r[i] = ir;
-            continue;
-        }
-        if (open >= 1.f && hush >= 1.f && wanted == late && std::fabs(il) < 1e-7f && std::fabs(ir) < 1e-7f) {
-            if (quiet >= sleepAfter) {
-                ear.hold(0.f);
-                l[i] = r[i] = 0.f;
-                continue;
-            }
-            if (++quiet == sleepAfter) {
-                std::fill_n(history, 32, Point{});
-                sh = {};
-                point = {};
-                target = -1;
-                held = pull = 0;
-                ratio = 1;
-            }
-        } else {
-            if (quiet >= sleepAfter) idle = true;
-            quiet = 0;
-        }
-        if (idle) {
-            // Its decisions fall on whole frames again.
-            ear.left = 1 + int((now / ear.hop * ear.hop + 8 * ear.hop + ear.half - 1 - now) % ear.hop);
-            idle = false;
-        }
-        if (ear.push(earIn)) history[((now + 1 - ear.half) / ear.hop) & 31] = ear.last;
-        int64_t frame = now - late;
-        if (frame < 0) {
-            l[i] = r[i] = 0;
-            continue;
-        }
-        if (frame % ear.hop == 0) {
-            point = steady(frame / ear.hop);
-            if (point.period <= 0) {
-                mark = double(frame + ear.hop);
-                locked = false;
-            }
-            aim(s, c, line[size_t(frame & mask)].note);
-        }
-        double t = double(frame);
-        if (point.period > 0 && t >= mark) {
-            mark += steer(locked, mark, point.period, mono) + point.period;
-            locked = true;
-        }
-        auto nearest = [&](double where) {
-            double steps = (where - mark) / point.period;
-            return mark + int(steps + (steps < 0 ? -.5 : .5)) * double(point.period);
-        };
-        float mix = distance(pull) < .005f && throat == 1 ? 0.f : std::clamp(s.mix * .01f, 0.f, 1.f);
-        Pair x = sh.run(t, t, point.period, ratio, throat, mix, step, read, nearest);
-        if (told && point.period > 0) sink->pitchAt(i, point.semis, point.semis + (s.mix > 0 ? pull : 0.f));
-        float g = open * hush, dry = 1 - open;
-        l[i] = g == 1 ? x.l : g * x.l + dry * in.l;
-        r[i] = g == 1 ? x.r : g * x.r + dry * in.r;
-    }
-}
 } // namespace s88::intone

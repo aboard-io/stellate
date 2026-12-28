@@ -25,7 +25,7 @@ export { M, X };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const e = await engine(), out = {}, wide = v => (Array.isArray(v) ? v.map(wide) : typeof v === 'number' ? Math.round(v * 100) / 100 : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, wide(x)])) : v);
   for (const t of M.INSERT_TYPES) {
-    if (t.name === 'OFF' || t.name === 'USER' || t.name === 'AUTO-TALENT') continue;
+    if (t.name === 'OFF' || t.name === 'USER') continue;
     const x = M.insert({ type: t.name }), at = performance.now();
     out[t.name] = wide(X.measure(e, { type: t.name, p: x.p, mode: x.mode, mix: 100, steps: x.steps, bpm: 120 }));
     if (process.argv.includes('--times')) console.log(t.name.padEnd(14), out[t.name].kind.padEnd(9), Math.round(performance.now() - at) + ' ms');

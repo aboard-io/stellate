@@ -93,6 +93,11 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
+      if(type==='PITCHLAB') {
+        assert.match(d.html,/fs-note/);
+        live.push(d.html.length);
+        continue;
+      }
       assert.match(d.html,type==='MODLAB'||type==='VERBLAB'||type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
       live.push(type==='MODLAB'?+d.html.match(/<circle cx="([^"]+)/)[1]:d.at[type==='VERBLAB'?'x5':sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
     }

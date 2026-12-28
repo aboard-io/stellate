@@ -232,7 +232,7 @@ Table: Arguments of insert.key
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 
-Needs: an insert that has a control input, such as Limitlab, NOISE GATE or VOCODER.
+Needs: an insert that has a control input, such as Limitlab, NOISE GATE or Pitchlab.
 
 ```spl alone
 insert.add track=1 type="LIMITLAB"

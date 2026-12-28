@@ -49,7 +49,6 @@ Need libNeed(int type, double sr) {
 // one of the pack's programs (Insert.h, PackSet), and the set that it stands in
 Need packNeed(int type, double sr) {
     switch (type) {
-    case INS_RESONATOR: return kb(74, 16, sr);
     default: return kb(32, 16, sr);
     }
 }
@@ -133,7 +132,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
-    case INS_PITCHFIX: n += kb(340, 210, sr); break;
+    case INS_PITCHLAB: n += kb(2550, 400, sr); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
         if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)

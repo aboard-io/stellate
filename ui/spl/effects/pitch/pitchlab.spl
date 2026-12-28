@@ -1,0 +1,574 @@
+# Generated from libraries/labs by tools/spl_labs.mjs
+# @title Pitchlab
+# @insert PITCHLAB
+# @icon fx:PITCHLAB
+# @about Tune a line, sing in parts or carry words on a chord.
+effect PITCHLAB
+  about "Tune a line, sing in parts or carry words on a chord."
+  family pitch
+  faceplate "Pitchlab"
+  input B optional "Hears"
+  knob PITCH = 50
+  control PITCH "Pitch" linear -24 24 "st"
+  knob STRENGTH = 55
+  control STRENGTH "Strength" linear 0 100 "%"
+  knob SPEED = 65.412
+  control SPEED "Speed" exp 5 1000 "ms"
+  knob FORMANT = 50
+  control FORMANT "Formant" linear -12 12 "st"
+  knob NOTES = 0
+  control NOTES "Notes" choice 0 3 ""
+  mark NOTES 0 "Song"
+  mark NOTES 33 "Chord"
+  mark NOTES 67 "All"
+  mark NOTES 100 "Choose"
+  knob EASE = 80
+  control EASE "Keep slides" linear 0 100 "%"
+  knob LOOSE = 36
+  control LOOSE "Timing" linear 0 30 "ms"
+  knob SPREAD = 55
+  control SPREAD "Spread" linear 0 100 "%"
+  knob BREATH = 100
+  control BREATH "Breath" linear 0 100 "%"
+  knob KIND1 = 11
+  control KIND1 "Part" choice 0 9 ""
+  mark KIND1 0 "Off"
+  mark KIND1 11 "Tune"
+  mark KIND1 22 "Harmony"
+  mark KIND1 33 "Shift"
+  mark KIND1 44 "Formant"
+  mark KIND1 56 "String"
+  mark KIND1 67 "Vocoder"
+  mark KIND1 78 "Shuffle"
+  mark KIND1 89 "Morph"
+  mark KIND1 100 "Whisper"
+  knob INTERVAL1 = 50
+  control INTERVAL1 "Interval" linear -12 12 "st"
+  knob VOICE1 = 50
+  control VOICE1 "Throat" linear -6 6 "st"
+  knob FINE1 = 50
+  control FINE1 "Fine" linear -30 30 "cent"
+  knob STYLE1 = 0
+  control STYLE1 "Source" choice 0 2 ""
+  mark STYLE1 0 "Voice"
+  mark STYLE1 50 "Keys"
+  mark STYLE1 100 "Pair"
+  knob RINGTIME1 = 35
+  control RINGTIME1 "Release" linear 0 100 "%"
+  knob AIR1 = 60
+  control AIR1 "Air" linear 0 100 "%"
+  knob POSITION1 = 50
+  control POSITION1 "Pan" linear -100 100 "%"
+  knob BLENDPC1 = 100
+  control BLENDPC1 "Blend" linear 0 100 "%"
+  knob KIND2 = 0
+  control KIND2 "Part" choice 0 9 ""
+  mark KIND2 0 "Off"
+  mark KIND2 11 "Tune"
+  mark KIND2 22 "Harmony"
+  mark KIND2 33 "Shift"
+  mark KIND2 44 "Formant"
+  mark KIND2 56 "String"
+  mark KIND2 67 "Vocoder"
+  mark KIND2 78 "Shuffle"
+  mark KIND2 89 "Morph"
+  mark KIND2 100 "Whisper"
+  knob INTERVAL2 = 50
+  control INTERVAL2 "Interval" linear -12 12 "st"
+  knob VOICE2 = 50
+  control VOICE2 "Throat" linear -6 6 "st"
+  knob FINE2 = 50
+  control FINE2 "Fine" linear -30 30 "cent"
+  knob STYLE2 = 0
+  control STYLE2 "Source" choice 0 2 ""
+  mark STYLE2 0 "Voice"
+  mark STYLE2 50 "Keys"
+  mark STYLE2 100 "Pair"
+  knob RINGTIME2 = 35
+  control RINGTIME2 "Release" linear 0 100 "%"
+  knob AIR2 = 60
+  control AIR2 "Air" linear 0 100 "%"
+  knob POSITION2 = 50
+  control POSITION2 "Pan" linear -100 100 "%"
+  knob BLENDPC2 = 100
+  control BLENDPC2 "Blend" linear 0 100 "%"
+  knob KIND3 = 0
+  control KIND3 "Part" choice 0 9 ""
+  mark KIND3 0 "Off"
+  mark KIND3 11 "Tune"
+  mark KIND3 22 "Harmony"
+  mark KIND3 33 "Shift"
+  mark KIND3 44 "Formant"
+  mark KIND3 56 "String"
+  mark KIND3 67 "Vocoder"
+  mark KIND3 78 "Shuffle"
+  mark KIND3 89 "Morph"
+  mark KIND3 100 "Whisper"
+  knob INTERVAL3 = 50
+  control INTERVAL3 "Interval" linear -12 12 "st"
+  knob VOICE3 = 50
+  control VOICE3 "Throat" linear -6 6 "st"
+  knob FINE3 = 50
+  control FINE3 "Fine" linear -30 30 "cent"
+  knob STYLE3 = 0
+  control STYLE3 "Source" choice 0 2 ""
+  mark STYLE3 0 "Voice"
+  mark STYLE3 50 "Keys"
+  mark STYLE3 100 "Pair"
+  knob RINGTIME3 = 35
+  control RINGTIME3 "Release" linear 0 100 "%"
+  knob AIR3 = 60
+  control AIR3 "Air" linear 0 100 "%"
+  knob POSITION3 = 50
+  control POSITION3 "Pan" linear -100 100 "%"
+  knob BLENDPC3 = 100
+  control BLENDPC3 "Blend" linear 0 100 "%"
+  knob KIND4 = 0
+  control KIND4 "Part" choice 0 9 ""
+  mark KIND4 0 "Off"
+  mark KIND4 11 "Tune"
+  mark KIND4 22 "Harmony"
+  mark KIND4 33 "Shift"
+  mark KIND4 44 "Formant"
+  mark KIND4 56 "String"
+  mark KIND4 67 "Vocoder"
+  mark KIND4 78 "Shuffle"
+  mark KIND4 89 "Morph"
+  mark KIND4 100 "Whisper"
+  knob INTERVAL4 = 50
+  control INTERVAL4 "Interval" linear -12 12 "st"
+  knob VOICE4 = 50
+  control VOICE4 "Throat" linear -6 6 "st"
+  knob FINE4 = 50
+  control FINE4 "Fine" linear -30 30 "cent"
+  knob STYLE4 = 0
+  control STYLE4 "Source" choice 0 2 ""
+  mark STYLE4 0 "Voice"
+  mark STYLE4 50 "Keys"
+  mark STYLE4 100 "Pair"
+  knob RINGTIME4 = 35
+  control RINGTIME4 "Release" linear 0 100 "%"
+  knob AIR4 = 60
+  control AIR4 "Air" linear 0 100 "%"
+  knob POSITION4 = 50
+  control POSITION4 "Pan" linear -100 100 "%"
+  knob BLENDPC4 = 100
+  control BLENDPC4 "Blend" linear 0 100 "%"
+  knob KIND5 = 0
+  control KIND5 "Part" choice 0 9 ""
+  mark KIND5 0 "Off"
+  mark KIND5 11 "Tune"
+  mark KIND5 22 "Harmony"
+  mark KIND5 33 "Shift"
+  mark KIND5 44 "Formant"
+  mark KIND5 56 "String"
+  mark KIND5 67 "Vocoder"
+  mark KIND5 78 "Shuffle"
+  mark KIND5 89 "Morph"
+  mark KIND5 100 "Whisper"
+  knob INTERVAL5 = 50
+  control INTERVAL5 "Interval" linear -12 12 "st"
+  knob VOICE5 = 50
+  control VOICE5 "Throat" linear -6 6 "st"
+  knob FINE5 = 50
+  control FINE5 "Fine" linear -30 30 "cent"
+  knob STYLE5 = 0
+  control STYLE5 "Source" choice 0 2 ""
+  mark STYLE5 0 "Voice"
+  mark STYLE5 50 "Keys"
+  mark STYLE5 100 "Pair"
+  knob RINGTIME5 = 35
+  control RINGTIME5 "Release" linear 0 100 "%"
+  knob AIR5 = 60
+  control AIR5 "Air" linear 0 100 "%"
+  knob POSITION5 = 50
+  control POSITION5 "Pan" linear -100 100 "%"
+  knob BLENDPC5 = 100
+  control BLENDPC5 "Blend" linear 0 100 "%"
+  knob KIND6 = 0
+  control KIND6 "Part" choice 0 9 ""
+  mark KIND6 0 "Off"
+  mark KIND6 11 "Tune"
+  mark KIND6 22 "Harmony"
+  mark KIND6 33 "Shift"
+  mark KIND6 44 "Formant"
+  mark KIND6 56 "String"
+  mark KIND6 67 "Vocoder"
+  mark KIND6 78 "Shuffle"
+  mark KIND6 89 "Morph"
+  mark KIND6 100 "Whisper"
+  knob INTERVAL6 = 50
+  control INTERVAL6 "Interval" linear -12 12 "st"
+  knob VOICE6 = 50
+  control VOICE6 "Throat" linear -6 6 "st"
+  knob FINE6 = 50
+  control FINE6 "Fine" linear -30 30 "cent"
+  knob STYLE6 = 0
+  control STYLE6 "Source" choice 0 2 ""
+  mark STYLE6 0 "Voice"
+  mark STYLE6 50 "Keys"
+  mark STYLE6 100 "Pair"
+  knob RINGTIME6 = 35
+  control RINGTIME6 "Release" linear 0 100 "%"
+  knob AIR6 = 60
+  control AIR6 "Air" linear 0 100 "%"
+  knob POSITION6 = 50
+  control POSITION6 "Pan" linear -100 100 "%"
+  knob BLENDPC6 = 100
+  control BLENDPC6 "Blend" linear 0 100 "%"
+  knob KIND7 = 0
+  control KIND7 "Part" choice 0 9 ""
+  mark KIND7 0 "Off"
+  mark KIND7 11 "Tune"
+  mark KIND7 22 "Harmony"
+  mark KIND7 33 "Shift"
+  mark KIND7 44 "Formant"
+  mark KIND7 56 "String"
+  mark KIND7 67 "Vocoder"
+  mark KIND7 78 "Shuffle"
+  mark KIND7 89 "Morph"
+  mark KIND7 100 "Whisper"
+  knob INTERVAL7 = 50
+  control INTERVAL7 "Interval" linear -12 12 "st"
+  knob VOICE7 = 50
+  control VOICE7 "Throat" linear -6 6 "st"
+  knob FINE7 = 50
+  control FINE7 "Fine" linear -30 30 "cent"
+  knob STYLE7 = 0
+  control STYLE7 "Source" choice 0 2 ""
+  mark STYLE7 0 "Voice"
+  mark STYLE7 50 "Keys"
+  mark STYLE7 100 "Pair"
+  knob RINGTIME7 = 35
+  control RINGTIME7 "Release" linear 0 100 "%"
+  knob AIR7 = 60
+  control AIR7 "Air" linear 0 100 "%"
+  knob POSITION7 = 50
+  control POSITION7 "Pan" linear -100 100 "%"
+  knob BLENDPC7 = 100
+  control BLENDPC7 "Blend" linear 0 100 "%"
+  knob KIND8 = 0
+  control KIND8 "Part" choice 0 9 ""
+  mark KIND8 0 "Off"
+  mark KIND8 11 "Tune"
+  mark KIND8 22 "Harmony"
+  mark KIND8 33 "Shift"
+  mark KIND8 44 "Formant"
+  mark KIND8 56 "String"
+  mark KIND8 67 "Vocoder"
+  mark KIND8 78 "Shuffle"
+  mark KIND8 89 "Morph"
+  mark KIND8 100 "Whisper"
+  knob INTERVAL8 = 50
+  control INTERVAL8 "Interval" linear -12 12 "st"
+  knob VOICE8 = 50
+  control VOICE8 "Throat" linear -6 6 "st"
+  knob FINE8 = 50
+  control FINE8 "Fine" linear -30 30 "cent"
+  knob STYLE8 = 0
+  control STYLE8 "Source" choice 0 2 ""
+  mark STYLE8 0 "Voice"
+  mark STYLE8 50 "Keys"
+  mark STYLE8 100 "Pair"
+  knob RINGTIME8 = 35
+  control RINGTIME8 "Release" linear 0 100 "%"
+  knob AIR8 = 60
+  control AIR8 "Air" linear 0 100 "%"
+  knob POSITION8 = 50
+  control POSITION8 "Pan" linear -100 100 "%"
+  knob BLENDPC8 = 100
+  control BLENDPC8 "Blend" linear 0 100 "%"
+  knob RATE1 = 46
+  control RATE1 "Rate 1" exp 0.02 20 "Hz"
+  knob WAVE1 = 0
+  control WAVE1 "Wave 1" choice 0 3 ""
+  mark WAVE1 0 "Sine"
+  mark WAVE1 33 "Triangle"
+  mark WAVE1 67 "Saw"
+  mark WAVE1 100 "Square"
+  knob PHASE1 = 0
+  control PHASE1 "Phase 1" linear 0 360 "°"
+  knob RATE2 = 46
+  control RATE2 "Rate 2" exp 0.02 20 "Hz"
+  knob WAVE2 = 0
+  control WAVE2 "Wave 2" choice 0 3 ""
+  mark WAVE2 0 "Sine"
+  mark WAVE2 33 "Triangle"
+  mark WAVE2 67 "Saw"
+  mark WAVE2 100 "Square"
+  knob PHASE2 = 0
+  control PHASE2 "Phase 2" linear 0 360 "°"
+  knob RATE3 = 46
+  control RATE3 "Rate 3" exp 0.02 20 "Hz"
+  knob WAVE3 = 0
+  control WAVE3 "Wave 3" choice 0 3 ""
+  mark WAVE3 0 "Sine"
+  mark WAVE3 33 "Triangle"
+  mark WAVE3 67 "Saw"
+  mark WAVE3 100 "Square"
+  knob PHASE3 = 0
+  control PHASE3 "Phase 3" linear 0 360 "°"
+  knob RATE4 = 46
+  control RATE4 "Rate 4" exp 0.02 20 "Hz"
+  knob WAVE4 = 0
+  control WAVE4 "Wave 4" choice 0 3 ""
+  mark WAVE4 0 "Sine"
+  mark WAVE4 33 "Triangle"
+  mark WAVE4 67 "Saw"
+  mark WAVE4 100 "Square"
+  knob PHASE4 = 0
+  control PHASE4 "Phase 4" linear 0 360 "°"
+  knob RISE1 = 24
+  control RISE1 "Rise 1" exp 1 2000 "ms"
+  knob FALL1 = 58
+  control FALL1 "Fall 1" exp 5 5000 "ms"
+  knob RISE2 = 24
+  control RISE2 "Rise 2" exp 1 2000 "ms"
+  knob FALL2 = 58
+  control FALL2 "Fall 2" exp 5 5000 "ms"
+  knob ATTACK = 30
+  control ATTACK "Rise" exp 1 1000 "ms"
+  knob RELEASE = 46
+  control RELEASE "Fall" exp 5 5000 "ms"
+  knob INPUT = 50
+  control INPUT "Input" linear -24 24 "dB"
+  knob OUTPUT = 50
+  control OUTPUT "Output" linear -18 18 "dB"
+  knob SAFE = 0
+  control SAFE "Safe clip" choice 0 1 ""
+  mark SAFE 0 "Off"
+  mark SAFE 100 "On"
+  knob EVEN = 0
+  control EVEN "Even" choice 0 1 ""
+  mark EVEN 0 "Off"
+  mark EVEN 100 "On"
+  knob ORDER = 0
+  knob SRC1 = 0
+  knob DST1 = 0
+  knob DEPTH1 = 50
+  control DEPTH1 "Depth 1" linear -100 100 "%"
+  knob SRC2 = 0
+  knob DST2 = 0
+  knob DEPTH2 = 50
+  control DEPTH2 "Depth 2" linear -100 100 "%"
+  knob SRC3 = 0
+  knob DST3 = 0
+  knob DEPTH3 = 50
+  control DEPTH3 "Depth 3" linear -100 100 "%"
+  knob SRC4 = 0
+  knob DST4 = 0
+  knob DEPTH4 = 50
+  control DEPTH4 "Depth 4" linear -100 100 "%"
+  knob SRC5 = 0
+  knob DST5 = 0
+  knob DEPTH5 = 50
+  control DEPTH5 "Depth 5" linear -100 100 "%"
+  knob SRC6 = 0
+  knob DST6 = 0
+  knob DEPTH6 = 50
+  control DEPTH6 "Depth 6" linear -100 100 "%"
+  knob SRC7 = 0
+  knob DST7 = 0
+  knob DEPTH7 = 50
+  control DEPTH7 "Depth 7" linear -100 100 "%"
+  knob SRC8 = 0
+  knob DST8 = 0
+  knob DEPTH8 = 50
+  control DEPTH8 "Depth 8" linear -100 100 "%"
+  knob SRC9 = 0
+  knob DST9 = 0
+  knob DEPTH9 = 50
+  control DEPTH9 "Depth 9" linear -100 100 "%"
+  knob SRC10 = 0
+  knob DST10 = 0
+  knob DEPTH10 = 50
+  control DEPTH10 "Depth 10" linear -100 100 "%"
+  knob SRC11 = 0
+  knob DST11 = 0
+  knob DEPTH11 = 50
+  control DEPTH11 "Depth 11" linear -100 100 "%"
+  knob SRC12 = 0
+  knob DST12 = 0
+  knob DEPTH12 = 50
+  control DEPTH12 "Depth 12" linear -100 100 "%"
+  knob SRC13 = 0
+  knob DST13 = 0
+  knob DEPTH13 = 50
+  control DEPTH13 "Depth 13" linear -100 100 "%"
+  knob SRC14 = 0
+  knob DST14 = 0
+  knob DEPTH14 = 50
+  control DEPTH14 "Depth 14" linear -100 100 "%"
+  knob SRC15 = 0
+  knob DST15 = 0
+  knob DEPTH15 = 50
+  control DEPTH15 "Depth 15" linear -100 100 "%"
+  knob SRC16 = 0
+  knob DST16 = 0
+  knob DEPTH16 = 50
+  control DEPTH16 "Depth 16" linear -100 100 "%"
+  knob SRC17 = 0
+  knob DST17 = 0
+  knob DEPTH17 = 50
+  control DEPTH17 "Depth 17" linear -100 100 "%"
+  knob SRC18 = 0
+  knob DST18 = 0
+  knob DEPTH18 = 50
+  control DEPTH18 "Depth 18" linear -100 100 "%"
+  knob SRC19 = 0
+  knob DST19 = 0
+  knob DEPTH19 = 50
+  control DEPTH19 "Depth 19" linear -100 100 "%"
+  knob SRC20 = 0
+  knob DST20 = 0
+  knob DEPTH20 = 50
+  control DEPTH20 "Depth 20" linear -100 100 "%"
+  knob SRC21 = 0
+  knob DST21 = 0
+  knob DEPTH21 = 50
+  control DEPTH21 "Depth 21" linear -100 100 "%"
+  knob SRC22 = 0
+  knob DST22 = 0
+  knob DEPTH22 = 50
+  control DEPTH22 "Depth 22" linear -100 100 "%"
+  knob SRC23 = 0
+  knob DST23 = 0
+  knob DEPTH23 = 50
+  control DEPTH23 "Depth 23" linear -100 100 "%"
+  knob SRC24 = 0
+  knob DST24 = 0
+  knob DEPTH24 = 50
+  control DEPTH24 "Depth 24" linear -100 100 "%"
+  knob SRC25 = 0
+  knob DST25 = 0
+  knob DEPTH25 = 50
+  control DEPTH25 "Depth 25" linear -100 100 "%"
+  knob SRC26 = 0
+  knob DST26 = 0
+  knob DEPTH26 = 50
+  control DEPTH26 "Depth 26" linear -100 100 "%"
+  knob SRC27 = 0
+  knob DST27 = 0
+  knob DEPTH27 = 50
+  control DEPTH27 "Depth 27" linear -100 100 "%"
+  knob SRC28 = 0
+  knob DST28 = 0
+  knob DEPTH28 = 50
+  control DEPTH28 "Depth 28" linear -100 100 "%"
+  knob SRC29 = 0
+  knob DST29 = 0
+  knob DEPTH29 = 50
+  control DEPTH29 "Depth 29" linear -100 100 "%"
+  knob SRC30 = 0
+  knob DST30 = 0
+  knob DEPTH30 = 50
+  control DEPTH30 "Depth 30" linear -100 100 "%"
+  knob SRC31 = 0
+  knob DST31 = 0
+  knob DEPTH31 = 50
+  control DEPTH31 "Depth 31" linear -100 100 "%"
+  knob SRC32 = 0
+  knob DST32 = 0
+  knob DEPTH32 = 50
+  control DEPTH32 "Depth 32" linear -100 100 "%"
+  knob CHANNEL = 0
+  control CHANNEL "Channel" choice 0 4 ""
+  mark CHANNEL 0 "Stereo"
+  mark CHANNEL 25 "Left"
+  mark CHANNEL 50 "Right"
+  mark CHANNEL 75 "Mid"
+  mark CHANNEL 100 "Side"
+  knob ALLOW1 = 100
+  control ALLOW1 "Note" choice 0 1 ""
+  mark ALLOW1 0 "Off"
+  mark ALLOW1 100 "On"
+  knob ALLOW2 = 100
+  control ALLOW2 "Note" choice 0 1 ""
+  mark ALLOW2 0 "Off"
+  mark ALLOW2 100 "On"
+  knob ALLOW3 = 100
+  control ALLOW3 "Note" choice 0 1 ""
+  mark ALLOW3 0 "Off"
+  mark ALLOW3 100 "On"
+  knob ALLOW4 = 100
+  control ALLOW4 "Note" choice 0 1 ""
+  mark ALLOW4 0 "Off"
+  mark ALLOW4 100 "On"
+  knob ALLOW5 = 100
+  control ALLOW5 "Note" choice 0 1 ""
+  mark ALLOW5 0 "Off"
+  mark ALLOW5 100 "On"
+  knob ALLOW6 = 100
+  control ALLOW6 "Note" choice 0 1 ""
+  mark ALLOW6 0 "Off"
+  mark ALLOW6 100 "On"
+  knob ALLOW7 = 100
+  control ALLOW7 "Note" choice 0 1 ""
+  mark ALLOW7 0 "Off"
+  mark ALLOW7 100 "On"
+  knob ALLOW8 = 100
+  control ALLOW8 "Note" choice 0 1 ""
+  mark ALLOW8 0 "Off"
+  mark ALLOW8 100 "On"
+  knob ALLOW9 = 100
+  control ALLOW9 "Note" choice 0 1 ""
+  mark ALLOW9 0 "Off"
+  mark ALLOW9 100 "On"
+  knob ALLOW10 = 100
+  control ALLOW10 "Note" choice 0 1 ""
+  mark ALLOW10 0 "Off"
+  mark ALLOW10 100 "On"
+  knob ALLOW11 = 100
+  control ALLOW11 "Note" choice 0 1 ""
+  mark ALLOW11 0 "Off"
+  mark ALLOW11 100 "On"
+  knob ALLOW12 = 100
+  control ALLOW12 "Note" choice 0 1 ""
+  mark ALLOW12 0 "Off"
+  mark ALLOW12 100 "On"
+  knob SELECTED = 50
+  control SELECTED "Selected note" linear 12 112 ""
+  knob EXCEPTION = 0
+  control EXCEPTION "Tune this note" choice 0 1 ""
+  mark EXCEPTION 0 "Off"
+  mark EXCEPTION 100 "On"
+  knob CENTS = 50
+  control CENTS "Correction" linear -100 100 "cent"
+  knob AMOUNT = 55
+  control AMOUNT "Strength" linear 0 100 "%"
+  main PITCH
+  picture notes
+  handle SPEED across
+  handle SELECTED up
+  live pitch
+  group "Path" NOTES EASE LOOSE SPREAD BREATH
+  group "Part 1" KIND1 INTERVAL1 VOICE1 FINE1 STYLE1 RINGTIME1 AIR1 POSITION1 BLENDPC1
+  group "Part 2" KIND2 INTERVAL2 VOICE2 FINE2 STYLE2 RINGTIME2 AIR2 POSITION2 BLENDPC2
+  group "Part 3" KIND3 INTERVAL3 VOICE3 FINE3 STYLE3 RINGTIME3 AIR3 POSITION3 BLENDPC3
+  group "Part 4" KIND4 INTERVAL4 VOICE4 FINE4 STYLE4 RINGTIME4 AIR4 POSITION4 BLENDPC4
+  group "Part 5" KIND5 INTERVAL5 VOICE5 FINE5 STYLE5 RINGTIME5 AIR5 POSITION5 BLENDPC5
+  group "Part 6" KIND6 INTERVAL6 VOICE6 FINE6 STYLE6 RINGTIME6 AIR6 POSITION6 BLENDPC6
+  group "Part 7" KIND7 INTERVAL7 VOICE7 FINE7 STYLE7 RINGTIME7 AIR7 POSITION7 BLENDPC7
+  group "Part 8" KIND8 INTERVAL8 VOICE8 FINE8 STYLE8 RINGTIME8 AIR8 POSITION8 BLENDPC8
+  group "Movement" RATE1 WAVE1 PHASE1 RATE2 WAVE2 PHASE2 RATE3 WAVE3 PHASE3 RATE4 WAVE4 PHASE4 RISE1 FALL1 RISE2 FALL2 ATTACK RELEASE INPUT OUTPUT SAFE EVEN ORDER
+  group "Routes 1" SRC1 DST1 DEPTH1 SRC2 DST2 DEPTH2 SRC3 DST3 DEPTH3 SRC4 DST4 DEPTH4 SRC5 DST5 DEPTH5 SRC6 DST6 DEPTH6 SRC7 DST7 DEPTH7 SRC8 DST8 DEPTH8
+  group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
+  group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
+  group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
+  group "Routing" CHANNEL ALLOW1 ALLOW2 ALLOW3 ALLOW4 ALLOW5 ALLOW6 ALLOW7 ALLOW8 ALLOW9 ALLOW10 ALLOW11 ALLOW12 SELECTED EXCEPTION CENTS AMOUNT
+  preset "Gentle tune" {}
+  preset "Double return" {SPREAD: 89, KIND1: 33, FINE1: 65, STYLE1: 100}
+  preset "Third above" {KIND2: 22, INTERVAL2: 66.67, VOICE2: 43, POSITION2: 85, BLENDPC2: 35}
+  preset "Speak a chord" {KIND1: 67, RINGTIME1: 22, AIR1: 85}
+  preset "Ringing strings" {KIND1: 56, RINGTIME1: 73}
+  preset "Only the chorus" {KIND1: 22, INTERVAL1: 66.67, VOICE1: 45, POSITION1: 5, KIND2: 22, INTERVAL2: 29.17, VOICE2: 56, POSITION2: 95, BLENDPC2: 50}
+  preset "Held together" {STRENGTH: 79, SPEED: 51, EASE: 55}
+  preset "Stepped melody" {STRENGTH: 100, SPEED: 0, NOTES: 33, EASE: 0}
+  preset "Three voices" {KIND2: 22, INTERVAL2: 66.67, VOICE2: 44, POSITION2: 5, BLENDPC2: 35, KIND3: 22, INTERVAL3: 29.17, VOICE3: 57, POSITION3: 95, BLENDPC3: 33}
+  preset "Low velvet" {PITCH: 25, FORMANT: 44, KIND1: 33}
+  preset "Small voice" {FORMANT: 72, KIND1: 44}
+  preset "Scattered vowels" {KIND1: 78, VOICE1: 65, BLENDPC1: 65}
+  preset "Changing mouths" {KIND1: 89, VOICE1: 66, KIND2: 56, BLENDPC2: 23}
+  preset "Breathing choir" {KIND1: 100, AIR1: 83, BLENDPC1: 53, KIND2: 22, INTERVAL2: 79.17, BLENDPC2: 26}
+  native "PITCHLAB"
+end

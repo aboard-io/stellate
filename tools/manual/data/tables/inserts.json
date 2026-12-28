@@ -135,7 +135,6 @@
    },
    "see": [
     "inserts:SPACE",
-    "inserts:HARMONIZER",
     "inserts:ENSEMBLE"
    ]
   },
@@ -152,36 +151,6 @@
     "insert.key",
     "inserts:TRANCE GATE",
     "inserts:TRANSIENT"
-   ]
-  },
-  "HARMONIZER": {
-   "about": "Shifts the pitch of the track. **SHIFT** moves it by a fixed interval. **HARMONY** chooses the interval that stays in the key of the song and on the chord that is playing. **DETUNE** plays two copies, one a little sharp and one a little flat.",
-   "params": {
-    "INTERVAL": "Sets how far the pitch moves, in semitones. In **HARMONY** it is a step count in the scale. In **DETUNE** it has no effect.",
-    "MODE": "Chooses a fixed shift, a harmony in the key or a detuned pair.",
-    "DETUNE": "Adds up to 30 cents to the shift. In the **DETUNE** mode it sets the pair from 3 to 33 cents apart from the note.",
-    "SPREAD": "Moves the shifted voice to the right. In the **DETUNE** mode it moves the two copies apart."
-   },
-   "notes": "The shifted sound is made from both sides as one and is about 20 ms late. Harmony follows the newest note of the track, so it suits a line of single notes",
-   "example": "track.select track=2\ninsert.add track=2 type=\"HARMONIZER\"\ninsert.param track=2 slot=0 setting=1 value=1\ninsert.mix track=2 slot=0 value=50",
-   "see": [
-    "inserts:DOUBLER",
-    "inserts:AUTO-TALENT"
-   ]
-  },
-  "VOCODER": {
-   "about": "Gives the track the articulation of another track, its key track. The key track is divided into 16 bands from 120 Hz to 7.2 kHz, and the level of each band controls the same band of this track. A chord with a voice as its key speaks the words.",
-   "params": {
-    "RELEASE": "Sets how fast each band closes, from 8 to 250 ms. Long times blur the words.",
-    "SIBILANCE": "Lets the highs of the key track over 5 kHz through, so S and T are heard.",
-    "UNVOICED": "Adds noise to the track while the key track makes a sound without pitch, such as S or F.",
-    "FORMANT": "Moves the bands of this track against those of the key, up to an octave down at 0 and an octave up at 100. At 50 they match."
-   },
-   "notes": "Without a key track the vocoder listens to its own track",
-   "example": "track.select track=2\ninsert.add track=2 type=\"VOCODER\"\ninsert.key track=2 slot=0 value=3",
-   "see": [
-    "insert.key",
-    "inserts:FORMANT"
    ]
   },
   "SPRING": {
@@ -258,7 +227,6 @@
    },
    "see": [
     "inserts:WAH",
-    "inserts:VOCODER",
     "voices"
    ]
   },
@@ -312,18 +280,6 @@
     "inserts:VINYL",
     "inserts:TAPE ECHO",
     "ref-transitions"
-   ]
-  },
-  "RESONATOR": {
-   "about": "Rings the track in up to four short delays that are tuned to notes, so drums and noise take on a pitch.",
-   "params": {
-    "MODE": "Sets the notes. **KEY** uses the root, the fifth and the octave of the key of the song. **NOTE** uses the note of **NOTE** and its octave. **CHORD** follows the chord that is playing.",
-    "NOTE": "Chooses the note for the **NOTE** mode. In the other modes it has no effect.",
-    "FEEDBACK": "Sets how long the notes ring.",
-    "DAMPING": "Makes the highs of the ring die away sooner, which is darker."
-   },
-   "see": [
-    "filters"
    ]
   },
   "LO-FI": {
@@ -581,19 +537,6 @@
     "inserts:LO-FI"
    ]
   },
-  "AUTO-TALENT": {
-   "about": "Moves the notes of the track to a key of its own, which need not be the key of the song. It follows the newest note of the track.",
-   "params": {
-    "KEY": "Sets the root of the key it corrects to.",
-    "SCALE": "Sets the scale it corrects to.",
-    "RETUNE": "Sets how long a correction takes, from 1 to 200 ms. Short times jump from note to note.",
-    "AMOUNT": "Sets how far a wrong note is moved. At 100 it goes all the way."
-   },
-   "see": [
-    "inserts:HARMONIZER",
-    "voices"
-   ]
-  },
   "SHOEBOX": {
    "about": "Adds a large hall whose tail swells up after the note, louder than the note itself.",
    "params": {
@@ -826,23 +769,6 @@
    "see": [
     "inserts:CLOUD",
     "inserts:TAPE ECHO"
-   ]
-  },
-  "PITCH FIX": {
-   "about": "Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set SINGING NOW.",
-   "params": {
-    "KEY": "Choose the root or keep the song’s key.",
-    "SCALE": "Keep the song’s scale, choose another or use ALL for all twelve notes. The tuning follows the song.",
-    "FOLLOW": "Choose a track to follow its latest played note in place of the scale. A rack uses the scale.",
-    "SPEED": "Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms.",
-    "STRENGTH": "Sets how far to pull each note, in percent.",
-    "EASE": "Leaves a held note more of its own vibrato. The middle of the note is still tuned.",
-    "FORMANT": "Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave.",
-    "SINGING NOW": "While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording."
-   },
-   "see": [
-    "inserts:AUTO-TALENT",
-    "insert.add"
    ]
   },
   "ADVANCE NOTICE": {

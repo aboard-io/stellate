@@ -62,7 +62,7 @@ constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 
 // ---- PDC (section 69): an insert's latency, in samples: how late its output is against its input. Every native type
 // is 0 (its delays, where it has them, are its sound: a DOUBLER's take, an echo, a pitch shifter's window) but the
-// PITCH FIX (its analysis and grain lookahead), ADVANCE NOTICE (it waits for each hit before it plays what goes ahead of it), the LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
+// Pitchlab (its analysis and grain lookahead), ADVANCE NOTICE (it waits for each hit before it plays what goes ahead of it), the LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
 // EXCITER, MULTIMODE with a DRIVE), late by its filters (Shaper.h). A USER
 // program's is its machine's (microLatency). The engine reads it from the slot before the block, to line the paths up.
 // microLatency: the program's own report (verify's Prog::latency: an IFFT's frame; CONV none) and its declared delay
@@ -84,7 +84,6 @@ public:
     void letGo() {
         delete ringStore.exchange(nullptr);
         delete ringSpent;
-        delete fixStore.exchange(nullptr);
         delete noticeStore.exchange(nullptr);
         delete packStore.exchange(nullptr);
         delete mcNew.exchange(nullptr);
@@ -148,9 +147,6 @@ public:
     tabletop::Unit* tabletopHand() { return tabletopU.load(std::memory_order_acquire); }
     fourth::Unit* fourthHand() { return fourthU.load(std::memory_order_acquire); }
     const fourth::Unit* fourthUnit() const { return fourthU.load(std::memory_order_acquire); }
-    // (the pack's programs, for the tests: an insert prepared without lazyPack always has them)
-    const Harmonizer& harmonizer() const { return pks->harm; }
-    const Vocoder& vocoder() const { return pks->voc; }
     const Doomed& doomed() const { return pks->doom; }
     bool hasPack() const { return pks != nullptr; }
     // (section 69) the latency of what it ran in its last block, in samples (the engine plans from insertLatency)
@@ -171,11 +167,8 @@ private:
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
     struct PackSet {
-        Harmonizer harm;
-        Vocoder voc;
-        Resonator reso;
         Doomed doom;
-        enum { HARM, VOC, RESO, DOOM, PROGRAMS };
+        enum { DOOM, PROGRAMS };
         std::atomic<unsigned> ready { 0 };
         static int programOf(int type);
         bool has(int program) const { return ready.load(std::memory_order_acquire) >> program & 1; }
@@ -216,9 +209,6 @@ private:
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
     int audition = -1;
-    std::unique_ptr<intone::Fix> fix;
-    std::atomic<intone::Fix*> fixStore { nullptr };
-    std::atomic<bool> fixAsked { false };
     // ADVANCE NOTICE: made off the audio thread, and told there of each new song
     std::unique_ptr<AdvanceNotice> notices;
     std::atomic<AdvanceNotice*> noticeStore { nullptr };

@@ -12,21 +12,14 @@
 const doc = root.document, X = root.S88FxMeasure;
 const HERE = doc && doc.currentScript && /\/kit\/[^/]*$/.test(doc.currentScript.src) ? doc.currentScript.src.replace(/[^/]*$/, '') : 'kit/'; // (joined with others in a build, it is not in kit/)
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const M = () => root.S88 || {}, kindOf = u => (u.type === 'AUTO-TALENT' ? 'snap' : X.kindOf(u));
+const M = () => root.S88 || {}, kindOf = u => X.kindOf(u);
 
 // ================================================================== the pictures at the settings an effect starts with
 let start = null, startWait = null;
 const ready = () => startWait || (startWait = fetch(HERE + 'fx-start.json').then(r => r.json()).then(d => { start = d; }).catch(() => { startWait = null; }));
 const ALIKE = ['decay', 'response', 'transfer', 'pitch', 'field', 'drift', 'taps']; // (the same at any tempo, at those settings)
-/** AUTO-TALENT follows the track's notes, which a test has none of: its map of notes from its own settings (FxPack.cpp, snap) */
-function snapped(u) {
-  const key = Math.round(u.p[0]) || 0, set = [0xAB5, 0x5AD, 0x295][clamp(Math.round(u.p[1]) || 0, 0, 2)], amount = clamp(u.p[3] == null ? 100 : u.p[3], 0, 100) / 100, x = [], y = [];
-  for (let n = 0; n <= 12; ++n) { const rel = ((n - key) % 12 + 12) % 12; let s = 0; for (let d = 0; d <= 6; ++d) { if ((set >> ((rel - d + 12) % 12)) & 1) { s = -d; break; } if ((set >> ((rel + d) % 12)) & 1) { s = d; break; } } x.push(n); y.push(n + s * amount); }
-  return { kind: 'snap', x, y, modelled: true };
-}
 /** what the settings alone say, without asking the engine: null if they do not */
 function known(u) {
-  if (u.type === 'AUTO-TALENT') { const key = keyOf(u); if (!kept.has(key)) kept.set(key, snapped(u)); return kept.get(key); }
   if (u.view) return null;
   const d = start && start[u.type], t = d && (M().INSERT_TYPES || []).find(q => q.name === u.type);
   if (!t || u.sync != null || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.steps != null && u.steps !== 0xffff) || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
@@ -38,7 +31,7 @@ function known(u) {
 /** @type {Map<string, any>} what is waited for: the unit */ const want = new Map();
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
-const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
+const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'PITCHLAB' ? [u.key, u.scale, u.ref, u.tuning] : 0]);
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
@@ -157,10 +150,6 @@ function draw(d, w, h, o = {}) {
       line(x0, y1, x1, y1, 'fx-axis'); line(at(0), y1, at(0), up(1 / Math.max(1, top)), 'fx-was fx-dry');
       vs.forEach((v, i) => { const x = at(v.semi), y = up(v.level / Math.max(1, top)); line(x, y1, x, y, 'fx-stem'); if (i < 2) say(x + (v.semi > far * 0.6 ? -4 : 4), Math.max(y0 + 8, y + 4), Math.abs(v.semi) < 1 && Math.abs(v.hz - 440) > 0.4 ? (v.hz > 440 ? '+' : '') + f1(v.hz - 440) + ' Hz' : (v.semi > 0 ? '+' : '') + f1(v.semi), v.semi > far * 0.6 ? 'end' : ''); }); break;
     }
-    case 'snap': {
-      const n = d.x.length, at = v => x0 + W * v / 12, y = v => up((v + 1) / 14); for (let i = 0; i < n; ++i) if (d.y[i] === d.x[i]) line(x0, y(d.x[i]), x1, y(d.x[i]), 'fx-grid'); line(at(0), y(0), at(12), y(12), 'fx-was');
-      let dd = ''; for (let i = 0; i < n; ++i) dd += (i ? 'L' : 'M') + f1(at(Math.max(0, i - 0.5))) + ' ' + f1(y(d.y[i])) + 'L' + f1(at(Math.min(12, i + 0.5))) + ' ' + f1(y(d.y[i])); put(dd, 'fx-line'); under(x0, 'note in'); say(x0, y0 + 8, 'note out'); break;
-    }
     case 'field': {
       const n = d.hz.length, mid = (x0 + x1) / 2, y = i => y1 - H * (n > 1 ? i / (n - 1) : 0.5), half = i => Math.max(0.012, d.width[i]) * W / 2, off = i => d.pan[i] * W / 2; line(mid, y0, mid, y1, 'fx-was');
       const L = d.hz.map((_, i) => [clamp(mid + off(i) - half(i), x0, x1), y(i)]), R = d.hz.map((_, i) => [clamp(mid + off(i) + half(i), x0, x1), y(i)]); put(path(L.concat(R.slice().reverse())) + 'Z', 'fx-fill fx-edge'); under(x0, 'left'); under(x1, 'right', 'end'); under(mid, 'lows', 'middle'); say(mid + 4, y0 + 8, 'highs'); break;
@@ -177,7 +166,7 @@ const WAYS = {
   taps: [['TIME', 'DELAY'], ['FEEDBACK', 'DECAY', 'REGEN']], decay: [['SIZE', 'DECAY', 'LENGTH', 'GATE TIME', 'TIME'], ['DAMPING', 'SHIMMER', 'DRIP', 'EARLY', 'SWELL', 'HIGH CUT', 'HIGH']],
   cycle: [['RATE', 'SPEED', 'EVERY'], ['DEPTH', 'DRIVE']], response: [['CUTOFF', 'POSITION', 'VOWEL', 'FREQ', 'RATE', 'TONE', 'NOTE', 'FORMANT'], ['RESONANCE', 'Q', 'DEPTH', 'AMOUNT', 'FEEDBACK', 'DRIVE', 'RELEASE']],
   level: [['THRESHOLD', 'INPUT'], ['RATIO', 'CEILING', 'RANGE']], transfer: [['DRIVE', 'GAIN', 'SUSTAIN'], ['BITE', 'TONE', 'BITS', 'WOW', 'TREBLE']], drift: [['TRACKING', 'WEAR', 'RATE'], ['DROPOUTS', 'WARP', 'DEPTH']],
-  pitch: [['INTERVAL', 'SHIFT', 'FREQ'], ['DETUNE', 'FEEDBACK', 'DRIFT']], snap: [['KEY'], ['AMOUNT']], field: [['WIDTH', 'SPREAD'], ['DEPTH', 'TIME', 'TONE']], hits: [['ATTACK', 'SLICE', 'POSITION', 'CROWD'], ['SUSTAIN', 'CHANCE', 'SIZE']],
+  pitch: [['INTERVAL', 'SHIFT', 'FREQ'], ['DETUNE', 'FEEDBACK', 'DRIFT']], field: [['WIDTH', 'SPREAD'], ['DEPTH', 'TIME', 'TONE']], hits: [['ATTACK', 'SLICE', 'POSITION', 'CROWD'], ['SUSTAIN', 'CHANCE', 'SIZE']],
 };
 function waysOf(u, defs) {
   const n = Math.min(u.type === 'USER' ? 16 : 7, defs.length), named = names => { for (const nm of names) for (let i = 0; i < n; ++i) { const l = String(defs[i].label || '').toUpperCase(); if (l === nm) return i; } for (const nm of names) for (let i = 0; i < n; ++i) if (String(defs[i].label || '').toUpperCase().includes(nm)) return i; return -1; };
@@ -364,5 +353,5 @@ function image(o, w, h, changed) {
   if (!start) ready().then(() => { if (views.has(me) && known(r.u)) me.show(); });
   return '';
 }
-root.S88FxPictures = { image, track, view, draw, ready, kindOf, snapped };
+root.S88FxPictures = { image, track, view, draw, ready, kindOf };
 })(typeof window !== 'undefined' ? window : globalThis);

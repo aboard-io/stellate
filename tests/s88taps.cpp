@@ -424,15 +424,19 @@ void testPitchTold(int rate, float range) {
     bank.prepare(rate, 256);
     const TapPlace place { TAP_PLACE_TRACK, 0, 1 };
     const int id = bank.watch(place, TAP_PITCH), gain = bank.watch(place, TAP_GAIN);
-    intone::Fix told(rate), alone(rate);
+    InsertProc told,alone;
+    for(auto* p : {&told,&alone}) {
+        p->prepare(rate,true,true,true);
+        p->provisionPack(INS_PITCHLAB);
+    }
     InsertSlot s;
-    s.type = INS_PITCHFIX;
+    s.type = INS_PITCHLAB;
     s.on = 1;
     s.mix = 100;
-    const float knobs[] = { 0, 1, 0, 0, 100, 0, 50, range };
-    std::copy(std::begin(knobs), std::end(knobs), s.p);
+    for(int i=0;i<insertKnobs(s.type);i++) s.p[i]=insertUnset(s.type,i);
+    s.p[1]=100; s.p[2]=s.p[5]=0; s.p[4]=67;
     FxCtx c;
-    const int late = intone::Fix::delay(rate, range), len = rate * 2 / 256 * 256;
+    const int late = intone::delay(rate), len = rate * 2 / 256 * 256;
     const auto note = [&](double t) { return 57 + std::clamp(t - .5, 0., 1.) * 2; };
     std::vector<float> out(static_cast<size_t>(len));
     TapReadout r;
@@ -449,11 +453,11 @@ void testPitchTold(int rate, float range) {
         CHECK(bank.placeNeedsPitch(place) && bank.placeNeedsSink(place), "nobody asked for the note");
         auto& sink = bank.grSink();
         sink.reset(at, 1, false, false, true);
-        told.process(s, c, x, y, 256, &sink);
+        told.process(s,x,y,256,Clock{},1,&c,nullptr,&sink);
         bank.capturePair(place, nullptr, nullptr, x, y, 256, nullptr, &sink);
         bank.endBlock();
         std::vector<float> w(z, z + 256);
-        alone.process(s, c, w.data(), z, 256);
+        alone.process(s,w.data(),z,256,Clock{},1,&c);
         CHECK(!std::memcmp(x, w.data(), sizeof x), "telling the note changed the sound");
         std::copy(x, x + 256, out.begin() + at);
         CHECK(bank.read(gain, r) && r.count == 4 && r.values[0] == 0, "the note went into the gain");
@@ -482,7 +486,6 @@ void testPitchTold(int rate, float range) {
 }
 void testPitch() {
     for (int rate : { 44100, 48000, 96000 }) testPitchTold(rate, 0);
-    testPitchTold(48000, 2);
     // Where nothing listens for a note there is nothing to say, and the face
     // must not call that live.
     TapBank bank;
@@ -507,9 +510,9 @@ void testPitchOnTrack() {
     tr.inserts.size(2);
     tr.inserts[0].type = INS_USER;
     tr.inserts[0].prog = 0;
-    tr.inserts[1].type = INS_PITCHFIX;
-    const float knobs[] = { 0, 1, 0, 0, 100, 0, 50, 2 };
-    std::copy(std::begin(knobs), std::end(knobs), tr.inserts[1].p);
+    tr.inserts[1].type = INS_PITCHLAB;
+    for(int i=0;i<insertKnobs(INS_PITCHLAB);i++) tr.inserts[1].p[i]=insertUnset(INS_PITCHLAB,i);
+    tr.inserts[1].p[1]=100; tr.inserts[1].p[5]=0;
     for (int k = 0; k < 2; ++k) { tr.inserts[size_t(k)].on = 1; tr.inserts[size_t(k)].mix = 100; }
     auto eng = std::make_unique<Engine>();
     eng->prepare(48000, 256);

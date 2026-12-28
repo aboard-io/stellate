@@ -1,10 +1,7 @@
-circuit:band-shuffle
-circuit:chaos-vocoder
 circuit:diffuser
 circuit:diode-wdf
 circuit:duck
 circuit:echo
-circuit:eight-strings
 circuit:float-delay
 circuit:folder
 circuit:folder-2x
@@ -19,30 +16,23 @@ circuit:mid-side
 circuit:one-cell
 circuit:ota-filter
 circuit:patch-auto-wah
-circuit:patch-bank-vocoder
 circuit:patch-bass-split
 circuit:patch-cab-sim
 circuit:patch-dirt-box
-circuit:patch-escalator
 circuit:patch-fdn-4
 circuit:patch-isolator
 circuit:patch-orbit
 circuit:patch-ring-mod
 circuit:patch-spectral-blur
 circuit:patch-spectral-freeze
-circuit:patch-spectral-morph
 circuit:patch-steep-band
 circuit:patch-tape-delay
 circuit:patch-tremolo
-circuit:patch-whisper-robot
 circuit:pitch-ring
-circuit:plucked-string
 circuit:pump
 circuit:smoother
-circuit:stiff-string
 circuit:string
 circuit:thick-bass
-circuit:three-combs
 circuit:zdf-filter
 circuit:zdf-ladder
 drum:CLUB CLAP
@@ -56,7 +46,6 @@ drum:CRASH
 drum:RIDE
 effect:ADVANCE NOTICE
 effect:AMP
-effect:AUTO-TALENT
 effect:AUTOPAN
 effect:BBD
 effect:CAMSHAFT
@@ -79,7 +68,6 @@ effect:GATED
 effect:GRANULAR
 effect:HALL
 effect:HALL 16
-effect:HARMONIZER
 effect:LAUGH TRACK
 effect:LIMITER
 effect:LO-FI
@@ -90,8 +78,6 @@ effect:NOISE GATE
 effect:PHASER
 effect:PING-PONG
 effect:PING-PONG II
-effect:PITCH FIX
-effect:RESONATOR
 effect:REVERSE
 effect:ROOM
 effect:ROTARY
@@ -108,7 +94,6 @@ effect:TRANSIENT
 effect:TREMOLO
 effect:VHS
 effect:VINYL
-effect:VOCODER
 effect:WEATHER
 effect:WIDER
 filter:ACID 24

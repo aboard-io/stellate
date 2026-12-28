@@ -3105,8 +3105,8 @@ function packWahTrem(out, g) {
 function packHarmonizer(out, g) {
   const st = packStyle(g), lead = packMember(out, 3);
   if (lead < 0 || voiceOp(out.tracks[lead].patch)) return;
-  if (st === 'trance') packAdd(out, lead, packPreset('HARMONIZER', [19, 0, 0, 20], 35));
-  else if (st === 'pop' || st === 'dance-pop') packAdd(out, lead, packPreset('HARMONIZER', [16, 1, 0, 40], 35));
+  if (st === 'trance') packAdd(out, lead, setting('PITCHLAB',{7:20,9:33,10:79.167,13:50},35));
+  else if (st === 'pop' || st === 'dance-pop') packAdd(out, lead, setting('PITCHLAB',{7:40,9:22,10:66.667,13:50},35));
 }
 // gospel and jazz organ: the rotary speaker, fast in church, slow in the club
 /** @param {BandBuiltSong} out @param {BandGenre} g */
@@ -3122,7 +3122,7 @@ function packVocoder(out, g) {
   if (st !== 'synthpop' && !/ELECTRO|ROBOT|VOCODER|TECHNO-POP/.test(n)) return;
   const keys = packMember(out, 2), singer = packSinger(out), drums = packMember(out, 0), key = singer >= 0 ? singer : drums;
   if (keys < 0 || key < 0 || key === keys) return;
-  packAdd(out, keys, Object.assign(packPreset('VOCODER', singer >= 0 ? [25, 40, 50, 50] : [15, 10, 0, 50], 60), { key }), true);
+  packAdd(out, keys, Object.assign(setting('PITCHLAB', {8:singer>=0?50:0,9:67,13:100,14:singer>=0?25:15,15:singer>=0?40:10},60), { key }), true);
 }
 // air on the lead or the singer, and on the chords, where the genre asks for it (its script's style.air)
 /** @param {BandBuiltSong} out @param {BandGenre} g */

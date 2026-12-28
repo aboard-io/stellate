@@ -136,7 +136,7 @@ std::shared_ptr<Spec> readOne(const Json& given) {
         const int id = x["id"].integer(0) - 1; if (id < 0 || id >= INSERTS) continue;
         Insert& in = s.insert[size_t(id)];
         in.type = insertTypeIndex(x["type"].str("OFF"));
-        if (in.type == INS_USER || in.type == INS_VOCODER || in.type >= INS_COUNT || in.type < 0) in.type = INS_OFF;
+        if (in.type == INS_USER || in.type == INS_PITCHLAB || in.type >= INS_COUNT || in.type < 0) in.type = INS_OFF;
         in.mode = std::clamp(x["mode"].integer(0), 0, insertModes(in.type)); in.on = x["on"].num(1) != 0; in.used = in.type != INS_OFF; in.steps = x["steps"].integer(0); in.gear = std::clamp(x["gear"].integer(1), 1, VOICES) - 1;
         for (int q = 0; q < KNOBS; ++q) put(AT_I + id * I_COUNT + q, x["p"][size_t(q)], insertUnset(in.type, q));
         put(AT_I + id * I_COUNT + KNOBS, x["mix"], 100);

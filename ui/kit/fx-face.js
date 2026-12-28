@@ -1,5 +1,4 @@
-// THE FACE OF A BUILT-IN EFFECT, and its strip (docs/PLUGIN-STANDARD.md, 4). Both are made wholly from what the effect
-// says of itself (S88Effect.sheet): there is no code here for any one effect.
+// The face and strip both read S88Effect.sheet (docs/PLUGIN-STANDARD.md, 4).
 //
 //   S88FxFace.sheetOf(insert, song)   the one list: settings, groups, picture, presets. Made from the insert's own
 //                                     table where its file declares nothing
@@ -272,6 +271,7 @@ function picture(ctx, small, say) {
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: meterPlace(host),
+    song:()=>host.song(), track:()=>host.song().tracks?.[host.at.t],
     p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def), modulated,
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, ...(sheet.rows.length && { rows: M().rowsOf(x()) }), mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
@@ -531,7 +531,7 @@ function face(host, o = {}) {
     if (side.textContent !== label) side.textContent = label;
     const note = alerts.join(' · ');
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
-    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab && !['delay','space','modulation'].includes(sheet.lab.kind) ? (['filter','eq'].includes(sheet.lab.kind) ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
+    const s = t || ''; const d = { live: msg('fxface-live'), test: msg(sheet.lab && !['delay','space','modulation','pitch'].includes(sheet.lab.kind) ? (['filter','eq'].includes(sheet.lab.kind) ? 'labs-response' : 'labs-curve') : 'fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   // (the picture first, in every face: then what a band is set to, under the band)
   const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,

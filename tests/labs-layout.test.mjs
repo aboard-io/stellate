@@ -35,3 +35,14 @@ for(let i=0;i<4;i++) {
   assert.equal(name,spec.front[i].name);
   assert.ok(Math.abs(v/100-spec.front[i].at)<.00001);
 }
+
+const pitch=await layout('use "pitchlab"');
+const vocal=faces.find(x=>x.name==='Pitchlab');
+assert.deepEqual(pitch.fields[9][3].slice(1),vocal.parts);
+assert.deepEqual(pitch.bank.slice(0,6).map(p=>p[0]),vocal.presets);
+for(const [i,q] of vocal.front.slice(0,4).entries()) {
+  const [,name,start,,lo,hi]=pitch.fields[i];
+  assert.equal(name,q.name);
+  assert.equal(start/100,q.at);
+  assert.deepEqual([lo,hi],[q.lo,q.hi]);
+}

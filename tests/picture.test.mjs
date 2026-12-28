@@ -147,7 +147,7 @@ const read = name => E.from(splRead('effects', name));
   check(['drive', 'fuzz-2x', 'folder', 'tape'].every(n => !E.probe(read(n), null, 'transfer').scale), 'a drive, a fuzz, a folder and tape keep the linear -1 to 1 curve');
   // a string's response: its lowest tooth at the pitch, rising with it
   const tooth = d => { const top = Math.max(...d.db); return d.hz[d.db.findIndex(v => v > top - 4)]; }; // (the first band near the tallest)
-  for (const [name, k, hz] of [['string', 0, t => 110 * Math.pow(2, 2 * t / 100)], ['plucked-string', 0, t => 440 * Math.pow(2, (28 + 0.6 * t - 69) / 12)], ['stiff-string', 0, t => 440 * Math.pow(2, (28 + 0.6 * t - 69) / 12)]]) {
+  for (const [name, k, hz] of [['string', 0, t => 110 * Math.pow(2, 2 * t / 100)]]) {
     const r = read(name), defs = Array.from(r.prog.defaults).slice(0, r.knobs.length);
     const at = [30, 50, 70, 90].map(t => { const kk = defs.slice(); kk[k] = t; return [hz(t), tooth(E.probe(r, kk, 'response'))]; });
     check(at.every(([want, got]) => got > want / 1.3 && got < want * 1.3) && rising(at.map(q => q[1])), name + ': its lowest tooth at the pitch, rising with it: ' + json(at.map(q => q.map(Math.round))));

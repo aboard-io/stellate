@@ -129,9 +129,9 @@ enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO,
 // the numbering above holds)
 enum InsertType {
     INS_OFF, INS_GATE, INS_CHOPPER, INS_NGATE,
-    INS_HARMONIZER, INS_VOCODER, INS_RESONATOR, INS_SPONSOR,
-    INS_LAUGH, INS_AUTOTALENT, INS_USER, INS_GRANULAR,
-    INS_EXT_HW, INS_WEATHER, INS_PITCHFIX, INS_NOTICE,
+    INS_SPONSOR,
+    INS_LAUGH, INS_USER, INS_GRANULAR,
+    INS_EXT_HW, INS_WEATHER, INS_NOTICE,
     INS_SAWMILL, INS_CAMSHAFT,
 #define LAB(id,name,n,price,matrix,block) INS_##id,
 #include "LabRegistry.inc"
@@ -141,7 +141,7 @@ enum InsertType {
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
 struct InsertSlot;
 namespace lab {
-enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation};
+enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation,pitch};
 inline Block blockOf(int type) {
     switch(type) {
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;
@@ -559,8 +559,6 @@ inline float insertUnset(int type, int q) {
     if (isLab(type)) return lab::start(type, q);
     if (type == INS_SAWMILL) return sawmill::unset(q);
     if (type == INS_CAMSHAFT) return camshaft::unset(q);
-    constexpr float fix[] = { 0, 0, 0, 20, 85, 30, 50, 0 };
-    if (type == INS_PITCHFIX && q >= 0 && q < 8) return fix[q];
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
@@ -575,7 +573,7 @@ inline int insertKnobs(int type) { switch(type) {
 #undef LAB
     default: break;
     }
-    return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : 4; }
+    return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,

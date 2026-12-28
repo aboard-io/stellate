@@ -8128,7 +8128,7 @@ tree-pitch-bends = Pitch bends
 tree-pitch-down = Pitch down
 
 # Choice for tracks.#.patch.strip.inserts.#.type
-tree-pitch-fix = Pitch fix
+tree-pitchlab = Pitchlab
 
 # Loss
 tree-pitch-in-hz = Pitch in Hz

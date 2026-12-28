@@ -5078,17 +5078,8 @@ hand-lanes-full = This pattern holds 32 lanes already.
 
 ## Pitch fix
 
-pitchfix-about = Listens to one voice or instrument and tunes it to the scale or to another track.
 # A musical key, such as D.
-pitchfix-root = KEY
 # A musical scale, such as minor.
-pitchfix-scale = SCALE
-pitchfix-follow = FOLLOW
-pitchfix-speed = SPEED
-pitchfix-amount = STRENGTH
-pitchfix-ease = EASE
-pitchfix-formant = FORMANT
-pitchfix-singing = SINGING NOW
 ## Tempo, recent playing and track takes
 tap-beats = Tap the beat or press F8
 tap-range = Enter { $min } to { $max } beats a minute.

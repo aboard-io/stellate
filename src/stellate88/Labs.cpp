@@ -8,6 +8,7 @@
 #include "LabTaps.h"
 #include "LabSpace.h"
 #include "LabMotion.h"
+#include "LabPitch.h"
 #include "SurgicalEq.h"
 #include "Furnace.h"
 #include "Micro.h"
@@ -77,6 +78,12 @@ int latency(const float* p,double sr) {
 template<class L> int price(const float* p,bool admission=true) {
     constexpr bool filter=L::block==Block::filter,dynamics=L::block==Block::dynamics;
     constexpr int matrix=L::matrix;
+    if constexpr(L::block==Block::pitch) {
+        int total=intone::listens(p)?420:24;
+        for(int k=9;k<L::sources;k+=L::stride) total+=L::parts[choice(p[k],9)];
+        for(int r=matrix;r<matrix+96;r+=3) if(p[r]>=.5) total+=4;
+        return total+((Movement::used(p+matrix)&224)?earCost:0);
+    }
     if constexpr(L::block==Block::modulation) {
         int total=64;
         for(int i=9;i<L::sources;i+=L::stride) {
@@ -361,6 +368,11 @@ template<class Layout> struct Host final : fxl::Fx {
     static constexpr bool filter=Layout::block==Block::filter, drive=Layout::block==Block::drive;
     static constexpr bool dynamics=Layout::block==Block::dynamics;
     static constexpr bool freq=Layout::block==Block::eq, taps=Layout::block==Block::delay;
+    static constexpr bool pitch=Layout::block==Block::pitch;
+    std::conditional_t<pitch,Choir,Empty> choir;
+    void setTapSink(TapGrSink* sink,int) override {
+        if constexpr(pitch) choir.sink=sink;
+    }
     static constexpr bool mod=Layout::block==Block::modulation;
     std::conditional_t<mod,Motion,Empty> motion;
     static constexpr bool space=Layout::block==Block::space;
@@ -377,7 +389,7 @@ template<class Layout> struct Host final : fxl::Fx {
     double key=0, beat=0, high=0;
     static constexpr int count = Layout::count, sources = Layout::sources, matrix = Layout::matrix;
     static constexpr int extra=matrix+96, size=std::size(Layout::defaults);
-    Section stages[mod || space || freq || taps ? 1 : count];
+    Section stages[pitch || mod || space || freq || taps ? 1 : count];
     Return loop;
     std::atomic<Return*> incoming{nullptr}, retired{nullptr};
     bool requested=false;
@@ -416,7 +428,7 @@ template<class Layout> struct Host final : fxl::Fx {
     const float* mixOffset() const override { return shifts; }
     bool waiting() const override { if constexpr(space) return hall.tail>0 || hall.frozen; if constexpr(taps) return echoes.tail>0; return loop.tail>0; }
     void effective(float* p,int n) const override {
-        if constexpr(mod || space || freq || taps) if(n==size && !fresh)
+        if constexpr(pitch || mod || space || freq || taps) if(n==size && !fresh)
             for(int k=0;k<matrix;k++) if(!Layout::discrete[k]) p[k]=float(v[k]);
     }
     int meters(float* m) const override {
@@ -436,6 +448,7 @@ template<class Layout> struct Host final : fxl::Fx {
                 m[5+i]=float(int(part.angle[0]*4096)*4096+int(part.angle[1]*4096));
             }
         }
+        if constexpr(pitch) choir.meters(m+4);
         m[14]=float(channel); m[15]=count;
         return 16;
     }
@@ -454,6 +467,7 @@ template<class Layout> struct Host final : fxl::Fx {
     Stereo original, wet, matched, lanes[4], pre, post, dc;
     void prepare(double rate) override {
         sr=rate;
+        if constexpr(pitch) choir.prepare(sr);
         if constexpr(mod) motion.prepare(sr,Layout::poles);
         if constexpr(space) hall.prepare(sr);
         if constexpr(freq) eq.prepare(sr);
@@ -470,6 +484,7 @@ template<class Layout> struct Host final : fxl::Fx {
         reset();
     }
     void clear(bool samePath=false) {
+        if constexpr(pitch) choir.reset();
         if constexpr(mod) motion.reset();
         if constexpr(space) hall.reset();
         if constexpr(freq) eq.reset();
@@ -545,7 +560,7 @@ template<class Layout> struct Host final : fxl::Fx {
         const double slew=1-s88m::exp(-16/(.01*sr));
         for (int k=0;k<matrix+(filter?0:2);++k)
             v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
-        mode=mod || space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
+        mode=pitch || mod || space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
             if(mode==2) mode=3;
             linked=p[extra+1]>=50;
@@ -559,7 +574,7 @@ template<class Layout> struct Host final : fxl::Fx {
 
         channel=choice(p[extra],4);
         if constexpr(drive) loop.tune(sr,scale(v[matrix+1],1,1000),v[matrix],p[extra+3]>=50);
-        if constexpr(mod || space || freq || taps) {
+        if constexpr(pitch || mod || space || freq || taps) {
             constexpr int many=taps?4:8;
             int perm=choice(v[matrix-1],Layout::last[matrix-1]);
             for(int i=0;i<many;i++) order[i]=i;
@@ -567,6 +582,7 @@ template<class Layout> struct Host final : fxl::Fx {
                 std::swap(order[i],order[i+perm%(many-i)]);
                 perm/=many-i;
             }
+            if constexpr(pitch) choir.set(v,p,order);
             if constexpr(mod) motion.set(v,p,fresh,time,fade.wet);
             if constexpr(space) hall.set(v,std::max(1.,time.bpm));
             if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order);
@@ -664,6 +680,7 @@ template<class Layout> struct Host final : fxl::Fx {
     void reflections() { hall.reflections(order); }
     void tank() { wet=hall.tank(*context); }
     void part(int i) {
+        if constexpr(pitch) return choir.part(order[i],wet);
         if constexpr(mod) return motion.part(order[i],wet,matched);
         if constexpr(space) {wet=hall.treat(order[i],wet,key); return;}
         if constexpr(freq) return eq.part(order[i],v,sr);
@@ -744,6 +761,7 @@ template<class Layout> struct Host final : fxl::Fx {
         // A resting insert with no clocks, gates or key can skip the
         // control loop too. Wake on the first nonzero frame in any block.
         int span=0;
+        if constexpr(pitch) choir.begin(n);
         if(fresh && !space
            && !c.side && !c.held && !Movement::used(p+matrix)) {
             while(span<n && !l[span] && !r[span]) ++span;
@@ -774,7 +792,7 @@ template<class Layout> struct Host final : fxl::Fx {
                           choice(p[extra],4)==channel && c.labRecall==recall;
                 // Parts own their history by letter. Only a change of
                 // processor, channel encoding or preset starts a new path.
-                if(!(mod && same)) clear(taps || same);
+                if(!pitch && !(mod && same)) clear(taps || same);
                 eqEnd=i;
                 warm=delay;
                 bandEnd=i;
@@ -833,7 +851,16 @@ template<class Layout> struct Host final : fxl::Fx {
                 eqEnd=std::min(i+(Movement::used(saved+matrix)?left+1:32),n);
                 eq.begin(l+i,r+i,c.side?c.side+i:nullptr,eqEnd-i,in,channel);
             }
+            if constexpr(pitch) {
+                original=choir.push(original,c,i,in);
+                through=channel>=3 ? Stereo{original.l+original.r,original.l-original.r} : original;
+                if(l[i] || r[i]) quiet=0;
+            }
             Layout::play(dynamics && mode==3 ? 2 : mode,*this);
+            if constexpr(pitch) {
+                choir.tell(i);
+                if(std::abs(wet.l)+std::abs(wet.r)<1e-18) wet={};
+            }
             if constexpr(dynamics) if(linked) ceiling.run(wet,matched);
             // Both sides of Mix cross the same continuously fed dry line.
             // A cleared converter or ceiling is inaudible until it fills.

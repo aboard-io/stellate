@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10168,
+ "count": 10119,
  "strings": [
   {
    "id": "001698d357",
@@ -106,7 +106,7 @@
    "id": "0085298ff0",
    "text": "Quarter-note slices that often drop in pitch.",
    "at": [
-    "presets/inserts:527 map:about"
+    "presets/inserts:365 map:about"
    ]
   },
   {
@@ -377,7 +377,7 @@
    "id": "0187637b08",
    "text": "The syncopated gate of trance chords.",
    "at": [
-    "presets/inserts:455 map:about"
+    "presets/inserts:293 map:about"
    ]
   },
   {
@@ -564,13 +564,6 @@
     "theory/phase:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "023ea25b67",
-   "text": "THE TRACK'S BANDS' LEVELS ON THE KEY'S BANDS",
-   "at": [
-    "effects/patch-bank-vocoder:7 design.dsp about="
-   ]
   },
   {
    "id": "02424734b2",
@@ -2927,7 +2920,7 @@
    "id": "0b4a5fa810",
    "text": "A recorded audience laughs when the beat comes back.",
    "at": [
-    "presets/inserts:545 map:about"
+    "presets/inserts:383 map:about"
    ]
   },
   {
@@ -4614,7 +4607,7 @@
    "id": "10a82033ed",
    "text": "Gently hold down sharp consonants.",
    "at": [
-    "presets/inserts:596 map:about"
+    "presets/inserts:434 map:about"
    ]
   },
   {
@@ -5415,13 +5408,6 @@
     "tutorials/minuet:4 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "13aab23e58",
-   "text": "Use the track to shape Input B. Without a second input, two saws follow the latest note.",
-   "at": [
-    "effects/chaos-vocoder:6 about"
-   ]
   },
   {
    "id": "13ae37cd76",
@@ -7492,6 +7478,14 @@
    "at": [
     "scores/bach-goldberg-06:15 map:text"
    ]
+  },
+  {
+   "id": "1b4edd5ffe",
+   "text": "Pitchlab",
+   "at": [
+    "effects/pitchlab:2 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1b5037aac6",
@@ -12597,13 +12591,6 @@
    ]
   },
   {
-   "id": "2c0ce5cdaa",
-   "text": "A quieter copy a fifth above.",
-   "at": [
-    "presets/inserts:329 map:about"
-   ]
-  },
-  {
    "id": "2c1c8f433f",
    "text": "Roundelay Trio",
    "at": [
@@ -12909,6 +12896,15 @@
     "racks/turnstile-platform:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "2d28d3a6b8",
+   "text": "Tune a line, sing in parts or carry words on a chord.",
+   "at": [
+    "effects/pitchlab:5 @about",
+    "effects/pitchlab:7 about"
+   ],
+   "max": 180
   },
   {
    "id": "2d295d4c8f",
@@ -13304,14 +13300,6 @@
    "at": [
     "studios/pitch-equal:14 choosing(recap)"
    ]
-  },
-  {
-   "id": "2e7d709083",
-   "text": "Choose a second input. Increase Release and listen to each band hold its level longer.",
-   "at": [
-    "effects/patch-bank-vocoder:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "2e828fb4ea",
@@ -14189,20 +14177,6 @@
    "max": 180
   },
   {
-   "id": "310936de93",
-   "text": "A quieter copy an octave above.",
-   "at": [
-    "presets/inserts:293 map:about"
-   ]
-  },
-  {
-   "id": "3123ff4c08",
-   "text": "EVERY PHASE ZERO, OR EVERY PHASE AT RANDOM",
-   "at": [
-    "effects/patch-whisper-robot:7 design.dsp about="
-   ]
-  },
-  {
    "id": "3126100f10",
    "text": "Oh below, ee above",
    "at": [
@@ -14414,14 +14388,6 @@
    ]
   },
   {
-   "id": "31c3b5bb2f",
-   "text": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards.",
-   "at": [
-    "effects/patch-escalator:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "31c546f052",
    "text": "cm ab fm g",
    "at": [
@@ -14609,21 +14575,6 @@
    "text": "In Paint, draw a splash on frame 1. Watch the landing again.",
    "at": [
     "lessons/bounce:56 say"
-   ]
-  },
-  {
-   "id": "32800e7461",
-   "text": "Chaos vocoder",
-   "at": [
-    "effects/chaos-vocoder:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "32953c807e",
-   "text": "Pulls each note quickly into the song’s scale.",
-   "at": [
-    "presets/inserts:401 map:about"
    ]
   },
   {
@@ -15627,7 +15578,7 @@
    "id": "35e07ac5c0",
    "text": "Cuts a break into eighths and shuffles them.",
    "at": [
-    "presets/inserts:509 map:about"
+    "presets/inserts:347 map:about"
    ]
   },
   {
@@ -15678,13 +15629,6 @@
    "text": "F C C F Bb C C D C C7/F F Dm/G C/Bb",
    "at": [
     "scores/schumann-op68-26:15 map:text"
-   ]
-  },
-  {
-   "id": "36075eef10",
-   "text": "Snaps every note at once to C major.",
-   "at": [
-    "presets/inserts:365 map:about"
    ]
   },
   {
@@ -16981,7 +16925,7 @@
    "id": "3a0fad9956",
    "text": "KARAOKE AT THE MALL: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
    "at": [
-    "songs/karaoke-mall:299 say"
+    "songs/karaoke-mall:298 say"
    ],
    "vars": [
     "len(song.sections)",
@@ -19451,13 +19395,6 @@
     "studios/tool-generation-loss:3 @about"
    ],
    "max": 80
-  },
-  {
-   "id": "42922a47c7",
-   "text": "A quieter copy a third above, in key.",
-   "at": [
-    "presets/inserts:320 map:about"
-   ]
   },
   {
    "id": "429cd245a5",
@@ -22285,7 +22222,7 @@
    "id": "4ca641798d",
    "text": "A video cassette's wobble, with a tick now and then.",
    "at": [
-    "presets/inserts:574 map:about"
+    "presets/inserts:412 map:about"
    ]
   },
   {
@@ -23835,13 +23772,6 @@
    "max": 40
   },
   {
-   "id": "52100cb36f",
-   "text": "A sharp comb filter that rings like a pipe.",
-   "at": [
-    "presets/inserts:284 map:about"
-   ]
-  },
-  {
    "id": "52119d78bf",
    "text": "Turn BREATH up past the middle.",
    "at": [
@@ -24568,13 +24498,6 @@
    ]
   },
   {
-   "id": "544f84e56b",
-   "text": "Let the voice slide into the note.",
-   "at": [
-    "presets/inserts:392 map:about"
-   ]
-  },
-  {
    "id": "544f930fad",
    "text": "The third note is not on a piano. It lies between E flat and E, and is written E half-flat.",
    "at": [
@@ -24783,7 +24706,7 @@
    "id": "54f740c983",
    "text": "Opens on the three hits of a tresillo.",
    "at": [
-    "presets/inserts:491 map:about"
+    "presets/inserts:329 map:about"
    ]
   },
   {
@@ -26456,14 +26379,6 @@
    ]
   },
   {
-   "id": "5af5690cd7",
-   "text": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat.",
-   "at": [
-    "effects/chaos-vocoder:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "5b03f1caf2",
    "text": "semitones. RATE is steps a second. STEP moves it on from another clock when RUN is off. RESET goes back to step 1,",
    "at": [
@@ -27036,7 +26951,7 @@
    "id": "5cb89fb18c",
    "text": "Check len(fields) <= 224",
    "at": [
-    "libraries/frame:69 fail"
+    "libraries/frame:78 fail"
    ]
   },
   {
@@ -27397,13 +27312,6 @@
    "text": "Choose SHOW. Write a call with a long silence and a quick reply. How much space does your bell need?",
    "at": [
     "lessons/bell:45 say"
-   ]
-  },
-  {
-   "id": "5dae9d93c9",
-   "text": "THE TRACK BECOMING ITS KEY: LEVELS, THEN PHASES",
-   "at": [
-    "effects/patch-spectral-morph:7 design.dsp about="
    ]
   },
   {
@@ -28836,14 +28744,6 @@
    "max": 40
   },
   {
-   "id": "623d7bf706",
-   "text": "Whisper/Robot patch",
-   "at": [
-    "effects/patch-whisper-robot:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "624350b4d1",
    "text": "A cube of organ waves to move through.",
    "at": [
@@ -29112,13 +29012,6 @@
    ]
   },
   {
-   "id": "63373397eb",
-   "text": "Eight strings tuned a few cents apart, spread from left to right, into a clean overdrive. Any sound sets them ringing.",
-   "at": [
-    "effects/eight-strings:6 about"
-   ]
-  },
-  {
    "id": "633760f68b",
    "text": "CARTRIDGE: VOICE + TAPE FX · {state.chord}",
    "at": [
@@ -29225,7 +29118,7 @@
    "id": "636ab29d66",
    "text": "A short bright plate for a voice.",
    "at": [
-    "presets/inserts:588 map:about"
+    "presets/inserts:426 map:about"
    ]
   },
   {
@@ -35910,13 +35803,6 @@
    ]
   },
   {
-   "id": "79d1872f7f",
-   "text": "Three tuned echoes, each short enough to sing a note. Noise that follows the input can keep them ringing.",
-   "at": [
-    "effects/three-combs:6 about"
-   ]
-  },
-  {
    "id": "79d7b885e4",
    "text": "An iris opens from the centre. Raise 189 to reveal the corners sooner.",
    "at": [
@@ -38161,7 +38047,7 @@
    "id": "81f5eca138",
    "text": "Opens in a galloping pattern.",
    "at": [
-    "presets/inserts:464 map:about"
+    "presets/inserts:302 map:about"
    ]
   },
   {
@@ -38206,13 +38092,6 @@
    "text": "Hum C over this C major chord. Keep humming through the silence.",
    "at": [
     "lessons/home:15 say"
-   ]
-  },
-  {
-   "id": "821d963f72",
-   "text": "A single string. Stiffness pushes its upper partials sharp, giving the sound a metallic edge.",
-   "at": [
-    "effects/stiff-string:6 about"
    ]
   },
   {
@@ -41448,13 +41327,6 @@
    ]
   },
   {
-   "id": "8d668594af",
-   "text": "Copies a few cents away on each side.",
-   "at": [
-    "presets/inserts:311 map:about"
-   ]
-  },
-  {
    "id": "8d6a30dcd1",
    "text": "Keep only the positive half of each cycle. Listen for the added edge.",
    "at": [
@@ -44066,14 +43938,6 @@
    ]
   },
   {
-   "id": "95aad96afb",
-   "text": "Sing one long note. Bring Speed down until the slide into each note becomes a step, then ease it back.",
-   "at": [
-    "effects/pitch-fix:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "95b514a834",
    "text": "Vary it",
    "at": [
@@ -46383,7 +46247,7 @@
    "id": "9d4cedfa28",
    "text": "A dotted repeat that softens as it fades.",
    "at": [
-    "presets/inserts:604 map:about"
+    "presets/inserts:442 map:about"
    ]
   },
   {
@@ -46447,14 +46311,6 @@
    "text": "Night shift",
    "at": [
     "room/night-shift:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "9d65e10009",
-   "text": "Pitch fix",
-   "at": [
-    "effects/pitch-fix:1 @title"
    ],
    "max": 40
   },
@@ -47742,14 +47598,6 @@
    ]
   },
   {
-   "id": "a1cad77b74",
-   "text": "Band shuffle",
-   "at": [
-    "effects/band-shuffle:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "a1cc4ef374",
    "text": "Hold a low A",
    "at": [
@@ -47911,14 +47759,6 @@
    "at": [
     "presets/models:10 map:about"
    ]
-  },
-  {
-   "id": "a25b4129f5",
-   "text": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.",
-   "at": [
-    "effects/three-combs:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "a25bf64548",
@@ -48800,14 +48640,6 @@
    "at": [
     "studios/sound-masking:13 setting(recap)"
    ]
-  },
-  {
-   "id": "a57aadd56e",
-   "text": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.",
-   "at": [
-    "effects/band-shuffle:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "a57d247ed3",
@@ -49780,13 +49612,6 @@
    ]
   },
   {
-   "id": "a8b0c5cf49",
-   "text": "Lays the sound's movement over strings.",
-   "at": [
-    "presets/inserts:347 map:about"
-   ]
-  },
-  {
    "id": "a8b383f048",
    "text": "Your own places",
    "at": [
@@ -50495,13 +50320,6 @@
    "max": 180
   },
   {
-   "id": "ab4dfa49d8",
-   "text": "Lowers the throat without moving the tune.",
-   "at": [
-    "presets/inserts:419 map:about"
-   ]
-  },
-  {
    "id": "ab5c4121b1",
    "text": "Put the third in the bass for first inversion. Listen for places where this turns a bass leap into a step.",
    "at": [
@@ -50920,14 +50738,6 @@
    "at": [
     "libraries/matrix-control:10 @module about"
    ]
-  },
-  {
-   "id": "acdb85bb50",
-   "text": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.",
-   "at": [
-    "effects/stiff-string:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "acde44c6a3",
@@ -51917,13 +51727,6 @@
    "max": 180
   },
   {
-   "id": "affd8c9674",
-   "text": "Listen to one voice and move each note to the nearest one in the scale.",
-   "at": [
-    "effects/pitch-fix:6 about"
-   ]
-  },
-  {
    "id": "b001a510b2",
    "text": "Four notes",
    "at": [
@@ -52487,13 +52290,6 @@
    ]
   },
   {
-   "id": "b23e7c9829",
-   "text": "Turns a voice into a flat synthetic one.",
-   "at": [
-    "presets/inserts:338 map:about"
-   ]
-  },
-  {
    "id": "b23f61f37e",
    "text": "Compressor",
    "at": [
@@ -52801,14 +52597,6 @@
    ]
   },
   {
-   "id": "b36d6ad240",
-   "text": "Escalator patch",
-   "at": [
-    "effects/patch-escalator:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "b381c01e8c",
    "text": "Cabinet 55 Sync",
    "at": [
@@ -53056,14 +52844,6 @@
    "at": [
     "studios/chord-compass:45 pad_rect(label)"
    ]
-  },
-  {
-   "id": "b453a6e180",
-   "text": "Spectral Morph patch",
-   "at": [
-    "effects/patch-spectral-morph:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "b45a552604",
@@ -53386,7 +53166,7 @@
    "id": "b546413714",
    "text": "Small high grains over the sound.",
    "at": [
-    "presets/inserts:555 map:about"
+    "presets/inserts:393 map:about"
    ]
   },
   {
@@ -54477,13 +54257,6 @@
    "text": "Choose Lesnoto.",
    "at": [
     "studios/rhythm-aksak:12 changing(ask)"
-   ]
-  },
-  {
-   "id": "b8eec815e5",
-   "text": "Hand each band's loudness to another band on every turn of the clock",
-   "at": [
-    "effects/band-shuffle:6 about"
    ]
   },
   {
@@ -56749,14 +56522,6 @@
    ]
   },
   {
-   "id": "c0a1b2a3e0",
-   "text": "Turn Whisper up. Listen for the pitched robot voice turning into breath.",
-   "at": [
-    "effects/patch-whisper-robot:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "c0a54d5205",
    "text": "A piano as it was recorded: the key goes across, the touch goes up, and time goes through.",
    "at": [
@@ -56773,13 +56538,6 @@
     "panels/orbit:32 button(label)",
     "panels/ripple:30 button(label)",
     "panels/transforms:119 button(label)"
-   ]
-  },
-  {
-   "id": "c0af1c2c45",
-   "text": "Gives a held voice room to move.",
-   "at": [
-    "presets/inserts:383 map:about"
    ]
   },
   {
@@ -58858,13 +58616,6 @@
    "max": 40
   },
   {
-   "id": "c7ec2e2858",
-   "text": "Each hit sets two strings vibrating. The right string is four cents sharp.",
-   "at": [
-    "effects/plucked-string:6 about"
-   ]
-  },
-  {
    "id": "c7f6c34738",
    "text": "THE TRIAD",
    "at": [
@@ -60753,13 +60504,6 @@
    ]
   },
   {
-   "id": "ce51887170",
-   "text": "Lays a rhythm's movement over a tone.",
-   "at": [
-    "presets/inserts:356 map:about"
-   ]
-  },
-  {
    "id": "ce5dee6652",
    "text": "Even notes",
    "at": [
@@ -61712,7 +61456,7 @@
    "id": "d14d06239c",
    "text": "Eighth-note pulses with rounded edges and some swing.",
    "at": [
-    "presets/inserts:482 map:about"
+    "presets/inserts:320 map:about"
    ]
   },
   {
@@ -62080,7 +61824,7 @@
    "id": "d292d4e3ec",
    "text": "Opens and shuts on thirty-seconds.",
    "at": [
-    "presets/inserts:473 map:about"
+    "presets/inserts:311 map:about"
    ]
   },
   {
@@ -62258,13 +62002,6 @@
    ]
   },
   {
-   "id": "d367c08d56",
-   "text": "Strings in the current chord that ring along.",
-   "at": [
-    "presets/inserts:275 map:about"
-   ]
-  },
-  {
    "id": "d36f669446",
    "text": "Play the five notes from the bottom, and the high one after them.",
    "at": [
@@ -62299,14 +62036,6 @@
    "text": "Stack four fifths and have a scale, then hear other fives from China, Japan and Java",
    "at": [
     "studios/pitch-five:4 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "d37cf15f7a",
-   "text": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note.",
-   "at": [
-    "effects/plucked-string:4 @about"
    ],
    "max": 180
   },
@@ -62516,7 +62245,7 @@
    "id": "d442f3fa2d",
    "text": "The sound broken up and strewn about.",
    "at": [
-    "presets/inserts:565 map:about"
+    "presets/inserts:403 map:about"
    ]
   },
   {
@@ -62907,7 +62636,7 @@
    "id": "d57b00ff15",
    "text": "A copy of a copy: more wobble, ticks and dropouts.",
    "at": [
-    "presets/inserts:583 map:about"
+    "presets/inserts:421 map:about"
    ]
   },
   {
@@ -62967,13 +62696,6 @@
    ]
   },
   {
-   "id": "d59c2eff5e",
-   "text": "A quieter copy an octave below.",
-   "at": [
-    "presets/inserts:302 map:about"
-   ]
-  },
-  {
    "id": "d59ce26327",
    "text": "EURO SAMPLE HOLD",
    "at": [
@@ -63021,14 +62743,6 @@
    "at": [
     "studios/pitch-five:15 choosing(goal)"
    ]
-  },
-  {
-   "id": "d5c9c3d9aa",
-   "text": "Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound.",
-   "at": [
-    "effects/patch-spectral-morph:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "d5ca9013a6",
@@ -63182,14 +62896,6 @@
    ]
   },
   {
-   "id": "d61489c88c",
-   "text": "Stiff string",
-   "at": [
-    "effects/stiff-string:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "d62039b666",
    "text": "A smaller throat",
    "at": [
@@ -63321,13 +63027,6 @@
    "text": "Count three and four. The second kick falls on ‘and’, just half a beat before the next snare position.",
    "at": [
     "studios/drum-and-bass:135 step(recap)"
-   ]
-  },
-  {
-   "id": "d6bcef7b7a",
-   "text": "Sings the notes played on track one.",
-   "at": [
-    "presets/inserts:428 map:about"
    ]
   },
   {
@@ -64055,14 +63754,6 @@
    ]
   },
   {
-   "id": "d90844d0b8",
-   "text": "Plucked string",
-   "at": [
-    "effects/plucked-string:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "d90c9543b0",
    "text": "You chose the chords by the notes the tune leans on. That is all that harmonising asks at first.",
    "at": [
@@ -64674,7 +64365,7 @@
    "id": "db6537832b",
    "text": "A recorded audience laughs every four bars.",
    "at": [
-    "presets/inserts:536 map:about"
+    "presets/inserts:374 map:about"
    ]
   },
   {
@@ -64948,13 +64639,6 @@
     "racks/silverfish-rubber:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "dc2d1a8217",
-   "text": "Strings in the song's key that ring along.",
-   "at": [
-    "presets/inserts:266 map:about"
-   ]
   },
   {
    "id": "dc3021f5eb",
@@ -65406,13 +65090,6 @@
    ]
   },
   {
-   "id": "ddc9d07dd5",
-   "text": "THE LOUDEST PARTIALS, BY ROBOT, CLIMBING FOREVER",
-   "at": [
-    "effects/patch-escalator:7 design.dsp about="
-   ]
-  },
-  {
    "id": "ddcd52197f",
    "text": "Hear it, then turn it upside down.",
    "at": [
@@ -65425,14 +65102,6 @@
    "at": [
     "studios/writing-shape:13 filling(recap)"
    ]
-  },
-  {
-   "id": "ddda37c24a",
-   "text": "Bank Vocoder patch",
-   "at": [
-    "effects/patch-bank-vocoder:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "dddc66260d",
@@ -66412,7 +66081,7 @@
    "id": "e13bca1d92",
    "text": "Opens and shuts on every sixteenth.",
    "at": [
-    "presets/inserts:437 map:about"
+    "presets/inserts:275 map:about"
    ]
   },
   {
@@ -67253,13 +66922,6 @@
    "max": 40
   },
   {
-   "id": "e416224d00",
-   "text": "Steps straight from one note to the next.",
-   "at": [
-    "presets/inserts:410 map:about"
-   ]
-  },
-  {
    "id": "e41df9fa48",
    "text": "Take it with you",
    "at": [
@@ -67655,14 +67317,6 @@
    ]
   },
   {
-   "id": "e57a22f113",
-   "text": "Eight Strings",
-   "at": [
-    "effects/eight-strings:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "e580a84ba4",
    "text": "The notes are close together. Hear them with one sound, then with two.",
    "at": [
@@ -68012,7 +67666,7 @@
    "id": "e696ccf928",
    "text": "Now and then repeats, reverses or drops a sixteenth.",
    "at": [
-    "presets/inserts:500 map:about"
+    "presets/inserts:338 map:about"
    ]
   },
   {
@@ -70173,7 +69827,7 @@
    "id": "ecd213afb9",
    "text": "Plays many of the slices backwards.",
    "at": [
-    "presets/inserts:518 map:about"
+    "presets/inserts:356 map:about"
    ]
   },
   {
@@ -70813,7 +70467,7 @@
    "id": "ef02f1e44a",
    "text": "Opens on the offbeats.",
    "at": [
-    "presets/inserts:446 map:about"
+    "presets/inserts:284 map:about"
    ]
   },
   {
@@ -73191,14 +72845,6 @@
    ]
   },
   {
-   "id": "f7574af6ba",
-   "text": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive.",
-   "at": [
-    "effects/eight-strings:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "f766c08791",
    "text": "How long the string rings",
    "at": [
@@ -73267,14 +72913,6 @@
    "at": [
     "scores/bach-wtc1-prelude-23:15 map:text"
    ]
-  },
-  {
-   "id": "f7a19e89eb",
-   "text": "Three Combs",
-   "at": [
-    "effects/three-combs:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "f7a2ec0ef0",
@@ -74595,13 +74233,6 @@
    "max": 40
   },
   {
-   "id": "fbfe8fb490",
-   "text": "Pulls the pitch to the nearest of five notes.",
-   "at": [
-    "presets/inserts:374 map:about"
-   ]
-  },
-  {
    "id": "fc08892e09",
    "text": "Falling from the top, dry as a click.",
    "at": [
@@ -75358,6 +74989,13 @@
     "racks/field-case-weather:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fe9283cefe",
+   "text": "Snaps every note at once to the song’s scale.",
+   "at": [
+    "presets/inserts:266 map:about"
+   ]
   },
   {
    "id": "fe960df071",

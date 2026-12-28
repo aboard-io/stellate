@@ -34,8 +34,6 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     delete ringStore.exchange(nullptr);
     const bool want = withRing && (!lazyRing || ringAsked.load(std::memory_order_acquire));
     for (auto& r : ring) r.assign(want ? size_t(sr * 3) : 0, 0);
-    delete fixStore.exchange(nullptr);
-    if (fixAsked.load()) fix.reset(new intone::Fix(int(sr)));
     delete noticeStore.exchange(nullptr);
     if (noticeMade) { notices.reset(new AdvanceNotice(sr)); noticeMade = notices.get(); }
     // (the pack's programs: at once, or, lazy, at the new rate if a song has asked for them already)
@@ -53,10 +51,6 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
 }
 
 void InsertProc::provisionRing(int t) {
-    if (t == INS_PITCHFIX) {
-        if (!fixAsked.exchange(true)) fixStore.store(new intone::Fix(int(sr)));
-        return;
-    }
     if (!insertRinged(t) || !ringOk || !ringLazy) return;
     if (ringAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* r = new RingStore();
@@ -64,12 +58,12 @@ void InsertProc::provisionRing(int t) {
     delete ringStore.exchange(r, std::memory_order_acq_rel);
 }
 
-// the effects that run on the pack: past HARMONIZER, all but those that have a program of their own
+// the effects that run on the pack: from Sponsor Duck, all but those that have a program of their own
 bool InsertProc::packed(int t) {
     switch (t) {
-    case INS_USER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER: case INS_PITCHFIX:
+    case INS_USER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER:
     case INS_TEST_DELAY: return false;
-    default: return t >= INS_HARMONIZER && !fxl::isLib(t);
+    default: return t >= INS_SPONSOR && !fxl::isLib(t);
     }
 }
 
@@ -98,35 +92,23 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
     return !p.ok || p.hash == mcHash;
 }
 
-// the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
-// SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 int InsertProc::PackSet::programOf(int t) {
     switch (t) {
-    case INS_HARMONIZER: case INS_AUTOTALENT: return HARM;
-    case INS_VOCODER: return VOC;
-    case INS_RESONATOR: return RESO;
     case INS_SPONSOR: case INS_LAUGH: return DOOM;
-    default: return HARM;
+    default: return DOOM;
     }
 }
 void InsertProc::PackSet::make(int k, double rate, std::vector<int16_t>* rg) {
     switch (k) {
-    case HARM: harm.prepare(rate); break;
-    case VOC: voc.prepare(rate); break;
-    case RESO: reso.prepare(rate); break;
     case DOOM: doom.prepare(rate, rg); break;
     }
     ready.fetch_or(1u << k, std::memory_order_release); // (each has reset itself)
 }
 void InsertProc::PackSet::reset() {
-    if (has(HARM)) harm.reset();
-    if (has(VOC)) voc.reset();
-    if (has(RESO)) reso.reset();
     if (has(DOOM)) doom.reset();
 }
 
 void InsertProc::provisionPack(int t) {
-    if (t == INS_PITCHFIX) { provisionRing(t); return; } // pad strips too
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || !packed(t)) return;
     const int k = PackSet::programOf(t);
@@ -264,7 +246,6 @@ void InsertProc::reset() {
     haveLast = false;
     if (PdcLine* l = testLine.get()) l->reset();
     if (PdcLine* l = userDry.get()) l->reset();
-    if (fix) fix->reset();
     if (notices) notices->reset();
     phOff = 0;
     lastBeats = -1;
@@ -280,13 +261,13 @@ int microLatency(const mc::Prog& p, const float* knobs, double sr) { return p.ok
 
 // the inserts that run a curve (Shaper.h) are as late as its filters: MULTIMODE with a DRIVE, the FUZZ twice
 static int bendLatency(const InsertSlot& s, double sr) {
+    if(s.type==INS_PITCHLAB) return intone::listens(s.p)?intone::delay(sr):0;
     if(lab::blockOf(s.type)==lab::Block::drive) return lab::latency(s.p,sr);
     if(lab::blockOf(s.type)==lab::Block::dynamics && s.p[lab::matrixOf(s.type)+97]>=50) return 32;
     if (s.mix <= 0) return 0;
     return 0;
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
-    if (s.type == INS_PITCHFIX) return intone::Fix::delay(sr, s.p[7]);
     // (as the song was set: a lane on EARLY moves the shadows, and not what the mixer waits for)
     if (s.type == INS_NOTICE) return s.netLate > 0 ? s.netLate : notice::late(notice::lead(s.p[notice::EARLY], song.bpm, sr), sr);
     if (s.type == INS_TEST_DELAY) return std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
@@ -296,9 +277,8 @@ int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     return bendLatency(s, sr); // (every other native type: see Insert.h)
 }
 int insertMostLate(const InsertSlot& s, const Song& song, double sr) {
-    if(isLab(s.type)) return 32;
+    if(isLab(s.type)) return s.type==INS_PITCHLAB ? intone::delay(sr) : 32;
     int most = insertLatency(s, song, sr);
-    if (s.type == INS_PITCHFIX) for (int r = 0; r < 4; ++r) most = std::max(most, intone::Fix::delay(sr, float(r)));
     if (s.type == INS_USER && !s.net && s.prog >= 0 && s.prog < int(song.micro.size())) {
         float least[16] = {}, full[16];
         std::fill_n(full, 16, 100.f);
@@ -350,8 +330,7 @@ void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L
             std::copy_n(dr, n, R);
         }
     }
-    else if (bypass < 1 || s.type == INS_PITCHFIX) {
-        // Pitch fix keeps tracking even in bypass. Its analysis needs continuous history.
+    else if (bypass < 1) {
         InsertSlot active = s;
         active.on = 1;
         process(active, L, R, n, clk, seed, ctx, key, sink);
@@ -400,16 +379,6 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     if(s.type==INS_OFF && isLab(type) && bypass==1 && bypassLine.get()) {
         bypassLine.get()->run(L,R,n,0);
         if(!bypassLine.get()->gliding()) { type=INS_OFF; bypass=0; }
-        return;
-    }
-    if (s.type == INS_PITCHFIX) {
-        if (!fix) fix.reset(fixStore.exchange(nullptr));
-        if (!fix) { lat = 0; type = INS_OFF; return; }
-        if (type!=INS_PITCHFIX) { reset(); fix->reset(); type=INS_PITCHFIX; }
-        clean=false;
-        lat = s.on ? intone::Fix::delay(sr, s.p[7]) : 0;
-        const FxCtx empty;
-        fix->process(s, ctx ? *ctx : empty, L, R, n, tapSink);
         return;
     }
     if (s.type == INS_NOTICE) {
@@ -465,7 +434,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (fxl::isLib(type) && libs[fxl::place(type)]) libs[fxl::place(type)]->missed();
         wet = 0; type = s.type; return; }
     const float wk = float(1 - s88m::exp(-1 / (0.01 * sr)));
-    if (type >= INS_HARMONIZER) { // the effects pack and the sends' programs (section 37)
+    if (type >= INS_SPONSOR) { // the effects pack and the sends' programs (section 37)
         FxCtx c;
         if (ctx) c = *ctx;
         else { c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = clk.running; }
@@ -591,7 +560,7 @@ static bool rampsItself(int type) {
 #include "LabRegistry.inc"
 #undef LAB
 
-    case INS_HARMONIZER: case INS_VOCODER: case INS_RESONATOR: case INS_AUTOTALENT: return true;
+        return true;
     default: return false;
     }
 }
@@ -631,33 +600,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
     case INS_SPONSOR: case INS_LAUGH:
         if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
         return;
-    default: break;
-    }
-    if (!pks) return;
-    float g = 1;
-    if (std::fabs(s.gain) > 1e-6f) g *= float(s88m::pow(10.0, double(s.gain) / 20)); // (the preset's trim)
-    for (int i0 = 0; i0 < n; i0 += 256) {
-        const int m = std::min(256, n - i0);
-        float* xl = L + i0;
-        float* xr = R + i0;
-        FxCtx cc = c;
-        cc.pos16 = c.pos16 + c.inc16 * i0;
-        if(cc.waveOwner) for(int j=0;j<4;j++) cc.waveTurns[j]+=i0*cc.waveHz[j]/sr;
-        if (c.side) cc.side = c.side + i0;
-        float* yl = tw[0];
-        float* yr = tw[1];
-        switch (type) {
-            case INS_HARMONIZER: pks->harm.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_VOCODER: pks->voc.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_RESONATOR: pks->reso.process(p, xl, xr, yl, yr, m, cc); break;
-            case INS_AUTOTALENT: pks->harm.autoTalent(p, xl, xr, yl, yr, m, cc); break;
-            default: return;
-        }
-        for (int j = 0; j < m; ++j) {
-            wet += (target - wet) * wk;
-            xl[j] += (yl[j] * g - xl[j]) * wet;
-            xr[j] += (yr[j] * g - xr[j]) * wet;
-        }
+    default: return;
     }
 }
 
@@ -697,7 +640,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         if(labSlot && !retiring) {
             labGain=s.gain;
             labCut=type==INS_MODLAB ? float(lab::motionCorner(s.p)) :
-                type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
+                type!=INS_PITCHLAB && type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
         }
         const bool split=labSlot && !asleep && labCut>0;
         const double g=split?s88m::tan(3.141592653589793*labCut/sr):0;
@@ -720,7 +663,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                     --labFill;
                     continue;
                 }
-                auto direct=labDry.run(xl[j],xr[j],delay);
+                auto direct=type==INS_PITCHLAB ? lab::Stereo{dl[j],dr[j]} : labDry.run(xl[j],xr[j],delay);
                 float d=float(direct.l), e=float(direct.r);
                 float step=retiring?1.f/PDC_FADE:float(100/sr);
                 thru+=std::clamp((!retiring && (goal>0 || wet>0) ? 1.f:0.f)-thru,-step,step);
@@ -731,7 +674,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                     thru=1;
                 if(thru==0 || asleep) {
                     xl[j]=d; xr[j]=e;
-                    if(closing && !labAsleep) { labAsleep=true; libs[i]->missed(); }
+                    if(closing && type!=INS_PITCHLAB && !labAsleep) { labAsleep=true; libs[i]->missed(); }
                     continue;
                 }
                 auto mix=[&](int ch,float raw,float aligned,float processed) {

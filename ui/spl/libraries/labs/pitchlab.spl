@@ -1,0 +1,50 @@
+# @lab 8 pitch 100 480
+# The song's notes are read once. Each letter owns its singer or string.
+use "frame" as F
+export def layout()
+  let front = [["PITCH","Pitch",50,"linear",-24,24,"st"],
+               ["STRENGTH","Strength",55,"linear",0,100,"%"],
+               ["SPEED","Speed",65.412,"exp",5,1000,"ms"],
+               ["FORMANT","Formant",50,"linear",-12,12,"st"],
+               ["NOTES","Notes",0,["Song","Chord","All","Choose"]],
+               ["EASE","Keep slides",80,"linear",0,100,"%"],
+               ["LOOSE","Timing",36,"linear",0,30,"ms"],
+               ["SPREAD","Spread",55,"linear",0,100,"%"],
+               ["BREATH","Breath",100,"linear",0,100,"%"]]
+  let kinds = ["Off","Tune","Harmony","Shift","Formant","String","Vocoder","Shuffle","Morph","Whisper"]
+  let parts = []
+  for i in 1..9
+    let start = 0
+    if i == 1
+      start = 11
+    end
+    push(parts, [[f"KIND{i}","Part",start,kinds],
+                 [f"INTERVAL{i}","Interval",50,"linear",-12,12,"st"],
+                 [f"VOICE{i}","Throat",50,"linear",-6,6,"st"],
+                 [f"FINE{i}","Fine",50,"linear",-30,30,"cent"],
+                 [f"STYLE{i}","Source",0,["Voice","Keys","Pair"]],
+                 [f"RINGTIME{i}","Release",35,"linear",0,100,"%"],
+                 [f"AIR{i}","Air",60,"linear",0,100,"%"],
+                 [f"POSITION{i}","Pan",50,"linear",-100,100,"%"],
+                 [f"BLENDPC{i}","Blend",100,"linear",0,100,"%"]])
+  end
+  let bank = [["Gentle tune",{}],
+              ["Double return",{KIND1:33,STYLE1:100,FINE1:65,SPREAD:89},32],
+              ["Third above",{KIND2:22,INTERVAL2:66.67,VOICE2:43,POSITION2:85,BLENDPC2:35}],
+              ["Speak a chord",{KIND1:67,RINGTIME1:22,AIR1:85},87],
+              ["Ringing strings",{KIND1:56,RINGTIME1:73},38],
+              ["Only the chorus",{KIND1:22,INTERVAL1:66.67,VOICE1:45,POSITION1:5,
+                                    KIND2:22,INTERVAL2:29.17,VOICE2:56,POSITION2:95,BLENDPC2:50}],
+              ["Held together",{STRENGTH:79,SPEED:51,EASE:55}],
+              ["Stepped melody",{STRENGTH:100,SPEED:0,EASE:0,NOTES:33}],
+              ["Three voices",{KIND2:22,INTERVAL2:66.67,VOICE2:44,POSITION2:5,BLENDPC2:35,
+                                KIND3:22,INTERVAL3:29.17,VOICE3:57,POSITION3:95,BLENDPC3:33}],
+              ["Low velvet",{KIND1:33,PITCH:25,FORMANT:44},40],
+              ["Small voice",{KIND1:44,FORMANT:72}],
+              ["Scattered vowels",{KIND1:78,VOICE1:65,BLENDPC1:65}],
+              ["Changing mouths",{KIND1:89,VOICE1:66,KIND2:56,BLENDPC2:23}],
+              ["Breathing choir",{KIND1:100,AIR1:83,BLENDPC1:53,KIND2:22,INTERVAL2:79.17,BLENDPC2:26}]]
+  let lab = F.assemble("pitch",front,parts,["Series"],bank)
+  lab.geometry = {parts:[0,60,125,110,90,135,320,320,320,320]}
+  return lab
+end

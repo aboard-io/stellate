@@ -10,7 +10,6 @@
 //   VHS           a video cassette's sound: tracking wobble, head-switch ticks, a dropout now and then  the ring
 //   SHOEBOX       a cathedral in a shoebox: a small ROOM whose tail swells louder than the note (the room is the send's;
 //                 the swell is here)
-// AUTO-TALENT (pitch correction to the station's key) is the HARMONIZER's shifter (FxPack.cpp, Harmonizer::autoTalent).
 // The ring is the insert's own (the CHOPPER's): without it (a pad's strip) the ring's three pass the track dry. Memory is
 // allocated in prepare(); process() does not allocate. Nothing here draws a random number but from the seed.
 #pragma once

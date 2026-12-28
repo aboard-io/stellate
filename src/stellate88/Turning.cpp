@@ -112,12 +112,10 @@ bool knobSteps(int type, int q) {
     unsigned m = 0;
     switch (type) {
     case INS_GATE: case INS_CHOPPER: case INS_LAUGH: case INS_NOTICE: m = 1; break;
-    case INS_HARMONIZER: case INS_RESONATOR: case INS_AUTOTALENT: m = 3; break;
     case INS_EXT_HW: m = 4; break;
     case INS_SPONSOR: m = 5; break;
     case INS_GRANULAR: m = 64; break;
     case INS_WEATHER: m = 48; break;
-    case INS_PITCHFIX: m = 0x87; break;
     default: break;
     }
     return q >= 0 && q < 32 && (m >> q & 1);

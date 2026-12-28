@@ -46,8 +46,17 @@ export def assemble(block, fields, parts, joins, recipes)
   end
   let matrix = len(fields)
   fields = fields + M.routes() + [["CHANNEL", "Channel", 0, ["Stereo", "Left", "Right", "Mid", "Side"]]]
-  if block == "modulation" or block == "space" or block == "eq" or block == "delay"
+  if block == "pitch" or block == "modulation" or block == "space" or block == "eq" or block == "delay"
     fields[matrix-3][2] = 0
+  end
+  if block == "pitch"
+    for i in 1..13
+      push(fields,[f"ALLOW{i}", "Note",100,["Off","On"]])
+    end
+    push(fields,["SELECTED","Selected note",50,"linear",12,112,""])
+    push(fields,["EXCEPTION","Tune this note",0,["Off","On"]])
+    push(fields,["CENTS","Correction",50,"linear",-100,100,"cent"])
+    push(fields,["AMOUNT","Strength",55,"linear",0,100,"%"])
   end
   if block == "modulation"
     push(fields,["LOCKSTEP","Sync",0,["Free","4 bars","2 bars","1 bar","1/2","1/4","1/8","1/16","1/32"]])

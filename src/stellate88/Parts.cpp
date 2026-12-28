@@ -10,7 +10,7 @@ namespace s88 {
 
 namespace {
 template <class T, class... A> std::unique_ptr<T> made(A&&... a) { return std::make_unique<T>(std::forward<A>(a)...); }
-bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_VOCODER || s.type == INS_USER) && s.key >= 0; } // (a USER program's KEY, its second input, 49.4)
+bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_USER) && s.key >= 0; } // (a USER program's KEY, its second input, 49.4)
 
 // every kit a DRUMS track may play: its own and its programs'
 template <class F> void eachKit(Track& tr, F f) { f(tr.kit); for (auto& pr : tr.sounds) f(pr.kit); }

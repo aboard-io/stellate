@@ -117,7 +117,7 @@
    "ranges": {
     "value": "0 to the end of the list"
    },
-   "needs": "an insert that has a control input, such as Limitlab, NOISE GATE or VOCODER",
+   "needs": "an insert that has a control input, such as Limitlab, NOISE GATE or Pitchlab",
    "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.key track=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
    "see": [
     "insert.keyHp",

@@ -84,7 +84,7 @@ test('a bus whose effect is late: what is sent to it and what is not are heard t
   const heard = async (send, on) => (await hear(await s(send, on), { after: 0.1 })).note, together = await heard(100, 1), apart = await heard(100, 0); same(together, apart, 'as loud as with no effect on the bus');
 });
 test('a vocoder on a bus hears its key', async () => {
-  const s = key => song(q => { q.buses = [bus({ level: 100, inserts: [fx('VOCODER', { key })] })]; q.tracks[0].out = 1; q.tracks[1].out = 0; q.tracks[1].level = 0; });
+  const s = key => song(q => { q.buses = [bus({ level: 100, inserts: [fx('PITCHLAB', { key, p:[50,55,65,50,0,80,36,55,50,67,50,50,50,100] })] })]; q.tracks[0].out = 1; q.tracks[1].out = 0; q.tracks[1].level = 0; });
   const with1 = await hear(await s(1), { on: [0, 1] }), quiet = await hear(await s(1), { on: [0] }); assert(with1.note > quiet.note * 4 + 1e-5, `${with1.note} and ${quiet.note}`);
 });
 test('a note that is recorded is told to the page, and is in the song it asks for', async () => {

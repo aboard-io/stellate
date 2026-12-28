@@ -87,88 +87,6 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`insert.key`](cmd-insert.md#insert-key), [`TRANCE GATE`](ref-inserts.md#trance-gate).
 
-## HARMONIZER
-
-Shifts the pitch of the track. **SHIFT** moves it by a fixed interval. **HARMONY** chooses the interval that stays in the key of the song and on the chord that is playing. **DETUNE** plays two copies, one a little sharp and one a little flat.
-
-Table: Controls of HARMONIZER
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **INTERVAL** | 25 choices: -12 OCTAVE, -11, -10, -9 6TH, -8 and on to +12 OCTAVE | +7 5TH | Sets how far the pitch moves, in semitones. In **HARMONY** it is a step count in the scale. In **DETUNE** it has no effect. |
-| **MODE** | SHIFT, HARMONY, DETUNE | SHIFT | Chooses a fixed shift, a harmony in the key or a detuned pair. |
-| **DETUNE** | 0 to 100 | 0 | Adds up to 30 cents to the shift. In the **DETUNE** mode it sets the pair from 3 to 33 cents apart from the note. |
-| **SPREAD** | 0 to 100 | 30 | Moves the shifted voice to the right. In the **DETUNE** mode it moves the two copies apart. |
-
-> **Note:** The shifted sound is made from both sides as one and is about 20 ms late. Harmony follows the newest note of the track, so it suits a line of single notes.
-
-```spl alone
-track.select track=2
-insert.add track=2 type="HARMONIZER"
-insert.param track=2 slot=0 setting=1 value=1
-insert.mix track=2 slot=0 value=50
-```
-
-```result
-song.tracks[2].inserts[0].mix: was 100, now 50
-```
-
-See also: [`AUTO-TALENT`](ref-inserts.md#auto-talent).
-
-## VOCODER
-
-Gives the track the articulation of another track, its key track. The key track is divided into 16 bands from 120 Hz to 7.2 kHz, and the level of each band controls the same band of this track. A chord with a voice as its key speaks the words.
-
-It listens to a second track, its key track.
-
-Table: Controls of VOCODER
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **RELEASE** | 0 to 100 | 30 | Sets how fast each band closes, from 8 to 250 ms. Long times blur the words. |
-| **SIBILANCE** | 0 to 100 | 40 | Lets the highs of the key track over 5 kHz through, so S and T are heard. |
-| **UNVOICED** | 0 to 100 | 40 | Adds noise to the track while the key track makes a sound without pitch, such as S or F. |
-| **FORMANT** | 0 to 100 | 50 | Moves the bands of this track against those of the key, up to an octave down at 0 and an octave up at 100. At 50 they match. |
-
-> **Note:** Without a key track the vocoder listens to its own track.
-
-```spl alone
-track.select track=2
-insert.add track=2 type="VOCODER"
-insert.key track=2 slot=0 value=3
-```
-
-```result
-song.tracks[2].inserts[0].key: added 3
-song.tracks[2].inserts[0].keyPad: added -1
-```
-
-See also: [`insert.key`](cmd-insert.md#insert-key).
-
-## RESONATOR
-
-Rings the track in up to four short delays that are tuned to notes, so drums and noise take on a pitch.
-
-Table: Controls of RESONATOR
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **MODE** | KEY, NOTE, CHORD | KEY | Sets the notes. **KEY** uses the root, the fifth and the octave of the key of the song. **NOTE** uses the note of **NOTE** and its octave. **CHORD** follows the chord that is playing. |
-| **NOTE** | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | C | Chooses the note for the **NOTE** mode. In the other modes it has no effect. |
-| **FEEDBACK** | 0 to 100 | 70 | Sets how long the notes ring. |
-| **DAMPING** | 0 to 100 | 40 | Makes the highs of the ring die away sooner, which is darker. |
-
-```spl alone
-track.select track=2
-insert.add track=2 type="RESONATOR"
-```
-
-```result
-song.tracks[2].inserts length: was 0, now 1
-```
-
-See also: [Filters](../filters.md).
-
 ## SPONSOR DUCK
 
 Turns the track down for a moment at the end of every few bars, as if for an announcement. No announcement is heard.
@@ -218,30 +136,6 @@ song.tracks[2].inserts length: was 0, now 1
 ```
 
 See also: [`SPONSOR DUCK`](ref-inserts.md#sponsor-duck).
-
-## AUTO-TALENT
-
-Moves the notes of the track to a key of its own, which need not be the key of the song. It follows the newest note of the track.
-
-Table: Controls of AUTO-TALENT
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **KEY** | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | C | Sets the root of the key it corrects to. |
-| **SCALE** | MAJOR, MINOR, PENTATONIC | MAJOR | Sets the scale it corrects to. |
-| **RETUNE** | 0 to 100 | 5 | Sets how long a correction takes, from 1 to 200 ms. Short times jump from note to note. |
-| **AMOUNT** | 0 to 100 | 100 | Sets how far a wrong note is moved. At 100 it goes all the way. |
-
-```spl alone
-track.select track=2
-insert.add track=2 type="AUTO-TALENT"
-```
-
-```result
-song.tracks[2].inserts length: was 0, now 1
-```
-
-See also: [`HARMONIZER`](ref-inserts.md#harmonizer), [`voices`](lib-course.md#voices).
 
 ## USER
 
@@ -345,34 +239,6 @@ insert.add track=2 type="WEATHER"
 ```result
 song.tracks[2].inserts length: was 0, now 1
 ```
-
-## PITCH FIX
-
-Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set SINGING NOW.
-
-Table: Controls of PITCH FIX
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **KEY** | 13 choices: SONG, C, C#, D, D# and on to B | SONG | Choose the root or keep the song’s key. |
-| **SCALE** | SONG, ALL, MAJOR, MINOR, MAJOR PENTATONIC, MINOR PENTATONIC | SONG | Keep the song’s scale, choose another or use ALL for all twelve notes. The tuning follows the song. |
-| **FOLLOW** | 33 choices: OFF, TRACK 1, TRACK 2, TRACK 3, TRACK 4 and on to TRACK 32 | OFF | Choose a track to follow its latest played note in place of the scale. A rack uses the scale. |
-| **SPEED** | 0 to 100 | 20 | Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms. |
-| **STRENGTH** | 0 to 100 | 85 | Sets how far to pull each note, in percent. |
-| **EASE** | 0 to 100 | 30 | Leaves a held note more of its own vibrato. The middle of the note is still tuned. |
-| **FORMANT** | 0 to 100 | 50 | Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave. |
-| **SINGING NOW** | OFF, HIGH VOICE, MIDDLE VOICE, LOW VOICE | OFF | While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording. |
-
-```spl alone
-track.select track=2
-insert.add track=2 type="PITCH FIX"
-```
-
-```result
-song.tracks[2].inserts length: was 0, now 1
-```
-
-See also: [`AUTO-TALENT`](ref-inserts.md#auto-talent), [`insert.add`](cmd-insert.md#insert-add).
 
 ## ADVANCE NOTICE
 
@@ -2011,6 +1877,241 @@ Table: Controls of MODLAB
 ```spl alone
 track.select track=2
 insert.add track=2 type="MODLAB"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+## PITCHLAB
+
+Tune a line, sing in parts or carry words on a chord.
+
+Table: Controls of PITCHLAB
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Pitch** | 0 to 100 | 50 |  |
+| **Strength** | 0 to 100 | 55 |  |
+| **Speed** | 0 to 100 | 65.412 |  |
+| **Formant** | 0 to 100 | 50 |  |
+| **Notes** | 0 to 100 | 0 |  |
+| **Keep slides** | 0 to 100 | 80 |  |
+| **Timing** | 0 to 100 | 36 |  |
+| **Spread** | 0 to 100 | 55 |  |
+| **Breath** | 0 to 100 | 100 |  |
+| **Part 1** | 0 to 100 | 11 |  |
+| **Interval 1** | 0 to 100 | 50 |  |
+| **Throat 1** | 0 to 100 | 50 |  |
+| **Fine 1** | 0 to 100 | 50 |  |
+| **Source 1** | 0 to 100 | 0 |  |
+| **Release 1** | 0 to 100 | 35 |  |
+| **Air 1** | 0 to 100 | 60 |  |
+| **Pan 1** | 0 to 100 | 50 |  |
+| **Blend 1** | 0 to 100 | 100 |  |
+| **Part 2** | 0 to 100 | 0 |  |
+| **Interval 2** | 0 to 100 | 50 |  |
+| **Throat 2** | 0 to 100 | 50 |  |
+| **Fine 2** | 0 to 100 | 50 |  |
+| **Source 2** | 0 to 100 | 0 |  |
+| **Release 2** | 0 to 100 | 35 |  |
+| **Air 2** | 0 to 100 | 60 |  |
+| **Pan 2** | 0 to 100 | 50 |  |
+| **Blend 2** | 0 to 100 | 100 |  |
+| **Part 3** | 0 to 100 | 0 |  |
+| **Interval 3** | 0 to 100 | 50 |  |
+| **Throat 3** | 0 to 100 | 50 |  |
+| **Fine 3** | 0 to 100 | 50 |  |
+| **Source 3** | 0 to 100 | 0 |  |
+| **Release 3** | 0 to 100 | 35 |  |
+| **Air 3** | 0 to 100 | 60 |  |
+| **Pan 3** | 0 to 100 | 50 |  |
+| **Blend 3** | 0 to 100 | 100 |  |
+| **Part 4** | 0 to 100 | 0 |  |
+| **Interval 4** | 0 to 100 | 50 |  |
+| **Throat 4** | 0 to 100 | 50 |  |
+| **Fine 4** | 0 to 100 | 50 |  |
+| **Source 4** | 0 to 100 | 0 |  |
+| **Release 4** | 0 to 100 | 35 |  |
+| **Air 4** | 0 to 100 | 60 |  |
+| **Pan 4** | 0 to 100 | 50 |  |
+| **Blend 4** | 0 to 100 | 100 |  |
+| **Part 5** | 0 to 100 | 0 |  |
+| **Interval 5** | 0 to 100 | 50 |  |
+| **Throat 5** | 0 to 100 | 50 |  |
+| **Fine 5** | 0 to 100 | 50 |  |
+| **Source 5** | 0 to 100 | 0 |  |
+| **Release 5** | 0 to 100 | 35 |  |
+| **Air 5** | 0 to 100 | 60 |  |
+| **Pan 5** | 0 to 100 | 50 |  |
+| **Blend 5** | 0 to 100 | 100 |  |
+| **Part 6** | 0 to 100 | 0 |  |
+| **Interval 6** | 0 to 100 | 50 |  |
+| **Throat 6** | 0 to 100 | 50 |  |
+| **Fine 6** | 0 to 100 | 50 |  |
+| **Source 6** | 0 to 100 | 0 |  |
+| **Release 6** | 0 to 100 | 35 |  |
+| **Air 6** | 0 to 100 | 60 |  |
+| **Pan 6** | 0 to 100 | 50 |  |
+| **Blend 6** | 0 to 100 | 100 |  |
+| **Part 7** | 0 to 100 | 0 |  |
+| **Interval 7** | 0 to 100 | 50 |  |
+| **Throat 7** | 0 to 100 | 50 |  |
+| **Fine 7** | 0 to 100 | 50 |  |
+| **Source 7** | 0 to 100 | 0 |  |
+| **Release 7** | 0 to 100 | 35 |  |
+| **Air 7** | 0 to 100 | 60 |  |
+| **Pan 7** | 0 to 100 | 50 |  |
+| **Blend 7** | 0 to 100 | 100 |  |
+| **Part 8** | 0 to 100 | 0 |  |
+| **Interval 8** | 0 to 100 | 50 |  |
+| **Throat 8** | 0 to 100 | 50 |  |
+| **Fine 8** | 0 to 100 | 50 |  |
+| **Source 8** | 0 to 100 | 0 |  |
+| **Release 8** | 0 to 100 | 35 |  |
+| **Air 8** | 0 to 100 | 60 |  |
+| **Pan 8** | 0 to 100 | 50 |  |
+| **Blend 8** | 0 to 100 | 100 |  |
+| **Rate 1** | 0 to 100 | 46 |  |
+| **Wave 1** | 0 to 100 | 0 |  |
+| **Phase 1** | 0 to 100 | 0 |  |
+| **Rate 2** | 0 to 100 | 46 |  |
+| **Wave 2** | 0 to 100 | 0 |  |
+| **Phase 2** | 0 to 100 | 0 |  |
+| **Rate 3** | 0 to 100 | 46 |  |
+| **Wave 3** | 0 to 100 | 0 |  |
+| **Phase 3** | 0 to 100 | 0 |  |
+| **Rate 4** | 0 to 100 | 46 |  |
+| **Wave 4** | 0 to 100 | 0 |  |
+| **Phase 4** | 0 to 100 | 0 |  |
+| **Rise 1** | 0 to 100 | 24 |  |
+| **Fall 1** | 0 to 100 | 58 |  |
+| **Rise 2** | 0 to 100 | 24 |  |
+| **Fall 2** | 0 to 100 | 58 |  |
+| **Rise** | 0 to 100 | 30 |  |
+| **Fall** | 0 to 100 | 46 |  |
+| **Input** | 0 to 100 | 50 |  |
+| **Output** | 0 to 100 | 50 |  |
+| **Safe clip** | 0 to 100 | 0 |  |
+| **Even** | 0 to 100 | 0 |  |
+| **Order** | 0 to 100 | 0 |  |
+| **Source 1** | 0 to 100 | 0 |  |
+| **Target 1** | 0 to 100 | 0 |  |
+| **Depth 1** | 0 to 100 | 50 |  |
+| **Source 2** | 0 to 100 | 0 |  |
+| **Target 2** | 0 to 100 | 0 |  |
+| **Depth 2** | 0 to 100 | 50 |  |
+| **Source 3** | 0 to 100 | 0 |  |
+| **Target 3** | 0 to 100 | 0 |  |
+| **Depth 3** | 0 to 100 | 50 |  |
+| **Source 4** | 0 to 100 | 0 |  |
+| **Target 4** | 0 to 100 | 0 |  |
+| **Depth 4** | 0 to 100 | 50 |  |
+| **Source 5** | 0 to 100 | 0 |  |
+| **Target 5** | 0 to 100 | 0 |  |
+| **Depth 5** | 0 to 100 | 50 |  |
+| **Source 6** | 0 to 100 | 0 |  |
+| **Target 6** | 0 to 100 | 0 |  |
+| **Depth 6** | 0 to 100 | 50 |  |
+| **Source 7** | 0 to 100 | 0 |  |
+| **Target 7** | 0 to 100 | 0 |  |
+| **Depth 7** | 0 to 100 | 50 |  |
+| **Source 8** | 0 to 100 | 0 |  |
+| **Target 8** | 0 to 100 | 0 |  |
+| **Depth 8** | 0 to 100 | 50 |  |
+| **Source 9** | 0 to 100 | 0 |  |
+| **Target 9** | 0 to 100 | 0 |  |
+| **Depth 9** | 0 to 100 | 50 |  |
+| **Source 10** | 0 to 100 | 0 |  |
+| **Target 10** | 0 to 100 | 0 |  |
+| **Depth 10** | 0 to 100 | 50 |  |
+| **Source 11** | 0 to 100 | 0 |  |
+| **Target 11** | 0 to 100 | 0 |  |
+| **Depth 11** | 0 to 100 | 50 |  |
+| **Source 12** | 0 to 100 | 0 |  |
+| **Target 12** | 0 to 100 | 0 |  |
+| **Depth 12** | 0 to 100 | 50 |  |
+| **Source 13** | 0 to 100 | 0 |  |
+| **Target 13** | 0 to 100 | 0 |  |
+| **Depth 13** | 0 to 100 | 50 |  |
+| **Source 14** | 0 to 100 | 0 |  |
+| **Target 14** | 0 to 100 | 0 |  |
+| **Depth 14** | 0 to 100 | 50 |  |
+| **Source 15** | 0 to 100 | 0 |  |
+| **Target 15** | 0 to 100 | 0 |  |
+| **Depth 15** | 0 to 100 | 50 |  |
+| **Source 16** | 0 to 100 | 0 |  |
+| **Target 16** | 0 to 100 | 0 |  |
+| **Depth 16** | 0 to 100 | 50 |  |
+| **Source 17** | 0 to 100 | 0 |  |
+| **Target 17** | 0 to 100 | 0 |  |
+| **Depth 17** | 0 to 100 | 50 |  |
+| **Source 18** | 0 to 100 | 0 |  |
+| **Target 18** | 0 to 100 | 0 |  |
+| **Depth 18** | 0 to 100 | 50 |  |
+| **Source 19** | 0 to 100 | 0 |  |
+| **Target 19** | 0 to 100 | 0 |  |
+| **Depth 19** | 0 to 100 | 50 |  |
+| **Source 20** | 0 to 100 | 0 |  |
+| **Target 20** | 0 to 100 | 0 |  |
+| **Depth 20** | 0 to 100 | 50 |  |
+| **Source 21** | 0 to 100 | 0 |  |
+| **Target 21** | 0 to 100 | 0 |  |
+| **Depth 21** | 0 to 100 | 50 |  |
+| **Source 22** | 0 to 100 | 0 |  |
+| **Target 22** | 0 to 100 | 0 |  |
+| **Depth 22** | 0 to 100 | 50 |  |
+| **Source 23** | 0 to 100 | 0 |  |
+| **Target 23** | 0 to 100 | 0 |  |
+| **Depth 23** | 0 to 100 | 50 |  |
+| **Source 24** | 0 to 100 | 0 |  |
+| **Target 24** | 0 to 100 | 0 |  |
+| **Depth 24** | 0 to 100 | 50 |  |
+| **Source 25** | 0 to 100 | 0 |  |
+| **Target 25** | 0 to 100 | 0 |  |
+| **Depth 25** | 0 to 100 | 50 |  |
+| **Source 26** | 0 to 100 | 0 |  |
+| **Target 26** | 0 to 100 | 0 |  |
+| **Depth 26** | 0 to 100 | 50 |  |
+| **Source 27** | 0 to 100 | 0 |  |
+| **Target 27** | 0 to 100 | 0 |  |
+| **Depth 27** | 0 to 100 | 50 |  |
+| **Source 28** | 0 to 100 | 0 |  |
+| **Target 28** | 0 to 100 | 0 |  |
+| **Depth 28** | 0 to 100 | 50 |  |
+| **Source 29** | 0 to 100 | 0 |  |
+| **Target 29** | 0 to 100 | 0 |  |
+| **Depth 29** | 0 to 100 | 50 |  |
+| **Source 30** | 0 to 100 | 0 |  |
+| **Target 30** | 0 to 100 | 0 |  |
+| **Depth 30** | 0 to 100 | 50 |  |
+| **Source 31** | 0 to 100 | 0 |  |
+| **Target 31** | 0 to 100 | 0 |  |
+| **Depth 31** | 0 to 100 | 50 |  |
+| **Source 32** | 0 to 100 | 0 |  |
+| **Target 32** | 0 to 100 | 0 |  |
+| **Depth 32** | 0 to 100 | 50 |  |
+| **Channel** | 0 to 100 | 0 |  |
+| **Note 1** | 0 to 100 | 100 |  |
+| **Note 2** | 0 to 100 | 100 |  |
+| **Note 3** | 0 to 100 | 100 |  |
+| **Note 4** | 0 to 100 | 100 |  |
+| **Note 5** | 0 to 100 | 100 |  |
+| **Note 6** | 0 to 100 | 100 |  |
+| **Note 7** | 0 to 100 | 100 |  |
+| **Note 8** | 0 to 100 | 100 |  |
+| **Note 9** | 0 to 100 | 100 |  |
+| **Note 10** | 0 to 100 | 100 |  |
+| **Note 11** | 0 to 100 | 100 |  |
+| **Note 12** | 0 to 100 | 100 |  |
+| **Selected note** | 0 to 100 | 50 |  |
+| **Tune this note** | 0 to 100 | 0 |  |
+| **Correction** | 0 to 100 | 50 |  |
+| **Strength** | 0 to 100 | 55 |  |
+
+```spl alone
+track.select track=2
+insert.add track=2 type="PITCHLAB"
 ```
 
 ```result

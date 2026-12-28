@@ -7,7 +7,7 @@ global.window=global;
 require('../ui/model.js');
 const M=window.S88;
 const rms=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/a.length);
-for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) {
+for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB']) {
 async function take(clock,rate=70,block=128,render=false) {
   const e=await require('../tools/spl-engine.js')(48000);
   const slot=M.insert({type});

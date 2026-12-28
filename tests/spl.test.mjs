@@ -360,7 +360,7 @@ end`);
       return channel.every((v,i)=>v===Math.fround(expected[i]) && v===Math.fround(wasm[k][i]));
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
-  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'plucked-string', 'diffuser', 'stiff-string', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong', 'flanger', 'doubler', 'transient', 'sponsor-duck', 'ensemble', 'float-delay', 'three-combs', 'pitch-ring', 'mid-side', 'half-squash', 'magnetic-tape', 'thick-bass', 'one-cell']) {
+  for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'diffuser', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong', 'flanger', 'doubler', 'transient', 'sponsor-duck', 'ensemble', 'float-delay', 'pitch-ring', 'mid-side', 'half-squash', 'magnetic-tape', 'thick-bass', 'one-cell']) {
     const src = splRead('effects',f), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
@@ -599,32 +599,6 @@ end`);
   let unused;
   try { E.from(header+'left = left * 0.5\nend'); } catch(e) { unused=e; }
   check(unused?.line===4 && /delayedLeft/.test(unused.message),'flag an unused mixer delay at its declaration');
-  for (const name of ['chaos-vocoder','band-shuffle']) {
-    const src=splRead('effects',name);
-    for (let count=1;count<=32;count++) {
-      const text=src.replace('let count = 16','let count = '+count);
-      const r=E.from(text), p=r.prog, rows=MC.instructionRows(p), mix=rows.find(row=>row.op==='VMIX');
-      const banks=p.code.filter(c=>c[0]==='VBANK');
-      check(banks.length===2 && banks.every(c=>c[4]===count+(count<=24?64:0)) &&
-        r.face.bands && mix.sources.length===count+1 && mix.sources.some(k=>rows[k].op==='VMUL') &&
-        p.code.length===r.sourceLines.length && !rows.some(row=>row.op==='SAMPLE') && S.parse(text).ok,
-        name+' compiles both banks, pan positions and sources for '+count+' bands');
-      if (![1,7,16,24,25,32].includes(count)) continue;
-      const rate=32000, bpm=127, pos=31.98, step=bpm/(15*rate);
-      for (const side of [null,inR]) {
-        const bandMeter=[[],[]], note=side?-1:57;
-        const bandPreview={length:137,lanes:[]};
-        const js=MC.machine(p,rate,{side,note,bandMeter,bandPreview}).run(inL,inR,p.defaults,bpm,pos,step);
-        check(bandPreview.lanes.length===count && bandPreview.lanes.every(({hz,left,right},i)=>
-          Math.abs(hz-120*60**(i/Math.max(1,count-1)))<1e-6 && left.length===137 && right.length===137),
-          name+' captures the carrier frequencies and a bounded stereo excerpt');
-        const wasm=call('microRun',p,inL,inR,p.defaults,rate,null,null,null,null,null,side,note,1,[bpm,pos,step]);
-        const worst=Math.max(...[js.L,js.R].map((ch,k)=>Math.max(...ch.map((v,i)=>Math.abs(v-wasm[k][i])))));
-        check(worst<1e-6 && bandMeter.every(ch=>ch.length===count && ch.every(Number.isFinite) && ch.some(v=>v>0)),
-          name+' '+count+' bands with '+(side?'Input B':'fallback')+' at the clock boundary, worst '+worst);
-      }
-    }
-  }
   {
     const choose='effect PICK\nknob RATE\ncontrol RATE "Spacing" choice 0 3 ""\nlet index = scaled(RATE)\n';
     const r=E.from(choose+'left = [0, 1/3, -1, 2][index]\nright = [5, 4, 3][2]\nend');
@@ -1192,10 +1166,7 @@ end`);
   }
   // 74.3: the path drawn from the script
   {
-    const P3 = ctx2.window.S88Path, src = splRead('effects', 'eight-strings'), g = P3.graph(E.from(src, true)), rows = src.split('\n'), box = t => g.boxes.find(b => b.line && rows[b.line - 1].includes(t));
-    const [y, a, out] = [box('let y = string('), box('a = a + y'), g.boxes.at(-1)], left = box('left = left + (sat');
-    check(y?.op === 'string' && y.knobs.join() === 'TUNE,DETUNE,RING,TONE' && left?.op === 'saturate' && g.groups.map(q => q.label).join() === 'REPEAT 8,OVERSAMPLE 4' && !box('let push') &&
-      [[y, a], [a, left], [left, out]].every(([p, q]) => g.wires.some(w => w.from === p.id && w.to === q.id && !w.back)), 'EIGHT STRINGS as a path: a box a line, its knobs on it, the settings folded away');
+    const P3 = ctx2.window.S88Path;
     const loop = P3.graph(E.from('effect T\nline d = 0.1\nstate z = 0\nlet y = tap(d, 0.05)\nz = z + 0.1 * (y - z)\nwrite(d, left + z * 0.5)\nleft = y\nend'));
     check(loop.wires.some(w => w.back && loop.boxes[w.from].op === 'write' && loop.boxes[w.to].op === 'tap') && loop.boxes.find(b => b.name === 'z').keeps, 'a delay\'s way back, and a line that keeps its last value');
     let faults = 0, drawn = 0;

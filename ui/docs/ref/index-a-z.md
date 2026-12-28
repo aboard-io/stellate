@@ -91,6 +91,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Add a direction](../cubes.md#add-a-direction), Wave cubes
 - [Add a middle section](../play-minuet.md#add-a-middle-section), Follow along: Minuet
 - [Add a power chord](../play-rock.md#add-a-power-chord), Follow along: Rock
+- [Add another voice](../pitchlab.md#add-another-voice), Pitchlab
 - [Add drums and a second line](../acid.md#add-drums-and-a-second-line), An acid line
 - [Add slides and accents](../acid.md#add-slides-and-accents), An acid line
 - [Add strings and a cello](../play-minuet.md#add-strings-and-a-cello), Follow along: Minuet
@@ -140,7 +141,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Assignment](../spl-statements.md#assignment), Statements
 - [Audio clip](../song-format.md#audio-clip), The song format
 - [Audio track commands](cmd-audio.md)
-- [AUTO-TALENT](ref-inserts.md#auto-talent), Insert effects
 - [Automation](../automation.md)
 - [Automation commands](cmd-automation.md)
 - [Automation curve](../song-format.md#automation-curve), The song format
@@ -187,6 +187,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [Calls](../spl-expressions.md#calls), Expressions
 - [CAMSHAFT](ref-inserts.md#camshaft), Insert effects
+- [Carry words on a chord](../pitchlab.md#carry-words-on-a-chord), Pitchlab
 - [Cells in this manual](../spl-tools.md#cells-in-this-manual), Tools
 - [Chalk](../song-format.md#chalk), The song format
 - [Chance](../spl-mangles.md#chance), The mangle block
@@ -513,7 +514,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Handwriting](../studios.md#handwriting), Studios and rooms
 - [Hang the tape](../studios.md#hang-the-tape), Studios and rooms
 - [Harmonics](ref-wavetables.md#harmonics), Wave cubes
-- [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
 - [Harmony](../one-line.md#harmony), A song in one line
 - [Harmony](../spl-cookbook.md#harmony), Recipes
 - [HARMONY](ref-mangles.md#harmony), Mangles
@@ -873,9 +873,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Picture programs](../spl-pictures.md)
 - [Pictures](../pictures.md)
 - [Pitch and tuning](../theory.md#pitch-and-tuning), Music of the world
-- [Pitch fix](../pitch-fix.md)
-- [PITCH FIX](ref-inserts.md#pitch-fix), Insert effects
 - [Pitch lesson commands](cmd-tune.md)
+- [Pitchlab](../pitchlab.md)
+- [PITCHLAB](ref-inserts.md#pitchlab), Insert effects
 - [Place](../song-format.md#place), The song format
 - [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
@@ -930,7 +930,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading the answers](../feedback.md#reading-the-answers), Commenting on the page
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard
 - [Reading the picture](../effects-rack.md#reading-the-picture), The effects rack
-- [Reading the picture](../pitch-fix.md#reading-the-picture), Pitch fix
 - [Reading the pictures](../walnut.md#reading-the-pictures), Walnut
 - [Reading this chapter](../grand-tour.md#reading-this-chapter), The grand tour
 - [Reading what a command has done](../spl-evaluation.md#reading-what-a-command-has-done), How a script runs
@@ -951,7 +950,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Repeating a phrase with growth](../scores.md#repeating-a-phrase-with-growth), Taking scores apart
 - [REPL commands](ref-repl.md)
 - [Reserved words](../spl-lexical.md#reserved-words), Lexical structure
-- [RESONATOR](ref-inserts.md#resonator), Insert effects
 - [Restoring notes](../sung-notes.md#restoring-notes), Putting a voice in tune
 - [Return](../spl-functions.md#return), Functions
 - [Return data and not music](../libraries.md#return-data-and-not-music), Writing a library
@@ -1019,7 +1017,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
 - [Setting up](../setting-up.md)
 - [Settings](../one-line.md#settings), A song in one line
-- [Settings](../pitch-fix.md#settings), Pitch fix
 - [Settings](../walnut.md#settings), Walnut
 - [SHAPER](ref-operators.md#shaper), Operators
 - [Shapes that move](../spl-pictures.md#shapes-that-move), Picture programs
@@ -1033,7 +1030,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
 - [Sing the words](../night-train.md#sing-the-words), Night train
 - [SINGER](ref-destinations.md#singer), Modulation destinations
-- [Singing through it](../pitch-fix.md#singing-through-it), Pitch fix
 - [Singing voices](ref-voices.md)
 - [skin](ref-articulations.md#skin), Articulations
 - [Slicing](../spl-expressions.md#slicing), Expressions
@@ -1400,9 +1396,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Troubleshooting](../troubleshooting.md)
 - [Truth](../spl-types.md#truth), Types and values
 - [Trying a function before it has a file](../libraries.md#trying-a-function-before-it-has-a-file), Writing a library
+- [Tune one note](../pitchlab.md#tune-one-note), Pitchlab
 - [Tuning](../song-format.md#tuning), The song format
 - [Tuning](../studios.md#tuning), Studios and rooms
-- [Tuning a voice](../pitch-fix.md#tuning-a-voice), Pitch fix
 - [Tuning from another pitch](../tunings.md#tuning-from-another-pitch), Tunings and scales
 - [Tunings](ref-tunings.md)
 - [Tunings and scales](../tunings.md)
@@ -1472,7 +1468,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [View](ref-repl.md#view), REPL commands
 - [View and page commands](cmd-view.md)
 - [Vocal](ref-filters.md#vocal), Filters
-- [VOCODER](ref-inserts.md#vocoder), Insert effects
 - [Voice](../products.md#voice), The seven products
 - [Voice](../song-format.md#voice), The song format
 - [VOICE](ref-destinations.md#voice), Modulation destinations

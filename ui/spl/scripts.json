@@ -109,13 +109,13 @@
    "icon": "fx:TRANCE GATE"
   },
   {
-   "id": "pitch-fix",
-   "name": "PITCH FIX",
-   "path": "spl/effects/pitch/pitch-fix.spl",
-   "about": "Sing one long note. Bring Speed down until the slide into each note becomes a step, then ease it back.",
+   "id": "pitchlab",
+   "name": "PITCHLAB",
+   "path": "spl/effects/pitch/pitchlab.spl",
+   "about": "Tune a line, sing in parts or carry words on a chord.",
    "folder": "pitch",
-   "makes": "PITCH FIX",
-   "icon": "fx:AUTO-TALENT"
+   "makes": "PITCHLAB",
+   "icon": "fx:PITCHLAB"
   },
   {
    "id": "verblab",
@@ -127,83 +127,6 @@
    "icon": "fx:VERBLAB"
   },
   {
-   "id": "band-shuffle",
-   "name": "BAND SHUFFLE",
-   "path": "spl/effects/spectral/band-shuffle.spl",
-   "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.",
-   "folder": "spectral",
-   "makes": "BAND SHUFFLE",
-   "icon": "fx:VOCODER"
-  },
-  {
-   "id": "chaos-vocoder",
-   "name": "CHAOS VOCODER",
-   "path": "spl/effects/spectral/chaos-vocoder.spl",
-   "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat.",
-   "folder": "spectral",
-   "makes": "CHAOS VOCODER",
-   "icon": "fx:VOCODER"
-  },
-  {
-   "id": "patch-bank-vocoder",
-   "name": "BANK VOCODER PATCH",
-   "path": "spl/effects/spectral/patch-bank-vocoder.spl",
-   "about": "Choose a second input. Increase Release and listen to each band hold its level longer.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-escalator",
-   "name": "ESCALATOR PATCH",
-   "path": "spl/effects/spectral/patch-escalator.spl",
-   "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-spectral-morph",
-   "name": "SPECTRAL MORPH PATCH",
-   "path": "spl/effects/spectral/patch-spectral-morph.spl",
-   "about": "Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-whisper-robot",
-   "name": "WHISPER/ROBOT PATCH",
-   "path": "spl/effects/spectral/patch-whisper-robot.spl",
-   "about": "Turn Whisper up. Listen for the pitched robot voice turning into breath.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "eight-strings",
-   "name": "EIGHT STRINGS",
-   "path": "spl/effects/string/eight-strings.spl",
-   "about": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive.",
-   "folder": "string",
-   "makes": "EIGHT STRINGS",
-   "icon": "fx:RESONATOR"
-  },
-  {
-   "id": "plucked-string",
-   "name": "PLUCKED STRING",
-   "path": "spl/effects/string/plucked-string.spl",
-   "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note.",
-   "folder": "string",
-   "makes": "PLUCKED STRING",
-   "icon": "oPLUCK"
-  },
-  {
-   "id": "stiff-string",
-   "name": "STIFF STRING",
-   "path": "spl/effects/string/stiff-string.spl",
-   "about": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.",
-   "folder": "string",
-   "makes": "STIFF STRING",
-   "icon": "oPLUCK"
-  },
-  {
    "id": "string",
    "name": "SECOND STRING",
    "path": "spl/effects/string/string.spl",
@@ -211,15 +134,6 @@
    "folder": "string",
    "makes": "SECOND STRING",
    "icon": "oPLUCK"
-  },
-  {
-   "id": "three-combs",
-   "name": "THREE COMBS",
-   "path": "spl/effects/string/three-combs.spl",
-   "about": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.",
-   "folder": "string",
-   "makes": "THREE COMBS",
-   "icon": "fx:RESONATOR"
   }
  ],
  "mangles": [
