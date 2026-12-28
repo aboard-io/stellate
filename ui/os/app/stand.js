@@ -189,7 +189,7 @@ const voice = (kind, choice = '') => {
       type: 'VOICE', engine, voiceType: low ? 1 : type,
       choir: kind === 'choristers' ? 8 : choice === 'Twins' ? 2 : 1,
       level: 100, vel: 50, breath: 50, effort: 50, cons: 50, singRing: 100,
-      phrasing: 50, phraseAs: choice === 'Folk' ? 1 : 0,
+      phrasing: kind === 'baritone' ? 84 : 50, phraseAs: choice === 'Folk' ? 1 : 0,
       env: { a: 1, d: 0, s: 100, r: 50 },
     })],
   });

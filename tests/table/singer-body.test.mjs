@@ -521,9 +521,31 @@ test('cast: each singer brings a singing track, with its own presets and mouth',
       assert(Math.min(...solids.map(q=>outside(q,a)))<.7, kind+' '+p.name);
     const parts = drawn(kind, { told: [.74, 0, .88, 0, .35, .5, 0, .12, 0, 1, .8, .5] });
     assert(new Set(parts.map(p => p.name)).size <= 10);
-    assert.equal(parts.filter(p => p.name === 'lip').length, kind === 'choristers' ? 16 : 2);
     assert(parts.every(p => p.points.every(a => a.every(Number.isFinite))));
   }
+});
+
+test('cast: M, B and P shut every mouth, OW purses and AA opens it', () => {
+  for (const [kind,name,count] of [
+    ['singer','petal',12], ['baritone','flap',1], ['choristers','labium',16],
+    ['giant','rim',1], ['kettle','lid',1], ['kettle','whistle',1],
+  ]) {
+    const pose = (jaw,lips,phone) => drawn(kind, { told: [jaw,lips,0,0,0,0,0,0,0,phone] })
+      .filter(p => p.name===name).map(p => p.points);
+    const shut = pose(.04,1,33);
+    assert.equal(shut.length,count);
+    for (const ph of [16,19]) assert.deepEqual(pose(.04,1,ph),shut);
+    const travel = (points,i) => Math.max(...points.map(([x,y,z],j) => {
+      const [a,b,c] = shut[i][j];
+      return Math.hypot(x-a,y-b,z-c);
+    }));
+    const round = pose(.56,.52,12).map(travel);
+    pose(.94,0,1).map(travel).forEach((wide,i) => {
+      assert(round[i]>.25 && wide>round[i]+.5, kind+' '+name);
+    });
+  }
+  const steam = drawn('giant', {told:[.12,.1,.74,0,.52,0,0,0,0,26]});
+  assert(steam.some(p => p.name==='bubble'));
 });
 
 test('cast: nine bands at the mouth of each body, against the same track apart', async () => {
@@ -562,6 +584,20 @@ test('cast: the three rooms open in succession, and the boot interrupts a bell',
     e.render(15.6);
     const kettle = e.status().tabletop.things[4];
     assert(kettle[11] > 0 && kettle[9] > 0);
+    const lid = () => T.more(e.status().tabletop,4);
+    const up = lid();
+    const knock = e.render(.39);
+    const rolling = lid();
+    assert(up[1]>150 && rolling[0]>up[0] && rolling[2]>220);
+    const roll = e.render(.81);
+    const flat = lid();
+    assert(flat[0]>rolling[0] && flat[1]===0 && flat[2]===0);
+    assert(rms(knock)>.004 && rms(roll)>.001);
+    const [part] = drawn('kettle',{told:kettle.slice(3),more:flat}).filter(p=>p.name==='lid');
+    assert(Math.abs(Math.min(...part.points.map(a=>a[1])))<.01);
+    assert(part.points.every(a=>a[2]<-40));
+    e.render(.09);
+    assert.deepEqual(lid(),flat);
   }
 });
 
