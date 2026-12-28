@@ -7091,3 +7091,5 @@ optics-why-no-scene = There is no such scene
 tabletop-worn-joint = Broken joint
 tabletop-worn-crushed = Crushed
 tabletop-left-dent = Dent { $depth } at { $at }
+
+desk-bank = Bank { $n }

@@ -129,7 +129,8 @@ const labs = s => {
     for (const [slot, x] of (q?.inserts || []).entries()) {
       const lab = M.LABS[x?.type];
       if (lab) found.push({ insert: id + '.' + slot + '.' + x.type, x,
-        args: { ...at, slot }, name: q.name || 'Master', stage: stages.indexOf(lab.kind) });
+        args: { ...at, slot }, name: at.pad == null ? q.name || msg('daw-master')
+          : s.tracks[at.t].name + ' · ' + A.padName(s.tracks[at.t], at.pad), stage: stages.indexOf(lab.kind) });
     }
   };
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
@@ -141,6 +142,30 @@ const labs = s => {
   row(s.mix, { g: -1 }, 'master');
   return found.sort((a, b) => a.stage - b.stage);
 };
+// Use the same address maps as lanes and controllers, before indices
+// change. Both edits belong to the command that moved or removed the lab.
+/** @param {any} s @param {(a:any) => any} map @returns {Op[]} */
+function followLabs(s, map) {
+  const t = room(s), state = s.tracks[t]?.host?.state;
+  if (!state?.things?.some((/** @type {any} */ q) => q.insert)) return [];
+  const sockets = new Map(labs(s).map(l => [l.insert,l]));
+  let next = state;
+  for (const q of state.things) {
+    const lab = sockets.get(q.insert);
+    if (!lab) continue;
+    const a = map(lab.args);
+    if (!a || a.slot < 0 || a.t < 0) {
+      next = T.acts.take(next,q);
+      continue;
+    }
+    const id = a.t != null ? 't'+a.t+(a.pad == null ? '' : 'p'+a.pad)
+      : a.g < 0 ? 'master' : 'g'+a.g;
+    const insert = id+'.'+a.slot+'.'+lab.x.type;
+    if (insert !== q.insert) next = { ...next, things:next.things.map((/** @type {any} */ o) =>
+      o.slot === q.slot ? { ...o,insert } : o) };
+  }
+  return next === state ? [] : kept(s,next);
+}
 /** @param {any} s */
 const deskWidth = s => 24 + 32 * Math.min(6, Math.max(3,
   Math.ceil((s.tracks.length + (s.buses?.length || 0)) / 8)));
@@ -152,7 +177,9 @@ function furnish(s, table) {
   let next = table;
   const desk = next.things.find((/** @type {any} */ o) => o.kind === 'desk');
   if (!desk && next.things.length < T.MOST) {
-    const q = stood(next, 'desk', { x: 0, y: 130 });
+    // Leave the centre line of sight and the stereo pair clear.
+    const x = deskWidth(s)/2 + 72;
+    const q = stood(next, 'desk', { x, y: 186 });
     if (q.next) next = q.next;
   }
   const at = desk || next.things.at(-1);
@@ -161,11 +188,10 @@ function furnish(s, table) {
   const left = Math.ceil(list.length / 2);
   for (const [i, lab] of list.entries()) {
     const side = i < left ? -1 : 1, n = i < left ? left - i - 1 : i - left;
-    const first = deskWidth(s) / 2 + 41;
-    const room = (table.room || ROOM).w / 2 - side * at.x;
-    const across = Math.max(1, 1 + Math.floor((room - first - 34) / 72));
-    const x = at.x + side * (first + 72 * (n % across));
-    const y = at.y - 20 + 60 * Math.floor(n / across);
+    const wall = (table.room || ROOM).w/2;
+    const across = Math.max(1,Math.floor((wall-228)/72));
+    const x = side*(wall-84-72*(n%across));
+    const y = 126 + 64*Math.floor(n/across);
     const q = stood(next, 'machine', { x, y }, { insert: lab.insert });
     if (q.next) next = q.next;
   }
@@ -437,7 +463,7 @@ async function addFace(_c, a) {
 const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
 /** HER VOICES as it is read: Her voices @param {any} name */
 const named = name => { const n = String(name || ''); return /[a-z]/.test(n) ? n : n.charAt(0) + n.slice(1).toLowerCase(); };
-T.stands = { labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
+T.stands = { followLabs, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

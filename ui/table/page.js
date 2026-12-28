@@ -85,7 +85,17 @@ function mount(el, host) {
     return r;
   };
   const track = () => A.tabletopTrack();
-  const table = () => A.tabletop();
+  // Reading a table settles its solids. A mixer value leaves them alone.
+  let lastState, lastTape, width, settled;
+  const table = () => {
+    const s = M.song, state = s.tracks[track()]?.host?.state;
+    const size = T.stands?.deskWidth?.(s);
+    if (!settled || state !== lastState || lastTape !== s.tapeTable || width !== size) {
+      lastState = state; lastTape = s.tapeTable; width = size;
+      settled = A.tabletop();
+    }
+    return settled;
+  };
   const here = () => (track() < 0 ? host?.selectedTrack?.() ?? C.ctx().t : track());
 
   // Off-screen edge grip slider (e.g. clavinet mute when zoomed into keys)
@@ -156,17 +166,31 @@ function mount(el, host) {
   const onlyOne = () => { const l = (table()?.things || []).filter(t => !T.plain(t.kind)); return l.length === 1 && T.kind(l[0].kind).near ? l[0].slot : -1; };
   const nearer = (sl, slowly) => {
     if (!room || !stand.hasNear(sl)) return false;
-    if (nearTo !== sl) { inner = [null]; nearTo = sl; } else inner.length = 1;
+    desk?.focus.clear();
+    nearTo = sl; inner = [null];
     nearAt = sized(); stand.goNear(sl, slowly); nearD = room.state.goal.d; soon(); return true;
   };
   const deeper = () => { if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
+  const desk = root.S88RoomDesk;
+  const moduleAt = (sl,pick,keyboard = false) => {
+    if (!desk || !stand.hasNear(sl)) return;
+    hud?.closeRing();
+    if (nearTo !== sl) { desk.focus.clear(); nearTo = sl; inner = [null]; }
+    else if (!keyboard) deeper();
+    desk.focus.set(sl,pick);
+    nearAt = sized();
+    stand.goNear(sl,false);
+    nearD = room.state.goal?.d || room.state.view.d;
+    soon();
+  };
   const outer = () => {
+    desk?.focus.delete(nearTo);
     const v = inner.pop();
-    if (v) { room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
+    if (v) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
     if (nearTo < 0) return;
     nearTo = -1; inner = []; room.all(true); soon();
   };
-  const whole = () => { kept(); nearTo = -1; inner = []; room?.all(true); soon(); };
+  const whole = () => { desk?.focus.clear(); kept(); nearTo = -1; inner = []; room?.all(true); soon(); };
   const goTo = id => {
     if (!room || !id || id[0] === 's') return;
     if (id[0] === 'g' && stand.hasNear(+id.slice(1))) { kept(); nearer(+id.slice(1)); return; }
@@ -221,6 +245,14 @@ function mount(el, host) {
     /** the bar and the beat that are heard, as the song's own counter counts them */
     where: () => { const at = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(at / bar) + 1}.${Math.floor(at % bar / beat) + 1}`; },
     onBack: back,
+    onControl(sl,q,delta) {
+      const xy = [room.state.w/2,room.state.h/2+20];
+      if (delta == null) {
+        moduleAt(sl,q,true);
+        says(xy,q.label+' '+root.S88RoomHand.shown(q));
+        hands_.linger();
+      } else held_[0].adjust(q,delta,xy);
+    },
     onLook: flyLook,
     onModal: modal => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0,
@@ -266,7 +298,7 @@ function mount(el, host) {
   const fingers = new Map(); let hand = null, tapped = 0, tappedPick = '', lingers = 0;
   const says = (xy, text) => {
     long.hidden = false;
-    if (long.textContent !== text) long.textContent = text;
+    if (long.textContent !== text) { long.textContent = text; hud?.announce(text); }
     const w = long.offsetWidth;
     long.style.transform = `translate(${clamp(xy[0] - w / 2, 8, Math.max(8, canvas.clientWidth - w - 8))}px, ${xy[1] > 110 ? xy[1] - 78 : xy[1] + 44}px)`;
   };
@@ -435,6 +467,25 @@ function mount(el, host) {
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
     const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;
     tapped = twice ? 0 : t; tappedPick = twice ? '' : pickId;
+    // A tap on the plate brings that module to the hand. Dragging the
+    // case still moves it. Empty space at working distance steps back.
+    if (desk && g.from) {
+      const active = desk.focus.get(nearTo);
+      if (active && !active.overview) { outer(); return; }
+      // The Room's pick disc can miss the ends of a long desk.
+      let target;
+      for (const thing of table()?.things || []) {
+        if (thing.kind !== 'desk' && thing.kind !== 'machine') continue;
+        const sl = thing.slot;
+        if (active && sl !== nearTo) continue;
+        const pick = desk.under(thing,stand.line(sl,...g.from),true,room.state.unit,true);
+        if (!pick || target && target.pick.far <= pick.far) continue;
+        if (g.pick && g.slot !== sl && (g.slot == null || stand.sees(g.slot,...g.from))) continue;
+        target = { sl,pick };
+      }
+      if (target) { moduleAt(target.sl,target.pick); return; }
+      if (active) { outer(); return; }
+    }
     if (twice || g.goNear) {
       tapped = 0; tappedPick = '';
       hud?.closeRing();
@@ -542,7 +593,7 @@ function mount(el, host) {
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
   const stirs = (n, ms, hudBusy) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
-    const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const is = [A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
@@ -596,6 +647,7 @@ function mount(el, host) {
       root.removeEventListener?.('keydown', onWindowKey);
       watching.disconnect();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
+      desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
       clearTimeout(said); clearTimeout(lingers);
       hud?.off(); tray?.off();

@@ -30,6 +30,13 @@ function peak(at) {
   return (at.startsWith('bus') ? M.status?.mix?.buses?.[at.slice(3)]?.peak : M.meters[at]) || 0;
 }
 
+/** what can be recorded on: the notes that are played, or a microphone */
+const records = tr => !tr.free && !tr.freeze;
+/** one track is recorded on at a time */
+function arm(t, on = !S().tracks[t].arm, run = C.exec) {
+  const one = { merge:'arm+'+performance.now() };
+  S().tracks.forEach((tr, i) => { if (!!tr.arm !== (i === t && on)) run('io.track.arm', { t: i, value: i === t && on }, one); });
+}
 W.S88DawTracks = g => {
 W.S88DawTracks.played = g.X.played;
 const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
@@ -249,13 +256,6 @@ function drumRows(t, wide, ppb, small, put, papers) {
   if (more > 0) put({ h: small ? 48 : 36, row: h('div', { class: 'xrow', style: { height: (small ? 48 : 36) + 'px' } }), head: h('div', { class: 'rh sub' },
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `tr${t}.moredrums`, 'aria-expanded': String(everyDrum.has(t)), onclick: () => { if (!everyDrum.delete(t)) everyDrum.add(t); paint(); } },
       icon(everyDrum.has(t) ? 'up' : 'down', 14), everyDrum.has(t) ? msg('track-played-drums') : msg('track-more-drums', { count: more }))) });
-}
-/** what can be recorded on: the notes that are played, or a microphone */
-const records = tr => !tr.free && !tr.freeze;
-/** one track is recorded on at a time */
-function arm(t) {
-  const on = !S().tracks[t].arm, one = { merge: 'arm+' + performance.now() };
-  S().tracks.forEach((tr, i) => { if (!!tr.arm !== (i === t && on)) C.exec('io.track.arm', { t: i, value: i === t && on }, one); });
 }
 /** whether what is played, or what a microphone hears, is written down now */
 const recording = () => !!M.transport?.rec || M.audioRec?.state > 0;
@@ -805,5 +805,5 @@ Object.assign(g, { record, recording });
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
 return { afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, isKit, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, paper, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
-Object.assign(W.S88DawTracks, { isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
+Object.assign(W.S88DawTracks, { arm, records, isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
 })();

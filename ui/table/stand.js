@@ -630,6 +630,15 @@ function make(room, T, units = () => []) {
     optic(kind, w, h, depth, ...settings) {
       const o = { kind, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics.push(o); return o;
     },
+    // A retained display list still counts as a use of its lettering.
+    retain(kind, names) {
+      for (const name of names) {
+        const q = asked.get(kind + ' ' + name);
+        if (!q) return false;
+        q.at = seen;
+      }
+      return true;
+    },
     part(name, material, colour, o = {}) {
       if (miniSkip?.has(name)) return;
       let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size && asked.get(P.own.kind + ' ' + name); if (q) q.at = seen; let M = P.M; const s = o.size;
@@ -930,7 +939,7 @@ function make(room, T, units = () => []) {
         at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
         loud: 0, wind: [0, 0], told: [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
         secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
-        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1,
+        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, insert:opts?.insert,
         box: k.id === 'synth' ? [60, 38, 14] : null,
         horn: k.id === 'synth' ? [52, -4, 0] : null,
         lies: [], made: (part) => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],

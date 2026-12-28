@@ -31,7 +31,7 @@ So a new lab has a machine, and a new strip control its knob, with no drawing by
 ## Size
 
 Life size: a strip 4 cm wide, 24 of them in a frame of 1.2 m with the middle section, 90 cm deep, its top leaning to the hands. More tracks widen it in buckets of eight, to 48; beyond that it pages, a bank at a time, by a command.
-At a phone the hand goes to one strip at a time: the near view is a strip and its neighbours, targets 44 px.
+On a phone, tap a strip or lab module to come close enough for 44 px targets. Tap outside to step back. Room focus offers the cabinets, then the strips and their controls.
 
 ## Order of work
 
@@ -50,11 +50,11 @@ At a phone the hand goes to one strip at a time: the near view is a strip and it
 
 ## Built
 
-A 13 cm throw, vacant bays blanked off, the master between the two banks and machines in signal order from left to right, Beatlab last. Each follows a socket (track, pad, bus or master, slot and lab type). A missing insert leaves a dark cabinet. Pick the case to move it without changing who plays the keyboard.
+A 13 cm throw, vacant bays blanked off, the master between the two banks and machines in signal order from left to right, Beatlab last. Each follows a socket (track, pad, bus or master, slot and lab type). Moving an insert carries its machine with it. Removing the insert takes the machine away in the same undo step. Pick the case to move it without changing who plays the keyboard.
 
 ### What stays on the mixer page
 
 - Each drum opens a nested strip. Its `pad.level`, `pad.pan`, `pad.mute`, `pad.solo`, `pad.send`, `pad.out` and pad inserts stay there to keep a kit in one bay. MIDI To routes notes before audio.
-- Add bus, bus name, colour, order and removal, add effect, `insert.remove`, add or remove send, and the channel menus edit the layout. The desk has a send to every legal destination. Pre switches fit up to six buses. Longer insert chains keep bypass lamps and leave wet levels to the page beyond four inserts per strip or eight on the master.
+- Add bus, bus name, colour, order and removal, add effect, `insert.remove`, add or remove send, and the channel menus edit the layout. The desk has a send to every legal destination. Each send has a Pre switch. Longer insert chains keep bypass lamps and leave wet levels to the page beyond four inserts per strip or eight on the master.
 - Open channel, Devices, Bench, Stage, Console, Show inserts, Show sends, phone strip navigation and Back switch views. Balance for me and `mix.abForget` replace a mix or its reference, so stay in the menu.
 - Lab faces carry the four main settings, Mix, routing, every permanent part and four recalls. The modulation matrix, clocks, step and tuning editors, advanced settings and full preset list need the lab editor.
