@@ -257,6 +257,12 @@ public:
         std::fill_n(b.dent, BARS, uint8_t(0));
     }
     static constexpr float BLANK_FRACTION = .75f, BRASS_WALL = .049375f;
+    void fails(World& w, const Blow&, int level) override {
+        if (!b.rack) {
+            b.fall[0] = DOWN;
+            if (level == CRUSHED) b.strain = .24f;
+        }
+    }
     void builds(World& w) override {
         b.rack = w.bodies->off(w.self, forms::marimba::BARS0);
         b.pipes = w.bodies->off(w.self, forms::marimba::PIPES0);
@@ -267,7 +273,7 @@ public:
         float grams = w.me().kind->grams;
         for (int i = 0; i < MOST_BODIES; ++i) {
             const auto& piece = w.bodies->of(i);
-            if (!piece.on || !piece.piece || piece.slot != w.self) continue;
+            if (!piece.on || !piece.piece || piece.slot != w.self || piece.form > forms::marimba::PIPES1) continue;
             w.bodies->weighs(i, piece.grams * (piece.form < forms::marimba::PIPES0 ? BLANK_FRACTION : BRASS_WALL));
             grams -= piece.grams;
         }
@@ -318,7 +324,10 @@ public:
             // A torn common cord releases its row. The arched undersides
             // remove about 25% of the rectangular rosewood blanks.
             if (!b.rack && std::any_of(b.fall, b.fall + BARS, [](float x) { return x > 0; }) && (b.strain += w.dt) >= .24f) {
-                b.rack = w.bodies->spill(w, forms::marimba::BARS0, 2, 1, BLANK_FRACTION);
+                // In a crowded room leave neighbouring bars on short
+                // lengths of cord. Keep the same mass and contact shapes.
+                const int group = w.bodies->many() > MOST_BODIES / 2 ? 6 : 1;
+                b.rack = w.bodies->spill(w, forms::marimba::BARS0, 2, group, BLANK_FRACTION);
                 if (b.rack) std::fill_n(b.fall, BARS, DOWN);
             }
             // The tube straps hang in groups of five. Brass wall 0.5 mm

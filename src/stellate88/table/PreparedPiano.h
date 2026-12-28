@@ -325,19 +325,14 @@ public:
         b.at = lies(w, b.lean);
         lids(w);
     }
-    float frail(const World& w) const override {
-        return !b.life.burst && !w.me().original && w.bodies->flying(w.self) ? PianoLife::often(w) : 0;
+    float frail(const World&) const override {
+        return 0; // the frame shares the blow across its feet in fails()
     }
     // it has come down
     bool met(World& w, const Strike& q) override {
         const Moving& m = w.bodies->of(q.body);
         if (!m.whole) return false;
         if (!q.rub) {
-            if (m.launched && q.slot < 0 && q.speed > 200 && q.push > 2e7f) {
-                Blow impact;
-                impact.grams = q.grams; impact.speed = q.speed; impact.push = q.push;
-                crush(w, impact, along(inverse(m.is.turn), q.at - m.is.at));
-            }
             life.lands(w, b.life, s, q.push);
             if (m.launched && !w.unheard(int(q.when))) {
                 const float push = q.push * 1e-5f;
@@ -551,19 +546,26 @@ public:
     void pressed(World& w, const Blow& q) override {
         if (!b.life.burst) PianoLife::fatigue(w, b.life, q, false);
     }
-    // A frame stopping another frame bends the entire case. Estimated
-    // joint loads at the leg plate, long glue seam and opposite lid edge.
-    // Each fracture draws on the same contact budget in Bodies::tell.
-    void crush(World& w, const Blow& q, Vec local) {
+    void fails(World& w, const Blow& q, int level) override {
         const float j = q.joules(), wear = PianoLife::often(w);
-        if (b.life.burst || wear <= 0 || j < 65 || q.pushes() < 8e6f) return;
         namespace F = forms::piano;
         auto& e = *w.bodies;
         const Pose pose = e.stood(w,w.self);
+        const Vec local = along(inverse(pose.turn), q.at - pose.at);
         const float strength = std::max(1.f, wear);
+        if (level == CRUSHED) {
+            for (int n = 0; n < 3; ++n) {
+                const auto& leg = PianoLife::FEET[n];
+                e.cracks(w,w.self,F::LEG0+n,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.15f,.008f,j*1e6f,strength,true);
+            }
+            if (!e.off(w.self, F::TAIL)) e.spill(w, F::TAIL, 1, 2, .37f);
+            if (!e.off(w.self, F::LYRE)) e.spill(w, F::LYRE, 1, 1, .6f);
+            if (b.life.burst) for (auto& key : b.life.wear.key) key.gone |= Wear::HAMMER;
+        }
+        if (b.life.burst) return;
         float far;
         const int i = PianoLife::nearest(b.life, local, far);
-        if (i >= 0 && !b.life.wear.legs()) {
+        if (level == BROKEN && i >= 0 && !b.life.wear.legs()) {
             const auto& leg = PianoLife::FEET[i];
             e.cracks(w,w.self,F::LEG0+i,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.22f,.008f,j*2.5e6f,strength);
         }
@@ -588,12 +590,11 @@ public:
                 }
             }
         }
-        PianoLife::wreck(w,b.life,q,keyAt(-130,local.y));
+        PianoLife::wreck(w, b.life, q, keyAt(-130, std::clamp(local.y, -61.f, 61.f)));
+        if (level == CRUSHED) for (auto& key : b.life.wear.key) key.gone |= Wear::HAMMER;
         if (!w.silent) s.ruin.burst(s,std::min(1.f,std::sqrt(j/300)));
     }
     bool struck(World& w, const Blow& q) override {
-        if (q.from >= 0 && w.put[q.from].kind == w.me().kind && q.from != w.self)
-            crush(w,q,w.me().local(q.at));
         // (what World found, on the piano as it hangs; or, asked with no more than a place, what is there)
         const bool met = q.met.on && q.met.part > NOTHING && q.met.slot == w.self;
         const Vec p = w.me().local(met ? q.met.at : q.at);

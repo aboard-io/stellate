@@ -127,7 +127,8 @@ S88TableLook('cello', {
       tab: K.join([K.box(2.2, 1.1, 0.9, 0.3), K.at(0, 0, 1.2)]), band: K.lathe([[0.46, -1.6], [0.46, 1.6]], 12), pencil: K.join([K.lathe([[0.4, -7], [0.4, 6], [0.05, 7.4]], 6), K.tip(-PI / 2)]), slit: K.box(1, 0.5, 0.3, 0.05), wedge: K.box(1.8, 1.3, 2.4, 0.3), port: K.box(3, 26, 0.3, 0.12), sandy: K.box(2.6, 1, 0.34, 0.05), funnel: K.lathe([[0.7, 0], [0.7, 3], [3, 7], [3.2, 7]], 28), rim: K.lathe([[3, 6.8], [3.4, 6.8], [3.4, 7.3], [3, 7.3]], 28),
     };
   },
-  surfaces() {
+  surfaces(form) {
+    if (form !== 'box') return []; // the stand and neck use their own solid sections
     const front = { ids: [0,1,2,3,4,5,6,7,8], axes: [1,0], grain: 1 };
     return [
       { ...front, name: 'top', material: 'shellac', colour: VARNISH, skin: 0.42, side: 1, stride: [3,3], dense: { 112: [7,4] }, wood: 'spruce' },

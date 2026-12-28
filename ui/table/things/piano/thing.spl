@@ -75,6 +75,15 @@ thing piano v2
     part box -21 -73 61.8 191.6 10.6 38.8 cut 3 1
     hold -90 -68 70 9000 800
     hold 46 -68 70 9000 800
+  # Fracture at the break in the casting. The keyboard end stays
+  # with the strings, the tail of the plate and its rim break away.
+  body tail breaks x
+    part box 68 -32 65 90 73 19 of maplePly
+    part box 117 -32 65 8 48 19 of maplePly
+    part box 72 -32 85 98 74 2 of castIron
+  body lyre breaks z
+    part box -98 0 4 9 31 48
+    part box -79 0 12 28 3 40
   solid box -127.5 0 61.8 19 156 13.6
   solid box -126 -70.3 61.8 22.5 16 19.4
   solid box -126 70.3 61.8 22.5 16 19.4
@@ -86,31 +95,31 @@ thing piano v2
   solid box -22 -20 61.8 16.4 110.1 30.3
   solid box -4 -24.6 61.8 20.4 100.9 30.3
   solid box 18 -27.9 61.8 24.4 94.2 30.3
-  solid box 43 -30.6 61.8 26.4 88.9 30.3
-  solid box 70 -33.3 61.8 28.4 83.1 30.3
-  solid box 94 -33.9 61.8 20.4 74.3 30.3
-  solid box 108.5 -33.6 61.8 9.4 67.2 30.3
-  solid box 116.5 -32.8 61.8 7.4 58.8 30.3
-  solid box 123 -32.2 61.8 6.4 48.2 30.3
-  solid box 128.5 -33.2 61.8 5.4 31.4 30.3
+  solid box 43 -30.6 61.8 26.4 88.9 30.3 piece tail
+  solid box 70 -33.3 61.8 28.4 83.1 30.3 piece tail
+  solid box 94 -33.9 61.8 20.4 74.3 30.3 piece tail
+  solid box 108.5 -33.6 61.8 9.4 67.2 30.3 piece tail
+  solid box 116.5 -32.8 61.8 7.4 58.8 30.3 piece tail
+  solid box 123 -32.2 61.8 6.4 48.2 30.3 piece tail
+  solid box 128.5 -33.2 61.8 5.4 31.4 30.3 piece tail
   solid box -21 -73 61.8 191.6 10.6 38.8 piece rim
-  solid box 78.9 -72.9 61.8 11.6 10.6 38.8 turn 1.1
-  solid box 87.5 -72.4 61.8 9.6 10.6 38.8 turn 5.7
-  solid box 95 -71.3 61.8 9.8 10.6 38.8 turn 11.3
-  solid box 101.9 -69.5 61.8 9 10.6 38.8 turn 18.9
-  solid box 108.4 -66.8 61.8 9.3 10.6 38.8 turn 25.2
-  solid box 114.5 -63.1 61.8 10.4 10.6 38.8 turn 37.1
-  solid box 120.4 -57.8 61.8 10.2 10.6 38.8 turn 45.5
-  solid box 125.3 -51.7 61.8 11 10.6 38.8 turn 58
-  solid box 129.1 -43.7 61.8 12 10.6 38.8 turn 69.8
-  solid box 131.1 -34.8 61.8 12.1 10.6 38.8 turn 84.6
-  solid box 131.3 -26.4 61.8 9.6 10.6 38.8 turn 94.3
-  solid box 130 -19.8 61.8 9.4 10.6 38.8 turn 108
-  solid box 126.3 -13.3 61.8 12.5 10.6 38.8 turn 127.2
-  solid box 120.4 -7.1 61.8 10.5 10.6 38.8 turn 141.7
-  solid box 113.3 -2.7 61.8 11.6 10.6 38.8 turn 154.2
-  solid box 104 0.9 61.8 13.1 10.6 38.8 turn 162.4
-  solid box 91.8 4.3 61.8 16 10.6 38.8 turn 166.5
+  solid box 78.9 -72.9 61.8 11.6 10.6 38.8 turn 1.1 piece tail
+  solid box 87.5 -72.4 61.8 9.6 10.6 38.8 turn 5.7 piece tail
+  solid box 95 -71.3 61.8 9.8 10.6 38.8 turn 11.3 piece tail
+  solid box 101.9 -69.5 61.8 9 10.6 38.8 turn 18.9 piece tail
+  solid box 108.4 -66.8 61.8 9.3 10.6 38.8 turn 25.2 piece tail
+  solid box 114.5 -63.1 61.8 10.4 10.6 38.8 turn 37.1 piece tail
+  solid box 120.4 -57.8 61.8 10.2 10.6 38.8 turn 45.5 piece tail
+  solid box 125.3 -51.7 61.8 11 10.6 38.8 turn 58 piece tail
+  solid box 129.1 -43.7 61.8 12 10.6 38.8 turn 69.8 piece tail
+  solid box 131.1 -34.8 61.8 12.1 10.6 38.8 turn 84.6 piece tail
+  solid box 131.3 -26.4 61.8 9.6 10.6 38.8 turn 94.3 piece tail
+  solid box 130 -19.8 61.8 9.4 10.6 38.8 turn 108 piece tail
+  solid box 126.3 -13.3 61.8 12.5 10.6 38.8 turn 127.2 piece tail
+  solid box 120.4 -7.1 61.8 10.5 10.6 38.8 turn 141.7 piece tail
+  solid box 113.3 -2.7 61.8 11.6 10.6 38.8 turn 154.2 piece tail
+  solid box 104 0.9 61.8 13.1 10.6 38.8 turn 162.4 piece tail
+  solid box 91.8 4.3 61.8 16 10.6 38.8 turn 166.5 piece tail
   solid box 77 7.6 61.8 18 10.6 38.8 turn 168
   solid box 60.1 11 61.8 19.9 10.6 38.8 turn 169.1
   solid box 43 14.3 61.8 17.9 10.6 38.8 turn 168.7
@@ -131,9 +140,9 @@ thing piano v2
   solid box -114 67.4 8 13.6 13.6 54 of maple piece leg1
   solid cylinder 99 -26 0 6.8 11 of brass piece leg2
   solid box 99 -26 8 13.6 13.6 54 of maple piece leg2
-  solid box -98 0 3.2 16 39 59
-  solid box -70 0 9 46 30 53
-  solid box -110 0 3 14.5 18 7
+  solid box -98 0 3.2 16 39 59 piece lyre
+  solid box -70 0 9 46 30 53 piece lyre
+  solid box -110 0 3 14.5 18 7 piece lyre
   price 6
   control PEDAL "Sustain pedal" linear 0 100 "%" "Down, every damper is up, and the strings nobody plays sing along. Half way, the felt brushes them, and the bass rings longest."
   control SOSTENUTO "Sostenuto pedal" linear 0 100 "%" "Down, it keeps up the dampers that are up just then. All others fall as they did."

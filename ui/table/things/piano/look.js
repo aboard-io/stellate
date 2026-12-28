@@ -214,14 +214,17 @@ S88TableLook('piano', {
   body(P, t, life) {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
     const WORN = 0.75 /* (how deep the strings have worn the hammers: a piano that has been played) */, px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
-    P.part('case', 'blackLacquer'); P.part('brass', 'brassLacquered'); P.part('inside', 'maplePly', [0.36, 0.185, 0.082], { how: [60, 60, 1] }); P.part('board', 'spruce', null, { how: [0.665] }); P.part('plate', 'castIron'); P.part('fall', 'blackLacquer');
-    P.part('web', 'castIron'); P.part('bars', 'castIron'); P.part('apron', 'castIron'); P.part('bridges', 'maple', null, { how: [8, 5, 1] }); P.part('caps', 'maple', [0.05, 0.043, 0.038], { how: [8, 3, 1] }); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'spruce', [0.42, 0.26, 0.12]); P.part('rest', 'blackLacquer');
-    P.part('rods', 'brass'); P.part('stays', 'blackLacquer');
-    P.part('cloth', 'redFelt', null, { x: BACK + 0.2, y: LAP + 0.4 });
-    if (mid) P.part('pins', 'springSteel');
-    if (near) { P.part('holds', 'brass'); P.part('hitch', 'castIron'); P.part('studs', 'springSteel'); }
-    const which = near ? '' : mid ? 'One' : 'Few'; P.part('copper' + which, 'copper', near ? null : [0.52, 0.235, 0.12]); P.part('steel' + which, 'springSteel');
-
+    const split = t.detached?.(9);
+    if (split) P.cut('tail', 8);
+    else {
+      P.part('case', 'blackLacquer'); P.part('brass', 'brassLacquered'); P.part('inside', 'maplePly', [0.36, 0.185, 0.082], { how: [60, 60, 1] }); P.part('board', 'spruce', null, { how: [0.665] }); P.part('plate', 'castIron'); P.part('fall', 'blackLacquer');
+      P.part('web', 'castIron'); P.part('bars', 'castIron'); P.part('apron', 'castIron'); P.part('bridges', 'maple', null, { how: [8, 5, 1] }); P.part('caps', 'maple', [0.05, 0.043, 0.038], { how: [8, 3, 1] }); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'spruce', [0.42, 0.26, 0.12]); P.part('rest', 'blackLacquer');
+      P.part('cloth', 'redFelt', null, { x: BACK + 0.2, y: LAP + 0.4 });
+      if (mid) P.part('pins', 'springSteel');
+      if (near) { P.part('holds', 'brass'); P.part('hitch', 'castIron'); P.part('studs', 'springSteel'); }
+      const which = near ? '' : mid ? 'One' : 'Few'; P.part('copper' + which, 'copper', near ? null : [0.52, 0.235, 0.12]); P.part('steel' + which, 'springSteel');
+    }
+    if (!t.detached?.(10)) { P.part('rods', 'brass'); P.part('stays', 'blackLacquer'); }
     const foot = [0, 1, 2].map(i => ease('foot' + i, t.more(KEYS + 12 + i) / 255, 24)), over_ = foot[0] * 0.28; // (the soft pedal moves keys and hammers to the right)
     const ACTION = KEYS + 26 + 2 * KEYS; // (PreparedPiano.h: how far down each key is, and how high its damper stands)
     const cover = t.made('HAMMERS');
@@ -266,9 +269,17 @@ S88TableLook('piano', {
     });
     if (!fixed && !lidless && (n === 1 || n === 2)) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'blackLacquer', null, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
     if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'brass', null, { y: 0 });
-    PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
+    if (!t.detached?.(10)) PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
   },
   surfaces(form) {
+    if (form === 'tail') {
+      // The soundboard goes with the casting as the bent rim peels away.
+      const fixed = [-57, 77, 0, 160, 30, 155];
+      return ['case', 'inside', 'board', 'plate', 'bars', 'web', 'apron', 'steelFew', 'copperFew'].map((name, i) => ({
+        name, fixed, ids: i < 2 ? [0, 1, 3] : [2, 3], axes: [0, 2], grain: 0, pitch: 5, cap: i < 3 ? 77 : 86,
+        material: ['blackLacquer', 'maplePly', 'spruce'][i] || (i < 7 ? 'castIron' : i === 7 ? 'springSteel' : 'copper')
+      }));
+    }
     if (form === 'rim') return [{ name: 'case-rim', material: 'blackLacquer', axes: [0,1], grain: 0, cap: 'panel' }];
     if (form === 'lid' || form === 'leaf') return [{ name: form, material: 'blackLacquer', axes: [0,2], grain: 0,
       cap: 'panel', move: form === 'leaf' ? [LEAF, 2.1, 0] : null }];
@@ -283,6 +294,12 @@ S88TableLook('piano', {
       if (b.form === 'black') P.part('black', 'ebony', null, at);
       else { P.part('w0', 'ivorySubstitute', null, at); P.part('u0', 'spruce', null, at); }
       P.part('lever', 'spruce');
+    } else if (b.form === 'lyre') {
+      if (has(0)) {
+        P.part('rods', 'brass');
+        for (const [, z] of PEDALS) P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z });
+      }
+      if (has(1)) P.part('stays', 'blackLacquer');
     } else if (b.form === 'hammer') {
       const at = { x: -93.3, y: 83.8 };
       if (has(0)) P.part('shank', 'maple', null, at);

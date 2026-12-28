@@ -76,7 +76,14 @@ test('the two grands break open and the undamped wires die away over fifteen sec
   const t = state(e);
   for (let i = 0; i < 2; i++) {
     const forms = t.bodies.filter(row => row[1] === i).map(row => row[2]);
-    assert(t.things[i][5] && t.things[i][5] !== 7);
+    assert.equal(t.damage[i][0], i ? 3 : 4);
+    assert(i ? t.things[i][5] && t.things[i][5] !== 7 : t.things[i][5] === 7);
+    // The crushed casting and its wooden case separate. The broken
+    // visitor keeps its plate and drops with the stand below it.
+    const tail = t.bodies.filter(row => row[1] === i && row[2] === 9);
+    assert.deepEqual(tail.map(row => row[14]).sort(), i ? [] : [3, 4]);
+    const frame = t.bodies.find(row => row[1] === i && row[2] <= -2);
+    assert(frame[5] < (i ? 95 : -20), 'the frame came down');
     assert(t.things[i][15] & 0x3ffff);
     assert(forms.includes(8) && forms.includes(7) && forms.some(f => f === 5 || f === 6));
     assert.equal(wear(e, i, 'damper').length, 88);

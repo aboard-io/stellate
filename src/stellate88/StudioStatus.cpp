@@ -227,6 +227,7 @@ template <class Out> void Studio::tell(Out& o) const {
             for (int k = 0; k < tabletop::MOST_TOLD; ++k) more(d.told[i][k]);
             o += ']';
         });
+        o += ",\"damage\":"; o.each(d.things, [&](int i) { list("", d.damage[i], 6); });
         constexpr int most = int(std::size(tabletop::Report {}.loose));
         std::array<int, size_t(most)> there {};
         int n = 0;

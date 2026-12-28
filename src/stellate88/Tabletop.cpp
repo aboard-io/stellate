@@ -98,7 +98,9 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (i < 0 || i >= MOST_THINGS || k < 0 || s.put[i].kind) continue;
         Put& p = s.put[i];
         p.kind = &KIND[k];
-        p.original = j["flingVersion"].integer(0) == 1;
+        // Scores beyond the original 48 throws require modern fatigue
+        // and projectile retirement even if copied from a version-one film.
+        p.original = j["flingVersion"].integer(0) == 1 && j["flings"].size() <= 48;
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
         p.turn = std::clamp(num(t, "turn", 0), -1e5f, 1e5f) * 0.01745329f;
@@ -631,7 +633,7 @@ struct Unit::State {
             if (!held) t->held(w, false);
             if (goesOn) t->seam(w); else t->begin(w);
             if (!bodies.built(i)) { t->builds(w); bodies.restore(w); }
-        }
+        } else bodies.restore(w);
     }
 
     // ---- time
@@ -898,9 +900,10 @@ struct Unit::State {
             const long late = long(std::floor(f.at / w.inc16 + 1e-4)) - now;
             if (late >= w.span) return;
             w.self = -1;
-            if (f.what >= thrown::SLOT)
+            if (f.what >= thrown::SLOT) {
+                if (s.flings.size() > SHORT_SCORE) bodies.scheduled(-1, flung + 1, true);
                 bodies.launch(w, f.what - thrown::SLOT, f.from, f.v, f.spin, float(std::max(0L, late)));
-            else {
+            } else {
                 // Preserve the contact history of existing scores. For
                 // longer volleys make room before the next allocation.
                 const bool longScore = s.flings.size() > SHORT_SCORE;
@@ -1473,6 +1476,7 @@ void Unit::report(Report& r) const {
     r.things = t->w.things;
     r.thump = std::fabs(t->wood); r.out = t->sum; r.pos16 = t->w.pos16;
     for (int i = 0; i < t->w.things; ++i) {
+        t->bodies.damage(t->w, i, r.damage[i]);
         r.loud[i] = t->loud[i];
         r.wind[i][0] = t->blown[i].x; r.wind[i][1] = t->blown[i].y;
         if (t->w.thing[i]) t->w.thing[i]->tell(r.told[i]);

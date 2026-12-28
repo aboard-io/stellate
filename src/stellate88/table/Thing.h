@@ -80,6 +80,7 @@ struct Met {
     float along = 0;                  // and how far along it, 0..1
 };
 struct Pin { Vec at; int key = -1, string = 0; }; // what a string is tuned by: its top, on the table; which note's, and which of that note's strings
+enum Damage { MARKED = 1, HURT, BROKEN, CRUSHED };
 struct Blow {
     Vec at;                           // where it lands, on the table. As low as it reaches: what stands lower is missed
     Vec way { 0, 0, -1 };             // which way it goes, of length 1
@@ -139,6 +140,7 @@ public:
     // ---- the five questions (thing.spl says them in words)
     virtual int playing() const { return -1; } // instrument held by this player
     virtual void startled(World&, int, const Blow&) {} // the instrument under its hands was hit
+    virtual void fails(World&, const Blow&, int) {}
     virtual void pressed(World&, const Blow&) {}
     virtual void borne(World& w, float how) { knocked(w, how); } // through something lying on it
     virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it

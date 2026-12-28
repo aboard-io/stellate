@@ -286,6 +286,57 @@ const more = n => fs.readdirSync(path.join(FOLDER, n)).filter(f => /^start-.+\.j
 /** The files, as they should be. */
 export function written() {
   const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
+  // A frame has no bonds to solve after the main joints have failed.
+  // Keep the lowest shoe on the parent. Use the actual rails and tubes,
+  // replacing a drum's hollow envelope by staves, not a solid wood plug.
+  for (const t of list) {
+    if (!t.solids.length || t.bodies.some(b => b.stands)) continue;
+    const loose = t.solids.map((q, i) => ({ q, i, of: t.stuffs[i] || t.of || 'beech' }))
+      .filter(({ i }) => !t.moves.includes(i) && !t.bodies.some(b => b.solids >> BigInt(i) & 1n));
+    const top = ([type, , , z, r, d, h]) => z + (type === 'box' ? h : type === 'cylinder' ? d : 2 * r);
+    loose.sort((a, b) => top(a.q) - top(b.q));
+    if (!loose.length) continue;
+    if (loose.length === 1 && t.solids.length === 1) {
+      // A single cabinet or column shears at the two cross rails.
+      // The bottom third stays on the parent, with its own collision face.
+      const { q, i, of } = loose[0], h = q[0] === 'box' ? 6 : 5;
+      if (!['box', 'cylinder'].includes(q[0])) continue;
+      loose.length = 0;
+      for (let part = 0; part < 3; ++part) {
+        const section = q.slice();
+        section[h] /= 3;
+        section[3] += part * section[h];
+        loose.push({ q: section, i, of });
+      }
+      t.bodies.push({ name: 'footing', parts: [loose[0].q], made: [of], holds: [], grain: -1, solids: 0n, stands: false });
+    }
+    if (loose.length < 2) continue;
+    const shoe = loose.shift();
+    // Leave one low member on the frame. The other members become
+    // separately supported, in the same axes as the original solids.
+    const sections = [];
+    for (const { q, i, of } of loose) {
+      const [type, x, y, z, r, h] = q;
+      const add = shape => sections.push({ shape, i, of });
+      if (type === 'cylinder' && r > 8 && h > 6) {
+        const wall = of === 'springSteel' ? .8 : 1;
+        for (let j = 0; j < 8; ++j) {
+          const a = j * Math.PI / 4, R = r * .92;
+          add(['box', x + R * Math.cos(a), y + R * Math.sin(a), z, wall, .73 * r, h, j * 45]);
+        }
+      } else add(q);
+    }
+    for (let j = 0; j < sections.length;) {
+      let end = Math.min(j + 24, sections.length);
+      while (sections[end]?.i === sections[end - 1].i) --end;
+      const row = sections.slice(j, end);
+      t.bodies.push({ name: 'wreck' + j, parts: row.map(p => p.shape), made: row.map(p => p.of),
+        holds: [], grain: 0, solids: row.reduce((m, p) => m | 1n << BigInt(p.i), 0n), stands: false });
+      j = end;
+    }
+    t.shoe = [shoe.q, shoe.of];
+    t.finishes = sections.map(p => p.of);
+  }
   const starts = names().flatMap(n => [read(path.join(FOLDER, n, 'start.json')), ...more(n).map(f => read(path.join(FOLDER, n, f)))]).filter(Boolean).map(s => JSON.parse(s)).concat(BANDS()).map(({ cord: _why, ...s }) => s);
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
@@ -299,7 +350,7 @@ export function written() {
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
   const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)}${m.span ? ', ' + f(m.span) : ''} }`; };
-  const goes = t => !!t.bodies.length || !!t.native && /\bbodies\b|\bletGo\(|"Swing\.h"/.test(read(path.join(root, WOOD, `${upper(t.native)}.h`)) || ''); // (it has bodies of its own, or puts some there)
+  const goes = t => t.bodies.some(b => b.name !== 'footing' && !b.name.startsWith('wreck')) || !!t.native && /\bbodies\b|\bletGo\(|"Swing\.h"/.test(read(path.join(root, WOOD, `${upper(t.native)}.h`)) || ''); // (it has bodies of its own, or puts some there)
   const shapes = list.map(t => [
     `inline const Of ${cId(t.id)}_of[] = { ${[...t.stuffs, ''].map(q => of(t, q)).join(', ')} };`,
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',

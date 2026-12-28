@@ -12,7 +12,21 @@ One page that every model answers to. The physics engine says what met what, whe
 6. **It looks like what it is made of**, pieces cut from its own shape. Wood splinters, brass folds, glass shards, skin tears, iron cracks. Everything can be mended.
 7. **Whoever plays it has nerves.** Every machine and player in the Room is startled when it or its instrument is hit: it flinches away, grabs a fistful of wrong notes or squeaks, looks at what hit it, finds its place and goes on. Late, it hurries, overshoots and lands too hard. Drunk, it sways, hits the neighbour's note and is careless with the pedal. It always tries to keep its composure. That is the joke.
 
-A light blow marks, a middling one hurts, a hard one breaks. Energy decides, in joules, never chance alone.
+## What the frame can take
+
+For a closing contact Box3D gives the normal impulse and closing speed. Multiply them by half of (1 − restitution) to get lost work. Share it in proportion to compliance. Sum contacts between the same bodies for 50 ms so two feet landing together count as one blow. The largest share so far sets the grade. Repeated smaller blows still wear the local joints.
+
+`table/Crush.h` weights the solids by volume × density from `ui/table/materials.json`, scaled to the thing's mass in kg. With E in GPa, density ρ in g/cm³ and b = min(1, twice the narrower span / unsupported height), estimate U = 0.092 × kg × b² × mean(E/ρ) plus the work to pull each fastening 1 mm (0.35 J per implicit joint). For a geared shaft between bearings, assume half the height is unsupported. Tied bundles add T = 1.55 J per extra member. Relative stiffness is b × kg⁰·²⁵ × mean(√E across the grain). Allow up to three times the compliance for bending underneath the blow and 2.4 times the stiffness for the floor. These factors, the 0.043% yield strain and joint travel are estimates.
+
+| Joules | MARKED (U/100000) | HURT (0.16 U) | BROKEN (U + T) | CRUSHED (5.6 U + T) |
+|---|---:|---:|---:|---:|
+| Grand | 0.00815 | 130.4 | 819.8 | 4570 |
+| Cello | 0.000145 | 2.32 | 14.49 | 81.13 |
+| Marimba | 0.000698 | 11.16 | 156.6 | 477.6 |
+| Snare | 0.000189 | 3.03 | 18.94 | 106.1 |
+| Trombone on stand | 0.000541 | 8.65 | 54.08 | 302.9 |
+
+BROKEN releases the main joints. CRUSHED also removes the supports. The Room reports each slot's grade, peak joules and four thresholds in `tabletop.damage`. See `tests/table/crush.test.mjs` for the drop heights and contact points.
 
 ## By how it sounds
 

@@ -130,7 +130,7 @@ public:
         }
         for (int i = 0; i <= many; ++i) {
             const auto k = uint8_t((first - LOW + i * 17) % KEYS);
-            waits(b, { k, k, k, 10, 1.5f / often(w), .4f, .33f, .21f + 4.55f * i * i / (many * many) });
+            waits(b, { k, k, k, 10, 1.5f / std::max(.01f, often(w)), .4f, .33f, .21f + 4.55f * i * i / (many * many) });
         }
     }
     // Work reaching each plate falls with distance across the case.
@@ -190,7 +190,7 @@ public:
                 b.wear.strung(k, joules * .009f, .22f, much, n, heard);
             }
         }
-        if (!b.burst && what == LEG && from >= 0 && !missile) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.pushes(), q.secs, joules * 1e7f, much);
+        if (!b.burst && (!w.me().moving || w.me().original) && what == LEG && from >= 0 && !missile) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.pushes(), q.secs, joules * 1e7f, much);
         else if (joules > 1) {
             // A lid and its rail spread the work over more of the case.
             // A bare board takes the full local load.

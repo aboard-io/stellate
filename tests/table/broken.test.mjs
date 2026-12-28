@@ -34,7 +34,7 @@ test('its box is boards: a coin does nothing, a brick opens it, each board is so
   for (const [thing, z, whole] of [['cello', 30, 2 ** 20 - 1], ['guitar', 20, 2 ** 14 - 1]]) {
     const s = T.state(table([[thing, 0, 0], ['out', 190, 0]])), at = async (what, v) => { const e = await start(s, { note: null, playing: false }); e.render(0.1); await Throw.throws(async (cmd, ...a) => { if (cmd === 'tabletopLies') e.render(0.05); return e.call(cmd, 0, 0, ...a); }, T, s, { what, from: [10, 60, z], way: [0, -v, Math.min(400, 981 * 25 / v)] }); e.render(1); return e; };
     assert.equal(cracks[thing](await at('coin', 500)), 0, thing + ' and a coin'); const e = await at('brick', 1200); assert(cracks[thing](e) > 0, thing + ' and a brick');
-    let all = 0; for (const q of e.status().tabletop.bodies.filter(q => q[1] === 0)) { assert.equal(all & q[14], 0, 'twice there'); all |= q[14]; } assert.equal(all, told(e)[12], 'what is gone lies about'); assert.equal(all & ~whole, 0);
+    let all = 0; for (const q of e.status().tabletop.bodies.filter(q => q[1] === 0 && q[2] === 0)) { assert.equal(all & q[14], 0, 'twice there'); all |= q[14]; } assert.equal(all, told(e)[12], 'what is gone lies about'); assert.equal(all & ~whole, 0);
     const kept = T.acts.scars(s, { slot: 0, list: [], broken: T.shards(e.call('tabletopBroken', 0, 0, 0)) }), again = await start(kept, { note: null, playing: false }); again.render(0.2); assert.equal(told(again)[12], told(e)[12], 'and it is kept so');
     const mended = await start(T.acts.mend(kept, { slot: 0 }), { note: null, playing: false }); mended.render(0.2); assert.equal(cracks[thing](mended), 0);
   }

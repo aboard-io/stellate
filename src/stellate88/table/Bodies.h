@@ -12,6 +12,7 @@
 #include "Matter.h"
 #include "Solid.h"
 #include <atomic>
+#include <cstring>
 #include <memory>
 #include <vector>
 
@@ -35,7 +36,10 @@ struct Part { Solid solid; Of of; };
 struct Bolt { Vec at; float force, moment; };                 // what a form hangs from: screws, a plate, a hinge (no moment). What it stands, dyn and dyn cm
 // one body, as thing.spl's `body` says. Its own middle is 0 0 0. What `breaks` has a grain (0 x, 1 y, 2 z; -1: it does not break) and holds (Bonds.h).
 // solids: it is a piece of the thing itself, those of its solids, until it comes off. stands: and the thing stands on it
-struct Form { const char* name; const Part* part; int parts; int grain = -1; const Bolt* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false; };
+struct Form { const char* name; const Part* part; int parts; int grain = -1; const Bolt* hold = nullptr; int holds = 0; uint64_t solids = 0; bool stands = false;
+    bool members() const { return std::strncmp(name, "wreck", 5) == 0; }
+    bool bundled() const { return solids && !holds && !members() && parts > 1; }
+};
 enum class Held : uint8_t { STILL, LED, FREE };                // it stays where it is put; it goes where it is led, whatever is in its way; it goes as it is pushed
 
 constexpr int MOST_BODIES = 128;    // on one table, over the solids of the things that stand there
@@ -126,6 +130,7 @@ public:
     struct Foot { int on = -1; Vec at; float load = 0, slope = 0; };
     Pose mount(int body) const { return now->lead[body].was; }
     const Foot& foot(int slot) const { return now->foot[slot]; }
+    void damage(const World& w, int slot, float* row) const;
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
     bool heavy() const { return now->heavy; }
     Some movingSlots() const { return now->airborne; }
@@ -133,7 +138,7 @@ public:
     void launch(World& w, int slot, Pose from, Vec speed, Vec spin, float late);
     bool waiting(int slot) const { return slot >= 0 && (now->hidden >> slot & 1); }
     bool flying(int slot) const { return slot >= 0 && of(now->hung[slot]).launched; }
-    void scheduled(int body, int order);
+    void scheduled(int body, int order, bool clearing = false);
     void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
     int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
@@ -235,6 +240,11 @@ private:
         uint64_t off[MOST_THINGS] = {};                                // the solids that each thing has lost
         Some hidden = 0, airborne = 0;
         bool heavy = false, walls = false;
+        struct Stress {
+            int level = 0;
+            float peak = 0;
+            struct Load { int other = -1; double time = -1; float joules = 0, push = 0; } load[4];
+        } stress[MOST_THINGS];
         Foot foot[MOST_THINGS];
         float creep[MOST_THINGS] = {};
         struct Contact { int other = -1; float push = 0; double time = -1; };
@@ -257,6 +267,8 @@ private:
     void tick(World& w);
     void meets(const World& w, const Moving* was);
     void waits(double time, const Strike& s);
+    void disassemble(World& w, int level);
+    void shock(World& w, const Strike& s, const Moving& m, const Moving& o);
     void tell(World& w, const Strike& s);
     const Form* formOf(int slot, int form) const;
     Now::Wound* wound(int slot, int form, int body, bool make);
@@ -264,7 +276,7 @@ private:
     int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail); // (room() has said yes)
     void sheds(int slot, uint64_t solids, float grams);       // what stands or hangs there has lost those of its solids
     int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float& energy, float how);
-    void hang(const World& w, int slot, Pose at, const Vec* speed = nullptr, Vec spin = {}, float late = 0);
+    void hang(const World& w, int slot, Pose at, const Vec* speed = nullptr, Vec spin = {}, float late = 0, bool collapse = false);
     float stays(const World& w, int slot);
 };
 

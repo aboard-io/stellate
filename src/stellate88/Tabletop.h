@@ -66,6 +66,7 @@ bool goes(const Spec& s);                                  // does anything go a
 struct Report {
     bool on = false;
     int things = 0;
+    float damage[MOST_THINGS][6] = {}; // level, peak work (J), four thresholds (J)
     float told[MOST_THINGS][MOST_TOLD] = {}, loud[MOST_THINGS] = {}, wind[MOST_THINGS][2] = {};
     float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
     float body[MOST_BODIES][15] = {}; // the bodies that things are made of (Bodies.h): number (-1 none), slot, which of its forms (-1 a ball, -3 a collapsed stand, -2 a launched slot with support + 1 and joules at 13 and 14), x, y, z, which way it lies (x, y, z, w), how fast it goes (x, y, z), r
