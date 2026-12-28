@@ -38,7 +38,7 @@ const FAMILIES = {
   width:   { word: 'Width',      colour: 'var(--fx-util)',   picture: 'field' },
 };
 const MEMBERS = {
-  delay: 'DELAYLAB|WEATHER|ADVANCE NOTICE',
+  delay: 'DELAYLAB|LOOPLAB|WEATHER|ADVANCE NOTICE',
   space: 'VERBLAB',
   mod: 'MODLAB|BEATLAB|LAUGH TRACK',
   dyn: 'LIMITLAB',

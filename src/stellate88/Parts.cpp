@@ -346,7 +346,14 @@ void Engine::leaveOut(Song& S) {
             eachPadRow(tr, p, [&](InsertRow& r) { for (int k = 0; k < r.size(); ++k) if (r[size_t(k)].at) slot(r[size_t(k)].at->proc, r[size_t(k)], padKind(tr, p, k, S, sr), tr.name); });
     }
     Need whole = all;
-    for (const Ask& a : asks) whole += a.need;
+    bool openingLooplab = false;
+    for (const Ask& a : asks) {
+        whole += a.need;
+        openingLooplab |= a.slot && a.slot->type == INS_LOOPLAB;
+    }
+    // Reserve the four decks on the control thread before admission. A live
+    // add must not wait for the later retry after an effect has been omitted.
+    if (openingLooplab && !whole.fits()) heap::more(whole.most(), whole.piece);
     if (asks.empty() || whole.fits()) return;
     // (a lab that plays is not taken out to make room for one more effect in it: the memory is made larger now)
     if (std::any_of(asks.begin(), asks.end(), [](const Ask& a) { return a.lab != nullptr; }) && heap::more(whole.most(), whole.piece)) return;

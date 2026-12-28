@@ -26,23 +26,27 @@ const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harm
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons && !r.gone?.()).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
-  const rooms = roomList(), shelf = id => B.shelves.find(s => s.id === id)?.families || [], all = (id, name) => {
-    const items = shelf(id).flatMap(f => f.items);
-    // (the first of each family has its picture for all of them)
-    const first = shelf(id).map(f => f.items[0]).filter(Boolean);
-    if (id === 'racks') g.photographed = new Set(first.map(e => e.id));
-    return items.length ? [{ id, name, items, ...(id === 'racks' || id === 'learn' ? { first, families: shelf(id) } : {}) }] : [];
-  };
-  const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })), ...all('racks', msg('shelves-racks'))];
-  const [lessons] = all('learn', msg('learn-lessons'));
+  const shelf = id => B.shelves.find(s => s.id === id)?.families || [], F = W.S88LibraryFamilies;
+  const { video, world, experiments } = F.studios(shelf('studios'), roomList());
+  const racks = F.rackGroups(shelf('racks'));
+  g.photographed = new Set(shelf('racks').map(f => f.items[0]?.id));
+  const films = shelf('room').filter(f => f.id === 'room.film');
+  const group = (id, name, items, families) => ({ id, name: msg(name), items, families });
+  const groups = [
+    group('racks', 'shelves-racks', [], racks),
+    group('video', 'tabs-video', video, films),
+    group('lessons', 'learn-lessons', world, shelf('learn')),
+    group('experiments', 'folder-experiments', [], experiments),
+  ].filter(q => q.items.length || q.families.length);
   const book = !chapters.size ? [] : (g.book?.parts || []).map(p => ({ id: p.id, title: p.title,
     chapters: [...p.chapters || [], ...(p.groups || []).flatMap(q => q.chapters)].filter(n => chapters.has(n))
       .map(n => ({ id: 'manual.' + n, name: chapters.get(n).title })) }));
-  const known = id => [...groups, ...lessons ? [lessons] : []].some(q => q.items.some(e => e.id === id)) || book.some(p => p.chapters.some(c => c.id === id));
-  if (extra && !rooms.some(r => r.id === extra.id) && !known(extra.id)) rooms.push(extra);
+  const contains = q => q.items.some(e => e.id === extra.id) || q.families?.some(contains);
+  if (extra && extra.id !== 'room' && !groups.some(contains) && !book.some(p => p.chapters.some(c => c.id === extra.id)))
+    groups.at(-1).items.push(extra);
   // (studios, racks and lessons have places of their own, so they are no shelves here)
   const shelves = B.shelves.filter(s => !['studios', 'racks', 'learn'].includes(s.id)).map(({ id, name }) => ({ id, name }));
-  return { rooms, groups, lessons, book, shelves };
+  return { groups, book, shelves };
 }
 /** the tree again, when its places or their names are others */
 function plant() {
@@ -147,7 +151,7 @@ addEventListener('keydown', e => {
 }, true);
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
-const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
+const covered = () => opened().find(id => !Places.meaning(id) && !Places.ROWS[id] && id !== 'library' && id !== 'song');
 /** beside the song, a bus and the master have their devices as a track has: each is an editor of its own */
 const busOf = id => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
 /** the editor that is asked for */
@@ -382,10 +386,33 @@ function library(box) {
   return { resize: () => finder.fit(), close: () => finder.el.remove() };
 }
 
-/** a row of the song's, such as its tempo, is shown in the song and opened there */
-function row(box, thing) {
-  requestAnimationFrame(() => { close(thing.id); g.X.show(thing.id, true); open('song'); });
-  return { close() {} };
+/** The Song view's editable lanes on a common ruler, with the selected one marked. */
+function row(region, thing) {
+  if (!mapped()) {
+    requestAnimationFrame(() => { close(thing.id); g.X.show(thing.id, true); open('song'); });
+    return { close() {} };
+  }
+  const box = pane(region, 'map-lanes pl');
+  return body(box, () => {
+    const count = Math.max(1, g.bars()), width = Math.max(box.clientWidth - 158, Math.min(12000, count * 28));
+    const ppb = width / count;
+    const parts = h('div', { class: 'map-parts' }, S().sections.map((part, k) =>
+      h('span', { style: { width: g.secBars(part) * ppb + 'px' }, title: g.secName(k) }, g.secName(k))));
+    const step = Math.max(1, Math.ceil(40 / ppb));
+    const ruler = h('div', { class: 'map-ticks' }, Array.from({ length: Math.ceil(count / step) }, (_, i) =>
+      h('span', { style: { width: Math.min(step, count - i * step) * ppb + 'px' } }, String(1 + i * step))));
+    const rows = g.X.songLanes(width, ppb);
+    for (const q of rows) {
+      q.head.querySelector('.lane-x')?.remove();
+      q.head.classList.toggle('active', q.id === thing.id);
+      q.head.style.height = q.h + 'px';
+      q.row.classList.toggle('active', q.id === thing.id);
+    }
+    const scroll = box.scrollLeft;
+    box.replaceChildren(h('div', { class: 'map-labels' }, h('b', null, msg('surface-parts')), ...rows.map(q => q.head)),
+      h('div', { class: 'lane', style: { width: width + 'px' } }, ruler, parts, ...rows.map(q => q.row)));
+    box.scrollLeft = scroll;
+  }, { id: thing.id });
 }
 
 /** the first thing to do in an empty song is in the library, and one is taken to where that is */
@@ -400,6 +427,11 @@ function notSeen(box, id) { setTimeout(() => { if (box.closest('.za-f.rest')) cl
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
+  const preset = B.get(thing.id);
+  if (preset?.table) {
+    requestAnimationFrame(() => { if (close(thing.id)) enter(preset); });
+    return { close() {} };
+  }
   const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
     // (what is done with all of the room is beside its name)
     tools: h('span', { class: 'rtools' }) };
@@ -569,6 +601,10 @@ function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
   // (a chapter named alone is one to read)
   const place = decodeURIComponent(q.place), to = !way && /^manual\./.test(place) ? { chapter: place.slice(7), at } : W.S88LibraryMap.place(place);
+  if (way === 'in' && Places.ROWS[place]) {
+    if (!mapped()) shell('map');
+    return open(place);
+  }
   if (to.chapter) { if (!chapters.has(to.chapter)) return false; chapterAt(to.chapter, to.at); return true; }
   if (!has(to.id) && !W.S88LibraryMap.inside(to.id) && !B.get(to.id)) return false; // (the library is still being read)
   if (!finder.shut) finder.close();
@@ -760,6 +796,7 @@ function camera() {
 function here() {
   // (by what is open, not by `room`: a body is made a moment after its place is opened)
   const inside = covered();
+  if (mapped() && Places.ROWS[app.state.front]) return { place: 'map/in/' + app.state.front, at: '' };
   if (inside?.startsWith('lib/')) return { place: ofLibrary('in', inside), at: '' };
   if (inside) {
     const mine = room?.id === inside, now = mine ? shown() : inside, rack = mine && W.S88Rooms.shows();
@@ -1290,6 +1327,7 @@ function newPlugin() {
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
+  for (const [name, [width, height]] of Object.entries(Places.PANELS)) Object.assign(editors[name].open, { width, height, panel: true });
   // (on the map a stage is only what is drawn on it)
   for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],

@@ -1684,7 +1684,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 };
                 if (!tr.genT) {
                     run(own);
-                    if (insWatch && insertWide(own.type) && st.insertNowCount < 8) {
+                    if ((insWatch || own.type == INS_LOOPLAB) && insertWide(own.type) && st.insertNowCount < 8) {
                         auto& now = st.insertNow[st.insertNowCount++];
                         now.track = t; now.slot = k; now.mix = own.mix;
                         now.count = insertKnobs(own.type);
@@ -1702,7 +1702,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 is.mix = tmove(t, insertDest(k, DI_MIX), is.mix);
                 is.keyHp = tmove(t, insertDest(k, DI_KEYHP), is.keyHp);
                 run(is);
-                if (insWatch && st.insertNowCount < 8) {
+                if ((insWatch || own.type == INS_LOOPLAB) && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
                     now.track = t; now.slot = k; now.mix = is.mix;
                     now.count = insertWide(own.type) ? insertKnobs(own.type) : 16;

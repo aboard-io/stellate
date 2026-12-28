@@ -219,6 +219,7 @@ function loopBody() {
   const k = sel(), l = A.loopOf(k), b = (label, id, ic) => h('button', { type: 'button', class: 'pl-b', disabled: !C.when(id, { k }), onclick: () => { C.exec(id, { k }); G.paint(); } }, ic && icon(ic, 14), label);
   const from = P.choice(msg('playing-what-is-recorded'), [['sound', G.nice(S().tracks[G.U.t].name)], ['mic', msg('playing-microphone')]], K.src, v => { K.src = v; if (v === 'sound' && !K.bars) K.bars = 1; G.paint(); }), len = P.choice(msg('playing-length-of-a-new-loop'), [...(K.src === 'mic' ? [[0, msg('playing-free-length')]] : []), [1, msg('count-bars', { count: 1 })], [2, window.S88L10n.number(2)], [4, window.S88L10n.number(4)]], K.bars, v => { K.bars = v; G.paint(); });
   side.append(...(l.state === 'EMPTY' || l.state === 'ARMED' ? [h('b', null, msg('playing-record-from')), from, h('b', null, msg('playing-for')), len] : [h('b', null, msg('playing-loop', { index: (k + 1) })), h('div', { class: 'two' }, b(msg('playing-undo'), 'loop.undo', 'undo'), b(msg('playing-redo'), 'loop.redo', 'redo')), l.state === 'STOP' ? b(msg('playing-play'), 'loop.play', 'play') : b(msg('playing-stop'), 'loop.stop'), b(msg('playing-clear'), 'loop.clear')]));
+  side.append(h('button', { type: 'button', class: 'pl-b', 'data-k': 'looplab', onclick: () => window.S88Surface.page.enter('room:looplab') }, icon('studioTape', 15), msg('looplab-title')));
   const arcs = [...rings.querySelectorAll('.arc')];
   const tick = () => {
     const now = state();

@@ -178,14 +178,14 @@ function create(o) {
     else if (l.state === 'locked') { L.going = ''; hook.arrive?.(L); say(t`${L.n.name}, open`); }
     else if (l.state === 'free' && !Lock.open(was)) land();
   }
-  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { tell('map:lost'); return; } const w = worldOf(n), from = before || (lock.by === 'press' ? { ...v } : null); stop(); L = { id, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; hook.begin?.(L); }
+  function enter(/** @type {string} */ id) { const n = known(id); if (!n) { tell('map:lost'); return; } const w = worldOf(n), panel = !!see.traits(id)?.panel, from = before || (panel || lock.by === 'press' ? { ...v } : null); stop(); L = { id, panel, n: { ...n }, w, from, t0: now, a: { x: n.x, y: n.y, w: n.w, h: n.h }, view: { ...v }, going: 'in', p: 0 }; hook.begin?.(L); }
   /** another is open in place of what was */
   function trade() { const n = known(lock.id || ''), w = n && placeOf(n.id); if (!w) { tell('map:lost'); return; } L = { ...L, id: n.id, w, from: null, n: { ...n } }; v = frameOf(w, 1); hook.swap?.(L); }
-  function leave(/** @type {View} */ sent) { if (!L) return; const p = L.going === 'in' ? L.p : 1, to = sent || L.from || frameOf(L.w, BACK); L = { ...L, going: 'out', t0: now, p, p0: p, to, start: { ...v } }; hook.leave?.(L); }
+  function leave(/** @type {View} */ sent) { if (!L) return; const p = L.going === 'in' ? L.p : 1, to = sent || (L.panel ? v : L.from) || frameOf(L.w, BACK); L = { ...L, going: 'out', t0: now, p, p0: p, to, start: { ...v } }; hook.leave?.(L); }
   function land() { const was = L; L = null; hook.land?.(); if (upend() && next && was) next.aim = was.id; }
   function lockTick() {
     if (!L || !L.going) return; const b = box();
-    if (L.going === 'in') { const q = still() ? 1 : (now - L.t0) / IN_MS, p = A.smooth(q), to = frameOf(L.w, 1); L.p = p; v = q >= 1 ? to : A.flight(L.view, to, size).at(A.clamp(q, 0, 1)); if (hook.move) hook.move(A.between(L.a, b, p)); if (q >= 1) tell('map:arrived'); }
+    if (L.going === 'in') { const q = still() ? 1 : (now - L.t0) / IN_MS, p = A.smooth(q), to = L.panel ? L.view : frameOf(L.w, 1); L.p = p; v = L.panel || q >= 1 ? to : A.flight(L.view, to, size).at(A.clamp(q, 0, 1)); if (hook.move) hook.move(A.between(L.a, b, p)); if (q >= 1) tell('map:arrived'); }
     else {
       const q = still() ? 1 : (now - L.t0) / OUT_MS, n = L.n.name;
       v = q >= 1 ? L.to : A.flight(L.start, L.to, size).at(A.clamp(q, 0, 1));
@@ -219,7 +219,7 @@ function create(o) {
       if (n < 0.02) heat.delete(id);
       else { heat.set(id, n); more = true; }
     }
-    let list = null; const covered = L && !L.going, { chosen } = is();
+    let list = null; const covered = L && !L.going && !L.panel, { chosen } = is();
     if (!covered) {
       if (goal && goal.path) for (const k of goal.path) wants.add(k); const s0 = space, s = scene.build(v, size, dt, { layer: set.layer, chosen, found: found || lit && lit.ids, under: found ? foundUnder : lit ? lit.under : null, calm: set.calm, still: still(), end: way ? way.to : null, unit: (o.unit || 1) * set.type, ground: set.ground, look: set.ground === 'paper' ? wears : undefined, soon: wants, like: set.like, from: turning && turning.from, turn: turning ? (turning.t0 < 0 ? 0 : (now - turning.t0) / TURN_MS) : 1 }); if (turning && s0.peek(rootId())) { if (turning.t0 < 0) turning.t0 = now; else if (now - turning.t0 >= TURN_MS) turning = null; more = true; } wants.clear(); list = s.list; if (chosen && chosen.includes(' more ') && !scene.of(chosen)) came(null); more = more || s.busy || going() || !!goal; if (ready && s.holes) ++holes;
       if (after && !way && !goal) { if (known(after.id)) { const id = after.id; before = after.from; after = null; tell('map:opens', { id }); before = null; more = true; } else if (++after.n > 120) { after = null; say(t`It cannot be seen here to be opened`); } else more = true; }

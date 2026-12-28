@@ -48,7 +48,7 @@ late: [
 ["kit/rack.js","11kyba8t8h9"],
 ["kit/reach.js","hchux3cl4h"],
 ["kit/scene.js","1fwkoopvrur"],
-["kit/shelf.js","wxduret4gq"],
+["kit/shelf.js","4gtx9kd831"],
 ["kit/sketch-paper.js","tjj38qr60b"],
 ["kit/step-row.js","2ggyfa0kduu"],
 ["kit/true-lamps.js","24mlxnreei9"],
@@ -607,7 +607,7 @@ files: [
 {"file":"daw-video.js","lines":224,"hash":"1nc2lhxbau6","names":{"S88DawVideo":"o"}},
 {"file":"chapter.js","lines":88,"hash":"va3qfmvqxi","names":{"S88Chapter":"o"}},
 {"file":"surface-pictures.js","lines":29,"hash":"kt5gq98w4d","names":{"S88SurfacePictures":"o"}},
-{"file":"surface-plan.js","lines":107,"hash":"8xwk2rkgpg","names":{"S88SurfacePlan":"o"}},
+{"file":"surface-plan.js","lines":107,"hash":"100875p70wn","names":{"S88SurfacePlan":"o"}},
 {"file":"kit/zoom.js","lines":114,"hash":"2bivcdv1shw","names":{"S88Zoom":"o"}},
 {"file":"feedback-names.js","lines":198,"hash":"17roxgps6ho","names":{"S88FeedbackNames":"o"}}
 ] };

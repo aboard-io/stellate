@@ -29,7 +29,14 @@ try {
     await p.mouse.move(720, 520);
     await p.keyboard.down('Meta');
     let i = 0;
-    while (i < n && await front(p)) { await p.mouse.wheel(0, 100); await p.waitForTimeout(50); ++i; }
+    while (i < n && await front(p)) {
+      await p.mouse.wheel(0, 100);
+      ++i;
+      await p.waitForTimeout(50);
+      // Count the input, allowing the last turn to finish fading the frame.
+      if (i >= PLAIN) await p.evaluate(() => Promise.allSettled([...document.querySelectorAll('.za-f')]
+        .flatMap(f => f.getAnimations().filter(a => a.effect?.getTiming().fill === 'forwards').map(a => a.finished))));
+    }
     await p.keyboard.up('Meta');
     await p.waitForTimeout(700);
     return i;

@@ -57,10 +57,10 @@ used for them. Whoever has learnt where Effects is finds it there in every song.
 
 | Across, as the sound flows | Down, by kind |
 | --- | --- |
-| Clips, Sound, Effects, Mix, Returns, Master | the rows of the whole song (Parts, Chords, Video), then a straight row for each track, then Studios, Library and Manual |
+| Clips, Sound, Effects, Mix, Buses, Master | the rows of the whole song (Parts, Chords, Transitions, Feel, Tempo, Video), then a straight row for each track, then Studios, Library and Manual |
 
 - All clips are on one ruler of bars. The automation of a track is under its notes, on the same bars.
-- A track is one row from its clips to its channel. The lines to Returns and Master are the sends and the outputs of the song.
+- A track is one row from its clips to its channel. The lines to Buses and Master are the sends and the outputs of the song.
 - Zoom changes how much of a thing is shown, and not where it is. Its order: a shape, a name, its contents, its controls, itself.
 - The names of the rows and of the stages stay at the edges when their things are partly out of sight.
 - A name is written whole or by the one rule for short names (`S88MusicLabels.nameIn`), for all of a kind alike. An effect that
@@ -69,7 +69,10 @@ used for them. Whoever has learnt where Effects is finds it there in every song.
   an effect, the master's fader. One finger on a control is the control's; with a second one it is a pinch.
 - The four parts of a track are tabs beside each other when one is open. A studio, a rack or a chapter has the window to itself, with
   its name and its cross: what is beside it is on the map (`ALONE` in `ui/surface-places.js`).
-- A press opens a thing where it is. A pinch, the cross or Escape goes back out, to the same view.
+- Add track, Mix and Add bus sit above the signal chain. The mixer and individual channels, buses, master, sound, effects,
+  automation and chords open over the arrangement. Transitions, Feel and Tempo share a panel with the Song controls and a bar ruler.
+- The panel grows from its place without moving the camera. Press outside it, use the close button or press Escape to return.
+  Pinching out of an editor gradually reveals the Map. A short pull springs back. Reduced motion skips the animation.
 - On a phone the order is the same, across and down. The columns are narrower, and Studios, Library and Manual wrap.
 - While the song plays the map draws the line of time, the clips that sound and the levels, and makes nothing again. A map that is
   not seen draws nothing.

@@ -1,0 +1,26 @@
+.r-looplab { overflow:auto; background:var(--pl-face) }
+.ll-bar .pl-pick { max-width:min(52vw,320px) }
+.ll-panel { container:face / inline-size }
+.ll-drawings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); height:100%; gap:var(--mod); min-height:0 }
+.ll-drawings.compact { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:100%; gap:0 }
+.ll-deck { --ink:#b84421; min-width:0; min-height:0 }
+.ll-deck:nth-child(2) { --ink:#167564 }
+.ll-deck:nth-child(3) { --ink:#325fa2 }
+.ll-deck:nth-child(4) { --ink:#81437b }
+.pl .ll-drawings .ll-deck.pl-b { display:grid; grid-template-rows:minmax(0,1fr) auto; width:100%; height:100%; min-height:0; padding:3px 6px; background:var(--pl-face); color:inherit }
+.pl .ll-drawings .ll-deck[aria-pressed=true] { background:white; box-shadow:inset 0 0 0 2px var(--ink) }
+.ll-deck canvas { width:100%; height:100%; min-height:0; object-fit:contain }
+.ll-deck > span { display:flex; align-items:center; gap:6px; font-size:12px }
+.ll-deck b { color:var(--ink) }
+.ll-deck > span > span:last-child { margin-inline-start:auto }
+.ll-lab .lab-tabs > button { flex:auto }
+.ll-lab .ff-c[inert] { opacity:.55 }
+@media(max-width:720px) {
+  .ll-deck > span > span:last-child { display:none }
+  .ff:has(.ll-lab) .ff-pic { flex:none; height:180px }
+}
+.ll-lab .lab-detail { container:loop-controls / inline-size }
+@container loop-controls (min-width:405px) {
+  .ll-lab .lab-pane .ff-c.pick:has(.ff-seg) { grid-column:auto }
+}
+.ll-lab .ll-group { grid-column:1/-1 }

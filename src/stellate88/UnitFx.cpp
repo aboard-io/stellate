@@ -236,7 +236,7 @@ FxDecl declare(int type) {
 const std::deque<FxDecl>& table() {
     static const std::deque<FxDecl> t = [] {
         std::deque<FxDecl> v;
-        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_EXT_HW && i != INS_NOTICE && (!isLab(i) || i==INS_FUZZLAB)) v.push_back(declare(i)); // (the one is a cable to a box, and does nothing yet; the other is late by the tempo, which a rack is not told)
+        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_LOOPLAB && i != INS_EXT_HW && i != INS_NOTICE && (!isLab(i) || i==INS_FUZZLAB)) v.push_back(declare(i)); // (the one is a cable to a box, and does nothing yet; the other is late by the tempo, which a rack is not told)
         return v;
     }();
     return t;

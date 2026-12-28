@@ -18,7 +18,7 @@ const MAX_FROM = 10000;
 const MAX_Q = 120;
 const MAX_FIELD = 80;
 const MAX_WORK = 140;
-const MAX_CURSOR = 240;
+const MAX_CURSOR = 1024;
 const ID_SPL = /^\/scores\/([A-Za-z0-9_-]{1,80})\.spl$/;
 const QUERY_WORKER = new URL('./query-worker.mjs', import.meta.url);
 const SHELF_BY_FOLD = new Map(SHELVES.map(s => [ftsFold(s), s]));
@@ -89,6 +89,8 @@ export function creditOf(row) {
   const parts = [];
   const head = [row.title, row.composer].filter(Boolean).join(' — ');
   if (head) parts.push(head);
+  if (row.composer_raw && row.composer_raw !== row.composer && row.composer_raw !== row.arranger)
+    parts.push('Credited as ' + row.composer_raw);
   if (row.arranger) parts.push('Arranged by ' + row.arranger);
   if (row.encoder) parts.push('Score by ' + row.encoder);
   const lic = [row.licence, row.licence_url].filter(Boolean).join(' ');
@@ -201,6 +203,7 @@ function keysetClause(sortKey, vals) {
 export function openScores(dbFile, o = {}) {
   const db = openDb(dbFile, { readOnly: true });
   const publicOnly = !!o.publicOnly;
+  const compact = !!db.prepare("SELECT 1 FROM sqlite_master WHERE name='score_hits'").get();
   let cachedSummary = /** @type {any} */ (null);
   /** @type {Map<string, { name: string, count: number, works: number }[]>} */
   const shelfCompCache = new Map();
@@ -218,7 +221,7 @@ export function openScores(dbFile, o = {}) {
   function composers(params = {}) {
     const shelfRaw = cleanText(params.shelf).slice(0, 40);
     const qFold = ftsFold(cleanText(params.q).slice(0, MAX_FIELD));
-    const fromRaw = Math.max(0, Math.min(MAX_FROM, Math.floor(Number(params.from) || 0)));
+    const fromRaw = Math.max(0, Math.floor(Number(params.from) || 0));
     let shelf = '';
     if (shelfRaw) {
       shelf = SHELF_BY_FOLD.get(ftsFold(shelfRaw)) || '';
@@ -231,14 +234,17 @@ export function openScores(dbFile, o = {}) {
       const args = /** @type {(string | number)[]} */ ([]);
       if (publicOnly) where.push('living = 0');
       if (shelf) { where.push('shelf = ?'); args.push(shelf); }
-      const workCol = publicOnly ? 'work_best_pub' : 'work_best';
-      const rows = /** @type {any[]} */ (db.prepare(`
-        SELECT composer AS name, COUNT(*) AS count, SUM(CASE WHEN ${workCol} = 1 THEN 1 ELSE 0 END) AS works
+
+      const rows = compact ? db.prepare(`
+        SELECT name, count, works FROM score_people WHERE shelf=? AND public=?
+        ORDER BY count DESC, name COLLATE NOCASE
+      `).all(shelf, Number(publicOnly)) : db.prepare(`
+        SELECT composer AS name, COUNT(*) AS count, COUNT(DISTINCT CASE WHEN work='' THEN rowid ELSE work END) AS works
         FROM scores
         WHERE ${where.join(' AND ')}
         GROUP BY composer
         ORDER BY count DESC, composer COLLATE NOCASE ASC
-      `).all(...args));
+      `).all(...args);
       all = rows.map(r => ({ name: r.name, count: Number(r.count), works: Number(r.works || r.count) }));
       shelfCompCache.set(cacheKey, all);
     }
@@ -269,10 +275,6 @@ export function openScores(dbFile, o = {}) {
     const fromRaw = Math.max(0, Math.floor(Number(params.from) || 0));
     const conflict = params.conflict === 1 || params.conflict === '1' || params.conflict === true;
     const all = params.all === 1 || params.all === '1' || params.all === true;
-    const groupParam = params.group;
-    const groupExplicitOff = groupParam === 0 || groupParam === '0' || groupParam === false || groupParam === 'false';
-    const groupExplicitOn = groupParam === 1 || groupParam === '1' || groupParam === true || groupParam === 'true' || groupParam === 'work';
-
     const empty = (fromVal = fromRaw) => ({ from: fromVal, page: PAGE, more: false, next: null, items: [] });
 
     if (!cursorRaw && fromRaw > MAX_FROM) return empty(fromRaw);
@@ -295,23 +297,25 @@ export function openScores(dbFile, o = {}) {
     const partsParsed = partsRaw ? parseParts(partsRaw) : null;
     if (partsRaw && !partsParsed) return empty();
 
-    // Group multiple settings of one work by default unless expanding a work, asking for all, or filtering by key/parts/with/tune.
-    const narrowFilter = !!(keyParsed || partsParsed || wWords.length || tuneParsed);
-    const groupWorks = !workRaw && !all && !conflict && (groupExplicitOn || (!groupExplicitOff && !narrowFilter));
+    const groupWorks = !workRaw && !all;
+    const filtered = groupWorks && !!(keyParsed || partsParsed || wWords.length ||
+      tuneParsed || shelf || qTerms.length || cTerms.length || conflict);
     const workBestCol = publicOnly ? 's.work_best_pub' : 's.work_best';
-    const workBestFlag = publicOnly ? 'p1' : 'w1';
     const workVerCol = publicOnly ? 's.work_versions_pub' : 's.work_versions';
 
-    const activeSort = sortRaw && SORT_SPEC[sortRaw] ? sortRaw : qTerms.length ? 'rank' : 'rating';
+    const rankText = qTerms.length && !/^(?:.{1,2}|the|and|for)$/i.test(qRaw);
+    const activeSort = Object.hasOwn(SORT_SPEC, sortRaw) ? sortRaw
+      : rankText && !workRaw ? 'rank' : 'rating';
     const cursorVals = cursorRaw ? decodeCursor(cursorRaw, activeSort) : null;
     if (cursorRaw && !cursorVals) return empty(0);
 
     // Exact composer lookup fast-path (e.g. clicking a composer in a shelf with sort=catalogue)
     const compFold = ftsFold(compRaw);
-    const exactComp = !!compFold && !qTerms.length && !conflict && !all && sortRaw === 'catalogue';
+    const exactComp = !!compFold && !!db.prepare(
+      'SELECT 1 FROM scores WHERE composer_fold=? LIMIT 1').get(compFold);
 
     const cols = `
-      s.rowid AS _rowid, s.id, s.title, s.subtitle, s.composer, s.composer_raw, s.arranger, s.encoder,
+      s.rowid AS _rowid, s.id, s.title, s.alias, s.level, s.subtitle, s.composer, s.composer_raw, s.arranger, s.encoder,
       s.genres, s.tags, s.key_sig, s.metre, s.tempo, s.bars, s.seconds,
       s.parts, s.notes, s.instruments, s.rating, s.views,
       s.licence, s.licence_url, s.licence_conflict, s.tune,
@@ -325,40 +329,24 @@ export function openScores(dbFile, o = {}) {
       if (!conflict) f.push('c0');
       if (!all) f.push('h0');
       if (publicOnly) f.push('l0');
-      if (groupWorks) f.push(workBestFlag);
       return f;
     };
 
     /** Run a query with optional FTS scope (text-only vs all columns including instruments).
-     * @param {boolean} includeInstInQ @param {boolean} [useExactComp] */
-    const runQuery = (includeInstInQ, useExactComp = exactComp) => {
+     * @param {boolean} includeInstInQ */
+    const runQuery = (includeInstInQ) => {
       const ftsParts = /** @type {string[]} */ ([]);
       if (qTerms.length) {
         ftsParts.push(includeInstInQ ? qTerms.join(' AND ') : TEXT_COLS + ':(' + qTerms.join(' AND ') + ')');
       }
-      if (cTerms.length && !useExactComp) ftsParts.push('{composer composer_raw}:(' + cTerms.join(' AND ') + ')');
-      const useFtsForWith = wTerms.length > 0 && (ftsParts.length > 0 || !!tuneParsed);
-      if (useFtsForWith) ftsParts.push('instruments:(' + wTerms.join(' AND ') + ')');
+      if (cTerms.length && !exactComp) ftsParts.push('{composer composer_raw}:(' + cTerms.join(' AND ') + ')');
+      // Piano is on most scores. Walking the rating index stops after
+      // a page, instead of enumerating over 100,000 FTS hits.
+      const broad = !ftsParts.length && !tuneParsed &&
+        wWords.length === 1 && 'piano'.startsWith(wWords[0]);
+      if (!broad && wTerms.length) ftsParts.push('instruments:(' + wTerms.join(' AND ') + ')');
 
       const flags = flagTerms();
-      const ftsFast = ftsParts.length > 0 && activeSort === 'rank' && !shelf && !workRaw && !tuneParsed && !keyParsed && !partsParsed && !cursorVals;
-      if (ftsFast) {
-        const matchExpr = [...ftsParts, ...(flags.length ? ['conflict:(' + flags.join(' AND ') + ')'] : [])].join(' AND ');
-        const extraWhere = publicOnly ? 'WHERE s.living = 0' : '';
-        return /** @type {any[]} */ (db.prepare(`
-          WITH hits AS (
-            SELECT rowid, rank FROM scores_fts
-            WHERE scores_fts MATCH ?
-            ORDER BY rank
-            LIMIT ? OFFSET ?
-          )
-          SELECT h.rank AS _rank, ${cols}
-          FROM hits h JOIN scores s ON s.rowid = h.rowid
-          ${extraWhere}
-          ORDER BY h.rank, s.rating DESC, s.views DESC, s.rowid ASC
-        `).all(matchExpr, PAGE + 1, fromRaw));
-      }
-
       const joins = /** @type {string[]} */ ([]);
       const where = ["s.status = 'ok'", 's.duplicate_of IS NULL'];
       const args = /** @type {(string | number)[]} */ ([]);
@@ -368,8 +356,8 @@ export function openScores(dbFile, o = {}) {
       if (publicOnly) where.push('s.living = 0');
       if (shelf) { where.push('s.shelf = ?'); args.push(shelf); }
       if (workRaw) { where.push('s.work = ?'); args.push(workRaw); }
-      if (groupWorks) where.push(`${workBestCol} = 1`);
-      if (useExactComp) { where.push('s.composer_fold = ?'); args.push(compFold); }
+      if (groupWorks && !filtered) where.push(`${workBestCol} = 1`);
+      if (exactComp) { where.push('s.composer_fold = ?'); args.push(compFold); }
 
       if (ftsParts.length) {
         const matchExpr = [...ftsParts, ...(flags.length ? ['conflict:(' + flags.join(' AND ') + ')'] : [])].join(' AND ');
@@ -377,11 +365,9 @@ export function openScores(dbFile, o = {}) {
         where.push('scores_fts MATCH ?');
         args.push(matchExpr);
       }
-      if (wWords.length && !useFtsForWith) {
-        for (const w of wWords) {
-          where.push('s.instruments LIKE ?');
-          args.push('%' + w + '%');
-        }
+      if (broad) {
+        where.push("(' ' || replace(s.instruments, ',', ' ')) LIKE ?");
+        args.push('% ' + wWords[0] + '%');
       }
       if (tuneParsed) {
         joins.push('JOIN scores_tune_fts tf ON tf.rowid = s.rowid');
@@ -396,34 +382,87 @@ export function openScores(dbFile, o = {}) {
         if (partsParsed.min === partsParsed.max) { where.push('s.parts = ?'); args.push(partsParsed.min); }
         else { where.push('s.parts >= ? AND s.parts <= ?'); args.push(partsParsed.min, partsParsed.max); }
       }
-      if (cursorVals) {
-        const ks = keysetClause(activeSort, cursorVals);
-        where.push(ks.sql);
-        args.push(...ks.args);
+      const ranked = activeSort === 'rank';
+      const order = ranked ? 'f.rank, s.rating DESC, s.views DESC, s.rowid' : SORT_SPEC[activeSort].sql;
+      const quality = 's.quality DESC, s.rating DESC, s.views DESC, s.notes DESC, s.rowid';
+      const ks = cursorVals ? keysetClause(activeSort, cursorVals) : null;
+      let sql;
+      if (compact && filtered && joins.length === 1 && !exactComp &&
+          !conflict && (ranked || activeSort === 'rating')) {
+        // SQLite takes bare columns from the row providing the unique
+        // minimum position. Count only the rows that actually matched.
+        const source = tuneParsed ? 'scores_tune_fts' : 'scores_fts';
+        const filters = where.filter(w => /MATCH|s\.(?:shelf|parts|key_|living)/.test(w))
+          .join(' AND ').replaceAll('s.', 'h.');
+        const after = ks ? 'WHERE ' + ks.sql.replaceAll('s.rowid', 'f.rid').replaceAll('s.', 'f.') : '';
+        if (ks) args.push(...ks.args);
+        sql = `
+          WITH matched AS (
+            SELECT h.rid, h.rating, h.views, count(*) AS n, min(h.pos), ${ranked ? 'f.rank' : '0'} AS rank
+            FROM ${source} f CROSS JOIN score_hits h ON h.rid=f.rowid
+            WHERE h.visible=1 AND ${filters} GROUP BY h.leader
+          ), page AS (
+            SELECT * FROM matched f ${after}
+            ORDER BY rank, rating DESC, views DESC, rid
+            LIMIT ? OFFSET ?
+          )
+          SELECT p.rank AS _rank, ${cols.replace(workVerCol, 'p.n')}
+          FROM page p JOIN scores s ON s.rowid=p.rid
+          ORDER BY p.rank, s.rating DESC, s.views DESC, s.rowid`;
+        return db.prepare(sql).all(...args, PAGE + 1, ks ? 0 : fromRaw);
       }
-
-      const rankSelect = activeSort === 'rank' ? 'f.rank AS _rank, ' : '';
-      const orderBy = activeSort === 'rank'
-        ? 'f.rank ASC, s.rating DESC, s.views DESC, s.rowid ASC'
-        : SORT_SPEC[activeSort].sql;
-
-      const offsetClause = cursorVals ? '' : 'OFFSET ?';
-      const sql = `
-        SELECT ${rankSelect}${cols}
-        FROM scores s
-        ${joins.join('\n')}
-        WHERE ${where.join(' AND ')}
-        ORDER BY ${orderBy}
-        LIMIT ? ${offsetClause}
-      `;
+      if (filtered && joins.length) {
+        // Filter before choosing a representative. Apply the cursor outside
+        // the partition so a runner-up never reappears on the next page.
+        sql = `
+          WITH candidates AS (
+            SELECT s.rowid AS rid, ${ranked ? 'f.rank' : '0'} AS rank,
+              count(*) OVER work AS n, row_number() OVER (work ORDER BY ${quality}) AS pos
+            FROM scores s ${joins.join(' ')}
+            WHERE ${where.join(' AND ')}
+            WINDOW work AS (PARTITION BY CASE WHEN s.work='' THEN s.rowid ELSE s.work END)
+          )
+          SELECT f.rank AS _rank, ${cols.replace(workVerCol, 'f.n')}
+          FROM candidates f JOIN scores s ON s.rowid=f.rid
+          WHERE f.pos=1 ${ks ? 'AND ' + ks.sql : ''}
+          ORDER BY ${order}`;
+      } else {
+        // For broad shelves and key/part filters walk the requested sort
+        // index. Only multi-version works need a sibling lookup.
+        let fields = cols;
+        let index = '';
+        if (compact && filtered && activeSort === 'rating' && !conflict && !exactComp) {
+          if (shelf) index = 'INDEXED BY idx_scores_shelf_rating';
+          else if (partsParsed && partsParsed.min === partsParsed.max)
+            index = 'INDEXED BY idx_scores_parts_rating';
+          else if (partsParsed) index = 'INDEXED BY idx_scores_browse';
+        }
+        if (filtered) {
+          const match = where.join(' AND ').replaceAll('s.', 'v.');
+          const byQuality = compact ? 'INDEXED BY idx_scores_quality' : '';
+          const siblings = `FROM scores v ${byQuality} WHERE v.work=s.work AND ${match}`;
+          const single = conflict ? "s.work=''" : workVerCol + ' = 1';
+          fields = cols.replace(workVerCol,
+            `CASE WHEN ${single} THEN 1 ELSE (SELECT count(*) ${siblings}) END`);
+          where.push(`(${single} OR s.rowid=(SELECT v.rowid ${siblings}
+            ORDER BY ${quality.replaceAll('s.', 'v.')} LIMIT 1))`);
+          args.push(...args, ...args);
+        }
+        if (ks) where.push(ks.sql);
+        sql = `SELECT ${ranked ? 'f.rank AS _rank,' : ''} ${fields}
+          FROM scores s ${index} ${joins.join(' ')}
+          WHERE ${where.join(' AND ')}
+          ORDER BY ${workRaw && !sortRaw ? quality : order}`;
+      }
+      if (ks) args.push(...ks.args);
+      sql += cursorVals ? ' LIMIT ?' : ' LIMIT ? OFFSET ?';
       args.push(PAGE + 1);
       if (!cursorVals) args.push(fromRaw);
       return /** @type {any[]} */ (db.prepare(sql).all(...args));
     };
 
-    let rows = runQuery(false, exactComp);
-    if (!rows.length && exactComp) rows = runQuery(false, false);
-    if (!rows.length && qTerms.length && !wWords.length) rows = runQuery(true, false);
+    let rows = runQuery(false);
+    if (!rows.length && qTerms.length && !wWords.length) rows = runQuery(true);
 
     const hasMore = rows.length > PAGE;
     const slice = hasMore ? rows.slice(0, PAGE) : rows;
@@ -433,6 +472,9 @@ export function openScores(dbFile, o = {}) {
       id: r.id,
       title: r.title,
       subtitle: r.subtitle,
+      level: r.level,
+      alias: r.alias && ftsFold(qRaw).split(' ').some(w => w &&
+        ftsFold(r.alias).includes(w) && !ftsFold(r.title).includes(w)) ? r.alias : '',
       composer: r.composer,
       composerRaw: r.composer_raw,
       arranger: r.arranger,
@@ -465,7 +507,7 @@ export function openScores(dbFile, o = {}) {
   }
 
   const getSplStmt = db.prepare(`
-    SELECT s.id, s.title, s.composer, s.arranger, s.encoder, s.licence, s.licence_url, s.licence_conflict, s.living, p.spl
+    SELECT s.id, s.title, s.composer, s.composer_raw, s.arranger, s.encoder, s.licence, s.licence_url, s.licence_conflict, s.living, s.key_pc, s.key_mode, p.spl
     FROM scores s JOIN score_spl p ON p.id = s.id
     WHERE s.id = ? AND s.status = 'ok'${publicOnly ? ' AND s.living = 0' : ''}
   `);
@@ -476,7 +518,7 @@ export function openScores(dbFile, o = {}) {
     const row = /** @type {any} */ (getSplStmt.get(id));
     if (!row || !row.spl) return null;
     if (publicOnly && row.living) return null;
-    return { row, gz: Buffer.from(row.spl), credit: creditOf(row) };
+    return { row, gz: Buffer.from(row.spl), credit: creditOf(row), key: row.key_pc >= 0 ? row.key_pc + ' ' + row.key_mode : '' };
   }
 
   return { summary, composers, find, getSpl, publicOnly, close: () => db.close() };
@@ -625,6 +667,7 @@ export function scoreKeeper(o = {}) {
           'Content-Type': 'text/plain; charset=utf-8',
           'Content-Length': String(payload.length),
           'X-Stellate-Score-Note': encodeURIComponent(got.credit),
+          ...(got.key ? { 'X-Stellate-Score-Key': got.key } : {}),
           Vary: 'Accept-Encoding',
           ...(got.gzipped ? { 'Content-Encoding': 'gzip' } : {}),
         };
