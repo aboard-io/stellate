@@ -31,6 +31,12 @@ public:
         // (a kilogram at two metres a second, and the lid, the desk and the prop hop in their hinges)
         if (const float over = std::min(1.f, (ns - 1) / 8); over > 0) wood_.rattle(how * (0.13f + 0.12f * shaky) * (0.4f + 0.6f * over), 0.3f + 0.5f * over + 0.6f * shaky, 2 + int(2.2f * over + 1.9f * shaky), n * 31u + 7u, int(rate * 0.02f));
     }
+    // keys that go down all at once: each front on its felt, over a bed of pine, and what threw them on their tops. ns: newton seconds, n: how many keys
+    void bed(float ns, int n, uint32_t who) {
+        const float how = SAYS * s88m::pow(std::min(ns, 14.f), 0.45f);
+        wood_.contact(how * 0.8f, 0.35f, 0.15f, 0.9f, who + 5u);
+        for (int i = 0; i < std::min(3, n / 4); ++i) wood_.contact(how * 0.35f, 2.6f + 0.4f * float(i), 0.6f, 0.2f, who * 31u + uint32_t(i), int(rate * (0.002f + 0.004f * World::some(who + uint32_t(i)))));
+    }
     // a corner of it comes down on the floor
     void falls_(uint32_t n, float how) { // how hard: 1 as far as it can
         wood_.contact(how * SAYS * 4.f, 0.5f, 0.55f, 1, n);

@@ -422,12 +422,17 @@ void Bodies::sleeps(int n) {
     now->moving = false;
     for (const Moving& m : now->body) if (m.on && m.held == Held::FREE && m.awake) now->moving = true;
 }
-bool Bodies::again(int n, int slot, double time, float secs) {
+bool Bodies::again(int n, int what, double time, float secs) {
     if (!there(n)) return false;
     Head& h = now->body[n].head;
-    const bool same = h.on_ == slot && time >= h.last && time - h.last < double(std::max(0.003f, secs));
-    if (!same) { h.on_ = slot; h.last = time; }
-    return same;
+    int old = 0;
+    for (int i = 0; i < 3; ++i) { // (the last three that it hit: with one end on one of them and one on another it comes down on both, and is told of to each)
+        if (h.on_[i] == what && time >= h.last[i] && time - h.last[i] < double(std::max(0.003f, secs))) return true;
+        if (h.on_[i] == what) { old = i; break; }
+        if (h.last[i] < h.last[old]) old = i;
+    }
+    h.on_[old] = what; h.last[old] = time;
+    return false;
 }
 void Bodies::hits(int n, const Head& h) {
     if (!there(n)) return;
@@ -1058,7 +1063,7 @@ bool World::strikes(const Strike& s, const Moving& m) {
         return true;
     }
     if ((m.flung || m.piece) && s.speed >= 14 && s.slot >= 0 && s.slot < things && thing[s.slot] && (s.other < 0 || bodies->of(s.other).faces)) { // thrown there: a blow as well, by whichever part of it was in front
-        if (bodies->again(s.body, s.slot, (double(now) * STEP + double(s.when)) / sr, 0.03f)) return true;
+        if (bodies->again(s.body, s.slot + 64 * (s.on + 1), (double(now) * STEP + double(s.when)) / sr, 0.03f)) return true;
         const thrown::Hits h = m.piece ? thrown::Hits { 0.25f, WOOD } : thrown::hits(m.form, s.part);
         const Vec out = tabletop::along(m.is.turn, { 1, 0, 0 });
         Blow b;
@@ -1066,6 +1071,7 @@ bool World::strikes(const Strike& s, const Moving& m) {
         if (const float fast = length(s.v); fast > 1 && dot(s.v, s.normal) < 0) b.way = s.v * (1 / fast);
         b.sharp = h.sharp; b.with = h.with; b.lies = s88m::atan2(out.y, out.x);
         b.wide = std::clamp(s.wide, m.piece ? 1.f : m.form == thrown::BALL ? 2.4f : m.form == thrown::COIN ? 0.6f : 1.6f, 30.f);
+        b.body = s.body;
         b.n = uint32_t(int(s.at.x * 8)) * 977u + uint32_t(int(s.at.y * 8)) * 7919u + uint32_t(s.part) * 131u;
         self = -1;
         blow(b, s.slot);

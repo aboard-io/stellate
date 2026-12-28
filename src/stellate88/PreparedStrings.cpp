@@ -28,7 +28,7 @@ struct Made {
     double wide;         // how long the touch is, along the string
     double sideways;     // what it does to a string swinging sideways, N s/m
 };
-constexpr Made MADE[WHATS + 2] = {
+constexpr Made MADE[WHATS + 3] = {
     { 1, true, 9e-3, 1.1e-6, 1.6e5, 0.05, 1, 0, 0, 0, 1.2e-3, 0.02 },         // a bolt
     { 1, true, 4.5e-3, 0.5e-6, 1.1e5, 0.06, 1, 0, 0, 0, 1e-3, 0.02 },         // a screw, its nut loose
     { 1, true, 4e-3, 1.2e-6, 5e3, 0.22, 1, 0, 0, 0.12, 9e-3, 0.5 },            // an eraser
@@ -39,11 +39,12 @@ constexpr Made MADE[WHATS + 2] = {
     { 1, false, 2.7e-3, 7e-7, 5e3, 0, 0.6, 0, 0.003, 0, 5e-3, 0 },           // a table tennis ball
     { 1, true, 2e-3, 4e-7, 1.5e3, 0.5, 1, 0, 0, 1.1, 8e-3, 0.8 },             // a finger
     { 1, false, 0.7e-3, 3e-8, 2.4e4, 0, 0.3, 9, 0.012, 0, 2e-3, 0.004 },      // the end of a snapped string
+    { 1, false, 0.1, 1, 2.5e4, 0, 0.35, 0, 1.5, 0, 3e-2, 0.6 },                // what somebody threw there, as much of it as those strings carry
 };
 constexpr float RUSH_NOISE = 0.0055f, LAND_NOISE = 0.006f, RUSH_RUMBLE = 0.037f, LAND_RUMBLE = 0.012f, RUSH_STRINGS = 0.09f; // (set against a mf C4 as docs/PIANO.md 9.13 has them)
 constexpr double GAP = 0.14e-3, NUT = 1.6e-3;  // how far a nut may go on its thread, and its mass
 // how much of a damper's felt each keeps off the string, if that is where it lies
-constexpr float PROP[WIRE + 1] = { 1, 0.95f, 1, 0.3f, 0.75f, 0.1f, 0.7f, 1, 0, 0.3f };
+constexpr float PROP[LOAD + 1] = { 1, 0.95f, 1, 0.3f, 0.75f, 0.1f, 0.7f, 1, 0, 0.3f, 0 };
 constexpr float HALF = 0.45f, CLEAR = 0.55f;   // how far down a key is as its damper stirs, and as it is off the string
 constexpr double PRESS_S = 0.25, FOOT_S = 0.06; // a key that nobody is to hear goes down, and a foot
 constexpr float PLAY = 0.2f, FREE = 0.75f;     // how far down the pedal is as the dampers stir, and as they are clear
@@ -297,7 +298,7 @@ void Strings::strike(int key, float vel, float stays) {
     a->kg = d.Mh; a->p = d.p + (felt - 0.5) * 0.6; a->mu = d.mu;
     a->K = d.K * s88m::pow(1e-3, d.p) * s88m::pow(10.0, (felt - 0.5) * 1.2) / s88m::pow(1e-3, a->p);
     if (cover.power > 0) { a->K *= cover.hard * s88m::pow(1e-3, a->p - cover.power); a->p = cover.power; a->mu *= cover.keeps; } // (so many times the force at a dent of a millimetre)
-    a->v = piano::touchSpeed(vel, d.key, 50);
+    a->v = piano::touchSpeed(vel, d.key, 50) * (vel > 1 ? double(s88m::pow(vel, 1.6f)) : 1.0); // (over 1: something heavier than a hand threw it)
     double y = 0;
     // (the action moved over to the right: the hammer leaves the left one of three strings, nearly leaves that of two, and what felt meets the others is softer)
     double all_ = 0;
@@ -339,6 +340,8 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
         double y = 0;
         for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
         a.y = y;
+        // (a string that is thrown down leaves the felt that lay on it: that comes back in its own time)
+        if (const float throws = std::clamp((grams * speed * 1e-3f - 0.02f) * 6, 0.f, 1.f); throws > 0 && 1 - throws < q.damp) { q.damp = 1 - throws; q.fall = 0; turns(q); }
     }
 }
 
@@ -506,6 +509,26 @@ void Strings::lay(const Laid* list, int n) {
     }
     many = n;
     for (int i = 0; i < KEYS; ++i) if (touched[i]) leans(i);
+}
+
+void Strings::loads(const Laid* list, const float* grams, int n) {
+    if (mem.empty()) return;
+    n = std::min(n, LOADS);
+    bool there[LOADS] = {};
+    for (Part& p : part) if (p.n && p.what == LOAD) {
+        const int key = ports[p.first].key; bool stays = false;
+        for (int i = 0; i < n && !stays; ++i) if (!there[i] && int(list[i].key) == key + LOW && list[i].at == p.x && double(grams[i]) * 1e-3 == p.kg) stays = there[i] = true;
+        if (!stays) { p.n = 0; leans(key); }
+    }
+    for (int i = 0; i < n; ++i) if (const int key = int(list[i].key) - LOW; !there[i] && key >= 0 && key < KEYS) {
+        Part* p = spare();
+        if (!p) return;
+        const Made& made = MADE[LOAD];
+        p->object = -2 - FINGERS; p->what = LOAD; p->x = list[i].at;
+        p->kg = grams[i] * 1e-3; p->turn = made.turn; p->k = made.k; p->back = made.back; p->drag = made.drag;
+        for (int s = 0; s < k[key].S; ++s) port(*p, key, s, p->x, float(made.wide), 0);
+        ready(*p); leans(key);
+    }
 }
 
 void Strings::solve(Part& p) {

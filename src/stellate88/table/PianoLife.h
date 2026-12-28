@@ -6,6 +6,7 @@
 #pragma once
 #include "Forms.h"
 #include "World.h"
+#include "Under.h"
 #include "PianoScale.h"
 #include "../PianoRoll.h"
 #include "../PianoWear.h"
@@ -17,10 +18,21 @@ class PianoLife {
     using D = dials::piano;
     static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS;
 public:
+    // what lies on its strings: over which key, how far along, and how many grams of it that key's have to carry
+    struct Load { int key; float at, grams; bool operator==(const Load& o) const { return key == o.key && at == o.at && grams == o.grams; } };
+    static constexpr int LOADS = prepared::Strings::LOADS;
+    // which keys a foot is on, a bit each from the lowest: a black one only where it is over the back of them
+    static int keysUnder(const Sole& f, uint32_t* to) {
+        int n = 0;
+        if (f.any()) for (int i = 0; i < KEYS; ++i) if (PIANO_SCALE[i].key > f.y0 - (isBlack(LOW + i) ? 0.6f : 1.1f) && PIANO_SCALE[i].key < f.y1 + (isBlack(LOW + i) ? 0.6f : 1.1f) && (f.x1 > -127.4f || !isBlack(LOW + i))) { to[i >> 5] |= 1u << (i & 31); ++n; }
+        return n;
+    }
+    static bool overStrings(Vec p) { return p.x > -84 && p.x < 125 && p.z < 94; }
+    static bool overKeys(Vec p) { return p.x > -137 && p.x < -118 && std::fabs(p.y) < 61.6f; }
     // all of it that moves, for the piano's body
     // how it hangs: every place on it is so much higher or lower, `up + x * its x + y * its y` (piano-life.js draws the same plane)
     struct Hang { float up = 0, x = 0, y = 0; float at(float px, float py) const { return up + x * px + y * py; } };
-    struct Body { uint32_t seen, blows; int finger; float holds; Hang hang; float since; RollOfPaper roll; Wear wear; }; // (finger: the key that whoever tunes it holds down, from 1, and for how long yet)
+    struct Body { uint32_t seen, blows; int finger; float holds; Hang hang; float since; RollOfPaper roll; Wear wear; uint32_t under[3]; Load load[LOADS]; int loads; }; // (finger: the key that whoever tunes it holds down, from 1, and for how long yet)
     // what a blow met, as the piano's own look says: which part, which key, and how far along. LEG: which, or -1
     enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
     static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
@@ -58,6 +70,8 @@ public:
             [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
         if (!w.silent) s.ruin.cracked(s, b.wear.crack);
         rested(p, b);
+        if ((w.now & 15) == 0) weighs(w, b);
+        for (int i = 0; i < KEYS; ++i) if (b.under[i >> 5] >> (i & 31) & 1) pressed[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
     }
     // the keys that are down: the player's, the paper's, and those that something lies on
     void down(const Body& b, const uint32_t* played, uint32_t* to) const { for (int i = 0; i < 4; ++i) to[i] = played[i] | b.roll.open[i] | pressed[i]; to[0] &= ~3u; if (b.finger) to[(b.finger - 1) >> 5] |= 1u << ((b.finger - 1) & 31); }
@@ -174,6 +188,31 @@ private:
         for (int i = 0; i < KEYS; ++i) if (std::fabs(PIANO_SCALE[i].key - q.y) < y + 0.6f) { from = std::min(from, i); to_ = i; }
         if (to_ < 0 || q.grams / float(to_ - from + 1) < 45) return;
         for (int i = from; i <= to_; ++i) to[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
+    }
+    // what somebody threw and that lies there by now: on the keys, which stay down, and on the strings
+    static void weighs(World& w, Body& b) {
+        std::fill_n(b.under, 3, 0u); b.loads = 0;
+        lying(w, 170, [&](const Moving& m, const Pose& me) {
+            Sole f = footprint(m, me, 1.6f, overKeys);
+            if (f.any() && f.z < 76.4f && f.z > 70) {
+                uint32_t on[3] = {}; const int n = keysUnder(f, on);
+                if (n && m.grams / float(n) > 45) for (int i = 0; i < 3; ++i) b.under[i] |= on[i];
+                return;
+            }
+            f = footprint(m, me, 0.8f, overStrings);
+            if (!f.any() || f.z < 86) return;
+            const float x = (f.x0 + f.x1) * 0.5f, more = std::max(0.f, 1.2f - (f.y1 - f.y0)) * 0.5f;
+            int key[KEYS], n = 0; float at[KEYS];
+            for (int from : { 0, 20 }) {
+                for (int i = from; i < (from ? KEYS : 20); ++i) {
+                    const PianoLine& q = PIANO_SCALE[i];
+                    const float a = (x - q.x0) / (q.x1 - q.x0), y = q.y0 + (q.y1 - q.y0) * a;
+                    if (a > 0.03f && a < 0.97f && y > f.y0 - more && y < f.y1 + more && b.wear.left(i)) { key[n] = LOW + i; at[n++] = std::round(a * 256) / 256; }
+                }
+                if (n) break; // (the bass strings lie over the others)
+            }
+            for (int i = 0; i < n && b.loads < LOADS; ++i) b.load[b.loads++] = { key[i], at[i], std::round(std::min(m.grams / float(n), 250.f)) };
+        });
     }
     static void shudder(prepared::Strings& s, float joules) { s.ruin.tap(s, std::min(0.6f, 0.02f * joules)); }
     // a wrench on a pin: its string goes up, and too far. one: which of the key's; -1, or one that is gone: the lowest there is

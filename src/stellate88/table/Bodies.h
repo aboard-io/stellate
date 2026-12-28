@@ -42,7 +42,7 @@ inline bool fine(Vec v) { return std::isfinite(v.x + v.y + v.z); }
 inline bool fine(Turn q) { return std::isfinite(q.x + q.y + q.z + q.w); }
 
 // what a machine hits with: the instrument is told of the blow in these words (Thing::struck), and the engine says how hard, how fast, where and when
-struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last = -1; int on_ = -1; }; // (Blow has what each of them means)
+struct Head { bool on = false; float sharp = 0, wide = 1, lies = 0; int with = 0; uint32_t n = 0; double last[3] = { -1, -1, -1 }; int on_[3] = { -1, -1, -1 }; }; // (Blow has what each of them means)
 
 // what a body is doing now
 struct Moving {
@@ -145,7 +145,7 @@ public:
     void springs(int body, float hertz, float damping, float to, float least = -9); // of its hinge: so stiff, towards that angle. No hertz: it swings freely. least: a stop that it does not turn back over
     void rope(int body, Vec from, float length);              // it hangs on one from there, no farther than that
     void sleeps(int body);                                    // it lies or hangs still already
-    bool again(int body, int slot, double time, float secs);  // it hit that slot so short a time ago that this is the same blow, still going on: another edge of it
+    bool again(int body, int what, double time, float secs);  // it hit that so short a time ago that this is the same blow, still going on: another edge of it. what: any number for it, a slot or a part of one
     void loose(int body);                                     // neither of those
     void flies(const World& w, int body, Pose at, Vec v, Vec spin); // at the engine's own next step it is there, and goes so
     double ahead(const World& w) const;                       // seconds from the beginning of this step of the table's to that one of the engine's

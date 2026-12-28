@@ -34,7 +34,7 @@ namespace prepared {
 constexpr int LOW = 21, KEYS = 88;             // A0 to C8
 constexpr int MOST_PARTIALS = 96, STRINGS = 3;
 constexpr int MOST_OBJECTS = 12;               // that lie on it at once
-enum What { BOLT, SCREW, ERASER, FELT, COIN, PAPER, CHAIN, BALL, WHATS, FINGER = WHATS, WIRE }; // (WIRE: the loose end of a string that snapped)
+enum What { BOLT, SCREW, ERASER, FELT, COIN, PAPER, CHAIN, BALL, WHATS, FINGER = WHATS, WIRE, LOAD }; // (WIRE: the loose end of a string that snapped. LOAD: whatever else came to lie there)
 
 // an object on the strings: which, over which key (59.7 is a little left of 60's middle), and how far along from the keys, 0..1
 struct Laid {
@@ -49,6 +49,10 @@ public:
     void reset();                              // no sound left
     // what lies on it. What stays where it was goes on moving
     void lay(const Laid* list, int n);
+
+    // and what somebody threw there: `key` and `at` of each, and how many grams of it those strings carry. Said again at every step, and what is the same stays
+    static constexpr int LOADS = 24;
+    void loads(const Laid* list, const float* grams, int n);
 
     static constexpr float SILENT = 0.04f;     // under this (a velocity of 5) the hammer falls back short of the string: the key only goes down
     void strike(int key, float speed, float stays = 0); // 0..1, how hard a key is played. stays: something hit it, and it is down for so many seconds
@@ -90,7 +94,7 @@ public:
 private:
     friend class Ruin;
     static constexpr int GROUPS = STRINGS + 2; // the strings, and the two ways they swing sideways
-    static constexpr int MOST_PORTS = 6, PARTS = 64 + Ruin::WIRES, HAMMERS = 24, PLUCKS = 48, FINGERS = 4, FAR = 24;
+    static constexpr int MOST_PORTS = 6, PARTS = 64 + Ruin::WIRES + LOADS, HAMMERS = 24, PLUCKS = 48, FINGERS = 4, FAR = 24;
     static constexpr int CASE = piano::OPEN_CASE, BODY = piano::OPEN_BODY, BOARD = piano::OPEN_BOARD;
 
     struct String {                            // a key
