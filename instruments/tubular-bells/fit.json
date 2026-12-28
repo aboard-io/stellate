@@ -1,0 +1,130 @@
+{
+  "tubes": [
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.54,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.5,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.46,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.42,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.3800000000000001,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.34,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.3,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.26,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.22,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.1800000000000002,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.1400000000000001,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.1,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.06,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 1.02,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 0.98,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 0.94,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 0.9,
+      "head": "leather"
+    },
+    {
+      "of": "brass",
+      "radius": 0.019,
+      "wall": 0.0018,
+      "length": 0.86,
+      "head": "leather"
+    }
+  ]
+}

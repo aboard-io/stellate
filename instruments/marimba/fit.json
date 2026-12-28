@@ -1,0 +1,413 @@
+{
+  "bars": [
+    {
+      "of": "rosewood",
+      "length": 0.36,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.35583333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3516666666666666,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3475,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3433333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.33916666666666667,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.33499999999999996,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3308333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.32666666666666666,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3225,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3183333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.31416666666666665,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.31,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3058333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.30166666666666664,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2975,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.29333333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2891666666666667,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.285,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2808333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.27666666666666667,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.27249999999999996,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2683333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.26416666666666666,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.26,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2558333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.25166666666666665,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2475,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.24333333333333332,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.23916666666666667,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.235,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.23083333333333333,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.22666666666666666,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.22249999999999998,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.21833333333333332,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.21416666666666664,
+      "height": 0.018,
+      "head": "yarn"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.21,
+      "height": 0.018,
+      "head": "yarn"
+    }
+  ],
+  "pipes": [
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0194,
+      "length": 0.62
+    }
+  ]
+}
