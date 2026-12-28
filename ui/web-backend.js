@@ -341,8 +341,10 @@ async function boot() {
   // (iOS's 'interrupted' state) likewise. If iOS wants a fresh tap before it plays again, the next tap does it.
   const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const away = () => { if (!touch || !ctx || ctx.state !== 'running') return; wanted = true; ctx.suspend().catch(() => {}); };
-  const back = () => { if (!ctx || !wanted || ctx.state === 'running' || document.visibilityState === 'hidden') return;
-    ctx.resume().then(() => { if (ctx && ctx.state === 'running') wanted = false; else armWake(); }, armWake); };
+  const back = () => { if (!ctx || !wanted || document.visibilityState === 'hidden') return;
+    if (ctx.state === 'running') return void attend();
+    armWake(); // (at once: iOS may leave the answer to resume() open for ever, and then only a tap will do)
+    ctx.resume().then(() => { if (ctx && ctx.state === 'running') { wanted = false; disarm(); attend(); } }, () => {}); };
   document.addEventListener('visibilitychange', () => {
     restartMeter();
     document.visibilityState === 'hidden' ? away() : back();
@@ -669,7 +671,8 @@ function plug(ac) {
 let reviving = false;
 /** an engine that has not been given the page's song yet: nothing it says about a song is so @type {AudioWorkletNode | null} */
 let bare = null;
-async function revive() {
+/** @param {{ place: any[] | null } | null} [asked] a Play that the old engine never answered, and where from */
+async function revive(asked = null) {
   if (reviving || !ctx || !program) return;
   reviving = true;
   M.stopPreview?.();
@@ -684,6 +687,7 @@ async function revive() {
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
     bare = null; statusOrder.answered(); follows.get(node)?.wake();
     for (const m of again) await to(m);
+    if (asked && !was) { if (asked.place) await to({ type: 'call', cmd: 'locate', args: asked.place }); await to({ type: 'call', cmd: 'play', args: [] }); }
     if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
     M.revived = (M.revived || 0) + 1;
@@ -695,6 +699,39 @@ async function revive() {
     }));
   }
   finally { reviving = false; }
+}
+
+// Safari may say that the sound runs when it does not: the phone was locked, or another app spoke, and its clock stands still. So a
+// Play, and a page come back to, look whether it moves. If not it is stopped and started, and if that is no help another is opened,
+// with an engine that plays on from the same bar.
+const MOVES = 700, STIRS = 1200; // (ms to look at it; at most to start it again)
+let attending = false, toPlace = /** @type {any[] | null} */ (null), playAsked = /** @type {{ place: any[] | null } | null} */ (null);
+const pause = (/** @type {number} */ ms) => new Promise(ok => setTimeout(ok, ms));
+/** whether the sound's own clock went on in a while. (While the page is hidden nobody knows, and nobody hears) */
+async function moves(ms = MOVES) {
+  const ac = ctx, n = node, a = aheadOf(n), at = () => (a ? a.beats() : /** @type {AudioContext} */ (ac).currentTime), was = at();
+  for (let i = 0; i < ms / 50; ++i) { await pause(50); if (ctx !== ac || node !== n || document.hidden || at() !== was) return true; }
+  return false;
+}
+async function attend() {
+  if (attending || reviving || !program || unplugged) return;
+  attending = true;
+  try {
+    if (await moves()) return;
+    const old = /** @type {AudioContext} */ (ctx), state = old.state;
+    log.warn('the sound stood still (' + state + '), and is started again');
+    window.S88Glitches?.stood?.(state);
+    armWake();
+    if (state === 'running') await Promise.race([old.suspend().catch(() => {}), pause(STIRS)]);
+    await Promise.race([old.resume().catch(() => {}), pause(STIRS)]);
+    if (ctx !== old || await moves()) return;
+    if (/** @type {string} */ (old.state) !== 'running') return; // (it waits for a tap, and the next one wakes it)
+    const ac = openSound(); void ac.resume().catch(() => {});
+    await programs(ac);
+    ctx = ac; armWake();
+    await revive(playAsked);
+    old.close().catch(() => {});
+  } catch (e) { log.error('the sound could not be started again', e); } finally { attending = false; }
 }
 
 function start() {
@@ -995,6 +1032,9 @@ async function call(cmd, ...args) {
     }));
     if (r && !r.error) return r;
   }
+  if (cmd === 'locate') toPlace = args;
+  if (cmd === 'stop') playAsked = null;
+  if (cmd === 'play') { playAsked = { place: toPlace }; toPlace = null; attend(); } // (what a dead engine was asked, the next one does)
   if (cmd === 'play' || cmd === 'stop') { // (a Play waits a moment for sounds not made before to be struck: a hand's notes never do)
     const mine = ++plays;
     if (cmd === 'play' && rehearsal?.running) { await rehearsal.ready(PLAY_WAITS); if (mine !== plays) return false; }
