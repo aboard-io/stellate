@@ -82,8 +82,9 @@ function tower(P) {
     block(P,wood,31.5*s,79,0,3,152,52,'walnut');
     block(P,nickel,29.5*s,80,21,1,149,2,'aluminium');
     for (const y of [39,140]) {
-      for (const d of [-6,6]) block(P,ink,s*27.5,y+d,23,2,2,5,'metal',true);
-      block(P,steel,s*27.5,y,25,1.7,13.7,1.7,'metal',true);
+      // The handles project 3 cm beyond the 52 cm cabinet.
+      for (const d of [-6,6]) block(P,ink,s*27.5,y+d,24.25,2,2,7.5,'metal',true);
+      block(P,steel,s*27.5,y,28,1.7,13.7,1.7,'metal',true);
     }
   }
   block(P,dark,0,80,20,60,149,3);
