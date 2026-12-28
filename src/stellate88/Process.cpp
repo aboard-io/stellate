@@ -1540,7 +1540,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         int pat = 0, local = 0;
         if (!playing || handMuted(t) || !patternFor(t, k, pat, local)) return {};
         const Pattern& p = tr.patterns[size_t(pat)];
-        return { &p, (k - local) * step, p.len * step };
+        tabletop::Lyrics page { &p, (k - local) * step, p.len * step };
+        int next=0, first=0;
+        if (patternFor(t,k-local+p.len,next,first) && !first && next!=pat)
+            page.following=&tr.patterns[size_t(next)];
+        return page;
     };
     tabletop::Stand stands[numTracks];
     int standing = 0;

@@ -11,18 +11,37 @@ class Robot : public Thing {
     using F = Fingering;
     struct Finger {
         uint8_t want=0, down=0, source=0, next=0, last=0;
-        float side=0, on=0, gate=0, until=0, flash=0;
+        float side=0, on=0, gate=0, until=0;
         float hold=0;
         float centre=0, wait=0, age=0, force=0, cam=0, velocity=0, contact=0;
+        float pad(int k,float radius) const {
+            const float x=F::place(k), d=x-centre;
+            if (F::black(k) || std::fabs(d)<=radius || std::fabs(d)>radius+.801f) return x;
+            return x-std::copysign(.8f,d);
+        }
+    };
+    // Angles in degrees. A damped drive, with torque in Nm and
+    // inertia in kg m². The stops take up any remaining momentum.
+    struct Axis {
+        float angle=0, speed=0;
+        void follow(float dt,float goal,float low,float high,float rate,float inertia) {
+            const float error=std::clamp(goal,low,high)-angle;
+            const float torque=std::clamp(.08f*error-.0035f*speed,-.72f,.72f);
+            speed=std::clamp(speed+dt*57.29578f*torque/inertia,-rate,rate);
+            angle=std::clamp(angle+dt*speed,low,high);
+            if (angle==low || angle==high) speed=0;
+        }
     };
     struct Arm {
+        Axis yaw, pitch, roll;
         float x=0, v=0, aim=0, lift=0, rest=1;
-        float load=0, slide=0, speed=0;
+        float load=0, slide=0, speed=0, forward=0;
     };
     struct Body {
         Arm arm[2];
         Finger fingers[10];
-        int slot=-1, lost=0, swept=0, brush=-1, side=0;
+        int slot=-1, lost=0, swept=0;
+        int8_t brush=-1, side=0;
         uint32_t serial=0, wearing=0;
         float feet[3] {}, shock=0, delay=0, breath=0, lean=0, gaze=0, dry=0, sweep=0;
         float marks[MOST_THROWN] {};
@@ -71,12 +90,19 @@ class Robot : public Thing {
         const auto& p=*l.pattern;
         const float step=float(l.length/p.len);
         uint32_t hash=uint32_t(step*10000)+1;
-        int count=0;
-        for (const auto& n:p.notes) {
-            if (++count>F::page) break;
-            hash=hash*16777619u ^ (uint32_t(n.s)*131u+unsigned(n.n));
-            hash=hash*16777619u ^ uint32_t(int(n.o+64)+int(n.l*100)*128+n.v*131);
-        }
+        auto include=[&](const Pattern& page,int most) {
+            int count=0;
+            for (const auto& n:page.notes) {
+                if (++count>most) break;
+                hash=hash*16777619u ^ (uint32_t(n.s)*131u+unsigned(n.n));
+                hash=hash*16777619u ^ uint32_t(int(n.o+64)+int(n.l*100)*128+n.v*131);
+            }
+        };
+        include(p,F::page);
+        // A page turn need not come as a surprise. Finger the opening
+        // separately so it agrees with the new page when it arrives.
+        constexpr int preview=32;
+        if (l.following) include(*l.following,preview);
         // Move and limit the mechanism immediately, but wait for the
         // knobs to settle before copying a whole page out again.
         if (!b.plannedSpan || b.steady>.12f) {
@@ -86,15 +112,32 @@ class Robot : public Thing {
         hash=hash*131u+unsigned(b.plannedNerve*100);
         if (hash==stamp && b.lost==planned) return;
         stamp=hash; planned=b.lost;
-        score.count=0;
-        for (const auto& n:p.notes) {
-            if (n.n<21 || n.n>108) continue;
-            const float at=(n.s+.01f*n.o)*step;
-            auto& q=score.notes[score.count++];
-            q={at,at+n.l*step,n.n}; q.velocity=n.v;
-            if (score.count==F::page) break;
+        const float pace=std::max(.1f,float(w.inc16*w.sr));
+        auto copy=[&](const Pattern& page,int most) {
+            score.count=0;
+            for (const auto& n:page.notes) {
+                if (n.n<21 || n.n>108) continue;
+                const float at=(n.s+.01f*n.o)*step;
+                auto& q=score.notes[score.count++];
+                q={at,at+n.l*step,n.n}; q.velocity=n.v;
+                if (score.count==most) break;
+            }
+            score.plan(b.plannedSpan,planned,b.plannedNerve,pace);
+        };
+        F::Note opening[preview];
+        int size=0;
+        if (l.following) {
+            copy(*l.following,preview);
+            size=score.count;
+            std::copy_n(score.notes,size,opening);
         }
-        score.plan(b.plannedSpan,planned,b.plannedNerve,std::max(.1f,float(w.inc16*w.sr)));
+        copy(p,F::page);
+        for (int i=0;i<size && score.count<F::page;++i) {
+            auto n=opening[i];
+            if (n.at<0) continue;
+            n.at+=float(l.length); n.end+=float(l.length);
+            score.notes[score.count++]=n;
+        }
     }
     // The host supplies the active pattern at the destination of a seek.
     // Walk its earlier repetitions in pattern time during silent catch-up.
@@ -298,8 +341,8 @@ class Robot : public Thing {
             b.look=std::clamp(-p.y/std::max(72.f,p.x*1.7f),-.30f,.30f);
         }
         b.surprise=std::max(0.f,b.surprise-w.dt);
-        const float rate=std::clamp((b.look-b.gaze)*2.8f,-.65f,.65f);
-        b.turning+=(rate-b.turning)*w.dt*9;
+        const float rate=std::clamp((b.look-b.gaze)*1.9f,-.36f,.36f);
+        b.turning+=(rate-b.turning)*w.dt*6;
         b.gaze+=b.turning*w.dt;
         b.energy*=1-2.3f*w.dt;
         World::settle(b.energy);
@@ -352,74 +395,101 @@ class Robot : public Thing {
         }
         w.hold(b.slot,SWEEP,float(b.swept));
     }
+    void glide(World& w,int h,float d,float until,const F::Note* next) {
+        Arm& a=b.arm[h];
+        // Initial acceleration of a cubic arriving at rest. Refit it
+        // each tick so a blow, a drag or a change of pace can intervene.
+        const float time=std::max(.028f,until);
+        const float force=(51+78*b.nerve)*(1-.76f*b.dry);
+        float accel=100*force/(1.5f+a.load);
+        const float top=(185+230*b.nerve)*(1-.65f*b.dry);
+        float speed=top*(1-(.21f+.32f*w.nerves)*unit((std::fabs(d)-25)/36));
+        float demand=(6*d/time-4*a.v)/time;
+        if (next && next->seconds && !b.dry && !a.load && !b.wine &&
+            (arm(1-h) || next->travel<80)) {
+            // A lone arm still struggles across the full keyboard.
+            // For a leap solve distance = speed * (seconds - speed / acceleration).
+            // Use the slower solution. Only raise the force if there is
+            // too little time even with no coasting between the ramps.
+            const float t=next->seconds, distance=next->travel;
+            accel=std::max(accel,4*distance/(t*t));
+            const float coast=std::sqrt(std::max(0.f,t*t-4*distance/accel));
+            speed=std::max(95.f,2*distance/(t+coast));
+            if (speed>95) demand=std::copysign(accel,d);
+        }
+        const float braking=std::sqrt(2*accel*std::fabs(d));
+        const float cap=std::min(speed,braking);
+        a.v=std::clamp(a.v+w.dt*std::clamp(demand,-accel,accel),-cap,cap);
+        if (!arm(h)) a.v=0;
+        if (std::fabs(d)<.003f && std::fabs(a.v)<.15f) { a.x+=d; a.v=0; }
+        else a.x=std::clamp(a.x+a.v*w.dt,-61.f,61.f);
+        b.travel+=std::fabs(a.v);
+    }
     void move(World& w,int h,float pos,float pace) {
         Arm& a=b.arm[h];
         const bool brush=b.brush>=0 && b.side==h;
         const float offset=4*w.reflex().aim+dial(w,h?D::RIGHT:D::LEFT)+4*b.wine*unit(w.now*w.dt*2)*w.drift(715+h,w.now*w.dt*1.4);
-        bool hurry=false;
-        // A 1.5 kg carriage. A load costs acceleration, not motor speed.
-        const float force=(51+78*b.nerve)*(1-.76f*b.dry);
-        const float accel=100*force/(1.5f+a.load);
-        const float vmax=(185+230*b.nerve)*(1-.65f*b.dry);
-        bool busy=false;
-        if (brush) a.aim=w.put[b.slot].rests[b.brush].y;
-        else {
-            float soon=1e9f;
-            for (int j=h*5;j<h*5+5;++j) {
-                const auto& f=b.fingers[j];
-                if (!f.want || f.wait>=soon) continue;
-                soon=f.wait; a.aim=f.centre; hurry=f.wait<-.02f; busy=true;
-            }
-            if (!busy && w.running && b.near) for (int i=first(pos+.0001f);i<score.count;++i) {
+        const F::Note* next=nullptr;
+        float until=.78f, palm=a.x, bank=0, tuck=0;
+        if (brush) { a.aim=w.put[b.slot].rests[b.brush].y; until=.068f; }
+        else if (w.running && b.near) {
+            // Keep the previous pose through contact. The hand starts
+            // its next turn after the forearm has left for the new phrase.
+            for (int i=first(pos-.19f*pace);i<score.count;++i) {
                 const auto& n=score.notes[i];
-                if (n.at-pos>pace*.55f) break;
-                if (n.finger>=0 && n.finger/5==h && has(n.finger)) {
-                    // Hold the previous chord until the latest safe departure.
-                    const float distance=std::fabs(n.centre-a.x);
-                    const float top=vmax*(1-.32f*w.nerves*unit((distance-25)/36));
-                    const float travel=distance<top*top/accel ? 2*std::sqrt(distance/accel)
-                        : distance/top+top/accel;
-                    const float until=(n.at-pos)/pace;
-                    const bool ready=familiar(n);
-                    if (until<travel+.065f+(ready?.09f:0)) a.aim=n.centre;
-                    if (ready && until<.24f) b.ready=until;
-                    // Prepare every finger of this chord while the rail travels.
-                    for (;i<score.count && score.notes[i].at==n.at;++i) {
-                        const auto& q=score.notes[i];
-                        if (q.finger<0 || q.finger/5!=h) continue;
-                        auto& f=b.fingers[q.finger];
-                        if (until<.14f) {
-                            // Lift just early enough to move the same digit to its next key.
-                            if (f.down && f.down!=q.key && f.until<=q.at+.001f &&
-                                until<std::fabs(F::place(q.key)-F::place(f.down))/330+.006f) {
-                                w.lift(b.slot,f.down,0); f.down=0;
-                            }
-                            if (!f.down) { f.next=q.key; f.cam=unit(1-until/.08f); }
-                        }
+                const float time=(n.at-pos)/pace;
+                if (time>.78f) break;
+                if (n.finger<0 || n.finger/5!=h) continue;
+                if (time<.115f) { palm=n.centre; bank=n.bank; tuck=n.tuck; }
+                if (time<=-.004f) continue;
+                next=&n; until=time; a.aim=n.rail;
+                if (familiar(n) && until<.24f) b.ready=until;
+                for (;i<score.count && score.notes[i].at==n.at;++i) {
+                    const auto& q=score.notes[i];
+                    if (q.finger<0 || q.finger/5!=h) continue;
+                    auto& f=b.fingers[q.finger];
+                    if (f.want || until<=0 || until>.16f) continue;
+                    if (f.down && f.down!=q.key &&
+                        until<std::fabs(F::place(q.key)-F::place(f.down))/330+.006f) {
+                        w.lift(b.slot,f.down,0); f.down=0;
                     }
-                    break;
+                    if (!f.down) { f.next=q.key; f.cam=unit(1-until/.085f); }
                 }
+                break;
             }
         }
-        const float goal=std::clamp(a.aim+offset,-60.f,60.f);
-        const float d=goal-a.x;
-        // Accelerate the carriage, braking at v²/2a. Never reset it at a note.
-        // Keep some belt in reserve when changing register.
-        const float speed=vmax*(1-(.21f+.32f*w.nerves)*unit((std::fabs(d)-25)/36));
-        const float v=std::copysign(std::min(speed,std::sqrt(2*accel*std::fabs(d)*(hurry?1+.5f*b.nerve:1))),d);
-        a.v+=std::clamp(v-a.v,-accel*w.dt,accel*w.dt);
-        if (!arm(h)) a.v=0;
-        if (std::fabs(d)<.012f && std::fabs(a.v)<12) { a.x=goal; a.v=0; }
-        else a.x=std::clamp(a.x+a.v*w.dt,-61.f,61.f);
-
-        b.travel+=std::fabs(a.v);
+        float soon=1e9f;
+        if (!brush) for (int j=h*5;j<h*5+5;++j) {
+            const auto& f=b.fingers[j];
+            if (!f.want || f.wait>=soon) continue;
+            soon=f.wait; palm=f.centre;
+            if (std::fabs(f.pad(f.want,b.radius)-a.x)>b.radius+.01f) {
+                next=nullptr; a.aim=f.centre; until=.07f;
+            }
+        }
+        const float d=std::clamp(a.aim+offset,-60.f,60.f)-a.x;
+        glide(w,h,d,until,offset?nullptr:next);
         a.rest=std::min(2.f,a.rest+w.dt);
-        const float lift=std::max({unit((a.rest-.28f)*4),unit(std::fabs(a.v)/240),brush?1.f:0.f});
+        const float flight=unit((std::fabs(a.v)-24)/85);
+        const float lift=std::max({unit((a.rest-.28f)*4)*unit((until-.08f)*5),flight,brush?1.f:0.f});
         a.lift+=(lift-a.lift)*w.dt*23;
+        const float side=h?1.f:-1.f;
+        const float yaw=(palm-a.x)*4.3f;
+        a.yaw.follow(w.dt,yaw,h?-20:-30,h?30:20,260,.0025f);
+        a.pitch.follow(w.dt,15*a.lift-5+8*tuck+14*b.shock,-30,30,220,.0022f);
+        a.roll.follow(w.dt,bank-9*side*tuck+side*flight*9,-28,28,320,.0012f);
+        // Move into the black keys along their actual slope.
+        float forward=0;
+        for (int j=h*5;j<h*5+5;++j) {
+            const auto& f=b.fingers[j];
+            const int k=f.want?f.want:f.down?f.down:f.next;
+            if (k && F::black(k)) forward=.7f;
+        }
+        a.forward+=(forward-a.forward)*w.dt*15;
+        const float turn=12*s88m::sin(a.yaw.angle*.017453293f);
         for (int j=h*5;j<h*5+5;++j) {
             Finger& f=b.fingers[j];
             f.age=std::min(2.f,f.age+w.dt);
-            f.flash=std::max(0.f,f.flash-w.dt);
             if (!has(j)) f.want=f.next=0;
             const bool wrapped=f.until>0 && pos+.01f<f.on;
             const bool lifted=w.silent ? wrapped || pos>=f.until :
@@ -434,9 +504,9 @@ class Robot : public Thing {
                 f.contact=0;
             }
             if (f.contact<0) f.contact=0;
-            if (f.down) f.side=F::place(f.down)-a.x;
+            if (f.down) f.side=f.pad(f.down,b.radius)-a.x;
             if (f.down && (!contact(h,f.down) || !has(j) || brush || flinching || f.want ||
-                std::fabs(F::place(f.down)-a.x)>b.radius ||
+                std::fabs(f.pad(f.down,b.radius)-a.x)>b.radius ||
                 (f.age>std::max(.028f,f.hold) && (released || shortTouch)))) {
                 w.lift(b.slot,f.down,0); f.down=0;
             }
@@ -444,10 +514,15 @@ class Robot : public Thing {
             // the key anchors the tip until the wrist runs out of span.
             // A taut arm first drags the pad across the nearer lip.
             const int target=f.next && f.want && f.wait>.003f ? f.next : f.want?f.want:f.next;
-            const float delta=target ? F::place(target)-(std::fabs(offset)>.6f?(f.want?f.centre:a.aim):a.x) : (j%5-2)*b.radius*.39f;
+            // Open in flight. A prepared pad arrives with the hand
+            // instead of having to chase the key along the keyboard.
+            const float base=std::fabs(offset)>.6f?(f.want?f.centre:a.aim):
+                next && !f.want ? a.x+flight*d : a.x;
+            const float delta=target ? (f.want?f.pad(target,b.radius):F::place(target))-base
+                : turn+(j%5-2)*b.radius*(.23f+.14f*flight);
             const float step=(345-145*b.dry)*w.dt;
             if (!f.down) f.side+=std::clamp(delta-f.side,-step,step);
-            f.side=std::clamp(f.side,-b.radius,b.radius);
+            if (!f.down) f.side=std::clamp(f.side,turn-b.radius,turn+b.radius);
             if (!f.want) {
                 if (!f.down) f.cam=std::max(0.f,f.cam-w.dt*12);
                 if (!f.cam) f.next=0;
@@ -481,8 +556,8 @@ class Robot : public Thing {
                 while (k<108 && std::fabs(F::place(k+1)-at)<std::fabs(F::place(k)-at)) ++k;
                 while (k>21 && std::fabs(F::place(k-1)-at)<std::fabs(F::place(k)-at)) --k;
             }
-            if (!contact(h,k) || std::fabs(F::place(k)-a.x)>b.radius ||
-                std::fabs(a.x+f.side-F::place(k))>.65f) continue;
+            if (!contact(h,k) || std::fabs(f.pad(k,b.radius)-a.x)>b.radius ||
+                std::fabs(a.x+f.side-f.pad(k,b.radius))>.65f) continue;
             bool taken=false;
             for (auto& g:b.fingers) if (g.down==k) taken=true;
             if (taken) continue;
@@ -504,7 +579,7 @@ class Robot : public Thing {
             } else f.want=0;
             f.next=0;
             f.velocity=std::max(38.f+16*w.nerves,f.velocity);
-            f.side=F::place(k)-a.x; f.last=k; f.flash=.055f;
+            f.side=f.pad(k,b.radius)-a.x; f.last=k;
             a.rest=0; b.energy=std::max(b.energy,f.velocity/140);
             w.press(b.slot,k,f.velocity/140,0);
             if (!w.silent) rail.hit(.009f*f.velocity/140,h?.72f:.28f,.36f,0,b.serial+j);
@@ -685,12 +760,12 @@ public:
         // Set the opening chord before the first event. Later chords,
         // including every live key, must travel from the previous position.
         if (w.running && b.near && !w.now) {
-            for (int i=0;i<score.count && score.notes[i].at<=pos+.0001f;++i) {
+            for (int i=0;i<score.count && score.notes[i].at<=pos+.16f*pace;++i) {
                 const auto& note=score.notes[i];
-                if (note.finger<0 || note.at<pos-.0001f) continue;
+                if (note.finger<0 || note.at<pos-.0001f || note.from) continue;
                 auto& a=b.arm[note.finger/5];
-                b.fingers[note.finger].side=F::place(note.key)-note.centre;
-                a.aim=note.centre;
+                b.fingers[note.finger].side=F::place(note.key)-note.rail;
+                a.aim=note.rail;
                 a.x=std::clamp(a.aim+dial(w,note.finger<5?D::LEFT:D::RIGHT),-60.f,60.f);
             }
         }
@@ -720,7 +795,7 @@ public:
                 int k=21;
                 while (k<108 && F::place(k)<b.arm[h].x+f.side-.7f) ++k;
                 if (!contact(h,k) || std::fabs(F::place(k)-b.arm[h].x)>b.radius) continue;
-                f.source=0; f.down=f.last=k; f.age=f.gate=0; f.flash=.055f;
+                f.source=0; f.down=f.last=k; f.age=f.gate=0;
                 f.velocity=74; w.press(b.slot,k,f.velocity/140,0);
             }
         }
@@ -753,7 +828,7 @@ public:
     }
     bool quiet() const override {
         if (b.brush>=0 || b.shock || b.delay || b.travel*b.dry || rub || !rail.quiet() || !wood.quiet() || b.windup) return false;
-        for (auto& f:b.fingers) if (f.want || f.down || f.flash) return false;
+        for (auto& f:b.fingers) if (f.want || f.down || (f.last && f.age<.055f)) return false;
         for (float pedal:b.feet) if (pedal) return false;
         return true;
     }
@@ -784,8 +859,8 @@ public:
         if (most<69) return 48;
         for (int j=0;j<10;++j) {
             const auto& f=b.fingers[j];
-            to[48+j]=uint8_t(128+8*f.side);
-            to[58+j]=f.flash>0?f.last:0;
+            to[48+j]=uint8_t(std::clamp(128+8*f.side,0.f,255.f));
+            to[58+j]=f.age<.055f?f.last:0;
         }
         to[68]=uint8_t(128+127*b.sway);
         if (most<171) return 69;
@@ -804,16 +879,19 @@ public:
         for (int h=0;h<2;++h) {
             const Arm& a=b.arm[h];
             send(shoulder(a.slide));
-            send(stop(h,bed.point(a.x)));
+            send(stop(h,bed.point(a.x)+bed.raised*a.forward));
             for (int j=h*5;j<h*5+5;++j) {
                 const Finger& f=b.fingers[j];
                 const int k=f.next && f.wait>.003f?f.next:f.want?f.want:f.next;
-                const Vec p=f.down?b.keys.key(f.down):bed.point(a.x+f.side,k && F::black(k));
+                const Vec p=f.down?b.keys.point(f.pad(f.down,b.radius),F::black(f.down)):bed.point(a.x+f.side,k && F::black(k));
                 send(stop(h,p));
             }
         }
         send(bed.middle);
         if (most>=177) send({b.bench,b.rock,0});
+        if (most>=183) for (const auto& a:b.arm)
+            for (float angle:{a.yaw.angle,a.pitch.angle,a.roll.angle})
+                to[n++]=uint8_t(128+std::round(4*angle));
         return n;
     }
 };

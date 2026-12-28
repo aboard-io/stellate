@@ -576,3 +576,56 @@ test('its track hears the piano it plays, whether or not the piano has a track t
   const both = await heard(() => {}), alone = await heard(at => { delete at(0).stands; });
   assert(alone > -34 && Math.abs(both - alone) < 6, `${alone.toFixed(1)} dB by its own track, ${both.toFixed(1)} with the piano's`);
 });
+
+test('a trill turns the wrist while the forearm stays over the same keys',async()=>{
+  const notes=Array.from({length:16},(_,i)=>[i,72+2*(i%2),.9,90]);
+  const e=await start(bench(),{notes});
+  let last, speed=0;
+  const yaw=[], roll=[];
+  for(let i=0;i<195;++i) {
+    e.render(.01);
+    const {t,m}=pose(e);
+    const angles=m.slice(177,183).map(v=>(v-128)/4);
+    assert.equal(angles.length,6);
+    for(let h=0;h<2;++h) {
+      const [side,bend,twist]=angles.slice(3*h);
+      const out=h?side:-side;
+      assert(out>=-20 && out<=30 && Math.abs(bend)<=30 && Math.abs(twist)<=28);
+    }
+    if(last) {
+      speed=Math.max(speed,100*Math.abs(t[1]-last.x));
+      angles.forEach((a,j)=>assert(Math.abs(a-last.angles[j])<=[2.6,2.2,3.2][j%3]+.25));
+    }
+    last={x:t[1],angles};
+    yaw.push(angles[3]); roll.push(angles[5]);
+  }
+  assert(speed<10);
+  for(const a of [yaw,roll]) assert(Math.max(...a)-Math.min(...a)>3);
+});
+
+test('a scale passes the thumb under, then the hand back over it',async()=>{
+  for(const keys of [[60,62,64,65,67,69,71,72],[72,71,69,67,65,64,62,60]]) {
+    const e=await start(bench(),{notes:keys.map((k,i)=>[i,k,1,90])});
+    const digits=keys.map((k,i)=>{
+      e.render(i?.125:.005);
+      return pose(e).fingers.indexOf(k);
+    });
+    const ascending=[5,6,7,5,6,7,8,9];
+    assert.deepEqual(digits,keys[0]===60?ascending:ascending.reverse());
+  }
+});
+
+test('the wide white keys and the fast changes of register all reach the hammers',async()=>{
+  for(const keys of [[[40,64,81]],Array.from({length:12},(_,i)=>[[24,60,96][i%3]])]) {
+    const notes=keys.flatMap((chord,i)=>chord.map(k=>[i,k,.8,92]));
+    const e=await start(bench(),{notes,bpm:180});
+    let previous=[];
+    for(const [i,chord] of keys.entries()) {
+      e.render(i?1/12:.005);
+      const {p}=pose(e), heard=[];
+      for(let k=0;k<88;++k) if((p[103+(k>>3)]^previous[103+(k>>3)])&(1<<(k&7))) heard.push(k+21);
+      assert.deepEqual(heard,chord);
+      previous=p;
+    }
+  }
+});
