@@ -33,6 +33,7 @@ class Marimba : public Thing {
         float ago[HANDS] = { 9, 9, 9, 9 };      // s since each struck
         struct { int8_t bar; float how; } waits[6] = {}; int waiting = 0;
         uint32_t blows = 0; float how = 0;
+        bool rack = false, pipes = false; float strain = 0;
         uint8_t dent[BARS] = {};                // how far its tube is dented shut, per cent
         float loose[BARS] = {}, fall[BARS] = {}; // how far its cords have given, 1 all the way; s since it went, 0 while it hangs
     } b;
@@ -248,7 +249,30 @@ public:
         for (Due& d : due) d = {};
         std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); shafts.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { std::fill_n(b.loose, BARS, 0.f); std::fill_n(b.fall, BARS, 0.f); std::fill_n(b.dent, BARS, uint8_t(0)); } // (somebody has put the bars back)
+    void seam(World&) override {
+        b.rack = b.pipes = false;
+        b.strain = 0;
+        std::fill_n(b.loose, BARS, 0.f);
+        std::fill_n(b.fall, BARS, 0.f);
+        std::fill_n(b.dent, BARS, uint8_t(0));
+    }
+    static constexpr float BLANK_FRACTION = .75f, BRASS_WALL = .049375f;
+    void builds(World& w) override {
+        b.rack = w.bodies->off(w.self, forms::marimba::BARS0);
+        b.pipes = w.bodies->off(w.self, forms::marimba::PIPES0);
+        if (!b.rack) return;
+        std::fill_n(b.fall, BARS, DOWN);
+        // The saved shapes are the full blanks. Restore the undercuts
+        // and hollow tubes before the rack and its pieces can be hit again.
+        float grams = w.me().kind->grams;
+        for (int i = 0; i < MOST_BODIES; ++i) {
+            const auto& piece = w.bodies->of(i);
+            if (!piece.on || !piece.piece || piece.slot != w.self) continue;
+            w.bodies->weighs(i, piece.grams * (piece.form < forms::marimba::PIPES0 ? BLANK_FRACTION : BRASS_WALL));
+            grams -= piece.grams;
+        }
+        w.bodies->restoreMass(w.self, grams);
+    }
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -287,7 +311,20 @@ public:
             --b.waiting; for (int k = 0; k < b.waiting; ++k) b.waits[k] = b.waits[k + 1];
             plays(w, i, bar, how);
         }
-        for (int bar = 0; bar < BARS; ++bar) if (b.fall[bar] > 0 && b.fall[bar] < DOWN) falling(w, bar);
+        // Older performances with the cord rail still serviceable
+        // keep their individual bar releases and timed knocks.
+        if (w.flying() && (!w.me().original || w.dial(D::CORDS) >= 95)) {
+            // Allow 240 ms for the cord to pull through the holes (estimated).
+            // A torn common cord releases its row. The arched undersides
+            // remove about 25% of the rectangular rosewood blanks.
+            if (!b.rack && std::any_of(b.fall, b.fall + BARS, [](float x) { return x > 0; }) && (b.strain += w.dt) >= .24f) {
+                b.rack = w.bodies->spill(w, forms::marimba::BARS0, 2, 1, BLANK_FRACTION);
+                if (b.rack) std::fill_n(b.fall, BARS, DOWN);
+            }
+            // The tube straps hang in groups of five. Brass wall 0.5 mm
+            // on a 20 mm radius. Lose the brackets with the cord rail.
+            if (b.rack && !b.pipes) b.pipes = w.bodies->spill(w, forms::marimba::PIPES0, 2, 5, BRASS_WALL);
+        } else for (int bar = 0; bar < BARS; ++bar) if (b.fall[bar] > 0 && b.fall[bar] < DOWN) falling(w, bar);
         if (w.silent) return;
         if (++turn >= 8) { turn = 0; done(w); for (int k = 0; k < BARS; ++k) bars.open(k, mouth(w, k)); } // (the slide is one for all the tubes)
         bars.block(); shafts.step(); frame.step(); air.step(); for (Rung& q : brass) q.step();
@@ -416,7 +453,13 @@ public:
         if (w.ends(n)) { shafts.settle(); frame.settle(); air.settle(); if (hums) { wood.still(); if (wood.energy() < 1e-11) { hums = false; wood.rest(); } } for (Rung& q : brass) q.settle(); }
     }
     bool quiet() const override { for (const Due& d : due) if (d.wait >= 0) return false; return !clatter && bars.still() && frame.quiet() && air.quiet() && !hums && brass[0].quiet() && brass[1].quiet(); }
-    int tell(float* to) const override { for (int i = 0; i < HANDS; ++i) { to[i] = b.at[i]; to[HANDS + i] = b.hits[i]; } to[8] = b.how; to[9] = 0; for (float t : b.fall) to[9] += t > 0; return 10; }
+    int tell(float* to) const override {
+        for (int i = 0; i < HANDS; ++i) { to[i] = b.at[i]; to[HANDS + i] = b.hits[i]; }
+        to[8] = b.how; to[9] = 0;
+        for (float t : b.fall) to[9] += t > 0;
+        to[10] = b.rack; to[11] = b.pipes;
+        return 12;
+    }
     // a bar: 0..99 how far its cords have given; 100..200 on its way down; 255 on the floor
     int more(uint8_t* to, int most) const override {
         if (most < BARS) return 0;

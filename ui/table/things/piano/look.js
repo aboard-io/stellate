@@ -254,17 +254,22 @@ S88TableLook('piano', {
     if (away < 0.97 && (lidless !== 0x3ffff || leafless !== 31)) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
       const eye = t.eye || [0, 0, 300], seen = Math.cos(a) * (eye[1] - EDGE[1]) - Math.sin(a) * (eye[2] - EDGE[0]) > 0 && n !== 0 && px > 3.6, m = seen || away > 0.03 ? 'glass' : 'blackLacquer', c = seen ? [0.16, 0.17, 0.19] : null;
       if (lidless) P.cut('lid', ~lidless, { material: m, colour: c }); else P.part('lid', m, c);
+      window.S88PianoLife.marks(P, t, 0, ~lidless);
       if (leafless !== 31) P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => {
-        if (leafless) P.in({ x: -LEAF, y: -2.1 }, () => P.cut('leaf', ~leafless, { material: m, colour: c }));
-        else P.part('leaf', m, c);
+        if (!leafless) P.part('leaf', m, c);
+        P.in({ x: -LEAF, y: -2.1 }, () => {
+          if (leafless) P.cut('leaf', ~leafless, { material: m, colour: c });
+          window.S88PianoLife.marks(P, t, 1, ~leafless);
+        });
       });
       if (away < 0.03 && !(lidless & 4)) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
     });
-    if (n === 1 || n === 2) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'blackLacquer', null, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
+    if (!fixed && !lidless && (n === 1 || n === 2)) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'blackLacquer', null, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
     if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'brass', null, { y: 0 });
     PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
   },
   surfaces(form) {
+    if (form === 'rim') return [{ name: 'case-rim', material: 'blackLacquer', axes: [0,1], grain: 0, cap: 'panel' }];
     if (form === 'lid' || form === 'leaf') return [{ name: form, material: 'blackLacquer', axes: [0,2], grain: 0,
       cap: 'panel', move: form === 'leaf' ? [LEAF, 2.1, 0] : null }];
     return [{ name: 'case-' + form, material: 'blackLacquer', ids: [1,2], axes: [1,0], grain: 1, cap: 'leg' },
@@ -284,6 +289,7 @@ S88TableLook('piano', {
       if (has(1)) P.part('head', t.made('HAMMERS'), null, at);
     } else {
       P.cut(b.form, b.parts);
+      if (b.form === 'lid' || b.form === 'leaf') window.S88PianoLife.marks(P, t, b.form === 'lid' ? 0 : 1, b.parts);
       if (b.form === 'lid' && has(2)) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
     }
   },

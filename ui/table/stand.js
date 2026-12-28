@@ -396,10 +396,14 @@ function make(room, T, units = () => []) {
   const kindOf = t => T.kind(t.kind);
   /** how it is seen near: page.json's `near`, or by its look, if not all of its kind are as large */
   const nearOf = t => (lookOf(t.kind).near ? lookOf(t.kind).near(t) : kindOf(t).near);
-  const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] === -2);
+  const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] <= -2);
   // A single clock for the frame, its player and boards already loose.
   const location = row => {
     const [, , , x, y, z, , , , , vx, vy, vz, r] = row;
+    // A wreck's position is its form origin, not the centre whose
+    // velocity we have. Even a supported board used to fall 1.77 cm
+    // between reports and jump back at every refresh.
+    if (row[14] >= 0) return [x, z, y];
     const dt = clamp(secs - heard, 0, .06);
     const h = z + vz * dt - (vx || vy || vz ? 490.5 * dt * dt : 0);
     return [x + vx * dt, row[2] === -2 ? h : Math.max(Math.min(z, r), h), y + vy * dt];
@@ -556,7 +560,7 @@ function make(room, T, units = () => []) {
         return mask;
       },
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
-        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] !== -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] > -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
         if (flight) {
           const [x, y, z] = local(location(row));
           const [a, b, c] = local([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qz - qw * qy), 2 * (qx * qy + qw * qz)], true);
@@ -664,7 +668,7 @@ function make(room, T, units = () => []) {
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
-      if (now && now.bodies) for (const row of now.bodies) if (row[1] >= 0 && row[2] !== -2) {
+      if (now && now.bodies) for (const row of now.bodies) if (row[1] >= 0 && row[2] > -2) {
         const [, slot, form, , , , qx, qy, qz, qw, , , , r, parts = -1] = row;
         const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */
         const [px, pz, py] = location(row);

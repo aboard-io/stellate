@@ -69,6 +69,12 @@ thing piano v2
   body hammer breaks x
     part box -87 0 84 12.7 0.6 0.6 of maple
     part box -80.6 0 84 1.2 0.9 3.6 of hammerFelt
+  # Bass rim, laminated maple. Estimated glue and fastener strength for
+  # a side that survives a brick but tears under a falling grand.
+  body rim breaks x
+    part box -21 -73 61.8 191.6 10.6 38.8 cut 3 1
+    hold -90 -68 70 9000 800
+    hold 46 -68 70 9000 800
   solid box -127.5 0 61.8 19 156 13.6
   solid box -126 -70.3 61.8 22.5 16 19.4
   solid box -126 70.3 61.8 22.5 16 19.4
@@ -87,7 +93,7 @@ thing piano v2
   solid box 116.5 -32.8 61.8 7.4 58.8 30.3
   solid box 123 -32.2 61.8 6.4 48.2 30.3
   solid box 128.5 -33.2 61.8 5.4 31.4 30.3
-  solid box -21 -73 61.8 191.6 10.6 38.8
+  solid box -21 -73 61.8 191.6 10.6 38.8 piece rim
   solid box 78.9 -72.9 61.8 11.6 10.6 38.8 turn 1.1
   solid box 87.5 -72.4 61.8 9.6 10.6 38.8 turn 5.7
   solid box 95 -71.3 61.8 9.8 10.6 38.8 turn 11.3

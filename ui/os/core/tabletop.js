@@ -231,7 +231,7 @@ const wearing = (/** @type {any} */ list) => {
 };
 /** what of it is broken: [[which of its forms or -1, its parts, its broken bonds, and the rest of them, and if it lies about: x, y, z and how, x y z w]], as the engine
  * has it (Spec::broken: src/stellate88/table/Bodies.h) and in the thing's own place @param {any} k @param {any} list */
-const SHARDS = 64, broken_ = (k, list) => {
+const SHARDS = 240, broken_ = (k, list) => {
   const l = (Array.isArray(list) ? list : []).filter(q => Array.isArray(q) && (q.length === 4 || q.length === 11) && q.every(Number.isFinite) && q[0] >= -1 && q[0] < (k.bodies || []).length).slice(0, SHARDS).map(q => q.map((v, i) => i < 4 ? Math.max(i ? 0 : -1, Math.floor(v)) : i < 7 ? r2(clamp(v, -900, 900)) : Math.round(clamp(v, -1, 1) * 1e4) / 1e4));
   return l.length ? { broken: l } : {};
 };
@@ -350,7 +350,7 @@ const holes = r => {
 };
 // ----------------------------------------------------------------------- what was thrown and lies about: [what, on which thing or -1, x, y, z of its
 // middle, as that thing has it, and how it lies: x y z w]. How it came there is ui/table/throw.js
-const THROWS = ['brick', 'ball', 'coin', 'mallet', 'axe'], ABOUT = 12, SIZES = /** @type {Record<string, number[]>} */ ({ brick: [21.5, 6.5, 10.2, 2300], ball: [2, 6.6, 2, 58], coin: [2.5, 0.2, 2.5, 9], mallet: [30, 5.8, 10.5, 430], axe: [52, 2.6, 17, 1720] });
+const THROWS = ['brick', 'ball', 'coin', 'mallet', 'axe', 'shot'], ABOUT = 12, SIZES = /** @type {Record<string, number[]>} */ ({ brick: [21.5, 6.5, 10.2, 2300], ball: [2, 6.6, 2, 58], coin: [2.5, 0.2, 2.5, 9], mallet: [30, 5.8, 10.5, 430], axe: [52, 2.6, 17, 1720], shot: [2, 6.6, 2, 400] });
 const thrown_ = (/** @type {any} */ l, /** @type {(slot: number) => any} */ at_) => (Array.isArray(l) ? l : []).filter(q => Array.isArray(q) && THROWS.includes(q[0]) && q.length === 9 && q.slice(1).every(Number.isFinite) && (q[1] === -1 || at_(q[1])) && Math.hypot(...q.slice(5)) > 0.5).slice(-ABOUT);
 /** one that lies there, as it is in the room: { x, y (its height), z, q }, as the picture has it. null: what it lay on is gone @param {any} s @param {any[]} q */
 const lyingAt = (s, q) => {
@@ -427,7 +427,7 @@ const state = (s, loop) => {
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
 /** can the notes go to it? Not to a way in or out, a screen or a cabinet @param {string} id */
 const playable = id => !plain(id) && id !== 'rack' && id !== 'baffle';
-const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 48, WALK = 64;
+const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 512, WALK = 64;
 /** A place left blank means release it where it stands. @param {any} t */
 const throwable = t => {
   const k = t && kind(t.kind);

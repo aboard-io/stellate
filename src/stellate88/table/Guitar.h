@@ -40,6 +40,7 @@ class Guitar : public Thing {
     struct Body {
         struct String { int fret = 0, note = -1, asked = -1; float vel = 0; uint32_t plucks = 0; uint32_t born = 0; long left = -99999; bool by = false; } s[STRINGS]; // (left: when its finger was last down; by: a hand plucked it)
         uint32_t played = 0, blows = 0;
+        bool collided = false;
         Broken<STRINGS> ruin;
         Box box;
         bool fell = false, leant = false; // its bridge is torn off; something leans on the strings
@@ -169,7 +170,7 @@ public:
     static constexpr float BRACED = 0.1f;        // (its front and its back are thin, and have braces under them: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::guitar::LIST[0]); }
-    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
+    void seam(World&) override { b.ruin = {}; b.collided = b.fell = b.leant = false; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -241,6 +242,7 @@ public:
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, w.dial(D::PEG1 + s))) snapped(w, 1u << s, q.n, q.when); return true; }
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
+        if (q.body >= 0) b.collided = true;
         hit(w, q.grams, q.speed, (at.z - 7) / 49, Rung::softOf(q.with), q.when);
         if (q.body >= 0 && covers(*w.bodies, w.bodies->of(q.body), w.bodies->stood(w, w.self), ALONG[0], ALONG[1])) crashes(w, q, at);
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
@@ -274,7 +276,11 @@ public:
         auto air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
         if (w.bodies->flying(w.self))
             for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
-        float reply[STEP] = {}; near.run(air.data(), reply, n);
+        float reply[STEP] = {};
+        // After an impact the quiet tests must see the same boundaries
+        // even when the host cuts a Table step in the middle of a ring.
+        if (b.collided) for (int i = 0; i < n; ++i) near.run(&air[i], reply + i, 1);
+        else near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) wood.settle();
     }

@@ -455,10 +455,11 @@ public:
         Ear* ear = ears[self][asked[self]++];
         hears |= tabletop::some(self);
         float round = 0;
+        const bool moving = bodies && bodies->movingSlots();
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
             Ear& e = ear[i];
-            if (i == self || (led[i] >> self & 1) || !a.valid || a.still > sr*.27+512) {
+            if (i == self || (led[i] >> self & 1) || !a.valid || (moving ? a.quietAtStep : a.still) > sr*.27+512) {
                 e.on = false; e.level = 0; continue;
             }
             if (moved || !e.on) {
@@ -478,7 +479,7 @@ public:
             if (!(e.level > 0)) continue;
             const Air& a = air[i];
             const float far = e.delay, gain = e.level * ((hearing >> i & 1) ? less : 1), clear = e.clarity;
-            const uint32_t still = bodies && bodies->movingSlots() ? a.quietAtStep : a.still;
+            const uint32_t still = moving ? a.quietAtStep : a.still;
             if (!e.on || still > uint32_t(std::max(e.far, far)) + 512) {
                 e.on = true; e.far = far; e.gain = gain; e.clear = clear; e.low = 0;
             }

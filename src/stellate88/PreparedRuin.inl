@@ -25,6 +25,7 @@ void Ruin::provision(Strings& s) {
 }
 void Ruin::reset() {
     for (Whip& a : whips) a.key = -1;
+    remaining = 0;
     spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
 }
 
@@ -48,6 +49,15 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
     left[i] = 0;
     for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
     if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
+    if (remaining) for (int j = 0; j < s.k[i].S; ++j) {
+        Mode& a = modes[i][j];
+        if (gone(i,j)) a = {};
+        else if (was.cents[j] != w.cents[j]) {
+            const float phase = turn[i][j * s.k[i].P] * s88m::exp2(w.cents[j] / 1200);
+            const float radius = std::sqrt(a.c * a.c + a.s * a.s);
+            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
+        }
+    }
     if (was.over != w.over || was.at != w.at) wires(s, i);
 }
 void Ruin::wires(Strings& s, int i) {
@@ -163,6 +173,41 @@ void Ruin::jolt(Strings& s, float how) {
     }
     s.ring = 2;
     s.shake(how);
+}
+void Ruin::burst(Strings& s, float how) {
+    // Bridge recoil. Calibrated leakage into the broken case, about
+    // 25 s T60 in the bass, progressively faster at shorter lengths.
+    remaining = int(40 * s.sr);
+    for (int i = 0; i < KEYS; ++i) {
+        const auto& q = s.k[i];
+        const float radius = float(s88m::exp(-(0.265 + 0.00045 * q.o.f0) / s.sr));
+        for (int j = 0; j < 3; ++j) {
+            auto& a = modes[i][j]; a = {};
+            if (j >= q.S || gone(i, j)) continue;
+            const float phase = turn[i][j * q.P] * s88m::exp2(now[i].cents[j] / 1200);
+            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
+            a.y = .045f * how * (some(7919u * i + j + 17) - .5f);
+        }
+    }
+}
+void Ruin::resonate(float* l, float* r, int n) {
+    // Render one course at a time so that changes of host block size
+    // never change the order in which the wires are summed.
+    n = std::min(n, remaining);
+    if (!n) return;
+    remaining -= n;
+    for (int i = 0; i < KEYS; ++i) {
+        const float pan = (float(i) / KEYS - .5f) * .6f;
+        for (auto& a : modes[i]) if (a.c || a.s) {
+            for (int k = 0; k < n; ++k) {
+                const float x = a.x * a.c - a.y * a.s;
+                a.y = a.x * a.s + a.y * a.c;
+                a.x = x;
+                l[k] += x * (1 - pan);
+                r[k] += x * (1 + pan);
+            }
+        }
+    }
 }
 void Ruin::tap(Strings& s, float how) {
     if (mem.empty()) return;
