@@ -245,13 +245,28 @@ public:
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         if (sung(w)) return; // (played beside it, not on it)
+        const auto& r=w.reflex();
         note = home(note);
+        if (r.strength) {
+            how*=r.push();
+            if (std::fabs(r.aim)>.46f) note=home(note+(r.aim>0?1:-1));
+        }
         how = std::clamp(how, 0.05f, 1.f);
         const int bar = note - LOW, i = hand(bar);
         if (i >= 0) plays(w, i, bar, how);
         else if (b.waiting < 6) b.waits[b.waiting++] = { int8_t(bar), how };
     }
     void step(World& w) override {
+        if (const auto& r=w.reflex(); r.tick && r.strength>.4f && r.strokes<=2 && w.running) {
+            const int last=int(std::min_element(b.ago,b.ago+HANDS)-b.ago);
+            const int bar=std::clamp(b.at[last]+(r.side>0?1:-1),0,BARS-1);
+            const int i=hand(bar);
+            if (i>=0) {
+                if (!w.silent && b.ago[last]<AGAIN && i!=last)
+                    frame.hit(.24f*r.shock,float(bar)/BARS,.08f,0,b.blows+w.seed);
+                plays(w,i,bar,.65f*r.shock);
+            }
+        }
         for (float& t : b.ago) t = std::min(9.f, t + w.dt);
         while (b.waiting > 0) {
             const int bar = b.waits[0].bar, i = hand(bar);

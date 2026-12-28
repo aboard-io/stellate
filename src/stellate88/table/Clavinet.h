@@ -229,7 +229,13 @@ public:
     void key(World& w, int note, float how) override {
         const int i = note - LOW;
         if (i >= 0 && i < KEYS && !sung(w) && (b.dead >> i & 1)) { jolted(w, 0.07f * how); return; }
-        if (i >= 0 && i < KEYS && !sung(w)) sound(w, i, how, -1); // (what plays beside it only holds its keys down)
+        if (i >= 0 && i < KEYS && !sung(w)) {
+            const auto& r=w.reflex();
+            const int near=i+(r.aim>0?1:-1);
+            if (std::fabs(r.aim)>.5f && near>=0 && near<KEYS && !(b.dead>>near&1))
+                sound(w,near,.6f*how,-1);
+            sound(w,i,how*r.push(),-1);
+        } // (what plays beside it only holds its keys down)
     }
     void hand(World& w, Touch what, int part, float at, float how) override {
         if (what == HIT) { jolted(w, how); return; }

@@ -118,6 +118,13 @@ class Cello : public Thing {
             c.posY = std::clamp(c.posY + 0.05f * wander(w, 0.8f, 11) - 0.035f * grown, 0.f, 1.f);
             c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f * std::max(0.12f, b.pace);
         }
+        if (const auto& r=w.reflex(); now && r.strength) {
+            const float slip=Nerves::unit(1-r.age/.63f)*r.strength;
+            c.hz*=s88m::exp2(.5f*r.side*slip/12);
+            c.posY*=1-.91f*slip;
+            c.pos*=r.push();
+            c.posZ=.504f+(c.posZ-.504f)*r.push();
+        }
         c.pos = std::min(1.f, c.pos + 0.5f * b.scrape);
         c.vel = v.vel; c.held = v.held; c.touch = 1; c.bowMotion = b.way; c.connection = joined; c.lifts = 0.8f;
         c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f || b.leant;

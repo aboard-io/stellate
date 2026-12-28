@@ -13,6 +13,7 @@ import { check } from '../../tools/table-things.mjs';
 import { room as stage } from '../room/machine.mjs';
 import { holds } from '../room/holds.mjs';
 import { drawn, outside } from './drawn.mjs';
+import { pitch } from './players.mjs';
 import { banks } from '../banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -438,8 +439,26 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
   assert.equal(eBreak.status().tabletop.things[0][9], 0, 'mended restores whole body');
 });
 
+test('Nerves lifts the vowel, swallows it and hiccups a bar later', async () => {
+  const song = makeSingerSong({ notes: [[0, 60, 40, 'ah', 100]], set: { WEAR: 0 } });
+  Object.assign(song.tracks[0].host.state, {
+    nerves: 100, flings: [[8, 1, -35.7, 0, 213, 170, 0, -540]]
+  });
+  const e = await startSong(song);
+  const a = e.render(4);
+  same(a, (await startSong(song)).render(4, [16, 128, 256, 17, 83, 13]));
+  const hz = t => pitch(a.L, t * SR, 1650, 190, 550);
+  const level = t => db(rms(a, Math.round(t * SR), Math.round(t * SR) + 1400));
+  assert(hz(1.25) > 1.35 * hz(.9));
+  assert(level(1.38) < level(.9) - 20);
+  assert(level(3.2) < level(3.4) - 6);
+  assert(Math.abs(hz(3.4) - hz(.9)) < 5);
+});
+
 test('no heap allocation on the sounding thread', async () => {
-  const e = await startSong(makeSingerSong({ notes: PHRASE }));
+  const song = makeSingerSong({ notes: PHRASE });
+  Object.assign(song.tracks[0].host.state, { nerves: 100, flings: [[8, 1, 0, 0, 149, 0, 0, -240]] });
+  const e = await startSong(song);
   // Warm up (initial buffers & singer net state already allocated off-thread in setSong/provision)
   e.render(0.25, [128]);
   const sbrk0 = e.m._s88_heap(0), used0 = e.m._s88_heap(1);

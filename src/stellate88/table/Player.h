@@ -94,8 +94,15 @@ protected:
         ++c().strokes;
     }
     double late(const World& w, const Event& e) const { const float o = worn(w); return o <= 0 ? 0 : 0.95 * double(s88m::pow(o, 1.6f) * (0.35f + 0.65f * w.dice(uint32_t(e.n) * 31u + 1u))); } // sixteenths: the chain
-    float force(const World& w, long n) const { return 1 + worn(w) * (1.3f * w.dice(uint32_t(n) * 37u + 2u) - 0.25f); } // the cam
-    float beside(const World& w, long n) const { const float o = worn(w); return o <= 0 ? 0 : s88m::pow(o, 1.2f) * (2 * w.dice(uint32_t(n) * 41u + 3u) - 1); } // the screw, -1..1
+    float force(const World& w, long n) const {
+        const float cam=worn(w)*(1.3f*w.dice(uint32_t(n)*37u+2u)-.25f);
+        return w.reflex().push()+cam;
+    }
+    float beside(const World& w, long n) const {
+        const float o=worn(w);
+        const float screw=o<=0 ? 0 : s88m::pow(o,1.2f)*(2*w.dice(uint32_t(n)*41u+3u)-1);
+        return std::clamp(screw+w.reflex().aim,-1.f,1.f);
+    }
     bool misses(const World& w, const Event& e) const { const float o = worn(w); return o > 0.8f && w.dice(uint32_t(e.n) * 43u + 4u) < (o - 0.8f) * 1.2f; }
     // so far gone that this stroke breaks something
     bool breaks(const World& w, long n, float often) const { const float o = worn(w); return o > 0.6f && w.dice(uint32_t(n) * 47u + 5u) < (o - 0.6f) * 2.5f * often; }
@@ -106,6 +113,7 @@ protected:
         Clockwork::Down* to = nullptr;
         for (auto& q : c().down) if (q.key < 0) { to = &q; break; }
         if (!to) { to = &c().down[0]; for (auto& q : c().down) if (q.off < to->off) to = &q; w.lift(slot, to->key, when); }
+        if (!live && w.awake) off+=w.reflex().hold;
         *to = { key, off, live };
         w.press(slot, key, how, when);
     }
@@ -132,6 +140,7 @@ protected:
 
     // ---- one step of the clockwork
     World::Rim turns_(World& w) {
+        glance=w.reflex().look;
         Clockwork& k = c();
         if (k.mended != w.me().wearing) { k.mended = w.me().wearing; k.worn = 0; }
         iron.step(w);
@@ -151,6 +160,7 @@ protected:
     void made(const World& w, float how, int when, float click = 0.5f) { c().ago = 0; c().how = how; wears(w, how); iron.click(w, (0.3f + 0.4f * how) * (1 + 1.5f * worn(w)), click, when); }
 
 public:
+    int playing() const override { return c().slot; }
     void provision(double rate) override { iron.provision(rate, 1.6f); }
     void reset() override { iron.reset(); }
     void turned(World&, float rev) override { c().works.turned(rev); }
@@ -167,8 +177,10 @@ public:
     int tell(float* to) const override {
         const Clockwork& k = c();
         k.works.shaft.tell(to); to[2] = k.works.left; to[3] = k.ago; to[4] = k.how; to[5] = float(k.slot); to[6] = float(k.strokes % 65536); to[7] = gone;
+        to[11]=glance;
         return 8;
     }
+    float glance=0;
     float gone = 0;                                  // (how worn it is, for the picture)
 
 protected:

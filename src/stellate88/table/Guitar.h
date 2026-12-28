@@ -135,6 +135,9 @@ class Guitar : public Thing {
                 d.other.is = true; d.other.was = 1; d.other.now = s < 3 ? std::sqrt(lost) : lost; d.other.stiff = s < 3 ? std::sqrt(stiff) : stiff;
             }
             d.spots = 0;
+            // The stopped string grazes the fret as the hand backs off.
+            if (w.reflex().unsteady>.24f && b.s[s].fret>capo)
+                d.spot[d.spots++] = { Deeds::Spot::MASS, .06f, 1e6f, .11f, 0 };
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
                 const auto& q = p.lies[i];
                 if (q.what == SCREW) { const int gap = GAPS[q.nth % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, World::hertz(float(OPEN[s]) - slack(w, s)), 0.6f); }
@@ -171,11 +174,16 @@ public:
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9); done(w);
-        pluck(w, note, std::clamp(how, 0.05f, 1.f));
+        pluck(w, note, std::clamp(how*w.reflex().push(), 0.05f, 1.f));
     }
     void step(World& w) override {
         if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.06f * more, 0.7f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
+        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running) {
+            const int i=r.side>0 ? r.strokes : STRINGS-1-r.strokes;
+            // Brush the strings as they are stopped, without moving a finger.
+            hand(w,PLUCK,OPEN[i],.32f,.95f*r.shock);
+        }
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 50, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         const bool look = ++since >= 4;

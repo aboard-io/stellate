@@ -44,7 +44,7 @@ S88TableLook('mallets', {
     P.part('rail', 'brass', null, { y: lift }); P.part('axle', 'springSteel', null, { x: EYE, y: RAIL + lift });
     P.in({ z: off }, () => { P.part('comb', 'springSteel'); P.part('lever', 'enamel', 'blue'); });
     for (let k = 0; k < many; ++k) {
-      const z = (k - (many - 1) / 2) * 2.6, head = t.body(k) || { x: reach * 0.9, y: RAIL + lift + reach * 0.4, z, fast: 0 }, flat = Math.hypot(head.x - EYE, head.z - z), long = Math.hypot(flat, head.y - RAIL - lift), way = Math.atan2(head.z - z, head.x - EYE), tip = Math.atan2(head.y - RAIL - lift, flat);
+      const z = (k - (many - 1) / 2) * 2.6 + 1.4*t.eased(11), head = t.body(k) || { x: reach * 0.9, y: RAIL + lift + reach * 0.4, z, fast: 0 }, flat = Math.hypot(head.x - EYE, head.z - z), long = Math.hypot(flat, head.y - RAIL - lift), way = Math.atan2(head.z - z, head.x - EYE), tip = Math.atan2(head.y - RAIL - lift, flat);
       if (head.fast < 1 || rests[k] == null) rests[k] = tip; const end = a => [EYE - Math.cos(way) * Math.cos(a) * SHORT, RAIL + lift - Math.sin(a) * SHORT, z - Math.sin(way) * Math.cos(a) * SHORT];
       P.in({ x: EYE, y: RAIL + lift, z, turn: way, tip }, () => {
         P.part('eye', 'brass'); P.part('back', 'springSteel'); P.part('arm', 'beech', null, { size: [long, 1, 1] });

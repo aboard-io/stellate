@@ -3,6 +3,7 @@
   "name": "One throat, ten fingers",
   "folder": "bands",
   "from": "KEYS",
+  "nerves": 55,
   "chosen": 0,
   "bars": 32,
   "brings": {
@@ -33,7 +34,7 @@
     {
       "slot": 2,
       "kind": "automaton",
-      "x": -105,
+      "x": -180,
       "y": 28,
       "turn": 18,
       "set": {

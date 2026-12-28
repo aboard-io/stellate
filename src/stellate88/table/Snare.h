@@ -270,12 +270,15 @@ public:
         w.down[note >> 5] |= 1u << (note & 31);
         if (note % 12 == 3 || sung(w)) return; // (the lever; and notes that are played beside it)
         how = std::clamp(how, 0.05f, 1.f); b.note = note;
+        how=Nerves::unit(how*w.reflex().push());
         const int i = hand(note, how); b.stick[i].left = 0;
         if (w.dial(D::ROLL) > 0.5f) { drops(w, i, how, 0); b.strong = how; } else strike(w, note, how, i);
     }
     void step(World& w) override {
         const float dt = STEP / float(sr);
         counted(w); fresh = false;
+        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running && r.strokes<=2)
+            strike(w,r.strokes==1?37:38,.63f*r.shock,r.strokes-1);
         if (b.note >= 0 && !(w.chosen == w.self && (w.down[b.note >> 5] >> (b.note & 31) & 1))) b.note = -1;
         // the lever goes over in a twentieth of a second. As it passes the middle the wires drop, or are back on the skin
         bool down = w.dial(D::LEVER) < 0.5f;

@@ -89,6 +89,10 @@ public:
         slide(b.bar, std::min(36.f, w.dial(D::BOTTLE) + b.key), swift, w.dt);
         slide(b.ring, w.dial(D::RING) * 0.01f, swift, w.dt);
         const int n = int(w.dial(D::COUNT));
+        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running && !w.silent) {
+            const int i=std::clamp(n/2+(r.side>0 ? 1 : -1)*(r.strokes-2),0,n-1);
+            pluck(i,.65f*r.shock,.86f);
+        }
         const float soon = std::min(1.f, w.dt * 40);
         for (int i = 0; i < MOST; ++i) {
             slide(b.pin[i], std::clamp(b.home[i] + b.pull[i], 22.f, 100.f), swift, w.dt);
@@ -172,7 +176,7 @@ public:
             for (int k = 0; k < b.chord; ++k) { float d = std::fmod(float(b.struck[k]) - b.home[i] + 1200, 12.f); if (d > 6) d -= 12; if (std::fabs(d) < std::fabs(off)) off = d; }
             b.pull[i] = off;
         }
-        if (!w.silent) pluck(best, 0.25f + 0.75f * how, w.dial(D::HARD) * 0.01f);
+        if (!w.silent) pluck(best, Nerves::unit(0.25f + 0.75f * how*w.reflex().push()), w.dial(D::HARD) * 0.01f);
     }
 
     // ---------------------------------------------------------------- sound

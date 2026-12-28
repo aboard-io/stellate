@@ -85,14 +85,14 @@ public:
             b.off = std::clamp(b.off + b.way * w.dt, -1.5f, 1.5f); World::settle(b.off); World::settle(b.way);
         } else b.off = b.way = 0;
         b.was = should;
-        b.at = on + b.off;
+        b.at = on + b.off + .7f*w.reflex().aim;
         if (b.at < 0) { if (b.way < -4) iron.click(w, std::min(1.f, -0.04f * b.way), 0.35f); b.off -= b.at; b.at = 0; b.way = std::fabs(b.way) * 0.3f; } // (it is against its stop)
         // the bellows
         b.air = std::clamp(b.air + w.dt * (w.running ? (sounds ? -0.16f : 0.7f) : 0.f), 0.f, 1.f);
         if (slot < 0) return;
         w.hold(slot, SLIDE, b.at, 0);
         const float leak = gone * (0.25f + 0.15f * s88m::sin(float(w.now % 100000) * w.dt * 31));
-        w.hold(slot, MOUTH, w.dial(D::BREATH) * 0.01f * (0.86f + 0.14f * b.air) * (1 - leak));
+        w.hold(slot, MOUTH, w.dial(D::BREATH) * 0.01f * (0.86f + 0.14f * b.air) * (1 - leak)*w.reflex().push());
         if (looks.now(w, 256)) { float to; Vec at; if (w.thing[slot]->grip(w, slot, MOUTH, -1, at, to)) b.lips = w.me().local(at); }
         if (looks_(w)) { float to; w.thing[slot]->grip(w, slot, SLIDE, -1, b.c.at, to); b.c.here = w.me().local(b.c.at); }
     }
