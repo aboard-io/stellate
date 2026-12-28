@@ -75,7 +75,7 @@ Render play(const Json& doc, int startBar, double secs) {
     std::vector<float> L(BLOCK), R(BLOCK);
     std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK));
     float* outs[2 * numTracks];
-    for (int k = 0; k < 32; ++k) outs[k] = to[size_t(k)].data();
+    for (int k = 0; k < 2 * numTracks; ++k) outs[k] = to[size_t(k)].data();
     e.process(L.data(), R.data(), outs, BLOCK);
     st->setTransport(1, 0, 0, -1);
     if (startBar > 0) { Command c { Command::Locate }; c.a = startBar; st->command(c); }
@@ -85,7 +85,7 @@ Render play(const Json& doc, int startBar, double secs) {
     for (int b = 0; b < nb; ++b) {
         e.process(L.data(), R.data(), outs, BLOCK);
         r.L.insert(r.L.end(), L.begin(), L.end()); r.R.insert(r.R.end(), R.begin(), R.end());
-        for (int t = 0; t < nt && t < 16; ++t) {
+        for (int t = 0; t < nt && t < numTracks; ++t) {
             r.tl[size_t(t)].insert(r.tl[size_t(t)].end(), to[size_t(2 * t)].begin(), to[size_t(2 * t)].end());
             r.tr[size_t(t)].insert(r.tr[size_t(t)].end(), to[size_t(2 * t + 1)].begin(), to[size_t(2 * t + 1)].end());
         }

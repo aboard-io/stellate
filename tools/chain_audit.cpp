@@ -641,6 +641,7 @@ void moving() {
     const double sr = 48000;
     const size_t n = 24000;
     const float none[numBuses] = {};
+    float* const nowhere[numBuses] = {}; // (no bus is there to send to)
     auto strip = [&](const std::function<void(size_t, float&, float&, bool&)>& set, int block, double hz) {
         TrackStrip st;
         const Vec x = sine(n, hz, sr, 0.5);
@@ -648,7 +649,7 @@ void moving() {
         for (size_t i = 0; i < n; i += size_t(block)) {
             float level = 100, pan = 0; bool mute = false;
             set(i, level, pan, mute);
-            st.process(&x[i], &x[i], level, pan, mute, none, &o.L[i], &o.R[i], nullptr, nullptr, nullptr, nullptr, int(std::min(size_t(block), n - i)), sr);
+            st.process(&x[i], &x[i], level, pan, mute, none, &o.L[i], &o.R[i], nowhere, nowhere, nullptr, nullptr, int(std::min(size_t(block), n - i)), sr);
         }
         return o;
     };
